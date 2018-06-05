@@ -19,7 +19,7 @@
         "strictPropertyInitialization":false
     },
     "exclude": [
-        "lib/init-templates/**/*.ts"
+        "lib/init-templates/**/*"
     ]
 }
 
