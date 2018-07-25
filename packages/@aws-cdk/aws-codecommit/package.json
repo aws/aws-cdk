@@ -35,7 +35,7 @@
     "cloudformation": "AWS::CodeCommit"
   },
   "nyc": {
-    "lines": 40,
+    "lines": 30,
     "branches": 48
   },
   "keywords": [
@@ -59,7 +59,6 @@
     "pkglint": "^0.7.3-beta"
   },
   "dependencies": {
-    "@aws-cdk/aws-codepipeline": "^0.7.3-beta",
     "@aws-cdk/aws-events": "^0.7.3-beta",
     "@aws-cdk/aws-iam": "^0.7.3-beta",
     "@aws-cdk/cdk": "^0.7.3-beta"
