@@ -17,6 +17,18 @@
 This topic contains some examples to help you get started using some of the advanced constructs
 offered by the |cdk|.
 
+* :doc:`ecs_example` walks you through creating a Fargate service running on an ECS cluster fronted by an internet-facing
+application load balancer.
+
+* :doc:`apples_example` walks you through creating the resources for a simple widget dispensing service.
+
+.. toctree::
+   :maxdepth: 2
+   :hidden:
+
+   ECS Example <ecs_example>
+   Apples Example <apples_example>
+
 .. _creating_ecs_l2_example:
 
 Creating an |ECS| |cdk| App
