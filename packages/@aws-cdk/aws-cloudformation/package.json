@@ -67,26 +67,17 @@
     "@aws-cdk/aws-events": "^0.35.0",
     "@aws-cdk/aws-ssm": "^0.35.0",
     "@types/aws-lambda": "^8.10.27",
-    "@types/nock": "^10.0.3",
-    "@types/sinon": "^7.0.13",
-    "aws-sdk-mock": "^4.4.0",
     "cdk-build-tools": "^0.35.0",
     "cdk-integ-tools": "^0.35.0",
     "cfn2ts": "^0.35.0",
-    "nock": "^10.0.6",
-    "pkglint": "^0.35.0",
-    "sinon": "^7.3.2"
+    "pkglint": "^0.35.0"
   },
   "dependencies": {
     "@aws-cdk/aws-iam": "^0.35.0",
     "@aws-cdk/aws-lambda": "^0.35.0",
     "@aws-cdk/aws-sns": "^0.35.0",
-    "@aws-cdk/core": "^0.35.0",
-    "aws-sdk": "^2.409.0"
+    "@aws-cdk/core": "^0.35.0"
   },
-  "bundledDependencies": [
-    "aws-sdk"
-  ],
   "homepage": "https://github.com/awslabs/aws-cdk",
   "peerDependencies": {
     "@aws-cdk/aws-iam": "^0.35.0",
