@@ -8,7 +8,7 @@ module.exports = {
   plugins: [
     '@typescript-eslint',
     'import',
-    'cdk',
+    '@aws-cdk',
     'jest',
   ],
   parser: '@typescript-eslint/parser',
@@ -34,10 +34,10 @@ module.exports = {
   },
   ignorePatterns: ['*.js', '*.d.ts', 'node_modules/', '*.generated.ts'],
   rules: {
-    'cdk/construct-import-order': [ 'error' ],
-    'cdk/no-core-construct': [ 'error' ],
-    'cdk/no-qualified-construct': [ 'error' ],
-    'cdk/invalid-cfn-imports': [ 'error' ],
+    '@aws-cdk/construct-import-order': [ 'error' ],
+    '@aws-cdk/no-core-construct': [ 'error' ],
+    '@aws-cdk/no-qualified-construct': [ 'error' ],
+    '@aws-cdk/invalid-cfn-imports': [ 'error' ],
     // Require use of the `import { foo } from 'bar';` form instead of `import foo = require('bar');`
     '@typescript-eslint/no-require-imports': ['error'],
     '@typescript-eslint/indent': ['error', 2],
