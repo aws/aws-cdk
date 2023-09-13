@@ -1,17 +1,17 @@
 /* eslint-disable */
-const {SQS} = require("aws-sdk");
+const { SQS } = require("@aws-sdk/client-sqs");
 
-exports.handler = () => {
-  const sqs = new SQS()
-  sqs.sendMessage({
-    MessageBody: 'hello world!',
-    QueueUrl: process.env.QUEUE_URL,
-    DelaySeconds: 60,
-  }, (err, data) => {
-    if (err) {
-      console.log(err, err.stack)
-    } else {
-      console.log(data);
-    }
-  });
+exports.handler = async () => {
+  try {
+    const sqs = new SQS()
+    const res = await sqs.sendMessage({
+      MessageBody: 'hello world!',
+      QueueUrl: process.env.QUEUE_URL,
+      DelaySeconds: 60,
+    });
+
+    console.log(res);
+  } catch (err) {
+    console.log(err, err.stack)
+  }
 };
