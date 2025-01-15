@@ -13,7 +13,10 @@ interface ConsoleMessage {
 
 export default class TestEnvironment extends NodeEnvironment implements JestEnvironment<unknown> {
   private log = new Array<ConsoleMessage>();
+
   private originalConsole!: typeof console;
+  private originalStdoutWrite!: typeof process.stdout.write;
+  private originalStderrWrite!: typeof process.stderr.write;
 
   constructor(config: JestEnvironmentConfig, context: EnvironmentContext) {
     super(config, context);
@@ -41,6 +44,8 @@ export default class TestEnvironment extends NodeEnvironment implements JestEnvi
 
     this.log = [];
     this.originalConsole = console;
+    this.originalStdoutWrite = process.stdout.write;
+    this.originalStderrWrite = process.stderr.write;
 
     this.global.console = {
       ...console,
@@ -50,10 +55,30 @@ export default class TestEnvironment extends NodeEnvironment implements JestEnvi
       info: (message) => this.log.push({ type: 'info', message }),
       debug: (message) => this.log.push({ type: 'debug', message }),
     };
+
+    const self = this;
+    process.stdout.write = function (chunk: Buffer | string, enccb?: BufferEncoding | ((error?: Error | null) => void)): void {
+      const encoding = typeof enccb === 'string' ? enccb : 'utf-8';
+      const message = Buffer.isBuffer(chunk) ? chunk.toString(encoding) : chunk;
+      self.log.push({ type: 'log', message: message.replace(/\n$/, '') });
+      if (typeof enccb === 'function') {
+        enccb();
+      }
+    } as any;
+    process.stderr.write = function (chunk: Buffer | string, enccb?: BufferEncoding | ((error?: Error | null) => void)): void {
+      const encoding = typeof enccb === 'string' ? enccb : 'utf-8';
+      const message = Buffer.isBuffer(chunk) ? chunk.toString(encoding) : chunk;
+      self.log.push({ type: 'error', message: message.replace(/\n$/, '') });
+      if (typeof enccb === 'function') {
+        enccb();
+      }
+    } as any;
   }
 
   async teardown() {
     this.global.console = this.originalConsole;
+    process.stdout.write = this.originalStdoutWrite;
+    process.stderr.write = this.originalStderrWrite;
     await super.teardown();
   }
 }
@@ -72,4 +97,3 @@ function fullTestName(test: TestDescription) {
   }
   return ret;
 }
-
