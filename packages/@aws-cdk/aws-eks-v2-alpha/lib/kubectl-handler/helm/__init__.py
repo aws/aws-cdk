@@ -112,7 +112,7 @@ def get_oci_cmd(repository, version):
         logger.info("Found AWS private repository")
         ecr_login = ['aws', 'ecr', 'get-login-password', '--region', private_registry['region']]
         helm_registry_login = ['helm', 'registry', 'login', '--username', 'AWS', '--password-stdin', private_registry['registry']]
-        return {'ecr_login': ecr_login, 'registry_login': helm_registry_login, 'helm': helm_cmd}
+        return {'ecr_login': ecr_login, 'helm_registry_login': helm_registry_login, 'helm': helm_cmd}
     elif public_registry['registry'] is not None:
         logger.info("Found AWS public repository, will use default region as deployment")
         region = os.environ.get('AWS_REGION', 'us-east-1')
