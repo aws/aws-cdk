@@ -114,7 +114,7 @@ def get_oci_cmd(repository, version):
         logger.info("Found AWS private repository")
         ecr_login = ['aws', 'ecr', 'get-login-password', '--region', private_registry['region']]
         helm_registry_login = ['helm', 'registry', 'login', '--username', 'AWS', '--password-stdin', private_registry['registry']]
-        return {'ecr_login': ecr_login, 'registry_login': helm_registry_login, 'helm': helm_cmd}
+        return {'ecr_login': ecr_login, 'helm_registry_login': helm_registry_login, 'helm': helm_cmd}
     elif public_registry['registry'] is not None:
         logger.info("Found AWS public repository, will use default region as deployment")
         region = os.environ.get('AWS_REGION', 'us-east-1')
@@ -143,9 +143,9 @@ def get_chart_from_oci(tmpdir, repository=None, version=None):
     while retry > 0:
         try:
             # Execute login commands if needed
-            if 'ecr_login' in commands and 'registry_login' in commands:
+            if 'ecr_login' in commands and 'helm_registry_login' in commands:
                 logger.info("Running login command: %s", commands['ecr_login'])
-                logger.info("Running registry login command: %s", commands['registry_login'])
+                logger.info("Running registry login command: %s", commands['helm_registry_login'])
 
                 # Start first process: aws ecr get-login-password
                 # NOTE: We do NOT call p1.wait() here before starting p2.
@@ -155,7 +155,7 @@ def get_chart_from_oci(tmpdir, repository=None, version=None):
                 p1 = Popen(commands['ecr_login'], stdout=PIPE, stderr=PIPE, cwd=tmpdir)
 
                 # Start second process: helm registry login
-                p2 = Popen(commands['registry_login'], stdin=p1.stdout, stdout=PIPE, stderr=PIPE, cwd=tmpdir)
+                p2 = Popen(commands['helm_registry_login'], stdin=p1.stdout, stdout=PIPE, stderr=PIPE, cwd=tmpdir)
                 p1.stdout.close()  # Allow p1 to receive SIGPIPE if p2 exits early
 
                 # Wait for p2 to finish first (ensures full pipeline completes)
@@ -182,7 +182,7 @@ def get_chart_from_oci(tmpdir, repository=None, version=None):
                         repository,
                         p2_err.decode('utf-8', errors='replace') or "No error details"
                     )
-                    raise subprocess.CalledProcessError(p2.returncode, commands['registry_login'], p2_err)
+                    raise subprocess.CalledProcessError(p2.returncode, commands['helm_registry_login'], p2_err)
 
             # Execute helm pull command
             logger.info("Running helm command: %s", commands['helm'])
