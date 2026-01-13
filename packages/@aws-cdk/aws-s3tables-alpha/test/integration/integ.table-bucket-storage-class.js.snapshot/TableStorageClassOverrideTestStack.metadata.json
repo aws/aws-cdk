@@ -1,4 +1,10 @@
 {
+  "/TableStorageClassOverrideTestStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "TableStorageClassOverrideTestStack.template.json"
+    }
+  ],
   "/TableStorageClassOverrideTestStack/TableStorageClassBucket": [
     {
       "type": "aws:cdk:analytics:construct",

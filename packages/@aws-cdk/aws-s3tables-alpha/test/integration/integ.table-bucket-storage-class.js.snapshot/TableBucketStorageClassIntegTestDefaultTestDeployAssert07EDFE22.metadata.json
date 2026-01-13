@@ -1,4 +1,10 @@
 {
+  "/TableBucketStorageClassIntegTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "TableBucketStorageClassIntegTestDefaultTestDeployAssert07EDFE22.template.json"
+    }
+  ],
   "/TableBucketStorageClassIntegTest/DefaultTest/DeployAssert/BootstrapVersion": [
     {
       "type": "aws:cdk:logicalId",

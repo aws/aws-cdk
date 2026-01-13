@@ -1,16 +1,16 @@
 {
-  "version": "52.0.0",
+  "version": "56.0.0",
   "files": {
-    "30a4f55907e17085c5f3188e7e5b3dae51f11f37842a338bca80d61719377f78": {
+    "0b586c21052a09501e79c911d0ce3f28120ff2f2104fd999c3b1206c87386fdc": {
       "displayName": "TableStorageClassInheritanceTestStack Template",
       "source": {
         "path": "TableStorageClassInheritanceTestStack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-2bec3e60": {
+        "current_account-current_region-641b96d6": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "30a4f55907e17085c5f3188e7e5b3dae51f11f37842a338bca80d61719377f78.json",
+          "objectKey": "0b586c21052a09501e79c911d0ce3f28120ff2f2104fd999c3b1206c87386fdc.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

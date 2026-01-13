@@ -1,4 +1,10 @@
 {
+  "/TableStorageClassReverseOverrideTestStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "TableStorageClassReverseOverrideTestStack.template.json"
+    }
+  ],
   "/TableStorageClassReverseOverrideTestStack/ReverseOverrideBucket": [
     {
       "type": "aws:cdk:analytics:construct",

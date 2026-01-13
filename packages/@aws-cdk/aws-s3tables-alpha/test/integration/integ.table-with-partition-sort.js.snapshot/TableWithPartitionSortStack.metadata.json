@@ -58,5 +58,11 @@
       "type": "aws:cdk:logicalId",
       "data": "ExportsOutputFnGetAttPartitionSortBucket153171A7TableBucketARND5608456"
     }
+  ],
+  "/TableWithPartitionSortStack/Exports/Output{\"Ref\":\"PartitionSortNamespace4C784AE5\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefPartitionSortNamespace4C784AE51E034529"
+    }
   ]
 }

@@ -1,16 +1,16 @@
 {
   "version": "56.0.0",
   "files": {
-    "ba719bfc00c6bda8e89166a36bb0401f4653c001201fd947e1d9e049a4feb8e8": {
+    "e857ead2d40c53578a0ca096a4773154b19741d1b264e63358072c34945ed6e9": {
       "displayName": "TablePartitionSortRequiredFieldsStack Template",
       "source": {
         "path": "TablePartitionSortRequiredFieldsStack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-b3dae765": {
+        "current_account-current_region-89a7cd82": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "ba719bfc00c6bda8e89166a36bb0401f4653c001201fd947e1d9e049a4feb8e8.json",
+          "objectKey": "e857ead2d40c53578a0ca096a4773154b19741d1b264e63358072c34945ed6e9.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

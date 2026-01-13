@@ -81,7 +81,19 @@
       "write.parquet.compression-codec": "zstd"
      }
     },
-    "Namespace": "partition_sort_ns",
+    "Namespace": {
+     "Fn::Select": [
+      1,
+      {
+       "Fn::Split": [
+        "|",
+        {
+         "Ref": "PartitionSortNamespace4C784AE5"
+        }
+       ]
+      }
+     ]
+    },
     "OpenTableFormat": "ICEBERG",
     "TableBucketARN": {
      "Fn::GetAtt": [
@@ -91,9 +103,6 @@
     },
     "TableName": "test_table"
    },
-   "DependsOn": [
-    "PartitionSortNamespace4C784AE5"
-   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   }
@@ -108,6 +117,14 @@
    },
    "Export": {
     "Name": "TableWithPartitionSortStack:ExportsOutputFnGetAttPartitionSortBucket153171A7TableBucketARND5608456"
+   }
+  },
+  "ExportsOutputRefPartitionSortNamespace4C784AE51E034529": {
+   "Value": {
+    "Ref": "PartitionSortNamespace4C784AE5"
+   },
+   "Export": {
+    "Name": "TableWithPartitionSortStack:ExportsOutputRefPartitionSortNamespace4C784AE51E034529"
    }
   }
  },

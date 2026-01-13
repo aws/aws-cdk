@@ -1,4 +1,10 @@
 {
+  "/StandardStorageClassTestStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "StandardStorageClassTestStack.template.json"
+    }
+  ],
   "/StandardStorageClassTestStack/StandardStorageBucket": [
     {
       "type": "aws:cdk:analytics:construct",

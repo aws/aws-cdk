@@ -57,7 +57,19 @@
       ]
      }
     },
-    "Namespace": "partition_sort_required_ns",
+    "Namespace": {
+     "Fn::Select": [
+      1,
+      {
+       "Fn::Split": [
+        "|",
+        {
+         "Ref": "PartitionSortRequiredNamespace06DC1795"
+        }
+       ]
+      }
+     ]
+    },
     "OpenTableFormat": "ICEBERG",
     "TableBucketARN": {
      "Fn::GetAtt": [
@@ -67,9 +79,6 @@
     },
     "TableName": "events_by_day_v2"
    },
-   "DependsOn": [
-    "PartitionSortRequiredNamespace06DC1795"
-   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   }
@@ -84,6 +93,14 @@
    },
    "Export": {
     "Name": "TablePartitionSortRequiredFieldsStack:ExportsOutputFnGetAttPartitionSortRequiredFieldsBucketD7ACD847TableBucketARN65C3B12D"
+   }
+  },
+  "ExportsOutputRefPartitionSortRequiredNamespace06DC17957D3E4168": {
+   "Value": {
+    "Ref": "PartitionSortRequiredNamespace06DC1795"
+   },
+   "Export": {
+    "Name": "TablePartitionSortRequiredFieldsStack:ExportsOutputRefPartitionSortRequiredNamespace06DC17957D3E4168"
    }
   }
  },

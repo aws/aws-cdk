@@ -1,6 +1,6 @@
 {
  "Resources": {
-  "AwsApiCallawssdkclients3tablesListTablesCommand8dae7e84ff49aa1ab6055d4ffa15f036": {
+  "AwsApiCallawssdkclients3tablesListTablesCommand9fd730cbf1913fe3941497cec846064f": {
    "Type": "Custom::DeployAssert@SdkCall@aws-sdkclient-s3tablesListTabl",
    "Properties": {
     "ServiceToken": {
@@ -25,10 +25,31 @@
        ]
       ]
      },
-     "namespace": "\"partition_sort_ns\""
+     "namespace": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "|",
+            {
+             "Fn::ImportValue": "TableWithPartitionSortStack:ExportsOutputRefPartitionSortNamespace4C784AE51E034529"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
     },
     "flattenResponse": "false",
-    "salt": "1797882304516"
+    "salt": "1798752655435"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -86,12 +107,12 @@
   "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
-    "Runtime": "nodejs26.x",
+    "Runtime": "nodejs24.x",
     "Code": {
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip"
+     "S3Key": "6ffc47b88143a52aa50e26c31da776854b28dff0e45b1a97d7c1e530d59590ad.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -107,7 +128,7 @@
     }
    }
   },
-  "AwsApiCallawssdkclients3tablesGetTableMetadataLocationCommand350ee7b3832e137bca95dbf41260ecfa": {
+  "AwsApiCallawssdkclients3tablesGetTableMetadataLocationCommand08799c9826efec65af941cd57807af2b": {
    "Type": "Custom::DeployAssert@SdkCall@aws-sdkclient-s3tablesGetTable",
    "Properties": {
     "ServiceToken": {
@@ -132,29 +153,50 @@
        ]
       ]
      },
-     "namespace": "\"partition_sort_ns\"",
+     "namespace": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "|",
+            {
+             "Fn::ImportValue": "TableWithPartitionSortStack:ExportsOutputRefPartitionSortNamespace4C784AE51E034529"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
      "name": "\"test_table\""
     },
     "flattenResponse": "false",
-    "salt": "1797882304520"
+    "salt": "1798752655437"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   }
  },
  "Outputs": {
-  "AssertionResultsAwsApiCallawssdkclients3tablesListTablesCommand8dae7e84ff49aa1ab6055d4ffa15f036": {
+  "AssertionResultsAwsApiCallawssdkclients3tablesListTablesCommand9fd730cbf1913fe3941497cec846064f": {
    "Value": {
     "Fn::GetAtt": [
-     "AwsApiCallawssdkclients3tablesListTablesCommand8dae7e84ff49aa1ab6055d4ffa15f036",
+     "AwsApiCallawssdkclients3tablesListTablesCommand9fd730cbf1913fe3941497cec846064f",
      "assertion"
     ]
    }
   },
-  "AssertionResultsAwsApiCallawssdkclients3tablesGetTableMetadataLocationCommand350ee7b3832e137bca95dbf41260ecfa": {
+  "AssertionResultsAwsApiCallawssdkclients3tablesGetTableMetadataLocationCommand08799c9826efec65af941cd57807af2b": {
    "Value": {
     "Fn::GetAtt": [
-     "AwsApiCallawssdkclients3tablesGetTableMetadataLocationCommand350ee7b3832e137bca95dbf41260ecfa",
+     "AwsApiCallawssdkclients3tablesGetTableMetadataLocationCommand08799c9826efec65af941cd57807af2b",
      "assertion"
     ]
    }

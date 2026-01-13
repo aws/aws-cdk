@@ -1,4 +1,10 @@
 {
+  "/TableStorageClassInheritanceTestStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "TableStorageClassInheritanceTestStack.template.json"
+    }
+  ],
   "/TableStorageClassInheritanceTestStack/InheritanceBucket": [
     {
       "type": "aws:cdk:analytics:construct",

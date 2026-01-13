@@ -1,4 +1,10 @@
 {
+  "/IntelligentTieringStorageClassTestStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "IntelligentTieringStorageClassTestStack.template.json"
+    }
+  ],
   "/IntelligentTieringStorageClassTestStack/IntelligentTieringBucket": [
     {
       "type": "aws:cdk:analytics:construct",
