@@ -48,3 +48,4 @@ new integ.IntegTest(app, 'BedrockAgentCoreBrowser', {
 });
 
 app.synth();
+// linter-update
