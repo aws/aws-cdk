@@ -36,98 +36,28 @@
       "additionalMetadataFile": "S3FilesBasicStack.metadata.json",
       "displayName": "S3FilesBasicStack"
     },
-    "S3FilesSyncConfigStack.assets": {
+    "S3FilesFileSystemIntegTestDefaultTestDeployAssert75F375F8.assets": {
       "type": "cdk:asset-manifest",
       "properties": {
-        "file": "S3FilesSyncConfigStack.assets.json",
+        "file": "S3FilesFileSystemIntegTestDefaultTestDeployAssert75F375F8.assets.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
       }
     },
-    "S3FilesSyncConfigStack": {
+    "S3FilesFileSystemIntegTestDefaultTestDeployAssert75F375F8": {
       "type": "aws:cloudformation:stack",
       "environment": "aws://unknown-account/unknown-region",
       "properties": {
-        "templateFile": "S3FilesSyncConfigStack.template.json",
+        "templateFile": "S3FilesFileSystemIntegTestDefaultTestDeployAssert75F375F8.template.json",
         "terminationProtection": false,
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/86410b291ff3709affe12e7b238b897966ff75c296ee5d52b6014bb0c8b6e7ff.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/02c5a009ff30d7c21e2ae8d02641ed47a15cbc3aff90f6ad1b44c4f3817b8055.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
-          "S3FilesSyncConfigStack.assets"
-        ],
-        "lookupRole": {
-          "arn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-lookup-role-${AWS::AccountId}-${AWS::Region}",
-          "requiresBootstrapStackVersion": 8,
-          "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
-        }
-      },
-      "dependencies": [
-        "S3FilesSyncConfigStack.assets"
-      ],
-      "additionalMetadataFile": "S3FilesSyncConfigStack.metadata.json",
-      "displayName": "S3FilesSyncConfigStack"
-    },
-    "S3FilesAccessPointStack.assets": {
-      "type": "cdk:asset-manifest",
-      "properties": {
-        "file": "S3FilesAccessPointStack.assets.json",
-        "requiresBootstrapStackVersion": 6,
-        "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
-      }
-    },
-    "S3FilesAccessPointStack": {
-      "type": "aws:cloudformation:stack",
-      "environment": "aws://unknown-account/unknown-region",
-      "properties": {
-        "templateFile": "S3FilesAccessPointStack.template.json",
-        "terminationProtection": false,
-        "validateOnSynth": false,
-        "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
-        "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/c551fc45f4b96cadf8063d7406ae75fd991825ced96b4d72f238a8ccef35d78b.json",
-        "requiresBootstrapStackVersion": 6,
-        "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
-        "additionalDependencies": [
-          "S3FilesAccessPointStack.assets"
-        ],
-        "lookupRole": {
-          "arn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-lookup-role-${AWS::AccountId}-${AWS::Region}",
-          "requiresBootstrapStackVersion": 8,
-          "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
-        }
-      },
-      "dependencies": [
-        "S3FilesAccessPointStack.assets"
-      ],
-      "additionalMetadataFile": "S3FilesAccessPointStack.metadata.json",
-      "displayName": "S3FilesAccessPointStack"
-    },
-    "S3FilesIntegTestDefaultTestDeployAssertD0045447.assets": {
-      "type": "cdk:asset-manifest",
-      "properties": {
-        "file": "S3FilesIntegTestDefaultTestDeployAssertD0045447.assets.json",
-        "requiresBootstrapStackVersion": 6,
-        "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
-      }
-    },
-    "S3FilesIntegTestDefaultTestDeployAssertD0045447": {
-      "type": "aws:cloudformation:stack",
-      "environment": "aws://unknown-account/unknown-region",
-      "properties": {
-        "templateFile": "S3FilesIntegTestDefaultTestDeployAssertD0045447.template.json",
-        "terminationProtection": false,
-        "validateOnSynth": false,
-        "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
-        "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/17ba17a48be910b669f93818aeeb97b6f65a1c95053240cf76a589646a00991b.json",
-        "requiresBootstrapStackVersion": 6,
-        "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
-        "additionalDependencies": [
-          "S3FilesIntegTestDefaultTestDeployAssertD0045447.assets"
+          "S3FilesFileSystemIntegTestDefaultTestDeployAssert75F375F8.assets"
         ],
         "lookupRole": {
           "arn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-lookup-role-${AWS::AccountId}-${AWS::Region}",
@@ -137,11 +67,10 @@
       },
       "dependencies": [
         "S3FilesBasicStack",
-        "S3FilesAccessPointStack",
-        "S3FilesIntegTestDefaultTestDeployAssertD0045447.assets"
+        "S3FilesFileSystemIntegTestDefaultTestDeployAssert75F375F8.assets"
       ],
-      "additionalMetadataFile": "S3FilesIntegTestDefaultTestDeployAssertD0045447.metadata.json",
-      "displayName": "S3FilesIntegTest/DefaultTest/DeployAssert"
+      "additionalMetadataFile": "S3FilesFileSystemIntegTestDefaultTestDeployAssert75F375F8.metadata.json",
+      "displayName": "S3FilesFileSystemIntegTest/DefaultTest/DeployAssert"
     },
     "Tree": {
       "type": "cdk:tree",
