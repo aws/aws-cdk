@@ -1,0 +1,62 @@
+{
+  "/integ-connect-flow-builder/Instance": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Instance"
+    }
+  ],
+  "/integ-connect-flow-builder/Flow": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Flow"
+    }
+  ],
+  "/integ-connect-flow-builder/CyclicFlow": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CyclicFlow"
+    }
+  ],
+  "/integ-connect-flow-builder/Module": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Module"
+    }
+  ],
+  "/integ-connect-flow-builder/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-connect-flow-builder/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integ-connect-flow-builder/Exports/Output{\"Fn::GetAtt\":[\"Instance\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttInstanceArn528840A0"
+    }
+  ],
+  "/integ-connect-flow-builder/Exports/Output{\"Fn::GetAtt\":[\"Flow\",\"ContactFlowArn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F"
+    }
+  ],
+  "/integ-connect-flow-builder/Exports/Output{\"Fn::GetAtt\":[\"CyclicFlow\",\"ContactFlowArn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttCyclicFlowContactFlowArn84A6DC3E"
+    }
+  ],
+  "/integ-connect-flow-builder/Exports/Output{\"Fn::GetAtt\":[\"Module\",\"ContactFlowModuleArn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttModuleContactFlowModuleArn41BD632F"
+    }
+  ]
+}

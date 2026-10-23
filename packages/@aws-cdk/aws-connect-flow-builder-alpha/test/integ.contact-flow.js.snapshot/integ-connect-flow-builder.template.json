@@ -1,0 +1,146 @@
+{
+ "Resources": {
+  "Instance": {
+   "Type": "AWS::Connect::Instance",
+   "Properties": {
+    "Attributes": {
+     "InboundCalls": true,
+     "OutboundCalls": false
+    },
+    "IdentityManagementType": "CONNECT_MANAGED",
+    "InstanceAlias": {
+     "Fn::Join": [
+      "",
+      [
+       "cdk-integ-flow-builder-",
+       {
+        "Ref": "AWS::AccountId"
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "Flow": {
+   "Type": "AWS::Connect::ContactFlow",
+   "Properties": {
+    "Content": "{\"Version\":\"2019-10-30\",\"StartAction\":\"integconnectflowbuilderGreetingD10FEC40\",\"Actions\":[{\"Identifier\":\"integconnectflowbuilderGreetingD10FEC40\",\"Type\":\"MessageParticipant\",\"Transitions\":{\"NextAction\":\"integconnectflowbuilderEnd0F073E2A\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"Text\":\"Thanks for calling.\"}},{\"Identifier\":\"integconnectflowbuilderEnd0F073E2A\",\"Type\":\"DisconnectParticipant\",\"Transitions\":{},\"Parameters\":{}}]}",
+    "InstanceArn": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    },
+    "Name": "straight-line",
+    "Type": "CONTACT_FLOW"
+   }
+  },
+  "CyclicFlow": {
+   "Type": "AWS::Connect::ContactFlow",
+   "Properties": {
+    "Content": "{\"Version\":\"2019-10-30\",\"StartAction\":\"Menu\",\"Actions\":[{\"Identifier\":\"Menu\",\"Type\":\"GetParticipantInput\",\"Transitions\":{\"NextAction\":\"Retry\",\"Conditions\":[{\"NextAction\":\"integconnectflowbuilderSales6C307C2B\",\"Condition\":{\"Operator\":\"Equals\",\"Operands\":[\"1\"]}}],\"Errors\":[{\"NextAction\":\"Retry\",\"ErrorType\":\"NoMatchingError\"},{\"NextAction\":\"Retry\",\"ErrorType\":\"NoMatchingCondition\"},{\"NextAction\":\"Retry\",\"ErrorType\":\"InputTimeLimitExceeded\"}]},\"Parameters\":{\"Text\":\"Press 1 for sales.\",\"InputTimeLimitSeconds\":\"5\",\"StoreInput\":\"False\"}},{\"Identifier\":\"Retry\",\"Type\":\"MessageParticipant\",\"Transitions\":{\"NextAction\":\"Menu\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"Text\":\"Sorry, I did not get that.\"}},{\"Identifier\":\"integconnectflowbuilderSales6C307C2B\",\"Type\":\"MessageParticipant\",\"Transitions\":{\"NextAction\":\"integconnectflowbuilderCycleEndA36A1315\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"Text\":\"Connecting you to sales.\"}},{\"Identifier\":\"integconnectflowbuilderCycleEndA36A1315\",\"Type\":\"DisconnectParticipant\",\"Transitions\":{},\"Parameters\":{}}]}",
+    "InstanceArn": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    },
+    "Name": "menu-loop",
+    "Type": "CONTACT_FLOW"
+   }
+  },
+  "Module": {
+   "Type": "AWS::Connect::ContactFlowModule",
+   "Properties": {
+    "Content": "{\"Version\":\"2019-10-30\",\"StartAction\":\"integconnectflowbuilderModuleMessage1E387CB4\",\"Actions\":[{\"Identifier\":\"integconnectflowbuilderModuleMessage1E387CB4\",\"Type\":\"MessageParticipant\",\"Transitions\":{\"NextAction\":\"integconnectflowbuilderModuleEnd1F95A825\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"Text\":\"In the module.\"}},{\"Identifier\":\"integconnectflowbuilderModuleEnd1F95A825\",\"Type\":\"DisconnectParticipant\",\"Transitions\":{},\"Parameters\":{}}],\"Settings\":{\"InputParameters\":[],\"OutputParameters\":[],\"Transitions\":[{\"DisplayName\":\"Success\",\"ReferenceName\":\"Success\",\"Description\":\"\"},{\"DisplayName\":\"Error\",\"ReferenceName\":\"Error\",\"Description\":\"\"}]}}",
+    "InstanceArn": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    },
+    "Name": "module"
+   }
+  }
+ },
+ "Outputs": {
+  "ExportsOutputFnGetAttInstanceArn528840A0": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Instance",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+   }
+  },
+  "ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Flow",
+     "ContactFlowArn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-connect-flow-builder:ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F"
+   }
+  },
+  "ExportsOutputFnGetAttCyclicFlowContactFlowArn84A6DC3E": {
+   "Value": {
+    "Fn::GetAtt": [
+     "CyclicFlow",
+     "ContactFlowArn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-connect-flow-builder:ExportsOutputFnGetAttCyclicFlowContactFlowArn84A6DC3E"
+   }
+  },
+  "ExportsOutputFnGetAttModuleContactFlowModuleArn41BD632F": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Module",
+     "ContactFlowModuleArn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-connect-flow-builder:ExportsOutputFnGetAttModuleContactFlowModuleArn41BD632F"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

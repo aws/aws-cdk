@@ -1,0 +1,14 @@
+{
+  "version": "54.0.0",
+  "testCases": {
+    "connect-flow-builder/DefaultTest": {
+      "stacks": [
+        "integ-connect-flow-builder"
+      ],
+      "assertionStack": "connect-flow-builder/DefaultTest/DeployAssert",
+      "assertionStackName": "connectflowbuilderDefaultTestDeployAssert145A31B0"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1131.0"
+}
