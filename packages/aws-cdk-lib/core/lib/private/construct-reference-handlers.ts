@@ -378,7 +378,7 @@ function createNestedStackOutput(producer: Stack, reference: Reference): Referen
  *
  * If it's a list, join it using the appropriate delimiter.
  */
-function produceExportableString(x: Reference): string {
+export function produceExportableString(x: Reference): string {
   return x.typeHint === ResolutionTypeHint.STRING_LIST
     ? Fn.join(STRING_LIST_REFERENCE_DELIMITER, Token.asList(x))
     : Token.asString(x);
@@ -394,6 +394,24 @@ function createNestedStackParameter(nested: NestedStack, value: string, referenc
   if (!param) {
     param = new CfnParameter(nested, paramId, { type: 'String' });
     nested.setParameter(param.logicalId, value);
+  }
+
+  return {
+    type: 'element-ref',
+    value: param.value as CfnReference,
+  };
+}
+
+/**
+ * Adds a CloudFormation parameter to a stack whose template is deployed by a resource of another
+ * stack and passes the value through that resource.
+ */
+export function createDeployedTemplateParameter(stack: Stack, value: string, reference: Reference): ReferenceExpression {
+  const paramId = generateUniqueId(stack, reference, 'reference-to-');
+  let param = stack.node.tryFindChild(paramId) as CfnParameter;
+  if (!param) {
+    param = new CfnParameter(stack, paramId, { type: 'String' });
+    stack._setTemplateParameter(param.logicalId, value);
   }
 
   return {
@@ -543,7 +561,7 @@ function stackEnv(stack: Stack) {
 /**
  * Return a human readable version of this reference
  */
-function renderReference(ref: Reference) {
+export function renderReference(ref: Reference) {
   return `{${ref.target.node.path}[${ref.displayName}]}`;
 }
 
