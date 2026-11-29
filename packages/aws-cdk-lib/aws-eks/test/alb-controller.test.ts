@@ -372,7 +372,7 @@ describe('default image repository with the albControllerRegionalImageRepository
     const stack = createStack(region, true);
 
     Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp(
-      `No Amazon EKS add-on image registry is known for ${region}.*\\[ack: @aws-cdk/aws-eks:albControllerRepositoryLegacyFallback\\]`));
+      'No Amazon EKS add-on image registry is known for the region of the stack.*\\[ack: @aws-cdk/aws-eks:albControllerRepositoryLegacyFallback\\]'));
   });
 
   test('warns that the repository is looked up at deployment time when the stack region is a token', () => {
@@ -392,8 +392,15 @@ describe('default image repository with the albControllerRegionalImageRepository
     Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('albControllerRepository'));
   });
 
-  test('fails when the stack region is a token and the target partitions have no known registry', () => {
-    expect(() => createStack(undefined, true, undefined, { [cxapi.TARGET_PARTITIONS]: ['aws-iso'] }))
-      .toThrow(/don't have any information for eksAddonRepositoryAccount/);
+  test('uses the us-west-2 repository and warns when the stack region is a token and the target partitions have no known registry', () => {
+    const stack = createStack(undefined, true, undefined, { [cxapi.TARGET_PARTITIONS]: ['aws-iso'] });
+
+    const template = Template.fromStack(stack);
+    expectValues(template, `","image":{"repository":"${LEGACY_REPOSITORY}","tag":"v2.8.2"}}`);
+    expect(template.findMappings('EksAddonRepositoryAccountMap')).toEqual({});
+    const annotations = Annotations.fromStack(stack);
+    annotations.hasWarning('*', Match.stringLikeRegexp(
+      'No Amazon EKS add-on image registry is known for the region of the stack.*\\[ack: @aws-cdk/aws-eks:albControllerRepositoryLegacyFallback\\]'));
+    annotations.hasNoWarning('*', Match.stringLikeRegexp('albControllerRepositoryDeployTimeLookup'));
   });
 });

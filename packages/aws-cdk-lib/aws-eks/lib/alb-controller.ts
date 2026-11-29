@@ -13,7 +13,7 @@ import type { RemovalPolicy } from '../../core';
 import { Annotations, Aws, Duration, FeatureFlags, Names, Stack, Token, ValidationError } from '../../core';
 import { lit } from '../../core/lib/private/literal-string';
 import * as cxapi from '../../cx-api';
-import { FactName, RegionInfo } from '../../region-info';
+import { FactName } from '../../region-info';
 
 /**
  * The name of the controller image in the Amazon EKS add-on image registries.
@@ -25,6 +25,11 @@ const IMAGE_NAME = 'amazon/aws-load-balancer-controller';
  * `@aws-cdk/aws-eks:albControllerRegionalImageRepository` feature flag is disabled.
  */
 const LEGACY_REPOSITORY = `602401143452.dkr.ecr.us-west-2.amazonaws.com/${IMAGE_NAME}`;
+
+/**
+ * Returned by the region lookup when no Amazon EKS add-on image registry is known for the region.
+ */
+const NO_REGISTRY = '';
 
 /**
  * Controller version.
@@ -581,18 +586,18 @@ export class AlbController extends Construct {
     }
 
     const stack = Stack.of(this);
+    const account = stack.regionalFact(FactName.EKS_ADDON_ECR_ACCOUNT, NO_REGISTRY);
+    if (account === NO_REGISTRY) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-eks:albControllerRepositoryLegacyFallback',
+        'No Amazon EKS add-on image registry is known for the region of the stack, so the AWS Load Balancer Controller image is pulled from '
+        + 'us-west-2. Set the repository property to use another repository');
+      return LEGACY_REPOSITORY;
+    }
     if (Token.isUnresolved(stack.region)) {
       Annotations.of(this).addWarningV2('@aws-cdk/aws-eks:albControllerRepositoryDeployTimeLookup',
         'The AWS Load Balancer Controller image repository is looked up at deployment time, and the deployment fails in a region '
         + 'that has no Amazon EKS add-on image registry known to the CDK. Set the region of the stack or the repository property to avoid this');
-    } else if (RegionInfo.get(stack.region).eksAddonRepositoryAccount === undefined) {
-      Annotations.of(this).addWarningV2('@aws-cdk/aws-eks:albControllerRepositoryLegacyFallback',
-        `No Amazon EKS add-on image registry is known for ${stack.region}, so the AWS Load Balancer Controller image is pulled from `
-        + 'us-west-2. Set the repository property to use another repository');
-      return LEGACY_REPOSITORY;
     }
-
-    const account = stack.regionalFact(FactName.EKS_ADDON_ECR_ACCOUNT);
     return `${account}.dkr.ecr.${stack.region}.${stack.urlSuffix}/${IMAGE_NAME}`;
   }
 
