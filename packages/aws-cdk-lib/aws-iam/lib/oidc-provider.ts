@@ -162,10 +162,10 @@ export class OpenIdConnectProvider extends Resource implements IOpenIdConnectPro
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
-    const rejectUnauthorized = FeatureFlags.of(this).isEnabled(IAM_OIDC_REJECT_UNAUTHORIZED_CONNECTIONS) ?? true;
+    const rejectUnauthorized = FeatureFlags.of(this).isEnabled(IAM_OIDC_REJECT_UNAUTHORIZED_CONNECTIONS) === true;
     if (!rejectUnauthorized && (props.thumbprints ?? []).length === 0) {
       Annotations.of(this).addWarningV2('@aws-cdk/aws-iam:oidcProviderSkipsCertificateVerification',
-        `The ${IAM_OIDC_REJECT_UNAUTHORIZED_CONNECTIONS} feature flag is set to false, so the issuer certificate is not verified when the thumbprint is downloaded. Pass "thumbprints" or remove the flag to verify it.`);
+        `The ${IAM_OIDC_REJECT_UNAUTHORIZED_CONNECTIONS} feature flag is set to false, so the issuer certificate is not verified when the thumbprint is downloaded. Remove the flag or set it to true to verify it, or pass "thumbprints" to iam.OpenIdConnectProvider.`);
     }
 
     const provider = this.getOrCreateProvider();
