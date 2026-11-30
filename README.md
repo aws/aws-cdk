@@ -30,7 +30,7 @@ Third-party Language Deprecation: language version is only supported until its E
 
 \
 Jump To:
-[Developer Guide](https://docs.aws.amazon.com/cdk/latest/guide) |
+[Developer Guide](https://docs.aws.amazon.com/cdk/v2/guide/home.html) |
 [API Reference](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-construct-library.html) |
 [Getting Started](#getting-started) |
 [Getting Help](#getting-help) |
@@ -48,27 +48,34 @@ They then use the [AWS CDK CLI] to interact with their CDK app. The CLI allows d
 synthesize artifacts such as AWS CloudFormation Templates, deploy stacks to development AWS accounts and "diff"
 against a deployed stack to understand the impact of a code change.
 
+This repository contains the AWS Construct Library (`aws-cdk-lib`), the experimental `-alpha`
+modules and related packages. The AWS CDK CLI is developed and released separately, in the
+[aws/aws-cdk-cli](https://github.com/aws/aws-cdk-cli) repository.
+
 The [AWS Construct Library] includes a module for each
 AWS service with constructs that offer rich APIs that encapsulate the details of
 how to use AWS. The AWS Construct Library aims to reduce the complexity and
 glue-logic required when integrating various AWS services to achieve your goals
 on AWS.
 
-Modules in the AWS Construct Library are designated Experimental while we build
-them; experimental modules may have breaking API changes in any release.  After
-a module is designated Stable, it adheres to [semantic versioning](https://semver.org/),
-and only major releases can have breaking changes. Each module's stability designation
-is available on its Overview page in the [AWS CDK API Reference](https://docs.aws.amazon.com/cdk/api/latest/docs/aws-construct-library.html).
-For more information, see [AWS CDK versioning and stability](https://docs.aws.amazon.com/cdk/v2/guide/versioning.html)
+This is version 2 of the AWS CDK. Version 1 reached end of support on June 1, 2023; to move an
+app to version 2, see
+[Migrating from AWS CDK v1 to AWS CDK v2](https://docs.aws.amazon.com/cdk/v2/guide/migrating-v2.html).
+
+APIs in the main AWS Construct Library package, `aws-cdk-lib`, are stable. New higher-level
+constructs for a service are developed in a separate package with an `-alpha` suffix, where
+their APIs can still change, and are added to `aws-cdk-lib` once they are stable. For the
+details, see
+[AWS CDK versioning and stability](https://docs.aws.amazon.com/cdk/v2/guide/versioning.html)
 in the CDK Developer Guide.
 
-[CDK framework]: https://docs.aws.amazon.com/cdk/latest/guide/home.html
-[constructs]: https://docs.aws.amazon.com/cdk/latest/guide/constructs.html
-[stacks]: https://docs.aws.amazon.com/cdk/latest/guide/stacks.html
-[apps]: https://docs.aws.amazon.com/cdk/latest/guide/apps.html
-[Developer Guide]: https://docs.aws.amazon.com/cdk/latest/guide
+[CDK framework]: https://docs.aws.amazon.com/cdk/v2/guide/home.html
+[constructs]: https://docs.aws.amazon.com/cdk/v2/guide/constructs.html
+[stacks]: https://docs.aws.amazon.com/cdk/v2/guide/stacks.html
+[apps]: https://docs.aws.amazon.com/cdk/v2/guide/apps.html
+[Developer Guide]: https://docs.aws.amazon.com/cdk/v2/guide/home.html
 [AWS CDK CLI]: https://docs.aws.amazon.com/cdk/v2/guide/cli.html
-[AWS Construct Library]: https://docs.aws.amazon.com/cdk/api/latest/docs/aws-construct-library.html
+[AWS Construct Library]: https://docs.aws.amazon.com/cdk/api/v2/docs/aws-construct-library.html
 
 ## Getting Started
 
@@ -137,7 +144,7 @@ If you have a support plan with AWS Support, you can also create a new [support 
 
 You may also find help on these community resources:
 
-* Look through the [API Reference](https://docs.aws.amazon.com/cdk/api/latest/docs/aws-construct-library.html) or [Developer Guide](https://docs.aws.amazon.com/cdk/latest/guide)
+* Look through the [API Reference](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-construct-library.html) or [Developer Guide](https://docs.aws.amazon.com/cdk/v2/guide/home.html)
 * The #aws-cdk Slack channel in [cdk.dev](https://cdk.dev), a community-run workspace
 * Ask a question on [Stack Overflow](https://stackoverflow.com/questions/tagged/aws-cdk)
   and tag it with `aws-cdk`
@@ -175,8 +182,8 @@ this capability, please see the [developer guide](https://docs.aws.amazon.com/cd
     * [S1E1](https://www.twitch.tv/videos/917691798): Triggers (part 1); **Participants:** @NetaNir, @eladb, @richardhboyd
     * [S1E2](https://www.twitch.tv/videos/925801382): Triggers (part 2); **Participants:** @NetaNir, @eladb, @iliapolo
     * [S1E3](https://www.twitch.tv/videos/944565768): Triggers (part 3); **Participants:** @NetaNir, @eladb, @iliapolo, @RomainMuller
-  * [S1E4](https://www.twitch.tv/aws/video/960287598): [Tokens](https://docs.aws.amazon.com/cdk/latest/guide/tokens.html) Deep Dive; **Participants:** @NetaNir,@rix0rrr, @iliapolo, @RomainMuller
-  * [S1E5](https://www.twitch.tv/videos/981481112): [Assets](https://docs.aws.amazon.com/cdk/latest/guide/assets.html) Deep Dive; **Participants:** @NetaNir, @eladb, @jogold
+  * [S1E4](https://www.twitch.tv/aws/video/960287598): [Tokens](https://docs.aws.amazon.com/cdk/v2/guide/tokens.html) Deep Dive; **Participants:** @NetaNir,@rix0rrr, @iliapolo, @RomainMuller
+  * [S1E5](https://www.twitch.tv/videos/981481112): [Assets](https://docs.aws.amazon.com/cdk/v2/guide/assets.html) Deep Dive; **Participants:** @NetaNir, @eladb, @jogold
   * [S1E6](https://www.twitch.tv/aws/video/1005334364): [Best Practices](https://aws.amazon.com/blogs/devops/best-practices-for-developing-cloud-applications-with-aws-cdk/); **Participants:** @skinny85, @eladb, @rix0rrr, @alexpulver
   * [S1E7](https://www.twitch.tv/videos/1019059654): Tips and Tricks From The CDK Team; **Participants:** All the CDK team!
 * [Examples](https://github.com/aws-samples/aws-cdk-examples)
