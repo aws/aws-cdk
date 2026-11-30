@@ -1023,6 +1023,8 @@ export class StackSet extends Stack implements IStackSet {
   public readonly templateFile: string;
 
   private readonly stackInstances: IArrayBox<CfnStackSet.StackInstancesProperty> = Box.fromArray();
+  /** The opt-in regions that the admin role trusts the regional CloudFormation service principal of */
+  private readonly trustedOptInRegions = new Set<string>();
   private readonly templateParameters: IMapBox<string, string> = Box.fromMap<string, string>();
   private readonly _templateUrl: IBox<string | undefined> = Box.fromValue<string | undefined>(undefined);
   private readonly hostStack: Stack;
@@ -1219,17 +1221,18 @@ export class StackSet extends Stack implements IStackSet {
     }
 
     if (this.adminRole && iam.Role.isRole(this.adminRole)) {
-      const disabledPrincipals: iam.IPrincipal[] = [];
-      targetConfig.regions.forEach(region => {
-        if (!Token.isUnresolved(region) && RegionInfo.get(region).isOptInRegion) {
-          disabledPrincipals.push(new iam.ServicePrincipal(`cloudformation.${region}.amazonaws.com`));
+      for (const region of targetConfig.regions) {
+        if (Token.isUnresolved(region) || !RegionInfo.get(region).isOptInRegion || this.trustedOptInRegions.has(region)) {
+          continue;
         }
-      });
-      if (disabledPrincipals.length > 0) {
+        this.trustedOptInRegions.add(region);
+        // A statement with a Sid is never merged with another (`@aws-cdk/aws-iam:minimizePolicies`), so this
+        // works with any trust policy of the admin role. IAM Sids are alphanumeric and unique per policy.
         this.adminRole.assumeRolePolicy?.addStatements(new iam.PolicyStatement({
+          sid: `TrustCloudFormation${region.replace(/-/g, '')}`,
           effect: iam.Effect.ALLOW,
           actions: ['sts:AssumeRole'],
-          principals: disabledPrincipals,
+          principals: [new iam.ServicePrincipal(`cloudformation.${region}.amazonaws.com`)],
           conditions: this.adminRoleTrustConditions(),
         }));
       }

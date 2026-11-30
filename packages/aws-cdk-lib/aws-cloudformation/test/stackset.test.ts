@@ -1087,6 +1087,139 @@ describe('StackSet self managed admin role', () => {
     });
   });
 
+  describe('trust for opt-in regions with any trust policy of the admin role', () => {
+    const condition = {
+      StringEquals: { 'aws:SourceAccount': '111111111111' },
+      ArnLike: { 'aws:SourceArn': 'arn:aws:cloudformation:*:111111111111:stackset/*' },
+    };
+    const optInTrust = (region: string) => ({
+      Sid: `TrustCloudFormation${region.replace(/-/g, '')}`,
+      Effect: 'Allow',
+      Principal: { Service: `cloudformation.${region}.amazonaws.com` },
+      Action: 'sts:AssumeRole',
+      Condition: condition,
+    });
+    function setup(minimize: boolean) {
+      const app = new App({ context: { [cxapi.ENABLE_PARTITION_LITERALS]: true, [cxapi.IAM_MINIMIZE_POLICIES]: minimize } });
+      return new Stack(app, 'TestStack', { env: { account: '111111111111', region: 'us-east-1' } });
+    }
+    function stackSetTo(stack: Stack, regions: string[], adminRole?: iam.IRole, id = 'StackSet') {
+      new StackSet(stack, id, {
+        targets: [StackSetTarget.fromAccounts({ regions, accounts: ['111111111111'] })],
+        deploymentType: DeploymentType.selfManaged({ adminRole }),
+      });
+    }
+
+    describe.each([false, true])('with minimized policies %s', (minimize) => {
+      test('the admin role that the StackSet creates', () => {
+        const stack = setup(minimize);
+        stackSetTo(stack, ['us-east-1', 'eu-central-2']);
+
+        Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
+          AssumeRolePolicyDocument: {
+            Statement: [
+              { Effect: 'Allow', Principal: { Service: 'cloudformation.amazonaws.com' }, Action: 'sts:AssumeRole', Condition: condition },
+              optInTrust('eu-central-2'),
+            ],
+          },
+        });
+      });
+
+      test('a supplied admin role whose trusted principal has the conditions', () => {
+        const stack = setup(minimize);
+        const adminRole = new iam.Role(stack, 'CustomAdminRole', {
+          assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com', { conditions: condition }),
+        });
+        stackSetTo(stack, ['us-east-1', 'eu-central-2'], adminRole);
+
+        Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
+          AssumeRolePolicyDocument: {
+            Statement: [
+              { Effect: 'Allow', Principal: { Service: 'cloudformation.amazonaws.com' }, Action: 'sts:AssumeRole', Condition: condition },
+              optInTrust('eu-central-2'),
+            ],
+          },
+        });
+      });
+
+      test('a supplied admin role whose trust statement has the conditions', () => {
+        const stack = setup(minimize);
+        const adminRole = new iam.Role(stack, 'CustomAdminRole', { assumedBy: new iam.AccountRootPrincipal() });
+        adminRole.assumeRolePolicy!.addStatements(new iam.PolicyStatement({
+          actions: ['sts:AssumeRole'],
+          principals: [new iam.ServicePrincipal('cloudformation.amazonaws.com')],
+          conditions: condition,
+        }));
+        stackSetTo(stack, ['us-east-1', 'eu-central-2'], adminRole);
+
+        Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
+          AssumeRolePolicyDocument: {
+            Statement: [
+              { Effect: 'Allow', Principal: { AWS: 'arn:aws:iam::111111111111:root' }, Action: 'sts:AssumeRole', Condition: Match.absent() },
+              { Effect: 'Allow', Principal: { Service: 'cloudformation.amazonaws.com' }, Action: 'sts:AssumeRole', Condition: condition },
+              optInTrust('eu-central-2'),
+            ],
+          },
+        });
+      });
+
+      test('a supplied admin role whose trust has no conditions', () => {
+        const stack = setup(minimize);
+        const adminRole = new iam.Role(stack, 'CustomAdminRole', { assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com') });
+        stackSetTo(stack, ['us-east-1', 'eu-central-2'], adminRole);
+
+        Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
+          AssumeRolePolicyDocument: {
+            Statement: [
+              { Effect: 'Allow', Principal: { Service: 'cloudformation.amazonaws.com' }, Action: 'sts:AssumeRole', Condition: Match.absent() },
+              optInTrust('eu-central-2'),
+            ],
+          },
+        });
+      });
+    });
+
+    test('each opt-in region of several targets is trusted once, with its own Sid', () => {
+      const stack = setup(true);
+      const stackSet = new StackSet(stack, 'StackSet', {
+        targets: [
+          StackSetTarget.fromAccounts({ regions: ['af-south-1', 'eu-central-2'], accounts: ['111111111111'] }),
+          StackSetTarget.fromAccounts({ regions: ['eu-central-2', 'ap-east-1'], accounts: ['222222222222'] }),
+        ],
+      });
+      stackSet.addTarget(StackSetTarget.fromAccounts({ regions: ['af-south-1'], accounts: ['333333333333'] }));
+
+      Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
+        AssumeRolePolicyDocument: {
+          Statement: [
+            { Effect: 'Allow', Principal: { Service: 'cloudformation.amazonaws.com' }, Action: 'sts:AssumeRole', Condition: condition },
+            optInTrust('af-south-1'),
+            optInTrust('eu-central-2'),
+            optInTrust('ap-east-1'),
+          ],
+        },
+      });
+    });
+
+    test('two StackSets that share a supplied admin role trust each opt-in region once', () => {
+      const stack = setup(true);
+      const adminRole = new iam.Role(stack, 'CustomAdminRole', {
+        assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com', { conditions: condition }),
+      });
+      stackSetTo(stack, ['eu-central-2'], adminRole, 'First');
+      stackSetTo(stack, ['eu-central-2'], adminRole, 'Second');
+
+      Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
+        AssumeRolePolicyDocument: {
+          Statement: [
+            { Effect: 'Allow', Principal: { Service: 'cloudformation.amazonaws.com' }, Action: 'sts:AssumeRole', Condition: condition },
+            optInTrust('eu-central-2'),
+          ],
+        },
+      });
+    });
+  });
+
   test('each target in the targets prop gets trust for its opt-in regions', () => {
     const app = new App({ context: { [cxapi.ENABLE_PARTITION_LITERALS]: true } });
     const stack = new Stack(app, 'TestStack', { env: { account: '111111111111', region: 'us-east-1' } });
@@ -1101,6 +1234,7 @@ describe('StackSet self managed admin role', () => {
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
       AssumeRolePolicyDocument: {
         Statement: Match.arrayWith([{
+          Sid: 'TrustCloudFormationapeast1',
           Effect: 'Allow',
           Principal: { Service: 'cloudformation.ap-east-1.amazonaws.com' },
           Action: 'sts:AssumeRole',
