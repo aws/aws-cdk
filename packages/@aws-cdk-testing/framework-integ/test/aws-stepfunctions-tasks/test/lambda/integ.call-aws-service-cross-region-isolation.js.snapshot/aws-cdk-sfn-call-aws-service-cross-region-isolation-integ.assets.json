@@ -1,0 +1,34 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "c5c1f8c7c7a25df5d8292f47e0f9a93b1cd4115162e56d0710430b2bda983e24": {
+      "displayName": "GetCallerIdentity/Handler/Code",
+      "source": {
+        "path": "asset.c5c1f8c7c7a25df5d8292f47e0f9a93b1cd4115162e56d0710430b2bda983e24",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-15077f00": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "c5c1f8c7c7a25df5d8292f47e0f9a93b1cd4115162e56d0710430b2bda983e24.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "cbe3e10f06e7c65bdd188669613acc6bdb5aeb0e8180b93a4f228a522874d6e2": {
+      "displayName": "aws-cdk-sfn-call-aws-service-cross-region-isolation-integ Template",
+      "source": {
+        "path": "aws-cdk-sfn-call-aws-service-cross-region-isolation-integ.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-418f2a70": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "cbe3e10f06e7c65bdd188669613acc6bdb5aeb0e8180b93a4f228a522874d6e2.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
