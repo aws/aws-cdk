@@ -1685,6 +1685,46 @@ describe('StackSet description and tags', () => {
     });
   });
 
+  test('the tags prop sets the tags of the StackSet resource, not of the resources in its template', () => {
+    const app = new App();
+    const stack = new Stack(app);
+    const stackSet = new StackSet(stack, 'StackSet', { tags: { team: 'security' } });
+    new s3.Bucket(stackSet, 'Bucket');
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
+      Tags: [{ Key: 'team', Value: 'security' }],
+    });
+    Template.fromStack(stackSet).hasResourceProperties('AWS::S3::Bucket', {
+      Tags: Match.absent(),
+    });
+  });
+
+  test('with explicit stack tags, Tags.of() tags the resources in the StackSet and the tags prop tags the StackSet', () => {
+    const app = new App({ context: { [cxapi.EXPLICIT_STACK_TAGS]: true } });
+    const stack = new Stack(app);
+    const stackSet = new StackSet(stack, 'StackSet', { tags: { owner: 'platform' } });
+    new s3.Bucket(stackSet, 'Bucket');
+    Tags.of(stackSet).add('team', 'security');
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
+      Tags: [{ Key: 'owner', Value: 'platform' }],
+    });
+    Template.fromStack(stackSet).hasResourceProperties('AWS::S3::Bucket', {
+      Tags: [{ Key: 'team', Value: 'security' }],
+    });
+  });
+
+  test('with explicit stack tags, Tags.of() on the stack that contains the StackSet tags the StackSet and takes precedence over the tags prop', () => {
+    const app = new App({ context: { [cxapi.EXPLICIT_STACK_TAGS]: true } });
+    const stack = new Stack(app);
+    new StackSet(stack, 'StackSet', { tags: { team: 'platform', owner: 'platform' } });
+    Tags.of(stack).add('team', 'security');
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
+      Tags: [{ Key: 'owner', Value: 'platform' }, { Key: 'team', Value: 'security' }],
+    });
+  });
+
   test('applyRemovalPolicy applies to the StackSet resource', () => {
     const app = new App();
     const stack = new Stack(app);

@@ -58,8 +58,11 @@ A `StackSet` has a couple of special requirements and behaviors compared to a `S
   accounts and regions
 - The `description` is the description of the StackSet resource. Set the description of its template
   with `stackSet.templateOptions.description`
-- Tags of the StackSet (`Tags.of(stackSet).add(...)`) are applied to the StackSet resource, which
-  CloudFormation propagates to every stack instance
+- The `tags` of the StackSet are applied to the StackSet resource, which CloudFormation propagates to
+  every stack instance and its resources. With the `@aws-cdk/core:explicitStackTags` feature flag,
+  `Tags.of(stackSet).add(...)` tags the resources defined in the StackSet, but not the StackSet itself.
+  `Tags.of()` on the stack that contains the StackSet, or on the app, still tags the StackSet resource,
+  and takes precedence over `tags` when the keys are the same
 - Each `StackSet` has its own template. To deploy the same template with different StackSet settings,
   instantiate the `StackSet` class twice
 

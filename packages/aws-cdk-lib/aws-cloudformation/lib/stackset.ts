@@ -691,6 +691,21 @@ export interface StackSetProps {
    * @default - no specific capabilities
    */
   readonly capabilities?: CfnCapabilities[];
+
+  /**
+   * Tags of the StackSet resource
+   *
+   * CloudFormation propagates the tags of a StackSet to its stack instances, and applies them to
+   * the resources of the stack instances that support tagging. They don't appear in the template.
+   *
+   * With the `@aws-cdk/core:explicitStackTags` feature flag, `Tags.of(stackSet)` only tags the
+   * resources inside the StackSet, so use this property to tag the StackSet itself. `Tags.of()` on
+   * the parent stack or the app also tags the StackSet, and takes precedence over this property when
+   * the keys are the same.
+   *
+   * @default - no tags
+   */
+  readonly tags?: { [key: string]: string };
 }
 
 /**
@@ -1031,6 +1046,8 @@ export class StackSet extends Stack implements IStackSet {
       // The template is deployed to the accounts and regions targeted by the StackSet
       env: { account: Aws.ACCOUNT_ID, region: Aws.REGION },
       synthesizer,
+      // The tags of the stack are set on the StackSet resource
+      tags: props.tags,
       // With an external template, the StackSet's own template is never deployed, so it must
       // not get the AWS::CDK::Metadata resource that version reporting adds to every stack
       analyticsReporting: props.template ? false : undefined,
