@@ -132,7 +132,7 @@ const notLimiting: Array<[string, unknown]> = [
   }).map(([title, value]): [string, unknown] => [`StringEquals aws:SourceVpce = ${title}`, { StringEquals: { 'aws:SourceVpce': value } }]),
   ['StringEquals aws:SourceVpce = Fn::If with a "*" branch', { StringEquals: { 'aws:SourceVpce': { 'Fn::If': ['IsProd', 'vpce-1a2b3c4d', '*'] } } }],
   ['StringEquals aws:SourceVpce = Fn::If with an AWS::NoValue branch', { StringEquals: { 'aws:SourceVpce': { 'Fn::If': ['IsProd', 'vpce-1a2b3c4d', { Ref: 'AWS::NoValue' }] } } }],
-  ['StringEquals aws:SourceVpce = Fn::If with four arguments', { StringEquals: { 'aws:SourceVpce': { 'Fn::If': ['IsProd', 'vpce-1a2b3c4d', 'vpce-5e6f7a8b', '*'] } } }],
+  ['StringEquals aws:SourceVpce = Fn::If with four arguments', { StringEquals: { 'aws:SourceVpce': { 'Fn::If': ['IsProd', 'vpce-1a2b3c4d', 'vpce-5e6f7a8b', 'vpce-5e6f7a8b'] } } }],
   ['StringLike aws:SourceVpce = Fn::FindInMap over a map with a "*" entry', { StringLike: { 'aws:SourceVpce': findInOpenEndpoints } }],
   ['StringEquals aws:SourceVpce = Fn::FindInMap over a map with a number entry', {
     StringEquals: { 'aws:SourceVpce': { 'Fn::FindInMap': ['NumberEndpoints', { Ref: 'AWS::Region' }, 'Endpoint'] } },
@@ -184,6 +184,7 @@ const notLimiting: Array<[string, unknown]> = [
   ['StringEquals aws:userid = Fn::Sub with an escaped policy variable', { StringEquals: { 'aws:userid': { 'Fn::Sub': '${!aws:userid}' } } }],
   ['StringEquals aws:SourceVpce = Fn::Sub with an unknown variable', { StringEquals: { 'aws:SourceVpce': { 'Fn::Sub': '${Unknown}' } } }],
   ['StringEquals aws:SourceVpce = Fn::Sub with an attribute of a resource the template does not define', { StringEquals: { 'aws:SourceVpce': { 'Fn::Sub': '${MissingEndpoint.Id}' } } }],
+  ['StringEquals aws:SourceVpce = Fn::Sub with an attribute of "constructor", which the template does not define', { StringEquals: { 'aws:SourceVpce': { 'Fn::Sub': '${constructor.Id}' } } }],
   ['StringEquals aws:SourceVpce = Ref to a parameter without AllowedValues, with a fixed Default', { StringEquals: { 'aws:SourceVpce': { Ref: 'DefaultEndpoint' } } }],
   ['StringEquals aws:SourceVpce = Ref to a parameter without AllowedValues or Default', { StringEquals: { 'aws:SourceVpce': { Ref: 'FreeEndpoint' } } }],
   ['StringEquals aws:SourceVpce = Ref to a parameter whose AllowedValues hold "*"', { StringEquals: { 'aws:SourceVpce': { Ref: 'OpenEndpoint' } } }],
@@ -250,20 +251,36 @@ describe('isLimitedStatement', () => {
     expect(isLimitedStatement({ ...allowAnyone(committedCondition), Principal: { AWS: [] } }, template)).toBe(true);
   });
 
+  test('a Ref to a name that is both a parameter without AllowedValues and a resource is not limited', () => {
+    const both = { Parameters: { Endpoint: { Type: 'String' } }, Resources: { Endpoint: template.Resources.Endpoint } };
+
+    expect(isLimitedStatement(allowAnyone({ StringEquals: { 'aws:SourceVpce': { Ref: 'Endpoint' } } }), both)).toBe(false);
+  });
+
   test.each<[string, unknown, boolean]>([
     ['a Fn::Join that produces as many strings as the bound', { 'Fn::Join': ['', ifParts(partsOverBound - 1)] }, true],
     ['Fn::GetAtt in its "LogicalId.Attribute" form', { 'Fn::GetAtt': 'Endpoint.Id' }, true],
     ['Fn::GetAtt in its string form without an attribute', { 'Fn::GetAtt': 'Endpoint' }, false],
     ['Fn::GetAtt with an empty attribute name', { 'Fn::GetAtt': ['Endpoint', ''] }, false],
     ['Fn::GetAtt with three elements', { 'Fn::GetAtt': ['Endpoint', 'Id', 'Extra'] }, false],
+    ['Fn::GetAtt with an attribute name that is not a string', { 'Fn::GetAtt': ['Endpoint', { Ref: 'AWS::Region' }] }, false],
+    ['Fn::GetAtt with a logical ID that is not a string', { 'Fn::GetAtt': [['Endpoint'], 'Id'] }, false],
+    ['Fn::GetAtt of "constructor", which the template does not define', { 'Fn::GetAtt': ['constructor', 'Id'] }, false],
     ['Fn::FindInMap with literal keys that select no entry and a fixed DefaultValue', { 'Fn::FindInMap': ['Endpoints', 'eu-west-1', 'Endpoint', { DefaultValue: 'vpce-1a2b3c4d' }] }, true],
     ['Fn::FindInMap with a "*" DefaultValue', { 'Fn::FindInMap': ['Endpoints', 'us-east-1', 'Endpoint', { DefaultValue: '*' }] }, false],
     ['Fn::FindInMap over a map the template does not define, with a fixed DefaultValue', { 'Fn::FindInMap': ['Missing', 'us-east-1', 'Endpoint', { DefaultValue: 'vpce-1a2b3c4d' }] }, false],
     ['Fn::FindInMap with options that have no DefaultValue', { 'Fn::FindInMap': ['Endpoints', { Ref: 'AWS::Region' }, 'Endpoint', {}] }, false],
     ['Fn::FindInMap with two arguments', { 'Fn::FindInMap': ['Endpoints', 'us-east-1'] }, false],
+    ['Fn::FindInMap over "constructor", which the template does not define, with a fixed DefaultValue', {
+      'Fn::FindInMap': ['constructor', 'us-east-1', 'Endpoint', { DefaultValue: 'vpce-1a2b3c4d' }],
+    }, false],
     ['Fn::Select over Fn::Split of a deploy-time value', { 'Fn::Select': ['1', { 'Fn::Split': [':', { 'Fn::GetAtt': ['Topic', 'TopicArn'] }] }] }, true],
     ['Fn::Select over a Fn::GetAtt list attribute', { 'Fn::Select': ['0', { 'Fn::GetAtt': ['Endpoint', 'DnsEntries'] }] }, false],
     ['Fn::Select over Fn::Split with an empty delimiter', { 'Fn::Select': ['0', { 'Fn::Split': ['', 'vpce-1a2b3c4d'] }] }, false],
+    ['Fn::Select over a Fn::Split object with a second key', { 'Fn::Select': ['0', { 'Fn::Split': [':', 'vpce-1a2b3c4d:vpce-5e6f7a8b'], Extra: 'x' }] }, false],
+    ['Fn::If whose branches give more strings than the bound', {
+      'Fn::If': ['IsProd', { 'Fn::Select': ['0', Array.from({ length: MAX_CONDITION_VALUES }, (_, i) => `vpce-${i}`)] }, 'vpce-1a2b3c4d'],
+    }, false],
     ['Fn::Select over Fn::Split whose delimiter spans two joined literals and leaves an empty part', {
       'Fn::Select': ['0', { 'Fn::Split': [',,', { 'Fn::Join': ['', ['vpce-1a2b3c4d,', ',']] }] }],
     }, false],
@@ -426,6 +443,7 @@ describe('judgeTemplate work budget', () => {
     expect(judgeTemplate(withStatements([...Array(MAX_JUDGING_WORK).fill(null), limited]))).toEqual(new Map());
   });
 
+  // Builds as many resources as the budget, so a change to MAX_JUDGING_WORK changes this test too
   test('reading the logical IDs takes work, so a template with more resources than the budget gets no verdicts', () => {
     const resources: Record<string, unknown> = {
       ...template.Resources,
