@@ -79,7 +79,7 @@ rules/
 
 ### Conditions on `"*"` principals
 
-S3_NO_WORLD_READABLE, S3_NO_WORLD_WRITABLE, SNS_NO_WORLD_ACCESSIBLE, SNS_NO_WORLD_ACCESSIBLE_INLINE, SQS_NO_WORLD_ACCESSIBLE and SQS_NO_WORLD_ACCESSIBLE_INLINE fail every `Allow` statement with a `"*"` principal. The tool reads each statement's `Condition` in the committed template, before intrinsics are resolved. Both reports show such a rule as passed for a template when every failed check of the rule is on the `Principal` of a statement whose `Condition` limits it to fixed values. Any other failure stays in the reports.
+SNS_NO_WORLD_ACCESSIBLE, SNS_NO_WORLD_ACCESSIBLE_INLINE, SQS_NO_WORLD_ACCESSIBLE and SQS_NO_WORLD_ACCESSIBLE_INLINE fail every `Allow` statement whose `Principal` is `"*"` or has `"*"` in `AWS`. S3_NO_WORLD_READABLE and S3_NO_WORLD_WRITABLE fail such a statement when its `Action` names an S3 action that starts with `Get` or `List`, or with `Put` or `Delete`, respectively, or a wildcard pattern that can expand to one. The tool reads each statement's `Condition` in the committed template, before intrinsics are resolved. Both reports show such a rule as passed for a template when every failed check of the rule is on the `Principal` of a statement whose `Condition` limits it to fixed values. Any other failure stays in the reports.
 
 A statement of an `AWS::S3::BucketPolicy`, `AWS::SNS::TopicPolicy`, `AWS::SNS::TopicInlinePolicy`, `AWS::SQS::QueuePolicy` or `AWS::SQS::QueueInlinePolicy` is limited when it has `Effect: Allow`, a `Principal`, no `NotPrincipal`, and at least one `Condition` entry where all of these hold:
 
@@ -104,7 +104,7 @@ These still fail:
 - A `Ref` to a Systems Manager parameter type, and a `{{resolve:…}}` dynamic reference.
 - A number or boolean value, such as an unquoted account ID.
 - An `Fn::If` with a wildcard in either branch: CloudFormation `Conditions` are not evaluated.
-- An `Allow` statement with `NotPrincipal`, whatever its `Condition`.
+- An `Allow` statement with `NotPrincipal`, whatever its `Condition`; the two S3 rules check it only for the actions above.
 
 The template is read as `JSON.parse` reads it, which keeps the last of duplicate keys. A template that `JSON.parse` rejects, that has a logical ID that is not alphanumeric, or that the preprocessor cannot write a resolved copy of, gets no verdicts. When a test case still fails, its failure text can also quote checks of a limited statement in the same policy.
 
