@@ -31,7 +31,6 @@ Any code that you submit will be released under that license.
     - [Building aws-cdk-lib](#building-aws-cdk-lib)
     - [Pack](#pack)
     - [Dev Container](#dev-container)
-    - [Amazon CodeCatalyst Dev Environments](#amazon-codecatalyst-dev-environments)
   - [Pull Requests](#pull-requests)
     - [Step 1: Find something to work on](#step-1-find-something-to-work-on)
     - [Step 2: Design](#step-2-design)
@@ -268,7 +267,7 @@ We recommend that you use [Visual Studio Code](https://code.visualstudio.com/) t
 We use `ESLint` to keep our code consistent in terms of style and reducing defects. We recommend installing
 the [ESLint extension](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) as well.
 
-Windows, as a development environment, has known performance and compatibility issues. To help in this case, consider using [Amazon CodeCatalyst DevEnv](https://docs.aws.amazon.com/toolkit-for-vscode/latest/userguide/codecatalyst-service.html) instead.
+Windows, as a development environment, has known performance and compatibility issues.
 
 ### Repo Layout
 
@@ -356,26 +355,6 @@ The AWS CDK provides a VS Code Dev Container with all dependencies pre-installed
 Please follow the [setup instructions](https://code.visualstudio.com/docs/remote/containers-tutorial) to configure VS Code.
 
 With VS Code setup, you will be prompted to open the `aws-cdk` repo in a Dev Container, or you can choose "Dev Containers: Reopen in Container" from the VS Code command palette.
-
-### Amazon CodeCatalyst Dev Environments
-
-Dev Environments are cloud-based development environments.
-[Amazon CodeCatalyst](https://aws.amazon.com/codecatalyst/) allows you to checkout your linked GitHub
-repositories in your Dev Environments with your favorite local IDEs such as VSCode or JetBrains.
-
-Build up `aws-cdk-lib` as well as `framework-integ` when you enter your Dev Env:
-
-```shell
-$ yarn install
-$ NODE_OPTIONS=--max-old-space-size=8192 npx lerna run build --scope=aws-cdk-lib --scope=@aws-cdk-testing/framework-integ
-```
-
-You may [configure your Dev Env](https://docs.aws.amazon.com/codecatalyst/latest/userguide/devenvironment-devfile.html) with the `devfile.yaml` to further customize your Dev Env for CDK development.
-
-Read the links below for more details:
-- [Dev Environments in CodeCatalyst](https://docs.aws.amazon.com/codecatalyst/latest/userguide/devenvironment.html)
-- [Using GitHub repositories in CodeCatalyst](https://docs.aws.amazon.com/codecatalyst/latest/userguide/extensions-github.html)
-- [Setting up to use the AWS CLI with CodeCatalyst](https://docs.aws.amazon.com/codecatalyst/latest/userguide/set-up-cli.html)
 
 ## Pull Requests
 
