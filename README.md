@@ -1,6 +1,5 @@
 # AWS Cloud Development Kit (AWS CDK)
 
-![Build Status](https://codebuild.us-east-1.amazonaws.com/badges?uuid=eyJlbmNyeXB0ZWREYXRhIjoiSy9rWmVENzRDbXBoVlhYaHBsNks4OGJDRXFtV1IySmhCVjJoaytDU2dtVWhhVys3NS9Odk5DbC9lR2JUTkRvSWlHSXZrNVhYQ3ZsaUJFY3o4OERQY1pnPSIsIml2UGFyYW1ldGVyU3BlYyI6IlB3ODEyRW9KdU0yaEp6NDkiLCJtYXRlcmlhbFNldFNlcmlhbCI6MX0%3D&branch=main)
 [![Gitpod Ready-to-Code](https://img.shields.io/badge/Gitpod-ready--to--code-blue?logo=gitpod)](https://gitpod.io/#https://github.com/aws/aws-cdk)
 [![NPM version](https://badge.fury.io/js/aws-cdk.svg)](https://badge.fury.io/js/aws-cdk)
 [![PyPI version](https://badge.fury.io/py/aws-cdk-lib.svg)](https://badge.fury.io/py/aws-cdk-lib)
@@ -60,7 +59,7 @@ them; experimental modules may have breaking API changes in any release.  After
 a module is designated Stable, it adheres to [semantic versioning](https://semver.org/),
 and only major releases can have breaking changes. Each module's stability designation
 is available on its Overview page in the [AWS CDK API Reference](https://docs.aws.amazon.com/cdk/api/latest/docs/aws-construct-library.html).
-For more information, see [Versioning](https://docs.aws.amazon.com/cdk/latest/guide/reference.html#versioning)
+For more information, see [AWS CDK versioning and stability](https://docs.aws.amazon.com/cdk/v2/guide/versioning.html)
 in the CDK Developer Guide.
 
 [CDK framework]: https://docs.aws.amazon.com/cdk/latest/guide/home.html
@@ -68,12 +67,12 @@ in the CDK Developer Guide.
 [stacks]: https://docs.aws.amazon.com/cdk/latest/guide/stacks.html
 [apps]: https://docs.aws.amazon.com/cdk/latest/guide/apps.html
 [Developer Guide]: https://docs.aws.amazon.com/cdk/latest/guide
-[AWS CDK CLI]: https://docs.aws.amazon.com/cdk/latest/guide/tools.html
+[AWS CDK CLI]: https://docs.aws.amazon.com/cdk/v2/guide/cli.html
 [AWS Construct Library]: https://docs.aws.amazon.com/cdk/api/latest/docs/aws-construct-library.html
 
 ## Getting Started
 
-For a detailed walkthrough, see the [tutorial](https://docs.aws.amazon.com/cdk/latest/guide/getting_started.html#hello_world_tutorial) in the AWS CDK [Developer Guide](https://docs.aws.amazon.com/cdk/latest/guide/home.html).
+For a detailed walkthrough, see [Tutorial: Create your first AWS CDK app](https://docs.aws.amazon.com/cdk/v2/guide/hello-world.html) in the AWS CDK [Developer Guide](https://docs.aws.amazon.com/cdk/v2/guide/home.html).
 
 ### At a glance
 
@@ -139,7 +138,7 @@ If you have a support plan with AWS Support, you can also create a new [support 
 You may also find help on these community resources:
 
 * Look through the [API Reference](https://docs.aws.amazon.com/cdk/api/latest/docs/aws-construct-library.html) or [Developer Guide](https://docs.aws.amazon.com/cdk/latest/guide)
-* The #aws-cdk Slack channel in [cdk.dev](https://cdk.dev)
+* The #aws-cdk Slack channel in [cdk.dev](https://cdk.dev), a community-run workspace
 * Ask a question on [Stack Overflow](https://stackoverflow.com/questions/tagged/aws-cdk)
   and tag it with `aws-cdk`
 
@@ -166,7 +165,7 @@ this capability, please see the [developer guide](https://docs.aws.amazon.com/cd
 * [AWS CDK Immersion Day Workshop](https://catalog.us-east-1.prod.workshops.aws/workshops/10141411-0192-4021-afa8-2436f3c66bd8/en-US)
 * [Construct Hub](https://constructs.dev) - Find and use open-source Cloud Development Kit (CDK) libraries
 * Best Practices
-  * [Best practices for developing cloud applications with AWS CDK](https://aws.amazon.com/blogs/devops/best-practices-for-developing-cloud-applications-with-aws-cdk/)
+  * [Best practices for developing and deploying cloud infrastructure with the AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html)
   * [Align with best practices while creating infrastructure using cdk aspects](https://aws.amazon.com/blogs/devops/align-with-best-practices-while-creating-infrastructure-using-cdk-aspects/)
   * [Recommended AWS CDK project structure for Python applications](https://aws.amazon.com/blogs/developer/recommended-aws-cdk-project-structure-for-python-applications/)
   * [Best practices for discoverability of a construct library on Construct Hub](https://aws.amazon.com/blogs/opensource/best-practices-for-discoverability-of-a-construct-library-on-construct-hub/)
@@ -181,6 +180,6 @@ this capability, please see the [developer guide](https://docs.aws.amazon.com/cd
   * [S1E6](https://www.twitch.tv/aws/video/1005334364): [Best Practices](https://aws.amazon.com/blogs/devops/best-practices-for-developing-cloud-applications-with-aws-cdk/); **Participants:** @skinny85, @eladb, @rix0rrr, @alexpulver
   * [S1E7](https://www.twitch.tv/videos/1019059654): Tips and Tricks From The CDK Team; **Participants:** All the CDK team!
 * [Examples](https://github.com/aws-samples/aws-cdk-examples)
-* [Changelog](./CHANGELOG.md)
+* [Changelog](./CHANGELOG.v2.md) (and the [changelog for alpha modules](./CHANGELOG.v2.alpha.md))
 * [NOTICE](./NOTICE)
 * [License](./LICENSE)
