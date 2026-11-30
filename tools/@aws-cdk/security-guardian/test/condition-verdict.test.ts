@@ -18,6 +18,7 @@ const template = {
     Endpoints: { 'us-east-1': { Endpoint: 'vpce-1a2b3c4d' }, 'us-west-2': { Endpoint: 'vpce-5e6f7a8b' } },
     OpenEndpoints: { 'us-east-1': { Endpoint: 'vpce-1a2b3c4d' }, 'us-west-2': { Endpoint: '*' } },
     NumberEndpoints: { 'us-east-1': { Endpoint: 'vpce-1a2b3c4d' }, 'us-west-2': { Endpoint: 5 } },
+    FlatEndpoints: { 'us-east-1': 'vpce-1a2b3c4d' },
   },
   Resources: {
     Endpoint: { Type: 'AWS::EC2::VPCEndpoint', Properties: { ServiceName: 'com.amazonaws.us-east-1.s3', VpcId: 'vpc-1a2b3c4d' } },
@@ -271,6 +272,8 @@ describe('isLimitedStatement', () => {
     ['Fn::FindInMap over a map the template does not define, with a fixed DefaultValue', { 'Fn::FindInMap': ['Missing', 'us-east-1', 'Endpoint', { DefaultValue: 'vpce-1a2b3c4d' }] }, false],
     ['Fn::FindInMap with options that have no DefaultValue', { 'Fn::FindInMap': ['Endpoints', { Ref: 'AWS::Region' }, 'Endpoint', {}] }, false],
     ['Fn::FindInMap with two arguments', { 'Fn::FindInMap': ['Endpoints', 'us-east-1'] }, false],
+    ['Fn::FindInMap with a map name that is not a string', { 'Fn::FindInMap': [['Endpoints'], 'us-east-1', 'Endpoint'] }, false],
+    ['Fn::FindInMap over a map whose entry is a string, not a map of keys', { 'Fn::FindInMap': ['FlatEndpoints', 'us-east-1', 'Endpoint'] }, false],
     ['Fn::FindInMap over "constructor", which the template does not define, with a fixed DefaultValue', {
       'Fn::FindInMap': ['constructor', 'us-east-1', 'Endpoint', { DefaultValue: 'vpce-1a2b3c4d' }],
     }, false],
@@ -278,6 +281,10 @@ describe('isLimitedStatement', () => {
     ['Fn::Select over a Fn::GetAtt list attribute', { 'Fn::Select': ['0', { 'Fn::GetAtt': ['Endpoint', 'DnsEntries'] }] }, false],
     ['Fn::Select over Fn::Split with an empty delimiter', { 'Fn::Select': ['0', { 'Fn::Split': ['', 'vpce-1a2b3c4d'] }] }, false],
     ['Fn::Select over a Fn::Split object with a second key', { 'Fn::Select': ['0', { 'Fn::Split': [':', 'vpce-1a2b3c4d:vpce-5e6f7a8b'], Extra: 'x' }] }, false],
+    ['Fn::Select over Fn::Split with a delimiter that is not a string', { 'Fn::Select': ['0', { 'Fn::Split': [5, 'vpce-1a2b3c4d'] }] }, false],
+    ['Fn::Select over Fn::Split with three arguments', { 'Fn::Select': ['0', { 'Fn::Split': [':', 'vpce-1a2b3c4d', 'x'] }] }, false],
+    ['Fn::Select with three arguments', { 'Fn::Select': ['0', ['vpce-1a2b3c4d'], 'x'] }, false],
+    ['Fn::Join with three arguments', { 'Fn::Join': ['', ['vpce-1a2b3c4d'], 'x'] }, false],
     ['Fn::If whose branches give more strings than the bound', {
       'Fn::If': ['IsProd', { 'Fn::Select': ['0', Array.from({ length: MAX_CONDITION_VALUES }, (_, i) => `vpce-${i}`)] }, 'vpce-1a2b3c4d'],
     }, false],
@@ -298,6 +305,7 @@ describe('isLimitedStatement', () => {
     ['Fn::Sub with a parameter whose AllowedValues are fixed', { 'Fn::Sub': '${AllowedEndpoint}' }, true],
     ['Fn::Sub with an unclosed variable', { 'Fn::Sub': 'vpce-${AWS::Region' }, false],
     ['Fn::Sub with a list of variables', { 'Fn::Sub': ['vpce-${AWS::Region}', []] }, false],
+    ['Fn::Sub with three arguments', { 'Fn::Sub': ['vpce-1a2b3c4d', {}, 'x'] }, false],
     ['an intrinsic with a second key', { Ref: 'Endpoint', Extra: 'x' }, false],
   ])('StringEquals aws:SourceVpce = %s', (_, value, limited) => {
     expect(isLimitedStatement(allowAnyone({ StringEquals: { 'aws:SourceVpce': value } }), template)).toBe(limited);
@@ -513,7 +521,7 @@ describe('judgeTemplate', () => {
     })).toEqual(new Map());
   });
 
-  test.each([null, [], 'template', { Resources: [] }])('judges no statement of %j', (value) => {
+  test.each([null, [], 'template', { Resources: [] }, { Resources: [policy('AWS::S3::BucketPolicy', [allowAnyone({ StringEquals: { 'aws:SourceVpce': 'vpce-1a2b3c4d' } })])] }])('judges no statement of %j', (value) => {
     expect(judgeTemplate(value)).toEqual(new Map());
   });
 });
