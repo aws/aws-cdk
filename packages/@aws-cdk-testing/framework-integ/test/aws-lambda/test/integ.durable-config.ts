@@ -76,3 +76,5 @@ for (const [fn, key] of [[wildcardFunction, wildcardKey], [scopedFunction, scope
   integ.assertions.invokeFunction({ functionName: fn.currentVersion.functionArn, payload: JSON.stringify({}) })
     .expect(ExpectedResult.objectLike({ StatusCode: 200, Payload: Match.serializedJson({ result: 'checkpointed' }) }));
 }
+
+app.synth();
