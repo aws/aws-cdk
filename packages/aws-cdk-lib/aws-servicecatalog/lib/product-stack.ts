@@ -1,17 +1,20 @@
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
-import type { Construct } from 'constructs';
+import type { Construct, IConstruct } from 'constructs';
 import * as cxapi from '../../cx-api';
 import { ProductStackSynthesizer } from './private/product-stack-synthesizer';
 import type { ProductStackHistory } from './product-stack-history';
 import type { IBucket } from '../../aws-s3';
 import type { ServerSideEncryption } from '../../aws-s3-deployment';
 import * as cdk from '../../core';
-import { ValidationError } from '../../core';
+import { UnscopedValidationError, ValidationError } from '../../core';
 import type { IBox } from '../../core/lib/helpers-internal';
 import { Box } from '../../core/lib/helpers-internal';
 import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
+import type { IConstructReferenceHandler, SourceTargetPair } from '../../core/lib/private/construct-reference-handlers';
+import { CONSTRUCT_REFERENCE_HANDLER } from '../../core/lib/private/construct-reference-handlers';
+import { SERVICE_SPECIFIC_TEMPLATE_PRODUCER } from '../../core/lib/private/core-construct-finders';
 import { lit } from '../../core/lib/private/literal-string';
 
 /**
@@ -101,8 +104,10 @@ export class ProductStack extends cdk.Stack {
 
     // this is the file name of the synthesized template file within the cloud assembly
     this.templateFile = `${cdk.Names.uniqueId(this)}.product.template.json`;
-
     this.assetBucket = props.assetBucket;
+
+    SERVICE_SPECIFIC_TEMPLATE_PRODUCER.mark(this);
+    CONSTRUCT_REFERENCE_HANDLER.set(this, PRODUCT_STACK_REFERENCE_HANDLER);
   }
 
   /**
@@ -177,6 +182,26 @@ export class ProductStack extends cdk.Stack {
     return false;
   }
 }
+
+const PRODUCT_STACK_REFERENCE_HANDLER: IConstructReferenceHandler = {
+  assertCanExposeInnerDependencyTarget(_self: IConstruct, pair: SourceTargetPair): void {
+    // Cannot depend on a resource inside the product
+    throw new UnscopedValidationError(lit`DependencyNotAllowed`, `You cannot have a dependency from '${pair.source.construct.node.path}' to '${pair.target.construct.node.path}' (inside a ProductStack): the ProductStack's deployment is not deterministic`);
+  },
+  assertCanConsumeInnerDependencySource(_self: IConstruct, pair: SourceTargetPair): void {
+    // Theoretically, it's fine to depend on some resource outside the product, because we could make the Product
+    // resource depend on something.
+    //
+    // Unfortunately, we cannot do it from this construct because we don't KNOW
+    // the `Product` when looking at the `ProductStack`. So this is a failure of
+    // design, but the current reality.
+
+    throw new UnscopedValidationError(lit`DependencyNotAllowed`, `You cannot have a dependency from '${pair.source.construct.node.path}' (inside a ProductStack) to '${pair.target.construct.node.path}': construct does not have enough information to establish the dependency`);
+  },
+  templateProducerProxyResource(_self: IConstruct): cdk.CfnResource {
+    throw new cdk.AssumptionError(lit`NotCalled`, 'This should never have been called');
+  },
+};
 
 /**
  * Validates the scope for a product stack, which must be defined within the scope of another `Stack`.

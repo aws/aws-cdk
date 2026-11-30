@@ -25,12 +25,29 @@ class ConstructType<A> {
   public isMarked(x: any): x is A {
     return x !== null && typeof (x) === 'object' && this.sym in x;
   }
+
+  /**
+   * Same as isMarked(), but without the type guard.
+   *
+   * This is useful the actual type we are looking for is a subtype of `A`, but
+   * one that we cannot name because of dependency arrows.
+   *
+   * If this returns `true`, then it still guarantees that `x :: A` (because `x
+   * :: A` to begin with), but if this returns `false` it doesn't reduce `x` to
+   * `never` (which would otherwise happen with `isMarked()`).
+   */
+  public isMarkedSubtype(x: A): boolean {
+    return this.isMarked(x);
+  }
 }
 
 export const APP_TYPE = new ConstructType<App>(Symbol.for('@aws-cdk/core.App'));
 export const STACK_TYPE = new ConstructType<Stack>(Symbol.for('@aws-cdk/core.Stack'));
 export const STAGE_TYPE = new ConstructType<Stage>(Symbol.for('@aws-cdk/core.Stage'));
 export const NESTED_STACK_TYPE = new ConstructType<NestedStack>(Symbol.for('@aws-cdk/core.NestedStack'));
+
+// We're not going to be more specific than this, for now.
+export const SERVICE_SPECIFIC_TEMPLATE_PRODUCER = new ConstructType<Stack>(Symbol.for('@aws-cdk/core.ServiceSpecificTemplateProducer'));
 
 const MY_STACK_CACHE = Symbol.for('@aws-cdk/core.Stack.myStack');
 

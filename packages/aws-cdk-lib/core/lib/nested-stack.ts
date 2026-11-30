@@ -117,7 +117,7 @@ export class NestedStack extends Stack {
   }
 
   public readonly templateFile: string;
-  public readonly nestedStackResource?: CfnResource;
+  public readonly nestedStackResource: CfnResource;
 
   private readonly parameters: { [name: string]: string };
   private readonly resource: CfnStack;
@@ -145,6 +145,7 @@ export class NestedStack extends Stack {
 
     // this is the file name of the synthesized template file within the cloud assembly
     this.templateFile = `${Names.uniqueId(this)}.nested.template.json`;
+    this.node.addMetadata(cxapi.CDK_TEMPLATE_FILE_KEY, this.templateFile);
 
     this.parameters = props.parameters || {};
 

@@ -374,6 +374,8 @@ export class Stack extends Construct implements ITaggable {
    * The name of the CloudFormation template file emitted to the output
    * directory during synthesis.
    *
+   * This file name is relative to the containing Stage's output directory.
+   *
    * Example value: `MyStack.template.json`
    */
   public readonly templateFile: string;
