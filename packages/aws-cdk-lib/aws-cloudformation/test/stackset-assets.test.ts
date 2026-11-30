@@ -1,3 +1,4 @@
+import * as crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { Construct } from 'constructs';
@@ -380,6 +381,78 @@ describe('StackSet asset bucket deployment dependencies', () => {
     const template = Template.fromStack(stack);
     expect(dependsOnOf(template, 'nested')).toContain(deploymentIdOf(template, 'nested-us-east-1'));
   });
+
+  // The copy jobs of the template of a nested stack are created while the app is prepared
+  describe('nested stacks', () => {
+    function stackSetWithNestedStack(scope: Construct) {
+      const stackSet = new StackSet(scope, 'StackSet', {
+        assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': s3.Bucket.fromBucketName(scope, 'AssetBucket', 'nested-stack-us-east-1') }),
+        stackSetName: 'nested-stack',
+      });
+      return new NestedStack(stackSet, 'Nested');
+    }
+
+    /**
+     * The logical ID of the policy of the function that copies the file assets
+     */
+    function copyFunctionPolicyOf(template: Template): string {
+      const policies = Object.keys(template.findResources('AWS::IAM::Policy', {
+        Properties: { PolicyName: Match.stringLikeRegexp('^CustomCDKBucketDeployment') },
+      }));
+      expect(policies).toHaveLength(1);
+      return policies[0];
+    }
+
+    test('the StackSet waits for the template of a nested stack to be copied', () => {
+      const app = new App();
+      const stack = new Stack(app, 'Admin');
+      new sns.Topic(stackSetWithNestedStack(stack), 'Topic');
+
+      const template = Template.fromStack(stack);
+      expect(dependsOnOf(template, 'nested-stack')).toContain(deploymentIdOf(template, 'nested-stack-us-east-1'));
+    });
+
+    test('the function that copies the template of a nested stack waits for its permissions', () => {
+      const app = new App();
+      const stack = new Stack(app, 'Admin');
+      new sns.Topic(stackSetWithNestedStack(stack), 'Topic');
+
+      const template = Template.fromStack(stack);
+      template.hasResource('AWS::Lambda::Function', {
+        Properties: { Handler: 'index.handler' },
+        DependsOn: Match.arrayWith([copyFunctionPolicyOf(template)]),
+      });
+    });
+
+    test('the StackSet waits for the template of a nested stack in a nested stack to be copied', () => {
+      const app = new App();
+      const stack = new Stack(app, 'Admin');
+      new sns.Topic(new NestedStack(stackSetWithNestedStack(stack), 'Inner'), 'Topic');
+
+      const template = Template.fromStack(stack);
+      expect(dependsOnOf(template, 'nested-stack')).toContain(deploymentIdOf(template, 'nested-stack-us-east-1'));
+    });
+
+    test('a StackSet in a nested stack waits for its nested template to be copied, and the template of the nested stack is hashed with it', () => {
+      const app = new App();
+      const stack = new Stack(app, 'Admin');
+      const host = new NestedStack(stack, 'Host');
+      new sns.Topic(stackSetWithNestedStack(host), 'Topic');
+
+      const assembly = app.synth();
+
+      const hostTemplate = Template.fromStack(host);
+      expect(dependsOnOf(hostTemplate, 'nested-stack')).toContain(deploymentIdOf(hostTemplate, 'nested-stack-us-east-1'));
+      hostTemplate.hasResource('AWS::Lambda::Function', {
+        Properties: { Handler: 'index.handler' },
+        DependsOn: Match.arrayWith([copyFunctionPolicyOf(hostTemplate)]),
+      });
+      // The asset hash of the template of the host covers the dependencies
+      const assets = JSON.parse(fs.readFileSync(path.join(assembly.directory, 'Admin.assets.json'), 'utf-8')).files;
+      const [hash] = Object.entries(assets).find(([, file]: [string, any]) => file.source.path === host.templateFile)!;
+      expect(hash).toEqual(crypto.createHash('sha256').update(JSON.stringify(hostTemplate.toJSON())).digest('hex'));
+    });
+  });
 });
 
 describe('StackSet asset buckets', () => {
@@ -506,6 +579,26 @@ describe('StackSet asset buckets', () => {
       message: BUCKET_NAME_REQUIRED,
       constructPath: 'Admin/StackSet',
     }));
+  });
+
+  test('the copy of the template of a nested stack to a bucket of another stack imports the bucket', () => {
+    const env = { account: ACCOUNT, region: 'us-east-1' };
+    const app = new App();
+    const bucketsStack = new Stack(app, 'Buckets', { env });
+    const bucket = new s3.Bucket(bucketsStack, 'Bucket', { bucketName: 'my-assets-us-east-1' });
+    const stack = new Stack(app, 'Admin', { env });
+    const stackSet = new StackSet(stack, 'StackSet', {
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': bucket }),
+    });
+    new sns.Topic(new NestedStack(stackSet, 'Nested'), 'Topic');
+
+    Template.fromStack(stack).hasResourceProperties('Custom::CDKBucketDeployment', {
+      DestinationBucketName: { 'Fn::ImportValue': Match.stringLikeRegexp('^Buckets:ExportsOutputRefBucket') },
+    });
+    expect(Object.keys(Template.fromStack(bucketsStack).toJSON().Outputs)).toEqual([
+      expect.stringMatching(/^ExportsOutputRefBucket/),
+      expect.stringMatching(/^ExportsOutputFnGetAttBucket.*Arn/),
+    ]);
   });
 
   test('fails when a bucket in another region has no name', () => {

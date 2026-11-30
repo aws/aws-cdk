@@ -318,7 +318,8 @@ You can control this through the `deploymentType` parameter.
 ##### Service Managed
 
 When a StackSet is service managed, the permissions are managed by AWS Organizations. This allows the StackSet to deploy the Stack to _any_
-account within the organization. In addition, the StackSet will be able to create _any_ type of resource.
+account within the organization. In addition, the StackSet will be able to create _any_ type of resource, but its default execution
+role can't deploy nested stacks, transforms or macros, so a `NestedStack` in a StackSet needs a self managed StackSet.
 
 By default a service managed StackSet is created from a delegated administrator account. Set
 `callAs` to `StackSetCallAs.SELF` if you deploy it from the AWS Organizations management
@@ -451,6 +452,9 @@ accounts and regions, so they can't read these assets from the CDK bootstrap buc
      ArnEquals: { 'aws:PrincipalArn': 'arn:aws:iam::111111111111:role/AWSCloudFormationStackSetExecutionRole' },
    }));
    ```
+
+A `NestedStack` in a StackSet needs a self managed StackSet: the default execution role of a service managed
+StackSet can't deploy nested stacks.
 
 Here's an example that creates the buckets in the same CDK app, with one stack per region:
 
