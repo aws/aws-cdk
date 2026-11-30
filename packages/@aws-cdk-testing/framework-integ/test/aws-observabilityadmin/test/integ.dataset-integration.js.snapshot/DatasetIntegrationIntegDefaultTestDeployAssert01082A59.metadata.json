@@ -1,0 +1,58 @@
+{
+  "/DatasetIntegrationInteg/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "DatasetIntegrationIntegDefaultTestDeployAssert01082A59.template.json"
+    }
+  ],
+  "/DatasetIntegrationInteg/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/DatasetIntegrationInteg/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/DatasetIntegrationInteg/DefaultTest/DeployAssert/AwsApiCallCloudControlgetResourceb9502351f188b3b4d4acfb16af122867/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/DatasetIntegrationInteg/DefaultTest/DeployAssert/AwsApiCallCloudControlgetResourceb9502351f188b3b4d4acfb16af122867/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCloudControlgetResourceb9502351f188b3b4d4acfb16af122867"
+    }
+  ],
+  "/DatasetIntegrationInteg/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/DatasetIntegrationInteg/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/DatasetIntegrationInteg/DefaultTest/DeployAssert/AwsApiCallCloudControlgetResourceb9502351f188b3b4d4acfb16af122867/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCloudControlgetResourceb9502351f188b3b4d4acfb16af122867"
+    }
+  ]
+}

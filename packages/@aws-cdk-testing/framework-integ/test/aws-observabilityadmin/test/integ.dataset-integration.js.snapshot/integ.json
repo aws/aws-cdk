@@ -1,0 +1,17 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "DatasetIntegrationInteg/DefaultTest": {
+      "stacks": [
+        "DatasetIntegrationIntegStack"
+      ],
+      "regions": [
+        "us-east-1"
+      ],
+      "assertionStack": "DatasetIntegrationInteg/DefaultTest/DeployAssert",
+      "assertionStackName": "DatasetIntegrationIntegDefaultTestDeployAssert01082A59"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1148.1"
+}

@@ -1,0 +1,196 @@
+{
+  "/DatasetIntegrationIntegStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "DatasetIntegrationIntegStack.template.json"
+    }
+  ],
+  "/DatasetIntegrationIntegStack/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/DatasetIntegrationIntegStack/DatasetKey": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy",
+        "pendingWindow": "*"
+      }
+    }
+  ],
+  "/DatasetIntegrationIntegStack/DatasetIntegration": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/DatasetIntegrationIntegStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/DatasetIntegrationIntegStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/DatasetIntegrationIntegStack/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogGroupF5B46931"
+    }
+  ],
+  "/DatasetIntegrationIntegStack/DatasetKey/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DatasetKey7567A4EF"
+    }
+  ],
+  "/DatasetIntegrationIntegStack/DatasetIntegration/Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/DatasetIntegrationIntegStack/DatasetIntegration/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DatasetIntegration2AA224B1"
+    }
+  ],
+  "/DatasetIntegrationIntegStack/Exports/Output{\"Fn::GetAtt\":[\"DatasetIntegration2AA224B1\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttDatasetIntegration2AA224B1ArnC05EE23B"
+    }
+  ],
+  "/DatasetIntegrationIntegStack/DatasetIntegration/Role/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DatasetIntegrationRoleD2EAD58A"
+    }
+  ],
+  "/DatasetIntegrationIntegStack/DatasetIntegration/Role/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/DatasetIntegrationIntegStack/DatasetIntegration/Role/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DatasetIntegrationRoleDefaultPolicy31A9596A"
+    }
+  ]
+}
