@@ -241,6 +241,7 @@ describe('isLimitedStatement', () => {
   test.each<[string, Record<string, unknown>]>([
     ['a Deny statement', { ...allowAnyone(committedCondition), Effect: 'Deny' }],
     ['a statement with Effect "allow"', { ...allowAnyone(committedCondition), Effect: 'allow' }],
+    ['a statement with Effect ["Allow"]', { ...allowAnyone(committedCondition), Effect: ['Allow'] }],
     ['a statement without Principal', { Effect: 'Allow', Action: 's3:GetObject', Resource: '*', Condition: committedCondition }],
     ['a statement with Principal and NotPrincipal', { ...allowAnyone(committedCondition), NotPrincipal: { AWS: 'arn:aws:iam::111122223333:role/Example' } }],
     ['a statement with only NotPrincipal', { Effect: 'Allow', NotPrincipal: { AWS: '*' }, Action: 's3:GetObject', Resource: '*', Condition: committedCondition }],
@@ -285,6 +286,7 @@ describe('isLimitedStatement', () => {
     ['Fn::Select over Fn::Split with three arguments', { 'Fn::Select': ['0', { 'Fn::Split': [':', 'vpce-1a2b3c4d', 'x'] }] }, false],
     ['Fn::Select with three arguments', { 'Fn::Select': ['0', ['vpce-1a2b3c4d'], 'x'] }, false],
     ['Fn::Join with three arguments', { 'Fn::Join': ['', ['vpce-1a2b3c4d'], 'x'] }, false],
+    ['Fn::Join with a delimiter that is not a string', { 'Fn::Join': [['-'], ['vpce-1', 'a']] }, false],
     ['Fn::If whose branches give more strings than the bound', {
       'Fn::If': ['IsProd', { 'Fn::Select': ['0', Array.from({ length: MAX_CONDITION_VALUES }, (_, i) => `vpce-${i}`)] }, 'vpce-1a2b3c4d'],
     }, false],
@@ -306,6 +308,7 @@ describe('isLimitedStatement', () => {
     ['Fn::Sub with an unclosed variable', { 'Fn::Sub': 'vpce-${AWS::Region' }, false],
     ['Fn::Sub with a list of variables', { 'Fn::Sub': ['vpce-${AWS::Region}', []] }, false],
     ['Fn::Sub with three arguments', { 'Fn::Sub': ['vpce-1a2b3c4d', {}, 'x'] }, false],
+    ['Fn::Sub with a source that is not a string', { 'Fn::Sub': [['vpce-1a2b3c4d'], {}] }, false],
     ['an intrinsic with a second key', { Ref: 'Endpoint', Extra: 'x' }, false],
   ])('StringEquals aws:SourceVpce = %s', (_, value, limited) => {
     expect(isLimitedStatement(allowAnyone({ StringEquals: { 'aws:SourceVpce': value } }), template)).toBe(limited);
