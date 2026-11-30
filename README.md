@@ -97,7 +97,7 @@ This creates a sample project looking like this:
 
 ```ts
 export class HelloCdkStack extends cdk.Stack {
-  constructor(scope: cdk.App, id: string, props?: cdk.StackProps) {
+  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
     const queue = new sqs.Queue(this, 'HelloCdkQueue', {
