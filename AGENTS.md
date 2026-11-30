@@ -302,7 +302,7 @@ if (FeatureFlags.of(this).isEnabled(cxapi.MY_NEW_FLAG)) { ... }
 
 - Stable modules: `integ.*.ts` under `packages/@aws-cdk-testing/framework-integ/test/{module}/test/`
 - Alpha modules: `integ.*.ts` colocated in `packages/@aws-cdk/aws-{service}-alpha/test/`
-- Use `IntegTest` construct and call `synth()` on every App last, after the `IntegTest` and its assertions — an integ test is a complete CDK app and must not rely on synthesis at process exit; lint rejects an `integ.*.ts` file without the call:
+- Use `IntegTest` construct and end the test with `app.synth()`, after the `IntegTest` and its assertions (lint requires the call):
   ```ts
   const app = new cdk.App();
   const stack = new cdk.Stack(app, 'TestStack');
