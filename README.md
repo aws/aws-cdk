@@ -111,6 +111,12 @@ export class HelloCdkStack extends cdk.Stack {
 }
 ```
 
+Before your first deployment, configure AWS credentials (see [Getting started with the AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/getting-started.html)), then bootstrap your AWS environment once, from the root of your project:
+
+```sh
+cdk bootstrap
+```
+
 Deploy this to your account:
 
 ```sh
@@ -122,6 +128,7 @@ Use the `cdk` command-line toolkit to interact with your project:
 * `cdk deploy`: deploys your app into an AWS account
 * `cdk synth`: synthesizes an AWS CloudFormation template for your app
 * `cdk diff`: compares your app with the deployed stack
+* `cdk destroy`: deletes the stacks of your app from your AWS account
 
 ## Getting Help
 
