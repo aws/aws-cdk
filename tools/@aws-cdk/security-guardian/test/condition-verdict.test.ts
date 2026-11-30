@@ -11,10 +11,13 @@ const template = {
     FreeEndpoint: { Type: 'String' },
     OpenEndpoint: { Type: 'String', AllowedValues: ['vpce-1a2b3c4d', '*'] },
     StoredEndpoint: { Type: 'AWS::SSM::Parameter::Value<String>', AllowedValues: ['/net/vpce'] },
+    NamedEndpoint: { Type: 'AWS::SSM::Parameter::Name', AllowedValues: ['vpce-1a2b3c4d'] },
+    IntrinsicEndpoint: { Type: 'String', AllowedValues: [{ Ref: 'Endpoint' }] },
   },
   Mappings: {
     Endpoints: { 'us-east-1': { Endpoint: 'vpce-1a2b3c4d' }, 'us-west-2': { Endpoint: 'vpce-5e6f7a8b' } },
     OpenEndpoints: { 'us-east-1': { Endpoint: 'vpce-1a2b3c4d' }, 'us-west-2': { Endpoint: '*' } },
+    NumberEndpoints: { 'us-east-1': { Endpoint: 'vpce-1a2b3c4d' }, 'us-west-2': { Endpoint: 5 } },
   },
   Resources: {
     Endpoint: { Type: 'AWS::EC2::VPCEndpoint', Properties: { ServiceName: 'com.amazonaws.us-east-1.s3', VpcId: 'vpc-1a2b3c4d' } },
@@ -57,6 +60,7 @@ const limiting: Array<[string, unknown]> = [
   ['ArnLike aws:SourceArn = a literal', { ArnLike: { 'aws:SourceArn': 'arn:aws:sns:us-east-1:111122223333:topic' } }],
   ['ForAnyValue:StringEquals aws:SourceVpc = a literal', { 'ForAnyValue:StringEquals': { 'aws:SourceVpc': 'vpc-1a2b3c4d' } }],
   ['StringEquals with the key in upper case', { StringEquals: { 'AWS:SOURCEVPCE': 'vpce-1a2b3c4d' } }],
+  ['StringEquals AWS:UserId = a role session, the key in another letter case', { StringEquals: { 'AWS:UserId': 'AROAEXAMPLEID:session' } }],
   ['StringEquals aws:SourceAccount = [a literal, Ref AWS::AccountId]', { StringEquals: { 'aws:SourceAccount': ['111122223333', { Ref: 'AWS::AccountId' }] } }],
   ['ArnEquals aws:SourceArn = Fn::GetAtt of a resource of the template', { ArnEquals: { 'aws:SourceArn': { 'Fn::GetAtt': ['Topic', 'TopicArn'] } } }],
   ['ArnEquals aws:SourceArn = Fn::ImportValue', { ArnEquals: { 'aws:SourceArn': { 'Fn::ImportValue': 'SharedTopicArn' } } }],
@@ -106,6 +110,8 @@ const notLimiting: Array<[string, unknown]> = [
   ['StringEquals aws:userid = [a role session, "anonymous"]', { StringEquals: { 'aws:userid': ['AROAEXAMPLEID:session', 'anonymous'] } }],
   ['StringEqualsIgnoreCase aws:userid = "anonymous" written with a long s', { StringEqualsIgnoreCase: { 'aws:userid': 'anonymouſ' } }],
   ['StringEquals aws:userid = Fn::Join of a literal and the stack name', { StringEquals: { 'aws:userid': { 'Fn::Join': ['', ['anonym', { Ref: 'AWS::StackName' }]] } } }],
+  ['StringEquals AWS:UserId = "anonymous", the key in another letter case', { StringEquals: { 'AWS:UserId': 'anonymous' } }],
+  ['StringEquals AWS:USERID = Ref AWS::AccountId, the key in another letter case', { StringEquals: { 'AWS:USERID': { Ref: 'AWS::AccountId' } } }],
   ['Null aws:SourceVpce', { Null: { 'aws:SourceVpce': 'false' } }],
   ['Bool aws:SecureTransport alone', { Bool: { 'aws:SecureTransport': 'true' } }],
   ['IpAddress aws:SourceIp', { IpAddress: { 'aws:SourceIp': '10.0.0.0/8' } }],
@@ -113,6 +119,7 @@ const notLimiting: Array<[string, unknown]> = [
   ...['aws:SourceVpcArn', 'aws:PrincipalAccount', 'aws:PrincipalArn'].map((key): [string, unknown] =>
     [`StringEquals ${key}, a key outside the list`, { StringEquals: { [key]: 'arn:aws:iam::111122223333:role/Example' } }]),
   ['an operator name in lower case', { stringequals: { 'aws:SourceVpce': 'vpce-1a2b3c4d' } }],
+  ['a ForAnyValue: prefix in lower case', { 'foranyvalue:StringEquals': { 'aws:SourceVpc': 'vpc-1a2b3c4d' } }],
   ['StringEquals aws:SourceAccount = [a literal, a literal with ?]', { StringEquals: { 'aws:SourceAccount': ['111122223333', '1111?2223333'] } }],
   ...Object.entries({
     'an empty string': '',
@@ -125,7 +132,11 @@ const notLimiting: Array<[string, unknown]> = [
   }).map(([title, value]): [string, unknown] => [`StringEquals aws:SourceVpce = ${title}`, { StringEquals: { 'aws:SourceVpce': value } }]),
   ['StringEquals aws:SourceVpce = Fn::If with a "*" branch', { StringEquals: { 'aws:SourceVpce': { 'Fn::If': ['IsProd', 'vpce-1a2b3c4d', '*'] } } }],
   ['StringEquals aws:SourceVpce = Fn::If with an AWS::NoValue branch', { StringEquals: { 'aws:SourceVpce': { 'Fn::If': ['IsProd', 'vpce-1a2b3c4d', { Ref: 'AWS::NoValue' }] } } }],
+  ['StringEquals aws:SourceVpce = Fn::If with four arguments', { StringEquals: { 'aws:SourceVpce': { 'Fn::If': ['IsProd', 'vpce-1a2b3c4d', 'vpce-5e6f7a8b', '*'] } } }],
   ['StringLike aws:SourceVpce = Fn::FindInMap over a map with a "*" entry', { StringLike: { 'aws:SourceVpce': findInOpenEndpoints } }],
+  ['StringEquals aws:SourceVpce = Fn::FindInMap over a map with a number entry', {
+    StringEquals: { 'aws:SourceVpce': { 'Fn::FindInMap': ['NumberEndpoints', { Ref: 'AWS::Region' }, 'Endpoint'] } },
+  }],
   ['StringLike aws:SourceVpce = Fn::FindInMap over a map the template does not define', {
     StringLike: { 'aws:SourceVpce': { 'Fn::FindInMap': ['Missing', { Ref: 'AWS::Region' }, 'Endpoint'] } },
   }],
@@ -141,6 +152,9 @@ const notLimiting: Array<[string, unknown]> = [
   ['StringLike aws:SourceArn = Fn::Select over an empty list', { StringLike: { 'aws:SourceArn': { 'Fn::Select': ['0', []] } } }],
   ['ArnLike aws:SourceArn = Fn::Join with a "*" part', {
     ArnLike: { 'aws:SourceArn': { 'Fn::Join': ['', ['arn:aws:sns:*:', { Ref: 'AWS::AccountId' }, ':t']] } },
+  }],
+  ['ArnLike aws:SourceArn = Fn::Join whose last part has a "*" far from its start', {
+    ArnLike: { 'aws:SourceArn': { 'Fn::Join': ['', ['arn:aws:sns:', 'us-east-1:111122223333:*']] } },
   }],
   ['StringEquals aws:SourceAccount = Fn::Join that forms a policy variable', { StringEquals: { 'aws:SourceAccount': { 'Fn::Join': ['', ['$', '{aws:PrincipalAccount}']] } } }],
   // The delimiter is text between the parts, so it can hold a wildcard or a variable, or form one with them
@@ -169,11 +183,15 @@ const notLimiting: Array<[string, unknown]> = [
   ['StringEquals aws:userid = Fn::Join whose delimiter completes "anonymous"', { StringEquals: { 'aws:userid': { 'Fn::Join': ['nym', ['ano', 'ous']] } } }],
   ['StringEquals aws:userid = Fn::Sub with an escaped policy variable', { StringEquals: { 'aws:userid': { 'Fn::Sub': '${!aws:userid}' } } }],
   ['StringEquals aws:SourceVpce = Fn::Sub with an unknown variable', { StringEquals: { 'aws:SourceVpce': { 'Fn::Sub': '${Unknown}' } } }],
+  ['StringEquals aws:SourceVpce = Fn::Sub with an attribute of a resource the template does not define', { StringEquals: { 'aws:SourceVpce': { 'Fn::Sub': '${MissingEndpoint.Id}' } } }],
   ['StringEquals aws:SourceVpce = Ref to a parameter without AllowedValues, with a fixed Default', { StringEquals: { 'aws:SourceVpce': { Ref: 'DefaultEndpoint' } } }],
   ['StringEquals aws:SourceVpce = Ref to a parameter without AllowedValues or Default', { StringEquals: { 'aws:SourceVpce': { Ref: 'FreeEndpoint' } } }],
   ['StringEquals aws:SourceVpce = Ref to a parameter whose AllowedValues hold "*"', { StringEquals: { 'aws:SourceVpce': { Ref: 'OpenEndpoint' } } }],
+  ['StringEquals aws:SourceVpce = Ref to a parameter whose AllowedValues hold an intrinsic function', { StringEquals: { 'aws:SourceVpce': { Ref: 'IntrinsicEndpoint' } } }],
   ['StringEquals aws:SourceVpce = Ref AWS::NoValue', { StringEquals: { 'aws:SourceVpce': { Ref: 'AWS::NoValue' } } }],
+  ['ArnEquals aws:SourceArn = Ref AWS::NotificationARNs', { ArnEquals: { 'aws:SourceArn': { Ref: 'AWS::NotificationARNs' } } }],
   ['StringEquals aws:SourceVpce = Ref to a name the template does not define', { StringEquals: { 'aws:SourceVpce': { Ref: 'MissingEndpoint' } } }],
+  ['StringEquals aws:SourceVpce = Ref with a list', { StringEquals: { 'aws:SourceVpce': { Ref: ['Endpoint'] } } }],
   ['StringEquals aws:SourceVpce = Fn::GetAtt of a resource the template does not define', { StringEquals: { 'aws:SourceVpce': { 'Fn::GetAtt': ['MissingEndpoint', 'Id'] } } }],
   ['StringEquals aws:SourceVpce = Fn::Base64', { StringEquals: { 'aws:SourceVpce': { 'Fn::Base64': 'vpce-1a2b3c4d' } } }],
   ['the whole Condition as Fn::If', {
@@ -191,6 +209,8 @@ const notLimiting: Array<[string, unknown]> = [
   ['ArnLike aws:SourceArn = Fn::Sub with a variable whose Fn::If has a "*" branch', {
     ArnLike: { 'aws:SourceArn': { 'Fn::Sub': ['arn:aws:sns:us-east-1:111122223333:${T}', { T: { 'Fn::If': ['IsProd', 't', '*'] } }] } },
   }],
+  ['ArnLike aws:SourceArn = Fn::Sub with a "*" before a variable', { ArnLike: { 'aws:SourceArn': { 'Fn::Sub': 'arn:aws:sns:*:${AWS::AccountId}:t' } } }],
+  ['ArnLike aws:SourceArn = Fn::Sub with a "*" after its last variable', { ArnLike: { 'aws:SourceArn': { 'Fn::Sub': 'arn:aws:sns:us-east-1:${AWS::AccountId}:*' } } }],
   ...Object.entries({
     'Fn::If with a "*" branch': ifEndpoint('*'),
     'Fn::FindInMap over a map with a "*" entry': findInOpenEndpoints,
@@ -203,6 +223,7 @@ const notLimiting: Array<[string, unknown]> = [
   }).map(([title, part]): [string, unknown] =>
     [`ArnLike aws:SourceArn = Fn::Join with ${title} as a part`, { ArnLike: { 'aws:SourceArn': { 'Fn::Join': ['', ['arn:aws:sns:us-east-1:111122223333:', part]] } } }]),
   ['StringLike aws:SourceVpce = Ref to a Systems Manager parameter type', { StringLike: { 'aws:SourceVpce': { Ref: 'StoredEndpoint' } } }],
+  ['StringEquals aws:SourceVpce = Ref to an AWS::SSM::Parameter::Name parameter with fixed AllowedValues', { StringEquals: { 'aws:SourceVpce': { Ref: 'NamedEndpoint' } } }],
   ['StringLike aws:SourceVpce = a dynamic reference', { StringLike: { 'aws:SourceVpce': '{{resolve:ssm:/net/vpce}}' } }],
 ];
 
@@ -233,9 +254,16 @@ describe('isLimitedStatement', () => {
     ['a Fn::Join that produces as many strings as the bound', { 'Fn::Join': ['', ifParts(partsOverBound - 1)] }, true],
     ['Fn::GetAtt in its "LogicalId.Attribute" form', { 'Fn::GetAtt': 'Endpoint.Id' }, true],
     ['Fn::GetAtt in its string form without an attribute', { 'Fn::GetAtt': 'Endpoint' }, false],
+    ['Fn::GetAtt with an empty attribute name', { 'Fn::GetAtt': ['Endpoint', ''] }, false],
+    ['Fn::GetAtt with three elements', { 'Fn::GetAtt': ['Endpoint', 'Id', 'Extra'] }, false],
     ['Fn::FindInMap with literal keys that select no entry and a fixed DefaultValue', { 'Fn::FindInMap': ['Endpoints', 'eu-west-1', 'Endpoint', { DefaultValue: 'vpce-1a2b3c4d' }] }, true],
     ['Fn::FindInMap with a "*" DefaultValue', { 'Fn::FindInMap': ['Endpoints', 'us-east-1', 'Endpoint', { DefaultValue: '*' }] }, false],
+    ['Fn::FindInMap over a map the template does not define, with a fixed DefaultValue', { 'Fn::FindInMap': ['Missing', 'us-east-1', 'Endpoint', { DefaultValue: 'vpce-1a2b3c4d' }] }, false],
+    ['Fn::FindInMap with options that have no DefaultValue', { 'Fn::FindInMap': ['Endpoints', { Ref: 'AWS::Region' }, 'Endpoint', {}] }, false],
+    ['Fn::FindInMap with two arguments', { 'Fn::FindInMap': ['Endpoints', 'us-east-1'] }, false],
     ['Fn::Select over Fn::Split of a deploy-time value', { 'Fn::Select': ['1', { 'Fn::Split': [':', { 'Fn::GetAtt': ['Topic', 'TopicArn'] }] }] }, true],
+    ['Fn::Select over a Fn::GetAtt list attribute', { 'Fn::Select': ['0', { 'Fn::GetAtt': ['Endpoint', 'DnsEntries'] }] }, false],
+    ['Fn::Select over Fn::Split with an empty delimiter', { 'Fn::Select': ['0', { 'Fn::Split': ['', 'vpce-1a2b3c4d'] }] }, false],
     ['Fn::Select over Fn::Split whose delimiter spans two joined literals and leaves an empty part', {
       'Fn::Select': ['0', { 'Fn::Split': [',,', { 'Fn::Join': ['', ['vpce-1a2b3c4d,', ',']] }] }],
     }, false],
@@ -252,6 +280,7 @@ describe('isLimitedStatement', () => {
     ['a Fn::Join of short texts that forms a dynamic reference at its end', { 'Fn::Join': ['', [{ 'Fn::Join': ['', ['vpce-1{', '{']] }, 'resolve:ssm:/x}}']] }, false],
     ['Fn::Sub with a parameter whose AllowedValues are fixed', { 'Fn::Sub': '${AllowedEndpoint}' }, true],
     ['Fn::Sub with an unclosed variable', { 'Fn::Sub': 'vpce-${AWS::Region' }, false],
+    ['Fn::Sub with a list of variables', { 'Fn::Sub': ['vpce-${AWS::Region}', []] }, false],
     ['an intrinsic with a second key', { Ref: 'Endpoint', Extra: 'x' }, false],
   ])('StringEquals aws:SourceVpce = %s', (_, value, limited) => {
     expect(isLimitedStatement(allowAnyone({ StringEquals: { 'aws:SourceVpce': value } }), template)).toBe(limited);
@@ -261,6 +290,7 @@ describe('isLimitedStatement', () => {
     ['a Fn::Join of literals', { 'Fn::Join': [':', ['AROAEXAMPLEID', 'session']] }, true],
     ['a Fn::Join of short literals that forms "anonymous"', { 'Fn::Join': ['', ['anon', { 'Fn::Join': ['', ['y', 'mous']] }]] }, false],
     ['Ref AWS::AccountId', { Ref: 'AWS::AccountId' }, false],
+    ['a Fn::Join of a pseudo parameter and a literal', { 'Fn::Join': [':', [{ Ref: 'AWS::AccountId' }, 'session']] }, false],
     ['Fn::GetAtt of a resource of the template', { 'Fn::GetAtt': ['Topic', 'TopicName'] }, false],
     ['Fn::Sub with a pseudo parameter', { 'Fn::Sub': 'AROAEXAMPLEID:${AWS::StackName}' }, false],
   ])('StringEquals aws:userid = %s, which is fixed only as literal text', (_, value, limited) => {
@@ -391,6 +421,23 @@ describe('judgeTemplate work budget', () => {
     expect(verdicts).toEqual(new Map());
     expect(Date.now() - start).toBeLessThan(5000);
   });
+
+  test('each statement takes work, so a statement after as many statements as the budget is not judged', () => {
+    expect(judgeTemplate(withStatements([...Array(MAX_JUDGING_WORK).fill(null), limited]))).toEqual(new Map());
+  });
+
+  test('reading the logical IDs takes work, so a template with more resources than the budget gets no verdicts', () => {
+    const resources: Record<string, unknown> = {
+      ...template.Resources,
+      BucketPolicy: { Type: 'AWS::S3::BucketPolicy', Properties: { PolicyDocument: { Statement: [limited] } } },
+    };
+    const topic = { Type: 'AWS::SNS::Topic' };
+    for (let i = 0; i < MAX_JUDGING_WORK; i++) {
+      resources[`Topic${i}`] = topic;
+    }
+
+    expect(judgeTemplate({ Resources: resources })).toEqual(new Map());
+  });
 });
 
 describe('judgeTemplate', () => {
@@ -439,6 +486,12 @@ describe('judgeTemplate', () => {
         BucketPolicy: policy('AWS::S3::BucketPolicy', [limited]),
         'BucketPolicy/Properties/PolicyDocument/Statement/0/Principal': policy('AWS::S3::BucketPolicy', [notLimited]),
       },
+    })).toEqual(new Map());
+  });
+
+  test.each(['Bucket-Policy', 'Bucket.Policy', 'Bucket_Policy', 'Bucket:Policy', 'Bucket Policy'])('judges no statement of a template with the logical ID %j', (logicalId) => {
+    expect(judgeTemplate({
+      Resources: { ...template.Resources, BucketPolicy: policy('AWS::S3::BucketPolicy', [limited]), [logicalId]: policy('AWS::S3::BucketPolicy', [limited]) },
     })).toEqual(new Map());
   });
 
