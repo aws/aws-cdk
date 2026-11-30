@@ -31,7 +31,6 @@ Any code that you submit will be released under that license.
     - [Building aws-cdk-lib](#building-aws-cdk-lib)
     - [Pack](#pack)
     - [Dev Container](#dev-container)
-    - [Gitpod](#gitpod)
     - [Amazon CodeCatalyst Dev Environments](#amazon-codecatalyst-dev-environments)
   - [Pull Requests](#pull-requests)
     - [Step 1: Find something to work on](#step-1-find-something-to-work-on)
@@ -238,8 +237,7 @@ Congratulations! Create pull request for review.
 ## Getting Started
 
 The following steps describe how to set up the AWS CDK repository on your local machine.
-The alternative is to use [Gitpod](https://www.gitpod.io/), a Cloud IDE for your development.
-See [Gitpod section](#gitpod) on how to set up the CDK repo on Gitpod.
+The alternative is to use the [Dev Container](#dev-container), which has all dependencies pre-installed.
 
 ### Setup
 
@@ -270,7 +268,7 @@ We recommend that you use [Visual Studio Code](https://code.visualstudio.com/) t
 We use `ESLint` to keep our code consistent in terms of style and reducing defects. We recommend installing
 the [ESLint extension](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) as well.
 
-Windows, as a development environment, has known performance and compatibility issues. To help in this case, consider using [Gitpod](#gitpod) or [Amazon CodeCatalyst DevEnv](https://docs.aws.amazon.com/toolkit-for-vscode/latest/userguide/codecatalyst-service.html) instead.
+Windows, as a development environment, has known performance and compatibility issues. To help in this case, consider using [Amazon CodeCatalyst DevEnv](https://docs.aws.amazon.com/toolkit-for-vscode/latest/userguide/codecatalyst-service.html) instead.
 
 ### Repo Layout
 
@@ -358,47 +356,6 @@ The AWS CDK provides a VS Code Dev Container with all dependencies pre-installed
 Please follow the [setup instructions](https://code.visualstudio.com/docs/remote/containers-tutorial) to configure VS Code.
 
 With VS Code setup, you will be prompted to open the `aws-cdk` repo in a Dev Container, or you can choose "Dev Containers: Reopen in Container" from the VS Code command palette.
-
-### Gitpod
-
-You may also set up your local development environment using [Gitpod](http://gitpod.io) -
-a service that allows you to spin up an in-browser Visual Studio Code-compatible editor,
-with everything set up and ready to go for CDK development.
-Just click the button below to create your private workspace:
-
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/aws/aws-cdk)
-
-This will start a new Gitpod workspace, with the CDK repository [pre-built](https://www.gitpod.io/docs/prebuilds/).
-You can now work on your CDK repository, as described in the [Getting Started](#getting-started) section.
-
-Gitpod is free for 50 hours per month - make sure to stop your workspace when you're done
-(you can always resume it later, and it won't need to run the build again).
-
-For Gitpod users only! The best way to authenticate AWS in Gitpod is to use AWS IAM Identity Center(successor to AWS Single Sign-On). [Install AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html#getting-started-install-instructions) and configure it as follows:
-
-```shell
-# make sure AWS CLI v2 is in your $PATH
-$ aws --version
-# configure the AWS profile with SSO
-$ aws configure sso
-# login and authenticate
-$ aws sso login
-# verify your current identity
-$ aws sts get-caller-identity
-```
-
-Check out [this document](https://docs.aws.amazon.com/cli/latest/userguide/sso-configure-profile-token.html) for the details.
-
-Alternatively, supply CDK with your AWS credentials as
-[persisting environment variables](https://www.gitpod.io/docs/environment-variables).
-Adding them works as follows via terminal:
-
-```shell
-eval $(gp env -e AWS_ACCESS_KEY_ID=XXXXXXXXX)
-eval $(gp env -e AWS_SECRET_ACCESS_KEY=YYYYYYY)
-eval $(gp env -e AWS_DEFAULT_REGION=ZZZZZZZZ)
-eval $(gp env -e)
-```
 
 ### Amazon CodeCatalyst Dev Environments
 
