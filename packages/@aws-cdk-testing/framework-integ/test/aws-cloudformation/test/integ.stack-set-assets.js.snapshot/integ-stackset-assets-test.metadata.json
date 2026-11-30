@@ -13,8 +13,7 @@
         "assumedBy": {
           "principalAccount": "*",
           "assumeRoleAction": "*"
-        },
-        "inlinePolicies": "*"
+        }
       }
     },
     {

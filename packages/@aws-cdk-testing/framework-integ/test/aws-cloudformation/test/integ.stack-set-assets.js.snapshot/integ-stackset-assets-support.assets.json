@@ -1,16 +1,16 @@
 {
   "version": "55.0.0",
   "files": {
-    "d402e202d6614e587a0e1833ba021eaecfbd8fe42ed46fe047741d9f810029bc": {
+    "c3e5181c44fdc18fe2cf246c05a7a8a32cb70c798810dd87bf83b0bfcfd703c2": {
       "displayName": "integ-stackset-assets-support Template",
       "source": {
         "path": "integ-stackset-assets-support.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "12345678-us-west-2-16eeb7d4": {
+        "12345678-us-west-2-c4c1870c": {
           "bucketName": "cdk-hnb659fds-assets-12345678-us-west-2",
-          "objectKey": "d402e202d6614e587a0e1833ba021eaecfbd8fe42ed46fe047741d9f810029bc.json",
+          "objectKey": "c3e5181c44fdc18fe2cf246c05a7a8a32cb70c798810dd87bf83b0bfcfd703c2.json",
           "region": "us-west-2",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-us-west-2"
         }
