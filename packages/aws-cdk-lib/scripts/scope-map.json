@@ -94,6 +94,13 @@
       }
     }
   },
+  "aws-apiportal": {
+    "scopes": [
+      {
+        "namespace": "AWS::APIPortal"
+      }
+    ]
+  },
   "aws-appconfig": {
     "scopes": [
       {
@@ -568,6 +575,13 @@
       }
     ]
   },
+  "aws-credentialbroker": {
+    "scopes": [
+      {
+        "namespace": "AWS::CredentialBroker"
+      }
+    ]
+  },
   "aws-cur": {
     "scopes": [
       {
@@ -793,6 +807,13 @@
     "scopes": [
       {
         "namespace": "AWS::ElasticLoadBalancing"
+      }
+    ]
+  },
+  "aws-elasticloadbalancingproxy": {
+    "scopes": [
+      {
+        "namespace": "AWS::ElasticLoadBalancingProxy"
       }
     ]
   },
@@ -1538,6 +1559,13 @@
     "scopes": [
       {
         "namespace": "AWS::OpenSearch"
+      }
+    ]
+  },
+  "aws-opensearchmemory": {
+    "scopes": [
+      {
+        "namespace": "AWS::OpenSearchMemory"
       }
     ]
   },
