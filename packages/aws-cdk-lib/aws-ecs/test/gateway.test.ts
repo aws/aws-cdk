@@ -375,7 +375,7 @@ describe('gateway', () => {
 
   test('the created infrastructure role trusts ECS only from the stack account', () => {
     const app = new cdk.App();
-    const envStack = new cdk.Stack(app, 'EnvStack', { env: { account: '111122223333', region: 'us-east-1' } });
+    const envStack = new cdk.Stack(app, 'EnvStack', { env: { account: '123456789012', region: 'us-east-1' } });
     acknowledgeTestValidationRules(envStack);
     new ecs.Gateway(envStack, 'Gateway', { vpc: new ec2.Vpc(envStack, 'Vpc') });
 
@@ -385,7 +385,7 @@ describe('gateway', () => {
           Action: 'sts:AssumeRole',
           Effect: 'Allow',
           Principal: { Service: 'ecs.amazonaws.com' },
-          Condition: { StringEquals: { 'aws:SourceAccount': '111122223333' } },
+          Condition: { StringEquals: { 'aws:SourceAccount': '123456789012' } },
         }],
       },
     });
