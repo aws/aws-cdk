@@ -1,0 +1,508 @@
+{
+  "/integ-stack-set-nested-stack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integ-stack-set-nested-stack.template.json"
+    }
+  ],
+  "/integ-stack-set-nested-stack/AdminRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "roleName": "*",
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/integ-stack-set-nested-stack/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet.Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "StackSetResource"
+    }
+  ],
+  "/integ-stack-set-nested-stack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "architecture": "*",
+        "layers": [
+          "*"
+        ],
+        "environment": "*",
+        "timeout": "*",
+        "role": "*",
+        "memorySize": "*",
+        "ephemeralStorageSize": "*",
+        "vpc": "*",
+        "vpcSubnets": "*",
+        "securityGroups": "*",
+        "filesystem": "*",
+        "logGroup": "*",
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEnvironment": [
+          "*",
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addLayers": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-singleton",
+      "data": true
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-runtime-family",
+      "data": 2
+    }
+  ],
+  "/integ-stack-set-nested-stack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-stack-set-nested-stack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integ-stack-set-nested-stack/AdminRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AdminRole38563C57"
+    }
+  ],
+  "/integ-stack-set-nested-stack/AdminRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet/Nested": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integstacksetnestedstackStackSetNested6F270B2A.nested.template.json"
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet/StackSetAssetBuckets": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "StackSetAssetBuckets"
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet.Assets/HostAssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/integ-stack-set-nested-stack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/integ-stack-set-nested-stack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536"
+    }
+  ],
+  "/integ-stack-set-nested-stack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "logGroupName": "*"
+      }
+    }
+  ],
+  "/integ-stack-set-nested-stack/AdminRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AdminRoleDefaultPolicy1C2AB961"
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet/Nested/Topic": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "topicName": "*"
+      }
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet/Nested/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet/Nested/Lambda": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "functionName": "*",
+        "runtime": "*",
+        "handler": "*",
+        "code": "*",
+        "logGroup": "*"
+      }
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet/Nested/MappingCopy-StackSetAssetBuckets-c8db94d144c4fd930f7d1354262ddbe6ca20f76c3b": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MappingCopyStackSetAssetBucketsc8db94d144c4fd930f7d1354262ddbe6ca20f76c3b"
+    },
+    {
+      "type": "aws:cdk:info",
+      "data": "Consider making this CfnMapping a lazy mapping by providing `lazy: true`: either no findInMap was called or every findInMap could be immediately resolved without using Fn::FindInMap",
+      "trace": [
+        "Annotations.addMessage (/workplace/gudipatg/worktrees/aws-cdk/stackset-nested-stack-integ/packages/aws-cdk-lib/core/lib/annotations.js:244:29)",
+        "Annotations.addInfo (/workplace/gudipatg/worktrees/aws-cdk/stackset-nested-stack-integ/packages/aws-cdk-lib/core/lib/annotations.js:180:14)",
+        "CfnMapping.informLazyUse (/workplace/gudipatg/worktrees/aws-cdk/stackset-nested-stack-integ/packages/aws-cdk-lib/core/lib/cfn-mapping.js:108:50)",
+        "CfnMapping._toCloudFormation (/workplace/gudipatg/worktrees/aws-cdk/stackset-nested-stack-integ/packages/aws-cdk-lib/core/lib/cfn-mapping.js:93:18)",
+        "/workplace/gudipatg/worktrees/aws-cdk/stackset-nested-stack-integ/packages/aws-cdk-lib/core/lib/stack.js:1408:64",
+        "Array.map (<anonymous>)",
+        "ResourcesNestedStack._toCloudFormation (/workplace/gudipatg/worktrees/aws-cdk/stackset-nested-stack-integ/packages/aws-cdk-lib/core/lib/stack.js:1408:40)",
+        "ResourcesNestedStack._prepareTemplateAsset (/workplace/gudipatg/worktrees/aws-cdk/stackset-nested-stack-integ/packages/aws-cdk-lib/core/lib/nested-stack.js:212:41)",
+        "prepareApp (/workplace/gudipatg/worktrees/aws-cdk/stackset-nested-stack-integ/packages/aws-cdk-lib/core/lib/private/prepare-app.js:42:32)",
+        "synthesize (/workplace/gudipatg/worktrees/aws-cdk/stackset-nested-stack-integ/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/workplace/gudipatg/worktrees/aws-cdk/stackset-nested-stack-integ/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/workplace/gudipatg/worktrees/aws-cdk/stackset-nested-stack-integ/packages/aws-cdk-lib/core/lib/app.js:217:27)",
+        "process.<anonymous> (/workplace/gudipatg/worktrees/aws-cdk/stackset-nested-stack-integ/packages/aws-cdk-lib/core/lib/app.js:164:51)",
+        "Object.onceWrapper (node:events:634:26)",
+        "process.emit (node:events:519:28)"
+      ]
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet/Nested.NestedStack/Nested.NestedStackResource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "NestedNestedStackNestedNestedStackResourceDEFDAA4D"
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet.Assets/us-east-1/AwsCliLayer": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {}
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet.Assets/us-east-1/CustomResourceHandler": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "uuid": "*",
+        "architecture": "*",
+        "layers": [
+          "*"
+        ],
+        "environment": "*",
+        "lambdaPurpose": "*",
+        "timeout": "*",
+        "role": "*",
+        "memorySize": "*",
+        "ephemeralStorageSize": "*",
+        "vpc": "*",
+        "vpcSubnets": "*",
+        "securityGroups": "*",
+        "filesystem": "*",
+        "logGroup": "*",
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMetadata": [
+          "*",
+          true
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMetadata": [
+          "*",
+          "*"
+        ]
+      }
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet.Assets/us-east-1/CustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/integ-stack-set-nested-stack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265"
+    }
+  ],
+  "/integ-stack-set-nested-stack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/integ-stack-set-nested-stack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/integ-stack-set-nested-stack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CLogGroup817B64E9"
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet/Nested/Topic/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TopicBFC7AF6E"
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet/Nested/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogGroupF5B46931"
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet/Nested/Lambda/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet/Nested/Lambda/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaD247545B"
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet.Assets/us-east-1/AwsCliLayer/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "StackSetAssetsuseast1AwsCliLayer8E956E61"
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet.Assets/us-east-1/CustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "StackSetAssetsuseast1CustomResource00A7B8AA"
+    }
+  ],
+  "/integ-stack-set-nested-stack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF"
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet/Nested/Lambda/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaServiceRoleA8ED4D3B"
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet/Nested/Lambda/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/integ-stack-set-nested-stack/StackSet.Assets/us-east-1/AwsCliLayer/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ]
+}

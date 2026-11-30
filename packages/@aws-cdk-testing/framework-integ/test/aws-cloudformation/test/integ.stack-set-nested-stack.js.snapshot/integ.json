@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "integ-stack-set-nested-stack-test/DefaultTest": {
+      "stacks": [
+        "integ-stack-set-nested-stack"
+      ],
+      "assertionStack": "integ-stack-set-nested-stack-assertions",
+      "assertionStackName": "integ-stack-set-nested-stack-assertions"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1145.0"
+}
