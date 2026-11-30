@@ -273,6 +273,14 @@ describe('BedrockFoundationModel', () => {
     });
 
     test('OpenAI models are configured correctly', () => {
+      expect(BedrockFoundationModel.OPENAI_GPT_6_2_ASTRA.modelId).toBe('openai.gpt-6.2-astra');
+      expect(BedrockFoundationModel.OPENAI_GPT_6_2_ASTRA.supportsAgents).toBe(false);
+      expect(BedrockFoundationModel.OPENAI_GPT_6_2_ASTRA.supportsCrossRegion).toBe(true);
+
+      expect(BedrockFoundationModel.OPENAI_GPT_6_2_SOL.modelId).toBe('openai.gpt-6.2-sol');
+      expect(BedrockFoundationModel.OPENAI_GPT_6_2_SOL.supportsAgents).toBe(false);
+      expect(BedrockFoundationModel.OPENAI_GPT_6_2_SOL.supportsCrossRegion).toBe(true);
+
       expect(BedrockFoundationModel.OPENAI_GPT_6_1_SOL.modelId).toBe('openai.gpt-6.1-sol');
       expect(BedrockFoundationModel.OPENAI_GPT_6_1_SOL.supportsAgents).toBe(false);
       expect(BedrockFoundationModel.OPENAI_GPT_6_1_SOL.supportsCrossRegion).toBe(true);
