@@ -123,10 +123,7 @@ Use the `cdk` command-line toolkit to interact with your project:
 
 ## Getting Help
 
-The best way to interact with our team is through GitHub. To ask a question, start a thread in
-[GitHub Discussions](https://github.com/aws/aws-cdk/discussions/categories/q-a). To report a bug,
-request a feature or report a documentation problem, [open an issue](https://github.com/aws/aws-cdk/issues/new/choose)
-and choose one of our templates.
+The best way to interact with our team is through GitHub. You can open an [issue](https://github.com/aws/aws-cdk/issues/new/choose) and choose from one of our templates for bug reports, feature requests, or documentation issues.
 
 If you have a support plan with AWS Support, you can also create a new [support case](https://console.aws.amazon.com/support/home#/).
 
