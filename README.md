@@ -58,10 +58,6 @@ how to use AWS. The AWS Construct Library aims to reduce the complexity and
 glue-logic required when integrating various AWS services to achieve your goals
 on AWS.
 
-This is version 2 of the AWS CDK. Version 1 reached end of support on June 1, 2023; to move an
-app to version 2, see
-[Migrating from AWS CDK v1 to AWS CDK v2](https://docs.aws.amazon.com/cdk/v2/guide/migrating-v2.html).
-
 APIs in the main AWS Construct Library package, `aws-cdk-lib`, are stable. New higher-level
 constructs for a service are developed in a separate package with an `-alpha` suffix, where
 their APIs can still change, and are added to `aws-cdk-lib` once they are stable. For the
