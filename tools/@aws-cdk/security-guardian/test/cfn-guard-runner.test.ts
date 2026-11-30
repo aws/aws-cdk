@@ -374,6 +374,45 @@ describe('cfn-guard report with Condition verdicts', () => {
     expect([passedWithout, passed]).toEqual([false, false]);
   });
 
+  test('turns the failures of two world access rules on one limited statement into passing test cases and lowers the failure counts by two', async () => {
+    const statement = endpointBucketPolicy.EndpointBucketPolicy.Properties.PolicyDocument.Statement[0];
+    writeTemplate('template.json', {
+      ...endpointBucketPolicy,
+      EndpointBucketPolicy: {
+        ...endpointBucketPolicy.EndpointBucketPolicy,
+        Properties: {
+          ...endpointBucketPolicy.EndpointBucketPolicy.Properties,
+          PolicyDocument: { Version: '2012-10-17', Statement: [{ ...statement, Action: ['s3:GetObject', 's3:PutObject'] }] },
+        },
+      },
+    });
+
+    const { passed, report, passedWithout, reportWithout } = await scanBoth(path.join(rulesDir, 's3'));
+
+    const without = timeless(reportWithout);
+    const [suiteWithout] = without.children as ReportElement[];
+    const rules: Record<string, string> = { 's3-no-world-readable.guard': 'S3_NO_WORLD_READABLE', 's3-no-world-writable.guard': 'S3_NO_WORLD_WRITABLE' };
+    const testCasesWith = (suiteWithout.children as ReportElement[]).map(testCase => {
+      const rule = rules[testCase.attributes.name];
+      if (!rule) {
+        return testCase;
+      }
+      expect(testCase.children).toEqual([
+        element('failure', { message: `[Type: Static] ${rule}` }, [expect.stringContaining('EndpointBucketPolicy/Properties/PolicyDocument/Statement/0/Principal/AWS')]),
+      ]);
+      return element('testcase', { name: testCase.attributes.name, status: 'pass' });
+    });
+    expect(suiteWithout.attributes.failures).toBe('2');
+    expect(without.attributes.failures).toBe('2');
+
+    expect(timeless(report)).toEqual({
+      ...without,
+      attributes: { ...without.attributes, failures: '0' },
+      children: [{ ...suiteWithout, attributes: { ...suiteWithout.attributes, failures: '0' }, children: testCasesWith }],
+    });
+    expect([passedWithout, passed]).toEqual([false, true]);
+  });
+
   test('passes once no failure remains', async () => {
     writeTemplate('template.json', endpointBucketPolicy);
 

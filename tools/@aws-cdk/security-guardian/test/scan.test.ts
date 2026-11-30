@@ -51,7 +51,7 @@ describe('scanChangedTemplates', () => {
     ]));
   }
 
-  function bucketPolicy(condition: unknown, others: Record<string, unknown> = {}) {
+  function bucketPolicy(condition: unknown, others: Record<string, unknown> = {}, action: unknown = 's3:GetObject') {
     return {
       ...others,
       Resources: {
@@ -64,7 +64,7 @@ describe('scanChangedTemplates', () => {
               Version: '2012-10-17',
               Statement: [
                 { Effect: 'Allow', Principal: { AWS: 'arn:aws:iam::123456789012:role/Reader' }, Action: 's3:GetObject', Resource: 'arn:aws:s3:::example-bucket/*' },
-                { Effect: 'Allow', Principal: { AWS: '*' }, Action: 's3:GetObject', Resource: 'arn:aws:s3:::example-bucket/*', Condition: condition },
+                { Effect: 'Allow', Principal: { AWS: '*' }, Action: action, Resource: 'arn:aws:s3:::example-bucket/*', Condition: condition },
               ],
             },
           },
@@ -84,6 +84,23 @@ describe('scanChangedTemplates', () => {
       expect(Object.values(statuses[scanType][repoPath])).not.toContain('fail');
     }
     expect(result).toEqual({ staticPassed: true, resolvedPassed: true });
+  }, 60000);
+
+  // A statement that allows both read and write actions fails both S3 world access rules
+  test.each<[string, unknown, string, boolean]>([
+    ['passes both S3 world access rules for a statement that a Condition limits to a VPC endpoint of the template', { StringEquals: { 'aws:SourceVpce': { Ref: 'Endpoint' } } }, 'pass', true],
+    ['keeps the failures of both S3 world access rules for a statement without a Condition', undefined, 'fail', false],
+  ])('%s, when the statement is for any principal with read and write actions, in both reports', async (_, condition, status, passed) => {
+    const repoPath = 'test/integ.read-write.js.snapshot/Stack.template.json';
+
+    const { result, statuses } = await scan({ [repoPath]: bucketPolicy(condition, {}, ['s3:GetObject', 's3:PutObject']) });
+
+    for (const scanType of ['Static', 'Resolved'] as const) {
+      const { 's3-no-world-readable.guard': readable, 's3-no-world-writable.guard': writable, ...others } = statuses[scanType][repoPath];
+      expect([readable, writable]).toEqual([status, status]);
+      expect(Object.values(others)).not.toContain('fail');
+    }
+    expect(result).toEqual({ staticPassed: passed, resolvedPassed: passed });
   }, 60000);
 
   /** The text of a bucket policy template whose PolicyDocument writes the key "Statement" once for each statement, in order */
