@@ -90,3 +90,5 @@ const lowResult = integ.assertions.awsApiCall('StepFunctions', 'describeExecutio
 });
 
 lowDefinition.next(forbiddenCall).next(lowExecution).next(lowResult);
+
+app.synth();
