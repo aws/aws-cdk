@@ -1,0 +1,13 @@
+{
+  "targets": {
+    "java": {
+      "package": "software.amazon.awscdk.services.opensearchmemory"
+    },
+    "dotnet": {
+      "namespace": "Amazon.CDK.AWS.OpenSearchMemory"
+    },
+    "python": {
+      "module": "aws_cdk.aws_opensearchmemory"
+    }
+  }
+}
