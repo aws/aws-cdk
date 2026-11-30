@@ -17,8 +17,11 @@ describe('scanChangedTemplates', () => {
     fs.rmSync(workDir, { recursive: true });
   });
 
-  /** Scans templates at their repository paths with every rule, as the action does, and returns each report's statuses */
-  async function scan(templates: Record<string, unknown>) {
+  /**
+   * Scans templates at their repository paths with every rule, as the action does, and returns each report's statuses.
+   * A template given as a string is written as that text. `ruleSetPath` replaces the rule set.
+   */
+  async function scan(templates: Record<string, unknown>, ruleSetPath = rulesDir) {
     const changedDir = path.join(workDir, 'changed_templates');
     const resolvedDir = path.join(workDir, 'changed_templates_resolved');
     fs.mkdirSync(changedDir);
@@ -26,13 +29,13 @@ describe('scanChangedTemplates', () => {
     const fileMapping = new Map<string, string>();
     for (const [repoPath, template] of Object.entries(templates)) {
       const changedFile = path.resolve(changedDir, repoPath.replace(/\//g, '_'));
-      fs.writeFileSync(changedFile, JSON.stringify(template, null, 2));
+      fs.writeFileSync(changedFile, typeof template === 'string' ? template : JSON.stringify(template, null, 2));
       fileMapping.set(changedFile, repoPath);
     }
     const staticReport = path.join(workDir, 'cfn-guard-static.xml');
     const resolvedReport = path.join(workDir, 'cfn-guard-resolved.xml');
 
-    const result = await scanChangedTemplates({ changedDir, resolvedDir, ruleSetPath: rulesDir, staticReport, resolvedReport, fileMapping, enhanceXml: true });
+    const result = await scanChangedTemplates({ changedDir, resolvedDir, ruleSetPath, staticReport, resolvedReport, fileMapping, enhanceXml: true });
 
     return { result, statuses: { Static: statusesByFile(staticReport), Resolved: statusesByFile(resolvedReport) } };
   }
@@ -81,7 +84,42 @@ describe('scanChangedTemplates', () => {
       expect(Object.values(statuses[scanType][repoPath])).not.toContain('fail');
     }
     expect(result).toEqual({ staticPassed: true, resolvedPassed: true });
-  });
+  }, 60000);
+
+  /** The text of a bucket policy template whose PolicyDocument writes the key "Statement" once for each statement, in order */
+  function statementKeysText(statements: unknown[]): string {
+    const keys = statements.map(statement => `"Statement": [${JSON.stringify(statement)}]`).join(', ');
+    return `{ "Resources": { "BucketPolicy": { "Type": "AWS::S3::BucketPolicy", "Properties": { "Bucket": "example-bucket", "PolicyDocument": { "Version": "2012-10-17", ${keys} } } } } }`;
+  }
+
+  const anyPrincipal = { Effect: 'Allow', Principal: { AWS: '*' }, Action: 's3:GetObject', Resource: 'arn:aws:s3:::example-bucket/*' };
+  const endpointLimited = { ...anyPrincipal, Condition: { StringEquals: { 'aws:SourceVpce': 'vpce-1a2b3c4d' } } };
+
+  // The verdicts come from JSON.parse of the template text and cfn-guard parses the same text itself; both keep the last of duplicate keys.
+  // s3-no-world-readable fails both statements in cfn-guard, so a rule that needs a Condition in every statement shows which key cfn-guard read
+  test.each<[string, unknown, unknown, string]>([
+    ['a statement without a Condition, then a statement limited to a VPC endpoint', anyPrincipal, endpointLimited, 'pass'],
+    ['a statement limited to a VPC endpoint, then a statement without a Condition', endpointLimited, anyPrincipal, 'fail'],
+  ])('gives a policy that writes the Statement key twice, %s, the results of its last Statement in both reports', async (_, first, last, readable) => {
+    const ruleSetPath = path.join(workDir, 'rules');
+    fs.cpSync(rulesDir, ruleSetPath, { recursive: true });
+    fs.writeFileSync(path.join(ruleSetPath, 'statement-condition.guard'), 'rule STATEMENT_CONDITION {\n  Resources.*.Properties.PolicyDocument.Statement[*] {\n    Condition exists\n  }\n}\n');
+    const duplicate = 'test/integ.duplicate.js.snapshot/Stack.template.json';
+    const lastOnly = 'test/integ.last.js.snapshot/Stack.template.json';
+    const duplicateText = statementKeysText([first, last]);
+    expect(duplicateText.match(/"Statement"/g)).toHaveLength(2);
+
+    const { result, statuses } = await scan({ [duplicate]: duplicateText, [lastOnly]: statementKeysText([last]) }, ruleSetPath);
+
+    const lastHasCondition = 'Condition' in (last as object);
+    for (const scanType of ['Static', 'Resolved'] as const) {
+      expect(statuses[scanType][duplicate]['s3-no-world-readable.guard']).toBe(readable);
+      expect(statuses[scanType][duplicate]['statement-condition.guard']).toBe(lastHasCondition ? 'pass' : 'fail');
+      expect(statuses[scanType][duplicate]).toEqual(statuses[scanType][lastOnly]);
+    }
+    const passed = readable === 'pass';
+    expect(result).toEqual({ staticPassed: passed, resolvedPassed: passed });
+  }, 60000);
 
   // The preprocessor turns each of these values into a string without wildcards, so only a verdict
   // on the committed template tells that the value is not fixed

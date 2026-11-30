@@ -426,6 +426,12 @@ describe('cfn-guard report with Condition verdicts', () => {
 
   type JsonResult = { name: string; not_compliant?: { Rule: { name: string; checks: any[] } }[] };
   const readableChecks = (result: JsonResult) => result.not_compliant!.find(entry => entry.Rule.name === 'S3_NO_WORLD_READABLE')!.Rule.checks;
+  /** A not-compliant entry of the rule with a copy of its first failed check, moved to another statement */
+  const entryOnAnotherStatement = (result: JsonResult) => {
+    const check = JSON.parse(JSON.stringify(readableChecks(result)[0]));
+    check.Clause.Binary.check.Resolved.from.path = '/Resources/EndpointBucketPolicy/Properties/PolicyDocument/Statement/1/Principal/AWS';
+    return { Rule: { name: 'S3_NO_WORLD_READABLE', checks: [check] } };
+  };
 
   test.each<[string, (results: JsonResult[]) => void]>([
     ['the JSON output has no result for the data file', results => results.splice(0, results.length)],
@@ -454,6 +460,31 @@ describe('cfn-guard report with Condition verdicts', () => {
     }],
     ['the JSON result names another rule of the data file that the report does not', results => {
       results[0].not_compliant!.push({ Rule: { name: 'S3_SECURE_TRANSPORT', checks: [...readableChecks(results[0])] } });
+    }],
+    ['a not-compliant entry has another form', results => {
+      results[0].not_compliant!.push({ Other: {} } as any);
+    }],
+    ['the rule of a not-compliant entry has no name', results => {
+      results[0].not_compliant!.push({ Rule: { checks: [] } } as any);
+    }],
+    ['the rule of a not-compliant entry has no list of checks', results => {
+      results[0].not_compliant!.push({ Rule: { name: 'S3_NO_WORLD_READABLE' } } as any);
+    }],
+    ['the not-compliant entries of the JSON result are not a list', results => {
+      results[0].not_compliant = results[0].not_compliant!.find(entry => entry.Rule.name === 'S3_NO_WORLD_READABLE') as any;
+    }],
+    // A data file in two results: the next row fails if the first result is kept, the row after it if the last is
+    ['the JSON output has a second result for the data file', results => {
+      results.push({ ...results[0], not_compliant: [] });
+    }],
+    ['the JSON output has an earlier result for the data file with a check on another statement', results => {
+      results.unshift({ ...results[0], not_compliant: [entryOnAnotherStatement(results[0])] });
+    }],
+    ['the JSON result reports the rule again with a check on another statement', results => {
+      results[0].not_compliant!.push(entryOnAnotherStatement(results[0]));
+    }],
+    ['the JSON result reports the rule in an earlier entry with a check on another statement', results => {
+      results[0].not_compliant!.unshift(entryOnAnotherStatement(results[0]));
     }],
   ])('keeps the failure when %s', async (_, edit) => {
     writeTemplate('template.json', endpointBucketPolicy);
