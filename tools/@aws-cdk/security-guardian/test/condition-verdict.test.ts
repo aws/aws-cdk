@@ -63,6 +63,10 @@ const limiting: Array<[string, unknown]> = [
   ['ArnEquals aws:SourceArn = Fn::Join of literals and pseudo parameters', {
     ArnEquals: { 'aws:SourceArn': { 'Fn::Join': [':', ['arn', { Ref: 'AWS::Partition' }, 'sns', { Ref: 'AWS::Region' }, { Ref: 'AWS::AccountId' }, 'topic']] } },
   }],
+  ['StringEquals aws:SourceVpce = Fn::Join of literals with a "-" delimiter', { StringEquals: { 'aws:SourceVpce': { 'Fn::Join': ['-', ['vpce', '1a2b3c4d']] } } }],
+  ['ArnEquals s3:DataAccessPointArn = Fn::Join of literals with a "/" delimiter', {
+    ArnEquals: { 's3:DataAccessPointArn': { 'Fn::Join': ['/', ['arn:aws:s3:us-east-1:111122223333:accesspoint', 'example']] } },
+  }],
   ['ArnEquals aws:SourceArn = Fn::Sub of pseudo parameters and a resource attribute', {
     ArnEquals: { 'aws:SourceArn': { 'Fn::Sub': 'arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${Topic.TopicName}' } },
   }],
@@ -139,6 +143,30 @@ const notLimiting: Array<[string, unknown]> = [
     ArnLike: { 'aws:SourceArn': { 'Fn::Join': ['', ['arn:aws:sns:*:', { Ref: 'AWS::AccountId' }, ':t']] } },
   }],
   ['StringEquals aws:SourceAccount = Fn::Join that forms a policy variable', { StringEquals: { 'aws:SourceAccount': { 'Fn::Join': ['', ['$', '{aws:PrincipalAccount}']] } } }],
+  // The delimiter is text between the parts, so it can hold a wildcard or a variable, or form one with them
+  ['ArnLike aws:SourceArn = Fn::Join with a "*" delimiter', {
+    ArnLike: { 'aws:SourceArn': { 'Fn::Join': ['*', ['arn:aws:sns:us-east-1:111122223333:', 't']] } },
+  }],
+  ['StringLike aws:SourceVpce = Fn::Join with a "?" delimiter', { StringLike: { 'aws:SourceVpce': { 'Fn::Join': ['?', ['vpce-1a2b', 'c4d']] } } }],
+  ['ArnLike aws:SourceArn = Fn::Join whose delimiter holds a policy variable', {
+    ArnLike: { 'aws:SourceArn': { 'Fn::Join': [':${aws:PrincipalAccount}:', ['arn:aws:sns:us-east-1', 'topic']] } },
+  }],
+  ['StringEquals aws:SourceAccount = Fn::Join whose delimiter forms a policy variable with the end of a part', {
+    StringEquals: { 'aws:SourceAccount': { 'Fn::Join': ['{', ['$', 'aws:PrincipalAccount}']] } },
+  }],
+  ['StringEquals aws:SourceAccount = Fn::Join whose delimiter forms a policy variable after the second part', {
+    StringEquals: { 'aws:SourceAccount': { 'Fn::Join': ['{', ['111122223333', '$', 'aws:PrincipalAccount}']] } },
+  }],
+  ['StringEquals aws:SourceAccount = Fn::Join whose delimiter forms a policy variable before an empty part', {
+    StringEquals: { 'aws:SourceAccount': { 'Fn::Join': ['{', ['$', '']] } },
+  }],
+  ['StringEquals aws:SourceAccount = Fn::Join whose delimiter forms a policy variable with the start of a part', {
+    StringEquals: { 'aws:SourceAccount': { 'Fn::Join': ['$', ['111122223333', '{aws:PrincipalAccount}']] } },
+  }],
+  ['StringLike aws:SourceVpce = Fn::Join whose delimiter forms a dynamic reference with the parts on both sides', {
+    StringLike: { 'aws:SourceVpce': { 'Fn::Join': ['resolve', ['{{', ':ssm:/net/vpce}}']] } },
+  }],
+  ['StringEquals aws:userid = Fn::Join whose delimiter completes "anonymous"', { StringEquals: { 'aws:userid': { 'Fn::Join': ['nym', ['ano', 'ous']] } } }],
   ['StringEquals aws:userid = Fn::Sub with an escaped policy variable', { StringEquals: { 'aws:userid': { 'Fn::Sub': '${!aws:userid}' } } }],
   ['StringEquals aws:SourceVpce = Fn::Sub with an unknown variable', { StringEquals: { 'aws:SourceVpce': { 'Fn::Sub': '${Unknown}' } } }],
   ['StringEquals aws:SourceVpce = Ref to a parameter without AllowedValues, with a fixed Default', { StringEquals: { 'aws:SourceVpce': { Ref: 'DefaultEndpoint' } } }],
