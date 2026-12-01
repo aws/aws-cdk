@@ -2085,7 +2085,7 @@ export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
   [ACM_DEFAULT_KEY_ALGORITHM_EC_PRIME256V1]: {
     type: FlagType.ApiDefault,
-    summary: 'Default the key algorithm of a Certificate to EC_prime256v1 (ECDSA P-256)',
+    summary: 'Default the key algorithm of a Certificate to EC_prime256v1 (ECDSA P-256); enabling it in an existing app replaces every Certificate without keyAlgorithm (new ARN)',
     detailsMd: `
       When enabled, a \`Certificate\` that does not specify \`keyAlgorithm\` requests an ECDSA P-256
       key (\`KeyAlgorithm.EC_PRIME256V1\`) instead of leaving the choice to ACM, which uses RSA 2048.
@@ -2102,10 +2102,14 @@ export const FLAGS: Record<string, FlagInfo> = {
 
       ECDSA P-256 is widely supported by current browsers and TLS libraries, but some older or embedded
       clients only accept RSA certificates, and integrated services only accept the algorithms they
-      support. Set \`keyAlgorithm: KeyAlgorithm.RSA_2048\` explicitly for those.
+      support. Set \`keyAlgorithm: KeyAlgorithm.RSA_2048\` explicitly for those. See
+      [Key algorithms](https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html#algorithms-term)
+      in the ACM User Guide.
 
       Changing the key algorithm replaces the certificate, so its ARN changes. Enabling this flag in an
-      existing application replaces every \`Certificate\` that does not set \`keyAlgorithm\`.
+      existing application replaces every \`Certificate\` that does not set \`keyAlgorithm\`. Anything that
+      uses the old ARN by value, such as an ARN copied into another stack or app, or pinned in
+      configuration outside CloudFormation, must be updated after the replacement.
 
       \`PrivateCertificate\` is not affected: AWS Private CA only issues certificates whose key algorithm
       family matches the key of the CA, so a default cannot be chosen without knowing the CA.

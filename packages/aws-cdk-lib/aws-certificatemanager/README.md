@@ -193,8 +193,12 @@ When `keyAlgorithm` is not set, the key algorithm of a `Certificate` is selected
 
 An explicit `keyAlgorithm` always takes precedence over the flag. Changing the key algorithm
 replaces the certificate, so enabling the flag in an existing application replaces every
-`Certificate` that does not set `keyAlgorithm`. Some older clients and some integrated services
-only accept RSA certificates; set `keyAlgorithm: acm.KeyAlgorithm.RSA_2048` for those.
+`Certificate` that does not set `keyAlgorithm` (new ARN); anything that uses the old ARN by value,
+such as an ARN copied into another stack or app, or pinned in configuration outside CloudFormation,
+must be updated after the replacement. Some older clients and some integrated services only accept
+RSA certificates; set `keyAlgorithm: acm.KeyAlgorithm.RSA_2048` for those (see
+[Key algorithms](https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html#algorithms-term)
+in the ACM User Guide).
 The flag does not apply to `PrivateCertificate`, because AWS Private CA only issues certificates
 whose key algorithm family matches the key of the CA.
 

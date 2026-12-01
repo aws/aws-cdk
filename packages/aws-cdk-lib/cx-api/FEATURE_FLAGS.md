@@ -123,7 +123,7 @@ Flags come in three types:
 | [@aws-cdk/aws-apigateway:logGroupDestinationArnWithoutWildcard](#aws-cdkaws-apigatewayloggroupdestinationarnwithoutwildcard) | Render the API Gateway access log destination ARN without the trailing `:*` | 2.274.0 | fix |
 | [@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction](#aws-cdkaws-stepfunctions-tasksevaluateexpressiondedicatedfunction) | When enabled, each EvaluateExpression task gets its own Lambda function | 2.275.0 | fix |
 | [@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName](#aws-cdkaws-iamimporteduserandgroupstacksafedefaultpolicyname) | When enabled, the default policy of an imported user or group gets a name that includes the stack name | 2.278.0 | fix |
-| [@aws-cdk/aws-certificatemanager:defaultKeyAlgorithmEcPrime256v1](#aws-cdkaws-certificatemanagerdefaultkeyalgorithmecprime256v1) | Default the key algorithm of a Certificate to EC_prime256v1 (ECDSA P-256) | V2NEXT | new default |
+| [@aws-cdk/aws-certificatemanager:defaultKeyAlgorithmEcPrime256v1](#aws-cdkaws-certificatemanagerdefaultkeyalgorithmecprime256v1) | Default the key algorithm of a Certificate to EC_prime256v1 (ECDSA P-256); enabling it in an existing app replaces every Certificate without keyAlgorithm (new ARN) | V2NEXT | new default |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | V2NEXT | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | V2NEXT | fix |
 
@@ -2698,7 +2698,7 @@ that stack is deployed too.
 
 ### @aws-cdk/aws-certificatemanager:defaultKeyAlgorithmEcPrime256v1
 
-*Default the key algorithm of a Certificate to EC_prime256v1 (ECDSA P-256)*
+*Default the key algorithm of a Certificate to EC_prime256v1 (ECDSA P-256); enabling it in an existing app replaces every Certificate without keyAlgorithm (new ARN)*
 
 Flag type: New default behavior
 
@@ -2717,10 +2717,14 @@ ACM only requests new certificates with `RSA_2048`, `EC_prime256v1` or `EC_secp3
 
 ECDSA P-256 is widely supported by current browsers and TLS libraries, but some older or embedded
 clients only accept RSA certificates, and integrated services only accept the algorithms they
-support. Set `keyAlgorithm: KeyAlgorithm.RSA_2048` explicitly for those.
+support. Set `keyAlgorithm: KeyAlgorithm.RSA_2048` explicitly for those. See
+[Key algorithms](https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html#algorithms-term)
+in the ACM User Guide.
 
 Changing the key algorithm replaces the certificate, so its ARN changes. Enabling this flag in an
-existing application replaces every `Certificate` that does not set `keyAlgorithm`.
+existing application replaces every `Certificate` that does not set `keyAlgorithm`. Anything that
+uses the old ARN by value, such as an ARN copied into another stack or app, or pinned in
+configuration outside CloudFormation, must be updated after the replacement.
 
 `PrivateCertificate` is not affected: AWS Private CA only issues certificates whose key algorithm
 family matches the key of the CA, so a default cannot be chosen without knowing the CA.
