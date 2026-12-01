@@ -1114,6 +1114,36 @@ export class BedrockFoundationModel implements IBedrockInvokable {
    ***************************************************************************/
 
   /**
+   * OpenAI's GPT-6.2 Astra model, the next generation of GPT-6 Astra.
+   * Built for complex, multistep projects such as implementing and testing
+   * changes in existing codebases and producing professional deliverables.
+   *
+   * Features:
+   * - Cross-region support (us. and global. inference profiles only; no in-Region invocation)
+   * - Not supported by Bedrock Agents
+   * - Best for: Complex multistep projects, coding in existing codebases, professional deliverables
+   */
+  public static readonly OPENAI_GPT_6_2_ASTRA = new BedrockFoundationModel('openai.gpt-6.2-astra', {
+    supportsAgents: false,
+    supportsCrossRegion: true,
+  });
+
+  /**
+   * OpenAI's GPT-6.2 Sol model, the next generation of GPT-6.1 Sol.
+   * A fast, versatile model for everyday coding, technical writing, and
+   * business-application automation.
+   *
+   * Features:
+   * - Cross-region support (us. and global. inference profiles only; no in-Region invocation)
+   * - Not supported by Bedrock Agents
+   * - Best for: Everyday coding, technical writing, workflow automation
+   */
+  public static readonly OPENAI_GPT_6_2_SOL = new BedrockFoundationModel('openai.gpt-6.2-sol', {
+    supportsAgents: false,
+    supportsCrossRegion: true,
+  });
+
+  /**
    * OpenAI's GPT-6.1 Sol model, with performance approaching GPT-6 Astra on several
    * demanding evaluations, at Sol pricing.
    * Advances coding, professional work, and agentic workflows.
