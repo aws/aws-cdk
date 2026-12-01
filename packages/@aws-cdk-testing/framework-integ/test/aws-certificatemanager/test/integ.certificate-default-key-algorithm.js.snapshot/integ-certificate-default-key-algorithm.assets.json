@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "1bcf197a72d42e776a073dbe58192b9a43a32636eb8b20dc62eaf21acf7fcb28": {
+      "displayName": "integ-certificate-default-key-algorithm Template",
+      "source": {
+        "path": "integ-certificate-default-key-algorithm.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-051f372a": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "1bcf197a72d42e776a073dbe58192b9a43a32636eb8b20dc62eaf21acf7fcb28.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

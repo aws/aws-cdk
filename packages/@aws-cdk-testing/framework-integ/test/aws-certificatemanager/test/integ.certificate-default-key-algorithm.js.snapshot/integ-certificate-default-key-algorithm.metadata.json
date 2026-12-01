@@ -1,0 +1,32 @@
+{
+  "/integ-certificate-default-key-algorithm": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integ-certificate-default-key-algorithm.template.json"
+    }
+  ],
+  "/integ-certificate-default-key-algorithm/Certificate": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/integ-certificate-default-key-algorithm/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-certificate-default-key-algorithm/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integ-certificate-default-key-algorithm/Certificate/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Certificate4E7ABB08"
+    }
+  ]
+}
