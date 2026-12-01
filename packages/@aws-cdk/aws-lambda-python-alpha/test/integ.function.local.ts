@@ -1,6 +1,9 @@
 // disabling update workflow because we don't want to include the assets in the snapshot
 // python bundling changes the asset hash pretty frequently
 /// !cdk-integ pragma:disable-update-workflow
+import { execFileSync } from 'child_process';
+import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import type { IApiCall } from '@aws-cdk/integ-tests-alpha';
 import { IntegTest, ExpectedResult } from '@aws-cdk/integ-tests-alpha';
@@ -21,8 +24,7 @@ import * as lambda from '../lib';
  * cases verify that the default tags and an explicit override select distinct
  * wheels. The lockfile cases exercise actual dependency exports and imports.
  *
- * Host requirements: Python with pip, pipenv, Poetry with its export plugin,
- * and uv on PATH. The lockfile exports require a POSIX shell.
+ * Host requirements: Python with pip, and a POSIX shell.
  *
  * Stack verification steps:
  * * aws lambda invoke --function-name <deployed fn name> --invocation-type Event --payload '"OK"' response.json
@@ -111,6 +113,21 @@ class TestStack extends Stack {
     this.functionNames.push(fn.functionName);
   }
 }
+
+// Keep the lockfile exporters off the host Python installation and out of the Lambda assets.
+const toolsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-python-integ-'));
+process.on('exit', () => fs.rmSync(toolsDir, { recursive: true, force: true }));
+execFileSync('python3', ['-m', 'pip', 'install', '--target', toolsDir, 'uv==0.11.0'], { stdio: 'inherit' });
+const uvBin = path.join(toolsDir, 'bin');
+const envDir = path.join(toolsDir, 'venv');
+const envBin = path.join(envDir, 'bin');
+const uv = path.join(uvBin, 'uv');
+execFileSync(uv, ['venv', '--python', '3.12', '--seed', envDir], { stdio: 'inherit' });
+execFileSync(uv, [
+  'pip', 'install', '--python', path.join(envBin, 'python'),
+  'poetry==2.2.1', 'poetry-plugin-export==1.9.0', 'pipenv==2025.0.4',
+], { stdio: 'inherit' });
+process.env.PATH = [envBin, uvBin, process.env.PATH].join(path.delimiter);
 
 const app = new App({
   postCliContext: {
