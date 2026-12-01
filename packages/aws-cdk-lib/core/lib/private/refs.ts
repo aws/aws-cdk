@@ -61,18 +61,18 @@ const OVERRIDDEN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.CustomCoupledRefer
  * CfnReference using the overridden strength instead of the default lookup chain,
  * and stores the result on this wrapper (not on the singleton CfnReference).
  */
-export class CustomCoupledReference extends Intrinsic {
-  public static isCustomCoupledReference(x: IResolvable): x is CustomCoupledReference {
+export class StrengthTaggedReference extends Intrinsic {
+  public static isStrengthTaggedReference(x: IResolvable): x is StrengthTaggedReference {
     return OVERRIDDEN_REFERENCE_SYMBOL in x;
   }
 
-  public readonly reference: CfnReference;
+  public readonly wrapped: CfnReference;
   public readonly strength: ReferenceStrength;
   private resolvedValue?: IResolvable;
 
-  constructor(reference: CfnReference, strength: ReferenceStrength) {
-    super(reference, { typeHint: reference.typeHint });
-    this.reference = reference;
+  constructor(wrapped: CfnReference, strength: ReferenceStrength) {
+    super(wrapped, { typeHint: wrapped.typeHint });
+    this.wrapped = wrapped;
     this.strength = strength;
     Object.defineProperty(this, OVERRIDDEN_REFERENCE_SYMBOL, { value: true });
   }
@@ -85,7 +85,7 @@ export class CustomCoupledReference extends Intrinsic {
     if (this.resolvedValue) {
       return this.resolvedValue.resolve(context);
     }
-    return this.reference.resolve(context);
+    return this.wrapped.resolve(context);
   }
 }
 
@@ -105,22 +105,14 @@ export function resolveReferences(scope: IConstruct): void {
  * CloudFormation representation of the entire construct tree.
  */
 export function resolveReferencesInElements(elements: Iterable<IConstruct>): void {
-  const { refs, overrides } = findAllReferences(elements);
-
-  for (const { source, value } of refs) {
-    const consumer = stackOf(source);
+  for (const { consumer, reference, strengthOverride } of findAllReferences(elements)) {
+    const consumerStack = stackOf(consumer);
 
     // resolve the value in the context of the consumer
-    if (!value.hasValueForStack(consumer)) {
-      const resolved = resolveValue(consumer, value);
-      value.assignValueForStack(consumer, resolved);
+    if (!reference.hasValueForConsumer(consumerStack)) {
+      const resolved = resolveValue(consumerStack, reference, strengthOverride);
+      reference.assignValueForConsumer(consumerStack, resolved);
     }
-  }
-
-  for (const { source, override } of overrides) {
-    const consumer = stackOf(source);
-    const resolved = resolveValue(consumer, override.reference, override.strength);
-    override.assignValue(resolved);
   }
 }
 
@@ -316,12 +308,17 @@ function renderReference(ref: CfnReference) {
   return `{${ref.target.node.path}[${ref.displayName}]}`;
 }
 
+interface ResourceReference {
+  consumer: CfnElement;
+  reference: CfnReference;
+  strengthOverride?: ReferenceStrength;
+}
+
 /**
  * Finds all the CloudFormation references in the given constructs.
  */
-function findAllReferences(elements: Iterable<IConstruct>) {
-  const refs = new Array<{ source: CfnElement; value: CfnReference }>();
-  const overrides = new Array<{ source: CfnElement; override: CustomCoupledReference }>();
+function findAllReferences(elements: Iterable<IConstruct>): ResourceReference[] {
+  const ret: ResourceReference[] = [];
 
   for (const consumer of elements) {
     // include only CfnElements (i.e. resources)
@@ -335,10 +332,10 @@ function findAllReferences(elements: Iterable<IConstruct>) {
       // iterate over all the tokens (e.g. intrinsic functions, lazies, etc) that
       // were found in the cloudformation representation of this resource.
       for (const token of tokens) {
-        if (CustomCoupledReference.isCustomCoupledReference(token)) {
-          overrides.push({ source: consumer, override: token });
+        if (StrengthTaggedReference.isStrengthTaggedReference(token)) {
+          ret.push({ consumer, reference: token.wrapped, strengthOverride: token.strength });
         } else if (CfnReference.isCfnReference(token)) {
-          refs.push({ source: consumer, value: token });
+          ret.push({ consumer, reference: token });
         }
       }
     } catch (e: any) {
@@ -359,7 +356,7 @@ function findAllReferences(elements: Iterable<IConstruct>) {
     }
   }
 
-  return { refs, overrides };
+  return ret;
 }
 
 // ------------------------------------------------------------------------------------------------

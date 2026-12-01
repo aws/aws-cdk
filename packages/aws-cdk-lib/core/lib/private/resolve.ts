@@ -1,5 +1,6 @@
 import type { IConstruct } from 'constructs';
 import { TokenString, unresolved, BEGIN_LIST_TOKEN_MARKER, ANY_TOKEN_MARKER } from './encoding';
+import { lit } from './literal-string';
 import { TokenMap } from './token-map';
 import { UnscopedValidationError } from '../errors';
 import { Box } from '../helpers-internal/box';
@@ -15,9 +16,7 @@ import {
   DefaultTokenResolver,
   StringConcat,
 } from '../resolvable';
-import type { TokenizedStringFragments } from '../string-fragments';
 import { ResolutionTypeHint } from '../type-hints';
-import { lit } from './literal-string';
 
 // This file should not be exported to consumers, resolving should happen through Construct.resolve()
 const tokenMap = TokenMap.instance();
@@ -76,6 +75,14 @@ export const INTRINSIC_KEY_PREFIX = '$IntrinsicKey$';
  * readable way.
  */
 export interface IResolveOptions {
+  /**
+   * Some scope for the resolution
+   *
+   * It's not clearly defined what this scope represents. Sometimes it's the
+   * Stack of the consuming construct, sometimes it's the construct itself.
+   *
+   * Sometimes it may just be a random Stack we have lying around.
+   */
   scope: IConstruct;
   preparing: boolean;
   resolver: ITokenResolver;
@@ -438,11 +445,6 @@ export class RememberingTokenResolver extends DefaultTokenResolver {
   public resolveToken(t: IResolvable, context: IResolveContext, postProcessor: IPostProcessor) {
     this.tokensSeen.add(t);
     return super.resolveToken(t, context, postProcessor);
-  }
-
-  public resolveString(s: TokenizedStringFragments, context: IResolveContext) {
-    const ret = super.resolveString(s, context);
-    return ret;
   }
 
   public get tokens(): IResolvable[] {

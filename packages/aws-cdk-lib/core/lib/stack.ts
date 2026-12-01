@@ -267,7 +267,7 @@ export class Stack extends Construct implements ITaggable {
    * @returns A token that resolves to the same value but uses the overridden strength.
    */
   public static consumeReference(value: string, strength: ReferenceStrength = ReferenceStrength.BOTH): string {
-    return Token.asString(makeCustomCoupledReference(value, strength));
+    return Token.asString(makeStrengthTaggedReference(value, strength));
   }
 
   /**
@@ -280,7 +280,7 @@ export class Stack extends Construct implements ITaggable {
    * @returns A token that resolves to the same value but uses the overridden strength.
    */
   public static consumeListReference(value: string[], strength: ReferenceStrength = ReferenceStrength.BOTH): string[] {
-    return Token.asList(makeCustomCoupledReference(value, strength));
+    return Token.asList(makeStrengthTaggedReference(value, strength));
   }
 
   /**
@@ -1991,7 +1991,7 @@ import { Stage } from './stage';
 import type { ITaggable } from './tag-manager';
 import { TagManager } from './tag-manager';
 import { Token, Tokenization } from './token';
-import { getExportable, CustomCoupledReference, STRING_LIST_REFERENCE_DELIMITER } from './private/refs';
+import { getExportable, StrengthTaggedReference, STRING_LIST_REFERENCE_DELIMITER } from './private/refs';
 import { CfnReference } from './private/cfn-reference';
 import { Fact, RegionInfo } from '../../region-info';
 import { deployTimeLookup } from './private/region-lookup';
@@ -2008,14 +2008,19 @@ import { dispatchDependencyOperation } from './private/deps';
 import { Validations } from './validation';
 /* eslint-enable import/order */
 
-function makeCustomCoupledReference(value: any, strength: ReferenceStrength): CustomCoupledReference {
-  const resolvable = Tokenization.reverse(value);
+function makeStrengthTaggedReference(value: any, strength: ReferenceStrength): StrengthTaggedReference {
+  let resolvable = Tokenization.reverse(value);
+
+  while (resolvable && StrengthTaggedReference.isStrengthTaggedReference(resolvable)) {
+    resolvable = resolvable.wrapped;
+  }
+
   if (!resolvable || !CfnReference.isCfnReference(resolvable)) {
     throw new UnscopedValidationError(
       lit`ConsumeReferenceRequiresResourceAttribute`,
       'consumeReference: the value must be a resource attribute reference (like \'bucket.bucketArn\')',
     );
   }
-  return new CustomCoupledReference(resolvable, strength);
+  return new StrengthTaggedReference(resolvable, strength);
 }
 

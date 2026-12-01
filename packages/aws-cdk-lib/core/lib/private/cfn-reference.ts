@@ -115,14 +115,13 @@ export class CfnReference extends Reference {
   /**
    * The Tokens that should be returned for each consuming stack (as decided by the producing Stack)
    */
-  private readonly replacementTokens: Map<Stack, IResolvable>;
+  private consumerSpecificExpressions?: Map<Stack, IResolvable>;
   private readonly targetStack: Stack;
 
   protected constructor(value: any, displayName: string, public readonly target: IConstruct, typeHint?: ResolutionTypeHint) {
     // prepend scope path to display name
     super(value, target, displayName, typeHint);
 
-    this.replacementTokens = new Map<Stack, IResolvable>();
     this.targetStack = stackOf(target);
 
     Object.defineProperty(this, CFN_REFERENCE_SYMBOL, { value: true });
@@ -132,12 +131,7 @@ export class CfnReference extends Reference {
     // If we have a special token for this consuming stack, resolve that. Otherwise resolve as if
     // we are in the same stack.
     const consumingStack = stackOf(context.scope);
-    const token = this.replacementTokens.get(consumingStack);
-
-    // if (!token && this.isCrossStackReference(consumingStack) && !context.preparing) {
-
-    //   throw new Error(`Cross-stack reference (${context.scope.node.path} -> ${this.target.node.path}) has not been assigned a value--call prepare() first`);
-    // }
+    const token = this.consumerSpecificExpressions?.get(consumingStack);
 
     if (token) {
       return token.resolve(context);
@@ -146,24 +140,38 @@ export class CfnReference extends Reference {
     }
   }
 
-  public hasValueForStack(stack: Stack) {
+  public hasValueForConsumer(stack: Stack) {
     if (stack === this.targetStack) {
       return true;
     }
 
-    return this.replacementTokens.has(stack);
+    return this.consumerSpecificExpressions?.has(stack) ?? false;
   }
 
-  public assignValueForStack(stack: Stack, value: IResolvable) {
+  /**
+   * Assign the CloudFormation expression this reference should resolve to for the given consuming stack.
+   *
+   * We would ideally like to assign expressions for specific pairs of consuming
+   * and producing RESOURCES, but because of the way token resolution works we
+   * only have access to the consuming STACK, so we do this on a stack basis.
+   *
+   * The distinction shouldn't matter that much, because having references
+   * resolve to different expressions for different resources in the same stack
+   * doesn't seem like some we'd have much of a use case for anyway.
+   *
+   * N.B.: When we say "Stack" here we don't necessarily mean "top level stack",
+   * we mean all types of template producers.
+   */
+  public assignValueForConsumer(stack: Stack, value: IResolvable) {
     if (stack === this.targetStack) {
       throw new UnscopedValidationError(lit`CannotAssignValueStack`, 'cannot assign a value for the same stack');
     }
 
-    if (this.hasValueForStack(stack)) {
+    if (this.hasValueForConsumer(stack)) {
       throw new UnscopedValidationError(lit`CannotAssignReferenceValueTwice`, 'Cannot assign a reference value twice to the same stack. Use hasValueForStack to check first');
     }
 
-    this.replacementTokens.set(stack, value);
+    (this.consumerSpecificExpressions ??= new Map()).set(stack, value);
   }
   /**
    * Implementation of toString() that will use the display name
