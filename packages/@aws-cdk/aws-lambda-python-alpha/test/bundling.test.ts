@@ -5,6 +5,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { App, AssetHashType, AssetStaging, BundlingFileAccess, DockerImage, Stack } from 'aws-cdk-lib';
 import { Architecture, Code, Runtime } from 'aws-cdk-lib/aws-lambda';
+import { posixShellEscape } from 'aws-cdk-lib/core/lib/helpers-internal';
 import { Bundling } from '../lib/bundling';
 import { PythonLayerVersion } from '../lib/layer';
 
@@ -667,12 +668,12 @@ test('with command hooks', () => {
     commandHooks: {
       beforeBundling(inputDir: string, outputDir: string): string[] {
         return [
-          `echo hello > ${inputDir}/a.txt`,
-          `cp ${inputDir}/a.txt ${outputDir}`,
+          `echo hello > ${posixShellEscape(inputDir + '/a.txt')}`,
+          `cp ${posixShellEscape(inputDir + '/a.txt')} ${posixShellEscape(outputDir)}`,
         ];
       },
       afterBundling(inputDir: string, outputDir: string): string[] {
-        return [`cp ${inputDir}/b.txt ${outputDir}/txt`];
+        return [`cp ${posixShellEscape(inputDir + '/b.txt')} ${posixShellEscape(outputDir + '/txt')}`];
       },
     },
   });
@@ -681,7 +682,7 @@ test('with command hooks', () => {
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
-        expect.stringMatching(/^echo hello > \/asset-input\/a.txt && cp \/asset-input\/a.txt \/asset-output && .+ && cp \/asset-input\/b.txt \/asset-output\/txt$/),
+        expect.stringMatching(/^echo hello > '\/asset-input\/a.txt' && cp '\/asset-input\/a.txt' '\/asset-output' && .+ && cp '\/asset-input\/b.txt' '\/asset-output\/txt'$/),
       ],
     }),
   }));

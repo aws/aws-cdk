@@ -5,7 +5,7 @@ import { lit } from 'aws-cdk-lib/core/lib/helpers-internal';
 
 /** @internal */
 export function runCommand(cmd: string, args: string[], options?: SpawnSyncOptions): void {
-  const proc = spawnSync(cmd, args, options);
+  const proc = spawnSync(cmd, args, { ...options, shell: false });
 
   if (proc.error) {
     throw proc.error;

@@ -380,7 +380,7 @@ The following hooks are available:
 
 They all receive the directory containing the dependencies file (`inputDir`) and the
 directory where the bundled asset will be output (`outputDir`). They must return
-an array of commands to run. Commands are chained with `&&`.
+an array of commands to run. Commands are chained with `&&`. When inserting a path into a hook command, escape it for the shell that will execute the command. Local hooks can use relative paths to access staged files.
 
 The commands will run in the environment in which bundling occurs: inside the
 container for Docker bundling or on the host OS for local bundling.
