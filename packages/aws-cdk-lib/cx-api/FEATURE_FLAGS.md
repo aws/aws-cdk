@@ -2735,7 +2735,9 @@ the `aws-ecs-patterns` application load-balanced services (when HTTPS is used wi
 and zone), `aws-route53-patterns` `HttpsRedirect` (when it creates a `Certificate`), and the
 custom endpoint certificate of `aws-opensearchservice` and `aws-elasticsearch` domains. To keep
 RSA there, create the certificate yourself with `keyAlgorithm: KeyAlgorithm.RSA_2048` and pass
-it through the construct's `certificate` prop (`customEndpoint.certificate` for the domains).
+it through the construct's `certificate` prop (`loadBalancers[].listeners[].certificate` for the
+`ApplicationMultipleTargetGroups*Service` constructs, `customEndpoint.certificate` for the domains;
+`HttpsRedirect` needs its certificate in us-east-1).
 
 `PrivateCertificate` is not affected: AWS Private CA only issues certificates whose key algorithm
 family matches the key of the CA, so a default cannot be chosen without knowing the CA.
@@ -2747,7 +2749,7 @@ family matches the key of the CA, so a default cannot be chosen without knowing 
 | (not in v1) |  |  |
 | V2NEXT | `false` | `true` |
 
-**Compatibility with old behavior:** Set `keyAlgorithm: KeyAlgorithm.RSA_2048` explicitly on the certificate to keep the old default. For a certificate that a construct creates internally (`aws-ecs-patterns` load-balanced services, `aws-route53-patterns` `HttpsRedirect`, OpenSearch and Elasticsearch custom endpoints), pass your own certificate created with `keyAlgorithm: KeyAlgorithm.RSA_2048` through the construct's `certificate` prop (`customEndpoint.certificate` for the domains).
+**Compatibility with old behavior:** Set `keyAlgorithm: KeyAlgorithm.RSA_2048` explicitly on the certificate to keep the old default. For a certificate that a construct creates internally (`aws-ecs-patterns` load-balanced services, `aws-route53-patterns` `HttpsRedirect`, OpenSearch and Elasticsearch custom endpoints), pass your own certificate created with `keyAlgorithm: KeyAlgorithm.RSA_2048` through the construct's `certificate` prop (`loadBalancers[].listeners[].certificate` for the `ApplicationMultipleTargetGroups*Service` constructs, `customEndpoint.certificate` for the domains; `HttpsRedirect` needs its certificate in us-east-1).
 
 
 ### @aws-cdk/aws-s3-deployment:modernResource

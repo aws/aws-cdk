@@ -206,7 +206,9 @@ The flag also applies to certificates that other constructs create internally wi
 the `aws-ecs-patterns` application load-balanced services, `aws-route53-patterns` `HttpsRedirect`
 (when it creates a `Certificate`), and the custom endpoint certificate of OpenSearch and Elasticsearch
 domains. To keep RSA there, create the certificate yourself with `keyAlgorithm: acm.KeyAlgorithm.RSA_2048`
-and pass it through the construct's `certificate` prop (`customEndpoint.certificate` for the domains).
+and pass it through the construct's `certificate` prop (`loadBalancers[].listeners[].certificate` for the
+`ApplicationMultipleTargetGroups*Service` constructs, `customEndpoint.certificate` for the domains;
+`HttpsRedirect` needs its certificate in us-east-1).
 The flag does not apply to `PrivateCertificate`, because AWS Private CA only issues certificates
 whose key algorithm family matches the key of the CA.
 
