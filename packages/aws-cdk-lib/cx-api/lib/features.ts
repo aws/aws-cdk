@@ -165,6 +165,7 @@ export const BUCKET_DEPLOYMENT_MODERN_RESOURCE = '@aws-cdk/aws-s3-deployment:mod
 export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction';
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
+export const ACM_DEFAULT_KEY_ALGORITHM_EC_PRIME256V1 = '@aws-cdk/aws-certificatemanager:defaultKeyAlgorithmEcPrime256v1';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2079,6 +2080,40 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [ACM_DEFAULT_KEY_ALGORITHM_EC_PRIME256V1]: {
+    type: FlagType.ApiDefault,
+    summary: 'Default the key algorithm of a Certificate to EC_prime256v1 (ECDSA P-256)',
+    detailsMd: `
+      When enabled, a \`Certificate\` that does not specify \`keyAlgorithm\` requests an ECDSA P-256
+      key (\`KeyAlgorithm.EC_PRIME256V1\`) instead of leaving the choice to ACM, which uses RSA 2048.
+
+      The key algorithm is selected in this order:
+
+      1. An explicit \`keyAlgorithm\`, which always wins.
+      2. \`EC_prime256v1\`, if this flag is enabled.
+      3. No \`KeyAlgorithm\` in the template otherwise, so ACM uses \`RSA_2048\`.
+
+      An RSA 2048 key offers about 112 bits of security; ECDSA P-256 offers 128 bits with a much
+      smaller key. RSA 3072 and RSA 4096 are not an alternative here, because
+      ACM only requests new certificates with \`RSA_2048\`, \`EC_prime256v1\` or \`EC_secp384r1\`.
+
+      ECDSA P-256 is widely supported by current browsers and TLS libraries, but some older or embedded
+      clients only accept RSA certificates, and integrated services only accept the algorithms they
+      support. Set \`keyAlgorithm: KeyAlgorithm.RSA_2048\` explicitly for those.
+
+      Changing the key algorithm replaces the certificate, so its ARN changes. Enabling this flag in an
+      existing application replaces every \`Certificate\` that does not set \`keyAlgorithm\`.
+
+      \`PrivateCertificate\` is not affected: AWS Private CA only issues certificates whose key algorithm
+      family matches the key of the CA, so a default cannot be chosen without knowing the CA.
+      \`DnsValidatedCertificate\` is deprecated and ignores \`keyAlgorithm\`.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Set `keyAlgorithm: KeyAlgorithm.RSA_2048` explicitly on the certificate to keep the old default.',
   },
 };
 
