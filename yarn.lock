@@ -58,12 +58,12 @@
     "@aws-cdk/service-spec-types" "^0.0.298"
     "@cdklabs/tskb" "^0.0.4"
 
-"@aws-cdk/aws-service-spec@0.1.235":
-  version "0.1.235"
-  resolved "https://registry.npmjs.org/@aws-cdk/aws-service-spec/-/aws-service-spec-0.1.235.tgz#33a2c362fac21b7e406a7759cc2a22269bfae2cd"
-  integrity sha512-BfDG603aYhGzBIvnSlNUIzRV0xyj+eXkazoU2e6BafmuDXqbG5UZ0e4j2kpJQhTV03iAFH+w9BzTppGmQTENlw==
+"@aws-cdk/aws-service-spec@0.1.238":
+  version "0.1.238"
+  resolved "https://registry.npmjs.org/@aws-cdk/aws-service-spec/-/aws-service-spec-0.1.238.tgz#93fe6583b9a186617abcb2421ec99d4ed931a847"
+  integrity sha512-kc/Ibud8pj5zpRXZZt06pMQplvvzPVjWhVF38fGMLRRTIdZ6Actf9ple2JvJmgOZeG5Jz3JoA63wVDTFvCuPRA==
   dependencies:
-    "@aws-cdk/service-spec-types" "^0.0.301"
+    "@aws-cdk/service-spec-types" "^0.0.304"
     "@cdklabs/tskb" "^0.0.4"
 
 "@aws-cdk/cloud-assembly-api@^2.5.0":
@@ -156,10 +156,10 @@
     glob "^8"
     sort-json "^2.0.1"
 
-"@aws-cdk/service-spec-types@0.0.301", "@aws-cdk/service-spec-types@^0.0.301":
-  version "0.0.301"
-  resolved "https://registry.npmjs.org/@aws-cdk/service-spec-types/-/service-spec-types-0.0.301.tgz#4402f451d71d21f4a181a42247b52795d42bab7d"
-  integrity sha512-Gu3kqw8ta0lTKI3AEIhw3zApmM88UY6itum6VN3kiqCUfMyqz22CK3hCjPzepVzOJ8qfgodqp4ZTYWlRO7yIJA==
+"@aws-cdk/service-spec-types@0.0.304", "@aws-cdk/service-spec-types@^0.0.304":
+  version "0.0.304"
+  resolved "https://registry.npmjs.org/@aws-cdk/service-spec-types/-/service-spec-types-0.0.304.tgz#c79dd3026a9d2305a00283b129ed054aa58b61f3"
+  integrity sha512-0D83fXCBx/6JJ+IUUxJ35eFqLIM+E5qi1ascRU8LwZ8PrsmdUt/0DEF5kXUYJ6b9ejmXL6VjaOzEcI3bTWEIlg==
   dependencies:
     "@cdklabs/tskb" "^0.0.4"
 
