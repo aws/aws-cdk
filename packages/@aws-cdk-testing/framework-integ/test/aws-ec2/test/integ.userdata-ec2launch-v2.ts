@@ -75,3 +75,5 @@ userData.addSignalOnExitCommand(instance);
 new integ.IntegTest(app, 'UserDataEc2LaunchV2', {
   testCases: [stack],
 });
+
+app.synth();
