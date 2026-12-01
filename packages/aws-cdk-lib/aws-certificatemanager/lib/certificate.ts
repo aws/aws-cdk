@@ -124,7 +124,8 @@ export interface CertificateProps {
    * @see https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate.html#algorithms.title
    *
    * @default - KeyAlgorithm.EC_PRIME256V1 if the '@aws-cdk/aws-certificatemanager:defaultKeyAlgorithmEcPrime256v1'
-   * feature flag is set; otherwise, KeyAlgorithm.RSA_2048.
+   * feature flag is enabled; otherwise, KeyAlgorithm.RSA_2048. `DnsValidatedCertificate` ignores this property
+   * and always gets KeyAlgorithm.RSA_2048.
    */
   readonly keyAlgorithm?: KeyAlgorithm;
 }

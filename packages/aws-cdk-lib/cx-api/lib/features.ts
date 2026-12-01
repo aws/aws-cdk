@@ -2111,13 +2111,20 @@ export const FLAGS: Record<string, FlagInfo> = {
       uses the old ARN by value, such as an ARN copied into another stack or app, or pinned in
       configuration outside CloudFormation, must be updated after the replacement.
 
+      The flag also applies to certificates that constructs create internally without \`keyAlgorithm\`:
+      the \`aws-ecs-patterns\` application load-balanced services (when HTTPS is used with a domain name
+      and zone), \`aws-route53-patterns\` \`HttpsRedirect\` (when it creates a \`Certificate\`), and the
+      custom endpoint certificate of \`aws-opensearchservice\` and \`aws-elasticsearch\` domains. To keep
+      RSA there, create the certificate yourself with \`keyAlgorithm: KeyAlgorithm.RSA_2048\` and pass
+      it through the construct's \`certificate\` prop (\`customEndpoint.certificate\` for the domains).
+
       \`PrivateCertificate\` is not affected: AWS Private CA only issues certificates whose key algorithm
       family matches the key of the CA, so a default cannot be chosen without knowing the CA.
       \`DnsValidatedCertificate\` is deprecated and ignores \`keyAlgorithm\`.`,
     introducedIn: { v2: 'V2NEXT' },
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: false },
-    compatibilityWithOldBehaviorMd: 'Set `keyAlgorithm: KeyAlgorithm.RSA_2048` explicitly on the certificate to keep the old default.',
+    compatibilityWithOldBehaviorMd: 'Set `keyAlgorithm: KeyAlgorithm.RSA_2048` explicitly on the certificate to keep the old default. For a certificate that a construct creates internally (`aws-ecs-patterns` load-balanced services, `aws-route53-patterns` `HttpsRedirect`, OpenSearch and Elasticsearch custom endpoints), pass your own certificate created with `keyAlgorithm: KeyAlgorithm.RSA_2048` through the construct\'s `certificate` prop (`customEndpoint.certificate` for the domains).',
   },
 };
 

@@ -43,8 +43,10 @@ const integ = new IntegTest(app, 'integ-test', {
   enableLookups: true,
 });
 
-// ACM reports the key algorithm with a hyphen (EC-prime256v1), while the
-// CloudFormation property uses an underscore (EC_prime256v1).
+// The CloudFormation property and the ACM API reference use an underscore
+// (EC_prime256v1), but a real DescribeCertificate call returns the key
+// algorithm with a hyphen (EC-prime256v1). This assertion passed against a
+// deployed certificate when the snapshot was recorded.
 integ.assertions.awsApiCall('ACM', 'describeCertificate', {
   CertificateArn: certificate.certificateArn,
 }).expect(
