@@ -28,5 +28,11 @@
       "type": "aws:cdk:logicalId",
       "data": "Certificate4E7ABB08"
     }
+  ],
+  "/integ-certificate-default-key-algorithm/Exports/Output{\"Ref\":\"Certificate4E7ABB08\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefCertificate4E7ABB08F7C8AF50"
+    }
   ]
 }

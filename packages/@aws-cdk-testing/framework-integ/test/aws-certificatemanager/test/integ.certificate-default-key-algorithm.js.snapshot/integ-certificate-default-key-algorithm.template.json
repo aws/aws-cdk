@@ -21,6 +21,16 @@
    }
   }
  },
+ "Outputs": {
+  "ExportsOutputRefCertificate4E7ABB08F7C8AF50": {
+   "Value": {
+    "Ref": "Certificate4E7ABB08"
+   },
+   "Export": {
+    "Name": "integ-certificate-default-key-algorithm:ExportsOutputRefCertificate4E7ABB08F7C8AF50"
+   }
+  }
+ },
  "Parameters": {
   "BootstrapVersion": {
    "Type": "AWS::SSM::Parameter::Value<String>",
