@@ -457,8 +457,17 @@ describe('python binary resolution', () => {
     expect(pipInstall[0]).toBe('python3');
   });
 
-  test('falls back to python when python3 is missing', () => {
-    mockedSpawnSync.mockReturnValueOnce(fail('python3: command not found', 127));
+  const failedProbes: [string, SpawnSyncReturns<Buffer>][] = [
+    ['pip exits with an error', fail('No module named pip')],
+    ['the executable cannot be launched', {
+      ...OK,
+      status: null,
+      error: Object.assign(new Error('spawnSync ENOENT'), { code: 'ENOENT' }),
+    }],
+  ];
+
+  test.each(failedProbes)('falls back to python when the python3 probe fails (%s)', (_reason, failure) => {
+    mockedSpawnSync.mockReturnValueOnce(failure);
     mockedSpawnSync.mockReturnValue(OK);
 
     const local = makeLocalBundling({
@@ -479,8 +488,8 @@ describe('python binary resolution', () => {
     expect(pipInstall[0]).toBe('python');
   });
 
-  test('throws PythonLocalBundlingPythonMissing when neither python3 nor python works', () => {
-    mockedSpawnSync.mockReturnValue(fail('command not found', 127));
+  test.each(failedProbes)('reports both failed Python probes (%s)', (_reason, failure) => {
+    mockedSpawnSync.mockReturnValue(failure);
 
     const local = makeLocalBundling({
       entry: ENTRY_PIP,
@@ -488,7 +497,7 @@ describe('python binary resolution', () => {
       architecture: Architecture.X86_64,
     });
 
-    expect(() => local.tryBundle(outputDir)).toThrow(/python3.*python/is);
+    expect(() => local.tryBundle(outputDir)).toThrow(expect.objectContaining({ name: 'PythonLocalBundlingPythonMissing', message: expect.stringMatching(/python3:.*python:/s) }));
   });
 });
 
@@ -657,7 +666,7 @@ describe('subprocess failures', () => {
       architecture: Architecture.X86_64,
     });
 
-    expect(() => local.tryBundle(outputDir)).toThrow(/python3.*python/is);
+    expect(() => local.tryBundle(outputDir)).toThrow(expect.objectContaining({ name: 'PythonLocalBundlingPythonMissing', message: expect.stringMatching(/python3:.*python:/s) }));
     expect(mockedSpawnSync).toHaveBeenCalledTimes(2);
   });
 
