@@ -73,6 +73,7 @@ interface BundlingFixtureOverrides {
   readonly outputPathSuffix?: string;
   readonly platformTags?: string[];
   readonly assetExcludes?: string[];
+  readonly environment?: Record<string, string>;
   readonly commandHooks?: ICommandHooks;
 }
 
@@ -86,6 +87,7 @@ function makeLocalBundling(opts: BundlingFixtureOverrides): LocalBundling {
     excludes: opts.assetExcludes ?? [],
     outputPathSuffix: opts.outputPathSuffix,
     platformTags: opts.platformTags,
+    environment: opts.environment,
     commandHooks: opts.commandHooks,
   });
 }
@@ -457,6 +459,21 @@ describe('python binary resolution', () => {
     expect(pipInstall[0]).toBe('python3');
   });
 
+  test('reuses the default interpreter but probes again with an overridden PATH', () => {
+    const options = { entry: ENTRY_PIP, runtime: Runtime.PYTHON_3_11, architecture: Architecture.X86_64 };
+    const local = makeLocalBundling(options);
+    local.tryBundle(outputDir);
+    local.tryBundle(outputDir);
+
+    const probes = () => mockedSpawnSync.mock.calls.filter(([, args]) => args[2] === '--version');
+    expect(probes()).toHaveLength(1);
+
+    const environment = { PATH: 'custom-python-bin' };
+    makeLocalBundling({ ...options, environment }).tryBundle(outputDir);
+    expect(probes()).toHaveLength(2);
+    expect(probes()[1][2].env.PATH).toBe(environment.PATH);
+  });
+
   const failedProbes: [string, SpawnSyncReturns<Buffer>][] = [
     ['pip exits with an error', fail('No module named pip')],
     ['the executable cannot be launched', {
@@ -710,6 +727,19 @@ test('fails when a source symlink resolves outside the entry', () => {
   };
   expect(() => makeLocalBundling(options)).toThrow(/symbolic link .*outside the entry directory/);
   expect(() => makeLocalBundling({ ...options, assetExcludes: ['outside'] })).not.toThrow();
+});
+
+test('accepts an excluded dangling virtual environment symlink', () => {
+  const entry = path.join(outputDir, 'entry');
+  fs.mkdirSync(entry);
+  fs.symlinkSync(path.join(outputDir, 'missing-venv'), path.join(entry, '.venv'), 'junction');
+
+  expect(() => makeLocalBundling({
+    entry,
+    runtime: Runtime.PYTHON_3_11,
+    architecture: Architecture.X86_64,
+    assetExcludes: ['.venv'],
+  })).not.toThrow();
 });
 
 test('accepts symlinks that stay inside the entry, including a directory cycle', () => {
