@@ -150,3 +150,5 @@ for (const functionName of testCase.functionNames) {
   previous?.next(invoke);
   previous = invoke;
 }
+
+app.synth();
