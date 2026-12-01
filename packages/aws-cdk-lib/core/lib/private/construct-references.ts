@@ -151,7 +151,12 @@ function deploymentUnitPath(start: IConstruct): DeploymentUnitPath {
  * about this are `consumer -> producer`.
  */
 export class SourceTargetPaths {
-  public static fromConstructPair(source: IConstruct, target: IConstruct): SourceTargetPaths {
+  /**
+   * Return a SourceTargetPaths instance representing the path from the source to the target construct.
+   *
+   * May return undefined if there is a pointless dependency between a child and its parent.
+   */
+  public static fromConstructPair(source: IConstruct, target: IConstruct): SourceTargetPaths | undefined {
     const producerPath = deploymentUnitPath(target);
     const consumerPath = deploymentUnitPath(source);
     const sharedIndex = sharedDependencyContainerIndex(producerPath, consumerPath);
@@ -160,7 +165,10 @@ export class SourceTargetPaths {
       throw new AssumptionError(lit`DifferentApps`, `Source and target are from different Apps: ${producerPath[0].construct.node.path} vs ${consumerPath[0].construct.node.path}`);
     }
 
-    validateNoParentChildDependency(consumerPath, producerPath, sharedIndex);
+    const pcResult = validateNoParentChildDependency(consumerPath, producerPath, sharedIndex);
+    if (pcResult === 'nop') {
+      return undefined;
+    }
 
     return new SourceTargetPaths(consumerPath.slice(sharedIndex + 1), producerPath.slice(sharedIndex + 1));
   }
@@ -229,7 +237,7 @@ function validateNoParentChildDependency(
   sourcePath: DeploymentUnitPath,
   targetPath: DeploymentUnitPath,
   parentI: number,
-) {
+): 'nop' | void {
   if (parentI === targetPath.length - 1) {
     const source = sourcePath[sourcePath.length - 1];
     const target = targetPath[targetPath.length - 1];
@@ -239,5 +247,7 @@ function validateNoParentChildDependency(
   // The below should be equally illegal because it is as nonsensical as the
   // reverse case. However, we have unit tests in place to verify that we
   // traditionally treated this as a no-op rather than an error, so we will continue to do so.
-  void sourcePath;
+  if (parentI === sourcePath.length - 1) {
+    return 'nop';
+  }
 }

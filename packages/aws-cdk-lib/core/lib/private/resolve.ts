@@ -2,6 +2,7 @@ import type { IConstruct } from 'constructs';
 import { TokenString, unresolved, BEGIN_LIST_TOKEN_MARKER, ANY_TOKEN_MARKER } from './encoding';
 import { TokenMap } from './token-map';
 import { UnscopedValidationError } from '../errors';
+import { Box } from '../helpers-internal/box';
 import type {
   IFragmentConcatenator,
   IPostProcessor,
@@ -17,7 +18,6 @@ import {
 import type { TokenizedStringFragments } from '../string-fragments';
 import { ResolutionTypeHint } from '../type-hints';
 import { lit } from './literal-string';
-import { Box } from '../helpers-internal/box';
 
 // This file should not be exported to consumers, resolving should happen through Construct.resolve()
 const tokenMap = TokenMap.instance();

@@ -46,6 +46,10 @@ export function dispatchDependencyOperation(op: DependencyOperation) {
   }
 
   const pair = SourceTargetPaths.fromConstructPair(op.source, op.target);
+  if (!pair) {
+    return;
+  }
+
   for (const tgt of pair.targetContainersUp) {
     tgt.references.assertCanExposeInnerDependencyTarget(tgt.construct, pair.pair);
   }
