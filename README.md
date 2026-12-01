@@ -48,20 +48,16 @@ They then use the [AWS CDK CLI] to interact with their CDK app. The CLI allows d
 synthesize artifacts such as AWS CloudFormation Templates, deploy stacks to development AWS accounts and "diff"
 against a deployed stack to understand the impact of a code change.
 
-This repository contains the AWS Construct Library (`aws-cdk-lib`), the experimental `-alpha`
-modules and related packages. The AWS CDK CLI is developed and released separately, in the
-[aws/aws-cdk-cli](https://github.com/aws/aws-cdk-cli) repository.
-
 The [AWS Construct Library] includes a module for each
 AWS service with constructs that offer rich APIs that encapsulate the details of
 how to use AWS. The AWS Construct Library aims to reduce the complexity and
 glue-logic required when integrating various AWS services to achieve your goals
 on AWS.
 
-APIs in the main AWS Construct Library package, `aws-cdk-lib`, are stable. New higher-level
-constructs for a service are developed in a separate package with an `-alpha` suffix, where
-their APIs can still change, and are added to `aws-cdk-lib` once they are stable. For the
-details, see
+This repository contains the AWS Construct Library (`aws-cdk-lib`), its `-alpha` modules and
+related packages; the AWS CDK CLI is developed in the
+[aws/aws-cdk-cli](https://github.com/aws/aws-cdk-cli) repository. For how stable and `-alpha`
+APIs are versioned, see
 [AWS CDK versioning and stability](https://docs.aws.amazon.com/cdk/v2/guide/versioning.html)
 in the CDK Developer Guide.
 
