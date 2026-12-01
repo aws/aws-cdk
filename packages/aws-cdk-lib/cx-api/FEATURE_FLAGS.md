@@ -2724,7 +2724,11 @@ in the ACM User Guide.
 Changing the key algorithm replaces the certificate, so its ARN changes. Enabling this flag in an
 existing application replaces every `Certificate` that does not set `keyAlgorithm`. Anything that
 uses the old ARN by value, such as an ARN copied into another stack or app, or pinned in
-configuration outside CloudFormation, must be updated after the replacement.
+configuration outside CloudFormation, must be updated after the replacement. If another stack uses
+the certificate's ARN through an automatic cross-stack reference (`Export`/`Fn::ImportValue`),
+CloudFormation rejects the replacement because an imported export can't change. Set
+`keyAlgorithm: KeyAlgorithm.RSA_2048` on that certificate, or remove the reference, before
+enabling the flag.
 
 The flag also applies to certificates that constructs create internally without `keyAlgorithm`:
 the `aws-ecs-patterns` application load-balanced services (when HTTPS is used with a domain name
