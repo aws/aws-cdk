@@ -40,11 +40,5 @@
       "type": "aws:cdk:logicalId",
       "data": "Domain66AC69E0"
     }
-  ],
-  "/OmniDomainIntegStack/Exports/Output{\"Fn::GetAtt\":[\"Domain66AC69E0\",\"Arn\"]}": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "ExportsOutputFnGetAttDomain66AC69E0ArnA2ECE2E0"
-    }
   ]
 }
