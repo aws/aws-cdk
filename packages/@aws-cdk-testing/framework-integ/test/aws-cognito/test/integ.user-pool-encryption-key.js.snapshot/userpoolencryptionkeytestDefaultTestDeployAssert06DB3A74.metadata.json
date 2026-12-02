@@ -1,0 +1,132 @@
+{
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "resolveValue (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:215:54)",
+        "resolveReferencesInElements (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:139:30)",
+        "resolveReferences (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:124:5)",
+        "prepareApp (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/Users/masatomonomura/cdk/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-cognito/test/integ.user-pool-encryption-key.js:85:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1521:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:1623:10)",
+        "Module.load (node:internal/modules/cjs/loader:1266:32)",
+        "Module._load (node:internal/modules/cjs/loader:1091:12)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)",
+        "node:internal/main/run_main_module:28:49"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "userpoolencryptionkeytestDefaultTestDeployAssert06DB3A74.template.json"
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProviderdescribeUserPool4b9660fb2152d6b2b97535cd8a2de55c/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProviderdescribeUserPool4b9660fb2152d6b2b97535cd8a2de55c/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCognitoIdentityServiceProviderdescribeUserPool4b9660fb2152d6b2b97535cd8a2de55c"
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8"
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminGetUserf39e95b7452045f69c45e22706d4156a/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminGetUserf39e95b7452045f69c45e22706d4156a/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCognitoIdentityServiceProvideradminGetUserf39e95b7452045f69c45e22706d4156a"
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProviderdescribeUserPool4b9660fb2152d6b2b97535cd8a2de55c/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCognitoIdentityServiceProviderdescribeUserPool4b9660fb2152d6b2b97535cd8a2de55c"
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8"
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminGetUserf39e95b7452045f69c45e22706d4156a/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCognitoIdentityServiceProvideradminGetUserf39e95b7452045f69c45e22706d4156a"
+    }
+  ]
+}

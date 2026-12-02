@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "0cef930c1cd11c9e2fd33baf926c9c61a120cf2ff19f5c90d4f3d0735e40b196": {
+      "displayName": "integ-user-pool-encryption-key Template",
+      "source": {
+        "path": "integ-user-pool-encryption-key.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-3c4686f1": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "0cef930c1cd11c9e2fd33baf926c9c61a120cf2ff19f5c90d4f3d0735e40b196.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

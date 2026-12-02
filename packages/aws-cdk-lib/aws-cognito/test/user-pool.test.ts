@@ -1324,6 +1324,125 @@ describe('User Pool', () => {
     expect(userPool.identityProviders).toEqual([provider1, provider2]);
   });
 
+  describe('encryptionKey', () => {
+    const userPoolArns = {
+      'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':cognito-idp:us-east-1:123456789012:userpool/*']],
+    };
+    const sourceConditions = {
+      ArnLike: { 'aws:SourceArn': userPoolArns },
+      StringEquals: { 'aws:SourceAccount': '123456789012' },
+    };
+
+    test('KeyConfiguration is absent by default', () => {
+      // GIVEN
+      const stack = new Stack();
+
+      // WHEN
+      new UserPool(stack, 'Pool');
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::Cognito::UserPool', {
+        KeyConfiguration: Match.absent(),
+      });
+    });
+
+    test('configures a customer managed key and grants Amazon Cognito access in the key policy', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const key = new kms.Key(stack, 'Key');
+
+      // WHEN
+      new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::Cognito::UserPool', {
+        KeyConfiguration: {
+          KeyType: 'CUSTOMER_MANAGED_KEY',
+          KmsKeyArn: { 'Fn::GetAtt': ['Key961B73FD', 'Arn'] },
+        },
+      });
+      const statements = (service: string) => [
+        {
+          Action: [
+            'kms:Encrypt',
+            'kms:Decrypt',
+            'kms:ReEncrypt*',
+            'kms:GenerateDataKeyWithoutPlaintext',
+          ],
+          Condition: {
+            ...sourceConditions,
+            StringLike: { 'kms:EncryptionContext:aws:cognito-idp:userpool-arn': userPoolArns },
+          },
+          Effect: 'Allow',
+          Principal: { Service: service },
+          Resource: '*',
+        },
+        {
+          Action: 'kms:DescribeKey',
+          Condition: sourceConditions,
+          Effect: 'Allow',
+          Principal: { Service: service },
+          Resource: '*',
+        },
+      ];
+      template.hasResourceProperties('AWS::KMS::Key', {
+        KeyPolicy: {
+          Statement: Match.arrayWith([
+            ...statements('cognito-idp.amazonaws.com'),
+            ...statements('identitystore.amazonaws.com'),
+          ]),
+        },
+      });
+    });
+
+    test('does not add duplicate key policy statements when the key is shared by multiple user pools', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const key = new kms.Key(stack, 'Key');
+
+      // WHEN
+      new UserPool(stack, 'Pool1', { encryptionKey: key });
+      new UserPool(stack, 'Pool2', { encryptionKey: key });
+
+      // THEN
+      const keys = Template.fromStack(stack).findResources('AWS::KMS::Key');
+      const statements: any[] = Object.values(keys)[0].Properties.KeyPolicy.Statement;
+      expect(statements.filter(st => st.Principal?.Service === 'cognito-idp.amazonaws.com')).toHaveLength(2);
+      expect(statements.filter(st => st.Principal?.Service === 'identitystore.amazonaws.com')).toHaveLength(2);
+    });
+
+    test('configures an imported key', () => {
+      // GIVEN
+      const stack = new Stack();
+      const keyArn = 'arn:aws:kms:us-east-1:123456789012:key/12345678-1234-1234-1234-123456789012';
+      const key = kms.Key.fromKeyArn(stack, 'Key', keyArn);
+
+      // WHEN
+      new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::Cognito::UserPool', {
+        KeyConfiguration: {
+          KeyType: 'CUSTOMER_MANAGED_KEY',
+          KmsKeyArn: keyArn,
+        },
+      });
+    });
+    test.each([
+      ['an alias', (stack: Stack) => new kms.Key(stack, 'Key').addAlias('alias/pool')],
+      ['an imported alias', (stack: Stack) => kms.Alias.fromAliasName(stack, 'Alias', 'alias/pool')],
+      ['an imported key with an alias ARN', (stack: Stack) => kms.Key.fromKeyArn(stack, 'Key', 'arn:aws:kms:us-east-1:123456789012:alias/pool')],
+    ])('fails when encryptionKey is %s', (_, makeKey) => {
+      // GIVEN
+      const stack = new Stack();
+
+      // THEN
+      expect(() => new UserPool(stack, 'Pool', { encryptionKey: makeKey(stack) }))
+        .toThrow(/encryptionKey must be a KMS key, not an alias/);
+    });
+  });
+
   describe('AccountRecoverySetting should be configured correctly', () => {
     test('EMAIL_AND_PHONE_WITHOUT_MFA', () => {
       // GIVEN
