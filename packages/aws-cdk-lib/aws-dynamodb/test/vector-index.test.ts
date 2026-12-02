@@ -153,6 +153,22 @@ test('throws when the table uses the default billing mode, PROVISIONED', () => {
   })).toThrow('got "PROVISIONED" (set billingMode: BillingMode.PAY_PER_REQUEST on the table)');
 });
 
+test('reports the billing mode before invalid dimensions', () => {
+  const table = new Table(stack, 'Provisioned', {
+    partitionKey: { name: 'pk', type: AttributeType.STRING },
+    billingMode: BillingMode.PROVISIONED,
+    readCapacity: 5,
+    writeCapacity: 5,
+  });
+
+  expect(() => table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 0,
+    distanceFunction: VectorDistanceFunction.COSINE,
+  })).toThrow('vector index "vectorIndex" requires PAY_PER_REQUEST billing mode, got "PROVISIONED" (set billingMode: BillingMode.PAY_PER_REQUEST on the table)');
+});
+
 test.each([1, 4096])('accepts dimensions %d at the boundary', (dimensions) => {
   const table = newTable();
   table.addVectorIndex({

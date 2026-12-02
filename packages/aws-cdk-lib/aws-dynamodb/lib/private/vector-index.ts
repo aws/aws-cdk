@@ -2,31 +2,22 @@ import type { IConstruct } from 'constructs';
 import { Token, ValidationError } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
 import type { VectorIndexProps } from '../shared';
-import { BillingMode, SearchSchemaElementType } from '../shared';
+import { SearchSchemaElementType } from '../shared';
 
 /**
- * Validate a vector index against the table's billing mode and check its
- * dimensions and search schema. `Table` and `TableV2` both call this, so they
- * reject the same input.
+ * Validate the dimensions and the search schema of a vector index. `Table` and
+ * `TableV2` both call this, so they reject the same input.
  *
  * The search schema check requires unique attribute names, at most one HASH
  * element and at most 18 INLINE_FILTER elements.
  *
- * @param props the properties of the vector index
- * @param billingMode the billing mode of the table
- * @param onDemandSetting the table setting that selects PAY_PER_REQUEST billing, named in the billing mode error
  * @param scope the construct that reports a validation error
+ * @param props the properties of the vector index
  */
-export function validateVectorIndexProps(props: VectorIndexProps, billingMode: string, onDemandSetting: string, scope: IConstruct): void {
+export function validateVectorIndexProps(scope: IConstruct, props: VectorIndexProps): void {
   const indexName = JSON.stringify(props.indexName);
 
-  // Vector indexes are only supported in on-demand (PAY_PER_REQUEST) billing mode.
-  if (billingMode !== BillingMode.PAY_PER_REQUEST) {
-    throw new ValidationError(lit`VectorIndexRequiresOnDemand`, `vector index ${indexName} requires ${BillingMode.PAY_PER_REQUEST} billing mode, got ${JSON.stringify(billingMode)} (set ${onDemandSetting} on the table)`, scope);
-  }
-
   if (!Token.isUnresolved(props.dimensions) && (!Number.isInteger(props.dimensions) || props.dimensions < 1 || props.dimensions > 4096)) {
-    // String interpolation prints NaN and Infinity, which JSON.stringify() would print as null.
     throw new ValidationError(lit`VectorIndexInvalidDimensions`, `vector index ${indexName} has dimensions ${props.dimensions} (use an integer from 1 to 4096)`, scope);
   }
 

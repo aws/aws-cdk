@@ -1533,7 +1533,10 @@ export class Table extends TableBase {
   @MethodMetadata()
   public addVectorIndex(props: VectorIndexProps) {
     this.validateIndexName(props.indexName);
-    validateVectorIndexProps(props, this.billingMode, 'billingMode: BillingMode.PAY_PER_REQUEST', this);
+    if (this.billingMode !== BillingMode.PAY_PER_REQUEST) {
+      throw new ValidationError(lit`VectorIndexRequiresOnDemand`, `vector index ${JSON.stringify(props.indexName)} requires ${BillingMode.PAY_PER_REQUEST} billing mode, got ${JSON.stringify(this.billingMode)} (set billingMode: BillingMode.PAY_PER_REQUEST on the table)`, this);
+    }
+    validateVectorIndexProps(this, props);
 
     // Search schema attributes require attribute definitions on the table. The
     // vector attribute has an implicit type of List and is therefore not registered.
