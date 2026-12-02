@@ -316,6 +316,16 @@ Other properties such as `additionalIamStatements` can be used in the same way a
 
 Note that when you use `integrationPattern.WAIT_FOR_TASK_TOKEN`, the output path changes under `Payload` property.
 
+Each `CallAwsServiceCrossRegion` task is backed by its own Lambda function and execution role. The role holds
+only the permissions of that task (`iamResources`, `iamAction` and `additionalIamStatements`), and only the
+state machine containing the task can invoke the function. The function also rejects calls to any service or
+action other than the `service` and `action` of the task, unless that value is resolved from the state at runtime.
+A stack therefore has one Lambda function and one role per `CallAwsServiceCrossRegion` task.
+
+If you set the `@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction` feature flag
+to `false`, all tasks in a stack share one Lambda function instead, including tasks in different state machines.
+The role of that function then holds the permissions of every task.
+
 **Note**: For cross-region and cross-account AWS API calls, use the `awsSdkCredentials` property to assume the specified role within the Lambda function. The assumed role's credentials are only used for the AWS SDK call made inside the handler; the Lambda function itself continues to run using its own execution role.
 
 ```ts
