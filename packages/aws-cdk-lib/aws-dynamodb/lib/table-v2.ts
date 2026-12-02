@@ -1180,8 +1180,6 @@ export class TableV2 extends TableBaseV2 {
 
     // Search schema attributes require attribute definitions on the table. The
     // vector attribute has an implicit type of List and is therefore not registered.
-    // Table acknowledges CloudFormation-Validate rule E3039 for these definitions.
-    // TableV2 does not, because the rule reports no finding for AWS::DynamoDB::GlobalTable.
     const searchSchema = props.searchSchema?.map((element: SearchSchemaElement) => {
       this.addAttributeDefinition(element.attribute);
       return {

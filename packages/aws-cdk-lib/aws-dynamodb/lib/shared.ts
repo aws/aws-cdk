@@ -501,6 +501,13 @@ export interface VectorIndexProps {
    * INLINE_FILTER elements. You cannot change this value after you create the
    * index.
    *
+   * Every attribute in the search schema must also be declared in the table's
+   * attribute definitions, as the key attributes of a global secondary index
+   * are. For each element whose attribute the table does not define yet, the
+   * table adds an attribute definition with the name and type of the element's
+   * `attribute`. It throws if the table already defines that attribute name
+   * with another type.
+   *
    * @default - no search schema
    */
   readonly searchSchema?: SearchSchemaElement[];
