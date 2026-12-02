@@ -1,16 +1,16 @@
 {
-  "version": "54.0.0",
+  "version": "55.0.0",
   "files": {
-    "f2da24259e4aee2257b39a93b3e1793c5d909cc161330905f15dbf2d96678365": {
+    "51e19edc6dfcd29de9b1a881cdaad4d9370e694dcec0c0f3688169cc6b087794": {
       "displayName": "aws-cdk-loggroup-cross-env-grant-role Template",
       "source": {
         "path": "aws-cdk-loggroup-cross-env-grant-role.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "12345678-us-west-2-2dd6f1ea": {
+        "12345678-us-west-2-f128b412": {
           "bucketName": "cdk-hnb659fds-assets-12345678-us-west-2",
-          "objectKey": "f2da24259e4aee2257b39a93b3e1793c5d909cc161330905f15dbf2d96678365.json",
+          "objectKey": "51e19edc6dfcd29de9b1a881cdaad4d9370e694dcec0c0f3688169cc6b087794.json",
           "region": "us-west-2",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-us-west-2"
         }

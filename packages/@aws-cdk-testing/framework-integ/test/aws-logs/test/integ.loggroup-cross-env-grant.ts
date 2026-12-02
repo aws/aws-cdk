@@ -1,4 +1,4 @@
-import { AccountRootPrincipal, Role } from 'aws-cdk-lib/aws-iam';
+import { Role, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
 import { App, PhysicalName, Stack } from 'aws-cdk-lib';
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
 import { LogGroup } from 'aws-cdk-lib/aws-logs';
@@ -21,7 +21,7 @@ const roleStack = new Stack(app, 'aws-cdk-loggroup-cross-env-grant-role', {
   env: { account, region: 'us-west-2' },
 });
 const role = new Role(roleStack, 'Role', {
-  assumedBy: new AccountRootPrincipal(),
+  assumedBy: new ServicePrincipal('lambda.amazonaws.com'),
 });
 logGroup.grantWrite(role);
 logGroup.grantRead(role);
@@ -29,3 +29,5 @@ logGroup.grantRead(role);
 new IntegTest(app, 'loggroup-cross-env-grant', {
   testCases: [logGroupStack, roleStack],
 });
+
+app.synth();

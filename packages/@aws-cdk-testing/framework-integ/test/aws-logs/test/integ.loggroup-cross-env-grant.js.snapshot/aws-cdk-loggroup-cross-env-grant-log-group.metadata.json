@@ -1,8 +1,16 @@
 {
+  "/aws-cdk-loggroup-cross-env-grant-log-group": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-loggroup-cross-env-grant-log-group.template.json"
+    }
+  ],
   "/aws-cdk-loggroup-cross-env-grant-log-group/LogGroup": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "logGroupName": "*"
+      }
     }
   ],
   "/aws-cdk-loggroup-cross-env-grant-log-group/BootstrapVersion": [

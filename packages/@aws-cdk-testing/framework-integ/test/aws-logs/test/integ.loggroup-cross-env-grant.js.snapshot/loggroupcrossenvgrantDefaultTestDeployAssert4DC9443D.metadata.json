@@ -1,4 +1,10 @@
 {
+  "/loggroup-cross-env-grant/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "loggroupcrossenvgrantDefaultTestDeployAssert4DC9443D.template.json"
+    }
+  ],
   "/loggroup-cross-env-grant/DefaultTest/DeployAssert/BootstrapVersion": [
     {
       "type": "aws:cdk:logicalId",

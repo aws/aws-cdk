@@ -1,5 +1,5 @@
 {
-  "version": "54.0.0",
+  "version": "55.0.0",
   "files": {
     "6212b0ff2f812b19cf4fc333cef9bd202fc75cefd1ade7e144c1925b19ecd7e7": {
       "displayName": "aws-cdk-loggroup-cross-env-grant-log-group Template",

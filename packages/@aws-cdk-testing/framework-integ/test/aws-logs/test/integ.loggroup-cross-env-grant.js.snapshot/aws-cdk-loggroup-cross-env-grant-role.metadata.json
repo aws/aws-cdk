@@ -1,4 +1,10 @@
 {
+  "/aws-cdk-loggroup-cross-env-grant-role": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-loggroup-cross-env-grant-role.template.json"
+    }
+  ],
   "/aws-cdk-loggroup-cross-env-grant-role/Role": [
     {
       "type": "aws:cdk:analytics:construct",
