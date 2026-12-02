@@ -733,6 +733,63 @@ describe('CodeBuild Action', () => {
         });
       });
 
+      // Builds a pipeline whose CodeBuild action uses a role created in a separate "Roles" stack
+      // in the same environment, passed either directly or imported into the pipeline's stack.
+      function addRoleFromOtherStack(importIntoPipelineStack: boolean) {
+        const app = new App();
+        const env = { account: '123456789012', region: 'us-east-1' };
+        const rolesStack = new Stack(app, 'Roles', { env });
+        const pipelineStack = new Stack(app, 'Pipe', { env });
+        const centralRole = new iam.Role(rolesStack, 'BuildRole', {
+          assumedBy: new iam.ServicePrincipal('codebuild.amazonaws.com'),
+          roleName: 'CentralBuildRole',
+        });
+        const serviceRoleOverride = importIntoPipelineStack
+          ? iam.Role.fromRoleArn(pipelineStack, 'ImportedBuildRole', centralRole.roleArn)
+          : centralRole;
+        const sourceOutput = new codepipeline.Artifact();
+        new codepipeline.Pipeline(pipelineStack, 'Pipeline', {
+          stages: [
+            {
+              stageName: 'Source',
+              actions: [new cpactions.S3SourceAction({
+                actionName: 'S3_Source',
+                bucket: new s3.Bucket(pipelineStack, 'Bucket'),
+                bucketKey: 'key',
+                output: sourceOutput,
+              })],
+            },
+            {
+              stageName: 'Build',
+              actions: [new cpactions.CodeBuildAction({
+                actionName: 'CodeBuild',
+                input: sourceOutput,
+                project: new codebuild.PipelineProject(pipelineStack, 'CodeBuild'),
+                serviceRoleOverride,
+              })],
+            },
+          ],
+        });
+        return { app, pipelineStack };
+      }
+
+      test('role from another stack in the same environment: works when imported into the pipeline\'s stack', () => {
+        const { app, pipelineStack } = addRoleFromOtherStack(true);
+        app.synth();
+
+        // the bucket grant becomes a policy in the pipeline's stack, attached to the imported role
+        Template.fromStack(pipelineStack).hasResourceProperties('AWS::IAM::Policy', {
+          'PolicyName': Match.stringLikeRegexp('^ImportedBuildRolePolicy'),
+          'PolicyDocument': { 'Statement': Match.arrayWith([Match.objectLike({ 'Action': Match.arrayWith(['s3:GetObject*']) })]) },
+        });
+      });
+
+      test('fails with a cyclic reference when a role from another stack in the same environment is passed directly', () => {
+        const { app } = addRoleFromOtherStack(false);
+
+        expect(() => app.synth()).toThrow(/cyclic reference/);
+      });
+
       test('imported project: fails for a role from the pipeline\'s account', () => {
         expect(() => addImportedProjectAction('123456789012'))
           .toThrow(/serviceRoleOverride must be in the same account as the CodeBuild project \("234567890123"\), got a role in account "123456789012"/);

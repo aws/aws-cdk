@@ -117,7 +117,9 @@ export interface CodeBuildActionProps extends codepipeline.CommonAwsActionProps 
    *
    * Maps to the CodePipeline `ServiceRoleArnOverride` action configuration property.
    * The role must be in the same account as the CodeBuild project, and its trust
-   * policy must allow `codebuild.amazonaws.com` to assume it.
+   * policy must allow `codebuild.amazonaws.com` to assume it. A role from another stack
+   * in the pipeline's account and region must be imported into the pipeline's stack with
+   * `Role.fromRoleArn()`, or synthesis fails with a cyclic reference between the stacks.
    *
    * CDK grants `iam:PassRole` on this role, limited to CodeBuild, to the role the
    * action runs as: the action's `role` if you set one, the role CDK creates for the

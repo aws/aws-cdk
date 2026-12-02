@@ -460,7 +460,11 @@ the CloudFormation execution role, must also have `iam:PassRole` on the override
 The role must be in the same account as the project, and its trust policy must allow
 `codebuild.amazonaws.com` to assume it. If the project is in a different account or region
 than the pipeline, create the role in the project's stack with
-`roleName: PhysicalName.GENERATE_IF_NEEDED`.
+`roleName: PhysicalName.GENERATE_IF_NEEDED`. If the pipeline is in the same account and region
+as the role but in a different stack, for example a central roles stack, import the role into
+the pipeline's stack with `Role.fromRoleArn()`. Passing a role from another stack in the same
+environment directly fails with a cyclic reference, because the pipeline stack reads the role's
+ARN while the artifact bucket grant writes the pipeline's bucket into the role's policy.
 
 CDK grants the override role access to the pipeline artifact bucket the action uses and its
 KMS key: read, or read/write if the action has outputs. For a cross-region action this is the

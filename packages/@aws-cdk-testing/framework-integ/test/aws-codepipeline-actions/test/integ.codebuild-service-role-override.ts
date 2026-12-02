@@ -105,3 +105,5 @@ const integ = new IntegTest(app, 'codebuild-service-role-override-test', {
 
 integ.assertions.awsApiCall('CodePipeline', 'getPipeline', { name: pipeline.pipelineName })
   .assertAtPath('pipeline.stages.1.actions.0.configuration.ServiceRoleArnOverride', ExpectedResult.stringLikeRegexp('BuildRole'));
+
+app.synth();
