@@ -347,7 +347,7 @@ describe('default tests', () => {
       Type: 'Task',
       Resource: {
         'Fn::GetAtt': [
-          'CrossRegionAwsSdk8a0c93f3dbef4b71ac137aaf2048ce7eF7430F4F',
+          handlerLogicalId(stack),
           'Arn',
         ],
       },
@@ -421,7 +421,7 @@ describe('default tests', () => {
       Type: 'Task',
       Resource: {
         'Fn::GetAtt': [
-          'CrossRegionAwsSdk8a0c93f3dbef4b71ac137aaf2048ce7eF7430F4F',
+          handlerLogicalId(stack),
           'Arn',
         ],
       },
