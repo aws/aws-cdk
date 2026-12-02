@@ -12,6 +12,7 @@
  */
 
 import type { Construct } from 'constructs';
+import type { CredentialSecretReference } from './credential-secret-reference';
 import { buildIdentityResourceArns, grantCredentialSecret, grantReadWithList, TOKEN_VAULT_API_KEY_PARENT_RESOURCES, WORKLOAD_IDENTITY_USE_RESOURCES } from './grant-helpers';
 import { ApiKeyCredentialProviderIdentityPerms, TOKEN_VAULT_CREDENTIAL_SECRET_READ_PERMS, TOKEN_VAULT_CREDENTIAL_SECRET_WRITE_PERMS } from './perms';
 import {
@@ -120,29 +121,12 @@ export interface GatewayApiKeyIdentityBinding {
    * The secret you manage that holds the API key, when the provider uses one
    * (see {@link ApiKeyCredentialProviderProps.apiKeySecret}).
    *
-   * AgentCore Identity reads that secret with its own permissions, so gateway targets
-   * don't grant their role access to it.
+   * AgentCore Identity reads that secret with its own permissions, so gateway targets built
+   * from this binding don't grant their role access to it.
    *
    * @default - the API key is stored in a secret managed by the service
    */
   readonly secret?: secretsmanager.ISecretRef;
-}
-
-/**
- * A Secrets Manager secret you manage that holds an API key.
- */
-export interface ApiKeySecretReference {
-  /**
-   * The secret that stores the API key.
-   */
-  readonly secret: secretsmanager.ISecretRef;
-
-  /**
-   * The JSON key in the secret value that holds the API key.
-   *
-   * For example, `token` for a secret value of `{"token": "..."}`.
-   */
-  readonly jsonKey: string;
 }
 
 /**
@@ -181,14 +165,14 @@ export interface ApiKeyCredentialProviderProps {
    * AgentCore Identity reads the secret with its own permissions. Allow its service
    * principal `secretsmanager:GetSecretValue` in the secret's resource policy, and
    * `kms:Decrypt` on the key if the secret uses a customer managed key. The `grant*`
-   * methods and gateway targets don't grant access to this secret.
+   * methods and gateway targets built from this provider don't grant access to this secret.
    *
    * Cannot be combined with `apiKey`.
    *
    * @see https://aws.amazon.com/blogs/machine-learning/reference-your-own-aws-secrets-manager-secrets-in-amazon-bedrock-agentcore-identity/
    * @default - the API key is stored in a secret managed by the service
    */
-  readonly apiKeySecret?: ApiKeySecretReference;
+  readonly apiKeySecret?: CredentialSecretReference;
 
   /**
    * Tags for this credential provider.

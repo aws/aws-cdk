@@ -1,6 +1,7 @@
 import type { ICredentialProviderConfig } from './credential-provider';
 import { CredentialProviderType } from './credential-provider';
 import { Grant } from '../../../../aws-iam';
+import type * as secretsmanager from '../../../../aws-secretsmanager';
 import { Annotations, ArnFormat, Stack, Token } from '../../../../core';
 import type { IGateway } from '../gateway-base';
 import { GATEWAY_API_KEY_PERMS, GATEWAY_WORKLOAD_IDENTITY_PERMS, GATEWAY_SECRETS_PERMS } from '../perms';
@@ -122,6 +123,19 @@ export interface ApiKeyCredentialProviderOptions {
    * @default - HEADER
    */
   readonly credentialLocation?: ApiKeyCredentialLocation;
+
+  /**
+   * The secret you manage that holds the API key, when the provider reads the key from one
+   * (`ApiKeySecretSource: EXTERNAL`).
+   *
+   * AgentCore Identity reads that secret with its own permissions, so the gateway role is not
+   * granted access to it. `ApiKeyCredentialProvider.bindForGatewayApiKeyTarget()` sets this
+   * for providers created with `apiKeySecret`.
+   *
+   * @default - the API key is stored in a secret managed by the service, and the gateway role
+   * is granted read access to `secretArn`
+   */
+  readonly secret?: secretsmanager.ISecretRef;
 }
 
 /**
@@ -150,11 +164,11 @@ export class ApiKeyCredentialProviderConfiguration implements ICredentialProvide
    */
   private readonly customerManagedSecret: boolean;
 
-  constructor(configuration: ApiKeyCredentialProviderOptions, customerManagedSecret: boolean = false) {
+  constructor(configuration: ApiKeyCredentialProviderOptions) {
     this.providerArn = configuration.providerArn;
     this.secretArn = configuration.secretArn;
     this.credentialLocation = configuration.credentialLocation ?? ApiKeyCredentialLocation.header();
-    this.customerManagedSecret = customerManagedSecret;
+    this.customerManagedSecret = configuration.secret !== undefined;
   }
 
   /**

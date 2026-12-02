@@ -78,7 +78,7 @@ describe('ApiKeyCredentialProvider', () => {
       });
     });
 
-    test('throws when apiKey is also set', () => {
+    test('fails when apiKey is also set', () => {
       expect(() => new ApiKeyCredentialProvider(stack, 'Provider', {
         apiKey: cdk.SecretValue.unsafePlainText('k'),
         apiKeySecret: { secret, jsonKey: 'token' },
@@ -86,12 +86,33 @@ describe('ApiKeyCredentialProvider', () => {
     });
 
     test.each([
-      ['empty', ''],
-      ['longer than 128 characters', 'k'.repeat(129)],
-    ])('throws when jsonKey is %s', (_label, jsonKey) => {
+      ['1 character', 'k'],
+      ['128 characters', 'k'.repeat(128)],
+    ])('accepts a jsonKey of %s', (_label, jsonKey) => {
+      new ApiKeyCredentialProvider(stack, 'Provider', {
+        apiKeySecret: { secret, jsonKey },
+      });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::BedrockAgentCore::ApiKeyCredentialProvider', {
+        ApiKeySecretConfig: Match.objectLike({ JsonKey: jsonKey }),
+      });
+    });
+
+    test('skips jsonKey validation for tokens', () => {
+      const jsonKey = new cdk.CfnParameter(stack, 'JsonKey').valueAsString;
+
       expect(() => new ApiKeyCredentialProvider(stack, 'Provider', {
         apiKeySecret: { secret, jsonKey },
-      })).toThrow(/API key secret JSON key/);
+      })).not.toThrow();
+    });
+
+    test.each([
+      ['empty', '', /The field API key secret JSON key is 0 characters long but must be at least 1 characters/],
+      ['longer than 128 characters', 'k'.repeat(129), /The field API key secret JSON key is 129 characters long but must be less than or equal to 128 characters/],
+    ])('fails when jsonKey is %s', (_label, jsonKey, message) => {
+      expect(() => new ApiKeyCredentialProvider(stack, 'Provider', {
+        apiKeySecret: { secret, jsonKey },
+      })).toThrow(message);
     });
 
     // AgentCore Identity reads a secret you manage with its own permissions, so the

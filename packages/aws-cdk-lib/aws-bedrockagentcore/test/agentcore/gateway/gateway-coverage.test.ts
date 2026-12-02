@@ -361,6 +361,29 @@ describe('Gateway Coverage Tests', () => {
     Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('wildcard prefix'));
   });
 
+  test('API key outbound auth from a binding with a secret you manage grants no Secrets Manager access', () => {
+    const gateway = new Gateway(stack, 'Gateway', { gatewayName: 'my-gateway' });
+    const secret = new secretsmanager.Secret(stack, 'ApiKeySecret');
+    const apiKey = new ApiKeyCredentialProvider(stack, 'Key', {
+      apiKeyCredentialProviderName: 'key-prov',
+      apiKeySecret: { secret, jsonKey: 'token' },
+    });
+
+    gateway.addOpenApiTarget('T', {
+      gatewayTargetName: 'target',
+      apiSchema: minimalOpenApiSchema,
+      validateOpenApiSchema: false,
+      credentialProviderConfigurations: [
+        GatewayCredentialProvider.fromApiKeyIdentityArn(apiKey.bindForGatewayApiKeyTarget()),
+      ],
+    });
+
+    const policies = JSON.stringify(Template.fromStack(stack).findResources('AWS::IAM::Policy'));
+    expect(policies).toContain('bedrock-agentcore:GetResourceApiKey');
+    expect(policies).not.toContain('secretsmanager:');
+    Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('wildcard prefix'));
+  });
+
   test('OAuth outbound auth produces four separate IAM statements with correct resource scoping', () => {
     const gateway = new Gateway(stack, 'Gateway', { gatewayName: 'my-gateway' });
     const oauth = OAuth2CredentialProvider.usingGithub(stack, 'Gh', {
