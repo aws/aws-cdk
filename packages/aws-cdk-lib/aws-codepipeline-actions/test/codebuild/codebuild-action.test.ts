@@ -802,10 +802,33 @@ describe('CodeBuild Action', () => {
       });
 
       test('does not check the account when the role ARN is a token', () => {
-        const { template } = setup(stack => iam.Role.fromRoleArn(stack, 'OverrideRole',
-          new CfnParameter(stack, 'RoleArn').valueAsString));
+        // the project's account is known, so only the token role ARN stops the check
+        const stack = new Stack(undefined, 'Stack', { env: { account: '123456789012', region: 'us-east-1' } });
+        const sourceOutput = new codepipeline.Artifact();
+        new codepipeline.Pipeline(stack, 'Pipeline', {
+          stages: [
+            {
+              stageName: 'Source',
+              actions: [new cpactions.S3SourceAction({
+                actionName: 'S3_Source',
+                bucket: new s3.Bucket(stack, 'Bucket'),
+                bucketKey: 'key',
+                output: sourceOutput,
+              })],
+            },
+            {
+              stageName: 'Build',
+              actions: [new cpactions.CodeBuildAction({
+                actionName: 'CodeBuild',
+                input: sourceOutput,
+                project: new codebuild.PipelineProject(stack, 'CodeBuild'),
+                serviceRoleOverride: iam.Role.fromRoleArn(stack, 'OverrideRole', new CfnParameter(stack, 'RoleArn').valueAsString),
+              })],
+            },
+          ],
+        });
 
-        expectBuildConfiguration(template, Match.objectLike({ 'ServiceRoleArnOverride': { 'Ref': 'RoleArn' } }));
+        expectBuildConfiguration(Template.fromStack(stack), Match.objectLike({ 'ServiceRoleArnOverride': { 'Ref': 'RoleArn' } }));
       });
     });
 
