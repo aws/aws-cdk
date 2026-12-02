@@ -5,8 +5,8 @@ Shout out to our top contributors!
 - [kaizencc](https://github.com/kaizencc)
 - [skinny85](https://github.com/skinny85)
 - [RomainMuller](https://github.com/RomainMuller)
-- [njlynch](https://github.com/njlynch)
 - [mrgrain](https://github.com/mrgrain)
+- [njlynch](https://github.com/njlynch)
 - [jogold](https://github.com/jogold)
 - [iliapolo](https://github.com/iliapolo)
 - [otaviomacedo](https://github.com/otaviomacedo)
@@ -16,9 +16,9 @@ Shout out to our top contributors!
 - [badmintoncryer](https://github.com/badmintoncryer)
 - [pahud](https://github.com/pahud)
 - [go-to-k](https://github.com/go-to-k)
-- [comcalvi](https://github.com/comcalvi)
-- [TheRealAmazonKendra](https://github.com/TheRealAmazonKendra)
 - [aemada-aws](https://github.com/aemada-aws)
+- [TheRealAmazonKendra](https://github.com/TheRealAmazonKendra)
+- [comcalvi](https://github.com/comcalvi)
 - [madeline-k](https://github.com/madeline-k)
 - [NetaNir](https://github.com/NetaNir)
 - [robertd](https://github.com/robertd)
@@ -29,4 +29,4 @@ Shout out to our top contributors!
 - [GavinZZ](https://github.com/GavinZZ)
 
 
-_Last updated: Sun, 01 Nov 26 00:14:23 +0000_
+_Last updated: Tue, 01 Dec 26 00:15:24 +0000_
