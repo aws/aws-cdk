@@ -1,16 +1,16 @@
 {
   "version": "55.0.0",
   "files": {
-    "b6ef07396cea394c4f1b446cc1a289993d87239e49f8da6095a880c59593c9f3": {
+    "1e4b0cd8d92edd29cb615d526abf79628982e2bf9a30bb6f92b5b8b96dbcdb69": {
       "displayName": "codebuild-service-role-override Template",
       "source": {
         "path": "codebuild-service-role-override.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-f0ca5fe8": {
+        "current_account-current_region-6f5df8cc": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "b6ef07396cea394c4f1b446cc1a289993d87239e49f8da6095a880c59593c9f3.json",
+          "objectKey": "1e4b0cd8d92edd29cb615d526abf79628982e2bf9a30bb6f92b5b8b96dbcdb69.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

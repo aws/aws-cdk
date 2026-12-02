@@ -31,7 +31,7 @@
     "outputPaths": [
      "pipeline.stages.1.actions.0.configuration.ServiceRoleArnOverride"
     ],
-    "salt": "1795454280423"
+    "salt": "1796213095691"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -85,7 +85,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "2b3bb73e35ce04c4f2b18778215a1d6207c20ecb52c92c65194e1e72965e6aa3.zip"
+     "S3Key": "19a13f1bbcaa8bbcad2093676aa76b6efb48393afac662a3290e14a065459f26.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",

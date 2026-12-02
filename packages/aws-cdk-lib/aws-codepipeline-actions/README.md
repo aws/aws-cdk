@@ -472,8 +472,8 @@ replication bucket in the action's region. A role imported with `mutable: false`
 statement in its own policy: CDK then grants it through the bucket's resource policy only if
 the role is in another account or was imported with `addGrantsToResources: true`, so otherwise
 grant it the bucket yourself. CDK grants nothing else to the override role, and
-the action stops granting the project's role access to the artifact bucket, its source
-connections and CodeCommit repositories, and its environment variable secrets, so a shared
+the action stops granting the project's role access to the artifact bucket and to the action's
+source connections, CodeCommit repositories and environment variable secrets, so a shared
 project's role does not collect those permissions for builds it never runs. Other actions that
 use the same project without an override still grant them to the project's role as before.
 Grant the override role everything else the build needs, for example:
@@ -491,8 +491,8 @@ Grant the override role everything else the build needs, for example:
 
 CodeBuild encrypts build outputs with the project's encryption key. If the project has no
 `encryptionKey` of its own and the artifact bucket uses a customer-managed KMS key in the
-project's account and region, CDK still sets that key on the project and grants the project's
-role encrypt/decrypt on it.
+project's account and region, CDK still sets that key on the project (for a project defined in
+CDK) and grants the project's role encrypt/decrypt on it.
 
 For example, to scope a shared project's builds to one repository:
 
@@ -502,18 +502,32 @@ declare const project: codebuild.PipelineProject; // shared with other pipelines
 declare const sourceOutput: codepipeline.Artifact;
 const connectionArn = 'arn:aws:codeconnections:us-east-1:123456789012:connection/12345678-abcd-12ab-34cdef5678gh';
 
+// Only builds of this project, in its account, can assume the role
 const buildRole = new iam.Role(this, 'BuildRole', {
-  assumedBy: new iam.ServicePrincipal('codebuild.amazonaws.com'),
+  assumedBy: new iam.ServicePrincipal('codebuild.amazonaws.com', {
+    conditions: {
+      StringEquals: {
+        'aws:SourceAccount': project.env.account,
+        'aws:SourceArn': project.projectArn,
+      },
+    },
+  }),
 });
 // CDK grants the artifact bucket. If the project has its own encryptionKey,
 // also call key.grantEncryptDecrypt(buildRole).
 
-const partition = project.stack.partition;
 const account = project.env.account;
 const region = project.env.region;
 
 // Write the build logs
-const logGroupArn = `arn:${partition}:logs:${region}:${account}:log-group:/aws/codebuild/${project.projectName}`;
+const logGroupArn = Stack.of(project).formatArn({
+  service: 'logs',
+  account,
+  region,
+  resource: 'log-group',
+  arnFormat: ArnFormat.COLON_RESOURCE_NAME,
+  resourceName: `/aws/codebuild/${project.projectName}`,
+});
 buildRole.addToPolicy(new iam.PolicyStatement({
   actions: ['logs:CreateLogGroup', 'logs:CreateLogStream', 'logs:PutLogEvents'],
   resources: [logGroupArn, `${logGroupArn}:*`],
@@ -528,7 +542,13 @@ buildRole.addToPolicy(new iam.PolicyStatement({
     'codebuild:BatchPutTestCases',
     'codebuild:BatchPutCodeCoverages',
   ],
-  resources: [`arn:${partition}:codebuild:${region}:${account}:report-group/${project.projectName}-*`],
+  resources: [Stack.of(project).formatArn({
+    service: 'codebuild',
+    account,
+    region,
+    resource: 'report-group',
+    resourceName: `${project.projectName}-*`,
+  })],
 }));
 
 // Clone only the repository this pipeline builds (needed when the source action sets

@@ -45,7 +45,14 @@ const project = new codebuild.PipelineProject(stack, 'MyBuildProject', {
 });
 
 const buildRole = new iam.Role(stack, 'BuildRole', {
-  assumedBy: new iam.ServicePrincipal('codebuild.amazonaws.com'),
+  assumedBy: new iam.ServicePrincipal('codebuild.amazonaws.com', {
+    conditions: {
+      StringEquals: {
+        'aws:SourceAccount': stack.account,
+        'aws:SourceArn': project.projectArn,
+      },
+    },
+  }),
 });
 
 const buildAction = new cpactions.CodeBuildAction({

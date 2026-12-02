@@ -4783,7 +4783,7 @@ var require_semver2 = __commonJS({
 // ../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/cli-version.json
 var require_cli_version = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/cli-version.json"(exports2, module2) {
-    module2.exports = { version: "2.1148.2" };
+    module2.exports = { version: "2.1149.0" };
   }
 });
 
@@ -7123,7 +7123,7 @@ var require_manifest = __commonJS({
     var VALIDATION_REPORT_SCHEMA = require_validation_report_schema2();
     var SCHEMA_VERSION = require_version();
     var Manifest2 = class _Manifest {
-      static [JSII_RTTI_SYMBOL_1] = { fqn: "@aws-cdk/cloud-assembly-schema.Manifest", version: "55.6.0" };
+      static [JSII_RTTI_SYMBOL_1] = { fqn: "@aws-cdk/cloud-assembly-schema.Manifest", version: "55.7.0" };
       /**
        * Validates and saves the cloud assembly manifest to file.
        *
@@ -10407,7 +10407,7 @@ function futureFlagDefault(flag) {
   }
   return value;
 }
-var ENABLE_STACK_NAME_DUPLICATES_CONTEXT, ENABLE_DIFF_NO_FAIL_CONTEXT, NEW_STYLE_STACK_SYNTHESIS_CONTEXT, STACK_RELATIVE_EXPORTS_CONTEXT, DOCKER_IGNORE_SUPPORT, SECRETS_MANAGER_PARSE_OWNED_SECRET_NAME, KMS_DEFAULT_KEY_POLICIES, S3_GRANT_WRITE_WITHOUT_ACL, ECS_REMOVE_DEFAULT_DESIRED_COUNT, RDS_LOWERCASE_DB_IDENTIFIER, APIGATEWAY_USAGEPLANKEY_ORDERINSENSITIVE_ID, EFS_DEFAULT_ENCRYPTION_AT_REST, LAMBDA_RECOGNIZE_VERSION_PROPS, LAMBDA_RECOGNIZE_LAYER_VERSION, CLOUDFRONT_DEFAULT_SECURITY_POLICY_TLS_V1_2_2021, CHECK_SECRET_USAGE, TARGET_PARTITIONS, ECS_SERVICE_EXTENSIONS_ENABLE_DEFAULT_LOG_DRIVER, EC2_UNIQUE_IMDSV2_LAUNCH_TEMPLATE_NAME, ECS_ARN_FORMAT_INCLUDES_CLUSTER_NAME, IAM_MINIMIZE_POLICIES, IAM_IMPORTED_ROLE_STACK_SAFE_DEFAULT_POLICY_NAME, VALIDATE_SNAPSHOT_REMOVAL_POLICY, CODEPIPELINE_CROSS_ACCOUNT_KEY_ALIAS_STACK_SAFE_RESOURCE_NAME, S3_CREATE_DEFAULT_LOGGING_POLICY, SNS_SUBSCRIPTIONS_SQS_DECRYPTION_POLICY, APIGATEWAY_DISABLE_CLOUDWATCH_ROLE, ENABLE_PARTITION_LITERALS, EVENTS_TARGET_QUEUE_SAME_ACCOUNT, ECS_DISABLE_EXPLICIT_DEPLOYMENT_CONTROLLER_FOR_CIRCUIT_BREAKER, ECS_PATTERNS_SEC_GROUPS_DISABLES_IMPLICIT_OPEN_LISTENER, S3_SERVER_ACCESS_LOGS_USE_BUCKET_POLICY, ROUTE53_PATTERNS_USE_CERTIFICATE, ROUTE53_PATTERNS_USE_DISTRIBUTION, AWS_CUSTOM_RESOURCE_LATEST_SDK_DEFAULT, DATABASE_PROXY_UNIQUE_RESOURCE_NAME, CODEDEPLOY_REMOVE_ALARMS_FROM_DEPLOYMENT_GROUP, APIGATEWAY_AUTHORIZER_CHANGE_DEPLOYMENT_LOGICAL_ID, EC2_LAUNCH_TEMPLATE_DEFAULT_USER_DATA, SECRETS_MANAGER_TARGET_ATTACHMENT_RESOURCE_POLICY, REDSHIFT_COLUMN_ID, ENABLE_EMR_SERVICE_POLICY_V2, EC2_RESTRICT_DEFAULT_SECURITY_GROUP, APIGATEWAY_REQUEST_VALIDATOR_UNIQUE_ID, APIGATEWAY_LOG_GROUP_DESTINATION_ARN_WITHOUT_WILDCARD, INCLUDE_PREFIX_IN_UNIQUE_NAME_GENERATION, KMS_ALIAS_NAME_REF, KMS_APPLY_IMPORTED_ALIAS_PERMISSIONS_TO_PRINCIPAL, EFS_DENY_ANONYMOUS_ACCESS, EFS_MOUNTTARGET_ORDERINSENSITIVE_LOGICAL_ID, AUTOSCALING_GENERATE_LAUNCH_TEMPLATE, ENABLE_OPENSEARCH_MULTIAZ_WITH_STANDBY, LAMBDA_NODEJS_USE_LATEST_RUNTIME, RDS_PREVENT_RENDERING_DEPRECATED_CREDENTIALS, AURORA_CLUSTER_CHANGE_SCOPE_OF_INSTANCE_PARAMETER_GROUP_WITH_EACH_PARAMETERS, APPSYNC_ENABLE_USE_ARN_IDENTIFIER_SOURCE_API_ASSOCIATION, CODECOMMIT_SOURCE_ACTION_DEFAULT_BRANCH_NAME, LAMBDA_PERMISSION_LOGICAL_ID_FOR_LAMBDA_ACTION, CODEPIPELINE_CROSS_ACCOUNT_KEYS_DEFAULT_VALUE_TO_FALSE, CODEPIPELINE_DEFAULT_PIPELINE_TYPE_TO_V2, KMS_REDUCE_CROSS_ACCOUNT_REGION_POLICY_SCOPE, PIPELINE_REDUCE_ASSET_ROLE_TRUST_SCOPE, EKS_NODEGROUP_NAME, EKS_USE_NATIVE_OIDC_PROVIDER, ECS_PATTERNS_UNIQUE_TARGET_GROUP_ID, EBS_DEFAULT_GP3, ECS_REMOVE_DEFAULT_DEPLOYMENT_ALARM, LOG_API_RESPONSE_DATA_PROPERTY_TRUE_DEFAULT, S3_KEEP_NOTIFICATION_IN_IMPORTED_BUCKET, USE_NEW_S3URI_PARAMETERS_FOR_BEDROCK_INVOKE_MODEL_TASK, EXPLICIT_STACK_TAGS, REDUCE_EC2_FARGATE_CLOUDWATCH_PERMISSIONS, DYNAMODB_TABLEV2_RESOURCE_POLICY_PER_REPLICA, EC2_SUM_TIMEOUT_ENABLED, APPSYNC_GRAPHQLAPI_SCOPE_LAMBDA_FUNCTION_PERMISSION, USE_CORRECT_VALUE_FOR_INSTANCE_RESOURCE_ID_PROPERTY, CFN_INCLUDE_REJECT_COMPLEX_RESOURCE_UPDATE_CREATE_POLICY_INTRINSICS, LAMBDA_NODEJS_SDK_V3_EXCLUDE_SMITHY_PACKAGES, STEPFUNCTIONS_TASKS_FIX_RUN_ECS_TASK_POLICY, STEPFUNCTIONS_USE_DISTRIBUTED_MAP_RESULT_WRITER_V2, BASTION_HOST_USE_AMAZON_LINUX_2023_BY_DEFAULT, ASPECT_STABILIZATION, SIGNER_PROFILE_NAME_PASSED_TO_CFN, USER_POOL_DOMAIN_NAME_METHOD_WITHOUT_CUSTOM_RESOURCE, ALB_DUALSTACK_WITHOUT_PUBLIC_IPV4_SECURITY_GROUP_RULES_DEFAULT, IAM_OIDC_REJECT_UNAUTHORIZED_CONNECTIONS, ENABLE_ADDITIONAL_METADATA_COLLECTION, LAMBDA_CREATE_NEW_POLICIES_WITH_ADDTOROLEPOLICY, SET_UNIQUE_REPLICATION_ROLE_NAME, PIPELINE_REDUCE_STAGE_ROLE_TRUST_SCOPE, EVENTBUS_POLICY_SID_REQUIRED, ASPECT_PRIORITIES_MUTATING, DYNAMODB_TABLE_RETAIN_TABLE_REPLICA, LOG_USER_POOL_CLIENT_SECRET_VALUE, PIPELINE_REDUCE_CROSS_ACCOUNT_ACTION_ROLE_TRUST_SCOPE, S3_TRUST_KEY_POLICY_FOR_SNS_SUBSCRIPTIONS, EC2_REQUIRE_PRIVATE_SUBNETS_FOR_EGRESSONLYINTERNETGATEWAY, USE_RESOURCEID_FOR_VPCV2_MIGRATION, S3_PUBLIC_ACCESS_BLOCKED_BY_DEFAULT, USE_CDK_MANAGED_LAMBDA_LOGGROUP, NETWORK_LOAD_BALANCER_WITH_SECURITY_GROUP_BY_DEFAULT, STEPFUNCTIONS_TASKS_HTTPINVOKE_DYNAMIC_JSONPATH_ENDPOINT, CLOUDFRONT_FUNCTION_DEFAULT_RUNTIME_V2_0, ELB_USE_POST_QUANTUM_TLS_POLICY, AUTOMATIC_L1_TRAITS, BATCH_DEFAULT_AL2023, EKS_DEFAULT_AL2023, ANNOTATIONS_IN_VALIDATION_REPORT, DEFAULT_CROSS_STACK_REFERENCES, VALIDATE_AGAINST_DEFAULT_RULES, ECS_REMOVE_EMPTY_LOAD_BALANCERS, CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS, STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION, IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME, FLAGS, CURRENT_MV, CURRENT_VERSION_EXPIRED_FLAGS, CURRENTLY_RECOMMENDED_FLAGS, CURRENT_VERSION_FLAG_DEFAULTS, FUTURE_FLAGS, NEW_PROJECT_DEFAULT_CONTEXT;
+var ENABLE_STACK_NAME_DUPLICATES_CONTEXT, ENABLE_DIFF_NO_FAIL_CONTEXT, NEW_STYLE_STACK_SYNTHESIS_CONTEXT, STACK_RELATIVE_EXPORTS_CONTEXT, DOCKER_IGNORE_SUPPORT, SECRETS_MANAGER_PARSE_OWNED_SECRET_NAME, KMS_DEFAULT_KEY_POLICIES, S3_GRANT_WRITE_WITHOUT_ACL, ECS_REMOVE_DEFAULT_DESIRED_COUNT, RDS_LOWERCASE_DB_IDENTIFIER, APIGATEWAY_USAGEPLANKEY_ORDERINSENSITIVE_ID, EFS_DEFAULT_ENCRYPTION_AT_REST, LAMBDA_RECOGNIZE_VERSION_PROPS, LAMBDA_RECOGNIZE_LAYER_VERSION, CLOUDFRONT_DEFAULT_SECURITY_POLICY_TLS_V1_2_2021, CHECK_SECRET_USAGE, TARGET_PARTITIONS, ECS_SERVICE_EXTENSIONS_ENABLE_DEFAULT_LOG_DRIVER, EC2_UNIQUE_IMDSV2_LAUNCH_TEMPLATE_NAME, ECS_ARN_FORMAT_INCLUDES_CLUSTER_NAME, IAM_MINIMIZE_POLICIES, IAM_IMPORTED_ROLE_STACK_SAFE_DEFAULT_POLICY_NAME, VALIDATE_SNAPSHOT_REMOVAL_POLICY, CODEPIPELINE_CROSS_ACCOUNT_KEY_ALIAS_STACK_SAFE_RESOURCE_NAME, S3_CREATE_DEFAULT_LOGGING_POLICY, SNS_SUBSCRIPTIONS_SQS_DECRYPTION_POLICY, APIGATEWAY_DISABLE_CLOUDWATCH_ROLE, ENABLE_PARTITION_LITERALS, EVENTS_TARGET_QUEUE_SAME_ACCOUNT, ECS_DISABLE_EXPLICIT_DEPLOYMENT_CONTROLLER_FOR_CIRCUIT_BREAKER, ECS_PATTERNS_SEC_GROUPS_DISABLES_IMPLICIT_OPEN_LISTENER, S3_SERVER_ACCESS_LOGS_USE_BUCKET_POLICY, ROUTE53_PATTERNS_USE_CERTIFICATE, ROUTE53_PATTERNS_USE_DISTRIBUTION, AWS_CUSTOM_RESOURCE_LATEST_SDK_DEFAULT, DATABASE_PROXY_UNIQUE_RESOURCE_NAME, CODEDEPLOY_REMOVE_ALARMS_FROM_DEPLOYMENT_GROUP, APIGATEWAY_AUTHORIZER_CHANGE_DEPLOYMENT_LOGICAL_ID, EC2_LAUNCH_TEMPLATE_DEFAULT_USER_DATA, SECRETS_MANAGER_TARGET_ATTACHMENT_RESOURCE_POLICY, REDSHIFT_COLUMN_ID, ENABLE_EMR_SERVICE_POLICY_V2, EC2_RESTRICT_DEFAULT_SECURITY_GROUP, APIGATEWAY_REQUEST_VALIDATOR_UNIQUE_ID, APIGATEWAY_LOG_GROUP_DESTINATION_ARN_WITHOUT_WILDCARD, INCLUDE_PREFIX_IN_UNIQUE_NAME_GENERATION, KMS_ALIAS_NAME_REF, KMS_APPLY_IMPORTED_ALIAS_PERMISSIONS_TO_PRINCIPAL, EFS_DENY_ANONYMOUS_ACCESS, EFS_MOUNTTARGET_ORDERINSENSITIVE_LOGICAL_ID, AUTOSCALING_GENERATE_LAUNCH_TEMPLATE, ENABLE_OPENSEARCH_MULTIAZ_WITH_STANDBY, LAMBDA_NODEJS_USE_LATEST_RUNTIME, RDS_PREVENT_RENDERING_DEPRECATED_CREDENTIALS, AURORA_CLUSTER_CHANGE_SCOPE_OF_INSTANCE_PARAMETER_GROUP_WITH_EACH_PARAMETERS, APPSYNC_ENABLE_USE_ARN_IDENTIFIER_SOURCE_API_ASSOCIATION, CODECOMMIT_SOURCE_ACTION_DEFAULT_BRANCH_NAME, LAMBDA_PERMISSION_LOGICAL_ID_FOR_LAMBDA_ACTION, CODEPIPELINE_CROSS_ACCOUNT_KEYS_DEFAULT_VALUE_TO_FALSE, CODEPIPELINE_DEFAULT_PIPELINE_TYPE_TO_V2, KMS_REDUCE_CROSS_ACCOUNT_REGION_POLICY_SCOPE, PIPELINE_REDUCE_ASSET_ROLE_TRUST_SCOPE, EKS_NODEGROUP_NAME, EKS_USE_NATIVE_OIDC_PROVIDER, ECS_PATTERNS_UNIQUE_TARGET_GROUP_ID, EBS_DEFAULT_GP3, ECS_REMOVE_DEFAULT_DEPLOYMENT_ALARM, LOG_API_RESPONSE_DATA_PROPERTY_TRUE_DEFAULT, S3_KEEP_NOTIFICATION_IN_IMPORTED_BUCKET, USE_NEW_S3URI_PARAMETERS_FOR_BEDROCK_INVOKE_MODEL_TASK, EXPLICIT_STACK_TAGS, REDUCE_EC2_FARGATE_CLOUDWATCH_PERMISSIONS, DYNAMODB_TABLEV2_RESOURCE_POLICY_PER_REPLICA, EC2_SUM_TIMEOUT_ENABLED, APPSYNC_GRAPHQLAPI_SCOPE_LAMBDA_FUNCTION_PERMISSION, USE_CORRECT_VALUE_FOR_INSTANCE_RESOURCE_ID_PROPERTY, CFN_INCLUDE_REJECT_COMPLEX_RESOURCE_UPDATE_CREATE_POLICY_INTRINSICS, LAMBDA_NODEJS_SDK_V3_EXCLUDE_SMITHY_PACKAGES, STEPFUNCTIONS_TASKS_FIX_RUN_ECS_TASK_POLICY, STEPFUNCTIONS_USE_DISTRIBUTED_MAP_RESULT_WRITER_V2, BASTION_HOST_USE_AMAZON_LINUX_2023_BY_DEFAULT, ASPECT_STABILIZATION, SIGNER_PROFILE_NAME_PASSED_TO_CFN, USER_POOL_DOMAIN_NAME_METHOD_WITHOUT_CUSTOM_RESOURCE, ALB_DUALSTACK_WITHOUT_PUBLIC_IPV4_SECURITY_GROUP_RULES_DEFAULT, IAM_OIDC_REJECT_UNAUTHORIZED_CONNECTIONS, ENABLE_ADDITIONAL_METADATA_COLLECTION, LAMBDA_CREATE_NEW_POLICIES_WITH_ADDTOROLEPOLICY, SET_UNIQUE_REPLICATION_ROLE_NAME, PIPELINE_REDUCE_STAGE_ROLE_TRUST_SCOPE, EVENTBUS_POLICY_SID_REQUIRED, ASPECT_PRIORITIES_MUTATING, DYNAMODB_TABLE_RETAIN_TABLE_REPLICA, LOG_USER_POOL_CLIENT_SECRET_VALUE, PIPELINE_REDUCE_CROSS_ACCOUNT_ACTION_ROLE_TRUST_SCOPE, S3_TRUST_KEY_POLICY_FOR_SNS_SUBSCRIPTIONS, EC2_REQUIRE_PRIVATE_SUBNETS_FOR_EGRESSONLYINTERNETGATEWAY, USE_RESOURCEID_FOR_VPCV2_MIGRATION, S3_PUBLIC_ACCESS_BLOCKED_BY_DEFAULT, USE_CDK_MANAGED_LAMBDA_LOGGROUP, NETWORK_LOAD_BALANCER_WITH_SECURITY_GROUP_BY_DEFAULT, STEPFUNCTIONS_TASKS_HTTPINVOKE_DYNAMIC_JSONPATH_ENDPOINT, CLOUDFRONT_FUNCTION_DEFAULT_RUNTIME_V2_0, ELB_USE_POST_QUANTUM_TLS_POLICY, AUTOMATIC_L1_TRAITS, BATCH_DEFAULT_AL2023, EKS_DEFAULT_AL2023, ANNOTATIONS_IN_VALIDATION_REPORT, DEFAULT_CROSS_STACK_REFERENCES, VALIDATE_AGAINST_DEFAULT_RULES, ECS_REMOVE_EMPTY_LOAD_BALANCERS, CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS, BUCKET_DEPLOYMENT_MODERN_RESOURCE, STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION, IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME, FLAGS, CURRENT_MV, CURRENT_VERSION_EXPIRED_FLAGS, CURRENTLY_RECOMMENDED_FLAGS, CURRENT_VERSION_FLAG_DEFAULTS, FUTURE_FLAGS, NEW_PROJECT_DEFAULT_CONTEXT;
 var init_features = __esm({
   "../../aws-cdk-lib/cx-api/lib/features.ts"() {
     "use strict";
@@ -10524,6 +10524,7 @@ var init_features = __esm({
     VALIDATE_AGAINST_DEFAULT_RULES = "@aws-cdk/core:validateAgainstDefaultRules";
     ECS_REMOVE_EMPTY_LOAD_BALANCERS = "@aws-cdk/aws-ecs:removeEmptyLoadBalancers";
     CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS = "@aws-cdk/aws-cloudfront:defaultViewerProtocolPolicyRedirectToHttps";
+    BUCKET_DEPLOYMENT_MODERN_RESOURCE = "@aws-cdk/aws-s3-deployment:modernResource";
     STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = "@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction";
     IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = "@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName";
     FLAGS = {
@@ -12255,6 +12256,21 @@ var init_features = __esm({
         recommendedValue: true,
         unconfiguredBehavesLike: { v2: false },
         compatibilityWithOldBehaviorMd: "Disable this flag to keep using the log group `Arn` attribute as the destination ARN."
+      },
+      [BUCKET_DEPLOYMENT_MODERN_RESOURCE]: {
+        type: 3 /* Temporary */,
+        summary: "Use the new BucketDeployment resource",
+        detailsMd: `
+      When this flag is enabled, bucket deployments use the modern resource implementation.
+
+      The modern resource implementation is smaller and faster. Once it has been proven
+      in practice, the old implementation will be removed and all users will be automatically
+      switched over to the new implementation.
+    `,
+        introducedIn: { v2: "V2NEXT" },
+        recommendedValue: true,
+        unconfiguredBehavesLike: { v2: false },
+        compatibilityWithOldBehaviorMd: "Disable this flag to use the legacy bucket deployment resource."
       },
       //////////////////////////////////////////////////////////////////////
       [STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION]: {
@@ -56947,6 +56963,7 @@ var require_commonjs2 = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.EXPANSION_MAX_STEPS = exports2.EXPANSION_MAX_REWRITES = exports2.EXPANSION_MAX_DEPTH = exports2.EXPANSION_MAX_LENGTH = exports2.EXPANSION_MAX = void 0;
     exports2.expand = expand;
+    exports2.default = expand;
     var balanced_match_1 = require_commonjs();
     var escSlash = "\0SLASH" + Math.random().toFixed(16) + "\0";
     var escOpen = "\0OPEN" + Math.random().toFixed(16) + "\0";
@@ -68709,6 +68726,184 @@ var init_built_ins_generated = __esm({
         Fact.register({ region: "me-south-1", name: FactName.adotLambdaLayer("GENERIC", "0.62.1", "arm64"), value: void 0 });
         Fact.register({ region: "me-south-1", name: FactName.paramsAndSecretsLambdaLayer("1.0.103", "x86_64"), value: "arn:aws:lambda:me-south-1:832021897121:layer:AWS-Parameters-and-Secrets-Lambda-Extension:4" });
         Fact.register({ region: "me-south-1", name: FactName.paramsAndSecretsLambdaLayer("1.0.103", "arm64"), value: "arn:aws:lambda:me-south-1:832021897121:layer:AWS-Parameters-and-Secrets-Lambda-Extension-Arm64:1" });
+        Fact.register({ region: "me-west-1", name: FactName.PARTITION, value: "aws" });
+        Fact.register({ region: "me-west-1", name: FactName.DOMAIN_SUFFIX, value: "amazonaws.com" });
+        Fact.register({ region: "me-west-1", name: FactName.CDK_METADATA_RESOURCE_AVAILABLE, value: "NO" });
+        Fact.register({ region: "me-west-1", name: FactName.IS_OPT_IN_REGION, value: "YES" });
+        Fact.register({ region: "me-west-1", name: FactName.S3_STATIC_WEBSITE_ENDPOINT, value: "s3-website.me-west-1.amazonaws.com" });
+        Fact.register({ region: "me-west-1", name: FactName.S3_STATIC_WEBSITE_ZONE_53_HOSTED_ZONE_ID, value: "" });
+        Fact.register({ region: "me-west-1", name: FactName.EBS_ENV_ENDPOINT_HOSTED_ZONE_ID, value: "" });
+        Fact.register({ region: "me-west-1", name: FactName.ELBV2_ACCOUNT, value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.DLC_REPOSITORY_ACCOUNT, value: "124382933778" });
+        Fact.register({ region: "me-west-1", name: FactName.APPMESH_ECR_ACCOUNT, value: "675079659277" });
+        Fact.register({ region: "me-west-1", name: FactName.SAML_SIGN_ON_URL, value: "https://signin.aws.amazon.com/saml" });
+        Fact.register({ region: "me-west-1", name: FactName.LATEST_NODE_RUNTIME, value: "nodejs24.x" });
+        Fact.register({ region: "me-west-1", name: FactName.VPC_ENDPOINT_SERVICE_NAME_PREFIX, value: "com.amazonaws.vpce" });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.498.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.498.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.404.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.404.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.391.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.391.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.333.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.333.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.317.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.317.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.295.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.295.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.275.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.275.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.273.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.273.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.229.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.229.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.178.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.143.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.135.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.135.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.119.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.119.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.98.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.89.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.86.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.54.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.181", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.181", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.165", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.165", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.122", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.122", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.58", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.58", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.45", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.45", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.30", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.32.0-1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.32.0-1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.32.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.32.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.31.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.31.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.30.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.30.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.28.1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.28.1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.28.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.28.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.26.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.26.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.24.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.24.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.23.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.23.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.21.1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.21.1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.21.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.21.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.19.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.19.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.32.0-1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.32.0-1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.32.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.32.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.31.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.31.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.30.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.30.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.28.1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.28.1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.28.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.28.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.26.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.26.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.24.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.24.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.23.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.23.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.21.1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.21.1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.21.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.21.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.19.2", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.19.2", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.30.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.30.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.18.1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.18.1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.17.1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.17.1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.16.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.16.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.15.0-1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.15.0-1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.15.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.15.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.13.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.13.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.12.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.12.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.9.1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.9.1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.8.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.8.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.7.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.7.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.29.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.29.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.25.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.25.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.24.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.24.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.21.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.21.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.20.0-1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.20.0-1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.20.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.20.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.19.0-1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.19.0-1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.19.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.19.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.18.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.18.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.17.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.17.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.16.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.16.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.15.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.15.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.13.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.13.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.115.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.115.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.102.1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.102.1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.98.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.98.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.90.1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.90.1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.88.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.88.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.84.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.84.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.82.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.82.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.80.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.80.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.78.2", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.78.2", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.74.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.74.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.72.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.72.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.70.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.70.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.68.0", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.68.0", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.62.1", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.62.1", "arm64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.paramsAndSecretsLambdaLayer("1.0.103", "x86_64"), value: void 0 });
+        Fact.register({ region: "me-west-1", name: FactName.paramsAndSecretsLambdaLayer("1.0.103", "arm64"), value: void 0 });
         Fact.register({ region: "mx-central-1", name: FactName.PARTITION, value: "aws" });
         Fact.register({ region: "mx-central-1", name: FactName.DOMAIN_SUFFIX, value: "amazonaws.com" });
         Fact.register({ region: "mx-central-1", name: FactName.CDK_METADATA_RESOURCE_AVAILABLE, value: "NO" });

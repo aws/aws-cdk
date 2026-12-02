@@ -733,6 +733,64 @@ describe('CodeBuild Action', () => {
         });
       });
 
+      // Builds a pipeline in a stack with a known account whose CodeBuild action uses `serviceRoleOverride`,
+      // and optionally an explicit action `role`.
+      function setupInKnownAccount(roleFactory: (stack: Stack) => iam.IRoleRef & iam.IGrantable, actionRole?: (stack: Stack) => iam.IRole) {
+        const stack = new Stack(undefined, 'Stack', { env: { account: '123456789012', region: 'us-east-1' } });
+        const sourceOutput = new codepipeline.Artifact();
+        new codepipeline.Pipeline(stack, 'Pipeline', {
+          crossAccountKeys: true,
+          stages: [
+            {
+              stageName: 'Source',
+              actions: [new cpactions.S3SourceAction({
+                actionName: 'S3_Source',
+                bucket: new s3.Bucket(stack, 'Bucket'),
+                bucketKey: 'key',
+                output: sourceOutput,
+              })],
+            },
+            {
+              stageName: 'Build',
+              actions: [new cpactions.CodeBuildAction({
+                actionName: 'CodeBuild',
+                input: sourceOutput,
+                project: new codebuild.PipelineProject(stack, 'CodeBuild'),
+                serviceRoleOverride: roleFactory(stack),
+                role: actionRole?.(stack),
+              })],
+            },
+          ],
+        });
+        return Template.fromStack(stack);
+      }
+
+      test.each([
+        [{ mutable: false }, false],
+        [{ mutable: false, addGrantsToResources: true }, true],
+      ])('role imported with %j: grants the artifact bucket through the bucket policy only when it can (%s)', (options, expectBucketPolicy) => {
+        const template = setupInKnownAccount(stack => iam.Role.fromRoleArn(stack, 'OverrideRole', ROLE_ARN, options));
+        const bucketPolicyStatement = Match.objectLike({ 'Principal': { 'AWS': ROLE_ARN } });
+        const bucketPolicies = template.findResources('AWS::S3::BucketPolicy', {
+          Properties: { PolicyDocument: { Statement: Match.arrayWith([bucketPolicyStatement]) } },
+        });
+
+        expect(Object.keys(bucketPolicies).length > 0).toBe(expectBucketPolicy);
+        // an immutable role never gets a policy of its own
+        expect(Object.keys(template.findResources('AWS::IAM::Policy', {
+          Properties: { PolicyName: Match.stringLikeRegexp('^OverrideRole') },
+        }))).toHaveLength(0);
+      });
+
+      test('with an explicit action role: grants iam:PassRole to that role', () => {
+        const template = setupInKnownAccount(
+          stack => iam.Role.fromRoleArn(stack, 'OverrideRole', ROLE_ARN),
+          stack => new iam.Role(stack, 'ActRole', { assumedBy: new iam.AccountRootPrincipal() }),
+        );
+
+        expectPassRoleOnlyOn(template, ROLE_ARN, /^ActRole/);
+      });
+
       // Builds a pipeline whose CodeBuild action uses a role created in a separate "Roles" stack
       // in the same environment, passed either directly or imported into the pipeline's stack.
       function addRoleFromOtherStack(importIntoPipelineStack: boolean) {
@@ -774,8 +832,7 @@ describe('CodeBuild Action', () => {
       }
 
       test('role from another stack in the same environment: works when imported into the pipeline\'s stack', () => {
-        const { app, pipelineStack } = addRoleFromOtherStack(true);
-        app.synth();
+        const { pipelineStack } = addRoleFromOtherStack(true);
 
         // the bucket grant becomes a policy in the pipeline's stack, attached to the imported role
         Template.fromStack(pipelineStack).hasResourceProperties('AWS::IAM::Policy', {
@@ -790,7 +847,7 @@ describe('CodeBuild Action', () => {
         expect(() => app.synth()).toThrow(/cyclic reference/);
       });
 
-      test('imported project: fails for a role from the pipeline\'s account', () => {
+      test('fails when an imported project\'s account differs from the role\'s account', () => {
         expect(() => addImportedProjectAction('123456789012'))
           .toThrow(/serviceRoleOverride must be in the same account as the CodeBuild project \("234567890123"\), got a role in account "123456789012"/);
       });

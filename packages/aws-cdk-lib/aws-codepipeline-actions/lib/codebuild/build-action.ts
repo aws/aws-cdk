@@ -139,8 +139,8 @@ export interface CodeBuildActionProps extends codepipeline.CommonAwsActionProps 
    *
    * CodeBuild encrypts build outputs with the project's encryption key. If the project
    * has no `encryptionKey` of its own and the artifact bucket uses a customer-managed KMS
-   * key in the project's account and region, CDK still sets that key on the project and
-   * grants the project's role encrypt/decrypt on it. If the project has its own
+   * key in the project's account and region, CDK still sets that key on the project (for
+   * a project defined in CDK) and grants the project's role encrypt/decrypt on it. If the project has its own
    * `encryptionKey`, grant this role access to that key too.
    *
    * @see https://docs.aws.amazon.com/codepipeline/latest/userguide/action-reference-CodeBuild.html
@@ -216,7 +216,7 @@ export class CodeBuildAction extends Action {
     // but only if the project is not imported
     // (ie., has a role) - otherwise, the IAM library throws an error.
     // With serviceRoleOverride the builds run as the override role, so that role gets the
-    // bucket instead: only CDK knows which bucket the action uses (the replication bucket
+    // bucket instead, whether or not the project is imported: only CDK knows which bucket the action uses (the replication bucket
     // for a cross-region action) and whether it needs write access.
     const bucketGrantee = this.props.serviceRoleOverride ?? (this.props.project.role ? this.props.project : undefined);
     if (bucketGrantee) {

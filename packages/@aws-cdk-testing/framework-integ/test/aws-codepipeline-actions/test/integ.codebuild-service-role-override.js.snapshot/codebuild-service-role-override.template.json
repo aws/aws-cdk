@@ -160,6 +160,19 @@
      "Statement": [
       {
        "Action": "sts:AssumeRole",
+       "Condition": {
+        "StringEquals": {
+         "aws:SourceAccount": {
+          "Ref": "AWS::AccountId"
+         },
+         "aws:SourceArn": {
+          "Fn::GetAtt": [
+           "MyBuildProject30DB9D6E",
+           "Arn"
+          ]
+         }
+        }
+       },
        "Effect": "Allow",
        "Principal": {
         "Service": "codebuild.amazonaws.com"
