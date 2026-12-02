@@ -1429,6 +1429,46 @@ describe('User Pool', () => {
         },
       });
     });
+
+    test('adds the Amazon Cognito statements to the key policy of a CfnKey', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const key = new kms.CfnKey(stack, 'Key', {
+        keyPolicy: { Version: '2012-10-17', Statement: [] },
+      });
+
+      // WHEN
+      new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::Cognito::UserPool', {
+        KeyConfiguration: {
+          KeyType: 'CUSTOMER_MANAGED_KEY',
+          KmsKeyArn: { 'Fn::GetAtt': ['Key', 'Arn'] },
+        },
+      });
+      template.hasResourceProperties('AWS::KMS::Key', {
+        KeyPolicy: {
+          Statement: Match.arrayWith(['cognito-idp.amazonaws.com', 'identitystore.amazonaws.com'].flatMap(service => [
+            Match.objectLike({
+              Action: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
+              Condition: {
+                ...sourceConditions,
+                StringLike: { 'kms:EncryptionContext:aws:cognito-idp:userpool-arn': userPoolArns },
+              },
+              Principal: { Service: service },
+            }),
+            Match.objectLike({
+              Action: 'kms:DescribeKey',
+              Condition: sourceConditions,
+              Principal: { Service: service },
+            }),
+          ])),
+        },
+      });
+    });
+
     test.each([
       ['an alias', (stack: Stack) => new kms.Key(stack, 'Key').addAlias('alias/pool')],
       ['an imported alias', (stack: Stack) => kms.Alias.fromAliasName(stack, 'Alias', 'alias/pool')],

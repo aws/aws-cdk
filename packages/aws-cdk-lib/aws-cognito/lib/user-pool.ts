@@ -922,6 +922,7 @@ export interface UserPoolProps {
    *
    * If you create the key in your CDK app with `new kms.Key()`, its key policy is updated
    * to allow Amazon Cognito to use it for user pools in this account and Region.
+   * This also applies to a `kms.CfnKey`, unless its key policy is a token.
    * For an imported key, you must configure the key policy yourself.
    *
    * IAM principals that call Amazon Cognito API operations that read or write user data,
