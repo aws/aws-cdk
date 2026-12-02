@@ -502,6 +502,67 @@ test.each([19, 25])('throws when the search schema has %d INLINE_FILTER elements
   })).toThrow(`vector index "vectorIndex" can have at most 18 INLINE_FILTER search schema elements, got ${count} (remove ${count - 18} of them)`);
 });
 
+test('counts a HASH element given with SearchSchemaElementType.of()', () => {
+  const table = new TableV2(stack, 'Table', {
+    partitionKey: { name: 'pk', type: AttributeType.STRING },
+  });
+  expect(() => table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    searchSchema: [
+      { attribute: { name: 'hash0', type: AttributeType.STRING }, type: SearchSchemaElementType.HASH },
+      { attribute: { name: 'hash1', type: AttributeType.STRING }, type: SearchSchemaElementType.of('HASH') },
+    ],
+  })).toThrow('vector index "vectorIndex" can have at most one HASH search schema element, got 2 (keep one HASH element)');
+});
+
+test('counts INLINE_FILTER elements given with SearchSchemaElementType.of()', () => {
+  const table = new TableV2(stack, 'Table', {
+    partitionKey: { name: 'pk', type: AttributeType.STRING },
+  });
+  expect(() => table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    searchSchema: inlineFilters(19).map(element => ({ ...element, type: SearchSchemaElementType.of('INLINE_FILTER') })),
+  })).toThrow('vector index "vectorIndex" can have at most 18 INLINE_FILTER search schema elements, got 19 (remove 1 of them)');
+});
+
+test('renders a distance function and a search schema element type that the classes do not list', () => {
+  // The published schema lists neither value. CloudFormation-Validate reports each one
+  // as a W3030 warning, which strict validation would turn into an error.
+  const reportApp = new App({ postCliContext: AssemblyValidationReport.APP_CONTEXT });
+  const reportStack = new Stack(reportApp, 'Stack', { env: { region: 'us-east-1', account: '123456789012' } });
+  const table = new TableV2(reportStack, 'Table', {
+    partitionKey: { name: 'pk', type: AttributeType.STRING },
+  });
+
+  table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.of('UNLISTED_DISTANCE_FUNCTION'),
+    searchSchema: [
+      { attribute: { name: 'category', type: AttributeType.STRING }, type: SearchSchemaElementType.of('UNLISTED_ELEMENT_TYPE') },
+    ],
+  });
+
+  Template.fromStack(reportStack).hasResourceProperties('AWS::DynamoDB::GlobalTable', {
+    VectorIndexes: [
+      Match.objectLike({
+        DistanceFunction: 'UNLISTED_DISTANCE_FUNCTION',
+        SearchSchema: [{ AttributeName: 'category', SearchSchemaElementType: 'UNLISTED_ELEMENT_TYPE' }],
+      }),
+    ],
+  });
+  const report = AssemblyValidationReport.fromApp(reportApp);
+  report.hasViolation({ ruleName: 'W3030', severity: 'warning', description: Match.stringLikeRegexp('UNLISTED_DISTANCE_FUNCTION') });
+  report.hasViolation({ ruleName: 'W3030', severity: 'warning', description: Match.stringLikeRegexp('UNLISTED_ELEMENT_TYPE') });
+});
+
 describe('grants.vectorSearch', () => {
   test('grants SearchVectors on the index resources only', () => {
     const table = new TableV2(stack, 'Table', {

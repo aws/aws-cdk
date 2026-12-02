@@ -349,40 +349,82 @@ export interface SecondaryIndexProps {
 
 /**
  * The distance function used to perform vector similarity search on a vector index.
+ *
+ * To use a distance function that this class does not list, use
+ * `VectorDistanceFunction.of()`.
  */
-export enum VectorDistanceFunction {
+export class VectorDistanceFunction {
   /**
    * Cosine similarity.
    */
-  COSINE = 'COSINE',
+  public static readonly COSINE = new VectorDistanceFunction('COSINE');
 
   /**
    * Dot product.
    */
-  DOT_PRODUCT = 'DOT_PRODUCT',
+  public static readonly DOT_PRODUCT = new VectorDistanceFunction('DOT_PRODUCT');
 
   /**
    * Euclidean distance.
    */
-  EUCLIDEAN = 'EUCLIDEAN',
+  public static readonly EUCLIDEAN = new VectorDistanceFunction('EUCLIDEAN');
+
+  /**
+   * A distance function by its DynamoDB name, for example `COSINE`.
+   *
+   * @param value the value of the `DistanceFunction` property of the vector index
+   */
+  public static of(value: string): VectorDistanceFunction {
+    return new VectorDistanceFunction(value);
+  }
+
+  /**
+   * The value of the `DistanceFunction` property of the vector index, for example `COSINE`.
+   */
+  public readonly value: string;
+
+  private constructor(value: string) {
+    this.value = value;
+  }
 }
 
 /**
  * The role an attribute plays within a vector index search schema.
+ *
+ * To use an element type that this class does not list, use
+ * `SearchSchemaElementType.of()`.
  */
-export enum SearchSchemaElementType {
+export class SearchSchemaElementType {
   /**
    * The attribute partitions the vector index. At most one HASH element is allowed.
    * When a HASH element is declared, queries against the index must provide a
    * search condition expression targeting it.
    */
-  HASH = 'HASH',
+  public static readonly HASH = new SearchSchemaElementType('HASH');
 
   /**
    * The attribute can be used as an inline filter when querying the vector index.
    * A search schema can contain at most 18 INLINE_FILTER elements.
    */
-  INLINE_FILTER = 'INLINE_FILTER',
+  public static readonly INLINE_FILTER = new SearchSchemaElementType('INLINE_FILTER');
+
+  /**
+   * A search schema element type by its DynamoDB name, for example `HASH`.
+   *
+   * @param value the value of the `SearchSchemaElementType` property of the search schema element
+   */
+  public static of(value: string): SearchSchemaElementType {
+    return new SearchSchemaElementType(value);
+  }
+
+  /**
+   * The value of the `SearchSchemaElementType` property of the search schema element, for example `HASH`.
+   */
+  public readonly value: string;
+
+  private constructor(value: string) {
+    this.value = value;
+  }
 }
 
 /**

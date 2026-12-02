@@ -308,6 +308,12 @@ A `searchSchema` may contain at most one `HASH` element and at most 18
 `INLINE_FILTER` elements. When a `HASH` element is declared, queries against
 the vector index must provide a search condition expression targeting it.
 
+`VectorDistanceFunction` and `SearchSchemaElementType` are classes with a
+static member for each value that CloudFormation lists. To use a value that
+they do not list yet, use `VectorDistanceFunction.of()` or
+`SearchSchemaElementType.of()`. CloudFormation-Validate reports such a value as
+a W3030 warning until the published schema lists it.
+
 You cannot change a vector index after you create it, because CloudFormation
 does not support updates to vector index properties. To change a vector index,
 add a new vector index with a different `indexName` and deploy. When your

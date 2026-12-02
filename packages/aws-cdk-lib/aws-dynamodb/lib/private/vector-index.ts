@@ -44,10 +44,10 @@ export function validateVectorIndexProps(props: VectorIndexProps, billingMode: s
       throw new ValidationError(lit`VectorIndexDuplicateSearchSchemaAttribute`, `vector index ${indexName} lists the search schema attribute ${JSON.stringify(element.attribute.name)} more than once (list each attribute once)`, scope);
     }
     seen.add(element.attribute.name);
-    if (element.type === SearchSchemaElementType.HASH) {
+    if (element.type.value === SearchSchemaElementType.HASH.value) {
       hashCount++;
     }
-    if (element.type === SearchSchemaElementType.INLINE_FILTER) {
+    if (element.type.value === SearchSchemaElementType.INLINE_FILTER.value) {
       inlineFilterCount++;
     }
   }

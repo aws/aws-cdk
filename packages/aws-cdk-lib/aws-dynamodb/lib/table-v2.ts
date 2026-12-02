@@ -1183,7 +1183,7 @@ export class TableV2 extends TableBaseV2 {
       this.addAttributeDefinition(element.attribute);
       return {
         attributeName: element.attribute.name,
-        searchSchemaElementType: element.type,
+        searchSchemaElementType: element.type.value,
       };
     });
 
@@ -1191,7 +1191,7 @@ export class TableV2 extends TableBaseV2 {
       indexName: props.indexName,
       vectorAttribute: { attributeName: props.vectorAttribute },
       dimensions: props.dimensions,
-      distanceFunction: props.distanceFunction,
+      distanceFunction: props.distanceFunction.value,
       projection,
       searchSchema,
     };

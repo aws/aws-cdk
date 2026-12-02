@@ -1541,7 +1541,7 @@ export class Table extends TableBase {
       this.registerAttribute(element.attribute);
       return {
         attributeName: element.attribute.name,
-        searchSchemaElementType: element.type,
+        searchSchemaElementType: element.type.value,
       };
     });
 
@@ -1553,7 +1553,7 @@ export class Table extends TableBase {
       indexName: props.indexName,
       vectorAttribute: { attributeName: props.vectorAttribute },
       dimensions: props.dimensions,
-      distanceFunction: props.distanceFunction,
+      distanceFunction: props.distanceFunction.value,
       projection: this.buildIndexProjection(props),
       searchSchema,
     });
