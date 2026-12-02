@@ -107,7 +107,7 @@ export abstract class GatewayCredentialProvider {
       providerArn: binding.providerArn,
       secretArn: binding.secretArn,
       credentialLocation: options.credentialLocation,
-    });
+    }, binding.secret !== undefined);
   }
 
   /**

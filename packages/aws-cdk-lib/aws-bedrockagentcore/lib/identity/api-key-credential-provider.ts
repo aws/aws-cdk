@@ -16,6 +16,7 @@ import { buildIdentityResourceArns, grantCredentialSecret, grantReadWithList, TO
 import { ApiKeyCredentialProviderIdentityPerms, TOKEN_VAULT_CREDENTIAL_SECRET_READ_PERMS, TOKEN_VAULT_CREDENTIAL_SECRET_WRITE_PERMS } from './perms';
 import {
   throwIfInvalid,
+  validateApiKeySecretJsonKey,
   validateApiKeyValue,
   validateCredentialProviderName,
   validateCredentialProviderTags,
@@ -27,6 +28,7 @@ import type {
 } from '../../../aws-bedrockagentcore';
 import { CfnApiKeyCredentialProvider } from '../../../aws-bedrockagentcore';
 import * as iam from '../../../aws-iam';
+import type * as secretsmanager from '../../../aws-secretsmanager';
 import type { IResource, ResourceProps, SecretValue } from '../../../core';
 import { Lazy, Names, Resource, Token, ValidationError } from '../../../core';
 import { lit } from '../../../core/lib/helpers-internal';
@@ -113,6 +115,34 @@ export interface GatewayApiKeyIdentityBinding {
    * Secrets Manager secret ARN for the API key material.
    */
   readonly secretArn: string;
+
+  /**
+   * The secret you manage that holds the API key, when the provider uses one
+   * (see {@link ApiKeyCredentialProviderProps.apiKeySecret}).
+   *
+   * AgentCore Identity reads that secret with its own permissions, so gateway targets
+   * don't grant their role access to it.
+   *
+   * @default - the API key is stored in a secret managed by the service
+   */
+  readonly secret?: secretsmanager.ISecretRef;
+}
+
+/**
+ * A Secrets Manager secret you manage that holds an API key.
+ */
+export interface ApiKeySecretReference {
+  /**
+   * The secret that stores the API key.
+   */
+  readonly secret: secretsmanager.ISecretRef;
+
+  /**
+   * The JSON key in the secret value that holds the API key.
+   *
+   * For example, `token` for a secret value of `{"token": "..."}`.
+   */
+  readonly jsonKey: string;
 }
 
 /**
@@ -140,6 +170,25 @@ export interface ApiKeyCredentialProviderProps {
    * @default - no key in template (provider may still be created depending on service behavior)
    */
   readonly apiKey?: SecretValue;
+
+  /**
+   * An existing Secrets Manager secret that holds the API key.
+   *
+   * The provider references this secret instead of storing its own copy of the key
+   * (`ApiKeySecretSource: EXTERNAL`), so the key never appears in the template or in the
+   * deployment history. You keep managing the secret, including its rotation.
+   *
+   * AgentCore Identity reads the secret with its own permissions. Allow its service
+   * principal `secretsmanager:GetSecretValue` in the secret's resource policy, and
+   * `kms:Decrypt` on the key if the secret uses a customer managed key. The `grant*`
+   * methods and gateway targets don't grant access to this secret.
+   *
+   * Cannot be combined with `apiKey`.
+   *
+   * @see https://aws.amazon.com/blogs/machine-learning/reference-your-own-aws-secrets-manager-secrets-in-amazon-bedrock-agentcore-identity/
+   * @default - the API key is stored in a secret managed by the service
+   */
+  readonly apiKeySecret?: ApiKeySecretReference;
 
   /**
    * Tags for this credential provider.
@@ -191,6 +240,12 @@ abstract class ApiKeyCredentialProviderBase extends Resource implements IApiKeyC
   public abstract readonly lastUpdatedTime?: string;
   public readonly grantPrincipal: iam.IPrincipal = new iam.UnknownPrincipal({ resource: this });
 
+  /**
+   * The secret you manage that holds the API key, if the provider uses one.
+   * @internal
+   */
+  protected _apiKeySecret?: secretsmanager.ISecretRef;
+
   public get apiKeyCredentialProviderRef(): ApiKeyCredentialProviderReference {
     return { credentialProviderArn: this.credentialProviderArn };
   }
@@ -229,12 +284,7 @@ abstract class ApiKeyCredentialProviderBase extends Resource implements IApiKeyC
    */
   public grantAdmin(grantee: iam.IGrantable): iam.Grant {
     const bedrock = this.grant(grantee, ...ApiKeyCredentialProviderIdentityPerms.ADMIN_PERMS);
-    const secret = grantCredentialSecret(
-      this,
-      grantee,
-      this.apiKeySecretArn,
-      [...TOKEN_VAULT_CREDENTIAL_SECRET_WRITE_PERMS],
-    );
+    const secret = this.grantManagedSecret(grantee, [...TOKEN_VAULT_CREDENTIAL_SECRET_WRITE_PERMS]);
     return secret ? bedrock.combine(secret) : bedrock;
   }
 
@@ -249,12 +299,7 @@ abstract class ApiKeyCredentialProviderBase extends Resource implements IApiKeyC
         this, this.credentialProviderArn, [...TOKEN_VAULT_API_KEY_PARENT_RESOURCES, ...WORKLOAD_IDENTITY_USE_RESOURCES],
       ),
     });
-    const secret = grantCredentialSecret(
-      this,
-      grantee,
-      this.apiKeySecretArn,
-      [...TOKEN_VAULT_CREDENTIAL_SECRET_READ_PERMS],
-    );
+    const secret = this.grantManagedSecret(grantee, [...TOKEN_VAULT_CREDENTIAL_SECRET_READ_PERMS]);
     return secret ? bedrock.combine(secret) : bedrock;
   }
 
@@ -269,13 +314,23 @@ abstract class ApiKeyCredentialProviderBase extends Resource implements IApiKeyC
         this, this.credentialProviderArn, [...TOKEN_VAULT_API_KEY_PARENT_RESOURCES, ...WORKLOAD_IDENTITY_USE_RESOURCES],
       ),
     });
-    const secret = grantCredentialSecret(
-      this,
+    const secret = this.grantManagedSecret(
       grantee,
-      this.apiKeySecretArn,
       [...TOKEN_VAULT_CREDENTIAL_SECRET_READ_PERMS, ...TOKEN_VAULT_CREDENTIAL_SECRET_WRITE_PERMS],
     );
     return secret ? bedrock.combine(secret) : bedrock;
+  }
+
+  /**
+   * Grants actions on the secret the service manages for this provider. A secret you
+   * manage is read by AgentCore Identity with its own permissions, so the grantee gets
+   * no access to it.
+   */
+  private grantManagedSecret(grantee: iam.IGrantable, actions: string[]): iam.Grant | undefined {
+    if (this._apiKeySecret) {
+      return undefined;
+    }
+    return grantCredentialSecret(this, grantee, this.apiKeySecretArn, actions);
   }
 
   public abstract bindForGatewayApiKeyTarget(): GatewayApiKeyIdentityBinding;
@@ -349,7 +404,9 @@ export class ApiKeyCredentialProvider extends ApiKeyCredentialProviderBase {
 
   public get apiKeySecretArn(): string | undefined {
     if (this._apiKeySecretArn === undefined) {
-      this._apiKeySecretArn = Token.asString(this.__resource.attrApiKeySecretArn);
+      this._apiKeySecretArn = this._apiKeySecret
+        ? this._apiKeySecret.secretRef.secretId
+        : Token.asString(this.__resource.attrApiKeySecretArn);
     }
     return this._apiKeySecretArn;
   }
@@ -370,9 +427,28 @@ export class ApiKeyCredentialProvider extends ApiKeyCredentialProviderBase {
     throwIfInvalid(validateApiKeyValue, apiKeyValue, this);
     throwIfInvalid(validateCredentialProviderTags, props.tags, this);
 
+    if (props.apiKeySecret) {
+      if (props.apiKey) {
+        throw new ValidationError(
+          lit`ApiKeyWithApiKeySecret`,
+          'Specify either apiKey or apiKeySecret, not both.',
+          this,
+        );
+      }
+      throwIfInvalid(validateApiKeySecretJsonKey, props.apiKeySecret.jsonKey, this);
+      this._apiKeySecret = props.apiKeySecret.secret;
+    }
+
     const cfnProps: CfnApiKeyCredentialProviderProps = {
       name: this.apiKeyCredentialProviderName,
       apiKey: apiKeyValue,
+      ...(props.apiKeySecret && {
+        apiKeySecretSource: 'EXTERNAL',
+        apiKeySecretConfig: {
+          secretId: props.apiKeySecret.secret.secretRef.secretId,
+          jsonKey: props.apiKeySecret.jsonKey,
+        },
+      }),
       tags: props.tags && Object.keys(props.tags).length > 0
         ? Object.entries(props.tags).map(([key, value]) => ({ key, value }))
         : undefined,
@@ -401,6 +477,7 @@ export class ApiKeyCredentialProvider extends ApiKeyCredentialProviderBase {
     return {
       providerArn: this.credentialProviderArn,
       secretArn,
+      secret: this._apiKeySecret,
     };
   }
 }
