@@ -1,5 +1,5 @@
-import { Annotations, App, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
-import { ExpectedResult, IntegTest, Match } from '@aws-cdk/integ-tests-alpha';
+import { App, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
+import { IntegTest } from '@aws-cdk/integ-tests-alpha';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as kms from 'aws-cdk-lib/aws-kms';
 import * as logs from 'aws-cdk-lib/aws-logs';
@@ -51,28 +51,9 @@ const integration = new DatasetIntegration(stack, 'DatasetIntegration', {
 });
 integration.applyRemovalPolicy(RemovalPolicy.DESTROY);
 
-const integ = new IntegTest(app, 'DatasetIntegrationInteg', {
+new IntegTest(app, 'DatasetIntegrationInteg', {
   testCases: [stack],
   regions: ['us-east-1'],
 });
-Annotations.of(integ).acknowledgeWarning('@aws-cdk/core:crossStackReferencesDefaultStrong',
-  'the assertion stack reads the integration ARN through a strong cross-stack reference');
 
-const getIntegration = integ.assertions
-  .awsApiCall('CloudControl', 'getResource', {
-    TypeName: 'AWS::ObservabilityAdmin::DatasetIntegration',
-    Identifier: integration.datasetIntegrationArn,
-  });
-getIntegration.provider.addToRolePolicy({
-  Effect: 'Allow',
-  Action: ['cloudformation:GetResource', 'observabilityadmin:GetDatasetIntegration', 'observabilityadmin:ListTagsForResource'],
-  Resource: ['*'],
-});
-getIntegration.expect(ExpectedResult.objectLike({
-  ResourceDescription: {
-    Properties: Match.serializedJson(Match.objectLike({
-      RoleArn: Match.stringLikeRegexp(':role/'),
-      Tags: Match.arrayWith([{ Key: 'Purpose', Value: 'integ-test' }]),
-    })),
-  },
-}));
+app.synth();

@@ -121,12 +121,6 @@
       "data": "DatasetIntegration2AA224B1"
     }
   ],
-  "/DatasetIntegrationIntegStack/Exports/Output{\"Fn::GetAtt\":[\"DatasetIntegration2AA224B1\",\"Arn\"]}": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "ExportsOutputFnGetAttDatasetIntegration2AA224B1ArnC05EE23B"
-    }
-  ],
   "/DatasetIntegrationIntegStack/DatasetIntegration/Role/Resource": [
     {
       "type": "aws:cdk:logicalId",

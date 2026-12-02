@@ -333,19 +333,6 @@
    "DeletionPolicy": "Delete"
   }
  },
- "Outputs": {
-  "ExportsOutputFnGetAttDatasetIntegration2AA224B1ArnC05EE23B": {
-   "Value": {
-    "Fn::GetAtt": [
-     "DatasetIntegration2AA224B1",
-     "Arn"
-    ]
-   },
-   "Export": {
-    "Name": "DatasetIntegrationIntegStack:ExportsOutputFnGetAttDatasetIntegration2AA224B1ArnC05EE23B"
-   }
-  }
- },
  "Parameters": {
   "BootstrapVersion": {
    "Type": "AWS::SSM::Parameter::Value<String>",
