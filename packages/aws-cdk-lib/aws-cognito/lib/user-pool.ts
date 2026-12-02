@@ -17,7 +17,7 @@ import { UserPoolResourceServer } from './user-pool-resource-server';
 import type { IGrantable, IRoleRef } from '../../aws-iam';
 import { Grant, PolicyDocument, PolicyStatement, Role, ServicePrincipal } from '../../aws-iam';
 import type { IKeyRef } from '../../aws-kms';
-import { KeyGrants } from '../../aws-kms';
+import { CfnKey, KeyGrants } from '../../aws-kms';
 import type * as lambda from '../../aws-lambda';
 import type { IResource, RemovalPolicy } from '../../core';
 import { ArnFormat, Duration, Lazy, Names, Resource, Stack, Token } from '../../core';
@@ -922,7 +922,7 @@ export interface UserPoolProps {
    *
    * If you create the key in your CDK app with `new kms.Key()`, its key policy is updated
    * to allow Amazon Cognito to use it for user pools in this account and Region.
-   * This also applies to a `kms.CfnKey`, unless its key policy is a token.
+   * This also applies to a `kms.CfnKey` that has a key policy, unless the key policy is a token.
    * For an imported key, you must configure the key policy yourself.
    *
    * IAM principals that call Amazon Cognito API operations that read or write user data,
@@ -1332,7 +1332,7 @@ export class UserPool extends UserPoolBase {
    * IAM principal's policy.
    *
    * If the user pool is encrypted with a customer managed key, this also grants
-   * permissions to use the key through Amazon Cognito.
+   * permissions to use the key through Amazon Cognito for this user pool.
    *
    * [disable-awslint:no-grants]
    */
@@ -1347,7 +1347,10 @@ export class UserPool extends UserPoolBase {
       actions: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
       resourceArns: [this.encryptionKey.keyRef.keyArn],
       conditions: {
-        StringEquals: { 'kms:ViaService': `cognito-idp.${Stack.of(this).region}.amazonaws.com` },
+        StringEquals: {
+          'kms:ViaService': `cognito-idp.${Stack.of(this).region}.amazonaws.com`,
+          'kms:EncryptionContext:aws:cognito-idp:userpool-arn': this.userPoolArn,
+        },
       },
     }));
   }
@@ -1703,6 +1706,17 @@ export class UserPool extends UserPoolBase {
       throw new ValidationError(lit`UserPoolEncryptionKeyIsAlias`, `encryptionKey must be a KMS key, not an alias (${JSON.stringify(props.encryptionKey.node.path)}); pass the key itself`, this);
     }
 
+    const keyConfiguration: CfnUserPool.KeyConfigurationProperty = {
+      keyType: 'CUSTOMER_MANAGED_KEY',
+      kmsKeyArn: keyArn,
+    };
+
+    // Adding statements to a CfnKey without a key policy would replace the default key policy,
+    // which allows the account to manage the key, with a policy that has only these statements.
+    if (CfnKey.isCfnKey(props.encryptionKey) && props.encryptionKey.keyPolicy === undefined) {
+      return keyConfiguration;
+    }
+
     // The key policy can't reference this user pool's ARN, because the user pool
     // references the key ARN, which would create a circular dependency.
     // Scope the policy to user pools in this account and Region instead.
@@ -1735,10 +1749,7 @@ export class UserPool extends UserPoolBase {
       );
     }
 
-    return {
-      keyType: 'CUSTOMER_MANAGED_KEY',
-      kmsKeyArn: keyArn,
-    };
+    return keyConfiguration;
   }
 
   private accountRecovery(props: UserPoolProps): undefined | CfnUserPool.AccountRecoverySettingProperty {

@@ -42,7 +42,7 @@
     "outputPaths": [
      "UserPool.KeyConfiguration.KmsKeyArn"
     ],
-    "salt": "1796194016583"
+    "salt": "1796223172714"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -165,6 +165,9 @@
             ".amazonaws.com"
            ]
           ]
+         },
+         "kms:EncryptionContext:aws:cognito-idp:userpool-arn": {
+          "Fn::ImportValue": "integ-user-pool-encryption-key:ExportsOutputFnGetAttPoolD3F588B8Arn63D70905"
          }
         }
        },
@@ -236,7 +239,7 @@
      "MessageAction": "\"SUPPRESS\""
     },
     "flattenResponse": "false",
-    "salt": "1796194016584"
+    "salt": "1796223172714"
    },
    "DependsOn": [
     "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRolePolicyuserpoolencryptionkeytestDefaultTestDeployAssert06DB3A74ACreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRole527BBCC79CDC9E71"
@@ -272,7 +275,7 @@
      "Username": "\"integ-test-user\""
     },
     "flattenResponse": "false",
-    "salt": "1796194016584"
+    "salt": "1796223172714"
    },
    "DependsOn": [
     "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8",

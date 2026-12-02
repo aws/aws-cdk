@@ -1436,7 +1436,10 @@ describe('User Pool', () => {
             {
               Action: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
               Condition: {
-                StringEquals: { 'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com' },
+                StringEquals: {
+                  'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com',
+                  'kms:EncryptionContext:aws:cognito-idp:userpool-arn': { 'Fn::GetAtt': ['PoolD3F588B8', 'Arn'] },
+                },
               },
               Effect: 'Allow',
               Resource: { 'Fn::GetAtt': ['Key961B73FD', 'Arn'] },
@@ -1464,13 +1467,37 @@ describe('User Pool', () => {
           Statement: Match.arrayWith([{
             Action: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
             Condition: {
-              StringEquals: { 'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com' },
+              StringEquals: {
+                'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com',
+                'kms:EncryptionContext:aws:cognito-idp:userpool-arn': { 'Fn::GetAtt': ['PoolD3F588B8', 'Arn'] },
+              },
             },
             Effect: 'Allow',
             Resource: keyArn,
           }]),
         },
         Roles: ['admin'],
+      });
+    });
+
+    test('does not add a key policy to a CfnKey without one', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const key = new kms.CfnKey(stack, 'Key');
+
+      // WHEN
+      new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::Cognito::UserPool', {
+        KeyConfiguration: {
+          KeyType: 'CUSTOMER_MANAGED_KEY',
+          KmsKeyArn: { 'Fn::GetAtt': ['Key', 'Arn'] },
+        },
+      });
+      template.hasResourceProperties('AWS::KMS::Key', {
+        KeyPolicy: Match.absent(),
       });
     });
 
