@@ -17,9 +17,11 @@
   "/integ-user-pool-encryption-key/Pool": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "removalPolicy": "destroy"
-      }
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
     }
   ],
   "/integ-user-pool-encryption-key/BootstrapVersion": [
@@ -56,6 +58,12 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "ExportsOutputRefPoolD3F588B86FF122B2"
+    }
+  ],
+  "/integ-user-pool-encryption-key/Exports/Output{\"Fn::GetAtt\":[\"PoolD3F588B8\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttPoolD3F588B8Arn63D70905"
     }
   ],
   "/integ-user-pool-encryption-key/Exports/Output{\"Fn::GetAtt\":[\"Key961B73FD\",\"Arn\"]}": [

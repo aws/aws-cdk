@@ -42,7 +42,7 @@
     "outputPaths": [
      "UserPool.KeyConfiguration.KmsKeyArn"
     ],
-    "salt": "1796181006200"
+    "salt": "1796194016583"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -99,36 +99,6 @@
          "Resource": [
           "*"
          ]
-        },
-        {
-         "Effect": "Allow",
-         "Action": [
-          "kms:Encrypt",
-          "kms:Decrypt",
-          "kms:ReEncrypt*",
-          "kms:GenerateDataKeyWithoutPlaintext"
-         ],
-         "Resource": [
-          {
-           "Fn::ImportValue": "integ-user-pool-encryption-key:ExportsOutputFnGetAttKey961B73FDArn5A860C43"
-          }
-         ],
-         "Condition": {
-          "StringEquals": {
-           "kms:ViaService": {
-            "Fn::Join": [
-             "",
-             [
-              "cognito-idp.",
-              {
-               "Ref": "AWS::Region"
-              },
-              ".amazonaws.com"
-             ]
-            ]
-           }
-          }
-         }
         }
        ]
       }
@@ -160,6 +130,83 @@
     }
    }
   },
+  "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRolePolicyuserpoolencryptionkeytestDefaultTestDeployAssert06DB3A74ACreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRole527BBCC79CDC9E71": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "cognito-idp:AdminCreateUser",
+        "cognito-idp:AdminGetUser"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "integ-user-pool-encryption-key:ExportsOutputFnGetAttPoolD3F588B8Arn63D70905"
+       }
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:Encrypt",
+        "kms:GenerateDataKeyWithoutPlaintext",
+        "kms:ReEncrypt*"
+       ],
+       "Condition": {
+        "StringEquals": {
+         "kms:ViaService": {
+          "Fn::Join": [
+           "",
+           [
+            "cognito-idp.",
+            {
+             "Ref": "AWS::Region"
+            },
+            ".amazonaws.com"
+           ]
+          ]
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "integ-user-pool-encryption-key:ExportsOutputFnGetAttKey961B73FDArn5A860C43"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "PolicyuserpoolencryptionkeytestDefaultTestDeployAssert06DB3A74ACreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRole527BBCC7",
+    "Roles": [
+     {
+      "Fn::Select": [
+       1,
+       {
+        "Fn::Split": [
+         "/",
+         {
+          "Fn::Select": [
+           5,
+           {
+            "Fn::Split": [
+             ":",
+             {
+              "Fn::GetAtt": [
+               "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+               "Arn"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
   "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8": {
    "Type": "Custom::DeployAssert@SdkCallCognitoIdentityServiceProviderad",
    "Properties": {
@@ -189,8 +236,11 @@
      "MessageAction": "\"SUPPRESS\""
     },
     "flattenResponse": "false",
-    "salt": "1796181006201"
+    "salt": "1796194016584"
    },
+   "DependsOn": [
+    "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRolePolicyuserpoolencryptionkeytestDefaultTestDeployAssert06DB3A74ACreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRole527BBCC79CDC9E71"
+   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
@@ -222,10 +272,11 @@
      "Username": "\"integ-test-user\""
     },
     "flattenResponse": "false",
-    "salt": "1796181006201"
+    "salt": "1796194016584"
    },
    "DependsOn": [
-    "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8"
+    "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8",
+    "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRolePolicyuserpoolencryptionkeytestDefaultTestDeployAssert06DB3A74ACreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRole527BBCC79CDC9E71"
    ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

@@ -1412,6 +1412,68 @@ describe('User Pool', () => {
       expect(statements.filter(st => st.Principal?.Service === 'identitystore.amazonaws.com')).toHaveLength(2);
     });
 
+    test('grant also grants permissions to use the key through Amazon Cognito', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const key = new kms.Key(stack, 'Key');
+      const role = new Role(stack, 'Role', {
+        assumedBy: new ServicePrincipal('lambda.amazonaws.com'),
+      });
+      const userPool = new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // WHEN
+      userPool.grant(role, 'cognito-idp:AdminCreateUser');
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+        PolicyDocument: {
+          Statement: [
+            {
+              Action: 'cognito-idp:AdminCreateUser',
+              Effect: 'Allow',
+              Resource: { 'Fn::GetAtt': ['PoolD3F588B8', 'Arn'] },
+            },
+            {
+              Action: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
+              Condition: {
+                StringEquals: { 'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com' },
+              },
+              Effect: 'Allow',
+              Resource: { 'Fn::GetAtt': ['Key961B73FD', 'Arn'] },
+            },
+          ],
+        },
+        Roles: [{ Ref: 'Role1ABCC5F0' }],
+      });
+    });
+
+    test('grant also grants permissions to use an imported key through Amazon Cognito', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const keyArn = 'arn:aws:kms:us-east-1:123456789012:key/12345678-1234-1234-1234-123456789012';
+      const key = kms.Key.fromKeyArn(stack, 'Key', keyArn);
+      const role = Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/admin');
+      const userPool = new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // WHEN
+      userPool.grant(role, 'cognito-idp:AdminGetUser');
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+        PolicyDocument: {
+          Statement: Match.arrayWith([{
+            Action: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
+            Condition: {
+              StringEquals: { 'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com' },
+            },
+            Effect: 'Allow',
+            Resource: keyArn,
+          }]),
+        },
+        Roles: ['admin'],
+      });
+    });
+
     test('configures an imported key', () => {
       // GIVEN
       const stack = new Stack();

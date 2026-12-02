@@ -488,21 +488,13 @@ For an imported key, such as one from `kms.Key.fromKeyArn()`, you must configure
 
 IAM principals that call Amazon Cognito API operations that read or write user data, such as
 `AdminCreateUser` and `AdminGetUser`, also need permissions to use the key through Amazon Cognito.
+When the user pool has an `encryptionKey`, `grant()` also adds these permissions to the principal's policy.
 
 ```ts
-declare const key: kms.Key;
 declare const userPool: cognito.UserPool;
 declare const adminFunction: lambda.Function;
 
 userPool.grant(adminFunction, 'cognito-idp:AdminCreateUser', 'cognito-idp:AdminGetUser');
-iam.Grant.addToPrincipal({
-  grantee: adminFunction,
-  actions: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
-  resourceArns: [key.keyArn],
-  conditions: {
-    StringEquals: { 'kms:ViaService': `cognito-idp.${Stack.of(this).region}.amazonaws.com` },
-  },
-});
 ```
 
 When you remove `encryptionKey`, the user pool switches back to an AWS owned key. Amazon Cognito still needs

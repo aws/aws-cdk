@@ -1,5 +1,6 @@
-import { App, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
+import { App, Duration, RemovalPolicy, Stack, Token } from 'aws-cdk-lib';
 import { UserPool } from 'aws-cdk-lib/aws-cognito';
+import * as iam from 'aws-cdk-lib/aws-iam';
 import * as kms from 'aws-cdk-lib/aws-kms';
 import * as integ from '@aws-cdk/integ-tests-alpha';
 
@@ -44,16 +45,10 @@ getUser.expect(integ.ExpectedResult.objectLike({
   Username: 'integ-test-user',
 }));
 
-// Callers of the Amazon Cognito API need permissions to use the key through Amazon Cognito.
-// All assertions share one provider, so adding the statement once covers both calls.
-createUser.provider.addToRolePolicy({
-  Effect: 'Allow',
-  Action: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
-  Resource: [key.keyArn],
-  Condition: {
-    StringEquals: { 'kms:ViaService': `cognito-idp.${stack.region}.amazonaws.com` },
-  },
-});
+// Callers of the Amazon Cognito API need permissions to use the key through Amazon Cognito,
+// which grant() adds. All assertions share one provider, so one grant covers both calls.
+const assertionRole = iam.Role.fromRoleArn(createUser.provider, 'Role', Token.asString(createUser.provider.handlerRoleArn));
+userPool.grant(assertionRole, 'cognito-idp:AdminCreateUser', 'cognito-idp:AdminGetUser').applyBefore(createUser);
 
 createUser.next(getUser);
 

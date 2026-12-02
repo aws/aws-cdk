@@ -927,6 +927,7 @@ export interface UserPoolProps {
    *
    * IAM principals that call Amazon Cognito API operations that read or write user data,
    * such as `AdminCreateUser`, also need permissions to use the key.
+   * `grant()` adds them.
    *
    * @see https://docs.aws.amazon.com/cognito/latest/developerguide/data-protection.html#data-encryption-at-rest
    * @default - the user pool data is encrypted with an AWS owned key
@@ -1176,6 +1177,7 @@ export class UserPool extends UserPoolBase {
 
   private readonly triggers: IBox<CfnUserPool.LambdaConfigProperty>;
   private emailConfiguration: UserPoolEmailConfig | undefined;
+  private readonly encryptionKey?: IKeyRef;
 
   constructor(scope: Construct, id: string, props: UserPoolProps = {}) {
     super(scope, id);
@@ -1185,6 +1187,7 @@ export class UserPool extends UserPoolBase {
     const signIn = this.signInConfiguration(props);
 
     this.triggers = Box.fromValue<CfnUserPool.LambdaConfigProperty>({});
+    this.encryptionKey = props.encryptionKey;
 
     if (props.customSenderKmsKey) {
       const kmsKey = props.customSenderKmsKey;
@@ -1322,6 +1325,31 @@ export class UserPool extends UserPoolBase {
 
     this.userPoolProviderName = userPool.attrProviderName;
     this.userPoolProviderUrl = userPool.attrProviderUrl;
+  }
+
+  /**
+   * Adds an IAM policy statement associated with this user pool to an
+   * IAM principal's policy.
+   *
+   * If the user pool is encrypted with a customer managed key, this also grants
+   * permissions to use the key through Amazon Cognito.
+   *
+   * [disable-awslint:no-grants]
+   */
+  @MethodMetadata()
+  public grant(grantee: IGrantable, ...actions: string[]): Grant {
+    const grant = super.grant(grantee, ...actions);
+    if (this.encryptionKey === undefined) {
+      return grant;
+    }
+    return grant.combine(Grant.addToPrincipal({
+      grantee,
+      actions: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
+      resourceArns: [this.encryptionKey.keyRef.keyArn],
+      conditions: {
+        StringEquals: { 'kms:ViaService': `cognito-idp.${Stack.of(this).region}.amazonaws.com` },
+      },
+    }));
   }
 
   /**

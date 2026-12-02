@@ -201,6 +201,17 @@
     "Name": "integ-user-pool-encryption-key:ExportsOutputRefPoolD3F588B86FF122B2"
    }
   },
+  "ExportsOutputFnGetAttPoolD3F588B8Arn63D70905": {
+   "Value": {
+    "Fn::GetAtt": [
+     "PoolD3F588B8",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-user-pool-encryption-key:ExportsOutputFnGetAttPoolD3F588B8Arn63D70905"
+   }
+  },
   "ExportsOutputFnGetAttKey961B73FDArn5A860C43": {
    "Value": {
     "Fn::GetAtt": [

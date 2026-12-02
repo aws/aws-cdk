@@ -12,8 +12,8 @@
         "prepareApp (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
         "synthesize (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
         "App.synth (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
-        "App.synth (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:234:27)",
-        "Object.<anonymous> (/Users/masatomonomura/cdk/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-cognito/test/integ.user-pool-encryption-key.js:85:5)",
+        "App.synth (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:205:27)",
+        "Object.<anonymous> (/Users/masatomonomura/cdk/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-cognito/test/integ.user-pool-encryption-key.js:80:5)",
         "Module._compile (node:internal/modules/cjs/loader:1521:14)",
         "Module._extensions..js (node:internal/modules/cjs/loader:1623:10)",
         "Module.load (node:internal/modules/cjs/loader:1266:32)",
@@ -117,6 +117,28 @@
       "data": "AwsApiCallCognitoIdentityServiceProviderdescribeUserPool4b9660fb2152d6b2b97535cd8a2de55c"
     }
   ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8/SdkProvider/Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
   "/user-pool-encryption-key-test/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8/Default/Default": [
     {
       "type": "aws:cdk:logicalId",
@@ -127,6 +149,52 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "AwsApiCallCognitoIdentityServiceProvideradminGetUserf39e95b7452045f69c45e22706d4156a"
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8/SdkProvider/Role/PolicyuserpoolencryptionkeytestDefaultTestDeployAssert06DB3A74ACreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRole527BBCC7": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "policyName": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/user-pool-encryption-key-test/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8/SdkProvider/Role/PolicyuserpoolencryptionkeytestDefaultTestDeployAssert06DB3A74ACreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRole527BBCC7/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRolePolicyuserpoolencryptionkeytestDefaultTestDeployAssert06DB3A74ACreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRole527BBCC79CDC9E71"
     }
   ]
 }
