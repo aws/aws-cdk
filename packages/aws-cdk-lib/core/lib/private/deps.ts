@@ -2,6 +2,8 @@ import { Dependable, type IConstruct } from 'constructs';
 import { iterateDfsPreorderStopAtStage, iterateTemplateCfnResources } from './construct-iteration';
 import type { DeploymentUnit } from './construct-references';
 import { SourceTargetPaths } from './construct-references';
+import { UnscopedValidationError } from '../errors';
+import { lit } from './literal-string';
 
 /**
  * Turn all dependencies added via `source.node.addDependency(target)` into concrete dependencies.
@@ -46,15 +48,15 @@ export function dispatchDependencyOperation(op: DependencyOperation) {
   }
 
   const pair = SourceTargetPaths.fromConstructPair(op.source, op.target);
-  if (!pair) {
+  if (!isValidNoParentChildDependency(pair)) {
     return;
   }
 
   for (const tgt of pair.targetContainersUp) {
-    tgt.references.assertCanExposeInnerDependencyTarget(tgt.construct, pair.pair);
+    tgt.references.assertInnerTargetCanExposeDependency(tgt.construct, pair.pair);
   }
   for (const src of pair.sourceContainersDown) {
-    src.references.assertCanConsumeInnerDependencySource(src.construct, pair.pair);
+    src.references.assertInnerSourceCanConsumeDependency(src.construct, pair.pair);
   }
 
   doDispatch(pair.sourceProxy, pair.targetProxy, op);
@@ -128,3 +130,26 @@ export type DependencyOperation =
   | { readonly kind: 'add'; readonly source: IConstruct; readonly target: IConstruct; readonly reason: string }
   | { readonly kind: 'remove'; readonly source: IConstruct; readonly target: IConstruct }
   ;
+
+/**
+ * Validate parent-child relationships.
+ *
+ * If the shared parent is the last element in either path, then one of the
+ * constructs is a parent of the other. This can only happen for dependency containers,
+ * so [nested] stacks and stages.
+ */
+function isValidNoParentChildDependency(pair: SourceTargetPaths): boolean {
+  if (pair.targetPath.length === 0) {
+    const source = pair.source;
+    throw new UnscopedValidationError(lit`CannotDependOnParent`, `'${source.construct.node.path}' cannot depend on parent ${pair.sharedParent.type} '${pair.sharedParent.construct.node.path}'`);
+  }
+
+  // The below should be equally illegal because it is as nonsensical as the
+  // reverse case. However, we have unit tests in place to verify that we
+  // traditionally treated this as a no-op rather than an error, so we will continue to do so.
+  if (pair.sourcePath.length === 0) {
+    return false;
+  }
+
+  return true;
+}

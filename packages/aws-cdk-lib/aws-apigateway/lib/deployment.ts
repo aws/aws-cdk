@@ -200,7 +200,7 @@ class LatestDeploymentResource extends CfnDeployment {
     if (this.api instanceof RestApi || this.api instanceof SpecRestApi) { // Ignore IRestApi that are imported
       // Add CfnRestApi to the logical id so a new deployment is triggered when any of its properties change.
       const cfnRestApiCF = (this.api.node.defaultChild as any)._toCloudFormation();
-      hash.push(this.stack.resolve(cfnRestApiCF));
+      hash.push(this.stack.resolve(cfnRestApiCF, cfnRestApiCF));
     }
 
     let lid = this.originalLogicalId;

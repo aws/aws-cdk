@@ -1,9 +1,9 @@
 import type { IConstruct } from 'constructs';
 import { NESTED_STACK_TYPE, SERVICE_SPECIFIC_TEMPLATE_PRODUCER, STACK_TYPE, STAGE_TYPE } from './core-construct-finders';
-import { AssumptionError, UnscopedValidationError } from '../errors';
+import { AssumptionError } from '../errors';
 import type { Stack } from '../stack';
 import type { Stage } from '../stage';
-import { CONSTRUCT_REFERENCE_HANDLER, DEFAULT_REFERENCE_HANDLERS, type SourceTargetPair, type IConstructReferenceHandler } from './construct-reference-handlers';
+import { CONSTRUCT_REFERENCE_HANDLER, DEFAULT_REFERENCE_HANDLERS, type DependencyPair, type IConstructReferenceHandler } from './construct-reference-handlers';
 import { lit } from './literal-string';
 
 /**
@@ -156,28 +156,25 @@ export class SourceTargetPaths {
    *
    * May return undefined if there is a pointless dependency between a child and its parent.
    */
-  public static fromConstructPair(source: IConstruct, target: IConstruct): SourceTargetPaths | undefined {
+  public static fromConstructPair(source: IConstruct, target: IConstruct): SourceTargetPaths {
     const producerPath = deploymentUnitPath(target);
     const consumerPath = deploymentUnitPath(source);
     const sharedIndex = sharedDependencyContainerIndex(producerPath, consumerPath);
 
     if (sharedIndex === -1) {
-      throw new AssumptionError(lit`DifferentApps`, `Source and target are from different Apps: ${producerPath[0].construct.node.path} vs ${consumerPath[0].construct.node.path}`);
+      throw new AssumptionError(lit`CannotReferenceAcrossApps`, `Target/producer (${producerPath[0].construct.node.path}) and source/consumer (${consumerPath[0].construct.node.path}) must be in the same CDK App tree`);
     }
 
-    const pcResult = validateNoParentChildDependency(consumerPath, producerPath, sharedIndex);
-    if (pcResult === 'nop') {
-      return undefined;
-    }
-
-    return new SourceTargetPaths(consumerPath.slice(sharedIndex + 1), producerPath.slice(sharedIndex + 1));
+    return new SourceTargetPaths(consumerPath[sharedIndex], consumerPath.slice(sharedIndex + 1), producerPath.slice(sharedIndex + 1));
   }
 
+  public readonly sharedParent: DeploymentUnit;
   public readonly sourcePath: DeploymentUnitPath;
   public readonly targetPath: DeploymentUnitPath;
-  public readonly pair: SourceTargetPair;
+  public readonly pair: DependencyPair;
 
-  constructor(sourcePath: DeploymentUnitPath, targetPath: DeploymentUnitPath) {
+  private constructor(sharedParent: DeploymentUnit, sourcePath: DeploymentUnitPath, targetPath: DeploymentUnitPath) {
+    this.sharedParent = sharedParent;
     this.sourcePath = sourcePath;
     this.targetPath = targetPath;
     this.pair = {
@@ -224,30 +221,4 @@ function sharedDependencyContainerIndex(as: DeploymentUnitPath, bs: DeploymentUn
     }
   }
   return -1;
-}
-
-/**
- * Validate parent-child relationships.
- *
- * If the shared parent is the last element in either path, then one of the
- * constructs is a parent of the other. This can only happen for dependency containers,
- * so [nested] stacks and stages.
- */
-function validateNoParentChildDependency(
-  sourcePath: DeploymentUnitPath,
-  targetPath: DeploymentUnitPath,
-  parentI: number,
-): 'nop' | void {
-  if (parentI === targetPath.length - 1) {
-    const source = sourcePath[sourcePath.length - 1];
-    const target = targetPath[targetPath.length - 1];
-    throw new UnscopedValidationError(lit`CannotDependOnParent`, `'${source.construct.node.path}' cannot depend on parent ${targetPath[parentI].type} '${target.construct.node.path}'`);
-  }
-
-  // The below should be equally illegal because it is as nonsensical as the
-  // reverse case. However, we have unit tests in place to verify that we
-  // traditionally treated this as a no-op rather than an error, so we will continue to do so.
-  if (parentI === sourcePath.length - 1) {
-    return 'nop';
-  }
 }

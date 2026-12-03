@@ -646,11 +646,15 @@ export class Stack extends Construct implements ITaggable {
 
   /**
    * Resolve a tokenized value in the context of the current stack.
+   *
+   * `scope` will be passed as the resolution context for the token,
+   * and should preferably be set. It will be set to the Stack
+   * if not given.
    */
   @profileFn('Stack.resolve', { telemetry: true })
-  public resolve(obj: any): any {
+  public resolve(obj: any, scope?: IConstruct): any {
     return resolve(obj, {
-      scope: this,
+      scope: scope ?? this,
       prefix: [],
       resolver: CLOUDFORMATION_TOKEN_RESOLVER,
       preparing: false,
@@ -1317,13 +1321,34 @@ export class Stack extends Construct implements ITaggable {
    * See `exportValue` for an example of this process.
    */
   public exportStringListValue(exportedValue: any, options: ExportValueOptions = {}): string[] {
+    const importString = this._exportStringListValueAsString(exportedValue, options);
+
+    // we don't use `Fn.importListValue()` since this array is a CFN attribute, and we don't know how long this attribute is
+    const importValue = Fn.split(STRING_LIST_REFERENCE_DELIMITER, importString);
+
+    if (!Array.isArray(importValue)) {
+      throw new ValidationError(lit`ExportedStringValueFromExportStringListValue`, 'Attempted to export a string value from `exportStringListValue()`: use `exportValue()` instead', this);
+    }
+
+    return importValue;
+  }
+
+  /**
+   * Returns the exported string list value as a single string, joined by the delimiter.
+   *
+   * Contrary to `exportStringListValue()`, does not produce an expression to join the list into a single string
+   * again.
+   *
+   * @internal
+   */
+  public _exportStringListValueAsString(exportedValue: any, options: ExportValueOptions = {}): string {
     if (options.name) {
       new CfnOutput(this, `Export${options.name}`, {
         value: Fn.join(STRING_LIST_REFERENCE_DELIMITER, exportedValue),
         exportName: options.name,
         description: options.description,
       });
-      return Fn.split(STRING_LIST_REFERENCE_DELIMITER, Fn.importValue(options.name));
+      return Fn.importValue(options.name);
     }
 
     const { exportName, exportsScope, id, exportable } = this.resolveExportedValue(exportedValue);
@@ -1341,14 +1366,7 @@ export class Stack extends Construct implements ITaggable {
       });
     }
 
-    // we don't use `Fn.importListValue()` since this array is a CFN attribute, and we don't know how long this attribute is
-    const importValue = Fn.split(STRING_LIST_REFERENCE_DELIMITER, Fn.importValue(exportName));
-
-    if (!Array.isArray(importValue)) {
-      throw new ValidationError(lit`ExportedStringValueFromExportStringListValue`, 'Attempted to export a string value from `exportStringListValue()`: use `exportValue()` instead', this);
-    }
-
-    return importValue;
+    return Fn.importValue(exportName);
   }
 
   /**
@@ -1477,7 +1495,7 @@ export class Stack extends Construct implements ITaggable {
     };
 
     const elements = cfnElements(this);
-    const fragments = elements.map(e => this.resolve(e._toCloudFormation()));
+    const fragments = elements.map(e => this.resolve(e._toCloudFormation(), e));
 
     // merge in all CloudFormation fragments collected from the tree
     for (const fragment of fragments) {
@@ -1991,8 +2009,8 @@ import { Stage } from './stage';
 import type { ITaggable } from './tag-manager';
 import { TagManager } from './tag-manager';
 import { Token, Tokenization } from './token';
-import { getExportable, StrengthTaggedReference, STRING_LIST_REFERENCE_DELIMITER } from './private/refs';
-import { CfnReference } from './private/cfn-reference';
+import { getExportable, STRING_LIST_REFERENCE_DELIMITER } from './private/refs';
+import { CfnReference, StrengthTaggedReference } from './private/cfn-reference';
 import { Fact, RegionInfo } from '../../region-info';
 import { deployTimeLookup } from './private/region-lookup';
 import { makeUniqueResourceName } from './private/unique-resource-name';

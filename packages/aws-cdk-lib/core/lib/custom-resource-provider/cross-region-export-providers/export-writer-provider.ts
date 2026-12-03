@@ -1,5 +1,4 @@
 import { Construct } from 'constructs';
-import { ExportReader } from './export-reader-provider';
 import type { ExportWriterCRProps } from './types';
 import { SSM_EXPORT_PATH_PREFIX } from './types';
 import { CfnDynamicReference, CfnDynamicReferenceService } from '../../cfn-dynamic-reference';
@@ -9,7 +8,6 @@ import type { IMapBox, ISetBox } from '../../helpers-internal';
 import { Box } from '../../helpers-internal';
 import { stackOf } from '../../private/core-construct-finders';
 import type { Intrinsic } from '../../private/intrinsic';
-import { makeUniqueId } from '../../private/uniqueid';
 import type { Reference } from '../../reference';
 import type { Stack } from '../../stack';
 import { Token } from '../../token';
@@ -132,17 +130,7 @@ export class ExportWriter extends Construct {
   public exportValue(exportName: string, reference: Reference, importStack: Stack): Intrinsic {
     const parameterName = this.registerExport(exportName, reference, importStack);
 
-    const ref = new CfnDynamicReference(CfnDynamicReferenceService.SSM, parameterName);
-    return this.addToExportReader(parameterName, ref, importStack);
-  }
-
-  /**
-   * Register a reference with the writer without creating an ExportReader in the consumer stack.
-   * Used during the "both" transitional state where the producer still writes to SSM
-   * but the consumer reads via Fn::GetStackOutput instead of the ExportReader.
-   */
-  public exportValueWriteOnly(exportName: string, reference: Reference, importStack: Stack): void {
-    this.registerExport(exportName, reference, importStack);
+    return new CfnDynamicReference(CfnDynamicReferenceService.SSM, parameterName);
   }
 
   private registerExport(exportName: string, reference: Reference, importStack: Stack): string {
@@ -169,16 +157,5 @@ export class ExportWriter extends Construct {
         resourceName: `${SSM_EXPORT_PATH_PREFIX}*`,
       }));
     }
-  }
-
-  /**
-   * Add the export to the export reader which is created in the importing stack
-   */
-  private addToExportReader(exportName: string, exportValueRef: Intrinsic, importStack: Stack): Intrinsic {
-    const readerConstructName = makeUniqueId(['ExportsReader']);
-    const exportReader = ExportReader.getOrCreate(importStack.nestedStackParent ?? importStack, readerConstructName);
-    this.addRegionToPolicy(importStack.region);
-
-    return exportReader.importValue(exportName, exportValueRef);
   }
 }

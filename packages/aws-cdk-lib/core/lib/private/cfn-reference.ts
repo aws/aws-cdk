@@ -1,5 +1,6 @@
 /* eslint-disable import/order */
 import { Reference } from '../reference';
+import { Intrinsic } from './intrinsic';
 
 const CFN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.CfnReference');
 
@@ -20,6 +21,8 @@ export enum ReferenceRendering {
    */
   GET_ATT_STRING,
 }
+
+export type ReferenceTarget = CfnElement | Stack;
 
 /**
  * A Token that represents a CloudFormation reference to another resource
@@ -73,7 +76,7 @@ export class CfnReference extends Reference {
   /**
    * Return a CfnReference that references a pseudo referenced
    */
-  public static forPseudo(pseudoName: string, scope: Construct) {
+  public static forPseudo(pseudoName: string, scope: Stack) {
     return CfnReference.singletonReference(scope, `Pseudo:${pseudoName}`, undefined, () => {
       const cfnIntrinsic = { Ref: pseudoName };
       return new CfnReference(cfnIntrinsic, pseudoName, scope);
@@ -112,67 +115,31 @@ export class CfnReference extends Reference {
     return ref;
   }
 
-  /**
-   * The Tokens that should be returned for each consuming stack (as decided by the producing Stack)
-   */
-  private consumerSpecificExpressions?: Map<Stack, IResolvable>;
-  private readonly targetStack: Stack;
+  private memory?: ReferenceMemory;
 
-  protected constructor(value: any, displayName: string, public readonly target: IConstruct, typeHint?: ResolutionTypeHint) {
+  protected constructor(value: any, displayName: string, public readonly target: ReferenceTarget, typeHint?: ResolutionTypeHint) {
     // prepend scope path to display name
     super(value, target, displayName, typeHint);
-
-    this.targetStack = stackOf(target);
-
     Object.defineProperty(this, CFN_REFERENCE_SYMBOL, { value: true });
   }
 
   public resolve(context: IResolveContext): any {
-    // If we have a special token for this consuming stack, resolve that. Otherwise resolve as if
-    // we are in the same stack.
-    const consumingStack = stackOf(context.scope);
-    const token = this.consumerSpecificExpressions?.get(consumingStack);
-
-    if (token) {
-      return token.resolve(context);
-    } else {
-      return super.resolve(context);
-    }
+    return this.memory?.get(context.scope) ?? super.resolve(context);
   }
 
-  public hasValueForConsumer(stack: Stack) {
-    if (stack === this.targetStack) {
-      return true;
-    }
-
-    return this.consumerSpecificExpressions?.has(stack) ?? false;
+  public hasValueForConsumer(consumer: IConstruct) {
+    return this.memory?.has(consumer) ?? false;
   }
 
   /**
-   * Assign the CloudFormation expression this reference should resolve to for the given consuming stack.
+   * Assign the CloudFormation expression this reference should resolve to for the given consuming construct.
    *
-   * We would ideally like to assign expressions for specific pairs of consuming
-   * and producing RESOURCES, but because of the way token resolution works we
-   * only have access to the consuming STACK, so we do this on a stack basis.
-   *
-   * The distinction shouldn't matter that much, because having references
-   * resolve to different expressions for different resources in the same stack
-   * doesn't seem like some we'd have much of a use case for anyway.
-   *
-   * N.B.: When we say "Stack" here we don't necessarily mean "top level stack",
-   * we mean all types of template producers.
+   * The value may be an IResolvable, or not.
    */
-  public assignValueForConsumer(stack: Stack, value: IResolvable) {
-    if (stack === this.targetStack) {
-      throw new UnscopedValidationError(lit`CannotAssignValueStack`, 'cannot assign a value for the same stack');
-    }
-
-    if (this.hasValueForConsumer(stack)) {
-      throw new UnscopedValidationError(lit`CannotAssignReferenceValueTwice`, 'Cannot assign a reference value twice to the same stack. Use hasValueForStack to check first');
-    }
-
-    (this.consumerSpecificExpressions ??= new Map()).set(stack, value);
+  public assignValueForConsumer(consumer: IConstruct, value: any) {
+    (this.memory ??= new ReferenceMemory()).record(consumer, value);
   }
+
   /**
    * Implementation of toString() that will use the display name
    */
@@ -183,12 +150,83 @@ export class CfnReference extends Reference {
   }
 }
 
+/**
+ * A place for references to storage some data associated with a construct tree.
+ *
+ * We only record information for pairs of constructs, because the only basis
+ * we expect this to
+ */
+class ReferenceMemory {
+  private readonly values = new Map<IConstruct, any>();
+
+  public record(source: IConstruct, value: any) {
+    if (this.values.has(source)) {
+      throw new UnscopedValidationError(lit`CannotAssignReferenceValueTwice`, 'Cannot assign a reference value twice to the same stack. Use hasValueForStack to check first');
+    }
+
+    this.values.set(source, value);
+  }
+
+  public has(source: IConstruct) {
+    return this.values.has(source);
+  }
+
+  public get(source: IConstruct) {
+    return this.values.get(source);
+  }
+}
+
+const OVERRIDDEN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.CustomCoupledReference');
+
+/**
+ * A token wrapper that carries a per-usage reference strength override.
+ *
+ * When the resolution loop encounters this token, it resolves the underlying
+ * CfnReference using the overridden strength instead of the default lookup chain,
+ * and stores the result on this wrapper (not on the singleton CfnReference).
+ */
+export class StrengthTaggedReference extends Intrinsic {
+  public static isStrengthTaggedReference(x: IResolvable): x is StrengthTaggedReference {
+    return OVERRIDDEN_REFERENCE_SYMBOL in x;
+  }
+
+  public readonly wrapped: CfnReference;
+  public readonly strength: ReferenceStrength;
+
+  private memory?: ReferenceMemory;
+
+  constructor(wrapped: CfnReference, strength: ReferenceStrength) {
+    super(wrapped, { typeHint: wrapped.typeHint });
+    this.wrapped = wrapped;
+    this.strength = strength;
+    Object.defineProperty(this, OVERRIDDEN_REFERENCE_SYMBOL, { value: true });
+  }
+
+  public resolve(context: IResolveContext): any {
+    return this.memory?.get(context.scope) ?? this.wrapped.resolve(context);
+  }
+
+  public hasValueForConsumer(consumer: IConstruct) {
+    return this.memory?.has(consumer) ?? false;
+  }
+
+  /**
+   * Assign the CloudFormation expression this reference should resolve to for the given consuming construct.
+   *
+   * The value may be an IResolvable, or not.
+   */
+  public assignValueForConsumer(consumer: IConstruct, value: any) {
+    (this.memory ??= new ReferenceMemory()).record(consumer, value);
+  }
+}
+
 import type { Construct, IConstruct } from 'constructs';
 import type { CfnElement } from '../cfn-element';
 import type { IResolvable, IResolveContext } from '../resolvable';
-import type { Stack } from '../stack';
 import { Token } from '../token';
-import type { ResolutionTypeHint } from '../type-hints';import { UnscopedValidationError } from '../errors';
+import type { ResolutionTypeHint } from '../type-hints';
+import { UnscopedValidationError } from '../errors';
 import { lit } from './literal-string';
-import { stackOf } from './core-construct-finders';
+import type { ReferenceStrength } from '../cross-stack-reference-strength';
+import type { Stack } from '../stack';
 

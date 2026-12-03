@@ -1,5 +1,7 @@
 import type { Construct } from 'constructs';
 import { CfnReference } from './private/cfn-reference';
+import { stackOf } from './private/core-construct-finders';
+import type { Stack } from './stack';
 import { Token } from './token';
 
 const AWS_ACCOUNTID = 'AWS::AccountId';
@@ -38,7 +40,10 @@ export class Aws {
  * tree, and their values will be exported automatically.
  */
 export class ScopedAws {
-  constructor(private readonly scope: Construct) {
+  private readonly stack: Stack;
+
+  constructor(scope: Construct) {
+    this.stack = stackOf(scope);
   }
 
   public get accountId(): string {
@@ -50,7 +55,7 @@ export class ScopedAws {
   }
 
   public get notificationArns(): string[] {
-    return Token.asList(CfnReference.forPseudo(AWS_NOTIFICATIONARNS, this.scope), {
+    return Token.asList(CfnReference.forPseudo(AWS_NOTIFICATIONARNS, this.stack), {
       displayHint: AWS_NOTIFICATIONARNS,
     });
   }
@@ -72,7 +77,7 @@ export class ScopedAws {
   }
 
   private asString(name: string) {
-    return Token.asString(CfnReference.forPseudo(name, this.scope), { displayHint: name });
+    return Token.asString(CfnReference.forPseudo(name, this.stack), { displayHint: name });
   }
 }
 

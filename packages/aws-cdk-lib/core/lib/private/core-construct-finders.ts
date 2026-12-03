@@ -51,6 +51,9 @@ export const SERVICE_SPECIFIC_TEMPLATE_PRODUCER = new ConstructType<Stack>(Symbo
 
 const MY_STACK_CACHE = Symbol.for('@aws-cdk/core.Stack.myStack');
 
+/**
+ * Returns the containing template producer (i.e., Stack, NestedStack or ProductStack)
+ */
 export function stackOf(construct: IConstruct): Stack {
   // we want this to be as cheap as possible. cache this result by mutating
   // the object. anecdotally, at the time of this writing, @aws-cdk/core unit
@@ -82,6 +85,14 @@ export function stackOf(construct: IConstruct): Stack {
 
     return _lookup(_scope);
   }
+}
+
+export function topLevelStackOf(construct: IConstruct): Stack {
+  let stack = stackOf(construct);
+  while (!stack._isTopLevelStack) {
+    stack = stackOf(stack.node.scope!);
+  }
+  return stack;
 }
 
 export function stageOf(construct: IConstruct): Stage | undefined {

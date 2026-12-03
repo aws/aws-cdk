@@ -12,7 +12,7 @@ import { UnscopedValidationError, ValidationError } from '../../core';
 import type { IBox } from '../../core/lib/helpers-internal';
 import { Box } from '../../core/lib/helpers-internal';
 import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
-import type { IConstructReferenceHandler, SourceTargetPair } from '../../core/lib/private/construct-reference-handlers';
+import type { IConstructReferenceHandler, DependencyPair } from '../../core/lib/private/construct-reference-handlers';
 import { CONSTRUCT_REFERENCE_HANDLER } from '../../core/lib/private/construct-reference-handlers';
 import { SERVICE_SPECIFIC_TEMPLATE_PRODUCER } from '../../core/lib/private/core-construct-finders';
 import { lit } from '../../core/lib/private/literal-string';
@@ -184,11 +184,11 @@ export class ProductStack extends cdk.Stack {
 }
 
 const PRODUCT_STACK_REFERENCE_HANDLER: IConstructReferenceHandler = {
-  assertCanExposeInnerDependencyTarget(_self: IConstruct, pair: SourceTargetPair): void {
+  assertInnerTargetCanExposeDependency(_self: IConstruct, pair: DependencyPair): void {
     // Cannot depend on a resource inside the product
     throw new UnscopedValidationError(lit`DependencyNotAllowed`, `You cannot have a dependency from '${pair.source.construct.node.path}' to '${pair.target.construct.node.path}' (inside a ProductStack): the ProductStack's deployment is not deterministic`);
   },
-  assertCanConsumeInnerDependencySource(_self: IConstruct, pair: SourceTargetPair): void {
+  assertInnerSourceCanConsumeDependency(_self: IConstruct, pair: DependencyPair): void {
     // Theoretically, it's fine to depend on some resource outside the product, because we could make the Product
     // resource depend on something.
     //

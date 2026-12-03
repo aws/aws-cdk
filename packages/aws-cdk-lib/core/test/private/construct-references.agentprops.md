@@ -40,8 +40,8 @@ The properties
 ---------------
 
 (weak-the-same) A strong reference made weak using `Stack.consumeReference()`
-behaves the same as a weak reference configured using
-`CrossStackReferences.of(...).produce()` or
+behaves the same (throws an exception or produces the same template) as a weak
+reference configured using `CrossStackReferences.of(...).produce()` or
 `CrossStackReferences.of(...).consume()`, in all consumption scenarios.
 
 (no-interference) A single CloudFormation reference (either `.ref` or
