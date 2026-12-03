@@ -1,6 +1,7 @@
 import * as fc from 'fast-check';
 import * as _ from 'lodash';
-import { App, Aws, CfnOutput, Fn, Stack, Token } from '../lib';
+import { evaluateCFN } from './evaluate-cfn';
+import { App, Aws, CfnOutput, Fn, Lazy, Stack, Token } from '../lib';
 import { Intrinsic } from '../lib/private/intrinsic';
 
 function asyncTest(cb: () => Promise<void>): () => void {
@@ -141,6 +142,45 @@ describe('fn', () => {
         { verbose: true },
       );
     }));
+
+    test('an empty join nested under a join with the same delimiter has the value of an empty string', asyncTest(async () => {
+      const stack = new Stack();
+      const empty = (delimiter: string) => Fn.join(delimiter, Lazy.list({ produce: () => [] }));
+      fc.assert(
+        fc.property(
+          fc.string(), fc.array(anyValue), fc.array(anyValue),
+          (delimiter, prefix, suffix) => {
+            const resolved = stack.resolve(Fn.join(delimiter, [...prefix as string[], empty(delimiter), ...suffix as string[]]));
+            return joinedValue(resolved) === [...prefix, '', ...suffix].map(joinedValue).join(delimiter);
+          },
+        ),
+        { verbose: true },
+      );
+    }));
+
+    test.each([
+      ['leading', (empty: string) => [empty, 'a', 'b'], ';a;b'],
+      ['middle', (empty: string) => ['a', empty, 'b'], 'a;;b'],
+      ['trailing', (empty: string) => ['a', 'b', empty], 'a;b;'],
+      ['two empties', (empty: string) => [empty, empty], ';'],
+      ['only', (empty: string) => [empty], ''],
+    ])('an empty join nested under a join with the same delimiter keeps its delimiters (%s)', (_name, values, expected) => {
+      const stack = new Stack();
+      const empty = Fn.join(';', Lazy.list({ produce: () => [] }));
+
+      expect(evaluateCFN(stack.resolve(Fn.join(';', values(empty))))).toEqual(expected);
+    });
+
+    test('an empty join nested under a join with the same delimiter is removed where it takes no place', () => {
+      const stack = new Stack();
+      const empty = (delimiter: string) => Fn.join(delimiter, Lazy.list({ produce: () => [] }));
+      const a = Token.asString({ Ref: 'A' });
+      const b = Token.asString({ Ref: 'B' });
+
+      expect(stack.resolve(Fn.join('', [a, empty(''), b]))).toEqual({ 'Fn::Join': ['', [{ Ref: 'A' }, { Ref: 'B' }]] });
+      expect(stack.resolve(`${a}${empty('')}${b}`)).toEqual({ 'Fn::Join': ['', [{ Ref: 'A' }, { Ref: 'B' }]] });
+      expect(stack.resolve(Fn.join(';', [empty(';')]))).toEqual({ 'Fn::Join': [';', []] });
+    });
 
     test('does not flatten joins nested under joins with different delimiter', asyncTest(async () => {
       const stack = new Stack();
@@ -307,4 +347,16 @@ function stringListToken(o: any): string[] {
 }
 function stringToken(o: any): string {
   return Token.asString(new Intrinsic(o));
+}
+
+/**
+ * Value of a resolved expression, evaluating Fn::Join and treating any other object as an opaque value
+ */
+function joinedValue(x: any): string {
+  if (typeof x === 'string') { return x; }
+  if (Object.keys(x).length === 1 && Array.isArray(x['Fn::Join'])) {
+    const [delimiter, list] = x['Fn::Join'];
+    return list.map(joinedValue).join(delimiter);
+  }
+  return JSON.stringify(x);
 }
