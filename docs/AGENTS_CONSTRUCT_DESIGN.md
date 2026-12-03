@@ -114,6 +114,14 @@ Common facade types — see [AGENTS_CONSTRUCT_IMPLEMENTATION.md](./AGENTS_CONSTR
 - Keep names concise by removing redundant context (resource type, property type, "configuration") without inventing new semantics
 - Include units of measurement in names when not using a strong type: `milli`, `sec`, `min`, `hr`, `Bytes`, `KiB`, `MiB`, `GiB`
 
+### Property Structure (flat vs. nested)
+
+- You MUST keep props flat by default — do not introduce nesting that only *groups* related props. Use a shared name prefix instead (`websiteErrorDocument`/`websiteIndexDocument`, not `websiteConfiguration: { ... }`)
+- EXCEPTION: You SHOULD group two or more **co-dependent** props (only valid together, none meaningful alone) into a required-together nested value object when doing so makes the incomplete combinations unrepresentable at compile time. Making an illegal state unrepresentable outranks flatness here
+- Litmus test: if flattening would force construction-time validation that throws when *some but not all* of the props are set, nest them; if each prop is independently valid, keep it flat
+- Mutually *exclusive* props are NOT this case — model those with factory methods or enum-like classes (a nested object cannot enforce exclusivity)
+- Example: a Glue Spark job's `workerType` + `numberOfWorkers` are required-together → `workerConfiguration: { workerType, numberOfWorkers }` instead of two severable top-level props guarded by a synth-time throw
+
 ### Default Behavior
 
 - You MUST define the default behavior for every optional prop — what happens when the user omits it is a design decision, not just a documentation task. The `@default` JSDoc tag documents it, but the behavior itself must be intentionally designed.
@@ -184,7 +192,7 @@ Common facade types — see [AGENTS_CONSTRUCT_IMPLEMENTATION.md](./AGENTS_CONSTR
 
 - You MUST NOT include configuration mutation methods on the construct interface (`IFoo`) — they belong on the concrete class only (imported constructs cannot be reconfigured)
 - Annotate mutation methods with `@config` JSDoc tag
-- Exception: grant methods and factory methods SHOULD be on the interface because they serve external consumers or create new resources
+- Exception: factory methods SHOULD be on the interface because they create new resources
 
 ### Method Verb Semantics
 
@@ -206,7 +214,7 @@ Common facade types — see [AGENTS_CONSTRUCT_IMPLEMENTATION.md](./AGENTS_CONSTR
 - Resources with an ARN MUST have `fromFooArn`
 - Resources with multiple independent attributes MUST have `fromFooAttributes(scope, id, attrs: FooAttributes)`
 - Imported constructs MUST only set properties meaningful for the imported resource — no placeholder objects for unavailable properties
-- `from*` methods MUST NOT transform or validate identifiers (they are pass-through)
+- `from*` methods MUST pass the identifier they are given through unchanged; one that parses it follows [AGENTS_CONSTRUCT_IMPLEMENTATION.md § Import Method Implementation](./AGENTS_CONSTRUCT_IMPLEMENTATION.md#import-method-implementation) and lets a malformed value fail fast ([AGENTS.md § Error Handling](../AGENTS.md#error-handling))
 - When `fromAttributes` receives multiple identifying attributes, prefer the most specific one (ARN) over throwing
 
 ### `fromLookup` Methods
@@ -238,7 +246,7 @@ These are design decisions about what interfaces and props every L2 construct MU
 
 ### IAM Role Integration
 
-- You MUST expose an optional `role: iam.IRole` prop and a readonly `role?: iam.IRole` property on the interface (undefined for imported constructs)
+- You MUST expose an optional `role?: iam.IRoleRef & iam.IGrantable` prop and a readonly `role?: iam.IRoleRef` property on the interface (undefined for imported constructs)
 - You MUST extend `iam.IGrantable` and provide `addToRolePolicy(statement)` on the interface
 
 ### IAM Resource Policy Integration
@@ -329,7 +337,7 @@ Tags.of(myDashboard).add('Environment', 'prod'); // traverses and tags all L1s u
 
 ## Backward Compatibility & Deprecation
 
-- You MUST NOT change any public-facing code that breaks backward compatibility (APIs, method signatures, validations, enum members, prop contracts, making required properties optional)
+- You MUST NOT change any public-facing code in a stable module in a way that breaks backward compatibility (APIs, method signatures, validations, enum members, prop contracts, making a required property optional on a type users read (a return type or a class property)); see [CONTRIBUTING.md § API surface changes](../CONTRIBUTING.md#api-surface-changes)
 - When fixing defects or extending constructs for new modes, deprecate the old version and introduce a corrected replacement (e.g., `FooV2`) rather than modifying the original
 - You MUST NOT include `@deprecated` properties in newly introduced interfaces
 - You SHOULD keep implementation-detail types unexported (marked `@internal`) to minimize backward-compatibility obligations and public API surface
