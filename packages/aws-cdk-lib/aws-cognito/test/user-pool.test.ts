@@ -1332,6 +1332,7 @@ describe('User Pool', () => {
       ArnLike: { 'aws:SourceArn': userPoolArns },
       StringEquals: { 'aws:SourceAccount': '123456789012' },
     };
+    const rootStatement = { Effect: 'Allow', Action: 'kms:*', Principal: { AWS: 'arn:aws:iam::123456789012:root' }, Resource: '*' };
 
     test('KeyConfiguration is absent by default', () => {
       // GIVEN
@@ -1529,7 +1530,7 @@ describe('User Pool', () => {
       // GIVEN
       const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
       const cfnKey = new kms.CfnKey(stack, 'Key', {
-        keyPolicy: { Version: '2012-10-17', Statement: [] },
+        keyPolicy: { Version: '2012-10-17', Statement: [rootStatement] },
       });
 
       // WHEN
@@ -1545,9 +1546,12 @@ describe('User Pool', () => {
       });
       template.hasResourceProperties('AWS::KMS::Key', {
         KeyPolicy: {
-          Statement: Match.arrayWith(['cognito-idp.amazonaws.com', 'identitystore.amazonaws.com'].map(service =>
-            Match.objectLike({ Action: 'kms:DescribeKey', Condition: sourceConditions, Principal: { Service: service } }),
-          )),
+          Statement: Match.arrayWith([
+            Match.objectLike(rootStatement),
+            ...['cognito-idp.amazonaws.com', 'identitystore.amazonaws.com'].map(service =>
+              Match.objectLike({ Action: 'kms:DescribeKey', Condition: sourceConditions, Principal: { Service: service } }),
+            ),
+          ]),
         },
       });
       Annotations.fromStack(stack).hasNoWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
@@ -1624,7 +1628,7 @@ describe('User Pool', () => {
       // GIVEN
       const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
       const key = new kms.CfnKey(stack, 'Key', {
-        keyPolicy: { Version: '2012-10-17', Statement: [] },
+        keyPolicy: { Version: '2012-10-17', Statement: [rootStatement] },
       });
 
       // WHEN
@@ -1640,21 +1644,24 @@ describe('User Pool', () => {
       });
       template.hasResourceProperties('AWS::KMS::Key', {
         KeyPolicy: {
-          Statement: Match.arrayWith(['cognito-idp.amazonaws.com', 'identitystore.amazonaws.com'].flatMap(service => [
-            Match.objectLike({
-              Action: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
-              Condition: {
-                ...sourceConditions,
-                StringLike: { 'kms:EncryptionContext:aws:cognito-idp:userpool-arn': userPoolArns },
-              },
-              Principal: { Service: service },
-            }),
-            Match.objectLike({
-              Action: 'kms:DescribeKey',
-              Condition: sourceConditions,
-              Principal: { Service: service },
-            }),
-          ])),
+          Statement: Match.arrayWith([
+            Match.objectLike(rootStatement),
+            ...['cognito-idp.amazonaws.com', 'identitystore.amazonaws.com'].flatMap(service => [
+              Match.objectLike({
+                Action: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
+                Condition: {
+                  ...sourceConditions,
+                  StringLike: { 'kms:EncryptionContext:aws:cognito-idp:userpool-arn': userPoolArns },
+                },
+                Principal: { Service: service },
+              }),
+              Match.objectLike({
+                Action: 'kms:DescribeKey',
+                Condition: sourceConditions,
+                Principal: { Service: service },
+              }),
+            ]),
+          ]),
         },
       });
       Annotations.fromStack(stack).hasNoWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
