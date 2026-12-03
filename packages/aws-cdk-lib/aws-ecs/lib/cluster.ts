@@ -714,7 +714,7 @@ export class Cluster extends Resource implements ICluster {
       this.configureWindowsAutoScalingGroup(autoScalingGroup, optionsClone);
     } else {
       if (optionsClone.enableTaskIamRole) {
-        Annotations.of(this).addWarningV2('@aws-cdk/aws-ecs:enableTaskIamRoleWindowsOnly',
+        Annotations.of(autoScalingGroup).addWarningV2('@aws-cdk/aws-ecs:enableTaskIamRoleWindowsOnly',
           'enableTaskIamRole only applies to Windows container instances and is ignored for this Auto Scaling group.');
       }
 
@@ -1195,7 +1195,7 @@ export interface AddAutoScalingGroupCapacityOptions {
    *
    * When enabled, the ECS credential proxy reserves host port 80 on the instance,
    * so containers can't use host port 80 in their port mappings.
-   * For more information, see [Additional configuration for Windows IAM roles for tasks](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/windows_task_IAM_roles.html).
+   * For more information, see [Additional configuration for Windows IAM roles for tasks](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html#windows_task_IAM_roles).
    *
    * @default false
    */

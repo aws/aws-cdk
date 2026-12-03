@@ -1039,7 +1039,7 @@ describe('cluster', () => {
 
       expect(userData).toContain('[Environment]::SetEnvironmentVariable("ECS_ENABLE_TASK_IAM_ROLE", "true", "Machine")\nInitialize-ECSAgent -Cluster ');
       expect(userData).toMatch(/Initialize-ECSAgent -Cluster '\$\{Token\[TOKEN\.\d+\]\}' -EnableTaskIAMRole<\/powershell>$/);
-      Annotations.fromStack(stack).hasNoWarning('/Default/EcsCluster', Match.stringLikeRegexp('enableTaskIamRole only applies to Windows'));
+      Annotations.fromStack(stack).hasNoWarning('/Default/WindowsAsg', Match.stringLikeRegexp('enableTaskIamRole only applies to Windows'));
     });
 
     test('provider props feed addAsgCapacityProvider when the options omit enableTaskIamRole', () => {
@@ -1048,7 +1048,7 @@ describe('cluster', () => {
 
       expect(userData).toContain('[Environment]::SetEnvironmentVariable("ECS_ENABLE_TASK_IAM_ROLE", "true", "Machine")\nInitialize-ECSAgent -Cluster ');
       expect(userData).toMatch(/Initialize-ECSAgent -Cluster '\$\{Token\[TOKEN\.\d+\]\}' -EnableTaskIAMRole<\/powershell>$/);
-      Annotations.fromStack(stack).hasNoWarning('/Default/EcsCluster', Match.stringLikeRegexp('enableTaskIamRole only applies to Windows'));
+      Annotations.fromStack(stack).hasNoWarning('/Default/WindowsAsg', Match.stringLikeRegexp('enableTaskIamRole only applies to Windows'));
     });
 
     test('options argument overrides the provider props', () => {
@@ -1087,7 +1087,9 @@ describe('cluster', () => {
         expect(userData).not.toContain('ECS_ENABLE_TASK_IAM_ROLE');
         expect(userData).not.toContain('EnableTaskIAMRole');
       }
-      Annotations.fromStack(stack).hasWarning('/Default/EcsCluster', Match.stringLikeRegexp('enableTaskIamRole only applies to Windows'));
+      // The warning is attached to each Auto Scaling group, so it identifies the group it applies to.
+      Annotations.fromStack(stack).hasWarning('/Default/LinuxAsg', Match.stringLikeRegexp('enableTaskIamRole only applies to Windows'));
+      Annotations.fromStack(stack).hasWarning('/Default/BottlerocketAsg', Match.stringLikeRegexp('enableTaskIamRole only applies to Windows'));
     });
 
     test('does not warn on Linux when omitted', () => {
@@ -1099,7 +1101,24 @@ describe('cluster', () => {
         instanceType: new ec2.InstanceType('t2.micro'),
       });
 
-      Annotations.fromStack(stack).hasNoWarning('/Default/EcsCluster', Match.stringLikeRegexp('enableTaskIamRole only applies to Windows'));
+      Annotations.fromStack(stack).hasNoWarning('/Default/LinuxCapacity', Match.stringLikeRegexp('enableTaskIamRole only applies to Windows'));
+    });
+
+    test('enables task IAM roles when set through addCapacity on Windows', () => {
+      const stack = new cdk.Stack();
+      acknowledgeTestValidationRules(stack);
+      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
+      const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
+      const asg = cluster.addCapacity('WindowsCapacity', {
+        instanceType: new ec2.InstanceType('t2.micro'),
+        machineImage: ecs.EcsOptimizedImage.windows(ecs.WindowsOptimizedVersion.SERVER_2019),
+        enableTaskIamRole: true,
+      });
+
+      const userData = asg.userData.render();
+      expect(userData).toContain('[Environment]::SetEnvironmentVariable("ECS_ENABLE_TASK_IAM_ROLE", "true", "Machine")\nInitialize-ECSAgent -Cluster ');
+      expect(userData).toMatch(/Initialize-ECSAgent -Cluster '\$\{Token\[TOKEN\.\d+\]\}' -EnableTaskIAMRole<\/powershell>$/);
+      Annotations.fromStack(stack).hasNoWarning('/Default/WindowsCapacity', Match.stringLikeRegexp('enableTaskIamRole only applies to Windows'));
     });
   });
 
