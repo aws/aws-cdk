@@ -428,8 +428,10 @@ export class Gateway extends Resource implements IGateway {
    * Import an existing gateway from its ARN.
    *
    * The ARN has the form `arn:<partition>:ecs:<region>:<account>:gateway/<name>/<id>`. The gateway
-   * name is the first part of the resource name; for an ARN without a resource name, it is empty.
-   * The ARN is not validated.
+   * name is the first part of the resource name.
+   *
+   * An ARN known at synthesis time must be an Amazon ECS gateway ARN with a gateway name, or the
+   * import throws. An ARN that is a token isn't checked.
    */
   public static fromGatewayArn(scope: Construct, id: string, gatewayArn: string): IGateway {
     const arn = Arn.split(gatewayArn, ArnFormat.SLASH_RESOURCE_NAME);
@@ -437,7 +439,15 @@ export class Gateway extends Resource implements IGateway {
     if (Token.isUnresolved(gatewayArn)) {
       gatewayName = Fn.select(0, Fn.split('/', arn.resourceName!));
     } else {
-      gatewayName = arn.resourceName ? arn.resourceName.split('/')[0] : '';
+      const name = arn.resourceName?.split('/')[0];
+      if (arn.service !== 'ecs' || arn.resource !== 'gateway' || !name) {
+        throw new ValidationError(
+          lit`InvalidGatewayArn`,
+          `expected an Amazon ECS gateway ARN (arn:<partition>:ecs:<region>:<account>:gateway/<name>/<id>), got ${JSON.stringify(gatewayArn)}`,
+          scope,
+        );
+      }
+      gatewayName = name;
     }
 
     class Import extends Resource implements IGateway {

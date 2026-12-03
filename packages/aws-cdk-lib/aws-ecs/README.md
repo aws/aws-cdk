@@ -2426,7 +2426,8 @@ const service = new ecs.FargateService(this, 'Service', {
 service.node.addDependency(association);
 ```
 
-To use a gateway that already exists, import it with `ecs.Gateway.fromGatewayArn()`.
+To use a gateway that already exists, import it with `ecs.Gateway.fromGatewayArn()`. An ARN known
+at synthesis time must be an Amazon ECS gateway ARN with a gateway name, or the import throws.
 
 ## ServiceManagedVolume
 

@@ -494,14 +494,19 @@ describe('gateway', () => {
   });
 
   test.each([
-    ['arn:aws:ecs:us-west-2:123456789012:cluster/my-cluster', 'my-cluster'],
-    ['arn:aws:sqs:us-west-2:123456789012:gateway/name/id', 'name'],
-    ['arn:aws:ecs:us-west-2:123456789012:gateway', ''],
-  ])('imports %s without validating it', (arn, name) => {
-    const gateway = ecs.Gateway.fromGatewayArn(stack, 'Imported', arn);
+    ['a gateway ARN without a name', 'arn:aws:ecs:us-west-2:123456789012:gateway'],
+    ['a gateway ARN with an empty name', 'arn:aws:ecs:us-west-2:123456789012:gateway//id'],
+    ['a cluster ARN', 'arn:aws:ecs:us-west-2:123456789012:cluster/my-cluster'],
+    ['an ARN of another service', 'arn:aws:sqs:us-west-2:123456789012:gateway/name/id'],
+  ])('rejects %s', (_, arn) => {
+    expect(() => ecs.Gateway.fromGatewayArn(stack, 'Imported', arn))
+      .toThrow(`expected an Amazon ECS gateway ARN (arn:<partition>:ecs:<region>:<account>:gateway/<name>/<id>), got ${JSON.stringify(arn)}`);
+  });
 
-    expect(gateway.gatewayArn).toEqual(arn);
-    expect(gateway.gatewayName).toEqual(name);
+  test('imports a gateway ARN without an ID', () => {
+    const gateway = ecs.Gateway.fromGatewayArn(stack, 'Imported', 'arn:aws:ecs:us-west-2:123456789012:gateway/my-gateway');
+
+    expect(gateway.gatewayName).toEqual('my-gateway');
   });
 });
 
