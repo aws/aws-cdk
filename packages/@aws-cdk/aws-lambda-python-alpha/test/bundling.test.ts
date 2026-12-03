@@ -801,8 +801,8 @@ describe('local bundling wiring', () => {
       expect(install).toBeDefined();
       const [, args, options] = install!;
       const target = args[args.indexOf('--target') + 1];
-      expect(path.basename(target)).toBe('python');
-      expect(options).toEqual(expect.objectContaining({ cwd: target }));
+      expect(target).toBe('.');
+      expect(path.basename(options.cwd)).toBe('python');
       expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
     } finally {
       bundlingRequired.mockRestore();
