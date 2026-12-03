@@ -605,9 +605,14 @@ describe('default ElastiCache rules', () => {
     expect(elastiCacheViolations(app.synth())).toEqual([]);
   });
 
-  test.each(['cache.r6gd.xlarge', 'cache.r7gd.xlarge', 'cache.r8gd.xlarge'])(
+  // r7gd and r8gd need Valkey 7.2 or later, so those cases use a Valkey engine.
+  test.each([
+    ['cache.r6gd.xlarge', 'redis', '7.1'],
+    ['cache.r7gd.xlarge', 'valkey', '7.2'],
+    ['cache.r8gd.xlarge', 'valkey', '8.0'],
+  ])(
     'CDK-ElastiCache-004 does not fire for data tiering on %s',
-    (nodeType) => {
+    (nodeType, engine, engineVersion) => {
       const app = testApp();
       const stack = new core.Stack(app, 'TestStack');
       new core.CfnResource(stack, 'MyReplicationGroup', {
@@ -615,6 +620,8 @@ describe('default ElastiCache rules', () => {
         properties: {
           ...REPLICATION_GROUP_BASE,
           CacheNodeType: nodeType,
+          Engine: engine,
+          EngineVersion: engineVersion,
           DataTieringEnabled: true,
         },
       });
