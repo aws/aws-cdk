@@ -11,9 +11,7 @@ import { lit } from '../../core/lib/private/literal-string';
  */
 export class LogGroupSelection {
   /**
-   * Every log group in the account.
-   *
-   * An integration forwards only the log groups in its own Region.
+   * Every log group in the account and Region of the dataset integration's stack.
    */
   public static all(): LogGroupSelection {
     return new LogGroupSelection(SelectionKind.ALL, [], []);
@@ -123,7 +121,6 @@ enum SelectionKind {
 function logGroupArn(scope: Construct, resourceName: string): string {
   return cdk.Stack.of(scope).formatArn({
     service: 'logs',
-    region: '*',
     resource: 'log-group',
     resourceName,
     arnFormat: cdk.ArnFormat.COLON_RESOURCE_NAME,

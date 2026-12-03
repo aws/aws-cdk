@@ -165,11 +165,15 @@
             {
              "Ref": "AWS::Partition"
             },
-            ":observabilityadmin:*:",
+            ":observabilityadmin:",
+            {
+             "Ref": "AWS::Region"
+            },
+            ":",
             {
              "Ref": "AWS::AccountId"
             },
-            ":dataset-integration/*"
+            ":dataset-integration/default"
            ]
           ]
          }
@@ -201,7 +205,11 @@
           {
            "Ref": "AWS::Partition"
           },
-          ":logs:*:",
+          ":logs:",
+          {
+           "Ref": "AWS::Region"
+          },
+          ":",
           {
            "Ref": "AWS::AccountId"
           },
@@ -224,7 +232,11 @@
           {
            "Ref": "AWS::Partition"
           },
-          ":logs:*:",
+          ":logs:",
+          {
+           "Ref": "AWS::Region"
+          },
+          ":",
           {
            "Ref": "AWS::AccountId"
           },
@@ -244,11 +256,15 @@
           {
            "Ref": "AWS::Partition"
           },
-          ":cloudwatch:*:",
+          ":cloudwatch:",
+          {
+           "Ref": "AWS::Region"
+          },
+          ":",
           {
            "Ref": "AWS::AccountId"
           },
-          ":dataset/*"
+          ":dataset/default"
          ]
         ]
        }

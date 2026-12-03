@@ -55,8 +55,8 @@ export interface DatasetIntegrationProps {
    * The selection shapes the execution role's identity policy; the dataset integration resource
    * itself has no log group setting.
    *
-   * @default - every log group in the account, for the role that the construct creates and for a
-   * supplied role that it can modify. An integration forwards only the log groups in its own Region.
+   * @default - every log group in the stack's account and Region, for the role that the construct
+   * creates and for a supplied role that it can modify.
    */
   readonly logGroups?: LogGroupSelection;
 
@@ -122,10 +122,9 @@ export class DatasetIntegration extends cdk.Resource implements IDatasetIntegrat
    * The principal that an execution role must trust.
    *
    * `logs.amazonaws.com`, with an `aws:SourceAccount` condition for the account of the scope's
-   * stack and an `aws:SourceArn` condition that matches dataset integrations in any Region of
-   * that account.
+   * stack and an `aws:SourceArn` condition for the dataset integration of that account and Region.
    *
-   * @param scope a construct in the stack whose account the role belongs to
+   * @param scope a construct in the stack whose account and Region the role is used in
    */
   public static executionRolePrincipal(scope: Construct): iam.IPrincipal {
     const stack = cdk.Stack.of(scope);
@@ -134,9 +133,8 @@ export class DatasetIntegration extends cdk.Resource implements IDatasetIntegrat
       ArnLike: {
         'aws:SourceArn': stack.formatArn({
           service: 'observabilityadmin',
-          region: '*',
           resource: 'dataset-integration',
-          resourceName: '*',
+          resourceName: DEFAULT_RESOURCE_NAME,
           arnFormat: cdk.ArnFormat.SLASH_RESOURCE_NAME,
         }),
       },
@@ -260,22 +258,17 @@ export class DatasetIntegration extends cdk.Resource implements IDatasetIntegrat
         resources: props.excludeLogGroups._denyArns(this),
       }));
     }
-    this.allow(['cloudwatch:PutRecords'], [stack.formatArn({
+    const datasetArn = stack.formatArn({
       service: 'cloudwatch',
-      region: '*',
       resource: 'dataset',
-      resourceName: '*',
+      resourceName: DEFAULT_RESOURCE_NAME,
       arnFormat: cdk.ArnFormat.SLASH_RESOURCE_NAME,
-    })]);
+    });
+    this.allow(['cloudwatch:PutRecords'], [datasetArn]);
     if (props.datasetEncryptionKey) {
       this.allow(['kms:Decrypt'], [props.datasetEncryptionKey.keyRef.keyArn], {
         StringEquals: {
-          'kms:EncryptionContext:aws:cloudwatch:arn': stack.formatArn({
-            service: 'cloudwatch',
-            resource: 'dataset',
-            resourceName: 'default',
-            arnFormat: cdk.ArnFormat.SLASH_RESOURCE_NAME,
-          }),
+          'kms:EncryptionContext:aws:cloudwatch:arn': datasetArn,
           'kms:ViaService': `cloudwatch.${stack.region}.amazonaws.com`,
         },
       });
@@ -286,6 +279,11 @@ export class DatasetIntegration extends cdk.Resource implements IDatasetIntegrat
     iam.Grant.addToPrincipal({ grantee: this, actions, resourceArns, conditions }).applyBefore(this.resource);
   }
 }
+
+/**
+ * The name of an account and Region's dataset integration and of its CloudWatch Dataset.
+ */
+const DEFAULT_RESOURCE_NAME = 'default';
 
 interface RegisteredIntegration {
   readonly integration: DatasetIntegration;

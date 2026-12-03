@@ -43,11 +43,11 @@ new observabilityadmin.DatasetIntegration(this, 'DatasetIntegration');
 ```
 
 This creates the execution role that CloudWatch Logs assumes. Only `logs.amazonaws.com` can assume the role, and only on
-behalf of a dataset integration in the stack's account (the `aws:SourceAccount` and `aws:SourceArn` conditions, see
-[IAM role behavior](#iam-role-behavior)). The role allows `logs:IntegrateWithDataset` on every log group in the account, so
-every log group in the stack's Region is forwarded, and `cloudwatch:PutRecords` on the account's Datasets, which writes the
-records into the Dataset. The construct passes the role to the integration and creates the integration after the role's
-policy.
+behalf of the dataset integration in the stack's account and Region (the `aws:SourceAccount` and `aws:SourceArn`
+conditions, see [IAM role behavior](#iam-role-behavior)). The role allows `logs:IntegrateWithDataset` on every log group in
+the stack's account and Region, so every log group there is forwarded, and `cloudwatch:PutRecords` on the account's Dataset
+in that Region, which writes the records into the Dataset. The construct passes the role to the integration and creates the
+integration after the role's policy.
 
 ### Choosing which log groups are forwarded
 
@@ -65,8 +65,8 @@ new observabilityadmin.DatasetIntegration(this, 'DatasetIntegration', {
 ```
 
 `LogGroupSelection.all()` is the default for `logGroups`. It allows `logs:IntegrateWithDataset` on
-`arn:<partition>:logs:*:<account>:log-group:*`. `LogGroupSelection.fromLogGroups()` allows it on
-`arn:<partition>:logs:*:<account>:log-group:<log group name>` for each log group, and the log groups must be in the stack's
+`arn:<partition>:logs:<region>:<account>:log-group:*`. `LogGroupSelection.fromLogGroups()` allows it on
+`arn:<partition>:logs:<region>:<account>:log-group:<log group name>` for each log group, and the log groups must be in the
 account and Region. `LogGroupSelection.fromNamePrefixes()` allows it on `log-group:<prefix>*` for each prefix.
 
 To forward every log group except some, keep the default and set `excludeLogGroups`:
@@ -108,10 +108,10 @@ none of these statements, and the role must already carry them.
 ### IAM role behavior
 
 The execution role trusts `logs.amazonaws.com` on two conditions: `aws:SourceAccount` equals the stack's account, and
-`aws:SourceArn` matches `arn:<partition>:observabilityadmin:*:<account>:dataset-integration/*`. The pattern matches the
-integration in every Region of the account, so one role you define can serve the integrations of several Regions.
-`DatasetIntegration.executionRolePrincipal()` returns this principal, so a role you define yourself can trust the same
-principal.
+`aws:SourceArn` matches `arn:<partition>:observabilityadmin:<region>:<account>:dataset-integration/default`, the ARN of the
+stack's account and Region's dataset integration. A role trusts the integration of one Region only, so a Region needs its
+own execution role. `DatasetIntegration.executionRolePrincipal()` returns this principal, so a role you define yourself can
+trust the same principal.
 
 Use `addToRolePolicy()` to add more statements to the execution role.
 

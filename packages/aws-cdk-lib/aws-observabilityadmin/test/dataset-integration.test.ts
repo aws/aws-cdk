@@ -53,7 +53,7 @@ describe('DatasetIntegration', () => {
           Principal: { Service: 'logs.amazonaws.com' },
           Condition: {
             StringEquals: { 'aws:SourceAccount': '123456789012' },
-            ArnLike: { 'aws:SourceArn': arn(':observabilityadmin:*:123456789012:dataset-integration/*') },
+            ArnLike: { 'aws:SourceArn': arn(':observabilityadmin:us-east-1:123456789012:dataset-integration/default') },
           },
         }],
       },
@@ -69,12 +69,12 @@ describe('DatasetIntegration', () => {
           {
             Action: 'logs:IntegrateWithDataset',
             Effect: 'Allow',
-            Resource: arn(':logs:*:123456789012:log-group:*'),
+            Resource: arn(':logs:us-east-1:123456789012:log-group:*'),
           },
           {
             Action: 'cloudwatch:PutRecords',
             Effect: 'Allow',
-            Resource: arn(':cloudwatch:*:123456789012:dataset/*'),
+            Resource: arn(':cloudwatch:us-east-1:123456789012:dataset/default'),
           },
         ],
       },
@@ -82,16 +82,29 @@ describe('DatasetIntegration', () => {
     });
   });
 
-  test('uses the stack partition and account tokens in an environment-agnostic stack', () => {
+  test('uses the stack partition, Region and account tokens in an environment-agnostic stack', () => {
     const agnostic = new cdk.Stack(app, 'Agnostic');
     new observabilityadmin.DatasetIntegration(agnostic, 'DatasetIntegration');
 
-    Template.fromStack(agnostic).hasResourceProperties('AWS::IAM::Policy', {
+    const template = Template.fromStack(agnostic);
+    template.hasResourceProperties('AWS::IAM::Role', {
+      AssumeRolePolicyDocument: {
+        Statement: [Match.objectLike({
+          Condition: {
+            StringEquals: { 'aws:SourceAccount': { Ref: 'AWS::AccountId' } },
+            ArnLike: {
+              'aws:SourceArn': { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':observabilityadmin:', { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' }, ':dataset-integration/default']] },
+            },
+          },
+        })],
+      },
+    });
+    template.hasResourceProperties('AWS::IAM::Policy', {
       PolicyDocument: {
         Statement: Match.arrayWith([{
           Action: 'cloudwatch:PutRecords',
           Effect: 'Allow',
-          Resource: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':cloudwatch:*:', { Ref: 'AWS::AccountId' }, ':dataset/*']] },
+          Resource: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':cloudwatch:', { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' }, ':dataset/default']] },
         }]),
       },
     });
@@ -144,8 +157,8 @@ describe('DatasetIntegration', () => {
             Action: 'logs:IntegrateWithDataset',
             Effect: 'Allow',
             Resource: [
-              { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':logs:*:123456789012:log-group:', { Ref: logicalId(appLogs) }]] },
-              arn(':logs:*:123456789012:log-group:/app/audit'),
+              { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':logs:us-east-1:123456789012:log-group:', { Ref: logicalId(appLogs) }]] },
+              arn(':logs:us-east-1:123456789012:log-group:/app/audit'),
             ],
           }]),
         },
@@ -163,8 +176,8 @@ describe('DatasetIntegration', () => {
             Action: 'logs:IntegrateWithDataset',
             Effect: 'Allow',
             Resource: [
-              arn(':logs:*:123456789012:log-group:/app/*'),
-              arn(':logs:*:123456789012:log-group:/aws/lambda/prod-*'),
+              arn(':logs:us-east-1:123456789012:log-group:/app/*'),
+              arn(':logs:us-east-1:123456789012:log-group:/aws/lambda/prod-*'),
             ],
           }]),
         },
@@ -184,8 +197,8 @@ describe('DatasetIntegration', () => {
             Action: 'logs:IntegrateWithDataset',
             Effect: 'Deny',
             Resource: [
-              arn(':logs:*:123456789012:log-group:/app/audit'),
-              arn(':logs:*:123456789012:log-group:/app/audit:*'),
+              arn(':logs:us-east-1:123456789012:log-group:/app/audit'),
+              arn(':logs:us-east-1:123456789012:log-group:/app/audit:*'),
             ],
           }]),
         },
@@ -202,7 +215,7 @@ describe('DatasetIntegration', () => {
           Statement: Match.arrayWith([{
             Action: 'logs:IntegrateWithDataset',
             Effect: 'Deny',
-            Resource: arn(':logs:*:123456789012:log-group:/aws/lambda/test-*'),
+            Resource: arn(':logs:us-east-1:123456789012:log-group:/aws/lambda/test-*'),
           }]),
         },
       });
@@ -298,7 +311,7 @@ describe('DatasetIntegration', () => {
           Statement: Match.arrayWith([{
             Action: 'cloudwatch:PutRecords',
             Effect: 'Allow',
-            Resource: arn(':cloudwatch:*:123456789012:dataset/*'),
+            Resource: arn(':cloudwatch:us-east-1:123456789012:dataset/default'),
           }]),
         },
         Roles: [{ Ref: logicalId(role) }],
@@ -360,7 +373,7 @@ describe('DatasetIntegration', () => {
     expect(stack.resolve(principal.policyFragment.principalJson)).toEqual({ Service: ['logs.amazonaws.com'] });
     expect(stack.resolve(principal.policyFragment.conditions)).toEqual({
       StringEquals: { 'aws:SourceAccount': '123456789012' },
-      ArnLike: { 'aws:SourceArn': arn(':observabilityadmin:*:123456789012:dataset-integration/*') },
+      ArnLike: { 'aws:SourceArn': arn(':observabilityadmin:us-east-1:123456789012:dataset-integration/default') },
     });
   });
 
