@@ -64,3 +64,5 @@ logEvents
     interval: Duration.seconds(30),
     totalTimeout: Duration.minutes(15),
   });
+
+app.synth();
