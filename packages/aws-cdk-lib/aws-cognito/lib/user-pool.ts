@@ -14,7 +14,7 @@ import { UserPoolGroup } from './user-pool-group';
 import type { IUserPoolIdentityProvider } from './user-pool-idp';
 import type { UserPoolResourceServerOptions } from './user-pool-resource-server';
 import { UserPoolResourceServer } from './user-pool-resource-server';
-import type { IGrantable, IRoleRef } from '../../aws-iam';
+import type { GrantOnKeyResult, IEncryptedResource, IGrantable, IRoleRef } from '../../aws-iam';
 import { Grant, PolicyDocument, PolicyStatement, ResourceWithPolicies, Role, ServicePrincipal } from '../../aws-iam';
 import type { IKeyRef } from '../../aws-kms';
 import { CfnKey, KeyGrants } from '../../aws-kms';
@@ -1105,7 +1105,7 @@ abstract class UserPoolBase extends Resource implements IUserPool {
  */
 @propertyInjectable
 @noBoxStackTraces
-export class UserPool extends UserPoolBase {
+export class UserPool extends UserPoolBase implements IEncryptedResource {
   /**
    * Uniquely identifies this class.
    */
@@ -1340,12 +1340,25 @@ export class UserPool extends UserPoolBase {
   @MethodMetadata()
   public grant(grantee: IGrantable, ...actions: string[]): Grant {
     const grant = super.grant(grantee, ...actions);
+    const keyGrant = this.grantOnKey(grantee,
+      'kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext').grant;
+    return keyGrant ? grant.combine(keyGrant) : grant;
+  }
+
+  /**
+   * Gives permissions to a grantable entity to perform actions on the encryption key
+   * through Amazon Cognito for this user pool.
+   *
+   * Does nothing if the user pool has no `encryptionKey`.
+   */
+  @MethodMetadata()
+  public grantOnKey(grantee: IGrantable, ...actions: string[]): GrantOnKeyResult {
     if (this.encryptionKey === undefined) {
-      return grant;
+      return {};
     }
-    return grant.combine(Grant.addToPrincipal({
+    const grant = Grant.addToPrincipal({
       grantee,
-      actions: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
+      actions,
       resourceArns: [this.encryptionKey.keyRef.keyArn],
       conditions: {
         StringEquals: {
@@ -1353,7 +1366,8 @@ export class UserPool extends UserPoolBase {
           'kms:EncryptionContext:aws:cognito-idp:userpool-arn': this.userPoolArn,
         },
       },
-    }));
+    });
+    return { grant };
   }
 
   /**

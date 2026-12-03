@@ -1,7 +1,7 @@
 import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import type { Construct } from 'constructs';
 import { Annotations, Match, Template } from '../../assertions';
-import { Role, ServicePrincipal } from '../../aws-iam';
+import { EncryptedResources, Role, ServicePrincipal } from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import * as lambda from '../../aws-lambda';
 import { CfnParameter, Duration, Lazy, Stack, Tags } from '../../core';
@@ -1479,6 +1479,50 @@ describe('User Pool', () => {
         },
         Roles: ['admin'],
       });
+    });
+
+    test('grantOnKey through EncryptedResources grants permissions to use the key through Amazon Cognito', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const key = new kms.Key(stack, 'Key');
+      const role = Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/admin');
+      const userPool = new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // WHEN
+      const result = EncryptedResources.of(userPool)?.grantOnKey(role, 'kms:Decrypt');
+
+      // THEN
+      expect(result?.grant).toBeDefined();
+      Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+        PolicyDocument: {
+          Statement: [{
+            Action: 'kms:Decrypt',
+            Condition: {
+              StringEquals: {
+                'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com',
+                'kms:EncryptionContext:aws:cognito-idp:userpool-arn': { 'Fn::GetAtt': ['PoolD3F588B8', 'Arn'] },
+              },
+            },
+            Effect: 'Allow',
+            Resource: { 'Fn::GetAtt': ['Key961B73FD', 'Arn'] },
+          }],
+        },
+        Roles: ['admin'],
+      });
+    });
+
+    test('grantOnKey does not grant anything without an encryptionKey', () => {
+      // GIVEN
+      const stack = new Stack();
+      const role = Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/admin');
+      const userPool = new UserPool(stack, 'Pool');
+
+      // WHEN
+      const result = userPool.grantOnKey(role, 'kms:Decrypt');
+
+      // THEN
+      expect(result.grant).toBeUndefined();
+      Template.fromStack(stack).resourceCountIs('AWS::IAM::Policy', 0);
     });
 
     test('adds the Amazon Cognito statements to the key policy of a key from Key.fromCfnKey', () => {
