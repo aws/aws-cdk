@@ -121,6 +121,10 @@ Flags come in three types:
 | [@aws-cdk/aws-ecs:removeEmptyLoadBalancers](#aws-cdkaws-ecsremoveemptyloadbalancers) | Render an empty `LoadBalancers` array on an ECS service that has no target groups | 2.269.0 | fix |
 | [@aws-cdk/aws-cloudfront:defaultViewerProtocolPolicyRedirectToHttps](#aws-cdkaws-cloudfrontdefaultviewerprotocolpolicyredirecttohttps) | Default Distribution cache behaviors to redirect HTTP viewer requests to HTTPS | 2.273.0 | new default |
 | [@aws-cdk/aws-apigateway:logGroupDestinationArnWithoutWildcard](#aws-cdkaws-apigatewayloggroupdestinationarnwithoutwildcard) | Render the API Gateway access log destination ARN without the trailing `:*` | 2.274.0 | fix |
+| [@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction](#aws-cdkaws-stepfunctions-tasksevaluateexpressiondedicatedfunction) | When enabled, each EvaluateExpression task gets its own Lambda function | 2.275.0 | fix |
+| [@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName](#aws-cdkaws-iamimporteduserandgroupstacksafedefaultpolicyname) | When enabled, the default policy of an imported user or group gets a name that includes the stack name | 2.278.0 | fix |
+| [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | V2NEXT | temporary |
+| [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | V2NEXT | fix |
 
 <!-- END table -->
 
@@ -176,6 +180,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-events:eventsTargetQueueSameAccount": true,
     "@aws-cdk/aws-events:requireEventBusPolicySid": true,
     "@aws-cdk/aws-iam:importedRoleStackSafeDefaultPolicyName": true,
+    "@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName": true,
     "@aws-cdk/aws-iam:minimizePolicies": true,
     "@aws-cdk/aws-iam:oidcRejectUnauthorizedConnections": true,
     "@aws-cdk/aws-kms:aliasNameRef": true,
@@ -195,6 +200,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-route53-patterns:useDistribution": true,
     "@aws-cdk/aws-route53-patters:useCertificate": true,
     "@aws-cdk/aws-route53-targets:userPoolDomainNameMethodWithoutCustomResource": true,
+    "@aws-cdk/aws-s3-deployment:modernResource": true,
     "@aws-cdk/aws-s3:createDefaultLoggingPolicy": true,
     "@aws-cdk/aws-s3:keepNotificationInImportedBucket": false,
     "@aws-cdk/aws-s3:publicAccessBlockedByDefault": true,
@@ -274,6 +280,8 @@ are migrating a v1 CDK project to v2, explicitly set any of these flags which do
 | [@aws-cdk/aws-stepfunctions-tasks:httpInvokeDynamicJsonPathEndpoint](#aws-cdkaws-stepfunctions-taskshttpinvokedynamicjsonpathendpoint) | When enabled, allows using a dynamic apiEndpoint with JSONPath format in HttpInvoke tasks. | fix |  | `false` | `true` |
 | [@aws-cdk/core:automaticL1Traits](#aws-cdkcoreautomaticl1traits) | Automatically use the default L1 traits for L1 constructs` | new default |  | `false` | `true` |
 | [@aws-cdk/core:defaultCrossStackReferences](#aws-cdkcoredefaultcrossstackreferences) | Controls whether cross-stack references are strong, weak, or both | config |  | `false` | `"strong"` |
+| [@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction](#aws-cdkaws-stepfunctions-tasksevaluateexpressiondedicatedfunction) | When enabled, each EvaluateExpression task gets its own Lambda function | fix |  | `false` | `true` |
+| [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | fix |  | `false` | `true` |
 
 <!-- END diff -->
 
@@ -1492,7 +1500,7 @@ any prefix.
 
 Flag type: New default behavior
 
-When this featuer flag is enabled, the default volume type of the EBS volume will be `EbsDeviceVolumeType.GENERAL_PURPOSE_SSD_GP3`.
+When this feature flag is enabled, the default volume type of the EBS volume will be `EbsDeviceVolumeType.GENERAL_PURPOSE_SSD_GP3`.
 
 
 | Since | Unset behaves like | Recommended value |
@@ -2637,6 +2645,101 @@ When disabled, the destination ARN keeps using the log group `Arn` attribute.
 | 2.274.0 | `false` | `true` |
 
 **Compatibility with old behavior:** Disable this flag to keep using the log group `Arn` attribute as the destination ARN.
+
+
+### @aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction
+
+*When enabled, each EvaluateExpression task gets its own Lambda function*
+
+Flag type: Backwards incompatible bugfix
+
+When this feature flag is enabled, each `EvaluateExpression` task creates its own Lambda function.
+When this feature flag is disabled, all `EvaluateExpression` tasks in a stack that use the same runtime and
+architecture share one Lambda function, even across state machines.
+
+Enabling this flag replaces the shared function with one function per task on the next deployment, so let
+running executions finish first.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| 2.275.0 | `true` | `true` |
+
+**Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the EvaluateExpression tasks in a stack.
+
+
+### @aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName
+
+*When enabled, the default policy of an imported user or group gets a name that includes the stack name*
+
+Flag type: Backwards incompatible bugfix
+
+An imported user or group puts the permissions granted to it in a default inline policy. Without this flag, the
+name of that policy only depends on the construct path inside the stack, so stacks that import the same user or
+group under the same construct id use the same inline policy name on the same principal, and their deployments
+conflict.
+
+When this flag is enabled, the policy name also includes the stack name, so each stack gets an inline policy of
+its own. The logical ID of the policy does not change, so CloudFormation renames the existing policy in place.
+
+Deploy all stacks that import the same user or group after enabling this flag. The first of them to rename its
+policy removes the inline policy under the old shared name, which may hold the permissions of another stack until
+that stack is deployed too.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| 2.278.0 | `false` | `true` |
+
+
+### @aws-cdk/aws-s3-deployment:modernResource
+
+*Use the new BucketDeployment resource*
+
+Flag type: Temporary flag
+
+When this flag is enabled, bucket deployments use the modern resource implementation.
+
+The modern resource implementation is smaller and faster. Once it has been proven
+in practice, the old implementation will be removed and all users will be automatically
+switched over to the new implementation.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
+
+**Compatibility with old behavior:** Disable this flag to use the legacy bucket deployment resource.
+
+
+### @aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction
+
+*When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role*
+
+Flag type: Backwards incompatible bugfix
+
+When this feature flag is enabled, each `CallAwsServiceCrossRegion` task creates its own Lambda function
+with its own execution role. The role holds only the permissions of that task, and only the state machine
+that contains the task can invoke the function. The function also rejects calls to a service or action
+other than the one the task defines.
+
+When this feature flag is disabled, all `CallAwsServiceCrossRegion` tasks in a stack share one Lambda
+function, even across state machines. Its execution role holds the permissions of every task, and every
+state machine with such a task can invoke it.
+
+Enabling this flag replaces the shared function with one function and one role per task on the next
+deployment, so let running executions finish first.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `true` | `true` |
+
+**Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
 
 
 <!-- END details -->

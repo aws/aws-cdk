@@ -116,6 +116,11 @@ dashboard.addWidgets(new cloudwatch.SingleValueWidget({
   metrics: [sentMessageSizeMetric],
   fullPrecision: true,
 }));
+dashboard.addWidgets(new cloudwatch.SingleValueWidget({
+  title: 'Live data of sent message size',
+  metrics: [sentMessageSizeMetric],
+  liveData: true,
+}));
 dashboard.addWidgets(new cloudwatch.CustomWidget({
   title: 'My custom alarm',
   functionArn: 'arn:aws:lambda:us-west-2:123456789012:function:my-function',
@@ -124,3 +129,5 @@ dashboard.addWidgets(new cloudwatch.CustomWidget({
 new IntegTest(app, 'cdk-cloudwatch-alarms-integ-test', {
   testCases: [stack],
 });
+
+app.synth();

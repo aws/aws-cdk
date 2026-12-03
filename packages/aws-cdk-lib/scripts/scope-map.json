@@ -94,6 +94,13 @@
       }
     }
   },
+  "aws-apiportal": {
+    "scopes": [
+      {
+        "namespace": "AWS::APIPortal"
+      }
+    ]
+  },
   "aws-appconfig": {
     "scopes": [
       {
@@ -568,6 +575,13 @@
       }
     ]
   },
+  "aws-credentialbroker": {
+    "scopes": [
+      {
+        "namespace": "AWS::CredentialBroker"
+      }
+    ]
+  },
   "aws-cur": {
     "scopes": [
       {
@@ -793,6 +807,13 @@
     "scopes": [
       {
         "namespace": "AWS::ElasticLoadBalancing"
+      }
+    ]
+  },
+  "aws-elasticloadbalancingproxy": {
+    "scopes": [
+      {
+        "namespace": "AWS::ElasticLoadBalancingProxy"
       }
     ]
   },
@@ -1268,6 +1289,13 @@
       }
     ]
   },
+  "aws-licensemanagerusersubscriptions": {
+    "scopes": [
+      {
+        "namespace": "AWS::LicenseManagerUserSubscriptions"
+      }
+    ]
+  },
   "aws-lightsail": {
     "scopes": [
       {
@@ -1534,6 +1562,13 @@
       }
     ]
   },
+  "aws-opensearchmemory": {
+    "scopes": [
+      {
+        "namespace": "AWS::OpenSearchMemory"
+      }
+    ]
+  },
   "aws-opensearchserverless": {
     "scopes": [
       {
@@ -1650,6 +1685,13 @@
     "scopes": [
       {
         "namespace": "AWS::Pipes"
+      }
+    ]
+  },
+  "aws-polly": {
+    "scopes": [
+      {
+        "namespace": "AWS::Polly"
       }
     ]
   },

@@ -154,7 +154,7 @@ const cluster = new Cluster(this, 'Redshift', {
 });
 ```
 
-**Note**: The `availabilityZoneRelocation` property is only available for RA3 node types.
+**Note**: The `availabilityZoneRelocation` property is only available for RA3 and RG node types.
 
 ## Connecting
 
@@ -270,12 +270,14 @@ new Table(this, 'Table', {
 });
 ```
 
+`tableName` may be schema-qualified, such as `analytics.orders`.
+
 Tables greater than v2.114.1 can have their table name changed, for versions <= v2.114.1, this would not be possible.
 Therefore, changing of table names for <= v2.114.1 have been disabled.
 
 ```ts fixture=cluster
 new Table(this, 'Table', {
-  tableName: 'oldTableName' // This value can be change for versions greater than v2.114.1
+  tableName: 'oldTableName', // This value can be change for versions greater than v2.114.1
   tableColumns: [{ name: 'col1', dataType: 'varchar(4)' }, { name: 'col2', dataType: 'float' }],
   cluster: cluster,
   databaseName: 'databaseName',
@@ -722,7 +724,7 @@ cluster.addIamRole(role);
 
 ## Multi-AZ
 
-Amazon Redshift supports [multiple Availability Zones (Multi-AZ) deployments]((https://docs.aws.amazon.com/redshift/latest/mgmt/managing-cluster-multi-az.html)) for provisioned RA3 clusters.
+Amazon Redshift supports [multiple Availability Zones (Multi-AZ) deployments]((https://docs.aws.amazon.com/redshift/latest/mgmt/managing-cluster-multi-az.html)) for provisioned RA3 and RG clusters.
 By using Multi-AZ deployments, your Amazon Redshift data warehouse can continue operating in failure scenarios when an unexpected event happens in an Availability Zone.
 
 To create a Multi-AZ cluster, set the `multiAz` property to `true` when creating the cluster.
@@ -735,7 +737,7 @@ new redshift.Cluster(stack, 'Cluster', {
     masterUsername: 'admin',
   },
   vpc, // 3 AZs are required for Multi-AZ
-  nodeType: redshift.NodeType.RA3_XLPLUS, // must be RA3 node type
+  nodeType: redshift.NodeType.RA3_XLPLUS, // must be RA3 or RG node type
   clusterType: redshift.ClusterType.MULTI_NODE, // must be MULTI_NODE
   numberOfNodes: 2, // must be 2 or more
   multiAz: true,
