@@ -94,10 +94,24 @@
       }
     }
   },
+  "aws-apiportal": {
+    "scopes": [
+      {
+        "namespace": "AWS::APIPortal"
+      }
+    ]
+  },
   "aws-appconfig": {
     "scopes": [
       {
         "namespace": "AWS::AppConfig"
+      }
+    ]
+  },
+  "aws-appfabric": {
+    "scopes": [
+      {
+        "namespace": "AWS::AppFabric"
       }
     ]
   },
@@ -561,6 +575,13 @@
       }
     ]
   },
+  "aws-credentialbroker": {
+    "scopes": [
+      {
+        "namespace": "AWS::CredentialBroker"
+      }
+    ]
+  },
   "aws-cur": {
     "scopes": [
       {
@@ -789,6 +810,13 @@
       }
     ]
   },
+  "aws-elasticloadbalancingproxy": {
+    "scopes": [
+      {
+        "namespace": "AWS::ElasticLoadBalancingProxy"
+      }
+    ]
+  },
   "aws-elasticloadbalancingv2": {
     "scopes": [
       {
@@ -849,6 +877,13 @@
     "scopes": [
       {
         "namespace": "AWS::EventSchemas"
+      }
+    ]
+  },
+  "aws-eventsv2": {
+    "scopes": [
+      {
+        "namespace": "AWS::EventsV2"
       }
     ]
   },
@@ -968,6 +1003,13 @@
     "scopes": [
       {
         "namespace": "AWS::GuardDuty"
+      }
+    ]
+  },
+  "aws-healthagent": {
+    "scopes": [
+      {
+        "namespace": "AWS::HealthAgent"
       }
     ]
   },
@@ -1240,6 +1282,20 @@
       }
     ]
   },
+  "aws-licensemanagerlinuxsubscriptions": {
+    "scopes": [
+      {
+        "namespace": "AWS::LicenseManagerLinuxSubscriptions"
+      }
+    ]
+  },
+  "aws-licensemanagerusersubscriptions": {
+    "scopes": [
+      {
+        "namespace": "AWS::LicenseManagerUserSubscriptions"
+      }
+    ]
+  },
   "aws-lightsail": {
     "scopes": [
       {
@@ -1429,6 +1485,20 @@
       }
     ]
   },
+  "aws-networkmonitor": {
+    "scopes": [
+      {
+        "namespace": "AWS::NetworkMonitor"
+      }
+    ]
+  },
+  "aws-networksecuritymanager": {
+    "scopes": [
+      {
+        "namespace": "AWS::NetworkSecurityManager"
+      }
+    ]
+  },
   "aws-nimblestudio": {
     "scopes": [
       {
@@ -1489,6 +1559,13 @@
     "scopes": [
       {
         "namespace": "AWS::OpenSearch"
+      }
+    ]
+  },
+  "aws-opensearchmemory": {
+    "scopes": [
+      {
+        "namespace": "AWS::OpenSearchMemory"
       }
     ]
   },
@@ -1583,6 +1660,13 @@
       }
     ]
   },
+  "aws-pi": {
+    "scopes": [
+      {
+        "namespace": "AWS::PI"
+      }
+    ]
+  },
   "aws-pinpoint": {
     "scopes": [
       {
@@ -1601,6 +1685,13 @@
     "scopes": [
       {
         "namespace": "AWS::Pipes"
+      }
+    ]
+  },
+  "aws-polly": {
+    "scopes": [
+      {
+        "namespace": "AWS::Polly"
       }
     ]
   },

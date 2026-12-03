@@ -78,3 +78,5 @@ violatingReplicationGroup.cfnOptions.condition = neverTrue;
 new IntegTest(app, 'DefaultRegoRulesTest', {
   testCases: [stack],
 });
+
+app.synth();
