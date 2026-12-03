@@ -22,6 +22,10 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
     }
   ],
   "/integ-user-pool-encryption-key/BootstrapVersion": [

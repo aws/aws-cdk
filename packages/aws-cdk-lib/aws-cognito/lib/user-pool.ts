@@ -1341,7 +1341,7 @@ export class UserPool extends UserPoolBase implements IEncryptedResource {
   public grant(grantee: IGrantable, ...actions: string[]): Grant {
     const grant = super.grant(grantee, ...actions);
     const keyGrant = this.grantOnKey(grantee,
-      'kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext').grant;
+      'kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext', 'kms:DescribeKey').grant;
     return keyGrant ? grant.combine(keyGrant) : grant;
   }
 
@@ -1356,17 +1356,34 @@ export class UserPool extends UserPoolBase implements IEncryptedResource {
     if (this.encryptionKey === undefined) {
       return {};
     }
-    const grant = Grant.addToPrincipal({
-      grantee,
-      actions,
-      resourceArns: [this.encryptionKey.keyRef.keyArn],
-      conditions: {
-        StringEquals: {
-          'kms:ViaService': `cognito-idp.${Stack.of(this).region}.amazonaws.com`,
-          'kms:EncryptionContext:aws:cognito-idp:userpool-arn': this.userPoolArn,
+    const keyArn = this.encryptionKey.keyRef.keyArn;
+    const viaService = { 'kms:ViaService': `cognito-idp.${Stack.of(this).region}.amazonaws.com` };
+    // kms:DescribeKey has no encryption context, so it is scoped only to Amazon Cognito.
+    const describeActions = actions.filter(action => action === 'kms:DescribeKey');
+    const cryptoActions = actions.filter(action => action !== 'kms:DescribeKey');
+    const grants: Grant[] = [];
+    if (cryptoActions.length > 0) {
+      grants.push(Grant.addToPrincipal({
+        grantee,
+        actions: cryptoActions,
+        resourceArns: [keyArn],
+        conditions: {
+          StringEquals: {
+            ...viaService,
+            'kms:EncryptionContext:aws:cognito-idp:userpool-arn': this.userPoolArn,
+          },
         },
-      },
-    });
+      }));
+    }
+    if (describeActions.length > 0) {
+      grants.push(Grant.addToPrincipal({
+        grantee,
+        actions: describeActions,
+        resourceArns: [keyArn],
+        conditions: { StringEquals: viaService },
+      }));
+    }
+    const grant = grants.length > 0 ? grants.reduce((acc, g) => acc.combine(g)) : undefined;
     return { grant };
   }
 

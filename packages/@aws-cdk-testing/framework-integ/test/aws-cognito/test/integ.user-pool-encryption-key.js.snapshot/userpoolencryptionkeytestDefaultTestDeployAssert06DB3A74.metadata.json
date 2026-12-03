@@ -137,6 +137,10 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
     }
   ],
   "/user-pool-encryption-key-test/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8/Default/Default": [
@@ -171,6 +175,14 @@
       "data": {
         "attachToRole": [
           "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
         ]
       }
     },

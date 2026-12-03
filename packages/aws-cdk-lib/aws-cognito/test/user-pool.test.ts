@@ -1446,6 +1446,14 @@ describe('User Pool', () => {
               Effect: 'Allow',
               Resource: { 'Fn::GetAtt': ['Key961B73FD', 'Arn'] },
             },
+            {
+              Action: 'kms:DescribeKey',
+              Condition: {
+                StringEquals: { 'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com' },
+              },
+              Effect: 'Allow',
+              Resource: { 'Fn::GetAtt': ['Key961B73FD', 'Arn'] },
+            },
           ],
         },
         Roles: [{ Ref: 'Role1ABCC5F0' }],
@@ -1473,6 +1481,13 @@ describe('User Pool', () => {
                 'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com',
                 'kms:EncryptionContext:aws:cognito-idp:userpool-arn': { 'Fn::GetAtt': ['PoolD3F588B8', 'Arn'] },
               },
+            },
+            Effect: 'Allow',
+            Resource: keyArn,
+          }, {
+            Action: 'kms:DescribeKey',
+            Condition: {
+              StringEquals: { 'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com' },
             },
             Effect: 'Allow',
             Resource: keyArn,
