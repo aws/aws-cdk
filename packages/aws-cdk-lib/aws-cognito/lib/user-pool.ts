@@ -15,12 +15,12 @@ import type { IUserPoolIdentityProvider } from './user-pool-idp';
 import type { UserPoolResourceServerOptions } from './user-pool-resource-server';
 import { UserPoolResourceServer } from './user-pool-resource-server';
 import type { IGrantable, IRoleRef } from '../../aws-iam';
-import { Grant, PolicyDocument, PolicyStatement, Role, ServicePrincipal } from '../../aws-iam';
+import { Grant, PolicyDocument, PolicyStatement, ResourceWithPolicies, Role, ServicePrincipal } from '../../aws-iam';
 import type { IKeyRef } from '../../aws-kms';
 import { CfnKey, KeyGrants } from '../../aws-kms';
 import type * as lambda from '../../aws-lambda';
 import type { IResource, RemovalPolicy } from '../../core';
-import { ArnFormat, Duration, Lazy, Names, Resource, Stack, Token } from '../../core';
+import { Annotations, ArnFormat, Duration, Lazy, Names, Resource, Stack, Token } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
 import type { IBox } from '../../core/lib/helpers-internal';
 import { Box } from '../../core/lib/helpers-internal';
@@ -923,7 +923,8 @@ export interface UserPoolProps {
    * If you create the key in your CDK app with `new kms.Key()`, its key policy is updated
    * to allow Amazon Cognito to use it for user pools in this account and Region.
    * This also applies to a `kms.CfnKey` that has a key policy, unless the key policy is a token.
-   * For an imported key, you must configure the key policy yourself.
+   * Otherwise, such as for an imported key, you must configure the key policy yourself,
+   * and CDK emits a warning.
    *
    * IAM principals that call Amazon Cognito API operations that read or write user data,
    * such as `AdminCreateUser`, also need permissions to use the key.
@@ -1711,9 +1712,17 @@ export class UserPool extends UserPoolBase {
       kmsKeyArn: keyArn,
     };
 
-    // Adding statements to a CfnKey without a key policy would replace the default key policy,
-    // which allows the account to manage the key, with a policy that has only these statements.
-    if (CfnKey.isCfnKey(props.encryptionKey) && props.encryptionKey.keyPolicy === undefined) {
+    // A CfnKey without a key policy would lose its default policy, so only a JSON object policy is edited.
+    const key = props.encryptionKey;
+    const isEditableCfnKey = CfnKey.isCfnKey(key) && key.keyPolicy !== null && typeof key.keyPolicy === 'object'
+      && !Token.isUnresolved(key.keyPolicy);
+    // Key.fromCfnKey returns a child of the CfnKey, so look at the scope too.
+    const isEditableKey = isEditableCfnKey || (ResourceWithPolicies.of(key) !== undefined
+      && (Resource.isOwnedResource(key) || CfnKey.isCfnKey(key.node.scope)));
+    if (!isEditableKey) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-cognito:encryptionKeyPolicyNotEditable',
+        'CDK cannot edit the encryptionKey key policy. Allow Amazon Cognito to use the key in the key policy. ' +
+        'See https://docs.aws.amazon.com/cognito/latest/developerguide/data-protection.html#data-encryption-at-rest.');
       return keyConfiguration;
     }
 

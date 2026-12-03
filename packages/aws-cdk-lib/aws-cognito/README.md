@@ -484,7 +484,8 @@ new cognito.UserPool(this, 'UserPool', {
 
 If you create the key in your CDK app with `new kms.Key()`, CDK adds statements to its key policy
 that allow Amazon Cognito to use the key for user pools in the same account and Region.
-For an imported key, such as one from `kms.Key.fromKeyArn()`, you must configure the key policy yourself.
+For an imported key, such as one from `kms.Key.fromKeyArn()`, you must configure the key policy yourself,
+and CDK emits a warning.
 
 IAM principals that call Amazon Cognito API operations that read or write user data, such as
 `AdminCreateUser` and `AdminGetUser`, also need permissions to use the key through Amazon Cognito.
@@ -528,9 +529,9 @@ key.addToResourcePolicy(new iam.PolicyStatement({
 
 Then remove the statement, and deploy again.
 
-Changing `encryptionKey` to a different key fails for the same reason. To change the key, set `encryptionKey`
-to the new key, and add the same statement to the policy of the previous key. Then remove the statement, and
-deploy again.
+Changing `encryptionKey` to a different key fails for the same reason. To change the key, deploy twice. First, set
+`encryptionKey` to the new key, add the same statement to the policy of the previous key, and deploy. Then remove
+the statement, and deploy again.
 
 #### Advanced Security Mode
 

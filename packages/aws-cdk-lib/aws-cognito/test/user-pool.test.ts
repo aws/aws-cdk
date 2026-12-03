@@ -1,6 +1,6 @@
 import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import type { Construct } from 'constructs';
-import { Match, Template } from '../../assertions';
+import { Annotations, Match, Template } from '../../assertions';
 import { Role, ServicePrincipal } from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import * as lambda from '../../aws-lambda';
@@ -1394,6 +1394,7 @@ describe('User Pool', () => {
           ]),
         },
       });
+      Annotations.fromStack(stack).hasNoWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
     });
 
     test('does not add duplicate key policy statements when the key is shared by multiple user pools', () => {
@@ -1499,6 +1500,7 @@ describe('User Pool', () => {
       template.hasResourceProperties('AWS::KMS::Key', {
         KeyPolicy: Match.absent(),
       });
+      Annotations.fromStack(stack).hasWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
     });
 
     test('does not change a CfnKey key policy that is a token', () => {
@@ -1524,6 +1526,7 @@ describe('User Pool', () => {
       template.hasResourceProperties('AWS::KMS::Key', {
         KeyPolicy: Match.objectEquals(policy),
       });
+      Annotations.fromStack(stack).hasWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
     });
 
     test('configures an imported key', () => {
@@ -1542,6 +1545,7 @@ describe('User Pool', () => {
           KmsKeyArn: keyArn,
         },
       });
+      Annotations.fromStack(stack).hasWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
     });
 
     test('adds the Amazon Cognito statements to the key policy of a CfnKey', () => {
@@ -1581,6 +1585,7 @@ describe('User Pool', () => {
           ])),
         },
       });
+      Annotations.fromStack(stack).hasNoWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
     });
 
     test.each([
