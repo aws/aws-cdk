@@ -218,8 +218,11 @@ describe('parametrized sweeps', () => {
 test('local bundling receives the effective excludes, platform tags, and environment', () => {
   const environment = { PIP_INDEX_URL: 'https://example.test/simple' };
   const buildImage = jest.spyOn(DockerImage, 'fromBuildV2');
-  const hostIndex = process.env.PIP_INDEX_URL;
-  process.env.PIP_INDEX_URL = 'https://host.example/simple';
+  const hostEnvironment = jest.replaceProperty(process, 'env', {
+    ...process.env,
+    PIP_INDEX_URL: 'https://host.example/simple',
+    CDK_TEST_HOST_ENV: 'host-value',
+  });
   const beforeBundling = jest.fn(() => ['echo before']);
   const afterBundling = jest.fn(() => ['echo after']);
   try {
@@ -251,16 +254,13 @@ test('local bundling receives the effective excludes, platform tags, and environ
     }
     for (const [, , options] of mockedSpawnSync.mock.calls) {
       expect(options.env.PIP_INDEX_URL).toBe(environment.PIP_INDEX_URL);
+      expect(options.env.CDK_TEST_HOST_ENV).toBe('host-value');
     }
     expect(shellCall('echo before')).toBeDefined();
     expect(shellCall('echo after')).toBeDefined();
     expect(shellCall(Packaging.withUv().exportCommand!)).toBeDefined();
   } finally {
-    if (hostIndex === undefined) {
-      delete process.env.PIP_INDEX_URL;
-    } else {
-      process.env.PIP_INDEX_URL = hostIndex;
-    }
+    hostEnvironment.restore();
     buildImage.mockRestore();
   }
 });
