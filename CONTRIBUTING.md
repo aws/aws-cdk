@@ -1478,7 +1478,7 @@ build's operating system is not knowable from the template.
 | `CDK-ElastiCache-001` | A replication group with more than one node group names a parameter group that sets `cluster-enabled: yes` |
 | `CDK-ElastiCache-002` | A replication group using `UserGroupIds` enables encryption in transit |
 | `CDK-ElastiCache-003` | A replication group with an `AuthToken` enables encryption in transit |
-| `CDK-ElastiCache-004` | Data tiering is only enabled on an `r6gd` node type |
+| `CDK-ElastiCache-004` | Data tiering is only enabled on an `r6gd`, `r7gd` or `r8gd` node type |
 
 `AWS::ElastiCache::ReplicationGroup` has no L2 construct — neither in
 `aws-cdk-lib` nor in `aws-elasticache-alpha`, which covers serverless caches

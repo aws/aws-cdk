@@ -87,14 +87,14 @@ transit_encryption_off(name) if not property(name, "TransitEncryptionEnabled")
 
 transit_encryption_off(name) if boolean_false(property(name, "TransitEncryptionEnabled"))
 
-# Data tiering only runs on r6gd node types
+# Data tiering only runs on the r6gd, r7gd and r8gd node families
 violation contains v if {
 	some name in resources_of_type("AWS::ElastiCache::ReplicationGroup")
 	boolean_true(property(name, "DataTieringEnabled"))
 	node_type := resolve(name, "Properties.CacheNodeType")
 	is_string(node_type)
 	startswith(node_type, "cache.")
-	not r6gd_node_type(node_type)
+	not data_tiering_node_type(node_type)
 	v := make_diag_at(
 		"CDK-ElastiCache-004", "ERROR", name,
 		"Properties.DataTieringEnabled",
@@ -102,10 +102,14 @@ violation contains v if {
 	)
 }
 
-r6gd_node_type(node_type) if {
+# The families the ElastiCache data tiering guide lists. r7gd and r8gd also
+# need Valkey 7.2 or later; that engine requirement is not checked here.
+data_tiering_node_families := {"r6gd", "r7gd", "r8gd"}
+
+data_tiering_node_type(node_type) if {
 	parts := split(node_type, ".")
 	count(parts) >= 2
-	parts[1] == "r6gd"
+	parts[1] in data_tiering_node_families
 }
 
 # A property as the template spells it. `resolve()` is undefined both for a

@@ -605,6 +605,24 @@ describe('default ElastiCache rules', () => {
     expect(elastiCacheViolations(app.synth())).toEqual([]);
   });
 
+  test.each(['cache.r6gd.xlarge', 'cache.r7gd.xlarge', 'cache.r8gd.xlarge'])(
+    'CDK-ElastiCache-004 does not fire for data tiering on %s',
+    (nodeType) => {
+      const app = testApp();
+      const stack = new core.Stack(app, 'TestStack');
+      new core.CfnResource(stack, 'MyReplicationGroup', {
+        type: 'AWS::ElastiCache::ReplicationGroup',
+        properties: {
+          ...REPLICATION_GROUP_BASE,
+          CacheNodeType: nodeType,
+          DataTieringEnabled: true,
+        },
+      });
+
+      expect(elastiCacheViolations(app.synth())).toEqual([]);
+    },
+  );
+
   test('no ElastiCache findings for compliant resources', () => {
     const app = testApp();
     const stack = new core.Stack(app, 'TestStack');
