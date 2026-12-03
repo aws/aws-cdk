@@ -2705,6 +2705,10 @@ Flag type: Backwards incompatible bugfix
 CloudWatch Logs authorizes `DescribeLogStreams` on log groups, and `CreateLogStream` and `PutLogEvents`
 on log streams. When enabled, this feature flag grants each permission on the corresponding resource type.
 
+When the log group is in another stack, enabling this flag also introduces a cross-stack reference to
+its name. With strong cross-stack references, this adds an export to the log group stack. CloudFormation
+does not allow the export to be changed or removed while the flow log stack imports it.
+
 When disabled, all three permissions are granted together on the log stream ARN pattern, preserving the
 previous behavior.
 
