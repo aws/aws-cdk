@@ -4,7 +4,7 @@ import { Match, Template } from '../../assertions';
 import { Role, ServicePrincipal } from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import * as lambda from '../../aws-lambda';
-import { CfnParameter, Duration, Stack, Tags } from '../../core';
+import { CfnParameter, Duration, Lazy, Stack, Tags } from '../../core';
 import { AccountRecovery, Mfa, NumberAttribute, StringAttribute, UserPool, UserPoolIdentityProvider, UserPoolOperation, VerificationEmailStyle, UserPoolEmail, AdvancedSecurityMode, LambdaVersion, FeaturePlan, PasskeyUserVerification, StandardThreatProtectionMode, CustomThreatProtectionMode } from '../lib';
 
 describe('User Pool', () => {
@@ -1498,6 +1498,31 @@ describe('User Pool', () => {
       });
       template.hasResourceProperties('AWS::KMS::Key', {
         KeyPolicy: Match.absent(),
+      });
+    });
+
+    test('does not change a CfnKey key policy that is a token', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const policy = {
+        Version: '2012-10-17',
+        Statement: [{ Effect: 'Allow', Action: 'kms:*', Principal: { AWS: 'arn:aws:iam::123456789012:root' }, Resource: '*' }],
+      };
+      const key = new kms.CfnKey(stack, 'Key', { keyPolicy: Lazy.any({ produce: () => policy }) });
+
+      // WHEN
+      new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::Cognito::UserPool', {
+        KeyConfiguration: {
+          KeyType: 'CUSTOMER_MANAGED_KEY',
+          KmsKeyArn: { 'Fn::GetAtt': ['Key', 'Arn'] },
+        },
+      });
+      template.hasResourceProperties('AWS::KMS::Key', {
+        KeyPolicy: Match.objectEquals(policy),
       });
     });
 

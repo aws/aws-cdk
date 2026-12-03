@@ -499,22 +499,38 @@ userPool.grant(adminFunction, 'cognito-idp:AdminCreateUser', 'cognito-idp:AdminG
 
 When you remove `encryptionKey`, the user pool switches back to an AWS owned key. Amazon Cognito still needs
 access to the customer managed key while it switches, but removing `encryptionKey` also removes the key policy
-statements that CDK added, so the deployment fails. To switch back, deploy twice. First, keep `encryptionKey`
-and remove only the key configuration from the template:
+statements that CDK added, so the deployment fails. To switch back, deploy twice. First, remove `encryptionKey`,
+and add a statement to the key policy that keeps Amazon Cognito's access to the key:
 
 ```ts
 declare const key: kms.Key;
 
-const userPool = new cognito.UserPool(this, 'UserPool', {
-  encryptionKey: key,
+new cognito.UserPool(this, 'UserPool', {
+  // encryptionKey removed
 });
-(userPool.node.defaultChild as cognito.CfnUserPool).addPropertyDeletionOverride('KeyConfiguration');
+
+// Keep Amazon Cognito's access to the key while the user pool switches to an AWS owned key.
+key.addToResourcePolicy(new iam.PolicyStatement({
+  principals: [
+    new iam.ServicePrincipal('cognito-idp.amazonaws.com'),
+    new iam.ServicePrincipal('identitystore.amazonaws.com'),
+  ],
+  actions: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext', 'kms:DescribeKey'],
+  resources: ['*'],
+  conditions: {
+    StringEquals: { 'aws:SourceAccount': Stack.of(this).account },
+    ArnLike: {
+      'aws:SourceArn': Stack.of(this).formatArn({ service: 'cognito-idp', resource: 'userpool', resourceName: '*' }),
+    },
+  },
+}));
 ```
 
-Then remove `encryptionKey` and the override, and deploy again.
+Then remove the statement, and deploy again.
 
-Changing `encryptionKey` to a different key fails for the same reason. To change the key, first switch back to
-an AWS owned key as described above, and then set `encryptionKey` to the new key.
+Changing `encryptionKey` to a different key fails for the same reason. To change the key, set `encryptionKey`
+to the new key, and add the same statement to the policy of the previous key. Then remove the statement, and
+deploy again.
 
 #### Advanced Security Mode
 
