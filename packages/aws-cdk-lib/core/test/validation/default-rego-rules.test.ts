@@ -450,6 +450,67 @@ describe('default ElastiCache rules', () => {
     expect(elastiCacheViolations(app.synth())).toEqual([]);
   });
 
+  test('CDK-ElastiCache-001 fires when the node group count is spelled as a string', () => {
+    const app = testApp();
+    const stack = new core.Stack(app, 'TestStack');
+    const parameterGroup = new core.CfnResource(stack, 'ParameterGroup', {
+      type: 'AWS::ElastiCache::ParameterGroup',
+      properties: { ...PARAMETER_GROUP_BASE },
+    });
+    new core.CfnResource(stack, 'MyReplicationGroup', {
+      type: 'AWS::ElastiCache::ReplicationGroup',
+      properties: {
+        ...REPLICATION_GROUP_BASE,
+        NumNodeGroups: '2',
+        CacheParameterGroupName: parameterGroup.ref,
+      },
+    });
+
+    expect(pluginViolations(loadValidationReport(app.synth()))).toContainEqual(expect.objectContaining({
+      ruleName: 'CDK-ElastiCache-001',
+      description: expect.stringContaining('does not set cluster-enabled to yes'),
+    }));
+  });
+
+  test('CDK-ElastiCache-001 does not fire for a single node group', () => {
+    const app = testApp();
+    const stack = new core.Stack(app, 'TestStack');
+    const parameterGroup = new core.CfnResource(stack, 'ParameterGroup', {
+      type: 'AWS::ElastiCache::ParameterGroup',
+      properties: { ...PARAMETER_GROUP_BASE },
+    });
+    new core.CfnResource(stack, 'MyReplicationGroup', {
+      type: 'AWS::ElastiCache::ReplicationGroup',
+      properties: {
+        ...REPLICATION_GROUP_BASE,
+        NumNodeGroups: 1,
+        CacheParameterGroupName: parameterGroup.ref,
+      },
+    });
+
+    expect(elastiCacheViolations(app.synth())).toEqual([]);
+  });
+
+  test('CDK-ElastiCache-001 does not fire when the node group count is left open by the template', () => {
+    const app = testApp();
+    const stack = new core.Stack(app, 'TestStack');
+    const numNodeGroups = new core.CfnParameter(stack, 'NumNodeGroups', { type: 'Number' });
+    const parameterGroup = new core.CfnResource(stack, 'ParameterGroup', {
+      type: 'AWS::ElastiCache::ParameterGroup',
+      properties: { ...PARAMETER_GROUP_BASE },
+    });
+    new core.CfnResource(stack, 'MyReplicationGroup', {
+      type: 'AWS::ElastiCache::ReplicationGroup',
+      properties: {
+        ...REPLICATION_GROUP_BASE,
+        NumNodeGroups: numNodeGroups.valueAsNumber,
+        CacheParameterGroupName: parameterGroup.ref,
+      },
+    });
+
+    expect(elastiCacheViolations(app.synth())).toEqual([]);
+  });
+
   test('CDK-ElastiCache-001 does not fire when cluster mode is left open by the template', () => {
     const app = testApp();
     const stack = new core.Stack(app, 'TestStack');
@@ -549,6 +610,28 @@ describe('default ElastiCache rules', () => {
     expect(pluginViolations(loadValidationReport(app.synth()))).toContainEqual(expect.objectContaining({
       ruleName: 'CDK-ElastiCache-003',
       description: expect.stringContaining('AuthToken is set without encryption in transit'),
+    }));
+  });
+
+  test.each([
+    ['CDK-ElastiCache-002', { UserGroupIds: ['my-user-group'] }, 'UserGroupIds is set without encryption in transit'],
+    ['CDK-ElastiCache-003', { AuthToken: 'a-sufficiently-long-auth-token' }, 'AuthToken is set without encryption in transit'],
+  ])('%s fires when encryption in transit is spelled as the string false', (ruleName, properties, message) => {
+    const app = testApp();
+    const stack = new core.Stack(app, 'TestStack');
+    new core.CfnResource(stack, 'MyReplicationGroup', {
+      type: 'AWS::ElastiCache::ReplicationGroup',
+      properties: {
+        ...REPLICATION_GROUP_BASE,
+        ...properties,
+        // CloudFormation coerces this to a boolean, so the rule must read it as one
+        TransitEncryptionEnabled: 'false',
+      },
+    });
+
+    expect(pluginViolations(loadValidationReport(app.synth()))).toContainEqual(expect.objectContaining({
+      ruleName,
+      description: expect.stringContaining(message),
     }));
   });
 
