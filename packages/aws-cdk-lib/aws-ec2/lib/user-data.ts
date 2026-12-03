@@ -354,7 +354,13 @@ class CustomUserData extends UserData {
  */
 export enum Ec2LaunchV2Frequency {
   /**
-   * Run only on the first boot of the instance
+   * Run the task once on the instance
+   *
+   * If user data restarts the instance before the task has run, for example with
+   * `Ec2LaunchV2Task.hostName({ hostName, reboot: true })`, or is interrupted,
+   * EC2Launch v2 runs the task at the next boot.
+   *
+   * @see https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2launchv2-troubleshooting.html#ec2launchv2-troubleshooting-user-data-more-than-once
    */
   ONCE = 'once',
 
