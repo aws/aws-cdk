@@ -501,7 +501,7 @@ userPool.grant(adminFunction, 'cognito-idp:AdminCreateUser', 'cognito-idp:AdminG
 When you remove `encryptionKey`, the user pool switches back to an AWS owned key. Amazon Cognito still needs
 access to the customer managed key while it switches, but removing `encryptionKey` also removes the key policy
 statements that CDK added, so the deployment fails. To switch back, deploy twice. First, remove `encryptionKey`,
-and add a statement to the key policy that keeps Amazon Cognito's access to the key:
+and add statements to the key policy that keep Amazon Cognito's access to the key:
 
 ```ts
 declare const key: kms.Key;
@@ -511,27 +511,37 @@ new cognito.UserPool(this, 'UserPool', {
 });
 
 // Keep Amazon Cognito's access to the key while the user pool switches to an AWS owned key.
+const userPoolArns = Stack.of(this).formatArn({ service: 'cognito-idp', resource: 'userpool', resourceName: '*' });
+const principals = [
+  new iam.ServicePrincipal('cognito-idp.amazonaws.com'),
+  new iam.ServicePrincipal('identitystore.amazonaws.com'),
+];
 key.addToResourcePolicy(new iam.PolicyStatement({
-  principals: [
-    new iam.ServicePrincipal('cognito-idp.amazonaws.com'),
-    new iam.ServicePrincipal('identitystore.amazonaws.com'),
-  ],
-  actions: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext', 'kms:DescribeKey'],
+  principals,
+  actions: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
   resources: ['*'],
   conditions: {
     StringEquals: { 'aws:SourceAccount': Stack.of(this).account },
-    ArnLike: {
-      'aws:SourceArn': Stack.of(this).formatArn({ service: 'cognito-idp', resource: 'userpool', resourceName: '*' }),
-    },
+    ArnLike: { 'aws:SourceArn': userPoolArns },
+    StringLike: { 'kms:EncryptionContext:aws:cognito-idp:userpool-arn': userPoolArns },
+  },
+}));
+key.addToResourcePolicy(new iam.PolicyStatement({
+  principals,
+  actions: ['kms:DescribeKey'],
+  resources: ['*'],
+  conditions: {
+    StringEquals: { 'aws:SourceAccount': Stack.of(this).account },
+    ArnLike: { 'aws:SourceArn': userPoolArns },
   },
 }));
 ```
 
-Then remove the statement, and deploy again.
+Then remove the statements, and deploy again.
 
 Changing `encryptionKey` to a different key fails for the same reason. To change the key, deploy twice. First, set
-`encryptionKey` to the new key, add the same statement to the policy of the previous key, and deploy. Then remove
-the statement, and deploy again.
+`encryptionKey` to the new key, add the same statements to the policy of the previous key, and deploy. Then remove
+the statements, and deploy again.
 
 #### Advanced Security Mode
 
