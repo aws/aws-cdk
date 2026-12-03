@@ -29,9 +29,7 @@ import type { IArrayBox, IBox, IMapBox } from '../../core/lib/helpers-internal';
 import { Box, memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
-import { reifyConstructDependencies } from '../../core/lib/private/deps';
 import { lit } from '../../core/lib/private/literal-string';
-import { resolveReferences } from '../../core/lib/private/refs';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import { undefinedIfAllValuesAreEmpty } from '../../core/lib/util';
 import type { IStackSetRef, StackSetReference } from '../../interfaces/generated/aws-cloudformation-interfaces.generated';
@@ -1296,12 +1294,8 @@ export class StackSet extends Stack implements IStackSet {
       }).httpUrl);
     }
 
-    // For the assets of nested stacks, the copy jobs are only created now, after the app has resolved
-    // references and applied dependencies, so do both again for the host stack. This runs before a
-    // nested host stack hashes its template, but after any nested stack declared before this StackSet,
-    // so an asset bucket in such a nested stack gets outputs its template hash doesn't include.
-    resolveReferences(this.hostStack);
-    reifyConstructDependencies(this.hostStack);
+    // The nested stacks in this StackSet added their templates as file assets before this runs
+    StackSetSynthesizer.of(this)?.checkFileAssets();
 
     return this.resource;
   }

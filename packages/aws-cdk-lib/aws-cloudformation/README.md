@@ -441,7 +441,8 @@ accounts and regions, so they can't read these assets from the CDK bootstrap buc
 2. Pass the bucket of each region as `assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ ... })`,
    keyed by region. Synthesis fails if a region that the StackSet deploys to has no bucket, or if a bucket
    defined in the app is in another region than its key. A bucket for a region that the StackSet doesn't
-   deploy to raises a warning.
+   deploy to raises a warning. Without file assets, the copy jobs only copy a placeholder, and synthesis
+   warns that `assetBuckets` is unused.
 3. Allow the target accounts to read the assets with `stackSet.grants.readAssets()`, for example with
    an organization principal for a service managed StackSet, or an account principal for each
    account of a self managed StackSet. `readAssets()` grants exactly the principal you pass: if only

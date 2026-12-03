@@ -17,6 +17,7 @@ import {
   CfnOutput,
   CfnParameter,
   DefaultStackSynthesizer,
+  NestedStack,
   Stack,
   Stage,
   Token,
@@ -27,7 +28,6 @@ import * as cxapi from '../../cx-api';
 import type { StackSetProps } from '../lib';
 import {
   DeploymentType,
-  NestedStack,
   StackSet,
   StackSetAssetBuckets,
   StackSetGrants,
@@ -154,8 +154,10 @@ test('lambda asset is staged to the parent asset bucket and copied via bucket de
     capabilities: [CfnCapabilities.ANONYMOUS_IAM, CfnCapabilities.NAMED_IAM],
   });
 
+  // The placeholder that every copy job has, and the code of the function, both staged by the parent
   Template.fromStack(stack).hasResourceProperties('Custom::CDKBucketDeployment', {
     SourceBucketNames: [
+      { 'Fn::Sub': 'cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}' },
       { 'Fn::Sub': 'cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}' },
     ],
     DestinationBucketName: 'integ-assets',
@@ -230,7 +232,8 @@ describe('StackSet template asset object keys', () => {
     const deployments = Object.values(parentTemplate.findResources('Custom::CDKBucketDeployment'));
     expect(deployments.map((resource) => resource.Properties.DestinationBucketKeyPrefix)).toEqual(
       deployments.map(() => 'cdk-stackset-assets/'));
-    const sourceKeys = deployments.flatMap((resource) => resource.Properties.SourceObjectKeys);
+    // The first source of each copy job is the placeholder, which the template doesn't reference
+    const sourceKeys = deployments.flatMap((resource) => resource.Properties.SourceObjectKeys.slice(1));
 
     return { templateKeys, sourceKeys, parentTemplate };
   }
@@ -382,7 +385,7 @@ describe('StackSet asset bucket deployment dependencies', () => {
     expect(dependsOnOf(template, 'nested')).toContain(deploymentIdOf(template, 'nested-us-east-1'));
   });
 
-  // The copy jobs of the template of a nested stack are created while the app is prepared
+  // The template of a nested stack is only added as a file asset while the app is prepared
   describe('nested stacks', () => {
     function stackSetWithNestedStack(scope: Construct) {
       const stackSet = new StackSet(scope, 'StackSet', {
@@ -410,6 +413,8 @@ describe('StackSet asset bucket deployment dependencies', () => {
 
       const template = Template.fromStack(stack);
       expect(dependsOnOf(template, 'nested-stack')).toContain(deploymentIdOf(template, 'nested-stack-us-east-1'));
+      // The template of the nested stack is a file asset, so the asset buckets aren't unused
+      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('asset buckets but no file assets'));
     });
 
     test('the function that copies the template of a nested stack waits for its permissions', () => {
@@ -515,6 +520,44 @@ describe('StackSet asset buckets', () => {
     expect(Template.fromStack(stackSet).toJSON().Mappings).toBeUndefined();
   });
 
+  test('a StackSet with asset buckets but no file assets has copy jobs that only copy a placeholder, and warns', () => {
+    const stack = hostStack();
+    const stackSet = new StackSet(stack, 'StackSet', {
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': s3.Bucket.fromBucketName(stack, 'Bucket', 'my-assets') }),
+    });
+    new sns.Topic(stackSet, 'Topic');
+
+    // The copy job of each region exists before the app is prepared, and its handler requires a source
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('Custom::CDKBucketDeployment', 1);
+    const [copyJob] = Object.values(template.findResources('Custom::CDKBucketDeployment'));
+    expect(copyJob.Properties.SourceObjectKeys).toEqual([expect.stringMatching(/^[0-9a-f]{64}\.zip$/)]);
+    expect(copyJob.Properties.DestinationBucketName).toEqual('my-assets');
+    Annotations.fromStack(stack).hasWarning('/Admin/StackSet', Match.stringLikeRegexp('asset buckets but no file assets'));
+  });
+
+  test('a file asset added to the StackSet is copied by the copy job created with the asset buckets', () => {
+    const stack = hostStack();
+    const stackSet = new StackSet(stack, 'StackSet', {
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': s3.Bucket.fromBucketName(stack, 'Bucket', 'my-assets') }),
+      capabilities: [CfnCapabilities.ANONYMOUS_IAM],
+    });
+    new lambda.Function(stackSet, 'Lambda', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'index.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, 'lambda')),
+    });
+
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('Custom::CDKBucketDeployment', 1);
+    const [copyJob] = Object.values(template.findResources('Custom::CDKBucketDeployment'));
+    // The placeholder, and the code of the function
+    expect(copyJob.Properties.SourceObjectKeys).toEqual([
+      expect.stringMatching(/^[0-9a-f]{64}\.zip$/),
+      expect.stringMatching(/^[0-9a-f]{64}\.zip$/),
+    ]);
+  });
+
   test('a lambda in a nested stack of the StackSet reads its code through a copy of the mapping', () => {
     const stack = hostStack();
     const stackSet = new StackSet(stack, 'StackSet', {
@@ -579,6 +622,35 @@ describe('StackSet asset buckets', () => {
       message: BUCKET_NAME_REQUIRED,
       constructPath: 'Admin/StackSet',
     }));
+  });
+
+  test('moving a resource of the StackSet into a nested stack doesn\'t change the template of a nested stack that holds the asset bucket', () => {
+    // The asset bucket is in a nested stack next to the StackSet, so that nested stack is prepared first
+    function synthWith(addTopic: (stackSet: StackSet) => void) {
+      const app = new App();
+      const stack = new Stack(app, 'Admin', { env: { account: ACCOUNT, region: 'us-east-1' } });
+      const buckets = new NestedStack(stack, 'Buckets');
+      const bucket = new s3.Bucket(buckets, 'AssetBucket', { bucketName: 'my-assets-us-east-1' });
+      const stackSet = new StackSet(stack, 'StackSet', {
+        assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': bucket }),
+      });
+      addTopic(stackSet);
+      const assembly = app.synth();
+      const assets = JSON.parse(fs.readFileSync(path.join(assembly.directory, 'Admin.assets.json'), 'utf-8')).files;
+      const [assetKey] = Object.entries(assets).find(([, file]: [string, any]) => file.source.path === buckets.templateFile)!;
+      return { bucketsTemplate: Template.fromStack(buckets).toJSON(), assetKey, stackTemplate: Template.fromStack(stack).toJSON() };
+    }
+
+    const topicInStackSet = synthWith(stackSet => new sns.Topic(stackSet, 'Topic'));
+    const topicInNestedStack = synthWith(stackSet => new sns.Topic(new NestedStack(stackSet, 'Nested'), 'Topic'));
+
+    // The copy job reads the name of the bucket from outputs of the nested stack, which exist in both
+    expect(Object.keys(topicInNestedStack.bucketsTemplate.Outputs ?? {})).not.toHaveLength(0);
+    expect(topicInNestedStack.bucketsTemplate).toEqual(topicInStackSet.bucketsTemplate);
+    expect(topicInNestedStack.assetKey).toEqual(topicInStackSet.assetKey);
+    const [copyJob] = Object.values<any>(topicInNestedStack.stackTemplate.Resources).filter(r => r.Type === 'Custom::CDKBucketDeployment');
+    const [, output] = copyJob.Properties.DestinationBucketName['Fn::GetAtt'];
+    expect(Object.keys(topicInNestedStack.bucketsTemplate.Outputs)).toContain(output.replace(/^Outputs\./, ''));
   });
 
   test('the copy of the template of a nested stack to a bucket of another stack imports the bucket', () => {
@@ -723,7 +795,11 @@ describe('StackSet asset buckets', () => {
       expect(() => app.synth()).not.toThrow();
       expect(stack.dependencies).toEqual([]);
       const [stackSetResource] = Object.values(Template.fromStack(stack).findResources('AWS::CloudFormation::StackSet'));
-      expect(stackSetResource.DependsOn).toBeUndefined();
+      // Only on its copy job, which is in the same stack
+      expect(stackSetResource.DependsOn).toEqual([
+        expect.stringMatching(/^StackSetAssetseuwest1AwsCliLayer/),
+        expect.stringMatching(/^StackSetAssetseuwest1CustomResource/),
+      ]);
       Template.fromStack(assetsStack).resourceCountIs('AWS::S3::BucketPolicy', 1);
     });
   });
@@ -1008,7 +1084,10 @@ describe('StackSet asset read grants', () => {
 
     expect(grant.success).toBe(false);
     Template.fromStack(stack).resourceCountIs('AWS::S3::BucketPolicy', 0);
-    Template.fromStack(stack).resourceCountIs('AWS::IAM::Policy', 0);
+    // The only policy is the one of the function that copies the assets
+    expect(Object.keys(Template.fromStack(stack).findResources('AWS::IAM::Policy'))).toEqual([
+      expect.stringMatching(/^CustomCDKBucketDeployment.*ServiceRoleDefaultPolicy/),
+    ]);
   });
 
   test('readAssets warns that a referenced bucket must allow the target accounts', () => {

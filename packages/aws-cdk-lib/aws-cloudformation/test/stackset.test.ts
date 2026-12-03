@@ -1622,9 +1622,10 @@ describe('StackSet placement', () => {
     ]));
     expect(children).not.toContain('Baseline.HostAssetBucket');
     expect(children).not.toContain('Baseline.AssetBucketDeployment0');
+    // The copy job is created with the asset buckets, before the first file asset
     expect(stack.node.findChild('Baseline.Assets').node.children.map((child) => child.node.id)).toEqual([
-      'HostAssetBucket',
       'us-east-1',
+      'HostAssetBucket',
     ]);
   });
 
@@ -2088,9 +2089,11 @@ describe('nested stacks in a StackSet', () => {
     const [copy] = Object.values(Template.fromStack(stack).findResources('Custom::CDKBucketDeployment', {
       Properties: { DestinationBucketName: 'prefix-us-east-1' },
     }));
-    const [key] = copy.Properties.SourceObjectKeys;
-    expect(key).toMatch(/^[0-9a-f]{64}\.json$/);
-    return key;
+    // The first source is the placeholder that every copy job has
+    const keys: string[] = copy.Properties.SourceObjectKeys;
+    const templateKeys = keys.filter(key => key.endsWith('.json'));
+    expect(templateKeys).toEqual([expect.stringMatching(/^[0-9a-f]{64}\.json$/)]);
+    return templateKeys[0];
   }
 
   test('a value of the stack that contains the StackSet is passed through the StackSet and the nested stack', () => {
