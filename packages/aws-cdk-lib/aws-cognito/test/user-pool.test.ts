@@ -1667,6 +1667,16 @@ describe('User Pool', () => {
       Annotations.fromStack(stack).hasNoWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
     });
 
+    test('fails when encryptionKey is in a different Region', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const key = kms.Key.fromKeyArn(stack, 'Key', 'arn:aws:kms:eu-west-1:123456789012:key/12345678-1234-1234-1234-123456789012');
+
+      // THEN
+      expect(() => new UserPool(stack, 'Pool', { encryptionKey: key }))
+        .toThrow(/encryptionKey must be in the same Region as the user pool \("us-east-1"\), got "eu-west-1"/);
+    });
+
     test.each([
       ['an alias', (stack: Stack) => new kms.Key(stack, 'Key').addAlias('alias/pool')],
       ['an imported alias', (stack: Stack) => kms.Alias.fromAliasName(stack, 'Alias', 'alias/pool')],

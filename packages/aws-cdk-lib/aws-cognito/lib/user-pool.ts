@@ -1721,6 +1721,13 @@ export class UserPool extends UserPoolBase implements IEncryptedResource {
       throw new ValidationError(lit`UserPoolEncryptionKeyIsAlias`, `encryptionKey must be a KMS key, not an alias (${JSON.stringify(props.encryptionKey.node.path)}); pass the key itself`, this);
     }
 
+    // Amazon Cognito accepts only a key in the same Region as the user pool.
+    const keyRegion = props.encryptionKey.env.region;
+    const poolRegion = Stack.of(this).region;
+    if (!Token.isUnresolved(keyRegion) && !Token.isUnresolved(poolRegion) && keyRegion !== poolRegion) {
+      throw new ValidationError(lit`UserPoolEncryptionKeyRegionMismatch`, `encryptionKey must be in the same Region as the user pool (${JSON.stringify(poolRegion)}), got ${JSON.stringify(keyRegion)}; use a key in ${JSON.stringify(poolRegion)}`, this);
+    }
+
     const keyConfiguration: CfnUserPool.KeyConfigurationProperty = {
       keyType: 'CUSTOMER_MANAGED_KEY',
       kmsKeyArn: keyArn,
