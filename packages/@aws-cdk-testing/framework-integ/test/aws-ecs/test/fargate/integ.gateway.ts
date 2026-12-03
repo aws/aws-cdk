@@ -133,3 +133,5 @@ const gatewayReady = test.assertions.invokeFunction({ functionName: checkGateway
   .expect(integ.ExpectedResult.objectLike({ Payload: '"web 30 ACTIVE PUBLIC 200"' }))
   .waitForAssertions({ totalTimeout: cdk.Duration.minutes(15) });
 serviceActive.next(gatewayReady);
+
+app.synth();
