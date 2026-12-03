@@ -1,4 +1,10 @@
 {
+  "/S3FilesAccessPointImportIntegTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "S3FilesAccessPointImportIntegTestDefaultTestDeployAssert81510CC3.template.json"
+    }
+  ],
   "/S3FilesAccessPointImportIntegTest/DefaultTest/DeployAssert/BootstrapVersion": [
     {
       "type": "aws:cdk:logicalId",

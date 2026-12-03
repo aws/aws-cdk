@@ -1,5 +1,5 @@
 {
-  "version": "54.0.0",
+  "version": "55.0.0",
   "files": {
     "428190d5eeaafd22b80e5da36f1e1d5c9f7f8b38cca6acc34e1d86135fe817c4": {
       "source": {
@@ -14,16 +14,16 @@
         }
       }
     },
-    "7dd57961d359f67b1613bae820febda5f174a8e7453aa5698ddf293a810762e9": {
+    "05d0a2dd5811598cdd49aa31dd329e4eb085d3aadcea67f1b2245382d3c01d5c": {
       "displayName": "S3FilesAccessPointIntegTestDefaultTestDeployAssert42827CC5 Template",
       "source": {
         "path": "S3FilesAccessPointIntegTestDefaultTestDeployAssert42827CC5.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-cf55a2f9": {
+        "current_account-current_region-d57b0b47": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "7dd57961d359f67b1613bae820febda5f174a8e7453aa5698ddf293a810762e9.json",
+          "objectKey": "05d0a2dd5811598cdd49aa31dd329e4eb085d3aadcea67f1b2245382d3c01d5c.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
