@@ -131,6 +131,7 @@ process.env.PATH = [envBin, uvBin, process.env.PATH].join(path.delimiter);
 
 const app = new App({
   postCliContext: {
+    '@aws-cdk/core:defaultCrossStackReferences': 'weak',
     '@aws-cdk/aws-lambda:useCdkManagedLogGroup': false,
   },
 });
