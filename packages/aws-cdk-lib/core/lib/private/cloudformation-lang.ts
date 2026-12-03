@@ -426,10 +426,16 @@ function* definedEntries<A extends object>(xs: A): IterableIterator<[string, any
  * string literals. Fortunately, the strings that should NOT be quoted are
  * Logical IDs and attribute names, which cannot contain quotes anyway. Hence,
  * we can get away not caring about the distinction and just quoting everything.
+ *
+ * The input of `Fn::Base64` is left as is: it is encoded, not concatenated, and
+ * the base64 output never needs quoting.
  */
 function deepQuoteStringLiterals(x: any): any {
   if (Array.isArray(x)) {
     return x.map(deepQuoteStringLiterals);
+  }
+  if (isIntrinsic(x) && Object.keys(x)[0] === 'Fn::Base64') {
+    return x;
   }
   if (typeof x === 'object' && x != null) {
     const ret: any = {};
