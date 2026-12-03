@@ -11,10 +11,16 @@ import * as sns from 'aws-cdk-lib/aws-sns';
 import * as cfn from 'aws-cdk-lib/aws-cloudformation';
 
 /**
- * Deploys a StackSet whose template contains a NestedStack with a topic and a Lambda function.
- * The template of the nested stack and the code of the function are file assets of the StackSet,
- * so they are copied to a referenced asset bucket in the target region, and the stack instance
- * reads them from there. The requirements for running this test are:
+ * Deploys two StackSets whose templates contain a NestedStack:
+ *
+ * - The nested stack of the first StackSet has a topic and a Lambda function. The template of the
+ *   nested stack and the code of the function are file assets of the StackSet.
+ * - The nested stack of the second StackSet has only a topic, so the template of the nested stack is
+ *   its only file asset. That asset is only added while the app is prepared, after the dependencies
+ *   and the references between stacks are resolved.
+ *
+ * The file assets are copied to a referenced asset bucket in the target region, and the stack
+ * instances read them from there. The requirements for running this test are:
  *
  * - 2 accounts (they may be the same account):
  *  - A "deployment" account, which the test runs in. It holds the stack that contains the StackSet
@@ -47,6 +53,8 @@ const executionRoleName = 'AWSCloudFormationStackSetExecutionRole-nested-stack';
 const adminRoleName = 'AWSCloudFormationStackSetAdministrationRole-nested-stack';
 const stackSetName = 'integ-stackset-nested-stack';
 const topicName = 'integ-stackset-nested-stack-topic';
+const topicStackSetName = 'integ-stackset-nested-topic';
+const nestedTopicName = 'integ-stackset-nested-topic';
 const functionName = 'integ-stackset-nested-stack-echo';
 const assetBucketName = `asset-bucket-${deploymentAccount}-${targetRegion}`;
 
@@ -110,6 +118,28 @@ class NestedStackSet extends cfn.StackSet {
   }
 }
 
+/**
+ * A nested stack with a topic
+ */
+class TopicNestedStack extends NestedStack {
+  constructor(scope: Construct, id: string) {
+    super(scope, id);
+
+    new sns.Topic(this, 'Topic', { topicName: nestedTopicName });
+  }
+}
+
+/**
+ * Create a StackSet whose only file asset is the template of its nested stack
+ */
+class NestedTopicStackSet extends cfn.StackSet {
+  constructor(scope: Construct, id: string, props: cfn.StackSetProps) {
+    super(scope, id, props);
+
+    new TopicNestedStack(this, 'Nested');
+  }
+}
+
 interface TestCaseProps extends StackProps {
   readonly executionRole: iam.IRole;
 }
@@ -140,22 +170,33 @@ class TestCase extends Stack {
       }),
     });
 
+    // A referenced bucket: its policy is managed outside of the app
+    const assetBuckets = cfn.StackSetAssetBuckets.fromRegionalBuckets({
+      [targetRegion]: s3.Bucket.fromBucketName(this, 'AssetBucket', assetBucketName),
+    });
+    const targets = [cfn.StackSetTarget.fromAccounts({
+      accounts: [targetAccount!],
+      regions: [targetRegion],
+    })];
+    const deploymentType = cfn.DeploymentType.selfManaged({
+      executionRoleName: props.executionRole.roleName,
+      adminRole,
+    });
+
     new NestedStackSet(this, 'StackSet', {
       stackSetName,
-      // A referenced bucket: its policy is managed outside of the app
-      assetBuckets: cfn.StackSetAssetBuckets.fromRegionalBuckets({
-        [targetRegion]: s3.Bucket.fromBucketName(this, 'AssetBucket', assetBucketName),
-      }),
-      targets: [cfn.StackSetTarget.fromAccounts({
-        accounts: [targetAccount!],
-        regions: [targetRegion],
-      })],
-      deploymentType: cfn.DeploymentType.selfManaged({
-        executionRoleName: props.executionRole.roleName,
-        adminRole,
-      }),
+      assetBuckets,
+      targets,
+      deploymentType,
       // The function has a role
       capabilities: [CfnCapabilities.ANONYMOUS_IAM],
+    });
+
+    new NestedTopicStackSet(this, 'NestedTopicStackSet', {
+      stackSetName: topicStackSetName,
+      assetBuckets,
+      targets,
+      deploymentType,
     });
   }
 }
@@ -202,6 +243,14 @@ integ.assertions.awsApiCall('SNS', 'getTopicAttributes', {
   TopicArn: topicArn,
 }).expect(ExpectedResult.objectLike({
   Attributes: { TopicArn: topicArn },
+}));
+
+// The topic of the nested stack of the second StackSet exists
+const nestedTopicArn = assertionStack.formatArn({ service: 'sns', resource: nestedTopicName });
+integ.assertions.awsApiCall('SNS', 'getTopicAttributes', {
+  TopicArn: nestedTopicArn,
+}).expect(ExpectedResult.objectLike({
+  Attributes: { TopicArn: nestedTopicArn },
 }));
 
 // The function only answers if it was created from its code in the asset bucket of the region

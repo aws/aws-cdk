@@ -49,6 +49,26 @@
       "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
     }
   ],
+  "/integ-stack-set-nested-stack-assertions/AwsApiCallSNSgetTopicAttributes4e52c356150d6b7d79b52cc74578cc16/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-stack-set-nested-stack-assertions/AwsApiCallSNSgetTopicAttributes4e52c356150d6b7d79b52cc74578cc16/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallSNSgetTopicAttributes4e52c356150d6b7d79b52cc74578cc16"
+    }
+  ],
   "/integ-stack-set-nested-stack-assertions/LambdaInvokebef737983c45328c67a94040510fd4c2/Default": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -79,6 +99,12 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "AwsApiCallSNSgetTopicAttributes35ff2dbea5add96ea7095b8d03ec716c"
+    }
+  ],
+  "/integ-stack-set-nested-stack-assertions/AwsApiCallSNSgetTopicAttributes4e52c356150d6b7d79b52cc74578cc16/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallSNSgetTopicAttributes4e52c356150d6b7d79b52cc74578cc16"
     }
   ],
   "/integ-stack-set-nested-stack-assertions/LambdaInvokebef737983c45328c67a94040510fd4c2/Default/Default": [

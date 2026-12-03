@@ -51,12 +51,24 @@
                   "Properties.StackInstancesGroup.0.DeploymentTargets.Accounts.0"
                 ]
               }
+            },
+            {
+              "constructPath": "integ-stack-set-nested-stack/NestedTopicStackSet.Resource",
+              "constructFqn": "aws-cdk-lib.aws_cloudformation.CfnStackSet",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "integ-stack-set-nested-stack.template.json",
+                "logicalId": "NestedTopicStackSetResource",
+                "propertyPaths": [
+                  "Properties.StackInstancesGroup.0.DeploymentTargets.Accounts.0"
+                ]
+              }
             }
           ]
         },
         {
           "ruleName": "E3510",
-          "description": "Policies.0.PolicyDocument.Statement.2.Resource.0: 'arn:aws:lambda:us-east-1:12345678:function:integ-stackset-nested-stack-echo' does not match '^(arn:(aws[A-Za-z\\-]*?|[A-Za-z?*\\-]*[?*][A-Za-z?*\\-]*):[^:*?]+:[^:]*(:(?:\\d{12}|\\*|aws)?:.+|)|\\*)$'",
+          "description": "Policies.0.PolicyDocument.Statement.3.Resource.0: 'arn:aws:lambda:us-east-1:12345678:function:integ-stackset-nested-stack-echo' does not match '^(arn:(aws[A-Za-z\\-]*?|[A-Za-z?*\\-]*[?*][A-Za-z?*\\-]*):[^:*?]+:[^:]*(:(?:\\d{12}|\\*|aws)?:.+|)|\\*)$'",
           "severity": "warning",
           "ruleMetadata": {
             "category": "Resource"
@@ -70,7 +82,7 @@
                 "templatePath": "integ-stack-set-nested-stack-assertions.template.json",
                 "logicalId": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
                 "propertyPaths": [
-                  "Properties.Policies.0.PolicyDocument.Statement.2.Resource.0"
+                  "Properties.Policies.0.PolicyDocument.Statement.3.Resource.0"
                 ]
               }
             }

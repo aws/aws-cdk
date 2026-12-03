@@ -16,7 +16,7 @@
      "TopicArn": "\"arn:aws:sns:us-east-1:12345678:integ-stackset-nested-stack-topic\""
     },
     "flattenResponse": "false",
-    "salt": "1796036455236"
+    "salt": "1796301943695"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -58,6 +58,15 @@
         },
         {
          "Action": [
+          "sns:GetTopicAttributes"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
           "lambda:Invoke"
          ],
          "Effect": "Allow",
@@ -86,7 +95,7 @@
     "Runtime": "nodejs24.x",
     "Code": {
      "S3Bucket": "cdk-hnb659fds-assets-12345678-us-east-1",
-     "S3Key": "801efa9ceb5e547293abc67fc79a362ee8af3abde1e07ee57baa142dc79a90df.zip"
+     "S3Key": "d7e16f6be59f955b4c4bc2ffe83da1801cd89cb979e5b03f5b0a7176b3ab065f.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -101,6 +110,27 @@
      "ApplicationLogLevel": "FATAL"
     }
    }
+  },
+  "AwsApiCallSNSgetTopicAttributes4e52c356150d6b7d79b52cc74578cc16": {
+   "Type": "Custom::DeployAssert@SdkCallSNSgetTopicAttributes",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "SNS",
+    "api": "getTopicAttributes",
+    "expected": "{\"$ObjectLike\":{\"Attributes\":{\"TopicArn\":\"arn:aws:sns:us-east-1:12345678:integ-stackset-nested-topic\"}}}",
+    "parameters": {
+     "TopicArn": "\"arn:aws:sns:us-east-1:12345678:integ-stackset-nested-topic\""
+    },
+    "flattenResponse": "false",
+    "salt": "1796301943696"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
   },
   "LambdaInvokebef737983c45328c67a94040510fd4c2": {
    "Type": "Custom::DeployAssert@SdkCallLambdainvoke",
@@ -119,7 +149,7 @@
      "Payload": "\"{\\\"message\\\":\\\"read from the asset bucket of the region by a nested stack\\\"}\""
     },
     "flattenResponse": "false",
-    "salt": "1796036455237"
+    "salt": "1796301943699"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -143,6 +173,14 @@
    "Value": {
     "Fn::GetAtt": [
      "AwsApiCallSNSgetTopicAttributes35ff2dbea5add96ea7095b8d03ec716c",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallSNSgetTopicAttributes4e52c356150d6b7d79b52cc74578cc16": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallSNSgetTopicAttributes4e52c356150d6b7d79b52cc74578cc16",
      "assertion"
     ]
    }
