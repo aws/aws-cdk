@@ -125,6 +125,7 @@ Flags come in three types:
 | [@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName](#aws-cdkaws-iamimporteduserandgroupstacksafedefaultpolicyname) | When enabled, the default policy of an imported user or group gets a name that includes the stack name | 2.278.0 | fix |
 | [@aws-cdk/aws-ec2:flowLogsCloudWatchLogsPermissionsScoped](#aws-cdkaws-ec2flowlogscloudwatchlogspermissionsscoped) | Scope VPC Flow Logs CloudWatch Logs permissions to the required resource types | V2NEXT | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | V2NEXT | temporary |
+| [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | V2NEXT | fix |
 
 <!-- END table -->
 
@@ -282,6 +283,7 @@ are migrating a v1 CDK project to v2, explicitly set any of these flags which do
 | [@aws-cdk/core:automaticL1Traits](#aws-cdkcoreautomaticl1traits) | Automatically use the default L1 traits for L1 constructs` | new default |  | `false` | `true` |
 | [@aws-cdk/core:defaultCrossStackReferences](#aws-cdkcoredefaultcrossstackreferences) | Controls whether cross-stack references are strong, weak, or both | config |  | `false` | `"strong"` |
 | [@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction](#aws-cdkaws-stepfunctions-tasksevaluateexpressiondedicatedfunction) | When enabled, each EvaluateExpression task gets its own Lambda function | fix |  | `false` | `true` |
+| [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | fix |  | `false` | `true` |
 
 <!-- END diff -->
 
@@ -2734,6 +2736,33 @@ switched over to the new implementation.
 | V2NEXT | `false` | `true` |
 
 **Compatibility with old behavior:** Disable this flag to use the legacy bucket deployment resource.
+
+
+### @aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction
+
+*When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role*
+
+Flag type: Backwards incompatible bugfix
+
+When this feature flag is enabled, each `CallAwsServiceCrossRegion` task creates its own Lambda function
+with its own execution role. The role holds only the permissions of that task, and only the state machine
+that contains the task can invoke the function. The function also rejects calls to a service or action
+other than the one the task defines.
+
+When this feature flag is disabled, all `CallAwsServiceCrossRegion` tasks in a stack share one Lambda
+function, even across state machines. Its execution role holds the permissions of every task, and every
+state machine with such a task can invoke it.
+
+Enabling this flag replaces the shared function with one function and one role per task on the next
+deployment, so let running executions finish first.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `true` | `true` |
+
+**Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
 
 
 <!-- END details -->
