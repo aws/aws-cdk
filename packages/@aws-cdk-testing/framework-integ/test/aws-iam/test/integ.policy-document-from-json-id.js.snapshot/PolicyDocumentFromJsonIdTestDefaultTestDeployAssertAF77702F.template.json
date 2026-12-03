@@ -28,7 +28,7 @@
      "AttributeNames": "[\"Policy\"]"
     },
     "flattenResponse": "false",
-    "salt": "1793333211012"
+    "salt": "1796256344775"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -82,7 +82,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "3ba31fe8a087145bde36be062d01d74dbc69394a8bec0d3b66c4dca974e6a6e0.zip"
+     "S3Key": "4ea2c3c1e0d15a0ce7d64b8b58b6b399f3bad7a2062b27c664e11556d10ebaac.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",

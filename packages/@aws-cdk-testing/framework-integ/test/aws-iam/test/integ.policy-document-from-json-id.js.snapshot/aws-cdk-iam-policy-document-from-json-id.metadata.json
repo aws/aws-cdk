@@ -8,7 +8,9 @@
   "/aws-cdk-iam-policy-document-from-json-id/Queue": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "encryption": "SQS_MANAGED"
+      }
     }
   ],
   "/aws-cdk-iam-policy-document-from-json-id/QueuePolicy": [

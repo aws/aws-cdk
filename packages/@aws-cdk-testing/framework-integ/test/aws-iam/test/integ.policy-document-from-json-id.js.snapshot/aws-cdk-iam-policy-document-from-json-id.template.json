@@ -17,22 +17,7 @@
        "Action": "sqs:SendMessage",
        "Effect": "Allow",
        "Principal": {
-        "AWS": {
-         "Fn::Join": [
-          "",
-          [
-           "arn:",
-           {
-            "Ref": "AWS::Partition"
-           },
-           ":iam::",
-           {
-            "Ref": "AWS::AccountId"
-           },
-           ":root"
-          ]
-         ]
-        }
+        "Service": "sns.amazonaws.com"
        },
        "Resource": {
         "Fn::GetAtt": [

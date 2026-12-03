@@ -24,7 +24,7 @@ new sqs.CfnQueuePolicy(stack, 'QueuePolicy', {
     Statement: [
       {
         Effect: 'Allow',
-        Principal: { AWS: stack.formatArn({ service: 'iam', region: '', resource: 'root' }) },
+        Principal: { Service: 'sns.amazonaws.com' },
         Action: 'sqs:SendMessage',
         Resource: queue.queueArn,
       },
@@ -46,3 +46,5 @@ integ.assertions.awsApiCall('SQS', 'getQueueAttributes', {
     })),
   },
 }));
+
+app.synth();
