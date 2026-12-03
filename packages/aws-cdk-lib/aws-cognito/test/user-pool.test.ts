@@ -1481,6 +1481,34 @@ describe('User Pool', () => {
       });
     });
 
+    test('adds the Amazon Cognito statements to the key policy of a key from Key.fromCfnKey', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const cfnKey = new kms.CfnKey(stack, 'Key', {
+        keyPolicy: { Version: '2012-10-17', Statement: [] },
+      });
+
+      // WHEN
+      new UserPool(stack, 'Pool', { encryptionKey: kms.Key.fromCfnKey(cfnKey) });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::Cognito::UserPool', {
+        KeyConfiguration: {
+          KeyType: 'CUSTOMER_MANAGED_KEY',
+          KmsKeyArn: { 'Fn::GetAtt': ['Key', 'Arn'] },
+        },
+      });
+      template.hasResourceProperties('AWS::KMS::Key', {
+        KeyPolicy: {
+          Statement: Match.arrayWith(['cognito-idp.amazonaws.com', 'identitystore.amazonaws.com'].map(service =>
+            Match.objectLike({ Action: 'kms:DescribeKey', Condition: sourceConditions, Principal: { Service: service } }),
+          )),
+        },
+      });
+      Annotations.fromStack(stack).hasNoWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
+    });
+
     test('does not add a key policy to a CfnKey without one', () => {
       // GIVEN
       const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
