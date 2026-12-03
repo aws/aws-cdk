@@ -1,4 +1,4 @@
-import { Duration, Size, Stack } from 'aws-cdk-lib';
+import { CfnResource, Duration, Fn, Lazy, Size, Stack } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as iam from 'aws-cdk-lib/aws-iam';
@@ -170,6 +170,108 @@ describe('FileSystem', () => {
           }),
         ]),
       },
+    });
+  });
+
+  test('scopes the KMS statement to the bucket via the S3 encryption context', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+    const key = new kms.Key(stack, 'Key');
+
+    new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: {
+        vpc,
+        vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
+      },
+      kmsKey: key,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(['kms:GenerateDataKey']),
+            Condition: {
+              StringLike: {
+                'kms:ViaService': 's3.*.amazonaws.com',
+                'kms:EncryptionContext:aws:s3:arn': [
+                  { 'Fn::GetAtt': ['Bucket83908E77', 'Arn'] },
+                  { 'Fn::Join': ['', [{ 'Fn::GetAtt': ['Bucket83908E77', 'Arn'] }, '/*']] },
+                ],
+              },
+            },
+          }),
+        ]),
+      },
+    });
+  });
+
+  test('mountTargetsAvailable depends on every mount target', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc', { maxAzs: 2 });
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+
+    const fs = new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: {
+        vpc,
+        vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
+      },
+    });
+
+    // A consumer that depends on the dependable must wait for the mount targets.
+    const consumer = new CfnResource(stack, 'Consumer', { type: 'AWS::CloudFormation::WaitConditionHandle' });
+    consumer.node.addDependency(fs.mountTargetsAvailable);
+
+    const mountTargetIds = Object.keys(
+      Template.fromStack(stack).findResources('AWS::S3Files::MountTarget'),
+    );
+    expect(mountTargetIds).toHaveLength(2);
+    Template.fromStack(stack).hasResource('AWS::CloudFormation::WaitConditionHandle', {
+      DependsOn: Match.arrayWith(mountTargetIds),
+    });
+  });
+
+  test('uses a stable mount target construct id when the subnet node id is a token', () => {
+    const stack = new Stack();
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+    const vpc = ec2.Vpc.fromVpcAttributes(stack, 'Vpc', {
+      vpcId: 'vpc-12345',
+      availabilityZones: ['us-east-1a'],
+      privateSubnetIds: ['subnet-0123456789abcdef0'],
+      privateSubnetNames: [Lazy.string({ produce: () => 'TokenNamedSubnet' })],
+    });
+
+    new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: {
+        vpc,
+        vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
+      },
+    });
+
+    const logicalIds = Object.keys(
+      Template.fromStack(stack).findResources('AWS::S3Files::MountTarget'),
+    );
+    expect(logicalIds).toHaveLength(1);
+    // The logical id must not carry an unresolved token.
+    expect(logicalIds[0]).toMatch(/^[A-Za-z0-9]+$/);
+  });
+
+  test('imports from a token fileSystemArn (cross-stack)', () => {
+    const stack = new Stack();
+    const sg = ec2.SecurityGroup.fromSecurityGroupId(stack, 'SG', 'sg-12345');
+
+    const fs = FileSystem.fromFileSystemAttributes(stack, 'Imported', {
+      fileSystemArn: Fn.importValue('SomeFsArn'),
+      securityGroup: sg,
+    });
+
+    // The id is resolved lazily from the token ARN rather than validated eagerly.
+    expect(stack.resolve(fs.fileSystemId)).toEqual({
+      'Fn::Select': [1, { 'Fn::Split': [':file-system/', { 'Fn::ImportValue': 'SomeFsArn' }] }],
     });
   });
 

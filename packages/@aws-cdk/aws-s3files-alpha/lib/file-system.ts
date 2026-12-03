@@ -1,4 +1,4 @@
-import { Arn, type Duration, type IResource, RemovalPolicy, Resource, type Size, Stack, Token, ValidationError } from 'aws-cdk-lib';
+import { Arn, type Duration, type IResource, Names, RemovalPolicy, Resource, type Size, Stack, Token, ValidationError } from 'aws-cdk-lib';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as iam from 'aws-cdk-lib/aws-iam';
@@ -506,7 +506,12 @@ export class FileSystem extends FileSystemBase {
           this);
       }
       seenAzs.add(subnet.availabilityZone);
-      const mountTarget = new CfnMountTarget(this, `MountTarget-${subnet.node.id}`, {
+      // An imported subnet can have a token for its node id, which would make
+      // the construct id (and so the logical id) unstable and able to collide.
+      const subnetUniqueId = Token.isUnresolved(subnet.node.id)
+        ? Names.uniqueResourceName(subnet, { maxLength: 16 })
+        : subnet.node.id;
+      const mountTarget = new CfnMountTarget(this, `MountTarget-${subnetUniqueId}`, {
         fileSystemId: this.fileSystemId,
         subnetId: subnet.subnetId,
         securityGroups: [securityGroup.securityGroupId],
@@ -588,8 +593,8 @@ export class FileSystem extends FileSystemBase {
       conditions: bucketAccountCondition,
     }));
 
-    // Object-level permissions, including versioning and multipart uploads.
-    // Scope to the configured prefix when one is provided.
+    // Object-level permissions, including versioning, tagging and multipart
+    // uploads. Scope to the configured prefix when one is provided.
     const objectResource = props.prefix !== undefined
       ? props.bucket.arnForObjects(`${props.prefix}*`)
       : props.bucket.arnForObjects('*');
@@ -597,9 +602,14 @@ export class FileSystem extends FileSystemBase {
       actions: [
         's3:GetObject',
         's3:GetObjectVersion',
+        's3:GetObjectTagging',
+        's3:GetObjectVersionTagging',
         's3:PutObject',
+        's3:PutObjectTagging',
         's3:DeleteObject',
         's3:DeleteObjectVersion',
+        's3:DeleteObjectTagging',
+        's3:DeleteObjectVersionTagging',
         's3:ListMultipartUploadParts',
         's3:AbortMultipartUpload',
       ],
@@ -673,8 +683,15 @@ export class FileSystem extends FileSystemBase {
         ],
         resources: Array.from(kmsKeyArns),
         conditions: {
+          // The encryption context pins the key use to this bucket. S3 sets it
+          // to the object ARN, or to the bucket ARN when S3 Bucket Keys are
+          // enabled, so both forms are listed.
           StringLike: {
             'kms:ViaService': 's3.*.amazonaws.com',
+            'kms:EncryptionContext:aws:s3:arn': [
+              props.bucket.bucketArn,
+              objectResource,
+            ],
           },
         },
       }));
