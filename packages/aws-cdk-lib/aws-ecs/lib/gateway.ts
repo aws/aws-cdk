@@ -391,6 +391,8 @@ export interface GatewayProps {
   /**
    * The IAM role that Amazon ECS uses to manage the load balancer and related resources of the gateway.
    *
+   * The role's trust policy must allow `ecs.amazonaws.com` to call `sts:AssumeRole`.
+   *
    * @default - a role that Amazon ECS can assume from the stack's account (an `aws:SourceAccount` condition
    * on the trust policy), with the `AmazonECSInfrastructureRoleForGatewayHostSharedALB` managed policy
    */
@@ -562,6 +564,11 @@ export class Gateway extends Resource implements IGateway {
       throw new ValidationError(lit`GatewayNeedsTwoAzs`, `a gateway needs subnets in at least 2 different Availability Zones, got ${JSON.stringify([...new Set(azs)])}`, this);
     }
 
+    // The aws:SourceAccount condition limits the role to Amazon ECS acting for this account
+    // (confused deputy protection). The ECS gateway docs show the trust policy without a condition,
+    // but ECS sends aws:SourceAccount when it assumes the role: real deployments of
+    // integ.gateway.ts, which uses this default role, created the gateway, connected the service
+    // and served traffic through it.
     this.infrastructureRole = props.infrastructureRole ?? new iam.Role(this, 'InfrastructureRole', {
       assumedBy: new iam.ServicePrincipal('ecs.amazonaws.com').withConditions({
         StringEquals: { 'aws:SourceAccount': Stack.of(this).account },

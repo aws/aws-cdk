@@ -2314,8 +2314,10 @@ CloudFormation carries `aws:cloudformation:*` tags, and copying them makes the c
 for the gateway fail, so the gateway never connects services.
 
 By default, the gateway gets a new IAM role that Amazon ECS assumes to manage the load balancer,
-with the `AmazonECSInfrastructureRoleForGatewayHostSharedALB` managed policy. Pass
-`infrastructureRole` to use your own role.
+with the `AmazonECSInfrastructureRoleForGatewayHostSharedALB` managed policy. Its trust policy lets
+`ecs.amazonaws.com` assume it only for the stack's account (an `aws:SourceAccount` condition), which
+is narrower than the trust policy in the Amazon ECS documentation. Pass `infrastructureRole` to use
+your own role.
 
 Requirements and limits:
 
