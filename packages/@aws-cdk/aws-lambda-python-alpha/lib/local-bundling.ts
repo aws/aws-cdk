@@ -99,7 +99,7 @@ export class LocalBundling implements cdk.ILocalBundling {
       if (packaging.dependenciesFile !== DependenciesFile.NONE) {
         runCommand(
           python,
-          ['-m', 'pip', 'install', '-r', DependenciesFile.PIP, '--target', targetDir, ...this.pipArgs],
+          ['-m', 'pip', 'install', '-r', DependenciesFile.PIP, '--target', '.', ...this.pipArgs],
           { cwd: targetDir, stdio: 'pipe', env },
         );
       }

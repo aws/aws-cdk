@@ -120,7 +120,7 @@ describe('AL2-base pip path', () => {
     expect(args).toEqual([
       '-m', 'pip', 'install',
       '-r', 'requirements.txt',
-      '--target', outputDir,
+      '--target', '.',
       ...[26, 25, 24, 23, 22, 21, 20, 19, 18, 17].flatMap(minor => ['--platform', `manylinux_2_${minor}_x86_64`]),
       '--platform', 'manylinux2014_x86_64',
       '--python-version', '3.11',
@@ -573,7 +573,7 @@ describe('Windows export guard', () => {
 
     expect(local.tryBundle(outputDir)).toBe(true);
     expect(copyDirectorySpy).toHaveBeenCalledWith(ENTRY_PIP, outputDir, expect.anything());
-    expect(pipInstallCall()).toEqual(expect.arrayContaining(['install', '-r', 'requirements.txt', '--target', outputDir]));
+    expect(pipInstallCall()).toEqual(expect.arrayContaining(['install', '-r', 'requirements.txt', '--target', '.']));
   });
 });
 
