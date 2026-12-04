@@ -455,10 +455,13 @@ export interface SearchSchemaElement {
  *
  * You cannot change a vector index after you create it, because CloudFormation
  * does not support updates to vector index properties. To change a vector
- * index, add a new vector index with a different `indexName` and deploy. When
- * your application searches the new index, remove the old vector index in a
- * later deployment. A single stack update can add or remove only one index,
- * either a global secondary index or a vector index.
+ * index, add a new vector index with a different `indexName` and deploy. To
+ * change `dimensions`, also store the new vectors in a different
+ * `vectorAttribute`, because vector indexes that reference the same attribute
+ * must all use the same number of dimensions. When your application searches
+ * the new index, remove the old vector index in a later deployment. A single
+ * stack update can add or remove only one index, either a global secondary
+ * index or a vector index.
  */
 export interface VectorIndexProps {
   /**
@@ -482,8 +485,9 @@ export interface VectorIndexProps {
   /**
    * The number of dimensions of each vector stored in the index.
    *
-   * Must be between 1 and 4096. You cannot change this value after you create
-   * the index.
+   * Must be between 1 and 4096. All vector indexes on the same
+   * `vectorAttribute` must use the same dimensions. You cannot change this
+   * value after you create the index.
    */
   readonly dimensions: number;
 
@@ -516,7 +520,11 @@ export interface VectorIndexProps {
    * The set of attributes that are projected into the vector index.
    *
    * The vector attribute and search schema attributes are always included.
-   * You cannot change this value after you create the index.
+   * With `KEYS_ONLY` or `INCLUDE`, the vector attribute and each
+   * INLINE_FILTER attribute count toward the limit of 100 projected attributes
+   * in all indexes of the table, together with the `nonKeyAttributes` of the
+   * table's indexes. An attribute that several indexes project counts once for
+   * each of them. You cannot change this value after you create the index.
    *
    * @default ALL
    */

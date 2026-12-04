@@ -735,6 +735,12 @@ A `searchSchema` may contain at most one `HASH` element and at most 18
 `INLINE_FILTER` elements. When a `HASH` element is declared, queries against
 the vector index must provide a search condition expression targeting it.
 
+With `ProjectionType.KEYS_ONLY` or `ProjectionType.INCLUDE`, a vector index
+counts its vector attribute, each `INLINE_FILTER` attribute and its
+`nonKeyAttributes` toward the limit of 100 projected attributes in all indexes
+of the table. An attribute that several indexes project counts once for each
+of them.
+
 `VectorDistanceFunction` and `SearchSchemaElementType` are classes with a
 static member for each value that CloudFormation lists. To use a value that
 they do not list yet, use `VectorDistanceFunction.of()` or
@@ -743,10 +749,12 @@ a W3030 warning until the published schema lists it.
 
 You cannot change a vector index after you create it, because CloudFormation
 does not support updates to vector index properties. To change a vector index,
-add a new vector index with a different `indexName` and deploy. When your
-application searches the new index, remove the old vector index in a later
-deployment. A single stack update can add or remove only one index, either a
-global secondary index or a vector index.
+add a new vector index with a different `indexName` and deploy. To change
+`dimensions`, also store the new vectors in a different `vectorAttribute`,
+because vector indexes that reference the same attribute must all use the same
+number of dimensions. When your application searches the new index, remove the
+old vector index in a later deployment. A single stack update can add or remove
+only one index, either a global secondary index or a vector index.
 
 Searching a vector index requires the `dynamodb:SearchVectors` permission on
 the index resource. Fine-grained access control condition keys (such as
