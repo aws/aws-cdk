@@ -176,6 +176,10 @@ export class SourceTargetPaths {
     this._targetPath = targetPath;
   }
 
+  public get isSelfReference() {
+    return this.sourcePath.length === 0 && this.targetPath.length === 0;
+  }
+
   public get sourcePath(): readonly DeploymentUnit[] {
     return this._sourcePath;
   }
@@ -191,7 +195,7 @@ export class SourceTargetPaths {
     };
   }
 
-  public get sourcePathEmpty() {
+  public get isSourcePathEmpty() {
     return this._sourcePath.length === 0;
   }
 
@@ -206,13 +210,11 @@ export class SourceTargetPaths {
   }
 
   public get source(): DeploymentUnit {
-    this.validateSourceNotEmpty();
-    return this.sourcePath[this.sourcePath.length - 1];
+    return [this.sharedParent, ...this.sourcePath].slice(-1)[0];
   }
 
   public get target(): DeploymentUnit {
-    this.validateTargetNotEmpty();
-    return this.targetPath[this.targetPath.length - 1];
+    return [this.sharedParent, ...this.targetPath].slice(-1)[0];
   }
 
   public get sourceContainersDown() {
@@ -232,10 +234,9 @@ export class SourceTargetPaths {
    * from the target to a hypothetical consuming construct in the stack.
    */
   public stackSourceMeansStackScope() {
-    const lastSource = [this.sharedParent, ...this._sourcePath].slice(-1)[0];
-    if (lastSource.type === 'stack' || lastSource.type === 'template-producer') {
+    if (this.source.type === 'stack' || this.source.type === 'template-producer') {
       this._sourcePath.push({
-        ...lastSource,
+        ...this.source,
         type: 'construct',
         references: DEFAULT_REFERENCE_HANDLERS.construct,
       });
@@ -250,10 +251,9 @@ export class SourceTargetPaths {
    * a consumer.
    */
   public stackTargetMeansStackScope() {
-    const lastTarget = [this.sharedParent, ...this._targetPath].slice(-1)[0];
-    if (lastTarget.type === 'stack' || lastTarget.type === 'template-producer') {
+    if (this.target.type === 'stack' || this.target.type === 'template-producer') {
       this._targetPath.push({
-        ...lastTarget,
+        ...this.target,
         type: 'construct',
         references: DEFAULT_REFERENCE_HANDLERS.construct,
       });

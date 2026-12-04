@@ -108,7 +108,7 @@ export function moveChildValueToStackScope(exportingStack: Stack, originalValue:
   }
 
   const pair = SourceTargetPaths.fromConstructPair(exportingStack, resolvable.target);
-  if (!pair.sourcePathEmpty) {
+  if (!pair.isSourcePathEmpty) {
     // No reason why this wouldn't work, but it's just not what it's intended for.
     throw new AssumptionError(lit`ExportMustBeChild`, `'${exportingStack.node.path}' cannot export value from '${pair.target.construct.node.path}': it must be under the exporting stack`);
   }
@@ -229,8 +229,11 @@ function ensurePathValid(pair: SourceTargetPaths, source: 'scope-source' | 'stri
   if (source === 'scope-source') {
     pair.stackSourceMeansStackScope();
   }
-  if (pair.sourcePathEmpty) {
+  pair.stackTargetMeansStackScope();
+  if (pair.isSelfReference) {
+    throw new UnscopedValidationError(lit`CannotReferenceSelf`, `'${pair.source.construct.node.path}' cannot reference itself`);
+  }
+  if (pair.isSourcePathEmpty) {
     throw new UnscopedValidationError(lit`CannotReferenceChild`, `'${pair.sharedParent.construct.node.path}' cannot reference child resource ${pair.target.type} '${pair.target.construct.node.path}'`);
   }
-  pair.stackTargetMeansStackScope();
 }

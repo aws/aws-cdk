@@ -147,7 +147,12 @@ function isValidNoParentChildDependency(pair: SourceTargetPaths): boolean {
   // The below should be equally illegal because it is as nonsensical as the
   // reverse case. However, we have unit tests in place to verify that we
   // traditionally treated this as a no-op rather than an error, so we will continue to do so.
-  if (pair._sourcePath.length === 0) {
+  if (pair.isSourcePathEmpty) {
+    return false;
+  }
+
+  // Nothing to do here
+  if (pair.isSelfReference) {
     return false;
   }
 

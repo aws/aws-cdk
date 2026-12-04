@@ -102,6 +102,16 @@ export interface ReferenceValue extends DependencyPair {
    * The original Reference that this value represents.
    */
   readonly originalRef: Reference;
+
+  /**
+   * Necessary to keep templates the same through a refactoring.
+   *
+   * Because of the way the value transporting algorithm was written previously,
+   * nested-stacks-in-nested-stacks would use the stringification of the
+   * reference from the first-level nested stack parameter to build their
+   * own parameter identifiers.
+   */
+  readonly nestedParameterRef?: Reference;
 }
 
 /**
@@ -112,8 +122,9 @@ export interface ReferenceValue extends DependencyPair {
 export type ReferenceExpression =
   | { type: 'global-expression'; value: Intrinsic }
   | { type: 'element-ref'; value: Reference }
-  | { type: 'custom-ssm'; value: Intrinsic; parameterName: string }
-  ;
+  // parameterName is necessary to keep templates the same; historically the consuming template
+  // used the parameter name in its template.
+  | { type: 'custom-ssm'; value: Intrinsic; parameterName: string };
 
 export const CONSTRUCT_REFERENCE_HANDLER = new AssociatedData<IConstructReferenceHandler>('@aws-cdk/core.ConstructReferenceHandler');
 
@@ -258,9 +269,12 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       if (value.expression.type === 'global-expression') { return value; }
       assertElementReference(value.expression);
 
+      // Subsequent nested stacks will always reuse this reference to build the parameter name.
+      const namingRef = value.nestedParameterRef ?? value.expression.value;
       return {
         ...value,
-        expression: createNestedStackParameter(self as NestedStack, value.expression.value, produceExportableString(value.expression.value)),
+        nestedParameterRef: namingRef,
+        expression: createNestedStackParameter(self as NestedStack, produceExportableString(value.expression.value), namingRef),
       };
     },
   }),
@@ -352,7 +366,7 @@ function produceExportableString(x: Reference): string {
  * Adds a CloudFormation parameter to a nested stack and assigns it with the
  * value of the reference.
  */
-function createNestedStackParameter(nested: NestedStack, reference: Reference, value: string): ReferenceExpression {
+function createNestedStackParameter(nested: NestedStack, value: string, reference: Reference): ReferenceExpression {
   const paramId = generateUniqueId(nested, reference, 'reference-to-');
   let param = nested.node.tryFindChild(paramId) as CfnParameter;
   if (!param) {
