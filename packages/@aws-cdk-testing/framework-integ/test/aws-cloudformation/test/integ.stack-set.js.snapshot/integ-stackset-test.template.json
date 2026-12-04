@@ -137,6 +137,12 @@
      }
     ],
     "StackSetName": "integ-stackset-test",
+    "Tags": [
+     {
+      "Key": "integ:stackset",
+      "Value": "tagged"
+     }
+    ],
     "TemplateURL": {
      "Fn::Sub": "https://s3.test-region.${AWS::URLSuffix}/cdk-hnb659fds-assets-12345678-test-region/6e5932033109c96cd51d4b41092bec9d0c64dd3a81cda07194b9d39ada862bf1.json"
     }

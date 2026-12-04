@@ -5,14 +5,6 @@
       "stacks": [
         "integ-stack-set-service-managed"
       ],
-      "cdkCommandOptions": {
-        "deploy": {
-          "enabled": false
-        },
-        "destroy": {
-          "enabled": false
-        }
-      },
       "assertionStack": "integ-stack-set-service-managed-test/DefaultTest/DeployAssert",
       "assertionStackName": "integstacksetservicemanagedtestDefaultTestDeployAssert6C08A8B5"
     }
