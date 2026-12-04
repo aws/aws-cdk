@@ -948,6 +948,25 @@ new s3.Bucket(this, 'MyBucket', {
 });
 ```
 
+## Default Storage Class
+
+A bucket can have a [default storage class](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketDefaultStorageClass.html).
+Amazon S3 stores objects that are written without a storage class in the bucket's default storage class.
+This helps when you can't change the clients that write to the bucket:
+
+```ts
+new s3.Bucket(this, 'MyBucket', {
+  defaultStorageClass: s3.BucketDefaultStorageClass.INTELLIGENT_TIERING,
+});
+```
+
+A storage class set on the write request takes precedence, and objects that are already in the bucket
+keep their storage class. `defaultStorageClass` and `intelligentTieringConfigurations` can be used
+together or on their own.
+
+Amazon S3 has no operation that deletes the default storage class of a bucket. To go back to S3 Standard,
+set `defaultStorageClass` to `s3.BucketDefaultStorageClass.STANDARD`.
+
 ## Lifecycle Rule
 
 [Managing lifecycle](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html) can be configured transition or expiration actions.

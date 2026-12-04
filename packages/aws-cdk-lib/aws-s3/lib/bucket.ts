@@ -1804,6 +1804,28 @@ export enum TransitionDefaultMinimumObjectSize {
 }
 
 /**
+ * The default storage class of a bucket.
+ *
+ * Amazon S3 stores objects that are written without a storage class in the
+ * bucket's default storage class.
+ *
+ * @see https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketDefaultStorageClass.html
+ */
+export enum BucketDefaultStorageClass {
+  /**
+   * Objects written without a storage class are stored in S3 Standard.
+   *
+   * This is the behavior of a bucket that has no default storage class.
+   */
+  STANDARD = 'STANDARD',
+
+  /**
+   * Objects written without a storage class are stored in S3 Intelligent-Tiering.
+   */
+  INTELLIGENT_TIERING = 'INTELLIGENT_TIERING',
+}
+
+/**
  * The namespace for the bucket name when using `bucketNamePrefix`.
  *
  * Determines how CloudFormation generates the unique portion of the bucket name.
@@ -2128,6 +2150,26 @@ export interface BucketProps {
    * @default false
    */
   readonly transferAcceleration?: boolean;
+
+  /**
+   * The default storage class of the bucket.
+   *
+   * Objects written without a storage class are stored in this storage class.
+   * A storage class set on the write request takes precedence. Objects that are
+   * already in the bucket keep their storage class.
+   *
+   * This property is independent of `intelligentTieringConfigurations`, which
+   * configures the archive access tiers of S3 Intelligent-Tiering.
+   *
+   * Amazon S3 has no operation that deletes the default storage class of a bucket.
+   * To go back to S3 Standard, set this property to `BucketDefaultStorageClass.STANDARD`.
+   *
+   * @see https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketDefaultStorageClass.html
+   *
+   * @default - no default storage class is set, and Amazon S3 stores objects written
+   * without a storage class in S3 Standard.
+   */
+  readonly defaultStorageClass?: BucketDefaultStorageClass;
 
   /**
    * The role to be used by the notifications handler
@@ -2622,6 +2664,7 @@ export class Bucket extends BucketBase {
       inventoryConfigurations: this.inventories.derive(inv => this.parseInventoryConfiguration(inv)),
       ownershipControls: this.ownershipControls,
       accelerateConfiguration: props.transferAcceleration ? { accelerationStatus: 'Enabled' } : undefined,
+      defaultStorageClass: props.defaultStorageClass,
       intelligentTieringConfigurations: this.parseTieringConfig(props),
       objectLockEnabled: objectLockConfiguration ? true : props.objectLockEnabled,
       objectLockConfiguration: objectLockConfiguration,
