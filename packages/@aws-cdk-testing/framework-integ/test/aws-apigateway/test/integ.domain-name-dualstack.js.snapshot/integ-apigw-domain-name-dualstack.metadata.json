@@ -32,6 +32,12 @@
       "data": "DualstackDomainRecord"
     }
   ],
+  "/integ-apigw-domain-name-dualstack/DualstackDomainRecordIpv4": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualstackDomainRecordIpv4"
+    }
+  ],
   "/integ-apigw-domain-name-dualstack/BootstrapVersion": [
     {
       "type": "aws:cdk:logicalId",

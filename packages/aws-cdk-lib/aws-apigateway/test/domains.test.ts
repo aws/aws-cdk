@@ -1,7 +1,7 @@
 import { Match, Template } from '../../assertions';
 import * as acm from '../../aws-certificatemanager';
 import { Bucket } from '../../aws-s3';
-import { Fn, Stack, Validations } from '../../core';
+import { CfnParameter, Fn, Stack, Validations } from '../../core';
 import * as apigw from '../lib';
 
 /* eslint-disable @stylistic/quote-props */
@@ -117,6 +117,66 @@ describe('domains', () => {
         ipAddressType: apigw.IpAddressType.IPV4,
       });
     }).toThrow(/For PRIVATE endpoint type, only DUAL_STACK is supported/);
+  });
+
+  test('accepts IpAddressType.DUAL_STACK with EndpointType.PRIVATE', () => {
+    // GIVEN
+    const stack = new Stack();
+    const cert = new acm.Certificate(stack, 'Cert', { domainName: 'example.com' });
+
+    // WHEN
+    new apigw.DomainName(stack, 'dualstack-domain', {
+      domainName: 'dualstack.example.com',
+      certificate: cert,
+      endpointType: apigw.EndpointType.PRIVATE,
+      ipAddressType: apigw.IpAddressType.DUAL_STACK,
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::DomainName', {
+      'DomainName': 'dualstack.example.com',
+      'EndpointConfiguration': { 'Types': ['PRIVATE'], 'IpAddressType': 'dualstack' },
+    });
+  });
+
+  test('omits IpAddressType for EndpointType.PRIVATE when not specified', () => {
+    // GIVEN
+    const stack = new Stack();
+    const cert = new acm.Certificate(stack, 'Cert', { domainName: 'example.com' });
+
+    // WHEN
+    new apigw.DomainName(stack, 'private-domain', {
+      domainName: 'private.example.com',
+      certificate: cert,
+      endpointType: apigw.EndpointType.PRIVATE,
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::DomainName', {
+      'DomainName': 'private.example.com',
+      'EndpointConfiguration': { 'Types': ['PRIVATE'], 'IpAddressType': Match.absent() },
+    });
+  });
+
+  test('does not validate a token IpAddressType with EndpointType.PRIVATE', () => {
+    // GIVEN
+    const stack = new Stack();
+    const cert = new acm.Certificate(stack, 'Cert', { domainName: 'example.com' });
+    const ipAddressType = new CfnParameter(stack, 'IpAddressType', { type: 'String' });
+
+    // WHEN
+    new apigw.DomainName(stack, 'token-domain', {
+      domainName: 'token.example.com',
+      certificate: cert,
+      endpointType: apigw.EndpointType.PRIVATE,
+      ipAddressType: ipAddressType.valueAsString as apigw.IpAddressType,
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::DomainName', {
+      'DomainName': 'token.example.com',
+      'EndpointConfiguration': { 'Types': ['PRIVATE'], 'IpAddressType': { Ref: 'IpAddressType' } },
+    });
   });
 
   test('accepts different security policies', () => {

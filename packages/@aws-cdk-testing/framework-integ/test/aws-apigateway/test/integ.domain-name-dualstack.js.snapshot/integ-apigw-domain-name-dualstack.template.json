@@ -116,6 +116,28 @@
     "Name": "dualstack-*.example.com",
     "Type": "AAAA"
    }
+  },
+  "DualstackDomainRecordIpv4": {
+   "Type": "AWS::Route53::RecordSet",
+   "Properties": {
+    "AliasTarget": {
+     "DNSName": {
+      "Fn::GetAtt": [
+       "DualstackDomain29972AF5",
+       "RegionalDomainName"
+      ]
+     },
+     "HostedZoneId": {
+      "Fn::GetAtt": [
+       "DualstackDomain29972AF5",
+       "RegionalHostedZoneId"
+      ]
+     }
+    },
+    "HostedZoneId": "Z23ABC4XYZL05B",
+    "Name": "dualstack-*.example.com",
+    "Type": "A"
+   }
   }
  },
  "Outputs": {

@@ -51,9 +51,20 @@ const dualstackDomain = new apigw.DomainName(testCase, 'DualstackDomain', {
   mapping: api,
   ipAddressType: apigw.IpAddressType.DUAL_STACK,
 });
+// Publish both A and AAAA alias records. The assertion Lambda below runs outside a VPC,
+// which only has IPv4 egress, so it needs the A record to reach the domain.
 new CfnRecordSet(testCase, 'DualstackDomainRecord', {
   name: `dualstack-${domainName}`,
   type: 'AAAA',
+  hostedZoneId,
+  aliasTarget: {
+    hostedZoneId: dualstackDomain.domainNameAliasHostedZoneId,
+    dnsName: dualstackDomain.domainNameAliasDomainName,
+  },
+});
+new CfnRecordSet(testCase, 'DualstackDomainRecordIpv4', {
+  name: `dualstack-${domainName}`,
+  type: 'A',
   hostedZoneId,
   aliasTarget: {
     hostedZoneId: dualstackDomain.domainNameAliasHostedZoneId,
@@ -71,6 +82,21 @@ const integ = new IntegTest(app, 'domain-name-dualstack-test', {
   enableLookups: true,
 });
 
+// The domain name is configured as dualstack.
+const getDomainName = integ.assertions.awsApiCall('APIGateway', 'getDomainName', {
+  domainName: dualstackDomain.domainName,
+});
+// API Gateway authorizes by HTTP verb, not by SDK operation name.
+getDomainName.provider.addToRolePolicy({
+  Effect: 'Allow',
+  Action: ['apigateway:GET'],
+  Resource: [`arn:${cdk.Aws.PARTITION}:apigateway:${cdk.Aws.REGION}::/domainnames/*`],
+});
+getDomainName.expect(ExpectedResult.objectLike({
+  endpointConfiguration: { ipAddressType: 'dualstack' },
+}));
+
+// The API is reachable through the custom domain.
 const dualstackDomainInvoke = integ.assertions.httpApiCall(`https://${dualstackDomain.domainName}/`, { });
 dualstackDomainInvoke.expect(ExpectedResult.objectLike({
   body: { message: 'Hello, world' },

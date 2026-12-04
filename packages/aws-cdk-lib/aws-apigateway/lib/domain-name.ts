@@ -137,7 +137,7 @@ export interface DomainNameOptions {
    *
    * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-ip-address-type.html
    *
-   * @default DUAL_STACK for PRIVATE endpoint type; IPV4 otherwise.
+   * @default - DUAL_STACK for the PRIVATE endpoint type, IPV4 otherwise.
    */
   readonly ipAddressType?: IpAddressType;
 
@@ -277,9 +277,10 @@ export class DomainName extends Resource implements IDomainName {
       throw new ValidationError(lit`DomainNameDoesNotSupportUppercase`, `Domain name does not support uppercase letters. Got: ${props.domainName}`, scope);
     }
 
-    if (this.endpointType === EndpointType.PRIVATE && props.ipAddressType && props.ipAddressType !== IpAddressType.DUAL_STACK) {
+    // Only reject an explicit IPV4: unresolved tokens are left for CloudFormation to validate at deploy time.
+    if (this.endpointType === EndpointType.PRIVATE && props.ipAddressType === IpAddressType.IPV4) {
       throw new ValidationError(
-        lit`UnsupportedIpAddressTypeForPrivateEndpoint`,
+        lit`PrivateDualstackAddressType`,
         `For PRIVATE endpoint type, only DUAL_STACK is supported. Got ${props.ipAddressType}.`,
         this,
       );
