@@ -70,7 +70,7 @@ experience across the entire AWS surface area.
       - [Attaching Errors/Warnings](#attaching-errorswarnings)
       - [Error messages](#error-messages)
     - [Tokens](#tokens)
-    - [Lazys](#lazys)
+    - [Deferred Values](#deferred-values)
   - [Documentation](#documentation)
     - [Inline Documentation](#inline-documentation)
     - [Readme](#readme)
