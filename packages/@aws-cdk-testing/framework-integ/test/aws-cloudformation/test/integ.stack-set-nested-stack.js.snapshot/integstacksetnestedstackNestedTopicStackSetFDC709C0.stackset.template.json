@@ -1,0 +1,44 @@
+{
+  "Resources": {
+    "NestedNestedStackNestedNestedStackResourceDEFDAA4D": {
+      "Type": "AWS::CloudFormation::Stack",
+      "Properties": {
+        "TemplateURL": {
+          "Fn::Join": [
+            "",
+            [
+              "https://s3.",
+              {
+                "Ref": "AWS::Region"
+              },
+              ".",
+              {
+                "Ref": "AWS::URLSuffix"
+              },
+              "/",
+              {
+                "Fn::FindInMap": [
+                  "StackSetAssetBuckets",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  "BucketName"
+                ]
+              },
+              "/cdk-stackset-assets/85e585702ba0e171ad72c4f7b36421a7cb42b0c2ba5417ebada62f54c23468f6.json"
+            ]
+          ]
+        }
+      },
+      "UpdateReplacePolicy": "Delete",
+      "DeletionPolicy": "Delete"
+    }
+  },
+  "Mappings": {
+    "StackSetAssetBuckets": {
+      "us-east-1": {
+        "BucketName": "asset-bucket-12345678-us-east-1"
+      }
+    }
+  }
+}

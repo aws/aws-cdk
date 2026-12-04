@@ -1,7 +1,10 @@
 {
   "Resources": {
     "Topic": {
-      "Type": "AWS::SNS::Topic"
+      "Type": "AWS::SNS::Topic",
+      "Properties": {
+        "TopicName": "integ-stackset-template-from-asset-topic"
+      }
     }
   }
 }

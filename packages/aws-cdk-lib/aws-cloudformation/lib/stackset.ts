@@ -689,6 +689,21 @@ export interface StackSetProps {
    * @default - no specific capabilities
    */
   readonly capabilities?: CfnCapabilities[];
+
+  /**
+   * Tags of the StackSet resource
+   *
+   * CloudFormation propagates the tags of a StackSet to its stack instances, and applies them to
+   * the resources of the stack instances that support tagging. They don't appear in the template.
+   *
+   * With the `@aws-cdk/core:explicitStackTags` feature flag, `Tags.of(stackSet)` only tags the
+   * resources inside the StackSet, so use this property to tag the StackSet itself. Without the flag,
+   * `Tags.of(stackSet)` also tags the StackSet. `Tags.of()` on the parent stack or the app always tags
+   * the StackSet. A tag from `Tags.of()` takes precedence over this property when the keys are the same.
+   *
+   * @default - no tags
+   */
+  readonly tags?: { [key: string]: string };
 }
 
 /**
@@ -1006,6 +1021,9 @@ export class StackSet extends Stack implements IStackSet {
   public readonly templateFile: string;
 
   private readonly stackInstances: IArrayBox<CfnStackSet.StackInstancesProperty> = Box.fromArray();
+  /** The statement of the trust policy of the admin role that trusts the opt-in regions of this StackSet */
+  private optInRegionTrust?: iam.PolicyStatement;
+  private readonly optInRegions = new Set<string>();
   private readonly templateParameters: IMapBox<string, string> = Box.fromMap<string, string>();
   private readonly _templateUrl: IBox<string | undefined> = Box.fromValue<string | undefined>(undefined);
   private readonly hostStack: Stack;
@@ -1029,6 +1047,8 @@ export class StackSet extends Stack implements IStackSet {
       // The template is deployed to the accounts and regions targeted by the StackSet
       env: { account: Aws.ACCOUNT_ID, region: Aws.REGION },
       synthesizer,
+      // The tags of the stack are set on the StackSet resource
+      tags: props.tags,
       // With an external template, the StackSet's own template is never deployed, so it must
       // not get the AWS::CDK::Metadata resource that version reporting adds to every stack
       analyticsReporting: props.template ? false : undefined,
@@ -1200,19 +1220,24 @@ export class StackSet extends Stack implements IStackSet {
     }
 
     if (this.adminRole && iam.Role.isRole(this.adminRole)) {
-      const disabledPrincipals: iam.IPrincipal[] = [];
-      targetConfig.regions.forEach(region => {
-        if (!Token.isUnresolved(region) && RegionInfo.get(region).isOptInRegion) {
-          disabledPrincipals.push(new iam.ServicePrincipal(`cloudformation.${region}.amazonaws.com`));
+      for (const region of targetConfig.regions) {
+        if (Token.isUnresolved(region) || !RegionInfo.get(region).isOptInRegion || this.optInRegions.has(region)) {
+          continue;
         }
-      });
-      if (disabledPrincipals.length > 0) {
-        this.adminRole.assumeRolePolicy?.addStatements(new iam.PolicyStatement({
-          effect: iam.Effect.ALLOW,
-          actions: ['sts:AssumeRole'],
-          principals: disabledPrincipals,
-          conditions: this.adminRoleTrustConditions(),
-        }));
+        this.optInRegions.add(region);
+        if (!this.optInRegionTrust) {
+          // One statement per StackSet keeps the trust policy within the IAM size limit. Its Sid keeps it from
+          // being merged with another statement (`@aws-cdk/aws-iam:minimizePolicies`), and is unique within the
+          // trust policy of an admin role that several StackSets share (IAM Sids are alphanumeric).
+          this.optInRegionTrust = new iam.PolicyStatement({
+            sid: `TrustCloudFormationOptInRegions${Names.uniqueId(this)}`,
+            effect: iam.Effect.ALLOW,
+            actions: ['sts:AssumeRole'],
+            conditions: this.adminRoleTrustConditions(),
+          });
+          this.adminRole.assumeRolePolicy?.addStatements(this.optInRegionTrust);
+        }
+        this.optInRegionTrust.addPrincipals(new iam.ServicePrincipal(`cloudformation.${region}.amazonaws.com`));
       }
     }
     this.stackInstances.push({
@@ -1273,6 +1298,9 @@ export class StackSet extends Stack implements IStackSet {
         displayName: `${this.node.path} Template`,
       }).httpUrl);
     }
+
+    // The nested stacks in this StackSet added their templates as file assets before this runs
+    StackSetSynthesizer.of(this)?.checkFileAssets();
 
     return this.resource;
   }

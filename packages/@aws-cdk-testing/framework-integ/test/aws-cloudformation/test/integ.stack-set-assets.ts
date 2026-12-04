@@ -3,12 +3,13 @@ import type { Construct } from 'constructs';
 import { ExpectedResult, IntegTest, Match } from '@aws-cdk/integ-tests-alpha';
 import {
   App,
+  ArnFormat,
   Aws,
   CfnCapabilities,
   RemovalPolicy,
   Stack,
 } from 'aws-cdk-lib';
-import type { CfnResource, StackProps } from 'aws-cdk-lib';
+import type { StackProps } from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as logs from 'aws-cdk-lib/aws-logs';
@@ -21,7 +22,7 @@ import * as cfn from 'aws-cdk-lib/aws-cloudformation';
  *
  * The requirements for running this test are:
  *
- * - 2 accounts:
+ * - 2 accounts (they may be the same account):
  *  - A "deployment" account, which the test runs in. It holds the stack that contains the StackSet
  *    (in the host region), the administration role of the StackSet, and the asset bucket, in its
  *    own stack in the asset target region.
@@ -32,7 +33,8 @@ import * as cfn from 'aws-cdk-lib/aws-cloudformation';
  * - The target account must be bootstrapped in the asset target region to trust the deployment
  *   account (`--trust <deployment account>`)
  * - The below environment variables must be set appropriately:
- *  - `INTEG_DEPLOYMENT_ACCOUNT` and `INTEG_TARGET_ACCOUNT`: the accounts. `CDK_INTEG_ACCOUNT`
+ *  - `INTEG_DEPLOYMENT_ACCOUNT` and `INTEG_TARGET_ACCOUNT`: the accounts (both default to the account of
+ *    the credentials, so the StackSet can also deploy to its own account). `CDK_INTEG_ACCOUNT`
  *    takes precedence over both, so it must be unset for a real deployment
  *  - `CDK_INTEG_REGION` (or `CDK_DEFAULT_REGION`): the region of the stack that contains the StackSet
  *  - `INTEG_ASSET_TARGET_REGION` (default `us-west-2`): the region the StackSet deploys to, which
@@ -40,8 +42,8 @@ import * as cfn from 'aws-cdk-lib/aws-cloudformation';
  */
 
 const deploymentAccount = process.env.CDK_INTEG_ACCOUNT ?? process.env.INTEG_DEPLOYMENT_ACCOUNT ?? process.env.CDK_DEFAULT_ACCOUNT;
-const targetAccount = process.env.CDK_INTEG_ACCOUNT ?? process.env.INTEG_TARGET_ACCOUNT;
-const hostRegion = process.env.CDK_INTEG_REGION ?? process.env.CDK_DEFAULT_REGION;
+const targetAccount = process.env.CDK_INTEG_ACCOUNT ?? process.env.INTEG_TARGET_ACCOUNT ?? process.env.CDK_DEFAULT_ACCOUNT;
+const deploymentRegion = process.env.CDK_INTEG_REGION ?? process.env.CDK_DEFAULT_REGION;
 const assetTargetRegion = process.env.INTEG_ASSET_TARGET_REGION ?? 'us-west-2';
 const executionRoleName = 'AWSCloudFormationStackSetExecutionRole-integ-assets';
 const adminRoleName = 'AWSCloudFormationStackSetAdministrationRole-integ-assets';
@@ -63,15 +65,17 @@ class SupportStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id, props);
 
+    // Only the StackSet administration role of the deployment account can assume it
     this.executionRole = new iam.Role(this, 'CfnExecutionRole', {
       roleName: executionRoleName,
-      assumedBy: new iam.ArnPrincipal(`arn:aws:iam::${deploymentAccount}:root`),
+      assumedBy: new iam.ArnPrincipal(`arn:${this.partition}:iam::${deploymentAccount}:root`).withConditions({
+        ArnEquals: {
+          'aws:PrincipalArn': `arn:${this.partition}:iam::${deploymentAccount}:role/${adminRoleName}`,
+        },
+      }),
       managedPolicies: [
         iam.ManagedPolicy.fromAwsManagedPolicyName('AdministratorAccess'),
       ],
-    });
-    (this.executionRole.node.defaultChild as CfnResource).addMetadata('guard', {
-      SuppressedRules: ['IAM_ROLE_ROOT_PRINCIPAL_NEEDS_CONDITIONS'],
     });
   }
 }
@@ -104,7 +108,7 @@ class LambdaStackSet extends cfn.StackSet {
       runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'index.handler',
       code: lambda.Code.fromAsset(path.join(__dirname, 'lambda')),
-      // A log group named after the fixed function name would be kept and block the next deployment
+      // Without its own log group, the function would log to a log group that is kept when the test is destroyed
       logGroup: new logs.LogGroup(this, 'LogGroup', { removalPolicy: RemovalPolicy.DESTROY }),
     });
   }
@@ -123,22 +127,24 @@ class AssetTestCase extends Stack {
   constructor(scope: Construct, id: string, props: AssetTestCaseProps) {
     super(scope, id, props);
 
+    // CloudFormation may only assume the administration role on behalf of StackSets in this account.
+    // The StackSet allows the role to assume the execution role in its target accounts.
     const adminRole = new iam.Role(this, 'AdminRole', {
       roleName: adminRoleName,
-      assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com'),
-      inlinePolicies: {
-        AssumeExecutionRole: new iam.PolicyDocument({
-          statements: [
-            new iam.PolicyStatement({
-              effect: iam.Effect.ALLOW,
-              actions: ['sts:AssumeRole'],
-              resources: [
-                `arn:aws:iam::*:role/${executionRoleName}`,
-              ],
+      assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com', {
+        conditions: {
+          StringEquals: { 'aws:SourceAccount': this.account },
+          ArnLike: {
+            'aws:SourceArn': this.formatArn({
+              service: 'cloudformation',
+              region: '*',
+              resource: 'stackset',
+              resourceName: '*',
+              arnFormat: ArnFormat.SLASH_RESOURCE_NAME,
             }),
-          ],
-        }),
-      },
+          },
+        },
+      }),
     });
 
     const stackSet = new LambdaStackSet(this, 'StackSet', {
@@ -182,7 +188,7 @@ const assetBucketStack = new AssetBucketStack(app, 'integ-stackset-assets-bucket
 const assetTestCase = new AssetTestCase(app, 'integ-stackset-assets-test', {
   env: {
     account: deploymentAccount,
-    region: hostRegion,
+    region: deploymentRegion,
   },
   executionRole: supportStack.executionRole,
   assetBucket: assetBucketStack.bucket,

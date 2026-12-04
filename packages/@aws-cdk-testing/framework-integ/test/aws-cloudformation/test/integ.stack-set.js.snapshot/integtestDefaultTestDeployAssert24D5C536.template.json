@@ -1,7 +1,7 @@
 {
  "Resources": {
-  "AwsApiCallCloudFormationdescribeStackInstance022df512df70993e9ed6d80586b9025e": {
-   "Type": "Custom::DeployAssert@SdkCallCloudFormationdescribeStackInsta",
+  "AwsApiCallCloudFormationdescribeStackSetf9405ba2329b30a04a2c4e66a68b2f70": {
+   "Type": "Custom::DeployAssert@SdkCallCloudFormationdescribeStackSet",
    "Properties": {
     "ServiceToken": {
      "Fn::GetAtt": [
@@ -10,15 +10,13 @@
      ]
     },
     "service": "CloudFormation",
-    "api": "describeStackInstance",
-    "expected": "{\"$ObjectLike\":{\"StackInstance\":{\"Status\":\"CURRENT\"}}}",
+    "api": "describeStackSet",
+    "expected": "{\"$ObjectLike\":{\"StackSet\":{\"Status\":\"ACTIVE\",\"ManagedExecution\":{\"Active\":true},\"Tags\":{\"$ArrayWith\":[{\"Key\":\"integ:stackset\",\"Value\":\"tagged\"}]}}}}",
     "parameters": {
-     "StackSetName": "\"integ-stackset-test\"",
-     "StackInstanceAccount": "\"12345678\"",
-     "StackInstanceRegion": "\"us-east-1\""
+     "StackSetName": "\"integ-stackset-test\""
     },
     "flattenResponse": "false",
-    "salt": "1795623228535"
+    "salt": "1796044809380"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -49,6 +47,15 @@
       "PolicyDocument": {
        "Version": "2012-10-17",
        "Statement": [
+        {
+         "Action": [
+          "cloudformation:DescribeStackSet"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
         {
          "Action": [
           "cloudformation:DescribeStackInstance"
@@ -97,6 +104,29 @@
     }
    }
   },
+  "AwsApiCallCloudFormationdescribeStackInstance022df512df70993e9ed6d80586b9025e": {
+   "Type": "Custom::DeployAssert@SdkCallCloudFormationdescribeStackInsta",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "CloudFormation",
+    "api": "describeStackInstance",
+    "expected": "{\"$ObjectLike\":{\"StackInstance\":{\"Status\":\"CURRENT\",\"StackInstanceStatus\":{\"DetailedStatus\":\"SUCCEEDED\"}}}}",
+    "parameters": {
+     "StackSetName": "\"integ-stackset-test\"",
+     "StackInstanceAccount": "\"12345678\"",
+     "StackInstanceRegion": "\"us-east-1\""
+    },
+    "flattenResponse": "false",
+    "salt": "1796044809383"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
   "AwsApiCallCloudFormationdescribeStackInstance9ff6e76651b7d30c6c3dc7c5646acc21": {
    "Type": "Custom::DeployAssert@SdkCallCloudFormationdescribeStackInsta",
    "Properties": {
@@ -108,20 +138,28 @@
     },
     "service": "CloudFormation",
     "api": "describeStackInstance",
-    "expected": "{\"$ObjectLike\":{\"StackInstance\":{\"Status\":\"CURRENT\",\"ParameterOverrides\":[{\"ParameterKey\":\"TopicDisplayName\",\"ParameterValue\":\"integ-stackset-topic-second-region\"}]}}}",
+    "expected": "{\"$ObjectLike\":{\"StackInstance\":{\"Status\":\"CURRENT\",\"StackInstanceStatus\":{\"DetailedStatus\":\"SUCCEEDED\"},\"ParameterOverrides\":[{\"ParameterKey\":\"TopicDisplayName\",\"ParameterValue\":\"integ-stackset-topic-second-region\"}]}}}",
     "parameters": {
      "StackSetName": "\"integ-stackset-test\"",
      "StackInstanceAccount": "\"12345678\"",
      "StackInstanceRegion": "\"us-west-2\""
     },
     "flattenResponse": "false",
-    "salt": "1795623228537"
+    "salt": "1796044809383"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   }
  },
  "Outputs": {
+  "AssertionResultsAwsApiCallCloudFormationdescribeStackSetf9405ba2329b30a04a2c4e66a68b2f70": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallCloudFormationdescribeStackSetf9405ba2329b30a04a2c4e66a68b2f70",
+     "assertion"
+    ]
+   }
+  },
   "AssertionResultsAwsApiCallCloudFormationdescribeStackInstance022df512df70993e9ed6d80586b9025e": {
    "Value": {
     "Fn::GetAtt": [

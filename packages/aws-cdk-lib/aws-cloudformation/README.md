@@ -58,8 +58,12 @@ A `StackSet` has a couple of special requirements and behaviors compared to a `S
   accounts and regions
 - The `description` is the description of the StackSet resource. Set the description of its template
   with `stackSet.templateOptions.description`
-- Tags of the StackSet (`Tags.of(stackSet).add(...)`) are applied to the StackSet resource, which
-  CloudFormation propagates to every stack instance
+- The `tags` of the StackSet are applied to the StackSet resource, which CloudFormation propagates to
+  every stack instance and its resources. With the `@aws-cdk/core:explicitStackTags` feature flag,
+  `Tags.of(stackSet).add(...)` tags the resources defined in the StackSet, but not the StackSet itself.
+  Without the flag, it tags both. `Tags.of()` on the stack that contains the StackSet, or on the app,
+  always tags the StackSet resource. A tag from `Tags.of()` takes precedence over `tags` when the keys
+  are the same
 - Each `StackSet` has its own template. To deploy the same template with different StackSet settings,
   instantiate the `StackSet` class twice
 
@@ -318,7 +322,8 @@ You can control this through the `deploymentType` parameter.
 ##### Service Managed
 
 When a StackSet is service managed, the permissions are managed by AWS Organizations. This allows the StackSet to deploy the Stack to _any_
-account within the organization. In addition, the StackSet will be able to create _any_ type of resource.
+account within the organization. In addition, the StackSet will be able to create _any_ type of resource, but its default execution
+role can't deploy nested stacks, transforms or macros, so a `NestedStack` in a StackSet needs a self managed StackSet.
 
 By default a service managed StackSet is created from a delegated administrator account. Set
 `callAs` to `StackSetCallAs.SELF` if you deploy it from the AWS Organizations management
@@ -437,7 +442,8 @@ accounts and regions, so they can't read these assets from the CDK bootstrap buc
 2. Pass the bucket of each region as `assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ ... })`,
    keyed by region. Synthesis fails if a region that the StackSet deploys to has no bucket, or if a bucket
    defined in the app is in another region than its key. A bucket for a region that the StackSet doesn't
-   deploy to raises a warning.
+   deploy to raises a warning. Without file assets, the copy jobs only copy a placeholder, and synthesis
+   warns that `assetBuckets` is unused.
 3. Allow the target accounts to read the assets with `stackSet.grants.readAssets()`, for example with
    an organization principal for a service managed StackSet, or an account principal for each
    account of a self managed StackSet. `readAssets()` grants exactly the principal you pass: if only
@@ -451,6 +457,9 @@ accounts and regions, so they can't read these assets from the CDK bootstrap buc
      ArnEquals: { 'aws:PrincipalArn': 'arn:aws:iam::111111111111:role/AWSCloudFormationStackSetExecutionRole' },
    }));
    ```
+
+A `NestedStack` in a StackSet needs a self managed StackSet: the default execution role of a service managed
+StackSet can't deploy nested stacks.
 
 Here's an example that creates the buckets in the same CDK app, with one stack per region:
 

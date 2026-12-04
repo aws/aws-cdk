@@ -1,0 +1,10 @@
+{
+ "Resources": {
+  "TopicBFC7AF6E": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": "integ-stackset-nested-topic"
+   }
+  }
+ }
+}
