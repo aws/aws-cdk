@@ -1,10 +1,10 @@
 import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import type { Construct } from 'constructs';
-import { Match, Template } from '../../assertions';
-import { Role, ServicePrincipal } from '../../aws-iam';
+import { Annotations, Match, Template } from '../../assertions';
+import { EncryptedResources, Role, ServicePrincipal } from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import * as lambda from '../../aws-lambda';
-import { CfnParameter, Duration, Stack, Tags } from '../../core';
+import { CfnParameter, Duration, Lazy, Stack, Tags } from '../../core';
 import { AccountRecovery, Mfa, NumberAttribute, StringAttribute, UserPool, UserPoolIdentityProvider, UserPoolOperation, VerificationEmailStyle, UserPoolEmail, AdvancedSecurityMode, LambdaVersion, FeaturePlan, PasskeyUserVerification, StandardThreatProtectionMode, CustomThreatProtectionMode } from '../lib';
 
 describe('User Pool', () => {
@@ -1322,6 +1322,388 @@ describe('User Pool', () => {
 
     // THEN
     expect(userPool.identityProviders).toEqual([provider1, provider2]);
+  });
+
+  describe('encryptionKey', () => {
+    const userPoolArns = {
+      'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':cognito-idp:us-east-1:123456789012:userpool/*']],
+    };
+    const sourceConditions = {
+      ArnLike: { 'aws:SourceArn': userPoolArns },
+      StringEquals: { 'aws:SourceAccount': '123456789012' },
+    };
+    const rootStatement = { Effect: 'Allow', Action: 'kms:*', Principal: { AWS: 'arn:aws:iam::123456789012:root' }, Resource: '*' };
+
+    test('KeyConfiguration is absent by default', () => {
+      // GIVEN
+      const stack = new Stack();
+
+      // WHEN
+      new UserPool(stack, 'Pool');
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::Cognito::UserPool', {
+        KeyConfiguration: Match.absent(),
+      });
+    });
+
+    test('configures a customer managed key and grants Amazon Cognito access in the key policy', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const key = new kms.Key(stack, 'Key');
+
+      // WHEN
+      new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::Cognito::UserPool', {
+        KeyConfiguration: {
+          KeyType: 'CUSTOMER_MANAGED_KEY',
+          KmsKeyArn: { 'Fn::GetAtt': ['Key961B73FD', 'Arn'] },
+        },
+      });
+      const statements = (service: string) => [
+        {
+          Action: [
+            'kms:Encrypt',
+            'kms:Decrypt',
+            'kms:ReEncrypt*',
+            'kms:GenerateDataKeyWithoutPlaintext',
+          ],
+          Condition: {
+            ...sourceConditions,
+            StringLike: { 'kms:EncryptionContext:aws:cognito-idp:userpool-arn': userPoolArns },
+          },
+          Effect: 'Allow',
+          Principal: { Service: service },
+          Resource: '*',
+        },
+        {
+          Action: 'kms:DescribeKey',
+          Condition: sourceConditions,
+          Effect: 'Allow',
+          Principal: { Service: service },
+          Resource: '*',
+        },
+      ];
+      template.hasResourceProperties('AWS::KMS::Key', {
+        KeyPolicy: {
+          Statement: Match.arrayWith([
+            ...statements('cognito-idp.amazonaws.com'),
+            ...statements('identitystore.amazonaws.com'),
+          ]),
+        },
+      });
+      Annotations.fromStack(stack).hasNoWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
+    });
+
+    test('does not add duplicate key policy statements when the key is shared by multiple user pools', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const key = new kms.Key(stack, 'Key');
+
+      // WHEN
+      new UserPool(stack, 'Pool1', { encryptionKey: key });
+      new UserPool(stack, 'Pool2', { encryptionKey: key });
+
+      // THEN
+      const keys = Template.fromStack(stack).findResources('AWS::KMS::Key');
+      const statements: any[] = Object.values(keys)[0].Properties.KeyPolicy.Statement;
+      expect(statements.filter(st => st.Principal?.Service === 'cognito-idp.amazonaws.com')).toHaveLength(2);
+      expect(statements.filter(st => st.Principal?.Service === 'identitystore.amazonaws.com')).toHaveLength(2);
+    });
+
+    test('grant also grants permissions to use the key through Amazon Cognito', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const key = new kms.Key(stack, 'Key');
+      const role = new Role(stack, 'Role', {
+        assumedBy: new ServicePrincipal('lambda.amazonaws.com'),
+      });
+      const userPool = new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // WHEN
+      userPool.grant(role, 'cognito-idp:AdminCreateUser');
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+        PolicyDocument: {
+          Statement: [
+            {
+              Action: 'cognito-idp:AdminCreateUser',
+              Effect: 'Allow',
+              Resource: { 'Fn::GetAtt': ['PoolD3F588B8', 'Arn'] },
+            },
+            {
+              Action: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
+              Condition: {
+                StringEquals: {
+                  'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com',
+                  'kms:EncryptionContext:aws:cognito-idp:userpool-arn': { 'Fn::GetAtt': ['PoolD3F588B8', 'Arn'] },
+                },
+              },
+              Effect: 'Allow',
+              Resource: { 'Fn::GetAtt': ['Key961B73FD', 'Arn'] },
+            },
+            {
+              Action: 'kms:DescribeKey',
+              Condition: {
+                StringEquals: { 'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com' },
+              },
+              Effect: 'Allow',
+              Resource: { 'Fn::GetAtt': ['Key961B73FD', 'Arn'] },
+            },
+          ],
+        },
+        Roles: [{ Ref: 'Role1ABCC5F0' }],
+      });
+    });
+
+    test('grant also grants permissions to use an imported key through Amazon Cognito', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const keyArn = 'arn:aws:kms:us-east-1:123456789012:key/12345678-1234-1234-1234-123456789012';
+      const key = kms.Key.fromKeyArn(stack, 'Key', keyArn);
+      const role = Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/admin');
+      const userPool = new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // WHEN
+      userPool.grant(role, 'cognito-idp:AdminGetUser');
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+        PolicyDocument: {
+          Statement: Match.arrayWith([{
+            Action: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
+            Condition: {
+              StringEquals: {
+                'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com',
+                'kms:EncryptionContext:aws:cognito-idp:userpool-arn': { 'Fn::GetAtt': ['PoolD3F588B8', 'Arn'] },
+              },
+            },
+            Effect: 'Allow',
+            Resource: keyArn,
+          }, {
+            Action: 'kms:DescribeKey',
+            Condition: {
+              StringEquals: { 'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com' },
+            },
+            Effect: 'Allow',
+            Resource: keyArn,
+          }]),
+        },
+        Roles: ['admin'],
+      });
+    });
+
+    test('grantOnKey through EncryptedResources grants permissions to use the key through Amazon Cognito', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const key = new kms.Key(stack, 'Key');
+      const role = Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/admin');
+      const userPool = new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // WHEN
+      const result = EncryptedResources.of(userPool)?.grantOnKey(role, 'kms:Decrypt');
+
+      // THEN
+      expect(result?.grant).toBeDefined();
+      Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+        PolicyDocument: {
+          Statement: [{
+            Action: 'kms:Decrypt',
+            Condition: {
+              StringEquals: {
+                'kms:ViaService': 'cognito-idp.us-east-1.amazonaws.com',
+                'kms:EncryptionContext:aws:cognito-idp:userpool-arn': { 'Fn::GetAtt': ['PoolD3F588B8', 'Arn'] },
+              },
+            },
+            Effect: 'Allow',
+            Resource: { 'Fn::GetAtt': ['Key961B73FD', 'Arn'] },
+          }],
+        },
+        Roles: ['admin'],
+      });
+    });
+
+    test('grantOnKey does not grant anything without an encryptionKey', () => {
+      // GIVEN
+      const stack = new Stack();
+      const role = Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/admin');
+      const userPool = new UserPool(stack, 'Pool');
+
+      // WHEN
+      const result = userPool.grantOnKey(role, 'kms:Decrypt');
+
+      // THEN
+      expect(result.grant).toBeUndefined();
+      Template.fromStack(stack).resourceCountIs('AWS::IAM::Policy', 0);
+    });
+
+    test('adds the Amazon Cognito statements to the key policy of a key from Key.fromCfnKey', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const cfnKey = new kms.CfnKey(stack, 'Key', {
+        keyPolicy: { Version: '2012-10-17', Statement: [rootStatement] },
+      });
+
+      // WHEN
+      new UserPool(stack, 'Pool', { encryptionKey: kms.Key.fromCfnKey(cfnKey) });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::Cognito::UserPool', {
+        KeyConfiguration: {
+          KeyType: 'CUSTOMER_MANAGED_KEY',
+          KmsKeyArn: { 'Fn::GetAtt': ['Key', 'Arn'] },
+        },
+      });
+      template.hasResourceProperties('AWS::KMS::Key', {
+        KeyPolicy: {
+          Statement: Match.arrayWith([
+            Match.objectLike(rootStatement),
+            ...['cognito-idp.amazonaws.com', 'identitystore.amazonaws.com'].map(service =>
+              Match.objectLike({ Action: 'kms:DescribeKey', Condition: sourceConditions, Principal: { Service: service } }),
+            ),
+          ]),
+        },
+      });
+      Annotations.fromStack(stack).hasNoWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
+    });
+
+    test('does not add a key policy to a CfnKey without one', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const key = new kms.CfnKey(stack, 'Key');
+
+      // WHEN
+      new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::Cognito::UserPool', {
+        KeyConfiguration: {
+          KeyType: 'CUSTOMER_MANAGED_KEY',
+          KmsKeyArn: { 'Fn::GetAtt': ['Key', 'Arn'] },
+        },
+      });
+      template.hasResourceProperties('AWS::KMS::Key', {
+        KeyPolicy: Match.absent(),
+      });
+      Annotations.fromStack(stack).hasWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
+    });
+
+    test('does not change a CfnKey key policy that is a token', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const policy = {
+        Version: '2012-10-17',
+        Statement: [{ Effect: 'Allow', Action: 'kms:*', Principal: { AWS: 'arn:aws:iam::123456789012:root' }, Resource: '*' }],
+      };
+      const key = new kms.CfnKey(stack, 'Key', { keyPolicy: Lazy.any({ produce: () => policy }) });
+
+      // WHEN
+      new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::Cognito::UserPool', {
+        KeyConfiguration: {
+          KeyType: 'CUSTOMER_MANAGED_KEY',
+          KmsKeyArn: { 'Fn::GetAtt': ['Key', 'Arn'] },
+        },
+      });
+      template.hasResourceProperties('AWS::KMS::Key', {
+        KeyPolicy: Match.objectEquals(policy),
+      });
+      Annotations.fromStack(stack).hasWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
+    });
+
+    test('configures an imported key', () => {
+      // GIVEN
+      const stack = new Stack();
+      const keyArn = 'arn:aws:kms:us-east-1:123456789012:key/12345678-1234-1234-1234-123456789012';
+      const key = kms.Key.fromKeyArn(stack, 'Key', keyArn);
+
+      // WHEN
+      new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::Cognito::UserPool', {
+        KeyConfiguration: {
+          KeyType: 'CUSTOMER_MANAGED_KEY',
+          KmsKeyArn: keyArn,
+        },
+      });
+      Annotations.fromStack(stack).hasWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
+    });
+
+    test('adds the Amazon Cognito statements to the key policy of a CfnKey', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const key = new kms.CfnKey(stack, 'Key', {
+        keyPolicy: { Version: '2012-10-17', Statement: [rootStatement] },
+      });
+
+      // WHEN
+      new UserPool(stack, 'Pool', { encryptionKey: key });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::Cognito::UserPool', {
+        KeyConfiguration: {
+          KeyType: 'CUSTOMER_MANAGED_KEY',
+          KmsKeyArn: { 'Fn::GetAtt': ['Key', 'Arn'] },
+        },
+      });
+      template.hasResourceProperties('AWS::KMS::Key', {
+        KeyPolicy: {
+          Statement: Match.arrayWith([
+            Match.objectLike(rootStatement),
+            ...['cognito-idp.amazonaws.com', 'identitystore.amazonaws.com'].flatMap(service => [
+              Match.objectLike({
+                Action: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
+                Condition: {
+                  ...sourceConditions,
+                  StringLike: { 'kms:EncryptionContext:aws:cognito-idp:userpool-arn': userPoolArns },
+                },
+                Principal: { Service: service },
+              }),
+              Match.objectLike({
+                Action: 'kms:DescribeKey',
+                Condition: sourceConditions,
+                Principal: { Service: service },
+              }),
+            ]),
+          ]),
+        },
+      });
+      Annotations.fromStack(stack).hasNoWarning('/Default/Pool', Match.stringLikeRegexp('encryptionKeyPolicyNotEditable'));
+    });
+
+    test('fails when encryptionKey is in a different Region', () => {
+      // GIVEN
+      const stack = new Stack(undefined, undefined, { env: { account: '123456789012', region: 'us-east-1' } });
+      const key = kms.Key.fromKeyArn(stack, 'Key', 'arn:aws:kms:eu-west-1:123456789012:key/12345678-1234-1234-1234-123456789012');
+
+      // THEN
+      expect(() => new UserPool(stack, 'Pool', { encryptionKey: key }))
+        .toThrow(/encryptionKey must be in the same Region as the user pool \("us-east-1"\), got "eu-west-1"/);
+    });
+
+    test.each([
+      ['an alias', (stack: Stack) => new kms.Key(stack, 'Key').addAlias('alias/pool')],
+      ['an imported alias', (stack: Stack) => kms.Alias.fromAliasName(stack, 'Alias', 'alias/pool')],
+      ['an imported key with an alias ARN', (stack: Stack) => kms.Key.fromKeyArn(stack, 'Key', 'arn:aws:kms:us-east-1:123456789012:alias/pool')],
+    ])('fails when encryptionKey is %s', (_, makeKey) => {
+      // GIVEN
+      const stack = new Stack();
+
+      // THEN
+      expect(() => new UserPool(stack, 'Pool', { encryptionKey: makeKey(stack) }))
+        .toThrow(/encryptionKey must be a KMS key, not an alias/);
+    });
   });
 
   describe('AccountRecoverySetting should be configured correctly', () => {

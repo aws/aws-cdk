@@ -1,0 +1,371 @@
+{
+ "Resources": {
+  "AwsApiCallCognitoIdentityServiceProviderdescribeUserPool4b9660fb2152d6b2b97535cd8a2de55c": {
+   "Type": "Custom::DeployAssert@SdkCallCognitoIdentityServiceProviderde",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "CognitoIdentityServiceProvider",
+    "api": "describeUserPool",
+    "expected": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"$StringLike\":\"",
+       {
+        "Fn::ImportValue": "integ-user-pool-encryption-key:ExportsOutputRefKey961B73FD1C116C2C"
+       },
+       "\"}"
+      ]
+     ]
+    },
+    "actualPath": "UserPool.KeyConfiguration.KmsKeyArn",
+    "parameters": {
+     "UserPoolId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "integ-user-pool-encryption-key:ExportsOutputRefPoolD3F588B86FF122B2"
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "UserPool.KeyConfiguration.KmsKeyArn"
+    ],
+    "salt": "1796284318078"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyName": "Inline",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Action": [
+          "cognito-idp:DescribeUserPool"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "cognito-idp:AdminCreateUser"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "cognito-idp:AdminGetUser"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Runtime": "nodejs24.x",
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "ad864c15253385ec333a203ccff9cc70a0a5de25cc6bd031fd35c12c0387a476.zip"
+    },
+    "Timeout": 120,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
+    }
+   }
+  },
+  "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRolePolicyuserpoolencryptionkeytestDefaultTestDeployAssert06DB3A74ACreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRole527BBCC79CDC9E71": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "cognito-idp:AdminCreateUser",
+        "cognito-idp:AdminGetUser"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "integ-user-pool-encryption-key:ExportsOutputFnGetAttPoolD3F588B8Arn63D70905"
+       }
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:Encrypt",
+        "kms:GenerateDataKeyWithoutPlaintext",
+        "kms:ReEncrypt*"
+       ],
+       "Condition": {
+        "StringEquals": {
+         "kms:ViaService": {
+          "Fn::Join": [
+           "",
+           [
+            "cognito-idp.",
+            {
+             "Ref": "AWS::Region"
+            },
+            ".amazonaws.com"
+           ]
+          ]
+         },
+         "kms:EncryptionContext:aws:cognito-idp:userpool-arn": {
+          "Fn::ImportValue": "integ-user-pool-encryption-key:ExportsOutputFnGetAttPoolD3F588B8Arn63D70905"
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "integ-user-pool-encryption-key:ExportsOutputFnGetAttKey961B73FDArn5A860C43"
+       }
+      },
+      {
+       "Action": "kms:DescribeKey",
+       "Condition": {
+        "StringEquals": {
+         "kms:ViaService": {
+          "Fn::Join": [
+           "",
+           [
+            "cognito-idp.",
+            {
+             "Ref": "AWS::Region"
+            },
+            ".amazonaws.com"
+           ]
+          ]
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::ImportValue": "integ-user-pool-encryption-key:ExportsOutputFnGetAttKey961B73FDArn5A860C43"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "PolicyuserpoolencryptionkeytestDefaultTestDeployAssert06DB3A74ACreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRole527BBCC7",
+    "Roles": [
+     {
+      "Fn::Select": [
+       1,
+       {
+        "Fn::Split": [
+         "/",
+         {
+          "Fn::Select": [
+           5,
+           {
+            "Fn::Split": [
+             ":",
+             {
+              "Fn::GetAtt": [
+               "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+               "Arn"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8": {
+   "Type": "Custom::DeployAssert@SdkCallCognitoIdentityServiceProviderad",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "CognitoIdentityServiceProvider",
+    "api": "adminCreateUser",
+    "expected": "{\"$ObjectLike\":{\"User\":{\"Username\":\"integ-test-user\"}}}",
+    "parameters": {
+     "UserPoolId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "integ-user-pool-encryption-key:ExportsOutputRefPoolD3F588B86FF122B2"
+        },
+        "\""
+       ]
+      ]
+     },
+     "Username": "\"integ-test-user\"",
+     "MessageAction": "\"SUPPRESS\""
+    },
+    "flattenResponse": "false",
+    "salt": "1796284318079"
+   },
+   "DependsOn": [
+    "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRolePolicyuserpoolencryptionkeytestDefaultTestDeployAssert06DB3A74ACreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRole527BBCC79CDC9E71"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallCognitoIdentityServiceProvideradminGetUserf39e95b7452045f69c45e22706d4156a": {
+   "Type": "Custom::DeployAssert@SdkCallCognitoIdentityServiceProviderad",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "CognitoIdentityServiceProvider",
+    "api": "adminGetUser",
+    "expected": "{\"$ObjectLike\":{\"Username\":\"integ-test-user\"}}",
+    "parameters": {
+     "UserPoolId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "integ-user-pool-encryption-key:ExportsOutputRefPoolD3F588B86FF122B2"
+        },
+        "\""
+       ]
+      ]
+     },
+     "Username": "\"integ-test-user\""
+    },
+    "flattenResponse": "false",
+    "salt": "1796284318079"
+   },
+   "DependsOn": [
+    "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8",
+    "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRolePolicyuserpoolencryptionkeytestDefaultTestDeployAssert06DB3A74ACreateUser73915dfc557b3fade0fe53c3ef840fc8SdkProviderRole527BBCC79CDC9E71"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  }
+ },
+ "Outputs": {
+  "AssertionResultsAwsApiCallCognitoIdentityServiceProviderdescribeUserPool4b9660fb2152d6b2b97535cd8a2de55c": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallCognitoIdentityServiceProviderdescribeUserPool4b9660fb2152d6b2b97535cd8a2de55c",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallCognitoIdentityServiceProvideradminCreateUser73915dfc557b3fade0fe53c3ef840fc8",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallCognitoIdentityServiceProvideradminGetUserf39e95b7452045f69c45e22706d4156a": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallCognitoIdentityServiceProvideradminGetUserf39e95b7452045f69c45e22706d4156a",
+     "assertion"
+    ]
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
