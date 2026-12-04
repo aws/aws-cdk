@@ -107,6 +107,7 @@ export abstract class GatewayCredentialProvider {
       providerArn: binding.providerArn,
       secretArn: binding.secretArn,
       credentialLocation: options.credentialLocation,
+      secret: binding.secret,
     });
   }
 

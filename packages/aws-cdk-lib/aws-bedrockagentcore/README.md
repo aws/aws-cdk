@@ -1914,6 +1914,39 @@ Do not pass both. The construct validates this at synthesis time when values are
 
 **Wiring to gateway targets** — After you create a provider in CDK, pass the construct to **`GatewayCredentialProvider.fromOauthIdentity()`** or **`fromApiKeyIdentity()`** (optional API key header/query settings go in the second argument for API keys). Alternatively, call **`bindForGatewayOAuthTarget`** / **`bindForGatewayApiKeyTarget`** on the provider and pass that object to **`fromOauthIdentityArn`** / **`fromApiKeyIdentityArn`**. You can still pass raw ARNs from the console or API when the provider already exists.
 
+**API key from a secret you manage** — By default the service copies the value of `apiKey` into a secret it manages, and a plain value also ends up in the template. If the key already lives in Secrets Manager, pass that secret as **`apiKeySecret`** instead, with the JSON key that holds the value. The provider then reads the key from your secret (`ApiKeySecretSource: EXTERNAL`): there is no copy, the key never appears in the template or deployment history, and you keep managing the secret, including its rotation. `apiKeySecret` cannot be combined with `apiKey`.
+
+AgentCore Identity reads your secret with its own permissions: allow its service principal `secretsmanager:GetSecretValue` in the secret's resource policy, and `kms:Decrypt` on the key if the secret uses a customer managed key. For this reason, the `grant*` methods and gateway targets created from the provider, with **`fromApiKeyIdentity()`** or with **`fromApiKeyIdentityArn()`** and **`bindForGatewayApiKeyTarget()`**, grant no access to your secret. See [Reference your own AWS Secrets Manager secrets in Amazon Bedrock AgentCore Identity](https://aws.amazon.com/blogs/machine-learning/reference-your-own-aws-secrets-manager-secrets-in-amazon-bedrock-agentcore-identity/).
+
+```typescript fixture=default
+const gateway = new agentcore.Gateway(this, "MyGateway", {
+  gatewayName: "my-gateway",
+});
+
+// Secret value: {"token": "<api key>"}
+const secret = secretsmanager.Secret.fromSecretCompleteArn(this, "PartnerApiKey",
+  "arn:aws:secretsmanager:us-east-1:123456789012:secret:partner-api-key-AbCdEf");
+
+const apiKeyProvider = new agentcore.ApiKeyCredentialProvider(this, "PartnerApiKeyProvider", {
+  apiKeyCredentialProviderName: "partner-api-key",
+  apiKeySecret: { secret, jsonKey: "token" },
+});
+
+const bucket = s3.Bucket.fromBucketName(this, "SchemaBucket", "my-schema-bucket");
+
+gateway.addOpenApiTarget("PartnerApi", {
+  gatewayTargetName: "partner-api",
+  apiSchema: agentcore.ApiSchema.fromS3File(bucket, "schemas/partner.yaml"),
+  credentialProviderConfigurations: [
+    agentcore.GatewayCredentialProvider.fromApiKeyIdentity(apiKeyProvider, {
+      credentialLocation: agentcore.ApiKeyCredentialLocation.header({
+        credentialParameterName: "X-API-Key",
+      }),
+    }),
+  ],
+});
+```
+
 **Example: GitHub OAuth2 and an MCP target**
 
 ```typescript fixture=default

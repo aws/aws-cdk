@@ -1,5 +1,6 @@
-import { Match, Template } from '../../../../assertions';
+import { Annotations, Match, Template } from '../../../../assertions';
 import * as iam from '../../../../aws-iam';
+import * as secretsmanager from '../../../../aws-secretsmanager';
 import * as cdk from '../../../../core';
 import type { OAuth2AuthorizationServerMetadata } from '../../../lib';
 import {
@@ -28,6 +29,121 @@ describe('ApiKeyCredentialProvider', () => {
       Name: 'my_api_key_provider',
       ApiKey: 'super-secret',
       Tags: Match.arrayWith([{ Key: 'team', Value: 'agents' }]),
+      ApiKeySecretSource: Match.absent(),
+      ApiKeySecretConfig: Match.absent(),
+    });
+  });
+
+  describe('with a secret you manage (apiKeySecret)', () => {
+    let stack: cdk.Stack;
+    let secret: secretsmanager.Secret;
+
+    beforeEach(() => {
+      const app = new cdk.App();
+      stack = new cdk.Stack(app, 'Stack', {
+        env: { account: '123456789012', region: 'us-east-1' },
+      });
+      secret = new secretsmanager.Secret(stack, 'Secret');
+    });
+
+    test('references the secret instead of putting the key in the template', () => {
+      new ApiKeyCredentialProvider(stack, 'Provider', {
+        apiKeyCredentialProviderName: 'external_key',
+        apiKeySecret: { secret, jsonKey: 'token' },
+      });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::BedrockAgentCore::ApiKeyCredentialProvider', {
+        Name: 'external_key',
+        ApiKey: Match.absent(),
+        ApiKeySecretSource: 'EXTERNAL',
+        ApiKeySecretConfig: {
+          SecretId: { Ref: Match.stringLikeRegexp('^Secret') },
+          JsonKey: 'token',
+        },
+      });
+    });
+
+    test('accepts an imported secret', () => {
+      const imported = secretsmanager.Secret.fromSecretCompleteArn(stack, 'Imported',
+        'arn:aws:secretsmanager:us-east-1:123456789012:secret:partner-api-key-AbCdEf');
+      new ApiKeyCredentialProvider(stack, 'Provider', {
+        apiKeySecret: { secret: imported, jsonKey: 'token' },
+      });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::BedrockAgentCore::ApiKeyCredentialProvider', {
+        ApiKeySecretConfig: {
+          SecretId: 'arn:aws:secretsmanager:us-east-1:123456789012:secret:partner-api-key-AbCdEf',
+          JsonKey: 'token',
+        },
+      });
+    });
+
+    test('fails when apiKey is also set', () => {
+      expect(() => new ApiKeyCredentialProvider(stack, 'Provider', {
+        apiKey: cdk.SecretValue.unsafePlainText('k'),
+        apiKeySecret: { secret, jsonKey: 'token' },
+      })).toThrow(/either apiKey or apiKeySecret, not both/);
+    });
+
+    test.each([
+      ['1 character', 'k'],
+      ['128 characters', 'k'.repeat(128)],
+    ])('accepts a jsonKey of %s', (_label, jsonKey) => {
+      new ApiKeyCredentialProvider(stack, 'Provider', {
+        apiKeySecret: { secret, jsonKey },
+      });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::BedrockAgentCore::ApiKeyCredentialProvider', {
+        ApiKeySecretConfig: Match.objectLike({ JsonKey: jsonKey }),
+      });
+    });
+
+    test('skips jsonKey validation for tokens', () => {
+      const jsonKey = new cdk.CfnParameter(stack, 'JsonKey').valueAsString;
+
+      expect(() => new ApiKeyCredentialProvider(stack, 'Provider', {
+        apiKeySecret: { secret, jsonKey },
+      })).not.toThrow();
+    });
+
+    test.each([
+      ['empty', '', /The field API key secret JSON key is 0 characters long but must be at least 1 characters/],
+      ['longer than 128 characters', 'k'.repeat(129), /The field API key secret JSON key is 129 characters long but must be less than or equal to 128 characters/],
+    ])('fails when jsonKey is %s', (_label, jsonKey, message) => {
+      expect(() => new ApiKeyCredentialProvider(stack, 'Provider', {
+        apiKeySecret: { secret, jsonKey },
+      })).toThrow(message);
+    });
+
+    // AgentCore Identity reads a secret you manage with its own permissions, so the
+    // grant methods keep their bedrock-agentcore actions and add no Secrets Manager access.
+    test.each([
+      ['grantUse', 'bedrock-agentcore:GetResourceApiKey'],
+      ['grantFullAccess', 'bedrock-agentcore:GetResourceApiKey'],
+      ['grantAdmin', 'bedrock-agentcore:UpdateApiKeyCredentialProvider'],
+    ] as const)('%s grants no access to the secret', (method, expectedAction) => {
+      const provider = new ApiKeyCredentialProvider(stack, 'Provider', {
+        apiKeySecret: { secret, jsonKey: 'token' },
+      });
+      const role = new iam.Role(stack, 'Role', {
+        assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+      });
+      provider[method](role);
+
+      const policies = JSON.stringify(Template.fromStack(stack).findResources('AWS::IAM::Policy'));
+      expect(policies).toContain(expectedAction);
+      expect(policies).not.toContain('secretsmanager:');
+      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('wildcard prefix'));
+    });
+
+    test('bindForGatewayApiKeyTarget returns the secret and its ARN', () => {
+      const provider = new ApiKeyCredentialProvider(stack, 'Provider', {
+        apiKeySecret: { secret, jsonKey: 'token' },
+      });
+
+      const binding = provider.bindForGatewayApiKeyTarget();
+      expect(binding.secret).toBe(secret);
+      expect(binding.secretArn).toBe(secret.secretArn);
     });
   });
 

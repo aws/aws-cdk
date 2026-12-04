@@ -8,6 +8,7 @@ import * as cloudwatch from '../../../../aws-cloudwatch';
 import * as iam from '../../../../aws-iam';
 import * as kms from '../../../../aws-kms';
 import * as lambda from '../../../../aws-lambda';
+import * as secretsmanager from '../../../../aws-secretsmanager';
 import * as cdk from '../../../../core';
 import {
   ApiKeyCredentialProvider,
@@ -334,6 +335,53 @@ describe('Gateway Coverage Tests', () => {
         ]),
       },
     });
+  });
+
+  test('API key outbound auth with a secret you manage grants no Secrets Manager access', () => {
+    const gateway = new Gateway(stack, 'Gateway', { gatewayName: 'my-gateway' });
+    const secret = new secretsmanager.Secret(stack, 'ApiKeySecret');
+    const apiKey = new ApiKeyCredentialProvider(stack, 'Key', {
+      apiKeyCredentialProviderName: 'key-prov',
+      apiKeySecret: { secret, jsonKey: 'token' },
+    });
+
+    gateway.addOpenApiTarget('T', {
+      gatewayTargetName: 'target',
+      apiSchema: minimalOpenApiSchema,
+      validateOpenApiSchema: false,
+      credentialProviderConfigurations: [GatewayCredentialProvider.fromApiKeyIdentity(apiKey)],
+    });
+
+    // AgentCore Identity reads a secret you manage with its own permissions: the gateway
+    // role keeps the identity statements and gets no Secrets Manager access, not even the
+    // service-managed prefix fallback used when the secret ARN is a token.
+    const policies = JSON.stringify(Template.fromStack(stack).findResources('AWS::IAM::Policy'));
+    expect(policies).toContain('bedrock-agentcore:GetResourceApiKey');
+    expect(policies).not.toContain('secretsmanager:');
+    Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('wildcard prefix'));
+  });
+
+  test('API key outbound auth from a binding with a secret you manage grants no Secrets Manager access', () => {
+    const gateway = new Gateway(stack, 'Gateway', { gatewayName: 'my-gateway' });
+    const secret = new secretsmanager.Secret(stack, 'ApiKeySecret');
+    const apiKey = new ApiKeyCredentialProvider(stack, 'Key', {
+      apiKeyCredentialProviderName: 'key-prov',
+      apiKeySecret: { secret, jsonKey: 'token' },
+    });
+
+    gateway.addOpenApiTarget('T', {
+      gatewayTargetName: 'target',
+      apiSchema: minimalOpenApiSchema,
+      validateOpenApiSchema: false,
+      credentialProviderConfigurations: [
+        GatewayCredentialProvider.fromApiKeyIdentityArn(apiKey.bindForGatewayApiKeyTarget()),
+      ],
+    });
+
+    const policies = JSON.stringify(Template.fromStack(stack).findResources('AWS::IAM::Policy'));
+    expect(policies).toContain('bedrock-agentcore:GetResourceApiKey');
+    expect(policies).not.toContain('secretsmanager:');
+    Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('wildcard prefix'));
   });
 
   test('OAuth outbound auth produces four separate IAM statements with correct resource scoping', () => {

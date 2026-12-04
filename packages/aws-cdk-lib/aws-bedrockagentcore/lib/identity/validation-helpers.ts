@@ -31,6 +31,12 @@ export const API_KEY_VALUE_MIN = 1;
 export const API_KEY_VALUE_MAX = 65536;
 
 /** @internal */
+export const API_KEY_SECRET_JSON_KEY_MIN = 1;
+
+/** @internal */
+export const API_KEY_SECRET_JSON_KEY_MAX = 128;
+
+/** @internal */
 export const CREDENTIAL_PROVIDER_TAG_MIN = 1;
 
 /** @internal */
@@ -137,6 +143,22 @@ export function validateApiKeyValue(apiKey: string | undefined, scope?: IConstru
     fieldName: 'API key',
     minLength: API_KEY_VALUE_MIN,
     maxLength: API_KEY_VALUE_MAX,
+  }, scope);
+}
+
+/**
+ * Validates the JSON key used to read the API key from an external Secrets Manager secret.
+ * @internal
+ */
+export function validateApiKeySecretJsonKey(jsonKey: string, scope?: IConstruct): string[] {
+  if (Token.isUnresolved(jsonKey)) {
+    return [];
+  }
+  return validateStringFieldLength({
+    value: jsonKey,
+    fieldName: 'API key secret JSON key',
+    minLength: API_KEY_SECRET_JSON_KEY_MIN,
+    maxLength: API_KEY_SECRET_JSON_KEY_MAX,
   }, scope);
 }
 
