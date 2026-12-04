@@ -416,7 +416,7 @@ describe('instance', () => {
     // WHEN
     const instance = new rds.DatabaseInstanceFromSnapshot(stack, 'Instance', {
       snapshotIdentifier: 'my-snapshot',
-      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
       instanceType: ec2.InstanceType.of(ec2.InstanceClass.BURSTABLE2, ec2.InstanceSize.LARGE),
       vpc,
       cloudwatchLogsExports: [],
@@ -464,7 +464,7 @@ describe('instance', () => {
     test('create an instance from snapshot', () => {
       new rds.DatabaseInstanceFromSnapshot(stack, 'Instance', {
         snapshotIdentifier: 'my-snapshot',
-        engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+        engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
         instanceType: ec2.InstanceType.of(ec2.InstanceClass.BURSTABLE2, ec2.InstanceSize.LARGE),
         vpc,
       });
@@ -602,7 +602,7 @@ describe('instance', () => {
     test('create an instance from clusterSnapshotIdentifier', () => {
       new rds.DatabaseInstanceFromSnapshot(stack, 'Instance', {
         clusterSnapshotIdentifier: 'my-snapshot',
-        engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+        engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
         instanceType: ec2.InstanceType.of(ec2.InstanceClass.BURSTABLE2, ec2.InstanceSize.LARGE),
         vpc,
       });
@@ -937,7 +937,7 @@ describe('instance', () => {
   test('addRotationSingleUser()', () => {
     // GIVEN
     const instance = new rds.DatabaseInstance(stack, 'Database', {
-      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
       vpc,
     });
 
@@ -964,7 +964,7 @@ describe('instance', () => {
   test('addRotationMultiUser()', () => {
     // GIVEN
     const instance = new rds.DatabaseInstance(stack, 'Database', {
-      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
       vpc,
     });
 
@@ -1016,7 +1016,7 @@ describe('instance', () => {
     // WHEN
     // DB in isolated subnet (no internet connectivity)
     const instance = new rds.DatabaseInstance(stack, 'Database', {
-      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
       vpc: vpcWithIsolated,
       vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_ISOLATED },
     });
@@ -1078,7 +1078,7 @@ describe('instance', () => {
     // WHEN
     // DB in isolated subnet (no internet connectivity)
     const instance = new rds.DatabaseInstance(stack, 'Database', {
-      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
       vpc: vpcWithIsolated,
       vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_ISOLATED },
     });
@@ -1134,7 +1134,7 @@ describe('instance', () => {
     // WHEN
     // DB in isolated subnet (no internet connectivity)
     const instance = new rds.DatabaseInstance(stack, 'Database', {
-      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
       vpc: vpcIsolatedOnly,
       vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_ISOLATED },
     });
@@ -1777,7 +1777,7 @@ describe('instance', () => {
 
   test('reuse an existing subnet group', () => {
     new rds.DatabaseInstance(stack, 'Database', {
-      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
       vpc,
       subnetGroup: rds.SubnetGroup.fromSubnetGroupName(stack, 'SubnetGroup', 'my-subnet-group'),
     });
@@ -1790,7 +1790,7 @@ describe('instance', () => {
 
   test('defaultChild returns the DB Instance', () => {
     const instance = new rds.DatabaseInstance(stack, 'Database', {
-      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
       vpc,
     });
 
@@ -1802,7 +1802,7 @@ describe('instance', () => {
     new rds.DatabaseInstance(stack, 'Instance', {
       vpc,
       engine: rds.DatabaseInstanceEngine.postgres({
-        version: rds.PostgresEngineVersion.VER_16_3,
+        version: rds.PostgresEngineVersion.VER_16_16,
       }),
     });
 
@@ -1938,7 +1938,7 @@ describe('instance', () => {
   test('fromGeneratedSecret', () => {
     // WHEN
     new rds.DatabaseInstance(stack, 'Database', {
-      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
       vpc,
       credentials: rds.Credentials.fromGeneratedSecret('postgres'),
     });
@@ -1964,7 +1964,7 @@ describe('instance', () => {
   test('fromGeneratedSecret with replica regions', () => {
     // WHEN
     new rds.DatabaseInstance(stack, 'Database', {
-      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
       vpc,
       credentials: rds.Credentials.fromGeneratedSecret('postgres', {
         replicaRegions: [{ region: 'eu-west-1' }],
@@ -1984,7 +1984,7 @@ describe('instance', () => {
   test('fromPassword', () => {
     // WHEN
     new rds.DatabaseInstance(stack, 'Database', {
-      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
       vpc,
       credentials: rds.Credentials.fromPassword('postgres', cdk.SecretValue.ssmSecure('/dbPassword', '1')),
     });
@@ -2276,7 +2276,7 @@ describe('instance', () => {
     const instanceType = ec2.InstanceType.of(ec2.InstanceClass.T3, ec2.InstanceSize.SMALL);
     const backupRetention = cdk.Duration.days(5);
     const source = new rds.DatabaseInstance(stack, 'Source', {
-      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
       backupRetention,
       instanceType,
       vpc,
@@ -2295,7 +2295,7 @@ describe('instance', () => {
   test('read replica with allocatedStorage', () => {
     // GIVEN
     const instanceType = ec2.InstanceType.of(ec2.InstanceClass.T3, ec2.InstanceSize.SMALL);
-    const engine = rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 });
+    const engine = rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 });
     const parameterGroup = new rds.ParameterGroup(stack, 'ParameterGroup', { engine });
     const source = new rds.DatabaseInstance(stack, 'Source', {
       engine,
@@ -2321,7 +2321,7 @@ describe('instance', () => {
   test('can set parameter group on read replica', () => {
     // GIVEN
     const instanceType = ec2.InstanceType.of(ec2.InstanceClass.T3, ec2.InstanceSize.SMALL);
-    const engine = rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 });
+    const engine = rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 });
     const parameterGroup = new rds.ParameterGroup(stack, 'ParameterGroup', { engine });
     const source = new rds.DatabaseInstance(stack, 'Source', {
       engine,
@@ -2385,7 +2385,7 @@ describe('instance', () => {
   test('engine is specified for read replica using domain', () => {
     // GIVEN
     const instanceType = ec2.InstanceType.of(ec2.InstanceClass.T3, ec2.InstanceSize.SMALL);
-    const engine = rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 });
+    const engine = rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 });
     const source = new rds.DatabaseInstance(stack, 'Source', {
       engine,
       instanceType,
@@ -2578,7 +2578,7 @@ describe('instance', () => {
   test.each([
     rds.DatabaseInstanceEngine.mysql({ version: rds.MysqlEngineVersion.VER_8_4_5 }),
     rds.DatabaseInstanceEngine.mysql({ version: rds.MysqlEngineVersion.VER_5_7 }),
-    rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+    rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
     rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_15 }),
   ])('DatabaseInstance can specify engine lifecycle support for engine %s', (engine) => {
     // WHEN
@@ -2597,7 +2597,7 @@ describe('instance', () => {
   test.each([
     rds.DatabaseInstanceEngine.mysql({ version: rds.MysqlEngineVersion.VER_8_4_5 }),
     rds.DatabaseInstanceEngine.mysql({ version: rds.MysqlEngineVersion.VER_5_7 }),
-    rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+    rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
     rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_15 }),
   ])('DatabaseInstanceFromSnapshot can specify engine lifecycle support for engine %s', (engine) => {
     // WHEN
@@ -2617,7 +2617,7 @@ describe('instance', () => {
   test.each([
     rds.DatabaseInstanceEngine.mysql({ version: rds.MysqlEngineVersion.VER_8_4_5 }),
     rds.DatabaseInstanceEngine.mysql({ version: rds.MysqlEngineVersion.VER_5_7 }),
-    rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 }),
+    rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_16 }),
     rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_15 }),
   ])('DatabaseInstanceReadReplica can specify engine lifecycle support for engine %s', (engine) => {
     // GIVEN
