@@ -980,7 +980,11 @@ describe('bucket', () => {
     });
     template.hasResourceProperties('AWS::S3::Bucket', {
       DefaultStorageClass: Match.absent(),
-      IntelligentTieringConfigurations: Match.anyValue(),
+      IntelligentTieringConfigurations: [{
+        Id: 'archive',
+        Status: 'Enabled',
+        Tierings: [{ AccessTier: 'ARCHIVE_ACCESS', Days: 90 }],
+      }],
     });
   });
 
