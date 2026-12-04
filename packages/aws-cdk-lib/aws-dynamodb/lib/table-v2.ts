@@ -4,7 +4,8 @@ import type { Billing } from './billing';
 import type { Capacity } from './capacity';
 import { CfnGlobalTable } from './dynamodb.generated';
 import type { TableEncryptionV2 } from './encryption';
-import { validateVectorIndexProps } from './private/vector-index';
+import type { VectorAttributeDimensions } from './private/vector-index';
+import { addVectorAttributeDimensions, validateVectorIndexProps } from './private/vector-index';
 import type {
   Attribute,
   ContributorInsightsSpecification,
@@ -784,6 +785,7 @@ export class TableV2 extends TableBaseV2 {
   private readonly globalSecondaryIndexes: IMapBox<string, CfnGlobalTable.GlobalSecondaryIndexProperty> = Box.fromMap();
   private readonly localSecondaryIndexes: IMapBox<string, CfnGlobalTable.LocalSecondaryIndexProperty> = Box.fromMap();
   private readonly vectorIndexes: IMapBox<string, CfnGlobalTable.VectorIndexProperty> = Box.fromMap();
+  private readonly vectorAttributeDimensions = new Map<string, VectorAttributeDimensions>();
   private readonly globalSecondaryIndexReadCapacitys = new Map<string, Capacity>();
   private readonly globalSecondaryIndexMaxReadUnits = new Map<string, number>();
   private readonly globalTableSettingsReplicationMode?: GlobalTableSettingsReplicationMode;
@@ -1015,6 +1017,7 @@ export class TableV2 extends TableBaseV2 {
   public addVectorIndex(props: VectorIndexProps) {
     this.validateIndexName(props.indexName);
     validateVectorIndexProps(this, props, this.billingMode);
+    addVectorAttributeDimensions(this, props, this.vectorAttributeDimensions);
     const vectorIndex = this.configureVectorIndex(props);
     this.vectorIndexes.put(props.indexName, vectorIndex);
   }

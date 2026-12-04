@@ -324,6 +324,130 @@ test('multiple vector indexes render on the same table', () => {
   });
 });
 
+test('throws when two vector indexes on the same vector attribute have different dimensions', () => {
+  const table = newTable();
+  table.addVectorIndex({
+    indexName: 'vi256',
+    vectorAttribute: 'embedding',
+    dimensions: 256,
+    distanceFunction: VectorDistanceFunction.COSINE,
+  });
+
+  expect(() => table.addVectorIndex({
+    indexName: 'vi1024',
+    vectorAttribute: 'embedding',
+    dimensions: 1024,
+    distanceFunction: VectorDistanceFunction.COSINE,
+  })).toThrow('vector index "vi1024" has dimensions 1024, but vector index "vi256" on the same vector attribute "embedding" has dimensions 256 (use the same dimensions, or store these vectors in a different vectorAttribute)');
+});
+
+test('throws when a vector index conflicts with two earlier vector indexes that agree, naming the first one', () => {
+  const table = newTable();
+  for (const indexName of ['vi256a', 'vi256b']) {
+    table.addVectorIndex({
+      indexName,
+      vectorAttribute: 'embedding',
+      dimensions: 256,
+      distanceFunction: VectorDistanceFunction.COSINE,
+    });
+  }
+
+  expect(() => table.addVectorIndex({
+    indexName: 'vi1024',
+    vectorAttribute: 'embedding',
+    dimensions: 1024,
+    distanceFunction: VectorDistanceFunction.COSINE,
+  })).toThrow('vector index "vi1024" has dimensions 1024, but vector index "vi256a" on the same vector attribute "embedding" has dimensions 256 (use the same dimensions, or store these vectors in a different vectorAttribute)');
+});
+
+// CreateTable accepts vector indexes with different distance functions on one vector attribute.
+test('accepts two vector indexes on the same vector attribute with the same dimensions', () => {
+  const table = newTable();
+  table.addVectorIndex({
+    indexName: 'viCosine',
+    vectorAttribute: 'embedding',
+    dimensions: 256,
+    distanceFunction: VectorDistanceFunction.COSINE,
+  });
+  table.addVectorIndex({
+    indexName: 'viEuclidean',
+    vectorAttribute: 'embedding',
+    dimensions: 256,
+    distanceFunction: VectorDistanceFunction.EUCLIDEAN,
+  });
+
+  Template.fromStack(stack).hasResourceProperties('AWS::DynamoDB::Table', {
+    VectorIndexes: [
+      Match.objectLike({ IndexName: 'viCosine', VectorAttribute: { AttributeName: 'embedding' }, Dimensions: 256 }),
+      Match.objectLike({ IndexName: 'viEuclidean', VectorAttribute: { AttributeName: 'embedding' }, Dimensions: 256 }),
+    ],
+  });
+});
+
+test('does not compare tokenized dimensions on the same vector attribute', () => {
+  const table = newTable();
+  table.addVectorIndex({
+    indexName: 'viToken',
+    vectorAttribute: 'embedding',
+    dimensions: Lazy.number({ produce: () => 256 }),
+    distanceFunction: VectorDistanceFunction.COSINE,
+  });
+  table.addVectorIndex({
+    indexName: 'vi256',
+    vectorAttribute: 'embedding',
+    dimensions: 256,
+    distanceFunction: VectorDistanceFunction.COSINE,
+  });
+
+  expect(() => table.addVectorIndex({
+    indexName: 'vi1024',
+    vectorAttribute: 'embedding',
+    dimensions: 1024,
+    distanceFunction: VectorDistanceFunction.COSINE,
+  })).toThrow('but vector index "vi256" on the same vector attribute "embedding" has dimensions 256');
+});
+
+test('does not compare tokenized dimensions added after literal dimensions on the same vector attribute', () => {
+  const table = newTable();
+  table.addVectorIndex({
+    indexName: 'vi256',
+    vectorAttribute: 'embedding',
+    dimensions: 256,
+    distanceFunction: VectorDistanceFunction.COSINE,
+  });
+  table.addVectorIndex({
+    indexName: 'viToken',
+    vectorAttribute: 'embedding',
+    dimensions: Lazy.number({ produce: () => 256 }),
+    distanceFunction: VectorDistanceFunction.COSINE,
+  });
+
+  Template.fromStack(stack).hasResourceProperties('AWS::DynamoDB::Table', {
+    VectorIndexes: [
+      Match.objectLike({ IndexName: 'vi256', Dimensions: 256 }),
+      Match.objectLike({ IndexName: 'viToken', Dimensions: 256 }),
+    ],
+  });
+});
+
+test('throws when two vector indexes with the same token vector attribute have different dimensions', () => {
+  const table = newTable();
+  const vectorAttribute = Lazy.string({ produce: () => 'embedding' });
+  table.addVectorIndex({
+    indexName: 'vi256',
+    vectorAttribute,
+    dimensions: 256,
+    distanceFunction: VectorDistanceFunction.COSINE,
+  });
+
+  expect(() => table.addVectorIndex({
+    indexName: 'vi1024',
+    vectorAttribute,
+    dimensions: 1024,
+    distanceFunction: VectorDistanceFunction.COSINE,
+  })).toThrow(/^vector index "vi1024" has dimensions 1024, but vector index "vi256" on the same vector attribute "\$\{Token\[TOKEN\.\d+\]\}" has dimensions 256 \(use the same dimensions, or store these vectors in a different vectorAttribute\)$/);
+});
+
 test('throws when a vector index name collides with another vector index name', () => {
   const table = newTable();
   table.addVectorIndex({

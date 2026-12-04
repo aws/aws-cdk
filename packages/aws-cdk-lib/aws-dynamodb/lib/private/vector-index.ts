@@ -56,3 +56,42 @@ export function validateVectorIndexProps(scope: IConstruct, props: VectorIndexPr
     throw new ValidationError(lit`VectorIndexTooManyInlineFilters`, `vector index ${indexName} can have at most 18 INLINE_FILTER search schema elements, got ${inlineFilterCount} (remove ${inlineFilterCount - 18} of them)`, scope);
   }
 }
+
+/**
+ * The dimensions and name of the first vector index on a vector attribute
+ * whose dimensions are not a token.
+ */
+export interface VectorAttributeDimensions {
+  readonly indexName: string;
+  readonly dimensions: number;
+}
+
+/**
+ * Record the dimensions of a vector index for its vector attribute. Throws when
+ * the table already has a vector index with other dimensions on the same
+ * attribute, because DynamoDB requires the same dimensions for all vector
+ * indexes on one vector attribute. A vector index whose dimensions are a token
+ * is not compared or recorded. A token vector attribute is compared by its
+ * token string, so two vector indexes that use the same token are compared.
+ *
+ * @param scope the construct that reports a validation error
+ * @param props the properties of the vector index
+ * @param dimensionsByAttribute the dimensions of the table's vector indexes, by vector attribute
+ */
+export function addVectorAttributeDimensions(
+  scope: IConstruct,
+  props: VectorIndexProps,
+  dimensionsByAttribute: Map<string, VectorAttributeDimensions>,
+): void {
+  if (Token.isUnresolved(props.dimensions)) {
+    return;
+  }
+  const existing = dimensionsByAttribute.get(props.vectorAttribute);
+  if (existing === undefined) {
+    dimensionsByAttribute.set(props.vectorAttribute, { indexName: props.indexName, dimensions: props.dimensions });
+    return;
+  }
+  if (existing.dimensions !== props.dimensions) {
+    throw new ValidationError(lit`VectorIndexDimensionsConflict`, `vector index ${JSON.stringify(props.indexName)} has dimensions ${props.dimensions}, but vector index ${JSON.stringify(existing.indexName)} on the same vector attribute ${JSON.stringify(props.vectorAttribute)} has dimensions ${existing.dimensions} (use the same dimensions, or store these vectors in a different vectorAttribute)`, scope);
+  }
+}

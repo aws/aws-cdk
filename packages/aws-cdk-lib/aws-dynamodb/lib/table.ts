@@ -2,7 +2,8 @@ import { Construct } from 'constructs';
 import { DynamoDBMetrics } from './dynamodb-canned-metrics.generated';
 import type { CfnTableProps, ITableRef, TableReference } from './dynamodb.generated';
 import { CfnTable } from './dynamodb.generated';
-import { validateVectorIndexProps } from './private/vector-index';
+import type { VectorAttributeDimensions } from './private/vector-index';
+import { addVectorAttributeDimensions, validateVectorIndexProps } from './private/vector-index';
 import { ReplicaProvider } from './replica-provider';
 import type { EnableScalingProps, IScalableTableAttribute } from './scalable-attribute-api';
 import { ScalableTableAttribute } from './scalable-table-attribute';
@@ -1269,6 +1270,7 @@ export class Table extends TableBase {
   private readonly _localSecondaryIndexes: IArrayBox<CfnTable.LocalSecondaryIndexProperty>;
   private readonly _vectorIndexes: IArrayBox<CfnTable.VectorIndexProperty>;
   private readonly _vectorIndexNames = new Set<string>();
+  private readonly vectorAttributeDimensions = new Map<string, VectorAttributeDimensions>();
   private _searchSchemaAttributeDefinitionsAcknowledged = false;
   private readonly _hasIndexBox: IReadableBox<boolean>;
 
@@ -1529,6 +1531,7 @@ export class Table extends TableBase {
   public addVectorIndex(props: VectorIndexProps) {
     this.validateIndexName(props.indexName);
     validateVectorIndexProps(this, props, this.billingMode);
+    addVectorAttributeDimensions(this, props, this.vectorAttributeDimensions);
 
     // Search schema attributes require attribute definitions on the table. The
     // vector attribute has an implicit type of List and is therefore not registered.
