@@ -918,6 +918,20 @@ describe('cluster resource provider', () => {
           });
         });
 
+        test('replacing one enabled log type with another is a logging update', async () => {
+          const handler = new ClusterResourceHandler(mocks.client, mocks.newRequest('Update', {
+            logging: { clusterLogging: [{ types: ['audit'], enabled: true }] },
+          }, {
+            logging: { clusterLogging: [{ types: ['api'], enabled: true }] },
+          }));
+          const resp = await handler.onEvent();
+          expect(resp).toEqual({ EksUpdateId: mocks.MOCK_UPDATE_STATUS_ID });
+          expect(mocks.actualRequest.updateClusterConfigRequest!).toEqual({
+            name: 'physical-resource-id',
+            logging: { clusterLogging: [{ types: ['audit'], enabled: true }, { types: ['api'], enabled: false }] },
+          });
+        });
+
         test('reordering enabled log types is not a logging update', async () => {
           const handler = new ClusterResourceHandler(mocks.client, mocks.newRequest('Update', {
             version: '2.0',
