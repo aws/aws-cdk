@@ -123,6 +123,7 @@ Flags come in three types:
 | [@aws-cdk/aws-apigateway:logGroupDestinationArnWithoutWildcard](#aws-cdkaws-apigatewayloggroupdestinationarnwithoutwildcard) | Render the API Gateway access log destination ARN without the trailing `:*` | 2.274.0 | fix |
 | [@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction](#aws-cdkaws-stepfunctions-tasksevaluateexpressiondedicatedfunction) | When enabled, each EvaluateExpression task gets its own Lambda function | 2.275.0 | fix |
 | [@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName](#aws-cdkaws-iamimporteduserandgroupstacksafedefaultpolicyname) | When enabled, the default policy of an imported user or group gets a name that includes the stack name | 2.278.0 | fix |
+| [@aws-cdk/aws-certificatemanager:defaultKeyAlgorithmEcPrime256v1](#aws-cdkaws-certificatemanagerdefaultkeyalgorithmecprime256v1) | Default the key algorithm of a Certificate to EC_prime256v1 (ECDSA P-256); enabling it in an existing app replaces every Certificate without keyAlgorithm (new ARN) | V2NEXT | new default |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | V2NEXT | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | V2NEXT | fix |
 
@@ -145,6 +146,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-appsync:useArnForSourceApiAssociationIdentifier": true,
     "@aws-cdk/aws-autoscaling:generateLaunchTemplateInsteadOfLaunchConfig": true,
     "@aws-cdk/aws-batch:defaultToAL2023": true,
+    "@aws-cdk/aws-certificatemanager:defaultKeyAlgorithmEcPrime256v1": true,
     "@aws-cdk/aws-cloudfront:defaultFunctionRuntimeV2_0": true,
     "@aws-cdk/aws-cloudfront:defaultViewerProtocolPolicyRedirectToHttps": true,
     "@aws-cdk/aws-cloudwatch-actions:changeLambdaPermissionLogicalIdForLambdaAction": true,
@@ -2692,6 +2694,62 @@ that stack is deployed too.
 | ----- | ----- | ----- |
 | (not in v1) |  |  |
 | 2.278.0 | `false` | `true` |
+
+
+### @aws-cdk/aws-certificatemanager:defaultKeyAlgorithmEcPrime256v1
+
+*Default the key algorithm of a Certificate to EC_prime256v1 (ECDSA P-256); enabling it in an existing app replaces every Certificate without keyAlgorithm (new ARN)*
+
+Flag type: New default behavior
+
+When enabled, a `Certificate` that does not specify `keyAlgorithm` requests an ECDSA P-256
+key (`KeyAlgorithm.EC_PRIME256V1`) instead of leaving the choice to ACM, which uses RSA 2048.
+
+The key algorithm is selected in this order:
+
+1. An explicit `keyAlgorithm`, which always wins.
+2. `EC_prime256v1`, if this flag is enabled.
+3. No `KeyAlgorithm` in the template otherwise, so ACM uses `RSA_2048`.
+
+An RSA 2048 key offers about 112 bits of security; ECDSA P-256 offers 128 bits with a much
+smaller key. RSA 3072 and RSA 4096 are not an alternative here, because
+ACM only requests new certificates with `RSA_2048`, `EC_prime256v1` or `EC_secp384r1`.
+
+ECDSA P-256 is widely supported by current browsers and TLS libraries, but some older or embedded
+clients only accept RSA certificates, and integrated services only accept the algorithms they
+support. Set `keyAlgorithm: KeyAlgorithm.RSA_2048` explicitly for those. See
+[Key algorithms](https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html#algorithms-term)
+in the ACM User Guide.
+
+Changing the key algorithm replaces the certificate, so its ARN changes. Enabling this flag in an
+existing application replaces every `Certificate` that does not set `keyAlgorithm`. Anything that
+uses the old ARN by value, such as an ARN copied into another stack or app, or pinned in
+configuration outside CloudFormation, must be updated after the replacement. If another stack uses
+the certificate's ARN through an automatic cross-stack reference (`Export`/`Fn::ImportValue`),
+CloudFormation rejects the replacement because an imported export can't change. Set
+`keyAlgorithm: KeyAlgorithm.RSA_2048` on that certificate, or remove the reference, before
+enabling the flag.
+
+The flag also applies to certificates that constructs create internally without `keyAlgorithm`:
+the `aws-ecs-patterns` application load-balanced services (when HTTPS is used with a domain name
+and zone), `aws-route53-patterns` `HttpsRedirect` (when it creates a `Certificate`), and the
+custom endpoint certificate of `aws-opensearchservice` and `aws-elasticsearch` domains. To keep
+RSA there, create the certificate yourself with `keyAlgorithm: KeyAlgorithm.RSA_2048` and pass
+it through the construct's `certificate` prop (`loadBalancers[].listeners[].certificate` for the
+`ApplicationMultipleTargetGroups*Service` constructs, `customEndpoint.certificate` for the domains;
+`HttpsRedirect` needs its certificate in us-east-1).
+
+`PrivateCertificate` is not affected: AWS Private CA only issues certificates whose key algorithm
+family matches the key of the CA, so a default cannot be chosen without knowing the CA.
+`DnsValidatedCertificate` is deprecated and ignores `keyAlgorithm`.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
+
+**Compatibility with old behavior:** Set `keyAlgorithm: KeyAlgorithm.RSA_2048` explicitly on the certificate to keep the old default. For a certificate that a construct creates internally (`aws-ecs-patterns` load-balanced services, `aws-route53-patterns` `HttpsRedirect`, OpenSearch and Elasticsearch custom endpoints), pass your own certificate created with `keyAlgorithm: KeyAlgorithm.RSA_2048` through the construct's `certificate` prop (`loadBalancers[].listeners[].certificate` for the `ApplicationMultipleTargetGroups*Service` constructs, `customEndpoint.certificate` for the domains; `HttpsRedirect` needs its certificate in us-east-1).
 
 
 ### @aws-cdk/aws-s3-deployment:modernResource

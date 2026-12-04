@@ -184,6 +184,34 @@ new acm.Certificate(this, 'Certificate', {
 });
 ```
 
+When `keyAlgorithm` is not set, the key algorithm of a `Certificate` is selected as follows:
+
+| Condition | Key algorithm |
+| --- | --- |
+| `@aws-cdk/aws-certificatemanager:defaultKeyAlgorithmEcPrime256v1` is enabled | `EC_prime256v1` |
+| The flag is not enabled | none in the template, so ACM uses `RSA_2048` |
+
+An explicit `keyAlgorithm` always takes precedence over the flag. Changing the key algorithm
+replaces the certificate, so enabling the flag in an existing application replaces every
+`Certificate` that does not set `keyAlgorithm` (new ARN); anything that uses the old ARN by value,
+such as an ARN copied into another stack or app, or pinned in configuration outside CloudFormation,
+must be updated after the replacement. If another stack uses the certificate's ARN through an
+automatic cross-stack reference (`Export`/`Fn::ImportValue`), CloudFormation rejects the replacement
+because an imported export can't change; set `keyAlgorithm: acm.KeyAlgorithm.RSA_2048` on that
+certificate, or remove the reference, before enabling the flag. Some older clients and some integrated services only accept
+RSA certificates; set `keyAlgorithm: acm.KeyAlgorithm.RSA_2048` for those (see
+[Key algorithms](https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html#algorithms-term)
+in the ACM User Guide).
+The flag also applies to certificates that other constructs create internally without `keyAlgorithm`:
+the `aws-ecs-patterns` application load-balanced services, `aws-route53-patterns` `HttpsRedirect`
+(when it creates a `Certificate`), and the custom endpoint certificate of OpenSearch and Elasticsearch
+domains. To keep RSA there, create the certificate yourself with `keyAlgorithm: acm.KeyAlgorithm.RSA_2048`
+and pass it through the construct's `certificate` prop (`loadBalancers[].listeners[].certificate` for the
+`ApplicationMultipleTargetGroups*Service` constructs, `customEndpoint.certificate` for the domains;
+`HttpsRedirect` needs its certificate in us-east-1).
+The flag does not apply to `PrivateCertificate`, because AWS Private CA only issues certificates
+whose key algorithm family matches the key of the CA.
+
 > Visit [Key algorithms](https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate.html#algorithms.title) for more details.
 
 ## Importing

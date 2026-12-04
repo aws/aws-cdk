@@ -5,10 +5,11 @@ import { apexDomain } from './util';
 import type * as cloudwatch from '../../aws-cloudwatch';
 import type * as route53 from '../../aws-route53';
 import type { IResource } from '../../core';
-import { Token, Tags, ValidationError, Validations } from '../../core';
+import { FeatureFlags, Token, Tags, ValidationError, Validations } from '../../core';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
+import { ACM_DEFAULT_KEY_ALGORITHM_EC_PRIME256V1 } from '../../cx-api';
 import type { ICertificateRef } from '../../interfaces/generated/aws-certificatemanager-interfaces.generated';
 
 /**
@@ -122,7 +123,9 @@ export interface CertificateProps {
    *
    * @see https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate.html#algorithms.title
    *
-   * @default KeyAlgorithm.RSA_2048
+   * @default - KeyAlgorithm.EC_PRIME256V1 if the '@aws-cdk/aws-certificatemanager:defaultKeyAlgorithmEcPrime256v1'
+   * feature flag is enabled; otherwise, KeyAlgorithm.RSA_2048. `DnsValidatedCertificate` ignores this property
+   * and always gets KeyAlgorithm.RSA_2048.
    */
   readonly keyAlgorithm?: KeyAlgorithm;
 }
@@ -357,12 +360,26 @@ export class Certificate extends CertificateBase implements ICertificate {
       validationMethod: validation.method,
       certificateExport,
       certificateTransparencyLoggingPreference,
-      keyAlgorithm: props.keyAlgorithm?.name,
+      keyAlgorithm: this.renderKeyAlgorithm(props.keyAlgorithm),
     });
 
     Tags.of(cert).add(NAME_TAG, props.certificateName || this.node.path.slice(0, 255));
 
     this.certificateArn = cert.ref;
+  }
+
+  /**
+   * The key algorithm to write to the template.
+   *
+   * Without the feature flag an unset `keyAlgorithm` is left out, so ACM applies its own default (RSA_2048).
+   */
+  private renderKeyAlgorithm(keyAlgorithm?: KeyAlgorithm): string | undefined {
+    if (keyAlgorithm) {
+      return keyAlgorithm.name;
+    }
+    return FeatureFlags.of(this).isEnabled(ACM_DEFAULT_KEY_ALGORITHM_EC_PRIME256V1)
+      ? KeyAlgorithm.EC_PRIME256V1.name
+      : undefined;
   }
 }
 
