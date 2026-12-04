@@ -169,13 +169,21 @@ export class SourceTargetPaths {
   }
 
   public readonly sharedParent: DeploymentUnit;
-  public readonly sourcePath: DeploymentUnitPath;
-  public readonly targetPath: DeploymentUnitPath;
+  private readonly _sourcePath: DeploymentUnitPath;
+  private readonly _targetPath: DeploymentUnitPath;
 
   private constructor(sharedParent: DeploymentUnit, sourcePath: DeploymentUnitPath, targetPath: DeploymentUnitPath) {
     this.sharedParent = sharedParent;
-    this.sourcePath = sourcePath;
-    this.targetPath = targetPath;
+    this._sourcePath = sourcePath;
+    this._targetPath = targetPath;
+  }
+
+  public get sourcePath(): readonly DeploymentUnit[] {
+    return this._sourcePath;
+  }
+
+  public get targetPath(): readonly DeploymentUnit[] {
+    return this._targetPath;
   }
 
   public get pair(): DependencyPair {
@@ -183,6 +191,10 @@ export class SourceTargetPaths {
       source: this.source,
       target: this.target,
     };
+  }
+
+  public get sourcePathEmpty() {
+    return this._sourcePath.length === 0;
   }
 
   public get sourceProxy() {
@@ -213,6 +225,41 @@ export class SourceTargetPaths {
   public get targetContainersUp() {
     this.validateTargetNotEmpty();
     return this.targetPath.slice(0, this.targetPath.length - 1).reverse();
+  }
+
+  /**
+   * If the last construct in the source path is a stack, we mean "stack scope"
+   *
+   * Add a fake construct to the chain, so that the actual value transport happens
+   * from the target to a hypothetical consuming construct in the stack.
+   */
+  public stackSourceMeansStackScope() {
+    const lastSource = [this.sharedParent, ...this._sourcePath].slice(-1)[0];
+    if (lastSource.type === 'stack' || lastSource.type === 'template-producer') {
+      this._sourcePath.push({
+        ...lastSource,
+        type: 'construct',
+        references: DEFAULT_REFERENCE_HANDLERS.construct,
+      });
+    }
+  }
+
+  /**
+   * If the last construct in the target path is a stack, we mean "stack scope"
+   *
+   * Add a fake construct to the chain, so that the actual value transport happens
+   * for an expression that happens to be correct in the target stack scope, to
+   * a consumer.
+   */
+  public stackTargetMeansStackScope() {
+    const lastTarget = [this.sharedParent, ...this._targetPath].slice(-1)[0];
+    if (lastTarget.type === 'stack' || lastTarget.type === 'template-producer') {
+      this._targetPath.push({
+        ...lastTarget,
+        type: 'construct',
+        references: DEFAULT_REFERENCE_HANDLERS.construct,
+      });
+    }
   }
 
   private validateSourceNotEmpty() {

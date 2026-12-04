@@ -62,7 +62,7 @@ type TransportResult =
 // eslint-disable-next-line max-len
 function consumerExpression(consumer: CfnElement, producer: ReferenceTarget, expression: CfnReference, crossStackStrength: ReferenceStrength): TransportResult {
   const pair = SourceTargetPaths.fromConstructPair(consumer, producer);
-  validateParentChildReference(pair);
+  validateParentChildReference(pair, 'strict-source');
 
   const ret = transportExpression(pair, expression, crossStackStrength);
   if (ret.type === 'transported' && expression.typeHint === ResolutionTypeHint.STRING_LIST) {
@@ -103,13 +103,11 @@ export function moveChildValueToStackScope(exportingStack: Stack, originalValue:
   }
 
   const pair = SourceTargetPaths.fromConstructPair(exportingStack, resolvable.target);
-  // We expect sourcePath to be empty, because we don't accidentally want to transport values cross-stack (must move child value)
-  if (pair.sourcePath.length !== 0) {
+  if (!pair.sourcePathEmpty) {
+    // No reason why this wouldn't work, but it's just not what it's intended for.
     throw new AssumptionError(lit`ExportMustBeChild`, `'${exportingStack.node.path}' cannot export value from '${pair.target.construct.node.path}': it must be under the exporting stack`);
   }
-  // Add a fake "source" construct, because we want to move to the stack *scope*, not literally to be consumed by the Stack.
-  pair.sourcePath.push({ ...pair.sharedParent, type: 'construct' });
-  validateParentChildReference(pair);
+  validateParentChildReference(pair, 'scope-source');
 
   const transported = transportExpression(pair, resolvable, ReferenceStrength.STRONG);
 
@@ -222,18 +220,12 @@ function findAllReferences(elements: Iterable<IConstruct>): ResourceReference[] 
  *
  * An in fact, for the same reason we might have `Stack2/Value -> Stack1(Pseudo)` references which work the same way.
  */
-function validateParentChildReference(pair: SourceTargetPaths) {
-  if (pair.sourcePath.length === 0) {
+function validateParentChildReference(pair: SourceTargetPaths, source: 'scope-source' | 'strict-source') {
+  if (source === 'scope-source') {
+    pair.stackSourceMeansStackScope();
+  }
+  if (pair.sourcePathEmpty) {
     throw new UnscopedValidationError(lit`CannotReferenceChild`, `'${pair.sharedParent.construct.node.path}' cannot reference child resource ${pair.target.type} '${pair.target.construct.node.path}'`);
   }
-
-  // If we are depending on a Stack directly, add a fake construct to the target
-  // path which will act as the "producer" for the reference.
-  const lastTarget = pair.target ?? pair.sharedParent;
-  if (lastTarget.type === 'stack' || lastTarget.type === 'template-producer') {
-    pair.targetPath.push({
-      ...lastTarget,
-      type: 'construct',
-    });
-  }
+  pair.stackTargetMeansStackScope();
 }
