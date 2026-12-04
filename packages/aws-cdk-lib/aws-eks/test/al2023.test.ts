@@ -282,6 +282,37 @@ describe('Amazon Linux 2023 capacity', () => {
       })).toThrow(/Set bootstrapOptions.serviceCidr.*Do not add serviceIpv4Cidr to an existing cluster/);
     });
 
+    test('fails with IPv6 guidance, not serviceIpv4Cidr advice, when the service CIDR of an IPv6 cluster is unknown', () => {
+      // GIVEN
+      const { cluster } = newCluster({ ipFamily: eks.IpFamily.IP_V6 });
+
+      // WHEN
+      const addCapacity = () => cluster.addAutoScalingGroupCapacity('Nodes', {
+        instanceType: new ec2.InstanceType('m5.large'),
+        machineImageType: eks.MachineImageType.AMAZON_LINUX_2023,
+      });
+
+      // THEN
+      // serviceIpv4Cidr is rejected on IPv6 clusters (CannotSpecifyServiceIpvCidr), so the error must not suggest it.
+      expect(addCapacity).toThrow(/IPv6 cluster.*serviceIpv6Cidr.*bootstrapOptions\.serviceCidr/);
+      expect(addCapacity).not.toThrow(/serviceIpv4Cidr/);
+    });
+
+    test('uses bootstrapOptions.serviceCidr on an IPv6 cluster', () => {
+      // GIVEN
+      const { stack, cluster } = newCluster({ ipFamily: eks.IpFamily.IP_V6 });
+
+      // WHEN
+      cluster.addAutoScalingGroupCapacity('Nodes', {
+        instanceType: new ec2.InstanceType('m5.large'),
+        machineImageType: eks.MachineImageType.AMAZON_LINUX_2023,
+        bootstrapOptions: { serviceCidr: 'fd8e:2b3c:9a1f::/108' },
+      });
+
+      // THEN
+      expect(JSON.stringify(Template.fromStack(stack).toJSON())).toContain('cidr: fd8e:2b3c:9a1f::/108');
+    });
+
     test('does not add bootstrap user data when bootstrapEnabled is false', () => {
       // GIVEN
       const { stack, cluster } = newCluster();

@@ -1335,6 +1335,15 @@ abstract class ClusterBase extends Resource implements ICluster {
         'Create the auto scaling group with an ec2.MultipartUserData, or use addAutoScalingGroupCapacity with MachineImageType.AMAZON_LINUX_2023.', autoScalingGroup);
     }
     const serviceCidr = bootstrapOptions.serviceCidr ?? (this instanceof Cluster ? this._serviceIpv4Cidr : undefined);
+    if (!serviceCidr && this.ipFamily === IpFamily.IP_V6) {
+      // serviceIpv4Cidr can't be set on an IPv6 cluster, and EKS assigns the service IPv6 CIDR when it creates
+      // the cluster, so the only option is to pass it in once the cluster exists.
+      throw new ValidationError(lit`Al2023RequiresServiceCidr`,
+        'Amazon Linux 2023 nodes need the cluster\'s service CIDR for nodeadm. On an IPv6 cluster, EKS assigns the service ' +
+        'IPv6 CIDR when it creates the cluster, so it can\'t be known in advance. Create the cluster first, read the CIDR with ' +
+        '`aws eks describe-cluster --query cluster.kubernetesNetworkConfig.serviceIpv6Cidr`, and set it in bootstrapOptions.serviceCidr.',
+        autoScalingGroup);
+    }
     if (!serviceCidr) {
       throw new ValidationError(lit`Al2023RequiresServiceCidr`,
         'Amazon Linux 2023 nodes need the cluster\'s service CIDR for nodeadm. Set bootstrapOptions.serviceCidr ' +

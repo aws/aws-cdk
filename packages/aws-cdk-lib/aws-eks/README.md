@@ -746,6 +746,11 @@ cluster.addAutoScalingGroupCapacity('AL2023Nodes', {
 });
 ```
 
+On an IPv6 cluster (`ipFamily: eks.IpFamily.IP_V6`), `serviceIpv4Cidr` can't be set, and EKS assigns the service
+IPv6 CIDR when it creates the cluster. Create the cluster first, then read the CIDR with
+`aws eks describe-cluster --name <cluster> --query cluster.kubernetesNetworkConfig.serviceIpv6Cidr` and pass it in
+`bootstrapOptions.serviceCidr`.
+
 Spot instances get the same `lifecycle=Ec2Spot` label and `PreferNoSchedule` taint as on Amazon Linux 2.
 Of the `bootstrapOptions`, only `serviceCidr`, `kubeletExtraArgs` and `dnsClusterIp` apply to Amazon Linux 2023;
 the options of the Amazon Linux 2 `bootstrap.sh` script are rejected. Write each `kubeletExtraArgs` flag as
