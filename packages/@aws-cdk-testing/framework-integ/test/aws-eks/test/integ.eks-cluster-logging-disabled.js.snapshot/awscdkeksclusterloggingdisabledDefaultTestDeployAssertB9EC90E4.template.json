@@ -11,7 +11,7 @@
     },
     "service": "EKS",
     "api": "describeCluster",
-    "expected": "{\"$ObjectLike\":{\"cluster\":{\"status\":\"ACTIVE\",\"logging\":{\"clusterLogging\":{\"$ArrayWith\":[{\"$ObjectLike\":{\"enabled\":false}}]}}}}}",
+    "expected": "{\"$ObjectLike\":{\"cluster\":{\"status\":\"ACTIVE\",\"logging\":{\"clusterLogging\":[{\"types\":{\"$ArrayWith\":[\"api\",\"audit\",\"authenticator\",\"controllerManager\",\"scheduler\"]},\"enabled\":false}]}}}}",
     "parameters": {
      "name": {
       "Fn::Join": [
@@ -27,7 +27,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1796352550901"
+    "salt": "1796363266840"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

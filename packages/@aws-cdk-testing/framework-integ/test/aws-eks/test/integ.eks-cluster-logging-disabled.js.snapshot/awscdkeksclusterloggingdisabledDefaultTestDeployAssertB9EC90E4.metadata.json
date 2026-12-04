@@ -13,7 +13,7 @@
         "synthesize (/private/tmp/claude-501/-Users-sivasaikrishnasuryadevara-Documents-ml-model-pipeline/b7ce4885-370c-45e5-95ae-9d2cf732cd9d/scratchpad/cdkfix33063/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
         "App.synth (/private/tmp/claude-501/-Users-sivasaikrishnasuryadevara-Documents-ml-model-pipeline/b7ce4885-370c-45e5-95ae-9d2cf732cd9d/scratchpad/cdkfix33063/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
         "App.synth (/private/tmp/claude-501/-Users-sivasaikrishnasuryadevara-Documents-ml-model-pipeline/b7ce4885-370c-45e5-95ae-9d2cf732cd9d/scratchpad/cdkfix33063/packages/aws-cdk-lib/core/lib/app.js:234:27)",
-        "Object.<anonymous> (/private/tmp/claude-501/-Users-sivasaikrishnasuryadevara-Documents-ml-model-pipeline/b7ce4885-370c-45e5-95ae-9d2cf732cd9d/scratchpad/cdkfix33063/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster-logging-disabled.js:86:5)",
+        "Object.<anonymous> (/private/tmp/claude-501/-Users-sivasaikrishnasuryadevara-Documents-ml-model-pipeline/b7ce4885-370c-45e5-95ae-9d2cf732cd9d/scratchpad/cdkfix33063/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster-logging-disabled.js:90:5)",
         "Module._compile (node:internal/modules/cjs/loader:1812:14)",
         "Object..js (node:internal/modules/cjs/loader:1943:10)",
         "Module.load (node:internal/modules/cjs/loader:1533:32)",

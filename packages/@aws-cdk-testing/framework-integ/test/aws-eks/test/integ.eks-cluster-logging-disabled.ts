@@ -42,16 +42,20 @@ const test = new integ.IntegTest(app, 'aws-cdk-eks-cluster-logging-disabled', {
   diffAssets: false,
 });
 
-// The cluster is active and has no control plane log type enabled.
+// The cluster is active and has no control plane log type enabled: EKS reports a
+// single setup with every log type disabled, so any enabled type fails the match.
 test.assertions.awsApiCall('EKS', 'describeCluster', {
   name: stack.cluster.clusterName,
 }).expect(integ.ExpectedResult.objectLike({
   cluster: {
     status: 'ACTIVE',
     logging: {
-      clusterLogging: integ.Match.arrayWith([
-        integ.Match.objectLike({ enabled: false }),
-      ]),
+      clusterLogging: [
+        {
+          types: integ.Match.arrayWith(['api', 'audit', 'authenticator', 'controllerManager', 'scheduler']),
+          enabled: false,
+        },
+      ],
     },
   },
 }));
