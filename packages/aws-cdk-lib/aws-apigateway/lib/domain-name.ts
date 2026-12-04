@@ -4,7 +4,7 @@ import { CfnDomainName } from './apigateway.generated';
 import type { BasePathMappingOptions } from './base-path-mapping';
 import { BasePathMapping } from './base-path-mapping';
 import type { IRestApi } from './restapi';
-import { EndpointType } from './restapi';
+import { EndpointType, IpAddressType } from './restapi';
 import * as apigwv2 from '../../aws-apigatewayv2';
 import type { IBucket } from '../../aws-s3';
 import type { IResource } from '../../core';
@@ -129,6 +129,17 @@ export interface DomainNameOptions {
    * @default REGIONAL
    */
   readonly endpointType?: EndpointType;
+
+  /**
+   * The IP address types that can invoke this DomainName.
+   *
+   * Use IPV4 to allow only IPv4 addresses to invoke this DomainName, or use DUAL_STACK to allow both IPv4 and IPv6 addresses to invoke this DomainName. For the PRIVATE endpoint type, only DUAL_STACK is supported.
+   *
+   * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-ip-address-type.html
+   *
+   * @default - DUAL_STACK for the PRIVATE endpoint type, IPV4 otherwise.
+   */
+  readonly ipAddressType?: IpAddressType;
 
   /**
    * The Transport Layer Security (TLS) version + cipher suite for this domain name.
@@ -266,6 +277,15 @@ export class DomainName extends Resource implements IDomainName {
       throw new ValidationError(lit`DomainNameDoesNotSupportUppercase`, `Domain name does not support uppercase letters. Got: ${props.domainName}`, scope);
     }
 
+    // Only reject an explicit IPV4: unresolved tokens are left for CloudFormation to validate at deploy time.
+    if (this.endpointType === EndpointType.PRIVATE && props.ipAddressType === IpAddressType.IPV4) {
+      throw new ValidationError(
+        lit`PrivateDualstackAddressType`,
+        `For PRIVATE endpoint type, only DUAL_STACK is supported. Got ${props.ipAddressType}.`,
+        this,
+      );
+    }
+
     // Skip all security-policy-related validations when any relevant field is a CDK token.
     // Token values are unresolved at synthesis time; CloudFormation will validate them at deploy time.
     const skipSecurityPolicyValidation =
@@ -323,7 +343,7 @@ export class DomainName extends Resource implements IDomainName {
       domainName: props.domainName,
       certificateArn: edge ? props.certificate.certificateRef.certificateArn : undefined,
       regionalCertificateArn: edge ? undefined : props.certificate.certificateRef.certificateArn,
-      endpointConfiguration: { types: [this.endpointType] },
+      endpointConfiguration: { types: [this.endpointType], ipAddressType: props.ipAddressType },
       mutualTlsAuthentication: mtlsConfig,
       securityPolicy: props.securityPolicy,
       endpointAccessMode: props.endpointAccessMode,
