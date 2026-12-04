@@ -1,16 +1,16 @@
 {
-  "version": "54.0.0",
+  "version": "55.0.0",
   "files": {
-    "98e800d5527f876a21d30e2caae148916d6f457d81291e1a92bf34110c004acb": {
+    "bf3d5e93312ca99aac90da1370aade026f91fb036530ea261ec63234ccef06a5": {
       "displayName": "SfnRestApiWithoutDefaultMethodResponses Template",
       "source": {
         "path": "SfnRestApiWithoutDefaultMethodResponses.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-f0b062a4": {
+        "current_account-current_region-1350c7f7": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "98e800d5527f876a21d30e2caae148916d6f457d81291e1a92bf34110c004acb.json",
+          "objectKey": "bf3d5e93312ca99aac90da1370aade026f91fb036530ea261ec63234ccef06a5.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
