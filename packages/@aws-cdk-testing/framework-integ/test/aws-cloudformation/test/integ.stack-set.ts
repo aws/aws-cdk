@@ -1,5 +1,5 @@
 import type { Construct } from 'constructs';
-import { ExpectedResult, IntegTest } from '@aws-cdk/integ-tests-alpha';
+import { ExpectedResult, IntegTest, Match } from '@aws-cdk/integ-tests-alpha';
 import {
   App,
   CfnOutput,
@@ -15,7 +15,7 @@ import * as cfn from 'aws-cdk-lib/aws-cloudformation';
  * It's a little difficult to create an integration test for stacksets since it requires
  * multiple accounts. So the requirements for running this test are:
  *
- * - 2 accounts:
+ * - 2 accounts (they may be the same account):
  *  - A "deployment" account which will be the account that the test case runs in and
  *    deploys the stackset.
  *  - A "target" account which is where the stackset will deploy into
@@ -23,7 +23,8 @@ import * as cfn from 'aws-cdk-lib/aws-cloudformation';
  * - The deployment account must be bootstrapped in its region
  * - The target account must be bootstrapped in the target region to trust the deployment account
  * - The below environment variables must be set appropriately:
- *  - `INTEG_DEPLOYMENT_ACCOUNT` and `INTEG_TARGET_ACCOUNT`: the accounts. `CDK_INTEG_ACCOUNT`
+ *  - `INTEG_DEPLOYMENT_ACCOUNT` and `INTEG_TARGET_ACCOUNT`: the accounts (both default to the account of
+ *    the credentials, so the StackSet can also deploy to its own account). `CDK_INTEG_ACCOUNT`
  *    takes precedence over both, so it must be unset for a real deployment
  *  - `CDK_INTEG_REGION` (or `CDK_DEFAULT_REGION`): the region of the stack that contains the StackSet
  *  - `INTEG_TARGET_REGION` (default `us-east-1`): the region of the first target
@@ -32,13 +33,15 @@ import * as cfn from 'aws-cdk-lib/aws-cloudformation';
  */
 
 const deploymentAccount = process.env.CDK_INTEG_ACCOUNT ?? process.env.INTEG_DEPLOYMENT_ACCOUNT ?? process.env.CDK_DEFAULT_ACCOUNT;
-const targetAccount = process.env.CDK_INTEG_ACCOUNT ?? process.env.INTEG_TARGET_ACCOUNT;
+const deploymentRegion = process.env.CDK_INTEG_REGION ?? process.env.CDK_DEFAULT_REGION;
+const targetAccount = process.env.CDK_INTEG_ACCOUNT ?? process.env.INTEG_TARGET_ACCOUNT ?? process.env.CDK_DEFAULT_ACCOUNT;
 const targetRegion = process.env.INTEG_TARGET_REGION ?? 'us-east-1';
 const secondTargetRegion = process.env.INTEG_SECOND_TARGET_REGION ?? 'us-west-2';
 const topicDisplayName = 'integ-stackset-topic';
 const secondRegionTopicDisplayName = 'integ-stackset-topic-second-region';
 const executionRoleName = 'AWSCloudFormationStackSetExecutionRole-integ-test';
 const stackSetName = 'integ-stackset-test';
+const tag = { Key: 'integ:stackset', Value: 'tagged' };
 
 const app = new App({
   postCliContext: {
@@ -57,11 +60,13 @@ export class SupportStack extends Stack {
 
     this.executionRole = new iam.Role(this, 'CfnExecutionRole', {
       roleName: executionRoleName,
-      assumedBy: new iam.ArnPrincipal(`arn:aws:iam::${deploymentAccount}:root`),
+      assumedBy: new iam.ArnPrincipal(`arn:${this.partition}:iam::${deploymentAccount}:root`),
       managedPolicies: [
         iam.ManagedPolicy.fromAwsManagedPolicyName('AdministratorAccess'),
       ],
     });
+    // This test uses the administration role that the StackSet creates. Its name is generated, so the
+    // trust can't name it with ArnEquals: it trusts the deployment account, and the rule is suppressed.
     (this.executionRole.node.defaultChild as CfnResource).addMetadata('guard', {
       SuppressedRules: ['IAM_ROLE_ROOT_PRINCIPAL_NEEDS_CONDITIONS'],
     });
@@ -94,16 +99,13 @@ class TestCase extends Stack {
     const stackSet = new MyStackSet(this, 'StackSet', {
       stackSetName,
       parameters: { TopicDisplayName: topicDisplayName },
+      // Tags of the StackSet resource
+      tags: { [tag.Key]: tag.Value },
       // Each target is one group of stack instances
       targets: [
         cfn.StackSetTarget.fromAccounts({
           accounts: [targetAccount!],
           regions: [targetRegion],
-        }),
-        cfn.StackSetTarget.fromAccounts({
-          accounts: [targetAccount!],
-          regions: [secondTargetRegion],
-          parameterOverrides: { TopicDisplayName: secondRegionTopicDisplayName },
         }),
       ],
       deploymentType: cfn.DeploymentType.selfManaged({
@@ -115,6 +117,13 @@ class TestCase extends Stack {
         concurrencyMode: cfn.StackSetConcurrencyMode.SOFT_FAILURE_TOLERANCE,
       },
     });
+
+    // A target added with addTarget()
+    stackSet.addTarget(cfn.StackSetTarget.fromAccounts({
+      accounts: [targetAccount!],
+      regions: [secondTargetRegion],
+      parameterOverrides: { TopicDisplayName: secondRegionTopicDisplayName },
+    }));
 
     // Values of the admin role that the StackSet creates, passed to the template as StackSet parameters
     new CfnOutput(stackSet, 'AdminRoleName', { value: stackSet.adminRole!.roleName });
@@ -132,7 +141,7 @@ const supportStack = new SupportStack(app, 'integ-stack-set-support', {
 const testCase = new TestCase(app, 'integ-stackset-test', {
   env: {
     account: deploymentAccount,
-    region: process.env.CDK_INTEG_REGION ?? process.env.CDK_DEFAULT_REGION,
+    region: deploymentRegion,
   },
   executionRole: supportStack.executionRole,
 });
@@ -144,12 +153,28 @@ const integ = new IntegTest(app, 'integ-test', {
   enableLookups: true,
 });
 
+// The StackSet has its tag and runs its operations with managed execution (the default)
+integ.assertions.awsApiCall('CloudFormation', 'describeStackSet', {
+  StackSetName: stackSetName,
+}).expect(ExpectedResult.objectLike({
+  StackSet: {
+    Status: 'ACTIVE',
+    ManagedExecution: { Active: true },
+    Tags: Match.arrayWith([tag]),
+  },
+}));
+
+// With a failure tolerance of 1, the StackSet can be created while one of its stack instances
+// failed, so each stack instance is checked
 integ.assertions.awsApiCall('CloudFormation', 'describeStackInstance', {
   StackSetName: stackSetName,
   StackInstanceAccount: targetAccount,
   StackInstanceRegion: targetRegion,
 }).expect(ExpectedResult.objectLike({
-  StackInstance: { Status: 'CURRENT' },
+  StackInstance: {
+    Status: 'CURRENT',
+    StackInstanceStatus: { DetailedStatus: 'SUCCEEDED' },
+  },
 }));
 
 integ.assertions.awsApiCall('CloudFormation', 'describeStackInstance', {
@@ -159,6 +184,7 @@ integ.assertions.awsApiCall('CloudFormation', 'describeStackInstance', {
 }).expect(ExpectedResult.objectLike({
   StackInstance: {
     Status: 'CURRENT',
+    StackInstanceStatus: { DetailedStatus: 'SUCCEEDED' },
     ParameterOverrides: [{ ParameterKey: 'TopicDisplayName', ParameterValue: secondRegionTopicDisplayName }],
   },
 }));

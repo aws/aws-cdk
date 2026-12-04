@@ -96,8 +96,14 @@
      }
     ],
     "StackSetName": "integ-stackset-template-from-asset",
+    "Tags": [
+     {
+      "Key": "integ:stackset",
+      "Value": "propagated"
+     }
+    ],
     "TemplateURL": {
-     "Fn::Sub": "https://s3.test-region.${AWS::URLSuffix}/cdk-hnb659fds-assets-12345678-test-region/9407d8b35418fc7cb5bf914caa6e5dcb6d0a0901e3963ad0989ecd2ef2221b07.json"
+     "Fn::Sub": "https://s3.test-region.${AWS::URLSuffix}/cdk-hnb659fds-assets-12345678-test-region/ef87108efc6fba51d77c482b12bcb1c29b3979906d7412a371a8c48edb8a0795.json"
     }
    },
    "DependsOn": [

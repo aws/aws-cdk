@@ -61,11 +61,6 @@ interface StackSetHost {
  */
 interface StagedAssets {
   /**
-   * The scope of the constructs that copy the assets
-   */
-  readonly scope: Construct;
-
-  /**
    * The asset bucket of the host stack
    */
   readonly hostBucket: IBucket;
@@ -84,6 +79,20 @@ interface AssetBucket {
  * The key prefix of the file assets in the asset buckets
  */
 export const ASSET_KEY_PREFIX = 'cdk-stackset-assets/';
+
+/**
+ * The placeholder that the copy jobs copy, so that they always have a source
+ *
+ * `Source.data()` returns markers for deploy-time values, and a bucket deployment that
+ * doesn't extract rejects sources with markers. The placeholder has no deploy-time values
+ * in this case, so they are left out.
+ */
+const PLACEHOLDER_SOURCE: ISource = {
+  bind: (scope, context) => {
+    const { markers: _markers, markersConfig: _markersConfig, ...config } = Source.data('.keep', '').bind(scope, context);
+    return config;
+  },
+};
 
 const STACK_SET_SYNTHESIZER_SYMBOL = Symbol.for('aws-cdk-lib.aws-cloudformation.StackSetSynthesizer');
 
@@ -111,6 +120,7 @@ export class StackSetSynthesizer extends StackSynthesizer {
   private readonly bucketsByRegion = new Map<string, AssetBucket>();
   private host?: StackSetHost;
   private staged?: StagedAssets;
+  private copyScope?: Construct;
   private bucketMapping?: CfnMapping;
 
   constructor() {
@@ -137,6 +147,25 @@ export class StackSetSynthesizer extends StackSynthesizer {
     // Sorted, so that the order of the regions doesn't change the template
     for (const region of Object.keys(buckets).sort()) {
       this.addAssetBucket(region, buckets[region]);
+    }
+
+    // Create the copy jobs now: the template of a nested stack is only
+    // added as a file asset while the app is prepared, which is after the app resolved the references
+    // between stacks and applied the construct dependencies. A copy job created then would miss both.
+    for (const assetBucket of this.bucketsByRegion.values()) {
+      this.createCopyJob(assetBucket);
+    }
+  }
+
+  /**
+   * Warns if the StackSet has asset buckets but no file assets, once all file assets are added
+   *
+   * Called when the StackSet prepares its template, after the nested stacks in it added their templates.
+   */
+  public checkFileAssets() {
+    if (!this.staged && this.deploymentsByRegion.size > 0) {
+      Annotations.of(this.boundStack).addWarningV2('@aws-cdk/aws-cloudformation:stackSetAssetBucketsUnused',
+        'the StackSet has asset buckets but no file assets, so its copy jobs only copy a placeholder, remove \'assetBuckets\' to remove them');
     }
   }
 
@@ -288,42 +317,49 @@ export class StackSetSynthesizer extends StackSynthesizer {
     if (!this.host) {
       throw new AssumptionError(lit`StackSetHostNotBound`, 'the host stack of the StackSet must be set before file assets are added');
     }
-    const { stack: host, scope, id } = this.host;
-    const hostLocation = host.synthesizer.addFileAsset(asset);
+    const hostLocation = this.host.stack.synthesizer.addFileAsset(asset);
 
-    // The constructs that copy the assets belong to the host stack, so they can't be children of the StackSet
     if (!this.staged) {
-      const assetsScope = new Construct(scope, `${id}.Assets`);
       this.staged = {
-        scope: assetsScope,
-        hostBucket: Bucket.fromBucketName(assetsScope, 'HostAssetBucket', hostLocation.bucketName),
+        hostBucket: Bucket.fromBucketName(this.copyJobScope(), 'HostAssetBucket', hostLocation.bucketName),
       };
     }
 
     // Copy the object the host synthesizer publishes, instead of re-staging a local path
     const source = Source.bucket(this.staged.hostBucket, hostLocation.objectKey);
-    for (const assetBucket of this.bucketsByRegion.values()) {
-      this.copyAsset(source, assetBucket);
+    for (const deployment of this.deploymentsByRegion.values()) {
+      deployment.addSource(source);
     }
 
     return hostLocation.objectKey;
   }
 
   /**
-   * Copies a staged asset to an asset bucket, with one bucket deployment per region
+   * The scope of the constructs that copy the file assets
+   *
+   * They belong to the host stack, so they can't be children of the StackSet.
    */
-  private copyAsset(source: ISource, { region, bucket }: AssetBucket) {
-    if (!this.host || !this.staged) {
-      throw new AssumptionError(lit`StackSetAssetsNotStaged`, 'the file assets of the StackSet must be staged before they are copied');
+  private copyJobScope(): Construct {
+    if (!this.host) {
+      throw new AssumptionError(lit`StackSetHostNotBound`, 'the host stack of the StackSet must be set before file assets are copied');
     }
-    const existing = this.deploymentsByRegion.get(region);
-    if (existing) {
-      existing.addSource(source);
-      return;
+    if (!this.copyScope) {
+      this.copyScope = new Construct(this.host.scope, `${this.host.id}.Assets`);
     }
+    return this.copyScope;
+  }
 
-    const deployment = new BucketDeployment(this.staged.scope, region, {
-      sources: [source],
+  /**
+   * Creates the bucket deployment that copies the file assets to the asset bucket of a region
+   */
+  private createCopyJob({ region, bucket }: AssetBucket) {
+    if (!this.host) {
+      throw new AssumptionError(lit`StackSetHostNotBound`, 'the host stack of the StackSet must be set before file assets are copied');
+    }
+    const deployment = new BucketDeployment(this.copyJobScope(), region, {
+      // The handler of a bucket deployment requires at least one source
+      // without file assets, the copy job copies a placeholder
+      sources: [PLACEHOLDER_SOURCE],
       destinationBucket: bucket,
       destinationKeyPrefix: ASSET_KEY_PREFIX,
       extract: false,

@@ -5,8 +5,8 @@
       "stacks": [
         "integ-stack-set-template-from-asset"
       ],
-      "assertionStack": "integ-stack-set-template-from-asset-test/DefaultTest/DeployAssert",
-      "assertionStackName": "integstacksettemplatefromassettestDefaultTestDeployAssert700CC8D7"
+      "assertionStack": "integ-stack-set-template-from-asset-assertions",
+      "assertionStackName": "integ-stack-set-template-from-asset-assertions"
     }
   },
   "enableLookups": true,

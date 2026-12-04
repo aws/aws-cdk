@@ -17,6 +17,38 @@
       "data": "CheckBootstrapVersion"
     }
   ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackSetf9405ba2329b30a04a2c4e66a68b2f70/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackSetf9405ba2329b30a04a2c4e66a68b2f70/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCloudFormationdescribeStackSetf9405ba2329b30a04a2c4e66a68b2f70"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
   "/integ-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackInstance022df512df70993e9ed6d80586b9025e/Default": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -37,18 +69,6 @@
       "data": "AssertionResultsAwsApiCallCloudFormationdescribeStackInstance022df512df70993e9ed6d80586b9025e"
     }
   ],
-  "/integ-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
-    }
-  ],
-  "/integ-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
-    }
-  ],
   "/integ-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackInstance9ff6e76651b7d30c6c3dc7c5646acc21/Default": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -67,6 +87,12 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "AssertionResultsAwsApiCallCloudFormationdescribeStackInstance9ff6e76651b7d30c6c3dc7c5646acc21"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackSetf9405ba2329b30a04a2c4e66a68b2f70/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCloudFormationdescribeStackSetf9405ba2329b30a04a2c4e66a68b2f70"
     }
   ],
   "/integ-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackInstance022df512df70993e9ed6d80586b9025e/Default/Default": [

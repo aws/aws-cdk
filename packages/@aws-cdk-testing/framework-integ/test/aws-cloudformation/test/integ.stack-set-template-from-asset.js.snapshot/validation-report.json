@@ -24,6 +24,11 @@
               "constructPath": "integ-stack-set-template-from-asset",
               "constructFqn": "aws-cdk-lib.Stack",
               "libraryVersion": "0.0.0"
+            },
+            {
+              "constructPath": "integ-stack-set-template-from-asset-assertions",
+              "constructFqn": "aws-cdk-lib.Stack",
+              "libraryVersion": "0.0.0"
             }
           ]
         },

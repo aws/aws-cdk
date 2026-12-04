@@ -7,6 +7,11 @@
      "Statement": [
       {
        "Action": "sts:AssumeRole",
+       "Condition": {
+        "ArnEquals": {
+         "aws:PrincipalArn": "arn:aws:iam::12345678:role/AWSCloudFormationStackSetAdministrationRole-integ-assets"
+        }
+       },
        "Effect": "Allow",
        "Principal": {
         "AWS": "arn:aws:iam::12345678:root"
@@ -30,13 +35,6 @@
      }
     ],
     "RoleName": "AWSCloudFormationStackSetExecutionRole-integ-assets"
-   },
-   "Metadata": {
-    "guard": {
-     "SuppressedRules": [
-      "IAM_ROLE_ROOT_PRINCIPAL_NEEDS_CONDITIONS"
-     ]
-    }
    }
   }
  },
