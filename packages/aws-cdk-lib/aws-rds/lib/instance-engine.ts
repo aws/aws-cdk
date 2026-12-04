@@ -1914,7 +1914,7 @@ export class PostgresEngineVersion {
   public static readonly VER_13_16 = PostgresEngineVersion.of('13.16', '13', { s3Import: true, s3Export: true });
   /**
    * Version "13.17".
-   * @deprecated PostgreSQL 13.17 is no longer supported by Amazon RDS  
+   * @deprecated PostgreSQL 13.17 is no longer supported by Amazon RDS.
    */
   public static readonly VER_13_17 = PostgresEngineVersion.of('13.17', '13', { s3Import: true, s3Export: true });
   /** Version "13.18".
@@ -1923,7 +1923,7 @@ export class PostgresEngineVersion {
   public static readonly VER_13_18 = PostgresEngineVersion.of('13.18', '13', { s3Import: true, s3Export: true });
   /**
    * Version "13.19".
-   * @deprecated PostgreSQL 13.19 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 13.19 is no longer supported by Amazon RDS.
    */
   public static readonly VER_13_19 = PostgresEngineVersion.of('13.19', '13', { s3Import: true, s3Export: true });
   /** Version "13.20".
@@ -2008,7 +2008,7 @@ export class PostgresEngineVersion {
   public static readonly VER_14_13 = PostgresEngineVersion.of('14.13', '14', { s3Import: true, s3Export: true });
   /**
    * Version "14.14".
-   * @deprecated PostgreSQL 14.14 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 14.14 is no longer supported by Amazon RDS.
    */
   public static readonly VER_14_14 = PostgresEngineVersion.of('14.14', '14', { s3Import: true, s3Export: true });
   /** Version "14.15". 
@@ -2017,12 +2017,12 @@ export class PostgresEngineVersion {
   public static readonly VER_14_15 = PostgresEngineVersion.of('14.15', '14', { s3Import: true, s3Export: true });
   /**
    * Version "14.16".
-   * @deprecated PostgreSQL 14.16 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 14.16 is no longer supported by Amazon RDS.
    */
   public static readonly VER_14_16 = PostgresEngineVersion.of('14.16', '14', { s3Import: true, s3Export: true });
   /** 
    * Version "14.17".
-   * @deprecated PostgreSQL 14.17 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 14.17 is no longer supported by Amazon RDS.
    */
   public static readonly VER_14_17 = PostgresEngineVersion.of('14.17', '14', { s3Import: true, s3Export: true });
   /** Version "14.18". */
@@ -2061,42 +2061,42 @@ export class PostgresEngineVersion {
   public static readonly VER_15_4 = PostgresEngineVersion.of('15.4', '15', { s3Import: true, s3Export: true });
   /**
    * Version "15.5".
-   * @deprecated PostgreSQL 15.5 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 15.5 is no longer supported by Amazon RDS.
    */
   public static readonly VER_15_5 = PostgresEngineVersion.of('15.5', '15', { s3Import: true, s3Export: true });
   /**
    * Version "15.6".
-   * @deprecated PostgreSQL 15.6 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 15.6 is no longer supported by Amazon RDS.
    */
   public static readonly VER_15_6 = PostgresEngineVersion.of('15.6', '15', { s3Import: true, s3Export: true });
   /** 
    * Version "15.7".
-   * @deprecated PostgreSQL 15.7 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 15.7 is no longer supported by Amazon RDS.
    */
   public static readonly VER_15_7 = PostgresEngineVersion.of('15.7', '15', { s3Import: true, s3Export: true });
   /** 
    * Version "15.8".
-   * @deprecated PostgreSQL 15.8 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 15.8 is no longer supported by Amazon RDS.
    */
   public static readonly VER_15_8 = PostgresEngineVersion.of('15.8', '15', { s3Import: true, s3Export: true });
   /**
    * Version "15.9".
-   * @deprecated PostgreSQL 15.9 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 15.9 is no longer supported by Amazon RDS.
    */
   public static readonly VER_15_9 = PostgresEngineVersion.of('15.9', '15', { s3Import: true, s3Export: true });
   /** 
    * Version "15.10".
-   * @deprecated PostgreSQL 15.10 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 15.10 is no longer supported by Amazon RDS.
    */
   public static readonly VER_15_10 = PostgresEngineVersion.of('15.10', '15', { s3Import: true, s3Export: true });
   /**
    * Version "15.11".
-   * @deprecated PostgreSQL 15.11 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 15.11 is no longer supported by Amazon RDS.
    */
   public static readonly VER_15_11 = PostgresEngineVersion.of('15.11', '15', { s3Import: true, s3Export: true });
   /** 
    * Version "15.12". 
-   *  @deprecated PostgreSQL 15.12 is no longer supported by Amazon RDS
+   *  @deprecated PostgreSQL 15.12 is no longer supported by Amazon RDS.
   */
   public static readonly VER_15_12 = PostgresEngineVersion.of('15.12', '15', { s3Import: true, s3Export: true });
   /** Version "15.13". */
@@ -2120,42 +2120,42 @@ export class PostgresEngineVersion {
   public static readonly VER_16 = PostgresEngineVersion.of('16', '16', { s3Import: true, s3Export: true });
   /**
    * Version "16.1".
-   * @deprecated PostgreSQL 16.1 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 16.1 is no longer supported by Amazon RDS.
    */
   public static readonly VER_16_1 = PostgresEngineVersion.of('16.1', '16', { s3Import: true, s3Export: true });
   /**
    * Version "16.2".
-   * @deprecated PostgreSQL 16.2 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 16.2 is no longer supported by Amazon RDS.
    */
   public static readonly VER_16_2 = PostgresEngineVersion.of('16.2', '16', { s3Import: true, s3Export: true });
   /** 
    * Version "16.3".
-   * @deprecated PostgreSQL 16.3 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 16.3 is no longer supported by Amazon RDS.
    */
   public static readonly VER_16_3 = PostgresEngineVersion.of('16.3', '16', { s3Import: true, s3Export: true });
   /** 
    * Version "16.4".
-   * @deprecated PostgreSQL 16.4 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 16.4 is no longer supported by Amazon RDS.
    */
   public static readonly VER_16_4 = PostgresEngineVersion.of('16.4', '16', { s3Import: true, s3Export: true });
   /**
    * Version "16.5".
-   * @deprecated PostgreSQL 16.5 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 16.5 is no longer supported by Amazon RDS.
    */
   public static readonly VER_16_5 = PostgresEngineVersion.of('16.5', '16', { s3Import: true, s3Export: true });
   /** 
    * Version "16.6".
-   * @deprecated PostgreSQL 16.6 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 16.6 is no longer supported by Amazon RDS.
    */
   public static readonly VER_16_6 = PostgresEngineVersion.of('16.6', '16', { s3Import: true, s3Export: true });
   /** 
    * Version "16.7".
-   * @deprecated PostgreSQL 16.7 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 16.7 is no longer supported by Amazon RDS.
    */
   public static readonly VER_16_7 = PostgresEngineVersion.of('16.7', '16', { s3Import: true, s3Export: true });
   /** 
    * Version "16.8".
-   * @deprecated PostgreSQL 16.8 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 16.8 is no longer supported by Amazon RDS.
    */
   public static readonly VER_16_8 = PostgresEngineVersion.of('16.8', '16', { s3Import: true, s3Export: true });
   /** Version "16.9". */
@@ -2179,20 +2179,20 @@ export class PostgresEngineVersion {
   public static readonly VER_17 = PostgresEngineVersion.of('17', '17', { s3Import: true, s3Export: true });
   /**
    * Version "17.1".
-   * @deprecated PostgreSQL 17.1 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 17.1 is no longer supported by Amazon RDS.
    */
   public static readonly VER_17_1 = PostgresEngineVersion.of('17.1', '17', { s3Import: true, s3Export: true });
   /** Version "17.2". 
-   *  @deprecated PostgreSQL 17.2 is no longer supported by Amazon RDS
+   *  @deprecated PostgreSQL 17.2 is no longer supported by Amazon RDS.
   */
   public static readonly VER_17_2 = PostgresEngineVersion.of('17.2', '17', { s3Import: true, s3Export: true });
   /**
    * Version "17.3".
-   * @deprecated PostgreSQL 17.3 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 17.3 is no longer supported by Amazon RDS.
    */
   public static readonly VER_17_3 = PostgresEngineVersion.of('17.3', '17', { s3Import: true, s3Export: true });
   /** Version "17.4". 
-   * @deprecated PostgreSQL 17.4 is no longer supported by Amazon RDS
+   * @deprecated PostgreSQL 17.4 is no longer supported by Amazon RDS.
   */
   public static readonly VER_17_4 = PostgresEngineVersion.of('17.4', '17', { s3Import: true, s3Export: true });
   /** Version "17.5". */
@@ -2220,11 +2220,11 @@ export class PostgresEngineVersion {
   public static readonly VER_18_2 = PostgresEngineVersion.of('18.2', '18', { s3Import: true, s3Export: true });
   /** Version "18.3". */
   public static readonly VER_18_3 = PostgresEngineVersion.of('18.3', '18', { s3Import: true, s3Export: true });
-  /** Version "18.3". */
+  /** Version "18.4". */
   public static readonly VER_18_4 = PostgresEngineVersion.of('18.4', '18', { s3Import: true, s3Export: true });
-  /** Version "18.3". */
+  /** Version "18.6". */
   public static readonly VER_18_6 = PostgresEngineVersion.of('18.6', '18', { s3Import: true, s3Export: true });
-  /** Version "18.3". */
+  /** Version "18.7". */
   public static readonly VER_18_7 = PostgresEngineVersion.of('18.7', '18', { s3Import: true, s3Export: true });
 
   /**
