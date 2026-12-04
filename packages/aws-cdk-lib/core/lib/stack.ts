@@ -1270,6 +1270,8 @@ export class Stack extends Construct implements ITaggable {
    * - Deploy again (this time only the `producerStack` will be changed -- the bucket will be deleted).
    */
   public exportValue(exportedValue: any, options: ExportValueOptions = {}): string {
+    this.assertCanNameExport(exportedValue, options);
+
     // "teleport" the value here, in case it comes from a nested stack. This will also
     // ensure the value is from our own scope.
     const { valueHere } = moveChildValueToStackScope(this, exportedValue);
@@ -1299,16 +1301,18 @@ export class Stack extends Construct implements ITaggable {
    * See `exportValue` for an example of this process.
    */
   public exportStringListValue(exportedValue: any, options: ExportValueOptions = {}): string[] {
+    this.assertCanNameExport(exportedValue, options);
+
     // Things are wonky around lists, because we need to maintain compatibility with old behavior
     // (specifically, we are not allowed to change the names of exports and the templates need to
-    // stay the same)
-    //
-    // If we did move a value (up from nested stacks), then the list is already joined to a string.
-    // But if we didn't, we need to still join it here.
-    const { valueHere: candidateValue, didMove } = moveChildValueToStackScope(this, exportedValue);
-    const actualValue = didMove ? candidateValue : new FnJoin(STRING_LIST_REFERENCE_DELIMITER, candidateValue);
+    // stay the same). So whatever expression the previous implementation used to base their
+    // output names on (and that was typically `JSON.stringify()` of whatever CloudFormation
+    // intrinsic was to hand) needs to remain, whether it makes sense or not.
 
-    const importValue = this._createStackExport(actualValue, candidateValue, options);
+    const { valueHere, didMove } = moveChildValueToStackScope(this, exportedValue);
+    const list = didMove ? new FnSplit(STRING_LIST_REFERENCE_DELIMITER, valueHere) : valueHere;
+
+    const importValue = this._createStackExport(new FnJoin(STRING_LIST_REFERENCE_DELIMITER, list), list, options);
     return Fn.split(STRING_LIST_REFERENCE_DELIMITER, importValue.toString());
   }
 
@@ -1651,10 +1655,7 @@ export class Stack extends Construct implements ITaggable {
       const resolved = this.resolve(value);
 
       id = 'Output' + JSON.stringify(resolved);
-      const resolvable = Tokenization.reverse(value);
-      if (!resolvable || !Reference.isReference(resolvable)) {
-        throw new ValidationError(lit`ExportValueRequiresNameOrResourceAttribute`, 'exportValue: either supply \'name\' or make sure to export a resource attribute (like \'bucket.bucketName\')', this);
-      }
+
       // Ensure a singleton "Exports" scoping Construct
       // This mostly exists to trigger LogicalID munging, which would be
       // disabled if we parented constructs directly under Stack.
@@ -1668,6 +1669,13 @@ export class Stack extends Construct implements ITaggable {
     }
 
     return { exportsScope, id, exportName };
+  }
+
+  private assertCanNameExport(exportedValue: any, options: ExportValueOptions) {
+    const resolvable = Tokenization.reverse(exportedValue);
+    if (!options.name && (!resolvable || !Reference.isReference(resolvable))) {
+      throw new ValidationError(lit`ExportValueRequiresNameOrResourceAttribute`, 'exportValue: either supply \'name\' or make sure to export a resource attribute (like \'bucket.bucketName\')', this);
+    }
   }
 
   /**
@@ -1995,7 +2003,7 @@ import { captureStackTrace } from './private/stack-trace';
 import { STACK_TYPE, stackOf } from './private/core-construct-finders';
 import { dispatchDependencyOperation } from './private/deps';
 import { Validations } from './validation';
-import { FnImportValue, FnJoin } from './private/cfn-intrinsics';
+import { FnImportValue, FnJoin, FnSplit } from './private/cfn-intrinsics';
 /* eslint-enable import/order */
 
 function makeStrengthTaggedReference(value: any, strength: ReferenceStrength): StrengthTaggedReference {
@@ -2013,4 +2021,3 @@ function makeStrengthTaggedReference(value: any, strength: ReferenceStrength): S
   }
   return new StrengthTaggedReference(resolvable, strength);
 }
-

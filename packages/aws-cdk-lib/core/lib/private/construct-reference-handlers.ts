@@ -388,8 +388,6 @@ const WEAK_REFS_WARNING_EMITTED = new AssociatedData<boolean>('@aws-cdk/core.Wea
 function emitRefStrengthHint(consumer: IConstruct) {
   const appRoot = consumer.node.root;
   if (!WEAK_REFS_WARNING_EMITTED.get(appRoot)) {
-    WEAK_REFS_WARNING_EMITTED.set(appRoot, true);
-
     switch (consumerStrength(consumer)) {
       case undefined:
         Annotations.of(consumer).addWarningV2(
@@ -397,6 +395,7 @@ function emitRefStrengthHint(consumer: IConstruct) {
           `No cross-stack-reference strength configured, defaulting to "strong". We recommend you set feature flag "${cxapi.DEFAULT_CROSS_STACK_REFERENCES}" to "both", then deploy everywhere, then set it to "weak". Alternatively, set it to "strong" explicitly to lock in the current producer-protecting behavior. ` +
           '(See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength)',
         );
+        WEAK_REFS_WARNING_EMITTED.set(appRoot, true);
         break;
       case ReferenceStrength.BOTH:
         Annotations.of(consumer).addWarningV2(
@@ -404,6 +403,7 @@ function emitRefStrengthHint(consumer: IConstruct) {
           `Feature flag "${cxapi.DEFAULT_CROSS_STACK_REFERENCES}" currently set to "both". This is a transitory state. After you have finished deploying this application everywhere, set it to "weak". ` +
           '(See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength)',
         );
+        WEAK_REFS_WARNING_EMITTED.set(appRoot, true);
         break;
     }
   }
