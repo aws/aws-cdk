@@ -1014,10 +1014,7 @@ export class TableV2 extends TableBaseV2 {
   @MethodMetadata()
   public addVectorIndex(props: VectorIndexProps) {
     this.validateIndexName(props.indexName);
-    if (this.billingMode !== BillingMode.PAY_PER_REQUEST) {
-      throw new ValidationError(lit`VectorIndexRequiresOnDemand`, `vector index ${JSON.stringify(props.indexName)} requires ${BillingMode.PAY_PER_REQUEST} billing mode, got ${JSON.stringify(this.billingMode)} (set billing: Billing.onDemand() on the table)`, this);
-    }
-    validateVectorIndexProps(this, props);
+    validateVectorIndexProps(this, props, this.billingMode);
     const vectorIndex = this.configureVectorIndex(props);
     this.vectorIndexes.put(props.indexName, vectorIndex);
   }

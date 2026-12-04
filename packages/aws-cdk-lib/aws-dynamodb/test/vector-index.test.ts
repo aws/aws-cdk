@@ -137,7 +137,7 @@ test('throws when the table is not in PAY_PER_REQUEST billing mode', () => {
     vectorAttribute: 'embedding',
     dimensions: 128,
     distanceFunction: VectorDistanceFunction.COSINE,
-  })).toThrow('vector index "vectorIndex" requires PAY_PER_REQUEST billing mode, got "PROVISIONED" (set billingMode: BillingMode.PAY_PER_REQUEST on the table)');
+  })).toThrow('vector index "vectorIndex" requires PAY_PER_REQUEST billing mode, got "PROVISIONED" (set the correct billing mode on the table)');
 });
 
 test('throws when the table uses the default billing mode, PROVISIONED', () => {
@@ -150,7 +150,7 @@ test('throws when the table uses the default billing mode, PROVISIONED', () => {
     vectorAttribute: 'embedding',
     dimensions: 128,
     distanceFunction: VectorDistanceFunction.COSINE,
-  })).toThrow('got "PROVISIONED" (set billingMode: BillingMode.PAY_PER_REQUEST on the table)');
+  })).toThrow('got "PROVISIONED" (set the correct billing mode on the table)');
 });
 
 test('reports the billing mode before invalid dimensions', () => {
@@ -166,7 +166,7 @@ test('reports the billing mode before invalid dimensions', () => {
     vectorAttribute: 'embedding',
     dimensions: 0,
     distanceFunction: VectorDistanceFunction.COSINE,
-  })).toThrow('vector index "vectorIndex" requires PAY_PER_REQUEST billing mode, got "PROVISIONED" (set billingMode: BillingMode.PAY_PER_REQUEST on the table)');
+  })).toThrow('vector index "vectorIndex" requires PAY_PER_REQUEST billing mode, got "PROVISIONED" (set the correct billing mode on the table)');
 });
 
 test.each([1, 4096])('accepts dimensions %d at the boundary', (dimensions) => {

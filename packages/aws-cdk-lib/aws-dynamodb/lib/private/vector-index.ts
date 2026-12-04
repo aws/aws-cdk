@@ -2,20 +2,26 @@ import type { IConstruct } from 'constructs';
 import { Token, ValidationError } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
 import type { VectorIndexProps } from '../shared';
-import { SearchSchemaElementType } from '../shared';
+import { BillingMode, SearchSchemaElementType } from '../shared';
 
 /**
- * Validate the dimensions and the search schema of a vector index. `Table` and
- * `TableV2` both call this, so they reject the same input.
+ * Validate a vector index against the table's billing mode and check its
+ * dimensions and search schema. `Table` and `TableV2` both call this, so they
+ * reject the same input.
  *
  * The search schema check requires unique attribute names, at most one HASH
  * element and at most 18 INLINE_FILTER elements.
  *
  * @param scope the construct that reports a validation error
  * @param props the properties of the vector index
+ * @param billingMode the billing mode of the table
  */
-export function validateVectorIndexProps(scope: IConstruct, props: VectorIndexProps): void {
+export function validateVectorIndexProps(scope: IConstruct, props: VectorIndexProps, billingMode: string): void {
   const indexName = JSON.stringify(props.indexName);
+
+  if (billingMode !== BillingMode.PAY_PER_REQUEST) {
+    throw new ValidationError(lit`VectorIndexRequiresOnDemand`, `vector index ${indexName} requires ${BillingMode.PAY_PER_REQUEST} billing mode, got ${JSON.stringify(billingMode)} (set the correct billing mode on the table)`, scope);
+  }
 
   if (!Token.isUnresolved(props.dimensions) && (!Number.isInteger(props.dimensions) || props.dimensions < 1 || props.dimensions > 4096)) {
     throw new ValidationError(lit`VectorIndexInvalidDimensions`, `vector index ${indexName} has dimensions ${props.dimensions} (use an integer from 1 to 4096)`, scope);
