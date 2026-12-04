@@ -3211,9 +3211,13 @@ function nodeTypeForInstanceType(instanceType: ec2.InstanceType) {
 /**
  * Node type for an Amazon Linux 2023 instance, using the maintained accelerator list shared with
  * managed node groups. AL2023 publishes separate NVIDIA and Neuron AMIs; AMD GPU (g4ad) instances
- * and instance types that cannot be parsed (for example, tokens) use the standard AMI.
+ * use the standard AMI. Unresolved (token) instance types can't be inspected at synth time and use
+ * the standard AMI; a malformed literal instance type fails at synth.
  */
 function al2023NodeTypeForInstanceType(instanceType: ec2.InstanceType): NodeType {
+  if (Token.isUnresolved(instanceType.toString())) {
+    return NodeType.STANDARD;
+  }
   const family = instanceType.toString().split('.')[0];
   if (family.startsWith('inf')) {
     return NodeType.INFERENTIA;
@@ -3224,23 +3228,19 @@ function al2023NodeTypeForInstanceType(instanceType: ec2.InstanceType): NodeType
   if (family === 'g4ad') {
     return NodeType.STANDARD;
   }
-  try {
-    return isGpuInstanceType(instanceType) ? NodeType.GPU : NodeType.STANDARD;
-  } catch {
-    return NodeType.STANDARD;
-  }
+  return isGpuInstanceType(instanceType) ? NodeType.GPU : NodeType.STANDARD;
 }
 
 /**
  * CPU architecture for an Amazon Linux 2023 instance, from `ec2.InstanceType.architecture` as used by
- * managed node groups. Instance types that cannot be parsed (for example, tokens) default to x86_64.
+ * managed node groups. Unresolved (token) instance types default to x86_64; a malformed literal
+ * instance type fails at synth.
  */
 function al2023CpuArchForInstanceType(instanceType: ec2.InstanceType): CpuArch {
-  try {
-    return instanceType.architecture === ec2.InstanceArchitecture.ARM_64 ? CpuArch.ARM_64 : CpuArch.X86_64;
-  } catch {
+  if (Token.isUnresolved(instanceType.toString())) {
     return CpuArch.X86_64;
   }
+  return instanceType.architecture === ec2.InstanceArchitecture.ARM_64 ? CpuArch.ARM_64 : CpuArch.X86_64;
 }
 
 function cpuArchForInstanceType(instanceType: ec2.InstanceType) {

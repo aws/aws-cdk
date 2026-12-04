@@ -93,16 +93,9 @@ export function renderAmazonLinux2023UserData(
       'Use kubeletExtraArgs, dnsClusterIp or serviceCidr instead.', autoScalingGroup);
   }
 
-  let apiServerEndpoint: string;
-  let certificateAuthority: string;
-  try {
-    apiServerEndpoint = cluster.clusterEndpoint;
-    certificateAuthority = cluster.clusterCertificateAuthorityData;
-  } catch (e) {
-    throw new ValidationError(lit`Al2023RequiresEndpointAndCa`,
-      'Amazon Linux 2023 nodes need the cluster endpoint and certificate authority data. ' +
-      'When importing the cluster, set clusterEndpoint and clusterCertificateAuthorityData.', autoScalingGroup);
-  }
+  // For an imported cluster, these getters throw a ValidationError naming the missing attribute.
+  const apiServerEndpoint = cluster.clusterEndpoint;
+  const certificateAuthority = cluster.clusterCertificateAuthorityData;
 
   const lifecycleLabel = autoScalingGroup.spotPrice ? LifecycleLabel.SPOT : LifecycleLabel.ON_DEMAND;
   const flags = [`--node-labels=lifecycle=${lifecycleLabel}`];

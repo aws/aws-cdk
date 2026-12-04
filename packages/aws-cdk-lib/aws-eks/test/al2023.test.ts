@@ -52,6 +52,17 @@ describe('Amazon Linux 2023 capacity', () => {
         '/aws/service/eks/optimized-ami/1.30/amazon-linux-2023/x86_64/standard/recommended/image_id');
     });
 
+    test('fails at synth for a malformed instance type instead of defaulting to x86_64', () => {
+      // GIVEN
+      const { cluster } = newCluster({ serviceIpv4Cidr: SERVICE_CIDR });
+
+      // THEN
+      expect(() => cluster.addAutoScalingGroupCapacity('Nodes', {
+        instanceType: new ec2.InstanceType('m7glarge'),
+        machineImageType: eks.MachineImageType.AMAZON_LINUX_2023,
+      })).toThrow(/Malformed instance type identifier/);
+    });
+
     test('Amazon Linux 2 remains the default', () => {
       // GIVEN
       const { stack, cluster } = newCluster();
@@ -227,7 +238,7 @@ describe('Amazon Linux 2023 capacity', () => {
 
       // THEN
       expect(() => renderAmazonLinux2023UserData(imported, asg, SERVICE_CIDR))
-        .toThrow(/need the cluster endpoint and certificate authority data/);
+        .toThrow(/"clusterEndpoint" is not defined for this imported cluster/);
     });
   });
 
@@ -287,15 +298,20 @@ describe('Amazon Linux 2023 capacity', () => {
       const { cluster } = newCluster({ ipFamily: eks.IpFamily.IP_V6 });
 
       // WHEN
-      const addCapacity = () => cluster.addAutoScalingGroupCapacity('Nodes', {
-        instanceType: new ec2.InstanceType('m5.large'),
-        machineImageType: eks.MachineImageType.AMAZON_LINUX_2023,
-      });
+      let message = '';
+      try {
+        cluster.addAutoScalingGroupCapacity('Nodes', {
+          instanceType: new ec2.InstanceType('m5.large'),
+          machineImageType: eks.MachineImageType.AMAZON_LINUX_2023,
+        });
+      } catch (e: any) {
+        message = e.message;
+      }
 
       // THEN
       // serviceIpv4Cidr is rejected on IPv6 clusters (CannotSpecifyServiceIpvCidr), so the error must not suggest it.
-      expect(addCapacity).toThrow(/IPv6 cluster.*serviceIpv6Cidr.*bootstrapOptions\.serviceCidr/);
-      expect(addCapacity).not.toThrow(/serviceIpv4Cidr/);
+      expect(message).toMatch(/IPv6 cluster.*serviceIpv6Cidr.*bootstrapOptions\.serviceCidr/);
+      expect(message).not.toMatch(/serviceIpv4Cidr/);
     });
 
     test('uses bootstrapOptions.serviceCidr on an IPv6 cluster', () => {
