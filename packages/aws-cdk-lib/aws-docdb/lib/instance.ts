@@ -118,7 +118,7 @@ abstract class DatabaseInstanceBase extends cdk.Resource implements IDatabaseIns
    */
   public get dbInstanceRef(): DBInstanceReference {
     return {
-      dbInstanceId: this.instanceIdentifier,
+      dbInstanceIdentifier: this.instanceIdentifier,
     };
   }
 }
