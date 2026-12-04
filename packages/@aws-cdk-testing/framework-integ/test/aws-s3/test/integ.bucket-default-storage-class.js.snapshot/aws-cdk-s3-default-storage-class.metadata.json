@@ -1,0 +1,34 @@
+{
+  "/aws-cdk-s3-default-storage-class": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-s3-default-storage-class.template.json"
+    }
+  ],
+  "/aws-cdk-s3-default-storage-class/MyBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/aws-cdk-s3-default-storage-class/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-s3-default-storage-class/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-s3-default-storage-class/MyBucket/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyBucketF68F3FF0"
+    }
+  ]
+}
