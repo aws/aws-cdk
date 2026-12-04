@@ -230,6 +230,7 @@ describe('fargate resource provider', () => {
     // the provider reports a physical id, and sends it with the rollback delete
     test.each([
       ['longer than 100 characters', `${'MyApplicationStack-Production'.repeat(3)}-ClusterfargateprofileMyProfile1A2B3C4D-1WI69JK2O6SPV`],
+      ['of 101 characters', 'a'.repeat(101)],
       ['starting with the reserved eks- prefix', 'eks-cluster-stack-ClusterfargateprofileMyProfile1A2B3C4D-1WI69JK2O6SPV'],
       ['starting with the reserved prefix in upper case', 'EKS-Cluster-Stack-ClusterfargateprofileMyProfile1A2B3C4D-1WI69JK2O6SPV'],
     ])('does not call deleteFargateProfile for a physical id %s', async (_, physicalResourceId) => {
@@ -251,10 +252,14 @@ describe('fargate resource provider', () => {
       expect(isCompleteResponse).toEqual({ IsComplete: true });
     });
 
-    test('calls deleteFargateProfile for a physical id of exactly 100 characters', async () => {
+    // the other side of each limit: valid profile names are still deleted and waited for
+    test.each([
+      ['of exactly 100 characters', 'a'.repeat(100)],
+      ['starting with "eks" but not "eks-"', 'EksClusterfargateprofileMyProfile-0123456789abcdef0123456789abcdef'],
+    ])('calls deleteFargateProfile for a physical id %s', async (_, physicalResourceId) => {
       // GIVEN
       const client = newEksClientMock();
-      const physicalResourceId = 'a'.repeat(100);
+      client.describeFargateProfile = sinon.fake.returns({ fargateProfile: { status: 'DELETING' } });
       const handler = new FargateProfileResourceHandler(client, newRequestMock({
         RequestType: 'Delete',
         PhysicalResourceId: physicalResourceId,
@@ -262,12 +267,18 @@ describe('fargate resource provider', () => {
 
       // WHEN
       await handler.onEvent();
+      const isCompleteResponse = await handler.isComplete();
 
       // THEN
       sinon.assert.calledWithExactly(client.deleteFargateProfile, {
         clusterName: 'MockClusterName',
         fargateProfileName: physicalResourceId,
       });
+      sinon.assert.calledWithExactly(client.describeFargateProfile, {
+        clusterName: 'MockClusterName',
+        fargateProfileName: physicalResourceId,
+      });
+      expect(isCompleteResponse).toEqual({ IsComplete: false });
     });
 
     test('succeeds when deleteFargateProfile throws ResourceNotFoundException', async () => {
