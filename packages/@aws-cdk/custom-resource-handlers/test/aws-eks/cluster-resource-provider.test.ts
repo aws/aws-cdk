@@ -36,6 +36,18 @@ describe('cluster resource provider', () => {
       });
     });
 
+    test('onCreate: logging configured with no types enabled is left out of the request', async () => {
+      // `clusterLogging: []` renders an enabled:true setup with no types; EKS rejects an empty logging configuration (#33063)
+      const handler = new ClusterResourceHandler(mocks.client, mocks.newRequest('Create', {
+        ...mocks.MOCK_PROPS,
+        logging: { clusterLogging: [{ types: [], enabled: true }] },
+      }));
+      await handler.onEvent();
+
+      expect(mocks.actualRequest.createClusterRequest).toBeDefined();
+      expect(mocks.actualRequest.createClusterRequest!.logging).toBeUndefined();
+    });
+
     test('generated cluster name does not exceed 100 characters', async () => {
       // GIVEN
       const req: AWSLambda.CloudFormationCustomResourceCreateEvent = {
@@ -516,6 +528,44 @@ describe('cluster resource provider', () => {
           });
           expect(mocks.actualRequest.createClusterRequest).toEqual(undefined);
         });
+        test('with logging configured but all types disabled and unchanged', async () => {
+          // `clusterLogging: []` renders an enabled:true setup with no types; it is not a logging change (#33063)
+          const logging = { clusterLogging: [{ types: [], enabled: true }] };
+          const handler = new ClusterResourceHandler(mocks.client, mocks.newRequest('Update', {
+            version: '2.0',
+            logging,
+          }, {
+            version: '1.1',
+            logging,
+          }));
+
+          const resp = await handler.onEvent();
+          expect(resp).toEqual({ EksUpdateId: mocks.MOCK_UPDATE_STATUS_ID });
+          expect(mocks.actualRequest.updateClusterVersionRequest!).toEqual({
+            name: 'physical-resource-id',
+            version: '2.0',
+          });
+          expect(mocks.actualRequest.updateClusterConfigRequest).toEqual(undefined);
+          expect(mocks.actualRequest.createClusterRequest).toEqual(undefined);
+        });
+
+        test('with enabled logging types unchanged', async () => {
+          const handler = new ClusterResourceHandler(mocks.client, mocks.newRequest('Update', {
+            version: '2.0',
+            logging: { clusterLogging: [{ types: ['api', 'audit'], enabled: true }] },
+          }, {
+            version: '1.1',
+            logging: { clusterLogging: [{ enabled: true, types: ['api', 'audit'] }] },
+          }));
+
+          const resp = await handler.onEvent();
+          expect(resp).toEqual({ EksUpdateId: mocks.MOCK_UPDATE_STATUS_ID });
+          expect(mocks.actualRequest.updateClusterVersionRequest!).toEqual({
+            name: 'physical-resource-id',
+            version: '2.0',
+          });
+          expect(mocks.actualRequest.updateClusterConfigRequest).toEqual(undefined);
+        });
 
         test('to a new value that is already the current version', async () => {
           const handler = new ClusterResourceHandler(mocks.client, mocks.newRequest('Update', {
@@ -854,6 +904,18 @@ describe('cluster resource provider', () => {
       });
 
       describe('logging or access change', () => {
+        test('from undefined to logging with no types enabled is not an update', async () => {
+          const handler = new ClusterResourceHandler(mocks.client, mocks.newRequest('Update', {
+            logging: { clusterLogging: [{ types: [], enabled: true }] },
+          }, {
+            logging: undefined,
+          }));
+          await handler.onEvent();
+          expect(mocks.actualRequest.updateClusterConfigRequest).toEqual(undefined);
+          expect(mocks.actualRequest.updateClusterVersionRequest).toEqual(undefined);
+          expect(mocks.actualRequest.createClusterRequest).toEqual(undefined);
+        });
+
         test('from undefined to partial logging enabled', async () => {
           const handler = new ClusterResourceHandler(mocks.client, mocks.newRequest('Update', {
             logging: {
