@@ -2483,10 +2483,10 @@ Controls the default type of cross-stack references. Accepted values are
 The flag is read from the **consumer** stack's context, not the producer's.
 
 - `"strong"` (the behavior when the flag is unset): The producer exports the
-  value and the consumer imports it, which prevents the producing stack from
-  being deleted, or the value from being changed, while consumers exist.
-  Same-region references use a CloudFormation export and `Fn::ImportValue`;
-  cross-region references use ExportWriter/ExportReader custom resources that
+  value and the consumer imports it. Same-region references use a CloudFormation
+  export and `Fn::ImportValue`, which prevents the producing stack from being
+  deleted, or the exported value from being changed, while consumers import it.
+  Cross-region references use ExportWriter/ExportReader custom resources that
   write the value to an SSM Parameter in the consuming region.
 - `"weak"`: The producer adds a plain `Output` and the consumer reads it with
   `Fn::GetStackOutput`. Simpler (no export to keep in sync), but the producing
