@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "4ea2c3c1e0d15a0ce7d64b8b58b6b399f3bad7a2062b27c664e11556d10ebaac": {
+      "source": {
+        "path": "asset.4ea2c3c1e0d15a0ce7d64b8b58b6b399f3bad7a2062b27c664e11556d10ebaac.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-6cde1c64": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "4ea2c3c1e0d15a0ce7d64b8b58b6b399f3bad7a2062b27c664e11556d10ebaac.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "9233bafbc00c8481d8456b3df99420193249da2df1518d60390725b0929c0d9b": {
+      "displayName": "PolicyDocumentFromJsonIdTestDefaultTestDeployAssertAF77702F Template",
+      "source": {
+        "path": "PolicyDocumentFromJsonIdTestDefaultTestDeployAssertAF77702F.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-4950a493": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "9233bafbc00c8481d8456b3df99420193249da2df1518d60390725b0929c0d9b.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
