@@ -965,7 +965,8 @@ keep their storage class. `defaultStorageClass` and `intelligentTieringConfigura
 together or on their own.
 
 Amazon S3 has no operation that deletes the default storage class of a bucket. To go back to S3 Standard,
-set `defaultStorageClass` to `s3.BucketDefaultStorageClass.STANDARD`.
+set `defaultStorageClass` to `s3.BucketDefaultStorageClass.STANDARD`. Removing `defaultStorageClass` after
+it was set updates the bucket in place, and the bucket then reports `STANDARD`.
 
 ## Lifecycle Rule
 

@@ -2163,6 +2163,8 @@ export interface BucketProps {
    *
    * Amazon S3 has no operation that deletes the default storage class of a bucket.
    * To go back to S3 Standard, set this property to `BucketDefaultStorageClass.STANDARD`.
+   * Removing this property after it was set updates the bucket in place, and the bucket
+   * then reports `STANDARD`.
    *
    * @see https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketDefaultStorageClass.html
    *
