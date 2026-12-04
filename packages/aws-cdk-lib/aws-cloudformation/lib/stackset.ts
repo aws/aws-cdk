@@ -697,9 +697,9 @@ export interface StackSetProps {
    * the resources of the stack instances that support tagging. They don't appear in the template.
    *
    * With the `@aws-cdk/core:explicitStackTags` feature flag, `Tags.of(stackSet)` only tags the
-   * resources inside the StackSet, so use this property to tag the StackSet itself. `Tags.of()` on
-   * the parent stack or the app also tags the StackSet, and takes precedence over this property when
-   * the keys are the same.
+   * resources inside the StackSet, so use this property to tag the StackSet itself. Without the flag,
+   * `Tags.of(stackSet)` also tags the StackSet. `Tags.of()` on the parent stack or the app always tags
+   * the StackSet. A tag from `Tags.of()` takes precedence over this property when the keys are the same.
    *
    * @default - no tags
    */

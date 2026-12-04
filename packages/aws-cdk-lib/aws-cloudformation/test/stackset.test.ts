@@ -1884,14 +1884,27 @@ describe('StackSet description and tags', () => {
     });
   });
 
-  test('with explicit stack tags, Tags.of() on the stack that contains the StackSet tags the StackSet and takes precedence over the tags prop', () => {
-    const app = new App({ context: { [cxapi.EXPLICIT_STACK_TAGS]: true } });
+  test('without explicit stack tags, Tags.of() on the StackSet tags the StackSet and takes precedence over the tags prop', () => {
+    const app = new App({ context: { [cxapi.EXPLICIT_STACK_TAGS]: false } });
     const stack = new Stack(app);
-    new StackSet(stack, 'StackSet', { tags: { team: 'platform', owner: 'platform' } });
-    Tags.of(stack).add('team', 'security');
+    const stackSet = new StackSet(stack, 'StackSet', { tags: { team: 'platform', owner: 'platform' } });
+    Tags.of(stackSet).add('team', 'security');
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
       Tags: [{ Key: 'owner', Value: 'platform' }, { Key: 'team', Value: 'security' }],
+    });
+  });
+
+  describe.each([false, true])('with explicit stack tags %s', (explicitStackTags) => {
+    test.each(['stack', 'app'])('Tags.of() on the %s that contains the StackSet tags the StackSet and takes precedence over the tags prop', (scope) => {
+      const app = new App({ context: { [cxapi.EXPLICIT_STACK_TAGS]: explicitStackTags } });
+      const stack = new Stack(app);
+      new StackSet(stack, 'StackSet', { tags: { team: 'platform', owner: 'platform' } });
+      Tags.of(scope === 'stack' ? stack : app).add('team', 'security');
+
+      Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
+        Tags: [{ Key: 'owner', Value: 'platform' }, { Key: 'team', Value: 'security' }],
+      });
     });
   });
 
