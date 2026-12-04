@@ -160,10 +160,6 @@ class ReferenceMemory {
   private readonly values = new Map<IConstruct, any>();
 
   public record(source: IConstruct, value: any) {
-    if (this.values.has(source)) {
-      throw new UnscopedValidationError(lit`CannotAssignReferenceValueTwice`, 'Cannot assign a reference value twice to the same stack. Use hasValueForStack to check first');
-    }
-
     this.values.set(source, value);
   }
 
@@ -225,8 +221,6 @@ import type { CfnElement } from '../cfn-element';
 import type { IResolvable, IResolveContext } from '../resolvable';
 import { Token } from '../token';
 import type { ResolutionTypeHint } from '../type-hints';
-import { UnscopedValidationError } from '../errors';
-import { lit } from './literal-string';
 import type { ReferenceStrength } from '../cross-stack-reference-strength';
 import type { Stack } from '../stack';
 

@@ -1,4 +1,5 @@
 import { Construct } from 'constructs';
+import { ExportReader } from './export-reader-provider';
 import type { ExportWriterCRProps } from './types';
 import { SSM_EXPORT_PATH_PREFIX } from './types';
 import { CfnDynamicReference, CfnDynamicReferenceService } from '../../cfn-dynamic-reference';
@@ -8,6 +9,7 @@ import type { IMapBox, ISetBox } from '../../helpers-internal';
 import { Box } from '../../helpers-internal';
 import { stackOf } from '../../private/core-construct-finders';
 import type { Intrinsic } from '../../private/intrinsic';
+import { makeUniqueId } from '../../private/uniqueid';
 import type { Reference } from '../../reference';
 import type { Stack } from '../../stack';
 import { Token } from '../../token';
@@ -128,12 +130,16 @@ export class ExportWriter extends Construct {
    * @returns a reference to the reader custom resource
    */
   public exportValue(exportName: string, reference: Reference, importStack: Stack): Intrinsic {
-    const parameterName = this.registerExport(exportName, reference, importStack);
+    const parameterName = this._createSsmParameter(exportName, reference, importStack);
 
-    return new CfnDynamicReference(CfnDynamicReferenceService.SSM, parameterName);
+    const ref = new CfnDynamicReference(CfnDynamicReferenceService.SSM, parameterName);
+    return this.addToExportReader(parameterName, ref, importStack);
   }
 
-  private registerExport(exportName: string, reference: Reference, importStack: Stack): string {
+  /**
+   * Create an SSM parameter name for the export and register it with the writer.
+   */
+  public _createSsmParameter(exportName: string, reference: Reference, importStack: Stack): string {
     const stack = stackOf(this);
     const parameterName = `/${SSM_EXPORT_PATH_PREFIX}${exportName}`;
     this._references.put(parameterName, stack.resolve(reference.toString()));
@@ -157,5 +163,16 @@ export class ExportWriter extends Construct {
         resourceName: `${SSM_EXPORT_PATH_PREFIX}*`,
       }));
     }
+  }
+
+  /**
+   * Add the export to the export reader which is created in the importing stack
+   */
+  private addToExportReader(exportName: string, exportValueRef: Intrinsic, importStack: Stack): Intrinsic {
+    const readerConstructName = makeUniqueId(['ExportsReader']);
+    const exportReader = ExportReader.getOrCreate(importStack.nestedStackParent ?? importStack, readerConstructName);
+    this.addRegionToPolicy(importStack.region);
+
+    return exportReader.importValue(exportName, exportValueRef);
   }
 }

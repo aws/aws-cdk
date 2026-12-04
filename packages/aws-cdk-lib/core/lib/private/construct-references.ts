@@ -171,40 +171,60 @@ export class SourceTargetPaths {
   public readonly sharedParent: DeploymentUnit;
   public readonly sourcePath: DeploymentUnitPath;
   public readonly targetPath: DeploymentUnitPath;
-  public readonly pair: DependencyPair;
 
   private constructor(sharedParent: DeploymentUnit, sourcePath: DeploymentUnitPath, targetPath: DeploymentUnitPath) {
     this.sharedParent = sharedParent;
     this.sourcePath = sourcePath;
     this.targetPath = targetPath;
-    this.pair = {
+  }
+
+  public get pair(): DependencyPair {
+    return {
       source: this.source,
       target: this.target,
     };
   }
 
   public get sourceProxy() {
+    this.validateSourceNotEmpty();
     return this.sourcePath[0];
   }
 
   public get targetProxy() {
+    this.validateTargetNotEmpty();
     return this.targetPath[0];
   }
 
   public get source(): DeploymentUnit {
+    this.validateSourceNotEmpty();
     return this.sourcePath[this.sourcePath.length - 1];
   }
 
   public get target(): DeploymentUnit {
+    this.validateTargetNotEmpty();
     return this.targetPath[this.targetPath.length - 1];
   }
 
   public get sourceContainersDown() {
+    this.validateSourceNotEmpty();
     return this.sourcePath.slice(0, this.sourcePath.length - 1);
   }
 
   public get targetContainersUp() {
+    this.validateTargetNotEmpty();
     return this.targetPath.slice(0, this.targetPath.length - 1).reverse();
+  }
+
+  private validateSourceNotEmpty() {
+    if (this.sourcePath.length === 0) {
+      throw new AssumptionError(lit`EmptyPath`, 'Source path cannot be empty');
+    }
+  }
+
+  private validateTargetNotEmpty() {
+    if (this.targetPath.length === 0) {
+      throw new AssumptionError(lit`EmptyPath`, 'Target path cannot be empty');
+    }
   }
 }
 

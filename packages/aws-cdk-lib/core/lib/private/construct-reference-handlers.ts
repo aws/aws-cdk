@@ -6,6 +6,7 @@ import type { DeploymentUnit } from './construct-references';
 import { stackOf, stageOf, topLevelStackOf } from './core-construct-finders';
 import { lit } from './literal-string';
 import { Annotations } from '../annotations';
+import { CfnDynamicReference, CfnDynamicReferenceService } from '../cfn-dynamic-reference';
 import { Fn } from '../cfn-fn';
 import { CfnOutput } from '../cfn-output';
 import type { CfnResource } from '../cfn-resource';
@@ -13,11 +14,14 @@ import { ReferenceStrength } from '../cross-stack-reference-strength';
 import { ExportReader } from '../custom-resource-provider/cross-region-export-providers/export-reader-provider';
 import { Names } from '../names';
 import type { NestedStack } from '../nested-stack';
-import type { Reference } from '../reference';
+import { Reference } from '../reference';
 import type { Stack } from '../stack';
 import { Token } from '../token';
 import { ResolutionTypeHint } from '../type-hints';
-import type { CfnReference, ReferenceTarget } from './cfn-reference';
+import { AssociatedData } from './associated-data';
+import { FnJoin } from './cfn-intrinsics';
+import type { CfnReference } from './cfn-reference';
+import type { Intrinsic } from './intrinsic';
 import { STRING_LIST_REFERENCE_DELIMITER } from './refs';
 import { CfnParameter } from '../cfn-parameter';
 import type { IResolvable } from '../resolvable';
@@ -25,6 +29,9 @@ import { createGetStackOutput } from './get-stack-output';
 import { makeUniqueId } from './uniqueid';
 import { ExportWriter } from '../custom-resource-provider/cross-region-export-providers/export-writer-provider';
 
+/**
+ * Interface for the class that handles how references are exposed and consumed across the boundary of a specific deployment unit.
+ */
 export interface IConstructReferenceHandler {
   /**
    * Called on parent deployment units if something outside the deployment takes a dependency on a deployment unit inside it.
@@ -64,45 +71,58 @@ export interface IConstructReferenceHandler {
   consumeOuterValue(self: IConstruct, value: ReferenceValue): ReferenceValue;
 }
 
+/**
+ * A representation of a pair of deployment units involved in a dependency or reference
+ */
 export interface DependencyPair {
+  /**
+   * Origin of the dependency (also the "consumer" of a reference).
+   */
   readonly source: DeploymentUnit;
+
+  /**
+   * Destination of the dependency (also the "producer" of a reference).
+   */
   readonly target: DeploymentUnit;
 }
 
+/**
+ * Representation of a Reference's value as it is being transported between deployment units.
+ */
 export interface ReferenceValue extends DependencyPair {
+  /**
+   * Strength of the reference when crossing stack boundaries.
+   */
   readonly crossStackStrength: ReferenceStrength;
+
+  /**
+   * The expression that a consumer in the current scope uses to refer to the value.
+   */
   readonly expression: ReferenceExpression;
 
+  /**
+   * The original Reference that this value represents.
+   */
   readonly originalRef: Reference;
-
-  /** Effectively `target.construct` but with a more strict type */
-  readonly refTarget: ReferenceTarget;
 }
 
+/**
+ * The current type of the value as it is being transported between deployment units
+ *
+ * Potentially adds metadata in case of an SSM parameter.
+ */
 export type ReferenceExpression =
-  | { type: 'global-expression'; value: any }
-  | { type: 'element-ref'; value: any }
-  | { type: 'custom-ssm'; value: any; /** Only necessary to keep templates unchanged from old code */ exportName: string }
+  | { type: 'global-expression'; value: Intrinsic }
+  | { type: 'element-ref'; value: Reference }
+  | { type: 'custom-ssm'; value: Intrinsic; parameterName: string }
   ;
 
-class AssociatedData<A> {
-  constructor(private readonly sym: symbol) {}
-
-  public get(x: object): A | undefined {
-    return (x as any)[this.sym];
-  }
-
-  public set(x: object, value: A) {
-    Object.defineProperty(x, this.sym, { value });
-  }
-}
-
-export const CONSTRUCT_REFERENCE_HANDLER = new AssociatedData<IConstructReferenceHandler>(Symbol.for('@aws-cdk/core.ConstructReferenceHandler'));
+export const CONSTRUCT_REFERENCE_HANDLER = new AssociatedData<IConstructReferenceHandler>('@aws-cdk/core.ConstructReferenceHandler');
 
 /**
  * Default implementations for construct reference handlers
  *
- * For built-in types, these are locked in stone. For service-specific template producers, they can
+ * For built-in types, these are set in stone. For service-specific template producers, they can
  * be overridden by a setting a `CONSTRUCT_REFERENCE_HANDLER` on the construct object.
  */
 export const DEFAULT_REFERENCE_HANDLERS = {
@@ -167,7 +187,7 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       emitRefStrengthHint(self);
 
       // No translation necessary, but we do take a dependency on the producing stack
-      const { topLevelStack: producerStack } = constructEnv(value.refTarget);
+      const { topLevelStack: producerStack } = constructEnv(value.target.construct);
 
       (self as Stack).addStackDependency(producerStack,
         `${value.source.construct.node.path} -> ${value.target.construct.node.path}.${value.originalRef.displayName}`);
@@ -231,7 +251,7 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       // therefore, we can only export from a top-level stack.
       return {
         ...value,
-        expression: createNestedStackOutput(self as NestedStack, value.expression.value),
+        expression: createNestedStackOutput(self as NestedStack, asReference(value.expression.value)),
       };
     },
     consumeOuterValue(self: IConstruct, value: ReferenceValue): ReferenceValue {
@@ -239,7 +259,7 @@ export const DEFAULT_REFERENCE_HANDLERS = {
 
       return {
         ...value,
-        expression: createNestedStackParameter(self as NestedStack, value.expression.value, value.expression.value),
+        expression: createNestedStackParameter(self as NestedStack, asReference(value.expression.value), asReference(value.expression.value)),
       };
     },
   }),
@@ -338,36 +358,40 @@ function createNestedStackParameter(nested: NestedStack, reference: Reference, v
   };
 }
 
-const WEAK_REFS_WARNING_EMITTED = Symbol.for('@aws-cdk/core.WeakRefsWarningEmitted');
+const WEAK_REFS_WARNING_EMITTED = new AssociatedData<boolean>('@aws-cdk/core.WeakRefsWarningEmitted');
 
+/**
+ * Emit a once-per-app warning nudging users toward weak references
+ */
 function emitRefStrengthHint(consumer: IConstruct) {
-  // Emit a once-per-app warning nudging users toward weak references
   const appRoot = consumer.node.root;
-  if (!(appRoot as any)[WEAK_REFS_WARNING_EMITTED]) {
-    const contextStrength = consumerStrength(consumer);
-    if (contextStrength === undefined) {
-      (appRoot as any)[WEAK_REFS_WARNING_EMITTED] = true;
-      Annotations.of(consumer).addWarningV2(
-        '@aws-cdk/core:crossStackReferencesDefaultStrong',
-        `No cross-stack-reference strength configured, defaulting to "strong". We recommend you set feature flag "${cxapi.DEFAULT_CROSS_STACK_REFERENCES}" to "both", then deploy everywhere, then set it to "weak". Alternatively, set it to "strong" explicitly to lock in the current producer-protecting behavior. ` +
-        '(See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength)',
-      );
-    } else if (contextStrength === 'both') {
-      (appRoot as any)[WEAK_REFS_WARNING_EMITTED] = true;
-      Annotations.of(consumer).addWarningV2(
-        '@aws-cdk/core:crossStackReferencesBothTransitional',
-        `Feature flag "${cxapi.DEFAULT_CROSS_STACK_REFERENCES}" currently set to "both". This is a transitory state. After you have finished deploying this application everywhere, set it to "weak". ` +
-        '(See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength)',
-      );
+  if (!WEAK_REFS_WARNING_EMITTED.get(appRoot)) {
+    WEAK_REFS_WARNING_EMITTED.set(appRoot, true);
+
+    switch (consumerStrength(consumer)) {
+      case undefined:
+        Annotations.of(consumer).addWarningV2(
+          '@aws-cdk/core:crossStackReferencesDefaultStrong',
+          `No cross-stack-reference strength configured, defaulting to "strong". We recommend you set feature flag "${cxapi.DEFAULT_CROSS_STACK_REFERENCES}" to "both", then deploy everywhere, then set it to "weak". Alternatively, set it to "strong" explicitly to lock in the current producer-protecting behavior. ` +
+          '(See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength)',
+        );
+        break;
+      case ReferenceStrength.BOTH:
+        Annotations.of(consumer).addWarningV2(
+          '@aws-cdk/core:crossStackReferencesBothTransitional',
+          `Feature flag "${cxapi.DEFAULT_CROSS_STACK_REFERENCES}" currently set to "both". This is a transitory state. After you have finished deploying this application everywhere, set it to "weak". ` +
+          '(See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength)',
+        );
+        break;
     }
   }
 }
 
 function createCrossAccountExpression(consumerStack: Stack, v: ReferenceValue, originalRef: Reference): ReferenceExpression {
-  const { account: producerAccount, region: producerRegion, topLevelStack: producerStack } = constructEnv(v.refTarget);
+  const { account: producerAccount, region: producerRegion, topLevelStack: producerStack } = constructEnv(v.target.construct);
   const { region: consumerRegion } = constructEnv(consumerStack);
 
-  if (v.crossStackStrength === 'strong') {
+  if (v.crossStackStrength === ReferenceStrength.STRONG) {
     Annotations.of(consumerStack).addWarningV2(
       '@aws-cdk/core:crossAccountRefsAreAlwaysWeak',
       'Strong references requested, but cross-account references can only be weak. ' +
@@ -376,7 +400,6 @@ function createCrossAccountExpression(consumerStack: Stack, v: ReferenceValue, o
     // Fall through to weak behavior since strong is not possible for cross-account
   }
 
-  // "weak" or "both" fallback — use Fn::GetStackOutput with cross-account role
   if (consumerStack.synthesizer.cloudFormationExecutionRole == null) {
     throw new UnscopedValidationError(lit`NoCfnExecutionRoleForCrossAccountRefs`,
       `Stack "${consumerStack.node.path}" cannot reference ${renderReference(originalRef)} in stack "${producerStack.node.path}". ` +
@@ -392,27 +415,18 @@ function createCrossAccountExpression(consumerStack: Stack, v: ReferenceValue, o
       'Cross stack/region references are only supported for stacks with an explicit region defined. ');
   }
 
-  const producerStackArn = producerStack.formatArn({
-    service: 'cloudformation',
-    resource: 'stack',
-    resourceName: `${producerStack.stackName}/*`,
-    region: producerRegion,
-    account: producerAccount,
-  });
-
   return {
     type: 'global-expression',
-    value: createGetStackOutput(v.expression.value, {
+    value: createGetStackOutput(producerStack, asReference(v.expression.value), {
       consumerRoleArn: consumerStack.synthesizer.cloudFormationExecutionRole,
       producerAccount,
       producerRegion,
-      producerStackArn,
     }),
   };
 }
 
 function createCrossRegionExpression(consumerStack: Stack, v: ReferenceValue, originalRef: Reference): ReferenceExpression {
-  const { account: producerAccount, region: producerRegion, topLevelStack: producerStack } = constructEnv(v.refTarget);
+  const { region: producerRegion, topLevelStack: producerStack } = constructEnv(v.target.construct);
   const { region: consumerRegion } = constructEnv(consumerStack);
 
   if (producerRegion === cxapi.UNKNOWN_REGION || consumerRegion === cxapi.UNKNOWN_REGION) {
@@ -421,43 +435,30 @@ function createCrossRegionExpression(consumerStack: Stack, v: ReferenceValue, or
       'Cross stack/region references are only supported for stacks with an explicit region defined. ');
   }
 
-  if (v.crossStackStrength === 'strong' || v.crossStackStrength === 'both') {
-    const exportExpression = createCustomResourceExport(v.expression.value, consumerStack);
-
-    if (v.crossStackStrength === 'strong') {
-      return exportExpression;
-    }
-  }
-
-  const producerStackArn = producerStack.formatArn({
-    service: 'cloudformation',
-    resource: 'stack',
-    resourceName: `${producerStack.stackName}/*`,
-    region: producerRegion,
-    account: producerAccount,
+  return weakOrStrong(v.crossStackStrength, {
+    strong: () => createCustomResourceExport(asReference(v.expression.value), consumerStack),
+    weak: () => ({
+      type: 'global-expression',
+      value: createGetStackOutput(producerStack, asReference(v.expression.value)),
+    }),
   });
+}
 
+function createSameEnvironmentExpression(producerStack: Stack, v: ReferenceValue): ReferenceExpression {
   return {
     type: 'global-expression',
-    value: createGetStackOutput(v.expression.value, {
-      producerStackArn,
+    value: weakOrStrong(v.crossStackStrength, {
+      strong: () => v.expression.value.typeHint === ResolutionTypeHint.STRING_LIST
+        ? producerStack._createStackExport(new FnJoin(STRING_LIST_REFERENCE_DELIMITER, Token.asList(v.expression.value)), v.expression.value)
+        : producerStack._createStackExport(v.expression.value, v.expression.value),
+      weak: () => createGetStackOutput(producerStack, asReference(v.expression.value)),
     }),
   };
 }
 
-function createSameEnvironmentExpression(producerStack: Stack, v: ReferenceValue): ReferenceExpression {
-  if (v.crossStackStrength === 'strong' || v.crossStackStrength === 'both') {
-    const importValue = v.expression.value.typeHint === ResolutionTypeHint.STRING_LIST
-      ? producerStack._exportStringListValueAsString(v.expression.value)
-      : producerStack.exportValue(v.expression.value);
-    if (v.crossStackStrength === 'strong') {
-      return { type: 'global-expression', value: importValue };
-    }
-  }
-
-  return { type: 'global-expression', value: createGetStackOutput(v.expression.value, {}) };
-}
-
+/**
+ * Return the scope-configured CONSUMING reference strength for this construct
+ */
 export function consumerStrength(scope: IConstruct): ReferenceStrength | undefined {
   const value = scope.node.tryGetContext(cxapi.DEFAULT_CROSS_STACK_REFERENCES);
   if (value === undefined || value === null) {
@@ -472,6 +473,11 @@ export function consumerStrength(scope: IConstruct): ReferenceStrength | undefin
   );
 }
 
+/**
+ * Return and normalize information about the deployment environment for the given construct
+ *
+ * Normalizes account and region to specific "UNKNOWN" values.
+ */
 export function constructEnv(construct: IConstruct) {
   const templateStack = stackOf(construct);
   const topLevelStack = topLevelStackOf(construct);
@@ -493,10 +499,12 @@ function renderReference(ref: Reference) {
 function createCustomResourceExport(reference: Reference, importStack: Stack): ReferenceExpression {
   const { exportWriter, exportName } = getOrCreateExportWriter(reference, importStack);
 
+  const parameterName = exportWriter._createSsmParameter(exportName, reference, importStack);
+
   return {
     type: 'custom-ssm',
-    value: exportWriter.exportValue(exportName, reference, importStack),
-    exportName,
+    value: new CfnDynamicReference(CfnDynamicReferenceService.SSM, parameterName),
+    parameterName,
   };
 }
 
@@ -506,9 +514,10 @@ function createCustomResourceExport(reference: Reference, importStack: Stack): R
 function createCustomResourceImport(ref: Extract<ReferenceExpression, { type: 'custom-ssm' }>, importStack: Stack): ReferenceExpression {
   const readerConstructName = makeUniqueId(['ExportsReader']);
   const exportReader = ExportReader.getOrCreate(importStack.nestedStackParent ?? importStack, readerConstructName);
+
   return {
     type: 'element-ref',
-    value: exportReader.importValue(ref.exportName, ref.value),
+    value: exportReader.importValue(ref.parameterName, ref.value),
   };
 }
 
@@ -516,16 +525,16 @@ function getOrCreateExportWriter(reference: Reference, importStack: Stack): { ex
   const referenceStack = topLevelStackOf(reference.target);
   const exportingStack = referenceStack.nestedStackParent ?? referenceStack;
 
-  const id = JSON.stringify(exportingStack.resolve(reference));
-  const exportName = generateExportName(importStack, reference, id);
-  if (Token.isUnresolved(exportName)) {
-    throw new UnscopedValidationError(lit`UnresolvedTokenInExportName`, `unresolved token in generated export name: ${JSON.stringify(exportingStack.resolve(exportName))}`);
-  }
-
   const writerConstructName = makeUniqueId(['ExportsWriter', importStack.region]);
   const exportWriter = ExportWriter.getOrCreate(exportingStack, writerConstructName, {
     region: importStack.region,
   });
+
+  const id = JSON.stringify(exportingStack.resolve(reference));
+  const exportName = generateSsmParameterName(importStack, reference, id);
+  if (Token.isUnresolved(exportName)) {
+    throw new UnscopedValidationError(lit`UnresolvedTokenInExportName`, `unresolved token in generated export name: ${JSON.stringify(exportingStack.resolve(exportName))}`);
+  }
 
   return { exportWriter, exportName };
 }
@@ -533,7 +542,7 @@ function getOrCreateExportWriter(reference: Reference, importStack: Stack): { ex
 /**
  * Generate a unique physical name for the export
  */
-function generateExportName(importStack: Stack, reference: Reference, id: string): string {
+function generateSsmParameterName(importStack: Stack, reference: Reference, id: string): string {
   const referenceStack = stackOf(reference.target);
 
   const components = [
@@ -548,4 +557,29 @@ function generateExportName(importStack: Stack, reference: Reference, id: string
   // arn:aws:ssm:us-east-2:111122223333:parameter/cdk/exports/${stackName}/${name}
   const maxLength = 900;
   return prefix + localPart.slice(Math.max(0, localPart.length - maxLength + prefix.length));
+}
+
+/**
+ * Ensure that a given `Intrisic` is a `Reference`
+ */
+function asReference(x: Intrinsic): Reference {
+  if (!Reference.isReference(x)) {
+    throw new AssumptionError(lit`NotReference`, `Expected Reference but got other Intrinsic: ${x}`);
+  }
+  return x;
+}
+
+/**
+ * Dispatch to weak or strong handlers based on the reference strength
+ */
+function weakOrStrong<A>(x: ReferenceStrength, handlers: { weak(): A; strong(): A }): A {
+  switch (x) {
+    case ReferenceStrength.WEAK:
+      return handlers.weak();
+    case ReferenceStrength.STRONG:
+      return handlers.strong();
+    case ReferenceStrength.BOTH:
+      handlers.strong();
+      return handlers.weak();
+  }
 }

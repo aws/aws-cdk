@@ -6,19 +6,18 @@ import type { IConstruct } from 'constructs';
 import { CfnReference, type ReferenceTarget, StrengthTaggedReference } from './cfn-reference';
 import { findTokens } from './resolve';
 import { CfnElement } from '../cfn-element';
-import { Fn } from '../cfn-fn';
 import { CfnResource } from '../cfn-resource';
 import { ReferenceStrength } from '../cross-stack-reference-strength';
 import { AssumptionError, UnscopedValidationError } from '../errors';
 import { Reference } from '../reference';
-import { type IResolvable } from '../resolvable';
-import { Token, Tokenization } from '../token';
+import { type Stack } from '../stack';
+import { Tokenization } from '../token';
 import { ResolutionTypeHint } from '../type-hints';
+import { FnSplit } from './cfn-intrinsics';
 import { iterateDfsPreorderStopAtStage } from './construct-iteration';
-import { constructEnv, consumerStrength, type ReferenceValue } from './construct-reference-handlers';
+import { consumerStrength, type ReferenceValue } from './construct-reference-handlers';
 import { SourceTargetPaths } from './construct-references';
 import { lit } from './literal-string';
-import { type Stack } from '../stack';
 
 export const STRING_LIST_REFERENCE_DELIMITER = '||';
 
@@ -43,51 +42,30 @@ export function resolveReferences(scope: IConstruct): void {
  */
 export function resolveReferencesInElements(elements: Iterable<IConstruct>): void {
   for (const { consumer, producer, expression, reference, strength } of findAllReferences(elements)) {
-    const transported = transportExpression(consumer, producer, expression, strength);
-    if (transported.type === 'override') {
+    const transported = consumerExpression(consumer, producer, expression, strength);
+    if (transported.type === 'transported' && !reference.hasValueForConsumer(consumer)) {
       reference.assignValueForConsumer(consumer, transported.expression);
     }
   }
 }
 
-type ReferenceExpression =
-  | { type: 'same-scope' }
-  | { type: 'override'; expression: any };
+type TransportResult =
+  | { type: 'not-transported' }
+  | { type: 'transported'; expression: any };
 
 /**
- * Produce the expression that will allow `consumer` to access the value from `producer`.
+ * Produce the expression that should be used by a consumer for a given producer expression.
+ *
+ * Returns either `not-transported` in which case the original expression should be used,
+ * or `transported` in which case the transported expression should be used.
  */
 // eslint-disable-next-line max-len
-function transportExpression(consumer: CfnElement, producer: ReferenceTarget, expression: CfnReference, crossStackStrength: ReferenceStrength): ReferenceExpression {
-  const { templateStack: producerStack } = constructEnv(producer);
-  const { templateStack: consumerStack } = constructEnv(consumer);
-
-  // produce and consumer stacks are the same, we can just return the value itself.
-  if (producerStack === consumerStack) {
-    return { type: 'same-scope' };
-  }
-
+function consumerExpression(consumer: CfnElement, producer: ReferenceTarget, expression: CfnReference, crossStackStrength: ReferenceStrength): TransportResult {
   const pair = SourceTargetPaths.fromConstructPair(consumer, producer);
   validateParentChildReference(pair);
 
-  let currentValue: ReferenceValue = {
-    target: pair.target,
-    source: pair.source,
-    crossStackStrength,
-    expression: { type: 'element-ref', value: expression },
-    refTarget: expression.target,
-    originalRef: expression,
-  };
-
-  for (const tgt of pair.targetContainersUp) {
-    currentValue = tgt.references.exposeInnerValue(tgt.construct, currentValue);
-  }
-  for (const src of pair.sourceContainersDown) {
-    currentValue = src.references.consumeOuterValue(src.construct, currentValue);
-  }
-
-  let ret = currentValue.expression.value;
-  if (expression.typeHint === ResolutionTypeHint.STRING_LIST) {
+  const ret = transportExpression(pair, expression, crossStackStrength);
+  if (ret.type === 'transported' && expression.typeHint === ResolutionTypeHint.STRING_LIST) {
     // List handling is a bit weird. IDEALLY we would have stringified the list at the top,
     // transported the string where it needed to go, then parsed it back into a list here at
     // the bottom.
@@ -99,9 +77,75 @@ function transportExpression(consumer: CfnElement, producer: ReferenceTarget, ex
     // That behavior is: every individual exporter below is responsible for
     // turning the list into a string before exporting it. We will do a single
     // reverse operation here at the end to get back the original list.
-    ret = Tokenization.reverseList(Fn.split(STRING_LIST_REFERENCE_DELIMITER, Token.asString(ret)));
+    return {
+      type: 'transported',
+      expression: new FnSplit(STRING_LIST_REFERENCE_DELIMITER, ret.expression),
+    };
   }
-  return { type: 'override', expression: ret };
+
+  return ret;
+}
+
+/**
+ * Get the exportable expression for a given resolvable within the context of a target stack.
+ *
+ * This first moves a reference to the exporting stack.
+ *
+ * If this is not a reference, doesn't do anything to the value.
+ */
+export function moveChildValueToStackScope(exportingStack: Stack, originalValue: any): [any, boolean] {
+  const resolvable = Tokenization.reverse(originalValue);
+  if (!resolvable || !Reference.isReference(resolvable)) {
+    return [originalValue, false];
+  }
+  if (CfnElement.isCfnElement(resolvable.target)) {
+    resolvable.target._lockLogicalId();
+  }
+
+  const pair = SourceTargetPaths.fromConstructPair(exportingStack, resolvable.target);
+  // We expect sourcePath to be empty, because we don't accidentally want to transport values cross-stack (must move child value)
+  if (pair.sourcePath.length !== 0) {
+    throw new AssumptionError(lit`ExportMustBeChild`, `'${exportingStack.node.path}' cannot export value from '${pair.target.construct.node.path}': it must be under the exporting stack`);
+  }
+  // Add a fake "source" construct, because we want to move to the stack *scope*, not literally to be consumed by the Stack.
+  pair.sourcePath.push({ ...pair.sharedParent, type: 'construct' });
+  validateParentChildReference(pair);
+
+  const transported = transportExpression(pair, resolvable, ReferenceStrength.STRONG);
+
+  switch (transported.type) {
+    case 'not-transported':
+      return [resolvable, false];
+    case 'transported':
+      return [transported.expression, true];
+  }
+}
+
+/**
+ * Produce the expression that will allow `consumer` to access the value from `producer`.
+ */
+function transportExpression(pair: SourceTargetPaths, expression: Reference, crossStackStrength: ReferenceStrength): TransportResult {
+  let currentValue: ReferenceValue = {
+    target: pair.target,
+    source: pair.source,
+    crossStackStrength,
+    expression: { type: 'element-ref', value: expression },
+    originalRef: expression,
+  };
+
+  // ret starts out as 'not-transported' and can only ever switch to 'transported'
+  let ret: TransportResult = { type: 'not-transported' };
+
+  for (const tgt of pair.targetContainersUp) {
+    currentValue = tgt.references.exposeInnerValue(tgt.construct, currentValue);
+    ret = { type: 'transported', expression: currentValue.expression.value };
+  }
+  for (const src of pair.sourceContainersDown) {
+    currentValue = src.references.consumeOuterValue(src.construct, currentValue);
+    ret = { type: 'transported', expression: currentValue.expression.value };
+  }
+
+  return ret;
 }
 
 interface ResourceReference {
@@ -180,8 +224,7 @@ function findAllReferences(elements: Iterable<IConstruct>): ResourceReference[] 
  */
 function validateParentChildReference(pair: SourceTargetPaths) {
   if (pair.sourcePath.length === 0) {
-    const source = pair.source;
-    throw new UnscopedValidationError(lit`CannotReferenceChild`, `'${source.construct.node.path}' cannot reference child resource ${pair.sharedParent.type} '${pair.sharedParent.construct.node.path}'`);
+    throw new UnscopedValidationError(lit`CannotReferenceChild`, `'${pair.sharedParent.construct.node.path}' cannot reference child resource ${pair.target.type} '${pair.target.construct.node.path}'`);
   }
 
   // If we are depending on a Stack directly, add a fake construct to the target
@@ -193,47 +236,4 @@ function validateParentChildReference(pair: SourceTargetPaths) {
       type: 'construct',
     });
   }
-}
-
-/**
- * Get the exportable expression for a given resolvable within the context of a target stack.
- */
-export function getExportable(exportingStack: Stack, resolvable: IResolvable) {
-  if (!Reference.isReference(resolvable)) {
-    return resolvable;
-  }
-  const { templateStack: producerStack } = constructEnv(resolvable.target);
-  const { templateStack: consumerStack } = constructEnv(exportingStack);
-
-  if (CfnElement.isCfnElement(resolvable.target)) {
-    resolvable.target._lockLogicalId();
-  }
-
-  // produce and consumer stacks are the same, we can just return the value itself.
-  if (producerStack === consumerStack) {
-    return resolvable;
-  }
-
-  const pair = SourceTargetPaths.fromConstructPair(exportingStack, resolvable.target);
-  // We expect sourcePath to be empty. Assert and then fake it for the validator, because it may
-  // also fix a reference.
-  if (pair.sourcePath.length !== 0) {
-    throw new AssumptionError(lit`ExportMustBeChild`, `'${exportingStack.node.path}' cannot export value from '${pair.target.construct.node.path}': it must be under the exporting stack`);
-  }
-  pair.sourcePath.push({ ...pair.sharedParent, type: 'construct' });
-  validateParentChildReference(pair);
-
-  let currentValue: ReferenceValue = {
-    target: pair.target,
-    source: pair.source,
-    crossStackStrength: ReferenceStrength.STRONG, // Doesn't matter for non-cross-stack
-    expression: { type: 'element-ref', value: resolvable },
-    refTarget: resolvable.target as any,
-    originalRef: resolvable,
-  };
-
-  for (const tgt of pair.targetContainersUp) {
-    currentValue = tgt.references.exposeInnerValue(tgt.construct, currentValue);
-  }
-  return currentValue.expression.value;
 }

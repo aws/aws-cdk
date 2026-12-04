@@ -13,12 +13,12 @@ import type { Reference } from '../reference';
 import type { Stack } from '../stack';
 import { Token } from '../token';
 import { ResolutionTypeHint } from '../type-hints';
+import { FnGetStackOutput } from './cfn-intrinsics';
 import { stackOf } from './core-construct-finders';
+import type { Intrinsic } from './intrinsic';
 import { STRING_LIST_REFERENCE_DELIMITER } from './refs';
 
-export function createGetStackOutput(reference: Reference, options: GetStackOutputOptions = {}): any {
-  const exportingStack = stackOf(reference.target);
-
+export function createGetStackOutput(exportingStack: Stack, reference: Reference, options: GetStackOutputOptions = {}): Intrinsic {
   const resolved = JSON.stringify(exportingStack.resolve(reference));
   const outputId = 'Output' + resolved;
   const roleId = 'GetStackOutputRole';
@@ -72,21 +72,26 @@ export function createGetStackOutput(reference: Reference, options: GetStackOutp
 
     let policy = scope.node.tryFindChild(policyId) as CfnResource;
     if (policy == null) {
+      const producerStackArn = exportingStack.formatArn({
+        service: 'cloudformation',
+        resource: 'stack',
+        resourceName: `${exportingStack.stackName}/*`,
+      });
+
       createGetStackOutputPolicy(scope, policyId, {
         role: roleResource,
-        producerStackArn: options.producerStackArn,
+        producerStackArn: producerStackArn,
       });
     }
   }
 
-  return Fn.getStackOutput(exportingStack.stackName, output.logicalId, exportingStack.region, roleArn);
+  return new FnGetStackOutput(exportingStack.stackName, output.logicalId, exportingStack.region, roleArn);
 }
 
 interface GetStackOutputOptions {
-  consumerRoleArn?: string;
   producerRegion?: string;
   producerAccount?: string;
-  producerStackArn?: string;
+  consumerRoleArn?: string;
 }
 
 interface GetStackOutputRoleProps {

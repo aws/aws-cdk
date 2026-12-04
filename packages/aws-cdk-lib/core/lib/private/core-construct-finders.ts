@@ -13,43 +13,18 @@ import { ValidationError } from '../errors';
 import type { NestedStack } from '../nested-stack';
 import type { Stack } from '../stack';
 import type { Stage } from '../stage';
+import { AssociatedData, MarkedClassType } from './associated-data';
 import { lit } from './literal-string';
 
-class ConstructType<A> {
-  constructor(private readonly sym: symbol) { }
-
-  public mark(x: A) {
-    Object.defineProperty(x, this.sym, { value: true });
-  }
-
-  public isMarked(x: any): x is A {
-    return x !== null && typeof (x) === 'object' && this.sym in x;
-  }
-
-  /**
-   * Same as isMarked(), but without the type guard.
-   *
-   * This is useful the actual type we are looking for is a subtype of `A`, but
-   * one that we cannot name because of dependency arrows.
-   *
-   * If this returns `true`, then it still guarantees that `x :: A` (because `x
-   * :: A` to begin with), but if this returns `false` it doesn't reduce `x` to
-   * `never` (which would otherwise happen with `isMarked()`).
-   */
-  public isMarkedSubtype(x: A): boolean {
-    return this.isMarked(x);
-  }
-}
-
-export const APP_TYPE = new ConstructType<App>(Symbol.for('@aws-cdk/core.App'));
-export const STACK_TYPE = new ConstructType<Stack>(Symbol.for('@aws-cdk/core.Stack'));
-export const STAGE_TYPE = new ConstructType<Stage>(Symbol.for('@aws-cdk/core.Stage'));
-export const NESTED_STACK_TYPE = new ConstructType<NestedStack>(Symbol.for('@aws-cdk/core.NestedStack'));
+export const APP_TYPE = new MarkedClassType<App>('@aws-cdk/core.App');
+export const STACK_TYPE = new MarkedClassType<Stack>('@aws-cdk/core.Stack');
+export const STAGE_TYPE = new MarkedClassType<Stage>('@aws-cdk/core.Stage');
+export const NESTED_STACK_TYPE = new MarkedClassType<NestedStack>('@aws-cdk/core.NestedStack');
 
 // We're not going to be more specific than this, for now.
-export const SERVICE_SPECIFIC_TEMPLATE_PRODUCER = new ConstructType<Stack>(Symbol.for('@aws-cdk/core.ServiceSpecificTemplateProducer'));
+export const SERVICE_SPECIFIC_TEMPLATE_PRODUCER = new MarkedClassType<Stack>('@aws-cdk/core.ServiceSpecificTemplateProducer');
 
-const MY_STACK_CACHE = Symbol.for('@aws-cdk/core.Stack.myStack');
+const MY_STACK_CACHE = new AssociatedData<Stack>('@aws-cdk/core.Stack.myStack');
 
 /**
  * Returns the containing template producer (i.e., Stack, NestedStack or ProductStack)
@@ -59,17 +34,12 @@ export function stackOf(construct: IConstruct): Stack {
   // the object. anecdotally, at the time of this writing, @aws-cdk/core unit
   // tests hit this cache 1,112 times, @aws-cdk/aws-cloudformation unit tests
   // hit this 2,435 times).
-  const cache = (construct as any)[MY_STACK_CACHE] as Stack | undefined;
+  const cache = MY_STACK_CACHE.get(construct);
   if (cache) {
     return cache;
   } else {
     const value = _lookup(construct);
-    Object.defineProperty(construct, MY_STACK_CACHE, {
-      enumerable: false,
-      writable: false,
-      configurable: false,
-      value,
-    });
+    MY_STACK_CACHE.set(construct, value);
     return value;
   }
 
