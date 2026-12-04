@@ -31,4 +31,3 @@ test/test-archive-follow/data/linked
 scripts/*.d.ts
 
 !lib/aws-certificatemanager/dns-validated-certificate-handler/index.js
-!test/aws-certificatemanager/dns-validated-certificate-handler.test.js
