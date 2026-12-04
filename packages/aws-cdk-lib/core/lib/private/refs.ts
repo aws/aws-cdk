@@ -17,6 +17,7 @@ import { FnSplit } from './cfn-intrinsics';
 import { iterateDfsPreorderStopAtStage } from './construct-iteration';
 import { consumerStrength, type ReferenceValue } from './construct-reference-handlers';
 import { SourceTargetPaths } from './construct-references';
+import type { Intrinsic } from './intrinsic';
 import { lit } from './literal-string';
 
 export const STRING_LIST_REFERENCE_DELIMITER = '||';
@@ -42,8 +43,12 @@ export function resolveReferences(scope: IConstruct): void {
  */
 export function resolveReferencesInElements(elements: Iterable<IConstruct>): void {
   for (const { consumer, producer, expression, reference, strength } of findAllReferences(elements)) {
+    if (reference.hasValueForConsumer(consumer)) {
+      continue;
+    }
+
     const transported = consumerExpression(consumer, producer, expression, strength);
-    if (transported.type === 'transported' && !reference.hasValueForConsumer(consumer)) {
+    if (transported.type === 'transported') {
       reference.assignValueForConsumer(consumer, transported.expression);
     }
   }
@@ -51,7 +56,7 @@ export function resolveReferencesInElements(elements: Iterable<IConstruct>): voi
 
 type TransportResult =
   | { type: 'not-transported' }
-  | { type: 'transported'; expression: any };
+  | { type: 'transported'; expression: Intrinsic };
 
 /**
  * Produce the expression that should be used by a consumer for a given producer expression.
@@ -62,7 +67,7 @@ type TransportResult =
 // eslint-disable-next-line max-len
 function consumerExpression(consumer: CfnElement, producer: ReferenceTarget, expression: CfnReference, crossStackStrength: ReferenceStrength): TransportResult {
   const pair = SourceTargetPaths.fromConstructPair(consumer, producer);
-  validateParentChildReference(pair, 'strict-source');
+  ensurePathValid(pair, 'strict-source');
 
   const ret = transportExpression(pair, expression, crossStackStrength);
   if (ret.type === 'transported' && expression.typeHint === ResolutionTypeHint.STRING_LIST) {
@@ -93,10 +98,10 @@ function consumerExpression(consumer: CfnElement, producer: ReferenceTarget, exp
  *
  * If this is not a reference, doesn't do anything to the value.
  */
-export function moveChildValueToStackScope(exportingStack: Stack, originalValue: any): [any, boolean] {
+export function moveChildValueToStackScope(exportingStack: Stack, originalValue: any): { valueHere: any; didMove: boolean } {
   const resolvable = Tokenization.reverse(originalValue);
   if (!resolvable || !Reference.isReference(resolvable)) {
-    return [originalValue, false];
+    return { valueHere: originalValue, didMove: false };
   }
   if (CfnElement.isCfnElement(resolvable.target)) {
     resolvable.target._lockLogicalId();
@@ -107,15 +112,15 @@ export function moveChildValueToStackScope(exportingStack: Stack, originalValue:
     // No reason why this wouldn't work, but it's just not what it's intended for.
     throw new AssumptionError(lit`ExportMustBeChild`, `'${exportingStack.node.path}' cannot export value from '${pair.target.construct.node.path}': it must be under the exporting stack`);
   }
-  validateParentChildReference(pair, 'scope-source');
+  ensurePathValid(pair, 'scope-source');
 
   const transported = transportExpression(pair, resolvable, ReferenceStrength.STRONG);
 
   switch (transported.type) {
     case 'not-transported':
-      return [resolvable, false];
+      return { valueHere: resolvable, didMove: false };
     case 'transported':
-      return [transported.expression, true];
+      return { valueHere: transported.expression, didMove: true };
   }
 }
 
@@ -220,7 +225,7 @@ function findAllReferences(elements: Iterable<IConstruct>): ResourceReference[] 
  *
  * An in fact, for the same reason we might have `Stack2/Value -> Stack1(Pseudo)` references which work the same way.
  */
-function validateParentChildReference(pair: SourceTargetPaths, source: 'scope-source' | 'strict-source') {
+function ensurePathValid(pair: SourceTargetPaths, source: 'scope-source' | 'strict-source') {
   if (source === 'scope-source') {
     pair.stackSourceMeansStackScope();
   }

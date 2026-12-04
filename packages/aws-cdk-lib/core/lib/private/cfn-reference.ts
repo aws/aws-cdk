@@ -38,7 +38,7 @@ export type ReferenceTarget = CfnElement | Stack;
  * `consumeFromStack` on these Tokens and if they happen to be exported by a different
  * Stack, we'll register the dependency.
  */
-export class CfnReference extends Reference {
+export class CfnReference extends Reference implements IReferenceWithMemory {
   /**
    * Check whether this is actually a Reference
    */
@@ -115,7 +115,7 @@ export class CfnReference extends Reference {
     return ref;
   }
 
-  private memory?: ReferenceMemory;
+  private memory?: Map<IConstruct, any>;
 
   protected constructor(value: any, displayName: string, public readonly target: ReferenceTarget, typeHint?: ResolutionTypeHint) {
     // prepend scope path to display name
@@ -131,13 +131,8 @@ export class CfnReference extends Reference {
     return this.memory?.has(consumer) ?? false;
   }
 
-  /**
-   * Assign the CloudFormation expression this reference should resolve to for the given consuming construct.
-   *
-   * The value may be an IResolvable, or not.
-   */
   public assignValueForConsumer(consumer: IConstruct, value: any) {
-    (this.memory ??= new ReferenceMemory()).record(consumer, value);
+    (this.memory ??= new Map()).set(consumer, value);
   }
 
   /**
@@ -150,29 +145,12 @@ export class CfnReference extends Reference {
   }
 }
 
-/**
- * A place for references to storage some data associated with a construct tree.
- *
- * We only record information for pairs of constructs, because the only basis
- * we expect this to
- */
-class ReferenceMemory {
-  private readonly values = new Map<IConstruct, any>();
-
-  public record(source: IConstruct, value: any) {
-    this.values.set(source, value);
-  }
-
-  public has(source: IConstruct) {
-    return this.values.has(source);
-  }
-
-  public get(source: IConstruct) {
-    return this.values.get(source);
-  }
+interface IReferenceWithMemory {
+  hasValueForConsumer(consumer: IConstruct): boolean;
+  assignValueForConsumer(consumer: IConstruct, value: any): void;
 }
 
-const OVERRIDDEN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.CustomCoupledReference');
+const OVERRIDDEN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.StrengthTaggedReference');
 
 /**
  * A token wrapper that carries a per-usage reference strength override.
@@ -181,7 +159,7 @@ const OVERRIDDEN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.CustomCoupledRefer
  * CfnReference using the overridden strength instead of the default lookup chain,
  * and stores the result on this wrapper (not on the singleton CfnReference).
  */
-export class StrengthTaggedReference extends Intrinsic {
+export class StrengthTaggedReference extends Intrinsic implements IReferenceWithMemory {
   public static isStrengthTaggedReference(x: IResolvable): x is StrengthTaggedReference {
     return OVERRIDDEN_REFERENCE_SYMBOL in x;
   }
@@ -189,7 +167,7 @@ export class StrengthTaggedReference extends Intrinsic {
   public readonly wrapped: CfnReference;
   public readonly strength: ReferenceStrength;
 
-  private memory?: ReferenceMemory;
+  private memory?: Map<IConstruct, any>;
 
   constructor(wrapped: CfnReference, strength: ReferenceStrength) {
     super(wrapped, { typeHint: wrapped.typeHint });
@@ -206,13 +184,8 @@ export class StrengthTaggedReference extends Intrinsic {
     return this.memory?.has(consumer) ?? false;
   }
 
-  /**
-   * Assign the CloudFormation expression this reference should resolve to for the given consuming construct.
-   *
-   * The value may be an IResolvable, or not.
-   */
   public assignValueForConsumer(consumer: IConstruct, value: any) {
-    (this.memory ??= new ReferenceMemory()).record(consumer, value);
+    (this.memory ??= new Map()).set(consumer, value);
   }
 }
 

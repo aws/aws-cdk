@@ -153,8 +153,6 @@ function deploymentUnitPath(start: IConstruct): DeploymentUnitPath {
 export class SourceTargetPaths {
   /**
    * Return a SourceTargetPaths instance representing the path from the source to the target construct.
-   *
-   * May return undefined if there is a pointless dependency between a child and its parent.
    */
   public static fromConstructPair(source: IConstruct, target: IConstruct): SourceTargetPaths {
     const producerPath = deploymentUnitPath(target);

@@ -20,7 +20,7 @@ export class AssociatedData<A> {
   }
 
   public set(x: object, value: A) {
-    Object.defineProperty(x, this.sym, { value, enumerable: false });
+    Object.defineProperty(x, this.sym, { value, enumerable: false, writable: true });
   }
 }
 

@@ -11,15 +11,17 @@ import { Lazy } from '../lazy';
 import { Names } from '../names';
 import type { Reference } from '../reference';
 import type { Stack } from '../stack';
-import { Token } from '../token';
-import { ResolutionTypeHint } from '../type-hints';
 import { FnGetStackOutput } from './cfn-intrinsics';
 import { stackOf } from './core-construct-finders';
 import type { Intrinsic } from './intrinsic';
-import { STRING_LIST_REFERENCE_DELIMITER } from './refs';
 
-export function createGetStackOutput(exportingStack: Stack, reference: Reference, options: GetStackOutputOptions = {}): Intrinsic {
-  const resolved = JSON.stringify(exportingStack.resolve(reference));
+export function createGetStackOutput(
+  exportingStack: Stack,
+  outputValue: any,
+  originalReference: Reference,
+  options: GetStackOutputOptions = {},
+): Intrinsic {
+  const resolved = JSON.stringify(exportingStack.resolve(originalReference));
   const outputId = 'Output' + resolved;
   const roleId = 'GetStackOutputRole';
   const policyId = 'GetStackOutputPolicy';
@@ -38,13 +40,9 @@ export function createGetStackOutput(exportingStack: Stack, reference: Reference
 
   let output = scope.node.tryFindChild(outputId) as CfnOutput;
   if (output == null) {
-    if (reference.typeHint === ResolutionTypeHint.STRING_LIST) {
-      output = new CfnOutput(scope, outputId, { value: Fn.join(STRING_LIST_REFERENCE_DELIMITER, Token.asList(reference)) });
-    } else {
-      output = new CfnOutput(scope, outputId, {
-        value: Token.asString(reference),
-      });
-    }
+    output = new CfnOutput(scope, outputId, {
+      value: outputValue,
+    });
   }
 
   let roleArn: string | undefined = undefined;
@@ -89,7 +87,6 @@ export function createGetStackOutput(exportingStack: Stack, reference: Reference
 }
 
 interface GetStackOutputOptions {
-  producerRegion?: string;
   producerAccount?: string;
   consumerRoleArn?: string;
 }

@@ -105,15 +105,14 @@ export class ExportWriter extends Construct {
 
     this.addRegionToPolicy(region);
 
-    const properties: ExportWriterCRProps = {
-      region: region,
-      exports: this._references.derive(m => Object.fromEntries(m)),
-    };
     new CustomResource(this, 'Resource', {
       resourceType: resourceType,
       serviceToken: this.provider.serviceToken,
       properties: {
-        WriterProps: properties,
+        WriterProps: {
+          region: region,
+          exports: this._references.derive(m => Object.fromEntries(m)),
+        } satisfies ExportWriterCRProps,
       },
     });
   }
@@ -139,10 +138,9 @@ export class ExportWriter extends Construct {
   /**
    * Create an SSM parameter name for the export and register it with the writer.
    */
-  public _createSsmParameter(exportName: string, reference: Reference, importStack: Stack): string {
-    const stack = stackOf(this);
+  public _createSsmParameter(exportName: string, value: any, importStack: Stack): string {
     const parameterName = `/${SSM_EXPORT_PATH_PREFIX}${exportName}`;
-    this._references.put(parameterName, stack.resolve(reference.toString()));
+    this._references.put(parameterName, value);
     this.addRegionToPolicy(importStack.region);
     return parameterName;
   }

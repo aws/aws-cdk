@@ -1272,8 +1272,8 @@ export class Stack extends Construct implements ITaggable {
   public exportValue(exportedValue: any, options: ExportValueOptions = {}): string {
     // "teleport" the value here, in case it comes from a nested stack. This will also
     // ensure the value is from our own scope.
-    const [exportable] = moveChildValueToStackScope(this, exportedValue);
-    const importValue = this._createStackExport(exportable, exportable, options);
+    const { valueHere } = moveChildValueToStackScope(this, exportedValue);
+    const importValue = this._createStackExport(valueHere, valueHere, options);
     return importValue.toString();
   }
 
@@ -1305,10 +1305,10 @@ export class Stack extends Construct implements ITaggable {
     //
     // If we did move a value (up from nested stacks), then the list is already joined to a string.
     // But if we didn't, we need to still join it here.
-    const [exportable, didMove] = moveChildValueToStackScope(this, exportedValue);
-    const actualValue = didMove ? exportable : new FnJoin(STRING_LIST_REFERENCE_DELIMITER, exportable);
+    const { valueHere: candidateValue, didMove } = moveChildValueToStackScope(this, exportedValue);
+    const actualValue = didMove ? candidateValue : new FnJoin(STRING_LIST_REFERENCE_DELIMITER, candidateValue);
 
-    const importValue = this._createStackExport(actualValue, exportable, options);
+    const importValue = this._createStackExport(actualValue, candidateValue, options);
     return Fn.split(STRING_LIST_REFERENCE_DELIMITER, importValue.toString());
   }
 
@@ -1318,13 +1318,12 @@ export class Stack extends Construct implements ITaggable {
    * Allows transforming the value as it is being exported, while still
    * producing automatic export names from the untransformed value.
    *
+   * The value is assumed to already be valid in the Stack scope.
+   *
    * @internal
    */
   public _createStackExport(value: any, originalReference: any, options: ExportValueOptions = {}): Intrinsic {
     const { exportName, exportsScope, id } = this.exportIdentity(originalReference, options.name);
-
-    // "teleport" the value here, in case it comes from a nested stack. This will also
-    // ensure the value is from our own scope.
     const output = exportsScope.node.tryFindChild(id) as CfnOutput;
     if (!output) {
       new CfnOutput(exportsScope, id, {

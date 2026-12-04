@@ -14,17 +14,15 @@ import { ReferenceStrength } from '../cross-stack-reference-strength';
 import { ExportReader } from '../custom-resource-provider/cross-region-export-providers/export-reader-provider';
 import { Names } from '../names';
 import type { NestedStack } from '../nested-stack';
-import { Reference } from '../reference';
+import { type Reference } from '../reference';
 import type { Stack } from '../stack';
 import { Token } from '../token';
 import { ResolutionTypeHint } from '../type-hints';
 import { AssociatedData } from './associated-data';
-import { FnJoin } from './cfn-intrinsics';
 import type { CfnReference } from './cfn-reference';
 import type { Intrinsic } from './intrinsic';
 import { STRING_LIST_REFERENCE_DELIMITER } from './refs';
 import { CfnParameter } from '../cfn-parameter';
-import type { IResolvable } from '../resolvable';
 import { createGetStackOutput } from './get-stack-output';
 import { makeUniqueId } from './uniqueid';
 import { ExportWriter } from '../custom-resource-provider/cross-region-export-providers/export-writer-provider';
@@ -239,6 +237,8 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       return (self as NestedStack).nestedStackResource;
     },
     exposeInnerValue(self: IConstruct, value: ReferenceValue): ReferenceValue {
+      assertElementReference(value.expression);
+
       // if the producer is nested, always publish the value through a
       // cloudformation output and resolve recursively with the Fn::GetAtt
       // of the output in the parent stack.
@@ -251,15 +251,16 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       // therefore, we can only export from a top-level stack.
       return {
         ...value,
-        expression: createNestedStackOutput(self as NestedStack, asReference(value.expression.value)),
+        expression: createNestedStackOutput(self as NestedStack, value.expression.value),
       };
     },
     consumeOuterValue(self: IConstruct, value: ReferenceValue): ReferenceValue {
       if (value.expression.type === 'global-expression') { return value; }
+      assertElementReference(value.expression);
 
       return {
         ...value,
-        expression: createNestedStackParameter(self as NestedStack, asReference(value.expression.value), asReference(value.expression.value)),
+        expression: createNestedStackParameter(self as NestedStack, value.expression.value, produceExportableString(value.expression.value)),
       };
     },
   }),
@@ -323,11 +324,7 @@ function createNestedStackOutput(producer: Stack, reference: Reference): Referen
   const outputId = generateUniqueId(producer, reference);
   let output = producer.node.tryFindChild(outputId) as CfnOutput;
   if (!output) {
-    if (reference.typeHint === ResolutionTypeHint.STRING_LIST) {
-      output = new CfnOutput(producer, outputId, { value: Fn.join(STRING_LIST_REFERENCE_DELIMITER, Token.asList(reference)) });
-    } else {
-      output = new CfnOutput(producer, outputId, { value: Token.asString(reference) });
-    }
+    output = new CfnOutput(producer, outputId, { value: produceExportableString(reference) });
   }
 
   if (!producer.nestedStackResource) {
@@ -341,15 +338,26 @@ function createNestedStackOutput(producer: Stack, reference: Reference): Referen
 }
 
 /**
+ * Turn an `Reference` into an exportable string intrinsic.
+ *
+ * If it's a list, join it using the appropriate delimiter.
+ */
+function produceExportableString(x: Reference): string {
+  return x.typeHint === ResolutionTypeHint.STRING_LIST
+    ? Fn.join(STRING_LIST_REFERENCE_DELIMITER, Token.asList(x))
+    : Token.asString(x);
+}
+
+/**
  * Adds a CloudFormation parameter to a nested stack and assigns it with the
  * value of the reference.
  */
-function createNestedStackParameter(nested: NestedStack, reference: Reference, value: IResolvable): ReferenceExpression {
+function createNestedStackParameter(nested: NestedStack, reference: Reference, value: string): ReferenceExpression {
   const paramId = generateUniqueId(nested, reference, 'reference-to-');
   let param = nested.node.tryFindChild(paramId) as CfnParameter;
   if (!param) {
     param = new CfnParameter(nested, paramId, { type: 'String' });
-    nested.setParameter(param.logicalId, Token.asString(value));
+    nested.setParameter(param.logicalId, value);
   }
 
   return {
@@ -415,17 +423,20 @@ function createCrossAccountExpression(consumerStack: Stack, v: ReferenceValue, o
       'Cross stack/region references are only supported for stacks with an explicit region defined. ');
   }
 
+  assertElementReference(v.expression);
+
   return {
     type: 'global-expression',
-    value: createGetStackOutput(producerStack, asReference(v.expression.value), {
+    value: createGetStackOutput(producerStack, produceExportableString(v.expression.value), v.expression.value, {
       consumerRoleArn: consumerStack.synthesizer.cloudFormationExecutionRole,
       producerAccount,
-      producerRegion,
     }),
   };
 }
 
 function createCrossRegionExpression(consumerStack: Stack, v: ReferenceValue, originalRef: Reference): ReferenceExpression {
+  assertElementReference(v.expression);
+
   const { region: producerRegion, topLevelStack: producerStack } = constructEnv(v.target.construct);
   const { region: consumerRegion } = constructEnv(consumerStack);
 
@@ -435,23 +446,27 @@ function createCrossRegionExpression(consumerStack: Stack, v: ReferenceValue, or
       'Cross stack/region references are only supported for stacks with an explicit region defined. ');
   }
 
+  const elRef = v.expression.value;
+
   return weakOrStrong(v.crossStackStrength, {
-    strong: () => createCustomResourceExport(asReference(v.expression.value), consumerStack),
+    strong: () => createCustomResourceExport(elRef, consumerStack),
     weak: () => ({
       type: 'global-expression',
-      value: createGetStackOutput(producerStack, asReference(v.expression.value)),
+      value: createGetStackOutput(producerStack, produceExportableString(elRef), elRef),
     }),
   });
 }
 
 function createSameEnvironmentExpression(producerStack: Stack, v: ReferenceValue): ReferenceExpression {
+  assertElementReference(v.expression);
+  const elRef = v.expression.value;
   return {
     type: 'global-expression',
     value: weakOrStrong(v.crossStackStrength, {
       strong: () => v.expression.value.typeHint === ResolutionTypeHint.STRING_LIST
-        ? producerStack._createStackExport(new FnJoin(STRING_LIST_REFERENCE_DELIMITER, Token.asList(v.expression.value)), v.expression.value)
-        : producerStack._createStackExport(v.expression.value, v.expression.value),
-      weak: () => createGetStackOutput(producerStack, asReference(v.expression.value)),
+        ? producerStack._createStackExport(produceExportableString(elRef), elRef)
+        : producerStack._createStackExport(elRef, elRef),
+      weak: () => createGetStackOutput(producerStack, produceExportableString(elRef), elRef),
     }),
   };
 }
@@ -499,7 +514,7 @@ function renderReference(ref: Reference) {
 function createCustomResourceExport(reference: Reference, importStack: Stack): ReferenceExpression {
   const { exportWriter, exportName } = getOrCreateExportWriter(reference, importStack);
 
-  const parameterName = exportWriter._createSsmParameter(exportName, reference, importStack);
+  const parameterName = exportWriter._createSsmParameter(exportName, produceExportableString(reference), importStack);
 
   return {
     type: 'custom-ssm',
@@ -513,7 +528,7 @@ function createCustomResourceExport(reference: Reference, importStack: Stack): R
  */
 function createCustomResourceImport(ref: Extract<ReferenceExpression, { type: 'custom-ssm' }>, importStack: Stack): ReferenceExpression {
   const readerConstructName = makeUniqueId(['ExportsReader']);
-  const exportReader = ExportReader.getOrCreate(importStack.nestedStackParent ?? importStack, readerConstructName);
+  const exportReader = ExportReader.getOrCreate(importStack, readerConstructName);
 
   return {
     type: 'element-ref',
@@ -523,7 +538,7 @@ function createCustomResourceImport(ref: Extract<ReferenceExpression, { type: 'c
 
 function getOrCreateExportWriter(reference: Reference, importStack: Stack): { exportWriter: ExportWriter; exportName: string } {
   const referenceStack = topLevelStackOf(reference.target);
-  const exportingStack = referenceStack.nestedStackParent ?? referenceStack;
+  const exportingStack = referenceStack;
 
   const writerConstructName = makeUniqueId(['ExportsWriter', importStack.region]);
   const exportWriter = ExportWriter.getOrCreate(exportingStack, writerConstructName, {
@@ -550,7 +565,7 @@ function generateSsmParameterName(importStack: Stack, reference: Reference, id: 
     referenceStack.region,
     id,
   ];
-  const prefix = `${importStack.nestedStackParent?.stackName ?? importStack.stackName}/`;
+  const prefix = `${importStack.stackName}/`;
   const localPart = makeUniqueId(components);
   // max name length for a system manager parameter is 1011 characters
   // including the arn, i.e.
@@ -559,14 +574,10 @@ function generateSsmParameterName(importStack: Stack, reference: Reference, id: 
   return prefix + localPart.slice(Math.max(0, localPart.length - maxLength + prefix.length));
 }
 
-/**
- * Ensure that a given `Intrisic` is a `Reference`
- */
-function asReference(x: Intrinsic): Reference {
-  if (!Reference.isReference(x)) {
-    throw new AssumptionError(lit`NotReference`, `Expected Reference but got other Intrinsic: ${x}`);
+function assertElementReference(x: ReferenceExpression): asserts x is Extract<ReferenceExpression, { type: 'element-ref' }> {
+  if (x.type !== 'element-ref') {
+    throw new AssumptionError(lit`NotElementRef`, `Expecting to only see Element Reference here: ${x.type}`);
   }
-  return x;
 }
 
 /**
