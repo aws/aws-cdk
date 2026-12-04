@@ -53,7 +53,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-deploy-role-12345678-test-region",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-cfn-exec-role-12345678-test-region",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-12345678-test-region/a06ffa7c4cb7980406bf2e0fcaa3877700f6e5fb1cd8b4f1fefbc28e651cf1d5.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-12345678-test-region/20a1891b91397c2f600d5cff225090c17a21b3208794d5161fcb0ea103459975.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -72,40 +72,41 @@
       "additionalMetadataFile": "integ-stack-set-template-from-asset.metadata.json",
       "displayName": "integ-stack-set-template-from-asset"
     },
-    "integstacksettemplatefromassettestDefaultTestDeployAssert700CC8D7.assets": {
+    "integ-stack-set-template-from-asset-assertions.assets": {
       "type": "cdk:asset-manifest",
       "properties": {
-        "file": "integstacksettemplatefromassettestDefaultTestDeployAssert700CC8D7.assets.json",
+        "file": "integ-stack-set-template-from-asset-assertions.assets.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
       }
     },
-    "integstacksettemplatefromassettestDefaultTestDeployAssert700CC8D7": {
+    "integ-stack-set-template-from-asset-assertions": {
       "type": "aws:cloudformation:stack",
-      "environment": "aws://unknown-account/unknown-region",
+      "environment": "aws://12345678/us-east-1",
       "properties": {
-        "templateFile": "integstacksettemplatefromassettestDefaultTestDeployAssert700CC8D7.template.json",
+        "templateFile": "integ-stack-set-template-from-asset-assertions.template.json",
         "terminationProtection": false,
         "validateOnSynth": false,
-        "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
-        "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/065b7372f7e15eceaca1a498776f5572a73a181e76377b1d9e63c2e1695e796d.json",
+        "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-deploy-role-12345678-us-east-1",
+        "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-cfn-exec-role-12345678-us-east-1",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-12345678-us-east-1/62578c1d85bb4eb4edab90f22ba62006a99a661d43a9193539fa3365aaaba6b2.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
-          "integstacksettemplatefromassettestDefaultTestDeployAssert700CC8D7.assets"
+          "integ-stack-set-template-from-asset-assertions.assets"
         ],
         "lookupRole": {
-          "arn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-lookup-role-${AWS::AccountId}-${AWS::Region}",
+          "arn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-lookup-role-12345678-us-east-1",
           "requiresBootstrapStackVersion": 8,
           "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
         }
       },
       "dependencies": [
-        "integstacksettemplatefromassettestDefaultTestDeployAssert700CC8D7.assets"
+        "integ-stack-set-template-from-asset",
+        "integ-stack-set-template-from-asset-assertions.assets"
       ],
-      "additionalMetadataFile": "integstacksettemplatefromassettestDefaultTestDeployAssert700CC8D7.metadata.json",
-      "displayName": "integ-stack-set-template-from-asset-test/DefaultTest/DeployAssert"
+      "additionalMetadataFile": "integ-stack-set-template-from-asset-assertions.metadata.json",
+      "displayName": "integ-stack-set-template-from-asset-assertions"
     },
     "Tree": {
       "type": "cdk:tree",

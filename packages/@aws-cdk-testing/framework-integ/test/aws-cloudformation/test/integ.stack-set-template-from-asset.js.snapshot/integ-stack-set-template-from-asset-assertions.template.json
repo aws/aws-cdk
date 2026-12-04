@@ -1,7 +1,7 @@
 {
  "Resources": {
-  "AwsApiCallCloudFormationdescribeStackInstance4cb3105db205ed73dc7cea44d1ed4b1e": {
-   "Type": "Custom::DeployAssert@SdkCallCloudFormationdescribeStackInsta",
+  "AwsApiCallSNSgetTopicAttributese0e1038fe2bf4e10378dd95fd13c3588": {
+   "Type": "Custom::DeployAssert@SdkCallSNSgetTopicAttributes",
    "Properties": {
     "ServiceToken": {
      "Fn::GetAtt": [
@@ -9,16 +9,14 @@
       "Arn"
      ]
     },
-    "service": "CloudFormation",
-    "api": "describeStackInstance",
-    "expected": "{\"$ObjectLike\":{\"StackInstance\":{\"Status\":\"CURRENT\"}}}",
+    "service": "SNS",
+    "api": "getTopicAttributes",
+    "expected": "{\"$ObjectLike\":{\"Attributes\":{\"TopicArn\":\"arn:aws:sns:us-east-1:12345678:integ-stackset-template-from-asset-topic\"}}}",
     "parameters": {
-     "StackSetName": "\"integ-stackset-template-from-asset\"",
-     "StackInstanceAccount": "\"12345678\"",
-     "StackInstanceRegion": "\"us-east-1\""
+     "TopicArn": "\"arn:aws:sns:us-east-1:12345678:integ-stackset-template-from-asset-topic\""
     },
     "flattenResponse": "false",
-    "salt": "1795189214036"
+    "salt": "1795772532796"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -51,7 +49,16 @@
        "Statement": [
         {
          "Action": [
-          "cloudformation:DescribeStackInstance"
+          "sns:GetTopicAttributes"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "sns:ListTagsForResource"
          ],
          "Effect": "Allow",
          "Resource": [
@@ -69,9 +76,7 @@
    "Properties": {
     "Runtime": "nodejs24.x",
     "Code": {
-     "S3Bucket": {
-      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
-     },
+     "S3Bucket": "cdk-hnb659fds-assets-12345678-us-east-1",
      "S3Key": "801efa9ceb5e547293abc67fc79a362ee8af3abde1e07ee57baa142dc79a90df.zip"
     },
     "Timeout": 120,
@@ -87,13 +92,42 @@
      "ApplicationLogLevel": "FATAL"
     }
    }
+  },
+  "AwsApiCallSNSlistTagsForResource08905a77fd656f6f978e9175ad419108": {
+   "Type": "Custom::DeployAssert@SdkCallSNSlistTagsForResource",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "SNS",
+    "api": "listTagsForResource",
+    "expected": "{\"$ObjectLike\":{\"Tags\":{\"$ArrayWith\":[{\"Key\":\"integ:stackset\",\"Value\":\"propagated\"}]}}}",
+    "parameters": {
+     "ResourceArn": "\"arn:aws:sns:us-east-1:12345678:integ-stackset-template-from-asset-topic\""
+    },
+    "flattenResponse": "false",
+    "salt": "1795772532799"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
   }
  },
  "Outputs": {
-  "AssertionResultsAwsApiCallCloudFormationdescribeStackInstance4cb3105db205ed73dc7cea44d1ed4b1e": {
+  "AssertionResultsAwsApiCallSNSgetTopicAttributese0e1038fe2bf4e10378dd95fd13c3588": {
    "Value": {
     "Fn::GetAtt": [
-     "AwsApiCallCloudFormationdescribeStackInstance4cb3105db205ed73dc7cea44d1ed4b1e",
+     "AwsApiCallSNSgetTopicAttributese0e1038fe2bf4e10378dd95fd13c3588",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallSNSlistTagsForResource08905a77fd656f6f978e9175ad419108": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallSNSlistTagsForResource08905a77fd656f6f978e9175ad419108",
      "assertion"
     ]
    }
