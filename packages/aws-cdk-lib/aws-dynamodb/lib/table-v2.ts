@@ -5,7 +5,13 @@ import type { Capacity } from './capacity';
 import { CfnGlobalTable } from './dynamodb.generated';
 import type { TableEncryptionV2 } from './encryption';
 import type { VectorAttributeDimensions } from './private/vector-index';
-import { addVectorAttributeDimensions, validateVectorIndexProps } from './private/vector-index';
+import {
+  addVectorAttributeDimensions,
+  countVectorIndexProjectedAttributes,
+  describeVectorIndexProjectedAttributes,
+  validateVectorIndexProjectedAttributes,
+  validateVectorIndexProps,
+} from './private/vector-index';
 import type {
   Attribute,
   ContributorInsightsSpecification,
@@ -786,6 +792,7 @@ export class TableV2 extends TableBaseV2 {
   private readonly localSecondaryIndexes: IMapBox<string, CfnGlobalTable.LocalSecondaryIndexProperty> = Box.fromMap();
   private readonly vectorIndexes: IMapBox<string, CfnGlobalTable.VectorIndexProperty> = Box.fromMap();
   private readonly vectorAttributeDimensions = new Map<string, VectorAttributeDimensions>();
+  private vectorIndexProjectedAttributeCount = 0;
   private readonly globalSecondaryIndexReadCapacitys = new Map<string, Capacity>();
   private readonly globalSecondaryIndexMaxReadUnits = new Map<string, number>();
   private readonly globalTableSettingsReplicationMode?: GlobalTableSettingsReplicationMode;
@@ -1176,7 +1183,13 @@ export class TableV2 extends TableBaseV2 {
   }
 
   private configureVectorIndex(props: VectorIndexProps): CfnGlobalTable.VectorIndexProperty {
-    const projection = this.configureIndexProjection(props);
+    // countVectorIndexProjectedAttributes() counts the nonKeyAttributes of a vector index, so they
+    // stay out of the set of global and local secondary index nonKeyAttributes names.
+    this.validateIndexProjection(props);
+    const projection = { projectionType: props.projectionType ?? ProjectionType.ALL, nonKeyAttributes: props.nonKeyAttributes ?? undefined };
+    const projectedAttributes = countVectorIndexProjectedAttributes(props);
+    validateVectorIndexProjectedAttributes(this, props, this.nonKeyAttributes.size + this.vectorIndexProjectedAttributeCount + projectedAttributes);
+    this.vectorIndexProjectedAttributeCount += projectedAttributes;
 
     // Search schema attributes require attribute definitions on the table. The
     // vector attribute has an implicit type of List and is therefore not registered.
@@ -1253,8 +1266,9 @@ export class TableV2 extends TableBaseV2 {
     this.validateIndexProjection(props);
 
     props.nonKeyAttributes?.forEach(attr => this.nonKeyAttributes.add(attr));
-    if (this.nonKeyAttributes.size > MAX_NON_KEY_ATTRIBUTES) {
-      throw new ValidationError(lit`MaxNonKeyAttributesExceeded`, `The maximum number of 'nonKeyAttributes' across all secondary indexes is ${MAX_NON_KEY_ATTRIBUTES}`, this);
+    const total = this.nonKeyAttributes.size + this.vectorIndexProjectedAttributeCount;
+    if (total > MAX_NON_KEY_ATTRIBUTES) {
+      throw new ValidationError(lit`MaxNonKeyAttributesExceeded`, `The maximum number of 'nonKeyAttributes' across all secondary indexes is ${MAX_NON_KEY_ATTRIBUTES}${describeVectorIndexProjectedAttributes(this.vectorIndexProjectedAttributeCount, total)}`, this);
     }
 
     return {

@@ -3,7 +3,13 @@ import { DynamoDBMetrics } from './dynamodb-canned-metrics.generated';
 import type { CfnTableProps, ITableRef, TableReference } from './dynamodb.generated';
 import { CfnTable } from './dynamodb.generated';
 import type { VectorAttributeDimensions } from './private/vector-index';
-import { addVectorAttributeDimensions, validateVectorIndexProps } from './private/vector-index';
+import {
+  addVectorAttributeDimensions,
+  countVectorIndexProjectedAttributes,
+  describeVectorIndexProjectedAttributes,
+  validateVectorIndexProjectedAttributes,
+  validateVectorIndexProps,
+} from './private/vector-index';
 import { ReplicaProvider } from './replica-provider';
 import type { EnableScalingProps, IScalableTableAttribute } from './scalable-attribute-api';
 import { ScalableTableAttribute } from './scalable-table-attribute';
@@ -1271,6 +1277,7 @@ export class Table extends TableBase {
   private readonly _vectorIndexes: IArrayBox<CfnTable.VectorIndexProperty>;
   private readonly _vectorIndexNames = new Set<string>();
   private readonly vectorAttributeDimensions = new Map<string, VectorAttributeDimensions>();
+  private vectorIndexProjectedAttributeCount = 0;
   private _searchSchemaAttributeDefinitionsAcknowledged = false;
   private readonly _hasIndexBox: IReadableBox<boolean>;
 
@@ -1547,12 +1554,17 @@ export class Table extends TableBase {
       this.acknowledgeSearchSchemaAttributeDefinitions();
     }
 
+    const projectedAttributes = countVectorIndexProjectedAttributes(props);
+    const projection = this.buildIndexProjection(props, false);
+    validateVectorIndexProjectedAttributes(this, props, this.nonKeyAttributes.size + this.vectorIndexProjectedAttributeCount + projectedAttributes);
+    this.vectorIndexProjectedAttributeCount += projectedAttributes;
+
     this._vectorIndexes.push({
       indexName: props.indexName,
       vectorAttribute: { attributeName: props.vectorAttribute },
       dimensions: props.dimensions,
       distanceFunction: props.distanceFunction.value,
-      projection: this.buildIndexProjection(props),
+      projection,
       searchSchema,
     });
 
@@ -1780,9 +1792,10 @@ export class Table extends TableBase {
    * @param nonKeyAttributes a list of non-key attribute names
    */
   private validateNonKeyAttributes(nonKeyAttributes: string[]) {
-    if (this.nonKeyAttributes.size + nonKeyAttributes.length > 100) {
+    const total = this.nonKeyAttributes.size + nonKeyAttributes.length + this.vectorIndexProjectedAttributeCount;
+    if (total > 100) {
       // https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Limits.html#limits-secondary-indexes
-      throw new RangeError('a maximum number of nonKeyAttributes across all of secondary indexes is 100');
+      throw new RangeError(`a maximum number of nonKeyAttributes across all of secondary indexes is 100${describeVectorIndexProjectedAttributes(this.vectorIndexProjectedAttributeCount, total)}`);
     }
 
     // store all non-key attributes
@@ -1827,7 +1840,16 @@ export class Table extends TableBase {
     ];
   }
 
-  private buildIndexProjection(props: SecondaryIndexProps): CfnTable.ProjectionProperty {
+  /**
+   * Validate and render the projection of a secondary index.
+   *
+   * @param props the projection properties of the index
+   * @param trackNonKeyAttributes whether to check the `nonKeyAttributes` against the limit of 100
+   * projected attributes and add them to the table's set of global and local secondary index
+   * `nonKeyAttributes` names. A vector index passes false and skips both, because
+   * countVectorIndexProjectedAttributes() counts its `nonKeyAttributes` and its own check applies the limit.
+   */
+  private buildIndexProjection(props: SecondaryIndexProps, trackNonKeyAttributes = true): CfnTable.ProjectionProperty {
     if (props.projectionType === ProjectionType.INCLUDE && !props.nonKeyAttributes) {
       // https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-dynamodb-projectionobject.html
       throw new ValidationError(lit`NonKeyAttributesRequired`, `non-key attributes should be specified when using ${ProjectionType.INCLUDE} projection type`, this);
@@ -1838,7 +1860,7 @@ export class Table extends TableBase {
       throw new ValidationError(lit`NonKeyAttributesNotAllowed`, `non-key attributes should not be specified when not using ${ProjectionType.INCLUDE} projection type`, this);
     }
 
-    if (props.nonKeyAttributes) {
+    if (props.nonKeyAttributes && trackNonKeyAttributes) {
       this.validateNonKeyAttributes(props.nonKeyAttributes);
     }
 

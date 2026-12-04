@@ -245,7 +245,7 @@ test('INCLUDE projection renders its nonKeyAttributes', () => {
   });
 });
 
-test('vector index INCLUDE attributes count toward the limit of 100 projected attributes', () => {
+test('throws when vector index INCLUDE attributes go over the limit of 100 projected attributes', () => {
   const table = newTable();
   for (let n = 0; n < 5; n++) {
     table.addGlobalSecondaryIndex({
@@ -263,7 +263,334 @@ test('vector index INCLUDE attributes count toward the limit of 100 projected at
     distanceFunction: VectorDistanceFunction.COSINE,
     projectionType: ProjectionType.INCLUDE,
     nonKeyAttributes: ['extra'],
-  })).toThrow('a maximum number of nonKeyAttributes across all of secondary indexes is 100');
+  })).toThrow('vector index "vectorIndex" brings the projected attributes in all indexes to 102, over the limit of 100');
+});
+
+test('throws the existing message when global secondary indexes go over the limit of 100 projected attributes next to an ALL vector index', () => {
+  const table = newTable();
+  table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.ALL,
+  });
+
+  expect(() => addIncludeGsis(table, 101)).toThrow(/^a maximum number of nonKeyAttributes across all of secondary indexes is 100$/);
+});
+
+// Global secondary indexes with `total` INCLUDE attributes in all, named a0, a1, and so on.
+function addIncludeGsis(table: Table, total: number) {
+  for (let n = 0, start = 0; start < total; n++, start += 20) {
+    table.addGlobalSecondaryIndex({
+      indexName: `gsi${n}`,
+      partitionKey: { name: 'g', type: AttributeType.STRING },
+      projectionType: ProjectionType.INCLUDE,
+      nonKeyAttributes: Array.from({ length: Math.min(20, total - start) }, (_, i) => `a${start + i}`),
+    });
+  }
+}
+
+const hashAndTwoInlineFilters = [
+  { attribute: { name: 'h1', type: AttributeType.STRING }, type: SearchSchemaElementType.HASH },
+  { attribute: { name: 'f1', type: AttributeType.STRING }, type: SearchSchemaElementType.INLINE_FILTER },
+  { attribute: { name: 'f2', type: AttributeType.STRING }, type: SearchSchemaElementType.INLINE_FILTER },
+];
+
+test('throws when the vector attribute and INLINE_FILTER attributes of a KEYS_ONLY vector index go over the limit of 100 projected attributes', () => {
+  const table = newTable();
+  addIncludeGsis(table, 100);
+
+  expect(() => table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.KEYS_ONLY,
+    searchSchema: hashAndTwoInlineFilters,
+  })).toThrow('vector index "vectorIndex" brings the projected attributes in all indexes to 103, over the limit of 100 (DynamoDB counts an attribute once for each index that projects it, and a KEYS_ONLY or INCLUDE vector index also projects its vector attribute and each INLINE_FILTER attribute, so project fewer attributes or use ProjectionType.ALL)');
+});
+
+test('throws when the vector attribute and INLINE_FILTER attributes of an INCLUDE vector index go over the limit of 100 projected attributes', () => {
+  const table = newTable();
+  addIncludeGsis(table, 97);
+
+  expect(() => table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.INCLUDE,
+    nonKeyAttributes: ['x1'],
+    searchSchema: hashAndTwoInlineFilters,
+  })).toThrow('brings the projected attributes in all indexes to 101, over the limit of 100');
+});
+
+test('throws when two KEYS_ONLY vector indexes on one vector attribute go over the limit of 100 projected attributes', () => {
+  const table = newTable();
+  addIncludeGsis(table, 99);
+  table.addVectorIndex({
+    indexName: 'vi1',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.KEYS_ONLY,
+  });
+
+  expect(() => table.addVectorIndex({
+    indexName: 'vi2',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.KEYS_ONLY,
+  })).toThrow('vector index "vi2" brings the projected attributes in all indexes to 101, over the limit of 100');
+});
+
+test('throws when a global secondary index goes over the limit of 100 projected attributes with an earlier vector index', () => {
+  const table = newTable();
+  table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.KEYS_ONLY,
+    searchSchema: [{ attribute: { name: 'f1', type: AttributeType.STRING }, type: SearchSchemaElementType.INLINE_FILTER }],
+  });
+
+  expect(() => addIncludeGsis(table, 99)).toThrow('a maximum number of nonKeyAttributes across all of secondary indexes is 100, got 101, including 2 from the KEYS_ONLY and INCLUDE vector indexes on this table (project fewer attributes, or use ProjectionType.ALL on those vector indexes)');
+});
+
+test('throws when global secondary indexes go over the limit of 100 projected attributes after one shares a nonKeyAttributes attribute with an earlier vector index', () => {
+  const table = newTable();
+  table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.INCLUDE,
+    nonKeyAttributes: ['x1'],
+  });
+  table.addGlobalSecondaryIndex({
+    indexName: 'shared',
+    partitionKey: { name: 'g', type: AttributeType.STRING },
+    projectionType: ProjectionType.INCLUDE,
+    nonKeyAttributes: ['x1'],
+  });
+
+  expect(() => addIncludeGsis(table, 98)).toThrow('a maximum number of nonKeyAttributes across all of secondary indexes is 100, got 101, including 2 from the KEYS_ONLY and INCLUDE vector indexes on this table (project fewer attributes, or use ProjectionType.ALL on those vector indexes)');
+});
+
+test('throws when global secondary indexes go over the limit of 100 projected attributes after a local secondary index shares a nonKeyAttributes attribute with an earlier vector index', () => {
+  const table = new Table(stack, 'SortKeyTable', {
+    partitionKey: { name: 'pk', type: AttributeType.STRING },
+    sortKey: { name: 'sk', type: AttributeType.STRING },
+    billingMode: BillingMode.PAY_PER_REQUEST,
+  });
+  table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.INCLUDE,
+    nonKeyAttributes: ['x1'],
+  });
+  table.addLocalSecondaryIndex({
+    indexName: 'lsi',
+    sortKey: { name: 'lsiSk', type: AttributeType.NUMBER },
+    projectionType: ProjectionType.INCLUDE,
+    nonKeyAttributes: ['x1'],
+  });
+
+  expect(() => addIncludeGsis(table, 98)).toThrow('a maximum number of nonKeyAttributes across all of secondary indexes is 100, got 101, including 2 from the KEYS_ONLY and INCLUDE vector indexes on this table (project fewer attributes, or use ProjectionType.ALL on those vector indexes)');
+});
+
+test('throws when a local secondary index goes over the limit of 100 projected attributes with an earlier vector index', () => {
+  const table = new Table(stack, 'SortKeyTable', {
+    partitionKey: { name: 'pk', type: AttributeType.STRING },
+    sortKey: { name: 'sk', type: AttributeType.STRING },
+    billingMode: BillingMode.PAY_PER_REQUEST,
+  });
+  table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.KEYS_ONLY,
+  });
+
+  expect(() => table.addLocalSecondaryIndex({
+    indexName: 'lsi',
+    sortKey: { name: 'lsiSk', type: AttributeType.NUMBER },
+    projectionType: ProjectionType.INCLUDE,
+    nonKeyAttributes: Array.from({ length: 100 }, (_, i) => `a${i}`),
+  })).toThrow('a maximum number of nonKeyAttributes across all of secondary indexes is 100, got 101, including 1 from the KEYS_ONLY and INCLUDE vector indexes on this table (project fewer attributes, or use ProjectionType.ALL on those vector indexes)');
+});
+
+test.each([
+  ['the table partition key', 'pk'],
+  ['a global secondary index partition key', 'g'],
+  ['an attribute that a global secondary index projects', 'a0'],
+])('throws when an INLINE_FILTER on %s goes over the limit of 100 projected attributes', (_name, attribute) => {
+  const table = newTable();
+  addIncludeGsis(table, 99);
+
+  expect(() => table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.KEYS_ONLY,
+    searchSchema: [{ attribute: { name: attribute, type: AttributeType.STRING }, type: SearchSchemaElementType.INLINE_FILTER }],
+  })).toThrow('vector index "vectorIndex" brings the projected attributes in all indexes to 101, over the limit of 100');
+});
+
+test.each([
+  ['a nonKeyAttributes attribute', undefined],
+  ['a nonKeyAttributes attribute that is also an INLINE_FILTER attribute', [{ attribute: { name: 'a0', type: AttributeType.STRING }, type: SearchSchemaElementType.INLINE_FILTER }]],
+])('throws when a vector index goes over the limit of 100 projected attributes with %s that a global secondary index also projects', (_name, searchSchema) => {
+  const table = newTable();
+  addIncludeGsis(table, 99);
+
+  expect(() => table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.INCLUDE,
+    nonKeyAttributes: ['a0'],
+    searchSchema,
+  })).toThrow('vector index "vectorIndex" brings the projected attributes in all indexes to 101, over the limit of 100');
+});
+
+test('throws when a vector index goes over the limit of 100 projected attributes with a nonKeyAttributes attribute that an earlier local secondary index projects', () => {
+  const table = new Table(stack, 'SortKeyTable', {
+    partitionKey: { name: 'pk', type: AttributeType.STRING },
+    sortKey: { name: 'sk', type: AttributeType.STRING },
+    billingMode: BillingMode.PAY_PER_REQUEST,
+  });
+  table.addLocalSecondaryIndex({
+    indexName: 'lsi',
+    sortKey: { name: 'lsiSk', type: AttributeType.NUMBER },
+    projectionType: ProjectionType.INCLUDE,
+    nonKeyAttributes: ['x1'],
+  });
+  addIncludeGsis(table, 98);
+
+  expect(() => table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.INCLUDE,
+    nonKeyAttributes: ['x1'],
+  })).toThrow('vector index "vectorIndex" brings the projected attributes in all indexes to 101, over the limit of 100');
+});
+
+test('throws when a vector index goes over the limit of 100 projected attributes with its HASH attribute in nonKeyAttributes', () => {
+  const table = newTable();
+  addIncludeGsis(table, 99);
+
+  expect(() => table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.INCLUDE,
+    nonKeyAttributes: ['h1'],
+    searchSchema: [hashAndTwoInlineFilters[0]],
+  })).toThrow('vector index "vectorIndex" brings the projected attributes in all indexes to 101, over the limit of 100');
+});
+
+test('throws when an INLINE_FILTER element given with SearchSchemaElementType.of() goes over the limit of 100 projected attributes', () => {
+  const table = newTable();
+  addIncludeGsis(table, 99);
+
+  expect(() => table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.KEYS_ONLY,
+    searchSchema: [{ attribute: { name: 'f1', type: AttributeType.STRING }, type: SearchSchemaElementType.of('INLINE_FILTER') }],
+  })).toThrow('vector index "vectorIndex" brings the projected attributes in all indexes to 101, over the limit of 100');
+});
+
+test('throws when two INCLUDE vector indexes that project the same nonKeyAttributes attribute go over the limit of 100 projected attributes', () => {
+  const table = newTable();
+  addIncludeGsis(table, 97);
+  table.addVectorIndex({
+    indexName: 'vi1',
+    vectorAttribute: 'embedding1',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.INCLUDE,
+    nonKeyAttributes: ['x1'],
+  });
+
+  expect(() => table.addVectorIndex({
+    indexName: 'vi2',
+    vectorAttribute: 'embedding2',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.INCLUDE,
+    nonKeyAttributes: ['x1'],
+  })).toThrow('vector index "vi2" brings the projected attributes in all indexes to 101, over the limit of 100');
+});
+
+test.each([
+  ['an ALL vector index adds nothing', 100, ProjectionType.ALL, undefined, hashAndTwoInlineFilters],
+  ['a HASH element adds nothing', 99, ProjectionType.KEYS_ONLY, undefined, [hashAndTwoInlineFilters[0]]],
+  ['a vector attribute in nonKeyAttributes counts once', 99, ProjectionType.INCLUDE, ['embedding'], undefined],
+  ['an INLINE_FILTER attribute in nonKeyAttributes counts once', 98, ProjectionType.INCLUDE, ['f1'], [hashAndTwoInlineFilters[1]]],
+  ['a nonKeyAttributes attribute that a global secondary index also projects', 98, ProjectionType.INCLUDE, ['a0'], undefined],
+])('accepts a vector index at the limit of 100 projected attributes: %s', (_name, gsiAttributes, projectionType, nonKeyAttributes, searchSchema) => {
+  const table = newTable();
+  addIncludeGsis(table, gsiAttributes);
+  table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType,
+    nonKeyAttributes,
+    searchSchema,
+  });
+
+  Template.fromStack(stack).hasResourceProperties('AWS::DynamoDB::Table', {
+    VectorIndexes: [Match.objectLike({ IndexName: 'vectorIndex', Projection: Match.objectLike({ ProjectionType: projectionType }) })],
+  });
+});
+
+test('renders no NonKeyAttributes when a JavaScript caller passes null', () => {
+  const table = newTable();
+  table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    projectionType: ProjectionType.KEYS_ONLY,
+    nonKeyAttributes: null as unknown as string[],
+  });
+
+  Template.fromStack(stack).hasResourceProperties('AWS::DynamoDB::Table', {
+    VectorIndexes: [Match.objectLike({ IndexName: 'vectorIndex', Projection: Match.exact({ ProjectionType: 'KEYS_ONLY' }) })],
+  });
+});
+
+test('accepts a vector index with the default projection at the limit of 100 projected attributes', () => {
+  const table = newTable();
+  addIncludeGsis(table, 100);
+  table.addVectorIndex({
+    indexName: 'vectorIndex',
+    vectorAttribute: 'embedding',
+    dimensions: 128,
+    distanceFunction: VectorDistanceFunction.COSINE,
+    searchSchema: hashAndTwoInlineFilters,
+  });
+
+  Template.fromStack(stack).hasResourceProperties('AWS::DynamoDB::Table', {
+    VectorIndexes: [Match.objectLike({ IndexName: 'vectorIndex', Projection: { ProjectionType: 'ALL' } })],
+  });
 });
 
 test('throws when INCLUDE projection has no nonKeyAttributes', () => {

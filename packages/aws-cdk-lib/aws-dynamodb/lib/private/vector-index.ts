@@ -2,7 +2,7 @@ import type { IConstruct } from 'constructs';
 import { Token, ValidationError } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
 import type { VectorIndexProps } from '../shared';
-import { BillingMode, SearchSchemaElementType } from '../shared';
+import { BillingMode, ProjectionType, SearchSchemaElementType } from '../shared';
 
 /**
  * Validate a vector index against the table's billing mode and check its
@@ -93,5 +93,63 @@ export function addVectorAttributeDimensions(
   }
   if (existing.dimensions !== props.dimensions) {
     throw new ValidationError(lit`VectorIndexDimensionsConflict`, `vector index ${JSON.stringify(props.indexName)} has dimensions ${props.dimensions}, but vector index ${JSON.stringify(existing.indexName)} on the same vector attribute ${JSON.stringify(props.vectorAttribute)} has dimensions ${existing.dimensions} (use the same dimensions, or store these vectors in a different vectorAttribute)`, scope);
+  }
+}
+
+/**
+ * The number of projected attributes that a vector index adds to the limit of
+ * 100 projected attributes in all indexes.
+ *
+ * DynamoDB counts an attribute once for each index that projects it. A
+ * KEYS_ONLY or INCLUDE vector index projects its vector attribute, each
+ * INLINE_FILTER attribute and its `nonKeyAttributes`, and DynamoDB counts each
+ * of these names once for the vector index. The table keeps the
+ * `nonKeyAttributes` of a vector index out of its set of global and local
+ * secondary index `nonKeyAttributes` names and adds this count instead, so a
+ * name that a vector index shares with another index counts for both, in
+ * either order. An ALL vector index and HASH elements add nothing. Names are
+ * compared as strings, so a token name is compared by its token string.
+ *
+ * @param props the properties of the vector index
+ */
+export function countVectorIndexProjectedAttributes(props: VectorIndexProps): number {
+  if ((props.projectionType ?? ProjectionType.ALL) === ProjectionType.ALL) {
+    return 0;
+  }
+  const names = new Set<string>([props.vectorAttribute, ...(props.nonKeyAttributes ?? [])]);
+  for (const element of props.searchSchema ?? []) {
+    if (element.type.value === SearchSchemaElementType.INLINE_FILTER.value) {
+      names.add(element.attribute.name);
+    }
+  }
+  return names.size;
+}
+
+/**
+ * The end of the error message for the limit of 100 projected attributes when
+ * a global or local secondary index goes over it. It is empty when the table
+ * has no KEYS_ONLY or INCLUDE vector index, so the message of other tables
+ * does not change.
+ *
+ * @param vectorIndexAttributes the projected attributes that the table's vector indexes add
+ * @param total the projected attributes in all indexes, with the new index
+ */
+export function describeVectorIndexProjectedAttributes(vectorIndexAttributes: number, total: number): string {
+  return vectorIndexAttributes > 0
+    ? `, got ${total}, including ${vectorIndexAttributes} from the KEYS_ONLY and INCLUDE vector indexes on this table (project fewer attributes, or use ProjectionType.ALL on those vector indexes)`
+    : '';
+}
+
+/**
+ * Throw when the projected attributes in all indexes, with a new vector index,
+ * are more than 100.
+ *
+ * @param scope the construct that reports a validation error
+ * @param props the properties of the vector index
+ * @param total the number of projected attributes in all indexes, with this vector index
+ */
+export function validateVectorIndexProjectedAttributes(scope: IConstruct, props: VectorIndexProps, total: number): void {
+  if (total > 100) {
+    throw new ValidationError(lit`VectorIndexTooManyProjectedAttributes`, `vector index ${JSON.stringify(props.indexName)} brings the projected attributes in all indexes to ${total}, over the limit of 100 (DynamoDB counts an attribute once for each index that projects it, and a KEYS_ONLY or INCLUDE vector index also projects its vector attribute and each INLINE_FILTER attribute, so project fewer attributes or use ProjectionType.ALL)`, scope);
   }
 }
