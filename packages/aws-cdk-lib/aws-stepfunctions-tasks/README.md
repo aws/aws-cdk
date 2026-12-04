@@ -326,6 +326,26 @@ If you set the `@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedica
 to `false`, all tasks in a stack share one Lambda function instead, including tasks in different state machines.
 The role of that function then holds the permissions of every task.
 
+**Note**: For cross-region and cross-account AWS API calls, use the `awsSdkCredentials` property to assume the specified role within the Lambda function. The assumed role's credentials are only used for the AWS SDK call made inside the handler; the Lambda function itself continues to run using its own execution role.
+
+```ts
+declare const myBucket: s3.Bucket;
+declare const crossAccountRole: iam.IRole;
+const getObjectCrossAccount = new tasks.CallAwsServiceCrossRegion(this, 'GetObjectCrossAccount', {
+  region: 'ap-northeast-1',
+  service: 's3',
+  action: 'getObject',
+  parameters: {
+    Bucket: myBucket.bucketName,
+    Key: sfn.JsonPath.stringAt('$.key')
+  },
+  iamResources: [myBucket.arnForObjects('*')],
+  awsSdkCredentials: {
+    role: sfn.TaskRole.fromRole(crossAccountRole),
+  },
+});
+```
+
 ## Athena
 
 Step Functions supports [Athena](https://docs.aws.amazon.com/step-functions/latest/dg/connect-athena.html) through the service integration pattern.
