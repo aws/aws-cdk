@@ -1461,6 +1461,24 @@ new apigateway.RestApi(this, 'books', {
 });
 ```
 
+For private APIs, `AccessLogField.contextIdentityVpcId()` and `AccessLogField.contextIdentityVpceId()`
+log the VPC and the interface VPC endpoint that a request came through:
+
+```ts
+const logGroup = new logs.LogGroup(this, "PrivateApiAccessLogs");
+new apigateway.RestApi(this, 'private-books', {
+  endpointTypes: [apigateway.EndpointType.PRIVATE],
+  deployOptions: {
+    accessLogDestination: new apigateway.LogGroupLogDestination(logGroup),
+    accessLogFormat: apigateway.AccessLogFormat.custom(JSON.stringify({
+      requestId: apigateway.AccessLogField.contextRequestId(),
+      vpcId: apigateway.AccessLogField.contextIdentityVpcId(),
+      vpceId: apigateway.AccessLogField.contextIdentityVpceId(),
+    })),
+  },
+});
+```
+
 You can use the `methodOptions` property to configure
 [default method throttling](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html#apigateway-api-level-throttling-in-usage-plan)
 for a stage. The following snippet configures a stage that accepts
