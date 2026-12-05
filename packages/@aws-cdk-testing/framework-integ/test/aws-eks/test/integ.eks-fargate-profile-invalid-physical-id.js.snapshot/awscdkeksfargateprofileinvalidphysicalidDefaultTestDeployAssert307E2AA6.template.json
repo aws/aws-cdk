@@ -1,0 +1,762 @@
+{
+ "Resources": {
+  "LambdaInvoke26c752218f6f41e77df42aac282c95c6": {
+   "Type": "Custom::DeployAssert@SdkCallLambdainvoke",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Lambda",
+    "api": "invoke",
+    "expected": "{\"$ObjectLike\":{\"StatusCode\":200,\"Payload\":\"null\"}}",
+    "parameters": {
+     "FunctionName": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderOnEventHandler47A5BFC9RefC40E4204"
+        },
+        "\""
+       ]
+      ]
+     },
+     "Payload": {
+      "Fn::Join": [
+       "",
+       [
+        "\"{\\\"RequestType\\\":\\\"Delete\\\",\\\"RequestId\\\":\\\"integ-TooLong\\\",\\\"LogicalResourceId\\\":\\\"ClusterfargateprofileProfile\\\",\\\"ResourceType\\\":\\\"Custom::AWSCDK-EKS-FargateProfile\\\",\\\"PhysicalResourceId\\\":\\\"aws-cdk-eks-fargate-profile-invalid-physical-id-test-ClusterfargateprofileMyProfileWithALongerName1A2B3C4D-1WI69JK2O6SPV\\\",\\\"ResourceProperties\\\":{\\\"AssumeRoleArn\\\":\\\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ExportsOutputFnGetAttClusterCreationRole360249B6ArnA2720074"
+        },
+        "\\\",\\\"Config\\\":{\\\"clusterName\\\":\\\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ExportsOutputRefCluster9EE0221C4853B4C3"
+        },
+        "\\\"}}}\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1796421694786"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "LambdaInvoke26c752218f6f41e77df42aac282c95c6InvokeADA20289": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderOnEventHandler47A5BFC9RefC40E4204"
+    },
+    "Principal": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    }
+   }
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyName": "Inline",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Action": [
+          "lambda:Invoke"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "lambda:InvokeFunction"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          {
+           "Fn::Join": [
+            "",
+            [
+             "arn:",
+             {
+              "Ref": "AWS::Partition"
+             },
+             ":lambda:",
+             {
+              "Ref": "AWS::Region"
+             },
+             ":",
+             {
+              "Ref": "AWS::AccountId"
+             },
+             ":function:",
+             {
+              "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderOnEventHandler47A5BFC9RefC40E4204"
+             }
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "Action": [
+          "lambda:Invoke"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "lambda:InvokeFunction"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          {
+           "Fn::Join": [
+            "",
+            [
+             "arn:",
+             {
+              "Ref": "AWS::Partition"
+             },
+             ":lambda:",
+             {
+              "Ref": "AWS::Region"
+             },
+             ":",
+             {
+              "Ref": "AWS::AccountId"
+             },
+             ":function:",
+             {
+              "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderIsCompleteHandlerC99D67F895AEC1F5"
+             }
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "Action": [
+          "lambda:Invoke"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "lambda:InvokeFunction"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          {
+           "Fn::Join": [
+            "",
+            [
+             "arn:",
+             {
+              "Ref": "AWS::Partition"
+             },
+             ":lambda:",
+             {
+              "Ref": "AWS::Region"
+             },
+             ":",
+             {
+              "Ref": "AWS::AccountId"
+             },
+             ":function:",
+             {
+              "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderOnEventHandler47A5BFC9RefC40E4204"
+             }
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "Action": [
+          "lambda:Invoke"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "lambda:InvokeFunction"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          {
+           "Fn::Join": [
+            "",
+            [
+             "arn:",
+             {
+              "Ref": "AWS::Partition"
+             },
+             ":lambda:",
+             {
+              "Ref": "AWS::Region"
+             },
+             ":",
+             {
+              "Ref": "AWS::AccountId"
+             },
+             ":function:",
+             {
+              "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderIsCompleteHandlerC99D67F895AEC1F5"
+             }
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "Action": [
+          "lambda:Invoke"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "lambda:InvokeFunction"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          {
+           "Fn::Join": [
+            "",
+            [
+             "arn:",
+             {
+              "Ref": "AWS::Partition"
+             },
+             ":lambda:",
+             {
+              "Ref": "AWS::Region"
+             },
+             ":",
+             {
+              "Ref": "AWS::AccountId"
+             },
+             ":function:",
+             {
+              "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderOnEventHandler47A5BFC9RefC40E4204"
+             }
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "Action": [
+          "lambda:Invoke"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "lambda:InvokeFunction"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          {
+           "Fn::Join": [
+            "",
+            [
+             "arn:",
+             {
+              "Ref": "AWS::Partition"
+             },
+             ":lambda:",
+             {
+              "Ref": "AWS::Region"
+             },
+             ":",
+             {
+              "Ref": "AWS::AccountId"
+             },
+             ":function:",
+             {
+              "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderIsCompleteHandlerC99D67F895AEC1F5"
+             }
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Runtime": "nodejs24.x",
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "4ea2c3c1e0d15a0ce7d64b8b58b6b399f3bad7a2062b27c664e11556d10ebaac.zip"
+    },
+    "Timeout": 120,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
+    }
+   }
+  },
+  "LambdaInvoke990ff56a9ed66799fadecad6017478c0": {
+   "Type": "Custom::DeployAssert@SdkCallLambdainvoke",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Lambda",
+    "api": "invoke",
+    "expected": "{\"$ObjectLike\":{\"StatusCode\":200,\"Payload\":\"{\\\"IsComplete\\\":true}\"}}",
+    "parameters": {
+     "FunctionName": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderIsCompleteHandlerC99D67F895AEC1F5"
+        },
+        "\""
+       ]
+      ]
+     },
+     "Payload": {
+      "Fn::Join": [
+       "",
+       [
+        "\"{\\\"RequestType\\\":\\\"Delete\\\",\\\"RequestId\\\":\\\"integ-TooLong\\\",\\\"LogicalResourceId\\\":\\\"ClusterfargateprofileProfile\\\",\\\"ResourceType\\\":\\\"Custom::AWSCDK-EKS-FargateProfile\\\",\\\"PhysicalResourceId\\\":\\\"aws-cdk-eks-fargate-profile-invalid-physical-id-test-ClusterfargateprofileMyProfileWithALongerName1A2B3C4D-1WI69JK2O6SPV\\\",\\\"ResourceProperties\\\":{\\\"AssumeRoleArn\\\":\\\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ExportsOutputFnGetAttClusterCreationRole360249B6ArnA2720074"
+        },
+        "\\\",\\\"Config\\\":{\\\"clusterName\\\":\\\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ExportsOutputRefCluster9EE0221C4853B4C3"
+        },
+        "\\\"}}}\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1796421694786"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "LambdaInvoke990ff56a9ed66799fadecad6017478c0Invoke160986DD": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderIsCompleteHandlerC99D67F895AEC1F5"
+    },
+    "Principal": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    }
+   }
+  },
+  "LambdaInvokefcfb268e52efe1855eb3a4a33805c201": {
+   "Type": "Custom::DeployAssert@SdkCallLambdainvoke",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Lambda",
+    "api": "invoke",
+    "expected": "{\"$ObjectLike\":{\"StatusCode\":200,\"Payload\":\"null\"}}",
+    "parameters": {
+     "FunctionName": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderOnEventHandler47A5BFC9RefC40E4204"
+        },
+        "\""
+       ]
+      ]
+     },
+     "Payload": {
+      "Fn::Join": [
+       "",
+       [
+        "\"{\\\"RequestType\\\":\\\"Delete\\\",\\\"RequestId\\\":\\\"integ-ReservedPrefix\\\",\\\"LogicalResourceId\\\":\\\"ClusterfargateprofileProfile\\\",\\\"ResourceType\\\":\\\"Custom::AWSCDK-EKS-FargateProfile\\\",\\\"PhysicalResourceId\\\":\\\"eks-cluster-ClusterfargateprofileMyProfile1A2B3C4D-1WI69JK2O6SPV\\\",\\\"ResourceProperties\\\":{\\\"AssumeRoleArn\\\":\\\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ExportsOutputFnGetAttClusterCreationRole360249B6ArnA2720074"
+        },
+        "\\\",\\\"Config\\\":{\\\"clusterName\\\":\\\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ExportsOutputRefCluster9EE0221C4853B4C3"
+        },
+        "\\\"}}}\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1796421694787"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "LambdaInvokefcfb268e52efe1855eb3a4a33805c201Invoke8EF0F117": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderOnEventHandler47A5BFC9RefC40E4204"
+    },
+    "Principal": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    }
+   }
+  },
+  "LambdaInvoke925753645d024affc938af0a81da54c4": {
+   "Type": "Custom::DeployAssert@SdkCallLambdainvoke",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Lambda",
+    "api": "invoke",
+    "expected": "{\"$ObjectLike\":{\"StatusCode\":200,\"Payload\":\"{\\\"IsComplete\\\":true}\"}}",
+    "parameters": {
+     "FunctionName": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderIsCompleteHandlerC99D67F895AEC1F5"
+        },
+        "\""
+       ]
+      ]
+     },
+     "Payload": {
+      "Fn::Join": [
+       "",
+       [
+        "\"{\\\"RequestType\\\":\\\"Delete\\\",\\\"RequestId\\\":\\\"integ-ReservedPrefix\\\",\\\"LogicalResourceId\\\":\\\"ClusterfargateprofileProfile\\\",\\\"ResourceType\\\":\\\"Custom::AWSCDK-EKS-FargateProfile\\\",\\\"PhysicalResourceId\\\":\\\"eks-cluster-ClusterfargateprofileMyProfile1A2B3C4D-1WI69JK2O6SPV\\\",\\\"ResourceProperties\\\":{\\\"AssumeRoleArn\\\":\\\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ExportsOutputFnGetAttClusterCreationRole360249B6ArnA2720074"
+        },
+        "\\\",\\\"Config\\\":{\\\"clusterName\\\":\\\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ExportsOutputRefCluster9EE0221C4853B4C3"
+        },
+        "\\\"}}}\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1796421694787"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "LambdaInvoke925753645d024affc938af0a81da54c4Invoke10E7B8F7": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderIsCompleteHandlerC99D67F895AEC1F5"
+    },
+    "Principal": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    }
+   }
+  },
+  "LambdaInvokec8993fba72db5510af51fc941d89d330": {
+   "Type": "Custom::DeployAssert@SdkCallLambdainvoke",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Lambda",
+    "api": "invoke",
+    "expected": "{\"$ObjectLike\":{\"StatusCode\":200,\"Payload\":\"null\"}}",
+    "parameters": {
+     "FunctionName": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderOnEventHandler47A5BFC9RefC40E4204"
+        },
+        "\""
+       ]
+      ]
+     },
+     "Payload": {
+      "Fn::Join": [
+       "",
+       [
+        "\"{\\\"RequestType\\\":\\\"Delete\\\",\\\"RequestId\\\":\\\"integ-NotFound\\\",\\\"LogicalResourceId\\\":\\\"ClusterfargateprofileProfile\\\",\\\"ResourceType\\\":\\\"Custom::AWSCDK-EKS-FargateProfile\\\",\\\"PhysicalResourceId\\\":\\\"cdk-cancelled-create-profile-1WI69JK2O6SPV\\\",\\\"ResourceProperties\\\":{\\\"AssumeRoleArn\\\":\\\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ExportsOutputFnGetAttClusterCreationRole360249B6ArnA2720074"
+        },
+        "\\\",\\\"Config\\\":{\\\"clusterName\\\":\\\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ExportsOutputRefCluster9EE0221C4853B4C3"
+        },
+        "\\\"}}}\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1796421694788"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "LambdaInvokec8993fba72db5510af51fc941d89d330Invoke5324EF01": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderOnEventHandler47A5BFC9RefC40E4204"
+    },
+    "Principal": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    }
+   }
+  },
+  "LambdaInvoked35b038f8acfcfb117f537c80a914d02": {
+   "Type": "Custom::DeployAssert@SdkCallLambdainvoke",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Lambda",
+    "api": "invoke",
+    "expected": "{\"$ObjectLike\":{\"StatusCode\":200,\"Payload\":\"{\\\"IsComplete\\\":true}\"}}",
+    "parameters": {
+     "FunctionName": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderIsCompleteHandlerC99D67F895AEC1F5"
+        },
+        "\""
+       ]
+      ]
+     },
+     "Payload": {
+      "Fn::Join": [
+       "",
+       [
+        "\"{\\\"RequestType\\\":\\\"Delete\\\",\\\"RequestId\\\":\\\"integ-NotFound\\\",\\\"LogicalResourceId\\\":\\\"ClusterfargateprofileProfile\\\",\\\"ResourceType\\\":\\\"Custom::AWSCDK-EKS-FargateProfile\\\",\\\"PhysicalResourceId\\\":\\\"cdk-cancelled-create-profile-1WI69JK2O6SPV\\\",\\\"ResourceProperties\\\":{\\\"AssumeRoleArn\\\":\\\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ExportsOutputFnGetAttClusterCreationRole360249B6ArnA2720074"
+        },
+        "\\\",\\\"Config\\\":{\\\"clusterName\\\":\\\"",
+        {
+         "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ExportsOutputRefCluster9EE0221C4853B4C3"
+        },
+        "\\\"}}}\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1796421694788"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "LambdaInvoked35b038f8acfcfb117f537c80a914d02InvokeF38EFD33": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "aws-cdk-eks-fargate-profile-invalid-physical-id-test:ceProviderNestedStackawscdkawseksClusterResourceProviderNestedStackResource9827C454OutputsawscdkeksfargateprofileinvalidphysicalidtestawscdkawseksClusterResourceProviderIsCompleteHandlerC99D67F895AEC1F5"
+    },
+    "Principal": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    }
+   }
+  }
+ },
+ "Outputs": {
+  "AssertionResultsLambdaInvoke26c752218f6f41e77df42aac282c95c6": {
+   "Value": {
+    "Fn::GetAtt": [
+     "LambdaInvoke26c752218f6f41e77df42aac282c95c6",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsLambdaInvoke990ff56a9ed66799fadecad6017478c0": {
+   "Value": {
+    "Fn::GetAtt": [
+     "LambdaInvoke990ff56a9ed66799fadecad6017478c0",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsLambdaInvokefcfb268e52efe1855eb3a4a33805c201": {
+   "Value": {
+    "Fn::GetAtt": [
+     "LambdaInvokefcfb268e52efe1855eb3a4a33805c201",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsLambdaInvoke925753645d024affc938af0a81da54c4": {
+   "Value": {
+    "Fn::GetAtt": [
+     "LambdaInvoke925753645d024affc938af0a81da54c4",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsLambdaInvokec8993fba72db5510af51fc941d89d330": {
+   "Value": {
+    "Fn::GetAtt": [
+     "LambdaInvokec8993fba72db5510af51fc941d89d330",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsLambdaInvoked35b038f8acfcfb117f537c80a914d02": {
+   "Value": {
+    "Fn::GetAtt": [
+     "LambdaInvoked35b038f8acfcfb117f537c80a914d02",
+     "assertion"
+    ]
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

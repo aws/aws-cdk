@@ -1,0 +1,228 @@
+{
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]"
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkeksfargateprofileinvalidphysicalidDefaultTestDeployAssert307E2AA6.template.json"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoke26c752218f6f41e77df42aac282c95c6/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoke26c752218f6f41e77df42aac282c95c6/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke26c752218f6f41e77df42aac282c95c6InvokeADA20289"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoke26c752218f6f41e77df42aac282c95c6/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvoke26c752218f6f41e77df42aac282c95c6"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoke990ff56a9ed66799fadecad6017478c0/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoke990ff56a9ed66799fadecad6017478c0/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke990ff56a9ed66799fadecad6017478c0Invoke160986DD"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoke990ff56a9ed66799fadecad6017478c0/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvoke990ff56a9ed66799fadecad6017478c0"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvokefcfb268e52efe1855eb3a4a33805c201/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvokefcfb268e52efe1855eb3a4a33805c201/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvokefcfb268e52efe1855eb3a4a33805c201Invoke8EF0F117"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvokefcfb268e52efe1855eb3a4a33805c201/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvokefcfb268e52efe1855eb3a4a33805c201"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoke925753645d024affc938af0a81da54c4/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoke925753645d024affc938af0a81da54c4/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke925753645d024affc938af0a81da54c4Invoke10E7B8F7"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoke925753645d024affc938af0a81da54c4/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvoke925753645d024affc938af0a81da54c4"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvokec8993fba72db5510af51fc941d89d330/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvokec8993fba72db5510af51fc941d89d330/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvokec8993fba72db5510af51fc941d89d330Invoke5324EF01"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvokec8993fba72db5510af51fc941d89d330/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvokec8993fba72db5510af51fc941d89d330"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoked35b038f8acfcfb117f537c80a914d02/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoked35b038f8acfcfb117f537c80a914d02/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoked35b038f8acfcfb117f537c80a914d02InvokeF38EFD33"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoked35b038f8acfcfb117f537c80a914d02/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvoked35b038f8acfcfb117f537c80a914d02"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoke26c752218f6f41e77df42aac282c95c6/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke26c752218f6f41e77df42aac282c95c6"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoke990ff56a9ed66799fadecad6017478c0/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke990ff56a9ed66799fadecad6017478c0"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvokefcfb268e52efe1855eb3a4a33805c201/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvokefcfb268e52efe1855eb3a4a33805c201"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoke925753645d024affc938af0a81da54c4/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke925753645d024affc938af0a81da54c4"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvokec8993fba72db5510af51fc941d89d330/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvokec8993fba72db5510af51fc941d89d330"
+    }
+  ],
+  "/aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert/LambdaInvoked35b038f8acfcfb117f537c80a914d02/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoked35b038f8acfcfb117f537c80a914d02"
+    }
+  ]
+}
