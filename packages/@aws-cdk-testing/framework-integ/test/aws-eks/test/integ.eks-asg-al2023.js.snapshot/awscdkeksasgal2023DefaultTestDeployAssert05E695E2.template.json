@@ -16,7 +16,7 @@
      "StackName": "\"aws-cdk-eks-asg-al2023-test\""
     },
     "flattenResponse": "false",
-    "salt": "1793108823208"
+    "salt": "1796431739183"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -70,7 +70,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "4a7c6aac6c6fbaa54f1b6e7c0f8defb91b43e57a250996a63f71aac6b00aa84b.zip"
+     "S3Key": "4ea2c3c1e0d15a0ce7d64b8b58b6b399f3bad7a2062b27c664e11556d10ebaac.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",

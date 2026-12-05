@@ -10,7 +10,10 @@ import * as eks from 'aws-cdk-lib/aws-eks';
  *
  * The cluster has no other capacity. A Job pinned to the AL2023 nodes must
  * complete, which only happens once an instance has bootstrapped with
- * nodeadm and registered with the cluster.
+ * nodeadm and registered with the cluster. The nodes also set
+ * kubeletExtraArgs (an extra node label the Job selects on) and dnsClusterIp
+ * (the Job resolves a cluster DNS name), so both nodeadm settings are checked
+ * on a real node.
  *
  * Pinned to Kubernetes 1.33, the first version without Amazon Linux 2 AMIs.
  */
@@ -35,6 +38,10 @@ class EksAsgAl2023Stack extends Stack {
       machineImageType: eks.MachineImageType.AMAZON_LINUX_2023,
       minCapacity: 1,
       maxCapacity: 1,
+      bootstrapOptions: {
+        kubeletExtraArgs: '--node-labels=al2023-probe=true',
+        dnsClusterIp: '172.20.0.10',
+      },
     });
 
     const probe = cluster.addManifest('NodeJoinProbe', {
@@ -46,11 +53,12 @@ class EksAsgAl2023Stack extends Stack {
         template: {
           spec: {
             restartPolicy: 'Never',
-            nodeSelector: { lifecycle: 'OnDemand' },
+            nodeSelector: { 'lifecycle': 'OnDemand', 'al2023-probe': 'true' },
             containers: [{
               name: 'probe',
               image: 'public.ecr.aws/docker/library/busybox:1.36',
-              command: ['sh', '-c', 'echo node joined'],
+              // resolves through the cluster DNS address the node got from dnsClusterIp
+              command: ['sh', '-c', 'nslookup kubernetes.default.svc.cluster.local. && echo node joined'],
             }],
           },
         },

@@ -1332,7 +1332,7 @@
            "CertificateAuthorityData"
           ]
          },
-         "\n    cidr: 172.20.0.0/16\n  kubelet:\n    flags:\n    - \"--node-labels=lifecycle=OnDemand\"\n\n--+AWS+CDK+User+Data+Separator==--\n"
+         "\n    cidr: 172.20.0.0/16\n  kubelet:\n    config:\n      clusterDNS:\n      - 172.20.0.10\n    flags:\n    - \"--node-labels=lifecycle=OnDemand\"\n    - \"--node-labels=al2023-probe=true\"\n\n--+AWS+CDK+User+Data+Separator==--\n"
         ]
        ]
       }
@@ -1472,7 +1472,7 @@
       "Outputs.awscdkeksasgal2023testawscdkawseksKubectlProviderframeworkonEvent23ACC50AArn"
      ]
     },
-    "Manifest": "[{\"apiVersion\":\"batch/v1\",\"kind\":\"Job\",\"metadata\":{\"name\":\"al2023-node-join-probe\",\"namespace\":\"default\",\"labels\":{\"aws.cdk.eks/prune-c8db908a8c983978ab09eba1c8bbd6c8c2f2fa445b\":\"\"}},\"spec\":{\"backoffLimit\":6,\"template\":{\"spec\":{\"restartPolicy\":\"Never\",\"nodeSelector\":{\"lifecycle\":\"OnDemand\"},\"containers\":[{\"name\":\"probe\",\"image\":\"public.ecr.aws/docker/library/busybox:1.36\",\"command\":[\"sh\",\"-c\",\"echo node joined\"]}]}}}}]",
+    "Manifest": "[{\"apiVersion\":\"batch/v1\",\"kind\":\"Job\",\"metadata\":{\"name\":\"al2023-node-join-probe\",\"namespace\":\"default\",\"labels\":{\"aws.cdk.eks/prune-c8db908a8c983978ab09eba1c8bbd6c8c2f2fa445b\":\"\"}},\"spec\":{\"backoffLimit\":6,\"template\":{\"spec\":{\"restartPolicy\":\"Never\",\"nodeSelector\":{\"lifecycle\":\"OnDemand\",\"al2023-probe\":\"true\"},\"containers\":[{\"name\":\"probe\",\"image\":\"public.ecr.aws/docker/library/busybox:1.36\",\"command\":[\"sh\",\"-c\",\"nslookup kubernetes.default.svc.cluster.local. && echo node joined\"]}]}}}}]",
     "ClusterName": {
      "Ref": "Cluster9EE0221C"
     },
@@ -1520,7 +1520,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/d7533c27ecaaf0026730a798d7dfba076a7b794b2347d4af7a2a454bb34bc5ef.json"
+       "/a04b6b531c2b9ca2fc77e955a9e0f627ebe2293efbd626273887c967260b5c36.json"
       ]
      ]
     }
@@ -1570,7 +1570,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/c7e6413cc7b84791e9a63ea24788cc2ec2dece2ee0ece34c2ef5685a2813e1de.json"
+       "/dec7a59ef59fa12ecb0fb53d95a30807fb5145be83c3b7b4807e9fafd9b5588b.json"
       ]
      ]
     }
