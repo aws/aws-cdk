@@ -1,0 +1,20 @@
+{
+  "/jwt-authorizer/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "jwtauthorizerDefaultTestDeployAssertCF8CA678.template.json"
+    }
+  ],
+  "/jwt-authorizer/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/jwt-authorizer/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

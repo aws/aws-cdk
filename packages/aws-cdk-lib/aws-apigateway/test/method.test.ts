@@ -870,6 +870,7 @@ describe('method', () => {
     [apigw.AuthorizationType.NONE, undefined],
     [apigw.AuthorizationType.CUSTOM, undefined],
     [apigw.AuthorizationType.COGNITO, ['MethodAuthScope']],
+    [apigw.AuthorizationType.JWT, ['MethodAuthScope']],
   ])('Test combination of authType and expected authScopes', (authType, scopes) => {
     // GIVEN
     const stack = new cdk.Stack();
