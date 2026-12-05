@@ -52,13 +52,14 @@ describe('Amazon Linux 2023 capacity', () => {
         '/aws/service/eks/optimized-ami/1.30/amazon-linux-2023/x86_64/standard/recommended/image_id');
     });
 
-    test('fails at synth for a malformed instance type instead of defaulting to x86_64', () => {
+    // trn2large passes the node type check (trn prefix), so it reaches the architecture check
+    test.each(['m7glarge', 'trn2large'])('fails at synth for malformed instance type %s instead of defaulting to x86_64', (instanceType) => {
       // GIVEN
       const { cluster } = newCluster({ serviceIpv4Cidr: SERVICE_CIDR });
 
       // THEN
       expect(() => cluster.addAutoScalingGroupCapacity('Nodes', {
-        instanceType: new ec2.InstanceType('m7glarge'),
+        instanceType: new ec2.InstanceType(instanceType),
         machineImageType: eks.MachineImageType.AMAZON_LINUX_2023,
       })).toThrow(/Malformed instance type identifier/);
     });
@@ -231,7 +232,7 @@ describe('Amazon Linux 2023 capacity', () => {
       expect(withOption).toEqual(without);
     });
 
-    test('requires the endpoint and CA of an imported cluster', () => {
+    test('fails when an imported cluster has no endpoint', () => {
       // GIVEN
       const { stack, asg } = newClusterAndAsg();
       const imported = eks.Cluster.fromClusterAttributes(stack, 'Imported', { clusterName: 'imported' });
@@ -239,6 +240,19 @@ describe('Amazon Linux 2023 capacity', () => {
       // THEN
       expect(() => renderAmazonLinux2023UserData(imported, asg, SERVICE_CIDR))
         .toThrow(/"clusterEndpoint" is not defined for this imported cluster/);
+    });
+
+    test('fails when an imported cluster has no certificate authority data', () => {
+      // GIVEN
+      const { stack, asg } = newClusterAndAsg();
+      const imported = eks.Cluster.fromClusterAttributes(stack, 'Imported', {
+        clusterName: 'imported',
+        clusterEndpoint: 'https://imported.eks.example.com',
+      });
+
+      // THEN
+      expect(() => renderAmazonLinux2023UserData(imported, asg, SERVICE_CIDR))
+        .toThrow(/"clusterCertificateAuthorityData" is not defined for this imported cluster/);
     });
   });
 
