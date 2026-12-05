@@ -92,3 +92,5 @@ for (const functionName of stack.searcherFunctionNames) {
     interval: Duration.seconds(15),
   });
 }
+
+app.synth();
