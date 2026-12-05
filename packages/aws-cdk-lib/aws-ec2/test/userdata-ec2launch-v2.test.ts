@@ -213,6 +213,52 @@ describe('EC2Launch v2 user data', () => {
     ].join('\n'));
   });
 
+  test('fails when executeProgram runs a file downloaded later', () => {
+    // GIVEN
+    const stack = new Stack();
+    const userData = ec2.UserData.forWindowsEc2LaunchV2();
+    const bucket = Bucket.fromBucketName(stack, 'testBucket', 'test');
+    userData.addTask(ec2.Ec2LaunchV2Task.executeProgram({ path: 'C:\\Temp\\Setup.exe' }));
+
+    // THEN
+    expect(() => userData.addS3DownloadCommand({ bucket, bucketKey: 'setup.exe' }))
+      .toThrow('executeProgram tasks run before the commands, so "C:\\\\Temp\\\\Setup.exe", downloaded with addS3DownloadCommand(), does not exist yet when the task runs, run it with addExecuteFileCommand() instead');
+  });
+
+  test.each([
+    ['the returned path', (localPath: string) => localPath],
+    ['the path with backslashes and other case', (localPath: string) => localPath.replace(/\//g, '\\').toUpperCase()],
+  ])('fails when executeProgram runs a downloaded file given as %s', (_, path) => {
+    // GIVEN
+    const stack = new Stack();
+    const userData = ec2.UserData.forWindowsEc2LaunchV2();
+    const bucket = Bucket.fromBucketName(stack, 'testBucket', 'test');
+    const localPath = userData.addS3DownloadCommand({ bucket, bucketKey: 'setup.exe' });
+
+    // THEN
+    expect(() => userData.addTask(ec2.Ec2LaunchV2Task.executeProgram({ path: path(localPath) })))
+      .toThrow(/executeProgram tasks run before the commands, so ".*", downloaded with addS3DownloadCommand\(\), does not exist yet when the task runs, run it with addExecuteFileCommand\(\) instead/);
+    expect(() => userData.addTask(ec2.Ec2LaunchV2Task.custom('executeProgram', [{ path: path(localPath) }])))
+      .toThrow(/does not exist yet when the task runs/);
+  });
+
+  test('allows executeProgram on other paths and tokens next to downloaded files', () => {
+    // GIVEN
+    const stack = new Stack();
+    const userData = ec2.UserData.forWindowsEc2LaunchV2();
+    const bucket = Bucket.fromBucketName(stack, 'testBucket', 'test');
+    userData.addS3DownloadCommand({ bucket, bucketKey: 'setup.exe' });
+    userData.addS3DownloadCommand({ bucket, bucketKey: Lazy.string({ produce: () => 'tool.exe' }) });
+
+    // WHEN
+    userData.addTask(ec2.Ec2LaunchV2Task.executeProgram({ path: 'C:/temp/other.exe' }));
+    userData.addTask(ec2.Ec2LaunchV2Task.executeProgram({ path: Lazy.string({ produce: () => 'C:/temp/setup.exe' }) }));
+
+    // THEN
+    const rendered = YAML.parse(stack.resolve(userData.render()), { version: '1.1' });
+    expect(rendered.tasks[0].inputs.map((input: any) => input.path)).toEqual(['C:/temp/other.exe', 'C:/temp/setup.exe']);
+  });
+
   test('escapes S3 download and execute file parameters', () => {
     // GIVEN
     const stack = new Stack();
