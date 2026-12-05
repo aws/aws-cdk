@@ -116,12 +116,12 @@ describe('Amazon Linux 2023 capacity', () => {
       expect(ssmParameterDefaults(stack)).toContain('/aws/service/eks/optimized-ami/1.30/amazon-linux-2023/arm64/nvidia/recommended/image_id');
     });
 
-    test('EksOptimizedImage rejects Bottlerocket', () => {
+    test('fails when EksOptimizedImage is given Bottlerocket', () => {
       expect(() => new eks.EksOptimizedImage({ machineImageType: eks.MachineImageType.BOTTLEROCKET }))
         .toThrow(/does not support MachineImageType.BOTTLEROCKET/);
     });
 
-    test('EksOptimizedImage rejects arm64 Neuron images', () => {
+    test('fails for an arm64 Neuron EksOptimizedImage', () => {
       expect(() => new eks.EksOptimizedImage({
         machineImageType: eks.MachineImageType.AMAZON_LINUX_2023,
         nodeType: eks.NodeType.INFERENTIA,
@@ -198,7 +198,7 @@ describe('Amazon Linux 2023 capacity', () => {
       [{ dockerConfigJson: '{}' }, 'dockerConfigJson'],
       [{ additionalArgs: '--foo' }, 'additionalArgs'],
       [{ useMaxPods: false }, 'useMaxPods'],
-    ])('rejects the Amazon Linux 2-only bootstrap option %j', (options: eks.BootstrapOptions, name: string) => {
+    ])('fails for the Amazon Linux 2-only bootstrap option %j', (options: eks.BootstrapOptions, name: string) => {
       // GIVEN
       const { cluster, asg } = newClusterAndAsg();
 
@@ -207,7 +207,7 @@ describe('Amazon Linux 2023 capacity', () => {
         .toThrow(new RegExp(`bootstrapOptions ${name} are not supported for Amazon Linux 2023`));
     });
 
-    test('rejects kubeletExtraArgs values that are not attached to a flag', () => {
+    test('fails for kubeletExtraArgs values that are not attached to a flag', () => {
       // GIVEN
       const { cluster, asg } = newClusterAndAsg();
 
@@ -360,7 +360,7 @@ describe('Amazon Linux 2023 capacity', () => {
   });
 
   describe('connectAutoScalingGroupCapacity', () => {
-    test('requires multipart user data on the auto scaling group', () => {
+    test('fails without multipart user data on the auto scaling group', () => {
       // GIVEN
       const { cluster, asg } = newClusterAndAsg();
 
@@ -418,7 +418,7 @@ describe('Amazon Linux 2023 capacity', () => {
       expect(userData).toContain('cidr: 172.20.0.0/16');
     });
 
-    test('requires serviceCidr for an imported cluster even if the backing cluster sets serviceIpv4Cidr', () => {
+    test('fails without serviceCidr for an imported cluster even if the backing cluster sets serviceIpv4Cidr', () => {
       // GIVEN
       const { stack, cluster } = newCluster({ serviceIpv4Cidr: SERVICE_CIDR });
       const { asg } = importedClusterAndAl2023Asg(stack);
