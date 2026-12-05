@@ -16,7 +16,7 @@
         }
       }
     },
-    "2c25301883034fd85b7a355415ff5f764da3c55e5ff593225d455cb2a0da12bf": {
+    "555bbba413ef3639b2e5fe0b2e9a49efb7c6be1f08153bfe956f52f1062d0aef": {
       "displayName": "aws-sfn-call-aws-service-cross-region-lambda Template",
       "source": {
         "path": "aws-sfn-call-aws-service-cross-region-lambda.template.json",
@@ -25,7 +25,7 @@
       "destinations": {
         "current_account-us-west-2-fb49378a": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-west-2",
-          "objectKey": "2c25301883034fd85b7a355415ff5f764da3c55e5ff593225d455cb2a0da12bf.json",
+          "objectKey": "555bbba413ef3639b2e5fe0b2e9a49efb7c6be1f08153bfe956f52f1062d0aef.json",
           "region": "us-west-2",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-west-2"
         }
