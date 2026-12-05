@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "4ea2c3c1e0d15a0ce7d64b8b58b6b399f3bad7a2062b27c664e11556d10ebaac": {
+      "source": {
+        "path": "asset.4ea2c3c1e0d15a0ce7d64b8b58b6b399f3bad7a2062b27c664e11556d10ebaac.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-6cde1c64": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "4ea2c3c1e0d15a0ce7d64b8b58b6b399f3bad7a2062b27c664e11556d10ebaac.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "1b584961ee0798606593aff66b0c1b9573fe985fb3e655d9718f0d418b35a7b3": {
+      "displayName": "dynamodbvectorindextestDefaultTestDeployAssertE2112495 Template",
+      "source": {
+        "path": "dynamodbvectorindextestDefaultTestDeployAssertE2112495.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-b53dc79e": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "1b584961ee0798606593aff66b0c1b9573fe985fb3e655d9718f0d418b35a7b3.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
