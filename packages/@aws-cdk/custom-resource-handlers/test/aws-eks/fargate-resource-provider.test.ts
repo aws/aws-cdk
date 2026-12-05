@@ -318,6 +318,34 @@ describe('fargate resource provider', () => {
       expect(isCompleteResponse).toEqual({ IsComplete: false });
     });
 
+    // a cancelled create of a named profile: CloudFormation's id differs from the name and is still skipped
+    test('does not call deleteFargateProfile for an invalid physical id that differs from the user-set profile name', async () => {
+      // GIVEN
+      const client = newEksClientMock();
+      const handler = new FargateProfileResourceHandler(client, newRequestMock({
+        RequestType: 'Delete',
+        PhysicalResourceId: 'eks-cluster-stack-ClusterfargateprofileMyProfile1A2B3C4D-1WI69JK2O6SPV',
+        ResourceProperties: {
+          ServiceToken: 'ServiceTokenMock',
+          AssumeRoleArn: 'AssumeRoleArn',
+          Config: {
+            clusterName: 'MockClusterName',
+            fargateProfileName: 'my-profile',
+          },
+        },
+      }));
+
+      // WHEN
+      const onEventResponse = await handler.onEvent();
+      const isCompleteResponse = await handler.isComplete();
+
+      // THEN
+      sinon.assert.notCalled(client.deleteFargateProfile);
+      sinon.assert.notCalled(client.describeFargateProfile);
+      expect(onEventResponse).toEqual(undefined);
+      expect(isCompleteResponse).toEqual({ IsComplete: true });
+    });
+
     test('succeeds when deleteFargateProfile throws ResourceNotFoundException', async () => {
       // GIVEN
       const client = newEksClientMock();
