@@ -281,6 +281,43 @@ describe('fargate resource provider', () => {
       expect(isCompleteResponse).toEqual({ IsComplete: false });
     });
 
+    // a name the user set explicitly is a real profile, even if it fails the name check
+    test.each([
+      ['starting with "EKS-"', 'EKS-prod'],
+      ['longer than 100 characters', 'p'.repeat(101)],
+    ])('calls deleteFargateProfile for a user-set profile name %s', async (_, fargateProfileName) => {
+      // GIVEN
+      const client = newEksClientMock();
+      client.describeFargateProfile = sinon.fake.returns({ fargateProfile: { status: 'DELETING' } });
+      const handler = new FargateProfileResourceHandler(client, newRequestMock({
+        RequestType: 'Delete',
+        PhysicalResourceId: fargateProfileName,
+        ResourceProperties: {
+          ServiceToken: 'ServiceTokenMock',
+          AssumeRoleArn: 'AssumeRoleArn',
+          Config: {
+            clusterName: 'MockClusterName',
+            fargateProfileName,
+          },
+        },
+      }));
+
+      // WHEN
+      await handler.onEvent();
+      const isCompleteResponse = await handler.isComplete();
+
+      // THEN
+      sinon.assert.calledWithExactly(client.deleteFargateProfile, {
+        clusterName: 'MockClusterName',
+        fargateProfileName,
+      });
+      sinon.assert.calledWithExactly(client.describeFargateProfile, {
+        clusterName: 'MockClusterName',
+        fargateProfileName,
+      });
+      expect(isCompleteResponse).toEqual({ IsComplete: false });
+    });
+
     test('succeeds when deleteFargateProfile throws ResourceNotFoundException', async () => {
       // GIVEN
       const client = newEksClientMock();

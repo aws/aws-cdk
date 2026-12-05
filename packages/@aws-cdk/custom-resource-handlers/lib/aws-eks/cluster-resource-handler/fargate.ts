@@ -39,7 +39,7 @@ export class FargateProfileResourceHandler extends ResourceHandler {
     // because another resource in the stack failed while the profile was still being created), it
     // assigns its own id ("<stack name>-<logical id>-<suffix>") and sends it with the rollback delete.
     // That id is not the name of a profile, and EKS rejects it if it isn't a valid profile name.
-    if (!isValidProfileName(this.physicalResourceId)) {
+    if (this.isUnownedPhysicalId()) {
       this.log(`physical id ${this.physicalResourceId} is not a valid fargate profile name, nothing to delete`);
       return;
     }
@@ -83,7 +83,7 @@ export class FargateProfileResourceHandler extends ResourceHandler {
 
   protected async isDeleteComplete() {
     // see onDelete: there is no profile behind a physical id that isn't a valid profile name
-    if (this.physicalResourceId && !isValidProfileName(this.physicalResourceId)) {
+    if (this.physicalResourceId && this.isUnownedPhysicalId()) {
       return { IsComplete: true };
     }
 
@@ -91,6 +91,16 @@ export class FargateProfileResourceHandler extends ResourceHandler {
     return {
       IsComplete: status === 'NOT_FOUND',
     };
+  }
+
+  /**
+   * Whether the physical id can't be the name of a profile this provider created: it isn't a
+   * valid profile name, and it isn't the name the user set explicitly (a profile created under
+   * that name is real, so it is always deleted).
+   */
+  private isUnownedPhysicalId() {
+    return this.physicalResourceId !== this.event.ResourceProperties.Config?.fargateProfileName
+      && !isValidProfileName(this.physicalResourceId!);
   }
 
   /**
