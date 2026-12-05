@@ -523,6 +523,34 @@ const volume = {
 const container = fargateTaskDefinition.addVolume(volume);
 ```
 
+To use an [Amazon S3 Files](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/s3files-volumes.html)
+file system, pass the file system (and optionally an access point) in `s3FilesVolumeConfiguration`.
+The task role must be allowed to mount the file system:
+
+```ts
+declare const fileSystem: s3files.IFileSystemRef;
+declare const accessPoint: s3files.IAccessPointRef;
+
+const fargateTaskDefinition = new ecs.FargateTaskDefinition(this, 'TaskDef', {
+  memoryLimitMiB: 512,
+  cpu: 256,
+});
+
+fargateTaskDefinition.addVolume({
+  name: 'mydatavolume',
+  s3FilesVolumeConfiguration: {
+    fileSystem,
+    // Optional. When an access point is used, `rootDirectory` must be omitted or set to '/'.
+    accessPoint,
+  },
+});
+
+fargateTaskDefinition.addToTaskRolePolicy(new iam.PolicyStatement({
+  actions: ['s3files:ClientMount', 's3files:ClientWrite'],
+  resources: [fileSystem.fileSystemRef.fileSystemArn],
+}));
+```
+
 > Note: ECS Anywhere doesn't support volume attachments in the task definition.
 
 To use a TaskDefinition that can be used with either Amazon EC2 or
