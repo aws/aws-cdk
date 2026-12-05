@@ -1,0 +1,108 @@
+{
+  "version": "55.0.0",
+  "title": "Validation Report",
+  "pluginReports": [
+    {
+      "pluginName": "CloudFormation Validate",
+      "pluginVersion": "1.17.1",
+      "conclusion": "success",
+      "violations": [
+        {
+          "ruleName": "F0001",
+          "description": "Resources: Resources section must exist and be non-empty",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Structure"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "cloudfront-origin-http-version-integ/DefaultTest/DeployAssert",
+              "constructFqn": "aws-cdk-lib.Stack",
+              "libraryVersion": "0.0.0"
+            }
+          ]
+        }
+      ],
+      "suppressedViolations": [
+        {
+          "ruleName": "F3002",
+          "description": "DistributionConfig.Origins.0.CustomOriginConfig.OriginHttpVersion: Additional properties are not allowed ('OriginHttpVersion' was unexpected)",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Schema"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "integ-cloudfront-origin-http-version/Distribution/Resource",
+              "constructFqn": "aws-cdk-lib.aws_cloudfront.CfnDistribution",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "integ-cloudfront-origin-http-version.template.json",
+                "logicalId": "Distribution830FAC52",
+                "propertyPaths": [
+                  "Properties.DistributionConfig.Origins.0.CustomOriginConfig.OriginHttpVersion"
+                ]
+              }
+            }
+          ],
+          "acknowledgedId": "CloudFormation-Validate::F3002",
+          "reason": "OriginHttpVersion is a newly launched property not yet in the bundled schema",
+          "acknowledgedAt": "integ-cloudfront-origin-http-version",
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at <anonymous> (/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-cloudfront-origins/test/integ.origin-http-version.js:87:27)\n    ...node internals..."
+        },
+        {
+          "ruleName": "F3002",
+          "description": "DistributionConfig.Origins.1.CustomOriginConfig.OriginHttpVersion: Additional properties are not allowed ('OriginHttpVersion' was unexpected)",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Schema"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "integ-cloudfront-origin-http-version/Distribution/Resource",
+              "constructFqn": "aws-cdk-lib.aws_cloudfront.CfnDistribution",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "integ-cloudfront-origin-http-version.template.json",
+                "logicalId": "Distribution830FAC52",
+                "propertyPaths": [
+                  "Properties.DistributionConfig.Origins.1.CustomOriginConfig.OriginHttpVersion"
+                ]
+              }
+            }
+          ],
+          "acknowledgedId": "CloudFormation-Validate::F3002",
+          "reason": "OriginHttpVersion is a newly launched property not yet in the bundled schema",
+          "acknowledgedAt": "integ-cloudfront-origin-http-version",
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at <anonymous> (/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-cloudfront-origins/test/integ.origin-http-version.js:87:27)\n    ...node internals..."
+        },
+        {
+          "ruleName": "F3002",
+          "description": "DistributionConfig.Origins.2.VpcOriginConfig.OriginHttpVersion: Additional properties are not allowed ('OriginHttpVersion' was unexpected)",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Schema"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "integ-cloudfront-origin-http-version/Distribution/Resource",
+              "constructFqn": "aws-cdk-lib.aws_cloudfront.CfnDistribution",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "integ-cloudfront-origin-http-version.template.json",
+                "logicalId": "Distribution830FAC52",
+                "propertyPaths": [
+                  "Properties.DistributionConfig.Origins.2.VpcOriginConfig.OriginHttpVersion"
+                ]
+              }
+            }
+          ],
+          "acknowledgedId": "CloudFormation-Validate::F3002",
+          "reason": "OriginHttpVersion is a newly launched property not yet in the bundled schema",
+          "acknowledgedAt": "integ-cloudfront-origin-http-version",
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at <anonymous> (/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-cloudfront-origins/test/integ.origin-http-version.js:87:27)\n    ...node internals..."
+        }
+      ]
+    }
+  ]
+}
