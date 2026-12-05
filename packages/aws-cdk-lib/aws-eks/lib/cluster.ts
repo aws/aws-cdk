@@ -2711,7 +2711,11 @@ export interface BootstrapOptions {
    * Amazon Linux 2023 nodes. nodeadm uses it to derive the cluster DNS address.
    *
    * Only used with `MachineImageType.AMAZON_LINUX_2023`. For an IPv6 cluster, set this
-   * to the cluster's service IPv6 CIDR.
+   * to the cluster's service IPv6 CIDR. EKS assigns that CIDR when it creates the cluster,
+   * so on a new IPv6 cluster it is only known after the cluster is deployed: deploy the
+   * cluster first, read it with
+   * `aws eks describe-cluster --query cluster.kubernetesNetworkConfig.serviceIpv6Cidr`,
+   * then add the Amazon Linux 2023 capacity with this option set.
    *
    * @default - the `serviceIpv4Cidr` of the cluster, if it was set when the cluster was defined in this app;
    * otherwise Amazon Linux 2023 capacity fails at synthesis (for example for imported clusters)
@@ -3189,7 +3193,11 @@ export enum MachineImageType {
    * Amazon EKS-optimized Amazon Linux 2023 AMI, bootstrapped with nodeadm.
    *
    * Nodes need the cluster's service CIDR: set `serviceIpv4Cidr` on the cluster or
-   * `bootstrapOptions.serviceCidr`. Of the bootstrap options, only `kubeletExtraArgs`,
+   * `bootstrapOptions.serviceCidr`. On an IPv6 cluster, `serviceIpv4Cidr` can't be used and
+   * EKS assigns the service IPv6 CIDR when it creates the cluster, so a new IPv6 cluster takes
+   * two deployments: create the cluster, then add the capacity with
+   * `bootstrapOptions.serviceCidr` set to the cluster's service IPv6 CIDR.
+   * Of the bootstrap options, only `kubeletExtraArgs`,
    * `dnsClusterIp` and `serviceCidr` apply to Amazon Linux 2023.
    *
    * @see https://awslabs.github.io/amazon-eks-ami/nodeadm/
