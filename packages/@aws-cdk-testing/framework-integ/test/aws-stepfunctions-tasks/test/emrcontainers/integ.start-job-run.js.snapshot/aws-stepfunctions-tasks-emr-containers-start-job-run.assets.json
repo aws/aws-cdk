@@ -141,7 +141,7 @@
         }
       }
     },
-    "ed87bb789e1d54058ec67de7c72a1acfc3426ada297721b67b827b0346370871": {
+    "ed2dad730b6bbdda44bd16e4d4ebf687d24546941115deb4f57de41efd072981": {
       "displayName": "aws-stepfunctions-tasks-emr-containers-start-job-run Template",
       "source": {
         "path": "aws-stepfunctions-tasks-emr-containers-start-job-run.template.json",
@@ -150,7 +150,7 @@
       "destinations": {
         "current_account-current_region-48591f74": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "ed87bb789e1d54058ec67de7c72a1acfc3426ada297721b67b827b0346370871.json",
+          "objectKey": "ed2dad730b6bbdda44bd16e4d4ebf687d24546941115deb4f57de41efd072981.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
