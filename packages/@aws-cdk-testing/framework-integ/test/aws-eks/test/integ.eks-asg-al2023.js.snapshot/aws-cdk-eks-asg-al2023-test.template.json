@@ -1332,7 +1332,7 @@
            "CertificateAuthorityData"
           ]
          },
-         "\n    cidr: 172.20.0.0/16\n  kubelet:\n    config:\n      clusterDNS:\n      - 172.20.0.10\n    flags:\n    - \"--node-labels=lifecycle=OnDemand\"\n    - \"--node-labels=al2023-probe=true\"\n\n--+AWS+CDK+User+Data+Separator==--\n"
+         "\n    cidr: 172.20.0.0/16\n  kubelet:\n    config:\n      clusterDNS:\n      - 172.20.0.53\n    flags:\n    - \"--node-labels=lifecycle=OnDemand\"\n    - \"--node-labels=al2023-probe=true\"\n\n--+AWS+CDK+User+Data+Separator==--\n"
         ]
        ]
       }
@@ -1463,6 +1463,33 @@
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
+  "ClustermanifestAltClusterDnsF2EF6931": {
+   "Type": "Custom::AWSCDK-EKS-KubernetesResource",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "awscdkawseksKubectlProviderNestedStackawscdkawseksKubectlProviderNestedStackResourceA7AEBA6B",
+      "Outputs.awscdkeksasgal2023testawscdkawseksKubectlProviderframeworkonEvent23ACC50AArn"
+     ]
+    },
+    "Manifest": "[{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"name\":\"kube-dns-alt\",\"namespace\":\"kube-system\",\"labels\":{\"aws.cdk.eks/prune-c8f0ccd5344a9f3d4f2da2b172953f0057c8a47236\":\"\"}},\"spec\":{\"clusterIP\":\"172.20.0.53\",\"selector\":{\"k8s-app\":\"kube-dns\"},\"ports\":[{\"name\":\"dns\",\"port\":53,\"protocol\":\"UDP\",\"targetPort\":53},{\"name\":\"dns-tcp\",\"port\":53,\"protocol\":\"TCP\",\"targetPort\":53}]}}]",
+    "ClusterName": {
+     "Ref": "Cluster9EE0221C"
+    },
+    "RoleArn": {
+     "Fn::GetAtt": [
+      "ClusterCreationRole360249B6",
+      "Arn"
+     ]
+    },
+    "PruneLabel": "aws.cdk.eks/prune-c8f0ccd5344a9f3d4f2da2b172953f0057c8a47236"
+   },
+   "DependsOn": [
+    "ClusterKubectlReadyBarrier200052AF"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
   "ClustermanifestNodeJoinProbe7425EAAC": {
    "Type": "Custom::AWSCDK-EKS-KubernetesResource",
    "Properties": {
@@ -1472,7 +1499,7 @@
       "Outputs.awscdkeksasgal2023testawscdkawseksKubectlProviderframeworkonEvent23ACC50AArn"
      ]
     },
-    "Manifest": "[{\"apiVersion\":\"batch/v1\",\"kind\":\"Job\",\"metadata\":{\"name\":\"al2023-node-join-probe\",\"namespace\":\"default\",\"labels\":{\"aws.cdk.eks/prune-c8db908a8c983978ab09eba1c8bbd6c8c2f2fa445b\":\"\"}},\"spec\":{\"backoffLimit\":6,\"template\":{\"spec\":{\"restartPolicy\":\"Never\",\"nodeSelector\":{\"lifecycle\":\"OnDemand\",\"al2023-probe\":\"true\"},\"containers\":[{\"name\":\"probe\",\"image\":\"public.ecr.aws/docker/library/busybox:1.36\",\"command\":[\"sh\",\"-c\",\"nslookup kubernetes.default.svc.cluster.local. && echo node joined\"]}]}}}}]",
+    "Manifest": "[{\"apiVersion\":\"batch/v1\",\"kind\":\"Job\",\"metadata\":{\"name\":\"al2023-node-join-probe\",\"namespace\":\"default\",\"labels\":{\"aws.cdk.eks/prune-c8db908a8c983978ab09eba1c8bbd6c8c2f2fa445b\":\"\"}},\"spec\":{\"backoffLimit\":6,\"template\":{\"spec\":{\"restartPolicy\":\"Never\",\"nodeSelector\":{\"lifecycle\":\"OnDemand\",\"al2023-probe\":\"true\"},\"containers\":[{\"name\":\"probe\",\"image\":\"public.ecr.aws/docker/library/busybox:1.36\",\"command\":[\"sh\",\"-c\",\"cat /etc/resolv.conf && grep -qx \\\"nameserver 172.20.0.53\\\" /etc/resolv.conf && nslookup kubernetes.default.svc.cluster.local. && echo node joined\"]}]}}}}]",
     "ClusterName": {
      "Ref": "Cluster9EE0221C"
     },
@@ -1496,7 +1523,8 @@
     "ClusterAL2023NodesInstanceSecurityGroupfromawscdkeksasgal2023testClusterControlPlaneSecurityGroup8FD411A3443EED1E227",
     "ClusterAL2023NodesInstanceSecurityGroup53E50038",
     "ClusterAL2023NodesLaunchTemplate5311FC48",
-    "ClusterKubectlReadyBarrier200052AF"
+    "ClusterKubectlReadyBarrier200052AF",
+    "ClustermanifestAltClusterDnsF2EF6931"
    ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

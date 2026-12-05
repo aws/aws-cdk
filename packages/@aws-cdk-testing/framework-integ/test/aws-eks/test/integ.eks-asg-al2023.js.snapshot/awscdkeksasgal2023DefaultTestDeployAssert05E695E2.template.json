@@ -16,7 +16,7 @@
      "StackName": "\"aws-cdk-eks-asg-al2023-test\""
     },
     "flattenResponse": "false",
-    "salt": "1796431739183"
+    "salt": "1796482718476"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
