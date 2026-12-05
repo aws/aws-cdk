@@ -525,7 +525,7 @@ export class Role extends Resource implements IRole {
 
   private defaultPolicy?: Policy;
   private readonly managedPolicies: IManagedPolicy[] = [];
-  private readonly attachedPolicies = new AttachedPolicies();
+  private readonly attachedPolicies = new AttachedPolicies(this);
   private readonly inlinePolicies: { [name: string]: PolicyDocument };
   private readonly dependables = new Map<PolicyStatement, DependencyGroup>();
   private immutableRole?: IRole;
