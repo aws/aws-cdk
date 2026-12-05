@@ -706,7 +706,12 @@ To disable the installation of the termination handler, set the `spotInterruptHa
 
 Self-managed capacity can run the EKS optimized [Amazon Linux 2023](https://docs.aws.amazon.com/eks/latest/userguide/al2023.html) AMI,
 which is the only Amazon Linux AMI published for Kubernetes 1.33 and later. Set `machineImageType` to
-`MachineImageType.AMAZON_LINUX_2023`. The AMI variant (standard, NVIDIA or Neuron, x86_64 or arm64) is selected from the instance type.
+`MachineImageType.AMAZON_LINUX_2023`. The AMI variant is selected from the instance type: the NVIDIA variant for the
+GPU instance families CDK recognizes, the Neuron variant for `inf*` and `trn*` instances, and the standard variant
+otherwise, each for the instance's architecture (x86_64 or arm64). For a GPU family CDK doesn't recognize yet (for
+example `p6-b200` or `g6f`), create the auto scaling group yourself with
+`new eks.EksOptimizedImage({ nodeType: eks.NodeType.GPU, machineImageType: eks.MachineImageType.AMAZON_LINUX_2023 })`
+and connect it as shown below.
 
 Amazon Linux 2023 nodes are bootstrapped by [nodeadm](https://awslabs.github.io/amazon-eks-ami/nodeadm/), which needs the
 cluster's service CIDR. For a new cluster, set `serviceIpv4Cidr` and it is used automatically:
