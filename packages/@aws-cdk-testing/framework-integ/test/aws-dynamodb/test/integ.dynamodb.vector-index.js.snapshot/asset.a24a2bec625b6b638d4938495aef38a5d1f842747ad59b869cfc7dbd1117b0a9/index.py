@@ -7,9 +7,11 @@ missing, or if the vector index does not exist or is not ACTIVE.
 The function signs the request with botocore instead of calling
 boto3.client('dynamodb').search_vectors(), because the boto3 version included
 in the Lambda runtime can predate the SearchVectors API. SearchVectors is
-served by the search endpoint, search-dynamodb.<region>.amazonaws.com (the
-integ tests run in the aws partition); dynamodb.<region>.amazonaws.com rejects
-it with UnknownOperationException.
+served by dedicated vector search endpoints, and
+dynamodb.<region>.amazonaws.com rejects it with UnknownOperationException.
+The function uses search-dynamodb.<region>.api.aws, the dual-stack endpoint
+that the DynamoDB Developer Guide lists for HTTP clients that do not use an
+AWS SDK (the integ tests run in the aws partition).
 
 The index has a HASH search schema element, so the request must give its value
 in SearchConditionExpression.
@@ -34,7 +36,7 @@ def handler(event, context):
         'ExpressionAttributeValues': {':hash': {'S': os.environ['HASH_VALUE']}},
         'TopK': 1,
     })
-    url = f'https://search-dynamodb.{region}.amazonaws.com/'
+    url = f'https://search-dynamodb.{region}.api.aws/'
     request = AWSRequest(method='POST', url=url, data=body, headers={
         'Content-Type': 'application/x-amz-json-1.0',
         'X-Amz-Target': 'DynamoDB_20120810.SearchVectors',

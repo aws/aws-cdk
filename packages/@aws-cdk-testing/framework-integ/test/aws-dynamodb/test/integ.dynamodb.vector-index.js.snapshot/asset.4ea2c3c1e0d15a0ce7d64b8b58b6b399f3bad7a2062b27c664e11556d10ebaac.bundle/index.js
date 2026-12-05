@@ -4783,7 +4783,7 @@ var require_semver2 = __commonJS({
 // ../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/cli-version.json
 var require_cli_version = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/cli-version.json"(exports2, module2) {
-    module2.exports = { version: "2.1148.2" };
+    module2.exports = { version: "2.1149.0" };
   }
 });
 
@@ -7123,7 +7123,7 @@ var require_manifest = __commonJS({
     var VALIDATION_REPORT_SCHEMA = require_validation_report_schema2();
     var SCHEMA_VERSION = require_version();
     var Manifest2 = class _Manifest {
-      static [JSII_RTTI_SYMBOL_1] = { fqn: "@aws-cdk/cloud-assembly-schema.Manifest", version: "55.6.0" };
+      static [JSII_RTTI_SYMBOL_1] = { fqn: "@aws-cdk/cloud-assembly-schema.Manifest", version: "55.7.0" };
       /**
        * Validates and saves the cloud assembly manifest to file.
        *
@@ -10407,7 +10407,7 @@ function futureFlagDefault(flag) {
   }
   return value;
 }
-var ENABLE_STACK_NAME_DUPLICATES_CONTEXT, ENABLE_DIFF_NO_FAIL_CONTEXT, NEW_STYLE_STACK_SYNTHESIS_CONTEXT, STACK_RELATIVE_EXPORTS_CONTEXT, DOCKER_IGNORE_SUPPORT, SECRETS_MANAGER_PARSE_OWNED_SECRET_NAME, KMS_DEFAULT_KEY_POLICIES, S3_GRANT_WRITE_WITHOUT_ACL, ECS_REMOVE_DEFAULT_DESIRED_COUNT, RDS_LOWERCASE_DB_IDENTIFIER, APIGATEWAY_USAGEPLANKEY_ORDERINSENSITIVE_ID, EFS_DEFAULT_ENCRYPTION_AT_REST, LAMBDA_RECOGNIZE_VERSION_PROPS, LAMBDA_RECOGNIZE_LAYER_VERSION, CLOUDFRONT_DEFAULT_SECURITY_POLICY_TLS_V1_2_2021, CHECK_SECRET_USAGE, TARGET_PARTITIONS, ECS_SERVICE_EXTENSIONS_ENABLE_DEFAULT_LOG_DRIVER, EC2_UNIQUE_IMDSV2_LAUNCH_TEMPLATE_NAME, ECS_ARN_FORMAT_INCLUDES_CLUSTER_NAME, IAM_MINIMIZE_POLICIES, IAM_IMPORTED_ROLE_STACK_SAFE_DEFAULT_POLICY_NAME, VALIDATE_SNAPSHOT_REMOVAL_POLICY, CODEPIPELINE_CROSS_ACCOUNT_KEY_ALIAS_STACK_SAFE_RESOURCE_NAME, S3_CREATE_DEFAULT_LOGGING_POLICY, SNS_SUBSCRIPTIONS_SQS_DECRYPTION_POLICY, APIGATEWAY_DISABLE_CLOUDWATCH_ROLE, ENABLE_PARTITION_LITERALS, EVENTS_TARGET_QUEUE_SAME_ACCOUNT, ECS_DISABLE_EXPLICIT_DEPLOYMENT_CONTROLLER_FOR_CIRCUIT_BREAKER, ECS_PATTERNS_SEC_GROUPS_DISABLES_IMPLICIT_OPEN_LISTENER, S3_SERVER_ACCESS_LOGS_USE_BUCKET_POLICY, ROUTE53_PATTERNS_USE_CERTIFICATE, ROUTE53_PATTERNS_USE_DISTRIBUTION, AWS_CUSTOM_RESOURCE_LATEST_SDK_DEFAULT, DATABASE_PROXY_UNIQUE_RESOURCE_NAME, CODEDEPLOY_REMOVE_ALARMS_FROM_DEPLOYMENT_GROUP, APIGATEWAY_AUTHORIZER_CHANGE_DEPLOYMENT_LOGICAL_ID, EC2_LAUNCH_TEMPLATE_DEFAULT_USER_DATA, SECRETS_MANAGER_TARGET_ATTACHMENT_RESOURCE_POLICY, REDSHIFT_COLUMN_ID, ENABLE_EMR_SERVICE_POLICY_V2, EC2_RESTRICT_DEFAULT_SECURITY_GROUP, APIGATEWAY_REQUEST_VALIDATOR_UNIQUE_ID, APIGATEWAY_LOG_GROUP_DESTINATION_ARN_WITHOUT_WILDCARD, INCLUDE_PREFIX_IN_UNIQUE_NAME_GENERATION, KMS_ALIAS_NAME_REF, KMS_APPLY_IMPORTED_ALIAS_PERMISSIONS_TO_PRINCIPAL, EFS_DENY_ANONYMOUS_ACCESS, EFS_MOUNTTARGET_ORDERINSENSITIVE_LOGICAL_ID, AUTOSCALING_GENERATE_LAUNCH_TEMPLATE, ENABLE_OPENSEARCH_MULTIAZ_WITH_STANDBY, LAMBDA_NODEJS_USE_LATEST_RUNTIME, RDS_PREVENT_RENDERING_DEPRECATED_CREDENTIALS, AURORA_CLUSTER_CHANGE_SCOPE_OF_INSTANCE_PARAMETER_GROUP_WITH_EACH_PARAMETERS, APPSYNC_ENABLE_USE_ARN_IDENTIFIER_SOURCE_API_ASSOCIATION, CODECOMMIT_SOURCE_ACTION_DEFAULT_BRANCH_NAME, LAMBDA_PERMISSION_LOGICAL_ID_FOR_LAMBDA_ACTION, CODEPIPELINE_CROSS_ACCOUNT_KEYS_DEFAULT_VALUE_TO_FALSE, CODEPIPELINE_DEFAULT_PIPELINE_TYPE_TO_V2, KMS_REDUCE_CROSS_ACCOUNT_REGION_POLICY_SCOPE, PIPELINE_REDUCE_ASSET_ROLE_TRUST_SCOPE, EKS_NODEGROUP_NAME, EKS_USE_NATIVE_OIDC_PROVIDER, ECS_PATTERNS_UNIQUE_TARGET_GROUP_ID, EBS_DEFAULT_GP3, ECS_REMOVE_DEFAULT_DEPLOYMENT_ALARM, LOG_API_RESPONSE_DATA_PROPERTY_TRUE_DEFAULT, S3_KEEP_NOTIFICATION_IN_IMPORTED_BUCKET, USE_NEW_S3URI_PARAMETERS_FOR_BEDROCK_INVOKE_MODEL_TASK, EXPLICIT_STACK_TAGS, REDUCE_EC2_FARGATE_CLOUDWATCH_PERMISSIONS, DYNAMODB_TABLEV2_RESOURCE_POLICY_PER_REPLICA, EC2_SUM_TIMEOUT_ENABLED, APPSYNC_GRAPHQLAPI_SCOPE_LAMBDA_FUNCTION_PERMISSION, USE_CORRECT_VALUE_FOR_INSTANCE_RESOURCE_ID_PROPERTY, CFN_INCLUDE_REJECT_COMPLEX_RESOURCE_UPDATE_CREATE_POLICY_INTRINSICS, LAMBDA_NODEJS_SDK_V3_EXCLUDE_SMITHY_PACKAGES, STEPFUNCTIONS_TASKS_FIX_RUN_ECS_TASK_POLICY, STEPFUNCTIONS_USE_DISTRIBUTED_MAP_RESULT_WRITER_V2, BASTION_HOST_USE_AMAZON_LINUX_2023_BY_DEFAULT, ASPECT_STABILIZATION, SIGNER_PROFILE_NAME_PASSED_TO_CFN, USER_POOL_DOMAIN_NAME_METHOD_WITHOUT_CUSTOM_RESOURCE, ALB_DUALSTACK_WITHOUT_PUBLIC_IPV4_SECURITY_GROUP_RULES_DEFAULT, IAM_OIDC_REJECT_UNAUTHORIZED_CONNECTIONS, ENABLE_ADDITIONAL_METADATA_COLLECTION, LAMBDA_CREATE_NEW_POLICIES_WITH_ADDTOROLEPOLICY, SET_UNIQUE_REPLICATION_ROLE_NAME, PIPELINE_REDUCE_STAGE_ROLE_TRUST_SCOPE, EVENTBUS_POLICY_SID_REQUIRED, ASPECT_PRIORITIES_MUTATING, DYNAMODB_TABLE_RETAIN_TABLE_REPLICA, LOG_USER_POOL_CLIENT_SECRET_VALUE, PIPELINE_REDUCE_CROSS_ACCOUNT_ACTION_ROLE_TRUST_SCOPE, S3_TRUST_KEY_POLICY_FOR_SNS_SUBSCRIPTIONS, EC2_REQUIRE_PRIVATE_SUBNETS_FOR_EGRESSONLYINTERNETGATEWAY, USE_RESOURCEID_FOR_VPCV2_MIGRATION, S3_PUBLIC_ACCESS_BLOCKED_BY_DEFAULT, USE_CDK_MANAGED_LAMBDA_LOGGROUP, NETWORK_LOAD_BALANCER_WITH_SECURITY_GROUP_BY_DEFAULT, STEPFUNCTIONS_TASKS_HTTPINVOKE_DYNAMIC_JSONPATH_ENDPOINT, CLOUDFRONT_FUNCTION_DEFAULT_RUNTIME_V2_0, ELB_USE_POST_QUANTUM_TLS_POLICY, AUTOMATIC_L1_TRAITS, BATCH_DEFAULT_AL2023, EKS_DEFAULT_AL2023, ANNOTATIONS_IN_VALIDATION_REPORT, DEFAULT_CROSS_STACK_REFERENCES, VALIDATE_AGAINST_DEFAULT_RULES, ECS_REMOVE_EMPTY_LOAD_BALANCERS, CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS, STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION, IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME, FLAGS, CURRENT_MV, CURRENT_VERSION_EXPIRED_FLAGS, CURRENTLY_RECOMMENDED_FLAGS, CURRENT_VERSION_FLAG_DEFAULTS, FUTURE_FLAGS, NEW_PROJECT_DEFAULT_CONTEXT;
+var ENABLE_STACK_NAME_DUPLICATES_CONTEXT, ENABLE_DIFF_NO_FAIL_CONTEXT, NEW_STYLE_STACK_SYNTHESIS_CONTEXT, STACK_RELATIVE_EXPORTS_CONTEXT, DOCKER_IGNORE_SUPPORT, SECRETS_MANAGER_PARSE_OWNED_SECRET_NAME, KMS_DEFAULT_KEY_POLICIES, S3_GRANT_WRITE_WITHOUT_ACL, ECS_REMOVE_DEFAULT_DESIRED_COUNT, RDS_LOWERCASE_DB_IDENTIFIER, APIGATEWAY_USAGEPLANKEY_ORDERINSENSITIVE_ID, EFS_DEFAULT_ENCRYPTION_AT_REST, LAMBDA_RECOGNIZE_VERSION_PROPS, LAMBDA_RECOGNIZE_LAYER_VERSION, CLOUDFRONT_DEFAULT_SECURITY_POLICY_TLS_V1_2_2021, CHECK_SECRET_USAGE, TARGET_PARTITIONS, ECS_SERVICE_EXTENSIONS_ENABLE_DEFAULT_LOG_DRIVER, EC2_UNIQUE_IMDSV2_LAUNCH_TEMPLATE_NAME, ECS_ARN_FORMAT_INCLUDES_CLUSTER_NAME, IAM_MINIMIZE_POLICIES, IAM_IMPORTED_ROLE_STACK_SAFE_DEFAULT_POLICY_NAME, VALIDATE_SNAPSHOT_REMOVAL_POLICY, CODEPIPELINE_CROSS_ACCOUNT_KEY_ALIAS_STACK_SAFE_RESOURCE_NAME, S3_CREATE_DEFAULT_LOGGING_POLICY, SNS_SUBSCRIPTIONS_SQS_DECRYPTION_POLICY, APIGATEWAY_DISABLE_CLOUDWATCH_ROLE, ENABLE_PARTITION_LITERALS, EVENTS_TARGET_QUEUE_SAME_ACCOUNT, ECS_DISABLE_EXPLICIT_DEPLOYMENT_CONTROLLER_FOR_CIRCUIT_BREAKER, ECS_PATTERNS_SEC_GROUPS_DISABLES_IMPLICIT_OPEN_LISTENER, S3_SERVER_ACCESS_LOGS_USE_BUCKET_POLICY, ROUTE53_PATTERNS_USE_CERTIFICATE, ROUTE53_PATTERNS_USE_DISTRIBUTION, AWS_CUSTOM_RESOURCE_LATEST_SDK_DEFAULT, DATABASE_PROXY_UNIQUE_RESOURCE_NAME, CODEDEPLOY_REMOVE_ALARMS_FROM_DEPLOYMENT_GROUP, APIGATEWAY_AUTHORIZER_CHANGE_DEPLOYMENT_LOGICAL_ID, EC2_LAUNCH_TEMPLATE_DEFAULT_USER_DATA, SECRETS_MANAGER_TARGET_ATTACHMENT_RESOURCE_POLICY, REDSHIFT_COLUMN_ID, ENABLE_EMR_SERVICE_POLICY_V2, EC2_RESTRICT_DEFAULT_SECURITY_GROUP, APIGATEWAY_REQUEST_VALIDATOR_UNIQUE_ID, APIGATEWAY_LOG_GROUP_DESTINATION_ARN_WITHOUT_WILDCARD, INCLUDE_PREFIX_IN_UNIQUE_NAME_GENERATION, KMS_ALIAS_NAME_REF, KMS_APPLY_IMPORTED_ALIAS_PERMISSIONS_TO_PRINCIPAL, EFS_DENY_ANONYMOUS_ACCESS, EFS_MOUNTTARGET_ORDERINSENSITIVE_LOGICAL_ID, AUTOSCALING_GENERATE_LAUNCH_TEMPLATE, ENABLE_OPENSEARCH_MULTIAZ_WITH_STANDBY, LAMBDA_NODEJS_USE_LATEST_RUNTIME, RDS_PREVENT_RENDERING_DEPRECATED_CREDENTIALS, AURORA_CLUSTER_CHANGE_SCOPE_OF_INSTANCE_PARAMETER_GROUP_WITH_EACH_PARAMETERS, APPSYNC_ENABLE_USE_ARN_IDENTIFIER_SOURCE_API_ASSOCIATION, CODECOMMIT_SOURCE_ACTION_DEFAULT_BRANCH_NAME, LAMBDA_PERMISSION_LOGICAL_ID_FOR_LAMBDA_ACTION, CODEPIPELINE_CROSS_ACCOUNT_KEYS_DEFAULT_VALUE_TO_FALSE, CODEPIPELINE_DEFAULT_PIPELINE_TYPE_TO_V2, KMS_REDUCE_CROSS_ACCOUNT_REGION_POLICY_SCOPE, PIPELINE_REDUCE_ASSET_ROLE_TRUST_SCOPE, EKS_NODEGROUP_NAME, EKS_USE_NATIVE_OIDC_PROVIDER, ECS_PATTERNS_UNIQUE_TARGET_GROUP_ID, EBS_DEFAULT_GP3, ECS_REMOVE_DEFAULT_DEPLOYMENT_ALARM, LOG_API_RESPONSE_DATA_PROPERTY_TRUE_DEFAULT, S3_KEEP_NOTIFICATION_IN_IMPORTED_BUCKET, USE_NEW_S3URI_PARAMETERS_FOR_BEDROCK_INVOKE_MODEL_TASK, EXPLICIT_STACK_TAGS, REDUCE_EC2_FARGATE_CLOUDWATCH_PERMISSIONS, DYNAMODB_TABLEV2_RESOURCE_POLICY_PER_REPLICA, EC2_SUM_TIMEOUT_ENABLED, APPSYNC_GRAPHQLAPI_SCOPE_LAMBDA_FUNCTION_PERMISSION, USE_CORRECT_VALUE_FOR_INSTANCE_RESOURCE_ID_PROPERTY, CFN_INCLUDE_REJECT_COMPLEX_RESOURCE_UPDATE_CREATE_POLICY_INTRINSICS, LAMBDA_NODEJS_SDK_V3_EXCLUDE_SMITHY_PACKAGES, STEPFUNCTIONS_TASKS_FIX_RUN_ECS_TASK_POLICY, STEPFUNCTIONS_USE_DISTRIBUTED_MAP_RESULT_WRITER_V2, BASTION_HOST_USE_AMAZON_LINUX_2023_BY_DEFAULT, ASPECT_STABILIZATION, SIGNER_PROFILE_NAME_PASSED_TO_CFN, USER_POOL_DOMAIN_NAME_METHOD_WITHOUT_CUSTOM_RESOURCE, ALB_DUALSTACK_WITHOUT_PUBLIC_IPV4_SECURITY_GROUP_RULES_DEFAULT, IAM_OIDC_REJECT_UNAUTHORIZED_CONNECTIONS, ENABLE_ADDITIONAL_METADATA_COLLECTION, LAMBDA_CREATE_NEW_POLICIES_WITH_ADDTOROLEPOLICY, SET_UNIQUE_REPLICATION_ROLE_NAME, PIPELINE_REDUCE_STAGE_ROLE_TRUST_SCOPE, EVENTBUS_POLICY_SID_REQUIRED, ASPECT_PRIORITIES_MUTATING, DYNAMODB_TABLE_RETAIN_TABLE_REPLICA, LOG_USER_POOL_CLIENT_SECRET_VALUE, PIPELINE_REDUCE_CROSS_ACCOUNT_ACTION_ROLE_TRUST_SCOPE, S3_TRUST_KEY_POLICY_FOR_SNS_SUBSCRIPTIONS, EC2_REQUIRE_PRIVATE_SUBNETS_FOR_EGRESSONLYINTERNETGATEWAY, USE_RESOURCEID_FOR_VPCV2_MIGRATION, S3_PUBLIC_ACCESS_BLOCKED_BY_DEFAULT, USE_CDK_MANAGED_LAMBDA_LOGGROUP, NETWORK_LOAD_BALANCER_WITH_SECURITY_GROUP_BY_DEFAULT, STEPFUNCTIONS_TASKS_HTTPINVOKE_DYNAMIC_JSONPATH_ENDPOINT, CLOUDFRONT_FUNCTION_DEFAULT_RUNTIME_V2_0, ELB_USE_POST_QUANTUM_TLS_POLICY, AUTOMATIC_L1_TRAITS, BATCH_DEFAULT_AL2023, EKS_DEFAULT_AL2023, ANNOTATIONS_IN_VALIDATION_REPORT, DEFAULT_CROSS_STACK_REFERENCES, VALIDATE_AGAINST_DEFAULT_RULES, ECS_REMOVE_EMPTY_LOAD_BALANCERS, CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS, BUCKET_DEPLOYMENT_MODERN_RESOURCE, STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION, IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME, STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION, FLAGS, CURRENT_MV, CURRENT_VERSION_EXPIRED_FLAGS, CURRENTLY_RECOMMENDED_FLAGS, CURRENT_VERSION_FLAG_DEFAULTS, FUTURE_FLAGS, NEW_PROJECT_DEFAULT_CONTEXT;
 var init_features = __esm({
   "../../aws-cdk-lib/cx-api/lib/features.ts"() {
     "use strict";
@@ -10524,8 +10524,10 @@ var init_features = __esm({
     VALIDATE_AGAINST_DEFAULT_RULES = "@aws-cdk/core:validateAgainstDefaultRules";
     ECS_REMOVE_EMPTY_LOAD_BALANCERS = "@aws-cdk/aws-ecs:removeEmptyLoadBalancers";
     CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS = "@aws-cdk/aws-cloudfront:defaultViewerProtocolPolicyRedirectToHttps";
+    BUCKET_DEPLOYMENT_MODERN_RESOURCE = "@aws-cdk/aws-s3-deployment:modernResource";
     STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = "@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction";
     IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = "@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName";
+    STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = "@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction";
     FLAGS = {
       //////////////////////////////////////////////////////////////////////
       [SIGNER_PROFILE_NAME_PASSED_TO_CFN]: {
@@ -12256,6 +12258,21 @@ var init_features = __esm({
         unconfiguredBehavesLike: { v2: false },
         compatibilityWithOldBehaviorMd: "Disable this flag to keep using the log group `Arn` attribute as the destination ARN."
       },
+      [BUCKET_DEPLOYMENT_MODERN_RESOURCE]: {
+        type: 3 /* Temporary */,
+        summary: "Use the new BucketDeployment resource",
+        detailsMd: `
+      When this flag is enabled, bucket deployments use the modern resource implementation.
+
+      The modern resource implementation is smaller and faster. Once it has been proven
+      in practice, the old implementation will be removed and all users will be automatically
+      switched over to the new implementation.
+    `,
+        introducedIn: { v2: "V2NEXT" },
+        recommendedValue: true,
+        unconfiguredBehavesLike: { v2: false },
+        compatibilityWithOldBehaviorMd: "Disable this flag to use the legacy bucket deployment resource."
+      },
       //////////////////////////////////////////////////////////////////////
       [STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION]: {
         type: 1 /* BugFix */,
@@ -12288,9 +12305,30 @@ var init_features = __esm({
       Deploy all stacks that import the same user or group after enabling this flag. The first of them to rename its
       policy removes the inline policy under the old shared name, which may hold the permissions of another stack until
       that stack is deployed too.`,
-        introducedIn: { v2: "V2NEXT" },
+        introducedIn: { v2: "2.278.0" },
         recommendedValue: true,
         unconfiguredBehavesLike: { v2: false }
+      },
+      //////////////////////////////////////////////////////////////////////
+      [STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION]: {
+        type: 1 /* BugFix */,
+        summary: "When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role",
+        detailsMd: `
+      When this feature flag is enabled, each \`CallAwsServiceCrossRegion\` task creates its own Lambda function
+      with its own execution role. The role holds only the permissions of that task, and only the state machine
+      that contains the task can invoke the function. The function also rejects calls to a service or action
+      other than the one the task defines.
+
+      When this feature flag is disabled, all \`CallAwsServiceCrossRegion\` tasks in a stack share one Lambda
+      function, even across state machines. Its execution role holds the permissions of every task, and every
+      state machine with such a task can invoke it.
+
+      Enabling this flag replaces the shared function with one function and one role per task on the next
+      deployment, so let running executions finish first.`,
+        introducedIn: { v2: "V2NEXT" },
+        recommendedValue: true,
+        unconfiguredBehavesLike: { v2: true },
+        compatibilityWithOldBehaviorMd: "Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack."
       }
     };
     CURRENT_MV = "v2";
@@ -16180,14 +16218,14 @@ var require_graceful_fs = __commonJS({
         return close;
       })(fs19.close);
       fs19.closeSync = (function(fs$closeSync) {
-        function closeSync3(fd) {
+        function closeSync2(fd) {
           fs$closeSync.apply(fs19, arguments);
           resetQueue();
         }
-        Object.defineProperty(closeSync3, previousSymbol, {
+        Object.defineProperty(closeSync2, previousSymbol, {
           value: fs$closeSync
         });
-        return closeSync3;
+        return closeSync2;
       })(fs19.closeSync);
       if (/\bgfs4\b/i.test(process.env.NODE_DEBUG || "")) {
         process.on("exit", function() {
@@ -56947,6 +56985,7 @@ var require_commonjs2 = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.EXPANSION_MAX_STEPS = exports2.EXPANSION_MAX_REWRITES = exports2.EXPANSION_MAX_DEPTH = exports2.EXPANSION_MAX_LENGTH = exports2.EXPANSION_MAX = void 0;
     exports2.expand = expand;
+    exports2.default = expand;
     var balanced_match_1 = require_commonjs();
     var escSlash = "\0SLASH" + Math.random().toFixed(16) + "\0";
     var escOpen = "\0OPEN" + Math.random().toFixed(16) + "\0";
@@ -56973,9 +57012,15 @@ var require_commonjs2 = __commonJS({
       return !isNaN(str) ? parseInt(str, 10) : str.charCodeAt(0);
     }
     function escapeBraces(str) {
+      if (str.indexOf("\\") === -1) {
+        return str;
+      }
       return str.replace(slashPattern, escSlash).replace(openPattern, escOpen).replace(closePattern, escClose).replace(commaPattern, escComma).replace(periodPattern, escPeriod);
     }
     function unescapeBraces(str) {
+      if (str.indexOf("\0") === -1) {
+        return str;
+      }
       return str.replace(escSlashPattern, "\\").replace(escOpenPattern, "{").replace(escClosePattern, "}").replace(escCommaPattern, ",").replace(escPeriodPattern, ".");
     }
     function pushAll(target, items) {
@@ -57136,7 +57181,7 @@ var require_commonjs2 = __commonJS({
         incr *= -1;
         test = gte;
       }
-      const pad = n.some(isPadded);
+      const pad = isPadded(n[0]) || isPadded(n[1]);
       const cost = pad ? width : 1;
       let length = 0;
       for (let i = x; test(i, y) && N.length < max; i += incr) {
@@ -58319,13 +58364,15 @@ var require_commonjs4 = __commonJS({
       return wpe ? n + 12 : n;
     };
     var copyOptions = (o) => {
-      const copy = {};
+      const copy = /* @__PURE__ */ Object.create(null);
       for (const k in o)
         copy[k] = o[k];
       return copy;
     };
+    var noOptions = {};
     var cachedMinimatch = (pattern, options) => {
-      const key = options ? optionsKey(options) : 0;
+      options ||= noOptions;
+      const key = optionsKey(options);
       let mm = cache.get(key)?.get(pattern);
       if (mm)
         return mm;
@@ -58405,6 +58452,24 @@ var require_commonjs4 = __commonJS({
     exports2.minimatch.braceExpand = exports2.braceExpand;
     var RANGE_MIN = 100;
     var rangeRe = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g;
+    var inRepeatOrNegExt = (portion, mark) => {
+      const stack = [];
+      for (let i = 0; i < portion.length; i++) {
+        const c = portion.charAt(i);
+        if (c === "\\") {
+          i++;
+        } else if (c === mark) {
+          if (stack.some((t) => t !== "@" && t !== "?"))
+            return true;
+        } else if (portion.charAt(i + 1) === "(" && "!?+*@".includes(c)) {
+          stack.push(c);
+          i++;
+        } else if (c === ")") {
+          stack.pop();
+        }
+      }
+      return false;
+    };
     var match = (list, pattern, options = {}) => {
       const mm = new Minimatch(pattern, options);
       list = list.filter((f) => mm.match(f));
@@ -59492,6 +59557,9 @@ var require_commonjs4 = __commonJS({
             if (c !== -1 && c < portion.lastIndexOf(mark)) {
               return this.braceExpand();
             }
+            if (!this.options.noext && inRepeatOrNegExt(portion, mark)) {
+              return this.braceExpand();
+            }
           }
         }
         this.#rangeMark = mark;
@@ -59615,7 +59683,7 @@ var init_ignore = __esm({
     init_errors();
     init_literal_string();
     ({ minimatch } = require_commonjs4());
-    IgnoreStrategy = class {
+    IgnoreStrategy = class _IgnoreStrategy {
       /**
        * Ignores file paths based on simple glob patterns.
        *
@@ -59642,6 +59710,18 @@ var init_ignore = __esm({
        */
       static docker(absoluteRootPath, patterns) {
         return new DockerIgnoreStrategy(absoluteRootPath, patterns);
+      }
+      /**
+       * Return an IgnoreStrategy that does not ignore any files.
+       */
+      static none() {
+        return new class extends _IgnoreStrategy {
+          add() {
+          }
+          ignores() {
+            return false;
+          }
+        }();
       }
       /**
        * Creates an IgnoreStrategy based on the `ignoreMode` and `exclude` in a `CopyOptions`.
@@ -59890,6 +59970,12 @@ function walkDirectory(directory, options, visitor) {
     const targetStats = shouldFollow(internal) ? tryStat(resolvedLinkTarget) : void 0;
     if (!targetStats) {
       if (!ignoreStrategy.ignores(symbolicPath)) {
+        if (follow === "internal-only" /* BLOCK_EXTERNAL */ && !internal) {
+          throw new UnscopedValidationError(
+            lit`ExternalSymlink`,
+            `BLOCK_EXTERNAL forbids the symbolic link ${realPath} from pointing outside the directory tree (to ${linkTarget}). Set \`follow\` to a mode that will follow symlinks (ALWAYS or EXTERNAL) or emit a regular file`
+          );
+        }
         visitor.onSymlink?.({ path: symbolicPath, realPath, linkTarget, resolvedLinkTarget, internal });
       }
       return;
@@ -59909,9 +59995,7 @@ function walkDirectory(directory, options, visitor) {
       case "external" /* EXTERNAL */:
         return !internal;
       case "internal-only" /* BLOCK_EXTERNAL */:
-        return internal;
       case "never" /* NEVER */:
-      default:
         return false;
     }
   }
@@ -59940,6 +60024,8 @@ var init_utils = __esm({
     fs2 = __toESM(require("fs"));
     path2 = __toESM(require("path"));
     init_options();
+    init_errors();
+    init_literal_string();
   }
 });
 
@@ -60350,6 +60436,7 @@ var init_fs = __esm({
     _FileSystem = class _FileSystem {
       /**
        * Copies an entire directory structure.
+       *
        * @param srcDir Source directory
        * @param destDir Destination directory
        * @param options options
@@ -60357,6 +60444,26 @@ var init_fs = __esm({
        */
       static copyDirectory(srcDir, destDir, options = {}, rootDir) {
         return copyDirectory(srcDir, destDir, options, rootDir);
+      }
+      /**
+       * Copies an entire directory structure.
+       *
+       * Protects against interruption by copying to a temporary directory first and then renaming the directory into place.
+       * Both the target directory and the temporary directory will be overwritten if they already exist.
+       *
+       * The temporary directory is deleted if an error occurs.
+       */
+      static copyDirectoryAtomic(srcDir, destDir, options = {}) {
+        const tmpDest = `${destDir}.tmp`;
+        _FileSystem.rmrf(tmpDest);
+        try {
+          fs6.mkdirSync(tmpDest, { recursive: true });
+          copyDirectory(srcDir, tmpDest, options);
+          _FileSystem.rmrf(destDir);
+          fs6.renameSync(tmpDest, destDir);
+        } finally {
+          _FileSystem.rmrf(tmpDest);
+        }
       }
       /**
        * Produces fingerprint based on the contents of a single file or an entire directory tree.
@@ -60426,7 +60533,7 @@ var init_shell_escape = __esm({
 });
 
 // ../../aws-cdk-lib/core/lib/private/asset-staging.ts
-function dockerExec(args, options) {
+function dockerExec(args, options, failureHint) {
   const prog = process.env.CDK_DOCKER ?? "docker";
   const proc = (0, import_child_process.spawnSync)(prog, args, options ?? {
     encoding: "utf-8",
@@ -60454,11 +60561,13 @@ function dockerExec(args, options) {
     var prependLines = prependLines2;
     const reason = proc.signal != null ? `signal ${proc.signal}` : `status ${proc.status}`;
     const command = [prog, ...args.map((arg) => /[^a-z0-9_-]/i.test(arg) ? JSON.stringify(arg) : arg)].join(" ");
+    const hint = failureHint?.(proc.status);
     throw new ExecutionError(lit`CommandExecutionFailed`, [
       `${prog} exited with ${reason}`,
       ...prependLines2("--> STDOUT:  ", proc.stdout) ?? [],
       ...prependLines2("--> STDERR:  ", proc.stderr) ?? [],
-      `--> Command: ${command}`
+      `--> Command: ${command}`,
+      ...hint ? [hint] : []
     ].join("\n"));
   }
   return proc;
@@ -60639,6 +60748,53 @@ var init_asset_staging = __esm({
   }
 });
 
+// ../../aws-cdk-lib/core/lib/private/bundling.ts
+function isKnownDockerImage(tag) {
+  return STATE2.tags.has(knownDockerImageKey(tag));
+}
+function rememberDockerImage(tag) {
+  STATE2.tags.add(knownDockerImageKey(tag));
+}
+function isBuiltInCurrentApp(image) {
+  return STATE2.builtImages.has(image);
+}
+function markBuiltInCurrentApp(image) {
+  STATE2.builtImages.add(image);
+}
+function clearKnownDockerImages() {
+  STATE2.tags.clear();
+  STATE2.builtImages = /* @__PURE__ */ new WeakSet();
+}
+function dockerImageExists(tag) {
+  const proc = (0, import_child_process2.spawnSync)(dockerProgram(), ["image", "inspect", tag], {
+    stdio: "ignore"
+  });
+  return proc.status === 0;
+}
+function dockerImageIsMissing(tag) {
+  const proc = (0, import_child_process2.spawnSync)(dockerProgram(), ["image", "inspect", tag], {
+    stdio: ["ignore", "ignore", "pipe"]
+  });
+  return proc.status !== 0 && /no such (image|object)|image not known/i.test(proc.stderr?.toString() ?? "");
+}
+function knownDockerImageKey(tag) {
+  return [dockerProgram(), process.env.DOCKER_HOST ?? "", process.env.DOCKER_CONTEXT ?? "", tag].join("\0");
+}
+function dockerProgram() {
+  return process.env.CDK_DOCKER ?? "docker";
+}
+var import_child_process2, STATE2;
+var init_bundling = __esm({
+  "../../aws-cdk-lib/core/lib/private/bundling.ts"() {
+    "use strict";
+    import_child_process2 = require("child_process");
+    STATE2 = globalThis[/* @__PURE__ */ Symbol.for("@aws-cdk/core:knownDockerImages/v1")] ??= {
+      tags: /* @__PURE__ */ new Set(),
+      builtImages: /* @__PURE__ */ new WeakSet()
+    };
+  }
+});
+
 // ../../aws-cdk-lib/core/lib/private/jsii-deprecated.ts
 function quiet() {
   const deprecated = process.env.JSII_DEPRECATED;
@@ -60667,7 +60823,7 @@ function isSeLinux() {
     return false;
   }
   const prog = "selinuxenabled";
-  const proc = (0, import_child_process2.spawnSync)(prog, [], {
+  const proc = (0, import_child_process3.spawnSync)(prog, [], {
     stdio: [
       // show selinux status output
       "pipe",
@@ -60687,15 +60843,38 @@ function isSeLinux() {
     return false;
   }
 }
-var import_child_process2, import_path, _cp_dec, _run_dec3, _init6, BundlingDockerImage, _fromBuild_dec, _a5, _init7, _DockerImage, DockerImage, PERF_BUNDLING_SRC_SYM;
-var init_bundling = __esm({
+function dockerBuildCounter(platform) {
+  const host = knownArchitecture(process.arch);
+  const target = platform === void 0 ? "native" : knownArchitecture(platform.toLowerCase().split("/")[1]);
+  return `DockerImage.build:${host}:${target}`;
+}
+function knownArchitecture(arch) {
+  switch (arch) {
+    case "x64":
+    case "amd64":
+      return "amd64";
+    case "arm64":
+      return "arm64";
+    default:
+      return "other";
+  }
+}
+function missingImageHint(image, status) {
+  if (status !== DOCKER_DAEMON_ERROR_STATUS || !isBuiltInCurrentApp(image) || !dockerImageIsMissing(image.image)) {
+    return void 0;
+  }
+  return `Docker could not create the container because the image ${image.image} is no longer in the local Docker daemon. The image was built earlier in this app and removed since. Run the command again to rebuild it.`;
+}
+var import_child_process3, import_path, _cp_dec, _run_dec3, _init6, BundlingDockerImage, _buildIfMissing_dec, _fromBuildV2_dec, _fromBuild_dec, _a5, _init7, _DockerImage, DockerImage, PERF_BUNDLING_SRC_SYM, onDemandBuilds, DOCKER_DAEMON_ERROR_STATUS;
+var init_bundling2 = __esm({
   "../../aws-cdk-lib/core/lib/bundling.ts"() {
     "use strict";
-    import_child_process2 = require("child_process");
+    import_child_process3 = require("child_process");
     import_path = require("path");
     init_errors();
     init_fs();
     init_asset_staging();
+    init_bundling();
     init_jsii_deprecated();
     init_literal_string();
     init_perf();
@@ -60736,6 +60915,15 @@ var init_bundling = __esm({
       toJSON() {
         return this._imageHash ?? this.image;
       }
+      /**
+       * Build the image, if it is built from a Docker file and hasn't been built yet
+       *
+       * Does nothing for other images, such as images from a registry. Running the
+       * image or copying files out of it calls this automatically. Call it yourself
+       * before you pass `image` to your own `docker` commands.
+       */
+      buildImage() {
+      }
       run(options = {}) {
         const volumes = options.volumes || [];
         const environment = options.environment || {};
@@ -60759,10 +60947,10 @@ var init_bundling = __esm({
           this.image,
           ...command
         ];
-        dockerExec(dockerArgs);
+        dockerExec(dockerArgs, void 0, (status) => missingImageHint(this, status));
       }
       cp(imagePath, outputPath) {
-        const { stdout } = dockerExec(["create", this.image], {});
+        const { stdout } = dockerExec(["create", this.image], {}, (status) => missingImageHint(this, status));
         const match = stdout.toString().match(/([0-9a-f]{16,})/);
         if (!match) {
           throw new ExecutionError(lit`FailedToFailedExtractContainer`, "Failed to extract container ID from Docker create output");
@@ -60784,7 +60972,7 @@ var init_bundling = __esm({
     __decorateElement(_init6, 1, "run", _run_dec3, BundlingDockerImage);
     __decorateElement(_init6, 1, "cp", _cp_dec, BundlingDockerImage);
     __decoratorMetadata(_init6, BundlingDockerImage);
-    _DockerImage = class _DockerImage extends (_a5 = BundlingDockerImage, _fromBuild_dec = [profileFn("DockerImage.fromBuild", { telemetry: true })], _a5) {
+    _DockerImage = class _DockerImage extends (_a5 = BundlingDockerImage, _fromBuild_dec = [profileFn("DockerImage.fromBuild", { telemetry: true })], _fromBuildV2_dec = [profileFn("DockerImage.fromBuildV2", { telemetry: true })], _buildIfMissing_dec = [profileFn("DockerImage.buildIfMissing", { telemetry: true })], _a5) {
       constructor(image, _imageHash) {
         const deprecated = quiet();
         super(image, _imageHash);
@@ -60794,32 +60982,15 @@ var init_bundling = __esm({
         this.image = image;
       }
       static fromBuild(path22, options = {}) {
-        const buildArgs = options.buildArgs || {};
-        if (options.file && (0, import_path.isAbsolute)(options.file)) {
-          throw new UnscopedValidationError(lit`MustBeFileRelativeDocker`, `"file" must be relative to the docker build directory. Got ${options.file}`);
-        }
-        const hash = FileSystem.fingerprint(path22, { extraHash: JSON.stringify(options) });
-        const tag = `cdk-${hash}`;
-        const usingBuildContexts = Object.keys(options.buildContexts ?? {}).length > 0;
-        if (usingBuildContexts || !this.imageAlreadyExists(tag)) {
-          const dockerArgs = [
-            "build",
-            "-t",
-            tag,
-            ...options.file ? ["-f", (0, import_path.join)(path22, options.file)] : [],
-            ...options.platform ? ["--platform", options.platform] : [],
-            ...options.network ? ["--network", options.network] : [],
-            ...options.targetStage ? ["--target", options.targetStage] : [],
-            ...options.cacheFrom ? [...options.cacheFrom.map((cacheFrom) => ["--cache-from", this.cacheOptionToFlag(cacheFrom)]).flat()] : [],
-            ...options.cacheTo ? ["--cache-to", this.cacheOptionToFlag(options.cacheTo)] : [],
-            ...options.cacheDisabled ? ["--no-cache"] : [],
-            ...flatten(Object.entries(buildArgs).map(([k, v]) => ["--build-arg", `${k}=${v}`])),
-            ...flatten(Object.entries(options.buildContexts || {}).map(([k, v]) => ["--build-context", `${k}=${v}`])),
-            path22
-          ];
-          dockerExec(dockerArgs);
-        }
+        const { tag, hash } = _DockerImage.tagAndHash(path22, options);
+        _DockerImage.buildIfMissing(tag, _DockerImage.dockerBuild(path22, tag, options));
         return new _DockerImage(tag, hash);
+      }
+      static fromBuildV2(path22, options = {}) {
+        const { tag, hash } = _DockerImage.tagAndHash(path22, options);
+        const image = new _DockerImage(tag, hash);
+        onDemandBuilds.set(image, _DockerImage.dockerBuild(path22, tag, options));
+        return image;
       }
       /**
        * Reference an image on DockerHub or another online registry.
@@ -60829,12 +61000,73 @@ var init_bundling = __esm({
       static fromRegistry(image) {
         return new _DockerImage(image);
       }
-      static imageAlreadyExists(tag) {
-        const prog = process.env.CDK_DOCKER ?? "docker";
-        const proc = (0, import_child_process2.spawnSync)(prog, ["image", "inspect", tag], {
-          stdio: "ignore"
-        });
-        return proc.status === 0;
+      /**
+       * The tag and hash of an image built from this directory with these options
+       */
+      static tagAndHash(path22, options) {
+        if (options.file && (0, import_path.isAbsolute)(options.file)) {
+          throw new UnscopedValidationError(lit`MustBeFileRelativeDocker`, `"file" must be relative to the docker build directory. Got ${options.file}`);
+        }
+        const hash = _DockerImage.buildHash(path22, options);
+        return { tag: `cdk-${hash}`, hash };
+      }
+      /**
+       * The content-addressed hash of an image built from this directory with these options
+       */
+      static buildHash(path22, options) {
+        return FileSystem.fingerprint(path22, { extraHash: JSON.stringify(options) });
+      }
+      /**
+       * Build an image if it is built on demand and hasn't been built in the current app yet
+       */
+      static buildOnce(image) {
+        const dockerBuild = onDemandBuilds.get(image);
+        if (!dockerBuild || isBuiltInCurrentApp(image)) {
+          return;
+        }
+        if (!isKnownDockerImage(image.image)) {
+          _DockerImage.buildIfMissing(image.image, dockerBuild);
+        }
+        markBuiltInCurrentApp(image);
+      }
+      /**
+       * The `docker build` command for an image built from this directory with these options
+       */
+      static dockerBuild(path22, tag, options) {
+        const buildArgs = options.buildArgs || {};
+        const usingBuildContexts = Object.keys(options.buildContexts ?? {}).length > 0;
+        const dockerArgs = [
+          "build",
+          "-t",
+          tag,
+          ...options.file ? ["-f", (0, import_path.join)(path22, options.file)] : [],
+          ...options.platform ? ["--platform", options.platform] : [],
+          ...options.network ? ["--network", options.network] : [],
+          ...options.targetStage ? ["--target", options.targetStage] : [],
+          ...options.cacheFrom ? [...options.cacheFrom.map((cacheFrom) => ["--cache-from", this.cacheOptionToFlag(cacheFrom)]).flat()] : [],
+          ...options.cacheTo ? ["--cache-to", this.cacheOptionToFlag(options.cacheTo)] : [],
+          ...options.cacheDisabled ? ["--no-cache"] : [],
+          ...flatten(Object.entries(buildArgs).map(([k, v]) => ["--build-arg", `${k}=${v}`])),
+          ...flatten(Object.entries(options.buildContexts || {}).map(([k, v]) => ["--build-context", `${k}=${v}`])),
+          path22
+        ];
+        return { dockerArgs, usingBuildContexts, platform: options.platform };
+      }
+      static buildIfMissing(tag, dockerBuild) {
+        if (dockerBuild.usingBuildContexts || !dockerImageExists(tag)) {
+          var _stack = [];
+          try {
+            const _span = __using(_stack, profileSpan(dockerBuildCounter(dockerBuild.platform), { telemetry: true }));
+            dockerExec([...dockerBuild.dockerArgs]);
+          } catch (_) {
+            var _error = _, _hasError = true;
+          } finally {
+            __callDispose(_stack, _error, _hasError);
+          }
+        }
+        if (!dockerBuild.usingBuildContexts) {
+          rememberDockerImage(tag);
+        }
       }
       static cacheOptionToFlag(option) {
         let flag = `type=${option.type}`;
@@ -60854,10 +61086,16 @@ var init_bundling = __esm({
         reset(deprecated);
         return json;
       }
+      buildImage() {
+        _DockerImage.buildOnce(this);
+      }
       /**
        * Runs a Docker image
+       *
+       * Builds the image first if it is built on demand and hasn't been built yet.
        */
       run(options = {}) {
+        this.buildImage();
         const deprecated = quiet();
         const result = super.run(options);
         reset(deprecated);
@@ -60868,11 +61106,14 @@ var init_bundling = __esm({
        *
        * If `outputPath` is omitted the destination path is a temporary directory.
        *
+       * Builds the image first if it is built on demand and hasn't been built yet.
+       *
        * @param imagePath the path in the Docker image
        * @param outputPath the destination path for the copy operation
        * @returns the destination path
        */
       cp(imagePath, outputPath) {
+        this.buildImage();
         const deprecated = quiet();
         const result = super.cp(imagePath, outputPath);
         reset(deprecated);
@@ -60881,10 +61122,14 @@ var init_bundling = __esm({
     };
     _init7 = __decoratorStart(_a5);
     __decorateElement(_init7, 9, "fromBuild", _fromBuild_dec, _DockerImage);
+    __decorateElement(_init7, 9, "fromBuildV2", _fromBuildV2_dec, _DockerImage);
+    __decorateElement(_init7, 9, "buildIfMissing", _buildIfMissing_dec, _DockerImage);
     __decoratorMetadata(_init7, _DockerImage);
     __runInitializers(_init7, 3, _DockerImage);
     DockerImage = _DockerImage;
     PERF_BUNDLING_SRC_SYM = /* @__PURE__ */ Symbol.for("@aws-cdk/core.bundlingSource");
+    onDemandBuilds = /* @__PURE__ */ new WeakMap();
+    DOCKER_DAEMON_ERROR_STATUS = 125;
   }
 });
 
@@ -60922,7 +61167,7 @@ function renderAssetFilename(assetHash, extension = "") {
   return `asset.${assetHash}${extension}`;
 }
 function determineHashType(scope, assetHashType, customSourceFingerprint) {
-  const hashType = customSourceFingerprint ? assetHashType ?? "custom" /* CUSTOM */ : assetHashType ?? "source" /* SOURCE */;
+  const hashType = assetHashType ?? (customSourceFingerprint ? "custom" /* CUSTOM */ : "source" /* SOURCE */);
   if (customSourceFingerprint && hashType !== "custom" /* CUSTOM */) {
     throw new ValidationError(lit`CannotSpecifyAssetHashTypeWithAssetHash`, `Cannot specify \`${assetHashType}\` for \`assetHashType\` when \`assetHash\` is specified. Use \`CUSTOM\` or leave \`undefined\`.`, scope);
   }
@@ -60931,20 +61176,10 @@ function determineHashType(scope, assetHashType, customSourceFingerprint) {
   }
   return hashType;
 }
-function validateInternalSymlinks(root, scope, followMode, ignoreStrat) {
-  walkDirectory(root, { follow: followMode, ignoreStrategy: ignoreStrat }, {
-    onSymlink: (entry) => {
-      if (!entry.internal) {
-        throw new ValidationError(
-          lit`BundlingFileSymlinkForbidden`,
-          `The file ${entry.resolvedLinkTarget} is an external symbolic link which is forbidden due to follow mode ${followMode}. Set \`follow\` to a mode that will follow symlinks (ALWAYS or EXTERNAL) or emit a regular file`,
-          scope
-        );
-      }
-    }
-  });
+function validateInternalSymlinks(root) {
+  walkDirectory(root, { follow: "internal-only" /* BLOCK_EXTERNAL */, ignoreStrategy: IgnoreStrategy.none() }, {});
 }
-function calculateCacheKey(props) {
+function calculateDeduplicationKey(props) {
   return crypto6.createHash("sha256").update(JSON.stringify(sortObject(props), sanitizeHashValue)).digest("hex");
 }
 function sortObject(object) {
@@ -60974,7 +61209,7 @@ function sanitizeHashValue(key, value) {
   }
   return value;
 }
-function findSingleFile(scope, directory, archiveOnly) {
+function findSingleFile(scope, directory, mustBeArchive) {
   if (!fs7.existsSync(directory)) {
     throw new ValidationError(lit`DirectoryDoesNotExist`, `Directory ${directory} does not exist.`, scope);
   }
@@ -60984,33 +61219,28 @@ function findSingleFile(scope, directory, archiveOnly) {
   const content = fs7.readdirSync(directory);
   if (content.length === 1) {
     const file = path7.join(directory, content[0]);
-    const extension = getExtension(content[0]).toLowerCase();
-    if (fs7.statSync(file).isFile() && (!archiveOnly || ARCHIVE_EXTENSIONS.includes(extension))) {
+    if (fs7.statSync(file).isFile() && (!mustBeArchive || isArchiveFile(file))) {
       return file;
     }
   }
   return void 0;
 }
-function determineBundledAsset(scope, bundleDir, outputType, ignore, followMode) {
-  const archiveFile = findSingleFile(scope, bundleDir, outputType !== "single-file" /* SINGLE_FILE */);
-  if (outputType === "auto-discover" /* AUTO_DISCOVER */) {
-    outputType = archiveFile ? "archived" /* ARCHIVED */ : "not-archived" /* NOT_ARCHIVED */;
+function pickAssetTarget(scope, bundleDir, outputType) {
+  if (outputType === "not-archived" /* NOT_ARCHIVED */) {
+    return { path: bundleDir, packaging: "zip" /* ZIP_DIRECTORY */, isArchive: true };
   }
-  switch (outputType) {
-    case "not-archived" /* NOT_ARCHIVED */:
-      if (followMode == "internal-only" /* BLOCK_EXTERNAL */) {
-        validateInternalSymlinks(bundleDir, scope, followMode, ignore);
-      }
-      return { path: bundleDir, packaging: "zip" /* ZIP_DIRECTORY */ };
-    case "archived" /* ARCHIVED */:
-    case "single-file" /* SINGLE_FILE */:
-      if (!archiveFile) {
-        throw new ValidationError(lit`BundlingOutputDirectoryExpectedSingleFile`, "Bundling output directory is expected to include only a single file when `output` is set to `ARCHIVED` or `SINGLE_FILE`", scope);
-      } else if (fs7.lstatSync(archiveFile).isSymbolicLink()) {
-        throw new ValidationError(lit`SymlinkInBundlingOutput`, "The output from bundling is not allowed to be a symlink.", scope);
-      }
-      return { path: archiveFile, packaging: "file" /* FILE */, extension: getExtension(archiveFile) };
+  const allowNonArchiveFile = outputType === "single-file" /* SINGLE_FILE */;
+  const singleFile = findSingleFile(scope, bundleDir, !allowNonArchiveFile);
+  if (!singleFile && outputType === "auto-discover" /* AUTO_DISCOVER */) {
+    return { path: bundleDir, packaging: "zip" /* ZIP_DIRECTORY */, isArchive: true };
   }
+  if (!singleFile) {
+    throw new ValidationError(lit`BundlingOutputDirectoryExpectedSingleFile`, "Bundling output directory is expected to include only a single file when `output` is set to `ARCHIVED` or `SINGLE_FILE`", scope);
+  }
+  if (fs7.lstatSync(singleFile).isSymbolicLink()) {
+    throw new ValidationError(lit`SymlinkInBundlingOutput`, `The output from bundling is not allowed to be a symlink: ${singleFile}`, scope);
+  }
+  return { path: singleFile, packaging: "file" /* FILE */, isArchive: isArchiveFile(singleFile) };
 }
 function getExtension(source) {
   for (const ext of ARCHIVE_EXTENSIONS) {
@@ -61021,28 +61251,48 @@ function getExtension(source) {
   return path7.extname(source);
 }
 function timerSpanFromOptions(x) {
-  const src = bundlingSourceFromOptions(x);
-  return src ? profileSpan(`bundle:${src}`, { telemetry: true }) : void 0;
+  return profileSpan(`bundle:${bundlingSourceFromOptions(x)}`, { telemetry: true });
+}
+function timeBundlingMode(x, mode, durationMs) {
+  recordPerformanceEntry(`bundle:${bundlingSourceFromOptions(x)}:${mode}`, { durationMs, telemetry: true });
+}
+function countBundlingOutcome(x, outcome) {
+  recordPerformanceEntry(`bundle:${bundlingSourceFromOptions(x)}:${outcome}`, { telemetry: true });
 }
 function bundlingSourceFromOptions(x) {
   const value = x[PERF_BUNDLING_SRC_SYM];
-  return typeof value === "string" ? value : void 0;
+  return typeof value === "string" ? value : "Custom";
 }
-var crypto6, path7, import_constructs7, fs7, ARCHIVE_EXTENSIONS, ASSET_SALT_CONTEXT_KEY, AssetStaging;
+function isArchiveFile(filename) {
+  return ARCHIVE_EXTENSIONS.includes(getExtension(filename).toLowerCase());
+}
+function isLegacyPlaceholderDirectory(bundleDir) {
+  const files = fs7.readdirSync(bundleDir);
+  if (files.length !== 1) {
+    return false;
+  }
+  const singleFile = path7.join(bundleDir, files[0]);
+  const stats = fs7.lstatSync(singleFile);
+  return stats.isFile() && stats.size === 0;
+}
+var crypto6, path7, import_perf_hooks2, import_constructs7, fs7, ARCHIVE_EXTENSIONS, ASSET_SALT_CONTEXT_KEY, AssetStaging, FileStats;
 var init_asset_staging2 = __esm({
   "../../aws-cdk-lib/core/lib/asset-staging.ts"() {
     "use strict";
     crypto6 = __toESM(require("crypto"));
     path7 = __toESM(require("path"));
+    import_perf_hooks2 = require("perf_hooks");
     import_constructs7 = __toESM(require_lib4());
     fs7 = __toESM(require_lib5());
+    init_annotations();
     init_assets();
-    init_bundling();
+    init_bundling2();
     init_errors();
     init_fs();
     init_fingerprint();
     init_names();
     init_asset_staging();
+    init_bundling();
     init_cache();
     init_core_construct_finders();
     init_literal_string();
@@ -61064,14 +61314,15 @@ var init_asset_staging2 = __esm({
        * Clears the asset hash cache
        */
       static clearAssetHashCache() {
-        this.assetCache.clear();
+        this.deduplicationCache.clear();
         clearLargeFileFingerprintCache();
+        clearKnownDockerImages();
       }
       /**
        * Cache of asset hashes based on asset configuration to avoid repeated file
        * system and bundling operations.
        */
-      static assetCache = new Cache();
+      static deduplicationCache = new Cache();
       /**
        * Absolute path to the asset data.
        *
@@ -61111,7 +61362,10 @@ var init_asset_staging2 = __esm({
        */
       packaging;
       /**
-       * Whether this asset is an archive (zip or jar).
+       * Whether this asset will ultimately end up in S3 as an archive
+       *
+       * It will end up as an archive either if it's a directory (which
+       * the CDK will ZIP) or if it's a file that's an archive.
        */
       isArchive;
       fingerprintOptions;
@@ -61123,25 +61377,23 @@ var init_asset_staging2 = __esm({
        * Will not be used literally, always hashed later on.
        */
       customSourceFingerprint;
-      cacheKey;
-      _sourceStats;
+      deduplicationKey;
+      sourceStats;
       constructor(scope, id, props) {
         super(scope, id);
         const salt = this.node.tryGetContext(ASSET_SALT_CONTEXT_KEY);
         this.sourcePath = path7.resolve(props.sourcePath);
         this.fingerprintOptions = {
-          ...props,
+          follow: props.follow,
+          ignoreMode: props.ignoreMode,
           exclude: [".is_custom_resource", ...props.exclude ?? []],
           extraHash: props.extraHash || salt ? `${props.extraHash ?? ""}${salt ?? ""}` : void 0
         };
         if (!fs7.existsSync(this.sourcePath)) {
           throw new ValidationError(lit`CannotFindAsset`, `Cannot find asset at ${this.sourcePath}`, this);
         }
-        const ignoreStrategy = IgnoreStrategy.fromCopyOptions(props, this.sourcePath);
-        if (props.follow == "internal-only" /* BLOCK_EXTERNAL */ && fs7.statSync(this.sourcePath).isDirectory()) {
-          validateInternalSymlinks(this.sourcePath, scope, props.follow, ignoreStrategy);
-        }
-        this._sourceStats = fs7.statSync(this.sourcePath);
+        const stats = fs7.statSync(this.sourcePath);
+        this.sourceStats = new FileStats(stats.isDirectory(), stats.isFile());
         const outdir = stageOf(this)?.assetOutdir;
         if (!outdir) {
           throw new ValidationError(lit`UnableToDetermineCloudAssembly`, 'unable to determine cloud assembly asset output directory. Assets must be defined indirectly within a "Stage" or an "App" scope', this);
@@ -61149,39 +61401,43 @@ var init_asset_staging2 = __esm({
         this.assetOutdir = outdir;
         this.customSourceFingerprint = props.assetHash;
         this.hashType = determineHashType(this, props.assetHashType, this.customSourceFingerprint);
-        let stageThisAsset;
-        let skip = false;
-        if (props.bundling) {
-          skip = !stackOf(this).bundlingRequired;
-          const bundling = props.bundling;
-          stageThisAsset = () => this.stageByBundling(bundling, skip, props);
-        } else {
-          stageThisAsset = () => this.stageByCopying();
+        if (props.bundling && this.hashType !== "source" /* SOURCE */) {
+          if (props.exclude && props.exclude.length > 0) {
+            Annotations.of(this).addWarningV2("@aws-cdk/core:meaninglessExclude", `"exclude" is configured on a bundled asset, but that field does nothing unless assetHashType is "SOURCE" (got "${this.hashType}")`);
+          }
+          if (!!props.follow && props.follow !== "internal-only" /* BLOCK_EXTERNAL */ && props.follow !== "never" /* NEVER */) {
+            Annotations.of(this).addWarningV2("@aws-cdk/core:meaninglessFollow", `On a bundled asset with assetHashType "${this.hashType}", only "follow: BLOCK_EXTERNAL" has an effect (got "${props.follow}")`);
+          }
         }
-        this.cacheKey = calculateCacheKey({
+        if (!props.bundling && ["bundle" /* BUNDLE */, "output" /* OUTPUT */].includes(this.hashType)) {
+          throw new ValidationError(lit`CannotUseHashTypeWithoutBundling`, `Cannot use \`${this.hashType}\` hash type when \`bundling\` is not specified.`, this);
+        }
+        const skip = props.bundling ? !stackOf(this).bundlingRequired : false;
+        this.deduplicationKey = calculateDeduplicationKey({
           outdir: this.assetOutdir,
           sourcePath: path7.resolve(props.sourcePath),
           bundling: props.bundling,
           assetHashType: this.hashType,
           customFingerprint: this.customSourceFingerprint,
-          extraHash: props.extraHash,
+          extraHash: this.fingerprintOptions.extraHash,
           exclude: props.exclude,
           ignoreMode: props.ignoreMode,
-          skip
+          follow: props.follow,
+          skip,
+          stagingDisabled: this.stagingDisabled
         });
-        const staged = _AssetStaging.assetCache.obtain(this.cacheKey, stageThisAsset);
+        let staged;
+        if (props.bundling) {
+          const bundling = props.bundling;
+          staged = _AssetStaging.deduplicationCache.obtain(this.deduplicationKey, () => this.stageByBundling(bundling, skip));
+        } else {
+          staged = _AssetStaging.deduplicationCache.obtain(this.deduplicationKey, () => this.stageByCopying());
+        }
         this.stagedPath = staged.stagedPath;
         this.absoluteStagedPath = staged.stagedPath;
         this.assetHash = staged.assetHash;
         this.packaging = staged.packaging;
         this.isArchive = staged.isArchive;
-        this._sourceStats = void 0;
-      }
-      get sourceStats() {
-        if (!this._sourceStats) {
-          throw new AssumptionError(lit`SourceStatusUnset`, "_sourceStats has been unset");
-        }
-        return this._sourceStats;
       }
       /**
        * A cryptographic hash of the asset.
@@ -61227,10 +61483,15 @@ var init_asset_staging2 = __esm({
       /**
        * Stage the source to the target by copying
        *
-       * Optionally skip if staging is disabled, in which case we pretend we did something but we don't really.
+       * Optionally skip if staging is disabled, in which case we pretend we did
+       * something but we don't really.  This mode is designed for quick iteration
+       * using a local development tool, like SAM CLI. The produced template will
+       * link to the source location of the asset, rather than the staged location,
+       * so that you don't need to run `cdk synth` every time you make changes to
+       * the asset source.
        */
       stageByCopying() {
-        const assetHash = this.calculateHash(this.hashType);
+        const assetHash = this.calculateSourceHash(void 0);
         const targetPath = this.stagingDisabled ? this.sourcePath : path7.resolve(this.assetOutdir, renderAssetFilename(assetHash, getExtension(this.sourcePath)));
         const stagedPath = this.renderStagedPath(this.sourcePath, targetPath);
         if (!this.sourceStats.isDirectory() && !this.sourceStats.isFile()) {
@@ -61241,56 +61502,60 @@ var init_asset_staging2 = __esm({
           assetHash,
           stagedPath,
           packaging: this.sourceStats.isDirectory() ? "zip" /* ZIP_DIRECTORY */ : "file" /* FILE */,
-          isArchive: this.sourceStats.isDirectory() || ARCHIVE_EXTENSIONS.includes(getExtension(this.sourcePath).toLowerCase())
+          isArchive: this.sourceStats.isDirectory() || isArchiveFile(this.sourcePath)
         };
       }
       /**
        * Stage the source to the target by bundling
        *
-       * Optionally skip, in which case we pretend we did something but we don't really.
+       * Optionally skip, which in this case means that we don't do the actual bundling command because
+       * we consider it too slow and we are only interested in the template anyway.
        */
-      stageByBundling(bundling, skip, props) {
+      stageByBundling(bundling, skip) {
         if (!this.sourceStats.isDirectory()) {
           throw new ValidationError(lit`AssetExpectedDirectoryForBundling`, `Asset ${this.sourcePath} is expected to be a directory when bundling`, this);
         }
         if (skip) {
-          let hashType = this.hashType;
-          if (hashType === "output" /* OUTPUT */ || hashType === "bundle" /* BUNDLE */) {
-            this.customSourceFingerprint = Names.uniqueId(this);
-            hashType = "custom" /* CUSTOM */;
-          }
+          const hash = crypto6.createHash("sha256");
+          hash.update(Names.uniqueId(this));
+          const fakeAssetHash = hash.digest("hex");
+          countBundlingOutcome(bundling, "skipped");
           return {
-            assetHash: this.calculateHash(hashType, bundling),
+            assetHash: fakeAssetHash,
             stagedPath: this.sourcePath,
             packaging: "zip" /* ZIP_DIRECTORY */,
             isArchive: true
           };
         }
-        let assetHash = this.hashType === "source" /* SOURCE */ || this.hashType === "custom" /* CUSTOM */ ? this.calculateHash(this.hashType, bundling) : void 0;
-        const bundleDir = this.determineBundleDir(this.assetOutdir, assetHash);
-        this.bundle(bundling, bundleDir);
         const bundlingOutputType = bundling.outputType ?? "auto-discover" /* AUTO_DISCOVER */;
-        const ignore = IgnoreStrategy.fromCopyOptions(props, bundleDir);
-        const bundledAsset = determineBundledAsset(this, bundleDir, bundlingOutputType, ignore, props.follow);
-        assetHash = assetHash ?? this.calculateHash(this.hashType, bundling, bundledAsset.path);
-        const stagedPath = this.renderStagedPath(
-          bundledAsset.path,
-          path7.resolve(this.assetOutdir, renderAssetFilename(assetHash, bundledAsset.extension))
-        );
-        this.stageAsset(bundledAsset.path, stagedPath, "move");
-        if (bundledAsset.packaging === "file" /* FILE */) {
-          if (this.hashType === "output" /* OUTPUT */ || this.hashType === "bundle" /* BUNDLE */) {
-            fs7.removeSync(path7.dirname(bundledAsset.path));
+        let assetHash = this.calculateHashBeforehand ? this.calculateSourceHash(bundling) : void 0;
+        let bundleDir = this.bundlingOutputdir(assetHash);
+        if (!assetHash || !bundleDir || !fs7.existsSync(bundleDir) || isLegacyPlaceholderDirectory(bundleDir)) {
+          const tempDir = this.bundleToTempDir(bundling, assetHash);
+          if (assetHash) {
+            if (this.fingerprintOptions.follow === "internal-only" /* BLOCK_EXTERNAL */) {
+              validateInternalSymlinks(tempDir);
+            }
           } else {
-            fs7.closeSync(fs7.openSync(bundledAsset.path, "w"));
+            const hashTarget = pickAssetTarget(this, tempDir, bundlingOutputType);
+            assetHash = this.calculateOutputHash(hashTarget.path);
           }
+          bundleDir = this.bundlingOutputdir(assetHash);
+          FileSystem.rmrf(bundleDir);
+          fs7.renameSync(tempDir, bundleDir);
+        } else {
+          countBundlingOutcome(bundling, "reused");
         }
+        const targetAsset = pickAssetTarget(this, bundleDir, bundlingOutputType);
         return {
           assetHash,
-          stagedPath,
-          packaging: bundledAsset.packaging,
-          isArchive: bundlingOutputType !== "single-file" /* SINGLE_FILE */
+          stagedPath: targetAsset.path,
+          packaging: targetAsset.packaging,
+          isArchive: targetAsset.isArchive
         };
+      }
+      get calculateHashBeforehand() {
+        return this.hashType === "source" /* SOURCE */ || this.hashType === "custom" /* CUSTOM */;
       }
       /**
        * Whether staging has been disabled
@@ -61320,24 +61585,25 @@ var init_asset_staging2 = __esm({
         if (this.sourceStats.isFile()) {
           fs7.copyFileSync(sourcePath, targetPath);
         } else if (this.sourceStats.isDirectory()) {
-          fs7.mkdirSync(targetPath);
-          FileSystem.copyDirectory(sourcePath, targetPath, this.fingerprintOptions);
+          FileSystem.copyDirectoryAtomic(sourcePath, targetPath, this.fingerprintOptions);
         } else {
           throw new ValidationError(lit`UnknownFileType`, `Unknown file type: ${sourcePath}`, this);
         }
       }
       /**
-       * Determine the directory where we're going to write the bundling output
+       * Return the directory where the bundling output will be placed.
        *
-       * This is the target directory where we're going to write the staged output
-       * files if we can (if the hash is fully known), or a temporary directory
-       * otherwise.
+       * This is where we expect the output of the bundling command to end up after
+       * running it.
+       *
+       * If the source hash is known, this will be the directory named after the hash.
+       * Otherwise, it will be undefined.
        */
-      determineBundleDir(outdir, sourceHash) {
-        if (sourceHash) {
-          return path7.resolve(outdir, renderAssetFilename(sourceHash));
+      bundlingOutputdir(sourceHash) {
+        if (sourceHash === void 0) {
+          return void 0;
         }
-        return path7.resolve(outdir, `bundling-temp-${this.cacheKey}`);
+        return path7.resolve(this.assetOutdir, renderAssetFilename(sourceHash));
       }
       /**
        * Bundles an asset to the given directory
@@ -61349,11 +61615,8 @@ var init_asset_staging2 = __esm({
        * @param bundleDir Where to create the bundle directory
        * @returns The fully resolved bundle output directory.
        */
-      bundle(options, bundleDir) {
-        if (fs7.existsSync(bundleDir)) {
-          return;
-        }
-        const tempDir = `${bundleDir}-building`;
+      bundleToTempDir(options, assetHash) {
+        const tempDir = path7.resolve(this.assetOutdir, `asset.${assetHash ?? this.deduplicationKey}-building`);
         fs7.rmSync(tempDir, { recursive: true, force: true });
         fs7.ensureDirSync(tempDir);
         fs7.chmodSync(tempDir, 511);
@@ -61364,8 +61627,10 @@ var init_asset_staging2 = __esm({
             process.stderr.write(`Bundling asset ${this.node.path}...
 `);
             const _span = __using(_stack, timerSpanFromOptions(options));
+            const start = import_perf_hooks2.performance.now();
             localBundling = options.local?.tryBundle(tempDir, options);
             if (!localBundling) {
+              options.image.buildImage?.();
               const assetStagingOptions = {
                 sourcePath: this.sourcePath,
                 bundleDir: tempDir,
@@ -61381,7 +61646,7 @@ var init_asset_staging2 = __esm({
                   break;
               }
             }
-            fs7.renameSync(tempDir, bundleDir);
+            timeBundlingMode(options, localBundling ? "local" : "docker", import_perf_hooks2.performance.now() - start);
           } catch (_) {
             var _error = _, _hasError = true;
           } finally {
@@ -61390,38 +61655,78 @@ var init_asset_staging2 = __esm({
         } catch (err) {
           throw new ValidationError(lit`FailedToBundleAsset`, `Failed to bundle asset ${this.node.path}, bundle output is located at ${tempDir}: ${err}`, this);
         }
-        if (FileSystem.isEmpty(bundleDir)) {
-          const outputDir = localBundling ? bundleDir : _AssetStaging.BUNDLING_OUTPUT_DIR;
+        if (FileSystem.isEmpty(tempDir)) {
+          const outputDir = localBundling ? tempDir : _AssetStaging.BUNDLING_OUTPUT_DIR;
           throw new ValidationError(lit`BundlingProducedNoOutput`, `Bundling did not produce any output. Check that content is written to ${outputDir}.`, this);
         }
+        return tempDir;
       }
-      calculateHash(hashType, bundling, outputDir) {
-        if (hashType == "custom" /* CUSTOM */ || hashType == "source" /* SOURCE */ && bundling) {
-          const hash = crypto6.createHash("sha256");
-          hash.update(this.customSourceFingerprint ?? FileSystem.fingerprint(this.sourcePath, this.fingerprintOptions));
-          if (bundling) {
-            hash.update(JSON.stringify(bundling, sanitizeHashValue));
-          }
-          return hash.digest("hex");
+      /**
+       * Calculate the asset hash as a source hash
+       *
+       * Must not be called if the asset hash type is `AssetHashType.BUNDLE` or `AssetHashType.OUTPUT`.
+       */
+      calculateSourceHash(bundling) {
+        if (!this.calculateHashBeforehand) {
+          throw new AssumptionError(lit`InvalidHashType`, "Cannot call calculateSourceHash with this asset hash type");
         }
-        switch (hashType) {
+        const hash = crypto6.createHash("sha256");
+        switch (this.hashType) {
           case "source" /* SOURCE */:
-            return FileSystem.fingerprint(this.sourcePath, this.fingerprintOptions);
-          case "bundle" /* BUNDLE */:
-          case "output" /* OUTPUT */:
-            if (!outputDir) {
-              throw new ValidationError(lit`CannotUseHashTypeWithoutBundling`, `Cannot use \`${hashType}\` hash type when \`bundling\` is not specified.`, this);
+            const sourceFingerprint = FileSystem.fingerprint(this.sourcePath, this.fingerprintOptions);
+            if (!bundling) {
+              return sourceFingerprint;
             }
-            return FileSystem.fingerprint(outputDir, this.fingerprintOptions);
+            hash.update(sourceFingerprint);
+            break;
+          case "custom" /* CUSTOM */:
+            hash.update(this.customSourceFingerprint);
+            break;
           default:
-            throw new ValidationError(lit`UnknownAssetHashType`, "Unknown asset hash type.", this);
+            throw new AssumptionError(lit`InvalidHashType`, "Cannot call calculateSourceHash with this asset hash type");
         }
+        if (bundling) {
+          hash.update(JSON.stringify(bundling, sanitizeHashValue));
+        }
+        return hash.digest("hex");
+      }
+      /**
+       * Calculate the asset hash based on the contents of the output directory.
+       *
+       * We do NOT use the source fingerprinting options on purpose; those are only
+       * for COPY assets and SOURCEHASHED bundles. The bundling command is entirely
+       * responsible for the contents of the output directory.
+       *
+       * Exceptions:
+       *
+       * - We do use the `extraHash` field, user wants to be able to invalidate the asset hash externally.
+       * - We copy over the symlink follow mode IF it was BLOCK_EXTERNAL, as a security measure.
+       */
+      calculateOutputHash(outputDir) {
+        return FileSystem.fingerprint(outputDir, {
+          follow: this.fingerprintOptions.follow === "internal-only" /* BLOCK_EXTERNAL */ ? "internal-only" /* BLOCK_EXTERNAL */ : void 0,
+          extraHash: this.fingerprintOptions.extraHash
+        });
       }
       renderStagedPath(sourcePath, targetPath) {
         if (this.hashType !== "output" /* OUTPUT */ && path7.dirname(sourcePath) === targetPath) {
           targetPath = targetPath + "_noext";
         }
         return targetPath;
+      }
+    };
+    FileStats = class {
+      constructor(_isDir, _isFile) {
+        this._isDir = _isDir;
+        this._isFile = _isFile;
+      }
+      _isDir;
+      _isFile;
+      isDirectory() {
+        return this._isDir;
+      }
+      isFile() {
+        return this._isFile;
       }
     };
   }
@@ -79334,6 +79639,18 @@ function* iterateAssembliesPostorder(root) {
     }
   }
 }
+function* iterateStackConstructs(root) {
+  const stack = [root];
+  let next = stack.pop();
+  while (next) {
+    if (STACK_TYPE.isMarked(next) && next._isTopLevelStack && root !== next || STAGE_TYPE.isMarked(next)) {
+    } else {
+      yield next;
+      stack.push(...next.node.children.reverse());
+    }
+    next = stack.pop();
+  }
+}
 function* iterateTemplateCfnResources(root) {
   const stack = [root];
   let next = stack.pop();
@@ -79401,6 +79718,13 @@ function* iterateDfsPostorderStopAtStage(root) {
     }
     next = stack.pop();
   }
+}
+function tryFindByPath(root, path22) {
+  let node = root;
+  for (const id of path22.replace(/^\//, "").split("/")) {
+    node = node?.node.tryFindChild(id);
+  }
+  return node;
 }
 var init_construct_iteration = __esm({
   "../../aws-cdk-lib/core/lib/private/construct-iteration.ts"() {
@@ -80888,15 +81212,15 @@ var require_bindings_wasm = __commonJS({
         __wbg___wbindgen_throw_344f42d3211c4765: function(arg0, arg1) {
           throw new Error(getStringFromWasm0(arg0, arg1));
         },
-        __wbg_call_774748efc4f5502f: function() {
-          return handleError(function(arg0, arg1, arg2, arg3) {
-            const ret = arg0.call(arg1, getStringFromWasm0(arg2, arg3));
-            return ret;
-          }, arguments);
-        },
         __wbg_call_8a2dd23819f8a60a: function() {
           return handleError(function(arg0, arg1) {
             const ret = arg0.call(arg1);
+            return ret;
+          }, arguments);
+        },
+        __wbg_call_8b7e414436425738: function() {
+          return handleError(function(arg0, arg1, arg2, arg3) {
+            const ret = arg0.call(arg1, getStringFromWasm0(arg2, arg3));
             return ret;
           }, arguments);
         },
@@ -82619,18 +82943,19 @@ function validateTemplates(root, outdir, assembly) {
     if (!APP_TYPE.isMarked(root)) return;
     const _span = __using(_stack, profileSpan("validateTemplates", { telemetry: true }));
     const assemblies = getAssemblies(root, assembly);
-    const stacksByPlugin = /* @__PURE__ */ new Map();
+    const stacksByPlugin = new DefaultMap(() => /* @__PURE__ */ new Map());
     const addDefaultPlugin = defaultValidationEnabled(root) && !hasUserRegisteredCloudFormationValidatePlugin(root);
     for (const stage of iterateAssembliesPostorder(root)) {
       const stageAssembly = assemblies.get(stage.artifactId);
       if (!stageAssembly) throw new AssumptionError(lit`ValidationFailed`, `Validation failed, cannot find cloud assembly for stage ${stage.stageName}`);
       const plugins = pluginsToEvaluate(root, stage, addDefaultPlugin);
+      const validatableTemplates = stageAssembly.stacksRecursively.flatMap((artifact) => allTemplatesForStack(root, artifact));
       for (const plugin of plugins) {
-        if (!stacksByPlugin.has(plugin)) {
-          stacksByPlugin.set(plugin, /* @__PURE__ */ new Set());
-        }
-        for (const stack of stageAssembly.stacksRecursively) {
-          stacksByPlugin.get(plugin).add(stack);
+        const stacks = stacksByPlugin.ensure(plugin);
+        for (const stack of validatableTemplates) {
+          if (!stacks.has(stack.templatePath)) {
+            stacks.set(stack.templatePath, stack);
+          }
         }
       }
     }
@@ -82707,6 +83032,31 @@ Set feature flag "${VALIDATE_AGAINST_DEFAULT_RULES}" to true to turn these into 
   } finally {
     __callDispose(_stack, _error, _hasError);
   }
+}
+function allTemplatesForStack(root, artifact) {
+  const ret = [];
+  ret.push({
+    stackConstructPath: artifact.hierarchicalId,
+    templatePath: artifact.templateFullPath,
+    accountId: artifact.environment.account !== import_cloud_assembly_api2.UNKNOWN_ACCOUNT ? artifact.environment.account : void 0,
+    region: artifact.environment.region !== import_cloud_assembly_api2.UNKNOWN_REGION ? artifact.environment.region : void 0
+  });
+  const stackConstruct = tryFindByPath(root, artifact.hierarchicalId);
+  if (stackConstruct && STACK_TYPE.isMarked(stackConstruct)) {
+    for (const child of iterateStackConstructs(stackConstruct)) {
+      if (STACK_TYPE.isMarked(child) && child !== stackConstruct) {
+        const templateConstruct = child;
+        const stage = stageOf(templateConstruct);
+        ret.push({
+          stackConstructPath: templateConstruct.node.path,
+          templatePath: path15.resolve(stage.outdir, templateConstruct.templateFile),
+          accountId: Token.isUnresolved(templateConstruct.account) ? void 0 : templateConstruct.account,
+          region: Token.isUnresolved(templateConstruct.region) ? void 0 : templateConstruct.region
+        });
+      }
+    }
+  }
+  return ret;
 }
 function getAssemblies(root, rootAssembly) {
   const assemblies = /* @__PURE__ */ new Map();
@@ -82868,7 +83218,7 @@ function collectViolationStackTraces(reports, tree) {
 function doInvokeValidationPlugins(outdir, plugins, root) {
   const untrustedPlugins = new Set(Array.from(plugins.values()).map((p) => p[0]).filter((p) => !isTrustedPlugin(p)));
   const preExistingFileHashes = untrustedPlugins.size > 0 && root._confirmValidationPluginsDoNotMutate ? snapshotFileHashes(outdir) : void 0;
-  const ret = plugins.flatMap(([plugin, stacks]) => invokeSinglePlugin(plugin, Array.from(stacks)));
+  const ret = plugins.flatMap(([plugin, stacks]) => invokeSinglePlugin(plugin, Array.from(stacks.values())));
   if (preExistingFileHashes) {
     if (hasModifiedPreExistingFiles(preExistingFileHashes)) {
       const pluginNames = Array.from(untrustedPlugins).map((p) => p.name);
@@ -82876,16 +83226,10 @@ function doInvokeValidationPlugins(outdir, plugins, root) {
     }
   }
   return ret;
-  function invokeSinglePlugin(plugin, stackArtifacts) {
-    if (stackArtifacts.length === 0) {
+  function invokeSinglePlugin(plugin, stackTemplates) {
+    if (stackTemplates.length === 0) {
       return [];
     }
-    const stackTemplates = stackArtifacts.map((s) => ({
-      stackConstructPath: s.hierarchicalId,
-      templatePath: s.templateFullPath,
-      accountId: s.environment.account !== import_cloud_assembly_api2.UNKNOWN_ACCOUNT ? s.environment.account : void 0,
-      region: s.environment.region !== import_cloud_assembly_api2.UNKNOWN_REGION ? s.environment.region : void 0
-    }));
     const accountId = stackTemplates.every((s) => s.accountId === stackTemplates[0].accountId) ? stackTemplates[0].accountId : void 0;
     const region = stackTemplates.every((s) => s.region === stackTemplates[0].region) ? stackTemplates[0].region : void 0;
     try {
@@ -83008,7 +83352,7 @@ function cdkAppMode(root) {
   }
   return "unknown";
 }
-var crypto7, fs11, path15, private_cxapi, LEGACY_POLICY_VALIDATION_FILE_PATH;
+var crypto7, fs11, path15, private_cxapi, LEGACY_POLICY_VALIDATION_FILE_PATH, DefaultMap;
 var init_synthesis_validation = __esm({
   "../../aws-cdk-lib/core/lib/private/synthesis-validation.ts"() {
     "use strict";
@@ -83023,6 +83367,7 @@ var init_synthesis_validation = __esm({
     init_cx_api();
     init_errors();
     init_feature_flags();
+    init_token();
     init_core_construct_finders();
     init_perf();
     init_cloudformation_validate_plugin();
@@ -83030,6 +83375,19 @@ var init_synthesis_validation = __esm({
     init_report2();
     init_validation_id();
     LEGACY_POLICY_VALIDATION_FILE_PATH = "policy-validation-report.json";
+    DefaultMap = class extends Map {
+      constructor(defaultFactory) {
+        super();
+        this.defaultFactory = defaultFactory;
+      }
+      defaultFactory;
+      ensure(key) {
+        if (!this.has(key)) {
+          this.set(key, this.defaultFactory(key));
+        }
+        return this.get(key);
+      }
+    };
   }
 });
 
@@ -84304,13 +84662,14 @@ function parseAsNumber(x) {
   const r = parseInt(`${x}`, 10);
   return isNaN(r) ? void 0 : r;
 }
-var import_perf_hooks2, fs13, APP_INIT_HOOK_SYMBOL, DEFAULT_SLOW_SYNTH_PER_STACK_THRESHOLD_MS, SLOW_SYNTH_THRESHOLD_CTX, App, PERF_STATE;
+var import_perf_hooks3, fs13, APP_INIT_HOOK_SYMBOL, DEFAULT_SLOW_SYNTH_PER_STACK_THRESHOLD_MS, SLOW_SYNTH_THRESHOLD_CTX, App, PERF_STATE;
 var init_app2 = __esm({
   "../../aws-cdk-lib/core/lib/app.ts"() {
     "use strict";
-    import_perf_hooks2 = require("perf_hooks");
+    import_perf_hooks3 = require("perf_hooks");
     fs13 = __toESM(require_lib5());
     init_helpers_internal();
+    init_bundling();
     init_construct_iteration();
     init_core_construct_finders();
     init_private_context();
@@ -84366,7 +84725,8 @@ var init_app2 = __esm({
           outdir: props.outdir ?? process.env[OUTDIR_ENV]
         });
         this._confirmValidationPluginsDoNotMutate = props.confirmValidationPluginsDoNotMutate ?? false;
-        this.initMark = import_perf_hooks2.performance.now();
+        this.initMark = import_perf_hooks3.performance.now();
+        clearKnownDockerImages();
         this._builtinCloudFormationValidation = props.builtinCloudFormationValidation ?? true;
         if (!PERF_STATE.loadTimeMeasured) {
           recordPerformanceEntry("phase:Load", {
@@ -84430,17 +84790,17 @@ var init_app2 = __esm({
           return super.synth(options);
         }
         this.alreadySynthed = true;
-        const startSynthMark = import_perf_hooks2.performance.now();
+        const startSynthMark = import_perf_hooks3.performance.now();
         recordPerformanceEntry("phase:Construction", {
           durationMs: startSynthMark - this.initMark,
           telemetry: true
         });
         const ret = super.synth(options);
         recordPerformanceEntry("phase:Synthesis", {
-          durationMs: import_perf_hooks2.performance.now() - startSynthMark,
+          durationMs: import_perf_hooks3.performance.now() - startSynthMark,
           telemetry: true
         });
-        const totalAppTimeMs = import_perf_hooks2.performance.now() - this.initMark;
+        const totalAppTimeMs = import_perf_hooks3.performance.now() - this.initMark;
         const { constructCount, stackCount } = countTree(this);
         recordPerformanceEntry("count:Constructs", {
           count: constructCount,
@@ -88569,9 +88929,9 @@ var init_applicator = __esm({
   "../../aws-cdk-lib/core/lib/mixins/applicator.ts"() {
     "use strict";
     init_errors();
+    init_helpers_internal();
     init_mixin_metadata();
     init_selectors();
-    init_helpers_internal();
     init_literal_string();
     _selectedConstructs_dec = [memoizedGetter];
     MixinApplicator = class {
@@ -89939,7 +90299,7 @@ var init_lib3 = __esm({
     init_assets();
     init_tree();
     init_asset_staging2();
-    init_bundling();
+    init_bundling2();
     init_fs();
     init_custom_resource();
     init_nested_stack();
@@ -107113,7 +107473,7 @@ var require_dist_cjs49 = __commonJS({
     module2.exports = __toCommonJS2(src_exports);
     var import_shared_ini_file_loader = require_dist_cjs25();
     var import_property_provider2 = require_dist_cjs24();
-    var import_child_process3 = require("child_process");
+    var import_child_process4 = require("child_process");
     var import_util7 = require("util");
     var getValidatedProcessCredentials = /* @__PURE__ */ __name2((profileName, data, profiles) => {
       var _a7;
@@ -107148,7 +107508,7 @@ var require_dist_cjs49 = __commonJS({
       if (profiles[profileName]) {
         const credentialProcess = profile["credential_process"];
         if (credentialProcess !== void 0) {
-          const execPromise = (0, import_util7.promisify)(import_child_process3.exec);
+          const execPromise = (0, import_util7.promisify)(import_child_process4.exec);
           try {
             const { stdout } = await execPromise(credentialProcess);
             let data;

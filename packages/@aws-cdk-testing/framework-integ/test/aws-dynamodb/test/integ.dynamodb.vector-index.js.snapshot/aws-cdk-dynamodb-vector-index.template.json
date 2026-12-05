@@ -151,7 +151,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "dac145d63308af0fa5bc49e2c97fb4233359b619a543fa5772d64816331d3546.zip"
+     "S3Key": "a24a2bec625b6b638d4938495aef38a5d1f842747ad59b869cfc7dbd1117b0a9.zip"
     },
     "Environment": {
      "Variables": {
@@ -236,7 +236,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "dac145d63308af0fa5bc49e2c97fb4233359b619a543fa5772d64816331d3546.zip"
+     "S3Key": "a24a2bec625b6b638d4938495aef38a5d1f842747ad59b869cfc7dbd1117b0a9.zip"
     },
     "Environment": {
      "Variables": {

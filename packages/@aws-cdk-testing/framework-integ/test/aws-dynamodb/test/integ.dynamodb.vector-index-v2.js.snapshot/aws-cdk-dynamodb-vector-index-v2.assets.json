@@ -1,30 +1,30 @@
 {
   "version": "55.0.0",
   "files": {
-    "dac145d63308af0fa5bc49e2c97fb4233359b619a543fa5772d64816331d3546": {
+    "a24a2bec625b6b638d4938495aef38a5d1f842747ad59b869cfc7dbd1117b0a9": {
       "displayName": "VectorSearcher/Code",
       "source": {
-        "path": "asset.dac145d63308af0fa5bc49e2c97fb4233359b619a543fa5772d64816331d3546",
+        "path": "asset.a24a2bec625b6b638d4938495aef38a5d1f842747ad59b869cfc7dbd1117b0a9",
         "packaging": "zip"
       },
       "destinations": {
-        "current_account-current_region-d9663818": {
+        "current_account-current_region-34a4dead": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "dac145d63308af0fa5bc49e2c97fb4233359b619a543fa5772d64816331d3546.zip",
+          "objectKey": "a24a2bec625b6b638d4938495aef38a5d1f842747ad59b869cfc7dbd1117b0a9.zip",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
     },
-    "eac94456f9e54181d7ccf1922664ce8e078b9e5c2c2a4f9e4a26350e26a89bfd": {
+    "8b78bf46fe2e2dc8a657b4c27f684c3469b3f72086dc8aed33f0913a14ced1db": {
       "displayName": "aws-cdk-dynamodb-vector-index-v2 Template",
       "source": {
         "path": "aws-cdk-dynamodb-vector-index-v2.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-a2bd109b": {
+        "current_account-current_region-9bfd7972": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "eac94456f9e54181d7ccf1922664ce8e078b9e5c2c2a4f9e4a26350e26a89bfd.json",
+          "objectKey": "8b78bf46fe2e2dc8a657b4c27f684c3469b3f72086dc8aed33f0913a14ced1db.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
