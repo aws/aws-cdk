@@ -3,6 +3,7 @@ import { Match, Template } from '../../assertions';
 import { EbsDeviceVolumeType } from '../../aws-ec2';
 import * as ecr from '../../aws-ecr';
 import * as iam from '../../aws-iam';
+import * as s3files from '../../aws-s3files';
 import * as cdk from '../../core';
 import * as ecs from '../lib';
 import { ServiceManagedVolume } from '../lib/base/service-managed-volume';
@@ -1123,7 +1124,10 @@ describe('Managed Instances compatibility', () => {
           name: 'my-volume',
           configuredAtLaunch: true,
           s3FilesVolumeConfiguration: {
-            fileSystemArn: 'arn:aws:s3files:us-east-1:012345678901:file-system/fs-12345678',
+            fileSystem: new s3files.CfnFileSystem(stack, 'FileSystem', {
+              bucket: 'arn:aws:s3:::my-bucket',
+              roleArn: 'arn:aws:iam::123456789012:role/S3FilesRole',
+            }),
           },
         });
       }).toThrow("Volume Configurations must not be specified for 'my-volume' when 'configuredAtLaunch' is set to true");

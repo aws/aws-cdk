@@ -3,6 +3,7 @@ import { Annotations, Match, Template } from '../../../assertions';
 import { Protocol } from '../../../aws-ec2';
 import { Repository } from '../../../aws-ecr';
 import * as iam from '../../../aws-iam';
+import * as s3files from '../../../aws-s3files';
 import * as secretsmanager from '../../../aws-secretsmanager';
 import * as ssm from '../../../aws-ssm';
 import * as cdk from '../../../core';
@@ -1143,10 +1144,14 @@ describe('ec2 task definition', () => {
     test('correctly sets s3FilesVolumeConfiguration', () => {
       // GIVEN
       const stack = new cdk.Stack();
+      const fileSystem = new s3files.CfnFileSystem(stack, 'FileSystem', {
+        bucket: 'arn:aws:s3:::my-bucket',
+        roleArn: 'arn:aws:iam::123456789012:role/S3FilesRole',
+      });
       const volume = {
         name: 'scratch',
         s3FilesVolumeConfiguration: {
-          fileSystemArn: 'arn:aws:s3files:us-east-1:012345678901:file-system/fs-12345678',
+          fileSystem,
         },
       };
 
@@ -1165,7 +1170,7 @@ describe('ec2 task definition', () => {
         Volumes: [{
           Name: 'scratch',
           S3FilesVolumeConfiguration: {
-            FileSystemArn: 'arn:aws:s3files:us-east-1:012345678901:file-system/fs-12345678',
+            FileSystemArn: { Ref: 'FileSystem' },
           },
         }],
       });

@@ -3,13 +3,14 @@ import { ImportedTaskDefinition } from './_imported-task-definition';
 import * as ec2 from '../../../aws-ec2';
 import * as iam from '../../../aws-iam';
 import type { IResource } from '../../../core';
-import { Lazy, Names, PhysicalName, Resource, UnscopedValidationError, ValidationError } from '../../../core';
+import { Lazy, Names, PhysicalName, Resource, Token, UnscopedValidationError, ValidationError } from '../../../core';
 import type { IArrayBox } from '../../../core/lib/helpers-internal';
 import { Box } from '../../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../../core/lib/metadata-resource';
 import { lit } from '../../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../../core/lib/prop-injectable';
 import type { ITaskDefinitionRef, TaskDefinitionReference } from '../../../interfaces/generated/aws-ecs-interfaces.generated';
+import type { IAccessPointRef, IFileSystemRef } from '../../../interfaces/generated/aws-s3files-interfaces.generated';
 import type { IAlternateTarget } from '../alternate-target-configuration';
 import type { ContainerDefinitionOptions, PortMapping } from '../container-definition';
 import { ContainerDefinition, Protocol } from '../container-definition';
@@ -652,39 +653,6 @@ export class TaskDefinition extends TaskDefinitionBase {
     return this._inferenceAccelerators;
   }
 
-  private renderVolumes(): CfnTaskDefinition.VolumeProperty[] {
-    return this.volumes.map(renderVolume);
-
-    function renderVolume(spec: Volume): CfnTaskDefinition.VolumeProperty {
-      return {
-        host: spec.host,
-        name: spec.name,
-        configuredAtLaunch: spec.configuredAtLaunch,
-        dockerVolumeConfiguration: spec.dockerVolumeConfiguration && {
-          autoprovision: spec.dockerVolumeConfiguration.autoprovision,
-          driver: spec.dockerVolumeConfiguration.driver,
-          driverOpts: spec.dockerVolumeConfiguration.driverOpts,
-          labels: spec.dockerVolumeConfiguration.labels,
-          scope: spec.dockerVolumeConfiguration.scope,
-        },
-        efsVolumeConfiguration: spec.efsVolumeConfiguration && {
-          filesystemId: spec.efsVolumeConfiguration.fileSystemId,
-          authorizationConfig: spec.efsVolumeConfiguration.authorizationConfig,
-          rootDirectory: spec.efsVolumeConfiguration.rootDirectory,
-          transitEncryption: spec.efsVolumeConfiguration.transitEncryption,
-          transitEncryptionPort: spec.efsVolumeConfiguration.transitEncryptionPort,
-
-        },
-        s3FilesVolumeConfiguration: spec.s3FilesVolumeConfiguration && {
-          fileSystemArn: spec.s3FilesVolumeConfiguration.fileSystemArn,
-          accessPointArn: spec.s3FilesVolumeConfiguration.accessPointArn,
-          rootDirectory: spec.s3FilesVolumeConfiguration.rootDirectory,
-          transitEncryptionPort: spec.s3FilesVolumeConfiguration.transitEncryptionPort,
-        },
-      };
-    }
-  }
-
   private renderInferenceAccelerators(): CfnTaskDefinition.InferenceAcceleratorProperty[] {
     return this._inferenceAccelerators.map(renderInferenceAccelerator);
 
@@ -808,12 +776,25 @@ export class TaskDefinition extends TaskDefinitionBase {
       if (this.isManagedInstancesCompatible && volume.dockerVolumeConfiguration) {
         throw new ValidationError(lit`DockerVolumeConfigurationSupportedTasksRunning`, `DockerVolumeConfiguration is not supported for tasks running on Managed Instances. Volume '${volume.name}' cannot use dockerVolumeConfiguration`, this);
       }
+      this.validateS3FilesVolumeConfiguration(volume);
       return;
     }
 
     // Other volume configurations must not be specified.
     if (volume.host || volume.dockerVolumeConfiguration || volume.efsVolumeConfiguration || volume.s3FilesVolumeConfiguration) {
       throw new ValidationError(lit`VolumeConfigurationsSpecifiedConfiguredAtLaunch`, `Volume Configurations must not be specified for '${volume.name}' when 'configuredAtLaunch' is set to true`, this);
+    }
+  }
+
+  private validateS3FilesVolumeConfiguration(volume: Volume): void {
+    const config = volume.s3FilesVolumeConfiguration;
+    if (config === undefined) {
+      return;
+    }
+
+    const rootDirectory = config.rootDirectory;
+    if (config.accessPoint !== undefined && rootDirectory !== undefined && !Token.isUnresolved(rootDirectory) && rootDirectory !== '/') {
+      throw new ValidationError(lit`S3FilesRootDirectoryWithAccessPoint`, `'rootDirectory' must be omitted or set to '/' when 'accessPoint' is specified for S3 Files volume '${volume.name}', got ${JSON.stringify(rootDirectory)}`, this);
     }
   }
 
@@ -1061,6 +1042,12 @@ function renderVolume(spec: Volume): CfnTaskDefinition.VolumeProperty {
       transitEncryption: spec.efsVolumeConfiguration.transitEncryption,
       transitEncryptionPort: spec.efsVolumeConfiguration.transitEncryptionPort,
     },
+    s3FilesVolumeConfiguration: spec.s3FilesVolumeConfiguration && {
+      fileSystemArn: spec.s3FilesVolumeConfiguration.fileSystem.fileSystemRef.fileSystemArn,
+      accessPointArn: spec.s3FilesVolumeConfiguration.accessPoint?.accessPointRef.accessPointArn,
+      rootDirectory: spec.s3FilesVolumeConfiguration.rootDirectory,
+      transitEncryptionPort: spec.s3FilesVolumeConfiguration.transitEncryptionPort,
+    },
   };
 }
 
@@ -1216,15 +1203,13 @@ export interface Volume {
   readonly efsVolumeConfiguration?: EfsVolumeConfiguration;
 
   /**
-   * This property is specified when you are using Amazon S3 Files.
+   * This property is specified when you are using an Amazon S3 Files file system for task storage.
    *
-   * When specifying Amazon S3 Files volumes in tasks using the Fargate launch type,
-   * Fargate creates a supervisor container that is responsible for managing the Amazon S3 Files volume.
-   * The supervisor container uses a small amount of the task's memory.
-   * The supervisor container is visible when querying the task metadata version 4 endpoint,
-   * but is not visible in CloudWatch Container Insights.
+   * The task definition must have a task role with permissions to mount the file system.
    *
-   * @default No S3 FileSystem is setup
+   * @see https://docs.aws.amazon.com/AmazonECS/latest/developerguide/s3files-volumes.html
+   *
+   * @default - no Amazon S3 Files file system is set up
    */
   readonly s3FilesVolumeConfiguration?: S3FilesVolumeConfiguration;
 }
@@ -1390,31 +1375,45 @@ export interface EfsVolumeConfiguration {
 }
 
 /**
- * The configuration for an S3 Files volume.
+ * The configuration for an Amazon S3 Files volume.
+ *
+ * The task definition must have a task role with permissions to mount the file system
+ * (for example `s3files:ClientMount`, and `s3files:ClientWrite` for read-write access).
+ *
+ * @see https://docs.aws.amazon.com/AmazonECS/latest/developerguide/s3files-volumes.html
  */
 export interface S3FilesVolumeConfiguration {
   /**
-   * The Amazon S3 Files file system ARN to use.
+   * The Amazon S3 Files file system to mount.
    */
-  readonly fileSystemArn: string;
+  readonly fileSystem: IFileSystemRef;
+
   /**
-   * The Amazon S3 Files access point ARN to use.
+   * The Amazon S3 Files access point to use.
    *
-   * @default No access point configuration.
+   * If an access point is specified, `rootDirectory` must either be omitted or set to `/`,
+   * which enforces the path set on the access point.
+   *
+   * @default - no access point is used
    */
-  readonly accessPointArn?: string;
+  readonly accessPoint?: IAccessPointRef;
+
   /**
-   * The directory within the Amazon S3 Files file system to mount as the root directory inside the host.
-   * Specifying / will have the same effect as omitting this parameter.
+   * The directory within the Amazon S3 Files file system to mount as the root directory.
    *
-   * @default The root of the Amazon S3 Files volume
+   * Specifying `/` has the same effect as omitting this parameter.
+   * Must be omitted or set to `/` when `accessPoint` is specified.
+   *
+   * @default - the root of the Amazon S3 Files file system
    */
   readonly rootDirectory?: string;
+
   /**
-   * The port to use when sending encrypted data between
-   * the Amazon ECS host and the Amazon S3 Files server. EFS mount helper uses.
+   * The port to use for sending encrypted data between the Amazon ECS host and the Amazon S3 Files file system.
    *
-   * @default Port selection strategy that the Amazon EFS mount helper uses.
+   * Transit encryption is always enabled for Amazon S3 Files volumes.
+   *
+   * @default - the port selection strategy that the Amazon S3 Files mount helper uses
    */
   readonly transitEncryptionPort?: number;
 }
