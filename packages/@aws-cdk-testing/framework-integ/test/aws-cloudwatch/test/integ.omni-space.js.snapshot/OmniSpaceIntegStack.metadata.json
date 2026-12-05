@@ -1,0 +1,159 @@
+{
+  "/OmniSpaceIntegStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "OmniSpaceIntegStack.template.json"
+    }
+  ],
+  "/OmniSpaceIntegStack/Domain": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniSpaceIntegStack/Key": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy",
+        "pendingWindow": "*"
+      }
+    }
+  ],
+  "/OmniSpaceIntegStack/Space": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniSpaceIntegStack/SpaceId": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceId"
+    }
+  ],
+  "/OmniSpaceIntegStack/SpaceDomainId": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceDomainId"
+    }
+  ],
+  "/OmniSpaceIntegStack/DataAccessRoleArn": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DataAccessRoleArn"
+    }
+  ],
+  "/OmniSpaceIntegStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/OmniSpaceIntegStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/OmniSpaceIntegStack/Domain/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Domain66AC69E0"
+    }
+  ],
+  "/OmniSpaceIntegStack/Key/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Key961B73FD"
+    }
+  ],
+  "/OmniSpaceIntegStack/Space/DataAccessRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/OmniSpaceIntegStack/Space/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceA1081218"
+    }
+  ],
+  "/OmniSpaceIntegStack/Space/DataAccessRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceDataAccessRole0D7F6100"
+    }
+  ],
+  "/OmniSpaceIntegStack/Space/DataAccessRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/OmniSpaceIntegStack/Space/DataAccessRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceDataAccessRoleDefaultPolicyA7687E41"
+    }
+  ]
+}
