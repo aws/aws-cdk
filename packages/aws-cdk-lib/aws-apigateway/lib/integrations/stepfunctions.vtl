@@ -52,10 +52,22 @@
     
     #if ($includeAuthorizer)
         #set($inputString = "$inputString, @@authorizer@@:{")
-        #foreach($paramName in $context.authorizer.keySet())
-            #set($inputString = "$inputString @@$paramName@@: @@$util.escapeJavaScript($context.authorizer.get($paramName))@@")
-            #if($foreach.hasNext)
-                #set($inputString = "$inputString,")
+        ## Cognito user pool authorizers nest the token claims under $context.authorizer.claims,
+        ## while Lambda authorizers expose their context values directly on $context.authorizer.
+        ## The keySet() check keeps a Lambda authorizer context value named "claims" on the fallback path.
+        #if ($context.authorizer.claims && $context.authorizer.claims.keySet())
+            #foreach($paramName in $context.authorizer.claims.keySet())
+                #set($inputString = "$inputString @@$paramName@@: @@$util.escapeJavaScript($context.authorizer.claims.get($paramName))@@")
+                #if($foreach.hasNext)
+                    #set($inputString = "$inputString,")
+                #end
+            #end
+        #else
+            #foreach($paramName in $context.authorizer.keySet())
+                #set($inputString = "$inputString @@$paramName@@: @@$util.escapeJavaScript($context.authorizer.get($paramName))@@")
+                #if($foreach.hasNext)
+                    #set($inputString = "$inputString,")
+                #end
             #end
         #end
         #set($inputString = "$inputString }")
