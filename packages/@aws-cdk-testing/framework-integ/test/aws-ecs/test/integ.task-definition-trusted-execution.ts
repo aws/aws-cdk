@@ -24,3 +24,5 @@ isolated.addContainer('web', {
 new integ.IntegTest(app, 'TaskDefinitionTrustedExecution', {
   testCases: [stack],
 });
+
+app.synth();
