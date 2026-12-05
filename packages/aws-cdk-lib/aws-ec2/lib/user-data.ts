@@ -944,7 +944,8 @@ const COMMAND_SCRIPT_TASK = 'executeScript';
  *
  * As all scripts run after the other tasks, a file downloaded with
  * `addS3DownloadCommand()` does not exist yet when those tasks run. Run it
- * with `addExecuteFileCommand()`, not with an `executeProgram` task.
+ * with `addExecuteFileCommand()`, not with an `executeProgram` task; an
+ * `executeProgram` task whose path is a downloaded file throws an error.
  *
  * @see https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2launch-v2-settings.html#ec2launch-v2-schema-user-data
  */
@@ -956,6 +957,10 @@ export class Ec2LaunchV2UserData extends UserData {
    */
   private readonly tasks = new Map<string, any>();
   private hasCommandScript = false;
+  /**
+   * Local paths of the files downloaded with `addS3DownloadCommand()`
+   */
+  private readonly downloadedFiles: string[] = [];
 
   constructor(private readonly options: Ec2LaunchV2UserDataOptions = {}) {
     super();
@@ -970,8 +975,17 @@ export class Ec2LaunchV2UserData extends UserData {
    * volumes has no effect; adding the same device twice, or both all volumes
    * and specific devices, throws an error. Adding a task without inputs again
    * has no effect. Adding any other task again throws an error.
+   *
+   * An `executeProgram` task that runs a file downloaded with
+   * `addS3DownloadCommand()` throws an error, as the download is a command
+   * and runs after the task.
    */
   public addTask(task: Ec2LaunchV2Task): void {
+    if (task.taskName === 'executeProgram' && Array.isArray(task._inputs)) {
+      for (const input of task._inputs) {
+        this.checkNotDownloadedFile(input?.path);
+      }
+    }
     this.mergeTask(task.taskName, task._inputs);
   }
 
@@ -1015,6 +1029,13 @@ export class Ec2LaunchV2UserData extends UserData {
 
   public addS3DownloadCommand(params: S3DownloadOptions): string {
     const download = powershellS3DownloadCommands(params);
+    if (!Token.isUnresolved(download.localPath)) {
+      this.downloadedFiles.push(download.localPath);
+      const programs = this.tasks.get('executeProgram');
+      for (const program of Array.isArray(programs) ? programs : []) {
+        this.checkNotDownloadedFile(program?.path);
+      }
+    }
     this.addCommands(...download.commands);
     return download.localPath;
   }
@@ -1025,6 +1046,21 @@ export class Ec2LaunchV2UserData extends UserData {
 
   public addSignalOnExitCommand(resource: Resource): void {
     this.addOnExitCommands(powershellSignalCommand(resource));
+  }
+
+  /**
+   * Fail if an `executeProgram` path is a file downloaded with `addS3DownloadCommand()`
+   *
+   * Windows paths are case-insensitive and accept either kind of slash.
+   */
+  private checkNotDownloadedFile(path: unknown) {
+    if (typeof path !== 'string' || Token.isUnresolved(path)) {
+      return;
+    }
+    const normalize = (p: string) => p.replace(/\//g, '\\').toLowerCase();
+    if (this.downloadedFiles.some(file => normalize(file) === normalize(path))) {
+      throw new UnscopedValidationError(lit`Ec2LaunchV2ExecuteProgramDownloadedFile`, `executeProgram tasks run before the commands, so ${JSON.stringify(path)}, downloaded with addS3DownloadCommand(), does not exist yet when the task runs, run it with addExecuteFileCommand() instead`);
+    }
   }
 
   private ensureCommandScript() {

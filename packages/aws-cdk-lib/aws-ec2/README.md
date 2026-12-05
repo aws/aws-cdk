@@ -2716,7 +2716,8 @@ in user data. Tasks run in the order they were first added, with two exceptions:
   with `UserData.forWindows()`, also for tasks added after passing `init` to an `Instance`. Scripts added with
   `detach: true` are the exception: they run concurrently, so the signal does not wait for them to finish.
   As all scripts run after the other tasks, a file downloaded with `addS3DownloadCommand()` does not exist yet when
-  those tasks run. Run it with `addExecuteFileCommand()`, not with an `Ec2LaunchV2Task.executeProgram()` task.
+  those tasks run. Run it with `addExecuteFileCommand()`, not with an `Ec2LaunchV2Task.executeProgram()` task; an
+  `executeProgram` task whose path is a file downloaded with `addS3DownloadCommand()` throws an error.
 * EC2Launch v2 always runs `sysprep` last.
 
 The factory methods of `Ec2LaunchV2Task` are named after the tasks they produce, except `executePowerShell()` and
