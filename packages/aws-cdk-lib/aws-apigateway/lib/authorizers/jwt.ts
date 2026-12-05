@@ -1,8 +1,11 @@
 import type { Construct } from 'constructs';
 import { IdentitySource } from './identity-source';
-import { FeatureFlags, Lazy, Names, Stack, Token } from '../../../core';
+import { FeatureFlags, Names, Stack, Token } from '../../../core';
 import { ValidationError } from '../../../core/lib/errors';
+import type { IBox } from '../../../core/lib/helpers-internal';
+import { Box } from '../../../core/lib/helpers-internal';
 import { addConstructMetadata } from '../../../core/lib/metadata-resource';
+import { noBoxStackTraces } from '../../../core/lib/no-box-stack-traces';
 import { lit } from '../../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../../core/lib/prop-injectable';
 import { APIGATEWAY_AUTHORIZER_CHANGE_DEPLOYMENT_LOGICAL_ID } from '../../../cx-api';
@@ -48,14 +51,17 @@ export interface JwtAdditionalClaim {
   /**
    * Whether the token must carry the claim.
    *
+   * When `false`, API Gateway checks the claim only if the token carries it,
+   * and only when `expectedValues` is set.
+   *
    * @default false
    */
   readonly required?: boolean;
 
   /**
-   * The value that the claim must have. At most one value.
+   * The value that the claim must have. At most one value, matched exactly.
    *
-   * @default - only the presence of the claim is checked
+   * @default - the value is not checked; the claim must be present only if `required` is `true`
    */
   readonly expectedValues?: string[];
 }
@@ -80,7 +86,7 @@ export interface JwtIssuer {
   readonly audiences: string[];
 
   /**
-   * Other claims that the token must carry. Up to 10.
+   * Rules for other claims in the token. Up to 10.
    *
    * @default - no additional claims are checked
    */
@@ -131,6 +137,7 @@ export interface JwtAuthorizerProps {
  * @resource AWS::ApiGateway::Authorizer
  */
 @propertyInjectable
+@noBoxStackTraces
 export class JwtAuthorizer extends Authorizer implements IAuthorizer {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-apigateway.JwtAuthorizer';
@@ -152,7 +159,12 @@ export class JwtAuthorizer extends Authorizer implements IAuthorizer {
    */
   public readonly authorizationType?: AuthorizationType;
 
-  private restApiId?: string;
+  /**
+   * The id of the REST API this authorizer is attached to. Empty until attached:
+   * a derived box skips its function for `undefined`, and the derived value must
+   * still run to report an unattached authorizer.
+   */
+  private readonly restApiIdBox: IBox<string> = Box.fromValue('');
 
   private readonly authorizerProps: CfnAuthorizerProps;
 
@@ -203,11 +215,12 @@ export class JwtAuthorizer extends Authorizer implements IAuthorizer {
    * @internal
    */
   public _attachToApi(restApi: IRestApi): void {
-    if (this.restApiId && this.restApiId !== restApi.restApiId) {
+    const current = this.restApiIdBox.get();
+    if (current && current !== restApi.restApiId) {
       throw new ValidationError(lit`CannotAttachAuthorizerTwoDifferent`, 'Cannot attach authorizer to two different rest APIs', restApi);
     }
 
-    this.restApiId = restApi.restApiId;
+    this.restApiIdBox.set(restApi.restApiId);
 
     const addToLogicalId = FeatureFlags.of(this).isEnabled(APIGATEWAY_AUTHORIZER_CHANGE_DEPLOYMENT_LOGICAL_ID);
 
@@ -281,14 +294,12 @@ export class JwtAuthorizer extends Authorizer implements IAuthorizer {
    * Throws an error, during token resolution, if no RestApi is attached to this authorizer.
    */
   private lazyRestApiId() {
-    return Lazy.string({
-      produce: () => {
-        if (!this.restApiId) {
-          throw new ValidationError(lit`Authorizer`, `Authorizer (${this.node.path}) must be attached to a RestApi`, this);
-        }
-        return this.restApiId;
-      },
-    });
+    return Token.asString(this.restApiIdBox.derive(restApiId => {
+      if (!restApiId) {
+        throw new ValidationError(lit`Authorizer`, `Authorizer (${this.node.path}) must be attached to a RestApi`, this);
+      }
+      return restApiId;
+    }));
   }
 }
 

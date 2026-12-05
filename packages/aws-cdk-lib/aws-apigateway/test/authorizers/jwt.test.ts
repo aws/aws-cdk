@@ -1,4 +1,5 @@
 import { Annotations, Match, Template } from '../../../assertions';
+import type { CfnElement } from '../../../core';
 import { Lazy, Stack, Validations } from '../../../core';
 import { AuthorizationType, JwtAlgorithm, JwtAuthorizer, RestApi } from '../../lib';
 
@@ -164,11 +165,35 @@ describe('JWT Authorizer', () => {
     const restApi = new RestApi(stack, 'Api');
     restApi.root.addMethod('ANY', undefined, { authorizer });
 
-    const deploymentLogicalId = Object.keys(Template.fromStack(stack).findResources('AWS::ApiGateway::Deployment'))[0];
     Template.fromStack(stack).hasResource('AWS::ApiGateway::Deployment', {
-      DependsOn: Match.arrayWith([stack.getLogicalId(authorizer.node.defaultChild as any)]),
+      DependsOn: Match.arrayWith([stack.getLogicalId(authorizer.node.defaultChild as CfnElement)]),
     });
-    expect(deploymentLogicalId).toBeDefined();
+  });
+
+  test.each([
+    [true, 'changes'],
+    [false, 'does not change'],
+  ])('with authorizerChangeDeploymentLogicalId %s, a JWT configuration change %s the deployment logical ID', (flag, _description) => {
+    function deploymentLogicalId(audience: string) {
+      const stack = newStack();
+      stack.node.setContext('@aws-cdk/aws-apigateway:authorizerChangeDeploymentLogicalId', flag);
+      const authorizer = new JwtAuthorizer(stack, 'Authorizer', {
+        defaultAlgorithms: [JwtAlgorithm.RS256],
+        issuers: [{ issuer: 'https://idp.example.com', audiences: [audience] }],
+      });
+      const restApi = new RestApi(stack, 'Api');
+      restApi.root.addMethod('ANY', undefined, { authorizer });
+      return Object.keys(Template.fromStack(stack).findResources('AWS::ApiGateway::Deployment'))[0];
+    }
+
+    const before = deploymentLogicalId('orders-api');
+    const after = deploymentLogicalId('billing-api');
+    expect(before).toBeDefined();
+    if (flag) {
+      expect(after).not.toEqual(before);
+    } else {
+      expect(after).toEqual(before);
+    }
   });
 
   test('attaching to two different rest apis throws', () => {

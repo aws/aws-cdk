@@ -1040,7 +1040,8 @@ orders.addMethod('GET', new apigateway.HttpIntegration('http://amazon.com'), {
 
 `defaultAlgorithms` and `issuers` are required. Each issuer needs an HTTPS URL that matches the token's `iss` claim exactly,
 and between 1 and 100 audiences. An authorizer accepts up to 10 issuers, and each issuer up to 10 additional claims.
-An additional claim is read as a single string and can have at most one expected value. The claims that API Gateway checks itself
+An additional claim is read as a single string and can have at most one expected value. Set `required: true` to reject tokens
+without the claim; without it, the claim is checked only when the token carries it and `expectedValues` is set. The claims that API Gateway checks itself
 (`iss`, `aud`, `exp`, `nbf`, `iat`, `scope` and `scp`) can't be additional claims.
 
 API Gateway reads the issuer's OpenID Connect discovery document (`<issuer>/.well-known/openid-configuration`) when it creates the
