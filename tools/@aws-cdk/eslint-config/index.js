@@ -104,6 +104,13 @@ export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ 
       ignores: exclude,
       rules: makeIntegTestRules(rules),
     },
+    // Node builtins in core must use the `node:` prefix, so the module graph works in runtimes that only map `node:` specifiers
+    currentPackageJson.name === 'aws-cdk-lib' ? {
+      name: 'aws-cdk/eslint-config/core-node-protocol',
+      files: ['core/lib/**/*.ts'],
+      ignores: exclude,
+      rules: { 'import/enforce-node-protocol-usage': ['error', 'always'] },
+    } : {},
     isConstructLibrary ? {
       name: 'aws-cdk/eslint-config/tests/integ-tests',
       files: onlyIntegTests(testConfig.files),

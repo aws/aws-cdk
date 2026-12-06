@@ -1,4 +1,4 @@
-import { performance } from 'perf_hooks';
+import { performance } from 'node:perf_hooks';
 import './dispose-polyfill';
 
 /**
@@ -264,8 +264,8 @@ function initializeBuiltinProfiling() {
   }
   STATE.builtinsHooked = true;
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  profileObj('fs', { telemetry: true })(require('fs'));
+  profileObj('fs', { telemetry: true })(require('node:fs'));
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  profileObj('child_process', { telemetry: true })(require('child_process'));
+  profileObj('child_process', { telemetry: true })(require('node:child_process'));
 }
 initializeBuiltinProfiling();
