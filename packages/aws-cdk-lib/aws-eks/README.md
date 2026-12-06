@@ -710,7 +710,7 @@ which is the only Amazon Linux AMI published for Kubernetes 1.33 and later. Set 
 GPU instance families CDK recognizes, the Neuron variant for `inf*` and `trn*` instances, and the standard variant
 otherwise, each for the instance's architecture (x86_64 or arm64). For a GPU family CDK doesn't recognize yet (for
 example `p6-b200` or `g6f`), create the auto scaling group yourself with
-`new eks.EksOptimizedImage({ nodeType: eks.NodeType.GPU, machineImageType: eks.MachineImageType.AMAZON_LINUX_2023 })`
+`new eks.EksOptimizedImage({ nodeType: eks.NodeType.GPU, machineImageType: eks.MachineImageType.AMAZON_LINUX_2023, kubernetesVersion: cluster.version.version })`
 and connect it as shown below.
 
 Amazon Linux 2023 nodes are bootstrapped by [nodeadm](https://awslabs.github.io/amazon-eks-ami/nodeadm/), which needs the
