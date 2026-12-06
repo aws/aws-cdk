@@ -337,7 +337,7 @@ describe('default image repository with the albControllerRegionalImageRepository
     );
   });
 
-  test.each(['me-west-1', 'us-iso-east-1'])('uses the us-west-2 repository in region %s, which has no known registry', (region) => {
+  test.each(['xx-unknown-1', 'us-iso-east-1'])('uses the us-west-2 repository in region %s, which has no known registry', (region) => {
     const template = createController(region, true);
 
     expectValues(template, `","image":{"repository":"${LEGACY_REPOSITORY}","tag":"v2.8.2"}}`);
@@ -368,7 +368,7 @@ describe('default image repository with the albControllerRegionalImageRepository
     expectValues(template, '","image":{"repository":"custom","tag":"v2.8.2"}}');
   });
 
-  test.each(['me-west-1', 'us-iso-east-1'])('warns that the us-west-2 repository is used in region %s, which has no known registry', (region) => {
+  test.each(['xx-unknown-1', 'us-iso-east-1'])('warns that the us-west-2 repository is used in region %s, which has no known registry', (region) => {
     const stack = createStack(region, true);
 
     Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp(

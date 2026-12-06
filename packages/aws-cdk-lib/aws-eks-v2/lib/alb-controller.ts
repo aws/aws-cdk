@@ -395,7 +395,12 @@ export interface AlbControllerOptions {
    * (see https://docs.aws.amazon.com/eks/latest/userguide/add-ons-images.html). If the stack's
    * region is known at synthesis time but has no registry known to the CDK, the `us-west-2`
    * repository is used. If the stack's region is not known at synthesis time, the repository is
-   * looked up at deployment time, and the deployment fails in a region that is not known to the CDK.
+   * looked up at deployment time, and the deployment fails in a region that is not in the lookup
+   * map. The map only includes regions that have a registry known to the CDK, so the deployment
+   * also fails in a region that the CDK knows but has no known registry for. When the
+   * `@aws-cdk/core:target-partitions` context value is set, the map only includes regions in
+   * those partitions; if none of them has a known registry, the `us-west-2` repository is used
+   * and a warning is reported at synthesis time.
    *
    * When the feature flag is disabled, the default repository is always in `us-west-2`. It works
    * for most regions, but not all.
