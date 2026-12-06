@@ -164,6 +164,7 @@ export const CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS = '@aws
 export const BUCKET_DEPLOYMENT_MODERN_RESOURCE = '@aws-cdk/aws-s3-deployment:modernResource';
 export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction';
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
+export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EKS_ALB_CONTROLLER_REGIONAL_IMAGE_REPOSITORY = '@aws-cdk/aws-eks:albControllerRegionalImageRepository';
 
 export const FLAGS: Record<string, FlagInfo> = {
@@ -2057,6 +2058,28 @@ export const FLAGS: Record<string, FlagInfo> = {
     introducedIn: { v2: '2.278.0' },
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: false },
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION]: {
+    type: FlagType.BugFix,
+    summary: 'When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role',
+    detailsMd: `
+      When this feature flag is enabled, each \`CallAwsServiceCrossRegion\` task creates its own Lambda function
+      with its own execution role. The role holds only the permissions of that task, and only the state machine
+      that contains the task can invoke the function. The function also rejects calls to a service or action
+      other than the one the task defines.
+
+      When this feature flag is disabled, all \`CallAwsServiceCrossRegion\` tasks in a stack share one Lambda
+      function, even across state machines. Its execution role holds the permissions of every task, and every
+      state machine with such a task can invoke it.
+
+      Enabling this flag replaces the shared function with one function and one role per task on the next
+      deployment, so let running executions finish first.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: true },
+    compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.',
   },
 
   //////////////////////////////////////////////////////////////////////

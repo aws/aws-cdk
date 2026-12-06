@@ -1,0 +1,13 @@
+{
+  "targets": {
+    "java": {
+      "package": "software.amazon.awscdk.services.apiportal"
+    },
+    "dotnet": {
+      "namespace": "Amazon.CDK.AWS.APIPortal"
+    },
+    "python": {
+      "module": "aws_cdk.aws_apiportal"
+    }
+  }
+}

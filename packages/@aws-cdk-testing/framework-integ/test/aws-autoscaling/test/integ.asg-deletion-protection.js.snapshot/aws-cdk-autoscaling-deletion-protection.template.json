@@ -340,7 +340,7 @@
    "Type": "AWS::AutoScaling::AutoScalingGroup",
    "Properties": {
     "AutoScalingGroupName": "test-asg-deletion-protection",
-    "DeletionProtection": "none",
+    "DeletionProtection": "prevent-all-deletion",
     "DesiredCapacity": "0",
     "LaunchTemplate": {
      "LaunchTemplateId": {
@@ -384,6 +384,16 @@
    "Type": "AWS::SSM::Parameter::Value<String>",
    "Default": "/cdk-bootstrap/hnb659fds/version",
    "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Outputs": {
+  "ExportsOutputRefFleetPreventAllASG47A4FAA073F8E227": {
+   "Value": {
+    "Ref": "FleetPreventAllASG47A4FAA0"
+   },
+   "Export": {
+    "Name": "aws-cdk-autoscaling-deletion-protection:ExportsOutputRefFleetPreventAllASG47A4FAA073F8E227"
+   }
   }
  },
  "Rules": {
