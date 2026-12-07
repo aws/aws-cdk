@@ -2320,6 +2320,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -2894,7 +2895,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -3148,7 +3153,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -4283,6 +4292,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*'
@@ -4810,6 +4820,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         '*',
         '*'
       ],
+      '_isCaseSensitiveIdentifierEnabled': [],
       'enableRebootForParameterChanges': [],
       'addDefaultIamRole': [
         {
@@ -5509,6 +5520,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -6120,6 +6132,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -6391,6 +6404,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               'bucketDualStackDomainName': '*',
               'bucketRegionalDomainName': '*',
               'isWebsite': 'boolean',
+              'encryption': 'BucketEncryption',
               'encryptionKey': {
                 'keyArn': '*',
                 'keyId': '*'
@@ -6518,6 +6532,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -7152,6 +7167,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         }
       },
       'anyMethod': 'boolean',
+      'autoConfigurePathParameter': 'boolean',
       'defaultIntegration': '*',
       'defaultMethodOptions': {
         'operationName': '*',
@@ -7278,6 +7294,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -7421,6 +7438,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -7738,6 +7756,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -9811,6 +9830,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -10309,6 +10329,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -10399,6 +10420,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -10478,6 +10500,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -10688,6 +10711,13 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'addVariable': [
         '*'
       ]
+    },
+    'Domain': {
+      'domainName': '*',
+      'identityProviders': '*',
+      'identityCenterInstance': '*',
+      'removalPolicy': 'RemovalPolicy',
+      'tags': '*'
     },
     'PromQLAlarm': {
       'alarmName': '*',
@@ -10901,6 +10931,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'policy': '*',
             'replicationRoleArn': '*'
           },
@@ -10986,6 +11017,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -11045,6 +11077,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -11072,6 +11105,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -11139,6 +11173,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -12539,6 +12574,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -13630,6 +13666,10 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'availabilityZone': '*',
       'vpcId': '*',
       'cidrBlock': '*',
+      'ipv4IpamAllocation': {
+        'ipamPool': '*',
+        'netmaskLength': '*'
+      },
       'mapPublicIpOnLaunch': 'boolean',
       'ipv6CidrBlock': '*',
       'assignIpv6AddressOnCreation': 'boolean',
@@ -13677,6 +13717,10 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'availabilityZone': '*',
       'vpcId': '*',
       'cidrBlock': '*',
+      'ipv4IpamAllocation': {
+        'ipamPool': '*',
+        'netmaskLength': '*'
+      },
       'mapPublicIpOnLaunch': 'boolean',
       'ipv6CidrBlock': '*',
       'assignIpv6AddressOnCreation': 'boolean',
@@ -13691,6 +13735,10 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'availabilityZone': '*',
       'vpcId': '*',
       'cidrBlock': '*',
+      'ipv4IpamAllocation': {
+        'ipamPool': '*',
+        'netmaskLength': '*'
+      },
       'mapPublicIpOnLaunch': 'boolean',
       'ipv6CidrBlock': '*',
       'assignIpv6AddressOnCreation': 'boolean'
@@ -14001,6 +14049,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'policy': '*',
             'replicationRoleArn': '*'
           },
@@ -14398,6 +14447,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'policy': '*',
             'replicationRoleArn': '*'
           },
@@ -18475,6 +18525,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'tumblingWindow': '*',
       'kafkaBootstrapServers': '*',
       'kafkaConsumerGroupId': '*',
+      'kafkaConsumptionMode': '*',
       'sourceAccessConfigurations': {
         'type': '*',
         'uri': '*'
@@ -18816,7 +18867,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -19120,7 +19175,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -19254,6 +19313,12 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'license': '*',
       'layerVersionName': '*',
       'removalPolicy': 'RemovalPolicy'
+    },
+    'NetworkConnector': {
+      'configuration': '*',
+      'networkConnectorName': '*',
+      'operatorRole': '*',
+      'tags': '*'
     },
     'SingletonFunction': {
       'uuid': '*',
@@ -19467,7 +19532,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -19536,6 +19605,65 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         }
       ],
       '_checkEdgeCompatibility': []
+    },
+    'WebFunctionEndpoint': {
+      'webFunction': '*',
+      'traffic': '*',
+      'authType': 'WebFunctionAuthType',
+      'endpointName': '*',
+      'endpointLocation': '*',
+      'endpointDescription': '*',
+      'maxEnvironments': '*',
+      'rateLimit': '*',
+      '_arnForResourcePolicy': [],
+      'addToResourcePolicy': [
+        '*'
+      ]
+    },
+    'WebFunction': {
+      'webFunctionName': '*',
+      'tags': '*',
+      'revisionDescription': '*',
+      'code': '*',
+      'runtime': '*',
+      'entryPoint': '*',
+      'role': '*',
+      'egressNetworkConnector': {
+        'networkConnectorArn': '*',
+        'latestVersionArn': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'environment': '*',
+      'kmsKey': '*',
+      'applicationLogLevel': 'ApplicationLogLevel',
+      'systemLogLevel': 'SystemLogLevel',
+      'logGroup': '*',
+      'timeout': '*',
+      'maxConcurrencyPerEnvironment': '*',
+      'defaultEndpointAuth': 'WebFunctionAuthType',
+      'defaultEndpoint': {
+        'endpointName': '*',
+        'endpointLocation': '*',
+        'endpointDescription': '*',
+        'maxEnvironments': '*',
+        'rateLimit': '*'
+      },
+      'addEndpoint': [
+        '*',
+        {
+          'authType': 'WebFunctionAuthType',
+          'endpointName': '*',
+          'endpointLocation': '*',
+          'endpointDescription': '*',
+          'maxEnvironments': '*',
+          'rateLimit': '*'
+        }
+      ]
     }
   },
   'aws-cdk-lib.aws-lambda-nodejs': {
@@ -19798,7 +19926,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -19892,6 +20024,18 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'transformerName': '*',
       'logGroup': '*',
       'transformerConfig': '*'
+    }
+  },
+  'aws-cdk-lib.aws-observabilityadmin': {
+    'DatasetIntegration': {
+      'role': '*',
+      'logGroups': '*',
+      'excludeLogGroups': '*',
+      'datasetEncryptionKey': '*',
+      'tags': '*',
+      'addToRolePolicy': [
+        '*'
+      ]
     }
   },
   'aws-cdk-lib.aws-opensearchservice': {
@@ -20398,6 +20542,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -20437,6 +20582,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -20717,6 +20863,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -20756,6 +20903,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -21059,6 +21207,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -21098,6 +21247,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -21313,6 +21463,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -21352,6 +21503,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -21576,6 +21728,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -21615,6 +21768,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -23103,6 +23257,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -23206,6 +23361,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -23232,6 +23388,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -23313,6 +23470,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -23390,6 +23548,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               'bucketDualStackDomainName': '*',
               'bucketRegionalDomainName': '*',
               'isWebsite': 'boolean',
+              'encryption': 'BucketEncryption',
               'encryptionKey': {
                 'keyArn': '*',
                 'keyId': '*',
@@ -23426,6 +23585,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'bucketWebsiteDomainName': '*',
       'bucketRegionalDomainName': '*',
       'bucketDualStackDomainName': '*',
+      'encryption': 'BucketEncryption',
       'encryptionKey': {
         'keyArn': '*',
         'keyId': '*',
@@ -24487,6 +24647,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -24937,7 +25098,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -26036,6 +26201,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -26891,6 +27057,10 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'lifecycleConfiguration': {
         'idleRuntimeSessionTimeout': '*'
       },
+      'buildHooks': {
+        'warmup': '*'
+      },
+      'minimumMemory': '*',
       'tracingEnabled': 'boolean',
       'loggingConfigs': {
         'logType': '*',
@@ -27173,7 +27343,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -27252,6 +27426,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'kafkaTopic': '*',
           'kafkaBootstrapServers': '*',
           'kafkaConsumerGroupId': '*',
+          'kafkaConsumptionMode': '*',
           'sourceAccessConfigurations': {
             'type': '*',
             'uri': '*'
@@ -27574,6 +27749,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
                 'bucketDualStackDomainName': '*',
                 'bucketRegionalDomainName': '*',
                 'isWebsite': 'boolean',
+                'encryption': 'BucketEncryption',
                 'policy': '*',
                 'replicationRoleArn': '*'
               },
@@ -28543,6 +28719,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               'bucketDualStackDomainName': '*',
               'bucketRegionalDomainName': '*',
               'isWebsite': 'boolean',
+              'encryption': 'BucketEncryption',
               'policy': '*',
               'replicationRoleArn': '*'
             },
@@ -28808,6 +28985,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               'bucketDualStackDomainName': '*',
               'bucketRegionalDomainName': '*',
               'isWebsite': 'boolean',
+              'encryption': 'BucketEncryption',
               'policy': '*',
               'replicationRoleArn': '*'
             },
@@ -29182,6 +29360,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               'bucketDualStackDomainName': '*',
               'bucketRegionalDomainName': '*',
               'isWebsite': 'boolean',
+              'encryption': 'BucketEncryption',
               'policy': '*',
               'replicationRoleArn': '*'
             },
@@ -29674,6 +29853,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -29699,6 +29879,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -30686,6 +30867,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -30785,6 +30967,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -30884,6 +31067,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -31052,6 +31236,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -31151,6 +31336,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -31250,6 +31436,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
