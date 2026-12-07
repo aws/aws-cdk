@@ -117,7 +117,7 @@ export class NestedStack extends Stack {
   }
 
   public readonly templateFile: string;
-  public readonly nestedStackResource: CfnResource;
+  public readonly nestedStackResource?: CfnResource;
 
   private readonly parameters: { [name: string]: string };
   private readonly resource: CfnStack;
