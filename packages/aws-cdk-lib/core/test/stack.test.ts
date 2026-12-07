@@ -3293,6 +3293,8 @@ describe('regionalFact', () => {
 describe('changed behavior in refactoring', () => {
   test('fails with a clear error if a resource references itself', () => {
     // This didn't use to fail, but it doesn't deploy so it makes sense to fail now.
+    //
+    // Old behavior was incorrect, new is correct.
     const app = new App();
     const stack = new Stack(app, 'Stack');
     const resource = new CfnResource(stack, 'Resource', { type: 'Test::Resource' });
@@ -3304,6 +3306,8 @@ describe('changed behavior in refactoring', () => {
   test('a cross-account reference makes the consuming stack depend on the producing stack', () => {
     // This didn't use to be the case, but that was an oversight. It does make sense for that dependency
     // to exist.
+    //
+    // Old behavior was broken, new is correct.
     const app = new App();
     const producer = new Stack(app, 'Producer', { env: { account: '111111111111', region: 'us-east-1' } });
     const consumer = new Stack(app, 'Consumer', { env: { account: '222222222222', region: 'us-east-1' } });
@@ -3318,6 +3322,8 @@ describe('changed behavior in refactoring', () => {
   test('a list from a parent stack into a nested stack is stringified first', () => {
     // This used to move the string list into the nested stack as-is, which didn't
     // work properly. Now it is first joined and splitted in the nesteds stack.
+    //
+    // Old behavior was broken, new is correct.
     const app = new App();
     const parent = new Stack(app, 'Parent');
     const resource = new CfnResource(parent, 'Resource', { type: 'Test::Resource' });
@@ -3343,6 +3349,30 @@ describe('changed behavior in refactoring', () => {
         }),
       }),
     });
+  });
+
+  test('stack.resolve() *after* prepareApp() used to return the cached result, now no longer does', () => {
+    // This test demonstrates the change in behavior of stack.resolve() after prepareApp() is called.
+    //
+    //                                        OLD BEHAVIOR             NEW BEHAVIOR
+    //                                        --------------           --------------
+    // 1. consumer.resolve(...)               { Ref: ... }             { Ref: ... }
+    // 2. prepareApp(app)
+    // 3. consumer.resolve(...) again         { Fn::ImportValue }[1]   { Ref: ... }
+    //
+    // [1] The old behavior used to hit the per-stack cached result here and return the import value.
+    //
+    // Neither a regression nor a fix, the behavior was never reliable and it still isn't.
+    const app = new App();
+    const producer = new Stack(app, 'Producer');
+    const resource = new CfnResource(producer, 'Resource', { type: 'Test::Resource' });
+    const consumer = new Stack(app, 'Consumer');
+    new CfnResource(consumer, 'Consumer', { type: 'Test::Consumer', properties: { Value: resource.ref } });
+
+    prepareApp(app);
+
+    // Explicitly: don't care about what this returns
+    expect(consumer.resolve(resource.ref)).toEqual(expect.anything());
   });
 });
 

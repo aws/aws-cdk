@@ -4,7 +4,7 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "build": "cdk-build",
+    "build": "env NODE_OPTIONS=\"--max-old-space-size=8192\" cdk-build",
     "watch": "cdk-watch",
     "lint": "cdk-lint",
     "pkglint": "pkglint -f",

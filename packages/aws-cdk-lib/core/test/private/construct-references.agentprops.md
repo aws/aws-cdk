@@ -50,3 +50,22 @@ consuming stack if its reference strength is changed locally using either
 `Stack.consumeReference()`, or `CrossStackReferences.of(consumingConstruct).consume()`.
 Changing the strength of one consumption location does not affect the strength
 of the other.
+
+(closed-templates) For any app that synthesizes:
+  - Inside a key where CloudFormation evaluates expressions (which for resources does
+    include the `Metadata` block):
+    - Every `Ref` and `Fn::GetAtt` resolves to an entity in the same template
+    - Every `Fn::ImportValue` names an export declared by exactly one `Output` in the app.
+    - Every `Fn::GetStackOutput` names an `Output` that exists in the stack it points at.
+    - Every parameter a nested stack declares for a reference is supplied by its `AWS::CloudFormation::Stack` resource.
+    - Every attributed retrieved from a Nested Stack is declared as an output inside it.
+  - Every `DependsOn` names something defined in the same template.
+Counterexample apps may not use `stack.resolve()` or deliberately construct
+tokens that represent invalid CloudFormation intrinsics to fail this test.
+
+(order-independent) The synthesized templates do not depend on the order in
+which stacks, consumers or references are defined. The sampe type of error or
+warning should be raised, though the specific constructs it is thrown on or
+attached to may change. For lists in templates that represent sets, we do not
+care about the order of elements in those lists. We also do not care about the
+warnings that warn about cross-stack reference strength.
