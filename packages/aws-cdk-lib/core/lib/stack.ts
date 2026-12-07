@@ -2015,12 +2015,17 @@ import { FnImportValue, FnJoin, FnSplit } from './private/cfn-intrinsics';
 /* eslint-enable import/order */
 
 function makeStrengthTaggedReference(value: any, strength: ReferenceStrength): StrengthTaggedReference {
-  const resolvable = Tokenization.reverse(value);
+  let resolvable = Tokenization.reverse(value);
+
+  while (resolvable && StrengthTaggedReference.isStrengthTaggedReference(resolvable)) {
+    resolvable = resolvable.wrapped;
+  }
+
   if (!resolvable || !CfnReference.isCfnReference(resolvable)) {
     throw new UnscopedValidationError(
       lit`ConsumeReferenceRequiresResourceAttribute`,
       'consumeReference: the value must be a resource attribute reference (like \'bucket.bucketArn\')',
     );
   }
-  return new StrengthTaggedReference(resolvable, strength);
+  return StrengthTaggedReference.obtain(resolvable, strength);
 }
