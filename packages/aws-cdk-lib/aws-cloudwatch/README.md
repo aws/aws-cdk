@@ -1329,6 +1329,7 @@ declare const domain: cloudwatch.Domain;
 const space = new cloudwatch.Space(this, 'Space', {
   domain: cloudwatch.DomainIdentifier.fromDomain(domain),
   spaceName: 'observability',
+  tags: { Team: 'observability' },
 });
 ```
 

@@ -9,6 +9,8 @@ import { lit } from '../../core/lib/helpers-internal';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 
+const SPACE_SYMBOL = Symbol.for('@aws-cdk/aws-cloudwatch.Space');
+
 /**
  * A CloudWatch Omni space.
  */
@@ -198,6 +200,15 @@ export interface SpaceAttributes {
 export class Space extends cdk.Resource implements ISpace {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-cloudwatch.Space';
+
+  /**
+   * Checks whether the given object is a `Space`.
+   *
+   * @param x the object to check
+   */
+  public static isSpace(x: any): x is Space {
+    return x !== null && typeof x === 'object' && SPACE_SYMBOL in x;
+  }
 
   /**
    * Reference an existing space by its ARN.
@@ -422,6 +433,12 @@ export class Space extends cdk.Resource implements ISpace {
     cdk.Tags.of(key).add('cw-omni', 'true');
   }
 }
+
+Object.defineProperty(Space.prototype, SPACE_SYMBOL, {
+  value: true,
+  enumerable: false,
+  writable: false,
+});
 
 function isAlias(key: kms.IKeyRef): boolean {
   if ((key as Partial<kms.IAliasRef>).aliasRef !== undefined) {

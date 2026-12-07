@@ -161,6 +161,15 @@ describe('Space', () => {
     });
   });
 
+  test('isSpace', () => {
+    const space = newSpace();
+
+    expect(cloudwatch.Space.isSpace(space)).toBe(true);
+    expect(cloudwatch.Space.isSpace(cloudwatch.Space.fromSpaceArn(stack, 'Imported', SPACE_ARN))).toBe(false);
+    expect(cloudwatch.Space.isSpace(space.node.defaultChild)).toBe(false);
+    expect(cloudwatch.Space.isSpace(undefined)).toBe(false);
+  });
+
   test('attributes', () => {
     const space = newSpace();
 

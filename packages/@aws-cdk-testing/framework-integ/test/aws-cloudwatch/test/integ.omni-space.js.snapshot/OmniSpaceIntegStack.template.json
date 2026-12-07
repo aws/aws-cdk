@@ -262,32 +262,6 @@
    "DeletionPolicy": "Delete"
   }
  },
- "Outputs": {
-  "SpaceId": {
-   "Value": {
-    "Fn::GetAtt": [
-     "SpaceA1081218",
-     "SpaceId"
-    ]
-   }
-  },
-  "SpaceDomainId": {
-   "Value": {
-    "Fn::GetAtt": [
-     "Domain66AC69E0",
-     "DomainId"
-    ]
-   }
-  },
-  "DataAccessRoleArn": {
-   "Value": {
-    "Fn::GetAtt": [
-     "SpaceDataAccessRole0D7F6100",
-     "Arn"
-    ]
-   }
-  }
- },
  "Parameters": {
   "BootstrapVersion": {
    "Type": "AWS::SSM::Parameter::Value<String>",

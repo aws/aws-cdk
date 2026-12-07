@@ -1,4 +1,4 @@
-import { App, CfnOutput, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
+import { App, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
 import { Domain, DomainIdentifier, IdentityProvider, Space } from 'aws-cdk-lib/aws-cloudwatch';
 import * as kms from 'aws-cdk-lib/aws-kms';
@@ -19,17 +19,13 @@ const key = new kms.Key(stack, 'Key', {
   pendingWindow: Duration.days(7),
 });
 
-const space = new Space(stack, 'Space', {
+new Space(stack, 'Space', {
   domain: DomainIdentifier.fromDomain(domain),
   spaceName: 'cdk-integ-omni-space',
   encryptionKey: key,
   removalPolicy: RemovalPolicy.DESTROY,
   tags: { Purpose: 'integ-test' },
 });
-
-new CfnOutput(stack, 'SpaceId', { value: space.spaceId });
-new CfnOutput(stack, 'SpaceDomainId', { value: space.domainId! });
-new CfnOutput(stack, 'DataAccessRoleArn', { value: space.dataAccessRole!.roleArn });
 
 new IntegTest(app, 'OmniSpaceInteg', {
   testCases: [stack],

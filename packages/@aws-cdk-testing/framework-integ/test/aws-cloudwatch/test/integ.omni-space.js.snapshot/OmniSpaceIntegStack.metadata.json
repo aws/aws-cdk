@@ -26,24 +26,6 @@
       "data": "*"
     }
   ],
-  "/OmniSpaceIntegStack/SpaceId": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "SpaceId"
-    }
-  ],
-  "/OmniSpaceIntegStack/SpaceDomainId": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "SpaceDomainId"
-    }
-  ],
-  "/OmniSpaceIntegStack/DataAccessRoleArn": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "DataAccessRoleArn"
-    }
-  ],
   "/OmniSpaceIntegStack/BootstrapVersion": [
     {
       "type": "aws:cdk:logicalId",
