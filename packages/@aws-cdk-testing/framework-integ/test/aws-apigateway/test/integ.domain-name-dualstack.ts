@@ -103,3 +103,5 @@ dualstackDomainInvoke.expect(ExpectedResult.objectLike({
   ok: true,
   status: 200,
 }));
+
+app.synth();
