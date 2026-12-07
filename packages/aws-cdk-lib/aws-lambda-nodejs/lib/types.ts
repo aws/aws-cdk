@@ -201,7 +201,13 @@ export interface BundlingOptions extends DockerRunOptions {
   /**
    * The version of esbuild to use when running in a Docker container.
    *
-   * @default - latest v0
+   * An npm version, version range or dist-tag of `esbuild`, such as `0.21.5`,
+   * `^0.21`, `>=0.21.0 <0.22.0` or `latest`, without build metadata (`+...`).
+   * `npm:esbuild@<version>` and esbuild's registry tarball URL are read as the
+   * version they name. To install esbuild another way, use a custom
+   * `dockerImage`, which ignores this option.
+   *
+   * @default '0.21'
    */
   readonly esbuildVersion?: string;
 
@@ -252,6 +258,11 @@ export interface BundlingOptions extends DockerRunOptions {
    * This usually is not required unless you are using new experimental features that
    * are only supported by typescript's `tsc` compiler.
    * One example of such feature is `emitDecoratorMetadata`.
+   * If imported TypeScript modules are compiled again by esbuild and lose metadata,
+   * use `esbuildArgs` to set `--resolve-extensions` to `.js`, provided the imported
+   * modules have JavaScript output available.
+   *
+   * @see https://esbuild.github.io/api/#resolve-extensions
    *
    * @default false
    */

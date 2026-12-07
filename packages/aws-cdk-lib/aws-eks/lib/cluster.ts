@@ -128,6 +128,9 @@ export interface ICluster extends IResource, ec2.IConnectable, IClusterRef {
 
   /**
    * Custom environment variables when running `kubectl` against this cluster.
+   *
+   * `AWS_URL_SUFFIX` is reserved: the kubectl provider always sets it to the stack's URL suffix
+   * and ignores any value given here.
    */
   readonly kubectlEnvironment?: { [key: string]: string };
 
@@ -359,6 +362,10 @@ export interface ClusterAttributes {
 
   /**
    * Environment variables to use when running `kubectl` against this cluster.
+   *
+   * `AWS_URL_SUFFIX` is reserved: the kubectl provider always sets it to the stack's URL suffix
+   * and ignores any value given here.
+   *
    * @default - no additional variables
    */
   readonly kubectlEnvironment?: { [name: string]: string };
@@ -573,6 +580,9 @@ export interface ClusterOptions extends CommonClusterOptions {
 
   /**
    * Environment variables for the kubectl execution. Only relevant for kubectl enabled clusters.
+   *
+   * `AWS_URL_SUFFIX` is reserved: the kubectl provider always sets it to the stack's URL suffix
+   * and ignores any value given here.
    *
    * @default - No environment variables.
    */
@@ -3051,10 +3061,18 @@ function nodeTypeForInstanceType(instanceType: ec2.InstanceType) {
 }
 
 function cpuArchForInstanceType(instanceType: ec2.InstanceType) {
-  return INSTANCE_TYPES.graviton2.includes(instanceType.toString().substring(0, 3)) ? CpuArch.ARM_64 :
-    INSTANCE_TYPES.graviton3.includes(instanceType.toString().substring(0, 3)) ? CpuArch.ARM_64 :
-      INSTANCE_TYPES.graviton.includes(instanceType.toString().substring(0, 2)) ? CpuArch.ARM_64 :
-        CpuArch.X86_64;
+  // Unresolved (token) instance types can't be inspected at synth time; keep the x86_64 default.
+  if (Token.isUnresolved(instanceType.toString())) {
+    return CpuArch.X86_64;
+  }
+  let architecture: ec2.InstanceArchitecture;
+  try {
+    architecture = instanceType.architecture;
+  } catch {
+    // The getter throws MalformedInstanceTypeIdentifier for names it can't parse; keep the x86_64 default, as before.
+    return CpuArch.X86_64;
+  }
+  return architecture === ec2.InstanceArchitecture.ARM_64 ? CpuArch.ARM_64 : CpuArch.X86_64;
 }
 
 function flatten<A>(xss: A[][]): A[] {
