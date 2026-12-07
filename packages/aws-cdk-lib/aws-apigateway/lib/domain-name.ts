@@ -135,9 +135,9 @@ export interface DomainNameOptions {
    *
    * Use IPV4 to allow only IPv4 addresses to invoke this DomainName, or use DUAL_STACK to allow both IPv4 and IPv6 addresses to invoke this DomainName. For the PRIVATE endpoint type, only DUAL_STACK is supported.
    *
-   * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-ip-address-type.html
+   * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/rest-custom-domain-ip-address-type.html
    *
-   * @default - DUAL_STACK for the PRIVATE endpoint type, IPV4 otherwise.
+   * @default - not set; API Gateway uses DUAL_STACK for PRIVATE domain names and IPV4 otherwise
    */
   readonly ipAddressType?: IpAddressType;
 

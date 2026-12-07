@@ -12,9 +12,14 @@
         "synthesize (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
         "App.synth (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
         "App.synth (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:217:27)",
-        "process.<anonymous> (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:163:51)",
-        "Object.onceWrapper (node:events:634:26)",
-        "process.emit (node:events:519:28)"
+        "Object.<anonymous> (/home/user/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.domain-name-dualstack.js:130:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1781:14)",
+        "Object..js (node:internal/modules/cjs/loader:1913:10)",
+        "Module.load (node:internal/modules/cjs/loader:1505:32)",
+        "Function._load (node:internal/modules/cjs/loader:1309:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
       ]
     }
   ],

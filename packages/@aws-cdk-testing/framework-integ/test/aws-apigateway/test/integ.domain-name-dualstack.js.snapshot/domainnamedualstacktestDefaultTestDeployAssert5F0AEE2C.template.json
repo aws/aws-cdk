@@ -27,7 +27,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1796421156049"
+    "salt": "1796656532687"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -85,7 +85,10 @@
              {
               "Ref": "AWS::Region"
              },
-             "::/domainnames/*"
+             "::/domainnames/",
+             {
+              "Fn::ImportValue": "integ-apigw-domain-name-dualstack:ExportsOutputRefDualstackDomain29972AF5493E8213"
+             }
             ]
            ]
           }
@@ -147,7 +150,7 @@
     },
     "expected": "{\"$ObjectLike\":{\"body\":{\"message\":\"Hello, world\"},\"ok\":true,\"status\":200}}",
     "flattenResponse": "false",
-    "salt": "1796421156051"
+    "salt": "1796656532689"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

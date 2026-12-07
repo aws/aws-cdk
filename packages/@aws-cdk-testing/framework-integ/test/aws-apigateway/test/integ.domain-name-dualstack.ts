@@ -90,7 +90,7 @@ const getDomainName = integ.assertions.awsApiCall('APIGateway', 'getDomainName',
 getDomainName.provider.addToRolePolicy({
   Effect: 'Allow',
   Action: ['apigateway:GET'],
-  Resource: [`arn:${cdk.Aws.PARTITION}:apigateway:${cdk.Aws.REGION}::/domainnames/*`],
+  Resource: [`arn:${cdk.Aws.PARTITION}:apigateway:${cdk.Aws.REGION}::/domainnames/${dualstackDomain.domainName}`],
 });
 getDomainName.expect(ExpectedResult.objectLike({
   endpointConfiguration: { ipAddressType: 'dualstack' },

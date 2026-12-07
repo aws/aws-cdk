@@ -103,7 +103,7 @@ describe('domains', () => {
     });
   });
 
-  test('rejects IpAddressType.IPV4 with EndpointType.PRIVATE', () => {
+  test('fails with IpAddressType.IPV4 and EndpointType.PRIVATE', () => {
     // GIVEN
     const stack = new Stack();
     const cert = new acm.Certificate(stack, 'Cert', { domainName: 'example.com' });
