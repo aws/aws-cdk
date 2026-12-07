@@ -1396,11 +1396,12 @@ For a key defined in the app, the construct:
   conditions that `aws:SourceAccount` is the stack's account and that both `aws:SourceArn` and the encryption context key
   `aws:cloudwatch:arn` match `arn:<partition>:cloudwatch:<region>:<account>:space/*`;
 - allows the data access role to call `kms:Decrypt` and `kms:GenerateDataKey` on the key through
-  `cloudwatch.<region>.amazonaws.com`, for the same encryption context;
+  `cloudwatch.<region>.amazonaws.com`, for the same encryption context; a role imported with `mutable: false` gets no
+  statement for an L2 key, so grant it these permissions yourself;
 - tags the key with `cw-omni=true`, so that the key permissions in `CloudWatchOmniSpaceAccessPolicy` apply to it.
 
-For a referenced key, such as one from `kms.Key.fromKeyArn()`, the construct changes nothing: add these statements and the tag
-to the key yourself. The identity that deploys the stack also needs `kms:DescribeKey`, `kms:Decrypt` and
+`encryptionKey` must be a key, not an alias. For a referenced key, such as one from `kms.Key.fromKeyArn()`, the construct
+changes nothing: add these statements and the tag to the key yourself. The identity that deploys the stack also needs `kms:DescribeKey`, `kms:Decrypt` and
 `kms:GenerateDataKey` on the key, which the default key policy allows to the account.
 
 Removing `encryptionKey` from an existing space moves the space to an AWS owned key in the same deployment, and removes the

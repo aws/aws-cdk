@@ -28,6 +28,47 @@ export interface ISpace extends cdk.IResource, ISpaceRef {
   readonly spaceId: string;
 
   /**
+   * The ID of the account that owns the space.
+   *
+   * @attribute
+   */
+  readonly spaceOwnerAccountId: string;
+
+  /**
+   * The Region of the space.
+   *
+   * @attribute
+   */
+  readonly spaceRegion: string;
+
+  /**
+   * The status of the space, for example `ACTIVE`.
+   *
+   * Throws for a referenced space.
+   *
+   * @attribute
+   */
+  readonly spaceStatus: string;
+
+  /**
+   * The time the space was created.
+   *
+   * Throws for a referenced space.
+   *
+   * @attribute
+   */
+  readonly spaceCreatedAt: string;
+
+  /**
+   * The time the space was last updated.
+   *
+   * Throws for a referenced space.
+   *
+   * @attribute
+   */
+  readonly spaceUpdatedAt: string;
+
+  /**
    * The ID of the domain that contains the space.
    *
    * Undefined when it is not known, for a space referenced by ARN or without a `domainId`.
@@ -94,9 +135,10 @@ export interface SpaceProps {
   /**
    * The customer managed key that encrypts the space's data.
    *
-   * For a key defined in the app, the construct adds key-policy statements that let CloudWatch and
-   * the data access role use the key, and tags the key with `cw-omni=true`. A referenced key gets
-   * none of these.
+   * For a key defined in the app, the construct lets CloudWatch use the key through the key policy,
+   * grants the data access role the use of the key, and tags the key with `cw-omni=true`. A
+   * referenced key gets none of these, and neither does a data access role imported with
+   * `mutable: false` for an L2 key. Must be a key, not an alias.
    *
    * Removing the key from an existing space moves the space to an AWS owned key.
    *
@@ -178,9 +220,25 @@ export class Space extends cdk.Resource implements ISpace {
    */
   public static fromSpaceAttributes(scope: Construct, id: string, attrs: SpaceAttributes): ISpace {
     const spaceId = parseSpaceId(scope, attrs.spaceArn);
+    const arn = cdk.Arn.split(attrs.spaceArn, cdk.ArnFormat.SLASH_RESOURCE_NAME);
     class Import extends cdk.Resource implements ISpace {
       public readonly spaceArn = attrs.spaceArn;
       public readonly spaceId = spaceId;
+      public readonly spaceOwnerAccountId = arn.account!;
+      public readonly spaceRegion = arn.region!;
+
+      public get spaceStatus(): string {
+        return unknownAttribute(this, 'spaceStatus');
+      }
+
+      public get spaceCreatedAt(): string {
+        return unknownAttribute(this, 'spaceCreatedAt');
+      }
+
+      public get spaceUpdatedAt(): string {
+        return unknownAttribute(this, 'spaceUpdatedAt');
+      }
+
       public readonly domainId = attrs.domainId;
       public readonly encryptionKey = attrs.encryptionKey;
       public readonly spaceRef = { spaceArn: attrs.spaceArn };
@@ -201,6 +259,41 @@ export class Space extends cdk.Resource implements ISpace {
    * @attribute
    */
   public readonly spaceId: string;
+
+  /**
+   * The ID of the account that owns the space.
+   *
+   * @attribute
+   */
+  public readonly spaceOwnerAccountId: string;
+
+  /**
+   * The Region of the space.
+   *
+   * @attribute
+   */
+  public readonly spaceRegion: string;
+
+  /**
+   * The status of the space, for example `ACTIVE`.
+   *
+   * @attribute
+   */
+  public readonly spaceStatus: string;
+
+  /**
+   * The time the space was created.
+   *
+   * @attribute
+   */
+  public readonly spaceCreatedAt: string;
+
+  /**
+   * The time the space was last updated.
+   *
+   * @attribute
+   */
+  public readonly spaceUpdatedAt: string;
 
   /**
    * The ID of the domain that contains the space.
@@ -238,6 +331,10 @@ export class Space extends cdk.Resource implements ISpace {
       ? dataAccessRole
       : iam.Role.fromRoleArn(this, 'DataAccessRole', dataAccessRole.roleRef.roleArn, { mutable: false });
 
+    if (props.encryptionKey && isAlias(props.encryptionKey)) {
+      throw new cdk.ValidationError(lit`SpaceEncryptionKeyIsAlias`,
+        'encryptionKey must be a KMS key, not an alias; pass the key itself, for example alias.aliasTargetKey', this);
+    }
     this.domainId = props.domain.domainId;
     this.encryptionKey = props.encryptionKey;
 
@@ -255,6 +352,11 @@ export class Space extends cdk.Resource implements ISpace {
 
     this.spaceArn = this.resource.attrArn;
     this.spaceId = this.resource.attrSpaceId;
+    this.spaceOwnerAccountId = this.resource.attrOwnerAccountId;
+    this.spaceRegion = this.resource.attrRegion;
+    this.spaceStatus = this.resource.attrStatus;
+    this.spaceCreatedAt = this.resource.attrCreatedAt;
+    this.spaceUpdatedAt = this.resource.attrUpdatedAt;
 
     if (props.encryptionKey && isKeyInApp(props.encryptionKey)) {
       this.grantKeyUse(props.encryptionKey, dataAccessRole);
@@ -287,27 +389,46 @@ export class Space extends cdk.Resource implements ISpace {
     });
     kms.KeyGrants.fromKey(key).actions(servicePrincipal, ...keyActions);
 
-    const keyPolicy = iam.ResourceWithPolicies.of(key)!;
     const roleConditions = {
       StringEquals: { 'kms:ViaService': `cloudwatch.${stack.region}.amazonaws.com` },
       ArnLike: { 'kms:EncryptionContext:aws:cloudwatch:arn': spaceArns },
     };
-    const roleGrant = { grantee: dataAccessRole, actions: keyActions, resourceArns: [key.keyRef.keyArn], conditions: roleConditions };
-    if (kms.CfnKey.isCfnKey(key)) {
-      // The policy of an L1 key may not delegate to IAM, so it names the role too.
-      keyPolicy.addToResourcePolicy(new iam.PolicyStatement({
+    const roleGrant = iam.Grant.addToPrincipal({
+      grantee: dataAccessRole,
+      actions: keyActions,
+      resourceArns: [key.keyRef.keyArn],
+      conditions: roleConditions,
+    });
+    roleGrant.applyBefore(this.resource);
+
+    // A role that takes no identity policy is named in the key policy instead. The policy of an
+    // L1 key may not delegate to IAM, so it names the role too, unless the key is in another
+    // stack: the key would then reference the role while the space references the key, a cycle.
+    const isL1KeyInStack = kms.CfnKey.isCfnKey(key) && cdk.Stack.of(key) === stack;
+    if (!roleGrant.success || isL1KeyInStack) {
+      iam.ResourceWithPolicies.of(key)!.addToResourcePolicy(new iam.PolicyStatement({
         actions: keyActions,
         resources: ['*'],
         principals: [dataAccessRole.grantPrincipal],
         conditions: roleConditions,
       }));
-      iam.Grant.addToPrincipal(roleGrant).applyBefore(this.resource);
-    } else {
-      iam.Grant.addToPrincipalOrResource({ ...roleGrant, resource: keyPolicy, resourceSelfArns: ['*'] }).applyBefore(this.resource);
     }
 
     cdk.Tags.of(key).add('cw-omni', 'true');
   }
+}
+
+function isAlias(key: kms.IKeyRef): boolean {
+  if ((key as Partial<kms.IAliasRef>).aliasRef !== undefined) {
+    return true;
+  }
+  const keyArn = key.keyRef.keyArn;
+  return !cdk.Token.isUnresolved(keyArn) && keyArn.includes(':alias/');
+}
+
+function unknownAttribute(scope: Construct, attribute: string): never {
+  throw new cdk.ValidationError(lit`SpaceAttributeUnknown`,
+    `${attribute} is not known for a referenced space`, scope);
 }
 
 function isKeyInApp(key: kms.IKeyRef): boolean {

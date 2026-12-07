@@ -105,6 +105,9 @@ describe('Space', () => {
     Template.fromStack(stack).resourceCountIs('AWS::IAM::Role', 0);
     expect(space.dataAccessRole!.roleArn).toEqual('arn:aws:iam::123456789012:role/MyRole');
     expect(space.dataAccessRole!.node.path).toEqual('Stack/Space/DataAccessRole');
+
+    space.dataAccessRole!.addToPrincipalPolicy(new iam.PolicyStatement({ actions: ['s3:GetObject'], resources: ['*'] }));
+    Template.fromStack(stack).resourceCountIs('AWS::IAM::Policy', 0);
   });
 
   test('supplied role reference that is not an iam.Role', () => {
@@ -165,6 +168,11 @@ describe('Space', () => {
     expect(stack.resolve(space.spaceId)).toEqual({ 'Fn::GetAtt': ['SpaceA1081218', 'SpaceId'] });
     expect(stack.resolve(space.spaceRef.spaceArn)).toEqual({ 'Fn::GetAtt': ['SpaceA1081218', 'Arn'] });
     expect(stack.resolve(space.domainId)).toEqual({ 'Fn::GetAtt': ['Domain66AC69E0', 'DomainId'] });
+    expect(stack.resolve(space.spaceOwnerAccountId)).toEqual({ 'Fn::GetAtt': ['SpaceA1081218', 'OwnerAccountId'] });
+    expect(stack.resolve(space.spaceRegion)).toEqual({ 'Fn::GetAtt': ['SpaceA1081218', 'Region'] });
+    expect(stack.resolve(space.spaceStatus)).toEqual({ 'Fn::GetAtt': ['SpaceA1081218', 'Status'] });
+    expect(stack.resolve(space.spaceCreatedAt)).toEqual({ 'Fn::GetAtt': ['SpaceA1081218', 'CreatedAt'] });
+    expect(stack.resolve(space.spaceUpdatedAt)).toEqual({ 'Fn::GetAtt': ['SpaceA1081218', 'UpdatedAt'] });
     expect(space.encryptionKey).toBeUndefined();
   });
 
@@ -297,11 +305,87 @@ describe('Space', () => {
             Match.objectLike({
               Principal: { AWS: { 'Fn::GetAtt': ['SpaceDataAccessRole0D7F6100', 'Arn'] } },
               Action: ['kms:Decrypt', 'kms:GenerateDataKey'],
+              Condition: {
+                StringEquals: { 'kms:ViaService': 'cloudwatch.us-east-1.amazonaws.com' },
+                ArnLike: { 'kms:EncryptionContext:aws:cloudwatch:arn': spaceArnPattern },
+              },
             }),
           ]),
         },
         Tags: [{ Key: 'cw-omni', Value: 'true' }],
       });
+      template.hasResourceProperties('AWS::IAM::Policy', {
+        Roles: [{ Ref: 'SpaceDataAccessRole0D7F6100' }],
+        PolicyDocument: {
+          Statement: [Match.objectLike({
+            Action: ['kms:Decrypt', 'kms:GenerateDataKey'],
+            Resource: { 'Fn::GetAtt': ['CfnKey', 'Arn'] },
+          })],
+        },
+      });
+      template.hasResource('AWS::CloudWatch::Space', {
+        DependsOn: Match.arrayWith(['SpaceDataAccessRoleDefaultPolicyA7687E41']),
+      });
+    });
+
+    test('an L1 key in another stack gets no role statement, so the stacks have no cycle', () => {
+      const keyStack = new cdk.Stack(stack.node.root as cdk.App, 'KeyStack', { env: { account: '123456789012', region: 'us-east-1' } });
+      const cfnKey = new kms.CfnKey(keyStack, 'CfnKey', {
+        keyPolicy: {
+          Version: '2012-10-17',
+          Statement: [{ Effect: 'Allow', Principal: { AWS: 'arn:aws:iam::123456789012:root' }, Action: 'kms:*', Resource: '*' }],
+        },
+      });
+
+      newSpace({ encryptionKey: cfnKey });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+        PolicyDocument: { Statement: [Match.objectLike({ Action: ['kms:Decrypt', 'kms:GenerateDataKey'] })] },
+      });
+      Template.fromStack(keyStack).hasResourceProperties('AWS::KMS::Key', {
+        KeyPolicy: {
+          Statement: [
+            Match.objectLike({ Principal: { AWS: 'arn:aws:iam::123456789012:root' } }),
+            Match.objectLike({ Principal: { Service: 'cloudwatch.amazonaws.com' } }),
+          ],
+        },
+      });
+    });
+
+    test('lets a role reference that is not an iam.Role use an L2 key through the key policy', () => {
+      class RoleRef extends cdk.Resource implements iam.IRoleRef, iam.IGrantable {
+        public readonly roleRef = { roleArn: 'arn:aws:iam::123456789012:role/MyRole', roleName: 'MyRole' };
+        public readonly grantPrincipal = new iam.ArnPrincipal('arn:aws:iam::123456789012:role/MyRole');
+      }
+
+      newSpace({ encryptionKey: new kms.Key(stack, 'Key'), dataAccessRole: new RoleRef(stack, 'RoleRef') });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::KMS::Key', {
+        KeyPolicy: {
+          Statement: Match.arrayWith([{
+            Effect: 'Allow',
+            Principal: { AWS: 'arn:aws:iam::123456789012:role/MyRole' },
+            Action: ['kms:Decrypt', 'kms:GenerateDataKey'],
+            Resource: '*',
+            Condition: {
+              StringEquals: { 'kms:ViaService': 'cloudwatch.us-east-1.amazonaws.com' },
+              ArnLike: { 'kms:EncryptionContext:aws:cloudwatch:arn': spaceArnPattern },
+            },
+          }]),
+        },
+      });
+    });
+
+    test('fails for a KMS alias', () => {
+      const alias = new kms.Alias(stack, 'Alias', { aliasName: 'alias/space', targetKey: new kms.Key(stack, 'Key') });
+
+      expect(() => newSpace({ encryptionKey: alias })).toThrow(/encryptionKey must be a KMS key, not an alias/);
+    });
+
+    test('fails for a key referenced by alias ARN', () => {
+      const key = kms.Key.fromKeyArn(stack, 'Key', 'arn:aws:kms:us-east-1:123456789012:alias/space');
+
+      expect(() => newSpace({ encryptionKey: key })).toThrow(/encryptionKey must be a KMS key, not an alias/);
     });
 
     test('changes nothing on an imported key', () => {
@@ -407,6 +491,14 @@ describe('Space', () => {
       expect(space.encryptionKey).toBeUndefined();
       expect(space.dataAccessRole).toBeUndefined();
       expect(space.env).toEqual({ account: '123456789012', region: 'us-east-1' });
+      expect(space.spaceOwnerAccountId).toEqual('123456789012');
+      expect(space.spaceRegion).toEqual('us-east-1');
+    });
+
+    test.each(['spaceStatus', 'spaceCreatedAt', 'spaceUpdatedAt'] as const)('fails to read %s on an import', (attribute) => {
+      const space = cloudwatch.Space.fromSpaceArn(stack, 'Imported', SPACE_ARN);
+
+      expect(() => space[attribute]).toThrow(`${attribute} is not known for a referenced space`);
     });
 
     test('fromSpaceAttributes', () => {
