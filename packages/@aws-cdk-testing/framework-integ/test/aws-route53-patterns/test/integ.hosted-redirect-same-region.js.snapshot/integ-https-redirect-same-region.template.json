@@ -168,6 +168,9 @@
    },
    "aws-cn": {
     "zoneId": "Z3RFFRIM2A3IF5"
+   },
+   "aws-eusc": {
+    "zoneId": "Z02010231DDS20FNRTLEC"
    }
   }
  },
