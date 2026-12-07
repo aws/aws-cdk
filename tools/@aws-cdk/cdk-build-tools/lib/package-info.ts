@@ -102,6 +102,8 @@ export function packageCompiler(compilers: CompilerOverrides, options?: CDKBuild
       '--Werr', // fail for all non-suppressed warnings; we want to enforce strict jsii
       '--Wno=JSII5018', // ignore language-compatibility/reserved-word, this happens to often in generated code
       '--Wno=JSII6', // ignore metadata/missing-dev-dependency, we use a slightly different strategy in this repo
+      // Experiment only: jsii 7.1 reports EbsDeviceVolumeType's enum aliases (JSII1013), as jsii 6.0.26 does too.
+      '--Wno=JSII1013',
       '--add-deprecation-warnings',
     ];
     if (options?.compressAssembly) {
@@ -114,7 +116,9 @@ export function packageCompiler(compilers: CompilerOverrides, options?: CDKBuild
     }
     return [compilers.jsii || require.resolve('jsii/bin/jsii'), ...args];
   } else {
-    return [compilers.tsc || require.resolve('typescript/bin/tsc'), '--build'];
+    // Compile with TypeScript 7 (the same one jsii 7.1 uses). The `typescript` package stays on 6 because
+    // eslint, ts-node and ts-jest need its JavaScript API, which TypeScript 7 does not ship.
+    return [compilers.tsc || path.join(path.dirname(require.resolve('@typescript/native/package.json')), 'bin', 'tsc'), '--build'];
   }
 }
 
