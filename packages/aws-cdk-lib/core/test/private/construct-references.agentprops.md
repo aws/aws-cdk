@@ -37,7 +37,7 @@ perfectly acceptable state to end up in as long as the tests cover both the
 described property and the library code as well as possible.
 
 The properties
----------------
+--------------
 
 (weak-the-same) A strong reference made weak using `Stack.consumeReference()`
 behaves the same (throws an exception or produces the same template) as a weak
