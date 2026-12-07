@@ -1,7 +1,9 @@
-import { Template } from '../../assertions';
+import { Construct } from 'constructs';
+import { Annotations, Match, Template } from '../../assertions';
 import { EventBus } from '../../aws-events';
 import { Effect, Role, ServicePrincipal } from '../../aws-iam';
 import * as lambda from '../../aws-lambda';
+import { Bucket } from '../../aws-s3';
 import { Topic } from '../../aws-sns';
 import { Queue } from '../../aws-sqs';
 import * as cdk from '../../core';
@@ -10,8 +12,10 @@ import {
   ActionPoint,
   Application,
   ConfigurationContent,
+  Environment,
   Extension,
   HostedConfiguration,
+  LambdaValidator,
   Parameter,
   LambdaDestination,
   SqsDestination,
@@ -667,5 +671,602 @@ describe('extension', () => {
     expect(extension.extensionVersionNumber).toEqual(1);
     expect(extension.env.account).toEqual('123456789012');
     expect(extension.env.region).toEqual('us-west-2');
+  });
+});
+
+describe('AWS AppConfig invoke permission for a Lambda destination', () => {
+  function createFunction(scope: Construct, id = 'MyFunction') {
+    return new lambda.Function(scope, id, {
+      runtime: lambda.Runtime.PYTHON_3_8,
+      code: lambda.Code.fromInline('# dummy func'),
+      handler: 'index.handler',
+    });
+  }
+
+  function createExtension(scope: Construct, func: lambda.IFunction, invokeWithoutExecutionRole: boolean) {
+    return new Extension(scope, 'MyExtension', {
+      actions: [
+        new Action({
+          actionPoints: [
+            ActionPoint.PRE_CREATE_HOSTED_CONFIGURATION_VERSION,
+            ActionPoint.PRE_START_DEPLOYMENT,
+          ],
+          eventDestination: new LambdaDestination(func),
+          invokeWithoutExecutionRole,
+        }),
+      ],
+    });
+  }
+
+  function lambdaActionWithoutExecutionRole(func: lambda.IFunction) {
+    return new Action({
+      actionPoints: [ActionPoint.PRE_CREATE_HOSTED_CONFIGURATION_VERSION],
+      eventDestination: new LambdaDestination(func),
+      invokeWithoutExecutionRole: true,
+    });
+  }
+
+  function nestedStackDependsOn(parentTemplate: Template, nestedStack: cdk.NestedStack): string[] {
+    const parentStack = cdk.Stack.of(nestedStack.nestedStackResource!);
+    return parentTemplate.toJSON().Resources[parentStack.getLogicalId(nestedStack.nestedStackResource!)].DependsOn ?? [];
+  }
+
+  function acknowledgeNestedVersionNumberOutput(nestedStack: cdk.NestedStack) {
+    cdk.Validations.of(nestedStack).acknowledge({
+      id: 'CloudFormation-Validate::F6101',
+      reason: 'The association in the parent stack reads the nested extension\'s integer VersionNumber through a string output',
+    });
+  }
+
+  function logicalIdOf(template: Template, type: string, idPrefix: string) {
+    const ids = Object.keys(template.findResources(type)).filter((id) => id.startsWith(idPrefix));
+    expect(ids).toHaveLength(1);
+    return ids[0];
+  }
+
+  function expectedPermission(funcLogicalId: string, associationLogicalId: string) {
+    return Match.objectEquals({
+      Action: 'lambda:InvokeFunction',
+      FunctionName: { 'Fn::GetAtt': [funcLogicalId, 'Arn'] },
+      Principal: 'appconfig.amazonaws.com',
+      SourceAccount: { Ref: 'AWS::AccountId' },
+      SourceArn: { 'Fn::GetAtt': [associationLogicalId, 'Arn'] },
+    });
+  }
+
+  test('adds no resource policy to the function when the action uses an execution role', () => {
+    const stack = new cdk.Stack();
+    const func = createFunction(stack);
+    const app = new Application(stack, 'MyApplication');
+    app.addExtension(createExtension(stack, func, false));
+    app.onDeploymentStart(new LambdaDestination(func));
+
+    Template.fromStack(stack).resourceCountIs('AWS::Lambda::Permission', 0);
+  });
+
+  test('adds no resource policy to the function when the extension is not associated', () => {
+    const stack = new cdk.Stack();
+    const func = createFunction(stack);
+    createExtension(stack, func, true);
+
+    Template.fromStack(stack).resourceCountIs('AWS::Lambda::Permission', 0);
+  });
+
+  test('lets AWS AppConfig invoke the function only for the extension association, when the action has no execution role', () => {
+    const stack = new cdk.Stack();
+    const func = createFunction(stack);
+    const app = new Application(stack, 'MyApplication');
+    app.addExtension(createExtension(stack, func, true));
+
+    const template = Template.fromStack(stack);
+    const associationId = logicalIdOf(template, 'AWS::AppConfig::ExtensionAssociation', 'MyApplication');
+    template.resourceCountIs('AWS::Lambda::Permission', 1);
+    template.hasResourceProperties('AWS::Lambda::Permission', expectedPermission('MyFunction3BAA72D1', associationId));
+  });
+
+  test('adds one permission per extension association that uses the function', () => {
+    const stack = new cdk.Stack();
+    const func = createFunction(stack);
+    const app = new Application(stack, 'MyApplication');
+    const env = app.addEnvironment('MyEnvironment');
+    const config = new HostedConfiguration(stack, 'MyConfiguration', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content.'),
+    });
+    const extension = createExtension(stack, func, true);
+    app.addExtension(extension);
+    env.addExtension(extension);
+    config.addExtension(extension);
+
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('AWS::Lambda::Permission', 3);
+    for (const associationScope of ['MyApplicationAssociationResource', 'MyApplicationMyEnvironmentAssociationResource', 'MyConfigurationAssociationResource']) {
+      const associationId = logicalIdOf(template, 'AWS::AppConfig::ExtensionAssociation', associationScope);
+      template.hasResourceProperties('AWS::Lambda::Permission', expectedPermission('MyFunction3BAA72D1', associationId));
+    }
+  });
+
+  test('adds one permission per extension that uses the function on the same resource', () => {
+    const stack = new cdk.Stack();
+    const func = createFunction(stack);
+    const app = new Application(stack, 'MyApplication');
+    app.addExtension(createExtension(new Construct(stack, 'First'), func, true));
+    app.addExtension(createExtension(new Construct(stack, 'Second'), func, true));
+
+    const template = Template.fromStack(stack);
+    const associationIds = Object.keys(template.findResources('AWS::AppConfig::ExtensionAssociation'));
+    expect(associationIds).toHaveLength(2);
+    template.resourceCountIs('AWS::Lambda::Permission', 2);
+    for (const associationId of associationIds) {
+      template.hasResourceProperties('AWS::Lambda::Permission', expectedPermission('MyFunction3BAA72D1', associationId));
+    }
+  });
+
+  test('adds one permission for two actions of an extension that use the same function', () => {
+    const stack = new cdk.Stack();
+    const func = createFunction(stack);
+    const app = new Application(stack, 'MyApplication');
+    app.addExtension(new Extension(stack, 'MyExtension', {
+      actions: [
+        new Action({
+          actionPoints: [ActionPoint.PRE_CREATE_HOSTED_CONFIGURATION_VERSION],
+          eventDestination: new LambdaDestination(func),
+          invokeWithoutExecutionRole: true,
+        }),
+        new Action({
+          actionPoints: [ActionPoint.PRE_START_DEPLOYMENT],
+          eventDestination: new LambdaDestination(func),
+          invokeWithoutExecutionRole: true,
+        }),
+      ],
+    }));
+
+    const template = Template.fromStack(stack);
+    const associationId = logicalIdOf(template, 'AWS::AppConfig::ExtensionAssociation', 'MyApplication');
+    template.resourceCountIs('AWS::Lambda::Permission', 1);
+    template.hasResourceProperties('AWS::Lambda::Permission', expectedPermission('MyFunction3BAA72D1', associationId));
+  });
+
+  test('adds the permission for an imported extension whose actions are given', () => {
+    const stack = new cdk.Stack();
+    const func = createFunction(stack);
+    const app = new Application(stack, 'MyApplication');
+    app.addExtension(Extension.fromExtensionAttributes(stack, 'ImportedExtension', {
+      extensionId: 'abc123',
+      extensionVersionNumber: 1,
+      actions: [
+        new Action({
+          actionPoints: [ActionPoint.ON_DEPLOYMENT_START],
+          eventDestination: new LambdaDestination(func),
+          invokeWithoutExecutionRole: true,
+        }),
+      ],
+    }));
+
+    const template = Template.fromStack(stack);
+    const associationId = logicalIdOf(template, 'AWS::AppConfig::ExtensionAssociation', 'MyApplication');
+    template.resourceCountIs('AWS::Lambda::Permission', 1);
+    template.hasResourceProperties('AWS::Lambda::Permission', expectedPermission('MyFunction3BAA72D1', associationId));
+  });
+
+  test('creates hosted configuration versions and deployments after the permissions of their application, environment and configuration', () => {
+    const stack = new cdk.Stack();
+    const app = new Application(stack, 'MyApplication');
+    const env = app.addEnvironment('MyEnvironment');
+    const config = new HostedConfiguration(stack, 'MyConfiguration', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content.'),
+      deployTo: [env],
+    });
+    app.addExtension(createExtension(new Construct(stack, 'ForApplication'), createFunction(stack, 'AppFunction'), true));
+    env.addExtension(createExtension(new Construct(stack, 'ForEnvironment'), createFunction(stack, 'EnvFunction'), true));
+    config.addExtension(createExtension(new Construct(stack, 'ForConfiguration'), createFunction(stack, 'ConfigFunction'), true));
+
+    const template = Template.fromStack(stack);
+    const permissionOf = (funcPrefix: string) => {
+      const ids = Object.entries(template.findResources('AWS::Lambda::Permission'))
+        .filter(([, resource]) => resource.Properties.FunctionName['Fn::GetAtt'][0].startsWith(funcPrefix))
+        .map(([id]) => id);
+      expect(ids).toHaveLength(1);
+      return ids[0];
+    };
+    const appPermission = permissionOf('AppFunction');
+    const envPermission = permissionOf('EnvFunction');
+    const configPermission = permissionOf('ConfigFunction');
+
+    const dependsOnOf = (type: string) => {
+      const resources = Object.values(template.findResources(type));
+      expect(resources).toHaveLength(1);
+      return resources[0].DependsOn;
+    };
+    expect(dependsOnOf('AWS::AppConfig::HostedConfigurationVersion')).toEqual(expect.arrayContaining([appPermission, configPermission]));
+    expect(dependsOnOf('AWS::AppConfig::Deployment')).toEqual(expect.arrayContaining([appPermission, envPermission, configPermission]));
+  });
+
+  test('places the permission in the stack of the extension association', () => {
+    const cdkApp = new cdk.App();
+    const functionStack = new cdk.Stack(cdkApp, 'FunctionStack');
+    const appStack = new cdk.Stack(cdkApp, 'AppStack');
+    const func = createFunction(functionStack);
+    const app = new Application(appStack, 'MyApplication');
+    app.addExtension(createExtension(appStack, func, true));
+
+    const appTemplate = Template.fromStack(appStack);
+    const associationId = logicalIdOf(appTemplate, 'AWS::AppConfig::ExtensionAssociation', 'MyApplication');
+    appTemplate.resourceCountIs('AWS::Lambda::Permission', 1);
+    appTemplate.hasResourceProperties('AWS::Lambda::Permission', {
+      SourceArn: { 'Fn::GetAtt': [associationId, 'Arn'] },
+    });
+    Template.fromStack(functionStack).resourceCountIs('AWS::Lambda::Permission', 0);
+  });
+
+  test('places the permission of an imported extension in the stack of the extension association, and the configuration there waits for it', () => {
+    const cdkApp = new cdk.App();
+    const functionStack = new cdk.Stack(cdkApp, 'FunctionStack');
+    const appStack = new cdk.Stack(cdkApp, 'AppStack');
+    const func = createFunction(functionStack);
+    const app = new Application(appStack, 'MyApplication');
+    // the validator's permission is in the application's stack too, so that stack depends on the function's stack
+    new HostedConfiguration(appStack, 'MyConfiguration', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content.'),
+      validators: [LambdaValidator.fromFunction(func)],
+    });
+    app.addExtension(Extension.fromExtensionAttributes(appStack, 'ImportedExtension', {
+      extensionId: 'abc123',
+      extensionVersionNumber: 1,
+      actions: [lambdaActionWithoutExecutionRole(func)],
+    }));
+
+    const appTemplate = Template.fromStack(appStack);
+    const associationId = logicalIdOf(appTemplate, 'AWS::AppConfig::ExtensionAssociation', 'MyApplication');
+    const associationPermissionIds = Object.entries(appTemplate.findResources('AWS::Lambda::Permission'))
+      .filter(([, resource]) => resource.Properties.SourceArn['Fn::GetAtt']?.[0] === associationId)
+      .map(([id]) => id);
+    expect(associationPermissionIds).toHaveLength(1);
+    const versions = Object.values(appTemplate.findResources('AWS::AppConfig::HostedConfigurationVersion'));
+    expect(versions).toHaveLength(1);
+    expect(versions[0].DependsOn).toEqual(expect.arrayContaining(associationPermissionIds));
+    Template.fromStack(functionStack).resourceCountIs('AWS::Lambda::Permission', 0);
+  });
+
+  test('has no dependency cycle when the extension, its function and the configuration are in a nested stack of the application', () => {
+    const cdkApp = new cdk.App();
+    const parentStack = new cdk.Stack(cdkApp, 'ParentStack');
+    const nestedStack = new cdk.NestedStack(parentStack, 'NestedStack');
+    acknowledgeNestedVersionNumberOutput(nestedStack);
+    const app = new Application(parentStack, 'MyApplication');
+    app.addExtension(createExtension(nestedStack, createFunction(nestedStack), true));
+    new HostedConfiguration(nestedStack, 'MyConfiguration', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content.'),
+    });
+
+    // synthesis fails on a dependency cycle
+    Template.fromStack(parentStack).resourceCountIs('AWS::Lambda::Permission', 1);
+  });
+
+  test('has no dependency cycle when the function and the configuration are in a nested stack of the application and the extension', () => {
+    const cdkApp = new cdk.App();
+    const parentStack = new cdk.Stack(cdkApp, 'ParentStack');
+    const nestedStack = new cdk.NestedStack(parentStack, 'NestedStack');
+    const app = new Application(parentStack, 'MyApplication');
+    app.addExtension(createExtension(parentStack, createFunction(nestedStack), true));
+    new HostedConfiguration(nestedStack, 'MyConfiguration', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content.'),
+    });
+
+    // synthesis fails on a dependency cycle
+    Template.fromStack(parentStack).resourceCountIs('AWS::Lambda::Permission', 1);
+  });
+
+  test('has no dependency cycle when the deployment, the extension and its function are in a nested stack of the environment', () => {
+    const cdkApp = new cdk.App();
+    const parentStack = new cdk.Stack(cdkApp, 'ParentStack');
+    const nestedStack = new cdk.NestedStack(parentStack, 'NestedStack');
+    acknowledgeNestedVersionNumberOutput(nestedStack);
+    const app = new Application(parentStack, 'MyApplication');
+    const env = app.addEnvironment('MyEnvironment');
+    env.addExtension(createExtension(nestedStack, createFunction(nestedStack), true));
+    new HostedConfiguration(nestedStack, 'MyConfiguration', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content.'),
+      deployTo: [env],
+    });
+
+    // synthesis fails on a dependency cycle
+    Template.fromStack(parentStack).resourceCountIs('AWS::Lambda::Permission', 1);
+  });
+
+  test('creates hosted configuration versions and deployments after the permissions in the same nested stack', () => {
+    const cdkApp = new cdk.App();
+    const parentStack = new cdk.Stack(cdkApp, 'ParentStack');
+    const nestedStack = new cdk.NestedStack(parentStack, 'NestedStack');
+    const app = new Application(nestedStack, 'MyApplication');
+    const env = app.addEnvironment('MyEnvironment');
+    new HostedConfiguration(nestedStack, 'MyConfiguration', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content.'),
+      deployTo: [env],
+    });
+    app.addExtension(createExtension(nestedStack, createFunction(parentStack), true));
+
+    const template = Template.fromStack(nestedStack);
+    const permissionIds = Object.keys(template.findResources('AWS::Lambda::Permission'));
+    expect(permissionIds).toHaveLength(1);
+    for (const type of ['AWS::AppConfig::HostedConfigurationVersion', 'AWS::AppConfig::Deployment']) {
+      const resources = Object.values(template.findResources(type));
+      expect(resources).toHaveLength(1);
+      expect(resources[0].DependsOn).toEqual(expect.arrayContaining(permissionIds));
+    }
+  });
+
+  test.each([
+    ['the parent stack', 1],
+    ['the parent stack', 2],
+    ['another stack', 1],
+  ])('does not make the nested stack of a configuration wait for the permissions of the application and environment in its parent stack, with the function in %s and the configuration %d nested stacks below', (functionLocation, depth) => {
+    const cdkApp = new cdk.App();
+    const parentStack = new cdk.Stack(cdkApp, 'ParentStack');
+    const topNestedStack = new cdk.NestedStack(parentStack, 'NestedStack');
+    let configStack: cdk.Stack = topNestedStack;
+    for (let level = 2; level <= depth; level++) {
+      configStack = new cdk.NestedStack(configStack, `NestedStack${level}`);
+    }
+    const func = createFunction(functionLocation === 'another stack' ? new cdk.Stack(cdkApp, 'FunctionStack') : parentStack);
+    const app = new Application(parentStack, 'MyApplication');
+    const env = app.addEnvironment('MyEnvironment');
+    new HostedConfiguration(configStack, 'MyConfiguration', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content.'),
+      deployTo: [env],
+    });
+    app.addExtension(createExtension(new Construct(parentStack, 'ForApplication'), func, true));
+    env.addExtension(createExtension(new Construct(parentStack, 'ForEnvironment'), func, true));
+
+    const template = Template.fromStack(parentStack);
+    const permissionIds = Object.keys(template.findResources('AWS::Lambda::Permission'));
+    expect(permissionIds).toHaveLength(2);
+    for (const permissionId of permissionIds) {
+      expect(nestedStackDependsOn(template, topNestedStack)).not.toContain(permissionId);
+    }
+  });
+
+  test.each([
+    ['the role of the function reads a bucket in the nested stack', (parentStack: cdk.Stack, nestedStack: cdk.NestedStack) => {
+      const func = createFunction(parentStack);
+      new Bucket(nestedStack, 'MyBucket').grantRead(func);
+      const app = new Application(parentStack, 'MyApplication');
+      new HostedConfiguration(nestedStack, 'MyConfiguration', {
+        application: app,
+        content: ConfigurationContent.fromInlineText('This is my content.'),
+      });
+      app.addExtension(createExtension(parentStack, func, true));
+    }],
+    ['the function has the ID of the configuration profile in an environment variable', (parentStack: cdk.Stack, nestedStack: cdk.NestedStack) => {
+      const func = createFunction(parentStack);
+      const app = new Application(parentStack, 'MyApplication');
+      const config = new HostedConfiguration(nestedStack, 'MyConfiguration', {
+        application: app,
+        content: ConfigurationContent.fromInlineText('This is my content.'),
+      });
+      func.addEnvironment('PROFILE_ID', config.configurationProfileId);
+      app.addExtension(createExtension(parentStack, func, true));
+    }],
+    ['the extension has another action that sends to a queue in the nested stack', (parentStack: cdk.Stack, nestedStack: cdk.NestedStack) => {
+      const func = createFunction(parentStack);
+      const app = new Application(parentStack, 'MyApplication');
+      new HostedConfiguration(nestedStack, 'MyConfiguration', {
+        application: app,
+        content: ConfigurationContent.fromInlineText('This is my content.'),
+      });
+      app.addExtension(new Extension(parentStack, 'MyExtension', {
+        actions: [
+          lambdaActionWithoutExecutionRole(func),
+          new Action({
+            actionPoints: [ActionPoint.ON_DEPLOYMENT_COMPLETE],
+            eventDestination: new SqsDestination(new Queue(nestedStack, 'MyQueue')),
+          }),
+        ],
+      }));
+    }],
+    ['an extension parameter of the application has the URL of a queue in the nested stack', (parentStack: cdk.Stack, nestedStack: cdk.NestedStack) => {
+      const func = createFunction(parentStack);
+      const app = new Application(parentStack, 'MyApplication');
+      new HostedConfiguration(nestedStack, 'MyConfiguration', {
+        application: app,
+        content: ConfigurationContent.fromInlineText('This is my content.'),
+      });
+      app.addExtension(new Extension(parentStack, 'MyExtension', {
+        actions: [lambdaActionWithoutExecutionRole(func)],
+        parameters: [Parameter.required('QueueUrl', new Queue(nestedStack, 'MyQueue').queueUrl)],
+      }));
+    }],
+    ['an extension parameter of the environment has the URL of a queue in the nested stack', (parentStack: cdk.Stack, nestedStack: cdk.NestedStack) => {
+      const func = createFunction(parentStack);
+      const app = new Application(parentStack, 'MyApplication');
+      const env = app.addEnvironment('MyEnvironment');
+      new HostedConfiguration(nestedStack, 'MyConfiguration', {
+        application: app,
+        content: ConfigurationContent.fromInlineText('This is my content.'),
+        deployTo: [env],
+      });
+      env.addExtension(new Extension(parentStack, 'MyExtension', {
+        actions: [lambdaActionWithoutExecutionRole(func)],
+        parameters: [Parameter.required('QueueUrl', new Queue(nestedStack, 'MyQueue').queueUrl)],
+      }));
+    }],
+    ['the application is imported with an ID from the nested stack', (parentStack: cdk.Stack, nestedStack: cdk.NestedStack) => {
+      const func = createFunction(parentStack);
+      const app = Application.fromApplicationId(parentStack, 'MyApplication', new Application(nestedStack, 'NestedApplication').applicationId);
+      new HostedConfiguration(nestedStack, 'MyConfiguration', {
+        application: app,
+        content: ConfigurationContent.fromInlineText('This is my content.'),
+      });
+      app.addExtension(createExtension(parentStack, func, true));
+    }],
+  ])('has no dependency cycle when the configuration is in a nested stack below the application and %s', (_, createLayout) => {
+    const cdkApp = new cdk.App();
+    const parentStack = new cdk.Stack(cdkApp, 'ParentStack');
+    const nestedStack = new cdk.NestedStack(parentStack, 'NestedStack');
+    createLayout(parentStack, nestedStack);
+
+    // the unit tests validate templates strictly, so synthesis fails on a dependency cycle
+    const template = Template.fromStack(parentStack);
+    const permissionIds = Object.keys(template.findResources('AWS::Lambda::Permission'));
+    expect(permissionIds).toHaveLength(1);
+    expect(nestedStackDependsOn(template, nestedStack)).not.toContain(permissionIds[0]);
+  });
+
+  test.each(['application', 'environment'])('makes the nested stack of a configuration wait for the permission when the configuration depends on the %s', (owner) => {
+    const cdkApp = new cdk.App();
+    const parentStack = new cdk.Stack(cdkApp, 'ParentStack');
+    const nestedStack = new cdk.NestedStack(parentStack, 'NestedStack');
+    const app = new Application(parentStack, 'MyApplication');
+    const env = new Environment(parentStack, 'MyEnvironment', { application: app });
+    const config = new HostedConfiguration(nestedStack, 'MyConfiguration', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content.'),
+      deployTo: [env],
+    });
+    const extensible = owner === 'application' ? app : env;
+    extensible.addExtension(createExtension(parentStack, createFunction(parentStack), true));
+    config.node.addDependency(extensible);
+
+    const template = Template.fromStack(parentStack);
+    const permissionIds = Object.keys(template.findResources('AWS::Lambda::Permission'));
+    expect(permissionIds).toHaveLength(1);
+    expect(nestedStackDependsOn(template, nestedStack)).toContain(permissionIds[0]);
+  });
+
+  test('has no dependency cycle when the extension and the configuration are in a nested stack of the application and the function', () => {
+    const cdkApp = new cdk.App();
+    const parentStack = new cdk.Stack(cdkApp, 'ParentStack');
+    const nestedStack = new cdk.NestedStack(parentStack, 'NestedStack');
+    acknowledgeNestedVersionNumberOutput(nestedStack);
+    const app = new Application(parentStack, 'MyApplication');
+    app.addExtension(createExtension(nestedStack, createFunction(parentStack), true));
+    new HostedConfiguration(nestedStack, 'MyConfiguration', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content.'),
+    });
+
+    // synthesis fails on a dependency cycle
+    Template.fromStack(parentStack).resourceCountIs('AWS::Lambda::Permission', 1);
+  });
+
+  test('has no dependency cycle when the function and the configuration are two nested stacks below the application', () => {
+    const cdkApp = new cdk.App();
+    const parentStack = new cdk.Stack(cdkApp, 'ParentStack');
+    const nestedStack = new cdk.NestedStack(new cdk.NestedStack(parentStack, 'NestedStack'), 'NestedStack2');
+    const app = new Application(parentStack, 'MyApplication');
+    app.addExtension(createExtension(parentStack, createFunction(nestedStack), true));
+    new HostedConfiguration(nestedStack, 'MyConfiguration', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content.'),
+    });
+
+    // synthesis fails on a dependency cycle
+    Template.fromStack(parentStack).resourceCountIs('AWS::Lambda::Permission', 1);
+  });
+
+  test.each([
+    ['fromApplicationArn', (scope: Construct) => Application.fromApplicationArn(scope, 'MyApplication', 'arn:aws:appconfig:us-east-1:123456789012:application/abc123')],
+    ['fromApplicationId', (scope: Construct) => Application.fromApplicationId(scope, 'MyApplication', 'abc123')],
+  ])('creates hosted configuration versions and deployments after the permissions of an application imported with %s', (_, importApplication) => {
+    const stack = new cdk.Stack();
+    const app = importApplication(stack);
+    const env = new Environment(stack, 'MyEnvironment', { application: app });
+    new HostedConfiguration(stack, 'MyConfiguration', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content.'),
+      deployTo: [env],
+    });
+    app.addExtension(createExtension(stack, createFunction(stack), true));
+
+    const template = Template.fromStack(stack);
+    const permissionIds = Object.keys(template.findResources('AWS::Lambda::Permission'));
+    expect(permissionIds).toHaveLength(1);
+    for (const type of ['AWS::AppConfig::HostedConfigurationVersion', 'AWS::AppConfig::Deployment']) {
+      const resources = Object.values(template.findResources(type));
+      expect(resources).toHaveLength(1);
+      expect(resources[0].DependsOn).toEqual(expect.arrayContaining(permissionIds));
+    }
+  });
+
+  const importTwoApplications = [
+    ['fromApplicationArn', (scope: Construct, id: string, applicationId: string) => Application.fromApplicationArn(scope, id, `arn:aws:appconfig:us-east-1:123456789012:application/${applicationId}`)],
+    ['fromApplicationId', (scope: Construct, id: string, applicationId: string) => Application.fromApplicationId(scope, id, applicationId)],
+  ] as const;
+
+  test.each(importTwoApplications)('creates the configurations of an application imported with %s after the permissions of that application only', (_, importApplication) => {
+    const stack = new cdk.Stack();
+    const appWithExtension = importApplication(stack, 'AppWithExtension', 'abc123');
+    const otherApp = importApplication(stack, 'OtherApp', 'def456');
+    for (const [id, app] of [['WithExtension', appWithExtension], ['Other', otherApp]] as const) {
+      new HostedConfiguration(stack, `${id}Configuration`, {
+        application: app,
+        content: ConfigurationContent.fromInlineText('This is my content.'),
+        deployTo: [new Environment(stack, `${id}Environment`, { application: app })],
+      });
+    }
+    appWithExtension.addExtension(createExtension(stack, createFunction(stack), true));
+
+    const template = Template.fromStack(stack);
+    const permissionIds = Object.keys(template.findResources('AWS::Lambda::Permission'));
+    expect(permissionIds).toHaveLength(1);
+    for (const type of ['AWS::AppConfig::HostedConfigurationVersion', 'AWS::AppConfig::Deployment']) {
+      const resources = template.findResources(type);
+      expect(Object.keys(resources)).toHaveLength(2);
+      for (const [logicalId, resource] of Object.entries(resources)) {
+        if (logicalId.startsWith('WithExtension')) {
+          expect(resource.DependsOn).toEqual(expect.arrayContaining(permissionIds));
+        } else {
+          expect(resource.DependsOn ?? []).not.toEqual(expect.arrayContaining(permissionIds));
+        }
+      }
+    }
+  });
+
+  test.each(importTwoApplications)('has no dependency cycle when the function of an extension on an application imported with %s refers to a configuration of another application imported into the same scope', (_, importApplication) => {
+    const stack = new cdk.Stack();
+    const appWithExtension = importApplication(stack, 'AppWithExtension', 'abc123');
+    const otherApp = importApplication(stack, 'OtherApp', 'def456');
+    const config = new HostedConfiguration(stack, 'MyConfiguration', {
+      application: otherApp,
+      content: ConfigurationContent.fromInlineText('This is my content.'),
+    });
+    const func = new lambda.Function(stack, 'MyFunction', {
+      runtime: lambda.Runtime.PYTHON_3_8,
+      code: lambda.Code.fromInline('# dummy func'),
+      handler: 'index.handler',
+      environment: { CONFIGURATION_VERSION: config.versionNumber! },
+    });
+    appWithExtension.addExtension(createExtension(stack, func, true));
+
+    // synthesis fails on a dependency cycle
+    Template.fromStack(stack).resourceCountIs('AWS::Lambda::Permission', 1);
+  });
+
+  test('adds no permission and no dependency for a function in another account', () => {
+    const stack = new cdk.Stack(undefined, 'Stack', { env: { account: '111111111111', region: 'us-east-1' } });
+    const func = lambda.Function.fromFunctionArn(stack, 'ImportedFunction', 'arn:aws:lambda:us-east-1:222222222222:function:other');
+    const app = new Application(stack, 'MyApplication');
+    new HostedConfiguration(stack, 'MyConfiguration', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content.'),
+      deployTo: [app.addEnvironment('MyEnvironment')],
+    });
+    app.addExtension(createExtension(stack, func, true));
+
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('AWS::Lambda::Permission', 0);
+    for (const type of ['AWS::AppConfig::HostedConfigurationVersion', 'AWS::AppConfig::Deployment']) {
+      const resources = Object.values(template.findResources(type));
+      expect(resources).toHaveLength(1);
+      expect(resources[0].DependsOn).toBeUndefined();
+    }
+    Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp('addPermission\\(\\) has no effect'));
   });
 });
