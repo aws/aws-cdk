@@ -809,12 +809,15 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "d1f0dc4bbd7f19a0c9d47ff23ed15d3972cdb7bd292c1c20c0f442d0021d9eb8.zip"
+     "S3Key": "a818a359ed7e28446cd7d05f3575fa3bd279093dfe4c78a72924f19f63ab2e13.zip"
     },
     "Description": "onEvent handler for EKS kubectl resource provider",
     "Environment": {
      "Variables": {
-      "AWS_STS_REGIONAL_ENDPOINTS": "regional"
+      "AWS_STS_REGIONAL_ENDPOINTS": "regional",
+      "AWS_URL_SUFFIX": {
+       "Ref": "AWS::URLSuffix"
+      }
      }
     },
     "Handler": "index.handler",

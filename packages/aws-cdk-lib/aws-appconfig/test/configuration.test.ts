@@ -3,6 +3,7 @@ import { Artifact, Pipeline } from '../../aws-codepipeline';
 import { S3DeployAction, S3SourceAction } from '../../aws-codepipeline-actions';
 import * as iam from '../../aws-iam';
 import { Key } from '../../aws-kms';
+import * as lambda from '../../aws-lambda';
 import { Bucket } from '../../aws-s3';
 import { Secret } from '../../aws-secretsmanager';
 import { CfnDocument, StringParameter } from '../../aws-ssm';
@@ -16,6 +17,7 @@ import {
   ConfigurationType,
   ValidatorType,
   JsonSchemaValidator,
+  LambdaValidator,
   ConfigurationContent,
   RolloutStrategy,
   DeletionProtectionCheck,
@@ -1468,5 +1470,195 @@ describe('configuration', () => {
       },
       KmsKeyIdentifier: stack.resolve(kmsKey.keyArn),
     });
+  });
+});
+
+describe('AWS AppConfig invoke permission for a Lambda validator', () => {
+  function createFunction(scope: cdk.Stack) {
+    return new lambda.Function(scope, 'MyValidatorFunction', {
+      runtime: lambda.Runtime.PYTHON_3_8,
+      code: lambda.Code.fromInline('# dummy func'),
+      handler: 'index.handler',
+    });
+  }
+
+  function logicalIdOf(template: Template, type: string, idPrefix: string) {
+    const ids = Object.keys(template.findResources(type)).filter((id) => id.startsWith(idPrefix));
+    expect(ids).toHaveLength(1);
+    return ids[0];
+  }
+
+  function profileArnOf(template: Template, profileIdPrefix: string) {
+    return {
+      'Fn::Join': [
+        '',
+        [
+          'arn:',
+          { Ref: 'AWS::Partition' },
+          ':appconfig:',
+          { Ref: 'AWS::Region' },
+          ':',
+          { Ref: 'AWS::AccountId' },
+          ':application/',
+          { Ref: logicalIdOf(template, 'AWS::AppConfig::Application', 'MyAppConfig') },
+          '/configurationprofile/',
+          { Ref: logicalIdOf(template, 'AWS::AppConfig::ConfigurationProfile', profileIdPrefix) },
+        ],
+      ],
+    };
+  }
+
+  function expectedPermission(template: Template, profileIdPrefix: string) {
+    return Match.objectEquals({
+      Action: 'lambda:InvokeFunction',
+      FunctionName: { 'Fn::GetAtt': [logicalIdOf(template, 'AWS::Lambda::Function', 'MyValidatorFunction'), 'Arn'] },
+      Principal: 'appconfig.amazonaws.com',
+      SourceAccount: { Ref: 'AWS::AccountId' },
+      SourceArn: profileArnOf(template, profileIdPrefix),
+    });
+  }
+
+  test('lets AWS AppConfig invoke the function only for the hosted configuration profile that uses it', () => {
+    const stack = new cdk.Stack();
+    const app = new Application(stack, 'MyAppConfig');
+    new HostedConfiguration(stack, 'MyHostedConfig', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content'),
+      validators: [LambdaValidator.fromFunction(createFunction(stack))],
+    });
+
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('AWS::Lambda::Permission', 1);
+    template.hasResourceProperties('AWS::Lambda::Permission', expectedPermission(template, 'MyHostedConfigConfigurationProfile'));
+  });
+
+  test('lets AWS AppConfig invoke the function only for the sourced configuration profile that uses it', () => {
+    const stack = new cdk.Stack();
+    const app = new Application(stack, 'MyAppConfig');
+    new SourcedConfiguration(stack, 'MySourcedConfig', {
+      application: app,
+      location: ConfigurationSource.fromBucket(new Bucket(stack, 'MyBucket'), 'path/to/object'),
+      validators: [LambdaValidator.fromFunction(createFunction(stack))],
+    });
+
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('AWS::Lambda::Permission', 1);
+    template.hasResourceProperties('AWS::Lambda::Permission', expectedPermission(template, 'MySourcedConfig'));
+  });
+
+  test('adds one permission per configuration profile that uses the function', () => {
+    const stack = new cdk.Stack();
+    const app = new Application(stack, 'MyAppConfig');
+    const validator = LambdaValidator.fromFunction(createFunction(stack));
+    new HostedConfiguration(stack, 'MyHostedConfig', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content'),
+      validators: [validator],
+    });
+    new HostedConfiguration(stack, 'MyOtherHostedConfig', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my other content'),
+      validators: [validator],
+    });
+
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('AWS::Lambda::Permission', 2);
+    template.hasResourceProperties('AWS::Lambda::Permission', expectedPermission(template, 'MyHostedConfigConfigurationProfile'));
+    template.hasResourceProperties('AWS::Lambda::Permission', expectedPermission(template, 'MyOtherHostedConfigConfigurationProfile'));
+  });
+
+  test('adds one permission for a Lambda validator listed twice', () => {
+    const stack = new cdk.Stack();
+    const app = new Application(stack, 'MyAppConfig');
+    const validator = LambdaValidator.fromFunction(createFunction(stack));
+    new HostedConfiguration(stack, 'MyHostedConfig', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content'),
+      validators: [validator, validator],
+    });
+
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('AWS::Lambda::Permission', 1);
+    template.hasResourceProperties('AWS::Lambda::Permission', expectedPermission(template, 'MyHostedConfigConfigurationProfile'));
+  });
+
+  test('adds no resource policy to the function when no configuration profile uses the validator', () => {
+    const stack = new cdk.Stack();
+    LambdaValidator.fromFunction(createFunction(stack));
+
+    Template.fromStack(stack).resourceCountIs('AWS::Lambda::Permission', 0);
+  });
+
+  test('adds no resource policy to the function for a Lambda validator that is not created from the function', () => {
+    const stack = new cdk.Stack();
+    const app = new Application(stack, 'MyAppConfig');
+    new HostedConfiguration(stack, 'MyHostedConfig', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content'),
+      validators: [{ type: ValidatorType.LAMBDA, content: createFunction(stack).functionArn }],
+    });
+
+    Template.fromStack(stack).resourceCountIs('AWS::Lambda::Permission', 0);
+  });
+
+  test('starts deployments after the permission', () => {
+    const stack = new cdk.Stack();
+    const app = new Application(stack, 'MyAppConfig');
+    const env = app.addEnvironment('MyEnvironment');
+    new HostedConfiguration(stack, 'MyHostedConfig', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content'),
+      validators: [LambdaValidator.fromFunction(createFunction(stack))],
+      deployTo: [env],
+    });
+
+    const template = Template.fromStack(stack);
+    const permissionIds = Object.keys(template.findResources('AWS::Lambda::Permission'));
+    expect(permissionIds).toHaveLength(1);
+    const deployments = Object.values(template.findResources('AWS::AppConfig::Deployment'));
+    expect(deployments).toHaveLength(1);
+    expect(deployments[0].DependsOn).toEqual(expect.arrayContaining(permissionIds));
+  });
+
+  test('creates the hosted configuration version without waiting for the permission', () => {
+    const stack = new cdk.Stack();
+    const app = new Application(stack, 'MyAppConfig');
+    const env = app.addEnvironment('MyEnvironment');
+    new HostedConfiguration(stack, 'MyHostedConfig', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content'),
+      validators: [LambdaValidator.fromFunction(createFunction(stack))],
+      deployTo: [env],
+    });
+
+    const template = Template.fromStack(stack);
+    const permissionIds = Object.keys(template.findResources('AWS::Lambda::Permission'));
+    expect(permissionIds).toHaveLength(1);
+    const versions = Object.values(template.findResources('AWS::AppConfig::HostedConfigurationVersion'));
+    expect(versions).toHaveLength(1);
+    expect(versions[0].DependsOn ?? []).not.toEqual(expect.arrayContaining(permissionIds));
+    const deployments = Object.values(template.findResources('AWS::AppConfig::Deployment'));
+    expect(deployments).toHaveLength(1);
+    expect(deployments[0].DependsOn).toEqual(expect.arrayContaining(permissionIds));
+  });
+
+  test('places the permission in the stack of the configuration profile', () => {
+    const cdkApp = new cdk.App();
+    const functionStack = new cdk.Stack(cdkApp, 'FunctionStack');
+    const configStack = new cdk.Stack(cdkApp, 'ConfigStack');
+    const app = new Application(configStack, 'MyAppConfig');
+    new HostedConfiguration(configStack, 'MyHostedConfig', {
+      application: app,
+      content: ConfigurationContent.fromInlineText('This is my content'),
+      validators: [LambdaValidator.fromFunction(createFunction(functionStack))],
+    });
+
+    const configTemplate = Template.fromStack(configStack);
+    configTemplate.resourceCountIs('AWS::Lambda::Permission', 1);
+    configTemplate.hasResourceProperties('AWS::Lambda::Permission', {
+      SourceAccount: { Ref: 'AWS::AccountId' },
+      SourceArn: profileArnOf(configTemplate, 'MyHostedConfigConfigurationProfile'),
+    });
+    Template.fromStack(functionStack).resourceCountIs('AWS::Lambda::Permission', 0);
   });
 });
