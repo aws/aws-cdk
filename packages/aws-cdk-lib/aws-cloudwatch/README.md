@@ -1400,8 +1400,9 @@ For a key defined in the app, the construct:
   statement for an L2 key, so grant it these permissions yourself;
 - tags the key with `cw-omni=true`, so that the key permissions in `CloudWatchOmniSpaceAccessPolicy` apply to it.
 
-`encryptionKey` must be a key, not an alias. For a referenced key, such as one from `kms.Key.fromKeyArn()`, the construct
-changes nothing: add these statements and the tag to the key yourself. The identity that deploys the stack also needs `kms:DescribeKey`, `kms:Decrypt` and
+`encryptionKey` must be a key, not an alias. An L1 `CfnKey` must have an explicit `keyPolicy` that keeps account access,
+because adding the statements replaces the default key policy. For a referenced key, such as one from
+`kms.Key.fromKeyArn()`, the construct changes nothing: add these statements and the tag to the key yourself. The identity that deploys the stack also needs `kms:DescribeKey`, `kms:Decrypt` and
 `kms:GenerateDataKey` on the key, which the default key policy allows to the account.
 
 Removing `encryptionKey` from an existing space moves the space to an AWS owned key in the same deployment, and removes the

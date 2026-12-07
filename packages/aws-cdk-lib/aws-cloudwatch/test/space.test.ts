@@ -376,6 +376,12 @@ describe('Space', () => {
       });
     });
 
+    test('fails for a CfnKey without a key policy', () => {
+      const cfnKey = new kms.CfnKey(stack, 'CfnKey', {});
+
+      expect(() => newSpace({ encryptionKey: cfnKey })).toThrow(/encryptionKey is a CfnKey without a keyPolicy/);
+    });
+
     test('fails for a KMS alias', () => {
       const alias = new kms.Alias(stack, 'Alias', { aliasName: 'alias/space', targetKey: new kms.Key(stack, 'Key') });
 

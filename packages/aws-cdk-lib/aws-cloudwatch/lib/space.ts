@@ -138,7 +138,8 @@ export interface SpaceProps {
    * For a key defined in the app, the construct lets CloudWatch use the key through the key policy,
    * grants the data access role the use of the key, and tags the key with `cw-omni=true`. A
    * referenced key gets none of these, and neither does a data access role imported with
-   * `mutable: false` for an L2 key. Must be a key, not an alias.
+   * `mutable: false` for an L2 key. Must be a key, not an alias, and a `CfnKey` must have an explicit
+   * `keyPolicy`.
    *
    * Removing the key from an existing space moves the space to an AWS owned key.
    *
@@ -334,6 +335,10 @@ export class Space extends cdk.Resource implements ISpace {
     if (props.encryptionKey && isAlias(props.encryptionKey)) {
       throw new cdk.ValidationError(lit`SpaceEncryptionKeyIsAlias`,
         'encryptionKey must be a KMS key, not an alias; pass the key itself, for example alias.aliasTargetKey', this);
+    }
+    if (props.encryptionKey && kms.CfnKey.isCfnKey(props.encryptionKey) && props.encryptionKey.keyPolicy === undefined) {
+      throw new cdk.ValidationError(lit`SpaceCfnKeyWithoutKeyPolicy`,
+        'encryptionKey is a CfnKey without a keyPolicy, and adding the space\'s statements would replace the key\'s default policy and remove account access to the key; give the CfnKey an explicit keyPolicy that keeps account access, or use kms.Key', this);
     }
     this.domainId = props.domain.domainId;
     this.encryptionKey = props.encryptionKey;
