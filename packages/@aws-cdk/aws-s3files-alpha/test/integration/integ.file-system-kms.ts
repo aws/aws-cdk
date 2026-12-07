@@ -13,20 +13,26 @@ class FileSystemWithKmsStack extends core.Stack {
     super(scope, id);
 
     const vpc = new ec2.Vpc(this, 'Vpc', { maxAzs: 1 });
-    const key = new kms.Key(this, 'Key', {
+    // Deliberately two different keys: the service role is granted only the
+    // bucket's key, so this also covers the file system key being absent from
+    // the role's policy.
+    const bucketKey = new kms.Key(this, 'BucketKey', {
+      removalPolicy: core.RemovalPolicy.DESTROY,
+    });
+    const fileSystemKey = new kms.Key(this, 'FileSystemKey', {
       removalPolicy: core.RemovalPolicy.DESTROY,
     });
     const bucket = new s3.Bucket(this, 'Bucket', {
       versioned: true,
       encryption: s3.BucketEncryption.KMS,
-      encryptionKey: key,
+      encryptionKey: bucketKey,
       removalPolicy: core.RemovalPolicy.DESTROY,
       autoDeleteObjects: true,
     });
 
     this.fileSystem = new s3files.FileSystem(this, 'FileSystem', {
       bucket,
-      kmsKey: key,
+      kmsKey: fileSystemKey,
       vpcConfiguration: {
         vpc,
         vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },

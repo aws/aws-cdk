@@ -110,13 +110,201 @@ describe('FileSystem', () => {
     });
 
     const template = Template.fromStack(stack);
+
+    // Trust policy, including the confused-deputy conditions.
     template.hasResourceProperties('AWS::IAM::Role', {
       AssumeRolePolicyDocument: {
         Statement: [{
           Action: 'sts:AssumeRole',
           Effect: 'Allow',
           Principal: { Service: 'elasticfilesystem.amazonaws.com' },
+          Condition: {
+            StringEquals: { 'aws:SourceAccount': { Ref: 'AWS::AccountId' } },
+            ArnLike: { 'aws:SourceArn': Match.anyValue() },
+          },
         }],
+      },
+    });
+
+    // Bucket-level and object-level S3 statements.
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({ Action: Match.arrayWith(['s3:ListBucket', 's3:ListBucketVersions']) }),
+          Match.objectLike({ Action: Match.arrayWith(['s3:DeleteObject*', 's3:GetObject*', 's3:PutObject*']) }),
+        ]),
+      },
+    });
+
+    // Both EventBridge statements.
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Sid: 'EventBridgeManage',
+            Action: Match.arrayWith(['events:PutRule', 'events:PutTargets']),
+            Condition: { StringEquals: { 'events:ManagedBy': 'elasticfilesystem.amazonaws.com' } },
+          }),
+          Match.objectLike({
+            Sid: 'EventBridgeRead',
+            Action: Match.arrayWith(['events:DescribeRule', 'events:ListRules']),
+          }),
+        ]),
+      },
+    });
+  });
+
+  test('defaults the removal policy to RETAIN', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+
+    new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+    });
+
+    Template.fromStack(stack).hasResource('AWS::S3Files::FileSystem', {
+      DeletionPolicy: 'Retain',
+      UpdateReplacePolicy: 'Retain',
+    });
+  });
+
+  test('uses a caller-supplied role and creates no service role', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+    const role = new iam.Role(stack, 'CallerRole', {
+      assumedBy: new iam.ServicePrincipal('elasticfilesystem.amazonaws.com'),
+    });
+
+    const fs = new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+      role,
+    });
+
+    expect(fs.role).toBe(role);
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('AWS::IAM::Role', 1);
+    template.hasResourceProperties('AWS::S3Files::FileSystem', {
+      RoleArn: { 'Fn::GetAtt': [Match.stringLikeRegexp('CallerRole.*'), 'Arn'] },
+    });
+  });
+
+  test('the file system depends on the service role so its policy exists first', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+
+    new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+    });
+
+    Template.fromStack(stack).hasResource('AWS::S3Files::FileSystem', {
+      DependsOn: Match.arrayWith(['FileSystemServiceRoleDefaultPolicy458B4F25']),
+    });
+  });
+
+  test('addToRolePolicy adds a statement to the service role', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+
+    const fs = new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+    });
+    fs.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['sqs:SendMessage'],
+      resources: ['*'],
+    }));
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({ Action: 'sqs:SendMessage' }),
+        ]),
+      },
+    });
+  });
+
+  test('passes tags through to the L1', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+
+    new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+      tags: { Team: 'storage' },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::S3Files::FileSystem', {
+      Tags: [{ Key: 'Team', Value: 'storage' }],
+    });
+  });
+
+  test('acceptBucketWarning can be set to false', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+
+    new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+      acceptBucketWarning: false,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::S3Files::FileSystem', {
+      AcceptBucketWarning: false,
+    });
+  });
+
+  test('exposes the ownerId and creationTime attributes', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+
+    const fs = new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+    });
+
+    expect(stack.resolve(fs.ownerId)['Fn::GetAtt'][1]).toBe('OwnerId');
+    expect(stack.resolve(fs.creationTime)['Fn::GetAtt'][1]).toBe('CreationTime');
+  });
+
+  test('addToResourcePolicy does not mutate the caller-supplied policy document', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+    const callerPolicy = new iam.PolicyDocument({
+      statements: [new iam.PolicyStatement({
+        actions: ['s3files:ClientMount'],
+        principals: [new iam.AccountRootPrincipal()],
+      })],
+    });
+
+    const fs = new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+      fileSystemPolicy: callerPolicy,
+    });
+    const before = callerPolicy.statementCount;
+
+    fs.addToResourcePolicy(new iam.PolicyStatement({
+      actions: ['s3files:ClientWrite'],
+      principals: [new iam.AccountRootPrincipal()],
+    }));
+
+    expect(callerPolicy.statementCount).toBe(before);
+    Template.fromStack(stack).hasResourceProperties('AWS::S3Files::FileSystemPolicy', {
+      Policy: {
+        Statement: Match.arrayWith([
+          Match.objectLike({ Action: 's3files:ClientWrite' }),
+        ]),
       },
     });
   });
@@ -176,8 +364,12 @@ describe('FileSystem', () => {
   test('scopes the KMS statement to the bucket via the S3 encryption context', () => {
     const stack = new Stack();
     const vpc = new ec2.Vpc(stack, 'Vpc');
-    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
     const key = new kms.Key(stack, 'Key');
+    const bucket = new s3.Bucket(stack, 'Bucket', {
+      versioned: true,
+      encryption: s3.BucketEncryption.KMS,
+      encryptionKey: key,
+    });
 
     new FileSystem(stack, 'FileSystem', {
       bucket,
@@ -185,7 +377,6 @@ describe('FileSystem', () => {
         vpc,
         vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
       },
-      kmsKey: key,
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
@@ -260,6 +451,103 @@ describe('FileSystem', () => {
     expect(logicalIds[0]).toMatch(/^[A-Za-z0-9]+$/);
   });
 
+  test('the mount target logical id is identical across synths when the subnet node id is a token', () => {
+    // The token's text embeds a per-process counter, so anything derived from it
+    // shifts between synths and would replace the mount target on every deploy.
+    const synth = () => {
+      const stack = new Stack();
+      const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+      const vpc = ec2.Vpc.fromVpcAttributes(stack, 'Vpc', {
+        vpcId: 'vpc-12345',
+        availabilityZones: ['us-east-1a'],
+        privateSubnetIds: ['subnet-0123456789abcdef0'],
+        privateSubnetNames: [Lazy.string({ produce: () => 'TokenNamedSubnet' })],
+      });
+      new FileSystem(stack, 'FileSystem', {
+        bucket,
+        vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+      });
+      return Object.keys(Template.fromStack(stack).findResources('AWS::S3Files::MountTarget'))[0];
+    };
+
+    const first = synth();
+    // Advance the token counter, as a separate process would.
+    for (let i = 0; i < 25; i++) Lazy.string({ produce: () => `x${i}` }).toString();
+
+    expect(synth()).toEqual(first);
+  });
+
+  test('does not throw for a subnet imported without an availability zone', () => {
+    const stack = new Stack();
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+    const vpc = ec2.Vpc.fromVpcAttributes(stack, 'Vpc', {
+      vpcId: 'vpc-12345',
+      availabilityZones: ['us-east-1a'],
+    });
+    const subnet = ec2.Subnet.fromSubnetId(stack, 'Imported', 'subnet-0123456789abcdef0');
+
+    new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnets: [subnet] } },
+    });
+
+    Template.fromStack(stack).resourceCountIs('AWS::S3Files::MountTarget', 1);
+  });
+
+  test('requires exactly one import rule with the root prefix', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+
+    expect(() => {
+      new FileSystem(stack, 'FileSystem', {
+        bucket,
+        vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+        synchronizationConfiguration: {
+          importDataRules: [{ prefix: 'data/', sizeLessThan: Size.gibibytes(1) }],
+          dataExpiration: Duration.days(30),
+        },
+      });
+    }).toThrow(/exactly one rule with the root prefix/);
+  });
+
+  test('rejects a sizeLessThan above the CloudFormation maximum', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+
+    expect(() => {
+      new FileSystem(stack, 'FileSystem', {
+        bucket,
+        vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+        synchronizationConfiguration: {
+          importDataRules: [{ prefix: '', sizeLessThan: Size.tebibytes(48) }],
+          dataExpiration: Duration.days(30),
+        },
+      });
+    }).toThrow(/sizeLessThan must not exceed/);
+  });
+
+  test('does not grant the file system kmsKey in the S3 KMS statement', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+    const key = new kms.Key(stack, 'FsKey');
+
+    new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+      kmsKey: key,
+    });
+
+    // The bucket has no SSE-KMS key, so there is no KMS statement at all.
+    const policies = Object.values(
+      Template.fromStack(stack).findResources('AWS::IAM::Policy'),
+    ) as any[];
+    const actions = JSON.stringify(policies.map(p => p.Properties.PolicyDocument.Statement));
+    expect(actions).not.toContain('kms:GenerateDataKey');
+  });
+
   test('imports from a token fileSystemArn (cross-stack)', () => {
     const stack = new Stack();
     const sg = ec2.SecurityGroup.fromSecurityGroupId(stack, 'SG', 'sg-12345');
@@ -294,7 +582,7 @@ describe('FileSystem', () => {
       PolicyDocument: {
         Statement: Match.arrayWith([
           Match.objectLike({
-            Action: Match.arrayWith(['s3:GetObject']),
+            Action: Match.arrayWith(['s3:GetObject*']),
             Resource: {
               'Fn::Join': ['', [{ 'Fn::GetAtt': ['Bucket83908E77', 'Arn'] }, '/data/*']],
             },
@@ -471,7 +759,7 @@ describe('FileSystem', () => {
     template.hasResourceProperties('AWS::IAM::Policy', {
       PolicyDocument: {
         Statement: Match.arrayWith([
-          Match.objectLike({ Action: Match.arrayWith(['s3:GetObject']) }),
+          Match.objectLike({ Action: Match.arrayWith(['s3:GetObject*']) }),
         ]),
       },
     });

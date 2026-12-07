@@ -80,6 +80,13 @@ export interface AccessPointOptions {
    * @default - user identity not enforced
    */
   readonly posixUser?: PosixUser;
+
+  /**
+   * Tags to apply to the access point.
+   *
+   * @default - no tags
+   */
+  readonly tags?: { [key: string]: string };
 }
 
 /**
@@ -162,6 +169,16 @@ abstract class AccessPointBase extends Resource implements IAccessPoint {
  */
 export class AccessPoint extends AccessPointBase {
   /**
+   * Import an existing access point from its ARN.
+   *
+   * The access point ARN nests under the file system, so it carries both the
+   * file system ID and the access point ID.
+   */
+  public static fromAccessPointArn(scope: Construct, id: string, accessPointArn: string): IAccessPoint {
+    return AccessPoint.fromAccessPointAttributes(scope, id, { accessPointArn });
+  }
+
+  /**
    * Import an existing access point from its attributes.
    *
    * Provide either `accessPointArn`, or `accessPointId` together with the
@@ -223,6 +240,13 @@ export class AccessPoint extends AccessPointBase {
   public readonly accessPointId: string;
   public readonly fileSystem?: IFileSystemRef;
 
+  /**
+   * The AWS account that owns the access point.
+   *
+   * @attribute
+   */
+  public readonly ownerId: string;
+
   constructor(scope: Construct, id: string, props: AccessPointProps) {
     super(scope, id);
 
@@ -230,6 +254,7 @@ export class AccessPoint extends AccessPointBase {
 
     const resource = new CfnAccessPoint(this, 'Resource', {
       fileSystemId: props.fileSystem.fileSystemRef.fileSystemArn,
+      tags: props.tags ? Object.entries(props.tags).map(([key, value]) => ({ key, value })) : undefined,
       posixUser: props.posixUser ? {
         uid: props.posixUser.uid,
         gid: props.posixUser.gid,
@@ -247,5 +272,6 @@ export class AccessPoint extends AccessPointBase {
 
     this.accessPointArn = resource.attrAccessPointArn;
     this.accessPointId = resource.ref;
+    this.ownerId = resource.attrOwnerId;
   }
 }

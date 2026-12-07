@@ -59,6 +59,36 @@ The construct automatically:
 > import that can take a long time and incur request costs. Make sure you
 > understand the implications before pointing S3 Files at a large bucket.
 
+## Mounting from a Lambda function
+
+Mount the file system through an access point. The security group created for
+the mount targets starts with no ingress, so allow NFS from the function first:
+
+```ts
+declare const vpc: ec2.Vpc;
+declare const fileSystem: s3files.FileSystem;
+
+const accessPoint = fileSystem.addAccessPoint('AccessPoint', {
+  path: '/lambda',
+  createAcl: { ownerUid: '1000', ownerGid: '1000', permissions: '755' },
+  posixUser: { uid: '1000', gid: '1000' },
+});
+
+const fn = new lambda.Function(this, 'Function', {
+  runtime: lambda.Runtime.NODEJS_22_X,
+  handler: 'index.handler',
+  code: lambda.Code.fromInline('exports.handler = async () => {};'),
+  vpc,
+  filesystem: lambda.FileSystem.fromS3FilesAccessPoint(accessPoint, '/mnt/files'),
+});
+
+// Allow the function to reach the mount targets on port 2049.
+fileSystem.connections.allowDefaultPortFrom(fn);
+
+// Wait for the mount targets before the function is created.
+fn.node.addDependency(fileSystem.mountTargetsAvailable);
+```
+
 ## Encryption
 
 Encrypt the file system with a customer-managed KMS key:
@@ -77,6 +107,14 @@ const fileSystem = new s3files.FileSystem(this, 'MyFileSystem', {
   kmsKey: key,
 });
 ```
+
+`kmsKey` encrypts the file system itself. It is separate from the bucket's own
+encryption: when the bucket uses SSE-KMS, the auto-created service role is also
+granted `kms:GenerateDataKey`, `kms:Encrypt`, `kms:Decrypt`, `kms:ReEncryptFrom`
+and `kms:ReEncryptTo` on the *bucket's* key, scoped with `kms:ViaService` and the
+`kms:EncryptionContext:aws:s3:arn` condition so the grant covers only this
+bucket. Without those permissions, reads through the file system fail with
+access denied.
 
 ## Synchronization Configuration
 
@@ -144,15 +182,20 @@ new cloudwatch.Alarm(this, 'HighReadBytes', {
 
 ## File System Policy
 
+An `Allow` in the file system policy grants access on its own, so name the
+principals you intend to let in rather than using `iam.AnyPrincipal()`.
+
 Add a resource policy to control NFS access:
 
 ```ts
 declare const fileSystem: s3files.FileSystem;
 declare const accessPoint: s3files.AccessPoint;
 
+declare const role: iam.Role;
+
 fileSystem.addToResourcePolicy(new iam.PolicyStatement({
   actions: ['s3files:ClientMount'],
-  principals: [new iam.AnyPrincipal()],
+  principals: [role],
   conditions: {
     StringEquals: {
       's3files:AccessPointArn': accessPoint.accessPointArn,

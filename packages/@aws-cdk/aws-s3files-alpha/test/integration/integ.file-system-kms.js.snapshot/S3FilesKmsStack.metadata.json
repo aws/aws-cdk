@@ -11,7 +11,7 @@
         "    at get availabilityZones (/local/home/caradoni/workspaces/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:764:18)",
         "    at new Vpc (/local/home/caradoni/workspaces/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:788:48)",
         "    at new FileSystemWithKmsStack (/local/home/caradoni/workspaces/aws-cdk/packages/@aws-cdk/aws-s3files-alpha/test/integration/integ.file-system-kms.js:46:21)",
-        "    at <anonymous> (/local/home/caradoni/workspaces/aws-cdk/packages/@aws-cdk/aws-s3files-alpha/test/integration/integ.file-system-kms.js:69:15)",
+        "    at <anonymous> (/local/home/caradoni/workspaces/aws-cdk/packages/@aws-cdk/aws-s3files-alpha/test/integration/integ.file-system-kms.js:75:15)",
         "    ...node internals..."
       ]
     },
@@ -32,7 +32,13 @@
       "data": true
     }
   ],
-  "/S3FilesKmsStack/Key": [
+  "/S3FilesKmsStack/BucketKey": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/S3FilesKmsStack/FileSystemKey": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": "*"
@@ -130,10 +136,16 @@
       "data": "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E"
     }
   ],
-  "/S3FilesKmsStack/Key/Resource": [
+  "/S3FilesKmsStack/BucketKey/Resource": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "Key961B73FD"
+      "data": "BucketKey7092080A"
+    }
+  ],
+  "/S3FilesKmsStack/FileSystemKey/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FileSystemKey2DFFD0A9"
     }
   ],
   "/S3FilesKmsStack/Bucket/Resource": [

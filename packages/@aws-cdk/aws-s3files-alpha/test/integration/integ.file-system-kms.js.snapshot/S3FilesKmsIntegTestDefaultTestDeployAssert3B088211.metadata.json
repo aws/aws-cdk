@@ -13,7 +13,7 @@
         "synthesize (/local/home/caradoni/workspaces/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:64:34)",
         "App.synth (/local/home/caradoni/workspaces/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:192:92)",
         "App.synth (/local/home/caradoni/workspaces/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:205:27)",
-        "Object.<anonymous> (/local/home/caradoni/workspaces/aws-cdk/packages/@aws-cdk/aws-s3files-alpha/test/integration/integ.file-system-kms.js:80:5)",
+        "Object.<anonymous> (/local/home/caradoni/workspaces/aws-cdk/packages/@aws-cdk/aws-s3files-alpha/test/integration/integ.file-system-kms.js:86:5)",
         "Module._compile (node:internal/modules/cjs/loader:1760:14)",
         "Object..js (node:internal/modules/cjs/loader:1892:10)",
         "Module.load (node:internal/modules/cjs/loader:1480:32)",

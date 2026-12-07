@@ -209,4 +209,43 @@ describe('AccessPoint', () => {
       }],
     });
   });
+
+  test('imports from an access point ARN', () => {
+    const stack = new Stack();
+
+    const ap = AccessPoint.fromAccessPointArn(
+      stack,
+      'Imported',
+      'arn:aws:s3files:us-east-1:123456789012:file-system/fs-12345678/access-point/fsap-12345678',
+    );
+
+    expect(ap.accessPointId).toBe('fsap-12345678');
+    expect(ap.accessPointArn).toBe(
+      'arn:aws:s3files:us-east-1:123456789012:file-system/fs-12345678/access-point/fsap-12345678',
+    );
+  });
+
+  test('throws on a malformed ARN passed to fromAccessPointArn', () => {
+    const stack = new Stack();
+
+    expect(() => {
+      AccessPoint.fromAccessPointArn(stack, 'Imported', 'arn:aws:s3files:us-east-1:123456789012:file-system/fs-12345678');
+    }).toThrow(/accessPointArn must be of the form/);
+  });
+
+  test('passes tags through to the L1', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+    const fs = new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+    });
+
+    fs.addAccessPoint('AccessPoint', { tags: { Team: 'storage' } });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::S3Files::AccessPoint', {
+      Tags: [{ Key: 'Team', Value: 'storage' }],
+    });
+  });
 });
