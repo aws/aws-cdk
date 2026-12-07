@@ -14,7 +14,7 @@ import type * as ec2 from '../../../aws-ec2';
 import * as iam from '../../../aws-iam';
 import type * as s3 from '../../../aws-s3';
 import type { Duration } from '../../../core';
-import { Aws, CfnCapabilities, PhysicalName, Stack, Names, FeatureFlags, UnscopedValidationError, ValidationError, Annotations } from '../../../core';
+import { Aws, CfnCapabilities, PhysicalName, Stack, Names, Token, FeatureFlags, UnscopedValidationError, ValidationError, Annotations } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
 import { posixShellEscapeMinimal } from '../../../core/lib/private/shell-escape';
 import * as cxapi from '../../../cx-api';
@@ -227,6 +227,23 @@ export interface CodePipelineProps {
   readonly publishAssetsInParallel?: boolean;
 
   /**
+   * The maximum number of asset publishing actions that may run at the same time
+   *
+   * Every asset publishing action starts a CodeBuild build. Accounts have a
+   * quota on how many builds can run concurrently (new accounts may only be
+   * allowed one), and CodePipeline fails builds above that quota instead of
+   * queueing them. Set this property to stay within the quota: actions beyond
+   * the limit run after earlier ones finish.
+   *
+   * The limit applies across all asset types. Combine it with
+   * `publishAssetsInParallel: false` to publish all file assets and then all
+   * Docker image assets with a limit of 1.
+   *
+   * @default - no limit
+   */
+  readonly maxAssetPublishingConcurrency?: number;
+
+  /**
    * A list of credentials used to authenticate to Docker registries.
    *
    * Specify any credentials necessary within the pipeline to build, synth, update, or publish assets.
@@ -432,6 +449,7 @@ export class CodePipeline extends PipelineBase {
   private _cloudAssemblyFileSet?: FileSet;
 
   private readonly singlePublisherPerAssetType: boolean;
+  private readonly maxAssetPublishingConcurrency?: number;
   private readonly cliVersion?: string;
   private readonly cdkAssetsCliVersion: string;
 
@@ -441,6 +459,15 @@ export class CodePipeline extends PipelineBase {
     this.selfMutationEnabled = props.selfMutation ?? true;
     this.dockerCredentials = props.dockerCredentials ?? [];
     this.singlePublisherPerAssetType = !(props.publishAssetsInParallel ?? true);
+    this.maxAssetPublishingConcurrency = props.maxAssetPublishingConcurrency;
+    if (this.maxAssetPublishingConcurrency !== undefined) {
+      if (Token.isUnresolved(this.maxAssetPublishingConcurrency)) {
+        throw new ValidationError(lit`MaxAssetPublishingConcurrencyToken`, 'maxAssetPublishingConcurrency must be a concrete number, got a token', this);
+      }
+      if (!Number.isInteger(this.maxAssetPublishingConcurrency) || this.maxAssetPublishingConcurrency < 1) {
+        throw new ValidationError(lit`InvalidMaxAssetPublishingConcurrency`, `maxAssetPublishingConcurrency must be a whole number of at least 1, got ${JSON.stringify(this.maxAssetPublishingConcurrency)}`, this);
+      }
+    }
     this.cliVersion = props.cliVersion ?? '2';
     this.cdkAssetsCliVersion = props.cdkAssetsCliVersion ?? 'latest';
     this.useChangeSets = props.useChangeSets ?? true;
@@ -550,6 +577,7 @@ export class CodePipeline extends PipelineBase {
     const graphFromBp = new PipelineGraph(this, {
       selfMutation: this.selfMutationEnabled,
       singlePublisherPerAssetType: this.singlePublisherPerAssetType,
+      maxAssetPublishingConcurrency: this.maxAssetPublishingConcurrency,
       prepareStep: this.useChangeSets,
     });
     this._cloudAssemblyFileSet = graphFromBp.cloudAssemblyFileSet;
