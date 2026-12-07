@@ -1,5 +1,6 @@
-import { Template } from '../../assertions';
+import { Match, Template } from '../../assertions';
 import * as cloudfront from '../../aws-cloudfront';
+import * as origins from '../../aws-cloudfront-origins';
 import * as route53 from '../../aws-route53';
 import * as s3 from '../../aws-s3';
 import { NestedStack, Stack } from '../../core';
@@ -86,4 +87,34 @@ test('use CloudFront as record target', () => {
       },
     },
   });
+});
+
+test('CloudFrontTarget hosted zone id mapping includes the aws-eusc partition', () => {
+  // GIVEN
+  const stack = new Stack();
+  const zone = new route53.PublicHostedZone(stack, 'HostedZone', { zoneName: 'test.public' });
+  const distribution = new cloudfront.Distribution(stack, 'Distribution', {
+    defaultBehavior: {
+      origin: new origins.HttpOrigin('www.example.com'),
+    },
+  });
+
+  // WHEN
+  new route53.ARecord(zone, 'Alias', {
+    zone,
+    target: route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(distribution)),
+  });
+
+  // THEN
+  Template.fromStack(stack).hasMapping('AWSCloudFrontPartitionHostedZoneIdMap', Match.objectEquals({
+    'aws': {
+      zoneId: 'Z2FDTNDATAQYW2',
+    },
+    'aws-cn': {
+      zoneId: 'Z3RFFRIM2A3IF5',
+    },
+    'aws-eusc': {
+      zoneId: 'Z02010231DDS20FNRTLEC',
+    },
+  }));
 });
