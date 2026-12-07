@@ -5,6 +5,7 @@ import { shell } from '../lib/os';
 import type { CompilerOverrides } from '../lib/package-info';
 import { cdkBuildOptions, currentPackageJson, genScript } from '../lib/package-info';
 import { Timers } from '../lib/timer';
+import { updateTsconfigReferences } from '../lib/tsconfig-references';
 
 async function main() {
   const args = yargs
@@ -56,6 +57,7 @@ async function main() {
   }
 
   const overrides: CompilerOverrides = { eslint: args.eslint, jsii: args.jsii, tsc: args.tsc };
+  updateTsconfigReferences();
   await compileCurrentPackage(options, timers, overrides);
   if (!args['skip-lint']) {
     await lintCurrentPackage(options, timers, { ...overrides, fix: args.fix });

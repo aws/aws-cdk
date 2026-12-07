@@ -30,5 +30,13 @@
   ],
   "exclude": [
     "**/*.d.ts"
+  ],
+  "references": [
+    {
+      "path": "../../../tools/@aws-cdk/cdk-build-tools"
+    },
+    {
+      "path": "../../../tools/@aws-cdk/pkglint"
+    }
   ]
 }
