@@ -8,9 +8,6 @@ import { Token } from '../token';
 import type { ResolutionTypeHint } from '../type-hints';
 import type { ReferenceStrength } from '../cross-stack-reference-strength';
 import type { Stack } from '../stack';
-import { UnscopedValidationError } from '../errors';
-import { lit } from './literal-string';
-import { templateStackOf } from './core-construct-finders';
 
 const CFN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.CfnReference');
 
@@ -32,6 +29,8 @@ export enum ReferenceRendering {
   GET_ATT_STRING,
 }
 
+export type ReferenceTarget = CfnElement | Stack;
+
 /**
  * A Token that represents a CloudFormation reference to another resource
  *
@@ -46,7 +45,7 @@ export enum ReferenceRendering {
  * `consumeFromStack` on these Tokens and if they happen to be exported by a different
  * Stack, we'll register the dependency.
  */
-export class CfnReference extends Reference {
+export class CfnReference extends Reference implements IReferenceWithMemory {
   /**
    * Check whether this is actually a Reference
    */
@@ -123,59 +122,26 @@ export class CfnReference extends Reference {
     return ref;
   }
 
-  /**
-   * The Tokens that should be returned for each consuming stack (as decided by the producing Stack)
-   */
-  private readonly replacementTokens: Map<Stack, IResolvable>;
-  private readonly targetStack: Stack;
+  private memory?: Map<IConstruct, any>;
 
-  protected constructor(value: any, displayName: string, public readonly target: IConstruct, typeHint?: ResolutionTypeHint) {
+  protected constructor(value: any, displayName: string, public readonly target: ReferenceTarget, typeHint?: ResolutionTypeHint) {
     // prepend scope path to display name
     super(value, target, displayName, typeHint);
-
-    this.replacementTokens = new Map<Stack, IResolvable>();
-    this.targetStack = templateStackOf(target);
-
     Object.defineProperty(this, CFN_REFERENCE_SYMBOL, { value: true });
   }
 
   public resolve(context: IResolveContext): any {
-    // If we have a special token for this consuming stack, resolve that. Otherwise resolve as if
-    // we are in the same stack.
-    const consumingStack = templateStackOf(context.scope);
-    const token = this.replacementTokens.get(consumingStack);
-
-    // if (!token && this.isCrossStackReference(consumingStack) && !context.preparing) {
-
-    //   throw new Error(`Cross-stack reference (${context.scope.node.path} -> ${this.target.node.path}) has not been assigned a value--call prepare() first`);
-    // }
-
-    if (token) {
-      return token.resolve(context);
-    } else {
-      return super.resolve(context);
-    }
+    return this.memory?.get(context.scope) ?? super.resolve(context);
   }
 
-  public hasValueForStack(stack: Stack) {
-    if (stack === this.targetStack) {
-      return true;
-    }
-
-    return this.replacementTokens.has(stack);
+  public hasValueForConsumer(consumer: IConstruct) {
+    return this.memory?.has(consumer) ?? false;
   }
 
-  public assignValueForStack(stack: Stack, value: IResolvable) {
-    if (stack === this.targetStack) {
-      throw new UnscopedValidationError(lit`CannotAssignValueStack`, 'cannot assign a value for the same stack');
-    }
-
-    if (this.hasValueForStack(stack)) {
-      throw new UnscopedValidationError(lit`CannotAssignReferenceValueTwice`, 'Cannot assign a reference value twice to the same stack. Use hasValueForStack to check first');
-    }
-
-    this.replacementTokens.set(stack, value);
+  public assignValueForConsumer(consumer: IConstruct, value: any) {
+    (this.memory ??= new Map()).set(consumer, value);
   }
+
   /**
    * Implementation of toString() that will use the display name
    */
@@ -184,6 +150,11 @@ export class CfnReference extends Reference {
       displayHint: `${this.target.node.id}.${this.displayName}`,
     });
   }
+}
+
+interface IReferenceWithMemory {
+  hasValueForConsumer(consumer: IConstruct): boolean;
+  assignValueForConsumer(consumer: IConstruct, value: any): void;
 }
 
 const OVERRIDDEN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.StrengthTaggedReference');
@@ -195,14 +166,15 @@ const OVERRIDDEN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.StrengthTaggedRefe
  * CfnReference using the overridden strength instead of the default lookup chain,
  * and stores the result on this wrapper (not on the singleton CfnReference).
  */
-export class StrengthTaggedReference extends Intrinsic {
+export class StrengthTaggedReference extends Intrinsic implements IReferenceWithMemory {
   public static isStrengthTaggedReference(x: IResolvable): x is StrengthTaggedReference {
     return OVERRIDDEN_REFERENCE_SYMBOL in x;
   }
 
   public readonly wrapped: CfnReference;
   public readonly strength: ReferenceStrength;
-  private resolvedValue?: IResolvable;
+
+  private memory?: Map<IConstruct, any>;
 
   constructor(wrapped: CfnReference, strength: ReferenceStrength) {
     super(wrapped, { typeHint: wrapped.typeHint });
@@ -211,14 +183,15 @@ export class StrengthTaggedReference extends Intrinsic {
     Object.defineProperty(this, OVERRIDDEN_REFERENCE_SYMBOL, { value: true });
   }
 
-  public assignValue(value: IResolvable): void {
-    this.resolvedValue = value;
+  public resolve(context: IResolveContext): any {
+    return this.memory?.get(context.scope) ?? this.wrapped.resolve(context);
   }
 
-  public resolve(context: IResolveContext): any {
-    if (this.resolvedValue) {
-      return this.resolvedValue.resolve(context);
-    }
-    return this.wrapped.resolve(context);
+  public hasValueForConsumer(consumer: IConstruct) {
+    return this.memory?.has(consumer) ?? false;
+  }
+
+  public assignValueForConsumer(consumer: IConstruct, value: any) {
+    (this.memory ??= new Map()).set(consumer, value);
   }
 }

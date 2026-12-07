@@ -65,19 +65,26 @@ export function resolveReferencesInElements(elements: Iterable<IConstruct>): voi
   const { refs, overrides } = findAllReferences(elements);
 
   for (const { source, value } of refs) {
-    const consumer = templateStackOf(source);
+    if (value.hasValueForConsumer(source)) {
+      continue;
+    }
 
     // resolve the value in the context of the consumer
-    if (!value.hasValueForStack(consumer)) {
-      const resolved = resolveValue(consumer, value);
-      value.assignValueForStack(consumer, resolved);
+    const resolved = resolveValue(templateStackOf(source), value);
+    if (resolved !== value) {
+      value.assignValueForConsumer(source, resolved);
     }
   }
 
   for (const { source, override } of overrides) {
-    const consumer = templateStackOf(source);
-    const resolved = resolveValue(consumer, override.wrapped, override.strength);
-    override.assignValue(resolved);
+    if (override.hasValueForConsumer(source)) {
+      continue;
+    }
+
+    const resolved = resolveValue(templateStackOf(source), override.wrapped, override.strength);
+    if (resolved !== override.wrapped) {
+      override.assignValueForConsumer(source, resolved);
+    }
   }
 }
 
