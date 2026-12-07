@@ -1,15 +1,16 @@
 {
-  "version": "36.0.0",
+  "version": "54.0.0",
   "files": {
-    "269be7f0a4effa5d89845f9d3573f5d6bff6e3b197c0be7ef013843754f73bde": {
+    "ede1e344799e1afccd604c4e18b532ba70415872b30e9bf8755c8b852c164727": {
+      "displayName": "aws-stepfunctions-tasks-bedrock-invoke-model-guardrail-trace-integ Template",
       "source": {
         "path": "aws-stepfunctions-tasks-bedrock-invoke-model-guardrail-trace-integ.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region": {
+        "current_account-current_region-d1743d47": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "269be7f0a4effa5d89845f9d3573f5d6bff6e3b197c0be7ef013843754f73bde.json",
+          "objectKey": "ede1e344799e1afccd604c4e18b532ba70415872b30e9bf8755c8b852c164727.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

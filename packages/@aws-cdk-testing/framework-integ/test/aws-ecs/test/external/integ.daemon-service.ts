@@ -20,7 +20,7 @@ const service = new ecs.ExternalService(stack, 'service', {
   daemon: true,
 });
 
-const integTest = new IntegTest(stack, 'ecs-external-service-daemon-test', {
+const integTest = new IntegTest(app, 'ecs-external-service-daemon-test', {
   testCases: [stack],
 });
 
@@ -29,3 +29,5 @@ integTest.assertions.awsApiCall('ECS', 'describeServices', {
   services: [service.serviceName],
 })
   .assertAtPath('services.0.schedulingStrategy', ExpectedResult.stringLikeRegexp('DAEMON'));
+
+app.synth();

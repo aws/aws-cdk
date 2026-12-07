@@ -1,0 +1,20 @@
+{
+  "version": "54.0.0",
+  "files": {
+    "eefe0a114f9bbdac4699473ca075d9e05d66e6c3f0d8ecb8d411b88f5b8c671e": {
+      "displayName": "aws-cdk-emr-create-cluster-with-prioritized-instance-fleet Template",
+      "source": {
+        "path": "aws-cdk-emr-create-cluster-with-prioritized-instance-fleet.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-ed5cb89c": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "eefe0a114f9bbdac4699473ca075d9e05d66e6c3f0d8ecb8d411b88f5b8c671e.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

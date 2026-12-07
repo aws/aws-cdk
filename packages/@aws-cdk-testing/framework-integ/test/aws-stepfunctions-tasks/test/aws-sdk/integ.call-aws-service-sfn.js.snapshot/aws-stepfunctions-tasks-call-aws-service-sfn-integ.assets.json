@@ -1,15 +1,16 @@
 {
-  "version": "30.0.0",
+  "version": "54.0.0",
   "files": {
-    "8d119297b7c1d884a3ca022e9e34db2e9da223ed96c46f750e5da902ad88a309": {
+    "3677f6d9f1af9acf3d13ef86b22bb18bd2719c6d9ab8621d460a5e353f621ed9": {
+      "displayName": "aws-stepfunctions-tasks-call-aws-service-sfn-integ Template",
       "source": {
         "path": "aws-stepfunctions-tasks-call-aws-service-sfn-integ.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region": {
+        "current_account-current_region-3d57406e": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "8d119297b7c1d884a3ca022e9e34db2e9da223ed96c46f750e5da902ad88a309.json",
+          "objectKey": "3677f6d9f1af9acf3d13ef86b22bb18bd2719c6d9ab8621d460a5e353f621ed9.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

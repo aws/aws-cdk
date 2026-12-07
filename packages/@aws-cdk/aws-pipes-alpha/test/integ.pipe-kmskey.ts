@@ -1,4 +1,4 @@
-import { randomUUID } from 'crypto';
+import { randomUUID } from 'node:crypto';
 import { ExpectedResult, IntegTest } from '@aws-cdk/integ-tests-alpha';
 import * as cdk from 'aws-cdk-lib';
 import { Key } from 'aws-cdk-lib/aws-kms';
@@ -73,3 +73,5 @@ putMessageOnQueue.next(test.assertions.awsApiCall('SQS', 'receiveMessage', {
   totalTimeout: cdk.Duration.seconds(30),
   interval: cdk.Duration.seconds(15),
 });
+
+app.synth();

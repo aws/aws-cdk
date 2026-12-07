@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "19a13f1bbcaa8bbcad2093676aa76b6efb48393afac662a3290e14a065459f26": {
+      "source": {
+        "path": "asset.19a13f1bbcaa8bbcad2093676aa76b6efb48393afac662a3290e14a065459f26.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-352e5f62": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "19a13f1bbcaa8bbcad2093676aa76b6efb48393afac662a3290e14a065459f26.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "5ee29cde36d206459fd29ed6e274003bae5d5f87ae26440fcdb9a0a85d311ada": {
+      "displayName": "DeletionProtectionTestDefaultTestDeployAssert40122E2E Template",
+      "source": {
+        "path": "DeletionProtectionTestDefaultTestDeployAssert40122E2E.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-d91e22b8": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "5ee29cde36d206459fd29ed6e274003bae5d5f87ae26440fcdb9a0a85d311ada.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

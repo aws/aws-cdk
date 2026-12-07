@@ -14,6 +14,7 @@ class TestStack extends Stack {
       opensearch.EngineVersion.OPENSEARCH_2_17,
       opensearch.EngineVersion.OPENSEARCH_3_1,
       opensearch.EngineVersion.OPENSEARCH_3_3,
+      opensearch.EngineVersion.OPENSEARCH_3_5,
     ];
 
     // deploy opensearch domain with minimal configuration
@@ -35,3 +36,5 @@ const app = new App();
 const stack = new TestStack(app, 'cdk-integ-opensearch-min');
 
 new IntegTest(app, 'integ-openseach-min', { testCases: [stack] });
+
+app.synth();

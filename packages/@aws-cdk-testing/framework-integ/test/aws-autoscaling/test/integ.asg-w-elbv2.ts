@@ -19,7 +19,7 @@ class ElbV2AsgStack extends cdk.Stack {
     const asg = new autoscaling.AutoScalingGroup(this, 'Fleet', {
       vpc,
       instanceType: ec2.InstanceType.of(
-        ec2.InstanceClass.BURSTABLE2,
+        ec2.InstanceClass.BURSTABLE3,
         ec2.InstanceSize.MICRO,
       ),
       machineImage: new ec2.AmazonLinuxImage(),
@@ -97,3 +97,5 @@ new integ.IntegTest(app, 'LambdaTest', {
     new ElbV2AsgAtgStack(app, 'aws-cdk-asg-atg-integ'),
   ],
 });
+
+app.synth();

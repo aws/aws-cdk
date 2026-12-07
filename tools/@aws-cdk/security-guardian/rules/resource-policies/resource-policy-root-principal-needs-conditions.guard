@@ -4,6 +4,7 @@
 #####################################
 # Rule: RESOURCE_POLICY_ROOT_PRINCIPAL_NEEDS_CONDITIONS
 # Coverage: All resource-based policies with :root principals
+# Also fails an Allow statement that uses NotPrincipal, whatever it lists: IAM supports NotPrincipal only with Deny.
 #
 # This rule ensures that ANY resource policy using :root principals (account-level delegation)
 # has STRICT conditions to scope down who can actually access the resource.
@@ -31,12 +32,14 @@
 # - AWS::KMS::Key - Key policies commonly use :root to delegate to IAM
 # - AWS::SecretsManager::Secret - Similar delegation pattern to KMS
 # - AWS::Logs::ResourcePolicy - Policy stored as string, not JSON
+# - AWS::XRay::ResourcePolicy - Policy stored as string, not JSON
 # - AWS::IAM::Role - Covered by IAM_ROLE_ROOT_PRINCIPAL_NEEDS_CONDITIONS rule
 
 let resources_with_policies = Resources.*[
   Type != 'AWS::KMS::Key'
   Type != 'AWS::SecretsManager::Secret'
   Type != 'AWS::Logs::ResourcePolicy'
+  Type != 'AWS::XRay::ResourcePolicy'
   Type != 'AWS::IAM::Role'
   Metadata.guard.SuppressedRules not exists or
   Metadata.guard.SuppressedRules.* != "RESOURCE_POLICY_ROOT_PRINCIPAL_NEEDS_CONDITIONS"
@@ -57,11 +60,16 @@ rule RESOURCE_POLICY_ROOT_PRINCIPAL_NEEDS_CONDITIONS when %resources_with_polici
         when Properties.PolicyDocument exists {
             Properties.PolicyDocument.Statement[*] {
                 when Effect == "Allow" {
+                    # IAM supports NotPrincipal only with Deny, so an Allow statement with NotPrincipal fails whatever it lists
+                    when NotPrincipal exists {
+                        NotPrincipal not exists
+                        <<##ERROR:Resource policy must not use NotPrincipal in an Allow statement. Replace NotPrincipal with a Principal that names specific accounts or roles.##>>
+                    }
                     when Principal.AWS exists {
                         when Principal.AWS is_string {
                             when Principal.AWS == /(?i):root$/ {
                                 Condition exists
-                                <<Root principal in resource policy requires a strict condition (ArnEquals or StringEquals) to scope down access. Without conditions, ANY principal in the account can access this resource.>>
+                                <<##ERROR:Root principal in resource policy requires a strict condition (ArnEquals or StringEquals) to scope down access. Without conditions, ANY principal in the account can access this resource.##>>
                                 Condition.ArnEquals exists or
                                 Condition.StringEquals exists
                             }
@@ -71,7 +79,7 @@ rule RESOURCE_POLICY_ROOT_PRINCIPAL_NEEDS_CONDITIONS when %resources_with_polici
                                 when this is_string {
                                     when this == /(?i):root$/ {
                                         Condition exists
-                                        <<Root principal in resource policy requires a strict condition (ArnEquals or StringEquals) to scope down access. Without conditions, ANY principal in the account can access this resource.>>
+                                        <<##ERROR:Root principal in resource policy requires a strict condition (ArnEquals or StringEquals) to scope down access. Without conditions, ANY principal in the account can access this resource.##>>
                                         Condition.ArnEquals exists or
                                         Condition.StringEquals exists
                                     }
@@ -95,11 +103,16 @@ rule RESOURCE_POLICY_ROOT_PRINCIPAL_NEEDS_CONDITIONS when %resources_with_polici
         when Properties.Policy exists {
             Properties.Policy.Statement[*] {
                 when Effect == "Allow" {
+                    # IAM supports NotPrincipal only with Deny, so an Allow statement with NotPrincipal fails whatever it lists
+                    when NotPrincipal exists {
+                        NotPrincipal not exists
+                        <<##ERROR:Resource policy must not use NotPrincipal in an Allow statement. Replace NotPrincipal with a Principal that names specific accounts or roles.##>>
+                    }
                     when Principal.AWS exists {
                         when Principal.AWS is_string {
                             when Principal.AWS == /(?i):root$/ {
                                 Condition exists
-                                <<Root principal in resource policy requires a strict condition (ArnEquals or StringEquals) to scope down access. Without conditions, ANY principal in the account can access this resource.>>
+                                <<##ERROR:Root principal in resource policy requires a strict condition (ArnEquals or StringEquals) to scope down access. Without conditions, ANY principal in the account can access this resource.##>>
                                 Condition.ArnEquals exists or
                                 Condition.StringEquals exists
                             }
@@ -109,7 +122,7 @@ rule RESOURCE_POLICY_ROOT_PRINCIPAL_NEEDS_CONDITIONS when %resources_with_polici
                                 when this is_string {
                                     when this == /(?i):root$/ {
                                         Condition exists
-                                        <<Root principal in resource policy requires a strict condition (ArnEquals or StringEquals) to scope down access. Without conditions, ANY principal in the account can access this resource.>>
+                                        <<##ERROR:Root principal in resource policy requires a strict condition (ArnEquals or StringEquals) to scope down access. Without conditions, ANY principal in the account can access this resource.##>>
                                         Condition.ArnEquals exists or
                                         Condition.StringEquals exists
                                     }
@@ -133,11 +146,16 @@ rule RESOURCE_POLICY_ROOT_PRINCIPAL_NEEDS_CONDITIONS when %resources_with_polici
         when Properties.ResourcePolicy exists {
             Properties.ResourcePolicy.Statement[*] {
                 when Effect == "Allow" {
+                    # IAM supports NotPrincipal only with Deny, so an Allow statement with NotPrincipal fails whatever it lists
+                    when NotPrincipal exists {
+                        NotPrincipal not exists
+                        <<##ERROR:Resource policy must not use NotPrincipal in an Allow statement. Replace NotPrincipal with a Principal that names specific accounts or roles.##>>
+                    }
                     when Principal.AWS exists {
                         when Principal.AWS is_string {
                             when Principal.AWS == /(?i):root$/ {
                                 Condition exists
-                                <<Root principal in resource policy requires a strict condition (ArnEquals or StringEquals) to scope down access. Without conditions, ANY principal in the account can access this resource.>>
+                                <<##ERROR:Root principal in resource policy requires a strict condition (ArnEquals or StringEquals) to scope down access. Without conditions, ANY principal in the account can access this resource.##>>
                                 Condition.ArnEquals exists or
                                 Condition.StringEquals exists
                             }
@@ -147,7 +165,7 @@ rule RESOURCE_POLICY_ROOT_PRINCIPAL_NEEDS_CONDITIONS when %resources_with_polici
                                 when this is_string {
                                     when this == /(?i):root$/ {
                                         Condition exists
-                                        <<Root principal in resource policy requires a strict condition (ArnEquals or StringEquals) to scope down access. Without conditions, ANY principal in the account can access this resource.>>
+                                        <<##ERROR:Root principal in resource policy requires a strict condition (ArnEquals or StringEquals) to scope down access. Without conditions, ANY principal in the account can access this resource.##>>
                                         Condition.ArnEquals exists or
                                         Condition.StringEquals exists
                                     }

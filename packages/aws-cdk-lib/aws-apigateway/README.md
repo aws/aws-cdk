@@ -782,6 +782,53 @@ const proxy = resource.addProxy({
 });
 ```
 
+### Automatic Path Parameter Configuration
+
+When creating proxy resources, you typically need to configure path parameters in two places:
+the method request and the integration request. The `autoConfigurePathParameter` option
+simplifies this by automatically configuring both:
+
+```ts
+declare const resource: apigateway.Resource;
+
+// Without auto-configuration (manual setup required)
+resource.addProxy({
+  defaultIntegration: new apigateway.HttpIntegration('http://example.com/api/{proxy}', {
+    options: {
+      requestParameters: {
+        'integration.request.path.proxy': 'method.request.path.proxy'
+      }
+    }
+  }),
+  defaultMethodOptions: {
+    requestParameters: {
+      'method.request.path.proxy': true
+    }
+  }
+});
+
+// With auto-configuration (simpler)
+resource.addProxy({
+  autoConfigurePathParameter: true,
+  defaultIntegration: new apigateway.HttpIntegration('http://example.com/api/{proxy}')
+});
+```
+
+When `autoConfigurePathParameter` is set to `true`, the proxy resource automatically:
+- Adds `method.request.path.proxy: true` to method request parameters
+- Adds `integration.request.path.proxy: 'method.request.path.proxy'` to integration request parameters
+
+This matches the behavior of the AWS Console when creating proxy resources and ensures
+that requests like `/api/foo/bar` are correctly forwarded to the backend with the full path.
+
+This option is meant for integrations whose URI uses `{proxy}`, such as HTTP integrations.
+Lambda proxy (`AWS_PROXY`) integrations do not need it, as Lambda already receives the full
+request path. The mapping is added even when the integration URI has no `{proxy}`.
+
+Mock integrations, such as the ones created for CORS preflight requests, are left unchanged.
+When the proxy is added to the root resource (`api.root.addProxy()`), the method that is also
+added to the root resource has no `{proxy}` path parameter, so it is not configured.
+
 ## Authorizers
 
 API Gateway [supports several different authorization types](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-control-access-to-api.html)
@@ -1190,6 +1237,36 @@ new apigateway.DomainName(this, 'custom-domain', {
 });
 ```
 
+API Gateway supports both legacy security policies (TLS 1.0, TLS 1.2) and enhanced security policies.
+Enhanced security policies (those starting with `SecurityPolicy_`) support TLS 1.3 and provide additional options
+such as post-quantum cryptography. Use enhanced security policies for regulated workloads, advanced governance, or to use post-quantum cryptography.
+For more details, see the [AWS documentation](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies.html).
+
+When using enhanced security policies, you must specify `endpointAccessMode`. `STRICT` is recommended for production workloads, but `BASIC` may be needed during migration or for certain application architectures:
+
+```ts
+declare const acmCertificateForExampleCom: any;
+
+// For regional or private APIs with enhanced security policy
+new apigateway.DomainName(this, 'custom-domain-tls13', {
+  domainName: 'example.com',
+  certificate: acmCertificateForExampleCom,
+  securityPolicy: apigateway.SecurityPolicy.TLS13_1_3_2025_09, // TLS 1.3
+  endpointAccessMode: apigateway.EndpointAccessMode.STRICT, // Recommended for production
+});
+
+// For edge-optimized APIs with enhanced security policy
+new apigateway.DomainName(this, 'custom-domain-edge-tls13', {
+  domainName: 'example.com',
+  certificate: acmCertificateForExampleCom,
+  endpointType: apigateway.EndpointType.EDGE,
+  securityPolicy: apigateway.SecurityPolicy.TLS13_2025_EDGE, // Enhanced security policy for edge
+  endpointAccessMode: apigateway.EndpointAccessMode.STRICT, // Recommended for production
+});
+```
+
+> **Note:** Mutual TLS (mTLS) cannot be enabled on a domain name that uses an enhanced security policy.
+
 Once you have a domain, you can map base paths of the domain to APIs.
 The following example will map the URL <https://example.com/go-to-api1>
 to the `api1` API and <https://example.com/boom> to the `api2` API.
@@ -1282,7 +1359,7 @@ Additional requirements for creating multi-level path mappings for RestApis:
 
 (both are defaults)
 
-- Must use `SecurityPolicy.TLS_1_2`
+- Must use `SecurityPolicy.TLS_1_2` or higher (TLS 1.0 is not supported for multi-level paths)
 - DomainNames must be `EndpointType.REGIONAL`
 
 ```ts
@@ -1386,7 +1463,7 @@ new apigateway.RestApi(this, 'books', {
 
 You can use the `methodOptions` property to configure
 [default method throttling](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html#apigateway-api-level-throttling-in-usage-plan)
-for a stage. The following snippet configures the a stage that accepts
+for a stage. The following snippet configures a stage that accepts
 100 requests per minute, allowing burst up to 200 requests per minute.
 
 ```ts

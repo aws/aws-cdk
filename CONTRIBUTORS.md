@@ -5,17 +5,18 @@ Shout out to our top contributors!
 - [kaizencc](https://github.com/kaizencc)
 - [skinny85](https://github.com/skinny85)
 - [RomainMuller](https://github.com/RomainMuller)
+- [mrgrain](https://github.com/mrgrain)
 - [njlynch](https://github.com/njlynch)
 - [jogold](https://github.com/jogold)
 - [iliapolo](https://github.com/iliapolo)
-- [mrgrain](https://github.com/mrgrain)
-- [corymhall](https://github.com/corymhall)
-- [shivlaks](https://github.com/shivlaks)
 - [otaviomacedo](https://github.com/otaviomacedo)
+- [corymhall](https://github.com/corymhall)
 - [mazyu36](https://github.com/mazyu36)
-- [pahud](https://github.com/pahud)
+- [shivlaks](https://github.com/shivlaks)
 - [badmintoncryer](https://github.com/badmintoncryer)
+- [pahud](https://github.com/pahud)
 - [go-to-k](https://github.com/go-to-k)
+- [aemada-aws](https://github.com/aemada-aws)
 - [TheRealAmazonKendra](https://github.com/TheRealAmazonKendra)
 - [comcalvi](https://github.com/comcalvi)
 - [madeline-k](https://github.com/madeline-k)
@@ -24,9 +25,8 @@ Shout out to our top contributors!
 - [MrArnoldPalmer](https://github.com/MrArnoldPalmer)
 - [lpizzinidev](https://github.com/lpizzinidev)
 - [phuhung273](https://github.com/phuhung273)
-- [peterwoodworth](https://github.com/peterwoodworth)
 - [msambol](https://github.com/msambol)
 - [GavinZZ](https://github.com/GavinZZ)
 
 
-_Last updated: Sun, 01 Feb 26 00:19:38 +0000_
+_Last updated: Tue, 01 Dec 26 00:15:24 +0000_

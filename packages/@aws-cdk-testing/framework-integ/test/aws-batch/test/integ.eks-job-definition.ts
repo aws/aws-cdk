@@ -51,6 +51,7 @@ new batch.EksJobDefinition(stack, 'EksJobDefn', {
       }),
     ],
   }),
+  skipDeregisterOnUpdate: true,
 });
 
 new integ.IntegTest(app, 'BatchEcsJobDefinitionTest', {

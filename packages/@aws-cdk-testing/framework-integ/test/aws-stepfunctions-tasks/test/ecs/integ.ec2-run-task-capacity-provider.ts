@@ -120,7 +120,7 @@ const definition = new sfn.Pass(stack, 'Start', {
 );
 
 const sm = new sfn.StateMachine(stack, 'StateMachine', {
-  definition,
+  definitionBody: sfn.DefinitionBody.fromChainable(definition),
 });
 
 const integ = new IntegTest(app, 'SfnTasksEcsEc2RunTaskCapacityProviderTest', {
@@ -143,3 +143,5 @@ startExecutionCall.next(
     interval: Duration.seconds(10),
   }),
 );
+
+app.synth();

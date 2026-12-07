@@ -3,7 +3,8 @@ import type { CfnResourceProps, IResourceRef, ResourceReference } from './apigat
 import { CfnResource } from './apigateway.generated';
 import type { CorsOptions } from './cors';
 import { Cors } from './cors';
-import type { Integration } from './integration';
+import type { IntegrationConfig } from './integration';
+import { Integration, IntegrationType } from './integration';
 import { MockIntegration } from './integrations';
 import type { MethodOptions } from './method';
 import { AuthorizationType, Method } from './method';
@@ -12,6 +13,7 @@ import type { IResource as IResourceBase } from '../../core';
 import { Resource as ResourceConstruct } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
+import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 
 export interface IResource extends IResourceBase, IResourceRef {
@@ -31,7 +33,7 @@ export interface IResource extends IResourceBase, IResourceRef {
    * The rest API that this resource is part of.
    *
    * The reason we need the RestApi object itself and not just the ID is because the model
-   * is being tracked by the top-level RestApi object for the purpose of calculating it's
+   * is being tracked by the top-level RestApi object for the purpose of calculating its
    * hash to determine the ID of the deployment. This allows us to automatically update
    * the deployment when the model of the REST API changes.
    */
@@ -211,11 +213,11 @@ export abstract class ResourceBase extends ResourceConstruct implements IResourc
     // Access-Control-Allow-Origin
 
     if (options.allowOrigins.length === 0) {
-      throw new ValidationError('allowOrigins must contain at least one origin', this);
+      throw new ValidationError(lit`AllowOriginsContainLeastOne`, 'allowOrigins must contain at least one origin', this);
     }
 
     if (options.allowOrigins.includes('*') && options.allowOrigins.length > 1) {
-      throw new ValidationError(`Invalid "allowOrigins" - cannot mix "*" with specific origins: ${options.allowOrigins.join(',')}`, this);
+      throw new ValidationError(lit`InvalidAllowOriginsCannotMix`, `Invalid "allowOrigins" - cannot mix "*" with specific origins: ${options.allowOrigins.join(',')}`, this);
     }
 
     // we use the first origin here and if there are more origins in the list, we
@@ -236,7 +238,7 @@ export abstract class ResourceBase extends ResourceConstruct implements IResourc
 
     if (allowMethods.includes('ANY')) {
       if (allowMethods.length > 1) {
-        throw new ValidationError(`ANY cannot be used with any other method. Received: ${allowMethods.join(',')}`, this);
+        throw new ValidationError(lit`CannotUsedOtherMethod`, `ANY cannot be used with any other method. Received: ${allowMethods.join(',')}`, this);
       }
 
       allowMethods = Cors.ALL_METHODS;
@@ -257,7 +259,7 @@ export abstract class ResourceBase extends ResourceConstruct implements IResourc
     let maxAgeSeconds;
 
     if (options.maxAge && options.disableCache) {
-      throw new ValidationError('The options "maxAge" and "disableCache" are mutually exclusive', this);
+      throw new ValidationError(lit`OptionsMaxageDisablecacheMutually`, 'The options "maxAge" and "disableCache" are mutually exclusive', this);
     }
 
     if (options.maxAge) {
@@ -360,7 +362,7 @@ export abstract class ResourceBase extends ResourceConstruct implements IResourc
 
     if (path.startsWith('/')) {
       if (this.path !== '/') {
-        throw new ValidationError(`Path may start with "/" only for the resource, but we are at: ${this.path}`, this);
+        throw new ValidationError(lit`PathStartOnlyResource`, `Path may start with "/" only for the resource, but we are at: ${this.path}`, this);
       }
 
       // trim trailing "/"
@@ -370,7 +372,7 @@ export abstract class ResourceBase extends ResourceConstruct implements IResourc
     const parts = path.split('/');
     const next = parts.shift();
     if (!next || next === '') {
-      throw new ValidationError('resourceForPath cannot be called with an empty path', this);
+      throw new ValidationError(lit`ResourcePathCannotCalledEmpty`, 'resourceForPath cannot be called with an empty path', this);
     }
 
     let resource = this.getResource(next);
@@ -434,11 +436,11 @@ export class Resource extends ResourceBase {
       public readonly defaultCorsPreflightOptions?: CorsOptions = undefined;
 
       public get parentResource(): IResource {
-        throw new ValidationError('parentResource is not configured for imported resource.', scope);
+        throw new ValidationError(lit`ParentResourceConfiguredImportedResource`, 'parentResource is not configured for imported resource.', scope);
       }
 
       public get restApi(): RestApi {
-        throw new ValidationError('restApi is not configured for imported resource.', scope);
+        throw new ValidationError(lit`RestApiConfiguredImportedResource`, 'restApi is not configured for imported resource.', scope);
       }
     }
 
@@ -508,7 +510,7 @@ export class Resource extends ResourceBase {
    */
   public get restApi(): RestApi {
     if (!this.parentResource) {
-      throw new ValidationError('parentResource was unexpectedly not defined', this);
+      throw new ValidationError(lit`ParentResourceUnexpectedlyDefined`, 'parentResource was unexpectedly not defined', this);
     }
     return this.parentResource.restApi;
   }
@@ -522,6 +524,30 @@ export interface ProxyResourceOptions extends ResourceOptions {
    * @default true
    */
   readonly anyMethod?: boolean;
+
+  /**
+   * Automatically configure path parameter mapping for the proxy resource.
+   *
+   * When enabled, this property automatically configures both the method request
+   * and integration request to properly handle the proxy path parameter:
+   * - Adds `method.request.path.proxy: true` to method request parameters
+   * - Adds `integration.request.path.proxy: 'method.request.path.proxy'` to integration request parameters
+   *
+   * This matches the behavior of the AWS Console when creating proxy resources
+   * and eliminates the need to manually configure path parameters.
+   *
+   * This is meant for integrations whose URI uses `{proxy}`, such as HTTP
+   * integrations. Lambda proxy (`AWS_PROXY`) integrations do not need it, as
+   * Lambda already receives the full request path. The mapping is added even
+   * when the integration URI has no `{proxy}`.
+   *
+   * Mock integrations are left unchanged. When the proxy is added to the root
+   * resource, the method that is also added to the root has no `{proxy}` path
+   * parameter, so it is not configured.
+   *
+   * @default false
+   */
+  readonly autoConfigurePathParameter?: boolean;
 }
 
 export interface ProxyResourceProps extends ProxyResourceOptions {
@@ -530,6 +556,40 @@ export interface ProxyResourceProps extends ProxyResourceOptions {
    * `Resource` object or a `RestApi` object here.
    */
   readonly parent: IResource;
+}
+
+/**
+ * Integration wrapper that automatically configures proxy path parameter mapping.
+ * This is an internal class used by ProxyResource when autoConfigurePathParameter is enabled.
+ * @internal
+ */
+class AutoProxyIntegration extends Integration {
+  constructor(private readonly innerIntegration: Integration) {
+    // The props passed here are never used: `Method` only calls `bind()`, which
+    // returns the inner integration's config. `MOCK` is the only type the
+    // `Integration` constructor accepts without an `integrationHttpMethod`,
+    // and the inner integration's props are private, so they cannot be passed on.
+    super({ type: IntegrationType.MOCK });
+  }
+
+  public bind(method: Method): IntegrationConfig {
+    const baseConfig = this.innerIntegration.bind(method);
+    // Mock integrations (e.g. CORS preflight) have no backend to forward the path to
+    if (baseConfig.type === IntegrationType.MOCK) {
+      return baseConfig;
+    }
+
+    return {
+      ...baseConfig,
+      options: {
+        ...baseConfig.options,
+        requestParameters: {
+          'integration.request.path.proxy': 'method.request.path.proxy',
+          ...baseConfig.options?.requestParameters,
+        },
+      },
+    };
+  }
 }
 
 /**
@@ -546,6 +606,8 @@ export class ProxyResource extends Resource {
    */
   public readonly anyMethod?: Method;
 
+  private readonly _autoConfigurePathParameter: boolean;
+
   constructor(scope: Construct, id: string, props: ProxyResourceProps) {
     super(scope, id, {
       parent: props.parent,
@@ -556,6 +618,8 @@ export class ProxyResource extends Resource {
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
+    this._autoConfigurePathParameter = props.autoConfigurePathParameter ?? false;
+
     const anyMethod = props.anyMethod ?? true;
     if (anyMethod) {
       this.anyMethod = this.addMethod('ANY');
@@ -565,14 +629,32 @@ export class ProxyResource extends Resource {
   @MethodMetadata()
   public addMethod(httpMethod: string, integration?: Integration, options?: MethodOptions): Method {
     // In case this proxy is mounted under the root, also add this method to
-    // the root so that empty paths are proxied as well.
+    // the root so that empty paths are proxied as well. The root has no
+    // `{proxy}` path parameter, so it must not get the auto-configured mapping.
     if (this.parentResource && this.parentResource.path === '/') {
       // skip if the root resource already has this method defined
       if (!(this.parentResource.node.tryFindChild(httpMethod) instanceof Method)) {
         this.parentResource.addMethod(httpMethod, integration, options);
       }
     }
-    return super.addMethod(httpMethod, integration, options);
+
+    if (!this._autoConfigurePathParameter) {
+      return super.addMethod(httpMethod, integration, options);
+    }
+
+    // Configure the method request and integration request path parameters
+    // together, so per-method `requestParameters` (which replace the defaults
+    // rather than merging with them) cannot drop one side of the mapping.
+    const integrationToWrap = integration ?? this.defaultIntegration;
+    const finalIntegration = integrationToWrap ? new AutoProxyIntegration(integrationToWrap) : undefined;
+    const finalOptions: MethodOptions = {
+      ...options,
+      requestParameters: {
+        'method.request.path.proxy': true,
+        ...(options?.requestParameters ?? this.defaultMethodOptions?.requestParameters),
+      },
+    };
+    return super.addMethod(httpMethod, finalIntegration, finalOptions);
   }
 }
 
@@ -588,7 +670,7 @@ function validateResourcePathPart(part: string, scope: Construct) {
   }
 
   if (!/^[a-zA-Z0-9:\.\_\-\$]+$/.test(part)) {
-    throw new ValidationError(`Resource's path part only allow [a-zA-Z0-9:._-$], an optional trailing '+'
+    throw new ValidationError(lit`ResourceSPathPartOnly`, `Resource's path part only allow [a-zA-Z0-9:._-$], an optional trailing '+'
       and curly braces at the beginning and the end: ${part}`, scope);
   }
 }

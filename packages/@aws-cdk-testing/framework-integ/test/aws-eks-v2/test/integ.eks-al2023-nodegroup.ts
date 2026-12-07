@@ -1,6 +1,6 @@
 /// !cdk-integ pragma:disable-update-workflow
 import * as integ from '@aws-cdk/integ-tests-alpha';
-import { KubectlV34Layer } from '@aws-cdk/lambda-layer-kubectl-v34';
+import { KubectlV37Layer } from '@aws-cdk/lambda-layer-kubectl-v37';
 import type { StackProps } from 'aws-cdk-lib';
 import { App, Stack } from 'aws-cdk-lib';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
@@ -22,9 +22,9 @@ class EksClusterStack extends Stack {
       vpc: this.vpc,
       defaultCapacityType: eks.DefaultCapacityType.NODEGROUP,
       defaultCapacity: 0,
-      version: eks.KubernetesVersion.V1_34,
+      version: eks.KubernetesVersion.V1_37,
       kubectlProviderOptions: {
-        kubectlLayer: new KubectlV34Layer(this, 'kubectlLayer'),
+        kubectlLayer: new KubectlV37Layer(this, 'kubectlLayer'),
       },
     });
 
@@ -63,3 +63,5 @@ new integ.IntegTest(app, 'aws-cdk-eks-cluster-al2023-nodegroup', {
   // Test includes assets that are updated weekly. If not disabled, the upgrade PR will fail.
   diffAssets: false,
 });
+
+app.synth();

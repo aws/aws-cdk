@@ -52,7 +52,7 @@ const callEndpointJob = new CallApiGatewayRestApiEndpoint(sfnStack, 'Call APIGW'
 const chain = sfn.Chain.start(callEndpointJob);
 
 const sm = new sfn.StateMachine(sfnStack, 'StateMachine', {
-  definition: chain,
+  definitionBody: sfn.DefinitionBody.fromChainable(chain),
   timeout: cdk.Duration.seconds(30),
 });
 
@@ -63,3 +63,5 @@ new cdk.CfnOutput(sfnStack, 'stateMachineArn', {
 new IntegTest(app, 'call-rest-api-cross-region', {
   testCases: [apiStack, sfnStack],
 });
+
+app.synth();

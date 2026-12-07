@@ -1,0 +1,20 @@
+{
+  "/integ-test-bucket-deployment-vpc-basic/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integtestbucketdeploymentvpcbasicDefaultTestDeployAssertD09D2613.template.json"
+    }
+  ],
+  "/integ-test-bucket-deployment-vpc-basic/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-test-bucket-deployment-vpc-basic/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}
