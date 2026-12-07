@@ -542,7 +542,7 @@ export enum InstanceClass {
    * Memory optimized instances, 8th generation with Graviton4 processors and local NVME drive
    */
   R9GD = 'r9gd',
-  
+
   /**
    * Compute optimized instances, 3rd generation
    */
