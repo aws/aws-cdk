@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.279.0-alpha.0](https://github.com/aws/aws-cdk/compare/v2.278.0-alpha.0...v2.279.0-alpha.0) (2026-12-07)
+
+
+### Features
+
+* **redshift-alpha:** add RG node types ([#38157](https://github.com/aws/aws-cdk/issues/38157)) ([726f74d](https://github.com/aws/aws-cdk/commit/726f74dc7cb8104ace30bc1de07c4f7d15bb01be)), closes [#38156](https://github.com/aws/aws-cdk/issues/38156) [#38156](https://github.com/aws/aws-cdk/issues/38156)
+
 ## [2.278.0-alpha.0](https://github.com/aws/aws-cdk/compare/v2.277.0-alpha.0...v2.278.0-alpha.0) (2026-11-20)
 
 ## [2.277.0-alpha.0](https://github.com/aws/aws-cdk/compare/v2.276.0-alpha.0...v2.277.0-alpha.0) (2026-11-12)

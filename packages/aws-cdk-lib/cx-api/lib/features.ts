@@ -2015,7 +2015,7 @@ export const FLAGS: Record<string, FlagInfo> = {
       in practice, the old implementation will be removed and all users will be automatically
       switched over to the new implementation.
     `,
-    introducedIn: { v2: 'V2NEXT' },
+    introducedIn: { v2: '2.279.0' },
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: false },
     compatibilityWithOldBehaviorMd: 'Disable this flag to use the legacy bucket deployment resource.',
@@ -2075,7 +2075,7 @@ export const FLAGS: Record<string, FlagInfo> = {
 
       Enabling this flag replaces the shared function with one function and one role per task on the next
       deployment, so let running executions finish first.`,
-    introducedIn: { v2: 'V2NEXT' },
+    introducedIn: { v2: '2.279.0' },
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.',

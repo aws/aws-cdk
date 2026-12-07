@@ -2,6 +2,59 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.279.0](https://github.com/aws/aws-cdk/compare/v2.278.0...v2.279.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* ** L1 resources are automatically generated from public CloudFormation Resource Schemas. They are built to closely reflect the real state of CloudFormation. Sometimes these updates can contain changes that are incompatible with previous types, but more accurately reflect reality. In this release we have changed:
+
+No breaking changes detected in this release.
+* **appconfig:** `LambdaValidator.fromFunction` and `LambdaDestination` add their Lambda permission for the configuration profile or extension association that uses the function. If AWS AppConfig calls the function another way, for example through a `CfnConfigurationProfile` or an extension imported without its `actions`, add a permission to the function yourself, with your account and the ARN of that profile or association as its source. If the function is in a different stack than the configuration or extension that uses it, the function's stack removes the old permission before the other stack adds the new one, so AWS AppConfig cannot call the function until both stacks are deployed.
+* ** L1 resources are automatically generated from public CloudFormation Resource Schemas. They are built to closely reflect the real state of CloudFormation. Sometimes these updates can contain changes that are incompatible with previous types, but more accurately reflect reality. In this release we have changed:
+
+aws-appstream: AWS::AppStream::ImageBuilder: AccessEndpoints property is now immutable.
+aws-appstream: AWS::AppStream::ImageBuilder: AppstreamAgentVersion property is now immutable.
+aws-appstream: AWS::AppStream::ImageBuilder: DisableIMDSV1 property is now immutable.
+aws-appstream: AWS::AppStream::ImageBuilder: DomainJoinInfo property is now immutable.
+aws-appstream: AWS::AppStream::ImageBuilder: EnableDefaultInternetAccess property is now immutable.
+aws-appstream: AWS::AppStream::ImageBuilder: IamRoleArn property is now immutable.
+aws-appstream: AWS::AppStream::ImageBuilder: ImageArn property is now immutable.
+aws-appstream: AWS::AppStream::ImageBuilder: ImageName property is now immutable.
+aws-appstream: AWS::AppStream::ImageBuilder: InstanceType property is now immutable.
+aws-appstream: AWS::AppStream::ImageBuilder: RootVolumeConfig property is now immutable.
+aws-appstream: AWS::AppStream::ImageBuilder: SoftwaresToInstall property is now immutable.
+aws-appstream: AWS::AppStream::ImageBuilder: SoftwaresToUninstall property is now immutable.
+aws-appstream: AWS::AppStream::ImageBuilder: VpcConfig property is now immutable.
+aws-docdb: AWS::DocDB::DBInstance: Id attribute removed.
+aws-medialive: AWS::MediaLive::Channel: CmafIngestFrameCaptureOutputSettings type removed.
+aws-s3vectors: AWS::S3Vectors::Index: MetadataConfiguration.NonFilterableMetadataKeys property is now immutable.
+
+### Features
+
+* update L1 CloudFormation resource definitions ([#39999](https://github.com/aws/aws-cdk/issues/39999)) ([b4e1f92](https://github.com/aws/aws-cdk/commit/b4e1f92da17387ac2445b7c2c1c075e4e91b5919))
+* **cloudwatch:** add Domain L2 construct ([#39894](https://github.com/aws/aws-cdk/issues/39894)) ([67f2079](https://github.com/aws/aws-cdk/commit/67f2079bd9529f2086de167d6e99b6774d453ef4)), closes [aws/aws-cdk-rfcs#1014](https://github.com/aws/aws-cdk-rfcs/issues/1014)
+* **codepipeline-actions:** add support for serviceRoleOverride field for codebuild actions ([#38612](https://github.com/aws/aws-cdk/issues/38612)) ([8290ffe](https://github.com/aws/aws-cdk/commit/8290ffe6df4ed37aa68c4ffbe5f00b367f3526b3)), closes [#38611](https://github.com/aws/aws-cdk/issues/38611)
+* **ecs-patterns:** allow specifying IAM role for ScheduledFargateTask ([#39849](https://github.com/aws/aws-cdk/issues/39849)) ([18742bc](https://github.com/aws/aws-cdk/commit/18742bc7f13bc9ac8f6bf9827dea5341166499d4)), closes [#22673](https://github.com/aws/aws-cdk/issues/22673)
+* **lambda:** add nodejs26.x runtime to WebFunctionRuntime ([#39871](https://github.com/aws/aws-cdk/issues/39871)) ([61263a1](https://github.com/aws/aws-cdk/commit/61263a13dbb7bd037b3c4f9d998439e2ba56981c))
+* **observabilityadmin:** add DatasetIntegration L2 construct ([#39946](https://github.com/aws/aws-cdk/issues/39946)) ([d1d930b](https://github.com/aws/aws-cdk/commit/d1d930b6e937527f1cd314796d1bb65177681b40)), closes [aws/aws-cdk-rfcs#1014](https://github.com/aws/aws-cdk-rfcs/issues/1014)
+* update L1 CloudFormation resource definitions ([#39935](https://github.com/aws/aws-cdk/issues/39935)) ([4678172](https://github.com/aws/aws-cdk/commit/4678172c8823573f4d0df46c5de997445c356f66))
+* **lambda:** support KMS key in DurableConfig ([#38280](https://github.com/aws/aws-cdk/issues/38280)) ([1ecdd98](https://github.com/aws/aws-cdk/commit/1ecdd9889c30071386c0955056e64dd840f14b6d)), closes [#39556](https://github.com/aws/aws-cdk/issues/39556)
+* **s3-deployment:** no longer uses AWS CLI v1 ([#39435](https://github.com/aws/aws-cdk/issues/39435)) ([3b2ef37](https://github.com/aws/aws-cdk/commit/3b2ef37f465518bb8e7c85879f7430d2b358f818))
+* update L1 CloudFormation resource definitions ([#39879](https://github.com/aws/aws-cdk/issues/39879)) ([b74b07e](https://github.com/aws/aws-cdk/commit/b74b07e25dd8946d7c9d23e6c431c984eb60fa96))
+
+
+### Bug Fixes
+
+* **appconfig:** add Lambda permissions per extension association and configuration profile ([#40000](https://github.com/aws/aws-cdk/issues/40000)) ([26b03ee](https://github.com/aws/aws-cdk/commit/26b03eea6d59e81b0dde36f419cbed0b1df5a3fc))
+* **bedrockagentcore:** allow eventExpiryDuration minimum of 3 days ([#39673](https://github.com/aws/aws-cdk/issues/39673)) ([78649cb](https://github.com/aws/aws-cdk/commit/78649cb7cf7399204ed63f629964779eeaa8b37a)), closes [#39671](https://github.com/aws/aws-cdk/issues/39671)
+* **core:** nested stack and product stack templates are not validated ([#39136](https://github.com/aws/aws-cdk/issues/39136)) ([93ea6ce](https://github.com/aws/aws-cdk/commit/93ea6cea25537e532b2bc9ddc4afb52081a51d97)), closes [#39084](https://github.com/aws/aws-cdk/issues/39084)
+* **lambda-nodejs:** bundling 'logLevel' argument is not escaped ([#39981](https://github.com/aws/aws-cdk/issues/39981)) ([42d3b1e](https://github.com/aws/aws-cdk/commit/42d3b1e63c3e438a2943543325e8f2624d288591)), closes [#39688](https://github.com/aws/aws-cdk/issues/39688)
+* **logs:** cross-environment log group ARN is missing the log stream wildcard ([#39100](https://github.com/aws/aws-cdk/issues/39100)) ([1573a0b](https://github.com/aws/aws-cdk/commit/1573a0bc919656fdec7ae3c127c711d1a6a13fac)), closes [#34619](https://github.com/aws/aws-cdk/issues/34619)
+* **route53-targets:** `CloudFrontTarget` alias records fail to deploy in the aws-eusc partition ([#39971](https://github.com/aws/aws-cdk/issues/39971)) ([60c3527](https://github.com/aws/aws-cdk/commit/60c35278a1add0709f0d59033547549f878f5764)), closes [#39970](https://github.com/aws/aws-cdk/issues/39970)
+* **stepfunctions:** default role trust policy breaks tasks with cross-account credentials ([#39562](https://github.com/aws/aws-cdk/issues/39562)) ([c40e7ab](https://github.com/aws/aws-cdk/commit/c40e7ab129e454d225151f7f2ccff2afa9b70b46)), closes [#39526](https://github.com/aws/aws-cdk/issues/39526) [#37688](https://github.com/aws/aws-cdk/issues/37688) [#37688](https://github.com/aws/aws-cdk/issues/37688)
+* **stepfunctions-tasks:** use a dedicated Lambda function for each CallAwsServiceCrossRegion task ([#39941](https://github.com/aws/aws-cdk/issues/39941)) ([0fcc5bd](https://github.com/aws/aws-cdk/commit/0fcc5bdeb04cc387e7002ecbb0798644d6e51faa))
+
 ## [2.278.0](https://github.com/aws/aws-cdk/compare/v2.277.0...v2.278.0) (2026-11-20)
 
 
