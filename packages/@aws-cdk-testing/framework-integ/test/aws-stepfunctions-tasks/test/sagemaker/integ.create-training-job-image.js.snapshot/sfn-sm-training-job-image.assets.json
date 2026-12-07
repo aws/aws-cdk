@@ -43,7 +43,7 @@
         }
       }
     },
-    "820b69767b1182405f17ff0cb2923a23d6b073b9c48156a46e282cf8abcd04d7": {
+    "fdb4ec6c97caee74c2c576ebba3cf4bb4fe2832f7662e6d4fcf890498fbfbb8f": {
       "displayName": "sfn-sm-training-job-image Template",
       "source": {
         "path": "sfn-sm-training-job-image.template.json",
@@ -52,7 +52,7 @@
       "destinations": {
         "current_account-current_region-f7af7159": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "820b69767b1182405f17ff0cb2923a23d6b073b9c48156a46e282cf8abcd04d7.json",
+          "objectKey": "fdb4ec6c97caee74c2c576ebba3cf4bb4fe2832f7662e6d4fcf890498fbfbb8f.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
