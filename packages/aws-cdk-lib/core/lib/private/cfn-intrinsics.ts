@@ -4,7 +4,7 @@ import { Reference } from '../reference';
 import type { IResolvable, IResolveContext } from '../resolvable';
 import { Token } from '../token';
 import { minimalCloudFormationJoin } from './cloudformation-lang';
-import { stackOf } from './core-construct-finders';
+import { templateStackOf } from './core-construct-finders';
 import { Intrinsic } from './intrinsic';
 import { lit } from './literal-string';
 
@@ -64,7 +64,7 @@ export class FnFindInMap extends FnBase {
 
   public resolve(context: IResolveContext): any {
     if (this.defaultValue !== undefined) {
-      stackOf(context.scope).addTransform('AWS::LanguageExtensions');
+      templateStackOf(context.scope).addTransform('AWS::LanguageExtensions');
     }
     return { 'Fn::FindInMap': [this.mapName, this.topLevelKey, this.secondLevelKey, this.defaultValue !== undefined ? { DefaultValue: this.defaultValue } : undefined] };
   }
@@ -475,7 +475,7 @@ export class FnToJsonString implements IResolvable {
   }
 
   public resolve(context: IResolveContext): any {
-    stackOf(context.scope).addTransform('AWS::LanguageExtensions');
+    templateStackOf(context.scope).addTransform('AWS::LanguageExtensions');
     return { 'Fn::ToJsonString': this.object };
   }
 
@@ -504,7 +504,7 @@ export class FnLength implements IResolvable {
   }
 
   public resolve(context: IResolveContext): any {
-    stackOf(context.scope).addTransform('AWS::LanguageExtensions');
+    templateStackOf(context.scope).addTransform('AWS::LanguageExtensions');
     return { 'Fn::Length': this.array };
   }
 

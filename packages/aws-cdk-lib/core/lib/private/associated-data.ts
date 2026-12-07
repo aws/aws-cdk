@@ -19,6 +19,10 @@ export class AssociatedData<A> {
     return (x as any)[this.sym];
   }
 
+  public getOrCreate(x: object, factory: () => A): A {
+    return ((x as any)[this.sym] ??= factory());
+  }
+
   public set(x: object, value: A) {
     Object.defineProperty(x, this.sym, { value, enumerable: false, writable: true });
   }

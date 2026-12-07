@@ -12,7 +12,7 @@ import { Names } from '../names';
 import type { Reference } from '../reference';
 import type { Stack } from '../stack';
 import { FnGetStackOutput } from './cfn-intrinsics';
-import { stackOf } from './core-construct-finders';
+import { templateStackOf } from './core-construct-finders';
 import type { Intrinsic } from './intrinsic';
 
 export function createGetStackOutput(
@@ -129,7 +129,7 @@ function createGetStackOutputRole(scope: Construct, id: string, props: GetStackO
   });
   resource.addPropertyOverride('RoleName', roleName);
 
-  const roleArn = stackOf(scope).formatArn({
+  const roleArn = templateStackOf(scope).formatArn({
     service: 'iam',
     resource: 'role',
     resourceName: roleName,

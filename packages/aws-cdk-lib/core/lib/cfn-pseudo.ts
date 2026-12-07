@@ -1,6 +1,6 @@
 import type { Construct } from 'constructs';
 import { CfnReference } from './private/cfn-reference';
-import { stackOf } from './private/core-construct-finders';
+import { templateStackOf } from './private/core-construct-finders';
 import type { Stack } from './stack';
 import { Token } from './token';
 
@@ -43,7 +43,7 @@ export class ScopedAws {
   private readonly stack: Stack;
 
   constructor(scope: Construct) {
-    this.stack = stackOf(scope);
+    this.stack = templateStackOf(scope);
   }
 
   public get accountId(): string {

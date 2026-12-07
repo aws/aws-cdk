@@ -1,5 +1,5 @@
 /**
- * Property (no-interference), see ../construct-references.props.md
+ * Property (no-interference), see ../construct-references.agentprops.md
  *
  * Two locations in the same consuming stack consume the same `.ref`/`.getAtt()`.
  * One of them has its strength changed locally. Each location must then render

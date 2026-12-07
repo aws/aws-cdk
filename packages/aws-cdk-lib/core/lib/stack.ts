@@ -237,7 +237,7 @@ export class Stack extends Construct implements ITaggable {
    * @param construct The construct to start the search from.
    */
   public static of(construct: IConstruct): Stack {
-    return stackOf(construct);
+    return templateStackOf(construct);
   }
 
   /**
@@ -2000,7 +2000,7 @@ import { AssumptionError, UnscopedValidationError, ValidationError } from './err
 import { lit } from './private/literal-string';
 import { debugModeEnabled } from './debug';
 import { captureStackTrace } from './private/stack-trace';
-import { STACK_TYPE, stackOf } from './private/core-construct-finders';
+import { STACK_TYPE, templateStackOf } from './private/core-construct-finders';
 import { dispatchDependencyOperation } from './private/deps';
 import { Validations } from './validation';
 import { FnImportValue, FnJoin, FnSplit } from './private/cfn-intrinsics';
@@ -2019,5 +2019,5 @@ function makeStrengthTaggedReference(value: any, strength: ReferenceStrength): S
       'consumeReference: the value must be a resource attribute reference (like \'bucket.bucketArn\')',
     );
   }
-  return new StrengthTaggedReference(resolvable, strength);
+  return StrengthTaggedReference.obtain(resolvable, strength);
 }

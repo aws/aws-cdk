@@ -3,7 +3,7 @@ import * as cxapi from '../../../cx-api';
 import { AssumptionError, UnscopedValidationError } from '../errors';
 import type { Stage } from '../stage';
 import type { DeploymentUnit } from './construct-references';
-import { stackOf, stageOf, topLevelStackOf } from './core-construct-finders';
+import { templateStackOf, stageOf, topLevelStackOf } from './core-construct-finders';
 import { lit } from './literal-string';
 import { Annotations } from '../annotations';
 import { CfnDynamicReference, CfnDynamicReferenceService } from '../cfn-dynamic-reference';
@@ -508,7 +508,7 @@ export function consumerStrength(scope: IConstruct): ReferenceStrength | undefin
  * Normalizes account and region to specific "UNKNOWN" values.
  */
 export function constructEnv(construct: IConstruct) {
-  const templateStack = stackOf(construct);
+  const templateStack = templateStackOf(construct);
   const topLevelStack = topLevelStackOf(construct);
   const account = !Token.isUnresolved(topLevelStack.account) ? topLevelStack.account : cxapi.UNKNOWN_ACCOUNT;
   const region = !Token.isUnresolved(topLevelStack.region) ? topLevelStack.region : cxapi.UNKNOWN_REGION;
@@ -572,7 +572,7 @@ function getOrCreateExportWriter(reference: Reference, importStack: Stack): { ex
  * Generate a unique physical name for the export
  */
 function generateSsmParameterName(importStack: Stack, reference: Reference, id: string): string {
-  const referenceStack = stackOf(reference.target);
+  const referenceStack = templateStackOf(reference.target);
 
   const components = [
     referenceStack.stackName ?? '',

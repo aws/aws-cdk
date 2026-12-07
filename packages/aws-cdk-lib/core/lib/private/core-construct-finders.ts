@@ -27,9 +27,9 @@ export const SERVICE_SPECIFIC_TEMPLATE_PRODUCER = new MarkedClassType<Stack>('@a
 const MY_STACK_CACHE = new AssociatedData<Stack>('@aws-cdk/core.Stack.myStack');
 
 /**
- * Returns the containing template producer (i.e., Stack, NestedStack or ProductStack)
+ * Returns the containing template-producing Stack (i.e., Stack, NestedStack or ProductStack)
  */
-export function stackOf(construct: IConstruct): Stack {
+export function templateStackOf(construct: IConstruct): Stack {
   // we want this to be as cheap as possible. cache this result by mutating
   // the object. anecdotally, at the time of this writing, @aws-cdk/core unit
   // tests hit this cache 1,112 times, @aws-cdk/aws-cloudformation unit tests
@@ -57,10 +57,13 @@ export function stackOf(construct: IConstruct): Stack {
   }
 }
 
+/**
+ * Returns the containing top-level Stack (i.e., the Stack that is a deployment target)
+ */
 export function topLevelStackOf(construct: IConstruct): Stack {
-  let stack = stackOf(construct);
+  let stack = templateStackOf(construct);
   while (!stack._isTopLevelStack) {
-    stack = stackOf(stack.node.scope!);
+    stack = templateStackOf(stack.node.scope!);
   }
   return stack;
 }
