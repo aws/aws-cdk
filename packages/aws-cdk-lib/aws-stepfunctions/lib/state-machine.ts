@@ -478,6 +478,7 @@ export class StateMachine extends StateMachineBase {
     this.role = props.role || new iam.Role(this, 'Role', {
       assumedBy: new iam.ServicePrincipal('states.amazonaws.com',
         {
+          // No `aws:SourceAccount`: tasks with cross-account `credentials` assume this role with the other account as source. See https://github.com/aws/aws-cdk/issues/39526
           conditions: {
             ArnLike: {
               'aws:SourceArn': stack.formatArn({
@@ -486,9 +487,6 @@ export class StateMachine extends StateMachineBase {
                 resourceName: '*',
                 arnFormat: ArnFormat.COLON_RESOURCE_NAME,
               }),
-            },
-            StringEquals: {
-              'aws:SourceAccount': stack.account,
             },
           },
         },
