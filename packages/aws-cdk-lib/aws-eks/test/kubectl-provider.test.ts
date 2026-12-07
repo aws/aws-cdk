@@ -25,4 +25,27 @@ describe('KubectlProvider', () => {
       },
     });
   });
+
+  test.each([
+    ['without kubectlEnvironment', undefined],
+    ['when kubectlEnvironment sets it', { AWS_URL_SUFFIX: 'example.com' }],
+  ])('sets AWS_URL_SUFFIX to the stack URL suffix %s', (_, kubectlEnvironment) => {
+    const { stack } = testFixture();
+
+    new eks.Cluster(stack, 'Cluster1', {
+      version: eks.KubernetesVersion.V1_25,
+      kubectlLayer: new KubectlV31Layer(stack, 'KubectlLayer'),
+      kubectlEnvironment,
+    });
+
+    const provider = stack.node.tryFindChild('@aws-cdk--aws-eks.KubectlProvider') as eks.KubectlProvider;
+    Template.fromStack(Stack.of(provider)).hasResourceProperties('AWS::Lambda::Function', {
+      Description: 'onEvent handler for EKS kubectl resource provider',
+      Environment: {
+        Variables: {
+          AWS_URL_SUFFIX: { Ref: 'AWS::URLSuffix' },
+        },
+      },
+    });
+  });
 });
