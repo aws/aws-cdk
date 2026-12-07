@@ -12,7 +12,7 @@ import { UnscopedValidationError, ValidationError } from '../../core';
 import type { IBox } from '../../core/lib/helpers-internal';
 import { Box } from '../../core/lib/helpers-internal';
 import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
-import type { IConstructReferenceHandler, DependencyPair } from '../../core/lib/private/construct-reference-handlers';
+import type { IConstructReferenceHandler, DependencyPair, ReferenceValue } from '../../core/lib/private/construct-reference-handlers';
 import { CONSTRUCT_REFERENCE_HANDLER } from '../../core/lib/private/construct-reference-handlers';
 import { SERVICE_SPECIFIC_TEMPLATE_PRODUCER } from '../../core/lib/private/core-construct-finders';
 import { lit } from '../../core/lib/private/literal-string';
@@ -201,6 +201,17 @@ const PRODUCT_STACK_REFERENCE_HANDLER: IConstructReferenceHandler = {
 
   templateProducerProxyResource(_self: IConstruct): cdk.CfnResource {
     throw new cdk.AssumptionError(lit`NotCalled`, 'This should never have been called');
+  },
+
+  exposeInnerValue: function (_self: IConstruct, value: ReferenceValue): ReferenceValue {
+    // There may be 0..N deployments of the ProductStack at any time in the future, so there's no way to reference a value produced inside
+    throw new UnscopedValidationError(lit`ReferenceNotAllowed`, `You cannot reference a value from '${value.source.construct.node.path}' at '${value.target.construct.node.path}' (inside a ProductStack): the ProductStack may be deployed any time, or never at all`);
+  },
+
+  consumeOuterValue: function (_self: IConstruct, value: ReferenceValue): ReferenceValue {
+    // There is no `Parameters` mechanism to pass values into the ProductStack at deploy-time. The best we could do is `{ Fn::ImportValue }`, but that will
+    // only work if the ProductStack is deployed in the same account and region as the producing stack, of which the chances are QUITE SLIM.
+    throw new UnscopedValidationError(lit`ReferenceNotAllowed`, `You cannot reference a value from '${value.source.construct.node.path}' (inside a ProductStack) at '${value.target.construct.node.path}': there is no way to pass the correct deploy-time value into this Stack`);
   },
 };
 
