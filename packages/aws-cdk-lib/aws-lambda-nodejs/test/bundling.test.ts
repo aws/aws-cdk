@@ -216,6 +216,29 @@ test('esbuild bundling with externals and dependencies', () => {
   });
 });
 
+test('logLevel argument is escaped in the install command', () => {
+  const packageLock = path.join(__dirname, '..', 'package-lock.json');
+  Bundling.bundle(stack, {
+    entry: __filename,
+    projectRoot: path.dirname(packageLock),
+    depsLockFilePath: packageLock,
+    runtime: STANDARD_RUNTIME,
+    architecture: Architecture.X86_64,
+    nodeModules: ['delay'],
+    forceDockerBundling: true,
+    logLevel: '; rm -rf /; #' as any,
+  });
+
+  expect(Code.fromAsset).toHaveBeenCalledWith(path.dirname(packageLock), expect.objectContaining({
+    bundling: expect.objectContaining({
+      command: [
+        'bash', '-c',
+        expect.stringContaining("cd '/asset-output' && npm ci --loglevel '; rm -rf /; #'"),
+      ],
+    }),
+  }));
+});
+
 test('esbuild bundling with esbuild options', () => {
   Bundling.bundle(stack, {
     entry,
