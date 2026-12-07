@@ -1,0 +1,81 @@
+{
+  "/LogGroupEncryptionKeyGrantInteg/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/Users/kuroryot/.kiro/crew/workspace-member-github-contributions/worktrees/cdk-28304/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/Users/kuroryot/.kiro/crew/workspace-member-github-contributions/worktrees/cdk-28304/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "resolveValue (/Users/kuroryot/.kiro/crew/workspace-member-github-contributions/worktrees/cdk-28304/packages/aws-cdk-lib/core/lib/private/refs.js:215:54)",
+        "resolveReferencesInElements (/Users/kuroryot/.kiro/crew/workspace-member-github-contributions/worktrees/cdk-28304/packages/aws-cdk-lib/core/lib/private/refs.js:139:30)",
+        "resolveReferences (/Users/kuroryot/.kiro/crew/workspace-member-github-contributions/worktrees/cdk-28304/packages/aws-cdk-lib/core/lib/private/refs.js:124:5)",
+        "prepareApp (/Users/kuroryot/.kiro/crew/workspace-member-github-contributions/worktrees/cdk-28304/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/Users/kuroryot/.kiro/crew/workspace-member-github-contributions/worktrees/cdk-28304/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/Users/kuroryot/.kiro/crew/workspace-member-github-contributions/worktrees/cdk-28304/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/Users/kuroryot/.kiro/crew/workspace-member-github-contributions/worktrees/cdk-28304/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/Users/kuroryot/.kiro/crew/workspace-member-github-contributions/worktrees/cdk-28304/packages/@aws-cdk-testing/framework-integ/test/aws-logs/test/integ.log-group-encryption-key-grant.js:76:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1929:14)",
+        "Object..js (node:internal/modules/cjs/loader:2060:10)",
+        "Module.load (node:internal/modules/cjs/loader:1651:32)",
+        "Module._load (node:internal/modules/cjs/loader:1443:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "LogGroupEncryptionKeyGrantIntegDefaultTestDeployAssert70B20096.template.json"
+    }
+  ],
+  "/LogGroupEncryptionKeyGrantInteg/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/LogGroupEncryptionKeyGrantInteg/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/LogGroupEncryptionKeyGrantInteg/DefaultTest/DeployAssert/AwsApiCallCloudWatchLogsdescribeLogGroups2b4b8543533e11b3a9e0ef7d1ad33095/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/LogGroupEncryptionKeyGrantInteg/DefaultTest/DeployAssert/AwsApiCallCloudWatchLogsdescribeLogGroups2b4b8543533e11b3a9e0ef7d1ad33095/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCloudWatchLogsdescribeLogGroups2b4b8543533e11b3a9e0ef7d1ad33095"
+    }
+  ],
+  "/LogGroupEncryptionKeyGrantInteg/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/LogGroupEncryptionKeyGrantInteg/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/LogGroupEncryptionKeyGrantInteg/DefaultTest/DeployAssert/AwsApiCallCloudWatchLogsdescribeLogGroups2b4b8543533e11b3a9e0ef7d1ad33095/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCloudWatchLogsdescribeLogGroups2b4b8543533e11b3a9e0ef7d1ad33095"
+    }
+  ]
+}

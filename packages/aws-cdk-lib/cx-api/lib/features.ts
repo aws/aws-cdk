@@ -165,6 +165,7 @@ export const BUCKET_DEPLOYMENT_MODERN_RESOURCE = '@aws-cdk/aws-s3-deployment:mod
 export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction';
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
+export const LOG_GROUP_GRANT_ENCRYPTION_KEY = '@aws-cdk/aws-logs:logGroupGrantEncryptionKey';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2079,6 +2080,29 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [LOG_GROUP_GRANT_ENCRYPTION_KEY]: {
+    type: FlagType.BugFix,
+    summary: 'When enabled, a LogGroup allows the CloudWatch Logs service to use its customer managed encryption key',
+    detailsMd: `
+      CloudWatch Logs can only create a log group with a customer managed KMS key when the key policy allows
+      the CloudWatch Logs service principal to use the key. Without this flag, \`LogGroup\` only passes the key
+      to the log group, so a log group with \`encryptionKey\` fails to deploy unless the key policy is updated by hand.
+
+      When this flag is enabled, \`LogGroup\` adds a statement to the key policy that allows the
+      \`logs.<region>.amazonaws.com\` principal to use the key. The statement is limited with the
+      \`kms:EncryptionContext:aws:logs:arn\` condition to the log group when its name is known at synthesis time,
+      and to the log groups in the same account and Region otherwise. The CDK cannot change the key policy of an
+      imported key, so for those keys \`LogGroup\` adds a warning instead.
+
+      This adds a statement to the key policy of every key that the CDK manages and that is used as the
+      encryption key of a \`LogGroup\`.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Disable the feature flag and add the statement to the key policy yourself.',
   },
 };
 

@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "476fba013dd275c7dcfb372796b19dc56f3e8e35334e67888567642c0dc2cd8e": {
+      "source": {
+        "path": "asset.476fba013dd275c7dcfb372796b19dc56f3e8e35334e67888567642c0dc2cd8e.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-b9506e79": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "476fba013dd275c7dcfb372796b19dc56f3e8e35334e67888567642c0dc2cd8e.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "8da26892cf44d9be3e06e8100719512ee05656f8442aa09534b14a80e40e9f40": {
+      "displayName": "LogGroupEncryptionKeyGrantIntegDefaultTestDeployAssert70B20096 Template",
+      "source": {
+        "path": "LogGroupEncryptionKeyGrantIntegDefaultTestDeployAssert70B20096.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-5c603d39": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "8da26892cf44d9be3e06e8100719512ee05656f8442aa09534b14a80e40e9f40.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

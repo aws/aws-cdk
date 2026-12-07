@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "LogGroupEncryptionKeyGrantInteg/DefaultTest": {
+      "stacks": [
+        "aws-cdk-log-group-encryption-key-grant-integ"
+      ],
+      "assertionStack": "LogGroupEncryptionKeyGrantInteg/DefaultTest/DeployAssert",
+      "assertionStackName": "LogGroupEncryptionKeyGrantIntegDefaultTestDeployAssert70B20096"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

@@ -123,6 +123,7 @@ Flags come in three types:
 | [@aws-cdk/aws-apigateway:logGroupDestinationArnWithoutWildcard](#aws-cdkaws-apigatewayloggroupdestinationarnwithoutwildcard) | Render the API Gateway access log destination ARN without the trailing `:*` | 2.274.0 | fix |
 | [@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction](#aws-cdkaws-stepfunctions-tasksevaluateexpressiondedicatedfunction) | When enabled, each EvaluateExpression task gets its own Lambda function | 2.275.0 | fix |
 | [@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName](#aws-cdkaws-iamimporteduserandgroupstacksafedefaultpolicyname) | When enabled, the default policy of an imported user or group gets a name that includes the stack name | 2.278.0 | fix |
+| [@aws-cdk/aws-logs:logGroupGrantEncryptionKey](#aws-cdkaws-logsloggroupgrantencryptionkey) | When enabled, a LogGroup allows the CloudWatch Logs service to use its customer managed encryption key | V2NEXT | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | V2NEXT | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | V2NEXT | fix |
 
@@ -191,6 +192,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-lambda:createNewPoliciesWithAddToRolePolicy": false,
     "@aws-cdk/aws-lambda:recognizeLayerVersion": true,
     "@aws-cdk/aws-lambda:useCdkManagedLogGroup": true,
+    "@aws-cdk/aws-logs:logGroupGrantEncryptionKey": true,
     "@aws-cdk/aws-opensearchservice:enableOpensearchMultiAzWithStandby": true,
     "@aws-cdk/aws-rds:auroraClusterChangeScopeOfInstanceParameterGroupWithEachParameters": true,
     "@aws-cdk/aws-rds:databaseProxyUniqueResourceName": true,
@@ -2692,6 +2694,34 @@ that stack is deployed too.
 | ----- | ----- | ----- |
 | (not in v1) |  |  |
 | 2.278.0 | `false` | `true` |
+
+
+### @aws-cdk/aws-logs:logGroupGrantEncryptionKey
+
+*When enabled, a LogGroup allows the CloudWatch Logs service to use its customer managed encryption key*
+
+Flag type: Backwards incompatible bugfix
+
+CloudWatch Logs can only create a log group with a customer managed KMS key when the key policy allows
+the CloudWatch Logs service principal to use the key. Without this flag, `LogGroup` only passes the key
+to the log group, so a log group with `encryptionKey` fails to deploy unless the key policy is updated by hand.
+
+When this flag is enabled, `LogGroup` adds a statement to the key policy that allows the
+`logs.<region>.amazonaws.com` principal to use the key. The statement is limited with the
+`kms:EncryptionContext:aws:logs:arn` condition to the log group when its name is known at synthesis time,
+and to the log groups in the same account and Region otherwise. The CDK cannot change the key policy of an
+imported key, so for those keys `LogGroup` adds a warning instead.
+
+This adds a statement to the key policy of every key that the CDK manages and that is used as the
+encryption key of a `LogGroup`.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
+
+**Compatibility with old behavior:** Disable the feature flag and add the statement to the key policy yourself.
 
 
 ### @aws-cdk/aws-s3-deployment:modernResource
