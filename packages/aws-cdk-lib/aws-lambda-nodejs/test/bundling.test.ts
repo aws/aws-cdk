@@ -1013,6 +1013,7 @@ test.each([
   'npm:esbuild@file:../esbuild',
   'npm:esbuild@ 0.21.5',
   'npm:esbuild@',
+  'npm:esbuild',
   'NPM:esbuild@0.21.5',
   'npm:Esbuild@0.21.5',
   'file:../esbuild',
