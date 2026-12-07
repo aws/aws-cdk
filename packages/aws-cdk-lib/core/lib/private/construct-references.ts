@@ -160,7 +160,7 @@ export class SourceTargetPaths {
     const sharedIndex = sharedDependencyContainerIndex(producerPath, consumerPath);
 
     if (sharedIndex === -1) {
-      throw new AssumptionError(lit`CannotReferenceAcrossApps`, `Target/producer (${producerPath[0].construct.node.path}) and source/consumer (${consumerPath[0].construct.node.path}) must be in the same CDK App tree`);
+      throw new AssumptionError(lit`CannotReferenceAcrossApps`, `Cannot reference across apps: target/producer (${producerPath[0].construct.node.path}) and source/consumer (${consumerPath[0].construct.node.path}) must be in the same CDK App tree`);
     }
 
     return new SourceTargetPaths(consumerPath[sharedIndex], consumerPath.slice(sharedIndex + 1), producerPath.slice(sharedIndex + 1));

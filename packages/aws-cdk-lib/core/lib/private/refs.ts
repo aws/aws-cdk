@@ -99,7 +99,7 @@ function consumerExpression(consumer: CfnElement, producer: ReferenceTarget, exp
  * If this is not a reference, doesn't do anything to the value.
  */
 export function moveChildValueToStackScope(exportingStack: Stack, originalValue: any): { valueHere: any; didMove: boolean } {
-  const resolvable = Tokenization.reverse(originalValue);
+  const resolvable = Tokenization.reverse(originalValue, { failConcat: false });
   if (!resolvable || !Reference.isReference(resolvable)) {
     return { valueHere: originalValue, didMove: false };
   }

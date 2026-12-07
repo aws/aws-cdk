@@ -1672,8 +1672,12 @@ export class Stack extends Construct implements ITaggable {
   }
 
   private assertCanNameExport(exportedValue: any, options: ExportValueOptions) {
+    if (options.name) {
+      return;
+    }
+
     const resolvable = Tokenization.reverse(exportedValue);
-    if (!options.name && (!resolvable || !Reference.isReference(resolvable))) {
+    if (!resolvable || !Reference.isReference(resolvable)) {
       throw new ValidationError(lit`ExportValueRequiresNameOrResourceAttribute`, 'exportValue: either supply \'name\' or make sure to export a resource attribute (like \'bucket.bucketName\')', this);
     }
   }
