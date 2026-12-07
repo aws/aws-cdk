@@ -245,7 +245,7 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       // A stack can always consume a dependency.
     },
     templateProducerProxyResource(self: IConstruct): CfnResource {
-      return (self as NestedStack).nestedStackResource;
+      return (self as NestedStack).nestedStackResource!;
     },
     exposeInnerValue(self: IConstruct, value: ReferenceValue): ReferenceValue {
       assertElementReference(value.expression);
