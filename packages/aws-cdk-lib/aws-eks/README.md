@@ -762,8 +762,9 @@ the options of the Amazon Linux 2 `bootstrap.sh` script are rejected. Write each
 `--flag=value`, because nodeadm passes each flag to the kubelet separately.
 
 Nodes do not send a CloudFormation signal. If the auto scaling group waits for signals (`signals`, or a rolling
-update that waits on them), something else must send them, for example `applyCloudFormationInit`; CDK adds a
-warning in that case.
+update that waits on them), your own user data must send them. The CloudFormation helper scripts (`cfn-signal`)
+are not pre-installed on the EKS optimized Amazon Linux 2023 AMI, so install them first. CDK adds a warning in
+that case.
 
 To connect an auto scaling group you create yourself, give it an `EksOptimizedImage` with
 `machineImageType: eks.MachineImageType.AMAZON_LINUX_2023`, and pass the same `machineImageType` to

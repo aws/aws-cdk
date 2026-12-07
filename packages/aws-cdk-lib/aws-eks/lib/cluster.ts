@@ -1357,13 +1357,14 @@ abstract class ClusterBase extends Resource implements ICluster {
     }));
 
     // Unlike the Amazon Linux 2 bootstrap, nodeadm does not run cfn-signal. A group that waits for signals
-    // only works if something else sends them (for example applyCloudFormationInit), so warn rather than fail.
+    // only works if the user's own user data sends them, so warn rather than fail.
     const cfnGroup = autoScalingGroup.node.defaultChild as autoscaling.CfnAutoScalingGroup;
     if (cfnGroup.cfnOptions.creationPolicy?.resourceSignal ||
         cfnGroup.cfnOptions.updatePolicy?.autoScalingRollingUpdate?.waitOnResourceSignals) {
       Annotations.of(autoScalingGroup).addWarningV2('@aws-cdk/aws-eks:al2023NoCfnSignal',
         'Amazon Linux 2023 nodes do not send a CloudFormation signal when they join the cluster. This auto scaling group ' +
-        'waits for signals, so the deployment fails unless something else sends them (for example applyCloudFormationInit).');
+        'waits for signals, so the deployment fails unless your own user data sends them. The CloudFormation helper ' +
+        'scripts are not pre-installed on the EKS optimized Amazon Linux 2023 AMI, so install them before calling cfn-signal.');
     }
   }
 
