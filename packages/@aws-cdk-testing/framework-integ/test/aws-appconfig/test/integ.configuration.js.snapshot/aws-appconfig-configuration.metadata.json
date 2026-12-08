@@ -203,22 +203,7 @@
     },
     {
       "type": "aws:cdk:warning",
-      "data": "V1 pipeline type is implicitly selected when `pipelineType` is not set. If you want to use V2 type, set `PipelineType.V2`. [ack: @aws-cdk/aws-codepipeline:unspecifiedPipelineType]",
-      "trace": [
-        "Annotations.addMessage (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
-        "Annotations.addWarningV2 (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
-        "new Pipeline (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/aws-codepipeline/lib/pipeline.js:483:47)",
-        "new Pipeline (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
-        "new Pipeline (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
-        "Object.<anonymous> (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/@aws-cdk-testing/framework-integ/test/aws-appconfig/test/integ.configuration.js:226:18)",
-        "Module._compile (node:internal/modules/cjs/loader:1968:14)",
-        "Object..js (node:internal/modules/cjs/loader:2108:10)",
-        "Module.load (node:internal/modules/cjs/loader:1690:32)",
-        "Module._load (node:internal/modules/cjs/loader:1480:12)",
-        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
-        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
-        "node:internal/main/run_main_module:33:47"
-      ]
+      "data": "V1 pipeline type is implicitly selected when `pipelineType` is not set. If you want to use V2 type, set `PipelineType.V2`. [ack: @aws-cdk/aws-codepipeline:unspecifiedPipelineType]"
     },
     {
       "type": "aws:cdk:analytics:method",
@@ -425,12 +410,6 @@
       "data": "MyValidatorFunctionA679CB3C"
     }
   ],
-  "/aws-appconfig-configuration/MyValidatorFunction/AppConfigPermission": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "MyValidatorFunctionAppConfigPermission77CD11AC"
-    }
-  ],
   "/aws-appconfig-configuration/MyParameter/Resource": [
     {
       "type": "aws:cdk:logicalId",
@@ -454,6 +433,12 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "MyConfigFromParameterDC204468"
+    }
+  ],
+  "/aws-appconfig-configuration/MyConfigFromParameter/ValidatorPermissionawsappconfigconfigurationMyValidatorFunction6251CDD4": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyConfigFromParameterValidatorPermissionawsappconfigconfigurationMyValidatorFunction6251CDD46C359533"
     }
   ],
   "/aws-appconfig-configuration/MyConfigFromParameter/Deployment28051": [
