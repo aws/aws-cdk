@@ -490,7 +490,13 @@ export class FileSystem extends FileSystemBase {
   public readonly connections: ec2.Connections;
   public readonly mountTargetsAvailable: IDependable;
   public readonly grantPrincipal: iam.IPrincipal;
-  public readonly role: iam.IRole;
+  /**
+   * The IAM role the S3 Files service assumes to access the bucket.
+   *
+   * Always set on a file system created by this construct. Declared optional to
+   * match `IFileSystem`, where an imported file system has no role.
+   */
+  public readonly role?: iam.IRole;
 
   /**
    * The AWS account that owns the file system.
