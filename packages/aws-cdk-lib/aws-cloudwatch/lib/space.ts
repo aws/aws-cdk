@@ -9,8 +9,6 @@ import { lit } from '../../core/lib/helpers-internal';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 
-const SPACE_SYMBOL = Symbol.for('@aws-cdk/aws-cloudwatch.Space');
-
 /**
  * A CloudWatch Omni space.
  */
@@ -202,15 +200,6 @@ export class Space extends cdk.Resource implements ISpace {
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-cloudwatch.Space';
 
   /**
-   * Checks whether the given object is a `Space`.
-   *
-   * @param x the object to check
-   */
-  public static isSpace(x: any): x is Space {
-    return x !== null && typeof x === 'object' && SPACE_SYMBOL in x;
-  }
-
-  /**
    * Reference an existing space by its ARN.
    *
    * The domain ID of a space referenced this way is not known.
@@ -396,6 +385,7 @@ export class Space extends cdk.Resource implements ISpace {
     });
     const keyActions = ['kms:Decrypt', 'kms:GenerateDataKey'];
 
+    // Lets CloudWatch use the key for this account's spaces.
     const servicePrincipal = new iam.ServicePrincipal('cloudwatch.amazonaws.com').withConditions({
       StringEquals: { 'aws:SourceAccount': stack.account },
       ArnLike: {
@@ -409,19 +399,21 @@ export class Space extends cdk.Resource implements ISpace {
       StringEquals: { 'kms:ViaService': `cloudwatch.${stack.region}.amazonaws.com` },
       ArnLike: { 'kms:EncryptionContext:aws:cloudwatch:arn': spaceArns },
     };
-    const roleGrant = iam.Grant.addToPrincipal({
+    // Lets the data access role, which CloudWatch assumes for the space's users, use the key
+    // through CloudWatch only.
+    const dataAccessRoleGrant = iam.Grant.addToPrincipal({
       grantee: dataAccessRole,
       actions: keyActions,
       resourceArns: [key.keyRef.keyArn],
       conditions: roleConditions,
     });
-    roleGrant.applyBefore(this.resource);
+    dataAccessRoleGrant.applyBefore(this.resource);
 
     // A role that takes no identity policy is named in the key policy instead. The policy of an
     // L1 key may not delegate to IAM, so it names the role too, unless the key is in another
     // stack: the key would then reference the role while the space references the key, a cycle.
     const isL1KeyInStack = kms.CfnKey.isCfnKey(key) && cdk.Stack.of(key) === stack;
-    if (!roleGrant.success || isL1KeyInStack) {
+    if (!dataAccessRoleGrant.success || isL1KeyInStack) {
       iam.ResourceWithPolicies.of(key)!.addToResourcePolicy(new iam.PolicyStatement({
         actions: keyActions,
         resources: ['*'],
@@ -433,12 +425,6 @@ export class Space extends cdk.Resource implements ISpace {
     cdk.Tags.of(key).add('cw-omni', 'true');
   }
 }
-
-Object.defineProperty(Space.prototype, SPACE_SYMBOL, {
-  value: true,
-  enumerable: false,
-  writable: false,
-});
 
 function isAlias(key: kms.IKeyRef): boolean {
   if ((key as Partial<kms.IAliasRef>).aliasRef !== undefined) {
