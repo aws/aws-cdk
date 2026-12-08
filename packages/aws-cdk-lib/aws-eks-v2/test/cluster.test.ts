@@ -2001,6 +2001,31 @@ describe('cluster', () => {
     });
   });
 
+  test.each([
+    ['without environment', undefined],
+    ['when environment sets it', { AWS_URL_SUFFIX: 'example.com' }],
+  ])('kubectl provider sets AWS_URL_SUFFIX to the stack URL suffix %s', (_, environment) => {
+    const { stack } = testFixture();
+
+    new eks.Cluster(stack, 'Cluster1', {
+      version: CLUSTER_VERSION,
+      prune: false,
+      kubectlProviderOptions: {
+        kubectlLayer: new KubectlV33Layer(stack, 'kubectlLayer'),
+        environment,
+      },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
+      Description: 'onEvent handler for EKS kubectl resource provider',
+      Environment: {
+        Variables: {
+          AWS_URL_SUFFIX: { Ref: 'AWS::URLSuffix' },
+        },
+      },
+    });
+  });
+
   describe('kubectl provider passes iam role environment to kubectl lambda', () => {
     test('new cluster', () => {
       const { stack } = testFixture();
