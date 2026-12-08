@@ -449,6 +449,20 @@ export interface AwsCustomResourceProps {
    * @default Duration.seconds(3600)
    */
   readonly serviceTimeout?: cdk.Duration;
+
+  /**
+   * An arbitrary value that triggers a CloudFormation `Update` event when it changes.
+   *
+   * Use this to re-run `onUpdate` when an external input or CDK token changes without
+   * including that value in the AWS SDK call `parameters`. The value is serialized as a
+   * top-level `UpdateTrigger` property on the custom resource and is excluded from the
+   * AWS SDK call payloads.
+   *
+   * Requires `onUpdate` to be specified.
+   *
+   * @default - no update trigger property is added
+   */
+  readonly updateTrigger?: string;
 }
 
 /**
@@ -521,6 +535,10 @@ export class AwsCustomResource extends Construct implements iam.IGrantable {
       throw new cdk.ValidationError(lit`PhysicalResourceIdRefInOnCreate`, '`PhysicalResourceIdReference` must not be specified in `onCreate` parameters.', this);
     }
 
+    if (props.updateTrigger !== undefined && !props.onUpdate) {
+      throw new cdk.ValidationError(lit`UpdateTriggerWithoutOnUpdate`, '`updateTrigger` requires `onUpdate` to be specified.', this);
+    }
+
     this.props = props;
 
     let memorySize = props.memorySize;
@@ -570,6 +588,7 @@ export class AwsCustomResource extends Construct implements iam.IGrantable {
         update: props.onUpdate && this.formatSdkCall(props.onUpdate),
         delete: props.onDelete && this.formatSdkCall(props.onDelete),
         installLatestAwsSdk,
+        ...(props.updateTrigger !== undefined ? { updateTrigger: props.updateTrigger } : {}),
       },
     });
 
