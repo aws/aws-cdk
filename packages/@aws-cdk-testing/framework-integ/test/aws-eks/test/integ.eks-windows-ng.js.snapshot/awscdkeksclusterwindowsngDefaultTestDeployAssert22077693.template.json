@@ -16,7 +16,7 @@
      "StackName": "\"aws-cdk-eks-cluster-windows-ng-test\""
     },
     "flattenResponse": "false",
-    "salt": "1794270418061"
+    "salt": "1796737135872"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -70,7 +70,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "0c27302dd127441f84341af708066b603946169453a79140d9f0031e15377670.zip"
+     "S3Key": "4ea2c3c1e0d15a0ce7d64b8b58b6b399f3bad7a2062b27c664e11556d10ebaac.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
