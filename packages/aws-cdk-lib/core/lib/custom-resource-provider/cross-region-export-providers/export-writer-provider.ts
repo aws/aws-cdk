@@ -7,7 +7,7 @@ import { CustomResource } from '../../custom-resource';
 import { CrossRegionSsmWriterProvider } from '../../dist/core/cross-region-ssm-writer-provider.generated';
 import type { IMapBox, ISetBox } from '../../helpers-internal';
 import { Box } from '../../helpers-internal';
-import { stackOf } from '../../private/core-construct-finders';
+import { templateStackOf } from '../../private/core-construct-finders';
 import type { Intrinsic } from '../../private/intrinsic';
 import { makeUniqueId } from '../../private/uniqueid';
 import type { Reference } from '../../reference';
@@ -34,7 +34,7 @@ export interface ExportWriterProps {
 class CRProvider extends CrossRegionSsmWriterProvider {
   public static getOrCreateProvider(scope: Construct, uniqueid: string, props?: CustomResourceProviderOptions): CRProvider {
     const id = `${uniqueid}CustomResourceProvider`;
-    const stack = stackOf(scope);
+    const stack = templateStackOf(scope);
     const provider = stack.node.tryFindChild(id) as CRProvider
       ?? new CRProvider(stack, id, props);
     return provider;
@@ -85,7 +85,7 @@ class CRProvider extends CrossRegionSsmWriterProvider {
  */
 export class ExportWriter extends Construct {
   public static getOrCreate(scope: Construct, uniqueId: string, props: ExportWriterProps): ExportWriter {
-    const stack = stackOf(scope);
+    const stack = templateStackOf(scope);
     const existing = stack.node.tryFindChild(uniqueId);
     return existing
       ? existing as ExportWriter
@@ -97,7 +97,7 @@ export class ExportWriter extends Construct {
   private readonly provider: CRProvider;
   constructor(scope: Construct, id: string, props: ExportWriterProps) {
     super(scope, id);
-    const stack = stackOf(this);
+    const stack = templateStackOf(this);
     const region = props.region ?? stack.region;
 
     const resourceType = 'Custom::CrossRegionExportWriter';
@@ -146,7 +146,7 @@ export class ExportWriter extends Construct {
   }
 
   private registerExport(exportName: string, reference: Reference, importStack: Stack): string {
-    const stack = stackOf(this);
+    const stack = templateStackOf(this);
     const parameterName = `/${SSM_EXPORT_PATH_PREFIX}${exportName}`;
     this._references.put(parameterName, stack.resolve(reference.toString()));
     this.addRegionToPolicy(importStack.region);
@@ -162,7 +162,7 @@ export class ExportWriter extends Construct {
    */
   private addRegionToPolicy(region: string): void {
     if (!Token.isUnresolved(region)) {
-      this.provider.addResourceArn(stackOf(this).formatArn({
+      this.provider.addResourceArn(templateStackOf(this).formatArn({
         service: 'ssm',
         resource: 'parameter',
         region,
