@@ -849,7 +849,7 @@
                                             "Ref": "InstanceSubnetGroupF2CBA54F"
                                         },
                                         "engine": "postgres",
-                                        "engineVersion": "18.3",
+                                        "engineVersion": "18.7",
                                         "masterUsername": {
                                             "Fn::Join": [
                                                 "",
