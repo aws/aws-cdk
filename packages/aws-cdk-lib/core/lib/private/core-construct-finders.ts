@@ -23,7 +23,10 @@ export const NESTED_STACK_TYPE = new MarkedClassType<NestedStack>('@aws-cdk/core
 
 const MY_STACK_CACHE = new AssociatedData<Stack>('@aws-cdk/core.Stack.myStack');
 
-export function stackOf(construct: IConstruct): Stack {
+/**
+ * Returns the containing template-producing Stack (i.e., Stack, NestedStack or ProductStack)
+ */
+export function templateStackOf(construct: IConstruct): Stack {
   // we want this to be as cheap as possible. cache this result by mutating
   // the object. anecdotally, at the time of this writing, @aws-cdk/core unit
   // tests hit this cache 1,112 times, @aws-cdk/aws-cloudformation unit tests

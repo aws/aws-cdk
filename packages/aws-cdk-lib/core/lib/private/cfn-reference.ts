@@ -123,7 +123,7 @@ export class CfnReference extends Reference {
     super(value, target, displayName, typeHint);
 
     this.replacementTokens = new Map<Stack, IResolvable>();
-    this.targetStack = stackOf(target);
+    this.targetStack = templateStackOf(target);
 
     Object.defineProperty(this, CFN_REFERENCE_SYMBOL, { value: true });
   }
@@ -131,7 +131,7 @@ export class CfnReference extends Reference {
   public resolve(context: IResolveContext): any {
     // If we have a special token for this consuming stack, resolve that. Otherwise resolve as if
     // we are in the same stack.
-    const consumingStack = stackOf(context.scope);
+    const consumingStack = templateStackOf(context.scope);
     const token = this.replacementTokens.get(consumingStack);
 
     // if (!token && this.isCrossStackReference(consumingStack) && !context.preparing) {
@@ -182,5 +182,5 @@ import type { Stack } from '../stack';
 import { Token } from '../token';
 import type { ResolutionTypeHint } from '../type-hints';import { UnscopedValidationError } from '../errors';
 import { lit } from './literal-string';
-import { stackOf } from './core-construct-finders';
+import { templateStackOf } from './core-construct-finders';
 
