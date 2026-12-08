@@ -2359,6 +2359,31 @@ describe('tests', () => {
       });
     });
   });
+
+  describe('CNSA 2.0 SSL policies', () => {
+    test.each([
+      [elbv2.SslPolicy.CNSA2_TLS13_13_INTEROP1_PQ, 'ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07'],
+      [elbv2.SslPolicy.CNSA2_TLS13_12_INTEROP2_PQ, 'ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP2-FIPS-PQ-2026-07'],
+    ])('sets SslPolicy %s on an HTTPS listener', (sslPolicy, expected) => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'VPC');
+      const lb = new elbv2.ApplicationLoadBalancer(stack, 'LB', { vpc });
+
+      // WHEN
+      lb.addListener('Listener', {
+        protocol: elbv2.ApplicationProtocol.HTTPS,
+        certificates: [importedCertificate(stack)],
+        sslPolicy,
+        defaultAction: elbv2.ListenerAction.fixedResponse(200),
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::Listener', {
+        SslPolicy: expected,
+      });
+    });
+  });
 });
 
 class ResourceWithLBDependency extends cdk.CfnResource {
