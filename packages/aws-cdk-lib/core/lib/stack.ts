@@ -374,6 +374,8 @@ export class Stack extends Construct implements ITaggable {
    * The name of the CloudFormation template file emitted to the output
    * directory during synthesis.
    *
+   * This file name is relative to the containing Stage's output directory.
+   *
    * Example value: `MyStack.template.json`
    */
   public readonly templateFile: string;
@@ -1357,7 +1359,8 @@ export class Stack extends Construct implements ITaggable {
    * is `CloudFormationProduct`.
    *
    * This indicates whether the current class represents a top-level stack
-   * (should only be true for instances of the main `Stack` class), or false for
+   * (should only be true for instances of the main `Stack` class, or instances
+   * of customer-written subclasses of `Stack`), or false for
    * a construct that simply produces a template and happens to reuse `Stack`
    * for that purpose.
    *
