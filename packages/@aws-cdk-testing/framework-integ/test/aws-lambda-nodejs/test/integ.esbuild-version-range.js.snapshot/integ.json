@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "EsbuildVersionRangeTest/DefaultTest": {
+      "stacks": [
+        "cdk-integ-lambda-nodejs-esbuild-version-range"
+      ],
+      "assertionStack": "EsbuildVersionRangeTest/DefaultTest/DeployAssert",
+      "assertionStackName": "EsbuildVersionRangeTestDefaultTestDeployAssertB84EA719"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

@@ -1,10 +1,14 @@
-import { Match, Template } from 'aws-cdk-lib/assertions';
 import * as cdk from 'aws-cdk-lib';
+import { Match, Template } from 'aws-cdk-lib/assertions';
 import { AutoScalingConfiguration } from '../lib';
 
 let stack: cdk.Stack;
 beforeEach(() => {
   stack = new cdk.Stack();
+  cdk.Validations.of(stack).acknowledge({
+    id: 'CloudFormation-Validate::W3697',
+    reason: 'App Runner is in maintenance mode and is intentionally exercised by this unit test',
+  });
 });
 
 test.each([

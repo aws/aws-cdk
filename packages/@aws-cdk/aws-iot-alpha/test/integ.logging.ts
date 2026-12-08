@@ -1,5 +1,5 @@
-import * as cdk from 'aws-cdk-lib';
 import * as integ from '@aws-cdk/integ-tests-alpha';
+import * as cdk from 'aws-cdk-lib';
 import * as iot from '../lib';
 
 class TestStack extends cdk.Stack {
@@ -17,3 +17,5 @@ const testCase = new TestStack(app, 'IotLoggingTestStack');
 new integ.IntegTest(app, 'IotLoggingTest', {
   testCases: [testCase],
 });
+
+app.synth();

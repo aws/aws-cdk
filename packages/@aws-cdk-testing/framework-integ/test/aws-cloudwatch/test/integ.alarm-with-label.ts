@@ -1,4 +1,5 @@
-import { App, Stack, StackProps } from 'aws-cdk-lib';
+import type { StackProps } from 'aws-cdk-lib';
+import { App, Stack } from 'aws-cdk-lib';
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
 import { Alarm, Metric } from 'aws-cdk-lib/aws-cloudwatch';
 
@@ -30,3 +31,5 @@ const app = new App();
 new IntegTest(app, 'cdk-cloudwatch-alarms-with-label-integ-test', {
   testCases: [new AlarmWithLabelIntegrationTest(app, 'AlarmWithLabelIntegrationTest')],
 });
+
+app.synth();

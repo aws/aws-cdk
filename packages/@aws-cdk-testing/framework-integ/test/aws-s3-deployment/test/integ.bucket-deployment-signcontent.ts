@@ -4,7 +4,7 @@ import * as cdk from 'aws-cdk-lib/core';
 import * as integ from '@aws-cdk/integ-tests-alpha';
 import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
 import * as iam from 'aws-cdk-lib/aws-iam';
-import { Construct } from 'constructs';
+import type { Construct } from 'constructs';
 
 /**
  * Integration test for bucket deployment with content signing:
@@ -36,11 +36,14 @@ class TestBucketDeployment extends cdk.Stack {
         principals: [new iam.AnyPrincipal()],
         actions: ['s3:PutObject'],
         resources: [`${bucket.bucketArn}/*`],
+        // Deny the unsigned values rather than allow-listing signed ones: IAM `StringLike` has
+        // no regex to match a hex hash, and a `STREAMING-*` wildcard would also admit
+        // `STREAMING-UNSIGNED-PAYLOAD-TRAILER`.
         conditions: {
-          StringNotLike: {
+          StringEquals: {
             's3:x-amz-content-sha256': [
-              '[A-Fa-f0-9]{64}', // Regular SHA256 hash
-              'STREAMING-*', // Streaming upload format
+              'UNSIGNED-PAYLOAD',
+              'STREAMING-UNSIGNED-PAYLOAD-TRAILER',
             ],
           },
         },
@@ -61,3 +64,5 @@ new integ.IntegTest(app, 'integ-test-bucket-deployment-signcontent', {
   testCases: [testCase],
   diffAssets: true,
 });
+
+app.synth();

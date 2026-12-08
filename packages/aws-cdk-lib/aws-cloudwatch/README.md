@@ -119,6 +119,34 @@ const problemPercentage = new cloudwatch.MathExpression({
 });
 ```
 
+Like `Metric`, a `MathExpression` can be hidden from a graph by setting
+`visible: false`. This keeps the expression available (for example, as an input
+to another expression) while removing its line from the widget:
+
+```ts
+declare const fn: lambda.Function;
+declare const dashboard: cloudwatch.Dashboard;
+
+const errorRate = new cloudwatch.MathExpression({
+  expression: "errors / invocations * 100",
+  usingMetrics: {
+    errors: fn.metricErrors(),
+    invocations: fn.metricInvocations(),
+  },
+  visible: false,
+});
+
+dashboard.addWidgets(new cloudwatch.GraphWidget({
+  left: [fn.metricInvocations(), errorRate],
+}));
+```
+
+The array form of `MAX`, `MIN`, `AVG` and `SUM` (for example `MAX([m1, m2])`)
+only accepts time series. CloudWatch rejects an array that mixes a metric with a
+scalar number, so an alarm using it fails to deploy.
+See [Metric math syntax and functions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/using-metric-math.html#metric-math-syntax-functions-list)
+for the arguments each function accepts.
+
 ### Metric ID Usage in Math Expressions
 
 When metrics have custom IDs, you can reference them directly in math expressions.
@@ -172,6 +200,24 @@ const crossAccountSearch = new cloudwatch.SearchExpression({
   searchRegion: 'us-west-2',
   label: 'Production Lambda Invocations',
 });
+```
+
+Like `Metric` and `MathExpression`, a `SearchExpression` can be hidden from a
+graph by setting `visible: false`. The time series stay on the widget without
+being rendered, so they can still be toggled on in the CloudWatch console:
+
+```ts
+declare const dashboard: cloudwatch.Dashboard;
+
+const hiddenSearch = new cloudwatch.SearchExpression({
+  expression: "SEARCH('{AWS/EC2,InstanceId} MetricName=\"CPUUtilization\"', 'Average', 300)",
+  label: 'EC2 CPU Utilization',
+  visible: false,
+});
+
+dashboard.addWidgets(new cloudwatch.GraphWidget({
+  left: [hiddenSearch],
+}));
 ```
 
 ### Aggregation
@@ -401,6 +447,16 @@ const alarmRule = cloudwatch.AlarmRule.anyOf(
       alarm3,
     ),
     cloudwatch.AlarmRule.not(cloudwatch.AlarmRule.fromAlarm(alarm4, cloudwatch.AlarmState.INSUFFICIENT_DATA)),
+    // AT_LEAST with count: at least 2 of these alarms must be in ALARM state
+    cloudwatch.AlarmRule.atLeast(cloudwatch.AlarmState.ALARM, {
+      operands: [alarm1, alarm2, alarm3],
+      threshold: cloudwatch.AtLeastThreshold.count(2),
+    }),
+    // AT_LEAST with percentage and NOT: at least 60% must NOT be in OK state
+    cloudwatch.AlarmRule.atLeastNot(cloudwatch.AlarmState.OK, {
+      operands: [alarm1, alarm2, alarm3],
+      threshold: cloudwatch.AtLeastThreshold.percentage(60),
+    }),
   ),
   cloudwatch.AlarmRule.fromBoolean(false),
 );
@@ -504,6 +560,118 @@ When creating an anomaly detection alarm, you must use one of the following comp
 - `LESS_THAN_LOWER_THRESHOLD`: Alarm only when the metric is below the band
 
 For more information on anomaly detection in CloudWatch, see the [AWS documentation](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html).
+
+## PromQL Alarms
+
+PromQL alarms evaluate a [PromQL](https://prometheus.io/docs/prometheus/latest/querying/basics/) instant query against metrics ingested through the CloudWatch OTLP endpoint on a recurring schedule. All matching time series returned by the query are considered breaching, and each is tracked independently as a _contributor_.
+
+### How PromQL Alarms Differ from Standard CloudWatch Alarms
+
+The existing `Alarm` construct is designed around the standard CloudWatch alarm model: a metric, a comparison operator, a threshold, and evaluation periods. PromQL alarms have a fundamentally different configuration model:
+
+- Instead of using alarm condition (threshold + comparison), all matching time series returned by the PromQL alarm query are considered to be breaching.
+- Instead of `evaluationPeriods` and `period`, PromQL alarms use `evaluationInterval`, `pendingPeriod`, and `recoveryPeriod`.
+- PromQL alarms do not use `MetricName`, `Namespace`, `Statistic`, `Dimensions`, or `Threshold` properties.
+- PromQL alarms only work with metrics ingested through the CloudWatch OTLP endpoint. Standard CloudWatch namespace metrics (e.g., `AWS/EC2`, `AWS/Lambda`) are not queryable via PromQL.
+
+### Creating a PromQL Alarm
+
+```ts
+new cloudwatch.PromQLAlarm(this, 'HighCpuAlarm', {
+  alarmName: 'HighCpuAlarm',
+  alarmDescription: 'Alarm when average CPU exceeds 80%',
+  query: 'avg(cpu_utilization_percent) > 80',
+  evaluationInterval: Duration.seconds(60),
+});
+```
+
+### Pending and Recovery Periods
+
+Use `pendingPeriod` to require a contributor to breach continuously for a duration before entering ALARM state (equivalent to Prometheus `for` duration). Use `recoveryPeriod` to require a contributor to stop breaching for a duration before returning to OK state (equivalent to Prometheus `keep_firing_for` duration).
+
+```ts
+new cloudwatch.PromQLAlarm(this, 'HighLatencyAlarm', {
+  alarmDescription: 'P99 latency exceeds 500ms for 5 minutes',
+  query: 'histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m])) > 0.5',
+  evaluationInterval: Duration.seconds(60),
+  pendingPeriod: Duration.seconds(300),
+  recoveryPeriod: Duration.seconds(600),
+});
+```
+
+### Adding Actions
+
+`PromQLAlarm` extends `AlarmBase`, so you can add alarm, OK, and insufficient-data actions the same way as standard alarms:
+
+```ts
+import * as cloudwatch_actions from 'aws-cdk-lib/aws-cloudwatch-actions';
+
+declare const topic: sns.Topic;
+
+const alarm = new cloudwatch.PromQLAlarm(this, 'ServiceDownAlarm', {
+  query: 'up == 0',
+  evaluationInterval: Duration.seconds(60),
+  pendingPeriod: Duration.seconds(300),
+  recoveryPeriod: Duration.seconds(300),
+});
+
+alarm.addAlarmAction(new cloudwatch_actions.SnsAction(topic));
+alarm.addOkAction(new cloudwatch_actions.SnsAction(topic));
+```
+
+### Importing an Existing PromQL Alarm
+
+```ts
+const importedByArn = cloudwatch.PromQLAlarm.fromPromQLAlarmArn(
+  this, 'ImportedAlarm',
+  'arn:aws:cloudwatch:us-east-1:123456789012:alarm:MyPromQLAlarm',
+);
+
+const importedByName = cloudwatch.PromQLAlarm.fromPromQLAlarmName(
+  this, 'ImportedByName',
+  'MyPromQLAlarm',
+);
+```
+
+### Using in Composite Alarms
+
+Since `PromQLAlarm` implements `IAlarm`, it can be used in composite alarm rules alongside standard alarms:
+
+```ts
+declare const promqlAlarm: cloudwatch.PromQLAlarm;
+declare const standardAlarm: cloudwatch.Alarm;
+
+new cloudwatch.CompositeAlarm(this, 'CompositeAlarm', {
+  alarmRule: cloudwatch.AlarmRule.allOf(promqlAlarm, standardAlarm),
+});
+```
+
+## Alarm Mute Rules
+
+Alarm Mute Rules is a CloudWatch feature that provides you a mechanism to
+automatically mute alarm actions during predefined time windows.
+When you create a mute rule, you define specific time periods and target
+alarms whose actions will be muted.
+CloudWatch will continue monitoring and evaluating alarm states while preventing
+unwanted notifications or automated alarm actions during expected operational events.
+
+```ts
+declare const alarm1: cloudwatch.Alarm;
+declare const alarm2: cloudwatch.Alarm;
+
+const alarmMuteRule = new cloudwatch.AlarmMuteRule(this, 'AlarmMuteRule', {
+  alarms: [alarm1],
+  // Defines the mute period begins at 0:00 everyday in UTC
+  schedule: cloudwatch.ScheduleExpression.cron({ minute: '0', hour: '0' }),
+  // Specifies the mute rule lasts 1 hour.
+  duration: Duration.hours(1),
+})
+
+// The mute target can be added after construction.
+alarmMuteRule.addAlarm(alarm2);
+```
+
+For more information on alarm mute rules, see the [AWS documentation](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-mute-rules.html).
 
 ## Dashboards
 
@@ -797,6 +965,18 @@ dashboard.addWidgets(new cloudwatch.SingleValueWidget({
 }));
 ```
 
+The widget can show live data published within the last minute that has not been fully aggregated.
+
+```ts
+declare const dashboard: cloudwatch.Dashboard;
+
+dashboard.addWidgets(new cloudwatch.SingleValueWidget({
+  metrics: [ /* ... */ ],
+
+  liveData: true,
+}));
+```
+
 ### Text widget
 
 A text widget shows an arbitrary piece of MarkDown. Use this to add explanations
@@ -959,7 +1139,7 @@ You can add a widget after object instantiation with the method
 ### Interval duration for dashboard
 
 Interval duration for metrics in dashboard. You can specify `defaultInterval` with
-the relative time(eg. 7 days) as `Duration.days(7)`.
+the relative time (e.g. 7 days) as `Duration.days(7)`.
 
 ```ts
 import * as cw from 'aws-cdk-lib/aws-cloudwatch';
@@ -1082,4 +1262,55 @@ dashboard.addWidgets(new cloudwatch.LogQueryWidget({
     'fields @message',
   ],
 }));
+```
+
+## CloudWatch Omni
+
+[CloudWatch Omni](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch-omni.html) is an observability
+experience for applications and AI agents that users reach through a sign-in URL, with identities they already have in IAM
+or IAM Identity Center. Its resources form a tree: a domain configures sign-in, and the spaces under a domain give access to
+the telemetry of one account and Region.
+
+### Domains
+
+A domain is the root of CloudWatch Omni in an account. Users reach it at two URLs: one based on the domain ID,
+`https://<domain-id>.cloudwatch-omni.global.app.aws`, and one based on the domain name,
+`https://<domain-name>.cloudwatch-omni.global.app.aws`. `identityProviders` sets how users sign in: with IAM users and
+roles, through IAM Identity Center, or both. An account has at most one domain across all Regions.
+
+```ts
+const domain = new cloudwatch.Domain(this, 'Domain', {
+  domainName: 'observability',
+  identityProviders: [cloudwatch.IdentityProvider.IAM],
+  tags: { Team: 'observability' },
+});
+
+// The ID-based URL of the domain
+new CfnOutput(this, 'DomainUrl', { value: domain.domainEndpointUrl! });
+```
+
+Sign-in through IAM Identity Center needs the Identity Center instance. Give it by ARN, or pass an L1 `CfnInstance`
+with `IdentityCenterInstance.fromInstance()`:
+
+```ts
+new cloudwatch.Domain(this, 'Domain', {
+  domainName: 'observability',
+  identityProviders: [cloudwatch.IdentityProvider.IDC, cloudwatch.IdentityProvider.IAM],
+  identityCenterInstance: cloudwatch.IdentityCenterInstance.fromInstanceArn(
+    'arn:aws:sso:::instance/ssoins-1a2b3c4d5e6f7a8b'),
+});
+```
+
+`IdentityProvider.of()` names a provider that has no static member yet.
+
+By default the domain is retained when it is removed from the stack. Set `removalPolicy: RemovalPolicy.DESTROY` to delete it
+with the stack.
+
+To reference an existing domain, use `Domain.fromDomainArn()`, or `Domain.fromDomainId()` when only the ID is known. A domain
+referenced by ID has no known ARN, and reading its `domainArn` throws.
+
+```ts
+const byArn = cloudwatch.Domain.fromDomainArn(this, 'ByArn',
+  'arn:aws:cloudwatch:us-east-1:123456789012:domain/d-abc456');
+const byId = cloudwatch.Domain.fromDomainId(this, 'ById', 'd-abc456');
 ```

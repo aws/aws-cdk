@@ -1,5 +1,6 @@
-import { App, CfnOutput, Stack, StackProps } from 'aws-cdk-lib';
-import { Construct } from 'constructs';
+import type { StackProps } from 'aws-cdk-lib';
+import { App, CfnOutput, Stack } from 'aws-cdk-lib';
+import type { Construct } from 'constructs';
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
 import { Function, InlineCode, InvokeMode, Runtime, FunctionUrlAuthType } from 'aws-cdk-lib/aws-lambda';
 
@@ -81,3 +82,5 @@ new IntegTest(app, 'IntegTest', {
     new TestStack(app, 'Stack1'),
   ],
 });
+
+app.synth();

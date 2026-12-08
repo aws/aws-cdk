@@ -1,7 +1,7 @@
 import * as path from 'path';
-import * as ec2 from 'aws-cdk-lib/aws-ec2';
-import * as core from 'aws-cdk-lib';
 import * as integ from '@aws-cdk/integ-tests-alpha';
+import * as core from 'aws-cdk-lib';
+import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as flink from '../lib';
 
 const app = new core.App();
@@ -17,3 +17,5 @@ new flink.Application(stack, 'App', {
 new integ.IntegTest(app, 'VpcTest', {
   testCases: [stack],
 });
+
+app.synth();

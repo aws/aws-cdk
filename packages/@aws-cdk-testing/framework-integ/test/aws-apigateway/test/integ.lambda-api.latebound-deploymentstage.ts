@@ -1,7 +1,7 @@
 import { Code, Function } from 'aws-cdk-lib/aws-lambda';
 import { App, Stack } from 'aws-cdk-lib';
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
-import { Construct } from 'constructs';
+import type { Construct } from 'constructs';
 import { Deployment, LambdaRestApi, Stage } from 'aws-cdk-lib/aws-apigateway';
 import { STANDARD_NODEJS_RUNTIME } from '../../config';
 
@@ -38,3 +38,5 @@ const testCase = new LateBoundDeploymentStageStack(app);
 new IntegTest(app, 'lambda-api-latebound-deploymentstage', {
   testCases: [testCase],
 });
+
+app.synth();

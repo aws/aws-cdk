@@ -1,0 +1,469 @@
+{
+  "/test-bucket-deployment-vpc-subnet-selection": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at TestBucketDeploymentVpcSubnetSelection._silenceLiteralAzWarning (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/stack.js:1524:49)",
+        "    at get availabilityZones (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/stack.js:870:18)",
+        "    at new Vpc (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:839:48)",
+        "    at new TestBucketDeploymentVpcSubnetSelection (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/@aws-cdk-testing/framework-integ/test/aws-s3-deployment/test/integ.bucket-deployment-vpc-subnet-selection.js:53:21)",
+        "    at <anonymous> (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/@aws-cdk-testing/framework-integ/test/aws-s3-deployment/test/integ.bucket-deployment-vpc-subnet-selection.js:90:18)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "test-bucket-deployment-vpc-subnet-selection.template.json"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/SubnetVpc": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "restrictDefaultSecurityGroup": false,
+        "natGateways": "*",
+        "ipAddresses": "*",
+        "subnetConfiguration": [
+          {
+            "cidrMask": "*",
+            "name": "*",
+            "subnetType": "Isolated"
+          }
+        ]
+      }
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Destination": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy",
+        "autoDeleteObjects": true
+      }
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Custom::S3AutoDeleteObjectsCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756Cc82126439ee22a28dc644df229667598d69d2924d5": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "architecture": "*",
+        "layers": [],
+        "environment": "*",
+        "timeout": "*",
+        "role": "*",
+        "memorySize": "*",
+        "ephemeralStorageSize": "*",
+        "vpc": "*",
+        "vpcSubnets": {
+          "subnetType": "Isolated"
+        },
+        "securityGroups": "*",
+        "filesystem": "*",
+        "logGroup": "*",
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEnvironment": [
+          "*",
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addLayers": []
+      }
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-singleton",
+      "data": true
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-runtime-family",
+      "data": 0
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/SubnetVpc/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SubnetVpc718B6940"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/SubnetVpc/IsolatedSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/SubnetVpc/IsolatedSubnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/SubnetVpc/S3Endpoint": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "vpc": "*",
+        "service": {
+          "name": "*"
+        }
+      }
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Destination/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Destination920A3C57"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketAutoDeleteObjects"
+      }
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Destination/Policy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "bucket": "*"
+      }
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Destination/AutoDeleteObjectsCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/DeployWithVpcAndSubnets/CustomResourceHandler": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "uuid": "*",
+        "architecture": "*",
+        "layers": [],
+        "environment": "*",
+        "lambdaPurpose": "*",
+        "timeout": "*",
+        "role": "*",
+        "memorySize": "*",
+        "ephemeralStorageSize": "*",
+        "vpc": "*",
+        "vpcSubnets": {
+          "subnetType": "Isolated"
+        },
+        "securityGroups": "*",
+        "filesystem": "*",
+        "logGroup": "*",
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMetadata": [
+          "*",
+          true
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMetadata": [
+          "*",
+          "*"
+        ]
+      }
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/DeployWithVpcAndSubnets/CustomResource-c82126439ee22a28dc644df229667598d69d2924d5": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756Cc82126439ee22a28dc644df229667598d69d2924d5/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          },
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756Cc82126439ee22a28dc644df229667598d69d2924d5/SecurityGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "vpc": "*",
+        "description": "*",
+        "allowAllOutbound": "*",
+        "allowAllIpv6Outbound": "*"
+      }
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756Cc82126439ee22a28dc644df229667598d69d2924d5/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756Cc82126439ee22a28dc644df229667598d69d2924d56294F5D5"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/SubnetVpc/IsolatedSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SubnetVpcIsolatedSubnet1SubnetFA8CA209"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/SubnetVpc/IsolatedSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SubnetVpcIsolatedSubnet1RouteTableAB3E08B6"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/SubnetVpc/IsolatedSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SubnetVpcIsolatedSubnet1RouteTableAssociationF0BDF9D6"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/SubnetVpc/IsolatedSubnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SubnetVpcIsolatedSubnet2SubnetC7DE1F60"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/SubnetVpc/IsolatedSubnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SubnetVpcIsolatedSubnet2RouteTableE276E26A"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/SubnetVpc/IsolatedSubnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SubnetVpcIsolatedSubnet2RouteTableAssociationAB286D44"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/SubnetVpc/S3Endpoint/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SubnetVpcS3Endpoint60DB5F77"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Destination/Policy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DestinationPolicy7982387E"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketPolicyStatements"
+      }
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Destination/AutoDeleteObjectsCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DestinationAutoDeleteObjectsCustomResource15E926BA"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/DeployWithVpcAndSubnets/Asset1/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/DeployWithVpcAndSubnets/CustomResource-c82126439ee22a28dc644df229667598d69d2924d5/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DeployWithVpcAndSubnetsCustomResourcec82126439ee22a28dc644df229667598d69d2924d5AC7A191B"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756Cc82126439ee22a28dc644df229667598d69d2924d5/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756Cc82126439ee22a28dc644df229667598d69d2924d5ServiceRoleCD4E09E3"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756Cc82126439ee22a28dc644df229667598d69d2924d5/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756Cc82126439ee22a28dc644df229667598d69d2924d5/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756Cc82126439ee22a28dc644df229667598d69d2924d5/SecurityGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756Cc82126439ee22a28dc644df229667598d69d2924d5SecurityGroupD5EC277B"
+    }
+  ],
+  "/test-bucket-deployment-vpc-subnet-selection/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756Cc82126439ee22a28dc644df229667598d69d2924d5/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756Cc82126439ee22a28dc644df229667598d69d2924d5ServiceRoleDefaultPolicy89A10B62"
+    }
+  ]
+}

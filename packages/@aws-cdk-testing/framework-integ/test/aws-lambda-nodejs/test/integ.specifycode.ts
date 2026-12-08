@@ -1,8 +1,10 @@
-import { App, Stack, StackProps } from 'aws-cdk-lib';
-import { Construct } from 'constructs';
+import type { StackProps } from 'aws-cdk-lib';
+import { App, Stack } from 'aws-cdk-lib';
+import type { Construct } from 'constructs';
 import * as lambda from 'aws-cdk-lib/aws-lambda-nodejs';
 import { ExpectedResult, IntegTest } from '@aws-cdk/integ-tests-alpha';
-import { Code, IFunction } from 'aws-cdk-lib/aws-lambda';
+import type { IFunction } from 'aws-cdk-lib/aws-lambda';
+import { Code } from 'aws-cdk-lib/aws-lambda';
 import * as path from 'path';
 
 class TestStack extends Stack {
@@ -48,3 +50,5 @@ response.expect(ExpectedResult.objectLike({
   StatusCode: 200, // The lambda can fail to execute but still have StatusCode 200 -- so it's necessary to check that the Payload is correct.
   Payload: '"NICE"', // The generated lambda function returns text that says "NICE".
 }));
+
+app.synth();

@@ -1,8 +1,9 @@
-import { App, Stack, StackProps } from 'aws-cdk-lib';
+import type { StackProps } from 'aws-cdk-lib';
+import { App, Stack } from 'aws-cdk-lib';
+import type { GraphWidgetProps } from 'aws-cdk-lib/aws-cloudwatch';
 import {
   Dashboard,
   GraphWidget,
-  GraphWidgetProps,
   GraphWidgetView,
   Metric,
   Shading,
@@ -90,3 +91,5 @@ const app = new App();
 new IntegTest(app, 'cdk-integ-dashboard-with-graph-widget-with-annotations', {
   testCases: [new DashboardWithGraphWidgetWithLabelsVisibleIntegrationTest(app, 'DashboardWithGraphWidgetWithLabelsVisibleIntegrationTest')],
 });
+
+app.synth();

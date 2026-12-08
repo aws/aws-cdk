@@ -1,6 +1,6 @@
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
 import { Stack, aws_ec2 as ec2, aws_elasticloadbalancingv2 as elbv2, App } from 'aws-cdk-lib';
-import { Construct } from 'constructs';
+import type { Construct } from 'constructs';
 
 class TargetGroupCrossZoneStack extends Stack {
   constructor(scope: Construct, id: string) {
@@ -23,3 +23,5 @@ const stack = new TargetGroupCrossZoneStack(app, 'alb-target-group-cross-zone-st
 new IntegTest(app, 'alb-target-group-cross-zone-test-stack', {
   testCases: [stack],
 });
+
+app.synth();

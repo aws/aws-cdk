@@ -1,7 +1,7 @@
 import * as path from 'path';
-import * as iam from 'aws-cdk-lib/aws-iam';
-import * as cdk from 'aws-cdk-lib';
 import { ExpectedResult, IntegTest } from '@aws-cdk/integ-tests-alpha';
+import * as cdk from 'aws-cdk-lib';
+import * as iam from 'aws-cdk-lib/aws-iam';
 import * as sagemaker from '../lib';
 
 /*
@@ -96,3 +96,5 @@ invoke.provider.addToRolePolicy({
   Resource: '*',
 });
 invoke.assertAtPath('Body', ExpectedResult.stringLikeRegexp('Artifact info:.*This file exists for test purposes only and is not a real SageMaker Model artifact'));
+
+app.synth();

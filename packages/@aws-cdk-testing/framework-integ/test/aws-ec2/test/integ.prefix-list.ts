@@ -1,11 +1,11 @@
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
+import type { StackProps } from 'aws-cdk-lib';
 import {
   Stack,
-  StackProps,
   App,
   aws_ec2 as ec2,
 } from 'aws-cdk-lib';
-import { Construct } from 'constructs';
+import type { Construct } from 'constructs';
 
 export class TestCase extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
@@ -29,3 +29,5 @@ const app = new App();
 new IntegTest(app, 'integ-test', {
   testCases: [new TestCase(app, 'integ-ec2-prefix-list-test')],
 });
+
+app.synth();

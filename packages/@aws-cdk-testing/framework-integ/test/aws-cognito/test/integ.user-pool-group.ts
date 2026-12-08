@@ -1,6 +1,6 @@
 import { App, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
-import { Construct } from 'constructs';
+import type { Construct } from 'constructs';
 import { UserPool, UserPoolGroup } from 'aws-cdk-lib/aws-cognito';
 import { Role, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
 
@@ -33,3 +33,5 @@ const stack = new TestStack(app, 'user-pool-group-stack');
 new IntegTest(app, 'integ-user-pool-group', {
   testCases: [stack],
 });
+
+app.synth();

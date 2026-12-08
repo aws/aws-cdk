@@ -1,15 +1,16 @@
 {
-  "version": "22.0.0",
+  "version": "55.0.0",
   "files": {
-    "cfd1c229f1b6f82ba7c98886bbb9cce3f98c3d07fc1cee4b2525494d7cd8d4bf": {
+    "616ce128303a042123b5e49b0b367b758e4606d4b81ad9dbbb3556cd17af3974": {
+      "displayName": "integ-https-redirect-same-region Template",
       "source": {
         "path": "integ-https-redirect-same-region.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-us-east-1": {
+        "current_account-us-east-1-d2385676": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1",
-          "objectKey": "cfd1c229f1b6f82ba7c98886bbb9cce3f98c3d07fc1cee4b2525494d7cd8d4bf.json",
+          "objectKey": "616ce128303a042123b5e49b0b367b758e4606d4b81ad9dbbb3556cd17af3974.json",
           "region": "us-east-1",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-east-1"
         }

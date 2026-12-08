@@ -1,0 +1,20 @@
+{
+  "/aws-cdk-eks-default-capacity/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkeksdefaultcapacityDefaultTestDeployAssert509E99AD.template.json"
+    }
+  ],
+  "/aws-cdk-eks-default-capacity/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-eks-default-capacity/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

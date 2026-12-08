@@ -4389,10 +4389,10 @@
      ]
     },
     "Release": "awscdkeksclusteripv6testclusterchartdashboard7d0f17f1",
-    "Chart": "kubernetes-dashboard",
-    "Version": "6.0.8",
+    "Chart": "headlamp",
+    "Version": "0.39.0",
     "Namespace": "default",
-    "Repository": "https://kubernetes.github.io/dashboard/",
+    "Repository": "https://kubernetes-sigs.github.io/headlamp/",
     "CreateNamespace": true
    },
    "DependsOn": [
@@ -4429,6 +4429,7 @@
    },
    "DependsOn": [
     "CIDR6",
+    "ClusterKubectlHandlerRoleDefaultPolicyE44083DD",
     "ClusterKubectlReadyBarrier200052AF"
    ],
    "UpdateReplacePolicy": "Delete",
@@ -4679,7 +4680,7 @@
      ]
     },
     "RejectUnauthorized": false,
-    "CodeHash": "2ef56be7a7906182ed8d1a8479be348cf836b925a9956cafededbd08199ba5c4"
+    "CodeHash": "c6bfb94274de2211319b7d14dbcd5740b470ba8d8ed6d68b0106c258bc6ebdb1"
    },
    "DependsOn": [
     "CIDR6"
@@ -4826,7 +4827,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1"
        },
-       "/543798206b182c24444a74c29927da13adba94e1c710295e6437bbe7bd8ab887.json"
+       "/0a8484a05aa3b25c27c4c968fbf969569cbdc59919cc2ae3ec741b0ed67df98d.json"
       ]
      ]
     }
@@ -4872,7 +4873,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1"
        },
-       "/7cd89073af46848a533c812b0be09345de4afa5a9923e39eb2d880c10da530b0.json"
+       "/91ff4f7efa1219c3b41ebd7b7f312a4a8c8deca3f0f3e3df2e75a706f8a994f9.json"
       ]
      ]
     }
@@ -4990,7 +4991,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1"
      },
-     "S3Key": "2ef56be7a7906182ed8d1a8479be348cf836b925a9956cafededbd08199ba5c4.zip"
+     "S3Key": "c6bfb94274de2211319b7d14dbcd5740b470ba8d8ed6d68b0106c258bc6ebdb1.zip"
     },
     "Timeout": 900,
     "MemorySize": 128,
@@ -5001,7 +5002,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs22.x"
+    "Runtime": "nodejs24.x"
    },
    "DependsOn": [
     "CustomAWSCDKOpenIdConnectProviderCustomResourceProviderRole517FED65"
@@ -5036,7 +5037,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1"
      },
-     "S3Key": "0d94926290549a70008a6e1e24fe1f1b29c5b53364bc1c09c60ef9cb02f562ca.zip"
+     "S3Key": "b1b9dd8ff4f08244835fc5c30cae3ca2112720b7d0c2ffd5e0a38b5086eddcb6.zip"
     },
     "Timeout": 900,
     "MemorySize": 128,
@@ -5047,7 +5048,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs22.x"
+    "Runtime": "nodejs24.x"
    },
    "DependsOn": [
     "AWSCDKCfnUtilsProviderCustomResourceProviderRoleFE0EE867"

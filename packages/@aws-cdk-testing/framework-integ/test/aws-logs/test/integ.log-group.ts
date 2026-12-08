@@ -1,5 +1,6 @@
 import { Bucket } from 'aws-cdk-lib/aws-s3';
-import { App, Stack, StackProps } from 'aws-cdk-lib';
+import type { StackProps } from 'aws-cdk-lib';
+import { App, Stack } from 'aws-cdk-lib';
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
 import { LogGroup, DataProtectionPolicy, DataIdentifier, CustomDataIdentifier, FieldIndexPolicy } from 'aws-cdk-lib/aws-logs';
 
@@ -33,3 +34,5 @@ class LogGroupIntegStack extends Stack {
 const app = new App();
 const stack = new LogGroupIntegStack(app, 'aws-cdk-log-group-integ');
 new IntegTest(app, 'LogGroupInteg', { testCases: [stack] });
+
+app.synth();

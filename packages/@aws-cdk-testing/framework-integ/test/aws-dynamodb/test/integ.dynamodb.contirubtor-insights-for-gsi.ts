@@ -1,5 +1,6 @@
 import { App, RemovalPolicy, Stack } from 'aws-cdk-lib';
-import { Attribute, AttributeType, Table } from 'aws-cdk-lib/aws-dynamodb';
+import type { Attribute } from 'aws-cdk-lib/aws-dynamodb';
+import { AttributeType, Table } from 'aws-cdk-lib/aws-dynamodb';
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
 
 // CDK parameters
@@ -41,3 +42,5 @@ table.addGlobalSecondaryIndex({
 new IntegTest(app, 'aws-cdk-dynamodb-contributor-insights-for-gsi-test', {
   testCases: [stack],
 });
+
+app.synth();

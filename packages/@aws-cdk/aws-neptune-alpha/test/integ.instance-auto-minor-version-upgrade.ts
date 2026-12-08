@@ -1,6 +1,6 @@
-import * as ec2 from 'aws-cdk-lib/aws-ec2';
-import * as cdk from 'aws-cdk-lib';
 import * as integ from '@aws-cdk/integ-tests-alpha';
+import * as cdk from 'aws-cdk-lib';
+import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import { DatabaseCluster, DatabaseInstance, InstanceType } from '../lib';
 import { ClusterParameterGroup, ParameterGroupFamily } from '../lib/parameter-group';
 
@@ -51,3 +51,5 @@ new DatabaseInstance(stack, 'DisabledInstance', {
 new integ.IntegTest(app, 'AutoMinorVersionUpgradeInstanceInteg', {
   testCases: [stack],
 });
+
+app.synth();

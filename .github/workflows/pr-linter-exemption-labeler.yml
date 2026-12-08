@@ -6,6 +6,8 @@ on:
       - edited
       - deleted
 
+cache-mode: read
+
 jobs:
   pr_commented:
     name: PR Comment
@@ -13,6 +15,7 @@ jobs:
     permissions:
       pull-requests: write
     runs-on: ubuntu-latest
+    environment: automation
     steps:
       - uses: cdklabs/pr-linter-exemption-labeler@main
         with:

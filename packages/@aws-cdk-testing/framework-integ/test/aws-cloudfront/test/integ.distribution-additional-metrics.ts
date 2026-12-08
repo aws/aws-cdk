@@ -1,5 +1,5 @@
 import * as cdk from 'aws-cdk-lib';
-import { Construct } from 'constructs';
+import type { Construct } from 'constructs';
 import { TestOrigin } from './test-origin';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
@@ -42,3 +42,5 @@ const stack = new DistributionMetricsTestStack(app, 'MyTestStack');
 new IntegTest(app, 'MyTest', {
   testCases: [stack],
 });
+
+app.synth();

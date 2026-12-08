@@ -1007,7 +1007,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/4672157d76f9598a23cfbba1e69e639a2fcf45e105ca55d17ed50a3d7e05f9d1.json"
+       "/7f97316d69ccbf276cc195c73a7ab08e2c42285278c5e00aa92dd056643ded45.json"
       ]
      ]
     }
@@ -1057,7 +1057,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/0ba738b7dcecca3d6a46524e1c8d151f404eb3dc812c804e5f8d308b9503a71e.json"
+       "/6caedaf8126ee7f4baa448a004a380b6d88a0655323b5dcc41ec4a21f9c938f1.json"
       ]
      ]
     }
@@ -1138,7 +1138,6 @@
       {
        "Action": [
         "logs:CreateLogStream",
-        "logs:DescribeLogStreams",
         "logs:PutLogEvents"
        ],
        "Effect": "Allow",
@@ -1148,6 +1147,41 @@
          "Arn"
         ]
        }
+      },
+      {
+       "Action": "logs:DescribeLogStreams",
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "StartaJobRunMonitoringLogGroupD033B7AF",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           "arn:",
+           {
+            "Ref": "AWS::Partition"
+           },
+           ":logs:",
+           {
+            "Ref": "AWS::Region"
+           },
+           ":",
+           {
+            "Ref": "AWS::AccountId"
+           },
+           ":log-group:",
+           {
+            "Ref": "StartaJobRunMonitoringLogGroupD033B7AF"
+           }
+          ]
+         ]
+        }
+       ]
       },
       {
        "Action": "logs:DescribeLogGroups",
@@ -1227,6 +1261,30 @@
      "Statement": [
       {
        "Action": "sts:AssumeRole",
+       "Condition": {
+        "ArnLike": {
+         "aws:SourceArn": {
+          "Fn::Join": [
+           "",
+           [
+            "arn:",
+            {
+             "Ref": "AWS::Partition"
+            },
+            ":states:",
+            {
+             "Ref": "AWS::Region"
+            },
+            ":",
+            {
+             "Ref": "AWS::AccountId"
+            },
+            ":stateMachine:*"
+           ]
+          ]
+         }
+        }
+       },
        "Effect": "Allow",
        "Principal": {
         "Service": "states.amazonaws.com"

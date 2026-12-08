@@ -1,8 +1,7 @@
-/* eslint-disable max-len */
-/* eslint-disable no-console */
+
 import * as child_process from 'child_process';
 import * as path from 'path';
-import * as chalk from 'chalk';
+import chalk from 'chalk';
 import * as fs from 'fs-extra';
 import * as reflect from 'jsii-reflect';
 import * as yargs from 'yargs';
@@ -104,7 +103,6 @@ async function main() {
     }
   }
 
-
   if (args.debug) {
     console.error('command: ' + command);
     console.error('options: ' + JSON.stringify(args, undefined, 2));
@@ -122,12 +120,10 @@ async function main() {
     const includeRules = new RuleFilterSet(args.include);
     const excludeRules = new RuleFilterSet(args.exclude);
 
-    const results = [];
-
-    results.push(...ALL_RULES_LINTER.eval(assembly, {
+    const results = ALL_RULES_LINTER.eval(assembly, {
       includeRules: includeRules,
       excludeRules: excludeRules,
-    }));
+    });
 
     // Sort errors to the top (highest severity first)
     results.sort((a, b) => b.level - a.level);
@@ -137,33 +133,32 @@ async function main() {
     for (const diag of results) {
       const suppressionKey = `${diag.rule.code}:${diag.scope}`;
 
+      let show = false;
       let color;
       switch (diag.level) {
         case DiagnosticLevel.Success:
-          if (args.verbose) {
-            color = chalk.gray;
-          }
+          show = args.verbose;
+          color = chalk.gray;
           break;
         case DiagnosticLevel.Error:
           errors++;
+          show = true;
           color = chalk.red;
           if (args.save) {
             excludesToSave.push(suppressionKey);
           }
           break;
         case DiagnosticLevel.Warning:
-          if (!args.quiet) {
-            color = chalk.yellow;
-          }
+          show = !args.quiet;
+          color = chalk.yellow;
           break;
         case DiagnosticLevel.Skipped:
-          if (!args.quiet) {
-            color = chalk.blue;
-          }
+          show = !args.quiet;
+          color = chalk.blue;
           break;
       }
 
-      if (color) {
+      if (show) {
         console.error(color(`${DiagnosticLevel[diag.level].toLowerCase()}: [${chalk.bold(`awslint:${diag.rule.code}`)}:${chalk.bold(diag.scope)}] ${diag.message}`));
       }
     }
@@ -215,7 +210,6 @@ async function main() {
   throw new Error(`Invalid command: ${command}`);
 
   async function shouldCompile() {
-
     // if --compile is explicitly enabled then just compile always
     if (args.compile === true) {
       return true;
@@ -234,7 +228,6 @@ async function main() {
     // compile!
     return true;
   }
-
 }
 
 main().catch(e => {
@@ -247,7 +240,10 @@ main().catch(e => {
 
 async function loadModule(dir: string) {
   const ts = new reflect.TypeSystem();
-  await ts.load(dir, { validate: false }); // Don't validate to save 66% of execution time (20s vs 1min).
+  await ts.load(dir, {
+    validate: false, // Don't validate to save 66% of execution time (20s vs 1min).
+    supportedFeatures: ['intersection-types', 'class-covariant-overrides'],
+  });
   // We run 'awslint' during build time, assemblies are guaranteed to be ok.
 
   // We won't load any more assemblies. Lock the typesystem to benefit from performance improvements.
@@ -264,7 +260,6 @@ function mergeOptions(dest: any, pkg?: any) {
   if (!pkg) { return; } // no options in package.json
 
   for (const [key, value] of Object.entries(pkg)) {
-
     // if this is an array option, then add values to destination
     if (Array.isArray(value)) {
       const arr = dest[key] || [];

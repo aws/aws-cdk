@@ -3,7 +3,7 @@ import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as glue from 'aws-cdk-lib/aws-glue';
 import * as cdk from 'aws-cdk-lib';
 import * as integ from '@aws-cdk/integ-tests-alpha';
-import { Construct } from 'constructs';
+import type { Construct } from 'constructs';
 
 const app = new cdk.App();
 
@@ -176,3 +176,5 @@ const stack = new TestStack(app, 'RecordFormatConversion');
 new integ.IntegTest(app, 'RecordFormatConversionTest', {
   testCases: [stack],
 });
+
+app.synth();

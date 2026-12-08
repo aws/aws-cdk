@@ -1,6 +1,9 @@
 import { OperatingSystemType } from './machine-image';
-import { IBucketRef } from '../../aws-s3';
-import { Fn, Resource, Stack, CfnResource, UnscopedValidationError } from '../../core';
+import type { IBucketRef } from '../../aws-s3';
+import type { Resource, CfnResource } from '../../core';
+import { Fn, Stack, Token, UnscopedValidationError } from '../../core';
+import { lit } from '../../core/lib/private/literal-string';
+import { posixShellEscape, posixShellEscapeMinimal, powershellEscape, powershellEscapeMinimal } from '../../core/lib/private/shell-escape';
 
 /**
  * Options when constructing UserData for Linux
@@ -113,7 +116,7 @@ export abstract class UserData {
     switch (os) {
       case OperatingSystemType.LINUX: return UserData.forLinux();
       case OperatingSystemType.WINDOWS: return UserData.forWindows();
-      case OperatingSystemType.UNKNOWN: throw new UnscopedValidationError('Cannot determine UserData for unknown operating system type');
+      case OperatingSystemType.UNKNOWN: throw new UnscopedValidationError(lit`CannotDetermineUserData`, 'Cannot determine UserData for unknown operating system type');
     }
   }
 
@@ -178,8 +181,8 @@ class LinuxUserData extends UserData {
     const s3Path = `s3://${params.bucket.bucketRef.bucketName}/${params.bucketKey}`;
     const localPath = ( params.localFile && params.localFile.length !== 0 ) ? params.localFile : `/tmp/${ params.bucketKey }`;
     this.addCommands(
-      `mkdir -p $(dirname '${localPath}')`,
-      `aws s3 cp '${s3Path}' '${localPath}'` + (params.region !== undefined ? ` --region ${params.region}` : ''),
+      `mkdir -p $(dirname ${posixShellEscape(localPath)})`,
+      `aws s3 cp ${posixShellEscape(s3Path)} ${posixShellEscape(localPath)}` + (params.region !== undefined ? ` --region ${posixShellEscapeMinimal(params.region)}` : ''),
     );
 
     return localPath;
@@ -188,15 +191,17 @@ class LinuxUserData extends UserData {
   public addExecuteFileCommand( params: ExecuteFileOptions): void {
     this.addCommands(
       'set -e',
-      `chmod +x '${params.filePath}'`,
-      `'${params.filePath}' ${params.arguments ?? ''}`.trim(),
+      `chmod +x ${posixShellEscape(params.filePath)}`,
+      `${posixShellEscape(params.filePath)} ${params.arguments ?? ''}`.trim(),
     );
   }
 
   public addSignalOnExitCommand( resource: Resource ): void {
     const stack = Stack.of(resource);
     const resourceID = (resource.node.defaultChild as CfnResource).logicalId;
-    this.addOnExitCommands(`/opt/aws/bin/cfn-signal --stack ${stack.stackName} --resource ${resourceID} --region ${stack.region} -e $exitCode || echo 'Failed to send Cloudformation Signal'`);
+    // An unresolved region is the AWS::Region pseudo parameter, which is always shell-safe; quoting it would change existing user data
+    const region = Token.isUnresolved(stack.region) ? stack.region : posixShellEscapeMinimal(stack.region);
+    this.addOnExitCommands(`/opt/aws/bin/cfn-signal --stack ${stack.stackName} --resource ${resourceID} --region ${region} -e $exitCode || echo 'Failed to send Cloudformation Signal'`);
   }
 
   private renderOnExitLines(): string[] {
@@ -237,16 +242,16 @@ class WindowsUserData extends UserData {
   public addS3DownloadCommand(params: S3DownloadOptions): string {
     const localPath = ( params.localFile && params.localFile.length !== 0 ) ? params.localFile : `C:/temp/${ params.bucketKey }`;
     this.addCommands(
-      `mkdir (Split-Path -Path '${localPath}' ) -ea 0`,
-      `Read-S3Object -BucketName '${params.bucket.bucketRef.bucketName}' -key '${params.bucketKey}' -file '${localPath}' -ErrorAction Stop` + (params.region !== undefined ? ` -Region ${params.region}` : ''),
+      `mkdir (Split-Path -Path ${powershellEscape(localPath)} ) -ea 0`,
+      `Read-S3Object -BucketName ${powershellEscape(params.bucket.bucketRef.bucketName)} -key ${powershellEscape(params.bucketKey)} -file ${powershellEscape(localPath)} -ErrorAction Stop` + (params.region !== undefined ? ` -Region ${powershellEscapeMinimal(params.region)}` : ''),
     );
     return localPath;
   }
 
   public addExecuteFileCommand( params: ExecuteFileOptions): void {
     this.addCommands(
-      `&'${params.filePath}' ${params.arguments ?? ''}`.trim(),
-      `if (!$?) { Write-Error 'Failed to execute the file "${params.filePath}"' -ErrorAction Stop }`,
+      `&${powershellEscape(params.filePath)} ${params.arguments ?? ''}`.trim(),
+      `if (!$?) { Write-Error ${powershellEscape(`Failed to execute the file "${params.filePath}"`)} -ErrorAction Stop }`,
     );
   }
 
@@ -280,7 +285,7 @@ class CustomUserData extends UserData {
   }
 
   public addOnExitCommands(): void {
-    throw new UnscopedValidationError('CustomUserData does not support addOnExitCommands, use UserData.forLinux() or UserData.forWindows() instead.');
+    throw new UnscopedValidationError(lit`CustomUserDataDoesNotSupportAddOnExitCommands`, 'CustomUserData does not support addOnExitCommands, use UserData.forLinux() or UserData.forWindows() instead.');
   }
 
   public render(): string {
@@ -288,15 +293,15 @@ class CustomUserData extends UserData {
   }
 
   public addS3DownloadCommand(): string {
-    throw new UnscopedValidationError('CustomUserData does not support addS3DownloadCommand, use UserData.forLinux() or UserData.forWindows() instead.');
+    throw new UnscopedValidationError(lit`CustomUserDataDoesNotSupportAddS3DownloadCommand`, 'CustomUserData does not support addS3DownloadCommand, use UserData.forLinux() or UserData.forWindows() instead.');
   }
 
   public addExecuteFileCommand(): void {
-    throw new UnscopedValidationError('CustomUserData does not support addExecuteFileCommand, use UserData.forLinux() or UserData.forWindows() instead.');
+    throw new UnscopedValidationError(lit`CustomUserDataDoesNotSupportAddExecuteFileCommand`, 'CustomUserData does not support addExecuteFileCommand, use UserData.forLinux() or UserData.forWindows() instead.');
   }
 
   public addSignalOnExitCommand(): void {
-    throw new UnscopedValidationError('CustomUserData does not support addSignalOnExitCommand, use UserData.forLinux() or UserData.forWindows() instead.');
+    throw new UnscopedValidationError(lit`CustomUserDataDoesNotSupportAddSignalOnExitCommand`, 'CustomUserData does not support addSignalOnExitCommand, use UserData.forLinux() or UserData.forWindows() instead.');
   }
 }
 
@@ -476,7 +481,7 @@ export class MultipartUserData extends UserData {
     // Validate separator
     if (opts?.partsSeparator != null) {
       if (new RegExp(MultipartUserData.BOUNDRY_PATTERN).test(opts!.partsSeparator)) {
-        throw new UnscopedValidationError(`Invalid characters in separator. Separator has to match pattern ${MultipartUserData.BOUNDRY_PATTERN}`);
+        throw new UnscopedValidationError(lit`InvalidCharactersInSeparator`, `Invalid characters in separator. Separator has to match pattern ${MultipartUserData.BOUNDRY_PATTERN}`);
       } else {
         partsSeparator = opts!.partsSeparator;
       }
@@ -555,7 +560,7 @@ export class MultipartUserData extends UserData {
     if (this.defaultUserData) {
       return this.defaultUserData.addS3DownloadCommand(params);
     } else {
-      throw new UnscopedValidationError(MultipartUserData.USE_PART_ERROR);
+      throw new UnscopedValidationError(lit`MultipartUserDataRequiresDefaultUserData`, MultipartUserData.USE_PART_ERROR);
     }
   }
 
@@ -563,7 +568,7 @@ export class MultipartUserData extends UserData {
     if (this.defaultUserData) {
       this.defaultUserData.addExecuteFileCommand(params);
     } else {
-      throw new UnscopedValidationError(MultipartUserData.USE_PART_ERROR);
+      throw new UnscopedValidationError(lit`MultipartUserDataRequiresDefaultUserData`, MultipartUserData.USE_PART_ERROR);
     }
   }
 
@@ -571,7 +576,7 @@ export class MultipartUserData extends UserData {
     if (this.defaultUserData) {
       this.defaultUserData.addSignalOnExitCommand(resource);
     } else {
-      throw new UnscopedValidationError(MultipartUserData.USE_PART_ERROR);
+      throw new UnscopedValidationError(lit`MultipartUserDataRequiresDefaultUserData`, MultipartUserData.USE_PART_ERROR);
     }
   }
 
@@ -579,7 +584,7 @@ export class MultipartUserData extends UserData {
     if (this.defaultUserData) {
       this.defaultUserData.addCommands(...commands);
     } else {
-      throw new UnscopedValidationError(MultipartUserData.USE_PART_ERROR);
+      throw new UnscopedValidationError(lit`MultipartUserDataRequiresDefaultUserData`, MultipartUserData.USE_PART_ERROR);
     }
   }
 
@@ -587,7 +592,7 @@ export class MultipartUserData extends UserData {
     if (this.defaultUserData) {
       this.defaultUserData.addOnExitCommands(...commands);
     } else {
-      throw new UnscopedValidationError(MultipartUserData.USE_PART_ERROR);
+      throw new UnscopedValidationError(lit`MultipartUserDataRequiresDefaultUserData`, MultipartUserData.USE_PART_ERROR);
     }
   }
 }

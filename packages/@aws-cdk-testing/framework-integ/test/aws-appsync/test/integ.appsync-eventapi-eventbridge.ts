@@ -1,6 +1,6 @@
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
-import { Construct } from 'constructs';
+import type { Construct } from 'constructs';
 import * as appsync from 'aws-cdk-lib/aws-appsync';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as events from 'aws-cdk-lib/aws-events';
@@ -87,3 +87,5 @@ integTest.assertions.invokeFunction({
   WaitTimeSeconds: 20,
 })
   .assertAtPath('Messages.0.Body.detail.message', ExpectedResult.stringLikeRegexp('hello1')));
+
+app.synth();

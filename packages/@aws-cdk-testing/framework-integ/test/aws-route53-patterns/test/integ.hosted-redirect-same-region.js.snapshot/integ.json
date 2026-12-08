@@ -1,6 +1,5 @@
 {
-  "enableLookups": true,
-  "version": "22.0.0",
+  "version": "55.0.0",
   "testCases": {
     "integ-test/DefaultTest": {
       "stacks": [
@@ -10,5 +9,7 @@
       "assertionStack": "integ-test/DefaultTest/DeployAssert",
       "assertionStackName": "integtestDefaultTestDeployAssert24D5C536"
     }
-  }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
 }

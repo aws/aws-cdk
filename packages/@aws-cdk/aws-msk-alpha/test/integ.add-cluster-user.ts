@@ -1,7 +1,7 @@
-import { App, RemovalPolicy, Stack } from 'aws-cdk-lib';
-import { ClientAuthentication, Cluster, KafkaVersion } from '../lib';
-import { Vpc } from 'aws-cdk-lib/aws-ec2';
 import { ExpectedResult, IntegTest, Match } from '@aws-cdk/integ-tests-alpha';
+import { App, RemovalPolicy, Stack } from 'aws-cdk-lib';
+import { Vpc } from 'aws-cdk-lib/aws-ec2';
+import { ClientAuthentication, Cluster, KafkaVersion } from '../lib';
 
 const app = new App({
   postCliContext: {
@@ -35,3 +35,5 @@ scramSecrets.expect(ExpectedResult.objectLike({
     Match.stringLikeRegexp(`arn:aws:secretsmanager:${stack.region}:${stack.account}:secret:AmazonMSK_integ-test_integ-user-2-.*`),
   ],
 }));
+
+app.synth();

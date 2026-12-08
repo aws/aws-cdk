@@ -1,10 +1,12 @@
-import { Construct } from 'constructs';
+import type { Construct } from 'constructs';
 import * as iam from '../../../aws-iam';
-import { IFunction } from '../../../aws-lambda';
+import type { IFunction } from '../../../aws-lambda';
 import * as sfn from '../../../aws-stepfunctions';
-import { Token, Duration, ValidationError } from '../../../core';
-import { CrossRegionAwsSdkSingletonFunction } from '../../../custom-resource-handlers/dist/aws-stepfunctions-tasks/cross-region-aws-sdk-provider.generated';
-import { integrationResourceArn } from '../private/task-utils';
+import { Annotations, FeatureFlags, Token, Duration, ValidationError } from '../../../core';
+import { lit } from '../../../core/lib/private/literal-string';
+import { CrossRegionAwsSdkFunction, CrossRegionAwsSdkSingletonFunction } from '../../../custom-resource-handlers/dist/aws-stepfunctions-tasks/cross-region-aws-sdk-provider.generated';
+import * as cxapi from '../../../cx-api';
+import { integrationResourceArn, isJsonPathOrJsonataExpression } from '../private/task-utils';
 
 interface CallAwsServiceCrossRegionOptions {
   /**
@@ -68,6 +70,12 @@ interface CallAwsServiceCrossRegionOptions {
 
   /**
    * The AWS API endpoint.
+   *
+   * Be aware that if you set this to a value from the Step Functions state
+   * (e.g. `sfn.JsonPath.stringAt('$.endpoint')`), the endpoint is controlled
+   * at runtime by whoever can start the state machine execution. This could
+   * allow them to redirect the authenticated AWS API call to a server they
+   * control, allowing them to intercept and replay that specific API call.
    *
    * @default Do not override API endpoint.
    */
@@ -143,11 +151,21 @@ export class CallAwsServiceCrossRegion extends sfn.TaskStateBase {
     this.integrationPattern = props.integrationPattern ?? sfn.IntegrationPattern.REQUEST_RESPONSE;
 
     if (props.integrationPattern === sfn.IntegrationPattern.RUN_JOB) {
-      throw new ValidationError('The RUN_JOB integration pattern is not supported for CallAwsServiceCrossRegion', this);
+      throw new ValidationError(lit`RunJobIntegrationPatternSupported`, 'The RUN_JOB integration pattern is not supported for CallAwsServiceCrossRegion', this);
     }
 
     if (!Token.isUnresolved(props.action) && !props.action.startsWith(props.action[0]?.toLowerCase())) {
-      throw new ValidationError(`action must be camelCase, got: ${props.action}`, this);
+      throw new ValidationError(lit`MustBeActionCamelCase`, `action must be camelCase, got: ${props.action}`, this);
+    }
+
+    if (props.endpoint && isJsonPathOrJsonataExpression(props.endpoint)) {
+      Annotations.of(this).addWarningV2(
+        '@aws-cdk/aws-stepfunctions-tasks:crossRegionEndpointSsrfRisk',
+        'The endpoint property is resolved from the Step Functions state input (e.g. JsonPath or JSONata). '
+        + 'This means the endpoint is controlled at runtime by whoever starts the execution. '
+        + 'They could redirect the authenticated AWS API call to their own server, intercepting and replaying it. '
+        + 'Only use a runtime-resolved endpoint if you trust all principals that can start executions of this state machine.',
+      );
     }
 
     // props.service expects a service name in the AWS SDK for JavaScript v3 format.
@@ -161,11 +179,24 @@ export class CallAwsServiceCrossRegion extends sfn.TaskStateBase {
     };
     const iamService = iamServiceMap[props.service] ?? props.service;
 
-    this.lambdaFunction = new CrossRegionAwsSdkSingletonFunction(this, 'Handler', {
-      uuid: '8a0c93f3-dbef-4b71-ac13-7aaf2048ce7e',
-      lambdaPurpose: 'CrossRegionAwsSdk',
-      timeout: Duration.seconds(30),
-    });
+    const isDedicatedFunction = FeatureFlags.of(this).isEnabled(cxapi.STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION);
+    if (isDedicatedFunction) {
+      this.lambdaFunction = new CrossRegionAwsSdkFunction(this, 'Handler', {
+        timeout: Duration.seconds(30),
+        environment: allowedCallEnvironment(props.service, props.action),
+      });
+    } else {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionSharedFunction',
+        `The feature flag '${cxapi.STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION}' is disabled, so all ` +
+        'CallAwsServiceCrossRegion tasks in this stack share one Lambda function, including tasks in different state machines. ' +
+        'The role of that function holds the permissions of every task, and every such state machine can invoke it. ' +
+        'Remove the flag or set it to true to give each task its own function and role.');
+      this.lambdaFunction = new CrossRegionAwsSdkSingletonFunction(this, 'Handler', {
+        uuid: '8a0c93f3-dbef-4b71-ac13-7aaf2048ce7e',
+        lambdaPurpose: 'CrossRegionAwsSdk',
+        timeout: Duration.seconds(30),
+      });
+    }
 
     [
       new iam.PolicyStatement({
@@ -229,4 +260,18 @@ export class CallAwsServiceCrossRegion extends sfn.TaskStateBase {
       };
     }
   }
+}
+
+/**
+ * Pins the task's function to the service and action of the task, unless resolved at runtime.
+ */
+function allowedCallEnvironment(service: string, action: string): { [key: string]: string } | undefined {
+  const environment: { [key: string]: string } = {};
+  if (!isJsonPathOrJsonataExpression(service)) {
+    environment.ALLOWED_SERVICE = service;
+  }
+  if (!isJsonPathOrJsonataExpression(action)) {
+    environment.ALLOWED_ACTION = action;
+  }
+  return Object.keys(environment).length > 0 ? environment : undefined;
 }

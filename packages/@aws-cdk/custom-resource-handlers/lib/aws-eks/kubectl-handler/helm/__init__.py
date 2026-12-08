@@ -17,6 +17,8 @@ os.environ['PATH'] = '/opt/helm:/opt/awscli:' + os.environ['PATH']
 outdir = os.environ.get('TEST_OUTDIR', '/tmp')
 kubeconfig = os.path.join(outdir, 'kubeconfig')
 
+PUBLIC_ECR_HOST = 'public.ecr.aws'
+
 def get_chart_asset_from_url(chart_asset_url):
     chart_zip = os.path.join(outdir, 'chart.zip')
     shutil.rmtree(chart_zip, ignore_errors=True)
@@ -31,6 +33,19 @@ def get_chart_asset_from_url(chart_asset_url):
 def is_ecr_public_available(region):
     s = boto3.Session()
     return s.get_partition_for_region(region) == 'aws'
+
+def get_private_ecr_region(host):
+    # Returns the region of an Amazon ECR private registry host under this partition's
+    # URL suffix (set by the provider), or None for any other host.
+    url_suffix = os.environ.get('AWS_URL_SUFFIX')
+    if not url_suffix:
+        logger.warning("AWS_URL_SUFFIX is not set, skipping Amazon ECR private registry login")
+        return None
+    match = re.fullmatch(r'[0-9]{12}\.dkr\.ecr\.([a-z][a-z0-9-]*)\.' + re.escape(url_suffix), host)
+    if not match:
+        logger.info("Registry host is not an Amazon ECR private registry host under URL suffix %s", url_suffix)
+        return None
+    return match[1]
 
 def helm_handler(event, context):
     logger.info(json.dumps(dict(event, ResponseURL='...')))
@@ -90,6 +105,11 @@ def helm_handler(event, context):
             tmpdir = tempfile.TemporaryDirectory()
             chart_dir = get_chart_from_oci(tmpdir.name, repository, version)
             chart = chart_dir
+            # Chart is now local — clear repository and version so helm() doesn't
+            # pass --repo/--version to "helm upgrade". Helm v4 (kubectl-v35+)
+            # rejects --repo with oci:// URLs ("invalid reference"), unlike v3.
+            repository = None
+            version = None
 
         helm('upgrade', release, chart, repository, values_file, namespace, version, wait, timeout, create_namespace, skip_crds, atomic=atomic)
     elif request_type == "Delete":
@@ -100,29 +120,27 @@ def helm_handler(event, context):
 
 
 def get_oci_cmd(repository, version):
-    # Generates OCI command based on pattern. Public ECR vs Private ECR are treated differently.
-    private_ecr_pattern = 'oci://(?P<registry>\d+\.dkr\.ecr\.(?P<region>[a-z0-9\-]+)\.(?P<domain>[a-z0-9\.-]+))*'
-    public_ecr_pattern = 'oci://(?P<registry>public\.ecr\.aws)*'
-
-    private_registry = re.match(private_ecr_pattern, repository).groupdict()
-    public_registry = re.match(public_ecr_pattern, repository).groupdict()
+    # Generates OCI command based on the registry host. Public ECR vs Private ECR are treated differently,
+    # and any other host is pulled without a registry login.
+    host = repository[len('oci://'):].split('/', 1)[0]
+    private_ecr_region = get_private_ecr_region(host)
 
     # Build helm pull command as array
     helm_cmd = ['helm', 'pull', repository, '--version', version , '--untar']
 
-    if private_registry['registry'] is not None:
+    if private_ecr_region is not None:
         logger.info("Found AWS private repository")
-        ecr_login = ['aws', 'ecr', 'get-login-password', '--region', private_registry['region']]
-        helm_registry_login = ['helm', 'registry', 'login', '--username', 'AWS', '--password-stdin', private_registry['registry']]
+        ecr_login = ['aws', 'ecr', 'get-login-password', '--region', private_ecr_region]
+        helm_registry_login = ['helm', 'registry', 'login', '--username', 'AWS', '--password-stdin', host]
         return {'ecr_login': ecr_login, 'helm_registry_login': helm_registry_login, 'helm': helm_cmd}
-    elif public_registry['registry'] is not None:
+    elif host == PUBLIC_ECR_HOST:
         logger.info("Found AWS public repository, will use default region as deployment")
         region = os.environ.get('AWS_REGION', 'us-east-1')
 
         if is_ecr_public_available(region):
             # Public ECR auth is always in us-east-1: https://docs.aws.amazon.com/AmazonECR/latest/public/public-registry-auth.html
             ecr_login = ['aws', 'ecr-public', 'get-login-password', '--region', 'us-east-1']
-            helm_registry_login = ['helm', 'registry', 'login', '--username', 'AWS', '--password-stdin', public_registry['registry']]
+            helm_registry_login = ['helm', 'registry', 'login', '--username', 'AWS', '--password-stdin', PUBLIC_ECR_HOST]
             return {'ecr_login': ecr_login, 'helm_registry_login': helm_registry_login, 'helm': helm_cmd}
         else:
             # No login required for public ECR in non-aws regions
@@ -190,7 +208,7 @@ def get_chart_from_oci(tmpdir, repository=None, version=None):
             logger.info(output.decode('utf-8', errors='replace'))
 
             # effectively returns "$tmpDir/$lastPartOfOCIUrl", because this is how helm pull saves OCI artifact.
-            # Eg. if we have oci://9999999999.dkr.ecr.us-east-1.amazonaws.com/foo/bar/pet-service repository, helm saves artifact under $tmpDir/pet-service
+            # Eg. if we have oci://123456789012.dkr.ecr.us-east-1.amazonaws.com/foo/bar/pet-service repository, helm saves artifact under $tmpDir/pet-service
             return os.path.join(tmpdir, repository.rpartition('/')[-1])
         
         except subprocess.CalledProcessError as exc:

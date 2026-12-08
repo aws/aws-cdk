@@ -1,6 +1,6 @@
-import { IConstruct } from 'constructs';
-import * as cloudfront from '../../aws-cloudfront';
-import * as route53 from '../../aws-route53';
+import type { IConstruct } from 'constructs';
+import type * as cloudfront from '../../aws-cloudfront';
+import type * as route53 from '../../aws-route53';
 import { Aws, CfnMapping, Stack } from '../../core';
 
 /**
@@ -31,6 +31,9 @@ export class CloudFrontTarget implements route53.IAliasRecordTarget {
           },
           ['aws-cn']: {
             zoneId: 'Z3RFFRIM2A3IF5', // https://docs.amazonaws.cn/en_us/aws/latest/userguide/route53.html
+          },
+          ['aws-eusc']: {
+            zoneId: 'Z02010231DDS20FNRTLEC', // https://docs.aws.eu/esc/latest/userguide/route53.html
           },
         },
       });

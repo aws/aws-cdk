@@ -1,4 +1,5 @@
-import { App, Stack, StackProps } from 'aws-cdk-lib';
+import type { StackProps } from 'aws-cdk-lib';
+import { App, Stack } from 'aws-cdk-lib';
 import { FifoThroughputScope, Topic } from 'aws-cdk-lib/aws-sns';
 
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
@@ -26,3 +27,5 @@ const stack = new SNSInteg(app, 'sns-fifo-throughput-scope');
 new IntegTest(app, 'sns-fifo-throughput-scope-test', {
   testCases: [stack],
 });
+
+app.synth();

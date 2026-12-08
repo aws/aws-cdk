@@ -1,6 +1,6 @@
 import { App, CfnOutput, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
-import { Construct } from 'constructs';
+import type { Construct } from 'constructs';
 import { UserPoolClientIdentityProvider, UserPool, UserPoolIdentityProviderSaml, UserPoolIdentityProviderSamlMetadata, SigningAlgorithm } from 'aws-cdk-lib/aws-cognito';
 
 class TestStack extends Stack {
@@ -56,3 +56,5 @@ const testCase = new TestStack(app, 'integ-user-pool-identity-provider-saml-stac
 new IntegTest(app, 'integ-user-pool-identity-provider-saml-test', {
   testCases: [testCase],
 });
+
+app.synth();

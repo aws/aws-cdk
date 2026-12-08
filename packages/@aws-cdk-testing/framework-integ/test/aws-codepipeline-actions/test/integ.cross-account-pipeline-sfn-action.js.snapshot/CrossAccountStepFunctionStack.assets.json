@@ -1,16 +1,16 @@
 {
-  "version": "48.0.0",
+  "version": "55.0.0",
   "files": {
-    "ee4f2770d66e2083d2c70f98fbbc5f8edd4b73556d5328051dfffda320b1ee20": {
+    "7bf1148bf6cc10ef4e7acb8669345b51423827b1b35e72d6c9ea3795a6645bf8": {
       "displayName": "CrossAccountStepFunctionStack Template",
       "source": {
         "path": "CrossAccountStepFunctionStack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "234567890123-test-region-5ed8963c": {
+        "234567890123-test-region-21826445": {
           "bucketName": "cdk-hnb659fds-assets-234567890123-test-region",
-          "objectKey": "ee4f2770d66e2083d2c70f98fbbc5f8edd4b73556d5328051dfffda320b1ee20.json",
+          "objectKey": "7bf1148bf6cc10ef4e7acb8669345b51423827b1b35e72d6c9ea3795a6645bf8.json",
           "region": "test-region",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::234567890123:role/cdk-hnb659fds-file-publishing-role-234567890123-test-region"
         }

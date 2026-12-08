@@ -1,4 +1,5 @@
-import { App, Stack, StackProps } from 'aws-cdk-lib';
+import type { StackProps } from 'aws-cdk-lib';
+import { App, Stack } from 'aws-cdk-lib';
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
 import { Dashboard, Metric, Stats, GraphWidget } from 'aws-cdk-lib/aws-cloudwatch';
 
@@ -50,3 +51,5 @@ const app = new App();
 new IntegTest(app, 'cdk-integ-dashboard-with-graph-widget-with-statistic', {
   testCases: [new DashboardWithGraphWidgetWithStatisticIntegrationTest(app, 'DashboardWithGraphWidgetWithStatisticIntegrationTest')],
 });
+
+app.synth();

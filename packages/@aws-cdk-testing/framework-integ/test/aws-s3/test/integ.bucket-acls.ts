@@ -1,4 +1,4 @@
-import { Construct } from 'constructs';
+import type { Construct } from 'constructs';
 import * as cdk from 'aws-cdk-lib';
 import * as integ from '@aws-cdk/integ-tests-alpha';
 import * as s3 from 'aws-cdk-lib/aws-s3';
@@ -23,3 +23,5 @@ new integ.IntegTest(app, 'integ-test', {
     new TestCase(app, s3.BucketAccessControl.BUCKET_OWNER_FULL_CONTROL),
   ],
 });
+
+app.synth();

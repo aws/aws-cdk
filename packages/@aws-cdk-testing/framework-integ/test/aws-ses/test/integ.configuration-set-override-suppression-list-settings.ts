@@ -1,6 +1,7 @@
-import { App, Stack, StackProps } from 'aws-cdk-lib';
+import type { StackProps } from 'aws-cdk-lib';
+import { App, Stack } from 'aws-cdk-lib';
 import * as integ from '@aws-cdk/integ-tests-alpha';
-import { Construct } from 'constructs';
+import type { Construct } from 'constructs';
 import * as ses from 'aws-cdk-lib/aws-ses';
 
 class TestStack extends Stack {
@@ -30,3 +31,5 @@ const app = new App();
 new integ.IntegTest(app, 'ConfigurationSetOverridingSuppressionListSettingsInteg', {
   testCases: [new TestStack(app, 'cdk-ses-configuration-set-overriding-suppression-list-integ')],
 });
+
+app.synth();

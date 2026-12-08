@@ -137,7 +137,7 @@ instance.connections.allowFrom(sgVpcOrigins, ec2.Port.HTTP);
 alb.connections.allowFrom(sgVpcOrigins, ec2.Port.HTTP);
 nlb.connections.allowFrom(sgVpcOrigins, ec2.Port.HTTP);
 
-const integ = new IntegTest(stack, 'cloudfront-vpc-origin-test', {
+const integ = new IntegTest(app, 'cloudfront-vpc-origin-test', {
   testCases: [stack],
 });
 
@@ -149,3 +149,5 @@ albCall.expect(ExpectedResult.objectLike({ status: 200 }));
 
 const nlbCall = integ.assertions.httpApiCall(`https://${distribution.distributionDomainName}/nlb/index.html`);
 nlbCall.expect(ExpectedResult.objectLike({ status: 200 }));
+
+app.synth();

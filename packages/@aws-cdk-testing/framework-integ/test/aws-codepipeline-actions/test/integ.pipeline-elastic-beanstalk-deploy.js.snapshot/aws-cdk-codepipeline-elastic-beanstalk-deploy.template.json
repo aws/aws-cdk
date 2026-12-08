@@ -120,7 +120,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "44e9c4d7a5d3fd2d677e1a7e416b2b56f6b0104bd5eff9cac5557b4c65a9dc61.zip"
+     "S3Key": "721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4.zip"
     },
     "Timeout": 900,
     "MemorySize": 128,
@@ -131,7 +131,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs22.x",
+    "Runtime": "nodejs24.x",
     "Description": {
      "Fn::Join": [
       "",
@@ -148,18 +148,6 @@
    "DependsOn": [
     "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
    ]
-  },
-  "DeployAppAwsCliLayerAEF99B2F": {
-   "Type": "AWS::Lambda::LayerVersion",
-   "Properties": {
-    "Content": {
-     "S3Bucket": {
-      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
-     },
-     "S3Key": "c49d356cac773d491c5f7ac148995a1181498a8e289429f8612a7f7e3814f535.zip"
-    },
-    "Description": "/opt/awscli/aws"
-   }
   },
   "DeployAppCustomResourceDEE6DDD6": {
    "Type": "Custom::CDKBucketDeployment",
@@ -317,11 +305,14 @@
   "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
     "Code": {
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "3423a042b818e31c1e34a19d6689ab2e5f9b70fcbe9e71df66f241b20a200bd9.zip"
+     "S3Key": "5b173203f4cd67c083f590a614194b0cee64697e1208ea43f70519d0f3d2857a.zip"
     },
     "Environment": {
      "Variables": {
@@ -329,18 +320,14 @@
      }
     },
     "Handler": "index.handler",
-    "Layers": [
-     {
-      "Ref": "DeployAppAwsCliLayerAEF99B2F"
-     }
-    ],
+    "MemorySize": 1024,
     "Role": {
      "Fn::GetAtt": [
       "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265",
       "Arn"
      ]
     },
-    "Runtime": "python3.13",
+    "Runtime": "nodejs24.x",
     "Timeout": 900
    },
    "DependsOn": [
@@ -364,10 +351,19 @@
      "Version": "2012-10-17"
     },
     "ManagedPolicyArns": [
-     "arn:aws:iam::aws:policy/service-role/AWSElasticBeanstalkEnhancedHealth",
-     "arn:aws:iam::aws:policy/AWSElasticBeanstalkManagedUpdatesCustomerRolePolicy"
-    ],
-    "RoleName": "codepipeline-elasticbeanstalk-action-test-serivce-role"
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSElasticBeanstalkEnhancedHealth"
+       ]
+      ]
+     }
+    ]
    }
   },
   "instanceprofilerole786BCBC7": {
@@ -386,11 +382,43 @@
      "Version": "2012-10-17"
     },
     "ManagedPolicyArns": [
-     "arn:aws:iam::aws:policy/AWSElasticBeanstalkWebTier",
-     "arn:aws:iam::aws:policy/AWSElasticBeanstalkMulticontainerDocker",
-     "arn:aws:iam::aws:policy/AWSElasticBeanstalkWorkerTier"
-    ],
-    "RoleName": "codepipeline-elasticbeanstalk-action-test-instance-profile-role"
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/AWSElasticBeanstalkWebTier"
+       ]
+      ]
+     },
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/AWSElasticBeanstalkMulticontainerDocker"
+       ]
+      ]
+     },
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/AWSElasticBeanstalkWorkerTier"
+       ]
+      ]
+     }
+    ]
    }
   },
   "instanceprofile": {
@@ -407,16 +435,14 @@
    }
   },
   "beastalkapp": {
-   "Type": "AWS::ElasticBeanstalk::Application",
-   "Properties": {
-    "ApplicationName": "codepipeline-test-app"
-   }
+   "Type": "AWS::ElasticBeanstalk::Application"
   },
   "beanstlkenv": {
    "Type": "AWS::ElasticBeanstalk::Environment",
    "Properties": {
-    "ApplicationName": "codepipeline-test-app",
-    "EnvironmentName": "codepipeline-test-env",
+    "ApplicationName": {
+     "Ref": "beastalkapp"
+    },
     "OptionSettings": [
      {
       "Namespace": "aws:autoscaling:launchconfiguration",
@@ -443,7 +469,7 @@
       "Value": "AWSServiceRoleForElasticBeanstalkManagedUpdates"
      }
     ],
-    "SolutionStackName": "64bit Amazon Linux 2023 v6.6.2 running Node.js 20"
+    "SolutionStackName": "64bit Amazon Linux 2023 v6.12.3 running Node.js 22"
    },
    "DependsOn": [
     "beastalkapp",
@@ -606,8 +632,12 @@
          "Version": "1"
         },
         "Configuration": {
-         "ApplicationName": "codepipeline-test-app",
-         "EnvironmentName": "codepipeline-test-env"
+         "ApplicationName": {
+          "Ref": "beastalkapp"
+         },
+         "EnvironmentName": {
+          "Ref": "beanstlkenv"
+         }
         },
         "InputArtifacts": [
          {
@@ -643,19 +673,9 @@
        "Effect": "Allow",
        "Principal": {
         "AWS": {
-         "Fn::Join": [
-          "",
-          [
-           "arn:",
-           {
-            "Ref": "AWS::Partition"
-           },
-           ":iam::",
-           {
-            "Ref": "AWS::AccountId"
-           },
-           ":root"
-          ]
+         "Fn::GetAtt": [
+          "PipelineRoleD68726F7",
+          "Arn"
          ]
         }
        }
@@ -766,19 +786,9 @@
        "Effect": "Allow",
        "Principal": {
         "AWS": {
-         "Fn::Join": [
-          "",
-          [
-           "arn:",
-           {
-            "Ref": "AWS::Partition"
-           },
-           ":iam::",
-           {
-            "Ref": "AWS::AccountId"
-           },
-           ":root"
-          ]
+         "Fn::GetAtt": [
+          "PipelineRoleD68726F7",
+          "Arn"
          ]
         }
        }

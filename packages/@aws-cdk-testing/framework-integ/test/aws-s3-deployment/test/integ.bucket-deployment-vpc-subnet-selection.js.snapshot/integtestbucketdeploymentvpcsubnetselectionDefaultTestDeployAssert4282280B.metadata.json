@@ -1,0 +1,20 @@
+{
+  "/integ-test-bucket-deployment-vpc-subnet-selection/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integtestbucketdeploymentvpcsubnetselectionDefaultTestDeployAssert4282280B.template.json"
+    }
+  ],
+  "/integ-test-bucket-deployment-vpc-subnet-selection/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-test-bucket-deployment-vpc-subnet-selection/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

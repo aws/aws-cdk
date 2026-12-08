@@ -1,0 +1,15 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "lambda-durable-config/DefaultTest": {
+      "stacks": [
+        "aws-cdk-lambda-durable-config-key",
+        "aws-cdk-lambda-durable-config"
+      ],
+      "assertionStack": "lambda-durable-config/DefaultTest/DeployAssert",
+      "assertionStackName": "lambdadurableconfigDefaultTestDeployAssert5291EFAC"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1148.1"
+}

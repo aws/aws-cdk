@@ -1,14 +1,19 @@
-import { Construct } from 'constructs';
+import type { Construct } from 'constructs';
 import { CfnExtension, CfnExtensionAssociation } from './appconfig.generated';
 import { getHash, stringifyObjects } from './private/hash';
-import * as events from '../../aws-events';
+import { grantAppConfigInvoke, invokePermissionOwnerOf } from './private/invoke-permission';
+import type * as events from '../../aws-events';
 import * as iam from '../../aws-iam';
-import * as lambda from '../../aws-lambda';
-import * as sns from '../../aws-sns';
-import * as sqs from '../../aws-sqs';
-import { ArnFormat, IResource, Names, PhysicalName, Resource, Stack, ValidationError } from '../../core';
+import type * as lambda from '../../aws-lambda';
+import type * as sns from '../../aws-sns';
+import type * as sqs from '../../aws-sqs';
+import type { IResource } from '../../core';
+import { ArnFormat, Names, PhysicalName, Resource, Stack, ValidationError } from '../../core';
+import { memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
+import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
+import type { IExtensionRef, ExtensionReference } from '../../interfaces/generated/aws-appconfig-interfaces.generated';
 
 /**
  * Defines Extension action points.
@@ -56,6 +61,9 @@ export interface IEventDestination {
   readonly policyDocument?: iam.PolicyDocument;
 }
 
+// The association that uses a destination grants its permission, so keep the function
+const destinationFunctions = new WeakMap<IEventDestination, lambda.IFunction>();
+
 /**
  * Use an AWS Lambda function as an event destination.
  */
@@ -78,12 +86,7 @@ export class LambdaDestination implements IEventDestination {
     this.policyDocument = new iam.PolicyDocument({
       statements: [policy],
     });
-
-    if (!func.permissionsNode.tryFindChild('AppConfigPermission')) {
-      func.addPermission('AppConfigPermission', {
-        principal: new iam.ServicePrincipal('appconfig.amazonaws.com'),
-      });
-    }
+    destinationFunctions.set(this, func);
   }
 }
 
@@ -138,8 +141,8 @@ export class EventBridgeDestination implements IEventDestination {
   public readonly extensionUri: string;
   public readonly type: SourceType;
 
-  constructor(bus: events.IEventBus) {
-    this.extensionUri = bus.eventBusArn;
+  constructor(bus: events.IEventBusRef) {
+    this.extensionUri = bus.eventBusRef.eventBusArn;
     this.type = SourceType.EVENTS;
   }
 }
@@ -388,6 +391,13 @@ export class Extension extends Resource implements IExtension {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-appconfig.Extension';
 
+  public get extensionRef(): ExtensionReference {
+    return {
+      extensionId: this.extensionId,
+      extensionArn: this.extensionArn,
+    };
+  }
+
   /**
    * Imports an extension into the CDK using its Amazon Resource Name (ARN).
    *
@@ -398,12 +408,12 @@ export class Extension extends Resource implements IExtension {
   public static fromExtensionArn(scope: Construct, id: string, extensionArn: string): IExtension {
     const parsedArn = Stack.of(scope).splitArn(extensionArn, ArnFormat.SLASH_RESOURCE_NAME);
     if (!parsedArn.resourceName) {
-      throw new ValidationError(`Missing required /$/{extensionId}//$/{extensionVersionNumber} from configuration profile ARN: ${parsedArn.resourceName}`, scope);
+      throw new ValidationError(lit`InvalidExtensionArnFormat`, `Missing required /$/{extensionId}//$/{extensionVersionNumber} from configuration profile ARN: ${parsedArn.resourceName}`, scope);
     }
 
     const resourceName = parsedArn.resourceName.split('/');
     if (resourceName.length != 2 || !resourceName[0] || !resourceName[1]) {
-      throw new ValidationError('Missing required parameters for extension ARN: format should be /$/{extensionId}//$/{extensionVersionNumber}', scope);
+      throw new ValidationError(lit`MissingExtensionArnParameters`, 'Missing required parameters for extension ARN: format should be /$/{extensionId}//$/{extensionVersionNumber}', scope);
     }
 
     const extensionId = resourceName[0];
@@ -413,6 +423,13 @@ export class Extension extends Resource implements IExtension {
       public readonly extensionId = extensionId;
       public readonly extensionVersionNumber = parseInt(extensionVersionNumber);
       public readonly extensionArn = extensionArn;
+
+      public get extensionRef(): ExtensionReference {
+        return {
+          extensionId: this.extensionId,
+          extensionArn: this.extensionArn,
+        };
+      }
     }
 
     return new Import(scope, id, {
@@ -442,6 +459,13 @@ export class Extension extends Resource implements IExtension {
       public readonly name = attrs.name;
       public readonly actions = attrs.actions;
       public readonly description = attrs.description;
+
+      public get extensionRef(): ExtensionReference {
+        return {
+          extensionId: this.extensionId,
+          extensionArn: this.extensionArn,
+        };
+      }
     }
 
     return new Import(scope, id, {
@@ -479,7 +503,14 @@ export class Extension extends Resource implements IExtension {
    *
    * @attribute
    */
-  public readonly extensionArn: string;
+  @memoizedGetter
+  public get extensionArn(): string {
+    return this.getResourceArnAttribute(this._cfnExtension.attrArn, {
+      service: 'appconfig',
+      resource: 'extension',
+      resourceName: `${this.extensionId}/${this.extensionVersionNumber}`,
+    });
+  }
 
   /**
    * The ID of the extension.
@@ -549,11 +580,6 @@ export class Extension extends Resource implements IExtension {
 
     this.extensionId = this._cfnExtension.attrId;
     this.extensionVersionNumber = this._cfnExtension.attrVersionNumber;
-    this.extensionArn = this.getResourceArnAttribute(this._cfnExtension.attrArn, {
-      service: 'appconfig',
-      resource: 'extension',
-      resourceName: `${this.extensionId}/${this.extensionVersionNumber}`,
-    });
   }
 
   private getExecutionRole(eventDestination: IEventDestination, actionName: string): iam.IRoleRef {
@@ -571,7 +597,7 @@ export class Extension extends Resource implements IExtension {
   }
 }
 
-export interface IExtension extends IResource {
+export interface IExtension extends IResource, IExtensionRef {
   /**
    * The actions for the extension.
    */
@@ -697,7 +723,7 @@ export class ExtensibleBase implements IExtensible {
   private addExtensionAssociation(extension: IExtension) {
     const versionNumber = extension?.latestVersionNumber ? extension?.latestVersionNumber + 1 : 1;
     const name = extension.name ?? this.getExtensionDefaultName();
-    new CfnExtensionAssociation(this.scope, `AssociationResource${this.getExtensionAssociationHash(name, versionNumber)}`, {
+    const association = new CfnExtensionAssociation(this.scope, `AssociationResource${this.getExtensionAssociationHash(name, versionNumber)}`, {
       extensionIdentifier: extension.extensionId,
       resourceIdentifier: this.resourceArn,
       extensionVersionNumber: extension.extensionVersionNumber,
@@ -708,6 +734,15 @@ export class ExtensibleBase implements IExtensible {
         return acc;
       }, {}),
     });
+
+    // Without an execution role, AWS AppConfig needs a permission scoped to this association
+    for (const action of extension.actions ?? []) {
+      const func = destinationFunctions.get(action.eventDestination);
+      if (func && action.invokeWithoutExecutionRole) {
+        const id = `${association.node.id}Permission${Names.nodeUniqueId(func.permissionsNode)}`;
+        grantAppConfigInvoke(this.scope, id, func, association.attrArn, 'extension', invokePermissionOwnerOf(this, this.scope));
+      }
+    }
   }
 
   private getExtensionHash(name: string, versionNumber: number) {

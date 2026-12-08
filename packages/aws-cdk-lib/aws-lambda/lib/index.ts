@@ -1,3 +1,4 @@
+export * from './accelerator-config';
 export * from './adot-layers';
 export * from './alias';
 export * from './dlq';
@@ -24,9 +25,19 @@ export * from './log-retention';
 export * from './architecture';
 export * from './function-url';
 export * from './runtime-management';
+export * from './tenancy-config';
+export * from './durable-config';
 export * from './params-and-secrets-layers';
 export * from './snapstart-config';
 export * from './schema-registry';
+export * from './capacity-provider';
+export * from './webfunction';
+export * from './webfunction-code';
+export * from './webfunction-endpoint';
+export * from './webfunction-endpoint-grants';
+export * from './network-connector';
+export * from './webfunction-runtime';
+export * as mixins from './mixins';
 
 // AWS::Lambda CloudFormation Resources:
 export * from './lambda.generated';

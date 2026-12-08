@@ -1,15 +1,16 @@
 {
-  "version": "39.0.0",
+  "version": "54.0.0",
   "files": {
-    "c95771fa22eb894262b5115a45a4940d874b4ceb9b4df73d7b088a13b350af7f": {
+    "867eb7e612bd7c31a2932051379be95d7139bc78c203c0145607a8b39a2647ab": {
+      "displayName": "aws-stepfunctions-tasks-lambda-invoke-jsonata-integ Template",
       "source": {
         "path": "aws-stepfunctions-tasks-lambda-invoke-jsonata-integ.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region": {
+        "current_account-current_region-19656c04": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "c95771fa22eb894262b5115a45a4940d874b4ceb9b4df73d7b088a13b350af7f.json",
+          "objectKey": "867eb7e612bd7c31a2932051379be95d7139bc78c203c0145607a8b39a2647ab.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
