@@ -2219,11 +2219,8 @@ export class Cluster extends ClusterBase {
    */
   @MethodMetadata()
   public addNodegroupCapacity(id: string, options?: NodegroupOptions): Nodegroup {
-    const hasInferentiaOrTrainiumInstanceType = [
-      options?.instanceType,
-      ...options?.instanceTypes ?? [],
-    ].some(i => i && (nodeTypeForInstanceType(i) === NodeType.INFERENTIA ||
-      nodeTypeForInstanceType(i) === NodeType.TRAINIUM));
+    const hasInferentiaOrTrainiumInstanceType = (options?.instanceTypes ?? []).some(i => nodeTypeForInstanceType(i) === NodeType.INFERENTIA ||
+      nodeTypeForInstanceType(i) === NodeType.TRAINIUM);
 
     if (hasInferentiaOrTrainiumInstanceType) {
       this.addNeuronDevicePlugin();
