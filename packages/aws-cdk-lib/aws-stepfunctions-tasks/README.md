@@ -326,7 +326,7 @@ If you set the `@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedica
 to `false`, all tasks in a stack share one Lambda function instead, including tasks in different state machines.
 The role of that function then holds the permissions of every task.
 
-**Note**: For cross-region and cross-account AWS API calls, use the `awsSdkCredentials` property to assume the specified role within the Lambda function. The assumed role's credentials are only used for the AWS SDK call made inside the handler; the Lambda function itself continues to run using its own execution role.
+**Note**: For cross-region and cross-account AWS API calls, use the `awsSdkCredentials` property to assume the specified role within the Lambda function. The assumed role's credentials are only used for the AWS SDK call made inside the handler; the Lambda function itself continues to run using its own execution role. If the role is built with `TaskRole.fromRoleArnJsonPath()`, the target role ARN is only known at runtime, so the Lambda's execution role is granted `sts:AssumeRole` on all resources (`*`) instead of the specific role.
 
 ```ts
 declare const myBucket: s3.Bucket;

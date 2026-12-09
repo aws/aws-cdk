@@ -101,6 +101,10 @@ interface CallAwsServiceCrossRegionOptions {
    * The Lambda function itself continues to run using its own execution role;
    * these credentials are only used for the AWS SDK call made inside the handler.
    *
+   * If `role` is built with `TaskRole.fromRoleArnJsonPath()`, the target role ARN
+   * is only known at runtime, so the Lambda's execution role is granted
+   * `sts:AssumeRole` on all resources (`*`) instead of the specific role.
+   *
    * @default - None (the AWS SDK call is made using the Lambda's execution role)
    */
   readonly awsSdkCredentials?: sfn.Credentials;
