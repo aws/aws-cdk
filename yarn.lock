@@ -387,6 +387,20 @@
     "@smithy/util-utf8" "^3.0.0"
     tslib "^2.6.2"
 
+"@aws-sdk/client-bedrock-agentcore@3.1166.0":
+  version "3.1166.0"
+  resolved "https://registry.npmjs.org/@aws-sdk/client-bedrock-agentcore/-/client-bedrock-agentcore-3.1166.0.tgz#4060876c096dfcb40d663969e324941246caca11"
+  integrity sha512-ewaYuZDZgyokFKM430zDh/1W7QjaZOu6IQSlGhY6+8iYXbHIqQTjQcSJdEvkwTGOFdlf1VDm33vsTO6gtAItXQ==
+  dependencies:
+    "@aws-sdk/core" "^3.981.0"
+    "@aws-sdk/credential-provider-node" "^3.972.96"
+    "@aws-sdk/types" "^3.975.1"
+    "@smithy/core" "^3.40.0"
+    "@smithy/fetch-http-handler" "^5.8.1"
+    "@smithy/node-http-handler" "^4.14.2"
+    "@smithy/types" "^4.20.0"
+    tslib "^2.6.2"
+
 "@aws-sdk/client-bedrock-agentcore-control@3.1166.0":
   version "3.1166.0"
   resolved "https://registry.npmjs.org/@aws-sdk/client-bedrock-agentcore-control/-/client-bedrock-agentcore-control-3.1166.0.tgz#58f03f6996487bfab19868e247c19838f72a65a7"
