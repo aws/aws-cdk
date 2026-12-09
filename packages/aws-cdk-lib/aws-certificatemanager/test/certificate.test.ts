@@ -1,6 +1,7 @@
 import { Template, Match } from '../../assertions';
 import * as route53 from '../../aws-route53';
-import { Aws, Duration, Lazy, Stack } from '../../core';
+import { App, Aws, Duration, Lazy, Stack } from '../../core';
+import { ACM_DEFAULT_KEY_ALGORITHM_EC_PRIME256V1 } from '../../cx-api';
 import { Certificate, CertificateValidation, KeyAlgorithm } from '../lib';
 
 test('apex domain selection by default', () => {
@@ -518,6 +519,50 @@ describe('Key Algorithm', () => {
 
     Template.fromStack(stack).hasResourceProperties('AWS::CertificateManager::Certificate', {
       KeyAlgorithm: 'any value',
+    });
+  });
+});
+
+describe('feature flag: ACM_DEFAULT_KEY_ALGORITHM_EC_PRIME256V1', () => {
+  function stackWithFlag(enabled: boolean): Stack {
+    const app = new App({ context: { [ACM_DEFAULT_KEY_ALGORITHM_EC_PRIME256V1]: enabled } });
+    return new Stack(app, 'Stack');
+  }
+
+  test('flag off: key algorithm is omitted, so ACM applies RSA_2048', () => {
+    const stack = stackWithFlag(false);
+
+    new Certificate(stack, 'Certificate', {
+      domainName: 'test.example.com',
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CertificateManager::Certificate', {
+      KeyAlgorithm: Match.absent(),
+    });
+  });
+
+  test('flag on: key algorithm defaults to EC_prime256v1', () => {
+    const stack = stackWithFlag(true);
+
+    new Certificate(stack, 'Certificate', {
+      domainName: 'test.example.com',
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CertificateManager::Certificate', {
+      KeyAlgorithm: 'EC_prime256v1',
+    });
+  });
+
+  test('flag on: an explicit key algorithm wins over the flag', () => {
+    const stack = stackWithFlag(true);
+
+    new Certificate(stack, 'Certificate', {
+      domainName: 'test.example.com',
+      keyAlgorithm: KeyAlgorithm.RSA_2048,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CertificateManager::Certificate', {
+      KeyAlgorithm: 'RSA_2048',
     });
   });
 });

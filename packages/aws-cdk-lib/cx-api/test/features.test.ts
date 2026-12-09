@@ -59,6 +59,7 @@ test('feature flag defaults may not be changed anymore', () => {
     [feats.STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION]: true,
     [feats.IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME]: false,
     [feats.STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION]: true,
+    [feats.ACM_DEFAULT_KEY_ALGORITHM_EC_PRIME256V1]: false,
 
   });
 });

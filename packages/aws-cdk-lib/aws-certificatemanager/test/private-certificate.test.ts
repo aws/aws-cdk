@@ -1,6 +1,7 @@
 import { Match, Template } from '../../assertions';
 import * as acmpca from '../../aws-acmpca';
-import { Duration, Lazy, Stack } from '../../core';
+import { App, Duration, Lazy, Stack } from '../../core';
+import { ACM_DEFAULT_KEY_ALGORITHM_EC_PRIME256V1 } from '../../cx-api';
 import { KeyAlgorithm, PrivateCertificate } from '../lib';
 
 test('private certificate authority', () => {
@@ -104,6 +105,22 @@ test('metricDaysToExpiry', () => {
 describe('Key Algorithm', () => {
   test('key algorithm is undefined if not provided', () => {
     const stack = new Stack();
+
+    new PrivateCertificate(stack, 'Certificate', {
+      domainName: 'test.example.com',
+      certificateAuthority: acmpca.CertificateAuthority.fromCertificateAuthorityArn(stack, 'CA',
+        'arn:aws:acm-pca:us-east-1:123456789012:certificate-authority/023077d8-2bfa-4eb0-8f22-05c96deade77'),
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CertificateManager::Certificate', {
+      KeyAlgorithm: Match.absent(),
+    });
+  });
+
+  test('key algorithm stays undefined with the ACM_DEFAULT_KEY_ALGORITHM_EC_PRIME256V1 feature flag', () => {
+    // The CA's key algorithm family decides which key algorithms it can issue, so no default is set here.
+    const app = new App({ context: { [ACM_DEFAULT_KEY_ALGORITHM_EC_PRIME256V1]: true } });
+    const stack = new Stack(app, 'Stack');
 
     new PrivateCertificate(stack, 'Certificate', {
       domainName: 'test.example.com',

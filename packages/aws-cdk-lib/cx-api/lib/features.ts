@@ -165,6 +165,7 @@ export const BUCKET_DEPLOYMENT_MODERN_RESOURCE = '@aws-cdk/aws-s3-deployment:mod
 export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction';
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
+export const ACM_DEFAULT_KEY_ALGORITHM_EC_PRIME256V1 = '@aws-cdk/aws-certificatemanager:defaultKeyAlgorithmEcPrime256v1';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2079,6 +2080,57 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [ACM_DEFAULT_KEY_ALGORITHM_EC_PRIME256V1]: {
+    type: FlagType.ApiDefault,
+    summary: 'Default the key algorithm of a Certificate to EC_prime256v1 (ECDSA P-256); enabling it in an existing app replaces every Certificate without keyAlgorithm (new ARN)',
+    detailsMd: `
+      When enabled, a \`Certificate\` that does not specify \`keyAlgorithm\` requests an ECDSA P-256
+      key (\`KeyAlgorithm.EC_PRIME256V1\`) instead of leaving the choice to ACM, which uses RSA 2048.
+
+      The key algorithm is selected in this order:
+
+      1. An explicit \`keyAlgorithm\`, which always wins.
+      2. \`EC_prime256v1\`, if this flag is enabled.
+      3. No \`KeyAlgorithm\` in the template otherwise, so ACM uses \`RSA_2048\`.
+
+      An RSA 2048 key offers about 112 bits of security; ECDSA P-256 offers 128 bits with a much
+      smaller key. RSA 3072 and RSA 4096 are not an alternative here, because
+      ACM only requests new certificates with \`RSA_2048\`, \`EC_prime256v1\` or \`EC_secp384r1\`.
+
+      ECDSA P-256 is widely supported by current browsers and TLS libraries, but some older or embedded
+      clients only accept RSA certificates, and integrated services only accept the algorithms they
+      support. Set \`keyAlgorithm: KeyAlgorithm.RSA_2048\` explicitly for those. See
+      [Key algorithms](https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html#algorithms-term)
+      in the ACM User Guide.
+
+      Changing the key algorithm replaces the certificate, so its ARN changes. Enabling this flag in an
+      existing application replaces every \`Certificate\` that does not set \`keyAlgorithm\`. Anything that
+      uses the old ARN by value, such as an ARN copied into another stack or app, or pinned in
+      configuration outside CloudFormation, must be updated after the replacement. If another stack uses
+      the certificate's ARN through an automatic cross-stack reference (\`Export\`/\`Fn::ImportValue\`),
+      CloudFormation rejects the replacement because an imported export can't change. Set
+      \`keyAlgorithm: KeyAlgorithm.RSA_2048\` on that certificate, or remove the reference, before
+      enabling the flag.
+
+      The flag also applies to certificates that constructs create internally without \`keyAlgorithm\`:
+      the \`aws-ecs-patterns\` application load-balanced services (when HTTPS is used with a domain name
+      and zone), \`aws-route53-patterns\` \`HttpsRedirect\` (when it creates a \`Certificate\`), and the
+      custom endpoint certificate of \`aws-opensearchservice\` and \`aws-elasticsearch\` domains. To keep
+      RSA there, create the certificate yourself with \`keyAlgorithm: KeyAlgorithm.RSA_2048\` and pass
+      it through the construct's \`certificate\` prop (\`loadBalancers[].listeners[].certificate\` for the
+      \`ApplicationMultipleTargetGroups*Service\` constructs, \`customEndpoint.certificate\` for the domains;
+      \`HttpsRedirect\` needs its certificate in us-east-1).
+
+      \`PrivateCertificate\` is not affected: AWS Private CA only issues certificates whose key algorithm
+      family matches the key of the CA, so a default cannot be chosen without knowing the CA.
+      \`DnsValidatedCertificate\` is deprecated and ignores \`keyAlgorithm\`.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Set `keyAlgorithm: KeyAlgorithm.RSA_2048` explicitly on the certificate to keep the old default. For a certificate that a construct creates internally (`aws-ecs-patterns` load-balanced services, `aws-route53-patterns` `HttpsRedirect`, OpenSearch and Elasticsearch custom endpoints), pass your own certificate created with `keyAlgorithm: KeyAlgorithm.RSA_2048` through the construct\'s `certificate` prop (`loadBalancers[].listeners[].certificate` for the `ApplicationMultipleTargetGroups*Service` constructs, `customEndpoint.certificate` for the domains; `HttpsRedirect` needs its certificate in us-east-1).',
   },
 };
 
