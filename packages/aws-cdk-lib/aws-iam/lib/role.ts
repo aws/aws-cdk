@@ -70,18 +70,6 @@ export interface RoleProps {
   readonly assumedBy: IPrincipal;
 
   /**
-   * ID that the role assumer needs to provide when assuming this role
-   *
-   * If the configured and provided external IDs do not match, the
-   * AssumeRole operation will fail.
-   *
-   * @deprecated see `externalIds`
-   *
-   * @default No external ID required
-   */
-  readonly externalId?: string;
-
-  /**
    * List of IDs that the role assumer needs to provide one of when assuming this role
    *
    * If the configured and provided external IDs do not match, the
@@ -546,12 +534,7 @@ export class Role extends Resource implements IRole {
       throw new ValidationError(lit`InvalidRoleName`, 'Invalid roleName. The name must be a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-. Length must be between 1 and 64 characters.', this);
     }
 
-    const externalIds = props.externalIds || [];
-    if (props.externalId) {
-      externalIds.push(props.externalId);
-    }
-
-    this.assumeRolePolicy = createAssumeRolePolicy(props.assumedBy, externalIds);
+    this.assumeRolePolicy = createAssumeRolePolicy(props.assumedBy, props.externalIds || []);
     this.managedPolicies.push(...props.managedPolicies || []);
     this.inlinePolicies = props.inlinePolicies || {};
     this.permissionsBoundary = props.permissionsBoundary;
@@ -670,7 +653,7 @@ export class Role extends Resource implements IRole {
   @MethodMetadata()
   public addToPolicy(statement: PolicyStatement): boolean {
     if (this._precreatedRole) {
-      return this._precreatedRole.addToPolicy(statement);
+      return this._precreatedRole.addToPrincipalPolicy(statement).statementAdded;
     } else {
       return this.addToPrincipalPolicy(statement).statementAdded;
     }

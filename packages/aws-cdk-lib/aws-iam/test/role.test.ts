@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Construct } from 'constructs';
 import { Template, Match, Annotations } from '../../assertions';
 import { Duration, Stack, App, CfnResource, RemovalPolicy, Lazy, Stage, DefaultStackSynthesizer, CliCredentialsStackSynthesizer, PERMISSIONS_BOUNDARY_CONTEXT_KEY, PermissionsBoundary, Token } from '../../core';
@@ -416,34 +415,6 @@ describe('IAM role', () => {
     // THEN
     expect(() => role.grantAssumeRole(new AccountPrincipal('123456789')))
       .toThrow('Cannot use a service or account principal with grantAssumeRole, use assumeRolePolicy instead.');
-  });
-
-  testDeprecated('can supply externalId', () => {
-    // GIVEN
-    const stack = new Stack();
-
-    // WHEN
-    new Role(stack, 'MyRole', {
-      assumedBy: new ServicePrincipal('sns.amazonaws.com'),
-      externalId: 'SomeSecret',
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
-      AssumeRolePolicyDocument: {
-        Statement: [
-          {
-            Action: 'sts:AssumeRole',
-            Condition: {
-              StringEquals: { 'sts:ExternalId': 'SomeSecret' },
-            },
-            Effect: 'Allow',
-            Principal: { Service: 'sns.amazonaws.com' },
-          },
-        ],
-        Version: '2012-10-17',
-      },
-    });
   });
 
   test('can supply single externalIds', () => {
