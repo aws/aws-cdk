@@ -909,4 +909,37 @@ describe('shared function', () => {
       'including tasks in different state machines. .* Remove the flag or set it to true',
     ));
   });
+
+  test('grants sts:AssumeRole on the shared function role with awsSdkCredentials', () => {
+    // WHEN
+    const role = iam.Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/example-role');
+    const task = new tasks.CallAwsServiceCrossRegion(stack, 'GetObject', {
+      service: 's3',
+      action: 'getObject',
+      region: 'us-east-1',
+      iamResources: ['*'],
+      awsSdkCredentials: {
+        role: sfn.TaskRole.fromRole(role),
+      },
+    });
+
+    new sfn.StateMachine(stack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+    });
+
+    // THEN
+    expect(handlerLogicalId(stack)).toEqual('CrossRegionAwsSdk8a0c93f3dbef4b71ac137aaf2048ce7eF7430F4F');
+    expect(stack.resolve(task.toStateJson()).Parameters.assumeRoleArn).toEqual('arn:aws:iam::123456789012:role/example-role');
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          {
+            Action: 'sts:AssumeRole',
+            Effect: 'Allow',
+            Resource: 'arn:aws:iam::123456789012:role/example-role',
+          },
+        ]),
+      },
+    });
+  });
 });
