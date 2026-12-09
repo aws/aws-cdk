@@ -40,6 +40,8 @@ module.exports = {
   },
   // Jest is resource greedy so this shouldn't be more than 50%
   maxWorkers: '50%',
+  // Restart workers that grow past this between test files; V8 doesn't return the memory otherwise
+  workerIdleMemoryLimit: '1GB',
   testEnvironment: 'node',
   coverageThreshold: {
     global: {
