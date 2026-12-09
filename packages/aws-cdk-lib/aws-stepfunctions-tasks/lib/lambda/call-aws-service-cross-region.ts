@@ -34,6 +34,11 @@ interface CallAwsServiceCrossRegionOptions {
   /**
    * The resources for the IAM statement that will be added to the Lambda
    * function role's policy to allow the state machine to make the API call.
+   *
+   * This statement is always added to the Lambda function's own execution role,
+   * even when `awsSdkCredentials` is set. In that case, grant the API
+   * permissions on the assumed role instead; this statement alone will not
+   * allow the call to succeed.
    */
   readonly iamResources: string[];
 
@@ -100,6 +105,14 @@ interface CallAwsServiceCrossRegionOptions {
    *
    * The Lambda function itself continues to run using its own execution role;
    * these credentials are only used for the AWS SDK call made inside the handler.
+   * This is different from `credentials`, which controls the role Step Functions
+   * assumes to invoke the Lambda function.
+   *
+   * The target role's trust policy must allow the Lambda function's execution
+   * role (or its account) to call `sts:AssumeRole`, or the call fails at
+   * runtime rather than at synthesis time. The target role must itself grant
+   * the permissions for the API call; `iamResources`/`iamAction` are still
+   * applied to the Lambda function's own role, not to the assumed role.
    *
    * If `role` is built with `TaskRole.fromRoleArnJsonPath()`, the target role ARN
    * is only known at runtime, so the Lambda's execution role is granted
