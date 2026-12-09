@@ -163,6 +163,7 @@ export const ECS_REMOVE_EMPTY_LOAD_BALANCERS = '@aws-cdk/aws-ecs:removeEmptyLoad
 export const CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS = '@aws-cdk/aws-cloudfront:defaultViewerProtocolPolicyRedirectToHttps';
 export const BUCKET_DEPLOYMENT_MODERN_RESOURCE = '@aws-cdk/aws-s3-deployment:modernResource';
 export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction';
+export const EC2_FLOW_LOGS_CLOUDWATCH_LOGS_PERMISSIONS_SCOPED = '@aws-cdk/aws-ec2:flowLogsCloudWatchLogsPermissionsScoped';
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 
@@ -2036,6 +2037,27 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function between the EvaluateExpression tasks in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [EC2_FLOW_LOGS_CLOUDWATCH_LOGS_PERMISSIONS_SCOPED]: {
+    type: FlagType.BugFix,
+    summary: 'Scope VPC Flow Logs CloudWatch Logs permissions to the required resource types',
+    detailsMd: `
+      CloudWatch Logs authorizes \`DescribeLogStreams\` on log groups, and \`CreateLogStream\` and \`PutLogEvents\`
+      on log streams. When enabled, this feature flag grants each permission on the corresponding resource type.
+
+      When the log group is in another stack, enabling this flag also introduces a cross-stack reference to
+      its name. With strong cross-stack references, this adds an export to the log group stack. CloudFormation
+      does not allow the export to be changed or removed while the flow log stack imports it.
+
+      When disabled, all three permissions are granted together on the log stream ARN pattern, preserving the
+      previous behavior.
+    `,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Disable this feature flag to keep the previous combined permission statement.',
   },
 
   //////////////////////////////////////////////////////////////////////

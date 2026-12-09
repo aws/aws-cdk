@@ -721,6 +721,27 @@ _cdk.json_
 }
 ```
 
+* `@aws-cdk/aws-ec2:flowLogsCloudWatchLogsPermissionsScoped`
+
+When this feature flag is enabled, VPC Flow Logs grants `DescribeLogStreams` on the log group ARN without a trailing `:*`,
+and grants `CreateLogStream` and `PutLogEvents` on the log stream ARN pattern.
+
+When the log group is in another stack, enabling this flag also introduces a cross-stack reference to
+its name. With strong cross-stack references, this adds an export to the log group stack. CloudFormation
+does not allow the export to be changed or removed while the flow log stack imports it.
+
+When this feature flag is disabled, all three permissions remain together on the log stream ARN pattern.
+
+_cdk.json_
+
+```json
+{
+  "context": {
+    "@aws-cdk/aws-ec2:flowLogsCloudWatchLogsPermissionsScoped": true
+  }
+}
+```
+
 * `@aws-cdk/aws-stepfunctions-tasks:httpInvokeDynamicJsonPathEndpoint`
 
 When this feature flag is enabled, the JSONPath apiEndpoint value will be resolved dynamically at runtime, while slightly increasing the size of the state machine definition.
