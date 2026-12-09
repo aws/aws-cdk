@@ -237,7 +237,7 @@ export class Stack extends Construct implements ITaggable {
    * @param construct The construct to start the search from.
    */
   public static of(construct: IConstruct): Stack {
-    return stackOf(construct);
+    return templateStackOf(construct);
   }
 
   /**
@@ -373,6 +373,8 @@ export class Stack extends Construct implements ITaggable {
   /**
    * The name of the CloudFormation template file emitted to the output
    * directory during synthesis.
+   *
+   * This file name is relative to the containing Stage's output directory.
    *
    * Example value: `MyStack.template.json`
    */
@@ -644,11 +646,15 @@ export class Stack extends Construct implements ITaggable {
 
   /**
    * Resolve a tokenized value in the context of the current stack.
+   *
+   * `scope` will be passed as the resolution context for the token,
+   * and should preferably be set. It will be set to the Stack
+   * if not given.
    */
   @profileFn('Stack.resolve', { telemetry: true })
-  public resolve(obj: any): any {
+  public resolve(obj: any, scope?: IConstruct): any {
     return resolve(obj, {
-      scope: this,
+      scope: scope ?? this,
       prefix: [],
       resolver: CLOUDFORMATION_TOKEN_RESOLVER,
       preparing: false,
@@ -1357,7 +1363,8 @@ export class Stack extends Construct implements ITaggable {
    * is `CloudFormationProduct`.
    *
    * This indicates whether the current class represents a top-level stack
-   * (should only be true for instances of the main `Stack` class), or false for
+   * (should only be true for instances of the main `Stack` class, or instances
+   * of customer-written subclasses of `Stack`), or false for
    * a construct that simply produces a template and happens to reuse `Stack`
    * for that purpose.
    *
@@ -1475,7 +1482,7 @@ export class Stack extends Construct implements ITaggable {
     };
 
     const elements = cfnElements(this);
-    const fragments = elements.map(e => this.resolve(e._toCloudFormation()));
+    const fragments = elements.map(e => this.resolve(e._toCloudFormation(), e));
 
     // merge in all CloudFormation fragments collected from the tree
     for (const fragment of fragments) {
@@ -2001,7 +2008,7 @@ import { AssumptionError, UnscopedValidationError, ValidationError } from './err
 import { lit } from './private/literal-string';
 import { debugModeEnabled } from './debug';
 import { captureStackTrace } from './private/stack-trace';
-import { STACK_TYPE, stackOf } from './private/core-construct-finders';
+import { STACK_TYPE, templateStackOf } from './private/core-construct-finders';
 import { dispatchDependencyOperation } from './private/deps';
 import { Validations } from './validation';
 /* eslint-enable import/order */

@@ -319,6 +319,21 @@ describe('ProductStack', () => {
     expect(assembly.artifacts.length).toEqual(3);
   });
 
+  test('product stack records its template file in metadata', () => {
+    // GIVEN
+    const app = new cdk.App();
+    const parent = new cdk.Stack(app, 'ParentStack');
+    const productStack = new servicecatalog.ProductStack(parent, 'ProductStack');
+
+    // WHEN
+    const assembly = app.synth();
+
+    // THEN
+    expect(assembly.getStackArtifact(parent.artifactId).findMetadataByType(cxapi.CDK_TEMPLATE_FILE_KEY)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ path: `/${productStack.node.path}`, data: productStack.templateFile }),
+    ]));
+  });
+
   test('the template of the product stack is synthesized into the cloud assembly', () => {
     // GIVEN
     const app = new cdk.App();
@@ -549,6 +564,30 @@ describe('ProductStack', () => {
       type: cxapi.CDK_TEMPLATE_FILE_KEY,
       data: productStack.templateFile,
     });
+  });
+
+  test('product stack template is passed to validation plugins', () => {
+    // GIVEN
+    const app = new cdk.App({ stackTraces: false });
+    const parentStack = new cdk.Stack(app, 'ParentStack');
+    const productStack = new servicecatalog.ProductStack(parentStack, 'ProductStack');
+    new cdk.CfnResource(productStack, 'Resource', { type: 'AWS::SQS::Queue' });
+
+    const received: cdk.PolicyValidationStack[] = [];
+    cdk.Validations.of(app).addPlugins({
+      name: 'capturing-plugin',
+      validate(context: cdk.IPolicyValidationContext) {
+        received.push(...context.stackTemplates);
+        return { success: true, violations: [] };
+      },
+    });
+
+    // WHEN
+    app.synth();
+
+    // THEN
+    const product = received.find(s => s.stackConstructPath === productStack.node.path);
+    expect(product?.templatePath).toEqual(path.join(app.outdir, productStack.templateFile));
   });
 });
 
