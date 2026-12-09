@@ -157,10 +157,10 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       throw new AssumptionError(lit`NoTemplateProducer`, `templateProducerProxyResource: called on a non-template producer: ${self.constructor.name}`);
     },
     exposeInnerValue(_self: IConstruct, value: ReferenceValue): ReferenceValue {
-      return this.nope(value);
+      return isCrossAccountValue(value) ? value : this.nope(value);
     },
     consumeOuterValue(_self: IConstruct, value: ReferenceValue): ReferenceValue {
-      return this.nope(value);
+      return isCrossAccountValue(value) ? value : this.nope(value);
     },
   }),
 
@@ -198,8 +198,11 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       // No translation necessary, but we do take a dependency on the producing stack
       const { topLevelStack: producerStack } = constructEnv(value.target.construct);
 
-      (self as Stack).addStackDependency(producerStack,
-        `${value.source.construct.node.path} -> ${value.target.construct.node.path}.${value.originalRef.displayName}`);
+      // A cross-account value may come from another Stage, where no dependency can be expressed
+      if (stageOf(self) === stageOf(producerStack)) {
+        (self as Stack).addStackDependency(producerStack,
+          `${value.source.construct.node.path} -> ${value.target.construct.node.path}.${value.originalRef.displayName}`);
+      }
 
       switch (value.expression.type) {
         case 'global-expression':
@@ -307,6 +310,14 @@ export const DEFAULT_REFERENCE_HANDLERS = {
  */
 function subT<A, B extends A>(x: B): A {
   return x;
+}
+
+/**
+ * Whether this is a cross-account value, which is read without needing a dependency, so it may cross Stages
+ */
+function isCrossAccountValue(value: ReferenceValue): boolean {
+  return value.expression.type === 'global-expression'
+    && constructEnv(value.source.construct).account !== constructEnv(value.target.construct).account;
 }
 
 /**
