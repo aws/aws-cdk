@@ -319,6 +319,21 @@ describe('ProductStack', () => {
     expect(assembly.artifacts.length).toEqual(3);
   });
 
+  test('product stack records its template file in metadata', () => {
+    // GIVEN
+    const app = new cdk.App();
+    const parent = new cdk.Stack(app, 'ParentStack');
+    const productStack = new servicecatalog.ProductStack(parent, 'ProductStack');
+
+    // WHEN
+    const assembly = app.synth();
+
+    // THEN
+    expect(assembly.getStackArtifact(parent.artifactId).findMetadataByType(cxapi.CDK_TEMPLATE_FILE_KEY)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ path: `/${productStack.node.path}`, data: productStack.templateFile }),
+    ]));
+  });
+
   test('the template of the product stack is synthesized into the cloud assembly', () => {
     // GIVEN
     const app = new cdk.App();

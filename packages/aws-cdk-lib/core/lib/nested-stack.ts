@@ -145,6 +145,7 @@ export class NestedStack extends Stack {
 
     // this is the file name of the synthesized template file within the cloud assembly
     this.templateFile = `${Names.uniqueId(this)}.nested.template.json`;
+    this.node.addMetadata(cxapi.CDK_TEMPLATE_FILE_KEY, this.templateFile);
 
     this.parameters = props.parameters || {};
 
