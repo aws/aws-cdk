@@ -250,6 +250,10 @@ export class CallAwsServiceCrossRegion extends sfn.TaskStateBase {
    */
   protected _renderTask(topLevelQueryLanguage?: sfn.QueryLanguage): any {
     const queryLanguage = sfn._getActualQueryLanguage(topLevelQueryLanguage, this.props.queryLanguage);
+    const assumeRoleArn = this.props.awsSdkCredentials?.role.roleArn;
+    if (queryLanguage === sfn.QueryLanguage.JSONATA && assumeRoleArn !== undefined && sfn.JsonPath.isEncodedJsonPath(assumeRoleArn)) {
+      throw new ValidationError(lit`AwsSdkCredentialsJsonPathWithJsonata`, 'awsSdkCredentials created with TaskRole.fromRoleArnJsonPath() cannot be used with the JSONata query language, use TaskRole.fromRole() instead', this);
+    }
     if (this.integrationPattern === sfn.IntegrationPattern.REQUEST_RESPONSE) {
       return {
         Resource: this.lambdaFunction.functionArn,
@@ -259,7 +263,7 @@ export class CallAwsServiceCrossRegion extends sfn.TaskStateBase {
           action: this.props.action,
           service: this.props.service,
           parameters: this.props.parameters,
-          assumeRoleArn: this.props.awsSdkCredentials?.role?.roleArn,
+          assumeRoleArn,
         }, queryLanguage),
       };
     } else {
@@ -273,7 +277,7 @@ export class CallAwsServiceCrossRegion extends sfn.TaskStateBase {
             action: this.props.action,
             service: this.props.service,
             parameters: this.props.parameters,
-            assumeRoleArn: this.props.awsSdkCredentials?.role?.roleArn,
+            assumeRoleArn,
           },
         }, queryLanguage),
       };
