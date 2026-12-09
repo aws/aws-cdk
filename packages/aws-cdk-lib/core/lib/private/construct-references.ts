@@ -3,7 +3,7 @@ import { NESTED_STACK_TYPE, SERVICE_SPECIFIC_TEMPLATE_PRODUCER, STACK_TYPE, STAG
 import { AssumptionError } from '../errors';
 import type { Stack } from '../stack';
 import type { Stage } from '../stage';
-import { CONSTRUCT_REFERENCE_HANDLER, DEFAULT_REFERENCE_HANDLERS, type DependencyPair, type IConstructReferenceHandler } from './construct-reference-handlers';
+import { DEFAULT_REFERENCE_HANDLERS, type DependencyPair, type IConstructReferenceHandler } from './construct-reference-handlers';
 import { lit } from './literal-string';
 
 /**
@@ -120,23 +120,23 @@ function deploymentUnitPath(start: IConstruct): DeploymentUnitPath {
    *
    * Not quite sure yet if we're going to go fine-grained or not. This now uses a middle-of-the-road strategy.
    */
-  function recognizeTemplateProducer(x: Stack): Extract<DeploymentUnit, { type: 'template-producer' }> {
+  function recognizeTemplateProducer(x: Stack): DeploymentUnit {
     if (NESTED_STACK_TYPE.isMarked(x)) {
       return {
         type: 'template-producer',
         templateProducerType: 'nested-stack',
-        /* provisioningConstruct: x.nestedStackResource, */
         construct: x,
         references: DEFAULT_REFERENCE_HANDLERS.nestedStack,
       };
     }
 
     if (SERVICE_SPECIFIC_TEMPLATE_PRODUCER.isMarkedSubtype(x)) {
+      // TODO: This is currently only true for ProductStack, which we are treating as a regular
+      // old 'stack' (which is not correct, but it is backwards compatible)
       return {
-        type: 'template-producer',
-        templateProducerType: 'other-producer',
+        type: 'stack',
         construct: x,
-        references: CONSTRUCT_REFERENCE_HANDLER.get(x) ?? DEFAULT_REFERENCE_HANDLERS.defaultTemplateProducer,
+        references: DEFAULT_REFERENCE_HANDLERS.stack,
       };
     }
 
