@@ -48,17 +48,10 @@ const BR_IMAGE_SYMBOL = Symbol.for(
   '@aws-cdk/aws-ecs/lib/amis.BottleRocketImage',
 );
 
-/*
- * TODO:v2.0.0
- *  * remove `export` keyword
- *  * remove @deprecated
- */
 /**
  * The properties that define which ECS-optimized AMI is used.
- *
- * @deprecated see `EcsOptimizedImage`
  */
-export interface EcsOptimizedAmiProps {
+interface EcsOptimizedAmiProps {
   /**
    * The Amazon Linux generation to use.
    *
@@ -107,82 +100,6 @@ export interface EcsOptimizedAmiProps {
    * @default - no additional cache key
    */
   readonly additionalCacheKey?: string;
-}
-
-/*
- * TODO:v2.0.0 remove EcsOptimizedAmi
- */
-/**
- * Construct a Linux or Windows machine image from the latest ECS Optimized AMI published in SSM
- *
- * @deprecated see `EcsOptimizedImage#amazonLinux`, `EcsOptimizedImage#amazonLinux` and `EcsOptimizedImage#windows`
- */
-export class EcsOptimizedAmi implements ec2.IMachineImage {
-  private readonly generation?: ec2.AmazonLinuxGeneration;
-  private readonly windowsVersion?: WindowsOptimizedVersion;
-  private readonly hwType: AmiHardwareType;
-
-  private readonly amiParameterName: string;
-  private readonly cachedInContext: boolean;
-  private readonly additionalCacheKey?: string;
-
-  /**
-   * Constructs a new instance of the EcsOptimizedAmi class.
-   */
-  constructor(props?: EcsOptimizedAmiProps) {
-    this.hwType = (props && props.hardwareType) || AmiHardwareType.STANDARD;
-    if (props && props.generation) { // generation defined in the props object
-      if (props.generation === ec2.AmazonLinuxGeneration.AMAZON_LINUX && this.hwType !== AmiHardwareType.STANDARD) {
-        throw new UnscopedValidationError(lit`AmazonLinuxDoesSupport`, 'Amazon Linux does not support special hardware type. Use Amazon Linux 2 instead');
-      } else if (props.windowsVersion) {
-        throw new UnscopedValidationError(lit`WindowsVersionLinuxImageGeneration`, '"windowsVersion" and Linux image "generation" cannot be both set');
-      } else {
-        this.generation = props.generation;
-      }
-    } else if (props && props.windowsVersion) {
-      if (this.hwType !== AmiHardwareType.STANDARD) {
-        throw new UnscopedValidationError(lit`WindowsServerDoesSupport`, 'Windows Server does not support special hardware type');
-      } else {
-        this.windowsVersion = props.windowsVersion;
-      }
-    } else { // generation not defined in props object
-      // always default to Amazon Linux v2 regardless of HW
-      this.generation = ec2.AmazonLinuxGeneration.AMAZON_LINUX_2;
-    }
-
-    // set the SSM parameter name
-    this.amiParameterName = '/aws/service/'
-      + (this.windowsVersion ? 'ami-windows-latest/' : 'ecs/optimized-ami/')
-      + (this.generation === ec2.AmazonLinuxGeneration.AMAZON_LINUX ? 'amazon-linux/' : '')
-      + (this.generation === ec2.AmazonLinuxGeneration.AMAZON_LINUX_2 ? 'amazon-linux-2/' : '')
-      + (this.generation === ec2.AmazonLinuxGeneration.AMAZON_LINUX_2023 ? 'amazon-linux-2023/' : '')
-      + (this.windowsVersion ? `Windows_Server-${this.windowsVersion}-English-Full-ECS_Optimized/` : '')
-      + (this.hwType === AmiHardwareType.GPU ? 'gpu/' : '')
-      + (this.hwType === AmiHardwareType.ARM ? 'arm64/' : '')
-      + (this.hwType === AmiHardwareType.NEURON ? 'inf/' : '')
-      + (this.windowsVersion ? 'image_id' : 'recommended/image_id');
-
-    this.cachedInContext = props?.cachedInContext ?? false;
-    this.additionalCacheKey = props?.additionalCacheKey;
-
-    if (this.additionalCacheKey !== undefined && !this.cachedInContext) {
-      throw new UnscopedValidationError(lit`AdditionalCacheKeyCachedInContextFalse`, '"additionalCacheKey" was set but "cachedInContext" is false, so it will have no effect');
-    }
-  }
-
-  /**
-   * Return the correct image
-   */
-  public getImage(scope: Construct): ec2.MachineImageConfig {
-    const ami = lookupImage(scope, this.cachedInContext, this.amiParameterName, this.additionalCacheKey);
-
-    const osType = this.windowsVersion ? ec2.OperatingSystemType.WINDOWS : ec2.OperatingSystemType.LINUX;
-    return {
-      imageId: ami,
-      osType,
-      userData: ec2.UserData.forOperatingSystem(osType),
-    };
-  }
 }
 
 /**

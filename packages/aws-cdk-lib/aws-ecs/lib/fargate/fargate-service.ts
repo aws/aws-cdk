@@ -45,14 +45,6 @@ export interface FargateServiceProps extends BaseServiceOptions {
    * The security groups to associate with the service. If you do not specify a security group, a new security group is created.
    *
    * @default - A new security group is created.
-   * @deprecated use securityGroups instead.
-   */
-  readonly securityGroup?: ec2.ISecurityGroup;
-
-  /**
-   * The security groups to associate with the service. If you do not specify a security group, a new security group is created.
-   *
-   * @default - A new security group is created.
    */
   readonly securityGroups?: ec2.ISecurityGroup[];
 
@@ -159,10 +151,6 @@ export class FargateService extends BaseService implements IFargateService {
       throw new ValidationError(lit`SuppliedTaskDefinitionConfiguredCompatibility`, 'Supplied TaskDefinition is not configured for compatibility with Fargate or Managed Instances', scope);
     }
 
-    if (props.securityGroup !== undefined && props.securityGroups !== undefined) {
-      throw new ValidationError(lit`OnlySecurityGroupOrSecurityGroupsPopulated`, 'Only one of SecurityGroup or SecurityGroups can be populated.', scope);
-    }
-
     if (props.availabilityZoneRebalancing === AvailabilityZoneRebalancing.ENABLED &&
       !cdk.Token.isUnresolved(props.maxHealthyPercent) &&
       props.maxHealthyPercent === 100) {
@@ -211,16 +199,9 @@ export class FargateService extends BaseService implements IFargateService {
 
     this.availabilityZoneRebalancingEnabled = props.availabilityZoneRebalancing === AvailabilityZoneRebalancing.ENABLED;
 
-    let securityGroups;
-    if (props.securityGroup !== undefined) {
-      securityGroups = [props.securityGroup];
-    } else if (props.securityGroups !== undefined) {
-      securityGroups = props.securityGroups;
-    }
-
     if (!props.deploymentController ||
       (props.deploymentController.type !== DeploymentControllerType.EXTERNAL)) {
-      this.configureAwsVpcNetworkingWithSecurityGroups(props.cluster.vpc, props.assignPublicIp, props.vpcSubnets, securityGroups);
+      this.configureAwsVpcNetworkingWithSecurityGroups(props.cluster.vpc, props.assignPublicIp, props.vpcSubnets, props.securityGroups);
     }
 
     this.node.addValidation({
