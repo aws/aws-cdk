@@ -77,28 +77,12 @@ export abstract class Code {
   }
 
   /**
-   * DEPRECATED
-   * @deprecated use `fromBucket`
-   */
-  public static bucket(bucket: s3.IBucket, key: string, objectVersion?: string): S3Code {
-    return this.fromBucket(bucket, key, objectVersion);
-  }
-
-  /**
    * Inline code for Lambda handler
    * @returns `LambdaInlineCode` with inline code.
    * @param code The actual handler code (the resulting zip file cannot exceed 4MB)
    */
   public static fromInline(code: string): InlineCode {
     return new InlineCode(code);
-  }
-
-  /**
-   * DEPRECATED
-   * @deprecated use `fromInline`
-   */
-  public static inline(code: string): InlineCode {
-    return this.fromInline(code);
   }
 
   /**
@@ -173,14 +157,6 @@ export abstract class Code {
   }
 
   /**
-   * DEPRECATED
-   * @deprecated use `fromAsset`
-   */
-  public static asset(path: string): AssetCode {
-    return this.fromAsset(path);
-  }
-
-  /**
    * Creates a new Lambda source defined using CloudFormation parameters.
    *
    * @returns a new instance of `CfnParametersCode`
@@ -188,14 +164,6 @@ export abstract class Code {
    */
   public static fromCfnParameters(props?: CfnParametersCodeProps): CfnParametersCode {
     return new CfnParametersCode(props);
-  }
-
-  /**
-   * DEPRECATED
-   * @deprecated use `fromCfnParameters`
-   */
-  public static cfnParameters(props?: CfnParametersCodeProps): CfnParametersCode {
-    return this.fromCfnParameters(props);
   }
 
   /**
@@ -215,14 +183,6 @@ export abstract class Code {
   public static fromAssetImage(directory: string, props: AssetImageCodeProps = {}) {
     return new AssetImageCode(directory, props);
   }
-
-  /**
-   * Determines whether this Code is inline code or not.
-   *
-   * @deprecated this value is ignored since inline is now determined based on the
-   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
-   */
-  public abstract readonly isInline: boolean;
 
   /**
    * Called when the lambda or layer is initialized to allow this object to bind

@@ -202,16 +202,6 @@ export interface FunctionAttributes {
   readonly role?: iam.IRole;
 
   /**
-   * Id of the security group of this Lambda, if in a VPC.
-   *
-   * This needs to be given in order to support allowing connections
-   * to this Lambda.
-   *
-   * @deprecated use `securityGroup` instead
-   */
-  readonly securityGroupId?: string;
-
-  /**
    * The security group of this Lambda, if in a VPC.
    *
    * This needs to be given in order to support allowing connections
@@ -475,7 +465,7 @@ export abstract class FunctionBase extends Resource implements IFunction, ec2.IC
    */
   public get connections(): ec2.Connections {
     if (!this._connections) {
-      throw new ValidationError(lit`OnlyVpcAssociatedLambdaFunctionsHaveSecurityGroups`, 'Only VPC-associated Lambda Functions have security groups to manage. Supply the "vpc" parameter when creating the Lambda, or "securityGroupId" when importing it.', this);
+      throw new ValidationError(lit`OnlyVpcAssociatedLambdaFunctionsHaveSecurityGroups`, 'Only VPC-associated Lambda Functions have security groups to manage. Supply the "vpc" parameter when creating the Lambda, or "securityGroup" when importing it.', this);
     }
     return this._connections;
   }
