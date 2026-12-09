@@ -233,16 +233,9 @@ export interface RestApiBaseProps {
 }
 
 /**
- * Represents the props that all Rest APIs share.
- * @deprecated - superseded by `RestApiBaseProps`
- */
-export interface RestApiOptions extends RestApiBaseProps, ResourceOptions {
-}
-
-/**
  * Props to create a new instance of RestApi
  */
-export interface RestApiProps extends RestApiOptions {
+export interface RestApiProps extends RestApiBaseProps, ResourceOptions {
 
   /**
    * The list of binary media mime-types that are supported by the RestApi
@@ -714,20 +707,6 @@ export abstract class RestApiBase extends Resource implements IRestApi, iam.IRes
     this.cloudWatchAccount.applyRemovalPolicy(cloudWatchRoleRemovalPolicy);
 
     this.cloudWatchAccount.node.addDependency(apiResource);
-  }
-
-  /**
-   * @deprecated This method will be made internal. No replacement
-   */
-  protected configureCloudWatchRole(apiResource: CfnRestApi) {
-    this._configureCloudWatchRole(apiResource);
-  }
-
-  /**
-   * @deprecated This method will be made internal. No replacement
-   */
-  protected configureDeployment(props: RestApiBaseProps) {
-    this._configureDeployment(props);
   }
 
   /**
@@ -1218,8 +1197,6 @@ class RootResource extends ResourceBase {
   public readonly defaultMethodOptions?: MethodOptions | undefined;
   public readonly defaultCorsPreflightOptions?: CorsOptions | undefined;
 
-  private readonly _restApi?: RestApi;
-
   constructor(api: RestApiBase, props: ResourceOptions, resourceId: string) {
     super(api, 'Default');
     props = applyInjectors(RootResource.PROPERTY_INJECTION_ID, props, {
@@ -1237,24 +1214,9 @@ class RootResource extends ResourceBase {
     this.resourceId = resourceId;
     this.path = '/';
 
-    if (api instanceof RestApi) {
-      this._restApi = api;
-    }
-
     if (this.defaultCorsPreflightOptions) {
       this.addCorsPreflight(this.defaultCorsPreflightOptions);
     }
-  }
-
-  /**
-   * Get the RestApi associated with this Resource.
-   * @deprecated - Throws an error if this Resource is not associated with an instance of `RestApi`. Use `api` instead.
-   */
-  public get restApi(): RestApi {
-    if (!this._restApi) {
-      throw new ValidationError(lit`RestapiAvailableResourceConnected`, 'RestApi is not available on Resource not connected to an instance of RestApi. Use `api` instead', this);
-    }
-    return this._restApi;
   }
 }
 

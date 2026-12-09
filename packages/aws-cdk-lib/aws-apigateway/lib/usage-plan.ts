@@ -1,5 +1,4 @@
 import type { Construct } from 'constructs';
-import type { IApiKey } from './api-key';
 import type { IApiKeyRef, IUsagePlanRef, UsagePlanReference } from './apigateway.generated';
 import { CfnUsagePlan, CfnUsagePlanKey } from './apigateway.generated';
 import type { Method } from './method';
@@ -143,13 +142,6 @@ export interface UsagePlanProps {
    * @default none
    */
   readonly name?: string;
-
-  /**
-   * ApiKey to be associated with the usage plan.
-   * @default none
-   * @deprecated use `addApiKey()`
-   */
-  readonly apiKey?: IApiKey;
 }
 
 /**
@@ -274,11 +266,6 @@ export class UsagePlan extends UsagePlanBase {
     this.apiStages.push(...(props.apiStages || []));
 
     this.usagePlanId = resource.ref;
-
-    // Add ApiKey when
-    if (props.apiKey) {
-      this.addApiKey(props.apiKey);
-    }
   }
 
   /**

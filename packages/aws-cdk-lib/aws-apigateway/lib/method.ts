@@ -287,14 +287,6 @@ export class Method extends Resource {
   }
 
   /**
-   * The RestApi associated with this Method
-   * @deprecated - Throws an error if this Resource is not associated with an instance of `RestApi`. Use `api` instead.
-   */
-  public get restApi(): RestApi {
-    return this.resource.restApi;
-  }
-
-  /**
    * Returns an execute-api ARN for this method:
    *
    *   arn:aws:execute-api:{region}:{account}:{restApiId}/{stage}/{method}/{path}

@@ -8,7 +8,7 @@ import { Integration, IntegrationType } from './integration';
 import { MockIntegration } from './integrations';
 import type { MethodOptions } from './method';
 import { AuthorizationType, Method } from './method';
-import type { IRestApi, RestApi } from './restapi';
+import type { IRestApi } from './restapi';
 import type { IResource as IResourceBase } from '../../core';
 import { Resource as ResourceConstruct } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
@@ -21,13 +21,6 @@ export interface IResource extends IResourceBase, IResourceRef {
    * The parent of this resource or undefined for the root resource.
    */
   readonly parentResource?: IResource;
-
-  /**
-   * The rest API that this resource is part of.
-   *
-   * @deprecated - Throws an error if this Resource is not associated with an instance of `RestApi`. Use `api` instead.
-   */
-  readonly restApi: RestApi;
 
   /**
    * The rest API that this resource is part of.
@@ -171,10 +164,6 @@ export interface ResourceProps extends ResourceOptions {
 
 export abstract class ResourceBase extends ResourceConstruct implements IResource {
   public abstract readonly parentResource?: IResource;
-  /**
-   * @deprecated -  Throws an error if this Resource is not associated with an instance of `RestApi`. Use `api` instead.
-   */
-  public abstract readonly restApi: RestApi;
   public abstract readonly api: IRestApi;
   public abstract readonly resourceId: string;
   public abstract readonly path: string;
@@ -383,13 +372,6 @@ export abstract class ResourceBase extends ResourceConstruct implements IResourc
     return resource.resourceForPath(parts.join('/'));
   }
 
-  /**
-   * @deprecated - Throws error in some use cases that have been enabled since this deprecation notice. Use `RestApi.urlForPath()` instead.
-   */
-  public get url(): string {
-    return this.restApi.urlForPath(this.path);
-  }
-
   public get resourceRef(): ResourceReference {
     return {
       resourceId: this.resourceId,
@@ -437,10 +419,6 @@ export class Resource extends ResourceBase {
 
       public get parentResource(): IResource {
         throw new ValidationError(lit`ParentResourceConfiguredImportedResource`, 'parentResource is not configured for imported resource.', scope);
-      }
-
-      public get restApi(): RestApi {
-        throw new ValidationError(lit`RestApiConfiguredImportedResource`, 'restApi is not configured for imported resource.', scope);
       }
     }
 
@@ -502,17 +480,6 @@ export class Resource extends ResourceBase {
     if (this.defaultCorsPreflightOptions) {
       this.addCorsPreflight(this.defaultCorsPreflightOptions);
     }
-  }
-
-  /**
-   * The RestApi associated with this Resource
-   * @deprecated - Throws an error if this Resource is not associated with an instance of `RestApi`. Use `api` instead.
-   */
-  public get restApi(): RestApi {
-    if (!this.parentResource) {
-      throw new ValidationError(lit`ParentResourceUnexpectedlyDefined`, 'parentResource was unexpectedly not defined', this);
-    }
-    return this.parentResource.restApi;
   }
 }
 
