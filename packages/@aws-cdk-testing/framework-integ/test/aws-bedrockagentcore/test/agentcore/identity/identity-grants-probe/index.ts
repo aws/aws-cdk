@@ -169,7 +169,8 @@ export async function handler() {
 
     return { results, accessDenied, unexpectedDenied, overPermissive, missingDenied, passed };
   } catch (fatal) {
-    console.error('FATAL:', fatal);
+    const fatalType = fatal instanceof Error ? fatal.name : typeof fatal;
+    console.error(`FATAL: probe execution failed (type=${fatalType})`);
     return {
       results: [],
       accessDenied: [],
