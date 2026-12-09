@@ -6,11 +6,11 @@ import { Names } from '../names';
 import type { IResolvable, IResolveContext } from '../resolvable';
 import type { IResource } from '../resource';
 import { Token } from '../token';
-import { stackOf } from './core-construct-finders';
+import { templateStackOf } from './core-construct-finders';
 import { lit } from './literal-string';
 
 export function generatePhysicalName(resource: IResource): string {
-  const stack = stackOf(resource);
+  const stack = templateStackOf(resource);
   const stackPart = new PrefixNamePart(stack.stackName, 25);
   const idPart = new SuffixNamePart(Names.nodeUniqueId(resource.node), 24);
 

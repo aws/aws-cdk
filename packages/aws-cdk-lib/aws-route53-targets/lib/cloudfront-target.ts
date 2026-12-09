@@ -32,6 +32,9 @@ export class CloudFrontTarget implements route53.IAliasRecordTarget {
           ['aws-cn']: {
             zoneId: 'Z3RFFRIM2A3IF5', // https://docs.amazonaws.cn/en_us/aws/latest/userguide/route53.html
           },
+          ['aws-eusc']: {
+            zoneId: 'Z02010231DDS20FNRTLEC', // https://docs.aws.eu/esc/latest/userguide/route53.html
+          },
         },
       });
 

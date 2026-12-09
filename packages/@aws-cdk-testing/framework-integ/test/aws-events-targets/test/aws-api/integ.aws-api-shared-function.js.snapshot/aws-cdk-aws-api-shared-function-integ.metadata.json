@@ -1,0 +1,357 @@
+{
+  "/aws-cdk-aws-api-shared-function-integ": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-aws-api-shared-function-integ.template.json"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/ScheduleRule": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "schedule": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventPattern": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addTarget": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "timeout": "*",
+        "memorySize": "*",
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-singleton",
+      "data": true
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-runtime-family",
+      "data": 0
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-singleton",
+      "data": true
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-runtime-family",
+      "data": 0
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/TestParameter": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "parameterName": "*",
+        "stringValue": "*"
+      }
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/UpdateSSMRule": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "eventPattern": {
+          "source": "*",
+          "detailType": "*",
+          "detail": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventPattern": [
+          {
+            "source": "*",
+            "detailType": "*",
+            "detail": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addTarget": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/ScheduleRule/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ScheduleRuleDA5BD877"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/ScheduleRule/ScheduleRuleTarget0Handler": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "timeout": "*",
+        "memorySize": "*",
+        "uuid": "*",
+        "lambdaPurpose": "*",
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMetadata": [
+          "*",
+          true
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMetadata": [
+          "*",
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addPermission": [
+          "*",
+          {
+            "scope": "*",
+            "action": "*",
+            "principal": {
+              "principalAccount": "*",
+              "assumeRoleAction": "*"
+            },
+            "sourceArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/ScheduleRule/AllowEventRuleawscdkawsapisharedfunctionintegScheduleRuleScheduleRuleTarget0HandlerECF2AA06": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ScheduleRuleAllowEventRuleawscdkawsapisharedfunctionintegScheduleRuleScheduleRuleTarget0HandlerECF2AA069151B4B8"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWSb4cf1abd4e4f4bc699441af7ccd9ec371511E620"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/TestParameter/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TestParameter95DD6E25"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/UpdateSSMRule/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "UpdateSSMRule6532685F"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/UpdateSSMRule/UpdateSSMRuleTarget0Handler": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "timeout": "*",
+        "memorySize": "*",
+        "uuid": "*",
+        "lambdaPurpose": "*",
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMetadata": [
+          "*",
+          true
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMetadata": [
+          "*",
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addPermission": [
+          "*",
+          {
+            "scope": "*",
+            "action": "*",
+            "principal": {
+              "principalAccount": "*",
+              "assumeRoleAction": "*"
+            },
+            "sourceArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/UpdateSSMRule/AllowEventRuleawscdkawsapisharedfunctionintegUpdateSSMRuleUpdateSSMRuleTarget0Handler2358C568": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "UpdateSSMRuleAllowEventRuleawscdkawsapisharedfunctionintegUpdateSSMRuleUpdateSSMRuleTarget0Handler2358C568F03F7E71"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/Exports/Output{\"Ref\":\"TestParameter95DD6E25\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefTestParameter95DD6E25D868FBA1"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWSb4cf1abd4e4f4bc699441af7ccd9ec37ServiceRole9FFE9C50"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWSb4cf1abd4e4f4bc699441af7ccd9ec37ServiceRoleDefaultPolicy4D43A7C1"
+    }
+  ]
+}
