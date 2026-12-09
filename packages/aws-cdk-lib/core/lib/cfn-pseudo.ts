@@ -1,5 +1,9 @@
 import type { Construct } from 'constructs';
+import { UnscopedValidationError } from './errors';
+import { lit } from './helpers-internal';
 import { CfnReference } from './private/cfn-reference';
+import { STACK_TYPE } from './private/core-construct-finders';
+import type { Stack } from './stack';
 import { Token } from './token';
 
 const AWS_ACCOUNTID = 'AWS::AccountId';
@@ -38,7 +42,13 @@ export class Aws {
  * tree, and their values will be exported automatically.
  */
 export class ScopedAws {
-  constructor(private readonly scope: Construct) {
+  private readonly scope: Stack;
+
+  constructor(scope: Construct) {
+    if (!STACK_TYPE.isMarked(scope)) {
+      throw new UnscopedValidationError(lit`MustBeStack`, 'ScopedAws can only be used with a Stack object');
+    }
+    this.scope = scope;
   }
 
   public get accountId(): string {

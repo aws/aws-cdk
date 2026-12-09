@@ -83,7 +83,7 @@ export class CfnReference extends Reference implements IReferenceWithMemory {
   /**
    * Return a CfnReference that references a pseudo referenced
    */
-  public static forPseudo(pseudoName: string, scope: Construct) {
+  public static forPseudo(pseudoName: string, scope: ReferenceTarget) {
     return CfnReference.singletonReference(scope, `Pseudo:${pseudoName}`, undefined, () => {
       const cfnIntrinsic = { Ref: pseudoName };
       return new CfnReference(cfnIntrinsic, pseudoName, scope);
