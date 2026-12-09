@@ -1,15 +1,17 @@
-import { Arn, type Duration, type IResource, RemovalPolicy, Resource, type Size, Stack, Token, ValidationError } from 'aws-cdk-lib';
+import { Annotations, Arn, type Duration, type IResource, RemovalPolicy, Resource, type Size, Stack, Token, ValidationError } from 'aws-cdk-lib';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import type * as kms from 'aws-cdk-lib/aws-kms';
 import type * as s3 from 'aws-cdk-lib/aws-s3';
-import { CfnFileSystem, CfnMountTarget, CfnFileSystemPolicy } from 'aws-cdk-lib/aws-s3files';
-import type { IFileSystemRef, FileSystemReference } from 'aws-cdk-lib/aws-s3files';
+import { CfnFileSystem, CfnFileSystemPolicy } from 'aws-cdk-lib/aws-s3files';
+import type { CfnMountTarget, IFileSystemRef, FileSystemReference } from 'aws-cdk-lib/aws-s3files';
 import { Box, type IArrayBox, lit } from 'aws-cdk-lib/core/lib/helpers-internal';
 import { type Construct, DependencyGroup, type IDependable } from 'constructs';
 import { AccessPoint } from './access-point';
 import type { AccessPointOptions } from './access-point';
+import { MountTarget } from './mount-target';
+import type { MountTargetOptions } from './mount-target';
 import { FileSystemGrants } from './s3files-grants.generated';
 
 /**
@@ -63,11 +65,13 @@ export interface VpcConfiguration {
   readonly vpcSubnets: ec2.SubnetSelection;
 
   /**
-   * Security group for the mount targets in this VPC.
+   * Security groups for the mount targets in this VPC.
+   *
+   * To add more after construction, use `fileSystem.addSecurityGroup()`.
    *
    * @default - a new security group is created
    */
-  readonly securityGroup?: ec2.ISecurityGroup;
+  readonly securityGroups?: ec2.ISecurityGroup[];
 
   /**
    * The IP address type for the mount targets.
@@ -83,7 +87,8 @@ export interface VpcConfiguration {
 export interface ImportDataRule {
   /**
    * The S3 key prefix for this rule.
-   * Must be empty (matches all objects) or end with '/'.
+   * Must be empty (matches all objects) or end with '/', and must start with
+   * the file system's own `prefix`.
    */
   readonly prefix: string;
 
@@ -109,8 +114,9 @@ export interface ImportDataRule {
 export interface SynchronizationConfiguration {
   /**
    * Rules controlling how data is imported from S3.
-   * Must contain between 1 and 10 rules. Each rule's prefix
-   * must be empty or end with '/'.
+   * Must contain between 1 and 10 rules. Each rule's prefix must be empty or
+   * end with '/', and must start with the file system's own `prefix`. Exactly
+   * one rule must use that prefix itself.
    */
   readonly importDataRules: ImportDataRule[];
 
@@ -127,6 +133,9 @@ export interface SynchronizationConfiguration {
 export interface FileSystemProps {
   /**
    * The S3 bucket that backs this file system.
+   *
+   * Changing this value replaces the file system, and with it its mount
+   * targets and access points.
    */
   readonly bucket: s3.IBucket;
 
@@ -138,12 +147,18 @@ export interface FileSystemProps {
   /**
    * IAM role assumed by the S3 Files service to access the bucket on behalf of the file system.
    *
+   * Changing this value replaces the file system, and with it its mount targets
+   * and access points.
+   *
    * @default - a new role is created with required policies
    */
-  readonly role?: iam.IRole;
+  readonly role?: iam.IRoleRef & iam.IGrantable;
 
   /**
    * The KMS key used to encrypt the file system.
+   *
+   * Changing this value replaces the file system, and with it its mount targets
+   * and access points.
    *
    * @default - a service-owned key is used to encrypt the file system
    */
@@ -170,6 +185,12 @@ export interface FileSystemProps {
 
   /**
    * S3 key prefix to scope the file system to within the bucket.
+   *
+   * Every `synchronizationConfiguration.importDataRules` prefix must start with
+   * this value, and exactly one must equal it.
+   *
+   * Changing this value replaces the file system, and with it its mount targets
+   * and access points.
    *
    * @default - the entire bucket
    */
@@ -203,9 +224,16 @@ export interface FileSystemProps {
  */
 export interface FileSystemAttributes {
   /**
-   * The security group of the file system.
+   * The security group of the file system's mount targets.
+   *
+   * Only needed to use `connections` on the imported file system. Importing
+   * without it still supports `addAccessPoint` and `grants`; reading
+   * `connections` then throws. `addToResourcePolicy` adds nothing to an
+   * imported file system.
+   *
+   * @default - `connections` is unavailable
    */
-  readonly securityGroup: ec2.ISecurityGroup;
+  readonly securityGroup?: ec2.ISecurityGroup;
 
   /**
    * The file system ID.
@@ -251,7 +279,7 @@ export interface IFileSystem extends IResource, ec2.IConnectable, iam.IResourceW
    *
    * @default - no role is available on an imported file system
    */
-  readonly role?: iam.IRole;
+  readonly role?: iam.IRoleRef;
 
   /**
    * Dependable that can be depended upon to ensure the mount targets
@@ -326,7 +354,7 @@ abstract class FileSystemBase extends Resource implements IFileSystem {
   public abstract readonly fileSystemId: string;
   public abstract readonly connections: ec2.Connections;
   public abstract readonly mountTargetsAvailable: IDependable;
-  public abstract readonly role?: iam.IRole;
+  public abstract readonly role?: iam.IRoleRef;
 
   /**
    * The principal to grant permissions to. This is the IAM role the S3 Files
@@ -341,7 +369,7 @@ abstract class FileSystemBase extends Resource implements IFileSystem {
   }
 
   public addToRolePolicy(statement: iam.PolicyStatement): void {
-    this.role?.addToPrincipalPolicy(statement);
+    this.grantPrincipal.addToPrincipalPolicy(statement);
   }
 
   public addAccessPoint(id: string, options: AccessPointOptions = {}): AccessPoint {
@@ -419,12 +447,36 @@ abstract class FileSystemBase extends Resource implements IFileSystem {
   }
 }
 
+const FILE_SYSTEM_SYMBOL = Symbol.for('@aws-cdk/aws-s3files-alpha.FileSystem');
+
 /**
  * An S3 Files FileSystem.
  *
  * @resource AWS::S3Files::FileSystem
+ * @stateful
  */
 export class FileSystem extends FileSystemBase {
+  /**
+   * Whether the given object is a `FileSystem`.
+   *
+   * Prefer this to `instanceof`, which fails across duplicate copies of this
+   * package and across jsii language boundaries.
+   */
+  public static isFileSystem(x: any): x is FileSystem {
+    return x !== null && typeof x === 'object' && FILE_SYSTEM_SYMBOL in x;
+  }
+
+  /**
+   * Import an existing file system from its ARN.
+   *
+   * The imported file system has no security group, so `connections` is
+   * unavailable. Use `fromFileSystemAttributes` with a `securityGroup` to
+   * control network access to the mount targets.
+   */
+  public static fromFileSystemArn(scope: Construct, id: string, fileSystemArn: string): IFileSystem {
+    return FileSystem.fromFileSystemAttributes(scope, id, { fileSystemArn });
+  }
+
   /**
    * Import an existing file system from its attributes.
    */
@@ -436,10 +488,26 @@ export class FileSystem extends FileSystemBase {
     class Import extends FileSystemBase {
       public readonly fileSystemArn: string;
       public readonly fileSystemId: string;
-      public readonly connections: ec2.Connections;
       public readonly mountTargetsAvailable: IDependable = new DependencyGroup();
       public readonly grantPrincipal: iam.IPrincipal = new iam.UnknownPrincipal({ resource: this });
       public readonly role = undefined;
+
+      private readonly _connections?: ec2.Connections;
+
+      /**
+       * Throws rather than returning an empty `Connections`, which would make
+       * `allowDefaultPortFrom` and friends silently do nothing.
+       */
+      public get connections(): ec2.Connections {
+        if (!this._connections) {
+          throw new ValidationError(
+            lit`FileSystemConnectionsUnavailable`,
+            'connections is unavailable on a file system imported without a securityGroup. ' +
+            'Import with FileSystem.fromFileSystemAttributes({ ..., securityGroup }) to use it.',
+            this);
+        }
+        return this._connections;
+      }
 
       constructor() {
         super(scope, id);
@@ -465,10 +533,12 @@ export class FileSystem extends FileSystemBase {
           });
         }
 
-        this.connections = new ec2.Connections({
-          securityGroups: [attrs.securityGroup],
-          defaultPort: ec2.Port.tcp(FileSystem.DEFAULT_PORT),
-        });
+        this._connections = attrs.securityGroup
+          ? new ec2.Connections({
+            securityGroups: [attrs.securityGroup],
+            defaultPort: ec2.Port.tcp(FileSystem.DEFAULT_PORT),
+          })
+          : undefined;
       }
     }
 
@@ -496,21 +566,42 @@ export class FileSystem extends FileSystemBase {
    * Always set on a file system created by this construct. Declared optional to
    * match `IFileSystem`, where an imported file system has no role.
    */
-  public readonly role?: iam.IRole;
+  public readonly role?: iam.IRoleRef;
 
   /**
    * The AWS account that owns the file system.
    *
    * @attribute
    */
-  public readonly ownerId: string;
+  public readonly fileSystemOwnerId: string;
 
   /**
    * The time the file system was created.
    *
    * @attribute
    */
-  public readonly creationTime: string;
+  public readonly fileSystemCreationTime: string;
+
+  /**
+   * The lifecycle status of the file system.
+   *
+   * @attribute
+   */
+  public readonly fileSystemStatus: string;
+
+  /**
+   * A message describing the file system's status.
+   *
+   * @attribute
+   */
+  public readonly fileSystemStatusMessage: string;
+
+  /**
+   * The version number of the most recently applied synchronization configuration.
+   *
+   * @attribute
+   */
+  public readonly fileSystemSynchronizationConfigurationLatestVersionNumber: number;
 
   private readonly _resource: CfnFileSystem;
   private _resourcePolicy?: CfnFileSystemPolicy;
@@ -519,32 +610,45 @@ export class FileSystem extends FileSystemBase {
    * caller-supplied document so that document is never mutated, and merged with
    * it when the policy resolves.
    */
-  private readonly _addedStatements: IArrayBox<iam.PolicyStatement> = Box.fromArray<iam.PolicyStatement>([], { omitEmpty: false });
+  // `omitEmpty: false` so the box still resolves (and the merge below still
+  // runs) when no statement was added through `addToResourcePolicy`.
+  private readonly _addedStatements: IArrayBox<iam.PolicyStatement> =
+    Box.fromArray<iam.PolicyStatement>([], { omitEmpty: false });
   private _basePolicy?: iam.PolicyDocument;
   private readonly _mountTargetsAvailable = new DependencyGroup();
+  /** Availability zones that already have a mount target. */
+  private readonly _mountTargetAzs = new Set<string>();
+  private readonly _mountTargets: CfnMountTarget[] = [];
+  private readonly _defaultIpAddressType?: IpAddressType;
 
   constructor(scope: Construct, id: string, props: FileSystemProps) {
     super(scope, id);
 
     this.validateProps(props);
 
-    const role = props.role ?? this.createServiceRole(props);
+    // Kept separately from `role`: only a role this construct created is known
+    // to be a construct in this tree, so only that one can be depended on.
+    const createdRole = props.role ? undefined : this.createServiceRole(props);
+    const role: iam.IRoleRef & iam.IGrantable = props.role ?? createdRole!;
     this.role = role;
     this.grantPrincipal = role.grantPrincipal;
 
-    const securityGroup = props.vpcConfiguration.securityGroup ?? new ec2.SecurityGroup(this, 'SecurityGroup', {
-      vpc: props.vpcConfiguration.vpc,
-      description: 'Security group for S3 Files mount targets',
-    });
+    const securityGroups = props.vpcConfiguration.securityGroups ?? [
+      new ec2.SecurityGroup(this, 'SecurityGroup', {
+        vpc: props.vpcConfiguration.vpc,
+        description: 'Security group for S3 Files mount targets',
+      }),
+    ];
 
     this.connections = new ec2.Connections({
-      securityGroups: [securityGroup],
+      securityGroups,
       defaultPort: ec2.Port.tcp(FileSystem.DEFAULT_PORT),
     });
+    this._defaultIpAddressType = props.vpcConfiguration.ipAddressType;
 
     this._resource = new CfnFileSystem(this, 'Resource', {
       bucket: props.bucket.bucketArn,
-      roleArn: role.roleArn,
+      roleArn: role.roleRef.roleArn,
       kmsKeyId: props.kmsKey?.keyRef.keyArn,
       prefix: props.prefix,
       acceptBucketWarning: props.acceptBucketWarning ?? true,
@@ -556,8 +660,11 @@ export class FileSystem extends FileSystemBase {
 
     // S3 Files checks bucket access while creating the file system, so the
     // role's policies must exist first. Depending on the role construct covers
-    // its child policy resources too.
-    this._resource.node.addDependency(role);
+    // its child policy resources too. A caller-supplied role is theirs to
+    // order, and may not even be a construct in this tree.
+    if (createdRole) {
+      this._resource.node.addDependency(createdRole);
+    }
 
     this._resource.applyRemovalPolicy(props.removalPolicy ?? RemovalPolicy.RETAIN);
 
@@ -567,48 +674,106 @@ export class FileSystem extends FileSystemBase {
     // `lambda.FileSystem.fromS3FilesAccessPoint`) relies on to locate the file system.
     this.fileSystemArn = this._resource.ref;
     this.fileSystemId = this._resource.attrFileSystemId;
-    this.ownerId = this._resource.attrOwnerId;
-    this.creationTime = this._resource.attrCreationTime;
+    this.fileSystemOwnerId = this._resource.attrOwnerId;
+    this.fileSystemCreationTime = this._resource.attrCreationTime;
+    this.fileSystemStatus = this._resource.attrStatus;
+    this.fileSystemStatusMessage = this._resource.attrStatusMessage;
+    this.fileSystemSynchronizationConfigurationLatestVersionNumber =
+      this._resource.attrSynchronizationConfigurationLatestVersionNumber;
 
-    // Create mount targets. S3 Files allows only one mount target per
-    // Availability Zone, so reject a subnet selection with two subnets in the
-    // same AZ early rather than failing at deploy time.
+    // Create a mount target per selected subnet.
     const subnets = props.vpcConfiguration.vpc.selectSubnets(props.vpcConfiguration.vpcSubnets).subnets;
-    // Compare the raw `availabilityZone` values. Two subnets with the same
-    // value — whether a concrete AZ or the identical unresolved token — are in
-    // the same AZ, which S3 Files rejects. Distinct tokens that happen to
-    // resolve to the same AZ can't be detected at synth time.
-    const seenAzs = new Set<string>();
+    this.mountTargetsAvailable = this._mountTargetsAvailable;
     subnets.forEach((subnet, index) => {
-      const az = tryGetAvailabilityZone(subnet);
-      if (az !== undefined) {
-        if (seenAzs.has(az)) {
-          throw new ValidationError(
-            lit`DuplicateMountTargetAz`,
-            'Only one mount target is allowed per Availability Zone, but the subnet selection includes multiple subnets in the same Availability Zone',
-            this);
-        }
-        seenAzs.add(az);
-      }
       // Prefer the subnet's node id, which keeps the logical id stable and
       // independent of the order of the selection. When that id is a token its
       // text varies between synths, so fall back to the subnet's position,
       // which is fixed for a given selection.
       const subnetUniqueId = Token.isUnresolved(subnet.node.id) ? `${index}` : subnet.node.id;
-      const mountTarget = new CfnMountTarget(this, `MountTarget-${subnetUniqueId}`, {
-        fileSystemId: this.fileSystemId,
-        subnetId: subnet.subnetId,
-        securityGroups: [securityGroup.securityGroupId],
-        ipAddressType: props.vpcConfiguration.ipAddressType,
-      });
-      this._mountTargetsAvailable.add(mountTarget);
+      this.addMountTarget(`MountTarget-${subnetUniqueId}`, { subnet });
     });
-    this.mountTargetsAvailable = this._mountTargetsAvailable;
 
     // File system policy
     this._basePolicy = props.fileSystemPolicy;
     if (props.fileSystemPolicy) {
       this.createResourcePolicy();
+    }
+
+    // A resource-based policy must name a principal. Without this the statement
+    // synthesizes cleanly and only fails when CloudFormation deploys it.
+    //
+    // Resources are skipped: the policy attaches to one file system, so its
+    // resource is implicit and statements routinely omit it.
+    const policyValidation: iam.ResourcePolicyValidationOptions = { skipResourceValidation: true };
+    this.node.addValidation({
+      validate: () => {
+        this.warnOnPublicAccess();
+        return [
+          ...(this._basePolicy?.validateForResourcePolicy(policyValidation) ?? []),
+          ...new iam.PolicyDocument({
+            statements: [...this._addedStatements],
+          }).validateForResourcePolicy(policyValidation),
+        ];
+      },
+    });
+
+    Object.defineProperty(this, FILE_SYSTEM_SYMBOL, { value: true });
+  }
+
+  /**
+   * Add a mount target to this file system.
+   *
+   * S3 Files allows only one mount target per Availability Zone, so a subnet in
+   * an Availability Zone that already has one is rejected at synth time.
+   */
+  public addMountTarget(id: string, options: MountTargetOptions): MountTarget {
+    // Compare the raw `availabilityZone` values. Two subnets with the same
+    // value — whether a concrete AZ or the identical unresolved token — are in
+    // the same AZ, which S3 Files rejects. Distinct tokens that happen to
+    // resolve to the same AZ can't be detected at synth time.
+    const az = tryGetAvailabilityZone(options.subnet);
+    if (az !== undefined) {
+      if (this._mountTargetAzs.has(az)) {
+        throw new ValidationError(
+          lit`DuplicateMountTargetAz`,
+          `Only one mount target is allowed per Availability Zone, but '${az}' already has one`,
+          this);
+      }
+      this._mountTargetAzs.add(az);
+    }
+
+    const mountTarget = new MountTarget(this, id, {
+      ...options,
+      fileSystem: this,
+      ipAddressType: options.ipAddressType ?? this._defaultIpAddressType,
+      // Concrete groups, not a deferred list: `lambda.FileSystem.fromS3FilesAccessPoint`
+      // resolves the mount target's security groups by matching these entries
+      // against each CfnSecurityGroup's `attrGroupId`, and silently attaches no
+      // NFS ingress when it can't find a match. A deferred value never matches.
+      securityGroups: options.securityGroups ?? this.connections.securityGroups,
+    });
+    this._mountTargets.push(mountTarget._cfnMountTarget);
+    this._mountTargetsAvailable.add(mountTarget);
+    return mountTarget;
+  }
+
+  /**
+   * Attach an additional security group to this file system and every one of
+   * its mount targets.
+   *
+   * Use this rather than `connections.addSecurityGroup()`, which updates only
+   * the `connections` object and leaves the mount targets untouched.
+   *
+   * @param securityGroup the group to attach [disable-awslint:prefer-ref-interface] passed to
+   * `ec2.Connections.addSecurityGroup`, which requires `ISecurityGroup`.
+   */
+  public addSecurityGroup(securityGroup: ec2.ISecurityGroup): void {
+    this.connections.addSecurityGroup(securityGroup);
+    for (const mountTarget of this._mountTargets) {
+      mountTarget.securityGroups = [
+        ...(mountTarget.securityGroups ?? []),
+        securityGroup.securityGroupId,
+      ];
     }
   }
 
@@ -618,6 +783,38 @@ export class FileSystem extends FileSystemBase {
       this.createResourcePolicy();
     }
     return { statementAdded: true, policyDependable: this._resourcePolicy };
+  }
+
+  /**
+   * Warn when the file system policy grants mount access to any principal with
+   * nothing narrowing it. Within an account an `Allow` in this policy is enough
+   * on its own, so such a statement opens the file system to every principal
+   * that can reach a mount target.
+   */
+  private warnOnPublicAccess(): void {
+    const statements = [
+      ...((this._basePolicy?.toJSON()?.Statement ?? []) as any[]),
+      ...((this._addedStatements.length > 0
+        ? new iam.PolicyDocument({ statements: [...this._addedStatements] }).toJSON()?.Statement ?? []
+        : []) as any[]),
+    ];
+
+    for (const statement of statements) {
+      if (statement?.Effect !== 'Allow' || statement.Condition !== undefined) continue;
+      const principal = statement.Principal;
+      const isWildcard = principal === '*'
+        || principal?.AWS === '*'
+        || (Array.isArray(principal?.AWS) && principal.AWS.includes('*'));
+      if (isWildcard) {
+        Annotations.of(this).addWarningV2(
+          '@aws-cdk/aws-s3files-alpha:publicFileSystemPolicy',
+          'The file system policy allows any principal with no condition. An Allow in this policy grants ' +
+          'access on its own, so every principal that can reach a mount target can mount the file system. ' +
+          'Name the principals you intend to allow, or add a condition such as s3files:AccessPointArn.',
+        );
+        return;
+      }
+    }
   }
 
   private renderSyncConfig(config: SynchronizationConfiguration): CfnFileSystem.SynchronizationConfigurationProperty {
@@ -637,18 +834,22 @@ export class FileSystem extends FileSystemBase {
     this._resourcePolicy = new CfnFileSystemPolicy(this, 'Policy', {
       fileSystemId: this.fileSystemId,
       // Merge at resolve time, reading the caller's document as it stands then
-      // rather than copying or modifying it.
+      // rather than copying or modifying it. The merged statements go back
+      // through a PolicyDocument so that `PolicyDocument.resolve()` runs over
+      // them: without it sids are not assigned, `minimize` and the
+      // `@aws-cdk/aws-iam:minimizePolicies` flag do not merge statements, and
+      // duplicates are not removed.
       policy: this._addedStatements.derive(added => {
         const base = this._basePolicy?.toJSON();
         const extra = added && added.length > 0
           ? new iam.PolicyDocument({ statements: [...added] }).toJSON()
           : undefined;
-        if (base === undefined) return extra;
-        if (extra === undefined) return base;
-        return {
-          ...base,
-          Statement: [...(base.Statement ?? []), ...(extra.Statement ?? [])],
+        if (base === undefined && extra === undefined) return undefined;
+        const merged = {
+          ...(base ?? extra),
+          Statement: [...(base?.Statement ?? []), ...(extra?.Statement ?? [])],
         };
+        return iam.PolicyDocument.fromJson(merged);
       }),
     });
   }
@@ -802,13 +1003,30 @@ export class FileSystem extends FileSystemBase {
         throw new ValidationError(lit`ImportDataRulesCountInvalid`, 'importDataRules must contain between 1 and 10 rules', this);
       }
 
+      // Every rule's prefix must sit under the file system's own prefix, and
+      // exactly one rule must cover that prefix itself. The service rejects
+      // anything else with "Prefix must start with the file system prefix".
+      const fileSystemPrefix = props.prefix !== undefined && !Token.isUnresolved(props.prefix)
+        ? props.prefix
+        : undefined;
+
       let rootRules = 0;
       for (const rule of importDataRules) {
         if (!Token.isUnresolved(rule.prefix)) {
           if (rule.prefix !== '' && !rule.prefix.endsWith('/')) {
             throw new ValidationError(lit`ImportDataRulePrefixInvalid`, `importDataRule prefix must be empty or end with '/': '${rule.prefix}'`, this);
           }
-          if (rule.prefix === '') {
+          if (fileSystemPrefix !== undefined) {
+            if (!rule.prefix.startsWith(fileSystemPrefix)) {
+              throw new ValidationError(
+                lit`ImportDataRulePrefixOutsideFileSystem`,
+                `importDataRule prefix must start with the file system prefix '${fileSystemPrefix}', got: '${rule.prefix}'`,
+                this);
+            }
+            if (rule.prefix === fileSystemPrefix) {
+              rootRules++;
+            }
+          } else if (rule.prefix === '') {
             rootRules++;
           }
         }
@@ -822,13 +1040,15 @@ export class FileSystem extends FileSystemBase {
         }
       }
 
-      // S3 Files requires exactly one rule covering the root of the bucket.
-      // Skip when any prefix is a token, since those can't be compared.
-      const allPrefixesResolved = importDataRules.every(rule => !Token.isUnresolved(rule.prefix));
+      // Skip when any prefix is a token, including the file system's own:
+      // without it the rules are compared against the wrong root.
+      const allPrefixesResolved = (props.prefix === undefined || !Token.isUnresolved(props.prefix))
+        && importDataRules.every(rule => !Token.isUnresolved(rule.prefix));
       if (allPrefixesResolved && rootRules !== 1) {
+        const expected = fileSystemPrefix ?? '';
         throw new ValidationError(
           lit`ImportDataRuleRootMissing`,
-          `importDataRules must contain exactly one rule with the root prefix '', got ${rootRules}`,
+          `importDataRules must contain exactly one rule with the file system's own prefix '${expected}', got ${rootRules}`,
           this);
       }
 

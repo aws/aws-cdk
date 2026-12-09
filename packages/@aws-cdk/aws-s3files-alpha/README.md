@@ -51,18 +51,21 @@ The construct automatically:
 * Creates a security group for NFS traffic (port 2049)
 * Creates an IAM role with S3 bucket/object permissions and
   EventBridge permissions for the S3 Files service
-* Sets `AcceptBucketWarning: true` on the CFN resource
+* Sets `AcceptBucketWarning: true` on the CFN resource by default
 
-> **Note:** This construct always sets `AcceptBucketWarning: true`, which
+> **Note:** By default this construct sets `AcceptBucketWarning: true`, which
 > acknowledges the S3 Files bucket-sharing warning on your behalf. For buckets
 > with a very large number of objects, enabling S3 Files triggers a one-time
 > import that can take a long time and incur request costs. Make sure you
-> understand the implications before pointing S3 Files at a large bucket.
+> understand the implications before pointing S3 Files at a large bucket. Set
+> `acceptBucketWarning: false` to leave the warning unacknowledged. Changing
+> this value replaces the file system.
 
 ## Mounting from a Lambda function
 
-Mount the file system through an access point. The security group created for
-the mount targets starts with no ingress, so allow NFS from the function first:
+Mount the file system through an access point. `fromS3FilesAccessPoint` opens
+port 2049 from the function onto the mount target security groups and makes the
+function wait for the mount targets, so neither needs wiring by hand:
 
 ```ts
 declare const vpc: ec2.Vpc;
@@ -81,12 +84,6 @@ const fn = new lambda.Function(this, 'Function', {
   vpc,
   filesystem: lambda.FileSystem.fromS3FilesAccessPoint(accessPoint, '/mnt/files'),
 });
-
-// Allow the function to reach the mount targets on port 2049.
-fileSystem.connections.allowDefaultPortFrom(fn);
-
-// Wait for the mount targets before the function is created.
-fn.node.addDependency(fileSystem.mountTargetsAvailable);
 ```
 
 ## Encryption
@@ -109,12 +106,20 @@ const fileSystem = new s3files.FileSystem(this, 'MyFileSystem', {
 ```
 
 `kmsKey` encrypts the file system itself. It is separate from the bucket's own
-encryption: when the bucket uses SSE-KMS, the auto-created service role is also
-granted `kms:GenerateDataKey`, `kms:Encrypt`, `kms:Decrypt`, `kms:ReEncryptFrom`
-and `kms:ReEncryptTo` on the *bucket's* key, scoped with `kms:ViaService` and the
-`kms:EncryptionContext:aws:s3:arn` condition so the grant covers only this
-bucket. Without those permissions, reads through the file system fail with
-access denied.
+encryption: when the bucket construct exposes an `encryptionKey`, the
+auto-created service role is also granted `kms:GenerateDataKey`, `kms:Encrypt`,
+`kms:Decrypt`, `kms:ReEncryptFrom` and `kms:ReEncryptTo` on the *bucket's* key,
+scoped with `kms:ViaService` and the `kms:EncryptionContext:aws:s3:arn`
+condition so the grant covers only this bucket. Without those permissions, reads
+through the file system fail with access denied.
+
+> **Note:** The grant depends on the bucket construct knowing its key. A bucket
+> created with `encryption: s3.BucketEncryption.KMS`, or imported through
+> `s3.Bucket.fromBucketAttributes({ ..., encryptionKey })`, exposes it. A bucket
+> imported with `s3.Bucket.fromBucketName()` or `fromBucketArn()` does not, so no
+> KMS grant is added. If that bucket is SSE-KMS encrypted, either import it with
+> its key or add the permissions yourself with
+> `fileSystem.addToRolePolicy()`.
 
 ## Synchronization Configuration
 
@@ -133,8 +138,9 @@ const fileSystem = new s3files.FileSystem(this, 'MyFileSystem', {
   prefix: 'data/',
   synchronizationConfiguration: {
     importDataRules: [{
-      // Use an empty string to match the root of the bucket.
-      prefix: '',
+      // Each rule's prefix must start with the file system's prefix, and
+      // exactly one rule must use that prefix itself.
+      prefix: 'data/',
       sizeLessThan: Size.gibibytes(1),
       trigger: s3files.ImportDataRuleTrigger.ON_FILE_ACCESS,
     }],
@@ -225,11 +231,44 @@ const accessPoint = fileSystem.addAccessPoint('AccessPoint', {
 });
 ```
 
+## Mount Targets
+
+A mount target is created in each selected subnet, with one mount target per
+Availability Zone. Pass your own security groups, or add more later — both reach
+the mount targets:
+
+```ts
+declare const vpc: ec2.Vpc;
+declare const bucket: s3.Bucket;
+declare const securityGroup: ec2.SecurityGroup;
+
+const fileSystem = new s3files.FileSystem(this, 'MyFileSystem', {
+  bucket,
+  vpcConfiguration: {
+    vpc,
+    vpcSubnets: { subnets: [vpc.privateSubnets[0]] },
+    securityGroups: [securityGroup],
+  },
+});
+
+// Add a mount target in another Availability Zone.
+fileSystem.addMountTarget('ExtraMountTarget', {
+  subnet: vpc.privateSubnets[1],
+});
+```
+
 ## Importing Existing Resources
 
 ```ts
 declare const securityGroup: ec2.SecurityGroup;
 
+// By ARN. `connections` is unavailable, since no security group is known.
+const byArn = s3files.FileSystem.fromFileSystemArn(
+  this, 'ImportedByArn',
+  'arn:aws:s3files:us-east-1:123456789012:file-system/fs-12345678',
+);
+
+// With a security group, so `connections` can control network access.
 const fileSystem = s3files.FileSystem.fromFileSystemAttributes(
   this, 'ImportedFs', {
     fileSystemArn:

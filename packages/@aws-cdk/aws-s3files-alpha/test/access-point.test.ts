@@ -1,5 +1,5 @@
 import { Fn, Stack } from 'aws-cdk-lib';
-import { Template } from 'aws-cdk-lib/assertions';
+import { Match, Template } from 'aws-cdk-lib/assertions';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as s3 from 'aws-cdk-lib/aws-s3';
@@ -23,6 +23,8 @@ describe('AccessPoint', () => {
 
     const template = Template.fromStack(stack);
     template.hasResourceProperties('AWS::S3Files::AccessPoint', {
+      // The L1 takes the file system ARN for FileSystemId.
+      FileSystemId: { Ref: Match.stringLikeRegexp('FileSystem[0-9A-F]+') },
       RootDirectory: { Path: '/' },
     });
   });
@@ -133,7 +135,7 @@ describe('AccessPoint', () => {
     expect(ap.accessPointArn).toBe('arn:aws:s3files:us-east-1:123456789012:file-system/fs-12345678/access-point/fsap-12345678');
   });
 
-  test('throws when neither id nor arn provided for import', () => {
+  test('fails when neither id nor arn is provided for import', () => {
     const stack = new Stack();
 
     expect(() => {
@@ -141,7 +143,7 @@ describe('AccessPoint', () => {
     }).toThrow(/One of accessPointArn or accessPointId must be provided/);
   });
 
-  test('throws when importing by accessPointId without a fileSystem', () => {
+  test('fails when importing by accessPointId without a fileSystem', () => {
     const stack = new Stack();
 
     expect(() => {
@@ -151,7 +153,7 @@ describe('AccessPoint', () => {
     }).toThrow(/fileSystem is required when importing an access point by accessPointId/);
   });
 
-  test('throws on a malformed accessPointArn', () => {
+  test('fails for a malformed accessPointArn', () => {
     const stack = new Stack();
 
     expect(() => {
@@ -203,11 +205,60 @@ describe('AccessPoint', () => {
 
     expect(fn).toBeDefined();
     const template = Template.fromStack(stack);
+
+    // The access point ARN and mount path reach the function config.
     template.hasResourceProperties('AWS::Lambda::Function', {
       FileSystemConfigs: [{
+        Arn: { 'Fn::GetAtt': [Match.stringLikeRegexp('FileSystemAccessPoint.*'), 'AccessPointArn'] },
         LocalMountPath: '/mnt/files',
       }],
     });
+
+    // The function waits for every mount target.
+    const mountTargetIds = Object.keys(template.findResources('AWS::S3Files::MountTarget'));
+    expect(mountTargetIds).toHaveLength(2);
+    template.hasResource('AWS::Lambda::Function', {
+      DependsOn: Match.arrayWith(mountTargetIds),
+    });
+
+    // NFS ingress onto the mount target security group. The reflection skips a
+    // security group it cannot resolve, so without this the rule disappears
+    // silently and the function cannot reach the file system.
+    template.hasResourceProperties('AWS::EC2::SecurityGroupIngress', {
+      IpProtocol: 'tcp',
+      FromPort: 2049,
+      ToPort: 2049,
+      GroupId: { 'Fn::GetAtt': [Match.stringLikeRegexp('FileSystemSecurityGroup.*'), 'GroupId'] },
+      SourceSecurityGroupId: { 'Fn::GetAtt': [Match.stringLikeRegexp('FnSecurityGroup.*'), 'GroupId'] },
+    });
+
+    // Client permissions on the function role.
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({ Action: 's3files:ClientMount' }),
+          Match.objectLike({ Action: ['s3files:ClientMount', 's3files:ClientWrite'] }),
+        ]),
+      },
+      Roles: [{ Ref: Match.stringLikeRegexp('FnServiceRole.*') }],
+    });
+  });
+
+  test('isAccessPoint identifies an access point without instanceof', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+    const fs = new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+    });
+
+    const ap = fs.addAccessPoint('Ap');
+
+    expect(AccessPoint.isAccessPoint(ap)).toBe(true);
+    expect(AccessPoint.isAccessPoint(fs)).toBe(false);
+    expect(AccessPoint.isAccessPoint(undefined)).toBe(false);
+    expect(AccessPoint.isAccessPoint(null)).toBe(false);
   });
 
   test('imports from an access point ARN', () => {
@@ -225,7 +276,7 @@ describe('AccessPoint', () => {
     );
   });
 
-  test('throws on a malformed ARN passed to fromAccessPointArn', () => {
+  test('fails for a malformed ARN passed to fromAccessPointArn', () => {
     const stack = new Stack();
 
     expect(() => {

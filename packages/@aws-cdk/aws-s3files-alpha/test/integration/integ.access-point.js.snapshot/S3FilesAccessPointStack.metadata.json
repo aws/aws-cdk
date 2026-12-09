@@ -218,12 +218,6 @@
       "data": "FileSystem8A8E25C0"
     }
   ],
-  "/S3FilesAccessPointStack/FileSystem/MountTarget-PrivateSubnet1": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "FileSystemMountTargetPrivateSubnet1DA207B1B"
-    }
-  ],
   "/S3FilesAccessPointStack/Exports/Output{\"Ref\":\"FileSystemAccessPointF8178182\"}": [
     {
       "type": "aws:cdk:logicalId",
@@ -354,6 +348,12 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "FileSystemSecurityGroup2269DE17"
+    }
+  ],
+  "/S3FilesAccessPointStack/FileSystem/MountTarget-PrivateSubnet1/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FileSystemMountTargetPrivateSubnet151480358"
     }
   ],
   "/S3FilesAccessPointStack/FileSystem/AccessPoint/Resource": [

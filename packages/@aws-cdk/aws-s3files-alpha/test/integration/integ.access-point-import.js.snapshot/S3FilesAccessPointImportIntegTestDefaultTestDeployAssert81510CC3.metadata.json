@@ -16,5 +16,43 @@
       "type": "aws:cdk:logicalId",
       "data": "CheckBootstrapVersion"
     }
+  ],
+  "/S3FilesAccessPointImportIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3filesGetAccessPointCommand96a51d1e8fc0be665ee472fcd225acee/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/S3FilesAccessPointImportIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3filesGetAccessPointCommand96a51d1e8fc0be665ee472fcd225acee/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallawssdkclients3filesGetAccessPointCommand96a51d1e8fc0be665ee472fcd225acee"
+    }
+  ],
+  "/S3FilesAccessPointImportIntegTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/S3FilesAccessPointImportIntegTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/S3FilesAccessPointImportIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3filesGetAccessPointCommand96a51d1e8fc0be665ee472fcd225acee/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallawssdkclients3filesGetAccessPointCommand96a51d1e8fc0be665ee472fcd225acee"
+    }
   ]
 }

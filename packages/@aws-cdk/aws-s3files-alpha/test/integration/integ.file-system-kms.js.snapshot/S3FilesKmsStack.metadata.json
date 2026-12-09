@@ -250,12 +250,6 @@
       "data": "FileSystem8A8E25C0"
     }
   ],
-  "/S3FilesKmsStack/FileSystem/MountTarget-PrivateSubnet1": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "FileSystemMountTargetPrivateSubnet1DA207B1B"
-    }
-  ],
   "/S3FilesKmsStack/Exports/Output{\"Fn::GetAtt\":[\"FileSystem8A8E25C0\",\"FileSystemId\"]}": [
     {
       "type": "aws:cdk:logicalId",
@@ -390,6 +384,12 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "FileSystemSecurityGroup2269DE17"
+    }
+  ],
+  "/S3FilesKmsStack/FileSystem/MountTarget-PrivateSubnet1/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FileSystemMountTargetPrivateSubnet151480358"
     }
   ],
   "/S3FilesKmsStack/FileSystem/ServiceRole/DefaultPolicy/Resource": [

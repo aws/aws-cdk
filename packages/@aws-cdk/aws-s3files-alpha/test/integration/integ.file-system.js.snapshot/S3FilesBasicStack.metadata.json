@@ -250,18 +250,6 @@
       "data": "FileSystem8A8E25C0"
     }
   ],
-  "/S3FilesBasicStack/FileSystem/MountTarget-PrivateSubnet1": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "FileSystemMountTargetPrivateSubnet1DA207B1B"
-    }
-  ],
-  "/S3FilesBasicStack/FileSystem/MountTarget-PrivateSubnet2": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "FileSystemMountTargetPrivateSubnet293CF443B"
-    }
-  ],
   "/S3FilesBasicStack/Exports/Output{\"Fn::GetAtt\":[\"FileSystem8A8E25C0\",\"FileSystemId\"]}": [
     {
       "type": "aws:cdk:logicalId",
@@ -452,6 +440,18 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "FileSystemSecurityGroup2269DE17"
+    }
+  ],
+  "/S3FilesBasicStack/FileSystem/MountTarget-PrivateSubnet1/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FileSystemMountTargetPrivateSubnet151480358"
+    }
+  ],
+  "/S3FilesBasicStack/FileSystem/MountTarget-PrivateSubnet2/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FileSystemMountTargetPrivateSubnet250D0932C"
     }
   ],
   "/S3FilesBasicStack/FileSystem/ServiceRole/DefaultPolicy/Resource": [

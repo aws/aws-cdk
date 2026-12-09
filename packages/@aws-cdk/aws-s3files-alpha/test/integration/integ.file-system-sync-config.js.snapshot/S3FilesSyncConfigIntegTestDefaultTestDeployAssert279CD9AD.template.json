@@ -11,7 +11,7 @@
     },
     "service": "@aws-sdk/client-s3files",
     "api": "GetSynchronizationConfigurationCommand",
-    "expected": "{\"$ObjectLike\":{\"importDataRules\":[{\"prefix\":\"\",\"trigger\":\"ON_FILE_ACCESS\",\"sizeLessThan\":1073741824}],\"expirationDataRules\":[{\"daysAfterLastAccess\":7}]}}",
+    "expected": "{\"$ObjectLike\":{\"importDataRules\":[{\"prefix\":\"data/\",\"trigger\":\"ON_FILE_ACCESS\",\"sizeLessThan\":1073741824}],\"expirationDataRules\":[{\"daysAfterLastAccess\":7}]}}",
     "parameters": {
      "fileSystemId": {
       "Fn::Join": [
@@ -27,7 +27,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1796662113450"
+    "salt": "1796846562899"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
