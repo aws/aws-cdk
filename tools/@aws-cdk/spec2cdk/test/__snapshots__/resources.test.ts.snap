@@ -8,7 +8,7 @@ import * as constructs from "constructs";
 /**
  * Indicates that this resource can be referenced as a Resource.
  *
- * @stability experimental
+ * @stability external
  */
 export interface IResourceRef extends constructs.IConstruct, IEnvironmentAware {
   /**

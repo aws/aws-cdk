@@ -342,7 +342,7 @@ export class ResourceClass extends ClassType implements Referenceable {
       extends: [CONSTRUCTS.IConstruct, CDK_INTERFACES_ENVIRONMENT_AWARE.IEnvironmentAware],
       docs: {
         summary: `Indicates that this resource can be referenced as a ${this.resource.name}.`,
-        stability: Stability.Experimental,
+        stability: Stability.External,
         ...considerDeprecation ? maybeDeprecated(this.props.deprecated) : {},
       },
     });
