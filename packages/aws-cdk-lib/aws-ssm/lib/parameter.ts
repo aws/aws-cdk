@@ -15,6 +15,7 @@ import {
 } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
+import { isFnBase } from '../../core/lib/private/cfn-intrinsics';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 
@@ -588,7 +589,7 @@ export class StringParameter extends ParameterBase implements IStringParameter {
       eagerStringValue = new CfnDynamicReference(CfnDynamicReferenceService.SSM, `${attrs.parameterName}:${Tokenization.stringifyNumber(attrs.version)}`).toString();
     } else if (forceDynamicReference) {
       eagerStringValue = new CfnDynamicReference(CfnDynamicReferenceService.SSM, attrs.parameterName).toString();
-    } else if (Token.isUnresolved(attrs.parameterName) && Fn._isFnBase(Tokenization.reverseString(attrs.parameterName).firstToken)) {
+    } else if (Token.isUnresolved(attrs.parameterName) && isFnBase(Tokenization.reverseString(attrs.parameterName).firstToken)) {
       // the default value of a CfnParameter can only contain strings, so we cannot use it when a parameter name contains tokens.
       eagerStringValue = new CfnDynamicReference(CfnDynamicReferenceService.SSM, attrs.parameterName).toString();
     } else {
