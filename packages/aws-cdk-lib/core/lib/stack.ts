@@ -1278,9 +1278,7 @@ export class Stack extends Construct implements ITaggable {
 
     // "teleport" the value here, in case it comes from a nested stack. This will also
     // ensure the value is from our own scope.
-    const { valueHere } = options.name
-      ? { valueHere: exportedValue }
-      : moveChildValueToStackScope(this, exportedValue);
+    const { valueHere } = moveChildValueToStackScope(this, exportedValue);
     const importValue = this._createStackExport(valueHere, valueHere, options);
     return importValue.toString();
   }
@@ -1315,9 +1313,7 @@ export class Stack extends Construct implements ITaggable {
     // output names on (and that was typically `JSON.stringify()` of whatever CloudFormation
     // intrinsic was to hand) needs to remain, whether it makes sense or not.
 
-    const { valueHere, didMove } = options.name
-      ? { valueHere: exportedValue, didMove: false }
-      : moveChildValueToStackScope(this, exportedValue);
+    const { valueHere, didMove } = moveChildValueToStackScope(this, exportedValue);
     const list = didMove ? new FnSplit(STRING_LIST_REFERENCE_DELIMITER, valueHere) : valueHere;
 
     const importValue = this._createStackExport(new FnJoin(STRING_LIST_REFERENCE_DELIMITER, list), list, options);
