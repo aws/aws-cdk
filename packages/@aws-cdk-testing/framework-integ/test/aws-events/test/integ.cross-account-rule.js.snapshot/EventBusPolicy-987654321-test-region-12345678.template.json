@@ -3,9 +3,9 @@
   "GivePermToOtherAccount": {
    "Type": "AWS::Events::EventBusPolicy",
    "Properties": {
-    "StatementId": "Allow-account-987654321-FromCrossAccountRuleStackMyRule68A189ED",
     "Action": "events:PutEvents",
-    "Principal": "987654321"
+    "Principal": "987654321",
+    "StatementId": "Allow-account-987654321-FromCrossAccountRuleStackMyRule68A189ED"
    }
   }
  },

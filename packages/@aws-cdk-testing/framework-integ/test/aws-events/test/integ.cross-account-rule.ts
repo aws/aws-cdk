@@ -49,7 +49,6 @@ const queue = new CfnResource(toCrossAccountStack, 'Queue', {
 
 const target: IRuleTarget = {
   bind: () => ({
-    id: 'SQS',
     arn: Arn.format({
       resource: queueName,
       service: 'sqs',

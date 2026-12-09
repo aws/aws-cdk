@@ -1,5 +1,5 @@
 {
-  "version": "21.0.0",
+  "version": "55.0.0",
   "testCases": {
     "CrossAccountDeploy/DefaultTest": {
       "stacks": [
@@ -8,5 +8,7 @@
       "assertionStack": "CrossAccountDeploy/DefaultTest/DeployAssert",
       "assertionStackName": "CrossAccountDeployDefaultTestDeployAssertB5328BEF"
     }
-  }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
 }

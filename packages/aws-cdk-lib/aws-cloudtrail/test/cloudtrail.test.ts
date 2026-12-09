@@ -1042,7 +1042,6 @@ describe('cloudtrail', () => {
       Trail.onEvent(stack, 'DoEvents', {
         target: {
           bind: () => ({
-            id: '',
             arn: 'arn',
           }),
         },
