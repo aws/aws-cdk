@@ -248,18 +248,18 @@ describe('OmniDashboard', () => {
   describe('fromOmniDashboardAttributes', () => {
     test('builds the ARN and reference from the space', () => {
       const importedSpace = cloudwatch.Space.fromSpaceArn(stack, 'ImportedSpace',
-        'arn:aws:cloudwatch:eu-west-1:111122223333:space/abcd1234-5678-90ab-cdef-1234567890ab');
+        'arn:aws:cloudwatch:eu-west-1:234567890123:space/abcd1234-5678-90ab-cdef-1234567890ab');
       const dashboard = cloudwatch.OmniDashboard.fromOmniDashboardAttributes(stack, 'Imported', {
         space: importedSpace,
         omniDashboardId: DASHBOARD_ID,
       });
 
       expect(stack.resolve(dashboard.omniDashboardArn)).toEqual({
-        'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, `:cloudwatch:eu-west-1:111122223333:omni-dashboard/${DASHBOARD_ID}`]],
+        'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, `:cloudwatch:eu-west-1:234567890123:omni-dashboard/${DASHBOARD_ID}`]],
       });
       expect(dashboard.omniDashboardId).toEqual(DASHBOARD_ID);
       expect(dashboard.space).toBe(importedSpace);
-      expect(dashboard.env).toEqual({ account: '111122223333', region: 'eu-west-1' });
+      expect(dashboard.env).toEqual({ account: '234567890123', region: 'eu-west-1' });
       expect(stack.resolve(dashboard.omniDashboardRef)).toEqual({
         spaceId: SPACE_ID,
         dashboardId: DASHBOARD_ID,
