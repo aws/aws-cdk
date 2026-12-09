@@ -105,15 +105,14 @@ export class ExportWriter extends Construct {
 
     this.addRegionToPolicy(region);
 
-    const properties: ExportWriterCRProps = {
-      region: region,
-      exports: this._references.derive(m => Object.fromEntries(m)),
-    };
     new CustomResource(this, 'Resource', {
       resourceType: resourceType,
       serviceToken: this.provider.serviceToken,
       properties: {
-        WriterProps: properties,
+        WriterProps: {
+          region: region,
+          exports: this._references.derive(m => Object.fromEntries(m)),
+        } satisfies ExportWriterCRProps,
       },
     });
   }
