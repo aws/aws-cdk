@@ -391,6 +391,80 @@ describe('default GameLift rules', () => {
   });
 });
 
+describe('default Bedrock rules', () => {
+  const addGuardrail = (stack: core.Stack, id: string, TopicsConfig: Array<{ Name: string; Definition: string }>, tierName?: string) => {
+    new core.CfnResource(stack, id, {
+      type: 'AWS::Bedrock::Guardrail',
+      properties: {
+        ...GUARDRAIL_BASE,
+        Name: id.toLowerCase(),
+        TopicPolicyConfig: {
+          TopicsConfig: TopicsConfig.map((t) => ({ ...t, Type: 'DENY' })),
+          ...(tierName !== undefined ? { TopicsTierConfig: { TierName: tierName } } : {}),
+        },
+      },
+    });
+  };
+
+  test('CDK-Bedrock-001 fires when CLASSIC tier (omitted or explicit) exceeds 200 chars', () => {
+    const app = testApp();
+    const stack = new core.Stack(app, 'TestStack');
+    addGuardrail(stack, 'MyGuardrail', [{ Name: 'ok', Definition: 'a'.repeat(200) }, { Name: 'too-long', Definition: 'a'.repeat(201) }]);
+    addGuardrail(stack, 'ExplicitClassic', [{ Name: 'classic-long', Definition: 'a'.repeat(250) }], 'CLASSIC');
+
+    const violations = pluginViolations(loadValidationReport(app.synth()));
+    expect(violations).toContainEqual(expect.objectContaining({
+      ruleName: 'CDK-Bedrock-001',
+      severity: 'warning',
+      description: expect.stringContaining('201 characters long'),
+      violatingConstructs: [expect.objectContaining({
+        cloudFormationResource: expect.objectContaining({
+          logicalId: 'MyGuardrail',
+          propertyPaths: ['Properties.TopicPolicyConfig.TopicsConfig.1.Definition'],
+        }),
+      })],
+    }));
+    expect(violations).toContainEqual(expect.objectContaining({
+      ruleName: 'CDK-Bedrock-001',
+      description: expect.stringContaining('CLASSIC guardrail topics tier'),
+    }));
+  });
+
+  test('no CDK-Bedrock-001 on CLASSIC<=200 or STANDARD<=1000; evaluates resolved Defaults and skips unresolved tier', () => {
+    const app = testApp();
+    const stack = new core.Stack(app, 'TestStack');
+    const defParam = new core.CfnParameter(stack, 'DefParam', { default: 'a'.repeat(201) });
+    const tierParam = new core.CfnParameter(stack, 'TierParam', { type: 'String' });
+    addGuardrail(stack, 'ClassicOk', [{ Name: 'c', Definition: 'a'.repeat(200) }], 'CLASSIC');
+    addGuardrail(stack, 'StdOk', [{ Name: 's', Definition: 'a'.repeat(1000) }], 'STANDARD');
+    addGuardrail(stack, 'ResolvedDefGuardrail', [{ Name: 'p', Definition: defParam.valueAsString }]);
+    addGuardrail(stack, 'UnresolvedTierGuardrail', [{ Name: 'u', Definition: 'a'.repeat(250) }], tierParam.valueAsString);
+
+    const violations = pluginViolations(loadValidationReport(app.synth())).filter((v) => v.ruleName === 'CDK-Bedrock-001');
+    expect(violations).toHaveLength(1);
+    expect(violations[0].violatingConstructs).toEqual([expect.objectContaining({
+      cloudFormationResource: expect.objectContaining({ logicalId: 'ResolvedDefGuardrail' }),
+    })]);
+  });
+
+  test('CDK-Bedrock-001 can be suppressed via acknowledge()', () => {
+    const app = testApp();
+    core.Validations.of(app).acknowledge({ id: 'CloudFormation-Validate::CDK-Bedrock-001', reason: 'test suppression' });
+    addGuardrail(new core.Stack(app, 'TestStack'), 'MyGuardrail', [{ Name: 'too-long', Definition: 'a'.repeat(201) }]);
+
+    const report = loadValidationReport(app.synth());
+    expect(pluginViolations(report).filter((v) => v.ruleName === 'CDK-Bedrock-001')).toEqual([]);
+    const suppressed = report.pluginReports.filter((r) => r.pluginName === 'CloudFormation Validate').flatMap((r) => r.suppressedViolations ?? []);
+    expect(suppressed).toContainEqual(expect.objectContaining({ ruleName: 'CDK-Bedrock-001' }));
+  });
+});
+
+const GUARDRAIL_BASE = {
+  Name: 'my-guardrail',
+  BlockedInputMessaging: 'blocked',
+  BlockedOutputsMessaging: 'blocked',
+};
+
 const FLEET_BASE = {
   Name: 'my-fleet',
   BuildId: 'build-1234',
