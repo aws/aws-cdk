@@ -1,16 +1,16 @@
 {
-  "version": "50.0.0",
+  "version": "54.0.0",
   "files": {
-    "812722886a647f160a62ffd4bd7a5661d1514133cb7955f3182c756578f061d2": {
+    "054970f27fb3e1785343231af8f1ac346ac2166d7ff0c2cf883d470b757921fb": {
       "displayName": "aws-stepfunctions-tasks-databrew-start-job-run-integ Template",
       "source": {
         "path": "aws-stepfunctions-tasks-databrew-start-job-run-integ.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-c1de384d": {
+        "current_account-current_region-f7f7ad7f": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "812722886a647f160a62ffd4bd7a5661d1514133cb7955f3182c756578f061d2.json",
+          "objectKey": "054970f27fb3e1785343231af8f1ac346ac2166d7ff0c2cf883d470b757921fb.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

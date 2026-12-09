@@ -63,6 +63,13 @@
       }
     ]
   },
+  "aws-amplifygen3": {
+    "scopes": [
+      {
+        "namespace": "AWS::AmplifyGen3"
+      }
+    ]
+  },
   "aws-amplifyuibuilder": {
     "scopes": [
       {
@@ -94,10 +101,24 @@
       }
     }
   },
+  "aws-apiportal": {
+    "scopes": [
+      {
+        "namespace": "AWS::APIPortal"
+      }
+    ]
+  },
   "aws-appconfig": {
     "scopes": [
       {
         "namespace": "AWS::AppConfig"
+      }
+    ]
+  },
+  "aws-appfabric": {
+    "scopes": [
+      {
+        "namespace": "AWS::AppFabric"
       }
     ]
   },
@@ -189,6 +210,13 @@
     "scopes": [
       {
         "namespace": "AWS::ARCZonalShift"
+      }
+    ]
+  },
+  "aws-assurance": {
+    "scopes": [
+      {
+        "namespace": "AWS::Assurance"
       }
     ]
   },
@@ -388,6 +416,13 @@
       }
     ]
   },
+  "aws-cloudextensions": {
+    "scopes": [
+      {
+        "namespace": "AWS::CloudExtensions"
+      }
+    ]
+  },
   "aws-cloudformation": {
     "scopes": [
       {
@@ -558,6 +593,13 @@
     "scopes": [
       {
         "namespace": "AWS::ControlTower"
+      }
+    ]
+  },
+  "aws-credentialbroker": {
+    "scopes": [
+      {
+        "namespace": "AWS::CredentialBroker"
       }
     ]
   },
@@ -786,6 +828,13 @@
     "scopes": [
       {
         "namespace": "AWS::ElasticLoadBalancing"
+      }
+    ]
+  },
+  "aws-elasticloadbalancingproxy": {
+    "scopes": [
+      {
+        "namespace": "AWS::ElasticLoadBalancingProxy"
       }
     ]
   },
@@ -1254,6 +1303,20 @@
       }
     ]
   },
+  "aws-licensemanagerlinuxsubscriptions": {
+    "scopes": [
+      {
+        "namespace": "AWS::LicenseManagerLinuxSubscriptions"
+      }
+    ]
+  },
+  "aws-licensemanagerusersubscriptions": {
+    "scopes": [
+      {
+        "namespace": "AWS::LicenseManagerUserSubscriptions"
+      }
+    ]
+  },
   "aws-lightsail": {
     "scopes": [
       {
@@ -1450,6 +1513,13 @@
       }
     ]
   },
+  "aws-networksecuritymanager": {
+    "scopes": [
+      {
+        "namespace": "AWS::NetworkSecurityManager"
+      }
+    ]
+  },
   "aws-nimblestudio": {
     "scopes": [
       {
@@ -1510,6 +1580,13 @@
     "scopes": [
       {
         "namespace": "AWS::OpenSearch"
+      }
+    ]
+  },
+  "aws-opensearchmemory": {
+    "scopes": [
+      {
+        "namespace": "AWS::OpenSearchMemory"
       }
     ]
   },
@@ -1629,6 +1706,13 @@
     "scopes": [
       {
         "namespace": "AWS::Pipes"
+      }
+    ]
+  },
+  "aws-polly": {
+    "scopes": [
+      {
+        "namespace": "AWS::Polly"
       }
     ]
   },

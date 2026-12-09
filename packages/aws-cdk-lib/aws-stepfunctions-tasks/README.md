@@ -159,6 +159,13 @@ const convertToSecondsArm64 = new tasks.EvaluateExpression(this, 'Convert to sec
 });
 ```
 
+Each `EvaluateExpression` task is backed by its own Lambda function that only the state machine 
+containing the task can invoke. A stack therefore has one Lambda function per `EvaluateExpression` task.
+
+If you set the `@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction` feature flag
+to `false`, all tasks in a stack that use the same runtime and architecture share one Lambda
+function instead, including tasks in different state machines.
+
 ## API Gateway
 
 Step Functions supports [API Gateway](https://docs.aws.amazon.com/step-functions/latest/dg/connect-api-gateway.html) through the service integration pattern.
@@ -308,6 +315,16 @@ const getObject = new tasks.CallAwsServiceCrossRegion(this, 'GetObject', {
 Other properties such as `additionalIamStatements` can be used in the same way as the `CallAwsService` task.
 
 Note that when you use `integrationPattern.WAIT_FOR_TASK_TOKEN`, the output path changes under `Payload` property.
+
+Each `CallAwsServiceCrossRegion` task is backed by its own Lambda function and execution role. The role holds
+only the permissions of that task (`iamResources`, `iamAction` and `additionalIamStatements`), and only the
+state machine containing the task can invoke the function. The function also rejects calls to any service or
+action other than the `service` and `action` of the task, unless that value is resolved from the state at runtime.
+A stack therefore has one Lambda function and one role per `CallAwsServiceCrossRegion` task.
+
+If you set the `@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction` feature flag
+to `false`, all tasks in a stack share one Lambda function instead, including tasks in different state machines.
+The role of that function then holds the permissions of every task.
 
 ## Athena
 
@@ -1465,12 +1482,12 @@ The following code snippet includes a Task state that uses eks:call to list the 
 
 ```ts
 import * as eks from 'aws-cdk-lib/aws-eks';
-import { KubectlV35Layer } from '@aws-cdk/lambda-layer-kubectl-v35';
+import { KubectlV37Layer } from '@aws-cdk/lambda-layer-kubectl-v37';
 
 const myEksCluster = new eks.Cluster(this, 'my sample cluster', {
-  version: eks.KubernetesVersion.V1_35,
+  version: eks.KubernetesVersion.V1_37,
   clusterName: 'myEksCluster',
-  kubectlLayer: new KubectlV35Layer(this, 'kubectl'),
+  kubectlLayer: new KubectlV37Layer(this, 'kubectl'),
 });
 
 new tasks.EksCall(this, 'Call a EKS Endpoint', {

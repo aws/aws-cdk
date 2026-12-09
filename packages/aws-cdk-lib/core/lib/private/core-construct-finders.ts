@@ -13,43 +13,30 @@ import { ValidationError } from '../errors';
 import type { NestedStack } from '../nested-stack';
 import type { Stack } from '../stack';
 import type { Stage } from '../stage';
+import { AssociatedData, MarkedClassType } from './associated-data';
 import { lit } from './literal-string';
 
-class ConstructType<A> {
-  constructor(private readonly sym: symbol) { }
+export const APP_TYPE = new MarkedClassType<App>('@aws-cdk/core.App');
+export const STACK_TYPE = new MarkedClassType<Stack>('@aws-cdk/core.Stack');
+export const STAGE_TYPE = new MarkedClassType<Stage>('@aws-cdk/core.Stage');
+export const NESTED_STACK_TYPE = new MarkedClassType<NestedStack>('@aws-cdk/core.NestedStack');
 
-  public mark(x: A) {
-    Object.defineProperty(x, this.sym, { value: true });
-  }
+const MY_STACK_CACHE = new AssociatedData<Stack>('@aws-cdk/core.Stack.myStack');
 
-  public isMarked(x: any): x is A {
-    return x !== null && typeof (x) === 'object' && this.sym in x;
-  }
-}
-
-export const APP_TYPE = new ConstructType<App>(Symbol.for('@aws-cdk/core.App'));
-export const STACK_TYPE = new ConstructType<Stack>(Symbol.for('@aws-cdk/core.Stack'));
-export const STAGE_TYPE = new ConstructType<Stage>(Symbol.for('@aws-cdk/core.Stage'));
-export const NESTED_STACK_TYPE = new ConstructType<NestedStack>(Symbol.for('@aws-cdk/core.NestedStack'));
-
-const MY_STACK_CACHE = Symbol.for('@aws-cdk/core.Stack.myStack');
-
-export function stackOf(construct: IConstruct): Stack {
+/**
+ * Returns the containing template-producing Stack (i.e., Stack, NestedStack or ProductStack)
+ */
+export function templateStackOf(construct: IConstruct): Stack {
   // we want this to be as cheap as possible. cache this result by mutating
   // the object. anecdotally, at the time of this writing, @aws-cdk/core unit
   // tests hit this cache 1,112 times, @aws-cdk/aws-cloudformation unit tests
   // hit this 2,435 times).
-  const cache = (construct as any)[MY_STACK_CACHE] as Stack | undefined;
+  const cache = MY_STACK_CACHE.get(construct);
   if (cache) {
     return cache;
   } else {
     const value = _lookup(construct);
-    Object.defineProperty(construct, MY_STACK_CACHE, {
-      enumerable: false,
-      writable: false,
-      configurable: false,
-      value,
-    });
+    MY_STACK_CACHE.set(construct, value);
     return value;
   }
 
