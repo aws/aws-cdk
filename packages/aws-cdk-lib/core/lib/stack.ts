@@ -646,11 +646,15 @@ export class Stack extends Construct implements ITaggable {
 
   /**
    * Resolve a tokenized value in the context of the current stack.
+   *
+   * `scope` will be passed as the resolution context for the token,
+   * and should preferably be set. It will be set to the Stack
+   * if not given.
    */
   @profileFn('Stack.resolve', { telemetry: true })
-  public resolve(obj: any): any {
+  public resolve(obj: any, scope?: IConstruct): any {
     return resolve(obj, {
-      scope: this,
+      scope: scope ?? this,
       prefix: [],
       resolver: CLOUDFORMATION_TOKEN_RESOLVER,
       preparing: false,
@@ -1478,7 +1482,7 @@ export class Stack extends Construct implements ITaggable {
     };
 
     const elements = cfnElements(this);
-    const fragments = elements.map(e => this.resolve(e._toCloudFormation()));
+    const fragments = elements.map(e => this.resolve(e._toCloudFormation(), e));
 
     // merge in all CloudFormation fragments collected from the tree
     for (const fragment of fragments) {
