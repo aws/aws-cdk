@@ -150,7 +150,7 @@ export class CfnOutput extends CfnElement {
     // eslint-disable-next-line no-restricted-syntax
     return Fn.importValue(Lazy.uncachedString({
       produce: (ctx) => {
-        if (stackOf(ctx.scope) === this.stack) {
+        if (templateStackOf(ctx.scope) === this.stack) {
           throw new ValidationError(lit`ImportvaluePropertyShouldOnly`, `'importValue' property of '${this.node.path}' should only be used in a different Stack`, this);
         }
         if (!this._exportName) {
@@ -202,5 +202,5 @@ import { Lazy } from './lazy';
 import { Token } from './token';
 import { ValidationError } from './errors';
 import { lit } from './private/literal-string';
-import { stackOf } from './private/core-construct-finders';
+import { templateStackOf } from './private/core-construct-finders';
 

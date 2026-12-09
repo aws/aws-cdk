@@ -1,6 +1,7 @@
 import type { Construct } from 'constructs';
 import { CfnExtension, CfnExtensionAssociation } from './appconfig.generated';
 import { getHash, stringifyObjects } from './private/hash';
+import { grantAppConfigInvoke, invokePermissionOwnerOf } from './private/invoke-permission';
 import type * as events from '../../aws-events';
 import * as iam from '../../aws-iam';
 import type * as lambda from '../../aws-lambda';
@@ -60,6 +61,9 @@ export interface IEventDestination {
   readonly policyDocument?: iam.PolicyDocument;
 }
 
+// The association that uses a destination grants its permission, so keep the function
+const destinationFunctions = new WeakMap<IEventDestination, lambda.IFunction>();
+
 /**
  * Use an AWS Lambda function as an event destination.
  */
@@ -82,12 +86,7 @@ export class LambdaDestination implements IEventDestination {
     this.policyDocument = new iam.PolicyDocument({
       statements: [policy],
     });
-
-    if (!func.permissionsNode.tryFindChild('AppConfigPermission')) {
-      func.addPermission('AppConfigPermission', {
-        principal: new iam.ServicePrincipal('appconfig.amazonaws.com'),
-      });
-    }
+    destinationFunctions.set(this, func);
   }
 }
 
@@ -724,7 +723,7 @@ export class ExtensibleBase implements IExtensible {
   private addExtensionAssociation(extension: IExtension) {
     const versionNumber = extension?.latestVersionNumber ? extension?.latestVersionNumber + 1 : 1;
     const name = extension.name ?? this.getExtensionDefaultName();
-    new CfnExtensionAssociation(this.scope, `AssociationResource${this.getExtensionAssociationHash(name, versionNumber)}`, {
+    const association = new CfnExtensionAssociation(this.scope, `AssociationResource${this.getExtensionAssociationHash(name, versionNumber)}`, {
       extensionIdentifier: extension.extensionId,
       resourceIdentifier: this.resourceArn,
       extensionVersionNumber: extension.extensionVersionNumber,
@@ -735,6 +734,15 @@ export class ExtensibleBase implements IExtensible {
         return acc;
       }, {}),
     });
+
+    // Without an execution role, AWS AppConfig needs a permission scoped to this association
+    for (const action of extension.actions ?? []) {
+      const func = destinationFunctions.get(action.eventDestination);
+      if (func && action.invokeWithoutExecutionRole) {
+        const id = `${association.node.id}Permission${Names.nodeUniqueId(func.permissionsNode)}`;
+        grantAppConfigInvoke(this.scope, id, func, association.attrArn, 'extension', invokePermissionOwnerOf(this, this.scope));
+      }
+    }
   }
 
   private getExtensionHash(name: string, versionNumber: number) {

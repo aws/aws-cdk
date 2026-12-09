@@ -85,7 +85,7 @@ const stateMachine = new sfn.StateMachine(callerStack, 'TestStateMachine', {
 });
 
 // callerStack depends on targetStack being deployed first
-callerStack.addDependency(targetStack);
+callerStack.addStackDependency(targetStack);
 
 const integ = new IntegTest(app, 'IntegTest', {
   testCases: [callerStack],
@@ -119,3 +119,5 @@ integ.assertions
       '.*"statusCode":200.*"status":"success".*"message":"Hello from target Lambda".*',
     ),
   }));
+
+app.synth();
