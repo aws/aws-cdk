@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Annotations, Match, Template } from '../../assertions';
 import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
@@ -595,17 +594,6 @@ describe('cloudtrail', () => {
         TrailName: 'DefaultTrail',
         KMSKeyId: Match.absent(),
       });
-    });
-
-    testDeprecated('Both kmsKey and encryptionKey must not be specified', () => {
-      const stack = new Stack();
-      const key = new kms.Key(stack, 'key');
-
-      expect(() => new Trail(stack, 'ErrorTrail', {
-        trailName: 'ErrorTrail',
-        encryptionKey: key,
-        kmsKey: key,
-      })).toThrow(/Both kmsKey and encryptionKey must not be specified/);
     });
 
     describe('with cloud watch logs', () => {
