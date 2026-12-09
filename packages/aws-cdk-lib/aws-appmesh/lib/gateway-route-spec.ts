@@ -3,9 +3,9 @@ import type { CfnGatewayRoute } from './appmesh.generated';
 import type { HeaderMatch } from './header-match';
 import type { HttpRouteMethod } from './http-route-method';
 import { HttpGatewayRoutePathMatch } from './http-route-path-match';
+import { Protocol } from './private/protocol';
 import { validateGrpcMatchArrayLength, validateGrpcGatewayRouteMatch } from './private/utils';
 import type { QueryParameterMatch } from './query-parameter-match';
-import { Protocol } from './shared-interfaces';
 import type { IVirtualService } from './virtual-service';
 
 /**

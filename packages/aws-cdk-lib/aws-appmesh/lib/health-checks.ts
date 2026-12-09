@@ -1,6 +1,6 @@
 import type { Construct } from 'constructs';
 import type { CfnVirtualGateway, CfnVirtualNode } from './appmesh.generated';
-import { Protocol } from './shared-interfaces';
+import { Protocol } from './private/protocol';
 import * as cdk from '../../core';
 import { lit } from '../../core/lib/private/literal-string';
 
