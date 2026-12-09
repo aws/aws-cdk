@@ -17,7 +17,6 @@ import { FnSplit } from './cfn-intrinsics';
 import { iterateDfsPreorderStopAtStage } from './construct-iteration';
 import { consumerStrength, type ReferenceValue } from './construct-reference-handlers';
 import { SourceTargetPaths } from './construct-references';
-import { templateStackOf } from './core-construct-finders';
 import type { Intrinsic } from './intrinsic';
 import { lit } from './literal-string';
 
@@ -25,27 +24,6 @@ export const STRING_LIST_REFERENCE_DELIMITER = '||';
 
 function producerStrength(producer: IConstruct) {
   return CfnResource.isCfnResource(producer) ? producer._crossStackReferenceStrengthOverride : undefined;
-}
-
-/**
- * The strength of a reference, resolved the way it always has been
- *
- * Changing this changes existing references between strong and weak, which can't be deployed.
- *
- * - A producer in a nested stack is represented by its outermost nested stack resource, so
- *   settings on the producer itself (and per-usage overrides) have no effect.
- * - The consumer's setting is read from its stack, not from the consuming construct.
- */
-function legacyStrength(consumer: IConstruct, producer: IConstruct): ReferenceStrength {
-  let producerProxy = producer;
-  while (isInNestedStack(producerProxy)) {
-    producerProxy = templateStackOf(producerProxy).nestedStackResource!;
-  }
-  return producerStrength(producerProxy) ?? consumerStrength(templateStackOf(consumer)) ?? ReferenceStrength.STRONG;
-}
-
-function isInNestedStack(x: IConstruct) {
-  return templateStackOf(x).nested;
 }
 
 /**
@@ -204,10 +182,10 @@ function findAllReferences(elements: Iterable<IConstruct>): ResourceReference[] 
       // were found in the cloudformation representation of this resource.
       for (const token of tokens) {
         if (StrengthTaggedReference.isStrengthTaggedReference(token)) {
-          const strength = isInNestedStack(token.wrapped.target) ? legacyStrength(consumer, token.wrapped.target) : token.strength;
-          ret.push({ consumer, producer: token.wrapped.target, expression: token.wrapped, reference: token, strength });
+          ret.push({ consumer, producer: token.wrapped.target, expression: token.wrapped, reference: token, strength: token.strength });
         } else if (CfnReference.isCfnReference(token)) {
-          ret.push({ consumer, producer: token.target, expression: token, reference: token, strength: legacyStrength(consumer, token.target) });
+          const strength = producerStrength(token.target) ?? consumerStrength(consumer) ?? ReferenceStrength.STRONG;
+          ret.push({ consumer, producer: token.target, expression: token, reference: token, strength });
         }
       }
     } catch (e: any) {
