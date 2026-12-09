@@ -140,7 +140,9 @@ export class ApplicationLoadBalancedEc2Service extends ApplicationLoadBalancedSe
       throw new ValidationError(lit`SpecifyOneTaskDefinitionImage`, 'You must specify one of: taskDefinition or image', this);
     }
 
-    const desiredCount = FeatureFlags.of(this).isEnabled(cxapi.ECS_REMOVE_DEFAULT_DESIRED_COUNT) ? this.internalDesiredCount : this.desiredCount;
+    const desiredCount = FeatureFlags.of(this).isEnabled(cxapi.ECS_REMOVE_DEFAULT_DESIRED_COUNT)
+      ? this.internalDesiredCount
+      : (this.internalDesiredCount || 1);
 
     this.service = new Ec2Service(this, 'Service', {
       cluster: this.cluster,
