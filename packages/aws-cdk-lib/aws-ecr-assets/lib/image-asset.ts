@@ -1,11 +1,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Construct } from 'constructs';
-import type { FingerprintOptions, IAsset } from '../../assets';
-import { FollowMode } from '../../assets';
 import * as ecr from '../../aws-ecr';
 import type { FileFingerprintOptions, CfnResource } from '../../core';
-import { Annotations, AssetStaging, FeatureFlags, IgnoreMode, Stack, SymlinkFollowMode, Token, Stage, Names, ValidationError, UnscopedValidationError } from '../../core';
+import { AssetStaging, FeatureFlags, IgnoreMode, Stack, Token, Stage, Names, ValidationError, UnscopedValidationError } from '../../core';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import * as cxapi from '../../cx-api';
@@ -200,21 +198,7 @@ export interface DockerCacheOption {
 /**
  * Options for DockerImageAsset
  */
-export interface DockerImageAssetOptions extends FingerprintOptions, FileFingerprintOptions {
-  /**
-   * ECR repository name
-   *
-   * Specify this property if you need to statically address the image, e.g.
-   * from a Kubernetes Pod. Note, this is only the repository name, without the
-   * registry and the tag parts.
-   *
-   * @default - the default ECR repository for CDK assets
-   * @deprecated to control the location of docker image assets, please override
-   * `Stack.addDockerImageAsset`. this feature will be removed in future
-   * releases.
-   */
-  readonly repositoryName?: string;
-
+export interface DockerImageAssetOptions extends FileFingerprintOptions {
   /**
    * Build args to pass to the `docker build` command.
    *
@@ -388,7 +372,7 @@ export interface DockerImageAssetProps extends DockerImageAssetOptions {
  * The image will be created in build time and uploaded to an ECR repository.
  */
 @propertyInjectable
-export class DockerImageAsset extends Construct implements IAsset {
+export class DockerImageAsset extends Construct {
   /**
    * Uniquely identifies this class.
    */
@@ -404,14 +388,6 @@ export class DockerImageAsset extends Construct implements IAsset {
    * Repository where the image is stored
    */
   public repository: ecr.IRepository;
-
-  /**
-   * A hash of the source of this asset, which is available at construction time. As this is a plain
-   * string, it can be used in construct IDs in order to enforce creation of a new resource when
-   * the content hash has changed.
-   * @deprecated use assetHash
-   */
-  public readonly sourceHash: string;
 
   /**
    * A hash of this asset, which is available at construction time. As this is a plain string, it
@@ -536,10 +512,6 @@ export class DockerImageAsset extends Construct implements IAsset {
     const cdkout = Stage.of(this)?.outdir ?? 'cdk.out';
     exclude.push(cdkout);
 
-    if (props.repositoryName) {
-      Annotations.of(this).addWarningV2('@aws-cdk/aws-ecr-assets:repositoryNameDeprecated', 'DockerImageAsset.repositoryName is deprecated. Override "core.Stack.addDockerImageAsset" to control asset locations');
-    }
-
     // include build context in "extra" so it will impact the hash
     const extraHash: { [field: string]: any } = {};
     if (props.invalidation?.extraHash !== false && props.extraHash) { extraHash.user = props.extraHash; }
@@ -549,7 +521,6 @@ export class DockerImageAsset extends Construct implements IAsset {
     if (props.invalidation?.buildSsh !== false && props.buildSsh) {extraHash.buildSsh = props.buildSsh; }
     if (props.invalidation?.target !== false && props.target) { extraHash.target = props.target; }
     if (props.invalidation?.file !== false && props.file) { extraHash.file = props.file; }
-    if (props.invalidation?.repositoryName !== false && props.repositoryName) { extraHash.repositoryName = props.repositoryName; }
     if (props.invalidation?.networkMode !== false && props.networkMode) { extraHash.networkMode = props.networkMode; }
     if (props.invalidation?.platform !== false && props.platform) { extraHash.platform = props.platform; }
     if (props.invalidation?.outputs !== false && props.outputs) { extraHash.outputs = props.outputs; }
@@ -561,7 +532,7 @@ export class DockerImageAsset extends Construct implements IAsset {
 
     const staging = new AssetStaging(this, 'Staging', {
       ...props,
-      follow: props.followSymlinks ?? toSymlinkFollow(props.follow),
+      follow: props.followSymlinks,
       exclude,
       ignoreMode,
       sourcePath: dir,
@@ -571,7 +542,6 @@ export class DockerImageAsset extends Construct implements IAsset {
     });
 
     this.assetHash = staging.assetHash;
-    this.sourceHash = this.assetHash;
 
     const stack = Stack.of(this);
     this.assetPath = staging.relativeStagedPath(stack);
@@ -679,14 +649,4 @@ function validateBuildContexts(buildContexts?: { [key: string]: string }) {
 
 function validateBuildSecrets(buildSecrets?: { [key: string]: string }) {
   validateBuildProps('buildSecrets', buildSecrets);
-}
-
-function toSymlinkFollow(follow?: FollowMode): SymlinkFollowMode | undefined {
-  switch (follow) {
-    case undefined: return undefined;
-    case FollowMode.NEVER: return SymlinkFollowMode.NEVER;
-    case FollowMode.ALWAYS: return SymlinkFollowMode.ALWAYS;
-    case FollowMode.BLOCK_EXTERNAL: return SymlinkFollowMode.BLOCK_EXTERNAL;
-    case FollowMode.EXTERNAL: return SymlinkFollowMode.EXTERNAL;
-  }
 }
