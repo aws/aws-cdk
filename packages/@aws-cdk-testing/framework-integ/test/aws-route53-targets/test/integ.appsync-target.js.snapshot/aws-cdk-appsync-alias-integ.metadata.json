@@ -1,0 +1,91 @@
+{
+  "/aws-cdk-appsync-alias-integ": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-appsync-alias-integ.template.json"
+    }
+  ],
+  "/aws-cdk-appsync-alias-integ/api": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "definition": "*",
+        "domainName": {
+          "certificate": "*",
+          "domainName": "*"
+        },
+        "name": "*"
+      }
+    }
+  ],
+  "/aws-cdk-appsync-alias-integ/Alias": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "zone": "*",
+        "target": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "zone": "*",
+        "target": "*"
+      }
+    }
+  ],
+  "/aws-cdk-appsync-alias-integ/AWSCloudFrontPartitionHostedZoneIdMap": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWSCloudFrontPartitionHostedZoneIdMap"
+    }
+  ],
+  "/aws-cdk-appsync-alias-integ/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-appsync-alias-integ/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-appsync-alias-integ/api/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "apiC8550315"
+    }
+  ],
+  "/aws-cdk-appsync-alias-integ/api/Schema": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "apiSchema0EA92056"
+    }
+  ],
+  "/aws-cdk-appsync-alias-integ/api/DomainName": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "apiDomainNameBBFE36A4"
+    }
+  ],
+  "/aws-cdk-appsync-alias-integ/api/DomainAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "apiDomainAssociation1CF2F52A"
+    }
+  ],
+  "/aws-cdk-appsync-alias-integ/api/DefaultApiKey": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "apiDefaultApiKey6AB8D7C4"
+    }
+  ],
+  "/aws-cdk-appsync-alias-integ/Alias/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Alias325C5727"
+    }
+  ]
+}

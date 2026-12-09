@@ -15,7 +15,7 @@
         }
       }
     },
-    "e6539271f52ac54a2d81efddf1cafe2b34804ec7fb551095262a00ab9b85abed": {
+    "2e23a5f39274697513bc60640447cae1cf1dbfa6ed1e645822f410a72bc277c0": {
       "displayName": "aws-stepfunctions-map-with-result-writer Template",
       "source": {
         "path": "aws-stepfunctions-map-with-result-writer.template.json",
@@ -24,7 +24,7 @@
       "destinations": {
         "current_account-current_region-57ea4e5e": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "e6539271f52ac54a2d81efddf1cafe2b34804ec7fb551095262a00ab9b85abed.json",
+          "objectKey": "2e23a5f39274697513bc60640447cae1cf1dbfa6ed1e645822f410a72bc277c0.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

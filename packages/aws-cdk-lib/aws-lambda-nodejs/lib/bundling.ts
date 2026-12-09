@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import type { IConstruct } from 'constructs';
+import * as semver from 'semver';
 import { PackageInstallation } from './package-installation';
 import { LockFile, PackageManager } from './package-manager';
 import type { BundlingOptions } from './types';
@@ -13,7 +14,7 @@ import * as cdk from '../../core';
 import { AssumptionError, ValidationError } from '../../core';
 import { lit } from '../../core/lib/private/literal-string';
 import { profileFn, profileSpan } from '../../core/lib/private/perf';
-import { posixShellEscape } from '../../core/lib/private/shell-escape';
+import { posixShellEscape, posixShellEscapeMinimal, powershellEscape } from '../../core/lib/private/shell-escape';
 import { LAMBDA_NODEJS_SDK_V3_EXCLUDE_SMITHY_PACKAGES } from '../../cx-api';
 
 const ESBUILD_MAJOR_VERSION = '0';
@@ -34,6 +35,67 @@ const ESBUILD_DEFAULT_VERSION = '0.21';
  */
 function pathEscapesRoot(relativePath: string): boolean {
   return path.isAbsolute(relativePath) || relativePath === '..' || relativePath.startsWith(`..${path.sep}`);
+}
+
+/**
+ * Returns true when npm reads `spec` as a local tarball file, even if it is also a valid version.
+ */
+function isTarballFileName(spec: string): boolean {
+  // The `.` in `tar.gz` is unescaped on purpose: npm 10 accepts any character there.
+  return /\.(?:tgz|tar.gz|tar)$/i.test(spec);
+}
+
+/**
+ * Returns true when `spec` is an npm version, version range or dist-tag that npm resolves from the registry.
+ */
+function isNpmVersionSpec(spec: string): boolean {
+  if (isTarballFileName(spec)) {
+    return false;
+  }
+  return semver.validRange(spec) !== null || /^[a-zA-Z][\w.-]*$/.test(spec);
+}
+
+/**
+ * Returns true when `spec` has an empty `||` alternative, which semver reads as any version, or a `+`,
+ * which starts build metadata that semver drops.
+ */
+function hasEmptyAlternativeOrBuildMetadata(spec: string): boolean {
+  return spec.includes('+') || spec.split('||').some(set => set.trim() === '');
+}
+
+/**
+ * Returns the strict form of a version or range that only npm's loose parsing reads, or `undefined`
+ * when loose parsing would drop a comparator or the result is not a registry version spec. `spec` must
+ * have no empty alternative and no build metadata.
+ */
+function strictFromLooseRange(spec: string): string | undefined {
+  // Loose parsing drops a comparator it cannot read, so each one must parse on its own.
+  const comparators = spec.split('||').flatMap(set => set.trim().split(/\s+/));
+  if (!comparators.every(comparator => semver.validRange(comparator, { loose: true }) !== null)) {
+    return undefined;
+  }
+  const range = semver.validRange(spec, { loose: true });
+  return range !== null && isNpmVersionSpec(range) ? range : undefined;
+}
+
+/**
+ * Returns the esbuild version, range or dist-tag that `esbuildVersion` names, directly or as an
+ * `npm:esbuild@` alias, registry tarball URL or loose version or range, or `undefined` for anything else.
+ */
+function normalizeEsbuildVersion(esbuildVersion: string): string | undefined {
+  const tarballVersion = /^https:\/\/registry\.npmjs\.org\/esbuild\/-\/esbuild-(.+)\.tgz$/.exec(esbuildVersion)?.[1];
+  if (tarballVersion !== undefined) {
+    return semver.valid(tarballVersion) === tarballVersion && isNpmVersionSpec(tarballVersion) ? tarballVersion : undefined;
+  }
+  const spec = /^npm:esbuild@(\S.*)$/.exec(esbuildVersion)?.[1] ?? esbuildVersion;
+  if (hasEmptyAlternativeOrBuildMetadata(spec)) {
+    return undefined;
+  }
+  if (isNpmVersionSpec(spec)) {
+    return spec;
+  }
+  // Tarball names never reach loose parsing: npm installs them from a file.
+  return isTarballFileName(spec) ? undefined : strictFromLooseRange(spec);
 }
 
 /**
@@ -209,6 +271,13 @@ export class Bundling implements cdk.BundlingOptions {
       // Use the user's image
       this.image = props.dockerImage;
     } else if (shouldBuildImage && !props.dockerImage) {
+      // An empty or whitespace-only value uses the default.
+      const requestedEsbuildVersion = props.esbuildVersion?.trim() || ESBUILD_DEFAULT_VERSION;
+      const esbuildVersion = normalizeEsbuildVersion(requestedEsbuildVersion);
+      if (esbuildVersion === undefined) {
+        throw new ValidationError(lit`InvalidEsbuildVersion`, `esbuildVersion must be an npm version, version range or dist-tag without build metadata, such as "0.21.5", "^0.21" or "latest", got ${JSON.stringify(requestedEsbuildVersion)}; to install esbuild another way, use a custom dockerImage`, scope);
+      }
+
       // Build our own image to run esbuild in. We do some counter trickery here: we do want to count
       // the time spent here as part of 'bundle:NodejsFunction', but by default only the RUNNING of the Docker
       // image would count as that. So we add an additional timer span just for the building of the runner image.
@@ -219,7 +288,7 @@ export class Bundling implements cdk.BundlingOptions {
           ...props.buildArgs ?? {},
           // If runtime isn't passed use regional default, lowest common denominator is node18
           IMAGE: props.runtime.bundlingImage.image,
-          ESBUILD_VERSION: props.esbuildVersion ?? ESBUILD_DEFAULT_VERSION,
+          ESBUILD_VERSION: esbuildVersion,
         },
         platform: props.architecture.dockerPlatform,
         network: props.network,
@@ -334,7 +403,7 @@ export class Bundling implements cdk.BundlingOptions {
         osCommand.writeJson(pathJoin(options.outputDir, 'package.json'), { dependencies: deps.dependencies }),
         osCommand.copy(lockFilePath, pathJoin(options.outputDir, this.packageManager.lockFile)),
         osCommand.changeDirectory(options.outputDir),
-        this.packageManager.installCommand.join(' '),
+        this.packageManager.installCommand.map(posixShellEscapeMinimal).join(' '),
         isPnpm ? osCommand.remove(pathJoin(options.outputDir, 'node_modules', '.modules.yaml'), true) : '',
         isBun ? osCommand.removeDir(pathJoin(options.outputDir, 'node_modules', '.cache')) : '',
       ])],
@@ -465,7 +534,11 @@ export class Bundling implements cdk.BundlingOptions {
       ...this.buildEsbuildArgs(scope, options.inputDir, options.outputDir, options.pathJoin),
       ...this.props.esbuildArgs ? toCliArgsArray(this.props.esbuildArgs) : [],
     ];
-    steps.push({ type: 'spawn', command: [...options.esbuildRunner, '--bundle', entryPath, ...esbuildArgs] });
+    steps.push({
+      type: 'spawn',
+      command: [...options.esbuildRunner, '--bundle', entryPath, ...esbuildArgs],
+      counter: esbuildCounter(options.esbuildRunner),
+    });
 
     // 4-5. Node modules installation
     if (this.props.nodeModules) {
@@ -524,7 +597,9 @@ export class Bundling implements cdk.BundlingOptions {
             }
           }
           break;
-        case 'spawn':
+        case 'spawn': {
+          using _span = step.counter ? profileSpan(step.counter, { telemetry: true }) : undefined;
+
           // On Windows, spawnSync fails with EINVAL when invoking .cmd shims
           // (e.g. npx.cmd, npx.bat) directly. We need to route through a shell.
           // Powershell.exe instead of cmd.exe because the quoting rules are saner.
@@ -541,6 +616,7 @@ export class Bundling implements cdk.BundlingOptions {
             });
           }
           break;
+        }
         case 'callback':
           try {
             step.operation();
@@ -558,8 +634,25 @@ export class Bundling implements cdk.BundlingOptions {
  */
 type BundlingStep =
   | { type: 'shell'; commands: string[] }
-  | { type: 'spawn'; command: string[]; cwd?: string }
+  | {
+    type: 'spawn';
+    command: string[];
+    cwd?: string;
+    /** Telemetry counter for the time this step takes when it runs locally */
+    counter?: string;
+  }
   | { type: 'callback'; operation: () => void };
+
+/**
+ * The telemetry counter for running esbuild, named after the program that starts it
+ *
+ * Separates running the esbuild binary directly from running it through a package manager.
+ */
+function esbuildCounter(esbuildRunner: string[]): string {
+  const program = esbuildRunner[0].replace(/\.cmd$/, '');
+  const known = ['esbuild', 'npx', 'yarn', 'pnpm', 'bun'];
+  return `NodejsFunction#esbuild:${known.includes(program) ? program : 'other'}`;
+}
 
 interface BundlingCommandOptions {
   readonly inputDir: string;
@@ -665,7 +758,10 @@ class OsCommand {
   }
 
   public changeDirectory(dir: string): string {
-    return `cd "${dir}"`;
+    if (this.osPlatform === 'win32') {
+      return `cd "${dir}"`;
+    }
+    return `cd ${posixShellEscape(dir)}`;
   }
 
   public remove(filePath: string, force: boolean = false): string {
@@ -674,7 +770,7 @@ class OsCommand {
     }
 
     const opts = force ? ['-f'] : [];
-    return `rm ${opts.join(' ')} "${filePath}"`;
+    return `rm ${opts.join(' ')} ${posixShellEscape(filePath)}`;
   }
 
   public removeDir(dir: string): string {
@@ -682,7 +778,7 @@ class OsCommand {
       return `rmdir /s /q "${dir}"`;
     }
 
-    return `rm -rf "${dir}"`;
+    return `rm -rf ${posixShellEscape(dir)}`;
   }
 }
 
@@ -694,10 +790,6 @@ class OsCommand {
  */
 function preparePosixShellCommand(argv: string[]): string {
   return argv.map(posixShellEscape).join(' ');
-}
-
-function powershellEscape(arg: string): string {
-  return "'" + arg.replace(/'/g, "''") + "'";
 }
 
 /**
