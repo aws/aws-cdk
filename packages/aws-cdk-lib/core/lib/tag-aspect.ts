@@ -1,5 +1,4 @@
-import type { Construct, IConstruct } from 'constructs';
-import { Annotations } from './annotations';
+import type { IConstruct } from 'constructs';
 import type { IAspect, AspectOptions } from './aspect';
 import { Aspects } from './aspect';
 import { UnscopedValidationError } from './errors';
@@ -94,26 +93,6 @@ abstract class TagBase implements IAspect {
  * The Tag Aspect will handle adding a tag to this node and cascading tags to children
  */
 export class Tag extends TagBase {
-  /**
-   * DEPRECATED: add tags to the node of a construct and all its the taggable children
-   *
-   * @deprecated use `Tags.of(scope).add()`
-   */
-  public static add(scope: Construct, key: string, value: string, props: TagProps = {}) {
-    Annotations.of(scope).addDeprecation('@aws-cdk/core.Tag.add(scope,k,v)', 'Use "Tags.of(scope).add(k,v)" instead');
-    Tags.of(scope).add(key, value, props);
-  }
-
-  /**
-   * DEPRECATED: remove tags to the node of a construct and all its the taggable children
-   *
-   * @deprecated use `Tags.of(scope).remove()`
-   */
-  public static remove(scope: Construct, key: string, props: TagProps = {}) {
-    Annotations.of(scope).addDeprecation('@aws-cdk/core.Tag.remove(scope,k,v)', 'Use "Tags.of(scope).remove(k,v)" instead');
-    Tags.of(scope).remove(key, props);
-  }
-
   /**
    * The string value of the tag
    */

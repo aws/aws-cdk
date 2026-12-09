@@ -43,13 +43,8 @@ const ASSETS_ECR_REPOSITORY_NAME_OVERRIDE_CONTEXT_KEY = 'assets-ecr-repository-n
  * Be aware that your CLI credentials must be valid for the duration of the
  * entire deployment. If you are using session credentials, make sure the
  * session lifetime is long enough.
- *
- * This is the only StackSynthesizer that supports customizing asset behavior
- * by overriding `Stack.addFileAsset()` and `Stack.addDockerImageAsset()`.
  */
 export class LegacyStackSynthesizer extends StackSynthesizer implements IReusableStackSynthesizer, IBoundStackSynthesizer {
-  private cycle = false;
-
   /**
    * Includes all parameters synthesized for assets (lazy).
    */
@@ -62,44 +57,11 @@ export class LegacyStackSynthesizer extends StackSynthesizer implements IReusabl
   private readonly addedImageAssets = new Set<string>();
 
   public addFileAsset(asset: FileAssetSource): FileAssetLocation {
-    // Backwards compatibility hack. We have a number of conflicting goals here:
-    //
-    // - We want put the actual logic in this class
-    // - We ALSO want to keep supporting people overriding Stack.addFileAsset (for backwards compatibility,
-    // because that mechanism is currently used to make CI/CD scenarios work)
-    // - We ALSO want to allow both entry points from user code (our own framework
-    // code will always call stack.deploymentMechanism.addFileAsset() but existing users
-    // may still be calling `stack.addFileAsset()` directly.
-    //
-    // Solution: delegate call to the stack, but if the stack delegates back to us again
-    // then do the actual logic.
-    //
-    // @deprecated: this can be removed for v2
-    if (this.cycle) {
-      return this.doAddFileAsset(asset);
-    }
-    this.cycle = true;
-    try {
-      const stack = this.boundStack;
-      return withoutDeprecationWarnings(() => stack.addFileAsset(asset));
-    } finally {
-      this.cycle = false;
-    }
+    return this.doAddFileAsset(asset);
   }
 
   public addDockerImageAsset(asset: DockerImageAssetSource): DockerImageAssetLocation {
-    // See `addFileAsset` for explanation.
-    // @deprecated: this can be removed for v2
-    if (this.cycle) {
-      return this.doAddDockerImageAsset(asset);
-    }
-    this.cycle = true;
-    try {
-      const stack = this.boundStack;
-      return withoutDeprecationWarnings(() => stack.addDockerImageAsset(asset));
-    } finally {
-      this.cycle = false;
-    }
+    return this.doAddDockerImageAsset(asset);
   }
 
   /**
@@ -127,7 +89,7 @@ export class LegacyStackSynthesizer extends StackSynthesizer implements IReusabl
   private doAddDockerImageAsset(asset: DockerImageAssetSource): DockerImageAssetLocation {
     // check if we have an override from context
     const repositoryNameOverride = this.boundStack.node.tryGetContext(ASSETS_ECR_REPOSITORY_NAME_OVERRIDE_CONTEXT_KEY);
-    const repositoryName = asset.repositoryName ?? repositoryNameOverride ?? ASSETS_ECR_REPOSITORY_NAME;
+    const repositoryName = repositoryNameOverride ?? ASSETS_ECR_REPOSITORY_NAME;
     const imageTag = asset.sourceHash;
     const assetId = asset.sourceHash;
 
@@ -203,7 +165,7 @@ export class LegacyStackSynthesizer extends StackSynthesizer implements IReusabl
     const httpUrl = `https://s3.${this.boundStack.region}.${this.boundStack.urlSuffix}/${bucketName}/${objectKey}`;
     const s3ObjectUrl = `s3://${bucketName}/${objectKey}`;
 
-    return { bucketName, objectKey, httpUrl, s3ObjectUrl, s3Url: httpUrl };
+    return { bucketName, objectKey, httpUrl, s3ObjectUrl };
   }
 
   private get assetParameters() {
@@ -213,15 +175,5 @@ export class LegacyStackSynthesizer extends StackSynthesizer implements IReusabl
       this._assetParameters = new Construct(this.boundStack, 'AssetParameters');
     }
     return this._assetParameters;
-  }
-}
-
-function withoutDeprecationWarnings<A>(block: () => A): A {
-  const orig = process.env.JSII_DEPRECATED;
-  process.env.JSII_DEPRECATED = 'quiet';
-  try {
-    return block();
-  } finally {
-    process.env.JSII_DEPRECATED = orig;
   }
 }
