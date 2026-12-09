@@ -1,12 +1,12 @@
 import type { IConstruct } from 'constructs';
 import { AssumptionError, UnscopedValidationError } from '../errors';
 import type { Stage } from '../stage';
-import { AssociatedData } from './associated-data';
 import type { DeploymentUnit } from './construct-references';
 import { stageOf } from './core-construct-finders';
 import { lit } from './literal-string';
 import type { CfnResource } from '../cfn-resource';
 import type { NestedStack } from '../nested-stack';
+import { AssociatedData } from './associated-data';
 
 /**
  * Interface for the class that handles how dependencies are exposed and consumed across the boundary of a specific deployment unit.
