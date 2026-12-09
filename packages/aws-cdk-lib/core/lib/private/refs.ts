@@ -28,6 +28,27 @@ function producerStrength(producer: IConstruct) {
 }
 
 /**
+ * The strength of a reference, resolved the way it always has been
+ *
+ * Changing this changes existing references between strong and weak, which can't be deployed.
+ *
+ * - A producer in a nested stack is represented by its outermost nested stack resource, so
+ *   settings on the producer itself (and per-usage overrides) have no effect.
+ * - The consumer's setting is read from its stack, not from the consuming construct.
+ */
+function legacyStrength(consumer: IConstruct, producer: IConstruct): ReferenceStrength {
+  let producerProxy = producer;
+  while (isInNestedStack(producerProxy)) {
+    producerProxy = templateStackOf(producerProxy).nestedStackResource!;
+  }
+  return producerStrength(producerProxy) ?? consumerStrength(templateStackOf(consumer)) ?? ReferenceStrength.STRONG;
+}
+
+function isInNestedStack(x: IConstruct) {
+  return templateStackOf(x).nested;
+}
+
+/**
  * This is called from the App level to resolve all references defined. Each
  * reference is resolved based on its consumption context.
  */
@@ -183,10 +204,10 @@ function findAllReferences(elements: Iterable<IConstruct>): ResourceReference[] 
       // were found in the cloudformation representation of this resource.
       for (const token of tokens) {
         if (StrengthTaggedReference.isStrengthTaggedReference(token)) {
-          ret.push({ consumer, producer: token.wrapped.target, expression: token.wrapped, reference: token, strength: token.strength });
+          const strength = isInNestedStack(token.wrapped.target) ? legacyStrength(consumer, token.wrapped.target) : token.strength;
+          ret.push({ consumer, producer: token.wrapped.target, expression: token.wrapped, reference: token, strength });
         } else if (CfnReference.isCfnReference(token)) {
-          const strength = producerStrength(token.target) ?? consumerStrength(consumer) ?? ReferenceStrength.STRONG;
-          ret.push({ consumer, producer: token.target, expression: token, reference: token, strength });
+          ret.push({ consumer, producer: token.target, expression: token, reference: token, strength: legacyStrength(consumer, token.target) });
         }
       }
     } catch (e: any) {
