@@ -21,6 +21,9 @@ export const STACK_TYPE = new MarkedClassType<Stack>('@aws-cdk/core.Stack');
 export const STAGE_TYPE = new MarkedClassType<Stage>('@aws-cdk/core.Stage');
 export const NESTED_STACK_TYPE = new MarkedClassType<NestedStack>('@aws-cdk/core.NestedStack');
 
+// We're not going to be more specific than this, for now.
+export const SERVICE_SPECIFIC_TEMPLATE_PRODUCER = new MarkedClassType<Stack>('@aws-cdk/core.ServiceSpecificTemplateProducer');
+
 const MY_STACK_CACHE = new AssociatedData<Stack>('@aws-cdk/core.Stack.myStack');
 
 /**
