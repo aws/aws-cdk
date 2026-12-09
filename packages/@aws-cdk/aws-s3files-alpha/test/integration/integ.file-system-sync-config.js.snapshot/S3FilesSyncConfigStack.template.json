@@ -573,7 +573,7 @@
             "Arn"
            ]
           },
-          "/*"
+          "/data/*"
          ]
         ]
        }
@@ -666,6 +666,7 @@
       "Arn"
      ]
     },
+    "Prefix": "data/",
     "RoleArn": {
      "Fn::GetAtt": [
       "FileSystemServiceRole31A18070",
@@ -680,7 +681,7 @@
      ],
      "ImportDataRules": [
       {
-       "Prefix": "",
+       "Prefix": "data/",
        "SizeLessThan": 1073741824,
        "Trigger": "ON_FILE_ACCESS"
       }
@@ -694,14 +695,11 @@
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
-  "FileSystemMountTargetPrivateSubnet1DA207B1B": {
+  "FileSystemMountTargetPrivateSubnet151480358": {
    "Type": "AWS::S3Files::MountTarget",
    "Properties": {
     "FileSystemId": {
-     "Fn::GetAtt": [
-      "FileSystem8A8E25C0",
-      "FileSystemId"
-     ]
+     "Ref": "FileSystem8A8E25C0"
     },
     "SecurityGroups": [
      {

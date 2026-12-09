@@ -814,14 +814,11 @@
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
-  "FileSystemMountTargetPrivateSubnet1DA207B1B": {
+  "FileSystemMountTargetPrivateSubnet151480358": {
    "Type": "AWS::S3Files::MountTarget",
    "Properties": {
     "FileSystemId": {
-     "Fn::GetAtt": [
-      "FileSystem8A8E25C0",
-      "FileSystemId"
-     ]
+     "Ref": "FileSystem8A8E25C0"
     },
     "SecurityGroups": [
      {

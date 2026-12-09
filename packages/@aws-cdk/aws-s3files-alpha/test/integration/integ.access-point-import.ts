@@ -1,4 +1,4 @@
-import { IntegTest } from '@aws-cdk/integ-tests-alpha';
+import { ExpectedResult, IntegTest } from '@aws-cdk/integ-tests-alpha';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as core from 'aws-cdk-lib/core';
@@ -39,19 +39,22 @@ interface AccessPointConsumerStackProps extends core.StackProps {
 }
 
 /**
- * Imports the access point by its (cross-stack, tokenized) ARN and re-exports
- * the parsed id so the assertion can verify it resolves correctly.
+ * Imports the access point by its (cross-stack, tokenized) ARN. The
+ * GetAccessPointCommand assertion below checks that the parse resolves to the
+ * right access point; the output exists only for visibility when debugging.
  */
 class AccessPointConsumerStack extends core.Stack {
+  public readonly imported: s3files.IAccessPoint;
+
   constructor(scope: Construct, id: string, props: AccessPointConsumerStackProps) {
     super(scope, id, props);
 
-    const imported = s3files.AccessPoint.fromAccessPointAttributes(this, 'Imported', {
+    this.imported = s3files.AccessPoint.fromAccessPointAttributes(this, 'Imported', {
       accessPointArn: props.accessPointArn,
     });
 
     new core.CfnOutput(this, 'ImportedAccessPointId', {
-      value: imported.accessPointId,
+      value: this.imported.accessPointId,
     });
   }
 }
@@ -64,8 +67,18 @@ const consumer = new AccessPointConsumerStack(app, 'S3FilesApConsumerStack', {
 });
 consumer.addDependency(source);
 
-new IntegTest(app, 'S3FilesAccessPointImportIntegTest', {
+const integ = new IntegTest(app, 'S3FilesAccessPointImportIntegTest', {
   testCases: [source, consumer],
 });
+
+// Without this the test only proves the stacks deploy. It would pass even if
+// the ARN parse returned the wrong segment.
+const describeAp = integ.assertions.awsApiCall('@aws-sdk/client-s3files', 'GetAccessPointCommand', {
+  accessPointId: consumer.imported.accessPointId,
+});
+
+describeAp.expect(ExpectedResult.objectLike({
+  rootDirectory: { path: '/data' },
+}));
 
 app.synth();

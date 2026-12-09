@@ -20,6 +20,7 @@ class FileSystemWithSyncConfigStack extends core.Stack {
 
     this.fileSystem = new s3files.FileSystem(this, 'FileSystem', {
       bucket,
+      prefix: 'data/',
       vpcConfiguration: {
         vpc,
         vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
@@ -27,7 +28,7 @@ class FileSystemWithSyncConfigStack extends core.Stack {
       synchronizationConfiguration: {
         importDataRules: [
           {
-            prefix: '',
+            prefix: 'data/',
             sizeLessThan: core.Size.gibibytes(1),
             trigger: s3files.ImportDataRuleTrigger.ON_FILE_ACCESS,
           },
@@ -53,7 +54,7 @@ const describeSyncConfig = integ.assertions.awsApiCall('@aws-sdk/client-s3files'
 
 describeSyncConfig.expect(ExpectedResult.objectLike({
   importDataRules: [{
-    prefix: '',
+    prefix: 'data/',
     trigger: 'ON_FILE_ACCESS',
     sizeLessThan: 1073741824,
   }],

@@ -13,9 +13,10 @@ class FileSystemWithKmsStack extends core.Stack {
     super(scope, id);
 
     const vpc = new ec2.Vpc(this, 'Vpc', { maxAzs: 1 });
-    // Deliberately two different keys: the service role is granted only the
-    // bucket's key, so this also covers the file system key being absent from
-    // the role's policy.
+    // Deliberately two different keys, so the role is granted only the bucket's
+    // key. This proves the file system still reaches `available` with the file
+    // system key absent from the role's policy. It does not read or write an
+    // object, so the conditioned KMS statement itself is not exercised.
     const bucketKey = new kms.Key(this, 'BucketKey', {
       removalPolicy: core.RemovalPolicy.DESTROY,
     });

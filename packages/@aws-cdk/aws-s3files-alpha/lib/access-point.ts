@@ -87,6 +87,16 @@ export interface AccessPointOptions {
    * @default - no tags
    */
   readonly tags?: { [key: string]: string };
+
+  /**
+   * A unique, case-sensitive identifier that makes creation idempotent, between
+   * 1 and 64 characters.
+   *
+   * Changing this value replaces the access point.
+   *
+   * @default - CloudFormation generates one
+   */
+  readonly clientToken?: string;
 }
 
 /**
@@ -162,12 +172,25 @@ abstract class AccessPointBase extends Resource implements IAccessPoint {
   }
 }
 
+const ACCESS_POINT_SYMBOL = Symbol.for('@aws-cdk/aws-s3files-alpha.AccessPoint');
+
 /**
  * An S3 Files AccessPoint.
  *
  * @resource AWS::S3Files::AccessPoint
+ * @stateless
  */
 export class AccessPoint extends AccessPointBase {
+  /**
+   * Whether the given object is an `AccessPoint`.
+   *
+   * Prefer this to `instanceof`, which fails across duplicate copies of this
+   * package and across jsii language boundaries.
+   */
+  public static isAccessPoint(x: any): x is AccessPoint {
+    return x !== null && typeof x === 'object' && ACCESS_POINT_SYMBOL in x;
+  }
+
   /**
    * Import an existing access point from its ARN.
    *
@@ -245,7 +268,14 @@ export class AccessPoint extends AccessPointBase {
    *
    * @attribute
    */
-  public readonly ownerId: string;
+  public readonly accessPointOwnerId: string;
+
+  /**
+   * The lifecycle status of the access point.
+   *
+   * @attribute
+   */
+  public readonly accessPointStatus: string;
 
   constructor(scope: Construct, id: string, props: AccessPointProps) {
     super(scope, id);
@@ -255,6 +285,7 @@ export class AccessPoint extends AccessPointBase {
     const resource = new CfnAccessPoint(this, 'Resource', {
       fileSystemId: props.fileSystem.fileSystemRef.fileSystemArn,
       tags: props.tags ? Object.entries(props.tags).map(([key, value]) => ({ key, value })) : undefined,
+      clientToken: props.clientToken,
       posixUser: props.posixUser ? {
         uid: props.posixUser.uid,
         gid: props.posixUser.gid,
@@ -272,6 +303,9 @@ export class AccessPoint extends AccessPointBase {
 
     this.accessPointArn = resource.attrAccessPointArn;
     this.accessPointId = resource.ref;
-    this.ownerId = resource.attrOwnerId;
+    this.accessPointOwnerId = resource.attrOwnerId;
+    this.accessPointStatus = resource.attrStatus;
+
+    Object.defineProperty(this, ACCESS_POINT_SYMBOL, { value: true });
   }
 }
