@@ -17,7 +17,6 @@ export * from './states/parallel';
 export * from './states/pass';
 export * from './states/state';
 export * from './states/succeed';
-export * from './states/task';
 export * from './states/wait';
 export * from './states/map';
 export * from './states/distributed-map';
