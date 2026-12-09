@@ -12,7 +12,7 @@ import type { aws_elasticloadbalancingv2 as elbv2 } from '../../../interfaces';
 import { ApplicationELBMetrics } from '../elasticloadbalancingv2-canned-metrics.generated';
 import type {
   BaseTargetGroupProps, ITargetGroup, LoadBalancerTargetProps,
-  TargetGroupAttributes, TargetGroupImportProps,
+  TargetGroupAttributes,
 } from '../shared/base-target-group';
 import { loadBalancerNameFromListenerArn, TargetGroupBase } from '../shared/base-target-group';
 import type { ApplicationProtocol, ApplicationProtocolVersion } from '../shared/enums';
@@ -323,15 +323,6 @@ export class ApplicationTargetGroup extends TargetGroupBase implements IApplicat
    */
   public static fromTargetGroupAttributes(scope: Construct, id: string, attrs: TargetGroupAttributes): IApplicationTargetGroup {
     return new ImportedApplicationTargetGroup(scope, id, attrs);
-  }
-
-  /**
-   * Import an existing target group
-   *
-   * @deprecated Use `fromTargetGroupAttributes` instead
-   */
-  public static import(scope: Construct, id: string, props: TargetGroupImportProps): IApplicationTargetGroup {
-    return ApplicationTargetGroup.fromTargetGroupAttributes(scope, id, props);
   }
 
   private readonly connectableMembers: ConnectableMember[];

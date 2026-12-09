@@ -445,34 +445,6 @@ export class NetworkLoadBalancer extends BaseLoadBalancer implements INetworkLoa
   }
 
   /**
-   * The number of targets that are considered healthy.
-   *
-   * @default Average over 5 minutes
-   * @deprecated use ``NetworkTargetGroup.metricHealthyHostCount`` instead
-   */
-  @MethodMetadata()
-  public metricHealthyHostCount(props?: cloudwatch.MetricOptions) {
-    return this.metric('HealthyHostCount', {
-      statistic: 'Average',
-      ...props,
-    });
-  }
-
-  /**
-   * The number of targets that are considered unhealthy.
-   *
-   * @default Average over 5 minutes
-   * @deprecated use ``NetworkTargetGroup.metricUnHealthyHostCount`` instead
-   */
-  @MethodMetadata()
-  public metricUnHealthyHostCount(props?: cloudwatch.MetricOptions) {
-    return this.metric('UnHealthyHostCount', {
-      statistic: 'Average',
-      ...props,
-    });
-  }
-
-  /**
    * The total number of new TCP flows (or connections) established from clients to targets in the time period.
    *
    * @default Sum over 5 minutes

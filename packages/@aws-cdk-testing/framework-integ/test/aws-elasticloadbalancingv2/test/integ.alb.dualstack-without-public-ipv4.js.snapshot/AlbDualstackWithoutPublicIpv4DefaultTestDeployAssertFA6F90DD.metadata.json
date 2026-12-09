@@ -1,0 +1,20 @@
+{
+  "/AlbDualstackWithoutPublicIpv4/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "AlbDualstackWithoutPublicIpv4DefaultTestDeployAssertFA6F90DD.template.json"
+    }
+  ],
+  "/AlbDualstackWithoutPublicIpv4/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/AlbDualstackWithoutPublicIpv4/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

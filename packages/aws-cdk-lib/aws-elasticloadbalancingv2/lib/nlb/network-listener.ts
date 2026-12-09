@@ -98,16 +98,6 @@ export interface BaseNetworkListenerProps {
 }
 
 /**
- * Properties for adding a certificate to a listener
- *
- * This interface exists for backwards compatibility.
- *
- * @deprecated Use IListenerCertificate instead
- */
-export interface INetworkListenerCertificateProps extends IListenerCertificate {
-}
-
-/**
  * Properties for a Network Listener attached to a Load Balancer
  */
 export interface NetworkListenerProps extends BaseNetworkListenerProps {
