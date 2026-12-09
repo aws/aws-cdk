@@ -353,20 +353,6 @@ export interface NatInstanceProps {
   readonly securityGroup?: ISecurityGroup;
 
   /**
-   * Allow all inbound traffic through the NAT instance
-   *
-   * If you set this to false, you must configure the NAT instance's security
-   * groups in another way, either by passing in a fully configured Security
-   * Group using the `securityGroup` property, or by configuring it using the
-   * `.securityGroup` or `.connections` members after passing the NAT Instance
-   * Provider to a Vpc.
-   *
-   * @default true
-   * @deprecated - Use `defaultAllowedTraffic`.
-   */
-  readonly allowAllTraffic?: boolean;
-
-  /**
    * Direction to allow all traffic through the NAT instance by default.
    *
    * By default, inbound and outbound traffic is allowed.
@@ -610,18 +596,13 @@ export class NatInstanceProvider extends NatProvider implements IConnectable {
   constructor(private readonly props: NatInstanceProps) {
     super();
 
-    if (props.defaultAllowedTraffic !== undefined && props.allowAllTraffic !== undefined) {
-      throw new UnscopedValidationError(lit`SpecifyDefaultAllowedTrafficDefault`, 'Can not specify both of \'defaultAllowedTraffic\' and \'defaultAllowedTraffic\'; prefer \'defaultAllowedTraffic\'');
-    }
-
     if (props.keyName && props.keyPair) {
       throw new UnscopedValidationError(lit`CannotSpecifyKeyNameKey`, 'Cannot specify both of \'keyName\' and \'keyPair\'; prefer \'keyPair\'');
     }
   }
 
   public configureNat(options: ConfigureNatOptions) {
-    const defaultDirection = this.props.defaultAllowedTraffic ??
-      (this.props.allowAllTraffic ?? true ? NatTrafficDirection.INBOUND_AND_OUTBOUND : NatTrafficDirection.OUTBOUND_ONLY);
+    const defaultDirection = this.props.defaultAllowedTraffic ?? NatTrafficDirection.INBOUND_AND_OUTBOUND;
 
     // Create the NAT instances. They can share a security group and a Role.
     const machineImage = this.props.machineImage ?? new NatInstanceImage();
@@ -766,18 +747,13 @@ export class NatInstanceProviderV2 extends NatProvider implements IConnectable {
   constructor(private readonly props: NatInstanceProps) {
     super();
 
-    if (props.defaultAllowedTraffic !== undefined && props.allowAllTraffic !== undefined) {
-      throw new UnscopedValidationError(lit`SpecifyDefaultAllowedTrafficDefault`, 'Can not specify both of \'defaultAllowedTraffic\' and \'defaultAllowedTraffic\'; prefer \'defaultAllowedTraffic\'');
-    }
-
     if (props.keyName && props.keyPair) {
       throw new UnscopedValidationError(lit`CannotSpecifyKeyNameKey`, 'Cannot specify both of \'keyName\' and \'keyPair\'; prefer \'keyPair\'');
     }
   }
 
   public configureNat(options: ConfigureNatOptions) {
-    const defaultDirection = this.props.defaultAllowedTraffic ??
-      (this.props.allowAllTraffic ?? true ? NatTrafficDirection.INBOUND_AND_OUTBOUND : NatTrafficDirection.OUTBOUND_ONLY);
+    const defaultDirection = this.props.defaultAllowedTraffic ?? NatTrafficDirection.INBOUND_AND_OUTBOUND;
 
     // Create the NAT instances. They can share a security group and a Role. The new NAT instance created uses latest
     // Amazon Linux 2023 image. This is important since the original NatInstanceProvider uses an instance image that has
