@@ -34,17 +34,13 @@ new LogAlarm(stack, 'LogAlarm', {
   queryResultsToEvaluate: 3,
   queryResultsToAlarm: 2,
   treatMissingData: TreatMissingData.NOT_BREACHING,
-  scheduledQueryConfiguration: {
-    queryString: 'fields @message | filter @message like /ERROR/',
-    aggregationExpression: 'count(*)',
-    logGroups: [logGroup],
-    scheduledQueryRole: queryRole,
-    schedule: {
-      rate: Duration.minutes(5),
-      startTimeOffset: Duration.minutes(5),
-      endTimeOffset: Duration.seconds(0),
-    },
-  },
+  queryString: 'fields @message | filter @message like /ERROR/',
+  aggregationExpression: 'count(*)',
+  logGroups: [logGroup],
+  scheduledQueryRole: queryRole,
+  scheduleRate: Duration.minutes(5),
+  scheduleStartTimeOffset: Duration.minutes(5),
+  scheduleEndTimeOffset: Duration.seconds(0),
 });
 
 // Auto-created roles: no scheduledQueryRole, and actionLogLines to trigger the log-line role.
@@ -59,15 +55,10 @@ new LogAlarm(stack, 'AutoRoleLogAlarm', {
     warmUpPeriod: Duration.minutes(10),
     onlyStartEvaluatingAfterWarmUpPeriodEnds: true,
   },
-  scheduledQueryConfiguration: {
-    queryString: 'fields @message | filter @message like /WARN/',
-    aggregationExpression: 'count(*)',
-    logGroups: [logGroup],
-    schedule: {
-      rate: Duration.minutes(5),
-      startTimeOffset: Duration.minutes(5),
-    },
-  },
+  queryString: 'fields @message | filter @message like /WARN/',
+  aggregationExpression: 'count(*)',
+  logGroups: [logGroup],
+  scheduleRate: Duration.minutes(5),
 });
 
 // No logGroups: the query selects its own log groups with SOURCE.
@@ -78,14 +69,9 @@ new LogAlarm(stack, 'SourceQueryLogAlarm', {
   queryResultsToEvaluate: 1,
   queryResultsToAlarm: 1,
   treatMissingData: TreatMissingData.NOT_BREACHING,
-  scheduledQueryConfiguration: {
-    queryString: `SOURCE logGroups(namePrefix: ['${logGroup.logGroupName}']) | fields @message | filter @message like /ERROR/`,
-    aggregationExpression: 'count(*)',
-    schedule: {
-      rate: Duration.minutes(5),
-      startTimeOffset: Duration.minutes(5),
-    },
-  },
+  queryString: `SOURCE logGroups(namePrefix: ['${logGroup.logGroupName}']) | fields @message | filter @message like /ERROR/`,
+  aggregationExpression: 'count(*)',
+  scheduleRate: Duration.minutes(5),
 });
 
 const integ = new IntegTest(app, 'LogAlarmInteg', {

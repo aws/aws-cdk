@@ -4,6 +4,7 @@ import { ComparisonOperator } from './alarm';
 import type { IAlarmAction } from './alarm-action';
 import type { IAlarm } from './alarm-base';
 import { AlarmBase } from './alarm-base';
+import { AlarmState } from './alarm-rule';
 import { CfnLogAlarm } from './cloudwatch.generated';
 import { isAnomalyDetectionOperator } from './private/anomaly-detection';
 import type { IRole } from '../../aws-iam';
@@ -26,57 +27,51 @@ import type { ILogGroupRef } from '../../interfaces/generated/aws-logs-interface
  * optionally qualified by version or alias, and Systems Manager actions are OpsItems,
  * which only alarm actions can create.
  */
-const DISPATCHABLE_ACTIONS: { [service: string]: (arn: ArnComponents, propName: string) => boolean } = {
+const DISPATCHABLE_ACTIONS: { [service: string]: (arn: ArnComponents, state: AlarmState) => boolean } = {
   sns: arn => arn.resourceName === undefined,
   lambda: arn => arn.resource === 'function',
-  ssm: (arn, propName) => arn.resource === 'opsitem' && propName === 'alarmActions',
+  ssm: (arn, state) => arn.resource === 'opsitem' && state === AlarmState.ALARM,
 };
 
 /**
- * Schedule for the CloudWatch Logs scheduled query that backs a log alarm.
+ * Properties for creating a log alarm.
  */
-export interface LogAlarmScheduledQuerySchedule {
+export interface LogAlarmProps {
   /**
-   * How often the scheduled query runs.
-   *
-   * Must be a whole number of minutes, and at least 1 minute. It is rendered to a
-   * `rate(...)` schedule expression in the largest unit that divides it evenly:
-   * days, hours, or minutes.
-   *
-   * The rate must be known at synthesis time. To use a rate that is only known at
-   * deploy time, set `ScheduledQueryConfiguration.ScheduleConfiguration.ScheduleExpression`
-   * on the underlying `CfnLogAlarm`.
+   * The value against which the aggregated query result is compared.
    */
-  readonly rate: Duration;
+  readonly threshold: number;
 
   /**
-   * How far into the past the query window starts, relative to each run.
+   * The comparison used to test the aggregated query result against the threshold.
    *
-   * Must be between 1 second and 2592000 seconds (30 days).
+   * Must be one of the static-threshold operators:
+   * - GREATER_THAN_OR_EQUAL_TO_THRESHOLD
+   * - GREATER_THAN_THRESHOLD
+   * - LESS_THAN_THRESHOLD
+   * - LESS_THAN_OR_EQUAL_TO_THRESHOLD
    *
-   * An offset whose amount is only known at deploy time must be given as
-   * `Duration.seconds()`.
+   * @default ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD
    */
-  readonly startTimeOffset: Duration;
+  readonly comparisonOperator?: ComparisonOperator;
 
   /**
-   * How far into the past the query window ends, relative to each run.
+   * The number of most recent query results to evaluate.
    *
-   * Must be between 0 seconds and 2592000 seconds (30 days), and less than
-   * `startTimeOffset`.
-   *
-   * An offset whose amount is only known at deploy time must be given as
-   * `Duration.seconds()`.
-   *
-   * @default - 0 seconds, so each window ends at the run's scheduled time
+   * This is the "N" of the M-out-of-N evaluation and must be between 1 and 100.
    */
-  readonly endTimeOffset?: Duration;
-}
+  readonly queryResultsToEvaluate: number;
 
-/**
- * Configuration of the scheduled query that a log alarm evaluates.
- */
-export interface LogAlarmScheduledQueryConfiguration {
+  /**
+   * The number of breaching query results within the evaluation window that put the alarm into ALARM state.
+   *
+   * This is the "M" of the M-out-of-N evaluation and must not exceed
+   * `queryResultsToEvaluate`.
+   *
+   * @default - `queryResultsToEvaluate`, so every evaluated result must breach
+   */
+  readonly queryResultsToAlarm?: number;
+
   /**
    * The query to run against the log groups.
    *
@@ -141,65 +136,55 @@ export interface LogAlarmScheduledQueryConfiguration {
   readonly scheduledQueryRole?: IRole;
 
   /**
-   * The schedule on which the query runs and the time window it evaluates.
+   * How often the scheduled query runs.
+   *
+   * Must be a whole number of minutes, and at least 1 minute. It is rendered to a
+   * `rate(...)` schedule expression in the largest unit that divides it evenly:
+   * days, hours, or minutes.
+   *
+   * The rate must be known at synthesis time. To use a rate that is only known at
+   * deploy time, pass a literal rate here and override
+   * `ScheduledQueryConfiguration.ScheduleConfiguration.ScheduleExpression` on the
+   * underlying `CfnLogAlarm`.
    */
-  readonly schedule: LogAlarmScheduledQuerySchedule;
+  readonly scheduleRate: Duration;
+
+  /**
+   * How far into the past the query window starts, relative to each run.
+   *
+   * Must be between 1 second and 2592000 seconds (30 days).
+   *
+   * An offset whose amount is only known at deploy time must be given as
+   * `Duration.seconds()`.
+   *
+   * @default - `scheduleRate`, so consecutive runs evaluate adjacent windows with no gaps
+   * or overlap
+   */
+  readonly scheduleStartTimeOffset?: Duration;
+
+  /**
+   * How far into the past the query window ends, relative to each run.
+   *
+   * Must be between 0 seconds and 2592000 seconds (30 days), and less than
+   * `scheduleStartTimeOffset`.
+   *
+   * An offset whose amount is only known at deploy time must be given as
+   * `Duration.seconds()`.
+   *
+   * @default - 0 seconds, so each window ends at the run's scheduled time
+   */
+  readonly scheduleEndTimeOffset?: Duration;
 
   /**
    * Tags to apply to the scheduled query that backs the alarm.
    *
    * The scheduled query is a separate CloudWatch Logs resource, so these are
-   * independent of the tags applied to the alarm itself through `LogAlarmProps.tags`.
+   * independent of the tags applied to the alarm itself through `tags`.
    * At most 50 tags.
    *
    * @default - no tags
    */
-  readonly tags?: { [key: string]: string };
-}
-
-/**
- * Properties for creating a log alarm.
- */
-export interface LogAlarmProps {
-  /**
-   * The value against which the aggregated query result is compared.
-   */
-  readonly threshold: number;
-
-  /**
-   * The comparison used to test the aggregated query result against the threshold.
-   *
-   * Must be one of the static-threshold operators:
-   * - GREATER_THAN_OR_EQUAL_TO_THRESHOLD
-   * - GREATER_THAN_THRESHOLD
-   * - LESS_THAN_THRESHOLD
-   * - LESS_THAN_OR_EQUAL_TO_THRESHOLD
-   *
-   * @default ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD
-   */
-  readonly comparisonOperator?: ComparisonOperator;
-
-  /**
-   * The number of most recent query results to evaluate.
-   *
-   * This is the "N" of the M-out-of-N evaluation and must be between 1 and 100.
-   */
-  readonly queryResultsToEvaluate: number;
-
-  /**
-   * The number of breaching query results within the evaluation window that put the alarm into ALARM state.
-   *
-   * This is the "M" of the M-out-of-N evaluation and must not exceed
-   * `queryResultsToEvaluate`.
-   *
-   * @default - `queryResultsToEvaluate`, so every evaluated result must breach
-   */
-  readonly queryResultsToAlarm?: number;
-
-  /**
-   * Configuration of the scheduled query that this alarm evaluates.
-   */
-  readonly scheduledQueryConfiguration: LogAlarmScheduledQueryConfiguration;
+  readonly scheduledQueryTags?: { [key: string]: string };
 
   /**
    * Name of the alarm.
@@ -268,7 +253,7 @@ export interface LogAlarmProps {
    * Tags to apply to the alarm.
    *
    * These do not apply to the scheduled query that backs the alarm, which is tagged
-   * through `LogAlarmScheduledQueryConfiguration.tags`. At most 50 tags.
+   * through `scheduledQueryTags`. At most 50 tags.
    *
    * @default - no tags
    */
@@ -406,7 +391,7 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
   /**
    * The IAM role that CloudWatch Logs assumes to run the scheduled query.
    *
-   * This is the role passed via `scheduledQueryConfiguration.scheduledQueryRole`, or the role
+   * This is the role passed via `scheduledQueryRole`, or the role
    * created automatically when none was provided.
    */
   public readonly scheduledQueryRole: IRole;
@@ -454,57 +439,59 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
       throw new ValidationError(lit`InvalidActionLogLineCount`, `actionLogLines.count must be an integer between 1 and 50, got ${logLines.count}`, this);
     }
 
-    const sqc = props.scheduledQueryConfiguration;
-
     if (props.alarmName !== undefined && !Token.isUnresolved(props.alarmName)
       && (props.alarmName.length < 1 || props.alarmName.length > 255)) {
       throw new ValidationError(lit`InvalidAlarmName`, `alarmName must be between 1 and 255 characters, got ${props.alarmName.length}`, this);
     }
 
     this.validateTagCount('tags', props.tags);
-    this.validateTagCount('scheduledQueryConfiguration.tags', sqc.tags);
+    this.validateTagCount('scheduledQueryTags', props.scheduledQueryTags);
 
     // The scheduled query service requires between 1 and 50 log groups when the
     // property is present; an empty array is rejected at deploy time.
-    const logGroups = sqc.logGroups;
+    const logGroups = props.logGroups;
     if (logGroups !== undefined && (logGroups.length < 1 || logGroups.length > 50)) {
       throw new ValidationError(lit`InvalidLogGroups`, `logGroups must contain between 1 and 50 entries, got ${logGroups.length}`, this);
     }
 
-    if (!Token.isUnresolved(sqc.queryString) && (sqc.queryString.length < 1 || sqc.queryString.length > 10000)) {
-      throw new ValidationError(lit`InvalidQueryString`, `queryString must be between 1 and 10000 characters, got ${sqc.queryString.length}`, this);
+    if (!Token.isUnresolved(props.queryString) && (props.queryString.length < 1 || props.queryString.length > 10000)) {
+      throw new ValidationError(lit`InvalidQueryString`, `queryString must be between 1 and 10000 characters, got ${props.queryString.length}`, this);
     }
 
-    if (!Token.isUnresolved(sqc.aggregationExpression) && (sqc.aggregationExpression.length < 1 || sqc.aggregationExpression.length > 2048)) {
-      throw new ValidationError(lit`InvalidAggregationExpression`, `aggregationExpression must be between 1 and 2048 characters, got ${sqc.aggregationExpression.length}`, this);
+    if (!Token.isUnresolved(props.aggregationExpression) && (props.aggregationExpression.length < 1 || props.aggregationExpression.length > 2048)) {
+      throw new ValidationError(lit`InvalidAggregationExpression`, `aggregationExpression must be between 1 and 2048 characters, got ${props.aggregationExpression.length}`, this);
     }
 
-    if (!sqc.schedule.startTimeOffset.isUnresolved()) {
-      const startOffsetSeconds = sqc.schedule.startTimeOffset.toSeconds({ integral: false });
+    const startTimeOffset = props.scheduleStartTimeOffset ?? props.scheduleRate;
+    const startTimeOffsetName = props.scheduleStartTimeOffset !== undefined
+      ? 'scheduleStartTimeOffset'
+      : 'scheduleStartTimeOffset, which defaults to scheduleRate,';
+    if (!startTimeOffset.isUnresolved()) {
+      const startOffsetSeconds = startTimeOffset.toSeconds({ integral: false });
       if (!Number.isInteger(startOffsetSeconds) || startOffsetSeconds < 1 || startOffsetSeconds > 2592000) {
-        throw new ValidationError(lit`InvalidStartTimeOffset`, `startTimeOffset must be a whole number of seconds between 1 and 2592000 (30 days), got ${startOffsetSeconds} seconds`, this);
+        throw new ValidationError(lit`InvalidStartTimeOffset`, `${startTimeOffsetName} must be a whole number of seconds between 1 and 2592000 (30 days), got ${startOffsetSeconds} seconds`, this);
       }
     }
 
-    if (sqc.schedule.endTimeOffset !== undefined && !sqc.schedule.endTimeOffset.isUnresolved()) {
-      const endOffsetSeconds = sqc.schedule.endTimeOffset.toSeconds({ integral: false });
+    const endTimeOffset = props.scheduleEndTimeOffset;
+    if (endTimeOffset !== undefined && !endTimeOffset.isUnresolved()) {
+      const endOffsetSeconds = endTimeOffset.toSeconds({ integral: false });
       if (!Number.isInteger(endOffsetSeconds) || endOffsetSeconds < 0 || endOffsetSeconds > 2592000) {
-        throw new ValidationError(lit`InvalidEndTimeOffset`, `endTimeOffset must be a whole number of seconds between 0 and 2592000 (30 days), got ${endOffsetSeconds} seconds`, this);
+        throw new ValidationError(lit`InvalidEndTimeOffset`, `scheduleEndTimeOffset must be a whole number of seconds between 0 and 2592000 (30 days), got ${endOffsetSeconds} seconds`, this);
       }
     }
 
-    // The query window is [now - startTimeOffset, now - endTimeOffset], so an end offset at or
+    // The query window is [now - start offset, now - end offset], so an end offset at or
     // beyond the start offset produces an empty window and the alarm evaluates no data.
-    if (sqc.schedule.endTimeOffset !== undefined
-      && !sqc.schedule.startTimeOffset.isUnresolved() && !sqc.schedule.endTimeOffset.isUnresolved()
-      && sqc.schedule.endTimeOffset.toSeconds() >= sqc.schedule.startTimeOffset.toSeconds()) {
-      throw new ValidationError(lit`InvalidTimeOffsetRange`, `startTimeOffset must be greater than endTimeOffset, got ${sqc.schedule.startTimeOffset.toSeconds()} and ${sqc.schedule.endTimeOffset.toSeconds()} seconds`, this);
+    if (endTimeOffset !== undefined && !startTimeOffset.isUnresolved() && !endTimeOffset.isUnresolved()
+      && endTimeOffset.toSeconds() >= startTimeOffset.toSeconds()) {
+      throw new ValidationError(lit`InvalidTimeOffsetRange`, `${startTimeOffsetName} must be greater than scheduleEndTimeOffset, got ${startTimeOffset.toSeconds()} and ${endTimeOffset.toSeconds()} seconds`, this);
     }
 
-    this.scheduledQueryRole = sqc.scheduledQueryRole
+    this.scheduledQueryRole = props.scheduledQueryRole
       ?? this.createServiceRole('ScheduledQueryRole', 'logs.amazonaws.com', 'logs', 'scheduled-query');
-    const grants = this.grantRunQuery(this.scheduledQueryRole, sqc.logGroups);
-    if (sqc.logGroups === undefined) {
+    const grants = this.grantRunQuery(this.scheduledQueryRole, props.logGroups);
+    if (props.logGroups === undefined) {
       Validations.of(this).addWarning('aws-cdk-lib/aws-cloudwatch:logAlarmUnscopedQueryPermissions',
         'logGroups is not set, so the scheduled query role is granted query permissions on every log group in the account and region; set logGroups to scope them');
     }
@@ -514,8 +501,8 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
       : logLines.role ?? this.createServiceRole('LogLineRole', 'cloudwatch.amazonaws.com', 'cloudwatch', 'alarm',
         props.alarmName !== undefined && !Token.isUnresolved(props.alarmName) ? props.alarmName : undefined);
     if (this.actionLogLineRole !== undefined) {
-      grants.push(this.grantReadLogLines(this.actionLogLineRole, sqc.logGroups));
-      if (sqc.logGroups === undefined) {
+      grants.push(this.grantReadLogLines(this.actionLogLineRole, props.logGroups));
+      if (props.logGroups === undefined) {
         Validations.of(this).addWarning('aws-cdk-lib/aws-cloudwatch:logAlarmUnscopedLogLinePermissions',
           'logGroups is not set, so the log line role is granted logs:GetQueryResults on every log group in the account and region; set logGroups to scope it');
       }
@@ -536,7 +523,7 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
       insufficientDataActions: Token.asList(this._insufficientDataActionArns),
       okActions: Token.asList(this._okActionArns),
       tags: this.renderTags(props.tags),
-      scheduledQueryConfiguration: this.renderScheduledQuery(sqc),
+      scheduledQueryConfiguration: this.renderScheduledQuery(props, startTimeOffset),
       warmUpConfiguration: this.renderWarmUp(props.warmUpConfiguration),
     });
     grants.forEach(grant => grant.applyBefore(this.alarm));
@@ -583,7 +570,7 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
    * where the type can be determined.
    */
   public addAlarmAction(...actions: IAlarmAction[]) {
-    this.addActions('alarmActions', this._alarmActionArns, actions);
+    this.addActions('alarmActions', AlarmState.ALARM, this._alarmActionArns, actions);
   }
 
   /**
@@ -594,7 +581,7 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
    * where the type can be determined.
    */
   public addOkAction(...actions: IAlarmAction[]) {
-    this.addActions('okActions', this._okActionArns, actions);
+    this.addActions('okActions', AlarmState.OK, this._okActionArns, actions);
   }
 
   /**
@@ -605,30 +592,31 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
    * where the type can be determined.
    */
   public addInsufficientDataAction(...actions: IAlarmAction[]) {
-    this.addActions('insufficientDataActions', this._insufficientDataActionArns, actions);
+    this.addActions('insufficientDataActions', AlarmState.INSUFFICIENT_DATA, this._insufficientDataActionArns, actions);
   }
 
-  private addActions(propName: string, arns: IArrayBox<string>, actions: IAlarmAction[]): void {
+  private addActions(propName: string, state: AlarmState, arns: IArrayBox<string>, actions: IAlarmAction[]): void {
     if (arns.length + actions.length > 5) {
       throw new ValidationError(lit`TooManyAlarmActions`, `${propName} can contain at most 5 actions, got ${arns.length + actions.length}`, this);
     }
-    arns.push(...actions.map(a => this.bindAndWarn(a, propName)));
+    arns.push(...actions.map(a => this.bindAndWarn(a, state)));
   }
 
   /**
    * Bind an action, and warn when log alarms do not dispatch its type.
    *
    * Every warning from this construct goes through `Validations`, so all of them share
-   * one acknowledgement ID format and this one can be acknowledged by service and resource.
+   * one acknowledgement ID format and this one can be acknowledged by service, resource and
+   * the alarm state that triggers the action.
    */
-  private bindAndWarn(action: IAlarmAction, propName: string): string {
+  private bindAndWarn(action: IAlarmAction, state: AlarmState): string {
     const arn = action.bind(this, this).alarmActionArn;
     const components = this.actionArnComponents(arn);
     const dispatches = components && DISPATCHABLE_ACTIONS[components.service];
-    if (components !== undefined && (dispatches === undefined || !dispatches(components, propName))) {
+    if (components !== undefined && (dispatches === undefined || !dispatches(components, state))) {
       Validations.of(this).addWarning('aws-cdk-lib/aws-cloudwatch:logAlarmUnsupportedAction',
         `log alarms do not dispatch this action type. Got ${JSON.stringify(arn)}`,
-        { context: { service: components.service, resource: components.resource } });
+        { context: { service: components.service, resource: components.resource, state } });
     }
     return arn;
   }
@@ -657,20 +645,20 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
     return tags && Object.entries(tags).map(([key, value]) => ({ key, value }));
   }
 
-  private renderScheduledQuery(config: LogAlarmScheduledQueryConfiguration): CfnLogAlarm.ScheduledQueryConfigurationProperty {
+  private renderScheduledQuery(props: LogAlarmProps, startTimeOffset: Duration): CfnLogAlarm.ScheduledQueryConfigurationProperty {
     return {
-      queryString: config.queryString,
-      aggregationExpression: config.aggregationExpression,
-      logGroupIdentifiers: this.renderLogGroupIdentifiers(config.logGroups),
+      queryString: props.queryString,
+      aggregationExpression: props.aggregationExpression,
+      logGroupIdentifiers: this.renderLogGroupIdentifiers(props.logGroups),
       scheduledQueryRoleArn: this.scheduledQueryRole.roleArn,
       scheduleConfiguration: {
-        scheduleExpression: this.renderRate(config.schedule.rate),
-        startTimeOffset: this.renderOffset('startTimeOffset', config.schedule.startTimeOffset),
-        endTimeOffset: config.schedule.endTimeOffset !== undefined
-          ? this.renderOffset('endTimeOffset', config.schedule.endTimeOffset)
+        scheduleExpression: this.renderRate(props.scheduleRate),
+        startTimeOffset: this.renderOffset('scheduleStartTimeOffset', startTimeOffset),
+        endTimeOffset: props.scheduleEndTimeOffset !== undefined
+          ? this.renderOffset('scheduleEndTimeOffset', props.scheduleEndTimeOffset)
           : undefined,
       },
-      tags: this.renderTags(config.tags),
+      tags: this.renderTags(props.scheduledQueryTags),
     };
   }
 
@@ -719,9 +707,8 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
    * caller. Passing an imported immutable role (`Role.fromRoleArn` with
    * `mutable: false`) turns these additions into no-ops.
    *
-   * `logs:StartQuery` and `logs:GetQueryResults` are scoped to the log groups, as the
-   * CloudWatch Log Alarms documentation prescribes, or to every log group in the account
-   * and region when the query selects its own log groups. `logs:DescribeLogGroups` is
+   * `logs:StartQuery` and `logs:GetQueryResults` are scoped to the log groups, or to
+   * every log group in the account and region when the query selects its own log groups. `logs:DescribeLogGroups` is
    * granted only in that case, on every resource, because the service enumerates the log
    * groups on the role's behalf and the action supports no resource types.
    *
@@ -806,11 +793,11 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
    */
   private renderRate(rate: Duration): string {
     if (rate.isUnresolved()) {
-      throw new ValidationError(lit`UnresolvedScheduleRate`, 'schedule rate must be known at synthesis time, got a token; set ScheduleExpression on the underlying CfnLogAlarm to use a rate that is only known at deploy time', this);
+      throw new ValidationError(lit`UnresolvedScheduleRate`, 'scheduleRate must be known at synthesis time, got a token; pass a literal rate and override ScheduleExpression on the underlying CfnLogAlarm to use a rate that is only known at deploy time', this);
     }
     const minutes = rate.toMinutes({ integral: false });
     if (!Number.isInteger(minutes) || minutes < 1) {
-      throw new ValidationError(lit`InvalidScheduleRate`, `schedule rate must be a whole number of minutes and at least 1 minute, got ${rate.toSeconds()} seconds`, this);
+      throw new ValidationError(lit`InvalidScheduleRate`, `scheduleRate must be a whole number of minutes and at least 1 minute, got ${rate.toSeconds()} seconds`, this);
     }
     if (minutes % 1440 === 0) {
       const days = minutes / 1440;

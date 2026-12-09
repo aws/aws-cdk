@@ -685,7 +685,7 @@ example `count(*)`) against a threshold using an M-out-of-N evaluation.
 The standard `Alarm` construct is built around a metric, a comparison operator,
 a threshold, and evaluation periods. Log alarms have a different model:
 
-- Instead of a metric, a log alarm runs a scheduled query (`scheduledQueryConfiguration`) against log groups.
+- Instead of a metric, a log alarm runs a scheduled query (`queryString`) against log groups.
 - Instead of `evaluationPeriods` and `datapointsToAlarm`, log alarms use `queryResultsToEvaluate` (N) and `queryResultsToAlarm` (M).
 - The alarm can optionally include matching log lines in its notifications via `actionLogLines`.
 
@@ -701,17 +701,14 @@ new cloudwatch.LogAlarm(this, 'ErrorRateAlarm', {
   comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
   queryResultsToEvaluate: 3,
   queryResultsToAlarm: 2,
-  scheduledQueryConfiguration: {
-    queryString: 'fields @message | filter @message like /ERROR/',
-    aggregationExpression: 'count(*)',
-    logGroups: [logGroup],
-    schedule: {
-      rate: Duration.minutes(5),
-      startTimeOffset: Duration.minutes(5),
-    },
-  },
+  queryString: 'fields @message | filter @message like /ERROR/',
+  aggregationExpression: 'count(*)',
+  logGroups: [logGroup],
+  scheduleRate: Duration.minutes(5),
 });
 ```
+
+Each run queries the window that ends at the run's scheduled time and starts `scheduleRate` before it, so consecutive runs cover adjacent windows. Set `scheduleStartTimeOffset` and `scheduleEndTimeOffset` to query a different window, for example to wait for late-arriving logs.
 
 The construct creates the scheduled query role and grants it query access to `logGroups`. Pass `scheduledQueryRole` to supply your own role instead. That role must trust `logs.amazonaws.com`.
 
@@ -725,14 +722,9 @@ new cloudwatch.LogAlarm(this, 'SourceQueryAlarm', {
   comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
   queryResultsToEvaluate: 3,
   queryResultsToAlarm: 2,
-  scheduledQueryConfiguration: {
-    queryString: "SOURCE logGroups(namePrefix: ['/aws/lambda/']) | fields @message | filter @message like /ERROR/",
-    aggregationExpression: 'count(*)',
-    schedule: {
-      rate: Duration.minutes(5),
-      startTimeOffset: Duration.minutes(5),
-    },
-  },
+  queryString: "SOURCE logGroups(namePrefix: ['/aws/lambda/']) | fields @message | filter @message like /ERROR/",
+  aggregationExpression: 'count(*)',
+  scheduleRate: Duration.minutes(5),
 });
 ```
 
@@ -778,15 +770,10 @@ new cloudwatch.LogAlarm(this, 'ErrorRateAlarm', {
   actionLogLines: {
     count: 10,
   },
-  scheduledQueryConfiguration: {
-    queryString: 'fields @message | filter @message like /ERROR/',
-    aggregationExpression: 'count(*)',
-    logGroups: [logGroup],
-    schedule: {
-      rate: Duration.minutes(5),
-      startTimeOffset: Duration.minutes(5),
-    },
-  },
+  queryString: 'fields @message | filter @message like /ERROR/',
+  aggregationExpression: 'count(*)',
+  logGroups: [logGroup],
+  scheduleRate: Duration.minutes(5),
 });
 ```
 
@@ -805,6 +792,8 @@ logAlarm.addAlarmAction(new cw_actions.SnsAction(topic));
 ```
 
 Log alarms dispatch a narrower set of action types than metric alarms.
+Each action list accepts at most 5 actions.
+See [PutLogAlarm](https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutLogAlarm.html) for the action types each alarm state supports.
 Adding an action of a type log alarms do not dispatch emits a synthesis-time warning.
 The type is only checked when the action ARN is known at synthesis time.
 

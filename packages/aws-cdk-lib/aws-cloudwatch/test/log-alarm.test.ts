@@ -5,7 +5,7 @@ import * as lambda from '../../aws-lambda';
 import { LogGroup } from '../../aws-logs';
 import { Duration, Fn, Stack, Token, Validations } from '../../core';
 import type { IAlarmAction } from '../lib';
-import { ComparisonOperator, LogAlarm, TreatMissingData } from '../lib';
+import { AlarmState, ComparisonOperator, LogAlarm, TreatMissingData } from '../lib';
 
 describe('LogAlarm', () => {
   let stack: Stack;
@@ -26,13 +26,11 @@ describe('LogAlarm', () => {
       comparisonOperator: ComparisonOperator.GREATER_THAN_THRESHOLD,
       queryResultsToEvaluate: 3,
       queryResultsToAlarm: 2,
-      scheduledQueryConfiguration: {
-        queryString: 'fields @message | filter @message like /ERROR/',
-        aggregationExpression: 'count(*)',
-        logGroups: [logGroup],
-        scheduledQueryRole: queryRole,
-        schedule: { rate: Duration.minutes(5), startTimeOffset: Duration.minutes(5) },
-      },
+      queryString: 'fields @message | filter @message like /ERROR/',
+      aggregationExpression: 'count(*)',
+      logGroups: [logGroup],
+      scheduledQueryRole: queryRole,
+      scheduleRate: Duration.minutes(5),
     };
   }
 
@@ -58,10 +56,7 @@ describe('LogAlarm', () => {
   test('singularises the schedule unit when rate is 1 minute', () => {
     new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      scheduledQueryConfiguration: {
-        ...baseProps().scheduledQueryConfiguration,
-        schedule: { rate: Duration.minutes(1), startTimeOffset: Duration.minutes(5) },
-      },
+      scheduleRate: Duration.minutes(1),
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
@@ -72,10 +67,7 @@ describe('LogAlarm', () => {
   test('renders whole-hour rates as hours', () => {
     new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      scheduledQueryConfiguration: {
-        ...baseProps().scheduledQueryConfiguration,
-        schedule: { rate: Duration.hours(1), startTimeOffset: Duration.minutes(5) },
-      },
+      scheduleRate: Duration.hours(1),
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
@@ -90,10 +82,7 @@ describe('LogAlarm', () => {
   ])('renders a rate of %s in the largest whole unit', (rate, expression) => {
     new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      scheduledQueryConfiguration: {
-        ...baseProps().scheduledQueryConfiguration,
-        schedule: { rate, startTimeOffset: Duration.minutes(5) },
-      },
+      scheduleRate: rate,
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
@@ -130,14 +119,8 @@ describe('LogAlarm', () => {
   test('renders the scheduled query role arn and offsets', () => {
     new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      scheduledQueryConfiguration: {
-        ...baseProps().scheduledQueryConfiguration,
-        schedule: {
-          rate: Duration.minutes(5),
-          startTimeOffset: Duration.minutes(5),
-          endTimeOffset: Duration.seconds(0),
-        },
-      },
+      scheduleStartTimeOffset: Duration.minutes(5),
+      scheduleEndTimeOffset: Duration.seconds(0),
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
@@ -146,6 +129,20 @@ describe('LogAlarm', () => {
           ScheduleExpression: 'rate(5 minutes)',
           StartTimeOffset: 300,
           EndTimeOffset: 0,
+        },
+      },
+    });
+  });
+
+  test('defaults scheduleStartTimeOffset to scheduleRate', () => {
+    new LogAlarm(stack, 'Alarm', { ...baseProps(), scheduleRate: Duration.hours(1) });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
+      ScheduledQueryConfiguration: {
+        ScheduleConfiguration: {
+          ScheduleExpression: 'rate(1 hour)',
+          StartTimeOffset: 3600,
+          EndTimeOffset: Match.absent(),
         },
       },
     });
@@ -235,10 +232,9 @@ describe('LogAlarm', () => {
   });
 
   test('warns that query permissions are unscoped when logGroups is not set', () => {
-    const props = baseProps();
-    const { logGroups, ...sqcWithout } = props.scheduledQueryConfiguration;
+    const { logGroups, ...props } = baseProps();
     void logGroups;
-    new LogAlarm(stack, 'Alarm', { ...props, scheduledQueryConfiguration: sqcWithout });
+    new LogAlarm(stack, 'Alarm', props);
 
     Annotations.fromStack(stack).hasWarning('/Default/Alarm',
       Match.stringLikeRegexp('logGroups is not set, so the scheduled query role is granted query permissions on every log group'));
@@ -251,10 +247,9 @@ describe('LogAlarm', () => {
   });
 
   test('warns that the log line role is unscoped when logGroups is not set', () => {
-    const props = baseProps();
-    const { logGroups, ...sqcWithout } = props.scheduledQueryConfiguration;
+    const { logGroups, ...props } = baseProps();
     void logGroups;
-    new LogAlarm(stack, 'Alarm', { ...props, scheduledQueryConfiguration: sqcWithout, actionLogLines: { count: 5 } });
+    new LogAlarm(stack, 'Alarm', { ...props, actionLogLines: { count: 5 } });
 
     Annotations.fromStack(stack).hasWarning('/Default/Alarm',
       Match.stringLikeRegexp('logGroups is not set, so the log line role is granted logs:GetQueryResults on every log group in the account and region'));
@@ -284,11 +279,27 @@ describe('LogAlarm', () => {
     annotations.hasWarning('/Default/Alarm', Match.stringLikeRegexp('automation-definition/my-runbook'));
   });
 
+  test('attaches the alarm state as warning context, so an acknowledgement suppresses only actions for that state', () => {
+    const alarm = new LogAlarm(stack, 'Alarm', baseProps());
+    alarm.addOkAction({ bind: () => ({ alarmActionArn: 'arn:aws:ssm:us-east-1:123456789012:opsitem:3' }) });
+    alarm.addInsufficientDataAction({ bind: () => ({ alarmActionArn: 'arn:aws:ssm:us-east-1:123456789012:opsitem:2' }) });
+
+    Validations.of(alarm).acknowledge({
+      id: 'aws-cdk-lib/aws-cloudwatch:logAlarmUnsupportedAction',
+      reason: 'the OK OpsItem action is attached intentionally',
+      where: { state: AlarmState.OK },
+    });
+
+    const annotations = Annotations.fromStack(stack);
+    annotations.hasNoWarning('/Default/Alarm', Match.stringLikeRegexp('opsitem:3'));
+    annotations.hasWarning('/Default/Alarm', Match.stringLikeRegexp('opsitem:2'));
+  });
+
   test('fails for an empty aggregationExpression', () => {
     const props = baseProps();
     expect(() => new LogAlarm(stack, 'Alarm', {
       ...props,
-      scheduledQueryConfiguration: { ...props.scheduledQueryConfiguration, aggregationExpression: '' },
+      aggregationExpression: '',
     })).toThrow(/aggregationExpression must be between 1 and 2048 characters, got 0/);
   });
 
@@ -374,7 +385,8 @@ describe('LogAlarm', () => {
     const alarm = new LogAlarm(stack, 'Alarm', baseProps());
 
     expect(() => alarm.addAlarmAction({ bind: () => ({ alarmActionArn: 'not-an-arn' }) })).not.toThrow();
-    Template.fromStack(stack).resourceCountIs('AWS::CloudWatch::LogAlarm', 1);
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', { AlarmActions: ['not-an-arn'] });
+    Annotations.fromStack(stack).hasNoWarning('/Default/Alarm', Match.stringLikeRegexp('do not dispatch'));
   });
 
   test.each([
@@ -391,11 +403,8 @@ describe('LogAlarm', () => {
     const props = baseProps();
     new LogAlarm(stack, 'Alarm', {
       ...props,
-      scheduledQueryConfiguration: {
-        ...props.scheduledQueryConfiguration,
-        logGroups: [LogGroup.fromLogGroupArn(stack, 'CrossAccount',
-          'arn:aws:logs:us-east-1:999999999999:log-group:/aws/lambda/other:*')],
-      },
+      logGroups: [LogGroup.fromLogGroupArn(stack, 'CrossAccount',
+        'arn:aws:logs:us-east-1:999999999999:log-group:/aws/lambda/other:*')],
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
@@ -409,10 +418,7 @@ describe('LogAlarm', () => {
     const props = baseProps();
     new LogAlarm(stack, 'Alarm', {
       ...props,
-      scheduledQueryConfiguration: {
-        ...props.scheduledQueryConfiguration,
-        logGroups: [LogGroup.fromLogGroupName(stack, 'ByName', '/aws/lambda/local')],
-      },
+      logGroups: [LogGroup.fromLogGroupName(stack, 'ByName', '/aws/lambda/local')],
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
@@ -435,10 +441,7 @@ describe('LogAlarm', () => {
     const props = baseProps();
     new LogAlarm(stack, 'Alarm', {
       ...props,
-      scheduledQueryConfiguration: {
-        ...props.scheduledQueryConfiguration,
-        logGroups: [LogGroup.fromLogGroupArn(stack, 'Imported', Fn.importValue('SharedLogGroupArn'))],
-      },
+      logGroups: [LogGroup.fromLogGroupArn(stack, 'Imported', Fn.importValue('SharedLogGroupArn'))],
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
@@ -453,12 +456,9 @@ describe('LogAlarm', () => {
   });
 
   test('omits logGroups when not provided (inline SOURCE query)', () => {
-    const { logGroups, ...sqcWithout } = baseProps().scheduledQueryConfiguration;
+    const { logGroups, ...props } = baseProps();
     void logGroups;
-    new LogAlarm(stack, 'Alarm', {
-      ...baseProps(),
-      scheduledQueryConfiguration: sqcWithout,
-    });
+    new LogAlarm(stack, 'Alarm', props);
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
       ScheduledQueryConfiguration: Match.objectLike({
@@ -486,10 +486,9 @@ describe('LogAlarm', () => {
   });
 
   test('grants logs:DescribeLogGroups on * when the query selects its own log groups', () => {
-    const props = baseProps();
-    const { logGroups, ...sqcWithout } = props.scheduledQueryConfiguration;
+    const { logGroups, ...props } = baseProps();
     void logGroups;
-    new LogAlarm(stack, 'Alarm', { ...props, scheduledQueryConfiguration: sqcWithout });
+    new LogAlarm(stack, 'Alarm', props);
 
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
       PolicyDocument: Match.objectLike({
@@ -509,10 +508,9 @@ describe('LogAlarm', () => {
   });
 
   test('falls back to a region-wide log group scope when no log groups are given', () => {
-    const props = baseProps();
-    const { logGroups, ...sqcWithout } = props.scheduledQueryConfiguration;
+    const { logGroups, ...props } = baseProps();
     void logGroups;
-    new LogAlarm(stack, 'Alarm', { ...props, scheduledQueryConfiguration: sqcWithout });
+    new LogAlarm(stack, 'Alarm', props);
 
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
       PolicyDocument: Match.objectLike({
@@ -531,10 +529,7 @@ describe('LogAlarm', () => {
     new LogAlarm(stack, 'Alarm', {
       ...props,
       tags: { owner: 'team-a' },
-      scheduledQueryConfiguration: {
-        ...props.scheduledQueryConfiguration,
-        tags: { costCenter: '1234' },
-      },
+      scheduledQueryTags: { costCenter: '1234' },
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
@@ -555,14 +550,11 @@ describe('LogAlarm', () => {
 
   test.each([
     ['tags', 51],
-    ['scheduledQueryConfiguration.tags', 51],
+    ['scheduledQueryTags', 51],
   ])('fails when %s exceeds 50 entries', (propName, count) => {
     const tooMany = Object.fromEntries(Array.from({ length: count }, (_, i) => [`k${i}`, 'v']));
-    const props = baseProps();
-    expect(() => new LogAlarm(stack, 'Alarm', propName === 'tags'
-      ? { ...props, tags: tooMany }
-      : { ...props, scheduledQueryConfiguration: { ...props.scheduledQueryConfiguration, tags: tooMany } },
-    )).toThrow(new RegExp(`${propName.replace('.', '\\.')} can contain at most 50 tags`));
+    expect(() => new LogAlarm(stack, 'Alarm', { ...baseProps(), [propName]: tooMany }))
+      .toThrow(new RegExp(`${propName} can contain at most 50 tags`));
   });
 
   test.each([0, 256])('fails for an alarmName of invalid length %d', (length) => {
@@ -580,12 +572,11 @@ describe('LogAlarm', () => {
     });
   });
 
-  test('fails for an empty logGroups array', () => {
-    const props = baseProps();
+  test.each([0, 51])('fails for a logGroups array of %d entries', (count) => {
     expect(() => new LogAlarm(stack, 'Alarm', {
-      ...props,
-      scheduledQueryConfiguration: { ...props.scheduledQueryConfiguration, logGroups: [] },
-    })).toThrow(/logGroups must contain between 1 and 50 entries, got 0/);
+      ...baseProps(),
+      logGroups: Array.from({ length: count }, () => logGroup),
+    })).toThrow(new RegExp(`logGroups must contain between 1 and 50 entries, got ${count}`));
   });
 
   test.each([
@@ -593,14 +584,11 @@ describe('LogAlarm', () => {
     ['hours', Duration.hours(Token.asNumber({ Ref: 'RateParam' }))],
     ['seconds', Duration.seconds(Token.asNumber({ Ref: 'RateParam' }))],
   ])('fails for a tokenized rate given in %s', (_name, rate) => {
-    const props = baseProps();
     expect(() => new LogAlarm(stack, 'Alarm', {
-      ...props,
-      scheduledQueryConfiguration: {
-        ...props.scheduledQueryConfiguration,
-        schedule: { rate, startTimeOffset: Duration.minutes(5) },
-      },
-    })).toThrow(/schedule rate must be known at synthesis time, got a token/);
+      ...baseProps(),
+      scheduleRate: rate,
+      scheduleStartTimeOffset: Duration.minutes(5),
+    })).toThrow(/scheduleRate must be known at synthesis time, got a token/);
   });
 
   test.each([
@@ -625,28 +613,43 @@ describe('LogAlarm', () => {
   });
 
   test.each([
-    ['equal to startTimeOffset', Duration.minutes(5)],
-    ['greater than startTimeOffset', Duration.minutes(10)],
-  ])('fails when endTimeOffset is %s', (_name, endTimeOffset) => {
-    const props = baseProps();
+    ['equal to scheduleStartTimeOffset', Duration.minutes(5)],
+    ['greater than scheduleStartTimeOffset', Duration.minutes(10)],
+  ])('fails when scheduleEndTimeOffset is %s', (_name, scheduleEndTimeOffset) => {
     expect(() => new LogAlarm(stack, 'Alarm', {
-      ...props,
-      scheduledQueryConfiguration: {
-        ...props.scheduledQueryConfiguration,
-        schedule: { rate: Duration.minutes(5), startTimeOffset: Duration.minutes(5), endTimeOffset },
-      },
-    })).toThrow(/startTimeOffset must be greater than endTimeOffset/);
+      ...baseProps(),
+      scheduleStartTimeOffset: Duration.minutes(5),
+      scheduleEndTimeOffset,
+    })).toThrow(/scheduleStartTimeOffset must be greater than scheduleEndTimeOffset/);
+  });
+
+  test('fails when scheduleEndTimeOffset is not less than the scheduleRate it defaults the start offset to', () => {
+    expect(() => new LogAlarm(stack, 'Alarm', {
+      ...baseProps(),
+      scheduleEndTimeOffset: Duration.minutes(5),
+    })).toThrow(/scheduleStartTimeOffset, which defaults to scheduleRate, must be greater than scheduleEndTimeOffset, got 300 and 300 seconds/);
   });
 
   test('scopes the region-wide fallback to the current account', () => {
-    const props = baseProps();
-    const { logGroups, ...sqcWithout } = props.scheduledQueryConfiguration;
+    const { logGroups, ...props } = baseProps();
     void logGroups;
-    new LogAlarm(stack, 'Alarm', { ...props, scheduledQueryConfiguration: sqcWithout });
+    new LogAlarm(stack, 'Alarm', props);
 
-    const policy = Template.fromStack(stack).findResources('AWS::IAM::Policy');
-    const rendered = JSON.stringify(Object.values(policy));
-    expect(rendered).not.toContain(':*:log-group');
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: Match.objectLike({
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: ['logs:StartQuery', 'logs:GetQueryResults'],
+            Resource: {
+              'Fn::Join': ['', [
+                'arn:', { Ref: 'AWS::Partition' }, ':logs:', { Ref: 'AWS::Region' }, ':',
+                { Ref: 'AWS::AccountId' }, ':log-group:*',
+              ]],
+            },
+          }),
+        ]),
+      }),
+    });
   });
 
   test('fails when queryResultsToAlarm exceeds queryResultsToEvaluate', () => {
@@ -657,53 +660,69 @@ describe('LogAlarm', () => {
     })).toThrow(/queryResultsToAlarm must not exceed queryResultsToEvaluate/);
   });
 
-  test('fails when queryResultsToEvaluate exceeds 100', () => {
+  test.each([0, 1.5, 101])('fails for a queryResultsToEvaluate of %s', (queryResultsToEvaluate) => {
     expect(() => new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      queryResultsToEvaluate: 101,
+      queryResultsToEvaluate,
       queryResultsToAlarm: 1,
     })).toThrow(/queryResultsToEvaluate must be an integer between 1 and 100/);
   });
 
-  test('fails when queryString exceeds 10000 characters', () => {
-    const props = baseProps();
+  test.each([0, 10001])('fails for a queryString of %d characters', (length) => {
     expect(() => new LogAlarm(stack, 'Alarm', {
-      ...props,
-      scheduledQueryConfiguration: {
-        ...props.scheduledQueryConfiguration,
-        queryString: 'a'.repeat(10001),
-      },
-    })).toThrow(/queryString must be between 1 and 10000 characters/);
+      ...baseProps(),
+      queryString: 'a'.repeat(length),
+    })).toThrow(new RegExp(`queryString must be between 1 and 10000 characters, got ${length}`));
+  });
+
+  test('renders tokens for numeric and string properties unchanged', () => {
+    new LogAlarm(stack, 'Alarm', {
+      ...baseProps(),
+      queryResultsToEvaluate: Token.asNumber({ Ref: 'EvaluateParam' }),
+      queryResultsToAlarm: Token.asNumber({ Ref: 'AlarmParam' }),
+      actionLogLines: { count: Token.asNumber({ Ref: 'LogLineCountParam' }) },
+      alarmName: Token.asString({ Ref: 'AlarmNameParam' }),
+      queryString: Token.asString({ Ref: 'QueryParam' }),
+      aggregationExpression: Token.asString({ Ref: 'AggregationParam' }),
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
+      QueryResultsToEvaluate: { Ref: 'EvaluateParam' },
+      QueryResultsToAlarm: { Ref: 'AlarmParam' },
+      ActionLogLineCount: { Ref: 'LogLineCountParam' },
+      AlarmName: { Ref: 'AlarmNameParam' },
+      ScheduledQueryConfiguration: Match.objectLike({
+        QueryString: { Ref: 'QueryParam' },
+        AggregationExpression: { Ref: 'AggregationParam' },
+      }),
+    });
   });
 
   test('accepts token-based schedule offsets without validating', () => {
-    const props = baseProps();
     new LogAlarm(stack, 'Alarm', {
-      ...props,
-      scheduledQueryConfiguration: {
-        ...props.scheduledQueryConfiguration,
-        schedule: {
-          ...props.scheduledQueryConfiguration.schedule,
-          startTimeOffset: Duration.seconds(Token.asNumber({ Ref: 'StartOffsetParam' })),
-          endTimeOffset: Duration.seconds(Token.asNumber({ Ref: 'EndOffsetParam' })),
-        },
-      },
+      ...baseProps(),
+      scheduleStartTimeOffset: Duration.seconds(Token.asNumber({ Ref: 'StartOffsetParam' })),
+      scheduleEndTimeOffset: Duration.seconds(Token.asNumber({ Ref: 'EndOffsetParam' })),
     });
 
-    Template.fromStack(stack).resourceCountIs('AWS::CloudWatch::LogAlarm', 1);
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
+      ScheduledQueryConfiguration: Match.objectLike({
+        ScheduleConfiguration: {
+          ScheduleExpression: 'rate(5 minutes)',
+          StartTimeOffset: { Ref: 'StartOffsetParam' },
+          EndTimeOffset: { Ref: 'EndOffsetParam' },
+        },
+      }),
+    });
   });
 
   test.each([
-    ['startTimeOffset', { startTimeOffset: Duration.minutes(Token.asNumber({ Ref: 'StartOffsetParam' })) }],
-    ['endTimeOffset', { startTimeOffset: Duration.minutes(5), endTimeOffset: Duration.minutes(Token.asNumber({ Ref: 'EndOffsetParam' })) }],
+    ['scheduleStartTimeOffset', { scheduleStartTimeOffset: Duration.minutes(Token.asNumber({ Ref: 'StartOffsetParam' })) }],
+    ['scheduleEndTimeOffset', { scheduleEndTimeOffset: Duration.minutes(Token.asNumber({ Ref: 'EndOffsetParam' })) }],
   ])('fails for a tokenized %s not given in seconds', (name, offsets) => {
-    const props = baseProps();
     expect(() => new LogAlarm(stack, 'Alarm', {
-      ...props,
-      scheduledQueryConfiguration: {
-        ...props.scheduledQueryConfiguration,
-        schedule: { rate: Duration.minutes(5), ...offsets },
-      },
+      ...baseProps(),
+      ...offsets,
     })).toThrow(new RegExp(`${name} must be given as Duration.seconds\\(\\) when its amount comes from a token`));
   });
 
@@ -774,6 +793,33 @@ describe('LogAlarm', () => {
     });
   });
 
+  test('matches wildcard characters in a literal alarmName exactly in the log line role trust policy', () => {
+    new LogAlarm(stack, 'Alarm', {
+      ...baseProps(),
+      alarmName: 'prod-*',
+      actionLogLines: { count: 10 },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
+      AssumeRolePolicyDocument: {
+        Statement: [Match.objectLike({
+          Principal: { Service: 'cloudwatch.amazonaws.com' },
+          Condition: {
+            StringEquals: {
+              'aws:SourceAccount': { Ref: 'AWS::AccountId' },
+              'aws:SourceArn': {
+                'Fn::Join': ['', [
+                  'arn:', { Ref: 'AWS::Partition' }, ':cloudwatch:', { Ref: 'AWS::Region' }, ':',
+                  { Ref: 'AWS::AccountId' }, ':alarm:prod-*',
+                ]],
+              },
+            },
+          },
+        })],
+      },
+    });
+  });
+
   test('creates the alarm after the policies of both roles', () => {
     new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
@@ -830,14 +876,9 @@ describe('LogAlarm', () => {
   });
 
   test('grants the log line role logs:GetQueryResults on every log group in the region when the query selects its own log groups', () => {
-    const props = baseProps();
-    const { logGroups, ...sqcWithout } = props.scheduledQueryConfiguration;
+    const { logGroups, ...props } = baseProps();
     void logGroups;
-    new LogAlarm(stack, 'Alarm', {
-      ...props,
-      scheduledQueryConfiguration: sqcWithout,
-      actionLogLines: { count: 10 },
-    });
+    new LogAlarm(stack, 'Alarm', { ...props, actionLogLines: { count: 10 } });
 
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
       PolicyDocument: Match.objectLike({
@@ -916,12 +957,9 @@ describe('LogAlarm', () => {
   });
 
   test('auto-creates a scheduled query role when none is provided', () => {
-    const { scheduledQueryRole, ...sqcWithoutRole } = baseProps().scheduledQueryConfiguration;
+    const { scheduledQueryRole, ...props } = baseProps();
     void scheduledQueryRole;
-    new LogAlarm(stack, 'Alarm', {
-      ...baseProps(),
-      scheduledQueryConfiguration: sqcWithoutRole,
-    });
+    new LogAlarm(stack, 'Alarm', props);
 
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
       AssumeRolePolicyDocument: {
@@ -970,61 +1008,42 @@ describe('LogAlarm', () => {
     expect(() => alarm.addAlarmAction(action(5))).toThrow(/alarmActions can contain at most 5 actions, got 6/);
   });
 
-  test('fails when startTimeOffset exceeds 30 days', () => {
+  test.each([
+    [Duration.seconds(0), 0],
+    [Duration.days(31), 2678400],
+    [Duration.millis(1500), 1.5],
+  ])('fails for a scheduleStartTimeOffset of %s', (scheduleStartTimeOffset, seconds) => {
     expect(() => new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      scheduledQueryConfiguration: {
-        ...baseProps().scheduledQueryConfiguration,
-        schedule: { rate: Duration.minutes(5), startTimeOffset: Duration.days(31) },
-      },
-    })).toThrow(/startTimeOffset must be a whole number of seconds between 1 and 2592000/);
+      scheduleStartTimeOffset,
+    })).toThrow(new RegExp(`scheduleStartTimeOffset must be a whole number of seconds between 1 and 2592000 \\(30 days\\), got ${seconds} seconds`));
   });
 
-  test('fails when startTimeOffset is not a whole number of seconds', () => {
+  test('fails when the scheduleRate that scheduleStartTimeOffset defaults to exceeds 30 days', () => {
     expect(() => new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      scheduledQueryConfiguration: {
-        ...baseProps().scheduledQueryConfiguration,
-        schedule: { rate: Duration.minutes(5), startTimeOffset: Duration.millis(1500) },
-      },
-    })).toThrow(/startTimeOffset must be a whole number of seconds between 1 and 2592000 \(30 days\), got 1.5 seconds/);
+      scheduleRate: Duration.days(31),
+    })).toThrow(/scheduleStartTimeOffset, which defaults to scheduleRate, must be a whole number of seconds between 1 and 2592000/);
   });
 
-  test('fails when endTimeOffset is not a whole number of seconds', () => {
+  test('fails when scheduleEndTimeOffset is not a whole number of seconds', () => {
     expect(() => new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      scheduledQueryConfiguration: {
-        ...baseProps().scheduledQueryConfiguration,
-        schedule: {
-          rate: Duration.minutes(5),
-          startTimeOffset: Duration.minutes(5),
-          endTimeOffset: Duration.millis(500),
-        },
-      },
-    })).toThrow(/endTimeOffset must be a whole number of seconds between 0 and 2592000 \(30 days\), got 0.5 seconds/);
+      scheduleEndTimeOffset: Duration.millis(500),
+    })).toThrow(/scheduleEndTimeOffset must be a whole number of seconds between 0 and 2592000 \(30 days\), got 0.5 seconds/);
   });
 
-  test('fails when endTimeOffset exceeds 30 days', () => {
+  test('fails when scheduleEndTimeOffset exceeds 30 days', () => {
     expect(() => new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      scheduledQueryConfiguration: {
-        ...baseProps().scheduledQueryConfiguration,
-        schedule: {
-          rate: Duration.minutes(5),
-          startTimeOffset: Duration.minutes(5),
-          endTimeOffset: Duration.days(31),
-        },
-      },
-    })).toThrow(/endTimeOffset must be a whole number of seconds between 0 and 2592000/);
+      scheduleEndTimeOffset: Duration.days(31),
+    })).toThrow(/scheduleEndTimeOffset must be a whole number of seconds between 0 and 2592000/);
   });
 
   test('fails when aggregationExpression exceeds 2048 characters', () => {
     expect(() => new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      scheduledQueryConfiguration: {
-        ...baseProps().scheduledQueryConfiguration,
-        aggregationExpression: 'x'.repeat(2049),
-      },
+      aggregationExpression: 'x'.repeat(2049),
     })).toThrow(/aggregationExpression must be between 1 and 2048 characters/);
   });
 
@@ -1038,20 +1057,14 @@ describe('LogAlarm', () => {
   test('fails for a sub-minute schedule rate', () => {
     expect(() => new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      scheduledQueryConfiguration: {
-        ...baseProps().scheduledQueryConfiguration,
-        schedule: { rate: Duration.seconds(30), startTimeOffset: Duration.minutes(5) },
-      },
-    })).toThrow(/schedule rate must be a whole number of minutes/);
+      scheduleRate: Duration.seconds(30),
+    })).toThrow(/scheduleRate must be a whole number of minutes/);
   });
 
   test('fails for a non-whole-minute schedule rate', () => {
     expect(() => new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      scheduledQueryConfiguration: {
-        ...baseProps().scheduledQueryConfiguration,
-        schedule: { rate: Duration.seconds(90), startTimeOffset: Duration.minutes(5) },
-      },
-    })).toThrow(/schedule rate must be a whole number of minutes/);
+      scheduleRate: Duration.seconds(90),
+    })).toThrow(/scheduleRate must be a whole number of minutes/);
   });
 });
