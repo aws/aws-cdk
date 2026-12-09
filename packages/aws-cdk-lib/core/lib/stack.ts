@@ -1661,10 +1661,10 @@ export class Stack extends Construct implements ITaggable {
       // Also it nicely prevents likely construct name clashes
       exportsScope = getCreateExportsScope(this);
       exportName = generateExportName(exportsScope, id);
-    }
 
-    if (Token.isUnresolved(exportName)) {
-      throw new ValidationError(lit`UnresolvedTokenInExportName`, `unresolved token in generated export name: ${JSON.stringify(this.resolve(exportName))}`, this);
+      if (Token.isUnresolved(exportName)) {
+        throw new ValidationError(lit`UnresolvedTokenInExportName`, `unresolved token in generated export name: ${JSON.stringify(this.resolve(exportName))}`, this);
+      }
     }
 
     return { exportsScope, id, exportName };
