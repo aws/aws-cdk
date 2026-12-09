@@ -156,6 +156,8 @@ export class KubectlProvider extends NestedStack implements IKubectlProvider {
         // required and recommended for boto3
         AWS_STS_REGIONAL_ENDPOINTS: 'regional',
         ...cluster.kubectlEnvironment,
+        // the helm handler logs in only to ECR registries under this suffix
+        AWS_URL_SUFFIX: Aws.URL_SUFFIX,
       },
       role: cluster.kubectlLambdaRole ? cluster.kubectlLambdaRole : undefined,
 

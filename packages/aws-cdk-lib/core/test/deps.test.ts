@@ -2,7 +2,7 @@ import { CloudFormationStackArtifact } from '@aws-cdk/cloud-assembly-api';
 import { Construct } from 'constructs';
 import * as core from '../lib';
 import { Names } from '../lib';
-import { stackOf } from '../lib/private/core-construct-finders';
+import { templateStackOf } from '../lib/private/core-construct-finders';
 import { dispatchDependencyOperation } from '../lib/private/deps';
 
 let app: core.App;
@@ -273,7 +273,7 @@ function stackDependencies(stack: core.Stack) {
 }
 
 function resourceSection(resource: core.CfnResource) {
-  const stack = stackOf(resource);
+  const stack = templateStackOf(resource);
   const asm = app.synth();
   const logicalId = stack.resolve(resource.logicalId);
 

@@ -11,7 +11,7 @@ import { Box } from './helpers-internal';
 import { memoizedGetter } from './helpers-internal/memoize';
 import type { IStringProducer } from './lazy';
 import { Lazy } from './lazy';
-import { stackOf } from './private/core-construct-finders';
+import { templateStackOf } from './private/core-construct-finders';
 import { generatePhysicalName, isGeneratedWhenNeededMarker } from './private/physical-name-generator';
 import { Reference } from './reference';
 import type { RemovalPolicy } from './removal-policy';
@@ -163,7 +163,7 @@ export abstract class Resource extends Construct implements IResource {
 
   @memoizedGetter
   public get stack(): Stack {
-    return stackOf(this);
+    return templateStackOf(this);
   }
 
   @memoizedGetter
@@ -278,7 +278,7 @@ export abstract class Resource extends Construct implements IResource {
   protected getResourceNameAttribute(nameAttr: string) {
     return mimicReference(nameAttr, {
       produce: (context: IResolveContext) => {
-        const consumingStack = stackOf(context.scope);
+        const consumingStack = templateStackOf(context.scope);
 
         if (this.stack.account !== consumingStack.account ||
           (this.stack.region !== consumingStack.region &&
@@ -312,7 +312,7 @@ export abstract class Resource extends Construct implements IResource {
   protected getResourceArnAttribute(arnAttr: string, arnComponents: ArnComponents) {
     return mimicReference(arnAttr, {
       produce: (context: IResolveContext) => {
-        const consumingStack = stackOf(context.scope);
+        const consumingStack = templateStackOf(context.scope);
         if (this.stack.account !== consumingStack.account ||
           (this.stack.region !== consumingStack.region &&
             !consumingStack._crossRegionReferences)) {
