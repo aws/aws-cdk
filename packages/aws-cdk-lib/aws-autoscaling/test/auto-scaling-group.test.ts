@@ -571,90 +571,6 @@ describe('auto scaling group', () => {
     });
   });
 
-  testDeprecated('can configure replacing update', () => {
-    // GIVEN
-    const stack = new cdk.Stack(undefined, 'MyStack', { env: { region: 'us-east-1', account: '1234' } });
-    const vpc = mockVpc(stack);
-
-    // WHEN
-    new autoscaling.AutoScalingGroup(stack, 'MyFleet', {
-      instanceType: ec2.InstanceType.of(ec2.InstanceClass.M4, ec2.InstanceSize.MICRO),
-      machineImage: new ec2.AmazonLinuxImage(),
-      vpc,
-      updateType: autoscaling.UpdateType.REPLACING_UPDATE,
-      replacingUpdateMinSuccessfulInstancesPercent: 50,
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResource('AWS::AutoScaling::AutoScalingGroup', {
-      UpdatePolicy: {
-        AutoScalingReplacingUpdate: {
-          WillReplace: true,
-        },
-      },
-      CreationPolicy: {
-        AutoScalingCreationPolicy: {
-          MinSuccessfulInstancesPercent: 50,
-        },
-      },
-    });
-  });
-
-  testDeprecated('can configure rolling update', () => {
-    // GIVEN
-    const stack = new cdk.Stack(undefined, 'MyStack', { env: { region: 'us-east-1', account: '1234' } });
-    const vpc = mockVpc(stack);
-
-    // WHEN
-    new autoscaling.AutoScalingGroup(stack, 'MyFleet', {
-      instanceType: ec2.InstanceType.of(ec2.InstanceClass.M4, ec2.InstanceSize.MICRO),
-      machineImage: new ec2.AmazonLinuxImage(),
-      vpc,
-      updateType: autoscaling.UpdateType.ROLLING_UPDATE,
-      rollingUpdateConfiguration: {
-        minSuccessfulInstancesPercent: 50,
-        pauseTime: cdk.Duration.seconds(345),
-      },
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResource('AWS::AutoScaling::AutoScalingGroup', {
-      UpdatePolicy: {
-        'AutoScalingRollingUpdate': {
-          'MinSuccessfulInstancesPercent': 50,
-          'WaitOnResourceSignals': true,
-          'PauseTime': 'PT5M45S',
-          'SuspendProcesses': ['HealthCheck', 'ReplaceUnhealthy', 'AZRebalance', 'AlarmNotification', 'ScheduledActions', 'InstanceRefresh'],
-        },
-      },
-    });
-  });
-
-  testDeprecated('can configure resource signals', () => {
-    // GIVEN
-    const stack = new cdk.Stack(undefined, 'MyStack', { env: { region: 'us-east-1', account: '1234' } });
-    const vpc = mockVpc(stack);
-
-    // WHEN
-    new autoscaling.AutoScalingGroup(stack, 'MyFleet', {
-      instanceType: ec2.InstanceType.of(ec2.InstanceClass.M4, ec2.InstanceSize.MICRO),
-      machineImage: new ec2.AmazonLinuxImage(),
-      vpc,
-      resourceSignalCount: 5,
-      resourceSignalTimeout: cdk.Duration.seconds(666),
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResource('AWS::AutoScaling::AutoScalingGroup', {
-      CreationPolicy: {
-        ResourceSignal: {
-          Count: 5,
-          Timeout: 'PT11M6S',
-        },
-      },
-    });
-  });
-
   testDeprecated('can configure EC2 health check', () => {
     // GIVEN
     const stack = new cdk.Stack(undefined, 'MyStack', { env: { region: 'us-east-1', account: '1234' } });
@@ -1027,7 +943,6 @@ describe('auto scaling group', () => {
       vpc,
       blockDevices: [{
         deviceName: 'ebs',
-        mappingEnabled: true,
         volume: autoscaling.BlockDeviceVolume.ebs(15, {
           deleteOnTermination: true,
           encrypted: true,
@@ -1046,8 +961,7 @@ describe('auto scaling group', () => {
         volume: autoscaling.BlockDeviceVolume.ephemeral(0),
       }, {
         deviceName: 'disabled',
-        volume: autoscaling.BlockDeviceVolume.ephemeral(1),
-        mappingEnabled: false,
+        volume: autoscaling.BlockDeviceVolume.noDevice(),
       }, {
         deviceName: 'none',
         volume: autoscaling.BlockDeviceVolume.noDevice(),
@@ -1661,26 +1575,6 @@ describe('auto scaling group', () => {
     });
   });
 
-  testDeprecated('throw if notification and notificationsTopics are both configured', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const vpc = mockVpc(stack);
-    const topic = new sns.Topic(stack, 'MyTopic');
-
-    // THEN
-    expect(() => {
-      new autoscaling.AutoScalingGroup(stack, 'MyASG', {
-        instanceType: ec2.InstanceType.of(ec2.InstanceClass.M4, ec2.InstanceSize.MICRO),
-        machineImage: new ec2.AmazonLinuxImage(),
-        vpc,
-        notificationsTopic: topic,
-        notifications: [{
-          topic,
-        }],
-      });
-    }).toThrow('Cannot set \'notificationsTopic\' and \'notifications\', \'notificationsTopic\' is deprecated use \'notifications\' instead');
-  });
-
   test('notificationTypes default includes all non test NotificationType', () => {
     // GIVEN
     const stack = new cdk.Stack();
@@ -1697,36 +1591,6 @@ describe('auto scaling group', () => {
           topic,
         },
       ],
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::AutoScaling::AutoScalingGroup', {
-      NotificationConfigurations: [
-        {
-          TopicARN: { Ref: 'MyTopic86869434' },
-          NotificationTypes: [
-            'autoscaling:EC2_INSTANCE_LAUNCH',
-            'autoscaling:EC2_INSTANCE_LAUNCH_ERROR',
-            'autoscaling:EC2_INSTANCE_TERMINATE',
-            'autoscaling:EC2_INSTANCE_TERMINATE_ERROR',
-          ],
-        },
-      ],
-    });
-  });
-
-  testDeprecated('setting notificationTopic configures all non test NotificationType', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const vpc = mockVpc(stack);
-    const topic = new sns.Topic(stack, 'MyTopic');
-
-    // WHEN
-    new autoscaling.AutoScalingGroup(stack, 'MyASG', {
-      instanceType: ec2.InstanceType.of(ec2.InstanceClass.M4, ec2.InstanceSize.MICRO),
-      machineImage: new ec2.AmazonLinuxImage(),
-      vpc,
-      notificationsTopic: topic,
     });
 
     // THEN

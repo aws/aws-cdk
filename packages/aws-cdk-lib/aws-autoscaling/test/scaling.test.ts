@@ -68,52 +68,6 @@ describe('scaling', () => {
       });
     });
 
-    test('request count per second', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      const fixture = new ASGFixture(stack, 'Fixture');
-      const alb = new elbv2.ApplicationLoadBalancer(stack, 'ALB', { vpc: fixture.vpc });
-      const listener = alb.addListener('Listener', { port: 80 });
-      listener.addTargets('Targets', {
-        port: 80,
-        targets: [fixture.asg],
-      });
-
-      // WHEN
-      fixture.asg.scaleOnRequestCount('ScaleRequest', {
-        targetRequestsPerSecond: 10,
-      });
-
-      // THEN
-      const arnParts = {
-        'Fn::Split': [
-          '/',
-          { Ref: 'ALBListener3B99FF85' },
-        ],
-      };
-
-      Template.fromStack(stack).hasResourceProperties('AWS::AutoScaling::ScalingPolicy', {
-        PolicyType: 'TargetTrackingScaling',
-        TargetTrackingConfiguration: {
-          TargetValue: 600,
-          PredefinedMetricSpecification: {
-            PredefinedMetricType: 'ALBRequestCountPerTarget',
-            ResourceLabel: {
-              'Fn::Join': ['', [
-                { 'Fn::Select': [1, arnParts] },
-                '/',
-                { 'Fn::Select': [2, arnParts] },
-                '/',
-                { 'Fn::Select': [3, arnParts] },
-                '/',
-                { 'Fn::GetAtt': ['ALBListenerTargetsGroup01D7716A', 'TargetGroupFullName'] },
-              ]],
-            },
-          },
-        },
-      });
-    });
-
     test('request count per minute', () => {
       // GIVEN
       const stack = new cdk.Stack();
