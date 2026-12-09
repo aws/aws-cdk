@@ -603,3 +603,101 @@ class ProductWithAnAsset extends servicecatalog.ProductStack {
     });
   }
 }
+
+describe('undesirable but backwards compatible ProductStack behavior', () => {
+  // These test describe behavior that we don't want, but that ProductStack historically adheres to
+  let app: cdk.App;
+  let parentStack: cdk.Stack;
+  let productStack: servicecatalog.ProductStack;
+
+  beforeEach(() => {
+    app = new cdk.App();
+    parentStack = new cdk.Stack(app, 'ParentStack');
+    productStack = new servicecatalog.ProductStack(parentStack, 'ProductStack');
+  });
+
+  test('a ProductStack resource can reference a value in its parent stack', () => {
+    // GIVEN
+    const parentTopic = new sns.Topic(parentStack, 'ParentTopic');
+
+    // WHEN
+    new cdk.CfnResource(productStack, 'Consumer', {
+      type: 'Test::Consumer',
+      properties: { TopicArn: parentTopic.topicArn },
+    });
+
+    // THEN
+    Template.fromStack(parentStack).hasOutput('*', {
+      Export: { Name: Match.stringLikeRegexp('ParentStack') },
+    });
+    Template.fromJSON(JSON.parse(productStackTemplate(productStack))).hasResourceProperties('Test::Consumer', {
+      TopicArn: { 'Fn::ImportValue': Match.stringLikeRegexp('ParentStack') },
+    });
+  });
+
+  test('a ProductStack reference to another top-level stack does not add a dependency to the parent stack', () => {
+    // GIVEN
+    const otherStack = new cdk.Stack(app, 'OtherStack');
+    const otherTopic = new sns.Topic(otherStack, 'OtherTopic');
+
+    // WHEN
+    new cdk.CfnResource(productStack, 'Consumer', {
+      type: 'Test::Consumer',
+      properties: { TopicArn: otherTopic.topicArn },
+    });
+    app.synth();
+
+    // THEN
+    expect(parentStack.dependencies.map((s) => s.node.path)).toEqual([]);
+  });
+
+  test('a ProductStack reference to another top-level stack does not create a dependency cycle', () => {
+    // GIVEN
+    const otherStack = new cdk.Stack(app, 'OtherStack');
+    const otherTopic = new sns.Topic(otherStack, 'OtherTopic');
+    otherStack.addStackDependency(parentStack);
+
+    // WHEN
+    new cdk.CfnResource(productStack, 'Consumer', {
+      type: 'Test::Consumer',
+      properties: { TopicArn: otherTopic.topicArn },
+    });
+
+    // THEN
+    expect(() => app.synth()).not.toThrow();
+  });
+
+  test('productStack.node.addDependency on a sibling construct in the parent stack', () => {
+    // GIVEN
+    const sibling = new sns.Topic(parentStack, 'Sibling');
+
+    // WHEN
+    productStack.node.addDependency(sibling);
+
+    // THEN
+    expect(() => app.synth()).not.toThrow();
+  });
+
+  test('fails with a user error, not an AssumptionError, when a sibling construct in the parent stack depends on productStack', () => {
+    // GIVEN
+    const sibling = new sns.Topic(parentStack, 'Sibling');
+
+    // WHEN
+    sibling.node.addDependency(productStack);
+
+    // THEN
+    let error: unknown;
+    try {
+      app.synth();
+    } catch (e) {
+      error = e;
+    }
+    expect(error).toBeDefined();
+    expect(cdk.Errors.isAssumptionError(error)).toBe(false);
+  });
+});
+
+function productStackTemplate(productStack: servicecatalog.ProductStack): string {
+  const assembly = cdk.App.of(productStack)!.synth();
+  return fs.readFileSync(path.join(assembly.directory, productStack.templateFile), 'utf-8');
+}

@@ -1,19 +1,17 @@
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
-import type { Construct, IConstruct } from 'constructs';
+import type { Construct } from 'constructs';
 import * as cxapi from '../../cx-api';
 import { ProductStackSynthesizer } from './private/product-stack-synthesizer';
 import type { ProductStackHistory } from './product-stack-history';
 import type { IBucket } from '../../aws-s3';
 import type { ServerSideEncryption } from '../../aws-s3-deployment';
 import * as cdk from '../../core';
-import { UnscopedValidationError, ValidationError } from '../../core';
+import { ValidationError } from '../../core';
 import type { IBox } from '../../core/lib/helpers-internal';
 import { Box } from '../../core/lib/helpers-internal';
 import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
-import type { IConstructReferenceHandler, DependencyPair, ReferenceValue } from '../../core/lib/private/construct-reference-handlers';
-import { CONSTRUCT_REFERENCE_HANDLER } from '../../core/lib/private/construct-reference-handlers';
 import { SERVICE_SPECIFIC_TEMPLATE_PRODUCER } from '../../core/lib/private/core-construct-finders';
 import { lit } from '../../core/lib/private/literal-string';
 
@@ -107,7 +105,6 @@ export class ProductStack extends cdk.Stack {
     this.assetBucket = props.assetBucket;
 
     SERVICE_SPECIFIC_TEMPLATE_PRODUCER.mark(this);
-    CONSTRUCT_REFERENCE_HANDLER.set(this, PRODUCT_STACK_REFERENCE_HANDLER);
   }
 
   /**
@@ -182,38 +179,6 @@ export class ProductStack extends cdk.Stack {
     return false;
   }
 }
-
-const PRODUCT_STACK_REFERENCE_HANDLER: IConstructReferenceHandler = {
-  assertInnerTargetCanExposeDependency(_self: IConstruct, pair: DependencyPair): void {
-    // There may be 0..N deployments of the ProductStack at any time in the future, so there's no way to wait for a resource inside
-    throw new UnscopedValidationError(lit`DependencyNotAllowed`, `You cannot have a dependency from '${pair.source.construct.node.path}' to '${pair.target.construct.node.path}' (inside a ProductStack): the ProductStack may be deployed any time, or never at all`);
-  },
-
-  assertInnerSourceCanConsumeDependency(_self: IConstruct, pair: DependencyPair): void {
-    // Theoretically, it's fine to depend on some resource outside the product, because we could make the Product
-    // resource depend on something.
-    //
-    // Unfortunately, we cannot do it from this construct because we don't KNOW
-    // the `Product` when looking at the `ProductStack`. So this is a failure of
-    // design, but the current reality.
-    throw new UnscopedValidationError(lit`DependencyNotAllowed`, `You cannot have a dependency from '${pair.source.construct.node.path}' (inside a ProductStack) to '${pair.target.construct.node.path}': construct does not have enough information to establish the dependency`);
-  },
-
-  templateProducerProxyResource(_self: IConstruct): cdk.CfnResource {
-    throw new cdk.AssumptionError(lit`NotCalled`, 'This should never have been called');
-  },
-
-  exposeInnerValue: function (_self: IConstruct, value: ReferenceValue): ReferenceValue {
-    // There may be 0..N deployments of the ProductStack at any time in the future, so there's no way to reference a value produced inside
-    throw new UnscopedValidationError(lit`ReferenceNotAllowed`, `You cannot reference a value from '${value.source.construct.node.path}' at '${value.target.construct.node.path}' (inside a ProductStack): the ProductStack may be deployed any time, or never at all`);
-  },
-
-  consumeOuterValue: function (_self: IConstruct, value: ReferenceValue): ReferenceValue {
-    // There is no `Parameters` mechanism to pass values into the ProductStack at deploy-time. The best we could do is `{ Fn::ImportValue }`, but that will
-    // only work if the ProductStack is deployed in the same account and region as the producing stack, of which the chances are QUITE SLIM.
-    throw new UnscopedValidationError(lit`ReferenceNotAllowed`, `You cannot reference a value from '${value.source.construct.node.path}' (inside a ProductStack) at '${value.target.construct.node.path}': there is no way to pass the correct deploy-time value into this Stack`);
-  },
-};
 
 /**
  * Validates the scope for a product stack, which must be defined within the scope of another `Stack`.
