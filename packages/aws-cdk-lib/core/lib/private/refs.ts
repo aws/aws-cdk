@@ -8,7 +8,7 @@ import { findTokens } from './resolve';
 import { CfnElement } from '../cfn-element';
 import { CfnResource } from '../cfn-resource';
 import { ReferenceStrength } from '../cross-stack-reference-strength';
-import { AssumptionError, UnscopedValidationError } from '../errors';
+import { UnscopedValidationError } from '../errors';
 import { Reference } from '../reference';
 import { type Stack } from '../stack';
 import { Tokenization } from '../token';
@@ -115,7 +115,7 @@ export function moveChildValueToStackScope(exportingStack: Stack, originalValue:
   const pair = SourceTargetPaths.fromConstructPair(exportingStack, resolvable.target);
   if (!pair.isSourcePathEmpty) {
     // No reason why this wouldn't work, but it's just not what it's intended for.
-    throw new AssumptionError(lit`ExportMustBeChild`, `'${exportingStack.node.path}' cannot export value from '${pair.target.construct.node.path}': it must be under the exporting stack`);
+    throw new UnscopedValidationError(lit`ExportMustBeChild`, `'${exportingStack.node.path}' cannot export value from '${pair.target.construct.node.path}': it must be under the exporting stack`);
   }
   ensurePathValid(pair, 'scope-source');
 
