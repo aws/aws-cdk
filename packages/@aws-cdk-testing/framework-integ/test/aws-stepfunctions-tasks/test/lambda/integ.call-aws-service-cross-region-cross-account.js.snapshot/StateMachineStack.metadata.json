@@ -8,18 +8,11 @@
   "/StateMachineStack/StateMachine": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "stateMachineName": "*",
-        "definitionBody": "*"
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToRolePolicy": [
-          {}
-        ]
-      }
+      "data": "*"
     }
   ],
   "/StateMachineStack/BootstrapVersion": [
@@ -37,31 +30,15 @@
   "/StateMachineStack/DescribeTable/Handler": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "timeout": "*",
-        "environment": "*",
-        "code": "*",
-        "handler": "*",
-        "runtime": "*"
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addEnvironment": [
-          "*",
-          "*"
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addEnvironment": [
-          "*",
-          "*"
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:is-custom-resource-handler-runtime-family",
@@ -166,9 +143,7 @@
   "/StateMachineStack/DescribeTable/Handler/LogGroup": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "logGroupName": "*"
-      }
+      "data": "*"
     }
   ],
   "/StateMachineStack/StateMachine/Role/Resource": [

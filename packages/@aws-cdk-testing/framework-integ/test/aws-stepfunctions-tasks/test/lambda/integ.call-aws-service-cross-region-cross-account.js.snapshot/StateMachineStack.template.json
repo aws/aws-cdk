@@ -114,9 +114,6 @@
        "Condition": {
         "ArnLike": {
          "aws:SourceArn": "arn:aws:states:us-east-1:12345678:stateMachine:*"
-        },
-        "StringEquals": {
-         "aws:SourceAccount": "12345678"
         }
        },
        "Effect": "Allow",
