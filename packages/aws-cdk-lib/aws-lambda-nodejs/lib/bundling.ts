@@ -5,6 +5,7 @@ import type { IConstruct } from 'constructs';
 import * as semver from 'semver';
 import { PackageInstallation } from './package-installation';
 import { LockFile, PackageManager } from './package-manager';
+import { getPnpmFrozenInstallCommand, preparePnpmBundlingFiles } from './pnpm';
 import type { BundlingOptions } from './types';
 import { OutputFormat, SourceMapMode } from './types';
 import { exec, extractDependencies, findUp, getTsconfigCompilerOptionsArray, isSdkV2Runtime, tscRequiresIgnoreConfig } from './util';
@@ -383,6 +384,25 @@ export class Bundling implements cdk.BundlingOptions {
     return stepsToPosixShellCommand(steps);
   }
 
+  private preparePnpmBundling(deps: NodeModuleDeps, outputDir: string, containerInputDir?: string) {
+    if (this.packageManager.lockFile !== LockFile.PNPM || !deps.pkgPath) return undefined;
+    const prepared = preparePnpmBundlingFiles({
+      lockFilePath: path.join(this.projectRoot, this.relativeDepsLockFilePath ?? this.packageManager.lockFile),
+      pkgPath: deps.pkgPath,
+      dependencies: deps.dependencies,
+      projectRoot: this.projectRoot,
+      outputDir,
+      containerInputDir,
+    });
+    if (!prepared) return undefined;
+    // Built-in Docker bundling image installs pnpm 7, which rejects lockfileVersion >= 6 under --frozen-lockfile.
+    const canFreeze = prepared.freezeLockfile && (!containerInputDir || this.props.dockerImage || prepared.lockfileMajorVersion <= 5);
+    const installCommand = canFreeze
+      ? getPnpmFrozenInstallCommand(this.packageManager.installCommand, prepared.hasSecondaryImporters)
+      : [...this.packageManager.installCommand];
+    return { ...prepared, installCommand };
+  }
+
   /**
    * Produces shell-command steps for file operations in Docker bundling.
    */
@@ -395,15 +415,18 @@ export class Bundling implements cdk.BundlingOptions {
     const lockFilePath = pathJoin(options.inputDir, this.relativeDepsLockFilePath ?? this.packageManager.lockFile);
     const isPnpm = this.packageManager.lockFile === LockFile.PNPM;
     const isBun = this.packageManager.lockFile === LockFile.BUN_LOCK || this.packageManager.lockFile === LockFile.BUN;
+    const pnpm = this.preparePnpmBundling(deps, options.outputDir, options.inputDir);
 
     return [{
       type: 'shell',
       commands: [chain([
-        isPnpm ? osCommand.write(pathJoin(options.outputDir, 'pnpm-workspace.yaml'), '') : '',
-        osCommand.writeJson(pathJoin(options.outputDir, 'package.json'), { dependencies: deps.dependencies }),
-        osCommand.copy(lockFilePath, pathJoin(options.outputDir, this.packageManager.lockFile)),
+        isPnpm ? osCommand.write(pathJoin(options.outputDir, 'pnpm-workspace.yaml'), pnpm ? pnpm.workspaceYaml : '') : '',
+        osCommand.writeJson(pathJoin(options.outputDir, 'package.json'), pnpm ? pnpm.packageJson : { dependencies: deps.dependencies }),
+        pnpm
+          ? osCommand.write(pathJoin(options.outputDir, this.packageManager.lockFile), pnpm.lockFileYaml)
+          : osCommand.copy(lockFilePath, pathJoin(options.outputDir, this.packageManager.lockFile)),
         osCommand.changeDirectory(options.outputDir),
-        this.packageManager.installCommand.map(posixShellEscapeMinimal).join(' '),
+        (pnpm ? pnpm.installCommand : this.packageManager.installCommand).map(posixShellEscapeMinimal).join(' '),
         isPnpm ? osCommand.remove(pathJoin(options.outputDir, 'node_modules', '.modules.yaml'), true) : '',
         isBun ? osCommand.removeDir(pathJoin(options.outputDir, 'node_modules', '.cache')) : '',
       ])],
@@ -417,21 +440,28 @@ export class Bundling implements cdk.BundlingOptions {
     const lockFilePath = path.join(this.projectRoot, this.relativeDepsLockFilePath ?? this.packageManager.lockFile);
     const isPnpm = this.packageManager.lockFile === LockFile.PNPM;
     const isBun = this.packageManager.lockFile === LockFile.BUN_LOCK || this.packageManager.lockFile === LockFile.BUN;
+    const pnpm = this.preparePnpmBundling(deps, outputDir);
 
     const steps: BundlingStep[] = [];
 
     steps.push({
       type: 'callback',
       operation: () => {
-        if (isPnpm) {
-          fs.writeFileSync(path.join(outputDir, 'pnpm-workspace.yaml'), '');
+        if (pnpm) {
+          fs.writeFileSync(path.join(outputDir, 'pnpm-workspace.yaml'), pnpm.workspaceYaml);
+          fs.writeFileSync(path.join(outputDir, 'package.json'), JSON.stringify(pnpm.packageJson));
+          fs.writeFileSync(path.join(outputDir, this.packageManager.lockFile), pnpm.lockFileYaml);
+        } else {
+          if (isPnpm) {
+            fs.writeFileSync(path.join(outputDir, 'pnpm-workspace.yaml'), '');
+          }
+          fs.writeFileSync(path.join(outputDir, 'package.json'), JSON.stringify({ dependencies: deps.dependencies }));
+          fs.copyFileSync(lockFilePath, path.join(outputDir, this.packageManager.lockFile));
         }
-        fs.writeFileSync(path.join(outputDir, 'package.json'), JSON.stringify({ dependencies: deps.dependencies }));
-        fs.copyFileSync(lockFilePath, path.join(outputDir, this.packageManager.lockFile));
       },
     });
 
-    steps.push({ type: 'spawn', command: [...this.packageManager.installCommand], cwd: outputDir });
+    steps.push({ type: 'spawn', command: pnpm ? pnpm.installCommand : [...this.packageManager.installCommand], cwd: outputDir });
 
     if (isPnpm) {
       steps.push({
@@ -554,7 +584,7 @@ export class Bundling implements cdk.BundlingOptions {
       }
 
       const dependencies = extractDependencies(pkgPath, this.props.nodeModules);
-      steps.push(...options.createFileOps({ dependencies }));
+      steps.push(...options.createFileOps({ dependencies, pkgPath }));
     }
 
     // 6. After bundling hooks
@@ -667,6 +697,7 @@ interface BundlingCommandOptions {
  */
 interface NodeModuleDeps {
   readonly dependencies: { [key: string]: string };
+  readonly pkgPath?: string;
 }
 
 /**
