@@ -15,7 +15,6 @@ import {
 import type { FunctionAssociation } from './function';
 import type { GeoRestriction } from './geo-restriction';
 import { formatDistributionArn } from './private/utils';
-import * as certificatemanager from '../../aws-certificatemanager';
 import * as iam from '../../aws-iam';
 import type * as lambda from '../../aws-lambda';
 import * as s3 from '../../aws-s3';
@@ -62,49 +61,6 @@ export enum FailoverStatusCode {
 }
 
 /**
- * Configuration for custom domain names
- *
- * CloudFront can use a custom domain that you provide instead of a
- * "cloudfront.net" domain. To use this feature you must provide the list of
- * additional domains, and the ACM Certificate that CloudFront should use for
- * these additional domains.
- * @deprecated see `CloudFrontWebDistributionProps#viewerCertificate` with `ViewerCertificate#acmCertificate`
- */
-export interface AliasConfiguration {
-  /**
-   * ARN of an AWS Certificate Manager (ACM) certificate.
-   */
-  readonly acmCertRef: string;
-
-  /**
-   * Domain names on the certificate
-   *
-   * Both main domain name and Subject Alternative Names.
-   */
-  readonly names: string[];
-
-  /**
-   * How CloudFront should serve HTTPS requests.
-   *
-   * See the notes on SSLMethod if you wish to use other SSL termination types.
-   *
-   * @default SSLMethod.SNI
-   * @see https://docs.aws.amazon.com/cloudfront/latest/APIReference/API_ViewerCertificate.html
-   */
-  readonly sslMethod?: SSLMethod;
-
-  /**
-   * The minimum version of the SSL protocol that you want CloudFront to use for HTTPS connections.
-   *
-   * CloudFront serves your objects only to browsers or devices that support at
-   * least the SSL version that you specify.
-   *
-   * @default - SSLv3 if sslMethod VIP, TLSv1 if sslMethod SNI
-   */
-  readonly securityPolicy?: SecurityPolicyProtocol;
-}
-
-/**
  * Logging configuration for incoming requests
  */
 export interface LoggingConfiguration {
@@ -136,8 +92,6 @@ interface SourceConfigurationRender {
   readonly connectionTimeout?: cdk.Duration;
   readonly s3OriginSource?: S3OriginConfig;
   readonly customOriginSource?: CustomOriginConfig;
-  readonly originPath?: string;
-  readonly originHeaders?: { [key: string]: string };
   readonly originShieldRegion?: string;
 }
 
@@ -202,22 +156,6 @@ export interface SourceConfiguration {
    * At least one (default) behavior must be included.
    */
   readonly behaviors: Behavior[];
-
-  /**
-   * The relative path to the origin root to use for sources.
-   *
-   * @default /
-   * @deprecated Use originPath on s3OriginSource or customOriginSource
-   */
-  readonly originPath?: string;
-
-  /**
-   * Any additional headers to pass to the origin
-   *
-   * @default - No additional headers are passed.
-   * @deprecated Use originHeaders on s3OriginSource or customOriginSource
-   */
-  readonly originHeaders?: { [key: string]: string };
 
   /**
    * When you enable Origin Shield in the AWS Region that has the lowest latency to your origin, you can get better network performance
@@ -588,14 +526,6 @@ export class ViewerCertificate {
 export interface CloudFrontWebDistributionProps {
 
   /**
-   * AliasConfiguration is used to configured CloudFront to respond to requests on custom domain names.
-   *
-   * @default - None.
-   * @deprecated see `CloudFrontWebDistributionProps#viewerCertificate` with `ViewerCertificate#acmCertificate`
-   */
-  readonly aliasConfiguration?: AliasConfiguration;
-
-  /**
    * A comment for this distribution in the CloudFront console.
    *
    * @default - No comment is added to distribution.
@@ -821,15 +751,6 @@ export class CloudFrontWebDistribution extends cdk.Resource implements IDistribu
    * The domain name created by CloudFront for this distribution.
    * If you are using aliases for your distribution, this is the domainName your DNS records should point to.
    * (In Route53, you could create an ALIAS record to this value, for example.)
-   *
-   * @deprecated - Use `distributionDomainName` instead.
-   */
-  public readonly domainName: string;
-
-  /**
-   * The domain name created by CloudFront for this distribution.
-   * If you are using aliases for your distribution, this is the domainName your DNS records should point to.
-   * (In Route53, you could create an ALIAS record to this value, for example.)
    */
   public readonly distributionDomainName: string;
 
@@ -893,8 +814,6 @@ export class CloudFrontWebDistribution extends cdk.Resource implements IDistribu
           {
             s3OriginSource: originConfig.failoverS3OriginSource,
             customOriginSource: originConfig.failoverCustomOriginSource,
-            originPath: originConfig.originPath,
-            originHeaders: originConfig.originHeaders,
             originShieldRegion: originConfig.originShieldRegion,
           },
           originSecondaryId,
@@ -970,25 +889,8 @@ export class CloudFrontWebDistribution extends cdk.Resource implements IDistribu
       cacheBehaviors: otherBehaviors.length > 0 ? otherBehaviors : undefined,
     };
 
-    if (props.aliasConfiguration && props.viewerCertificate) {
-      throw new cdk.ValidationError(lit`CannotSetBothAliasConfigurationAndViewerCertificate`, [
-        'You cannot set both aliasConfiguration and viewerCertificate properties.',
-        'Please only use viewerCertificate, as aliasConfiguration is deprecated.',
-      ].join(' '), this);
-    }
-
-    let _viewerCertificate = props.viewerCertificate;
-    if (props.aliasConfiguration) {
-      const { acmCertRef, securityPolicy, sslMethod, names: aliases } = props.aliasConfiguration;
-
-      _viewerCertificate = ViewerCertificate.fromAcmCertificate(
-        certificatemanager.Certificate.fromCertificateArn(this, 'AliasConfigurationCert', acmCertRef),
-        { securityPolicy, sslMethod, aliases },
-      );
-    }
-
-    if (_viewerCertificate) {
-      const { props: viewerCertificate, aliases } = _viewerCertificate;
+    if (props.viewerCertificate) {
+      const { props: viewerCertificate, aliases } = props.viewerCertificate;
       Object.assign(distributionConfig, { aliases, viewerCertificate });
 
       const { minimumProtocolVersion, sslSupportMethod } = viewerCertificate;
@@ -1036,7 +938,6 @@ export class CloudFrontWebDistribution extends cdk.Resource implements IDistribu
     const distribution = new CfnDistribution(this, 'CFDistribution', { distributionConfig });
     this.distributionRef = distribution.distributionRef;
     this.node.defaultChild = distribution;
-    this.domainName = distribution.attrDomainName;
     this.distributionDomainName = distribution.attrDomainName;
     this.distributionId = distribution.ref;
   }
@@ -1141,7 +1042,6 @@ export class CloudFrontWebDistribution extends cdk.Resource implements IDistribu
     }
 
     if ([
-      originConfig.originHeaders,
       originConfig.s3OriginSource?.originHeaders,
       originConfig.customOriginSource?.originHeaders,
     ].filter(x => x).length > 1) {
@@ -1149,7 +1049,6 @@ export class CloudFrontWebDistribution extends cdk.Resource implements IDistribu
     }
 
     if ([
-      originConfig.originPath,
       originConfig.s3OriginSource?.originPath,
       originConfig.customOriginSource?.originPath,
     ].filter(x => x).length > 1) {
@@ -1164,7 +1063,7 @@ export class CloudFrontWebDistribution extends cdk.Resource implements IDistribu
       throw new cdk.ValidationError(lit`OnlyOneOriginShieldRegionFieldAllowed`, 'Only one originShieldRegion field allowed across origin and failover origins', this);
     }
 
-    const headers = originConfig.originHeaders ?? originConfig.s3OriginSource?.originHeaders ?? originConfig.customOriginSource?.originHeaders;
+    const headers = originConfig.s3OriginSource?.originHeaders ?? originConfig.customOriginSource?.originHeaders;
 
     const originHeaders: CfnDistribution.OriginCustomHeaderProperty[] = [];
     if (headers) {
@@ -1215,7 +1114,7 @@ export class CloudFrontWebDistribution extends cdk.Resource implements IDistribu
       domainName: originConfig.s3OriginSource
         ? originConfig.s3OriginSource.s3BucketSource.bucketRegionalDomainName
         : originConfig.customOriginSource!.domainName,
-      originPath: originConfig.originPath ?? originConfig.customOriginSource?.originPath ?? originConfig.s3OriginSource?.originPath,
+      originPath: originConfig.customOriginSource?.originPath ?? originConfig.s3OriginSource?.originPath,
       originCustomHeaders:
         originHeaders.length > 0 ? originHeaders : undefined,
       s3OriginConfig,

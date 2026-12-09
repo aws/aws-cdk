@@ -57,14 +57,6 @@ export interface IDistribution extends IResource, IDistributionRef {
    * The domain name of the Distribution, such as d111111abcdef8.cloudfront.net.
    *
    * @attribute
-   * @deprecated - Use `distributionDomainName` instead.
-   */
-  readonly domainName: string;
-
-  /**
-   * The domain name of the Distribution, such as d111111abcdef8.cloudfront.net.
-   *
-   * @attribute
    */
   readonly distributionDomainName: string;
 
