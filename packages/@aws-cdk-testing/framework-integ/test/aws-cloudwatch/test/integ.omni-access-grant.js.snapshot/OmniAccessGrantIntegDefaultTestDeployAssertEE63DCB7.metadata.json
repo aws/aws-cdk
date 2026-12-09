@@ -1,0 +1,20 @@
+{
+  "/OmniAccessGrantInteg/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "OmniAccessGrantIntegDefaultTestDeployAssertEE63DCB7.template.json"
+    }
+  ],
+  "/OmniAccessGrantInteg/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/OmniAccessGrantInteg/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

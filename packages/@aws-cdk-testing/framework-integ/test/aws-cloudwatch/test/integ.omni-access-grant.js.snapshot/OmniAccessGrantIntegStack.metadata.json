@@ -1,0 +1,182 @@
+{
+  "/OmniAccessGrantIntegStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "OmniAccessGrantIntegStack.template.json"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/Domain": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/Space": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/Viewers": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    }
+  ],
+  "/OmniAccessGrantIntegStack/ViewersRead": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/Editor": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/LogReaders": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    }
+  ],
+  "/OmniAccessGrantIntegStack/LogReadersCustom": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/RootDashboards": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/AlertsProfile": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlertsProfile"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/AlertsAssumeProfile": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/Domain/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Domain66AC69E0"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/Space/DataAccessRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/OmniAccessGrantIntegStack/Space/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceA1081218"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/Space/EditorReadWriteDelete": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/Viewers/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ViewersA44DCD22"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/ViewersRead/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ViewersRead42CD4233"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/Editor/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Editor62EBB48A"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/LogReaders/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogReaders51195F26"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/LogReadersCustom/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogReadersCustomB636A86C"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/RootDashboards/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RootDashboards3EDE4A96"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/AlertsAssumeProfile/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlertsAssumeProfile80B1E956"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/Space/DataAccessRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceDataAccessRole0D7F6100"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/Space/EditorReadWriteDelete/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceEditorReadWriteDeleteD6C69CD6"
+    }
+  ]
+}

@@ -1,4 +1,6 @@
 import type { Construct } from 'constructs';
+import type { AccessGrantOptions } from './access-grant';
+import { AccessGrant } from './access-grant';
 import type { ISpaceRef, SpaceReference } from './cloudwatch.generated';
 import { CfnSpace } from './cloudwatch.generated';
 import type { DomainIdentifier } from './domain-identifier';
@@ -6,7 +8,7 @@ import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import * as cdk from '../../core';
 import { lit } from '../../core/lib/helpers-internal';
-import { addConstructMetadata } from '../../core/lib/metadata-resource';
+import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 
 /**
@@ -370,6 +372,17 @@ export class Space extends cdk.Resource implements ISpace {
 
   public get spaceRef(): SpaceReference {
     return { spaceArn: this.spaceArn };
+  }
+
+  /**
+   * Gives a principal a permission in this space, with an access grant defined as a child of the space.
+   *
+   * @param id The construct ID of the access grant
+   * @param options The principal, permission and other properties of the access grant
+   */
+  @MethodMetadata()
+  public addAccessGrant(id: string, options: AccessGrantOptions): AccessGrant {
+    return new AccessGrant(this, id, { ...options, space: this });
   }
 
   /**
