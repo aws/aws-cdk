@@ -143,29 +143,29 @@ export class CodeDeployEcsDeployAction extends Action {
     // permissions, based on:
     // https://docs.aws.amazon.com/codedeploy/latest/userguide/auth-and-access-control-permissions-reference.html
 
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       resources: [this.actionProps.deploymentGroup.application.applicationArn],
       actions: ['codedeploy:GetApplication', 'codedeploy:GetApplicationRevision', 'codedeploy:RegisterApplicationRevision'],
     }));
 
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       resources: [this.actionProps.deploymentGroup.deploymentGroupArn],
       actions: ['codedeploy:CreateDeployment', 'codedeploy:GetDeployment'],
     }));
 
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       resources: [this.actionProps.deploymentGroup.deploymentConfig.deploymentConfigArn],
       actions: ['codedeploy:GetDeploymentConfig'],
     }));
 
     // Allow action to register the task definition template file with ECS
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       resources: ['*'],
       actions: ['ecs:RegisterTaskDefinition'],
     }));
 
     // Allow passing any roles specified in the task definition template file to ECS
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       actions: ['iam:PassRole'],
       resources: ['*'],
       conditions: {

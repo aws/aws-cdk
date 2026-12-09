@@ -44,7 +44,7 @@ describe('IAM Role.fromRoleArn', () => {
         let addToPolicyResult: boolean;
 
         beforeEach(() => {
-          addToPolicyResult = importedRole.addToPolicy(somePolicyStatement());
+          addToPolicyResult = importedRole.addToPrincipalPolicy(somePolicyStatement()).statementAdded;
         });
 
         test('returns true', () => {
@@ -180,7 +180,7 @@ describe('IAM Role.fromRoleArn', () => {
           let addToPolicyResult: boolean;
 
           beforeEach(() => {
-            addToPolicyResult = importedRole.addToPolicy(somePolicyStatement());
+            addToPolicyResult = importedRole.addToPrincipalPolicy(somePolicyStatement()).statementAdded;
           });
 
           test('returns true', () => {
@@ -255,7 +255,7 @@ describe('IAM Role.fromRoleArn', () => {
           let addToPolicyResult: boolean;
 
           beforeEach(() => {
-            addToPolicyResult = importedRole.addToPolicy(somePolicyStatement());
+            addToPolicyResult = importedRole.addToPrincipalPolicy(somePolicyStatement()).statementAdded;
           });
 
           test('pretends to succeed', () => {
@@ -342,7 +342,7 @@ describe('IAM Role.fromRoleArn', () => {
         let addToPolicyResult: boolean;
 
         beforeEach(() => {
-          addToPolicyResult = importedRole.addToPolicy(somePolicyStatement());
+          addToPolicyResult = importedRole.addToPrincipalPolicy(somePolicyStatement()).statementAdded;
         });
 
         test('pretends to succeed', () => {
@@ -381,7 +381,7 @@ describe('IAM Role.fromRoleArn', () => {
         let addToPolicyResult: boolean;
 
         beforeEach(() => {
-          addToPolicyResult = importedRole.addToPolicy(somePolicyStatement());
+          addToPolicyResult = importedRole.addToPrincipalPolicy(somePolicyStatement()).statementAdded;
         });
 
         test('pretends to fail', () => {
@@ -497,7 +497,7 @@ describe('IAM Role.fromRoleArn', () => {
         let addToPolicyResult: boolean;
 
         beforeEach(() => {
-          addToPolicyResult = importedRole.addToPolicy(somePolicyStatement());
+          addToPolicyResult = importedRole.addToPrincipalPolicy(somePolicyStatement()).statementAdded;
         });
 
         test('returns true', () => {
@@ -556,7 +556,7 @@ describe('IAM Role.fromRoleArn', () => {
         let addToPolicyResult: boolean;
 
         beforeEach(() => {
-          addToPolicyResult = importedRole.addToPolicy(somePolicyStatement());
+          addToPolicyResult = importedRole.addToPrincipalPolicy(somePolicyStatement()).statementAdded;
         });
 
         test('returns true', () => {

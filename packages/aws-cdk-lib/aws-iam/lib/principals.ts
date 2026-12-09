@@ -60,16 +60,6 @@ export interface IPrincipal extends IGrantable {
 
   /**
    * Add to the policy of this principal.
-   *
-   * @returns true if the statement was added, false if the principal in
-   * question does not have a policy document to add the statement to.
-   *
-   * @deprecated Use `addToPrincipalPolicy` instead.
-   */
-  addToPolicy(statement: PolicyStatement): boolean;
-
-  /**
-   * Add to the policy of this principal.
    */
   addToPrincipalPolicy(statement: PolicyStatement): AddToPrincipalPolicyResult;
 }
@@ -240,7 +230,7 @@ abstract class PrincipalAdapter extends PrincipalBase {
   public get policyFragment(): PrincipalPolicyFragment { return this.wrapped.policyFragment; }
 
   public addToPolicy(statement: PolicyStatement): boolean {
-    return this.wrapped.addToPolicy(statement);
+    return this.wrapped.addToPrincipalPolicy(statement).statementAdded;
   }
   public addToPrincipalPolicy(statement: PolicyStatement): AddToPrincipalPolicyResult {
     return this.wrapped.addToPrincipalPolicy(statement);
@@ -838,12 +828,6 @@ export class AnyPrincipal extends ArnPrincipal {
     return 'AnyPrincipal()';
   }
 }
-
-/**
- * A principal representing all identities in all accounts
- * @deprecated use `AnyPrincipal`
- */
-export class Anyone extends AnyPrincipal { }
 
 /**
  * A principal that uses a literal '*' in the IAM JSON language
