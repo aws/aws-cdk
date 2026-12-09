@@ -16,7 +16,7 @@ new cloudfront.Distribution(stack, 'MyDist', {
   enabled: true,
   enableIpv6: true,
   enableLogging: true,
-  geoRestriction: cloudfront.GeoRestriction.whitelist('US', 'GB'),
+  geoRestriction: cloudfront.GeoRestriction.allowlist('US', 'GB'),
   httpVersion: cloudfront.HttpVersion.HTTP2,
   logFilePrefix: 'logs/',
   logIncludesCookies: true,

@@ -28,6 +28,6 @@ const dist = new cloudfront.CloudFrontWebDistribution(stack, 'Distribution', {
   }],
 });
 
-new cdk.CfnOutput(stack, 'DistributionDomainName', { value: dist.domainName });
+new cdk.CfnOutput(stack, 'DistributionDomainName', { value: dist.distributionDomainName });
 
 app.synth();
