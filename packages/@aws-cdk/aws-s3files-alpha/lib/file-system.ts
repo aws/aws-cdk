@@ -90,8 +90,8 @@ export interface ImportDataRule {
   /**
    * Maximum object size to import.
    * Objects larger than this are not imported.
-   * Must not exceed 47 TiB (52,673,613,135,872 bytes), the CloudFormation maximum.
-   * Use `Size.tebibytes(47)` to effectively import all objects.
+   * Must not exceed 52,673,613,135,872 bytes (about 47.9 TiB), the CloudFormation maximum.
+   * `Size.tebibytes(47)` stays within that bound and effectively imports all objects.
    */
   readonly sizeLessThan: Size;
 
@@ -519,7 +519,7 @@ export class FileSystem extends FileSystemBase {
    * caller-supplied document so that document is never mutated, and merged with
    * it when the policy resolves.
    */
-  private readonly _addedStatements: IArrayBox<iam.PolicyStatement> = Box.fromArray<iam.PolicyStatement>([]);
+  private readonly _addedStatements: IArrayBox<iam.PolicyStatement> = Box.fromArray<iam.PolicyStatement>([], { omitEmpty: false });
   private _basePolicy?: iam.PolicyDocument;
   private readonly _mountTargetsAvailable = new DependencyGroup();
 
