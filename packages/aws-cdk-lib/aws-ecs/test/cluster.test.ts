@@ -962,9 +962,7 @@ describe('cluster', () => {
     const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
     cluster.addCapacity('WindowsAutoScalingGroup', {
       instanceType: new ec2.InstanceType('t2.micro'),
-      machineImage: new ecs.EcsOptimizedAmi({
-        windowsVersion: ecs.WindowsOptimizedVersion.SERVER_2019,
-      }),
+      machineImage: ecs.EcsOptimizedImage.windows(ecs.WindowsOptimizedVersion.SERVER_2019),
     });
 
     // THEN
@@ -1003,171 +1001,6 @@ describe('cluster', () => {
         },
       },
     });
-  });
-
-  /*
-   * TODO:v2.0.0 BEGINNING OF OBSOLETE BLOCK
-   */
-  testDeprecated('allows specifying special HW AMI Type', () => {
-    // GIVEN
-    const app = new cdk.App({ context: { [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false } });
-    const stack = new cdk.Stack(app, 'test');
-    acknowledgeTestValidationRules(stack);
-    const vpc = new ec2.Vpc(stack, 'MyVpc', {});
-
-    const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
-    cluster.addCapacity('GpuAutoScalingGroup', {
-      instanceType: new ec2.InstanceType('t2.micro'),
-      machineImage: new ecs.EcsOptimizedAmi({
-        hardwareType: ecs.AmiHardwareType.GPU,
-      }),
-    });
-
-    // THEN
-    const assembly = app.synth();
-    const template = assembly.getStackByName(stack.stackName).template;
-    Template.fromStack(stack).hasResourceProperties('AWS::AutoScaling::LaunchConfiguration', {
-      ImageId: {
-        Ref: 'SsmParameterValueawsserviceecsoptimizedamiamazonlinux2gpurecommendedimageidC96584B6F00A464EAD1953AFF4B05118Parameter',
-      },
-    });
-
-    expect(template.Parameters).toEqual({
-      SsmParameterValueawsserviceecsoptimizedamiamazonlinux2gpurecommendedimageidC96584B6F00A464EAD1953AFF4B05118Parameter: {
-        Type: 'AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>',
-        Default: '/aws/service/ecs/optimized-ami/amazon-linux-2/gpu/recommended/image_id',
-      },
-    });
-  });
-
-  testDeprecated('errors if amazon linux given with special HW type', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    acknowledgeTestValidationRules(stack);
-    const vpc = new ec2.Vpc(stack, 'MyVpc', {});
-
-    const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
-
-    // THEN
-    expect(() => {
-      cluster.addCapacity('GpuAutoScalingGroup', {
-        instanceType: new ec2.InstanceType('t2.micro'),
-        machineImage: new ecs.EcsOptimizedAmi({
-          generation: ec2.AmazonLinuxGeneration.AMAZON_LINUX,
-          hardwareType: ecs.AmiHardwareType.GPU,
-        }),
-      });
-    }).toThrow(/Amazon Linux does not support special hardware type/);
-  });
-
-  testDeprecated('allows specifying windows image', () => {
-    // GIVEN
-    const app = new cdk.App({ context: { [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false } });
-    const stack = new cdk.Stack(app, 'test');
-    acknowledgeTestValidationRules(stack);
-    const vpc = new ec2.Vpc(stack, 'MyVpc', {});
-
-    const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
-    cluster.addCapacity('WindowsAutoScalingGroup', {
-      instanceType: new ec2.InstanceType('t2.micro'),
-      machineImage: new ecs.EcsOptimizedAmi({
-        windowsVersion: ecs.WindowsOptimizedVersion.SERVER_2019,
-      }),
-    });
-
-    // THEN
-    const assembly = app.synth();
-    const template = assembly.getStackByName(stack.stackName).template;
-    expect(template.Parameters).toEqual({
-      SsmParameterValueawsserviceamiwindowslatestWindowsServer2019EnglishFullECSOptimizedimageidC96584B6F00A464EAD1953AFF4B05118Parameter: {
-        Type: 'AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>',
-        Default: '/aws/service/ami-windows-latest/Windows_Server-2019-English-Full-ECS_Optimized/image_id',
-      },
-    });
-  });
-
-  testDeprecated('errors if windows given with special HW type', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    acknowledgeTestValidationRules(stack);
-    const vpc = new ec2.Vpc(stack, 'MyVpc', {});
-
-    const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
-
-    // THEN
-    expect(() => {
-      cluster.addCapacity('WindowsGpuAutoScalingGroup', {
-        instanceType: new ec2.InstanceType('t2.micro'),
-        machineImage: new ecs.EcsOptimizedAmi({
-          windowsVersion: ecs.WindowsOptimizedVersion.SERVER_2019,
-          hardwareType: ecs.AmiHardwareType.GPU,
-        }),
-      });
-    }).toThrow(/Windows Server does not support special hardware type/);
-  });
-
-  testDeprecated('errors if windowsVersion and linux generation are set', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    acknowledgeTestValidationRules(stack);
-    const vpc = new ec2.Vpc(stack, 'MyVpc', {});
-
-    const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
-
-    // THEN
-    expect(() => {
-      cluster.addCapacity('WindowsScalingGroup', {
-        instanceType: new ec2.InstanceType('t2.micro'),
-        machineImage: new ecs.EcsOptimizedAmi({
-          windowsVersion: ecs.WindowsOptimizedVersion.SERVER_2019,
-          generation: ec2.AmazonLinuxGeneration.AMAZON_LINUX,
-        }),
-      });
-    }).toThrow(/"windowsVersion" and Linux image "generation" cannot be both set/);
-  });
-
-  testDeprecated('allows returning the correct image for windows for EcsOptimizedAmi', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    acknowledgeTestValidationRules(stack);
-    const ami = new ecs.EcsOptimizedAmi({
-      windowsVersion: ecs.WindowsOptimizedVersion.SERVER_2019,
-    });
-
-    expect(ami.getImage(stack).osType).toEqual(ec2.OperatingSystemType.WINDOWS);
-  });
-
-  testDeprecated('allows returning the correct image for linux for EcsOptimizedAmi', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    acknowledgeTestValidationRules(stack);
-    const ami = new ecs.EcsOptimizedAmi({
-      generation: ec2.AmazonLinuxGeneration.AMAZON_LINUX,
-    });
-
-    expect(ami.getImage(stack).osType).toEqual(ec2.OperatingSystemType.LINUX);
-  });
-
-  testDeprecated('allows returning the correct image for linux 2 for EcsOptimizedAmi', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    acknowledgeTestValidationRules(stack);
-    const ami = new ecs.EcsOptimizedAmi({
-      generation: ec2.AmazonLinuxGeneration.AMAZON_LINUX_2,
-    });
-
-    expect(ami.getImage(stack).osType).toEqual(ec2.OperatingSystemType.LINUX);
-  });
-
-  testDeprecated('allows returning the correct image for linux 2023 for EcsOptimizedAmi', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    acknowledgeTestValidationRules(stack);
-    const ami = new ecs.EcsOptimizedAmi({
-      generation: ec2.AmazonLinuxGeneration.AMAZON_LINUX_2023,
-    });
-
-    expect(ami.getImage(stack).osType).toEqual(ec2.OperatingSystemType.LINUX);
   });
 
   test('allows returning the correct image for linux for EcsOptimizedImage', () => {
@@ -1471,24 +1304,6 @@ describe('cluster', () => {
     // THEN
     Template.fromStack(stack).hasResourceProperties('AWS::AutoScaling::LaunchConfiguration', {
       SpotPrice: '0.31',
-    });
-  });
-
-  testDeprecated('allows specifying drain time', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    acknowledgeTestValidationRules(stack);
-    const vpc = new ec2.Vpc(stack, 'MyVpc', {});
-
-    const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
-    cluster.addCapacity('DefaultAutoScalingGroup', {
-      instanceType: new ec2.InstanceType('t2.micro'),
-      taskDrainTime: cdk.Duration.minutes(1),
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::AutoScaling::LifecycleHook', {
-      HeartbeatTimeout: 60,
     });
   });
 
@@ -2676,25 +2491,6 @@ describe('cluster', () => {
     });
   });
 
-  testDeprecated('allows specifying capacityProviders (deprecated)', () => {
-    // GIVEN
-    const app = new cdk.App();
-    const stack = new cdk.Stack(app, 'test');
-    acknowledgeTestValidationRules(stack);
-
-    // WHEN
-    new ecs.Cluster(stack, 'EcsCluster', { capacityProviders: ['FARGATE_SPOT'] });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::ECS::Cluster', {
-      CapacityProviders: Match.absent(),
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::ECS::ClusterCapacityProviderAssociations', {
-      CapacityProviders: ['FARGATE_SPOT'],
-    });
-  });
-
   test('allows specifying Fargate capacityProviders', () => {
     // GIVEN
     const app = new cdk.App();
@@ -2734,61 +2530,6 @@ describe('cluster', () => {
     Template.fromStack(stack).hasResourceProperties('AWS::ECS::ClusterCapacityProviderAssociations', {
       CapacityProviders: ['FARGATE', 'FARGATE_SPOT'],
     });
-  });
-
-  testDeprecated('allows adding capacityProviders post-construction (deprecated)', () => {
-    // GIVEN
-    const app = new cdk.App();
-    const stack = new cdk.Stack(app, 'test');
-    acknowledgeTestValidationRules(stack);
-    const cluster = new ecs.Cluster(stack, 'EcsCluster');
-
-    // WHEN
-    cluster.addCapacityProvider('FARGATE');
-    cluster.addCapacityProvider('FARGATE'); // does not add twice
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::ECS::Cluster', {
-      CapacityProviders: Match.absent(),
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::ECS::ClusterCapacityProviderAssociations', {
-      CapacityProviders: ['FARGATE'],
-    });
-  });
-
-  testDeprecated('allows adding capacityProviders post-construction', () => {
-    // GIVEN
-    const app = new cdk.App();
-    const stack = new cdk.Stack(app, 'test');
-    acknowledgeTestValidationRules(stack);
-    const cluster = new ecs.Cluster(stack, 'EcsCluster');
-
-    // WHEN
-    cluster.addCapacityProvider('FARGATE');
-    cluster.addCapacityProvider('FARGATE'); // does not add twice
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::ECS::Cluster', {
-      CapacityProviders: Match.absent(),
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::ECS::ClusterCapacityProviderAssociations', {
-      CapacityProviders: ['FARGATE'],
-    });
-  });
-
-  testDeprecated('throws for unsupported capacity providers', () => {
-    // GIVEN
-    const app = new cdk.App();
-    const stack = new cdk.Stack(app, 'test');
-    acknowledgeTestValidationRules(stack);
-    const cluster = new ecs.Cluster(stack, 'EcsCluster');
-
-    // THEN
-    expect(() => {
-      cluster.addCapacityProvider('HONK');
-    }).toThrow(/CapacityProvider not supported/);
   });
 
   describe('creates ASG capacity providers ', () => {
