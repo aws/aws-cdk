@@ -37,21 +37,21 @@ describe('runtime', () => {
     expect(runtime1.runtimeEquals(runtime2)).toBe(false);
   });
 
-  test('bundlingDockerImage points to AWS SAM build image', () => {
+  test('bundlingImage points to AWS SAM build image', () => {
     // GIVEN
     const runtime = new lambda.Runtime('my-runtime-name');
 
     // THEN
-    expect(runtime.bundlingDockerImage.image).toEqual('public.ecr.aws/sam/build-my-runtime-name');
+    expect(runtime.bundlingImage.image).toEqual('public.ecr.aws/sam/build-my-runtime-name');
   });
 
-  test('override to bundlingDockerImage points to the correct image', () => {
+  test('override to bundlingDockerImage points bundlingImage to the correct image', () => {
     // GIVEN
     const runtime = new lambda.Runtime('my-runtime-name', undefined, {
       bundlingDockerImage: 'my-docker-image',
     });
 
     // THEN
-    expect(runtime.bundlingDockerImage.image).toEqual('my-docker-image');
+    expect(runtime.bundlingImage.image).toEqual('my-docker-image');
   });
 });
