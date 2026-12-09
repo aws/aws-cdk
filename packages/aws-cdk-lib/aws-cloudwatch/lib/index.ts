@@ -21,6 +21,8 @@ export * from './identity-provider';
 export * from './domain';
 export * from './domain-identifier';
 export * from './space';
+export * from './omni-dashboard';
+export * from './omni-dashboard-body';
 
 // AWS::CloudWatch CloudFormation Resources:
 export * from './cloudwatch.generated';
