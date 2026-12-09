@@ -15,6 +15,7 @@ import { dispatchMetric, metricPeriod } from './private/metric-util';
 import { dropUndefined } from './private/object';
 import { MetricSet } from './private/rendering';
 import { parseStatisticToFields } from './private/statistic';
+import type { Duration } from '../../core';
 import { ArnFormat, Stack, Token, Annotations, ValidationError, AssumptionError } from '../../core';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
@@ -45,6 +46,35 @@ export interface AnomalyDetectionAlarmProps extends CreateAlarmOptionsBase {
    * custom Metric objects by instantiating one.
    */
   readonly metric: IMetric;
+
+  /**
+   * The period over which the specified statistic is applied.
+   *
+   * Cannot be used with `MathExpression` objects.
+   *
+   * @default - The period from the metric
+   * @deprecated Use `metric.with({ period: ... })` to encode the period into the Metric object
+   */
+  readonly period?: Duration;
+
+  /**
+   * What function to use for aggregating.
+   *
+   * Can be one of the following:
+   *
+   * - "Minimum" | "min"
+   * - "Maximum" | "max"
+   * - "Average" | "avg"
+   * - "Sum" | "sum"
+   * - "SampleCount | "n"
+   * - "pNN.NN"
+   *
+   * Cannot be used with `MathExpression` objects.
+   *
+   * @default - The statistic from the metric
+   * @deprecated Use `metric.with({ statistic: ... })` to encode the period into the Metric object
+   */
+  readonly statistic?: string;
 
   /**
    * The number of standard deviations to use for the anomaly detection band. The higher the value, the wider the band.
@@ -263,12 +293,14 @@ export class Alarm extends AlarmBase {
     // but hey we're allowing overrides...)
     const rendered = this.renderMetric(props.metric, isAnomalyDetection);
     const metricProps: Writeable<Partial<CfnAlarmProps>> = rendered.props;
-    if (props.period) {
-      metricProps.period = props.period.toSeconds();
+    // Only `AnomalyDetectionAlarm` still passes these deprecated overrides
+    const overrides = props as Pick<AnomalyDetectionAlarmProps, 'period' | 'statistic'>;
+    if (overrides.period) {
+      metricProps.period = overrides.period.toSeconds();
     }
-    if (props.statistic) {
+    if (overrides.statistic) {
       // Will overwrite both fields if present
-      Object.assign(metricProps, parseStatisticToFields(props.statistic));
+      Object.assign(metricProps, parseStatisticToFields(overrides.statistic));
     }
 
     if (isAnomalyDetection) {
