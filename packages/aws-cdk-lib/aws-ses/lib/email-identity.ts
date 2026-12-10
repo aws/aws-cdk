@@ -495,12 +495,15 @@ export class EmailIdentity extends EmailIdentityBase {
    */
   public readonly dkimRecords: DkimRecord[];
 
+  private readonly configurationSet?: IConfigurationSetRef;
+
   constructor(scope: Construct, id: string, props: EmailIdentityProps) {
     super(scope, id);
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
     const dkimIdentity = props.dkimIdentity ?? DkimIdentity.easyDkim();
+    this.configurationSet = props.configurationSet;
 
     const identity = new CfnEmailIdentity(this, 'Resource', {
       emailIdentity: props.identity.value,
@@ -558,6 +561,35 @@ export class EmailIdentity extends EmailIdentityBase {
       { name: this.dkimDnsTokenName2, value: this.dkimDnsTokenValue2 },
       { name: this.dkimDnsTokenName3, value: this.dkimDnsTokenValue3 },
     ];
+  }
+
+  /**
+   * Permits an IAM principal the send email action.
+   *
+   * Actions: SendEmail, SendRawEmail.
+   *
+   * When a configuration set is associated with this identity, the
+   * permission is also granted on the configuration set, because SES
+   * authorizes the send against both resources.
+   *
+   * [disable-awslint:no-grants]
+   *
+   * @param grantee the principal to grant access to
+   */
+  public grantSendEmail(grantee: IGrantable): Grant {
+    const resourceArns = [this.emailIdentityArn];
+    if (this.configurationSet) {
+      resourceArns.push(this.stack.formatArn({
+        service: 'ses',
+        resource: 'configuration-set',
+        resourceName: this.configurationSet.configurationSetRef.configurationSetName,
+      }));
+    }
+    return Grant.addToPrincipal({
+      grantee,
+      actions: ['ses:SendEmail', 'ses:SendRawEmail'],
+      resourceArns,
+    });
   }
 }
 

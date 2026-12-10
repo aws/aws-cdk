@@ -1,0 +1,124 @@
+{
+  "/cdk-ses-email-identity-configuration-set-grant-integ": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdk-ses-email-identity-configuration-set-grant-integ.template.json"
+    }
+  ],
+  "/cdk-ses-email-identity-configuration-set-grant-integ/Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/cdk-ses-email-identity-configuration-set-grant-integ/ConfigurationSet": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/cdk-ses-email-identity-configuration-set-grant-integ/EmailIdentity": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "identity": "*",
+        "configurationSet": "*"
+      }
+    }
+  ],
+  "/cdk-ses-email-identity-configuration-set-grant-integ/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cdk-ses-email-identity-configuration-set-grant-integ/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/cdk-ses-email-identity-configuration-set-grant-integ/Role/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Role1ABCC5F0"
+    }
+  ],
+  "/cdk-ses-email-identity-configuration-set-grant-integ/Role/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/cdk-ses-email-identity-configuration-set-grant-integ/ConfigurationSet/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConfigurationSet3DD38186"
+    }
+  ],
+  "/cdk-ses-email-identity-configuration-set-grant-integ/EmailIdentity/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EmailIdentity7187767D"
+    }
+  ],
+  "/cdk-ses-email-identity-configuration-set-grant-integ/Role/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RoleDefaultPolicy5FFB7DAB"
+    }
+  ]
+}

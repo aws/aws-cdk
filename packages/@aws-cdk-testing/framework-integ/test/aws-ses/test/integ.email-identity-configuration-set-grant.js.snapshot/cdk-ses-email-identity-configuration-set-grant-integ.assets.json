@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "6bb519e4c79f39aadeb671168a33e5c98902d15268b67f8a86ef3bfb35af449e": {
+      "displayName": "cdk-ses-email-identity-configuration-set-grant-integ Template",
+      "source": {
+        "path": "cdk-ses-email-identity-configuration-set-grant-integ.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-9f3d8869": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "6bb519e4c79f39aadeb671168a33e5c98902d15268b67f8a86ef3bfb35af449e.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
