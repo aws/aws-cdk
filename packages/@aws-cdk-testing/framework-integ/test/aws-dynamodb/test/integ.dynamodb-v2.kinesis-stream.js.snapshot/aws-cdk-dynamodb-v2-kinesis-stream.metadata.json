@@ -1,0 +1,70 @@
+{
+  "/aws-cdk-dynamodb-v2-kinesis-stream": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-dynamodb-v2-kinesis-stream.template.json"
+    }
+  ],
+  "/aws-cdk-dynamodb-v2-kinesis-stream/Stream": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/aws-cdk-dynamodb-v2-kinesis-stream/AwsCdkKinesisEncryptedStreamsUnsupportedRegions": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsCdkKinesisEncryptedStreamsUnsupportedRegions"
+    }
+  ],
+  "/aws-cdk-dynamodb-v2-kinesis-stream/Table": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "partitionKey": {
+          "name": "*",
+          "type": "S"
+        },
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/aws-cdk-dynamodb-v2-kinesis-stream/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-dynamodb-v2-kinesis-stream/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-dynamodb-v2-kinesis-stream/Stream/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Stream790BDEE4"
+    }
+  ],
+  "/aws-cdk-dynamodb-v2-kinesis-stream/Table/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TableCD117FA1"
+    }
+  ],
+  "/aws-cdk-dynamodb-v2-kinesis-stream/Exports/Output{\"Fn::GetAtt\":[\"Stream790BDEE4\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttStream790BDEE4ArnB60CF6B6"
+    }
+  ],
+  "/aws-cdk-dynamodb-v2-kinesis-stream/Exports/Output{\"Ref\":\"TableCD117FA1\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefTableCD117FA1D18A8047"
+    }
+  ]
+}

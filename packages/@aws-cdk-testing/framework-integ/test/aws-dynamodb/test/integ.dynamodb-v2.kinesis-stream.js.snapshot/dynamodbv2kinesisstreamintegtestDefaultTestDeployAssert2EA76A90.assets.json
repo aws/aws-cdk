@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "bfe807f40ea627e59ebea0df776d75ca99f42b9ecb5cb2c332ab03a343d055f3": {
+      "source": {
+        "path": "asset.bfe807f40ea627e59ebea0df776d75ca99f42b9ecb5cb2c332ab03a343d055f3.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-8c7bc8ce": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "bfe807f40ea627e59ebea0df776d75ca99f42b9ecb5cb2c332ab03a343d055f3.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "2ba1707fe78ff8651d860b5b1dc430e986ed6b7ca516715a5617dae47fdbe588": {
+      "displayName": "dynamodbv2kinesisstreamintegtestDefaultTestDeployAssert2EA76A90 Template",
+      "source": {
+        "path": "dynamodbv2kinesisstreamintegtestDefaultTestDeployAssert2EA76A90.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-a3d8ea5e": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "2ba1707fe78ff8651d860b5b1dc430e986ed6b7ca516715a5617dae47fdbe588.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
