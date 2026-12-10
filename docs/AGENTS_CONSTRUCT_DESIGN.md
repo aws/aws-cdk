@@ -64,7 +64,7 @@ You MUST implement new features as building blocks first, optionally exposing th
 
 - You MUST use a Facade when the feature serves an external consumer (not the target resource)
 - Each Facade MUST be specific to a single resource type, named `{Resource}{Feature}` (e.g., `BucketGrants` not `Grants`)
-- Facades are standalone classes with a static factory method accepting the reference interface: `from{Resource}(resource: IFooRef)` for Grants and Metrics, and `of(resource: IFooRef)` for Reflections
+- Facades are standalone classes with a static `from{Resource}(resource: IFooRef)` factory method accepting the reference interface; Reflections use `of(resource: IFooRef)`
 - Facades are exposed as readonly properties on the construct interface
 - You SHOULD prefer auto-generation for Metrics, Grants, and Create Helpers Facade classes on simple resources — handwrite only when custom logic is needed
 - Reflections MUST derive state from the L1 configuration (construct tree), not from stored input values

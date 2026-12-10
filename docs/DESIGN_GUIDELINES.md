@@ -264,10 +264,9 @@ For detailed implementation guidelines, see the
 Facades are **resource-specific simplified interfaces that provide
 integrations** for a resource with external consumers. They are standalone
 classes with a static factory method that accepts a resource reference
-interface: `from<Resource>()` for Grants and Metrics (e.g.,
-`BucketGrants.fromBucket()`), and `of()` for Reflections (e.g.,
-`BucketReflection.of()`). Facades are exposed as properties on the construct
-interface.
+interface: `from<Resource>()` (e.g., `BucketGrants.fromBucket()`), or `of()`
+for Reflections (e.g., `BucketReflection.of()`). Facades are exposed as
+properties on the construct interface.
 
 The defining characteristic of a Facade is directionality: a Facade serves an
 *external consumer*, not the target resource. For example, `BucketGrants`
@@ -631,7 +630,7 @@ export interface IBucket extends IResource, IBucketRef {
 
 // This class is handwritten.
 export class BucketHelpers {
-  public static of(bucket: IBucketRef) { /* ... */ }
+  public static fromBucket(bucket: IBucketRef) { /* ... */ }
 
   /**
    * Returns an ARN that represents an object in the bucket
@@ -642,7 +641,7 @@ export class BucketHelpers {
 // This class can be handwritten or generated (planned).
 // Generation should be preferred for simple resources.
 export class BucketCreateHelpers {
-  public static of(bucket: IBucketRef) { /* ... */ }
+  public static fromBucket(bucket: IBucketRef) { /* ... */ }
 }
 
 // This class can be handwritten or generated.
@@ -757,7 +756,7 @@ bucket.arnForObjects('file.zip')
 // ✅ Free helper function, just accessible to you, the construct author
 arnForObjects(bucketRef, 'file.zip')
 // ✅ Even better, a collection of helper functions to you and library customers
-BucketHelpers.for(bucketRef).arnForObjects('file.zip')
+BucketHelpers.fromBucket(bucketRef).arnForObjects('file.zip')
 ```
 
 **If the feature needs the object's cooperation**: if you want to layer on
