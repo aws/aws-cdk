@@ -473,8 +473,24 @@ export class StateMachine extends StateMachineBase {
       this.validateLogOptions(props.logs);
     }
 
+    // TrustPolicy - https://docs.aws.amazon.com/step-functions/latest/dg/procedure-create-iam-role.html#prevent-cross-service-confused-deputy
+    const stack = Stack.of(this) ;
     this.role = props.role || new iam.Role(this, 'Role', {
-      assumedBy: new iam.ServicePrincipal('states.amazonaws.com'),
+      assumedBy: new iam.ServicePrincipal('states.amazonaws.com',
+        {
+          // No `aws:SourceAccount`: tasks with cross-account `credentials` assume this role with the other account as source. See https://github.com/aws/aws-cdk/issues/39526
+          conditions: {
+            ArnLike: {
+              'aws:SourceArn': stack.formatArn({
+                service: 'states',
+                resource: 'stateMachine',
+                resourceName: '*',
+                arnFormat: ArnFormat.COLON_RESOURCE_NAME,
+              }),
+            },
+          },
+        },
+      ),
     });
 
     const definitionBody = props.definitionBody ?? DefinitionBody.fromChainable(props.definition!);

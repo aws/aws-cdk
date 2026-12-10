@@ -1,16 +1,16 @@
 {
-  "version": "52.0.0",
+  "version": "54.0.0",
   "files": {
-    "a6dbc02438d13cc2f8f196cef6b2f6700bc9a0c2187269d08c4438b60d3372ad": {
+    "9324b2baba0f0e000fd94532f5b08852df54c8b2eff6dd6e32fdbaac31b5dfd7": {
       "displayName": "EventBusGrantsTestStackWithoutFlag Template",
       "source": {
         "path": "EventBusGrantsTestStackWithoutFlag.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-5e6616b7": {
+        "current_account-current_region-45bf86b3": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "a6dbc02438d13cc2f8f196cef6b2f6700bc9a0c2187269d08c4438b60d3372ad.json",
+          "objectKey": "9324b2baba0f0e000fd94532f5b08852df54c8b2eff6dd6e32fdbaac31b5dfd7.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

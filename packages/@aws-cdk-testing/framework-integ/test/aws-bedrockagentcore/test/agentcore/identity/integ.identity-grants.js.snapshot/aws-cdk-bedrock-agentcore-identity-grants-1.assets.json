@@ -1,16 +1,44 @@
 {
-  "version": "53.0.0",
+  "version": "55.0.0",
   "files": {
-    "24d22b027e4ae4be2a16c45401b5094829ec24504b8231975d42ed2c34661acb": {
+    "ff56b7d9021df93763955d34f105e1f17cbdf652ea5efe70349fced8e2d8e2db": {
+      "displayName": "GrantReadFn/Code",
+      "source": {
+        "path": "asset.ff56b7d9021df93763955d34f105e1f17cbdf652ea5efe70349fced8e2d8e2db",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-1071958f": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "ff56b7d9021df93763955d34f105e1f17cbdf652ea5efe70349fced8e2d8e2db.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "c166ddffd7d77c1567c20f79d868ea4baf1cdfac87abc1c8f92d055de2725b6d": {
+      "displayName": "ImportedGrantUseFn/Code",
+      "source": {
+        "path": "asset.c166ddffd7d77c1567c20f79d868ea4baf1cdfac87abc1c8f92d055de2725b6d",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-c6be0a72": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "c166ddffd7d77c1567c20f79d868ea4baf1cdfac87abc1c8f92d055de2725b6d.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "60d6e6dd497313d951aa8c7d08cc402c81161b198236f0c2cbbcd07c36ae6a49": {
       "displayName": "aws-cdk-bedrock-agentcore-identity-grants-1 Template",
       "source": {
         "path": "aws-cdk-bedrock-agentcore-identity-grants-1.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-5480a874": {
+        "current_account-current_region-ba138d5d": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "24d22b027e4ae4be2a16c45401b5094829ec24504b8231975d42ed2c34661acb.json",
+          "objectKey": "60d6e6dd497313d951aa8c7d08cc402c81161b198236f0c2cbbcd07c36ae6a49.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

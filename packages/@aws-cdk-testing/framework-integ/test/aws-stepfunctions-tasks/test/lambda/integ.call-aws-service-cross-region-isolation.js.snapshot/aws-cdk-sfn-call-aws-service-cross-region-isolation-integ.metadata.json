@@ -1,0 +1,520 @@
+{
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-sfn-call-aws-service-cross-region-isolation-integ.template.json"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/LowStateMachine": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "definitionBody": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToRolePolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/HighStateMachine": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "definitionBody": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToRolePolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetCallerIdentity/Handler": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "timeout": "*",
+        "environment": "*",
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEnvironment": [
+          "*",
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEnvironment": [
+          "*",
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-runtime-family",
+      "data": 0
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/LowStateMachine/Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/LowStateMachine/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LowStateMachine656CABCB"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetParameter/Handler": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "timeout": "*",
+        "environment": "*",
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEnvironment": [
+          "*",
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEnvironment": [
+          "*",
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-runtime-family",
+      "data": 0
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/HighStateMachine/Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/HighStateMachine/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HighStateMachineA7C08B41"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/Exports/Output{\"Fn::GetAtt\":[\"GetParameterHandlerCA560B83\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttGetParameterHandlerCA560B83ArnE108B033"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/Exports/Output{\"Ref\":\"LowStateMachine656CABCB\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefLowStateMachine656CABCBBD2404AD"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/Exports/Output{\"Ref\":\"GetCallerIdentityHandlerAB3E573F\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefGetCallerIdentityHandlerAB3E573F16894FFD"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetCallerIdentity/Handler/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetCallerIdentity/Handler/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetCallerIdentityHandlerAB3E573F"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetCallerIdentity/Handler/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "logGroupName": "*"
+      }
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/LowStateMachine/Role/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LowStateMachineRole440FE1DA"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/LowStateMachine/Role/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetParameter/Handler/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetParameter/Handler/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetParameterHandlerCA560B83"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetParameter/Handler/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "logGroupName": "*"
+      }
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/HighStateMachine/Role/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HighStateMachineRole940696AD"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/HighStateMachine/Role/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetCallerIdentity/Handler/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetCallerIdentityHandlerServiceRoleCE8F91D2"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetCallerIdentity/Handler/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetCallerIdentity/Handler/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetCallerIdentity/Handler/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetCallerIdentityHandlerLogGroup28C40B5F"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/LowStateMachine/Role/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LowStateMachineRoleDefaultPolicy2CA230A0"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetParameter/Handler/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetParameterHandlerServiceRole12748E80"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetParameter/Handler/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetParameter/Handler/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetParameter/Handler/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetParameterHandlerLogGroup90FF5641"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/HighStateMachine/Role/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HighStateMachineRoleDefaultPolicy1DABFAF5"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetCallerIdentity/Handler/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetCallerIdentityHandlerServiceRoleDefaultPolicy27CEA754"
+    }
+  ],
+  "/aws-cdk-sfn-call-aws-service-cross-region-isolation-integ/GetParameter/Handler/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetParameterHandlerServiceRoleDefaultPolicy8055A6E4"
+    }
+  ]
+}

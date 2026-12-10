@@ -3,7 +3,7 @@ import { Stack, App, Duration } from 'aws-cdk-lib';
 import { EventBus } from 'aws-cdk-lib/aws-events';
 import { Code, Function, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { Topic } from 'aws-cdk-lib/aws-sns';
-import { Queue } from 'aws-cdk-lib/aws-sqs';
+import { Queue, QueueEncryption } from 'aws-cdk-lib/aws-sqs';
 import {
   DeploymentStrategy,
   Extension,
@@ -51,8 +51,26 @@ const lambdaExtension = new Extension(stack, 'MyLambdaExtension', {
 });
 app.addExtension(lambdaExtension);
 
+// create extension through lambda without an execution role, which AWS AppConfig
+// invokes through the function's resource-based policy
+const lambdaExtensionWithoutRole = new Extension(stack, 'MyLambdaExtensionWithoutRole', {
+  actions: [
+    new Action({
+      actionPoints: [
+        ActionPoint.PRE_CREATE_HOSTED_CONFIGURATION_VERSION,
+        ActionPoint.PRE_START_DEPLOYMENT,
+      ],
+      eventDestination: new LambdaDestination(lambda),
+      invokeWithoutExecutionRole: true,
+    }),
+  ],
+});
+app.addExtension(lambdaExtensionWithoutRole);
+
 // create extension through sqs queue
-const queue = new Queue(stack, 'MyQueue');
+const queue = new Queue(stack, 'MyQueue', {
+  encryption: QueueEncryption.SQS_MANAGED,
+});
 const queueExtension = new Extension(stack, 'MyQueueExtension', {
   actions: [
     new Action({
@@ -114,9 +132,8 @@ const hostedConfig = new HostedConfiguration(stack, 'HostedConfiguration', {
 });
 hostedConfig.node.addDependency(lambdaExtension, topicExtension, busExtension, queueExtension);
 
-/* resource deployment alone is sufficient because we already have the
-   corresponding resource handler tests to assert that resources can be
-   used after created */
+// No assertions: the action points of MyLambdaExtensionWithoutRole are synchronous, so the
+// deployment fails if AWS AppConfig cannot invoke the function for that association.
 
 new IntegTest(app, 'appconfig-extension', {
   testCases: [stack],
@@ -128,3 +145,5 @@ new IntegTest(app, 'appconfig-extension', {
     },
   },
 });
+
+cdkApp.synth();

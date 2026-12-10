@@ -1,5 +1,16 @@
 /* eslint-disable import/order */
 import { Reference } from '../reference';
+import { Intrinsic } from './intrinsic';
+import type { Construct, IConstruct } from 'constructs';
+import type { CfnElement } from '../cfn-element';
+import type { IResolvable, IResolveContext } from '../resolvable';
+import { Token } from '../token';
+import type { ResolutionTypeHint } from '../type-hints';
+import type { ReferenceStrength } from '../cross-stack-reference-strength';
+import type { Stack } from '../stack';
+import { UnscopedValidationError } from '../errors';
+import { lit } from './literal-string';
+import { templateStackOf } from './core-construct-finders';
 
 const CFN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.CfnReference');
 
@@ -123,7 +134,7 @@ export class CfnReference extends Reference {
     super(value, target, displayName, typeHint);
 
     this.replacementTokens = new Map<Stack, IResolvable>();
-    this.targetStack = stackOf(target);
+    this.targetStack = templateStackOf(target);
 
     Object.defineProperty(this, CFN_REFERENCE_SYMBOL, { value: true });
   }
@@ -131,7 +142,7 @@ export class CfnReference extends Reference {
   public resolve(context: IResolveContext): any {
     // If we have a special token for this consuming stack, resolve that. Otherwise resolve as if
     // we are in the same stack.
-    const consumingStack = stackOf(context.scope);
+    const consumingStack = templateStackOf(context.scope);
     const token = this.replacementTokens.get(consumingStack);
 
     // if (!token && this.isCrossStackReference(consumingStack) && !context.preparing) {
@@ -175,12 +186,39 @@ export class CfnReference extends Reference {
   }
 }
 
-import type { Construct, IConstruct } from 'constructs';
-import type { CfnElement } from '../cfn-element';
-import type { IResolvable, IResolveContext } from '../resolvable';
-import type { Stack } from '../stack';
-import { Token } from '../token';
-import type { ResolutionTypeHint } from '../type-hints';import { UnscopedValidationError } from '../errors';
-import { lit } from './literal-string';
-import { stackOf } from './core-construct-finders';
+const OVERRIDDEN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.StrengthTaggedReference');
 
+/**
+ * A token wrapper that carries a per-usage reference strength override.
+ *
+ * When the resolution loop encounters this token, it resolves the underlying
+ * CfnReference using the overridden strength instead of the default lookup chain,
+ * and stores the result on this wrapper (not on the singleton CfnReference).
+ */
+export class StrengthTaggedReference extends Intrinsic {
+  public static isStrengthTaggedReference(x: IResolvable): x is StrengthTaggedReference {
+    return OVERRIDDEN_REFERENCE_SYMBOL in x;
+  }
+
+  public readonly wrapped: CfnReference;
+  public readonly strength: ReferenceStrength;
+  private resolvedValue?: IResolvable;
+
+  constructor(wrapped: CfnReference, strength: ReferenceStrength) {
+    super(wrapped, { typeHint: wrapped.typeHint });
+    this.wrapped = wrapped;
+    this.strength = strength;
+    Object.defineProperty(this, OVERRIDDEN_REFERENCE_SYMBOL, { value: true });
+  }
+
+  public assignValue(value: IResolvable): void {
+    this.resolvedValue = value;
+  }
+
+  public resolve(context: IResolveContext): any {
+    if (this.resolvedValue) {
+      return this.resolvedValue.resolve(context);
+    }
+    return this.wrapped.resolve(context);
+  }
+}
