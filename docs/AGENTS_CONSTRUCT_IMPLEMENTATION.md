@@ -64,10 +64,6 @@
 - Always use `.with()` in tests, not `mixin.applyTo()` directly
 - Include an integration test mirroring the L2 test but using `CfnResource` with `.with(new mixin())`
 
-### Mixin README Documentation
-
-- See [AGENTS_CONSTRUCT_DESIGN.md § Documentation](./AGENTS_CONSTRUCT_DESIGN.md#documentation) for the `## Mixins` README section
-
 ---
 
 ## Static Type Check
