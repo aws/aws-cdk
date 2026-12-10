@@ -51,7 +51,7 @@ new LogAlarm(stack, 'AutoRoleLogAlarm', {
   queryResultsToEvaluate: 1,
   queryResultsToAlarm: 1,
   actionLogLines: { count: 5 },
-  warmUpConfiguration: {
+  warmUp: {
     warmUpPeriod: Duration.minutes(10),
     onlyStartEvaluatingAfterWarmUpPeriodEnds: true,
   },

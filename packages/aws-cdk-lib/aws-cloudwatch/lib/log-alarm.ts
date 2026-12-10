@@ -102,6 +102,9 @@ export interface LogAlarmProps {
    * A query that selects log groups outside this list fails at run time with an
    * access-denied error. The permissions only cover the log groups named here.
    *
+   * The permissions are granted on each log group's `logGroupArn`, which must end with
+   * `:*`, as the ARNs of `LogGroup` and its imports do.
+   *
    * Log groups defined outside the current app can be referenced with
    * `LogGroup.fromLogGroupName()` or `LogGroup.fromLogGroupArn()`. A log group in another
    * account must be referenced by ARN, because only an ARN carries the account. Set up
@@ -229,27 +232,6 @@ export interface LogAlarmProps {
   readonly actionLogLines?: LogAlarmActionLogLines;
 
   /**
-   * Actions to invoke when the alarm transitions to ALARM state.
-   *
-   * @default - no alarm actions; actions can also be added with addAlarmAction()
-   */
-  readonly alarmActions?: IAlarmAction[];
-
-  /**
-   * Actions to invoke when the alarm transitions to OK state.
-   *
-   * @default - no OK actions; actions can also be added with addOkAction()
-   */
-  readonly okActions?: IAlarmAction[];
-
-  /**
-   * Actions to invoke when the alarm transitions to INSUFFICIENT_DATA state.
-   *
-   * @default - no insufficient-data actions; actions can also be added with addInsufficientDataAction()
-   */
-  readonly insufficientDataActions?: IAlarmAction[];
-
-  /**
    * Tags to apply to the alarm.
    *
    * These do not apply to the scheduled query that backs the alarm, which is tagged
@@ -267,7 +249,7 @@ export interface LogAlarmProps {
    *
    * @default - the alarm evaluates as soon as it has data
    */
-  readonly warmUpConfiguration?: LogAlarmWarmUpConfiguration;
+  readonly warmUp?: LogAlarmWarmUp;
 }
 
 /**
@@ -276,7 +258,7 @@ export interface LogAlarmProps {
  * During the warm-up period the alarm stays in `INSUFFICIENT_DATA` and does not
  * perform alarm actions.
  */
-export interface LogAlarmWarmUpConfiguration {
+export interface LogAlarmWarmUp {
   /**
    * The length of the warm-up period.
    *
@@ -490,23 +472,11 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
 
     this.scheduledQueryRole = props.scheduledQueryRole
       ?? this.createServiceRole('ScheduledQueryRole', 'logs.amazonaws.com', 'logs', 'scheduled-query');
-    const grants = this.grantRunQuery(this.scheduledQueryRole, props.logGroups);
-    if (props.logGroups === undefined) {
-      Validations.of(this).addWarning('aws-cdk-lib/aws-cloudwatch:logAlarmUnscopedQueryPermissions',
-        'logGroups is not set, so the scheduled query role is granted query permissions on every log group in the account and region; set logGroups to scope them');
-    }
-
     this.actionLogLineRole = logLines === undefined
       ? undefined
       : logLines.role ?? this.createServiceRole('LogLineRole', 'cloudwatch.amazonaws.com', 'cloudwatch', 'alarm',
         props.alarmName !== undefined && !Token.isUnresolved(props.alarmName) ? props.alarmName : undefined);
-    if (this.actionLogLineRole !== undefined) {
-      grants.push(this.grantReadLogLines(this.actionLogLineRole, props.logGroups));
-      if (props.logGroups === undefined) {
-        Validations.of(this).addWarning('aws-cdk-lib/aws-cloudwatch:logAlarmUnscopedLogLinePermissions',
-          'logGroups is not set, so the log line role is granted logs:GetQueryResults on every log group in the account and region; set logGroups to scope it');
-      }
-    }
+    const grants = this.grantLogGroupAccess(props.logGroups);
 
     this.alarm = new CfnLogAlarm(this, 'Resource', {
       alarmName: this.physicalName,
@@ -524,13 +494,9 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
       okActions: Token.asList(this._okActionArns),
       tags: this.renderTags(props.tags),
       scheduledQueryConfiguration: this.renderScheduledQuery(props, startTimeOffset),
-      warmUpConfiguration: this.renderWarmUp(props.warmUpConfiguration),
+      warmUpConfiguration: this.renderWarmUp(props.warmUp),
     });
     grants.forEach(grant => grant.applyBefore(this.alarm));
-
-    props.alarmActions?.forEach(action => this.addAlarmAction(action));
-    props.okActions?.forEach(action => this.addOkAction(action));
-    props.insufficientDataActions?.forEach(action => this.addInsufficientDataAction(action));
   }
 
   /**
@@ -701,51 +667,52 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
   }
 
   /**
-   * Grant a role the permissions needed to run the scheduled query.
+   * Grant the scheduled query role, and the log line role when there is one, access to
+   * the log groups, and warn once when that access is not scoped to them.
    *
-   * Applied to the role this construct creates and to a role passed in by the
-   * caller. Passing an imported immutable role (`Role.fromRoleArn` with
-   * `mutable: false`) turns these additions into no-ops.
+   * Applied to the roles this construct creates and to roles passed in by the caller.
+   * Passing an imported immutable role (`Role.fromRoleArn` with `mutable: false`) turns
+   * these additions into no-ops.
    *
-   * `logs:StartQuery` and `logs:GetQueryResults` are scoped to the log groups, or to
-   * every log group in the account and region when the query selects its own log groups. `logs:DescribeLogGroups` is
-   * granted only in that case, on every resource, because the service enumerates the log
-   * groups on the role's behalf and the action supports no resource types.
+   * The scheduled query role gets `logs:StartQuery` and `logs:GetQueryResults`, and the
+   * log line role gets `logs:GetQueryResults`. Both are scoped to the log groups, or to
+   * every log group in the account and region when the query selects its own log groups.
+   * In that case the scheduled query role also gets `logs:DescribeLogGroups` on every
+   * resource, because the service enumerates the log groups on the role's behalf and the
+   * action supports no resource types.
    *
    * @see https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Alarm-On-Logs.html
    */
-  private grantRunQuery(role: IRole, logGroups?: ILogGroupRef[]): Grant[] {
+  private grantLogGroupAccess(logGroups?: ILogGroupRef[]): Grant[] {
+    const resourceArns = this.logGroupPolicyResources(logGroups);
     const grants = [Grant.addToPrincipal({
-      grantee: role,
+      grantee: this.scheduledQueryRole,
       actions: ['logs:StartQuery', 'logs:GetQueryResults'],
-      resourceArns: this.logGroupPolicyResources(logGroups),
+      resourceArns,
     })];
+    if (this.actionLogLineRole !== undefined) {
+      grants.push(Grant.addToPrincipal({
+        grantee: this.actionLogLineRole,
+        actions: ['logs:GetQueryResults'],
+        resourceArns,
+      }));
+    }
     if (logGroups === undefined) {
       grants.push(Grant.addToPrincipal({
-        grantee: role,
+        grantee: this.scheduledQueryRole,
         actions: ['logs:DescribeLogGroups'],
         resourceArns: ['*'],
       }));
+      const roles = this.actionLogLineRole === undefined
+        ? 'the scheduled query role is'
+        : 'the scheduled query role and the log line role are';
+      Validations.of(this).addWarning('aws-cdk-lib/aws-cloudwatch:logAlarmUnscopedPermissions',
+        `logGroups is not set, so the query must select its own log groups with SOURCE or the alarm is rejected at deploy time; ${roles} granted query permissions on every log group in the account and region, and the scheduled query role is also granted logs:DescribeLogGroups on *; set logGroups to scope them`);
     }
     return grants;
   }
 
-  /**
-   * Grant a role the permission CloudWatch needs to read the log lines it includes in
-   * notifications, scoped to the log groups, or to every log group in the account and
-   * region when the query selects its own log groups.
-   *
-   * @see https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Alarm-On-Logs.html
-   */
-  private grantReadLogLines(role: IRole, logGroups?: ILogGroupRef[]): Grant {
-    return Grant.addToPrincipal({
-      grantee: role,
-      actions: ['logs:GetQueryResults'],
-      resourceArns: this.logGroupPolicyResources(logGroups),
-    });
-  }
-
-  private renderWarmUp(warmUp?: LogAlarmWarmUpConfiguration): CfnLogAlarm.WarmUpConfigurationProperty | undefined {
+  private renderWarmUp(warmUp?: LogAlarmWarmUp): CfnLogAlarm.WarmUpConfigurationProperty | undefined {
     if (warmUp === undefined) {
       return undefined;
     }
@@ -797,7 +764,7 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
     }
     const minutes = rate.toMinutes({ integral: false });
     if (!Number.isInteger(minutes) || minutes < 1) {
-      throw new ValidationError(lit`InvalidScheduleRate`, `scheduleRate must be a whole number of minutes and at least 1 minute, got ${rate.toSeconds()} seconds`, this);
+      throw new ValidationError(lit`InvalidScheduleRate`, `scheduleRate must be a whole number of minutes and at least 1 minute, got ${rate.toSeconds({ integral: false })} seconds`, this);
     }
     if (minutes % 1440 === 0) {
       const days = minutes / 1440;

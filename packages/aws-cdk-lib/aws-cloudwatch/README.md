@@ -714,7 +714,7 @@ The construct creates the scheduled query role and grants it query access to `lo
 
 ### Selecting Log Groups in the Query
 
-Omit `logGroups` when the query selects its own log groups with a `SOURCE` command. The construct cannot know those log groups at synthesis time, so it grants query access to every log group in the alarm's account and region. It emits a synthesis-time warning for each role that receives that grant.
+Omit `logGroups` when the query selects its own log groups with a `SOURCE` command. The construct cannot know those log groups at synthesis time, so it grants query access to every log group in the alarm's account and region. It emits a synthesis-time warning about that grant.
 
 ```ts
 new cloudwatch.LogAlarm(this, 'SourceQueryAlarm', {
@@ -797,18 +797,40 @@ See [PutLogAlarm](https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReferen
 Adding an action of a type log alarms do not dispatch emits a synthesis-time warning.
 The type is only checked when the action ARN is known at synthesis time.
 
+The warning's context carries the action ARN's `service` and `resource` type, and the alarm `state` that triggers the action.
+Acknowledge it with a `where` filter on those keys to suppress it only for matching actions:
+
+```ts
+import { Validations } from 'aws-cdk-lib';
+
+declare const logAlarm: cloudwatch.LogAlarm;
+
+Validations.of(logAlarm).acknowledge({
+  id: 'aws-cdk-lib/aws-cloudwatch:logAlarmUnsupportedAction',
+  reason: 'this OpsItem action is attached to the OK state intentionally',
+  where: { service: 'ssm', resource: 'opsitem', state: cloudwatch.AlarmState.OK },
+});
+```
+
 ### Delaying Evaluation with a Warm-Up Period
 
-Set `warmUpConfiguration` to hold the alarm in `INSUFFICIENT_DATA` for a period after
+Set `warmUp` to hold the alarm in `INSUFFICIENT_DATA` for a period after
 it is created or updated. This reduces alarm noise while a new resource starts
 publishing data. Alarm actions are not performed during the warm-up period.
 
 ```ts
-declare const logAlarmProps: cloudwatch.LogAlarmProps;
+import * as logs from 'aws-cdk-lib/aws-logs';
+
+declare const logGroup: logs.LogGroup;
 
 new cloudwatch.LogAlarm(this, 'ErrorRateAlarm', {
-  ...logAlarmProps,
-  warmUpConfiguration: {
+  threshold: 5,
+  queryResultsToEvaluate: 1,
+  queryString: 'fields @message | filter @message like /ERROR/',
+  aggregationExpression: 'count(*)',
+  logGroups: [logGroup],
+  scheduleRate: Duration.minutes(5),
+  warmUp: {
     warmUpPeriod: Duration.minutes(30),
   },
 });
@@ -817,6 +839,29 @@ new cloudwatch.LogAlarm(this, 'ErrorRateAlarm', {
 By default the alarm ends the warm-up period early once it has enough data to fill its
 evaluation window. Set `onlyStartEvaluatingAfterWarmUpPeriodEnds` to make it wait for
 the whole period.
+
+### Tagging a Log Alarm
+
+`tags` applies to the alarm.
+The scheduled query that backs the alarm is a separate CloudWatch Logs resource.
+Tag it through `scheduledQueryTags`:
+
+```ts
+import * as logs from 'aws-cdk-lib/aws-logs';
+
+declare const logGroup: logs.LogGroup;
+
+new cloudwatch.LogAlarm(this, 'TaggedAlarm', {
+  threshold: 5,
+  queryResultsToEvaluate: 1,
+  queryString: 'fields @message | filter @message like /ERROR/',
+  aggregationExpression: 'count(*)',
+  logGroups: [logGroup],
+  scheduleRate: Duration.minutes(5),
+  tags: { team: 'payments' },
+  scheduledQueryTags: { team: 'payments' },
+});
+```
 
 ### Importing an Existing Log Alarm
 

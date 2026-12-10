@@ -103,6 +103,14 @@ describe('LogAlarm', () => {
     });
   });
 
+  test('renders alarmDescription', () => {
+    new LogAlarm(stack, 'Alarm', { ...baseProps(), alarmDescription: 'Errors in the application log' });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
+      AlarmDescription: 'Errors in the application log',
+    });
+  });
+
   test('supports treatMissingData and actionsEnabled', () => {
     new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
@@ -125,6 +133,7 @@ describe('LogAlarm', () => {
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
       ScheduledQueryConfiguration: {
+        ScheduledQueryRoleARN: { 'Fn::GetAtt': [Match.stringLikeRegexp('^QueryRole'), 'Arn'] },
         ScheduleConfiguration: {
           ScheduleExpression: 'rate(5 minutes)',
           StartTimeOffset: 300,
@@ -151,7 +160,7 @@ describe('LogAlarm', () => {
   test('renders the warm-up configuration', () => {
     new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      warmUpConfiguration: {
+      warmUp: {
         warmUpPeriod: Duration.hours(1),
         onlyStartEvaluatingAfterWarmUpPeriodEnds: true,
       },
@@ -176,7 +185,7 @@ describe('LogAlarm', () => {
   test.each([Duration.seconds(30), Duration.minutes(2881)])('fails for a warmUpPeriod of %s', (warmUpPeriod) => {
     expect(() => new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      warmUpConfiguration: { warmUpPeriod },
+      warmUp: { warmUpPeriod },
     })).toThrow(/warmUpPeriod must be a whole number of minutes between 1 and 2880/);
   });
 
@@ -237,7 +246,7 @@ describe('LogAlarm', () => {
     new LogAlarm(stack, 'Alarm', props);
 
     Annotations.fromStack(stack).hasWarning('/Default/Alarm',
-      Match.stringLikeRegexp('logGroups is not set, so the scheduled query role is granted query permissions on every log group'));
+      Match.stringLikeRegexp('logGroups is not set, so the query must select its own log groups with SOURCE or the alarm is rejected at deploy time; the scheduled query role is granted query permissions on every log group in the account and region, and the scheduled query role is also granted logs:DescribeLogGroups on \\*'));
   });
 
   test('does not warn about unscoped query permissions when logGroups is set', () => {
@@ -246,19 +255,19 @@ describe('LogAlarm', () => {
     Annotations.fromStack(stack).hasNoWarning('/Default/Alarm', Match.stringLikeRegexp('logGroups is not set'));
   });
 
-  test('warns that the log line role is unscoped when logGroups is not set', () => {
+  test('names the log line role in the unscoped permissions warning when there is one', () => {
     const { logGroups, ...props } = baseProps();
     void logGroups;
     new LogAlarm(stack, 'Alarm', { ...props, actionLogLines: { count: 5 } });
 
     Annotations.fromStack(stack).hasWarning('/Default/Alarm',
-      Match.stringLikeRegexp('logGroups is not set, so the log line role is granted logs:GetQueryResults on every log group in the account and region'));
+      Match.stringLikeRegexp('the scheduled query role and the log line role are granted query permissions on every log group in the account and region'));
   });
 
-  test('does not warn about the log line role when logGroups is set', () => {
+  test('does not warn about unscoped permissions with a log line role when logGroups is set', () => {
     new LogAlarm(stack, 'Alarm', { ...baseProps(), actionLogLines: { count: 5 } });
 
-    Annotations.fromStack(stack).hasNoWarning('/Default/Alarm', Match.stringLikeRegexp('log line role is granted'));
+    Annotations.fromStack(stack).hasNoWarning('/Default/Alarm', Match.stringLikeRegexp('logGroups is not set'));
   });
 
   test('attaches the action service and resource as warning context, so an acknowledgement suppresses only matching actions', () => {
@@ -334,14 +343,13 @@ describe('LogAlarm', () => {
       Match.stringLikeRegexp('log alarms do not dispatch this action type'));
   });
 
-  test('renders action arns given through props into each state array', () => {
+  test('renders the actions added for each state into its array', () => {
     const action = (alarmActionArn: string): IAlarmAction => ({ bind: () => ({ alarmActionArn }) });
-    new LogAlarm(stack, 'Alarm', {
-      ...baseProps(),
-      alarmActions: [action('arn:aws:sns:us-east-1:123456789012:alarm-topic')],
-      okActions: [action('arn:aws:sns:us-east-1:123456789012:ok-topic')],
-      insufficientDataActions: [action('arn:aws:sns:us-east-1:123456789012:insufficient-topic')],
-    });
+    const alarm = new LogAlarm(stack, 'Alarm', baseProps());
+
+    alarm.addAlarmAction(action('arn:aws:sns:us-east-1:123456789012:alarm-topic'));
+    alarm.addOkAction(action('arn:aws:sns:us-east-1:123456789012:ok-topic'));
+    alarm.addInsufficientDataAction(action('arn:aws:sns:us-east-1:123456789012:insufficient-topic'));
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
       AlarmActions: ['arn:aws:sns:us-east-1:123456789012:alarm-topic'],
@@ -350,17 +358,16 @@ describe('LogAlarm', () => {
     });
   });
 
-  test('binds an action that reads the alarm arn when given through props', () => {
+  test('binds an action that reads the alarm arn', () => {
     const fn = new lambda.Function(stack, 'Function', {
       runtime: lambda.Runtime.NODEJS_LATEST,
       handler: 'index.handler',
       code: lambda.Code.fromInline('exports.handler = async () => {};'),
     });
 
-    new LogAlarm(stack, 'Alarm', {
-      ...baseProps(),
-      alarmActions: [new LambdaAction(fn)],
-    });
+    const alarm = new LogAlarm(stack, 'Alarm', baseProps());
+
+    alarm.addAlarmAction(new LambdaAction(fn));
 
     const template = Template.fromStack(stack);
     template.hasResourceProperties('AWS::CloudWatch::LogAlarm', {
@@ -597,14 +604,14 @@ describe('LogAlarm', () => {
   ])('fails for a tokenized warmUpPeriod given in %s', (_name, warmUpPeriod) => {
     expect(() => new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      warmUpConfiguration: { warmUpPeriod },
+      warmUp: { warmUpPeriod },
     })).toThrow(/warmUpPeriod must be given as Duration.minutes\(\) when its amount comes from a token/);
   });
 
   test('accepts a tokenized warmUpPeriod given in minutes', () => {
     new LogAlarm(stack, 'Alarm', {
       ...baseProps(),
-      warmUpConfiguration: { warmUpPeriod: Duration.minutes(Token.asNumber({ Ref: 'WarmUpParam' })) },
+      warmUp: { warmUpPeriod: Duration.minutes(Token.asNumber({ Ref: 'WarmUpParam' })) },
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::LogAlarm', {
@@ -885,7 +892,12 @@ describe('LogAlarm', () => {
         Statement: Match.arrayWith([
           Match.objectLike({
             Action: 'logs:GetQueryResults',
-            Resource: { 'Fn::Join': ['', Match.arrayWith([Match.stringLikeRegexp('log-group:\\*')])] },
+            Resource: {
+              'Fn::Join': ['', [
+                'arn:', { Ref: 'AWS::Partition' }, ':logs:', { Ref: 'AWS::Region' }, ':',
+                { Ref: 'AWS::AccountId' }, ':log-group:*',
+              ]],
+            },
           }),
         ]),
       }),
@@ -956,6 +968,28 @@ describe('LogAlarm', () => {
     });
   });
 
+  test('grants query permissions to the auto-created scheduled query role and renders its arn', () => {
+    const { scheduledQueryRole, ...props } = baseProps();
+    void scheduledQueryRole;
+    new LogAlarm(stack, 'Alarm', props);
+
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: Match.objectLike({
+        Statement: [Match.objectLike({
+          Action: ['logs:StartQuery', 'logs:GetQueryResults'],
+          Resource: { 'Fn::GetAtt': [Match.stringLikeRegexp('^LogGroup'), 'Arn'] },
+        })],
+      }),
+      Roles: [{ Ref: Match.stringLikeRegexp('^AlarmScheduledQueryRole') }],
+    });
+    template.hasResourceProperties('AWS::CloudWatch::LogAlarm', {
+      ScheduledQueryConfiguration: Match.objectLike({
+        ScheduledQueryRoleARN: { 'Fn::GetAtt': [Match.stringLikeRegexp('^AlarmScheduledQueryRole'), 'Arn'] },
+      }),
+    });
+  });
+
   test('auto-creates a scheduled query role when none is provided', () => {
     const { scheduledQueryRole, ...props } = baseProps();
     void scheduledQueryRole;
@@ -989,15 +1023,17 @@ describe('LogAlarm', () => {
     })).toThrow(/actionLogLines.count must be an integer between 1 and 50/);
   });
 
-  test.each(['alarmActions', 'okActions', 'insufficientDataActions'])('fails when %s has more than 5 actions', (propName) => {
+  test.each([
+    ['alarmActions', (alarm: LogAlarm, actions: IAlarmAction[]) => alarm.addAlarmAction(...actions)],
+    ['okActions', (alarm: LogAlarm, actions: IAlarmAction[]) => alarm.addOkAction(...actions)],
+    ['insufficientDataActions', (alarm: LogAlarm, actions: IAlarmAction[]) => alarm.addInsufficientDataAction(...actions)],
+  ])('fails when %s gets more than 5 actions in one call', (propName, add) => {
+    const alarm = new LogAlarm(stack, 'Alarm', baseProps());
     const actions = Array.from({ length: 6 }, (_, i): IAlarmAction => ({
       bind: () => ({ alarmActionArn: `arn:aws:sns:us-east-1:123456789012:topic-${i}` }),
     }));
 
-    expect(() => new LogAlarm(stack, 'Alarm', {
-      ...baseProps(),
-      [propName]: actions,
-    })).toThrow(new RegExp(`${propName} can contain at most 5 actions, got 6`));
+    expect(() => add(alarm, actions)).toThrow(new RegExp(`${propName} can contain at most 5 actions, got 6`));
   });
 
   test('fails when adding an action beyond 5 for a state', () => {
@@ -1059,6 +1095,14 @@ describe('LogAlarm', () => {
       ...baseProps(),
       scheduleRate: Duration.seconds(30),
     })).toThrow(/scheduleRate must be a whole number of minutes/);
+  });
+
+  test('fails for a schedule rate with a fractional number of seconds', () => {
+    expect(() => new LogAlarm(stack, 'Alarm', {
+      ...baseProps(),
+      scheduleRate: Duration.millis(90500),
+      scheduleStartTimeOffset: Duration.minutes(5),
+    })).toThrow(/scheduleRate must be a whole number of minutes and at least 1 minute, got 90.5 seconds/);
   });
 
   test('fails for a non-whole-minute schedule rate', () => {
