@@ -3,36 +3,30 @@
 // ----------------------------------------------------
 
 import type { IConstruct } from 'constructs';
-import { Construct } from 'constructs';
-import { CfnReference } from './cfn-reference';
-import { Intrinsic } from './intrinsic';
+import { CfnReference, StrengthTaggedReference } from './cfn-reference';
+import type { Intrinsic } from './intrinsic';
 import { findTokens } from './resolve';
 import { makeUniqueId } from './uniqueid';
 import * as cxapi from '../../../cx-api';
 import { Annotations } from '../annotations';
-import { ArnFormat } from '../arn';
 import { CfnElement } from '../cfn-element';
 import { Fn } from '../cfn-fn';
 import { CfnOutput } from '../cfn-output';
 import { CfnParameter } from '../cfn-parameter';
 import { ExportWriter } from '../custom-resource-provider/cross-region-export-providers/export-writer-provider';
 import { AssumptionError, UnscopedValidationError } from '../errors';
-import { Lazy } from '../lazy';
 import { Names } from '../names';
 import type { Reference } from '../reference';
-import type { IResolvable, IResolveContext } from '../resolvable';
+import type { IResolvable } from '../resolvable';
 import type { Stack } from '../stack';
 import { Token, Tokenization } from '../token';
 import { ResolutionTypeHint } from '../type-hints';
 import { iterateDfsPreorderStopAtStage } from './construct-iteration';
 import { CfnResource } from '../cfn-resource';
 import { lit } from './literal-string';
-import type {
-  PolicyReference,
-  RoleReference,
-} from '../../../interfaces/generated/aws-iam-interfaces.generated';
 import { ReferenceStrength } from '../cross-stack-reference-strength';
-import { stackOf } from './core-construct-finders';
+import { templateStackOf } from './core-construct-finders';
+import { createGetStackOutput } from './get-stack-output';
 
 export const STRING_LIST_REFERENCE_DELIMITER = '||';
 
@@ -51,43 +45,6 @@ function crossStackReferenceStrength(scope: IConstruct): ReferenceStrength | und
 }
 
 const WEAK_REFS_WARNING_EMITTED = Symbol.for('@aws-cdk/core.WeakRefsWarningEmitted');
-
-const OVERRIDDEN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.CustomCoupledReference');
-
-/**
- * A token wrapper that carries a per-usage reference strength override.
- *
- * When the resolution loop encounters this token, it resolves the underlying
- * CfnReference using the overridden strength instead of the default lookup chain,
- * and stores the result on this wrapper (not on the singleton CfnReference).
- */
-export class CustomCoupledReference extends Intrinsic {
-  public static isCustomCoupledReference(x: IResolvable): x is CustomCoupledReference {
-    return OVERRIDDEN_REFERENCE_SYMBOL in x;
-  }
-
-  public readonly reference: CfnReference;
-  public readonly strength: ReferenceStrength;
-  private resolvedValue?: IResolvable;
-
-  constructor(reference: CfnReference, strength: ReferenceStrength) {
-    super(reference, { typeHint: reference.typeHint });
-    this.reference = reference;
-    this.strength = strength;
-    Object.defineProperty(this, OVERRIDDEN_REFERENCE_SYMBOL, { value: true });
-  }
-
-  public assignValue(value: IResolvable): void {
-    this.resolvedValue = value;
-  }
-
-  public resolve(context: IResolveContext): any {
-    if (this.resolvedValue) {
-      return this.resolvedValue.resolve(context);
-    }
-    return this.reference.resolve(context);
-  }
-}
 
 /**
  * This is called from the App level to resolve all references defined. Each
@@ -108,19 +65,36 @@ export function resolveReferencesInElements(elements: Iterable<IConstruct>): voi
   const { refs, overrides } = findAllReferences(elements);
 
   for (const { source, value } of refs) {
-    const consumer = stackOf(source);
+    if (value.hasValueForConsumer(source)) {
+      continue;
+    }
 
     // resolve the value in the context of the consumer
-    if (!value.hasValueForStack(consumer)) {
-      const resolved = resolveValue(consumer, value);
-      value.assignValueForStack(consumer, resolved);
+    const consumerStack = templateStackOf(source);
+    const resolved = resolveValue(consumerStack, value);
+    if (resolved !== value) {
+      value.assignValueForConsumer(source, resolved);
+
+      // Also assign the resolved value for the consumer stack itself; this will help resolve
+      // `stack.resolve(...)` (without scope) on the consumer stack.
+      value.assignValueForConsumer(consumerStack, resolved);
     }
   }
 
   for (const { source, override } of overrides) {
-    const consumer = stackOf(source);
-    const resolved = resolveValue(consumer, override.reference, override.strength);
-    override.assignValue(resolved);
+    if (override.hasValueForConsumer(source)) {
+      continue;
+    }
+
+    const consumerStack = templateStackOf(source);
+    const resolved = resolveValue(consumerStack, override.wrapped, override.strength);
+    if (resolved !== override.wrapped) {
+      override.assignValueForConsumer(source, resolved);
+
+      // Also assign the resolved value for the consumer stack itself; this will help resolve
+      // `stack.resolve(...)` (without scope) on the consumer stack.
+      override.assignValueForConsumer(consumerStack, resolved);
+    }
   }
 }
 
@@ -128,7 +102,7 @@ export function resolveReferencesInElements(elements: Iterable<IConstruct>): voi
  * Resolves the value for `reference` in the context of `consumer`.
  */
 function resolveValue(consumer: Stack, reference: CfnReference, strengthOverride?: ReferenceStrength): IResolvable {
-  const producer = stackOf(reference.target);
+  const producer = templateStackOf(reference.target);
   const producerAccount = !Token.isUnresolved(producer.account) ? producer.account : cxapi.UNKNOWN_ACCOUNT;
   const producerRegion = !Token.isUnresolved(producer.region) ? producer.region : cxapi.UNKNOWN_REGION;
   const consumerAccount = !Token.isUnresolved(consumer.account) ? consumer.account : cxapi.UNKNOWN_ACCOUNT;
@@ -242,7 +216,7 @@ function resolveValue(consumer: Stack, reference: CfnReference, strengthOverride
         'Cross stack/region references are only supported for stacks with an explicit region defined. ');
     }
 
-    const producerStackArn = stackOf(reference.target).formatArn({
+    const producerStackArn = templateStackOf(reference.target).formatArn({
       service: 'cloudformation',
       resource: 'stack',
       resourceName: `${producer.stackName}/*`,
@@ -321,7 +295,7 @@ function renderReference(ref: CfnReference) {
  */
 function findAllReferences(elements: Iterable<IConstruct>) {
   const refs = new Array<{ source: CfnElement; value: CfnReference }>();
-  const overrides = new Array<{ source: CfnElement; override: CustomCoupledReference }>();
+  const overrides = new Array<{ source: CfnElement; override: StrengthTaggedReference }>();
 
   for (const consumer of elements) {
     // include only CfnElements (i.e. resources)
@@ -335,7 +309,7 @@ function findAllReferences(elements: Iterable<IConstruct>) {
       // iterate over all the tokens (e.g. intrinsic functions, lazies, etc) that
       // were found in the cloudformation representation of this resource.
       for (const token of tokens) {
-        if (CustomCoupledReference.isCustomCoupledReference(token)) {
+        if (StrengthTaggedReference.isStrengthTaggedReference(token)) {
           overrides.push({ source: consumer, override: token });
         } else if (CfnReference.isCfnReference(token)) {
           refs.push({ source: consumer, value: token });
@@ -371,7 +345,7 @@ function findAllReferences(elements: Iterable<IConstruct>) {
  * and returning an "Fn::ImportValue" token.
  */
 function createImportValue(reference: Reference): Intrinsic {
-  const exportingStack = stackOf(reference.target);
+  const exportingStack = templateStackOf(reference.target);
   let importExpr;
 
   if (reference.typeHint === ResolutionTypeHint.STRING_LIST) {
@@ -386,7 +360,7 @@ function createImportValue(reference: Reference): Intrinsic {
 }
 
 function getOrCreateExportWriter(reference: Reference, importStack: Stack): { exportWriter: ExportWriter; exportName: string } {
-  const referenceStack = stackOf(reference.target);
+  const referenceStack = templateStackOf(reference.target);
   const exportingStack = referenceStack.nestedStackParent ?? referenceStack;
 
   const exportable = getExportable(exportingStack, reference);
@@ -430,7 +404,7 @@ function createCrossRegionExportOnly(reference: Reference, importStack: Stack): 
  * Generate a unique physical name for the export
  */
 function generateExportName(importStack: Stack, reference: Reference, id: string): string {
-  const referenceStack = stackOf(reference.target);
+  const referenceStack = templateStackOf(reference.target);
 
   const components = [
     referenceStack.stackName ?? '',
@@ -444,179 +418,6 @@ function generateExportName(importStack: Stack, reference: Reference, id: string
   // arn:aws:ssm:us-east-2:111122223333:parameter/cdk/exports/${stackName}/${name}
   const maxLength = 900;
   return prefix + localPart.slice(Math.max(0, localPart.length - maxLength + prefix.length));
-}
-
-interface GetStackOutputOptions {
-  consumerRoleArn?: string;
-  producerRegion?: string;
-  producerAccount?: string;
-  producerStackArn?: string;
-}
-
-interface GetStackOutputRoleProps {
-  readonly consumerRoleArn: string;
-  readonly producerAccount?: string;
-}
-
-const ROLE_CONSUMERS = new WeakMap<CfnResource, Set<string>>();
-
-function createGetStackOutputRole(scope: Construct, id: string, props: GetStackOutputRoleProps): { resource: CfnResource; roleRef: RoleReference } {
-  const consumers = new Set<string>([props.consumerRoleArn]);
-  const resource = new CfnResource(scope, id, {
-    type: 'AWS::IAM::Role',
-    properties: {
-      AssumeRolePolicyDocument: {
-        Version: '2012-10-17',
-        Statement: [
-          {
-            Effect: 'Allow',
-            Principal: {
-              AWS: Lazy.any({
-                produce: () => {
-                  const arns = [...consumers].map(arn => ({ 'Fn::Sub': arn }));
-                  return arns.length === 1 ? arns[0] : arns;
-                },
-              }),
-            },
-            Action: [
-              'sts:AssumeRole',
-            ],
-          },
-        ],
-      },
-    },
-  });
-  ROLE_CONSUMERS.set(resource, consumers);
-
-  const roleName = Names.uniqueResourceName(resource, {
-    maxLength: 64,
-  });
-  resource.addPropertyOverride('RoleName', roleName);
-
-  const roleArn = stackOf(scope).formatArn({
-    service: 'iam',
-    resource: 'role',
-    resourceName: roleName,
-    account: props.producerAccount,
-    arnFormat: ArnFormat.SLASH_RESOURCE_NAME,
-    region: '',
-  });
-
-  return { resource, roleRef: { roleArn, roleName } };
-}
-
-function addConsumerToRole(roleResource: CfnResource, consumerRoleArn: string): void {
-  const consumers = ROLE_CONSUMERS.get(roleResource);
-  if (consumers) {
-    consumers.add(consumerRoleArn);
-  }
-}
-
-interface GetStackOutputPolicyProps {
-  readonly role: CfnResource;
-  readonly producerStackArn?: string;
-}
-
-function createGetStackOutputPolicy(
-  scope: Construct,
-  id: string,
-  props: GetStackOutputPolicyProps,
-): { resource: CfnResource; policyRef: PolicyReference } {
-  const resource = new CfnResource(scope, id, {
-    type: 'AWS::IAM::Policy',
-    properties: {
-      Roles: [Fn.ref(props.role.logicalId)],
-      PolicyDocument: {
-        Version: '2012-10-17',
-        Statement: [
-          {
-            Effect: 'Allow',
-            Action: 'cloudformation:DescribeStacks',
-            Resource: props.producerStackArn,
-          },
-        ],
-      },
-    },
-  });
-
-  const policyName = Names.uniqueResourceName(resource, {
-    maxLength: 128,
-  });
-  resource.addPropertyOverride('PolicyName', policyName);
-
-  return { resource, policyRef: { policyId: policyName } };
-}
-
-function createGetStackOutput(reference: Reference, options: GetStackOutputOptions = {}): Intrinsic {
-  const exportingStack = stackOf(reference.target);
-
-  const resolved = JSON.stringify(exportingStack.resolve(reference));
-  const outputId = 'Output' + resolved;
-  const roleId = 'GetStackOutputRole';
-  const policyId = 'GetStackOutputPolicy';
-
-  function createScope(stack: Stack) {
-    const scopeName = 'Publish';
-    let scope = stack.node.tryFindChild(scopeName) as Construct;
-    if (scope === undefined) {
-      scope = new Construct(stack, scopeName);
-    }
-
-    return scope;
-  }
-
-  const scope = createScope(exportingStack);
-
-  let output = scope.node.tryFindChild(outputId) as CfnOutput;
-  if (output == null) {
-    if (reference.typeHint === ResolutionTypeHint.STRING_LIST) {
-      output = new CfnOutput(scope, outputId, { value: Fn.join(STRING_LIST_REFERENCE_DELIMITER, Token.asList(reference)) });
-    } else {
-      output = new CfnOutput(scope, outputId, {
-        value: Token.asString(reference),
-      });
-    }
-  }
-
-  let roleArn: string | undefined = undefined;
-  if (options.consumerRoleArn) {
-    let roleResource = scope.node.tryFindChild(roleId) as CfnResource;
-    if (roleResource == null) {
-      const { resource, roleRef } = createGetStackOutputRole(scope, roleId, {
-        consumerRoleArn: options.consumerRoleArn,
-        producerAccount: options.producerAccount,
-      });
-      roleResource = resource;
-      roleArn = roleRef.roleArn;
-    } else {
-      addConsumerToRole(roleResource, options.consumerRoleArn);
-      const roleName = Names.uniqueResourceName(roleResource, { maxLength: 64 });
-      roleArn = exportingStack.formatArn({
-        service: 'iam',
-        resource: 'role',
-        resourceName: roleName,
-        account: options.producerAccount,
-        arnFormat: ArnFormat.SLASH_RESOURCE_NAME,
-        region: '',
-      });
-    }
-
-    let policy = scope.node.tryFindChild(policyId) as CfnResource;
-    if (policy == null) {
-      createGetStackOutputPolicy(scope, policyId, {
-        role: roleResource,
-        producerStackArn: options.producerStackArn,
-      });
-    }
-  }
-
-  const getStackOutput = Fn.getStackOutput(exportingStack.stackName, output.logicalId, exportingStack.region, roleArn);
-
-  if (reference.typeHint === ResolutionTypeHint.STRING_LIST) {
-    return Tokenization.reverseList(Fn.split(STRING_LIST_REFERENCE_DELIMITER, getStackOutput)) as Intrinsic;
-  }
-
-  return Tokenization.reverseCompleteString(getStackOutput) as Intrinsic;
 }
 
 export function getExportable(stack: Stack, reference: Reference): Intrinsic {
@@ -685,7 +486,7 @@ function createNestedStackOutput(producer: Stack, reference: Reference): CfnRefe
  * Will create Outputs along the chain of Nested Stacks, and return the final `{ Fn::GetAtt }`.
  */
 export function referenceNestedStackValueInParent(reference: Reference, targetStack: Stack): Intrinsic {
-  let currentStack = stackOf(reference.target);
+  let currentStack = templateStackOf(reference.target);
   if (currentStack !== targetStack && !isNested(currentStack, targetStack)) {
     throw new UnscopedValidationError(lit`ReferencedResourceMustBeInTargetStack`, `Referenced resource must be in stack '${targetStack.node.path}', got '${reference.target.node.path}'`);
   }
@@ -693,8 +494,8 @@ export function referenceNestedStackValueInParent(reference: Reference, targetSt
   const isNestedListReference = currentStack !== targetStack && reference.typeHint === ResolutionTypeHint.STRING_LIST;
 
   while (currentStack !== targetStack) {
-    reference = createNestedStackOutput(stackOf(reference.target), reference);
-    currentStack = stackOf(reference.target);
+    reference = createNestedStackOutput(templateStackOf(reference.target), reference);
+    currentStack = templateStackOf(reference.target);
   }
 
   if (isNestedListReference) {

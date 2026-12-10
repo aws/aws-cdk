@@ -13,7 +13,7 @@
 
 import type { IConstruct } from 'constructs';
 import * as iam from '../../../aws-iam';
-import { Annotations, ArnFormat, Stack, Token } from '../../../core';
+import { ArnFormat, Fn, Stack, Token } from '../../../core';
 
 /**
  * Parent/collection resource ARN segments for Token Vault credential providers.
@@ -107,46 +107,88 @@ export function grantReadWithList(
 }
 
 /**
+ * Kind of Token Vault credential provider, selecting the Secrets Manager name
+ * segment that AgentCore uses for the backing secret.
+ *
+ * @internal
+ */
+export type CredentialSecretKind = 'apikey' | 'oauth2';
+
+/**
+ * Read the provider name from a Token Vault credential provider ARN.
+ *
+ * The ARN has the form
+ *   arn:<partition>:bedrock-agentcore:<region>:<account>:token-vault/default/<type>/<name>
+ * so the name is the fourth `/` segment of the sixth `:` field. For a literal ARN this
+ * returns the name as a plain string. For a deploy-time token it returns
+ * `Fn::Select`/`Fn::Split`, which CloudFormation evaluates when it deploys the stack.
+ *
+ * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/scope-credential-provider-access.html
+ * @internal
+ */
+export function providerNameFromArn(providerArn: string): string {
+  return Fn.select(3, Fn.split('/', Fn.select(5, Fn.split(':', providerArn))));
+}
+
+/**
+ * Build the Secrets Manager ARN for the service-managed secret that backs a
+ * Token Vault credential provider.
+ *
+ * AgentCore stores each provider's credential in Secrets Manager under a name
+ * that starts with the provider name, followed by generated characters:
+ *   bedrock-agentcore-identity!default/apikey/<providerName>-*   (API key)
+ *   bedrock-agentcore-identity!default/oauth2/<providerName>-*   (OAuth2)
+ * This is the resource pattern the AgentCore documentation gives for these
+ * secrets. It also matches the secret of a provider whose name starts with
+ * `<providerName>-` in the same account and Region.
+ *
+ * The provider name is safe to place in an IAM Resource because it is a plain
+ * string: a synth-time literal from `Names.uniqueResourceName`, an explicit name,
+ * or at worst a deploy-time string token — any of which resolves to a string in
+ * the ARN. This is unlike the CFN secret-ARN attribute, which is not a plain
+ * string and so cannot be inlined (see `grantCredentialSecret`).
+ *
+ * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-security.html
+ * @internal
+ */
+export function credentialSecretArn(
+  scope: IConstruct,
+  kind: CredentialSecretKind,
+  providerName: string,
+): string {
+  return Stack.of(scope).formatArn({
+    service: 'secretsmanager',
+    resource: 'secret',
+    resourceName: `bedrock-agentcore-identity!default/${kind}/${providerName}-*`,
+    arnFormat: ArnFormat.COLON_RESOURCE_NAME,
+  });
+}
+
+/**
  * Grants Secrets Manager actions on the credential secret when an ARN is available
  * (e.g. not omitted on import). Used for both read (GetSecretValue) and write
  * (PutSecretValue) grants.
  *
- * The CFN attribute for the secret ARN (e.g. `attrApiKeySecretArn`) resolves to an
- * object `{ SecretArn: string }` at deploy time, not a plain string, so the Token
- * cannot be placed directly in IAM Resource fields. When the secret ARN is unresolved
- * (Token), we fall back to a service-managed prefix wildcard. When a literal ARN is
- * supplied (e.g. via `fromApiKeyCredentialProviderAttributes`), we scope tightly.
+ * The CFN attribute for the secret ARN (e.g. `attrApiKeySecretArn`) is not a plain
+ * string, so the Token cannot be placed directly in an IAM Resource field. In that
+ * case the grant uses `scopedSecretArn`, the `<providerName>-*` pattern from
+ * `credentialSecretArn`. When a literal ARN is supplied (e.g. via
+ * `fromApiKeyCredentialProviderAttributes`) the grant uses it directly.
  *
  * @internal
  */
 export function grantCredentialSecret(
-  scope: IConstruct,
   grantee: iam.IGrantable,
   secretArn: string | undefined,
   secretActions: string[],
+  scopedSecretArn: string,
 ): iam.Grant | undefined {
   if (secretArn == null || secretArn === '') {
     return undefined;
   }
-  let secretResourceArns: string[];
-  if (Token.isUnresolved(secretArn)) {
-    Annotations.of(scope).addWarningV2(
-      'aws-cdk-lib.aws-bedrockagentcore:wildcardSecretArnGrant',
-      'The secret ARN is an unresolved token. Granting access using a wildcard prefix (bedrock-agentcore-identity!*). ' +
-      'To scope the grant to a specific secret, import the credential provider with an explicit secretArn.',
-    );
-    secretResourceArns = [Stack.of(scope).formatArn({
-      service: 'secretsmanager',
-      resource: 'secret',
-      resourceName: 'bedrock-agentcore-identity!*',
-      arnFormat: ArnFormat.COLON_RESOURCE_NAME,
-    })];
-  } else {
-    secretResourceArns = [secretArn];
-  }
   return iam.Grant.addToPrincipal({
     grantee,
     actions: secretActions,
-    resourceArns: secretResourceArns,
+    resourceArns: [Token.isUnresolved(secretArn) ? scopedSecretArn : secretArn],
   });
 }

@@ -12,6 +12,7 @@ import { ValidationError } from '../../core';
 import type { IBox } from '../../core/lib/helpers-internal';
 import { Box } from '../../core/lib/helpers-internal';
 import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
+import { SERVICE_SPECIFIC_TEMPLATE_PRODUCER } from '../../core/lib/private/core-construct-finders';
 import { lit } from '../../core/lib/private/literal-string';
 
 /**
@@ -101,8 +102,9 @@ export class ProductStack extends cdk.Stack {
 
     // this is the file name of the synthesized template file within the cloud assembly
     this.templateFile = `${cdk.Names.uniqueId(this)}.product.template.json`;
-
     this.assetBucket = props.assetBucket;
+
+    SERVICE_SPECIFIC_TEMPLATE_PRODUCER.mark(this);
   }
 
   /**
