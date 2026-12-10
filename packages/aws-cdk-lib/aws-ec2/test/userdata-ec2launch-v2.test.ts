@@ -488,6 +488,22 @@ describe('EC2Launch v2 user data', () => {
     expect(() => ec2.Ec2LaunchV2Task.writeFile({ destination, content: 'a' })).not.toThrow();
   });
 
+  test('writes a file under C:\\Windows with a custom writeFile task', () => {
+    // GIVEN
+    const userData = ec2.UserData.forWindowsEc2LaunchV2();
+
+    // WHEN
+    userData.addTask(ec2.Ec2LaunchV2Task.custom('writeFile', [
+      { frequency: 'once', destination: 'C:\\Windows\\Temp\\a.txt', content: 'a' },
+    ]));
+
+    // THEN
+    expect(parse(userData).tasks).toEqual([{
+      task: 'writeFile',
+      inputs: [{ frequency: 'once', destination: 'C:\\Windows\\Temp\\a.txt', content: 'a' }],
+    }]);
+  });
+
   test('accepts a tokenized writeFile destination', () => {
     // GIVEN
     const stack = new Stack();
