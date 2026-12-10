@@ -650,6 +650,10 @@ export class Stack extends Construct implements ITaggable {
    * `scope` will be passed as the resolution context for the token,
    * and should preferably be set. It will be set to the Stack
    * if not given.
+   *
+   * References will resolve to their in-scope values. If the input contains
+   * cross-stack references, the output may not be valid deployable
+   * CloudFormation.
    */
   @profileFn('Stack.resolve', { telemetry: true })
   public resolve(obj: any, scope?: IConstruct): any {

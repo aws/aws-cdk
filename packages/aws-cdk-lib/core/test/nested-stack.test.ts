@@ -352,7 +352,7 @@ describe('nested-stack reference resolution', () => {
     prepareApp(app);
 
     // an exhaustive sweep of the whole tree must now find nothing left to resolve
-    const assignValue = jest.spyOn(CfnReference.prototype, 'assignValueForStack');
+    const assignValue = jest.spyOn(CfnReference.prototype, 'assignValueForConsumer');
     try {
       resolveReferences(app);
       expect(assignValue.mock.calls.map(([stack]) => stack.node.path)).toEqual([]);

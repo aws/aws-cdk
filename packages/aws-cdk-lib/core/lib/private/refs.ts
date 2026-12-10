@@ -65,19 +65,36 @@ export function resolveReferencesInElements(elements: Iterable<IConstruct>): voi
   const { refs, overrides } = findAllReferences(elements);
 
   for (const { source, value } of refs) {
-    const consumer = templateStackOf(source);
+    if (value.hasValueForConsumer(source)) {
+      continue;
+    }
 
     // resolve the value in the context of the consumer
-    if (!value.hasValueForStack(consumer)) {
-      const resolved = resolveValue(consumer, value);
-      value.assignValueForStack(consumer, resolved);
+    const consumerStack = templateStackOf(source);
+    const resolved = resolveValue(consumerStack, value);
+    if (resolved !== value) {
+      value.assignValueForConsumer(source, resolved);
+
+      // Also assign the resolved value for the consumer stack itself; this will help resolve
+      // `stack.resolve(...)` (without scope) on the consumer stack.
+      value.assignValueForConsumer(consumerStack, resolved);
     }
   }
 
   for (const { source, override } of overrides) {
-    const consumer = templateStackOf(source);
-    const resolved = resolveValue(consumer, override.wrapped, override.strength);
-    override.assignValue(resolved);
+    if (override.hasValueForConsumer(source)) {
+      continue;
+    }
+
+    const consumerStack = templateStackOf(source);
+    const resolved = resolveValue(consumerStack, override.wrapped, override.strength);
+    if (resolved !== override.wrapped) {
+      override.assignValueForConsumer(source, resolved);
+
+      // Also assign the resolved value for the consumer stack itself; this will help resolve
+      // `stack.resolve(...)` (without scope) on the consumer stack.
+      override.assignValueForConsumer(consumerStack, resolved);
+    }
   }
 }
 
