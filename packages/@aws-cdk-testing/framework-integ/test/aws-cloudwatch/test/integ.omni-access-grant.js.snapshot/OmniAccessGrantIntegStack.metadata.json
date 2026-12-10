@@ -21,6 +21,12 @@
       "data": "*"
     }
   ],
+  "/OmniAccessGrantIntegStack/Editor": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
   "/OmniAccessGrantIntegStack/Viewers": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -33,12 +39,6 @@
     }
   ],
   "/OmniAccessGrantIntegStack/ViewersRead": [
-    {
-      "type": "aws:cdk:analytics:construct",
-      "data": "*"
-    }
-  ],
-  "/OmniAccessGrantIntegStack/Editor": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": "*"
@@ -125,6 +125,12 @@
       "data": "*"
     }
   ],
+  "/OmniAccessGrantIntegStack/Editor/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Editor62EBB48A"
+    }
+  ],
   "/OmniAccessGrantIntegStack/Viewers/Resource": [
     {
       "type": "aws:cdk:logicalId",
@@ -135,12 +141,6 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "ViewersRead42CD4233"
-    }
-  ],
-  "/OmniAccessGrantIntegStack/Editor/Resource": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "Editor62EBB48A"
     }
   ],
   "/OmniAccessGrantIntegStack/LogReaders/Resource": [

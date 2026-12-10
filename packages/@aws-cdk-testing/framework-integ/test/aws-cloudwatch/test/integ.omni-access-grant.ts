@@ -23,8 +23,10 @@ const space = new Space(stack, 'Space', {
   removalPolicy: RemovalPolicy.DESTROY,
 });
 
+const editor = new iam.User(stack, 'Editor');
+
 const viewers = new iam.Role(stack, 'Viewers', {
-  assumedBy: new iam.AccountRootPrincipal(),
+  assumedBy: new iam.ArnPrincipal(editor.userArn),
 });
 new AccessGrant(stack, 'ViewersRead', {
   space,
@@ -33,7 +35,6 @@ new AccessGrant(stack, 'ViewersRead', {
   tags: { Purpose: 'integ-test' },
 });
 
-const editor = new iam.User(stack, 'Editor');
 space.addAccessGrant('EditorReadWriteDelete', {
   principal: AccessGrantPrincipal.iamUser(editor),
   permission: AccessGrantPermission.READ_WRITE_DELETE,
@@ -41,7 +42,7 @@ space.addAccessGrant('EditorReadWriteDelete', {
 });
 
 const logReaders = new iam.Role(stack, 'LogReaders', {
-  assumedBy: new iam.AccountRootPrincipal(),
+  assumedBy: new iam.ArnPrincipal(editor.userArn),
 });
 new AccessGrant(stack, 'LogReadersCustom', {
   space,

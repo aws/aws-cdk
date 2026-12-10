@@ -108,6 +108,9 @@
     "Editor62EBB48A"
    ]
   },
+  "Editor62EBB48A": {
+   "Type": "AWS::IAM::User"
+  },
   "ViewersA44DCD22": {
    "Type": "AWS::IAM::Role",
    "Properties": {
@@ -118,19 +121,9 @@
        "Effect": "Allow",
        "Principal": {
         "AWS": {
-         "Fn::Join": [
-          "",
-          [
-           "arn:",
-           {
-            "Ref": "AWS::Partition"
-           },
-           ":iam::",
-           {
-            "Ref": "AWS::AccountId"
-           },
-           ":root"
-          ]
+         "Fn::GetAtt": [
+          "Editor62EBB48A",
+          "Arn"
          ]
         }
        }
@@ -177,9 +170,6 @@
     "ViewersA44DCD22"
    ]
   },
-  "Editor62EBB48A": {
-   "Type": "AWS::IAM::User"
-  },
   "LogReaders51195F26": {
    "Type": "AWS::IAM::Role",
    "Properties": {
@@ -190,19 +180,9 @@
        "Effect": "Allow",
        "Principal": {
         "AWS": {
-         "Fn::Join": [
-          "",
-          [
-           "arn:",
-           {
-            "Ref": "AWS::Partition"
-           },
-           ":iam::",
-           {
-            "Ref": "AWS::AccountId"
-           },
-           ":root"
-          ]
+         "Fn::GetAtt": [
+          "Editor62EBB48A",
+          "Arn"
          ]
         }
        }
