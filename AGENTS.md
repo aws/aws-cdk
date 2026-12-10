@@ -224,7 +224,7 @@ this._alarmActionArns.push(newArn); // stack trace captured here
 
 - Use `Stack.of(scope).formatArn()` — never hardcode ARN strings
 - No `Fn::Sub` (FnSub) in CDK constructs
-- No `Lazy.string` for physical names — use `generatePhysicalName()` + `getResourceNameAttribute()`
+- Physical names: pass the name as `physicalName` to `super()` and wire it as [`AGENTS_CONSTRUCT_IMPLEMENTATION.md § Resource Name Generation`](./docs/AGENTS_CONSTRUCT_IMPLEMENTATION.md#resource-name-generation) says
 
 ## Feature Flags
 

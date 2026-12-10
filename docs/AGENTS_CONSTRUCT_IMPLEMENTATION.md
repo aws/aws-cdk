@@ -66,7 +66,7 @@
 
 ### Mixin README Documentation
 
-- You MUST include a `## Mixins` section in the service module's README documenting each mixin with a brief description and usage example showing both L1 and L2 application
+- See [AGENTS_CONSTRUCT_DESIGN.md § Documentation](./AGENTS_CONSTRUCT_DESIGN.md#documentation) for the `## Mixins` README section
 
 ---
 
@@ -74,8 +74,17 @@
 
 - You MUST use `Symbol.for('@aws-cdk/aws-{service}.{Foo}')` and `Object.defineProperty` — not `instanceof`:
   ```ts
-  public static isFoo(x: any): x is Foo {
-    return x !== null && typeof x === 'object' && Symbol.for('@aws-cdk/aws-{service}.{Foo}') in x;
+  const IS_FOO = Symbol.for('@aws-cdk/aws-{service}.{Foo}');
+
+  export class Foo extends FooBase {
+    public static isFoo(x: any): x is Foo {
+      return x !== null && typeof x === 'object' && IS_FOO in x;
+    }
+
+    constructor(scope: Construct, id: string, props: FooProps = {}) {
+      super(scope, id);
+      Object.defineProperty(this, IS_FOO, { value: true });
+    }
   }
   ```
 

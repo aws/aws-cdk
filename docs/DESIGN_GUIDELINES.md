@@ -263,9 +263,11 @@ For detailed implementation guidelines, see the
 
 Facades are **resource-specific simplified interfaces that provide
 integrations** for a resource with external consumers. They are standalone
-classes with a static factory method (e.g., `fromBucket()` or `of()`) that
-accepts a resource reference interface. Facades are exposed as properties on the
-construct interface.
+classes with a static factory method that accepts a resource reference
+interface: `from<Resource>()` for Grants and Metrics (e.g.,
+`BucketGrants.fromBucket()`), and `of()` for Reflections (e.g.,
+`BucketReflection.of()`). Facades are exposed as properties on the construct
+interface.
 
 The defining characteristic of a Facade is directionality: a Facade serves an
 *external consumer*, not the target resource. For example, `BucketGrants`
@@ -557,7 +559,7 @@ interface IBucket extends IResource, IBucketRef {
   /**
    * Grant permissions on this bucket
    */
-  readonly grant: BucketGrants;
+  readonly grants: BucketGrants;
 
   /**
    * Returns an ARN that represents an object in the bucket
@@ -646,7 +648,7 @@ export class BucketCreateHelpers {
 // This class can be handwritten or generated.
 // Generation should be preferred for simple resources.
 export class BucketGrants {
-  public static of(bucket: IBucketRef) { /* ... */ }
+  public static fromBucket(bucket: IBucketRef) { /* ... */ }
 
   /**
    * Grant read permissions for this bucket and it's contents to an IAM
@@ -657,7 +659,7 @@ export class BucketGrants {
 
 // This class is generated.
 export class BucketMetrics {
-  public static of(bucket: IBucketRef) { /* ... */ }
+  public static fromBucket(bucket: IBucketRef) { /* ... */ }
 
   /**
    * The size of this bucket
@@ -2204,8 +2206,9 @@ Use the following JSDoc tags: **@param**, **@returns**, **@default**, **@see**,
 
 ### Integration tests
 
-* Integration tests should be under `test/integ.xxx.ts` and should basically
-  just be CDK apps that can be deployed using “cdk deploy” (in the meantime).
+* Integration tests are `integ.*.ts` CDK apps, and new ones use the `IntegTest`
+  construct. [INTEGRATION_TESTS.md](../INTEGRATION_TESTS.md) says where they live
+  and how to run and deploy them.
 
 ### Versioning
 

@@ -1304,7 +1304,7 @@ Adding a new flag looks as follows:
             detailsMd: `
                 ...
               `,
-            introducedIn: { v2: 'V2_NEXT' },
+            introducedIn: { v2: 'V2NEXT' },
             defaults: { v2: false },
             recommendedValue: true,
             compatibilityWithOldBehaviorMd: 'Disable the feature flag to let lambda service create logGroup or specify logGroup or logRetention',
