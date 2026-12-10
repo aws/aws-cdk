@@ -2166,6 +2166,20 @@ describe('stack', () => {
     });
   });
 
+  test('manual exports can have a tokenized name', () => {
+    const app = new App();
+    const stack = new Stack(app, 'Stack');
+    const name = Fn.join('-', [Aws.STACK_NAME, 'Export']);
+
+    const importV = stack.exportValue('someValue', { name });
+    const importL = stack.exportStringListValue(['a', 'b'], { name: Fn.join('-', [Aws.STACK_NAME, 'ListExport']) });
+
+    expect(stack.resolve(importV)).toEqual({ 'Fn::ImportValue': { 'Fn::Join': ['-', [{ Ref: 'AWS::StackName' }, 'Export']] } });
+    expect(stack.resolve(importL)).toEqual({
+      'Fn::Split': ['||', { 'Fn::ImportValue': { 'Fn::Join': ['-', [{ Ref: 'AWS::StackName' }, 'ListExport']] } }],
+    });
+  });
+
   test('exports with name can include description', () => {
     const app = new App();
     const stack = new Stack(app, 'Stack');
