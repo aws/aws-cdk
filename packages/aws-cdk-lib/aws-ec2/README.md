@@ -2719,7 +2719,7 @@ in user data. Tasks run in the order they were first added, with two exceptions:
   produce, such as a file downloaded with `addS3DownloadCommand()`. To run a downloaded file, or a script that
   reads one, use `addExecuteFileCommand()` or `addCommands()`, not an `Ec2LaunchV2Task.executeProgram()`,
   `executePowerShell()` or `executeBatch()` task.
-* EC2Launch v2 always runs `sysprep` last.
+* EC2Launch v2 always runs `sysprep` last, after the signal added with `addSignalOnExitCommand()` has been sent.
 
 The factory methods of `Ec2LaunchV2Task` are named after the tasks they produce, except `executePowerShell()` and
 `executeBatch()`, which both produce the `executeScript` task, `hostName()` for the `setHostName` task, and
