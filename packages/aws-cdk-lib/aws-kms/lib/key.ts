@@ -543,23 +543,6 @@ export interface KeyProps {
   readonly removalPolicy?: RemovalPolicy;
 
   /**
-   * Whether the key usage can be granted by IAM policies
-   *
-   * Setting this to true adds a default statement which delegates key
-   * access control completely to the identity's IAM policy (similar
-   * to how it works for other AWS resources). This matches the default behavior
-   * when creating KMS keys via the API or console.
-   *
-   * If the `@aws-cdk/aws-kms:defaultKeyPolicies` feature flag is set (the default for new projects),
-   * this flag will always be treated as 'true' and does not need to be explicitly set.
-   *
-   * @default - false, unless the `@aws-cdk/aws-kms:defaultKeyPolicies` feature flag is set.
-   * @see https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html#key-policy-default-allow-root-enable-iam
-   * @deprecated redundant with the `@aws-cdk/aws-kms:defaultKeyPolicies` feature flag
-   */
-  readonly trustAccountIdentities?: boolean;
-
-  /**
    * Specifies the number of days in the waiting period before
    * AWS KMS deletes a CMK that has been removed from a CloudFormation stack.
    *
@@ -835,22 +818,14 @@ export class Key extends KeyBase {
 
     this.policy = props.policy ?? new iam.PolicyDocument();
     if (defaultKeyPoliciesFeatureEnabled) {
-      if (props.trustAccountIdentities === false) {
-        throw new ValidationError(lit`TrustAccountIdentitiesCannotBeFalseWithDefaultKeyPolicies`, '`trustAccountIdentities` cannot be false if the @aws-cdk/aws-kms:defaultKeyPolicies feature flag is set', this);
-      }
-
       this.trustAccountIdentities = true;
       // Set the default key policy if one hasn't been provided by the user.
       if (!props.policy) {
         this.addDefaultAdminPolicy();
       }
     } else {
-      this.trustAccountIdentities = props.trustAccountIdentities ?? false;
-      if (this.trustAccountIdentities) {
-        this.addDefaultAdminPolicy();
-      } else {
-        this.addLegacyAdminPolicy();
-      }
+      this.trustAccountIdentities = false;
+      this.addLegacyAdminPolicy();
     }
 
     let pendingWindowInDays;

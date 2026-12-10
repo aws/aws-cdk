@@ -177,7 +177,7 @@ describe('stage', () => {
     // WHEN
     expect(() => {
       stack2.addStackDependency(stack1);
-    }).toThrow(/dependency cannot cross stage boundaries/);
+    }).toThrow(/cannot cross stage boundaries/);
   });
 
   test('When we synth() a stage, aspects inside it must have been applied', () => {
@@ -467,7 +467,7 @@ describe('stage synthesis does not redo work across assembly boundaries', () => 
 
 describe('references and dependencies may not cross a Stage boundary', () => {
   const env = { account: '123456789012', region: 'us-east-1' };
-  const expected = /dependency cannot cross stage boundaries/;
+  const expected = /cannot cross stage boundaries/;
 
   test('fails for a reference from inside a Stage to a Stack in the App', () => {
     const app = new App();

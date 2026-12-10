@@ -61,7 +61,9 @@ jobs:
         with:
           path: |
             ~/.s3buildcache
-          key: s3buildcache-${{ runner.os }}
+          key: s3buildcache-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            s3buildcache-${{ runner.os }}-
 
       - name: Configure system settings
         run: |
@@ -90,4 +92,4 @@ jobs:
         with:
           path: |
             ~/.s3buildcache
-          key: s3buildcache-${{ runner.os }}
+          key: s3buildcache-${{ runner.os }}-${{ github.sha }}

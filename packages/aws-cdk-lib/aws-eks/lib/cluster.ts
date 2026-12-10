@@ -128,6 +128,9 @@ export interface ICluster extends IResource, ec2.IConnectable, IClusterRef {
 
   /**
    * Custom environment variables when running `kubectl` against this cluster.
+   *
+   * `AWS_URL_SUFFIX` is reserved: the kubectl provider always sets it to the stack's URL suffix
+   * and ignores any value given here.
    */
   readonly kubectlEnvironment?: { [key: string]: string };
 
@@ -359,6 +362,10 @@ export interface ClusterAttributes {
 
   /**
    * Environment variables to use when running `kubectl` against this cluster.
+   *
+   * `AWS_URL_SUFFIX` is reserved: the kubectl provider always sets it to the stack's URL suffix
+   * and ignores any value given here.
+   *
    * @default - no additional variables
    */
   readonly kubectlEnvironment?: { [name: string]: string };
@@ -573,6 +580,9 @@ export interface ClusterOptions extends CommonClusterOptions {
 
   /**
    * Environment variables for the kubectl execution. Only relevant for kubectl enabled clusters.
+   *
+   * `AWS_URL_SUFFIX` is reserved: the kubectl provider always sets it to the stack's URL suffix
+   * and ignores any value given here.
    *
    * @default - No environment variables.
    */

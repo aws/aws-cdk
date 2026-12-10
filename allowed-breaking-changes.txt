@@ -4195,3 +4195,4 @@ removed:@aws-cdk/cfn-property-mixins.aws_dms.CfnMigrationProjectMixinProps.migra
 # Kinesis, DynamoDB, MSK and stream-mode Kafka sources still require it at synth. Only subclasses of
 # StreamEventSource that read this.props.startingPosition must now handle undefined.
 weakened:aws-cdk-lib.aws_lambda_event_sources.StreamEventSourceProps
+removed:aws-cdk-lib.interfaces.aws_docdb.DBInstanceReference.dbInstanceId

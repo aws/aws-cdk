@@ -6,7 +6,7 @@ import { CustomResource } from '../../custom-resource';
 import { CrossRegionSsmReaderProvider } from '../../dist/core/cross-region-ssm-reader-provider.generated';
 import type { IMapBox } from '../../helpers-internal';
 import { Box } from '../../helpers-internal';
-import { stackOf } from '../../private/core-construct-finders';
+import { templateStackOf } from '../../private/core-construct-finders';
 import type { Intrinsic } from '../../private/intrinsic';
 
 /**
@@ -22,7 +22,7 @@ export interface ExportReaderProps {}
  */
 export class ExportReader extends Construct {
   public static getOrCreate(scope: Construct, uniqueId: string, _props: ExportReaderProps = {}): ExportReader {
-    const stack = stackOf(scope);
+    const stack = templateStackOf(scope);
     const existing = stack.node.tryFindChild(uniqueId);
     return existing
       ? existing as ExportReader
@@ -33,7 +33,7 @@ export class ExportReader extends Construct {
   private readonly customResource: CustomResource;
   constructor(scope: Construct, id: string, _props: ExportReaderProps = {}) {
     super(scope, id);
-    const stack = stackOf(this);
+    const stack = templateStackOf(this);
 
     const resourceType = 'Custom::CrossRegionExportReader';
     const serviceToken = CrossRegionSsmReaderProvider.getOrCreate(this, resourceType, {
