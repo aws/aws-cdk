@@ -41,6 +41,18 @@ describe('nested-stack', () => {
     expect(nestedStack.templateOptions.description).toEqual(description);
   });
 
+  test('a nested-stack records its template file in metadata', () => {
+    const app = new App();
+    const stack = new Stack(app, 'Stack');
+    const nestedStack = new NestedStack(stack, 'Nested1');
+
+    const assembly = app.synth();
+
+    expect(assembly.getStackArtifact(stack.artifactId).findMetadataByType(cxapi.CDK_TEMPLATE_FILE_KEY)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ path: `/${nestedStack.node.path}`, data: nestedStack.templateFile }),
+    ]));
+  });
+
   test('indent templates when suppressTemplateIndentation is not set', () => {
     const app = new App();
 
@@ -340,7 +352,7 @@ describe('nested-stack reference resolution', () => {
     prepareApp(app);
 
     // an exhaustive sweep of the whole tree must now find nothing left to resolve
-    const assignValue = jest.spyOn(CfnReference.prototype, 'assignValueForStack');
+    const assignValue = jest.spyOn(CfnReference.prototype, 'assignValueForConsumer');
     try {
       resolveReferences(app);
       expect(assignValue.mock.calls.map(([stack]) => stack.node.path)).toEqual([]);

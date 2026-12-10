@@ -16,7 +16,7 @@ import { Names } from './names';
 import { AssetBundlingVolumeCopy, AssetBundlingBindMount } from './private/asset-staging';
 import { clearKnownDockerImages } from './private/bundling';
 import { Cache } from './private/cache';
-import { stackOf, stageOf } from './private/core-construct-finders';
+import { templateStackOf, stageOf } from './private/core-construct-finders';
 import { lit } from './private/literal-string';
 import { profileSpan, recordPerformanceEntry } from './private/perf';
 import type { Stack } from './stack';
@@ -279,7 +279,7 @@ export class AssetStaging extends Construct {
       throw new ValidationError(lit`CannotUseHashTypeWithoutBundling`, `Cannot use \`${this.hashType}\` hash type when \`bundling\` is not specified.`, this);
     }
 
-    const skip = props.bundling ? !stackOf(this).bundlingRequired : false;
+    const skip = props.bundling ? !templateStackOf(this).bundlingRequired : false;
 
     // Calculate a deduplication key from the props. This way we can check if we already
     // staged this asset and reuse the result (e.g. the same asset with the same

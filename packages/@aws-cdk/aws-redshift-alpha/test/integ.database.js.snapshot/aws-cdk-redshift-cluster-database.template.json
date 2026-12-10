@@ -478,10 +478,10 @@
     "Description": "Subnets for Cluster Redshift cluster",
     "SubnetIds": [
      {
-      "Ref": "VpcPublicSubnet1Subnet5C2D37C4"
+      "Ref": "VpcPrivateSubnet1Subnet536B997A"
      },
      {
-      "Ref": "VpcPublicSubnet2Subnet691E08A3"
+      "Ref": "VpcPrivateSubnet2Subnet3788AAA1"
      }
     ]
    },
@@ -576,7 +576,7 @@
     },
     "NodeType": "ra3.large",
     "NumberOfNodes": 2,
-    "PubliclyAccessible": true,
+    "PubliclyAccessible": false,
     "VpcSecurityGroupIds": [
      {
       "Fn::GetAtt": [
@@ -664,7 +664,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "775803ec04ddcc7cbb5479b0d84ac848097d215c16587dc92070925fac5cbf3e.zip"
+     "S3Key": "1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe.zip"
     },
     "Description": "AWS CDK resource provider framework - onEvent (aws-cdk-redshift-cluster-database/User/Resource/Provider)",
     "Environment": {
@@ -790,7 +790,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "775803ec04ddcc7cbb5479b0d84ac848097d215c16587dc92070925fac5cbf3e.zip"
+     "S3Key": "1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe.zip"
     },
     "Description": "AWS CDK resource provider framework - onEvent (aws-cdk-redshift-cluster-database/User/TablePrivileges/Resource/Provider)",
     "Environment": {
@@ -990,7 +990,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "afffdfe08646fe3b5f18451fb874449a6fa77b349a85f9ac4adf75dce47edef6.zip"
+     "S3Key": "38b0c048f977fe53ae95b956555f667f7347d7dd6a5625616dd74dcd76295fc5.zip"
     },
     "Handler": "index.handler",
     "Role": {
@@ -1086,7 +1086,7 @@
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
-  "TableHandlerinlinePolicyAddedToExecutionRole0310C5507": {
+  "ReferencedTableHandlerinlinePolicyAddedToExecutionRole0C29EB881": {
    "Type": "AWS::IAM::Policy",
    "Properties": {
     "PolicyDocument": {
@@ -1102,7 +1102,7 @@
      ],
      "Version": "2012-10-17"
     },
-    "PolicyName": "TableHandlerinlinePolicyAddedToExecutionRole0310C5507",
+    "PolicyName": "ReferencedTableHandlerinlinePolicyAddedToExecutionRole0C29EB881",
     "Roles": [
      {
       "Ref": "QueryRedshiftDatabase3de5bea727da479686625efb56431b5fServiceRole0A90D717"
@@ -1112,16 +1112,16 @@
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
-  "TableProviderframeworkonEvent97F3951A": {
+  "ReferencedTableProviderframeworkonEventC4E380CC": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
     "Code": {
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "775803ec04ddcc7cbb5479b0d84ac848097d215c16587dc92070925fac5cbf3e.zip"
+     "S3Key": "1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe.zip"
     },
-    "Description": "AWS CDK resource provider framework - onEvent (aws-cdk-redshift-cluster-database/Table/Resource/Provider)",
+    "Description": "AWS CDK resource provider framework - onEvent (aws-cdk-redshift-cluster-database/ReferencedTable/Resource/Provider)",
     "Environment": {
      "Variables": {
       "USER_ON_EVENT_FUNCTION_ARN": {
@@ -1153,6 +1153,145 @@
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
+  "ReferencedTableProviderframeworkonEventinlinePolicyAddedToExecutionRole09220F2B3": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "lambda:GetFunction",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "QueryRedshiftDatabase3de5bea727da479686625efb56431b5f3DF81997",
+         "Arn"
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "ReferencedTableProviderframeworkonEventinlinePolicyAddedToExecutionRole09220F2B3",
+    "Roles": [
+     {
+      "Ref": "QueryRedshiftDatabase3de5bea727da479686625efb56431b5fInvokerRole900F47C9"
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "ReferencedTableC587D19F": {
+   "Type": "Custom::RedshiftDatabaseQuery",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "ReferencedTableProviderframeworkonEventC4E380CC",
+      "Arn"
+     ]
+    },
+    "handler": "table",
+    "clusterName": {
+     "Ref": "ClusterEB0386A7"
+    },
+    "adminUserArn": {
+     "Ref": "ClusterSecretAttachment769E6258"
+    },
+    "databaseName": "my_db",
+    "tableName": {
+     "prefix": "public.integ-referenced",
+     "generateSuffix": "false"
+    },
+    "tableColumns": [
+     {
+      "name": "id",
+      "dataType": "int PRIMARY KEY",
+      "id": "id"
+     }
+    ],
+    "sortStyle": "AUTO",
+    "useColumnIds": true
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "TableHandlerinlinePolicyAddedToExecutionRole0310C5507": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "redshift-data:DescribeStatement",
+        "redshift-data:ExecuteStatement"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "TableHandlerinlinePolicyAddedToExecutionRole0310C5507",
+    "Roles": [
+     {
+      "Ref": "QueryRedshiftDatabase3de5bea727da479686625efb56431b5fServiceRole0A90D717"
+     }
+    ]
+   },
+   "DependsOn": [
+    "ReferencedTableHandlerinlinePolicyAddedToExecutionRole0C29EB881",
+    "ReferencedTableProviderframeworkonEventinlinePolicyAddedToExecutionRole09220F2B3",
+    "ReferencedTableProviderframeworkonEventC4E380CC",
+    "ReferencedTableC587D19F"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "TableProviderframeworkonEvent97F3951A": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe.zip"
+    },
+    "Description": "AWS CDK resource provider framework - onEvent (aws-cdk-redshift-cluster-database/Table/Resource/Provider)",
+    "Environment": {
+     "Variables": {
+      "USER_ON_EVENT_FUNCTION_ARN": {
+       "Fn::GetAtt": [
+        "QueryRedshiftDatabase3de5bea727da479686625efb56431b5f3DF81997",
+        "Arn"
+       ]
+      }
+     }
+    },
+    "Handler": "framework.onEvent",
+    "LoggingConfig": {
+     "ApplicationLogLevel": "FATAL",
+     "LogFormat": "JSON"
+    },
+    "Role": {
+     "Fn::GetAtt": [
+      "QueryRedshiftDatabase3de5bea727da479686625efb56431b5fInvokerRole900F47C9",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs24.x",
+    "Timeout": 900
+   },
+   "DependsOn": [
+    "QueryRedshiftDatabase3de5bea727da479686625efb56431b5fInvokerRoleDefaultPolicy2BD7CC05",
+    "QueryRedshiftDatabase3de5bea727da479686625efb56431b5fInvokerRole900F47C9",
+    "ReferencedTableHandlerinlinePolicyAddedToExecutionRole0C29EB881",
+    "ReferencedTableProviderframeworkonEventinlinePolicyAddedToExecutionRole09220F2B3",
+    "ReferencedTableProviderframeworkonEventC4E380CC",
+    "ReferencedTableC587D19F"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
   "TableProviderframeworkonEventinlinePolicyAddedToExecutionRole05365DAD8": {
    "Type": "AWS::IAM::Policy",
    "Properties": {
@@ -1178,6 +1317,12 @@
      }
     ]
    },
+   "DependsOn": [
+    "ReferencedTableHandlerinlinePolicyAddedToExecutionRole0C29EB881",
+    "ReferencedTableProviderframeworkonEventinlinePolicyAddedToExecutionRole09220F2B3",
+    "ReferencedTableProviderframeworkonEventC4E380CC",
+    "ReferencedTableC587D19F"
+   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
@@ -1224,6 +1369,47 @@
       "comment": "A test column",
       "encoding": "RAW",
       "id": "col3"
+     },
+     {
+      "name": "col4",
+      "dataType": "varchar(20) NOT NULL",
+      "defaultValue": "it's",
+      "id": "col4"
+     },
+     {
+      "name": "col5",
+      "dataType": "int",
+      "id": "col5",
+      "defaultUnquoted": "6"
+     },
+     {
+      "name": "col6",
+      "dataType": "varchar(20)",
+      "defaultValue": "ab",
+      "id": "col6"
+     },
+     {
+      "name": "col7",
+      "dataType": "int REFERENCES public.\"integ-referenced\"(id)",
+      "id": "col7"
+     },
+     {
+      "name": "col8",
+      "dataType": "int",
+      "defaultValue": "-1",
+      "id": "col8"
+     },
+     {
+      "name": "col9",
+      "dataType": "varchar(20)",
+      "defaultValue": "a\\b",
+      "id": "col9"
+     },
+     {
+      "name": "col10",
+      "dataType": "timestamp",
+      "id": "col10",
+      "defaultUnquoted": "getdate()"
      }
     ],
     "distStyle": "KEY",
@@ -1231,6 +1417,12 @@
     "tableComment": "A test table",
     "useColumnIds": true
    },
+   "DependsOn": [
+    "ReferencedTableHandlerinlinePolicyAddedToExecutionRole0C29EB881",
+    "ReferencedTableProviderframeworkonEventinlinePolicyAddedToExecutionRole09220F2B3",
+    "ReferencedTableProviderframeworkonEventC4E380CC",
+    "ReferencedTableC587D19F"
+   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
@@ -1267,7 +1459,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "775803ec04ddcc7cbb5479b0d84ac848097d215c16587dc92070925fac5cbf3e.zip"
+     "S3Key": "1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe.zip"
     },
     "Description": "AWS CDK resource provider framework - onEvent (aws-cdk-redshift-cluster-database/TableWithAutoGeneratedName/Resource/Provider)",
     "Environment": {
@@ -1447,7 +1639,7 @@
    "Type": "AWS::Lambda::Function",
    "Properties": {
     "Code": {
-     "ZipFile": "\nconst { RedshiftDataClient, ExecuteStatementCommand, DescribeStatementCommand, GetStatementResultCommand } = require('@aws-sdk/client-redshift-data');\nconst client = new RedshiftDataClient();\nexports.handler = async () => {\n  const { Id } = await client.send(new ExecuteStatementCommand({\n    ClusterIdentifier: process.env.CLUSTER_NAME,\n    Database: process.env.DATABASE_NAME,\n    SecretArn: process.env.SECRET_ARN,\n    Sql: \"SELECT has_table_privilege(:grantee, 'public.integtable', 'INSERT'), has_table_privilege(:grantee, 'public.integtable', 'DELETE')\",\n    Parameters: [{ name: 'grantee', value: process.env.USER_NAME }],\n  }));\n  for (;;) {\n    const statement = await client.send(new DescribeStatementCommand({ Id }));\n    if (statement.Status === 'FINISHED') break;\n    if (statement.Status === 'FAILED' || statement.Status === 'ABORTED') throw new Error(statement.Status + ': ' + statement.Error);\n    await new Promise((resolve) => setTimeout(resolve, 1000));\n  }\n  const { Records } = await client.send(new GetStatementResultCommand({ Id }));\n  return Records.map((row) => row.map((field) => field.booleanValue));\n};\n"
+     "ZipFile": "\nconst { RedshiftDataClient, ExecuteStatementCommand, DescribeStatementCommand, GetStatementResultCommand } = require('@aws-sdk/client-redshift-data');\nconst client = new RedshiftDataClient();\nconst run = async (Sql, Parameters) => {\n  const { Id } = await client.send(new ExecuteStatementCommand({\n    ClusterIdentifier: process.env.CLUSTER_NAME,\n    Database: process.env.DATABASE_NAME,\n    SecretArn: process.env.SECRET_ARN,\n    Sql,\n    Parameters,\n  }));\n  for (;;) {\n    const statement = await client.send(new DescribeStatementCommand({ Id }));\n    if (statement.Status === 'FINISHED') return Id;\n    if (statement.Status === 'FAILED' || statement.Status === 'ABORTED') throw new Error(statement.Status + ': ' + statement.Error);\n    await new Promise((resolve) => setTimeout(resolve, 1000));\n  }\n};\nconst booleans = async (Id) => {\n  const { Records } = await client.send(new GetStatementResultCommand({ Id }));\n  return Records.map((row) => row.map((field) => field.booleanValue));\n};\nexports.handler = async () => {\n  const privileges = await run(\n    \"SELECT has_table_privilege(:grantee, 'public.integtable', 'INSERT'), has_table_privilege(:grantee, 'public.integtable', 'DELETE')\",\n    [{ name: 'grantee', value: process.env.USER_NAME }],\n  );\n  await run(\"INSERT INTO public.integtable (col1) VALUES ('a')\");\n  const storedDefaults = await run(\"SELECT bool_and(col4 = 'it''s'), bool_and(col5 = 6), bool_and(col6 = 'ab'), bool_and(col8 = -1)\"\n    + \", bool_and(len(col9) = 3 AND col9 = ('a' || chr(92) || 'b')), bool_and(col10 IS NOT NULL) FROM public.integtable\");\n  const foreignKey = await run(\n    \"SELECT count(*) = 1 FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_class r ON r.oid = c.confrelid\"\n    + \" JOIN pg_namespace n ON n.oid = t.relnamespace WHERE c.contype = 'f' AND n.nspname = 'public' AND t.relname = 'integtable'\"\n    + \" AND r.relname = 'integ-referenced' AND r.relnamespace = t.relnamespace\",\n  );\n  return [...await booleans(privileges), ...await booleans(storedDefaults), ...await booleans(foreignKey)];\n};\n"
     },
     "Environment": {
      "Variables": {
@@ -1474,7 +1666,7 @@
      ]
     },
     "Runtime": "nodejs22.x",
-    "Timeout": 60
+    "Timeout": 300
    },
    "DependsOn": [
     "PrivilegeQueryServiceRoleDefaultPolicy980E8E1E",
