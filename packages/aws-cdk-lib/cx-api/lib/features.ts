@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const LOG_GROUP_GRANT_ENCRYPTION_KEY = '@aws-cdk/aws-logs:logGroupGrantEncryptionKey';
+export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2103,6 +2104,33 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: false },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag and add the statement to the key policy yourself.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION]: {
+    type: FlagType.BugFix,
+    summary: 'When enabled, each AwsApi event rule target gets its own Lambda function and execution role',
+    detailsMd: `
+      When this feature flag is enabled, each \`AwsApi\` event rule target creates its own Lambda function and
+      execution role, so the role only holds that target's permission and only that target's rule can invoke the
+      function. The function also rejects a call to any other service or action than the one the target defines. A
+      service or action that is a token isn't checked, but a literal one still is. The call's parameters aren't
+      checked. The default permission applies to all resources, so pass a \`policyStatement\` to limit the target to
+      the resources it needs.
+
+      When this feature flag is disabled, all \`AwsApi\` targets in a stack share one Lambda function and one
+      execution role. The role holds the permissions of every target, and every rule with such a target can invoke
+      the function.
+
+      Enabling this flag replaces the shared function with one function and role per target on the next deployment.
+      Events that arrive during that deployment, after the rule points at the new function but before its invoke
+      permission is created, are not delivered. Each target adds a Lambda function, an execution role and a policy
+      to the stack, which count toward the CloudFormation limit of 500 resources per stack. Set the flag to
+      \`false\` to keep the shared function.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: true },
+    compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
   },
 };
 

@@ -12,7 +12,7 @@
  */
 
 import type { Construct } from 'constructs';
-import { buildIdentityResourceArns, grantCredentialSecret, grantReadWithList, TOKEN_VAULT_API_KEY_PARENT_RESOURCES, WORKLOAD_IDENTITY_USE_RESOURCES } from './grant-helpers';
+import { buildIdentityResourceArns, credentialSecretArn, grantCredentialSecret, grantReadWithList, providerNameFromArn, TOKEN_VAULT_API_KEY_PARENT_RESOURCES, WORKLOAD_IDENTITY_USE_RESOURCES } from './grant-helpers';
 import { ApiKeyCredentialProviderIdentityPerms, TOKEN_VAULT_CREDENTIAL_SECRET_READ_PERMS, TOKEN_VAULT_CREDENTIAL_SECRET_WRITE_PERMS } from './perms';
 import {
   throwIfInvalid,
@@ -230,12 +230,26 @@ abstract class ApiKeyCredentialProviderBase extends Resource implements IApiKeyC
   public grantAdmin(grantee: iam.IGrantable): iam.Grant {
     const bedrock = this.grant(grantee, ...ApiKeyCredentialProviderIdentityPerms.ADMIN_PERMS);
     const secret = grantCredentialSecret(
-      this,
       grantee,
       this.apiKeySecretArn,
       [...TOKEN_VAULT_CREDENTIAL_SECRET_WRITE_PERMS],
+      this._scopedCredentialSecretArn(),
     );
     return secret ? bedrock.combine(secret) : bedrock;
+  }
+
+  /**
+   * The Secrets Manager ARN pattern for this provider's secret, used for the
+   * credential-secret grant when the secret ARN itself is a token.
+   *
+   * A provider created in this stack overrides this with the name it was given.
+   * Otherwise the name is the last segment of `credentialProviderArn`, read at
+   * synth time for a literal ARN and at deploy time for a token.
+   *
+   * @internal
+   */
+  protected _scopedCredentialSecretArn(): string {
+    return credentialSecretArn(this, 'apikey', providerNameFromArn(this.credentialProviderArn));
   }
 
   /**
@@ -250,10 +264,10 @@ abstract class ApiKeyCredentialProviderBase extends Resource implements IApiKeyC
       ),
     });
     const secret = grantCredentialSecret(
-      this,
       grantee,
       this.apiKeySecretArn,
       [...TOKEN_VAULT_CREDENTIAL_SECRET_READ_PERMS],
+      this._scopedCredentialSecretArn(),
     );
     return secret ? bedrock.combine(secret) : bedrock;
   }
@@ -270,10 +284,10 @@ abstract class ApiKeyCredentialProviderBase extends Resource implements IApiKeyC
       ),
     });
     const secret = grantCredentialSecret(
-      this,
       grantee,
       this.apiKeySecretArn,
       [...TOKEN_VAULT_CREDENTIAL_SECRET_READ_PERMS, ...TOKEN_VAULT_CREDENTIAL_SECRET_WRITE_PERMS],
+      this._scopedCredentialSecretArn(),
     );
     return secret ? bedrock.combine(secret) : bedrock;
   }
@@ -383,6 +397,13 @@ export class ApiKeyCredentialProvider extends ApiKeyCredentialProviderBase {
     this.credentialProviderArn = this.__resource.attrCredentialProviderArn;
     this.createdTime = this.__resource.attrCreatedTime;
     this.lastUpdatedTime = this.__resource.attrLastUpdatedTime;
+  }
+
+  /**
+   * @internal
+   */
+  protected _scopedCredentialSecretArn(): string {
+    return credentialSecretArn(this, 'apikey', this.apiKeyCredentialProviderName);
   }
 
   /**

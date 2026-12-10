@@ -1,6 +1,6 @@
 import { ArtifactMetadataEntryType } from '@aws-cdk/cloud-assembly-schema';
 import type { Construct } from 'constructs';
-import type { IRestApiRef } from './apigateway.generated';
+import type { CfnRestApi, IRestApiRef } from './apigateway.generated';
 import { CfnDeployment } from './apigateway.generated';
 import type { Method } from './method';
 import type { IRestApi } from './restapi';
@@ -199,8 +199,8 @@ class LatestDeploymentResource extends CfnDeployment {
 
     if (this.api instanceof RestApi || this.api instanceof SpecRestApi) { // Ignore IRestApi that are imported
       // Add CfnRestApi to the logical id so a new deployment is triggered when any of its properties change.
-      const cfnRestApiCF = (this.api.node.defaultChild as any)._toCloudFormation();
-      hash.push(this.stack.resolve(cfnRestApiCF));
+      const cfnRestApiCF = this.api.node.defaultChild as CfnRestApi;
+      hash.push(this.stack.resolve(cfnRestApiCF._toCloudFormation(), cfnRestApiCF));
     }
 
     let lid = this.originalLogicalId;

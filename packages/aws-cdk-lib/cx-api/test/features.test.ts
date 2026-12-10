@@ -60,6 +60,7 @@ test('feature flag defaults may not be changed anymore', () => {
     [feats.IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME]: false,
     [feats.STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION]: true,
     [feats.LOG_GROUP_GRANT_ENCRYPTION_KEY]: false,
+    [feats.EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION]: true,
 
   });
 });
