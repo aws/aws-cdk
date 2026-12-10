@@ -70,9 +70,14 @@ export function resolveReferencesInElements(elements: Iterable<IConstruct>): voi
     }
 
     // resolve the value in the context of the consumer
-    const resolved = resolveValue(templateStackOf(source), value);
+    const consumerStack = templateStackOf(source);
+    const resolved = resolveValue(consumerStack, value);
     if (resolved !== value) {
       value.assignValueForConsumer(source, resolved);
+
+      // Also assign the resolved value for the consumer stack itself; this will help resolve
+      // `stack.resolve(...)` (without scope) on the consumer stack.
+      value.assignValueForConsumer(consumerStack, resolved);
     }
   }
 
