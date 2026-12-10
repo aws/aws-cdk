@@ -74,18 +74,16 @@
 
 - You MUST use `Symbol.for('@aws-cdk/aws-{service}.{Foo}')` and `Object.defineProperty` — not `instanceof`:
   ```ts
+  // Module level
   const IS_FOO = Symbol.for('@aws-cdk/aws-{service}.{Foo}');
 
-  export class Foo extends FooBase {
-    public static isFoo(x: any): x is Foo {
-      return x !== null && typeof x === 'object' && IS_FOO in x;
-    }
-
-    constructor(scope: Construct, id: string, props: FooProps = {}) {
-      super(scope, id);
-      Object.defineProperty(this, IS_FOO, { value: true });
-    }
+  // Static method on Foo
+  public static isFoo(x: any): x is Foo {
+    return x !== null && typeof x === 'object' && IS_FOO in x;
   }
+
+  // In Foo's constructor
+  Object.defineProperty(this, IS_FOO, { value: true });
   ```
 
 ---
