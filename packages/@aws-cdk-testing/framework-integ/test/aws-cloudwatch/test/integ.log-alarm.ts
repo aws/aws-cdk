@@ -105,3 +105,5 @@ integ.assertions.awsApiCall('CloudWatch', 'describeAlarms', {
     Match.objectLike({ AlarmName: 'integ-log-alarm-source-query' }),
   ]),
 }));
+
+app.synth();
