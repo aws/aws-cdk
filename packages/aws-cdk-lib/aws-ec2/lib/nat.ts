@@ -596,6 +596,13 @@ export class NatInstanceProvider extends NatProvider implements IConnectable {
   constructor(private readonly props: NatInstanceProps) {
     super();
 
+    // In both NatInstanceProvider and NatInstanceProviderV2 constructors:
+    if ((props as any).allowAllTraffic !== undefined) {
+      // Just to be veeery safe -- removed since CDKv1, but accidentally read out
+      // in CDKv2 until now. Fail rather than silently ignore.
+      throw new UnscopedValidationError(lit`AllowAllTrafficRemoved`, '\'allowAllTraffic\' has been removed in CDKv2; use \'defaultAllowedTraffic\' instead (e.g. NatTrafficDirection.OUTBOUND_ONLY for allowAllTraffic: false)');
+    }
+
     if (props.keyName && props.keyPair) {
       throw new UnscopedValidationError(lit`CannotSpecifyKeyNameKey`, 'Cannot specify both of \'keyName\' and \'keyPair\'; prefer \'keyPair\'');
     }
@@ -746,6 +753,12 @@ export class NatInstanceProviderV2 extends NatProvider implements IConnectable {
 
   constructor(private readonly props: NatInstanceProps) {
     super();
+
+    if ((props as any).allowAllTraffic !== undefined) {
+      // Just to be veeery safe -- removed since CDKv1, but accidentally read out
+      // in CDKv2 until now. Fail rather than silently ignore.
+      throw new UnscopedValidationError(lit`AllowAllTrafficRemoved`, '\'allowAllTraffic\' has been removed in CDKv2; use \'defaultAllowedTraffic\' instead (e.g. NatTrafficDirection.OUTBOUND_ONLY for allowAllTraffic: false)');
+    }
 
     if (props.keyName && props.keyPair) {
       throw new UnscopedValidationError(lit`CannotSpecifyKeyNameKey`, 'Cannot specify both of \'keyName\' and \'keyPair\'; prefer \'keyPair\'');
