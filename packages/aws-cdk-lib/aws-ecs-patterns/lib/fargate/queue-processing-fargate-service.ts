@@ -3,9 +3,8 @@ import type * as ec2 from '../../../aws-ec2';
 import type { HealthCheck } from '../../../aws-ecs';
 import { FargateService, FargateTaskDefinition } from '../../../aws-ecs';
 import type { Duration } from '../../../core';
-import { FeatureFlags, ValidationError } from '../../../core';
+import { ValidationError } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
-import * as cxapi from '../../../cx-api';
 import type { FargateServiceBaseProps } from '../base/fargate-service-base';
 import type { QueueProcessingServiceBaseProps } from '../base/queue-processing-service-base';
 import { QueueProcessingServiceBase } from '../base/queue-processing-service-base';
@@ -107,14 +106,10 @@ export class QueueProcessingFargateService extends QueueProcessingServiceBase {
       throw new ValidationError(lit`SpecifyOneTaskDefinitionImage`, 'You must specify one of: taskDefinition or image', this);
     }
 
-    // The desiredCount should be removed from the fargate service when the feature flag is removed.
-    const desiredCount = FeatureFlags.of(this).isEnabled(cxapi.ECS_REMOVE_DEFAULT_DESIRED_COUNT) ? undefined : 1;
-
     // Create a Fargate service with the previously defined Task Definition and configure
     // autoscaling based on cpu utilization and number of messages visible in the SQS queue.
     this.service = new FargateService(this, 'QueueProcessingFargateService', {
       cluster: this.cluster,
-      desiredCount: desiredCount,
       taskDefinition: this.taskDefinition,
       serviceName: props.serviceName,
       minHealthyPercent: props.minHealthyPercent,
