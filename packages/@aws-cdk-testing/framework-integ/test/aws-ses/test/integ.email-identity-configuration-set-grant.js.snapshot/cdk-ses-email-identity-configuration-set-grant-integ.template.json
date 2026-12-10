@@ -103,6 +103,35 @@
    }
   }
  },
+ "Outputs": {
+  "ExportsOutputFnGetAttRole1ABCC5F0ArnB4C0B73E": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Role1ABCC5F0",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "cdk-ses-email-identity-configuration-set-grant-integ:ExportsOutputFnGetAttRole1ABCC5F0ArnB4C0B73E"
+   }
+  },
+  "ExportsOutputRefEmailIdentity7187767DE6C74978": {
+   "Value": {
+    "Ref": "EmailIdentity7187767D"
+   },
+   "Export": {
+    "Name": "cdk-ses-email-identity-configuration-set-grant-integ:ExportsOutputRefEmailIdentity7187767DE6C74978"
+   }
+  },
+  "ExportsOutputRefConfigurationSet3DD381867BBB7945": {
+   "Value": {
+    "Ref": "ConfigurationSet3DD38186"
+   },
+   "Export": {
+    "Name": "cdk-ses-email-identity-configuration-set-grant-integ:ExportsOutputRefConfigurationSet3DD381867BBB7945"
+   }
+  }
+ },
  "Parameters": {
   "BootstrapVersion": {
    "Type": "AWS::SSM::Parameter::Value<String>",

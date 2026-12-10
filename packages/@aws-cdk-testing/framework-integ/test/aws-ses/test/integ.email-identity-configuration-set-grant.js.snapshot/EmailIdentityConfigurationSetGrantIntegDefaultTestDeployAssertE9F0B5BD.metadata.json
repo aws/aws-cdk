@@ -1,6 +1,29 @@
 {
   "/EmailIdentityConfigurationSetGrantInteg/DefaultTest/DeployAssert": [
     {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "resolveValue (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:213:54)",
+        "resolveReferencesInElements (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:137:30)",
+        "resolveReferences (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:122:5)",
+        "prepareApp (/workspace/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ses/test/integ.email-identity-configuration-set-grant.js:84:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    },
+    {
       "type": "aws:cdk:templateFile",
       "data": "EmailIdentityConfigurationSetGrantIntegDefaultTestDeployAssertE9F0B5BD.template.json"
     }
@@ -15,6 +38,70 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/EmailIdentityConfigurationSetGrantInteg/DefaultTest/DeployAssert/AwsApiCallIAMsimulatePrincipalPolicy432f6f2e943e71c6ffc59e9b8fbae5df/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/EmailIdentityConfigurationSetGrantInteg/DefaultTest/DeployAssert/AwsApiCallIAMsimulatePrincipalPolicy432f6f2e943e71c6ffc59e9b8fbae5df/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallIAMsimulatePrincipalPolicy432f6f2e943e71c6ffc59e9b8fbae5df"
+    }
+  ],
+  "/EmailIdentityConfigurationSetGrantInteg/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/EmailIdentityConfigurationSetGrantInteg/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/EmailIdentityConfigurationSetGrantInteg/DefaultTest/DeployAssert/AwsApiCallIAMsimulatePrincipalPolicya01985c75f566385966d91f1850589b3/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/EmailIdentityConfigurationSetGrantInteg/DefaultTest/DeployAssert/AwsApiCallIAMsimulatePrincipalPolicya01985c75f566385966d91f1850589b3/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallIAMsimulatePrincipalPolicya01985c75f566385966d91f1850589b3"
+    }
+  ],
+  "/EmailIdentityConfigurationSetGrantInteg/DefaultTest/DeployAssert/AwsApiCallIAMsimulatePrincipalPolicy432f6f2e943e71c6ffc59e9b8fbae5df/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallIAMsimulatePrincipalPolicy432f6f2e943e71c6ffc59e9b8fbae5df"
+    }
+  ],
+  "/EmailIdentityConfigurationSetGrantInteg/DefaultTest/DeployAssert/AwsApiCallIAMsimulatePrincipalPolicya01985c75f566385966d91f1850589b3/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallIAMsimulatePrincipalPolicya01985c75f566385966d91f1850589b3"
     }
   ]
 }

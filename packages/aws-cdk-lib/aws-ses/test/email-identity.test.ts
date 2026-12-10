@@ -399,6 +399,29 @@ describe('grants', () => {
     expect(calls).toEqual([['ses:SendEmail', 'ses:SendRawEmail']]);
   });
 
+  test('grantSendEmail with a configuration set goes through grant()', () => {
+    // GIVEN
+    stack = new Stack(undefined, 'Stack', { env: { region: 'us-west-2', account: '123456789012' } });
+    const user = new User(stack, 'User');
+    const calls: string[][] = [];
+    class TrackingEmailIdentity extends EmailIdentity {
+      public grant(grantee: IGrantable, ...actions: string[]): Grant {
+        calls.push(actions);
+        return super.grant(grantee, ...actions);
+      }
+    }
+    const emailIdentity = new TrackingEmailIdentity(stack, 'Identity', {
+      identity: Identity.domain('cdk.dev'),
+      configurationSet: new ConfigurationSet(stack, 'ConfigurationSet'),
+    });
+
+    // WHEN
+    emailIdentity.grantSendEmail(user);
+
+    // THEN
+    expect(calls).toEqual([['ses:SendEmail', 'ses:SendRawEmail']]);
+  });
+
   test('grantSendEmail on an email identity with a configuration set also grants on the configuration set', () => {
     // GIVEN
     stack = new Stack(undefined, 'Stack', { env: { region: 'us-west-2', account: '123456789012' } });
@@ -419,30 +442,32 @@ describe('grants', () => {
           {
             Action: ['ses:SendEmail', 'ses:SendRawEmail'],
             Effect: 'Allow',
-            Resource: [
-              {
-                'Fn::Join': [
-                  '',
-                  [
-                    'arn:',
-                    { Ref: 'AWS::Partition' },
-                    ':ses:us-west-2:123456789012:identity/',
-                    { Ref: 'Identity2D60E2CC' },
-                  ],
+            Resource: {
+              'Fn::Join': [
+                '',
+                [
+                  'arn:',
+                  { Ref: 'AWS::Partition' },
+                  ':ses:us-west-2:123456789012:identity/',
+                  { Ref: 'Identity2D60E2CC' },
                 ],
-              },
-              {
-                'Fn::Join': [
-                  '',
-                  [
-                    'arn:',
-                    { Ref: 'AWS::Partition' },
-                    ':ses:us-west-2:123456789012:configuration-set/',
-                    { Ref: 'ConfigurationSet3DD38186' },
-                  ],
+              ],
+            },
+          },
+          {
+            Action: ['ses:SendEmail', 'ses:SendRawEmail'],
+            Effect: 'Allow',
+            Resource: {
+              'Fn::Join': [
+                '',
+                [
+                  'arn:',
+                  { Ref: 'AWS::Partition' },
+                  ':ses:us-west-2:123456789012:configuration-set/',
+                  { Ref: 'ConfigurationSet3DD38186' },
                 ],
-              },
-            ],
+              ],
+            },
           },
         ],
       },

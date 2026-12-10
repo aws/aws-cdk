@@ -1,16 +1,16 @@
 {
   "version": "55.0.0",
   "files": {
-    "6bb519e4c79f39aadeb671168a33e5c98902d15268b67f8a86ef3bfb35af449e": {
+    "3046b1f7a06f9e04156b42c3f82a43af2f672a5490c0612801d840fc4816bed9": {
       "displayName": "cdk-ses-email-identity-configuration-set-grant-integ Template",
       "source": {
         "path": "cdk-ses-email-identity-configuration-set-grant-integ.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-9f3d8869": {
+        "current_account-current_region-14fccf6f": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "6bb519e4c79f39aadeb671168a33e5c98902d15268b67f8a86ef3bfb35af449e.json",
+          "objectKey": "3046b1f7a06f9e04156b42c3f82a43af2f672a5490c0612801d840fc4816bed9.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

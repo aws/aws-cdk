@@ -577,21 +577,21 @@ export class EmailIdentity extends EmailIdentityBase {
    * @param grantee the principal to grant access to
    */
   public grantSendEmail(grantee: IGrantable): Grant {
+    const grant = super.grantSendEmail(grantee);
     if (!this.configurationSet) {
-      return super.grantSendEmail(grantee);
+      return grant;
     }
-    return Grant.addToPrincipal({
+    return grant.combine(Grant.addToPrincipal({
       grantee,
       actions: ['ses:SendEmail', 'ses:SendRawEmail'],
       resourceArns: [
-        this.emailIdentityArn,
         this.stack.formatArn({
           service: 'ses',
           resource: 'configuration-set',
           resourceName: this.configurationSet.configurationSetRef.configurationSetName,
         }),
       ],
-    });
+    }));
   }
 }
 
