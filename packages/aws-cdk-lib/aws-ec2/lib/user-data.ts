@@ -938,9 +938,9 @@ const COMMAND_SCRIPT_TASK = 'executeScript';
  * and the other `add*Command()` methods form a single PowerShell script, the
  * last input of that task, so a CloudFormation signal added with
  * `addSignalOnExitCommand()` is sent after all other tasks have run, as with
- * `UserData.forWindows()`. Scripts added with `detach: true` are the
- * exception: they run concurrently, so the signal does not wait for them to
- * finish. EC2Launch v2 always runs `sysprep` last.
+ * `UserData.forWindows()`, with two exceptions: scripts added with
+ * `detach: true` run concurrently, so the signal does not wait for them to
+ * finish, and EC2Launch v2 always runs `sysprep` last, after the signal.
  *
  * As the commands run after all tasks and scripts added with `addTask()`,
  * only later commands can use what they produce, such as a file downloaded
