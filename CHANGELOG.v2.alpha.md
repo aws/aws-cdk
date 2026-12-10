@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.279.0-alpha.0](https://github.com/aws/aws-cdk/compare/v2.278.0-alpha.0...v2.279.0-alpha.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* **redshift-alpha:** A `Column.dataType` now accepts only a type and keyword attributes, such as `varchar(20) NOT NULL`, and is checked when the `Table` is defined, at synthesis and again at deployment. A default moves to the new `Column.defaultValue`: `ColumnDefault.literal(...)` for a constant, `ColumnDefault.unquoted(...)` for a keyword, function or plain number. A default expression that needs operators or quotes can no longer be written. For a column that an earlier release deployed with a `dataType` that is no longer accepted, declare an accepted one; that change runs no SQL. Until then, an update that drops that column can be refused, and a rollback that adds it back fails. If the first deployment with this release rolls back, the earlier release's code handles the table's rollback, which can drop a column's data.
+
+### Features
+
+* **redshift-alpha:** add RG node types ([#38157](https://github.com/aws/aws-cdk/issues/38157)) ([726f74d](https://github.com/aws/aws-cdk/commit/726f74dc7cb8104ace30bc1de07c4f7d15bb01be)), closes [#38156](https://github.com/aws/aws-cdk/issues/38156) [#38156](https://github.com/aws/aws-cdk/issues/38156)
+
+
+### Bug Fixes
+
+* **redshift-alpha:** validate query values and grant added actions ([#40095](https://github.com/aws/aws-cdk/issues/40095)) ([0da2078](https://github.com/aws/aws-cdk/commit/0da2078e4cecdc9af828b33f981a534c43c7838c))
+
 ## [2.278.0-alpha.0](https://github.com/aws/aws-cdk/compare/v2.277.0-alpha.0...v2.278.0-alpha.0) (2026-11-20)
 
 ## [2.277.0-alpha.0](https://github.com/aws/aws-cdk/compare/v2.276.0-alpha.0...v2.277.0-alpha.0) (2026-11-12)
