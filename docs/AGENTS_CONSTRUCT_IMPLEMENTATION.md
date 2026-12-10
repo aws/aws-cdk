@@ -68,7 +68,7 @@
 
 ## Static Type Check
 
-- You MUST use `Symbol.for('@aws-cdk/aws-{service}.{Foo}')` and `Object.defineProperty` — not `instanceof`:
+- You MUST use `Symbol.for('@aws-cdk/aws-{service}.{Foo}')` and `Object.defineProperty`:
   ```ts
   // Module level
   const IS_FOO = Symbol.for('@aws-cdk/aws-{service}.{Foo}');
