@@ -238,7 +238,7 @@ export interface KinesisStreamSpecification {
    * The precision of the `ApproximateCreationDateTime` timestamp in the change records
    * that DynamoDB writes to the stream.
    *
-   * @default ApproximateCreationDateTimePrecision.MICROSECOND
+   * @default ApproximateCreationDateTimePrecision.MILLISECOND
    */
   readonly approximateCreationDateTimePrecision?: ApproximateCreationDateTimePrecision;
 }

@@ -726,7 +726,7 @@ https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html
 
 ### Kinesis Streams
 
-A `kinesisStreamSpecification` can be configured as a `TableV2` property. It names the Kinesis data stream, and it can set the precision of the `ApproximateCreationDateTime` timestamp in the change records that DynamoDB writes to the stream. The precision is `MICROSECOND` unless you set it. Replica tables do not inherit the `kinesisStreamSpecification` of the primary table, so configure it on each replica that needs a Kinesis data stream.
+A `kinesisStreamSpecification` can be configured as a `TableV2` property. It names the Kinesis data stream, and it can set the precision of the `ApproximateCreationDateTime` timestamp in the change records that DynamoDB writes to the stream. The precision is `MILLISECOND` unless you set it. Replica tables do not inherit the `kinesisStreamSpecification` of the primary table, so configure it on each replica that needs a Kinesis data stream.
 
 ```ts
 import * as cdk from 'aws-cdk-lib';
@@ -747,7 +747,7 @@ const globalTable = new dynamodb.TableV2(stack, 'GlobalTable', {
       region: 'us-east-2',
       kinesisStreamSpecification: { // for table in us-east-2
         stream: stream2,
-        approximateCreationDateTimePrecision: dynamodb.ApproximateCreationDateTimePrecision.MILLISECOND,
+        approximateCreationDateTimePrecision: dynamodb.ApproximateCreationDateTimePrecision.MICROSECOND,
       },
     },
   ],
