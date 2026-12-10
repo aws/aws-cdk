@@ -1,9 +1,6 @@
 import type { Construct } from 'constructs';
-import { UnscopedValidationError } from './errors';
-import { lit } from './helpers-internal';
 import { CfnReference } from './private/cfn-reference';
-import { STACK_TYPE } from './private/core-construct-finders';
-import type { Stack } from './stack';
+import { templateStackOf } from './private/core-construct-finders';
 import { Token } from './token';
 
 const AWS_ACCOUNTID = 'AWS::AccountId';
@@ -42,13 +39,7 @@ export class Aws {
  * tree, and their values will be exported automatically.
  */
 export class ScopedAws {
-  private readonly scope: Stack;
-
-  constructor(scope: Construct) {
-    if (!STACK_TYPE.isMarked(scope)) {
-      throw new UnscopedValidationError(lit`MustBeStack`, 'ScopedAws can only be used with a Stack object');
-    }
-    this.scope = scope;
+  constructor(private readonly scope: Construct) {
   }
 
   public get accountId(): string {
@@ -60,7 +51,7 @@ export class ScopedAws {
   }
 
   public get notificationArns(): string[] {
-    return Token.asList(CfnReference.forPseudo(AWS_NOTIFICATIONARNS, this.scope), {
+    return Token.asList(CfnReference.forPseudo(AWS_NOTIFICATIONARNS, templateStackOf(this.scope)), {
       displayHint: AWS_NOTIFICATIONARNS,
     });
   }
@@ -82,7 +73,7 @@ export class ScopedAws {
   }
 
   private asString(name: string) {
-    return Token.asString(CfnReference.forPseudo(name, this.scope), { displayHint: name });
+    return Token.asString(CfnReference.forPseudo(name, templateStackOf(this.scope)), { displayHint: name });
   }
 }
 

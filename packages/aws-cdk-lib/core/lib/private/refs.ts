@@ -81,9 +81,14 @@ export function resolveReferencesInElements(elements: Iterable<IConstruct>): voi
       continue;
     }
 
-    const resolved = resolveValue(templateStackOf(source), override.wrapped, override.strength);
+    const consumerStack = templateStackOf(source);
+    const resolved = resolveValue(consumerStack, override.wrapped, override.strength);
     if (resolved !== override.wrapped) {
       override.assignValueForConsumer(source, resolved);
+
+      // Also assign the resolved value for the consumer stack itself; this will help resolve
+      // `stack.resolve(...)` (without scope) on the consumer stack.
+      override.assignValueForConsumer(consumerStack, resolved);
     }
   }
 }
