@@ -2135,13 +2135,14 @@ When the bundling command needs to resolve private dependencies over SSH
 is bind-mounted into the bundling container and the in-container
 `SSH_AUTH_SOCK` env var is pointed at the mount path, letting the bundling
 process reuse the host SSH agent without copying private keys into the
-container. Synthesis fails fast if `SSH_AUTH_SOCK` is not set on the host.
+container. If `SSH_AUTH_SOCK` is not set on the host when the asset is
+bundled in Docker, bundling fails with an error.
 
 ```ts
 new lambda.Function(this, 'Function', {
   code: lambda.Code.fromAsset('/path/to/handler', {
     bundling: {
-      image: lambda.Runtime.PYTHON_3_9.bundlingImage,
+      image: lambda.Runtime.PYTHON_3_13.bundlingImage,
       command: [
         'bash', '-c',
         'pip install -r requirements.txt -t /asset-output && cp -au . /asset-output',
@@ -2149,7 +2150,7 @@ new lambda.Function(this, 'Function', {
       sshForwarding: true,
     },
   }),
-  runtime: lambda.Runtime.PYTHON_3_9,
+  runtime: lambda.Runtime.PYTHON_3_13,
   handler: 'index.handler',
 });
 ```

@@ -1077,7 +1077,7 @@ describe('staging', () => {
     );
   });
 
-  test('bundling with sshForwarding throws when SSH_AUTH_SOCK is not set on the host', () => {
+  test('bundling with sshForwarding fails when SSH_AUTH_SOCK is not set on the host', () => {
     // GIVEN
     const { SSH_AUTH_SOCK: _omit, ...envWithoutSshAuthSock } = process.env;
     sinon.stub(process, 'env').value(envWithoutSshAuthSock);
@@ -2452,6 +2452,19 @@ describe('staging', () => {
     };
     const BASE: AssetStagingProps = { sourcePath: path.join(FIXTURE_TEST1_DIR, 'subdir'), bundling: BUNDLING };
 
+    // The sshForwarding variation needs an SSH agent socket on the host
+    const originalSshAuthSock = process.env.SSH_AUTH_SOCK;
+    beforeAll(() => {
+      process.env.SSH_AUTH_SOCK = '/tmp/ssh-agent.sock';
+    });
+    afterAll(() => {
+      if (originalSshAuthSock === undefined) {
+        delete process.env.SSH_AUTH_SOCK;
+      } else {
+        process.env.SSH_AUTH_SOCK = originalSshAuthSock;
+      }
+    });
+
     /**
      * One entry per prop; the compiler rejects this object if a prop is missing.
      * `base` is merged into BASE for both assets, `other` only into the variant.
@@ -2483,6 +2496,7 @@ describe('staging', () => {
       network: { network: 'host' },
       bundlingFileAccess: { bundlingFileAccess: BundlingFileAccess.BIND_MOUNT },
       platform: { platform: 'linux/arm64' },
+      sshForwarding: { sshForwarding: true },
     };
 
     test.each(Object.entries(PROP_VARIATIONS))('prop %s', (_, { base, other }) => {
@@ -2582,6 +2596,30 @@ describe('staging with docker cp', () => {
       expect.stringContaining('rm copyContainer'),
       expect.stringContaining('volume rm assetInput'),
       expect.stringContaining('volume rm assetOutput'),
+    ]));
+  });
+
+  test('bundling with docker image copy variant forwards sshForwarding through to docker run', () => {
+    // GIVEN
+    sinon.stub(process, 'env').value({ ...process.env, SSH_AUTH_SOCK: '/tmp/ssh-agent.sock' });
+    const app = new App();
+    const stack = new Stack(app, 'stack');
+
+    // WHEN
+    new AssetStaging(stack, 'Asset', {
+      sourcePath: FIXTURE_TEST1_DIR,
+      bundling: {
+        image: DockerImage.fromRegistry('alpine'),
+        command: [DockerStubCommand.VOLUME_SINGLE_ARCHIVE],
+        bundlingFileAccess: BundlingFileAccess.VOLUME_COPY,
+        sshForwarding: true,
+      },
+    });
+
+    // THEN
+    const dockerCalls: string[] = readDockerStubInputConcat(STUB_INPUT_CP_CONCAT_FILE).split(/\r?\n/);
+    expect(dockerCalls).toEqual(expect.arrayContaining([
+      expect.stringMatching(`run --rm -u .* --volumes-from copyContainer.* -v /tmp/ssh-agent.sock:/run/host-services/ssh-auth.sock:${delegated} --env SSH_AUTH_SOCK=/run/host-services/ssh-auth.sock -w /asset-input alpine DOCKER_STUB_VOLUME_SINGLE_ARCHIVE`),
     ]));
   });
 

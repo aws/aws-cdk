@@ -162,8 +162,9 @@ export interface BundlingOptions {
    * or `cargo` resolving private git dependencies over SSH) reuse the host SSH
    * agent without copying private keys into the container.
    *
-   * Synthesis fails if `SSH_AUTH_SOCK` is not set on the host when this option
-   * is enabled.
+   * If `SSH_AUTH_SOCK` is not set on the host when the asset is bundled in
+   * Docker, bundling fails with an error. Bundling also fails if `environment`
+   * already sets `SSH_AUTH_SOCK` or a volume is mounted at the socket path.
    *
    * @default false
    */
@@ -296,6 +297,12 @@ export class BundlingDockerImage {
     const environment = { ...(options.environment ?? {}) };
 
     if (options.sshForwarding) {
+      if (environment.SSH_AUTH_SOCK !== undefined || volumes.some(v => v.containerPath === SSH_AGENT_CONTAINER_SOCKET)) {
+        throw new UnscopedValidationError(
+          lit`SshForwardingConflictsWithEnvironment`,
+          `'sshForwarding' sets SSH_AUTH_SOCK and mounts ${SSH_AGENT_CONTAINER_SOCKET}, but 'environment.SSH_AUTH_SOCK' or a volume at that path is also set; remove one of them`,
+        );
+      }
       const sshAuthSock = process.env.SSH_AUTH_SOCK;
       if (!sshAuthSock) {
         throw new UnscopedValidationError(
@@ -750,8 +757,9 @@ export interface DockerRunOptions {
    * `npm`, or `cargo` resolving private git dependencies over SSH) reuse the
    * host SSH agent without copying private keys into the container.
    *
-   * Synthesis will fail if `SSH_AUTH_SOCK` is not set on the host when this
-   * option is enabled.
+   * If `SSH_AUTH_SOCK` is not set on the host when the container is run,
+   * this fails with an error. It also fails if `environment` already sets
+   * `SSH_AUTH_SOCK` or a volume is mounted at the socket path.
    *
    * @default false
    */
