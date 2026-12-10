@@ -13,12 +13,13 @@ jest.mock('@aws-sdk/client-redshift-data', () => ({
   },
 }));
 
-import type { Column } from '../../lib';
 import * as redshift from '../../lib';
 import { ColumnEncoding, TableDistStyle, TableSortStyle } from '../../lib';
 import { handler as managePrivileges } from '../../lib/private/database-query-provider/privileges';
 import { handler as manageTable } from '../../lib/private/database-query-provider/table';
 import type { TableAndClusterProps } from '../../lib/private/database-query-provider/types';
+import { RefusedValueError } from '../../lib/private/database-query-provider/validate';
+import type { HandlerColumn as Column } from '../../lib/private/handler-props';
 
 type ResourcePropertiesType = TableAndClusterProps & { ServiceToken: string };
 
@@ -56,6 +57,28 @@ const genericEvent: AWSLambda.CloudFormationCustomResourceEventCommon = {
   LogicalResourceId: '',
   ResourceType: '',
 };
+
+// An update from `old` to the properties the handler is called with.
+const updateFrom = (old: Partial<ResourcePropertiesType>): AWSLambda.CloudFormationCustomResourceUpdateEvent => ({
+  RequestType: 'Update',
+  OldResourceProperties: { ...resourceProperties, ...old },
+  PhysicalResourceId: physicalResourceId,
+  ...genericEvent,
+});
+const generatedTableName = `${tableNamePrefix}${stackIdTruncated}`;
+const idColumn = { id: 'c0', name: 'id', dataType: 'int' };
+const valColumn = { id: 'c1', name: 'val', dataType: 'varchar(20)' };
+const changedValColumn = { ...valColumn, id: 'c2' };
+const noteColumn = { name: 'note', dataType: 'int' };
+const sortKeyColumns = [{ ...tableColumns[0], sortKey: true }];
+const withEncoding = (encoding: string): Partial<ResourcePropertiesType> => ({
+  tableColumns: [{ ...tableColumns[0], encoding: encoding as ColumnEncoding }],
+});
+// The whole error for an update that drops a column whose name remains while its undo is refused.
+const droppedNameRefusal = (name: string): RegExp => new RegExp(
+  `^update refused: it would drop column "${name}" while keeping a column of that name\\. `
+  + 'Deploy the corrected column definition first, or skip this table if this is a rollback$',
+);
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -295,6 +318,75 @@ describe('update', () => {
       expect(mockExecuteStatement).toHaveBeenCalledWith(expect.objectContaining({
         Sql: `ALTER TABLE ${tableNamePrefix} RENAME TO newTableName`,
       }));
+    });
+
+    // The planned statements name the table by its old name, so the rename runs after them.
+    test('renames the table after the other statements of the update', async () => {
+      await manageTable({
+        ...resourceProperties,
+        tableName: { prefix: 'renamedPrefix', generateSuffix: 'true' },
+        tableColumns: [...tableColumns, noteColumn],
+      }, updateFrom({}));
+
+      expect(mockExecuteStatement.mock.calls.map(([input]) => input.Sql)).toEqual([
+        `ALTER TABLE ${generatedTableName} ADD note int`,
+        `ALTER TABLE ${generatedTableName} RENAME TO renamedPrefix${stackIdTruncated}`,
+      ]);
+    });
+
+    test('sends the rename only after every other statement of the update has finished', async () => {
+      const releases: Array<() => void> = [];
+      const held = async () => {
+        await new Promise<void>(resolve => releases.push(resolve));
+        return { Id: 'statementId' };
+      };
+      mockExecuteStatement.mockImplementationOnce(held).mockImplementationOnce(held);
+      const sent = () => mockExecuteStatement.mock.calls.map(([input]) => input.Sql);
+      // Longer than the wait before a statement's status is read, so a released statement has finished.
+      const settle = () => new Promise(resolve => setTimeout(resolve, 250));
+      const added = [`ALTER TABLE ${generatedTableName} ADD note int`, `ALTER TABLE ${generatedTableName} ADD other int`];
+
+      const update = manageTable({
+        ...resourceProperties,
+        tableName: { prefix: 'renamedPrefix', generateSuffix: 'true' },
+        tableColumns: [...tableColumns, noteColumn, { name: 'other', dataType: 'int' }],
+      }, updateFrom({}));
+      try {
+        await settle();
+        expect(sent()).toEqual(added);
+
+        releases[0]();
+        await settle();
+        expect(sent()).toEqual(added);
+
+        releases[1]();
+        await update;
+        expect(sent()).toEqual([...added, `ALTER TABLE ${generatedTableName} RENAME TO renamedPrefix${stackIdTruncated}`]);
+      } finally {
+        releases.forEach(release => release());
+        await update;
+      }
+    });
+
+    test('creates the replacement table under the new name without renaming the old one', async () => {
+      await manageTable({
+        ...resourceProperties,
+        clusterName: 'otherClusterName',
+        tableName: { prefix: 'renamedPrefix', generateSuffix: 'true' },
+      }, updateFrom({}));
+
+      expect(mockExecuteStatement.mock.calls.map(([input]) => input.Sql)).toEqual([
+        `CREATE TABLE renamedPrefix${stackIdTruncated} (col1 varchar(1))`,
+      ]);
+    });
+
+    test('does not rename the table when only the suffix setting changes', async () => {
+      await manageTable({
+        ...resourceProperties,
+        tableName: { prefix: tableNamePrefix, generateSuffix: 'false' },
+      }, updateFrom({}));
+
+      expect(mockExecuteStatement).not.toHaveBeenCalled();
     });
 
     test('does not replace if table name added', async () => {
@@ -556,6 +648,20 @@ describe('update', () => {
       { name: 'col1', dataType: 'varchar(1)' },
       { name: 'col2', dataType: 'varchar(1)', sortKey: true },
     ];
+
+    // An in-place definition change runs no statement, so the sort key keeps the same columns.
+    test.each([TableSortStyle.INTERLEAVED, TableSortStyle.COMPOUND])('sends no statement for an in-place data type change of a sort-key column with %s sort style', async (sortStyle) => {
+      const newEvent: AWSLambda.CloudFormationCustomResourceEvent = {
+        ...event,
+        OldResourceProperties: { ...event.OldResourceProperties, tableColumns: oldTableColumnsWithSortKeys, sortStyle },
+      };
+      const changedColumns = [{ ...oldTableColumnsWithSortKeys[0], dataType: 'varchar(2)' }, oldTableColumnsWithSortKeys[1]];
+
+      await expect(manageTable({ ...resourceProperties, tableColumns: changedColumns, sortStyle }, newEvent)).resolves.toMatchObject({
+        PhysicalResourceId: physicalResourceId,
+      });
+      expect(mockExecuteStatement).not.toHaveBeenCalled();
+    });
 
     test('replaces when same sortStyle, different sortKey columns: INTERLEAVED', async () => {
       const newEvent: AWSLambda.CloudFormationCustomResourceEvent = {
@@ -1099,6 +1205,21 @@ describe('qualified table lifecycle', () => {
     expect(mockExecuteStatement).not.toHaveBeenCalled();
   });
 
+  // The qualifier check runs before either plan, so it fails even when the reverse plan would be refused.
+  test('fails a qualifier change whose reverse would be refused, before any statement runs', async () => {
+    const legacy = { id: 'legacy', name: 'legacy', dataType: 'int, int' };
+
+    await expect(manageTable({
+      ...properties,
+      tableName: { prefix: 'archive.orders', generateSuffix: 'false' },
+    }, {
+      ...updateEvent,
+      OldResourceProperties: { ...properties, tableColumns: [...properties.tableColumns, legacy] },
+    })).rejects.toThrow('changing the table qualifier is not supported');
+
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
   test.each([
     ['orders', 'public.orders'],
     ['public.orders', 'orders'],
@@ -1522,5 +1643,732 @@ describe('resolved table name components', () => {
     })).resolves.toEqual({ PhysicalResourceId: 'clusterName:databaseName:Schema.Orders111111111111:111111111111' });
 
     expect(mockExecuteStatement.mock.calls.map(([input]) => input.Sql)).toEqual([]);
+  });
+});
+
+describe('closed-set property validation', () => {
+  const createEvent: AWSLambda.CloudFormationCustomResourceCreateEvent = {
+    RequestType: 'Create',
+    ...genericEvent,
+  };
+
+  // One row per refused class.
+  test.each<[string, string]>([
+    ['a single quote', "varchar(10) DEFAULT 'x'"],
+    ['an operator', 'int DEFAULT 2*3'],
+    ['a dollar sign', 'int REFERENCES my$tbl(id)'],
+    ['a non-ASCII letter', 'int REFERENCES café(id)'],
+    ['a tab', 'int\tNOT NULL'],
+    ['a line break', 'int\nNOT NULL'],
+    ['a semicolon', 'int;'],
+    ['a backslash', 'int\\'],
+    ['a comment marker', 'int -- note'],
+    ['a leading space', ' int'],
+    ['no type name', '(20)'],
+    ['the empty string', ''],
+    ['a top-level comma', 'int, int'],
+    ['an unbalanced closing parenthesis', 'int)('],
+    ['an unclosed parenthesis', 'varchar(10'],
+    ['an empty double-quoted name', 'int REFERENCES ""(id)'],
+    ['an unterminated double-quoted name', 'int REFERENCES "t(id)'],
+    ['a backslash in a double-quoted name', 'int REFERENCES "a\\b"(id)'],
+    ['a line break in a double-quoted name', 'int REFERENCES "a\nb"(id)'],
+    ['a double-quoted name first', '"int"'],
+    ['a semicolon between two double-quoted names', 'int REFERENCES "a";"b"'],
+    ['a top-level comma after a double-quoted name', 'int REFERENCES "t"(id), int'],
+  ])('fails for a data type with %s, before any statement runs', async (_label, dataType) => {
+    const properties = { ...resourceProperties, tableColumns: [{ name: 'col1', dataType }] };
+
+    await expect(manageTable(properties, createEvent)).rejects.toThrow(/column data type/);
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // Match the hint at the accepted form so the echoed input alone cannot satisfy the assertion.
+  test.each(["varchar(10) DEFAULT 'none'", 'int;'])('fails for data type %j with a hint at the accepted form in the error', async (dataType) => {
+    const properties = { ...resourceProperties, tableColumns: [{ name: 'col1', dataType }] };
+
+    await expect(manageTable(properties, createEvent)).rejects.toThrow(
+      `column data type ${JSON.stringify(dataType)} is not accepted: use a type name and keyword attributes of ASCII letters, digits, _, spaces, dots, parentheses, commas and double-quoted names, such as varchar(20) NOT NULL; put a default in defaultValue`,
+    );
+  });
+
+  const acceptedDataTypes = [
+    'integer',
+    'DOUBLE PRECISION',
+    'varchar(max)',
+    'varchar(20) NOT NULL',
+    'decimal(10,2)',
+    'NUMERIC(18, 4) NOT NULL',
+    'bigint IDENTITY(1,1)',
+    'int GENERATED BY DEFAULT AS IDENTITY(1,1)',
+    'int REFERENCES other(id)',
+    'int REFERENCES analytics.other(id)',
+    'timestamp DEFAULT getdate()',
+    'int DEFAULT 5',
+    'character varying(10) ENCODE lzo COLLATE case_sensitive',
+    'TIMESTAMP WITHOUT TIME ZONE ',
+    // Inside a double-quoted name, parentheses, commas, `--` and non-ASCII letters are part of the name.
+    'int REFERENCES "order-details"(id)',
+    'int REFERENCES public."my table"("my id")',
+    'int REFERENCES "a),b"(id)',
+    'int REFERENCES "a--b"(id)',
+    'int REFERENCES "café"(id)',
+  ];
+
+  test.each(acceptedDataTypes)('accepts data type %j', async (dataType) => {
+    const properties = { ...resourceProperties, tableColumns: [{ name: 'col1', dataType }] };
+
+    await manageTable(properties, createEvent);
+
+    expect(mockExecuteStatement).toHaveBeenCalledWith(expect.objectContaining({
+      Sql: `CREATE TABLE ${tableNamePrefix}${stackIdTruncated} (col1 ${dataType})`,
+    }));
+  });
+
+  // Update must validate definitions and enum values before submitting SQL that uses them.
+  const updateEvent: AWSLambda.CloudFormationCustomResourceUpdateEvent = {
+    RequestType: 'Update',
+    OldResourceProperties: resourceProperties,
+    PhysicalResourceId: physicalResourceId,
+    ...genericEvent,
+  };
+
+  // A data type must be a string; a list is refused.
+  test.each([
+    ['', createEvent],
+    [' on a column added by an update', updateEvent],
+  ])('fails for a data type that is not a string%s, before any statement runs', async (_where, event) => {
+    const properties = {
+      ...resourceProperties,
+      tableColumns: [...tableColumns, { name: 'added', dataType: ['int', 'int'] as unknown as string }],
+    };
+
+    await expect(manageTable(properties, event)).rejects.toThrow(/column data type/);
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // Create quotes names and comments into its statements, and runs the comments after CREATE TABLE, so each is
+  // checked before the first statement.
+  test.each<[string, Partial<ResourcePropertiesType>, RegExp]>([
+    ['a column name', { tableColumns: [{ name: ['col1'] as unknown as string, dataType: 'int' }] }, /column name \["col1"\] is not supported/],
+    ['a column comment', { tableColumns: [{ name: 'col1', dataType: 'int', comment: ['x'] as unknown as string }] }, /column comment \["x"\] is not supported/],
+    ['a table comment', { tableComment: { text: 'x' } as unknown as string }, /table comment \{"text":"x"\} is not supported/],
+  ])('fails for %s that is not a string on create, before any statement runs', async (_label, change, refusal) => {
+    await expect(manageTable({ ...resourceProperties, ...change }, createEvent)).rejects.toThrow(refusal);
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  test('fails for a table comment that is not a string on an update that recreates the table, before any statement runs', async () => {
+    const event = { ...updateEvent, OldResourceProperties: { ...resourceProperties, clusterName: 'otherClusterName' } };
+
+    await expect(manageTable({ ...resourceProperties, tableComment: ['x'] as unknown as string }, event)).rejects.toThrow(/table comment \["x"\] is not supported/);
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // A default value is written as a string literal right after the data type.
+  test.each<[string, string]>([
+    ["it's", "'it''s'"],
+    ['C:\\temp', "'C:\\\\temp'"],
+    ['', "''"],
+  ])('creates a column with default value %j as %s', async (defaultValue, literal) => {
+    const properties = { ...resourceProperties, tableColumns: [{ name: 'col1', dataType: 'varchar(10)', defaultValue, encoding: ColumnEncoding.LZO }] };
+
+    await manageTable(properties, createEvent);
+
+    expect(mockExecuteStatement).toHaveBeenCalledWith(expect.objectContaining({
+      Sql: `CREATE TABLE ${tableNamePrefix}${stackIdTruncated} (col1 varchar(10) DEFAULT ${literal} ENCODE LZO)`,
+    }));
+  });
+
+  // An unquoted default is written as it is right after the data type.
+  test.each(['5', 'getdate()', 'current_date', 'round(1.5, 0)'])('creates a column with unquoted default %j', async (defaultUnquoted) => {
+    const properties = { ...resourceProperties, tableColumns: [{ name: 'col1', dataType: 'timestamp', defaultUnquoted, encoding: ColumnEncoding.LZO }] };
+
+    await manageTable(properties, createEvent);
+
+    expect(mockExecuteStatement).toHaveBeenCalledWith(expect.objectContaining({
+      Sql: `CREATE TABLE ${tableNamePrefix}${stackIdTruncated} (col1 timestamp DEFAULT ${defaultUnquoted} ENCODE LZO)`,
+    }));
+  });
+
+  test.each<[string, Partial<Column>, string]>([
+    ['a default value', { defaultValue: "it's" }, "varchar(10) DEFAULT 'it''s'"],
+    ['an unquoted default', { defaultUnquoted: 'getdate()' }, 'varchar(10) DEFAULT getdate()'],
+  ])('adds a column with %s', async (_label, change, definition) => {
+    const properties = {
+      ...resourceProperties,
+      tableColumns: [...tableColumns, { name: 'added', dataType: 'varchar(10)', ...change }],
+    };
+
+    await manageTable(properties, updateEvent);
+
+    expect(mockExecuteStatement.mock.calls.map(([input]) => input.Sql)).toEqual([
+      `ALTER TABLE ${tableNamePrefix}${stackIdTruncated} ADD added ${definition}`,
+    ]);
+  });
+
+  // One row per refused class of an unquoted default.
+  test.each<[string, string]>([
+    ['a single quote', "to_char('x')"],
+    ['a double quote', 'f("x")'],
+    ['an operator', '1-1'],
+    ['a dollar sign', 'a$1'],
+    ['a backslash', 'a\\b'],
+    ['a tab', 'a\tb'],
+    ['a non-ASCII letter', 'café'],
+    ['a line break', 'x\ny'],
+    ['a semicolon', '1;'],
+    ['a leading parenthesis', '(5)'],
+    ['the empty string', ''],
+    ['a top-level comma', 'a, b'],
+    ['an unclosed parenthesis', 'getdate('],
+  ])('fails for an unquoted default with %s, before any statement runs', async (_label, defaultUnquoted) => {
+    const properties = { ...resourceProperties, tableColumns: [{ name: 'col1', dataType: 'int', defaultUnquoted }] };
+
+    await expect(manageTable(properties, createEvent)).rejects.toThrow(
+      `column default ${JSON.stringify(defaultUnquoted)} is not accepted: use a keyword, function or number of ASCII letters, digits, _, spaces, dots, parentheses and commas, such as getdate(); put any other default in ColumnDefault.literal(...)`,
+    );
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  test.each<[string, Partial<Column>, RegExp]>([
+    ['a default value that is not a string', { defaultValue: 5 as unknown as string }, /column default value 5 is not supported; expected a string/],
+    ['an unquoted default that is not a string', { defaultUnquoted: 5 as unknown as string }, /column default value 5 is not supported; expected a string/],
+    ['both a default value and an unquoted default', { defaultValue: '5', defaultUnquoted: '5' }, /column "added" sets two defaults; set one defaultValue/],
+  ])('fails for %s, before any statement runs', async (_label, change, refusal) => {
+    for (const event of [createEvent, updateEvent]) {
+      mockExecuteStatement.mockClear();
+      const properties = { ...resourceProperties, tableColumns: [...tableColumns, { name: 'added', dataType: 'int', ...change }] };
+
+      await expect(manageTable(properties, event)).rejects.toThrow(refusal);
+      expect(mockExecuteStatement).not.toHaveBeenCalled();
+    }
+  });
+
+  // As for a data type, a default is written only when its column is created or added.
+  test.each<[string, Partial<Column>, Partial<Column>]>([
+    ['an addition of a default value', {}, { defaultValue: 'a' }],
+    ['a change of a default value', { defaultValue: 'a' }, { defaultValue: 'b' }],
+    ['a removal of a default value', { defaultValue: 'a' }, {}],
+    ['an addition of an unquoted default', {}, { defaultUnquoted: '5' }],
+    ['a change of an unquoted default', { defaultUnquoted: '5' }, { defaultUnquoted: 'getdate()' }],
+    ['a removal of an unquoted default', { defaultUnquoted: '5' }, {}],
+    ['a move from a default value to an unquoted default', { defaultValue: '5' }, { defaultUnquoted: '5' }],
+  ])('runs no statement for %s of an existing column', async (_label, oldDefault, newDefault) => {
+    const column = { name: 'col1', dataType: 'varchar(10)' };
+    const event = { ...updateEvent, OldResourceProperties: { ...resourceProperties, tableColumns: [{ ...column, ...oldDefault }] } };
+
+    await manageTable({ ...resourceProperties, tableColumns: [{ ...column, ...newDefault }] }, event);
+
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // An earlier release deployed defaults inside the data type; the provider still accepts them, so the update
+  // paths run as declared.
+  describe('a stored column with a DEFAULT in its data type', () => {
+    const stored = { ...resourceProperties, tableColumns: [{ id: 'n', name: 'n', dataType: 'int DEFAULT 5' }, { id: 'o', name: 'o', dataType: 'int' }] };
+    const added = { ...stored, tableColumns: [...stored.tableColumns, { id: 'a', name: 'added', dataType: 'int' }] };
+    const table = `${tableNamePrefix}${stackIdTruncated}`;
+
+    test.each<[string, ResourcePropertiesType, ResourcePropertiesType, string[]]>([
+      ['an update that adds a column', stored, added, [`ALTER TABLE ${table} ADD added int`]],
+      ['the rollback of that update', added, stored, [`ALTER TABLE ${table} DROP COLUMN added`]],
+      ['a removal of that column with an id change of another column', stored, { ...stored, tableColumns: [{ id: 'o2', name: 'o', dataType: 'int' }] },
+        [`ALTER TABLE ${table} DROP COLUMN n`, `ALTER TABLE ${table} DROP COLUMN o`, `ALTER TABLE ${table} ADD o int`]],
+    ])('runs %s', async (_label, old, next, expectedSql) => {
+      await manageTable(next, { ...updateEvent, OldResourceProperties: old });
+
+      expect(mockExecuteStatement.mock.calls.map(([input]) => input.Sql)).toEqual(expectedSql);
+    });
+  });
+
+  test('fails for a distribution style outside the enum on an update that adds one, before any statement runs', async () => {
+    const properties = { ...resourceProperties, distStyle: 'BOGUS' as TableDistStyle };
+
+    await expect(manageTable(properties, updateEvent)).rejects.toThrow(/distribution style/);
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // Adding a style re-creates the table, so this update replaces an existing style, which `updateTable`
+  // writes as `ALTER DISTSTYLE`.
+  test('fails for a distribution style outside the enum on an update that changes one, before any statement runs', async () => {
+    const event = {
+      ...updateEvent,
+      OldResourceProperties: { ...resourceProperties, distStyle: TableDistStyle.EVEN },
+    };
+    const properties = { ...resourceProperties, distStyle: 'BOGUS' as TableDistStyle };
+
+    await expect(manageTable(properties, event)).rejects.toThrow(/distribution style/);
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // `updateTable` writes no statement for an unrecognised sort style, so only the error is asserted.
+  test('fails for a sort style outside the enum on update', async () => {
+    const properties = {
+      ...resourceProperties,
+      tableColumns: [{ name: 'col1', dataType: 'varchar(1)', sortKey: true }],
+      sortStyle: 'BOGUS' as TableSortStyle,
+    };
+
+    await expect(manageTable(properties, updateEvent)).rejects.toThrow(/sort style/);
+  });
+
+  // `dropTable` writes no column definition and checks none, so a table whose deployed `dataType` is now
+  // refused can still be removed without editing the app first.
+  test('drops the table on delete even when a column data type would be rejected', async () => {
+    const event: AWSLambda.CloudFormationCustomResourceDeleteEvent = {
+      RequestType: 'Delete',
+      PhysicalResourceId: physicalResourceId,
+      ...genericEvent,
+    };
+    const properties = {
+      ...resourceProperties,
+      tableColumns: [{ name: 'col1', dataType: "VARCHAR(20) DEFAULT 'C:\\temp'" }],
+    };
+
+    await manageTable(properties, event);
+
+    expect(mockExecuteStatement).toHaveBeenCalledWith(expect.objectContaining({
+      Sql: `DROP TABLE ${tableNamePrefix}${stackIdTruncated}`,
+    }));
+  });
+
+  test.each(['PLAIN', 'BOGUS', 'moſtly8'])('fails for column encoding %j, before any statement runs', async (encoding) => {
+    const properties = {
+      ...resourceProperties,
+      tableColumns: [{ name: 'col1', dataType: 'varchar(1)', encoding: encoding as ColumnEncoding }],
+    };
+
+    await expect(manageTable(properties, createEvent)).rejects.toThrow(/column encoding/);
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // An empty or null encoding is unset, as it is on update, so the column gets no ENCODE clause.
+  test.each(['', null])('creates a column whose encoding is %j without an ENCODE clause', async (encoding) => {
+    const properties = {
+      ...resourceProperties,
+      tableColumns: [{ name: 'col1', dataType: 'varchar(1)', encoding: encoding as unknown as ColumnEncoding }],
+    };
+
+    await manageTable(properties, createEvent);
+
+    expect(mockExecuteStatement.mock.calls.map(([input]) => input.Sql)).toEqual([
+      `CREATE TABLE ${tableNamePrefix}${stackIdTruncated} (col1 varchar(1))`,
+    ]);
+  });
+
+  test.each(['RANDOM', 'BOGUS', 'even ', ''])('fails for distribution style %j, before any statement runs', async (distStyle) => {
+    const properties = { ...resourceProperties, distStyle: distStyle as TableDistStyle };
+
+    await expect(manageTable(properties, createEvent)).rejects.toThrow(/distribution style/);
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  test.each(['LINEAR', 'BOGUS', 'ınterleaved', ''])('fails for sort style %j, before any statement runs', async (sortStyle) => {
+    const properties = { ...resourceProperties, sortStyle: sortStyle as TableSortStyle };
+
+    await expect(manageTable(properties, createEvent)).rejects.toThrow(/sort style/);
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // `createTable` writes the sort style only when a column is a sort key.
+  test('fails for a sort style outside the enum on a table with a sort key, before any statement runs', async () => {
+    const properties = {
+      ...resourceProperties,
+      tableColumns: [{ name: 'col1', dataType: 'varchar(1)', sortKey: true }],
+      sortStyle: 'BOGUS' as TableSortStyle,
+    };
+
+    await expect(manageTable(properties, createEvent)).rejects.toThrow(/sort style/);
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // SQL keywords ignore letter case, so each spelling names its member and the statement carries the member.
+  // validate.test.ts pins each allowlist to its enum, so one spelling per statement covers the rest.
+  test.each<[string, string, Partial<ResourcePropertiesType>, string]>([
+    ['zStd', 'ZSTD', { tableColumns: [{ name: 'col1', dataType: 'varchar(1)', encoding: 'zStd' as ColumnEncoding }] }, '(col1 varchar(1) ENCODE ZSTD)'],
+    ['even', 'EVEN', { distStyle: 'even' as TableDistStyle }, '(col1 varchar(1)) DISTSTYLE EVEN'],
+    ['Interleaved', 'INTERLEAVED', { tableColumns: [{ name: 'col1', dataType: 'varchar(1)', sortKey: true }], sortStyle: 'Interleaved' as TableSortStyle }, '(col1 varchar(1)) INTERLEAVED SORTKEY(col1)'],
+  ])('accepts %j as %s', async (_spelling, _member, change, statementTail) => {
+    await manageTable({ ...resourceProperties, ...change }, createEvent);
+
+    expect(mockExecuteStatement).toHaveBeenCalledWith(expect.objectContaining({
+      Sql: `CREATE TABLE ${tableNamePrefix}${stackIdTruncated} ${statementTail}`,
+    }));
+  });
+});
+
+describe('letter case of enum values', () => {
+  // SQL keywords ignore letter case, so the table already has the style or encoding in its canonical spelling.
+  test.each<[string, Partial<ResourcePropertiesType>, Partial<ResourcePropertiesType>]>([
+    ['distribution style', { distStyle: TableDistStyle.EVEN }, { distStyle: 'even' as TableDistStyle }],
+    ['sort style', { tableColumns: sortKeyColumns, sortStyle: TableSortStyle.COMPOUND }, { tableColumns: sortKeyColumns, sortStyle: 'compound' as TableSortStyle }],
+    ['column encoding', withEncoding(ColumnEncoding.ZSTD), withEncoding('zstd')],
+  ])('emits no statement for a letter-case change of the %s', async (_label, next, current) => {
+    await manageTable({ ...resourceProperties, ...next }, updateFrom(current));
+
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  test.each<[string, Partial<ResourcePropertiesType>, Partial<ResourcePropertiesType>, string[]]>([
+    ['distribution style', { distStyle: 'all' as TableDistStyle }, { distStyle: TableDistStyle.EVEN }, [`ALTER TABLE ${generatedTableName} ALTER DISTSTYLE ALL`]],
+    ['sort style', { tableColumns: sortKeyColumns, sortStyle: 'compound' as TableSortStyle }, { tableColumns: sortKeyColumns }, [`ALTER TABLE ${generatedTableName} ALTER COMPOUND SORTKEY(col1)`]],
+    ['column encoding', withEncoding('zstd'), withEncoding(ColumnEncoding.RAW), [`ALTER TABLE ${generatedTableName} ALTER COLUMN col1 ENCODE ZSTD`]],
+  ])('emits the canonical spelling of a changed %s', async (_label, next, current, expectedSql) => {
+    await manageTable({ ...resourceProperties, ...next }, updateFrom(current));
+
+    expect(mockExecuteStatement.mock.calls.map(([input]) => input.Sql)).toEqual(expectedSql);
+  });
+
+  test.each<[string, Partial<ResourcePropertiesType>, Partial<ResourcePropertiesType>, string[]]>([
+    ['column addition', { distStyle: TableDistStyle.EVEN, tableColumns: [...tableColumns, noteColumn] }, { distStyle: 'even' as TableDistStyle }, [
+      `ALTER TABLE ${generatedTableName} ADD note int`,
+    ]],
+    ['column id change', { distStyle: TableDistStyle.EVEN, tableColumns: [idColumn, changedValColumn] }, { distStyle: 'even' as TableDistStyle, tableColumns: [idColumn, valColumn] }, [
+      `ALTER TABLE ${generatedTableName} DROP COLUMN val`,
+      `ALTER TABLE ${generatedTableName} ADD val varchar(20)`,
+    ]],
+  ])('runs only the column statements of a distribution style correction with a %s', async (_label, next, current, expectedSql) => {
+    await manageTable({ ...resourceProperties, ...next }, updateFrom(current));
+
+    expect(mockExecuteStatement.mock.calls.map(([input]) => input.Sql)).toEqual(expectedSql);
+  });
+});
+
+describe('rollback of a refused update', () => {
+  // CloudFormation rolls back a failed update by sending the previous properties as the new ones and the
+  // refused ones as the old ones.
+  const refusedDefault = "varchar(20) DEFAULT 'C:\\temp'";
+  const renamedValColumn = { ...valColumn, name: 'val_old' };
+
+  // Undoing a refused update, which changed nothing, by dropping a column whose name it keeps would drop the
+  // column that holds the data, so that rollback is refused before any statement runs.
+  test.each<[string, Partial<ResourcePropertiesType>, Partial<ResourcePropertiesType>]>([
+    ['column id change that keeps the name', { tableColumns: [idColumn, valColumn] }, { tableColumns: [idColumn, { ...changedValColumn, dataType: refusedDefault }] }],
+    ['rename that gives the name to a new column', { tableColumns: [idColumn, valColumn] }, { tableColumns: [idColumn, renamedValColumn, { ...changedValColumn, dataType: refusedDefault }] }],
+    ['column id change with a refused distribution style', { distStyle: TableDistStyle.EVEN, tableColumns: [idColumn, valColumn] }, { distStyle: 'BOGUS' as TableDistStyle, tableColumns: [idColumn, changedValColumn] }],
+    ['column id change with a refused column encoding', { tableColumns: [idColumn, valColumn] }, { tableColumns: [{ ...idColumn, encoding: 'BOGUS' as ColumnEncoding }, changedValColumn] }],
+    ['rename that gives the name to a new column, with a refused column encoding', { tableColumns: [idColumn, valColumn] }, { tableColumns: [{ ...idColumn, encoding: 'BOGUS' as ColumnEncoding }, renamedValColumn, changedValColumn] }],
+    ['rename that gives the name to a new column, with a column comment that is not a string', { tableColumns: [idColumn, valColumn] }, { tableColumns: [{ ...idColumn, comment: ['note'] as unknown as string }, renamedValColumn, changedValColumn] }],
+    ['column id change with a table comment that is not a string', { tableColumns: [idColumn, valColumn] }, { tableComment: { text: 'note' } as unknown as string, tableColumns: [idColumn, changedValColumn] }],
+    ['rename by letter case only, without column ids', { useColumnIds: false, tableColumns: [idColumn, valColumn] }, { useColumnIds: false, tableColumns: [idColumn, { ...valColumn, name: 'Val', dataType: refusedDefault }] }],
+    ['rename that gives the name in other letter case to a new column', { tableColumns: [idColumn, valColumn] }, { tableColumns: [idColumn, renamedValColumn, { ...changedValColumn, name: 'VAL', dataType: refusedDefault }] }],
+    ['rename of a quoted name by letter case only that also turns case-sensitive names on',
+      { useColumnIds: false, tableColumns: [idColumn, { ...valColumn, name: 'my v' }] },
+      { useColumnIds: false, caseSensitiveIdentifier: 'true', tableColumns: [idColumn, { ...valColumn, name: 'my V', dataType: refusedDefault }] }],
+    ['rename of a quoted name to lower case only that also turns case-sensitive names on',
+      { useColumnIds: false, tableColumns: [idColumn, { ...valColumn, name: 'my V' }] },
+      { useColumnIds: false, caseSensitiveIdentifier: 'true', tableColumns: [idColumn, { ...valColumn, name: 'my v', dataType: refusedDefault }] }],
+  ])('fails the rollback of a refused update with a %s, before any statement runs', async (_label, restored, refused) => {
+    await expect(manageTable({ ...resourceProperties, ...refused }, updateFrom(restored))).rejects.toThrow(RefusedValueError);
+
+    await expect(manageTable({ ...resourceProperties, ...restored }, updateFrom(refused)))
+      .rejects.toThrow(droppedNameRefusal('[^"]+'));
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // Outside those shapes, the rollback runs the ordinary plan back to the previous properties.
+  test.each<[string, Partial<ResourcePropertiesType>, Partial<ResourcePropertiesType>, string[]]>([
+    ['column addition', { tableColumns }, { tableColumns: [...tableColumns, { name: 'note', dataType: refusedDefault }] },
+      [`ALTER TABLE ${generatedTableName} DROP COLUMN note`]],
+    ['column encoding', withEncoding(ColumnEncoding.RAW), withEncoding('BOGUS'),
+      [`ALTER TABLE ${generatedTableName} ALTER COLUMN col1 ENCODE RAW`]],
+    ['distribution style', { distStyle: TableDistStyle.EVEN }, { distStyle: 'BOGUS' as TableDistStyle },
+      [`ALTER TABLE ${generatedTableName} ALTER DISTSTYLE EVEN`]],
+    ['sort style', { tableColumns: sortKeyColumns, sortStyle: TableSortStyle.COMPOUND }, { tableColumns: sortKeyColumns, sortStyle: 'BOGUS' as TableSortStyle },
+      [`ALTER TABLE ${generatedTableName} ALTER COMPOUND SORTKEY(col1)`]],
+    ['sort style that removes a column', { tableColumns: [...tableColumns, noteColumn] }, { sortStyle: 'BOGUS' as TableSortStyle },
+      [`ALTER TABLE ${generatedTableName} ADD note int`, `ALTER TABLE ${generatedTableName} ALTER SORTKEY AUTO`]],
+    ['distribution style addition', {}, { distStyle: 'BOGUS' as TableDistStyle },
+      [`CREATE TABLE ${generatedTableName} (col1 varchar(1))`]],
+    ['replacement', { tableColumns }, { clusterName: 'otherClusterName', tableColumns: [...tableColumns, { name: 'note', dataType: refusedDefault }] },
+      [`CREATE TABLE ${generatedTableName} (col1 varchar(1))`]],
+    ['column addition with a refused column encoding', {}, { tableColumns: [{ ...tableColumns[0], encoding: 'BOGUS' as ColumnEncoding }, noteColumn] },
+      [`ALTER TABLE ${generatedTableName} DROP COLUMN note`, `ALTER TABLE ${generatedTableName} ALTER COLUMN col1 ENCODE AUTO`]],
+  ])('runs the ordinary plan for the rollback of a refused %s', async (_label, restored, refused, expectedSql) => {
+    await expect(manageTable({ ...resourceProperties, ...refused }, updateFrom(restored))).rejects.toThrow(RefusedValueError);
+
+    await expect(manageTable({ ...resourceProperties, ...restored }, updateFrom(refused)))
+      .resolves.toEqual({ PhysicalResourceId: physicalResourceId });
+    expect(mockExecuteStatement.mock.calls.map(([input]) => input.Sql)).toEqual(expectedSql);
+  });
+
+  test('fails for a refused update even when its previous properties would be refused too', async () => {
+    const properties = { ...resourceProperties, sortStyle: 'BOGUS' as TableSortStyle };
+
+    await expect(manageTable(properties, updateFrom({ distStyle: 'BOGUS' as TableDistStyle }))).rejects.toThrow(/sort style/);
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // The reverse plan is checked before any statement, so an error other than a refusal fails the update.
+  test('fails for an update whose reverse fails for a reason other than a refused value, before any statement runs', async () => {
+    const properties = { ...resourceProperties, clusterName: 'otherClusterName' };
+
+    await expect(manageTable(properties, updateFrom({ tableColumns: {} as unknown as Column[] }))).rejects.toThrow(TypeError);
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  test('still drops and adds a column whose id changes when both definitions are accepted', async () => {
+    const properties = { ...resourceProperties, tableColumns: [idColumn, { ...changedValColumn, dataType: 'varchar(30)' }] };
+
+    await manageTable(properties, updateFrom({ tableColumns: [idColumn, valColumn] }));
+
+    expect(mockExecuteStatement.mock.calls.map(([input]) => input.Sql)).toEqual([
+      `ALTER TABLE ${generatedTableName} DROP COLUMN val`,
+      `ALTER TABLE ${generatedTableName} ADD val varchar(30)`,
+    ]);
+  });
+});
+
+describe('string values introduced by an update', () => {
+  // The update quotes each of these into a statement, so a value of another JSON type is refused. CloudFormation
+  // delivers numbers and booleans as strings, so a list or a map is the shape that can arrive.
+  test.each<[string, Partial<ResourcePropertiesType>, Partial<ResourcePropertiesType>, RegExp]>([
+    ['a table comment', {}, { tableComment: { text: 'changed' } as unknown as string }, /table comment \{"text":"changed"\} is not supported/],
+    ['a column comment', {}, { tableColumns: [{ ...tableColumns[0], comment: ['changed'] as unknown as string }] }, /column comment \["changed"\] is not supported/],
+    ['an added column name', {}, { tableColumns: [...tableColumns, { name: ['added'] as unknown as string, dataType: 'int' }] }, /column name \["added"\] is not supported/],
+    ['a renamed column name', { tableColumns: [idColumn, valColumn] }, { tableColumns: [idColumn, { ...valColumn, name: ['value'] as unknown as string }] }, /column name \["value"\] is not supported/],
+  ])('fails for %s that is not a string, before any statement runs', async (_label, old, next, refusal) => {
+    await expect(manageTable({ ...resourceProperties, ...next }, updateFrom(old))).rejects.toThrow(refusal);
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+});
+
+describe('validation of emitted column values', () => {
+  const legacyColumn: Column = {
+    id: 'status',
+    name: 'status',
+    dataType: "varchar(20) DEFAULT 'C:\\temp'",
+    encoding: ColumnEncoding.RAW,
+  };
+  const properties: ResourcePropertiesType = {
+    ...resourceProperties,
+    tableName: { prefix: 'orders', generateSuffix: 'false' },
+    tableColumns: [legacyColumn],
+  };
+  const updateEvent: AWSLambda.CloudFormationCustomResourceUpdateEvent = {
+    ...genericEvent,
+    RequestType: 'Update',
+    PhysicalResourceId: 'clusterName:databaseName:orders:111111111111',
+    OldResourceProperties: properties,
+  };
+
+  const inPlaceCases: Array<[string, Partial<ResourcePropertiesType>, Partial<ResourcePropertiesType>, string[]]> = [
+    ['table comment', {}, { tableComment: 'changed' }, ["COMMENT ON TABLE orders IS 'changed'"]],
+    ['column comment', {}, { tableColumns: [{ ...legacyColumn, comment: 'changed' }] }, ["COMMENT ON COLUMN orders.status IS 'changed'"]],
+    ['same-ID column rename', {}, { tableColumns: [{ ...legacyColumn, name: 'state' }] }, ['ALTER TABLE orders RENAME COLUMN status TO state']],
+    ['table rename', {}, { tableName: { prefix: 'orders_next', generateSuffix: 'false' } }, ['ALTER TABLE orders RENAME TO orders_next']],
+    ['encoding change', {}, { tableColumns: [{ ...legacyColumn, encoding: ColumnEncoding.ZSTD }] }, ['ALTER TABLE orders ALTER COLUMN status ENCODE ZSTD']],
+    ['encoding removal', {}, { tableColumns: [{ ...legacyColumn, encoding: undefined }] }, ['ALTER TABLE orders ALTER COLUMN status ENCODE AUTO']],
+    ['missing old ID with the same name', { tableColumns: [{ ...legacyColumn, id: undefined }] }, {}, []],
+    ['distribution change', { distStyle: TableDistStyle.EVEN }, { distStyle: TableDistStyle.ALL }, ['ALTER TABLE orders ALTER DISTSTYLE ALL']],
+    ['distribution key', {}, { tableColumns: [{ ...legacyColumn, distKey: true }] }, ['ALTER TABLE orders ALTER DISTSTYLE KEY DISTKEY status']],
+    ['compound sort key', {}, { sortStyle: TableSortStyle.COMPOUND, tableColumns: [{ ...legacyColumn, sortKey: true }] }, ['ALTER TABLE orders ALTER COMPOUND SORTKEY(status)']],
+  ];
+
+  test.each(inPlaceCases)('allows %s without emitting the legacy definition', async (_label, oldChanges, newChanges, expectedSql) => {
+    await manageTable({ ...properties, ...newChanges }, {
+      ...updateEvent,
+      OldResourceProperties: { ...properties, ...oldChanges },
+    });
+
+    expect(mockExecuteStatement.mock.calls.map(([input]) => input.Sql)).toEqual(expectedSql);
+  });
+
+  // Updates of a table whose stored definition an earlier release accepted and the checks now refuse run as
+  // declared. An in-place definition change runs no statement, so the column keeps its deployed definition.
+  const corrected: Column = { ...legacyColumn, dataType: 'varchar(20)' };
+  const retained: Column = { name: 'retained', dataType: 'integer' };
+  const sortedLegacyColumns = [{ ...legacyColumn, sortKey: true }];
+  const interleaved: ResourcePropertiesType = { ...properties, sortStyle: TableSortStyle.INTERLEAVED, tableColumns: sortedLegacyColumns };
+  const compound: ResourcePropertiesType = { ...properties, sortStyle: TableSortStyle.COMPOUND, tableColumns: sortedLegacyColumns };
+
+  test.each<[string, ResourcePropertiesType, ResourcePropertiesType, string[]]>([
+    ['the correction alone', properties, { ...properties, tableColumns: [corrected] }, []],
+    ['the correction of an INTERLEAVED sort-key column', interleaved, { ...interleaved, tableColumns: [{ ...corrected, sortKey: true }] }, []],
+    ['the correction of a COMPOUND sort-key column', compound, { ...compound, tableColumns: [{ ...corrected, sortKey: true }] }, []],
+    ['the correction with an added column and a table comment', properties, { ...properties, tableComment: 'changed', tableColumns: [corrected, { name: 'added', dataType: 'integer' }] },
+      ['ALTER TABLE orders ADD added integer', "COMMENT ON TABLE orders IS 'changed'"]],
+    ['the removal of that column', { ...properties, tableColumns: [legacyColumn, retained] }, { ...properties, tableColumns: [retained] },
+      ['ALTER TABLE orders DROP COLUMN status']],
+    ['the removal of a column whose stored type starts with a parenthesis', { ...properties, tableColumns: [{ ...legacyColumn, dataType: '(int)' }, retained] }, { ...properties, tableColumns: [retained] },
+      ['ALTER TABLE orders DROP COLUMN status']],
+    ['the correction with a move of the sort style from INTERLEAVED to COMPOUND', interleaved, { ...interleaved, sortStyle: TableSortStyle.COMPOUND, tableColumns: [{ ...corrected, sortKey: true }] },
+      ['ALTER TABLE orders ALTER COMPOUND SORTKEY(status)']],
+    ['the correction with a move of the sort style from INTERLEAVED to AUTO', interleaved, { ...interleaved, sortStyle: TableSortStyle.AUTO, tableColumns: [corrected] },
+      ['ALTER TABLE orders ALTER SORTKEY AUTO']],
+    ['the correction with a move to another cluster', properties, { ...properties, clusterName: 'othercluster', tableColumns: [corrected] },
+      ['CREATE TABLE orders (status varchar(20) ENCODE RAW)']],
+    ['the correction with a move to another database', properties, { ...properties, databaseName: 'otherdatabase', tableColumns: [corrected] },
+      ['CREATE TABLE orders (status varchar(20) ENCODE RAW)']],
+    ['the correction with a move to another cluster and an id change of that column', properties, { ...properties, clusterName: 'othercluster', tableColumns: [{ ...corrected, id: 'status2' }] },
+      ['CREATE TABLE orders (status varchar(20) ENCODE RAW)']],
+  ])('runs the statements of %s for a table whose stored definition is refused', async (_label, stored, next, expectedSql) => {
+    await expect(manageTable(next, { ...updateEvent, OldResourceProperties: stored }))
+      .resolves.toEqual({ PhysicalResourceId: updateEvent.PhysicalResourceId });
+
+    expect(mockExecuteStatement.mock.calls.map(([input]) => input.Sql)).toEqual(expectedSql);
+  });
+
+  // No statement carries an in-place definition change, so it is not checked.
+  test('sends no statement for an in-place change of a column to a definition the checks refuse', async () => {
+    await expect(manageTable({ ...properties, tableColumns: [{ ...retained, dataType: legacyColumn.dataType }] }, {
+      ...updateEvent,
+      OldResourceProperties: { ...properties, tableColumns: [retained] },
+    })).resolves.toEqual({ PhysicalResourceId: updateEvent.PhysicalResourceId });
+
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // Undoing these would re-add the column with its refused definition, and they drop a column whose name they keep.
+  const other: Column = { id: 'other', name: 'other', dataType: 'integer' };
+  test.each<[string, ResourcePropertiesType, ResourcePropertiesType]>([
+    ['the correction with an id change of that column', properties, { ...properties, tableColumns: [{ ...corrected, id: 'status2' }] }],
+    ['the removal of that column with an id change of another column', { ...properties, tableColumns: [legacyColumn, other] }, { ...properties, tableColumns: [{ ...other, id: 'other2' }] }],
+    // The construct uses the name as the id when none is given, so a rename by letter case changes the id too.
+    ['the removal of that column with a rename of another column by letter case only', { ...properties, tableColumns: [legacyColumn, other] }, { ...properties, tableColumns: [{ ...other, id: 'Other', name: 'Other' }] }],
+  ])('fails %s for a table whose stored definition is refused, before any statement runs', async (_label, stored, next) => {
+    await expect(manageTable(next, { ...updateEvent, OldResourceProperties: stored }))
+      .rejects.toThrow(droppedNameRefusal('(status|other)'));
+
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // Names are folded whatever the case setting, so `my V` keeps the name of `my v`.
+  test('fails a rename of that column by letter case only on a case-sensitive table, before any statement runs', async () => {
+    const stored = { ...properties, caseSensitiveIdentifier: 'true', tableColumns: [{ ...legacyColumn, id: 'my v', name: 'my v' }] };
+    const next = { ...properties, caseSensitiveIdentifier: 'true', tableColumns: [{ id: 'my V', name: 'my V', dataType: 'integer' }] };
+
+    await expect(manageTable(next, { ...updateEvent, OldResourceProperties: stored })).rejects.toThrow(droppedNameRefusal('my v'));
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // CloudFormation rolls back by sending the stored properties as the new ones, so these undo steps need the refused
+  // definition again.
+  test.each<[string, ResourcePropertiesType, ResourcePropertiesType]>([
+    ['a removal of that column', { ...properties, tableColumns: [legacyColumn, retained] }, { ...properties, tableColumns: [retained] }],
+    ['a move to another cluster', properties, { ...properties, clusterName: 'othercluster', tableColumns: [corrected] }],
+    ['a move to another database', properties, { ...properties, databaseName: 'otherdatabase', tableColumns: [corrected] }],
+    ['a move of the sort style away from INTERLEAVED', interleaved, { ...interleaved, sortStyle: TableSortStyle.COMPOUND, tableColumns: [{ ...corrected, sortKey: true }] }],
+    ['a rename of that column that changes its id', properties, { ...properties, tableColumns: [{ ...corrected, id: 'state', name: 'state' }] }],
+    ['a change of the sort keys of an INTERLEAVED table',
+      { ...interleaved, tableColumns: [...sortedLegacyColumns, retained] },
+      { ...interleaved, tableColumns: [corrected, { ...retained, sortKey: true }] }],
+    ['a setting of the distribution style', properties, { ...properties, distStyle: TableDistStyle.EVEN, tableColumns: [corrected] }],
+    ['an unsetting of the distribution style', { ...properties, distStyle: TableDistStyle.EVEN }, { ...properties, distStyle: undefined, tableColumns: [corrected] }],
+    ['a refused correction with an id change of that column', properties, { ...properties, tableColumns: [{ ...corrected, id: 'status2' }] }],
+    ['a refused removal of that column with a rename of another column by letter case only', { ...properties, tableColumns: [legacyColumn, other] }, { ...properties, tableColumns: [{ ...other, id: 'Other', name: 'Other' }] }],
+  ])('fails the rollback of %s for a table whose stored definition is refused, before any statement runs', async (_label, stored, deployed) => {
+    await expect(manageTable(stored, { ...updateEvent, OldResourceProperties: deployed }))
+      .rejects.toThrow(/column data type "varchar\(20\) DEFAULT 'C:\\\\temp'" is not accepted/);
+
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  test.each(['BOGUS', 'PLAIN'])('fails for emitted encoding %j before a queued ADD runs', async (encoding) => {
+    const changed = {
+      ...properties,
+      tableColumns: [
+        { ...legacyColumn, encoding: encoding as ColumnEncoding },
+        { id: 'added', name: 'added', dataType: 'integer' },
+      ],
+    };
+
+    await expect(manageTable(changed, updateEvent)).rejects.toThrow(/column encoding/);
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // The encoding statement matches columns by name. When two columns swap names, it carries the encoding of the
+  // column that now has the name, which is unchanged for that column's id, so the statement's own check is what
+  // refuses a stored encoding outside the enum.
+  test('fails for a stored encoding that a name swap emits for the other column, before any statement runs', async () => {
+    const first = { id: 'first', name: 'first', dataType: 'integer', encoding: ColumnEncoding.RAW };
+    const second = { id: 'second', name: 'second', dataType: 'integer', encoding: 'BOGUS' as ColumnEncoding };
+
+    await expect(manageTable({
+      ...properties,
+      tableColumns: [{ ...first, name: 'second' }, { ...second, name: 'first' }],
+    }, {
+      ...updateEvent,
+      OldResourceProperties: { ...properties, tableColumns: [first, second] },
+    })).rejects.toThrow(/column encoding "BOGUS" is not supported/);
+
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  // ADD does not emit an added column's encoding or comment, but both are stored, so they are checked as on create.
+  test.each<[string, Partial<Column>, RegExp]>([
+    ['an encoding outside the enum', { encoding: 'BOGUS' as ColumnEncoding }, /column encoding "BOGUS" is not supported/],
+    ['a comment that is not a string', { comment: ['x'] as unknown as string }, /column comment \["x"\] is not supported/],
+  ])('fails for an added column with %s, before any statement runs', async (_label, change, refusal) => {
+    await expect(manageTable({
+      ...properties,
+      tableColumns: [...properties.tableColumns, { name: 'added', dataType: 'integer', ...change }],
+    }, updateEvent)).rejects.toThrow(refusal);
+
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  const additionCases: Array<[string, boolean, Column, Column, string[]]> = [
+    ['new ID with the same name', true, { id: 'old', name: 'value', dataType: 'integer' }, { id: 'new', name: 'value', dataType: 'integer' }, ['ALTER TABLE orders DROP COLUMN value', 'ALTER TABLE orders ADD value integer']],
+    ['rename without IDs enabled', false, { id: 'same', name: 'value', dataType: 'integer' }, { id: 'same', name: 'renamed', dataType: 'integer' }, ['ALTER TABLE orders DROP COLUMN value', 'ALTER TABLE orders ADD renamed integer']],
+    ['rename with a missing old ID', true, { name: 'value', dataType: 'integer' }, { id: 'new', name: 'renamed', dataType: 'integer' }, ['ALTER TABLE orders DROP COLUMN value', 'ALTER TABLE orders ADD renamed integer']],
+  ];
+
+  describe.each(additionCases)('ADD selected by %s', (_label, useColumnIds, oldColumn, newColumn, expectedSql) => {
+    test('emits the selected definition even when its dataType equals the old one', async () => {
+      await manageTable({ ...properties, useColumnIds, tableColumns: [newColumn] }, {
+        ...updateEvent,
+        OldResourceProperties: { ...properties, useColumnIds, tableColumns: [oldColumn] },
+      });
+
+      expect(mockExecuteStatement.mock.calls.map(([input]) => input.Sql)).toEqual(expectedSql);
+    });
+
+    test.each(['int, int', "varchar(20) DEFAULT 'C:\\temp'"])('fails for emitted definition %j even when it equals the old one', async (dataType) => {
+      await expect(manageTable({
+        ...properties, useColumnIds, tableColumns: [{ ...newColumn, dataType }],
+      }, {
+        ...updateEvent,
+        OldResourceProperties: { ...properties, useColumnIds, tableColumns: [{ ...oldColumn, dataType }] },
+      })).rejects.toThrow(/column data type/);
+      expect(mockExecuteStatement).not.toHaveBeenCalled();
+    });
+  });
+
+  test('fails for a mixed invalid addition before any removal, valid addition or comment runs', async () => {
+    await expect(manageTable({
+      ...properties,
+      tableComment: 'changed',
+      tableColumns: [{ name: 'added', dataType: 'integer' }, { name: 'invalid', dataType: 'int, int' }],
+    }, updateEvent)).rejects.toThrow(/column data type/);
+
+    expect(mockExecuteStatement).not.toHaveBeenCalled();
+  });
+
+  const replacementCases: Array<[string, Partial<ResourcePropertiesType>, Partial<ResourcePropertiesType>, Partial<Column>]> = [
+    ['cluster change', {}, { clusterName: 'othercluster' }, {}],
+    ['database change', {}, { databaseName: 'otherdatabase' }, {}],
+    ['distribution style added', {}, { distStyle: TableDistStyle.EVEN }, {}],
+    ['distribution style removed', { distStyle: TableDistStyle.EVEN }, { distStyle: undefined }, {}],
+    ['interleaved style', {}, { sortStyle: TableSortStyle.INTERLEAVED }, {}],
+    ['interleaved keys changed', { sortStyle: TableSortStyle.INTERLEAVED }, { sortStyle: TableSortStyle.INTERLEAVED }, { sortKey: true }],
+  ];
+
+  describe.each(replacementCases)('Create reached by %s', (_label, oldChanges, newChanges, columnChanges) => {
+    test.each<[string, Column, RegExp]>([
+      ['quoted default', legacyColumn, /column data type/],
+      ['malformed definition', { ...legacyColumn, dataType: 'int, int' }, /column data type/],
+      ['invalid encoding', { ...legacyColumn, dataType: 'integer', encoding: 'BOGUS' as ColumnEncoding }, /column encoding/],
+    ])('fails for an unchanged %s before replacement SQL', async (_kind, column, expectedError) => {
+      await expect(manageTable({
+        ...properties, ...newChanges, tableColumns: [{ ...column, ...columnChanges }],
+      }, {
+        ...updateEvent,
+        OldResourceProperties: { ...properties, ...oldChanges, tableColumns: [column] },
+      })).rejects.toThrow(expectedError);
+
+      expect(mockExecuteStatement).not.toHaveBeenCalled();
+    });
   });
 });
