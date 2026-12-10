@@ -3,8 +3,8 @@
 // ----------------------------------------------------
 
 import type { IConstruct } from 'constructs';
-import { CfnReference } from './cfn-reference';
-import { Intrinsic } from './intrinsic';
+import { CfnReference, StrengthTaggedReference } from './cfn-reference';
+import type { Intrinsic } from './intrinsic';
 import { findTokens } from './resolve';
 import { makeUniqueId } from './uniqueid';
 import * as cxapi from '../../../cx-api';
@@ -17,7 +17,7 @@ import { ExportWriter } from '../custom-resource-provider/cross-region-export-pr
 import { AssumptionError, UnscopedValidationError } from '../errors';
 import { Names } from '../names';
 import type { Reference } from '../reference';
-import type { IResolvable, IResolveContext } from '../resolvable';
+import type { IResolvable } from '../resolvable';
 import type { Stack } from '../stack';
 import { Token, Tokenization } from '../token';
 import { ResolutionTypeHint } from '../type-hints';
@@ -45,43 +45,6 @@ function crossStackReferenceStrength(scope: IConstruct): ReferenceStrength | und
 }
 
 const WEAK_REFS_WARNING_EMITTED = Symbol.for('@aws-cdk/core.WeakRefsWarningEmitted');
-
-const OVERRIDDEN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.CustomCoupledReference');
-
-/**
- * A token wrapper that carries a per-usage reference strength override.
- *
- * When the resolution loop encounters this token, it resolves the underlying
- * CfnReference using the overridden strength instead of the default lookup chain,
- * and stores the result on this wrapper (not on the singleton CfnReference).
- */
-export class CustomCoupledReference extends Intrinsic {
-  public static isCustomCoupledReference(x: IResolvable): x is CustomCoupledReference {
-    return OVERRIDDEN_REFERENCE_SYMBOL in x;
-  }
-
-  public readonly reference: CfnReference;
-  public readonly strength: ReferenceStrength;
-  private resolvedValue?: IResolvable;
-
-  constructor(reference: CfnReference, strength: ReferenceStrength) {
-    super(reference, { typeHint: reference.typeHint });
-    this.reference = reference;
-    this.strength = strength;
-    Object.defineProperty(this, OVERRIDDEN_REFERENCE_SYMBOL, { value: true });
-  }
-
-  public assignValue(value: IResolvable): void {
-    this.resolvedValue = value;
-  }
-
-  public resolve(context: IResolveContext): any {
-    if (this.resolvedValue) {
-      return this.resolvedValue.resolve(context);
-    }
-    return this.reference.resolve(context);
-  }
-}
 
 /**
  * This is called from the App level to resolve all references defined. Each
@@ -113,7 +76,7 @@ export function resolveReferencesInElements(elements: Iterable<IConstruct>): voi
 
   for (const { source, override } of overrides) {
     const consumer = templateStackOf(source);
-    const resolved = resolveValue(consumer, override.reference, override.strength);
+    const resolved = resolveValue(consumer, override.wrapped, override.strength);
     override.assignValue(resolved);
   }
 }
@@ -315,7 +278,7 @@ function renderReference(ref: CfnReference) {
  */
 function findAllReferences(elements: Iterable<IConstruct>) {
   const refs = new Array<{ source: CfnElement; value: CfnReference }>();
-  const overrides = new Array<{ source: CfnElement; override: CustomCoupledReference }>();
+  const overrides = new Array<{ source: CfnElement; override: StrengthTaggedReference }>();
 
   for (const consumer of elements) {
     // include only CfnElements (i.e. resources)
@@ -329,7 +292,7 @@ function findAllReferences(elements: Iterable<IConstruct>) {
       // iterate over all the tokens (e.g. intrinsic functions, lazies, etc) that
       // were found in the cloudformation representation of this resource.
       for (const token of tokens) {
-        if (CustomCoupledReference.isCustomCoupledReference(token)) {
+        if (StrengthTaggedReference.isStrengthTaggedReference(token)) {
           overrides.push({ source: consumer, override: token });
         } else if (CfnReference.isCfnReference(token)) {
           refs.push({ source: consumer, value: token });
