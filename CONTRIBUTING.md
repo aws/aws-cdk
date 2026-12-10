@@ -1286,14 +1286,14 @@ Adding a new flag looks as follows:
    form `module.Type:feature` (e.g. `@aws-cdk/core:enableStackNameDuplicates`).
     - Set `introducedIn.v2` to the literal string `'V2NEXT'`.
     - Double negatives should be avoided. If you want to add a flag that disables something that was previously
-      enabled, set `default.v2` to `true` and the `recommendedValue` to `false`. You will need to update
+      enabled, set `unconfiguredBehavesLike.v2` to `true` and the `recommendedValue` to `false`. You will need to update
       a test in `features.test.ts` -- this is okay if you have a good reason.
     - A note on the fields
-      - default.v2: This is the boolean value used by the cdk commands at runtime unless its specified in `cdk.json`.
+      - unconfiguredBehavesLike.v2: This is the boolean value used by the cdk commands at runtime unless its specified in `cdk.json`.
       - recommendedValue: This is the boolean value will be set in `cdk.json` on `cdk init` when you init a new application.
     - As a contributor, if you are advised to introduce a feature flag, consider the following scenarios when determining how your feature should behave for
       - Customers who are creating new app (`cdk init`). `cdk.json` will now contain the new feature flag set to the `recommendedValue`.
-      - Customers who have an existing app. `cdk.json` doesnt contain the `new` feature flag. The value of the new feature flag set to the `default.v2` value in context of cdk commands.
+      - Customers who have an existing app. `cdk.json` doesnt contain the `new` feature flag. The value of the new feature flag set to the `unconfiguredBehavesLike.v2` value in context of cdk commands.
       - E.g. in the following case, unless overridden in `cdk.json`
         - New apps will get [USE_CDK_MANAGED_LAMBDA_LOGGROUP]: true
         - Existing apps on cdk v2 will get [USE_CDK_MANAGED_LAMBDA_LOGGROUP]: false
@@ -1305,7 +1305,7 @@ Adding a new flag looks as follows:
                 ...
               `,
             introducedIn: { v2: 'V2NEXT' },
-            defaults: { v2: false },
+            unconfiguredBehavesLike: { v2: false },
             recommendedValue: true,
             compatibilityWithOldBehaviorMd: 'Disable the feature flag to let lambda service create logGroup or specify logGroup or logRetention',
         },
