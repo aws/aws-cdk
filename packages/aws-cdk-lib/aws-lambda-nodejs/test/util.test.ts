@@ -2,7 +2,7 @@ import child_process from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { bockfs } from '@aws-cdk/cdk-build-tools';
-import { callsites, exec, extractDependencies, findUp, findUpMultiple, getTsconfigCompilerOptions, getTsconfigCompilerOptionsArray, tscRequiresIgnoreConfig } from '../lib/util';
+import { callsites, exec, extractDependencies, findUp, findUpMultiple, getTsconfigCompilerOptions, getTsconfigCompilerOptionsArray, readDevEngines, tscRequiresIgnoreConfig } from '../lib/util';
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -324,5 +324,31 @@ describe('tscRequiresIgnoreConfig', () => {
     ['garbage', false],
   ])('for %j returns %s', (version, expected) => {
     expect(tscRequiresIgnoreConfig(version)).toBe(expected);
+  });
+});
+
+describe('readDevEngines', () => {
+  beforeEach(() => {
+    bockfs({
+      '/project/with/package.json': JSON.stringify({
+        dependencies: { delay: '5.0.0' },
+        devEngines: { packageManager: { name: 'pnpm', version: '^9.0.0', onFail: 'error' } },
+      }),
+      '/project/without/package.json': JSON.stringify({ dependencies: { delay: '5.0.0' } }),
+    });
+  });
+
+  afterEach(() => {
+    bockfs.restore();
+  });
+
+  test('returns the devEngines field verbatim', () => {
+    expect(readDevEngines(bockfs.path('/project/with/package.json'))).toEqual({
+      packageManager: { name: 'pnpm', version: '^9.0.0', onFail: 'error' },
+    });
+  });
+
+  test('returns undefined when package.json has no devEngines field', () => {
+    expect(readDevEngines(bockfs.path('/project/without/package.json'))).toBeUndefined();
   });
 });

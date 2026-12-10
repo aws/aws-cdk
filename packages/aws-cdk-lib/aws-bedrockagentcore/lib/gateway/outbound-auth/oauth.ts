@@ -1,7 +1,8 @@
 import type { ICredentialProviderConfig } from './credential-provider';
 import { CredentialProviderType } from './credential-provider';
 import { Grant } from '../../../../aws-iam';
-import { Annotations, ArnFormat, Stack, Token } from '../../../../core';
+import { ArnFormat, Stack, Token } from '../../../../core';
+import { credentialSecretArn, providerNameFromArn } from '../../identity/grant-helpers';
 import type { IGateway } from '../gateway-base';
 import { GATEWAY_OAUTH_PERMS, GATEWAY_OAUTH_COMPLETE_AUTH_PERMS, GATEWAY_WORKLOAD_IDENTITY_OAUTH_PERMS, GATEWAY_SECRETS_PERMS } from '../perms';
 
@@ -129,27 +130,13 @@ export class OAuthCredentialProviderConfiguration implements ICredentialProvider
       actions: [...GATEWAY_OAUTH_PERMS],
       resourceArns: credentialAndIdentityArns,
     });
-    // The CFN attribute ClientSecretArn is an object { SecretArn: string }, not a
-    // plain string, so the Token resolves to an object which cannot be placed in
-    // IAM Resource fields. When the caller supplies a literal ARN string (e.g. via
-    // fromOauthIdentityArn) we can scope tightly; otherwise fall back to a
-    // service-managed prefix wildcard.
-    let secretResourceArns: string[];
-    if (Token.isUnresolved(this.secretArn)) {
-      Annotations.of(gateway).addWarningV2(
-        'aws-cdk-lib.aws-bedrockagentcore:wildcardSecretArnGrant',
-        'The secret ARN is an unresolved token. Granting access using a wildcard prefix (bedrock-agentcore-identity!*). ' +
-        'To scope the grant to a specific secret, supply a literal secret ARN via fromOauthIdentityArn.',
-      );
-      secretResourceArns = [stack.formatArn({
-        service: 'secretsmanager',
-        resource: 'secret',
-        resourceName: 'bedrock-agentcore-identity!*',
-        arnFormat: ArnFormat.COLON_RESOURCE_NAME,
-      })];
-    } else {
-      secretResourceArns = [this.secretArn];
-    }
+    // The CFN attribute ClientSecretArn is not a plain string, so the Token cannot
+    // be placed in an IAM Resource field. A literal secret ARN is granted as is.
+    // Otherwise the grant covers this provider's secret, which is named after the
+    // provider name read from the provider ARN.
+    const secretResourceArns = Token.isUnresolved(this.secretArn)
+      ? [credentialSecretArn(gateway, 'oauth2', providerNameFromArn(this.providerArn))]
+      : [this.secretArn];
     const secretGrant = Grant.addToPrincipal({
       grantee: gateway.role,
       actions: [...GATEWAY_SECRETS_PERMS],

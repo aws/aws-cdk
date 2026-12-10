@@ -2,6 +2,7 @@ import * as events from 'aws-cdk-lib/aws-events';
 import * as cdk from 'aws-cdk-lib';
 import * as targets from 'aws-cdk-lib/aws-events-targets';
 import { ExpectedResult, IntegTest } from '@aws-cdk/integ-tests-alpha';
+import type * as lambda from 'aws-cdk-lib/aws-lambda';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
 import { Key } from 'aws-cdk-lib/aws-kms';
 
@@ -9,12 +10,15 @@ const app = new cdk.App({
   postCliContext: {
     '@aws-cdk/aws-lambda:useCdkManagedLogGroup': false,
     '@aws-cdk/aws-lambda:createNewPoliciesWithAddToRolePolicy': false,
+    // Each AwsApi target gets its own function and execution role.
+    '@aws-cdk/aws-events-targets:awsApiDedicatedFunction': true,
   },
 });
 
 class AwsApi extends cdk.Stack {
   public parameterUnderTest: StringParameter;
   public encryptionKey: Key;
+  public ssmHandler: lambda.IFunction;
 
   constructor(scope: cdk.App, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
@@ -71,6 +75,7 @@ class AwsApi extends cdk.Stack {
         Overwrite: true,
       },
     }));
+    this.ssmHandler = updateSsmRule.node.findChild('UpdateSSMRuleTarget0Handler') as lambda.IFunction;
 
     // A custom rule & target to encrypt data with a KMS key
     // This operation has no effect on state, so cannot be asserted.
@@ -138,5 +143,14 @@ putEvent.next(
     .assertAtPath('Parameter.Value', ExpectedResult.stringLikeRegexp('new-value'))
     .waitForAssertions({ totalTimeout: cdk.Duration.minutes(1) }),
 );
+
+// The SSM handler is pinned to SSM putParameter, so it rejects a call to any other
+// service before making it.
+test.assertions
+  .invokeFunction({
+    functionName: stack.ssmHandler.functionName,
+    payload: JSON.stringify({ service: 'KMS', action: 'encrypt' }),
+  })
+  .assertAtPath('Payload.errorMessage', ExpectedResult.stringLikeRegexp('KMS.*is not allowed'));
 
 app.synth();

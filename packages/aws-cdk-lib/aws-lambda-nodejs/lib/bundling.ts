@@ -2,9 +2,10 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import type { IConstruct } from 'constructs';
+import * as semver from 'semver';
 import { PackageInstallation } from './package-installation';
 import { LockFile, PackageManager } from './package-manager';
-import type { BundlingOptions, DevEngines } from './types';
+import type { BundlingOptions } from './types';
 import { OutputFormat, SourceMapMode } from './types';
 import { exec, extractDependencies, findUp, getTsconfigCompilerOptionsArray, isSdkV2Runtime, readDevEngines, tscRequiresIgnoreConfig } from './util';
 import type { Architecture, AssetCode } from '../../aws-lambda';
@@ -13,7 +14,7 @@ import * as cdk from '../../core';
 import { AssumptionError, ValidationError } from '../../core';
 import { lit } from '../../core/lib/private/literal-string';
 import { profileFn, profileSpan } from '../../core/lib/private/perf';
-import { posixShellEscape, powershellEscape } from '../../core/lib/private/shell-escape';
+import { posixShellEscape, posixShellEscapeMinimal, powershellEscape } from '../../core/lib/private/shell-escape';
 import { LAMBDA_NODEJS_SDK_V3_EXCLUDE_SMITHY_PACKAGES } from '../../cx-api';
 
 const ESBUILD_MAJOR_VERSION = '0';
@@ -34,6 +35,67 @@ const ESBUILD_DEFAULT_VERSION = '0.21';
  */
 function pathEscapesRoot(relativePath: string): boolean {
   return path.isAbsolute(relativePath) || relativePath === '..' || relativePath.startsWith(`..${path.sep}`);
+}
+
+/**
+ * Returns true when npm reads `spec` as a local tarball file, even if it is also a valid version.
+ */
+function isTarballFileName(spec: string): boolean {
+  // The `.` in `tar.gz` is unescaped on purpose: npm 10 accepts any character there.
+  return /\.(?:tgz|tar.gz|tar)$/i.test(spec);
+}
+
+/**
+ * Returns true when `spec` is an npm version, version range or dist-tag that npm resolves from the registry.
+ */
+function isNpmVersionSpec(spec: string): boolean {
+  if (isTarballFileName(spec)) {
+    return false;
+  }
+  return semver.validRange(spec) !== null || /^[a-zA-Z][\w.-]*$/.test(spec);
+}
+
+/**
+ * Returns true when `spec` has an empty `||` alternative, which semver reads as any version, or a `+`,
+ * which starts build metadata that semver drops.
+ */
+function hasEmptyAlternativeOrBuildMetadata(spec: string): boolean {
+  return spec.includes('+') || spec.split('||').some(set => set.trim() === '');
+}
+
+/**
+ * Returns the strict form of a version or range that only npm's loose parsing reads, or `undefined`
+ * when loose parsing would drop a comparator or the result is not a registry version spec. `spec` must
+ * have no empty alternative and no build metadata.
+ */
+function strictFromLooseRange(spec: string): string | undefined {
+  // Loose parsing drops a comparator it cannot read, so each one must parse on its own.
+  const comparators = spec.split('||').flatMap(set => set.trim().split(/\s+/));
+  if (!comparators.every(comparator => semver.validRange(comparator, { loose: true }) !== null)) {
+    return undefined;
+  }
+  const range = semver.validRange(spec, { loose: true });
+  return range !== null && isNpmVersionSpec(range) ? range : undefined;
+}
+
+/**
+ * Returns the esbuild version, range or dist-tag that `esbuildVersion` names, directly or as an
+ * `npm:esbuild@` alias, registry tarball URL or loose version or range, or `undefined` for anything else.
+ */
+function normalizeEsbuildVersion(esbuildVersion: string): string | undefined {
+  const tarballVersion = /^https:\/\/registry\.npmjs\.org\/esbuild\/-\/esbuild-(.+)\.tgz$/.exec(esbuildVersion)?.[1];
+  if (tarballVersion !== undefined) {
+    return semver.valid(tarballVersion) === tarballVersion && isNpmVersionSpec(tarballVersion) ? tarballVersion : undefined;
+  }
+  const spec = /^npm:esbuild@(\S.*)$/.exec(esbuildVersion)?.[1] ?? esbuildVersion;
+  if (hasEmptyAlternativeOrBuildMetadata(spec)) {
+    return undefined;
+  }
+  if (isNpmVersionSpec(spec)) {
+    return spec;
+  }
+  // Tarball names never reach loose parsing: npm installs them from a file.
+  return isTarballFileName(spec) ? undefined : strictFromLooseRange(spec);
 }
 
 /**
@@ -125,7 +187,6 @@ export class Bundling implements cdk.BundlingOptions {
   private readonly relativeDepsLockFilePath: string;
   private readonly externals: string[];
   private readonly packageManager: PackageManager;
-  private readonly devEngines?: DevEngines;
 
   constructor(scope: IConstruct, private readonly props: BundlingProps) {
     this.packageManager = PackageManager.fromLockFile(props.depsLockFilePath, props.logLevel);
@@ -136,7 +197,6 @@ export class Bundling implements cdk.BundlingOptions {
     this.projectRoot = props.projectRoot;
     this.relativeEntryPath = path.relative(this.projectRoot, path.resolve(props.entry));
     this.relativeDepsLockFilePath = path.relative(this.projectRoot, path.resolve(props.depsLockFilePath));
-    this.devEngines = readDevEngines(path.dirname(props.entry));
 
     if (pathEscapesRoot(this.relativeEntryPath)) {
       throw new ValidationError(lit`PathNotUnderRoot`, `entryPath (${props.entry}) should be under projectRoot (${this.projectRoot})`, scope);
@@ -211,6 +271,13 @@ export class Bundling implements cdk.BundlingOptions {
       // Use the user's image
       this.image = props.dockerImage;
     } else if (shouldBuildImage && !props.dockerImage) {
+      // An empty or whitespace-only value uses the default.
+      const requestedEsbuildVersion = props.esbuildVersion?.trim() || ESBUILD_DEFAULT_VERSION;
+      const esbuildVersion = normalizeEsbuildVersion(requestedEsbuildVersion);
+      if (esbuildVersion === undefined) {
+        throw new ValidationError(lit`InvalidEsbuildVersion`, `esbuildVersion must be an npm version, version range or dist-tag without build metadata, such as "0.21.5", "^0.21" or "latest", got ${JSON.stringify(requestedEsbuildVersion)}; to install esbuild another way, use a custom dockerImage`, scope);
+      }
+
       // Build our own image to run esbuild in. We do some counter trickery here: we do want to count
       // the time spent here as part of 'bundle:NodejsFunction', but by default only the RUNNING of the Docker
       // image would count as that. So we add an additional timer span just for the building of the runner image.
@@ -221,7 +288,7 @@ export class Bundling implements cdk.BundlingOptions {
           ...props.buildArgs ?? {},
           // If runtime isn't passed use regional default, lowest common denominator is node18
           IMAGE: props.runtime.bundlingImage.image,
-          ESBUILD_VERSION: props.esbuildVersion ?? ESBUILD_DEFAULT_VERSION,
+          ESBUILD_VERSION: esbuildVersion,
         },
         platform: props.architecture.dockerPlatform,
         network: props.network,
@@ -334,12 +401,12 @@ export class Bundling implements cdk.BundlingOptions {
       commands: [chain([
         isPnpm ? osCommand.write(pathJoin(options.outputDir, 'pnpm-workspace.yaml'), '') : '',
         osCommand.writeJson(pathJoin(options.outputDir, 'package.json'), {
-          ...(this.devEngines ? { devEngines: this.devEngines } : {}),
+          ...(deps.devEngines ? { devEngines: deps.devEngines } : {}),
           dependencies: deps.dependencies,
         }),
         osCommand.copy(lockFilePath, pathJoin(options.outputDir, this.packageManager.lockFile)),
         osCommand.changeDirectory(options.outputDir),
-        this.packageManager.installCommand.join(' '),
+        this.packageManager.installCommand.map(posixShellEscapeMinimal).join(' '),
         isPnpm ? osCommand.remove(pathJoin(options.outputDir, 'node_modules', '.modules.yaml'), true) : '',
         isBun ? osCommand.removeDir(pathJoin(options.outputDir, 'node_modules', '.cache')) : '',
       ])],
@@ -363,7 +430,7 @@ export class Bundling implements cdk.BundlingOptions {
           fs.writeFileSync(path.join(outputDir, 'pnpm-workspace.yaml'), '');
         }
         fs.writeFileSync(path.join(outputDir, 'package.json'), JSON.stringify({
-          ...(this.devEngines ? { devEngines: this.devEngines } : {}),
+          ...(deps.devEngines ? { devEngines: deps.devEngines } : {}),
           dependencies: deps.dependencies,
         }));
         fs.copyFileSync(lockFilePath, path.join(outputDir, this.packageManager.lockFile));
@@ -493,7 +560,8 @@ export class Bundling implements cdk.BundlingOptions {
       }
 
       const dependencies = extractDependencies(pkgPath, this.props.nodeModules);
-      steps.push(...options.createFileOps({ dependencies }));
+      const devEngines = readDevEngines(pkgPath);
+      steps.push(...options.createFileOps({ dependencies, devEngines }));
     }
 
     // 6. After bundling hooks
@@ -606,6 +674,8 @@ interface BundlingCommandOptions {
  */
 interface NodeModuleDeps {
   readonly dependencies: { [key: string]: string };
+  /** The `devEngines` field of the project's `package.json`, forwarded verbatim */
+  readonly devEngines?: Record<string, unknown>;
 }
 
 /**

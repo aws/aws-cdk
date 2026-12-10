@@ -29,7 +29,7 @@
         }
       }
     },
-    "2ecfcae0c6c628b02228d3326b1be55926fb4d25642efbe67e073d4f666f18f0": {
+    "011c752c35b7690c78fc93d96d85179c5b9c9b7518232984b4b8be04f2b620bf": {
       "displayName": "aws-stepfunctions-tasks-bedrock-invoke-model-integ Template",
       "source": {
         "path": "aws-stepfunctions-tasks-bedrock-invoke-model-integ.template.json",
@@ -38,7 +38,7 @@
       "destinations": {
         "current_account-current_region-19436ad1": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "2ecfcae0c6c628b02228d3326b1be55926fb4d25642efbe67e073d4f666f18f0.json",
+          "objectKey": "011c752c35b7690c78fc93d96d85179c5b9c9b7518232984b4b8be04f2b620bf.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
