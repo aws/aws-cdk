@@ -580,7 +580,7 @@ Here is a (non-exhaustive) set:
 - Functions to calculate something (ex: `arnForObjects`)
 - Functions to create new constructs that relate to the given resource
   (ex: `addEventNotification`)
-- Functions to grant permissions to perform actions on the given resource (ex: `grantRead` or `grant.read`).
+- Functions to grant permissions to perform actions on the given resource (ex: `grantRead` or `grants.read`).
 - Functions to build metric objects based on metrics of the given resource (ex: `metricBucketSize` or `metrics.bucketSize`).
 
 Traditionally, we used to put all of these features directly on the L2 resource
