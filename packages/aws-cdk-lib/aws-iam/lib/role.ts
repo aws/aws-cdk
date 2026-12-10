@@ -534,6 +534,14 @@ export class Role extends Resource implements IRole {
       throw new ValidationError(lit`InvalidRoleName`, 'Invalid roleName. The name must be a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-. Length must be between 1 and 64 characters.', this);
     }
 
+    if ((props as any).externalId !== undefined) {
+      // Just to be veeery safe -- if people are passing `externalId` (documented in
+      // CDKv1, removed but accidentally accepted in CDKv2 until now) while
+      // disregarding the type checker, fail loudly instead of silently ignoring
+      // their request.
+      throw new ValidationError(lit`RoleExternalIdRemoved`, 'The \'externalId\' property was removed in CDK v2; use \'externalIds\' instead.', this);
+    }
+
     this.assumeRolePolicy = createAssumeRolePolicy(props.assumedBy, props.externalIds || []);
     this.managedPolicies.push(...props.managedPolicies || []);
     this.inlinePolicies = props.inlinePolicies || {};
