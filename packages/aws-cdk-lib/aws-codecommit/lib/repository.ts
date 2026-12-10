@@ -188,16 +188,6 @@ export interface IRepository extends IResource, notifications.INotificationRuleS
 
   /**
    * Defines a CodeStar Notification rule which triggers when a pull request is merged.
-   * @deprecated this method has a typo in its name, use notifyOnPullRequestMerged instead
-   */
-  notifiyOnPullRequestMerged(
-    id: string,
-    target: notifications.INotificationRuleTarget,
-    options?: notifications.NotificationRuleOptions,
-  ): notifications.INotificationRule;
-
-  /**
-   * Defines a CodeStar Notification rule which triggers when a pull request is merged.
    */
   notifyOnPullRequestMerged(
     id: string,
@@ -463,6 +453,10 @@ abstract class RepositoryBase extends Resource implements IRepository {
     });
   }
 
+  /**
+   * Defines a CodeStar Notification rule which triggers when a pull request is merged.
+   * @deprecated this method has a typo in its name, use notifyOnPullRequestMerged instead
+   */
   public notifiyOnPullRequestMerged(
     id: string,
     target: notifications.INotificationRuleTarget,
