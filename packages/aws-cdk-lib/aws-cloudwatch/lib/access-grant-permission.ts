@@ -65,8 +65,9 @@ export class AccessGrantPermission {
   /**
    * A permission at the same level with the given scoped actions added.
    *
-   * On a built-in level, the scoped actions narrow the level, and each action must belong to it.
-   * On a custom permission, they add actions.
+   * On a built-in level, each scoped action narrows only the actions it names, and each action must
+   * belong to the level; the principal keeps every other action of the level. To allow only the
+   * listed actions, use `AccessGrantPermission.custom()`. On a custom permission, they add actions.
    *
    * @param scopedActions the scoped actions to add; a grant has at most 20 in total
    */

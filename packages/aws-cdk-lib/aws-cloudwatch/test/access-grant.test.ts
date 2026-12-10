@@ -480,6 +480,29 @@ describe('AccessGrant', () => {
         Tags: [{ Key: 'Team', Value: 'sre' }],
       }));
     });
+
+    test('on a space referenced with its domain ID', () => {
+      const imported = cloudwatch.Space.fromSpaceAttributes(stack, 'Imported', { spaceArn: SPACE_ARN, domainId: 'd-abc456' });
+      const grant = imported.addAccessGrant('View', {
+        principal: cloudwatch.AccessGrantPrincipal.identityCenterGroup(GROUP_ID),
+        permission: cloudwatch.AccessGrantPermission.READ,
+      });
+
+      expect(grant.node.scope).toBe(imported);
+      Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::AccessGrant', {
+        DomainId: 'd-abc456',
+        SpaceId: SPACE_ID,
+      });
+    });
+
+    test('fails on a space referenced by ARN', () => {
+      const imported = cloudwatch.Space.fromSpaceArn(stack, 'Imported', SPACE_ARN);
+
+      expect(() => imported.addAccessGrant('View', {
+        principal: cloudwatch.AccessGrantPrincipal.identityCenterGroup(GROUP_ID),
+        permission: cloudwatch.AccessGrantPermission.READ,
+      })).toThrow(/the domain ID of the space is not known/);
+    });
   });
 
   describe('fromAccessGrantArn', () => {

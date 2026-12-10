@@ -79,6 +79,12 @@
       "data": "*"
     }
   ],
+  "/OmniAccessGrantIntegStack/ProfileRead": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
   "/OmniAccessGrantIntegStack/BootstrapVersion": [
     {
       "type": "aws:cdk:logicalId",
@@ -165,6 +171,12 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "AlertsAssumeProfile80B1E956"
+    }
+  ],
+  "/OmniAccessGrantIntegStack/ProfileRead/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ProfileReadA386AC5A"
     }
   ],
   "/OmniAccessGrantIntegStack/Space/DataAccessRole/Resource": [

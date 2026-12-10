@@ -80,6 +80,11 @@ new AccessGrant(stack, 'AlertsAssumeProfile', {
   principal: AccessGrantPrincipal.allAlerts(),
   permission: AccessGrantPermission.assumeAccessProfile(profile),
 });
+new AccessGrant(stack, 'ProfileRead', {
+  space,
+  principal: AccessGrantPrincipal.accessProfile(profile),
+  permission: AccessGrantPermission.READ,
+});
 
 new IntegTest(app, 'OmniAccessGrantInteg', {
   testCases: [stack],

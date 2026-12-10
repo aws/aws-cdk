@@ -90,6 +90,16 @@ export interface ISpace extends cdk.IResource, ISpaceRef {
    * Undefined for a referenced space.
    */
   readonly dataAccessRole?: iam.IRole;
+
+  /**
+   * Gives a principal a permission in this space, with an access grant defined as a child of the space.
+   *
+   * Throws when the domain ID of the space is not known, as for a space referenced with `Space.fromSpaceArn()`.
+   *
+   * @param id The construct ID of the access grant
+   * @param options The principal, permission and other properties of the access grant
+   */
+  addAccessGrant(id: string, options: AccessGrantOptions): AccessGrant;
 }
 
 /**
@@ -245,6 +255,10 @@ export class Space extends cdk.Resource implements ISpace {
       public readonly domainId = attrs.domainId;
       public readonly encryptionKey = attrs.encryptionKey;
       public readonly spaceRef = { spaceArn: attrs.spaceArn };
+
+      public addAccessGrant(grantId: string, options: AccessGrantOptions): AccessGrant {
+        return new AccessGrant(this, grantId, { ...options, space: this });
+      }
     }
     return new Import(scope, id, { environmentFromArn: attrs.spaceArn });
   }

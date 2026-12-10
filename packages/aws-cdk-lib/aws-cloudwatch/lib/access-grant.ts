@@ -130,8 +130,9 @@ export interface AccessGrantProps extends AccessGrantOptions {
 /**
  * A CloudWatch Omni access grant: one principal's permission in a space.
  *
- * Every property of an access grant is create-only, so any change replaces the grant: CloudFormation
- * deletes the old grant before it creates the new one.
+ * Every property of an access grant is create-only, and the resource type's replacement strategy is
+ * `delete_then_create`, so any change replaces the grant: CloudFormation deletes the old grant before
+ * it creates the new one.
  *
  * @resource AWS::CloudWatch::AccessGrant
  */

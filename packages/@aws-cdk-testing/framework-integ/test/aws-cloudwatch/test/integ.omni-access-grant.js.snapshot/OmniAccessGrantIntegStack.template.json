@@ -370,6 +370,44 @@
      ]
     }
    }
+  },
+  "ProfileReadA386AC5A": {
+   "Type": "AWS::CloudWatch::AccessGrant",
+   "Properties": {
+    "DomainId": {
+     "Fn::GetAtt": [
+      "Domain66AC69E0",
+      "DomainId"
+     ]
+    },
+    "Name": "OmniAccessGrantIntegStack-ProfileRead-D54CAB35",
+    "Permission": "READ",
+    "Principal": {
+     "PrincipalId": {
+      "Fn::Select": [
+       1,
+       {
+        "Fn::Split": [
+         "|",
+         {
+          "Ref": "AlertsProfile"
+         }
+        ]
+       }
+      ]
+     },
+     "PrincipalType": "ACCESS_PROFILE"
+    },
+    "SpaceId": {
+     "Fn::GetAtt": [
+      "SpaceA1081218",
+      "SpaceId"
+     ]
+    }
+   },
+   "DependsOn": [
+    "AlertsProfile"
+   ]
   }
  },
  "Parameters": {

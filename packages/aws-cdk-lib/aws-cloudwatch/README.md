@@ -1600,8 +1600,9 @@ new cloudwatch.AccessGrant(this, 'SreDashboards', {
 });
 ```
 
-`withScopedActions()` adds scoped actions to a permission. On a built-in level, the scoped actions narrow the level and
-each action must belong to it; on a custom permission, they add actions.
+`withScopedActions()` adds scoped actions to a permission. On a built-in level, each scoped action narrows only the actions
+it names and must belong to the level, and the principal keeps the rest of the level; to allow only the listed actions, use
+`custom()`. On a custom permission, they add actions.
 
 On `ScopedResourceType.DATASET`, a `dataScope` limits which rows of telemetry the principal can read. A row matches when
 it matches every condition of any one `RowScopeGroup`, and a condition matches when the field equals one of its values.
@@ -1664,9 +1665,10 @@ An access grant needs the ID of its space's domain. A `Space` or `CfnSpace` of t
 referenced with `Space.fromSpaceAttributes({ spaceArn, domainId })`. A space referenced with `Space.fromSpaceArn()` does
 not, and an access grant on it throws at synthesis.
 
-Every property of an access grant is create-only, so any change to a grant replaces it: CloudFormation deletes the old grant
-before it creates the new one, and the principal has no access in between. This includes tags, and tags added with
-`Tags.of()` to a scope that contains the grant, so a tag change on a stack replaces every grant in it. When
+Every property of an access grant is create-only, so any change to a grant replaces it. Unlike the CloudFormation default,
+the `AWS::CloudWatch::AccessGrant` resource type declares the replacement strategy `delete_then_create`: CloudFormation
+deletes the old grant before it creates the new one, and the principal has no access in between. This includes tags, and
+tags added with `Tags.of()` to a scope that contains the grant, so a tag change on a stack replaces every grant in it. When
 `accessGrantName` is omitted, the construct generates a name from the construct path.
 
 To reference an existing access grant, use `AccessGrant.fromAccessGrantArn()`:
