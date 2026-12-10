@@ -62,16 +62,9 @@ export interface IOmniDashboard extends cdk.IResource, IOmniDashboardRef {
 }
 
 /**
- * Properties for a CloudWatch Omni dashboard.
+ * Options for a CloudWatch Omni dashboard in a given space.
  */
-export interface OmniDashboardProps {
-  /**
-   * The space that contains the dashboard.
-   *
-   * Create-only. A change to it replaces the dashboard.
-   */
-  readonly space: ISpaceRef;
-
+export interface OmniDashboardOptions {
   /**
    * The name of the dashboard, 1 to 256 letters, digits and the characters `_.@~()-`.
    *
@@ -101,6 +94,18 @@ export interface OmniDashboardProps {
    * @default - no tags
    */
   readonly tags?: { [key: string]: string };
+}
+
+/**
+ * Properties for a CloudWatch Omni dashboard.
+ */
+export interface OmniDashboardProps extends OmniDashboardOptions {
+  /**
+   * The space that contains the dashboard.
+   *
+   * Create-only. A change to it replaces the dashboard.
+   */
+  readonly space: ISpaceRef;
 }
 
 /**

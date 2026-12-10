@@ -1554,9 +1554,21 @@ new cloudwatch.OmniDashboard(this, 'FromFile', {
 The construct passes the body through without checking it: CloudFormation and the service reject a body they cannot read
 when the stack is deployed.
 
+A space defined in the app can also add the dashboard itself, with `addOmniDashboard()`:
+
+```ts
+declare const space: cloudwatch.Space;
+
+space.addOmniDashboard('Overview', {
+  omniDashboardName: 'overview',
+  body: cloudwatch.OmniDashboardBody.fromString('{"panels":[]}'),
+});
+```
+
 The dashboard's `space` is create-only, so moving a dashboard to another space replaces it. Its name, body, description
 and tags update in place. Removing `description` leaves the previous description on the dashboard. Who can see and edit a
-dashboard is set by the space's access grants, not by IAM.
+dashboard is set by the space's access grants, in addition to the IAM permissions that let a principal reach CloudWatch
+Omni.
 
 To reference an existing dashboard, use `OmniDashboard.fromOmniDashboardAttributes()` with its space and ID. A dashboard
 referenced with `OmniDashboard.fromOmniDashboardArn()` has no known space, because the ARN does not carry it, so reading its

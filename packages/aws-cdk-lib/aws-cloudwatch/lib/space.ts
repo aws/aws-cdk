@@ -2,11 +2,13 @@ import type { Construct } from 'constructs';
 import type { ISpaceRef, SpaceReference } from './cloudwatch.generated';
 import { CfnSpace } from './cloudwatch.generated';
 import type { DomainIdentifier } from './domain-identifier';
+import type { OmniDashboardOptions } from './omni-dashboard';
+import { OmniDashboard } from './omni-dashboard';
 import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import * as cdk from '../../core';
 import { lit } from '../../core/lib/helpers-internal';
-import { addConstructMetadata } from '../../core/lib/metadata-resource';
+import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 
 /**
@@ -370,6 +372,17 @@ export class Space extends cdk.Resource implements ISpace {
 
   public get spaceRef(): SpaceReference {
     return { spaceArn: this.spaceArn };
+  }
+
+  /**
+   * Add a dashboard to this space.
+   *
+   * @param id The construct ID of the dashboard
+   * @param options The dashboard options
+   */
+  @MethodMetadata()
+  public addOmniDashboard(id: string, options: OmniDashboardOptions): OmniDashboard {
+    return new OmniDashboard(this, id, { ...options, space: this });
   }
 
   /**
