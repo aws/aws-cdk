@@ -2,6 +2,7 @@ import * as path from 'path';
 import type { IDependable } from 'constructs';
 import { Construct, DependencyGroup } from 'constructs';
 import * as iam from '../../../aws-iam';
+import { ViaServicePrincipal } from '../../../aws-kms';
 import type { CfnBucket, IBucket } from '../../../aws-s3';
 import { Bucket, BucketGrants } from '../../../aws-s3';
 import type { ISource } from '../../../aws-s3-deployment';
@@ -241,8 +242,8 @@ export class StackSetSynthesizer extends StackSynthesizer {
         `the asset bucket for region ${JSON.stringify(region)} is referenced, so CDK can't change its policy, allow the target accounts to read 'cdk-stackset-assets/*' in its bucket policy`);
       return undefined;
     }
-    // Also grants kms:Decrypt on the key of a bucket encrypted with a key defined in the app
-    const grant = BucketGrants.fromBucket(bucket).actionsOnObjectKeys(grantee, `${ASSET_KEY_PREFIX}*`, 's3:GetObject', 'kms:Decrypt');
+    const grant = BucketGrants.fromBucket(bucket).actionsOnObjectKeys(grantee, `${ASSET_KEY_PREFIX}*`, 's3:GetObject');
+    this.grantDecryptThroughS3(grantee, region, bucket);
 
     // The stack instances read the assets, so the StackSet is deployed after the permissions.
     // Dependencies can't cross Stages, so a bucket in another Stage must be deployed first.
@@ -250,6 +251,29 @@ export class StackSetSynthesizer extends StackSynthesizer {
       this.deploymentGroup.add(grant);
     }
     return grant;
+  }
+
+  /**
+   * Allows the grantee to decrypt the assets in a bucket encrypted with a KMS key defined in the app
+   *
+   * The grantee can use the key only through S3 in the region of the bucket, not by calling KMS directly.
+   */
+  private grantDecryptThroughS3(grantee: iam.IGrantable, region: string, bucket: IBucket) {
+    // The kms:ViaService name ends in .amazonaws.com in all partitions
+    // https://docs.aws.amazon.com/kms/latest/developerguide/conditions-kms.html#conditions-kms-via-service
+    const viaS3 = `s3.${region}.amazonaws.com`;
+    const principal = grantee.grantPrincipal;
+    // The key policy allows the principal to decrypt only through S3
+    iam.EncryptedResources.of(bucket)?.grantOnKey(new ViaServicePrincipal(viaS3, principal), 'kms:Decrypt');
+    // A principal of another account also needs the permission in its own policy. Its stack can't reference
+    // the key of another account, so the condition limits the statement to the keys that S3 uses in the region.
+    if (bucket.encryptionKey && iam.principalIsOwnedResource(principal) && Stack.of(principal).account !== Stack.of(bucket.encryptionKey).account) {
+      principal.addToPrincipalPolicy(new iam.PolicyStatement({
+        actions: ['kms:Decrypt'],
+        resources: ['*'],
+        conditions: { StringEquals: { 'kms:ViaService': viaS3 } },
+      }));
+    }
   }
 
   /**
@@ -356,6 +380,15 @@ export class StackSetSynthesizer extends StackSynthesizer {
     if (!this.host) {
       throw new AssumptionError(lit`StackSetHostNotBound`, 'the host stack of the StackSet must be set before file assets are copied');
     }
+    // Deploy the bucket's stack first. A bucket in another region is referenced only by its name.
+    // Add it before the bucket deployment below. Otherwise, for a bucket encrypted with a KMS key, the key policy
+    // names the role of the bucket deployment, and synth fails because that role is in another region.
+    const host = this.host.stack;
+    const bucketStack = Stack.of(bucket);
+    if (Resource.isOwnedResource(bucket) && bucketStack !== host && this.isInHostStage(bucket)) {
+      host.addStackDependency(bucketStack, `the asset bucket for region ${region} of ${this.boundStack.node.path}`);
+    }
+
     const deployment = new BucketDeployment(this.copyJobScope(), region, {
       // The handler of a bucket deployment requires at least one source
       // without file assets, the copy job copies a placeholder
@@ -367,13 +400,6 @@ export class StackSetSynthesizer extends StackSynthesizer {
     });
     this.deploymentsByRegion.set(region, deployment);
     this.deploymentGroup.add(deployment);
-
-    // A bucket of another environment is referenced by its name, which adds no dependency on its stack
-    const host = this.host.stack;
-    const bucketStack = Stack.of(bucket);
-    if (Resource.isOwnedResource(bucket) && bucketStack !== host && this.isInHostStage(bucket)) {
-      host.addStackDependency(bucketStack, `the asset bucket for region ${region} of ${this.boundStack.node.path}`);
-    }
   }
 }
 

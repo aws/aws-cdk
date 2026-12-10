@@ -491,7 +491,7 @@ export interface SelfManagedOptions {
    * To grant specific users/groups access to use this role to deploy stacksets they must have
    * a policy that allows `iam:GetRole` & `iam:PassRole` on this role resource.
    *
-   * @default - a default role will be created
+   * @default - a role is created that CloudFormation can assume only for this StackSet (by name, in any region)
    */
   readonly adminRole?: iam.IRole;
 }
@@ -1027,6 +1027,7 @@ export class StackSet extends Stack implements IStackSet {
   private readonly templateParameters: IMapBox<string, string> = Box.fromMap<string, string>();
   private readonly _templateUrl: IBox<string | undefined> = Box.fromValue<string | undefined>(undefined);
   private readonly hostStack: Stack;
+  private readonly stackSetName: string;
   private readonly externalTemplate: boolean;
   private readonly userParameters: { [key: string]: string };
   private readonly permissionModel: PermissionModel;
@@ -1090,6 +1091,9 @@ export class StackSet extends Stack implements IStackSet {
       throw new ValidationError(lit`StackSetDescriptionLength`, `a StackSet description must be 1 to 1024 characters long, got ${props.description.length} characters, change 'description' or omit it`, this);
     }
 
+    // The trust of the admin role needs the name of the StackSet, so it is declared before the role is created
+    this.stackSetName = props.stackSetName ?? Names.uniqueResourceName(this, { maxLength: 128 });
+
     if (deploymentTypeConfig.permissionsModel === PermissionModel.SELF_MANAGED) {
       this.adminRole = deploymentTypeConfig.adminRole ?? new iam.Role(scope, `${id}.AdminRole`, {
         assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com', {
@@ -1118,7 +1122,6 @@ export class StackSet extends Stack implements IStackSet {
       this.addTarget(target);
     }
 
-    const stackSetName = props.stackSetName ?? Names.uniqueResourceName(this, { maxLength: 128 });
     const templateUrl = props.template
       ? props.template._bind(scope, id).templateUrl
       : this.templateUrl;
@@ -1138,7 +1141,7 @@ export class StackSet extends Stack implements IStackSet {
         regionConcurrencyType: props.operationPreferences.regionConcurrencyType?.value,
         regionOrder: props.operationPreferences.regionOrder,
       }) : undefined,
-      stackSetName,
+      stackSetName: this.stackSetName,
       capabilities: props.capabilities,
       permissionModel: deploymentTypeConfig.permissionsModel,
       callAs: deploymentTypeConfig.callAs,
@@ -1360,7 +1363,7 @@ export class StackSet extends Stack implements IStackSet {
 
   /**
    * Confused deputy protection: CloudFormation may only assume the admin role on behalf of
-   * StackSets in this account.
+   * this StackSet, in any region of this account.
    *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-prereqs-self-managed.html
    */
@@ -1372,7 +1375,7 @@ export class StackSet extends Stack implements IStackSet {
           service: 'cloudformation',
           region: '*',
           resource: 'stackset',
-          resourceName: '*',
+          resourceName: `${this.stackSetName}:*`,
           arnFormat: ArnFormat.SLASH_RESOURCE_NAME,
         }),
       },

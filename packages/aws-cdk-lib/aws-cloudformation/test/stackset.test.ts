@@ -1003,14 +1003,17 @@ describe('StackSet self managed admin role', () => {
     Template.fromStack(stack).resourceCountIs('AWS::IAM::Role', 2);
   });
 
-  test('trusts CloudFormation only for StackSets in the same account', () => {
+  test('trusts CloudFormation only for this StackSet in the same account', () => {
     const app = new App();
     const stack = new Stack(app);
 
     new StackSet(stack, 'StackSet', {
     });
 
-    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
+    // The stack has the ID 'Default', which the generated name leaves out
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::CloudFormation::StackSet', { StackSetName: 'StackSet' });
+    template.hasResourceProperties('AWS::IAM::Role', {
       AssumeRolePolicyDocument: {
         Statement: [{
           Effect: 'Allow',
@@ -1021,7 +1024,7 @@ describe('StackSet self managed admin role', () => {
             ArnLike: {
               'aws:SourceArn': {
                 'Fn::Join': ['', [
-                  'arn:', { Ref: 'AWS::Partition' }, ':cloudformation:*:', { Ref: 'AWS::AccountId' }, ':stackset/*',
+                  'arn:', { Ref: 'AWS::Partition' }, ':cloudformation:*:', { Ref: 'AWS::AccountId' }, ':stackset/StackSet:*',
                 ]],
               },
             },
@@ -1046,10 +1049,59 @@ describe('StackSet self managed admin role', () => {
           Action: 'sts:AssumeRole',
           Condition: {
             StringEquals: { 'aws:SourceAccount': '111111111111' },
-            ArnLike: { 'aws:SourceArn': 'arn:aws-us-gov:cloudformation:*:111111111111:stackset/*' },
+            ArnLike: { 'aws:SourceArn': 'arn:aws-us-gov:cloudformation:*:111111111111:stackset/TestStackStackSet3913F242:*' },
           },
         }],
       },
+    });
+  });
+
+  describe('the StackSet that the trust of the admin role names', () => {
+    function stackSetIn(stackSetName?: (stack: Stack) => string) {
+      const app = new App({ context: { [cxapi.ENABLE_PARTITION_LITERALS]: true } });
+      const stack = new Stack(app, 'TestStack', { env: { account: '111111111111', region: 'us-east-1' } });
+      new StackSet(stack, 'StackSet', {
+        stackSetName: stackSetName?.(stack),
+        targets: [StackSetTarget.fromAccounts({ regions: ['us-east-1', 'af-south-1'], accounts: ['222222222222'] })],
+      });
+      const template = Template.fromStack(stack);
+      const [role] = Object.values(template.findResources('AWS::IAM::Role'));
+      const [stackSet] = Object.values(template.findResources('AWS::CloudFormation::StackSet'));
+      return {
+        // The trust statements of CloudFormation in the default regions and in the opt-in region
+        sourceArns: role.Properties.AssumeRolePolicyDocument.Statement.map((statement: any) => statement.Condition.ArnLike['aws:SourceArn']),
+        deployedName: stackSet.Properties.StackSetName,
+      };
+    }
+
+    test('is the generated name of the StackSet resource', () => {
+      const { sourceArns, deployedName } = stackSetIn();
+
+      expect(deployedName).toEqual('TestStackStackSet3913F242');
+      expect(sourceArns).toEqual([
+        'arn:aws:cloudformation:*:111111111111:stackset/TestStackStackSet3913F242:*',
+        'arn:aws:cloudformation:*:111111111111:stackset/TestStackStackSet3913F242:*',
+      ]);
+    });
+
+    test('is the name set in stackSetName', () => {
+      const { sourceArns, deployedName } = stackSetIn(() => 'my-stack-set');
+
+      expect(deployedName).toEqual('my-stack-set');
+      expect(sourceArns).toEqual([
+        'arn:aws:cloudformation:*:111111111111:stackset/my-stack-set:*',
+        'arn:aws:cloudformation:*:111111111111:stackset/my-stack-set:*',
+      ]);
+    });
+
+    test('is the name resolved at deploy time when stackSetName is a token', () => {
+      const { sourceArns, deployedName } = stackSetIn((stack) => new CfnParameter(stack, 'StackSetName').valueAsString);
+
+      const sourceArn = {
+        'Fn::Join': ['', ['arn:aws:cloudformation:*:111111111111:stackset/', { Ref: 'StackSetName' }, ':*']],
+      };
+      expect(deployedName).toEqual({ Ref: 'StackSetName' });
+      expect(sourceArns).toEqual([sourceArn, sourceArn]);
     });
   });
 
@@ -1066,7 +1118,7 @@ describe('StackSet self managed admin role', () => {
 
     const condition = {
       StringEquals: { 'aws:SourceAccount': '111111111111' },
-      ArnLike: { 'aws:SourceArn': 'arn:aws:cloudformation:*:111111111111:stackset/*' },
+      ArnLike: { 'aws:SourceArn': 'arn:aws:cloudformation:*:111111111111:stackset/TestStackStackSet3913F242:*' },
     };
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
       AssumeRolePolicyDocument: {
@@ -1089,12 +1141,17 @@ describe('StackSet self managed admin role', () => {
   });
 
   describe('trust for opt-in regions with any trust policy of the admin role', () => {
-    const condition = {
-      StringEquals: { 'aws:SourceAccount': '111111111111' },
-      ArnLike: { 'aws:SourceArn': 'arn:aws:cloudformation:*:111111111111:stackset/*' },
-    };
-    // The statement of a StackSet that trusts its opt-in regions
-    const optInTrust = (stackSet: StackSet, ...regions: string[]) => ({
+    // The conditions that let CloudFormation assume the admin role only for the StackSets matching `stackSetIdPattern`
+    const conditionFor = (account: string, stackSetIdPattern: string) => ({
+      StringEquals: { 'aws:SourceAccount': account },
+      ArnLike: { 'aws:SourceArn': `arn:aws:cloudformation:*:${account}:stackset/${stackSetIdPattern}` },
+    });
+    // The conditions that the owner of a supplied admin role set on its trust policy
+    const condition = conditionFor('111111111111', '*');
+    // The generated name of the StackSet 'StackSet' in the stack 'TestStack'
+    const stackSetName = 'TestStackStackSet3913F242';
+    // The statement of a StackSet that trusts its opt-in regions, for that StackSet only
+    const optInTrust = (stackSet: StackSet, name: string, ...regions: string[]) => ({
       Sid: `TrustCloudFormationOptInRegions${Names.uniqueId(stackSet)}`,
       Effect: 'Allow',
       Principal: {
@@ -1104,7 +1161,7 @@ describe('StackSet self managed admin role', () => {
           : regions.map(region => `cloudformation.${region}.amazonaws.com`).sort(),
       },
       Action: 'sts:AssumeRole',
-      Condition: condition,
+      Condition: conditionFor('111111111111', `${name}:*`),
     });
     function setup(minimize: boolean) {
       const app = new App({ context: { [cxapi.ENABLE_PARTITION_LITERALS]: true, [cxapi.IAM_MINIMIZE_POLICIES]: minimize } });
@@ -1125,8 +1182,13 @@ describe('StackSet self managed admin role', () => {
         Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
           AssumeRolePolicyDocument: {
             Statement: [
-              { Effect: 'Allow', Principal: { Service: 'cloudformation.amazonaws.com' }, Action: 'sts:AssumeRole', Condition: condition },
-              optInTrust(stackSet, 'eu-central-2'),
+              {
+                Effect: 'Allow',
+                Principal: { Service: 'cloudformation.amazonaws.com' },
+                Action: 'sts:AssumeRole',
+                Condition: conditionFor('111111111111', `${stackSetName}:*`),
+              },
+              optInTrust(stackSet, stackSetName, 'eu-central-2'),
             ],
           },
         });
@@ -1143,7 +1205,7 @@ describe('StackSet self managed admin role', () => {
           AssumeRolePolicyDocument: {
             Statement: [
               { Effect: 'Allow', Principal: { Service: 'cloudformation.amazonaws.com' }, Action: 'sts:AssumeRole', Condition: condition },
-              optInTrust(stackSet, 'eu-central-2'),
+              optInTrust(stackSet, stackSetName, 'eu-central-2'),
             ],
           },
         });
@@ -1164,7 +1226,7 @@ describe('StackSet self managed admin role', () => {
             Statement: [
               { Effect: 'Allow', Principal: { AWS: 'arn:aws:iam::111111111111:root' }, Action: 'sts:AssumeRole', Condition: Match.absent() },
               { Effect: 'Allow', Principal: { Service: 'cloudformation.amazonaws.com' }, Action: 'sts:AssumeRole', Condition: condition },
-              optInTrust(stackSet, 'eu-central-2'),
+              optInTrust(stackSet, stackSetName, 'eu-central-2'),
             ],
           },
         });
@@ -1179,7 +1241,7 @@ describe('StackSet self managed admin role', () => {
           AssumeRolePolicyDocument: {
             Statement: [
               { Effect: 'Allow', Principal: { Service: 'cloudformation.amazonaws.com' }, Action: 'sts:AssumeRole', Condition: Match.absent() },
-              optInTrust(stackSet, 'eu-central-2'),
+              optInTrust(stackSet, stackSetName, 'eu-central-2'),
             ],
           },
         });
@@ -1199,8 +1261,13 @@ describe('StackSet self managed admin role', () => {
       Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
         AssumeRolePolicyDocument: {
           Statement: [
-            { Effect: 'Allow', Principal: { Service: 'cloudformation.amazonaws.com' }, Action: 'sts:AssumeRole', Condition: condition },
-            optInTrust(stackSet, 'af-south-1', 'eu-central-2', 'ap-east-1'),
+            {
+              Effect: 'Allow',
+              Principal: { Service: 'cloudformation.amazonaws.com' },
+              Action: 'sts:AssumeRole',
+              Condition: conditionFor('111111111111', `${stackSetName}:*`),
+            },
+            optInTrust(stackSet, stackSetName, 'af-south-1', 'eu-central-2', 'ap-east-1'),
           ],
         },
       });
@@ -1221,20 +1288,17 @@ describe('StackSet self managed admin role', () => {
         AssumeRolePolicyDocument: {
           Statement: [
             { Effect: 'Allow', Principal: { Service: 'cloudformation.amazonaws.com' }, Action: 'sts:AssumeRole', Condition: Match.absent() },
-            optInTrust(firstStackSet, 'eu-central-2'),
+            optInTrust(firstStackSet, 'FirstStackSetDC887513', 'eu-central-2'),
             {
-              ...optInTrust(secondStackSet, 'eu-central-2'),
-              Condition: {
-                StringEquals: { 'aws:SourceAccount': '222222222222' },
-                ArnLike: { 'aws:SourceArn': 'arn:aws:cloudformation:*:222222222222:stackset/*' },
-              },
+              ...optInTrust(secondStackSet, 'SecondStackSetF028CD3F', 'eu-central-2'),
+              Condition: conditionFor('222222222222', 'SecondStackSetF028CD3F:*'),
             },
           ],
         },
       });
     });
 
-    test('two StackSets that share a supplied admin role each get their own statement', () => {
+    test('two StackSets that share a supplied admin role each get their own statement, with their own StackSet name', () => {
       const stack = setup(true);
       const adminRole = new iam.Role(stack, 'CustomAdminRole', {
         assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com', { conditions: condition }),
@@ -1242,13 +1306,13 @@ describe('StackSet self managed admin role', () => {
       const firstStackSet = stackSetTo(stack, ['eu-central-2'], adminRole, 'First');
       const secondStackSet = stackSetTo(stack, ['eu-central-2', 'af-south-1'], adminRole, 'Second');
 
-      // The Sids are unique within the trust policy
+      // The Sids are unique within the trust policy, and each statement trusts CloudFormation only for its own StackSet
       Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
         AssumeRolePolicyDocument: {
           Statement: [
             { Effect: 'Allow', Principal: { Service: 'cloudformation.amazonaws.com' }, Action: 'sts:AssumeRole', Condition: condition },
-            optInTrust(firstStackSet, 'eu-central-2'),
-            optInTrust(secondStackSet, 'eu-central-2', 'af-south-1'),
+            optInTrust(firstStackSet, 'TestStackFirst84C5E412', 'eu-central-2'),
+            optInTrust(secondStackSet, 'TestStackSecond59400877', 'eu-central-2', 'af-south-1'),
           ],
         },
       });
@@ -1275,7 +1339,7 @@ describe('StackSet self managed admin role', () => {
           Action: 'sts:AssumeRole',
           Condition: {
             StringEquals: { 'aws:SourceAccount': '111111111111' },
-            ArnLike: { 'aws:SourceArn': 'arn:aws:cloudformation:*:111111111111:stackset/*' },
+            ArnLike: { 'aws:SourceArn': 'arn:aws:cloudformation:*:111111111111:stackset/TestStackStackSet3913F242:*' },
           },
         }]),
       },
@@ -1337,7 +1401,7 @@ describe('StackSet self managed admin role', () => {
             Action: 'sts:AssumeRole',
             Condition: {
               StringEquals: { 'aws:SourceAccount': '111111111111' },
-              ArnLike: { 'aws:SourceArn': 'arn:aws:cloudformation:*:111111111111:stackset/*' },
+              ArnLike: { 'aws:SourceArn': 'arn:aws:cloudformation:*:111111111111:stackset/TestStackStackSet3913F242:*' },
             },
           },
         ],
@@ -1905,6 +1969,35 @@ describe('StackSet description and tags', () => {
       Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
         Tags: [{ Key: 'owner', Value: 'platform' }, { Key: 'team', Value: 'security' }],
       });
+    });
+
+    test('Tags.of() on the StackSet removes a tag of the stack from the resources in the StackSet, but not from the StackSet resource', () => {
+      const app = new App({ context: { [cxapi.EXPLICIT_STACK_TAGS]: explicitStackTags } });
+      const stack = new Stack(app);
+      const stackSet = new StackSet(stack, 'StackSet', { tags: { owner: 'platform' } });
+      new s3.Bucket(stackSet, 'Bucket');
+      Tags.of(stack).add('team', 'security');
+
+      Tags.of(stackSet).remove('team');
+      Tags.of(stackSet).remove('owner');
+
+      // The StackSet resource is defined in the stack, outside of the StackSet
+      Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
+        Tags: [{ Key: 'team', Value: 'security' }],
+      });
+      Template.fromStack(stackSet).hasResourceProperties('AWS::S3::Bucket', { Tags: Match.absent() });
+    });
+
+    test.each(['stack', 'app'])('Tags.of() on the StackSet resource removes a tag of the %s and of the tags prop from it', (scope) => {
+      const app = new App({ context: { [cxapi.EXPLICIT_STACK_TAGS]: explicitStackTags } });
+      const stack = new Stack(app);
+      const stackSet = new StackSet(stack, 'StackSet', { tags: { owner: 'platform' } });
+      Tags.of(scope === 'stack' ? stack : app).add('team', 'security');
+
+      Tags.of(stackSet.node.defaultChild!).remove('team');
+      Tags.of(stackSet.node.defaultChild!).remove('owner');
+
+      Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', { Tags: Match.absent() });
     });
   });
 
