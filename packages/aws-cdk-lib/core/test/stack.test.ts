@@ -21,6 +21,7 @@ import {
   Validations,
 } from '../lib';
 import { Intrinsic } from '../lib/private/intrinsic';
+import { prepareApp } from '../lib/private/prepare-app';
 import { resolveReferences } from '../lib/private/refs';
 import { PostResolveToken } from '../lib/util';
 
@@ -3299,6 +3300,32 @@ describe('regionalFact', () => {
         Databases: { Description: 'Information about the databases' },
       },
     });
+  });
+});
+
+describe('changed behavior in refactoring', () => {
+  test('stack.resolve() *after* prepareApp() used to return the cached result, now no longer does', () => {
+    // This test demonstrates the change in behavior of stack.resolve() after prepareApp() is called.
+    //
+    //                                        OLD BEHAVIOR             NEW BEHAVIOR
+    //                                        --------------           --------------
+    // 1. consumer.resolve(...)               { Ref: ... }             { Ref: ... }
+    // 2. prepareApp(app)
+    // 3. consumer.resolve(...) again         { Fn::ImportValue }[1]   { Ref: ... }
+    //
+    // [1] The old behavior used to hit the per-stack cached result here and return the import value.
+    //
+    // Neither a regression nor a fix, the behavior was never reliable and it still isn't.
+    const app = new App();
+    const producer = new Stack(app, 'Producer');
+    const resource = new CfnResource(producer, 'Resource', { type: 'Test::Resource' });
+    const consumer = new Stack(app, 'Consumer');
+    new CfnResource(consumer, 'Consumer', { type: 'Test::Consumer', properties: { Value: resource.ref } });
+
+    prepareApp(app);
+
+    // Explicitly: don't care about what this returns
+    expect(consumer.resolve(resource.ref)).toEqual(expect.anything());
   });
 });
 
