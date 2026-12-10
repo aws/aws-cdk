@@ -13,7 +13,7 @@ const table = new TableV2(stack, 'Table', {
   removalPolicy: RemovalPolicy.DESTROY,
   kinesisStreamSpecification: {
     stream,
-    approximateCreationDateTimePrecision: ApproximateCreationDateTimePrecision.MILLISECOND,
+    approximateCreationDateTimePrecision: ApproximateCreationDateTimePrecision.MICROSECOND,
   },
 });
 
@@ -28,7 +28,7 @@ integ.assertions.awsApiCall('DynamoDB', 'describeKinesisStreamingDestination', {
   KinesisDataStreamDestinations: [
     {
       StreamArn: stream.streamArn,
-      ApproximateCreationDateTimePrecision: 'MILLISECOND',
+      ApproximateCreationDateTimePrecision: 'MICROSECOND',
     },
   ],
 }));

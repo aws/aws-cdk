@@ -19,7 +19,7 @@
        {
         "Fn::ImportValue": "aws-cdk-dynamodb-v2-kinesis-stream:ExportsOutputFnGetAttStream790BDEE4ArnB60CF6B6"
        },
-       "\",\"ApproximateCreationDateTimePrecision\":\"MILLISECOND\"}]}}"
+       "\",\"ApproximateCreationDateTimePrecision\":\"MICROSECOND\"}]}}"
       ]
      ]
     },
@@ -38,7 +38,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1796920379536"
+    "salt": "1796923737208"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

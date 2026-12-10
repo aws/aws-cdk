@@ -40,7 +40,7 @@
     "Replicas": [
      {
       "KinesisStreamSpecification": {
-       "ApproximateCreationDateTimePrecision": "MILLISECOND",
+       "ApproximateCreationDateTimePrecision": "MICROSECOND",
        "StreamArn": {
         "Fn::GetAtt": [
          "Stream790BDEE4",
