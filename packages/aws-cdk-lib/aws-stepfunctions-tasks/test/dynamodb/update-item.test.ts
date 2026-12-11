@@ -66,6 +66,44 @@ test('UpdateItem task', () => {
   });
 });
 
+test('UpdateItem task with a number from a json path', () => {
+  // WHEN
+  const task = new tasks.DynamoUpdateItem(stack, 'UpdateItem', {
+    key: { SOME_KEY: tasks.DynamoAttributeValue.fromString('1234') },
+    table,
+    expressionAttributeValues: {
+      ':viewCount': tasks.DynamoAttributeValue.fromNumber(sfn.JsonPath.numberAt('$.viewCount')),
+    },
+    updateExpression: 'SET viewCount = :viewCount',
+  });
+
+  // THEN
+  expect(stack.resolve(task.toStateJson())).toEqual({
+    Type: 'Task',
+    Resource: {
+      'Fn::Join': [
+        '',
+        [
+          'arn:',
+          {
+            Ref: 'AWS::Partition',
+          },
+          ':states:::dynamodb:updateItem',
+        ],
+      ],
+    },
+    End: true,
+    Parameters: {
+      Key: { SOME_KEY: { S: '1234' } },
+      TableName: {
+        Ref: 'mytable0324D45C',
+      },
+      ExpressionAttributeValues: { ':viewCount': { 'N.$': "States.Format('{}', $.viewCount)" } },
+      UpdateExpression: 'SET viewCount = :viewCount',
+    },
+  });
+});
+
 test('UpdateItem task - using JSONata', () => {
   // WHEN
   const task = tasks.DynamoUpdateItem.jsonata(stack, 'UpdateItem', {

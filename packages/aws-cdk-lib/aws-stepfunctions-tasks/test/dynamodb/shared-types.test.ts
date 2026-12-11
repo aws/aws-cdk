@@ -1,4 +1,5 @@
 import * as sfn from '../../../aws-stepfunctions';
+import * as cdk from '../../../core';
 import * as tasks from '../../lib';
 
 describe('DynamoProjectionExpression', () => {
@@ -65,6 +66,112 @@ describe('DynamoAttributeValue', () => {
       attributeValue: {
         N: `${n}`,
       },
+    });
+  });
+
+  test('from number with a json path', () => {
+    // GIVEN
+    const n = '$.number';
+
+    // WHEN
+    const attribute = tasks.DynamoAttributeValue.fromNumber(sfn.JsonPath.numberAt(n));
+
+    // THEN
+    expect(sfn.FieldUtils.renderObject(attribute)).toEqual({
+      attributeValue: {
+        'N.$': "States.Format('{}', $.number)",
+      },
+    });
+  });
+
+  test.each([
+    '$',
+    '$.x',
+    '$.x0',
+    '$.x1',
+    '$.x9',
+    '$.Az',
+    '$.zZ',
+    '$.ZA',
+    '$$.State.RetryCount',
+    '$.view_count',
+    '$.items[0].count',
+    '$.items[9].count',
+    '$.items[10].count',
+    '$.a[0][1].b',
+    '$.a[2147483647].b',
+    "$.detail['instance-id']",
+    "$['view count']",
+    "$['a,b']",
+    "$['a b(c)']",
+    "$['a.b']",
+    "$['a@b']",
+    "$['a$b']",
+    "$['a*b']",
+    "$['a?b']",
+    "$['a:b']",
+    "$['a\"b']",
+    "$['1']",
+    "$['\u00fc']",
+  ])('from number with the json path %s', (path) => {
+    // WHEN
+    const attribute = tasks.DynamoAttributeValue.fromNumber(sfn.JsonPath.numberAt(path));
+
+    // THEN
+    expect(sfn.FieldUtils.renderObject(attribute)).toEqual({
+      attributeValue: {
+        'N.$': `States.Format('{}', ${path})`,
+      },
+    });
+  });
+
+  test.each([
+    '$.detail.instance-id',
+    '$._count',
+    '$.a.0',
+    '$.\u00fcnit',
+    '$.items[0]',
+    '$.items[10]',
+    '$.items[10][1]',
+    '$.items[-1]',
+    '$.items[01].count',
+    '$.items[*]',
+    '$..count',
+    "$['a[0]']",
+    "$['a[b']",
+    "$['a]b']",
+    "$['a{b}']",
+    "$['a{b']",
+    "$['a}b']",
+    "$['a'b']",
+    "$['a\\b']",
+    "$['']",
+    '$$',
+    "$$['Execution']['Name']",
+    'States.MathAdd($.count, 1)',
+  ])('from number with the json path %s renders the path', (path) => {
+    // WHEN
+    const attribute = tasks.DynamoAttributeValue.fromNumber(sfn.JsonPath.numberAt(path));
+
+    // THEN
+    expect(sfn.FieldUtils.renderObject(attribute)).toEqual({
+      attributeValue: {
+        'N.$': path,
+      },
+    });
+  });
+
+  test('from number with a number token that is not a json path', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const count = new cdk.CfnParameter(stack, 'Count', { type: 'Number' });
+
+    // WHEN
+    const attribute = tasks.DynamoAttributeValue.fromNumber(count.valueAsNumber);
+
+    // THEN
+    expect(stack.resolve(stack.toJsonString(sfn.FieldUtils.renderObject(attribute)))).toEqual({
+      'Fn::Join': ['', ['{"attributeValue":{"N":"', { Ref: 'Count' }, '"}}']],
     });
   });
 
