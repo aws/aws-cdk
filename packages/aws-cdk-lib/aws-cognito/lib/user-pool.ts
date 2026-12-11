@@ -14,12 +14,13 @@ import { UserPoolGroup } from './user-pool-group';
 import type { IUserPoolIdentityProvider } from './user-pool-idp';
 import type { UserPoolResourceServerOptions } from './user-pool-resource-server';
 import { UserPoolResourceServer } from './user-pool-resource-server';
-import type { IGrantable, IRoleRef } from '../../aws-iam';
-import { Grant, PolicyDocument, PolicyStatement, Role, ServicePrincipal } from '../../aws-iam';
+import type { GrantOnKeyResult, IEncryptedResource, IGrantable, IRoleRef } from '../../aws-iam';
+import { Grant, PolicyDocument, PolicyStatement, ResourceWithPolicies, Role, ServicePrincipal } from '../../aws-iam';
 import type { IKeyRef } from '../../aws-kms';
+import { CfnKey, KeyGrants } from '../../aws-kms';
 import type * as lambda from '../../aws-lambda';
 import type { IResource, RemovalPolicy } from '../../core';
-import { ArnFormat, Duration, Lazy, Names, Resource, Stack, Token } from '../../core';
+import { Annotations, ArnFormat, Duration, Lazy, Names, Resource, Stack, Token } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
 import type { IBox } from '../../core/lib/helpers-internal';
 import { Box } from '../../core/lib/helpers-internal';
@@ -913,6 +914,28 @@ export interface UserPoolProps {
   readonly customSenderKmsKey?: IKeyRef;
 
   /**
+   * The customer managed KMS key used to encrypt the user pool data at rest.
+   *
+   * The key must be a symmetric encryption key in the same Region as the user pool.
+   * An alias is not supported.
+   * To use multi-Region replication, the key must be a multi-Region key.
+   *
+   * If you create the key in your CDK app with `new kms.Key()`, its key policy is updated
+   * to allow Amazon Cognito to use it for user pools in this account and Region.
+   * This also applies to a `kms.CfnKey` that has a key policy, unless the key policy is a token.
+   * Otherwise, such as for an imported key, you must configure the key policy yourself,
+   * and CDK emits a warning.
+   *
+   * IAM principals that call Amazon Cognito API operations that read or write user data,
+   * such as `AdminCreateUser`, also need permissions to use the key.
+   * `grant()` adds them.
+   *
+   * @see https://docs.aws.amazon.com/cognito/latest/developerguide/data-protection.html#data-encryption-at-rest
+   * @default - the user pool data is encrypted with an AWS owned key
+   */
+  readonly encryptionKey?: IKeyRef;
+
+  /**
    * The user pool's Advanced Security Mode
    * @deprecated Advanced Security Mode is deprecated due to user pool feature plans. Use StandardThreatProtectionMode and CustomThreatProtectionMode to set Thread Protection level.
    * @default - no value
@@ -1082,7 +1105,7 @@ abstract class UserPoolBase extends Resource implements IUserPool {
  */
 @propertyInjectable
 @noBoxStackTraces
-export class UserPool extends UserPoolBase {
+export class UserPool extends UserPoolBase implements IEncryptedResource {
   /**
    * Uniquely identifies this class.
    */
@@ -1155,6 +1178,7 @@ export class UserPool extends UserPoolBase {
 
   private readonly triggers: IBox<CfnUserPool.LambdaConfigProperty>;
   private emailConfiguration: UserPoolEmailConfig | undefined;
+  private readonly encryptionKey?: IKeyRef;
 
   constructor(scope: Construct, id: string, props: UserPoolProps = {}) {
     super(scope, id);
@@ -1164,6 +1188,7 @@ export class UserPool extends UserPoolBase {
     const signIn = this.signInConfiguration(props);
 
     this.triggers = Box.fromValue<CfnUserPool.LambdaConfigProperty>({});
+    this.encryptionKey = props.encryptionKey;
 
     if (props.customSenderKmsKey) {
       const kmsKey = props.customSenderKmsKey;
@@ -1292,6 +1317,7 @@ export class UserPool extends UserPoolBase {
       userAttributeUpdateSettings: this.configureUserAttributeChanges(props),
       userPoolTier: props.featurePlan,
       deletionProtection: defaultDeletionProtection(props.deletionProtection),
+      keyConfiguration: this.keyConfiguration(props),
     });
     userPool.applyRemovalPolicy(props.removalPolicy);
 
@@ -1300,6 +1326,65 @@ export class UserPool extends UserPoolBase {
 
     this.userPoolProviderName = userPool.attrProviderName;
     this.userPoolProviderUrl = userPool.attrProviderUrl;
+  }
+
+  /**
+   * Adds an IAM policy statement associated with this user pool to an
+   * IAM principal's policy.
+   *
+   * If the user pool is encrypted with a customer managed key, this also grants
+   * permissions to use the key through Amazon Cognito for this user pool.
+   *
+   * [disable-awslint:no-grants]
+   */
+  @MethodMetadata()
+  public grant(grantee: IGrantable, ...actions: string[]): Grant {
+    const grant = super.grant(grantee, ...actions);
+    const keyGrant = this.grantOnKey(grantee,
+      'kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext', 'kms:DescribeKey').grant;
+    return keyGrant ? grant.combine(keyGrant) : grant;
+  }
+
+  /**
+   * Gives permissions to a grantable entity to perform actions on the encryption key
+   * through Amazon Cognito for this user pool.
+   *
+   * Does nothing if the user pool has no `encryptionKey`.
+   */
+  @MethodMetadata()
+  public grantOnKey(grantee: IGrantable, ...actions: string[]): GrantOnKeyResult {
+    if (this.encryptionKey === undefined) {
+      return {};
+    }
+    const keyArn = this.encryptionKey.keyRef.keyArn;
+    const viaService = { 'kms:ViaService': `cognito-idp.${Stack.of(this).region}.amazonaws.com` };
+    // kms:DescribeKey has no encryption context, so it is scoped only to Amazon Cognito.
+    const describeActions = actions.filter(action => action === 'kms:DescribeKey');
+    const cryptoActions = actions.filter(action => action !== 'kms:DescribeKey');
+    const grants: Grant[] = [];
+    if (cryptoActions.length > 0) {
+      grants.push(Grant.addToPrincipal({
+        grantee,
+        actions: cryptoActions,
+        resourceArns: [keyArn],
+        conditions: {
+          StringEquals: {
+            ...viaService,
+            'kms:EncryptionContext:aws:cognito-idp:userpool-arn': this.userPoolArn,
+          },
+        },
+      }));
+    }
+    if (describeActions.length > 0) {
+      grants.push(Grant.addToPrincipal({
+        grantee,
+        actions: describeActions,
+        resourceArns: [keyArn],
+        conditions: { StringEquals: viaService },
+      }));
+    }
+    const grant = grants.length > 0 ? grants.reduce((acc, g) => acc.combine(g)) : undefined;
+    return { grant };
   }
 
   /**
@@ -1640,6 +1725,78 @@ export class UserPool extends UserPoolBase {
       return undefined;
     }
     return schema;
+  }
+
+  private keyConfiguration(props: UserPoolProps): CfnUserPool.KeyConfigurationProperty | undefined {
+    if (props.encryptionKey === undefined) {
+      return undefined;
+    }
+
+    // Amazon Cognito accepts only a key ARN, not an alias ARN.
+    const keyArn = props.encryptionKey.keyRef.keyArn;
+    if ('aliasName' in props.encryptionKey || (!Token.isUnresolved(keyArn) && !keyArn.includes(':key/'))) {
+      throw new ValidationError(lit`UserPoolEncryptionKeyIsAlias`, `encryptionKey must be a KMS key, not an alias (${JSON.stringify(props.encryptionKey.node.path)}); pass the key itself`, this);
+    }
+
+    // Amazon Cognito accepts only a key in the same Region as the user pool.
+    const keyRegion = props.encryptionKey.env.region;
+    const poolRegion = Stack.of(this).region;
+    if (!Token.isUnresolved(keyRegion) && !Token.isUnresolved(poolRegion) && keyRegion !== poolRegion) {
+      throw new ValidationError(lit`UserPoolEncryptionKeyRegionMismatch`, `encryptionKey must be in the same Region as the user pool (${JSON.stringify(poolRegion)}), got ${JSON.stringify(keyRegion)}; use a key in ${JSON.stringify(poolRegion)}`, this);
+    }
+
+    const keyConfiguration: CfnUserPool.KeyConfigurationProperty = {
+      keyType: 'CUSTOMER_MANAGED_KEY',
+      kmsKeyArn: keyArn,
+    };
+
+    // A CfnKey without a key policy would lose its default policy, so only a JSON object policy is edited.
+    const key = props.encryptionKey;
+    const isEditableCfnKey = CfnKey.isCfnKey(key) && key.keyPolicy !== null && typeof key.keyPolicy === 'object'
+      && !Token.isUnresolved(key.keyPolicy);
+    // Key.fromCfnKey returns a child of the CfnKey, so look at the scope too.
+    const isEditableKey = isEditableCfnKey || (ResourceWithPolicies.of(key) !== undefined
+      && (Resource.isOwnedResource(key) || CfnKey.isCfnKey(key.node.scope)));
+    if (!isEditableKey) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-cognito:encryptionKeyPolicyNotEditable',
+        'CDK cannot edit the encryptionKey key policy. Allow Amazon Cognito to use the key in the key policy. ' +
+        'See https://docs.aws.amazon.com/cognito/latest/developerguide/data-protection.html#data-encryption-at-rest.');
+      return keyConfiguration;
+    }
+
+    // The key policy can't reference this user pool's ARN, because the user pool
+    // references the key ARN, which would create a circular dependency.
+    // Scope the policy to user pools in this account and Region instead.
+    const stack = Stack.of(this);
+    const userPoolArns = stack.formatArn({
+      service: 'cognito-idp',
+      resource: 'userpool',
+      resourceName: '*',
+    });
+    const sourceConditions = {
+      ArnLike: { 'aws:SourceArn': userPoolArns },
+      StringEquals: { 'aws:SourceAccount': stack.account },
+    };
+    const grants = KeyGrants.fromKey(props.encryptionKey);
+    // Amazon Cognito requires both service principals to have access to the key.
+    for (const service of ['cognito-idp.amazonaws.com', 'identitystore.amazonaws.com']) {
+      grants.actions(
+        new ServicePrincipal(service).withConditions({
+          ...sourceConditions,
+          StringLike: { 'kms:EncryptionContext:aws:cognito-idp:userpool-arn': userPoolArns },
+        }),
+        'kms:Encrypt',
+        'kms:Decrypt',
+        'kms:ReEncrypt*',
+        'kms:GenerateDataKeyWithoutPlaintext',
+      );
+      grants.actions(
+        new ServicePrincipal(service).withConditions(sourceConditions),
+        'kms:DescribeKey',
+      );
+    }
+
+    return keyConfiguration;
   }
 
   private accountRecovery(props: UserPoolProps): undefined | CfnUserPool.AccountRecoverySettingProperty {

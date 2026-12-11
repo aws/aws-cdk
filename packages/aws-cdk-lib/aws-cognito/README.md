@@ -29,6 +29,7 @@ This module is part of the [AWS Cloud Development Kit](https://github.com/aws/aw
     - [Security](#security)
       - [Multi-factor Authentication (MFA)](#multi-factor-authentication-mfa)
       - [Account Recovery Settings](#account-recovery-settings)
+      - [Encryption at Rest](#encryption-at-rest)
       - [Advanced Security Mode](#advanced-security-mode)
       - [Threat Protection](#threat-protection)
     - [Emails](#emails)
@@ -464,6 +465,83 @@ new cognito.UserPool(this, 'UserPool', {
 
 The default for account recovery is by phone if available and by email otherwise.
 A user will not be allowed to reset their password via phone if they are also using it for MFA.
+
+#### Encryption at Rest
+
+By default, Amazon Cognito encrypts user pool data at rest with an AWS owned key.
+Use the `encryptionKey` property to encrypt it with a customer managed KMS key instead.
+The key must be a symmetric encryption key in the same Region as the user pool.
+See the [documentation on encryption at rest](https://docs.aws.amazon.com/cognito/latest/developerguide/data-protection.html#data-encryption-at-rest) to learn more.
+
+```ts
+const key = new kms.Key(this, 'Key');
+
+new cognito.UserPool(this, 'UserPool', {
+  // ...
+  encryptionKey: key,
+});
+```
+
+If you create the key in your CDK app with `new kms.Key()`, CDK adds statements to its key policy
+that allow Amazon Cognito to use the key for user pools in the same account and Region.
+For an imported key, such as one from `kms.Key.fromKeyArn()`, you must configure the key policy yourself,
+and CDK emits a warning.
+
+IAM principals that call Amazon Cognito API operations that read or write user data, such as
+`AdminCreateUser` and `AdminGetUser`, also need permissions to use the key through Amazon Cognito.
+When the user pool has an `encryptionKey`, `grant()` also adds these permissions to the principal's policy.
+
+```ts
+declare const userPool: cognito.UserPool;
+declare const adminFunction: lambda.Function;
+
+userPool.grant(adminFunction, 'cognito-idp:AdminCreateUser', 'cognito-idp:AdminGetUser');
+```
+
+When you remove `encryptionKey`, the user pool switches back to an AWS owned key. Amazon Cognito still needs
+access to the customer managed key while it switches, but removing `encryptionKey` also removes the key policy
+statements that CDK added, so the deployment fails. To switch back, deploy twice. First, remove `encryptionKey`,
+and add statements to the key policy that keep Amazon Cognito's access to the key:
+
+```ts
+declare const key: kms.Key;
+
+new cognito.UserPool(this, 'UserPool', {
+  // encryptionKey removed
+});
+
+// Keep Amazon Cognito's access to the key while the user pool switches to an AWS owned key.
+const userPoolArns = Stack.of(this).formatArn({ service: 'cognito-idp', resource: 'userpool', resourceName: '*' });
+const principals = [
+  new iam.ServicePrincipal('cognito-idp.amazonaws.com'),
+  new iam.ServicePrincipal('identitystore.amazonaws.com'),
+];
+key.addToResourcePolicy(new iam.PolicyStatement({
+  principals,
+  actions: ['kms:Encrypt', 'kms:Decrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKeyWithoutPlaintext'],
+  resources: ['*'],
+  conditions: {
+    StringEquals: { 'aws:SourceAccount': Stack.of(this).account },
+    ArnLike: { 'aws:SourceArn': userPoolArns },
+    StringLike: { 'kms:EncryptionContext:aws:cognito-idp:userpool-arn': userPoolArns },
+  },
+}));
+key.addToResourcePolicy(new iam.PolicyStatement({
+  principals,
+  actions: ['kms:DescribeKey'],
+  resources: ['*'],
+  conditions: {
+    StringEquals: { 'aws:SourceAccount': Stack.of(this).account },
+    ArnLike: { 'aws:SourceArn': userPoolArns },
+  },
+}));
+```
+
+Then remove the statements, and deploy again.
+
+Changing `encryptionKey` to a different key fails for the same reason. To change the key, deploy twice. First, set
+`encryptionKey` to the new key, add the same statements to the policy of the previous key, and deploy. Then remove
+the statements, and deploy again.
 
 #### Advanced Security Mode
 
