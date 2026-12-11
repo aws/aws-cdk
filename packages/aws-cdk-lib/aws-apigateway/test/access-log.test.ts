@@ -43,7 +43,14 @@ describe('access log', () => {
       serialNumber: apigateway.AccessLogField.contextIdentityClientCertSerialNumber(),
       validityNotBefore: apigateway.AccessLogField.contextIdentityClientCertValidityNotBefore(),
       validityNotAfter: apigateway.AccessLogField.contextIdentityClientCertValidityNotAfter(),
+      vpcId: apigateway.AccessLogField.contextIdentityVpcId(),
+      vpceId: apigateway.AccessLogField.contextIdentityVpceId(),
     }));
-    expect(testFormat.toString()).toEqual('{"requestId":"$context.requestId","sourceIp":"$context.identity.sourceIp","method":"$context.httpMethod","callerAccountId":"$context.identity.accountId","ownerAccountId":"$context.accountId","userContext":{"sub":"$context.authorizer.claims.sub","email":"$context.authorizer.claims.email"},"clientCertPem":"$context.identity.clientCert.clientCertPem","subjectDN":"$context.identity.clientCert.subjectDN","issunerDN":"$context.identity.clientCert.issuerDN","serialNumber":"$context.identity.clientCert.serialNumber","validityNotBefore":"$context.identity.clientCert.validity.notBefore","validityNotAfter":"$context.identity.clientCert.validity.notAfter"}');
+    expect(testFormat.toString()).toEqual('{"requestId":"$context.requestId","sourceIp":"$context.identity.sourceIp","method":"$context.httpMethod","callerAccountId":"$context.identity.accountId","ownerAccountId":"$context.accountId","userContext":{"sub":"$context.authorizer.claims.sub","email":"$context.authorizer.claims.email"},"clientCertPem":"$context.identity.clientCert.clientCertPem","subjectDN":"$context.identity.clientCert.subjectDN","issunerDN":"$context.identity.clientCert.issuerDN","serialNumber":"$context.identity.clientCert.serialNumber","validityNotBefore":"$context.identity.clientCert.validity.notBefore","validityNotAfter":"$context.identity.clientCert.validity.notAfter","vpcId":"$context.identity.vpcId","vpceId":"$context.identity.vpceId"}');
+  });
+
+  test('VPC and VPC endpoint identity fields', () => {
+    expect(apigateway.AccessLogField.contextIdentityVpcId()).toEqual('$context.identity.vpcId');
+    expect(apigateway.AccessLogField.contextIdentityVpceId()).toEqual('$context.identity.vpceId');
   });
 });
