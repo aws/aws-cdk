@@ -114,3 +114,58 @@ test('UpdateItem task - using JSONata', () => {
     },
   });
 });
+
+test('UpdateItem task with a String Set from an intrinsic function', () => {
+  // WHEN
+  const task = new tasks.DynamoUpdateItem(stack, 'UpdateItem', {
+    key: { SOME_KEY: tasks.DynamoAttributeValue.fromString('slots') },
+    table,
+    updateExpression: 'DELETE workflows :ids',
+    expressionAttributeValues: {
+      ':ids': tasks.DynamoAttributeValue.stringSetFromJsonPath(sfn.JsonPath.array(sfn.JsonPath.executionId)),
+    },
+  });
+
+  // THEN
+  expect(stack.resolve(task.toStateJson())).toEqual({
+    Type: 'Task',
+    Resource: {
+      'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':states:::dynamodb:updateItem']],
+    },
+    End: true,
+    Parameters: {
+      Key: { SOME_KEY: { S: 'slots' } },
+      TableName: { Ref: 'mytable0324D45C' },
+      ExpressionAttributeValues: { ':ids': { 'SS.$': 'States.Array($$.Execution.Id)' } },
+      UpdateExpression: 'DELETE workflows :ids',
+    },
+  });
+});
+
+test('UpdateItem task - using JSONata with a String Set', () => {
+  // WHEN
+  const task = tasks.DynamoUpdateItem.jsonata(stack, 'UpdateItem', {
+    key: { SOME_KEY: tasks.DynamoAttributeValue.fromString('slots') },
+    table,
+    updateExpression: 'DELETE workflows :ids',
+    expressionAttributeValues: {
+      ':ids': tasks.DynamoAttributeValue.stringSetFromJsonata('{% $states.input.ids %}'),
+    },
+  });
+
+  // THEN
+  expect(stack.resolve(task.toStateJson())).toEqual({
+    Type: 'Task',
+    QueryLanguage: 'JSONata',
+    Resource: {
+      'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':states:::dynamodb:updateItem']],
+    },
+    End: true,
+    Arguments: {
+      Key: { SOME_KEY: { S: 'slots' } },
+      TableName: { Ref: 'mytable0324D45C' },
+      ExpressionAttributeValues: { ':ids': { SS: '{% $states.input.ids %}' } },
+      UpdateExpression: 'DELETE workflows :ids',
+    },
+  });
+});
