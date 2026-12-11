@@ -340,6 +340,29 @@ cluster.addCapacity('AsgSpot', {
 });
 ```
 
+### Windows container instances
+
+Tasks with a task role can't be placed on Windows container instances unless those
+instances register the `com.amazonaws.ecs.capability.task-iam-role` capability.
+Without it, placement fails with `TaskFailedToStart: ATTRIBUTE`. Set `enableTaskIamRole`
+to enable IAM roles for tasks on the Windows Auto Scaling group:
+
+```ts
+declare const cluster: ecs.Cluster;
+
+cluster.addCapacity('WindowsCapacity', {
+  instanceType: new ec2.InstanceType('t3.large'),
+  machineImage: ecs.EcsOptimizedImage.windows(ecs.WindowsOptimizedVersion.SERVER_2019),
+  enableTaskIamRole: true,
+});
+```
+
+The option only applies to Windows container instances. It is ignored, with a synthesis
+warning, on Linux and Bottlerocket instances — on the ECS-optimized Linux AMIs task IAM
+roles are already enabled by the AMI. When it is enabled, the ECS credential proxy reserves
+host port 80 on the instance, so containers can't use host port 80 in their port mappings.
+For more information, see [Additional configuration for Windows IAM roles for tasks](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html#windows_task_IAM_roles).
+
 ### SNS Topic Encryption
 
 When the `ecs.AddCapacityOptions` that you provide has a non-zero `taskDrainTime` (the default) then an SNS topic and Lambda are created to ensure that the
