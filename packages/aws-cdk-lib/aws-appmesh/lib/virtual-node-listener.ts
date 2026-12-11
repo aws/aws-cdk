@@ -2,13 +2,13 @@ import type { Construct } from 'constructs';
 import type { CfnVirtualNode } from './appmesh.generated';
 import type { HealthCheck } from './health-checks';
 import type { ListenerTlsOptions } from './listener-tls-options';
+import { Protocol } from './private/protocol';
 import type { ConnectionPoolConfig } from './private/utils';
 import { renderListenerTlsOptions } from './private/utils';
 import type {
   GrpcConnectionPool, GrpcTimeout, Http2ConnectionPool, HttpConnectionPool,
   HttpTimeout, OutlierDetection, TcpConnectionPool, TcpTimeout,
 } from './shared-interfaces';
-import { Protocol } from './shared-interfaces';
 
 /**
  * Properties for a VirtualNode listener
