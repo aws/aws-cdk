@@ -328,10 +328,6 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    * You can customize this by using the `statistic` and `period` properties.
    */
   public metricUserErrors(props?: MetricOptions): Metric {
-    if (props?.dimensions) {
-      throw new ValidationError(lit`SupportedMetric`, '`dimensions` is not supported for the `UserErrors` metric', this);
-    }
-
     return this.metric('UserErrors', { statistic: 'sum', ...props, dimensionsMap: {} });
   }
 
@@ -352,13 +348,13 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    * You can customize this by using the `statistic` and `period` properties.
    */
   public metricSuccessfulRequestLatency(props?: MetricOptions): Metric {
-    if (!props?.dimensions?.Operation && !props?.dimensionsMap?.Operation) {
+    if (!props?.dimensionsMap?.Operation) {
       throw new ValidationError(lit`MustBeDimensionPassedMetric`, '`Operation` dimension must be passed for the `SuccessfulRequestLatency` metric', this);
     }
 
     const dimensionsMap = {
       TableName: this.tableName,
-      Operation: props.dimensionsMap?.Operation ?? props.dimensions?.Operation,
+      Operation: props.dimensionsMap.Operation,
     };
 
     const metricProps: MetricProps = {
@@ -421,15 +417,14 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    * @deprecated use `metricSystemErrorsForOperations`.
    */
   public metricSystemErrors(props?: MetricOptions): Metric {
-    if (!props?.dimensions?.Operation && !props?.dimensionsMap?.Operation) {
+    if (!props?.dimensionsMap?.Operation) {
       // 'Operation' must be passed because its an operational metric.
       throw new ValidationError(lit`MustBeOperationDimensionPassed`, "'Operation' dimension must be passed for the 'SystemErrors' metric.", this);
     }
 
     const dimensionsMap = {
       TableName: this.tableName,
-      ...props?.dimensions ?? {},
-      ...props?.dimensionsMap ?? {},
+      ...props.dimensionsMap,
     };
 
     return this.metric('SystemErrors', { statistic: 'sum', ...props, dimensionsMap });
@@ -439,10 +434,6 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    * Create a math expression for operations.
    */
   private sumMetricsForOperations(metricName: string, expressionLabel: string, props?: OperationsMetricOptions) {
-    if (props?.dimensions?.Operation) {
-      throw new ValidationError(lit`OperationDimensionSupported`, 'The Operation dimension is not supported. Use the `operations` property', this);
-    }
-
     const operations = props?.operations ?? Object.values(Operation);
     const values = this.createMetricForOperations(metricName, operations, { statistic: 'sum', ...props });
     const sum = new MathExpression({
@@ -467,14 +458,10 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
     const metrics: Record<string, IMetric> = {};
     const mapper = metricNameMapper ?? (op => op.toLowerCase());
 
-    if (props?.dimensions?.Operation) {
-      throw new ValidationError(lit`InvalidPropertiesOperationDimensionSupported`, 'Invalid properties. Operation dimension is not supported when calculating operational metrics', this);
-    }
-
     for (const operation of operations) {
       const metric = this.metric(metricName, {
         ...props,
-        dimensionsMap: { TableName: this.tableName, Operation: operation, ...props?.dimensions },
+        dimensionsMap: { TableName: this.tableName, Operation: operation },
       });
 
       const operationMetricName = mapper(operation);

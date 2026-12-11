@@ -188,7 +188,7 @@ describe('health check', () => {
         metric: new cloudwatch.Metric({
           namespace: 'AWS/Lambda',
           metricName: 'Errors',
-          dimensions: {
+          dimensionsMap: {
             FunctionName: lambdaFunction.functionName,
           },
           statistic: 'Sum',
