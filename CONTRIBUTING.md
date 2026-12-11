@@ -1129,9 +1129,8 @@ Consequently, there are two useful scripts that are built on top of `foreach.sh`
 
 ### Linters
 
-All linters are executed automatically as part of the build script, `yarn build`.
-
-They can also be executed independently of the build script. From the root of a specific package (e.g.
+The linters are not part of `yarn build`, so that building stays fast. The full build (`build.sh`, also used
+for PR builds) runs them as a separate `lint` step. From the root of a specific package (e.g.
 `packages/aws-cdk-lib`), run the following command to execute all the linters on that package -
 
 ```bash
