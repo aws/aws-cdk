@@ -7,7 +7,7 @@ import * as iam from '../../aws-iam';
 import type { IResource } from '../../core';
 import { Annotations, Fn, Names, Resource, Stack, Token } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
-import { addConstructMetadata } from '../../core/lib/metadata-resource';
+import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 
@@ -605,6 +605,7 @@ export class WebFunctionEndpoint extends WebFunctionEndpointBase {
    * For an endpoint in another stack than its function, the statement names the endpoint by the
    * function's ARN and the endpoint name, so the name must be a literal.
    */
+  @MethodMetadata()
   public addToResourcePolicy(statement: iam.PolicyStatement): iam.AddToResourcePolicyResult {
     if (this.crossStackPolicyArn && Token.isUnresolved(this.crossStackPolicyArn.endpointName)) {
       throw new ValidationError(lit`WebFunctionEndpointCrossStackGrantName`,
