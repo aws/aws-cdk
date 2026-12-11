@@ -517,6 +517,23 @@ describe('references and dependencies may not cross a Stage boundary', () => {
     expect(() => consumer.addDependency(producer)).toThrow(expected);
   });
 
+  test('a cross-account reference between two different Stages resolves without a dependency', () => {
+    const app = new App();
+    const producer = new Stack(new Stage(app, 'Stage1', { env: { account: '111111111111', region: 'us-east-1' } }), 'Producer');
+    const resource = new CfnResource(producer, 'Resource', { type: 'AWS::SQS::Queue' });
+    const consumer = new Stack(new Stage(app, 'Stage2', { env: { account: '222222222222', region: 'us-east-1' } }), 'Consumer');
+    new CfnResource(consumer, 'Resource', {
+      type: 'AWS::SQS::Queue',
+      properties: { QueueName: resource.getAtt('QueueName').toString() },
+    });
+
+    const assembly = app.synth();
+
+    const consumerTemplate = assembly.getNestedAssembly('assembly-Stage2').getStackByName('Stage2-Consumer').template;
+    expect(consumerTemplate.Resources.Resource.Properties.QueueName).toHaveProperty('Fn::GetStackOutput');
+    expect(consumer.dependencies).toEqual([]);
+  });
+
   test('a cross-stack reference within one Stage still resolves', () => {
     const app = new App();
     const stage = new Stage(app, 'Stage');
