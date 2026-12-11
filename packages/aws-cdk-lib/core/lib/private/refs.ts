@@ -17,6 +17,7 @@ import { FnSplit } from './cfn-intrinsics';
 import { iterateDfsPreorderStopAtStage } from './construct-iteration';
 import { consumerStrength, type ReferenceValue } from './construct-reference-handlers';
 import { SourceTargetPaths } from './construct-references';
+import { templateStackOf } from './core-construct-finders';
 import type { Intrinsic } from './intrinsic';
 import { lit } from './literal-string';
 
