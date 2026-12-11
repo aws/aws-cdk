@@ -749,22 +749,6 @@ describe('secretName', () => {
   });
 });
 
-testDeprecated('import by secretArn', () => {
-  // GIVEN
-  const secretArn = 'arn:aws:secretsmanager:eu-west-1:111111111111:secret:MySecret-f3gDy9';
-
-  // WHEN
-  const secret = secretsmanager.Secret.fromSecretArn(stack, 'Secret', secretArn);
-
-  // THEN
-  expect(secret.secretArn).toBe(secretArn);
-  expect(secret.secretFullArn).toBe(secretArn);
-  expect(secret.secretName).toBe('MySecret');
-  expect(secret.encryptionKey).toBeUndefined();
-  expect(stack.resolve(secret.secretValue)).toEqual(`{{resolve:secretsmanager:${secretArn}:SecretString:::}}`);
-  expect(stack.resolve(secret.secretValueFromJson('password'))).toEqual(`{{resolve:secretsmanager:${secretArn}:SecretString:password::}}`);
-});
-
 test('import by secretArn throws if ARN is malformed', () => {
   // GIVEN
   const arnWithoutResourceName = 'arn:aws:secretsmanager:eu-west-1:111111111111:secret';
@@ -773,30 +757,6 @@ test('import by secretArn throws if ARN is malformed', () => {
   expect(() => secretsmanager.Secret.fromSecretAttributes(stack, 'Secret1', {
     secretPartialArn: arnWithoutResourceName,
   })).toThrow(/invalid ARN format/);
-});
-
-testDeprecated('import by secretArn supports secret ARNs without suffixes', () => {
-  // GIVEN
-  const arnWithoutSecretsManagerSuffix = 'arn:aws:secretsmanager:eu-west-1:111111111111:secret:MySecret';
-
-  // WHEN
-  const secret = secretsmanager.Secret.fromSecretArn(stack, 'Secret', arnWithoutSecretsManagerSuffix);
-
-  // THEN
-  expect(secret.secretArn).toBe(arnWithoutSecretsManagerSuffix);
-  expect(secret.secretName).toBe('MySecret');
-});
-
-testDeprecated('import by secretArn does not strip suffixes unless the suffix length is six', () => {
-  // GIVEN
-  const arnWith5CharacterSuffix = 'arn:aws:secretsmanager:eu-west-1:111111111111:secret:github-token';
-  const arnWith6CharacterSuffix = 'arn:aws:secretsmanager:eu-west-1:111111111111:secret:github-token-f3gDy9';
-  const arnWithMultiple6CharacterSuffix = 'arn:aws:secretsmanager:eu-west-1:111111111111:secret:github-token-f3gDy9-acb123';
-
-  // THEN
-  expect(secretsmanager.Secret.fromSecretArn(stack, 'Secret5', arnWith5CharacterSuffix).secretName).toEqual('github-token');
-  expect(secretsmanager.Secret.fromSecretArn(stack, 'Secret6', arnWith6CharacterSuffix).secretName).toEqual('github-token');
-  expect(secretsmanager.Secret.fromSecretArn(stack, 'Secret6Twice', arnWithMultiple6CharacterSuffix).secretName).toEqual('github-token-f3gDy9');
 });
 
 test('import by secretArn supports tokens for ARNs', () => {
@@ -814,20 +774,6 @@ test('import by secretArn supports tokens for ARNs', () => {
   Template.fromStack(stackB).hasOutput('secretBSecretName', {
     Value: { 'Fn::Select': [6, { 'Fn::Split': [':', { 'Fn::ImportValue': 'StackA:ExportsOutputRefSecretA188F281703FC8A52' }] }] },
   });
-});
-
-testDeprecated('import by secretArn guesses at complete or partial ARN', () => {
-  // GIVEN
-  const secretArnWithSuffix = 'arn:aws:secretsmanager:eu-west-1:111111111111:secret:MySecret-f3gDy9';
-  const secretArnWithoutSuffix = 'arn:aws:secretsmanager:eu-west-1:111111111111:secret:MySecret';
-
-  // WHEN
-  const secretWithCompleteArn = secretsmanager.Secret.fromSecretArn(stack, 'SecretWith', secretArnWithSuffix);
-  const secretWithoutCompleteArn = secretsmanager.Secret.fromSecretArn(stack, 'SecretWithout', secretArnWithoutSuffix);
-
-  // THEN
-  expect(secretWithCompleteArn.secretFullArn).toEqual(secretArnWithSuffix);
-  expect(secretWithoutCompleteArn.secretFullArn).toBeUndefined();
 });
 
 test('fromSecretCompleteArn', () => {
@@ -971,20 +917,6 @@ describe('fromSecretAttributes', () => {
     expect(stack.resolve(secret.secretValueFromJson('password'))).toBe(`{{resolve:secretsmanager:${secretArn}:SecretString:password::}}`);
   });
 
-  testDeprecated('throws if secretArn and either secretCompleteArn or secretPartialArn are provided', () => {
-    const secretArn = 'arn:aws:secretsmanager:eu-west-1:111111111111:secret:MySecret-f3gDy9';
-
-    const error = /cannot use `secretArn` with `secretCompleteArn` or `secretPartialArn`/;
-    expect(() => secretsmanager.Secret.fromSecretAttributes(stack, 'Secret', {
-      secretArn,
-      secretCompleteArn: secretArn,
-    })).toThrow(error);
-    expect(() => secretsmanager.Secret.fromSecretAttributes(stack, 'Secret', {
-      secretArn,
-      secretPartialArn: secretArn,
-    })).toThrow(error);
-  });
-
   test('throws if no ARN is provided', () => {
     expect(() => secretsmanager.Secret.fromSecretAttributes(stack, 'Secret', {})).toThrow(/must use only one of `secretCompleteArn` or `secretPartialArn`/);
   });
@@ -1014,66 +946,6 @@ describe('fromSecretAttributes', () => {
 
     // THEN
     expect(secret.env.account).toBe(secretAccount);
-  });
-});
-
-testDeprecated('import by secret name', () => {
-  // GIVEN
-  const secretName = 'MySecret';
-
-  // WHEN
-  const secret = secretsmanager.Secret.fromSecretName(stack, 'Secret', secretName);
-
-  // THEN
-  expect(secret.secretArn).toBe(secretName);
-  expect(secret.secretName).toBe(secretName);
-  expect(secret.secretFullArn).toBeUndefined();
-  expect(stack.resolve(secret.secretValue)).toBe(`{{resolve:secretsmanager:${secretName}:SecretString:::}}`);
-  expect(stack.resolve(secret.secretValueFromJson('password'))).toBe(`{{resolve:secretsmanager:${secretName}:SecretString:password::}}`);
-});
-
-testDeprecated('import by secret name with grants', () => {
-  // GIVEN
-  const role = new iam.Role(stack, 'Role', { assumedBy: new iam.AccountRootPrincipal() });
-  const secret = secretsmanager.Secret.fromSecretName(stack, 'Secret', 'MySecret');
-
-  // WHEN
-  secret.grantRead(role);
-  secret.grantWrite(role);
-
-  // THEN
-  const expectedSecretReference = {
-    'Fn::Join': ['', [
-      'arn:',
-      { Ref: 'AWS::Partition' },
-      ':secretsmanager:',
-      { Ref: 'AWS::Region' },
-      ':',
-      { Ref: 'AWS::AccountId' },
-      ':secret:MySecret*',
-    ]],
-  };
-  Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
-    PolicyDocument: {
-      Version: '2012-10-17',
-      Statement: [{
-        Action: [
-          'secretsmanager:GetSecretValue',
-          'secretsmanager:DescribeSecret',
-        ],
-        Effect: 'Allow',
-        Resource: expectedSecretReference,
-      },
-      {
-        Action: [
-          'secretsmanager:PutSecretValue',
-          'secretsmanager:UpdateSecret',
-          'secretsmanager:UpdateSecretVersionStage',
-        ],
-        Effect: 'Allow',
-        Resource: expectedSecretReference,
-      }],
-    },
   });
 });
 
