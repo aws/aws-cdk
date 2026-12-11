@@ -1024,14 +1024,34 @@ describe('StackSet asset read grants', () => {
     expect(stackSetResource.DependsOn).toContain(policyId);
   });
 
-  test('readAssets grants kms:Decrypt on the key of an asset bucket encrypted with a key of the app', () => {
+  /**
+   * The condition that allows the use of a key only by S3 in a region
+   */
+  function viaS3In(region: string) {
+    return { 'kms:ViaService': `s3.${region}.amazonaws.com` };
+  }
+
+  function keyPolicyStatements(stack: Stack): any[] {
+    return Object.values(Template.fromStack(stack).findResources('AWS::KMS::Key'))
+      .flatMap((key) => key.Properties.KeyPolicy.Statement);
+  }
+
+  /**
+   * A StackSet whose asset bucket is encrypted with a customer managed key, both defined in the stack that contains it
+   */
+  function stackSetWithKmsBucket(region = 'us-east-1') {
     const app = new App();
-    const stack = new Stack(app, 'Admin', { env: { account: ACCOUNT, region: 'us-east-1' } });
+    const stack = new Stack(app, 'Admin', { env: { account: ACCOUNT, region } });
     const key = new kms.Key(stack, 'Key');
-    const bucket = new s3.Bucket(stack, 'Bucket', { bucketName: 'my-assets-us-east-1', encryptionKey: key });
+    const bucket = new s3.Bucket(stack, 'Bucket', { bucketName: `my-assets-${region}`, encryptionKey: key });
     const stackSet = new StackSet(stack, 'StackSet', {
-      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': bucket }),
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ [region]: bucket }),
     });
+    return { stack, key, stackSet };
+  }
+
+  test('readAssets grants kms:Decrypt on the key of an asset bucket encrypted with a key of the app, only through S3', () => {
+    const { stack, stackSet } = stackSetWithKmsBucket();
 
     stackSet.grants.readAssets(new iam.AccountPrincipal('222222222222'));
 
@@ -1042,14 +1062,138 @@ describe('StackSet asset read grants', () => {
           Effect: 'Allow',
           Principal: { AWS: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':iam::222222222222:root']] } },
           Resource: '*',
+          Condition: { StringEquals: viaS3In('us-east-1') },
         }]),
       },
     });
+    // The bucket policy is unchanged: s3:GetObject has no kms:ViaService condition
     expect(bucketPolicyStatements(stack)).toEqual([{
       Action: 's3:GetObject',
       Effect: 'Allow',
       Principal: { AWS: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':iam::222222222222:root']] } },
       Resource: assetObjectsArn(bucketLogicalIdOf(stack)),
+    }]);
+  });
+
+  test('readAssets for an organization allows kms:Decrypt to the organization only through S3', () => {
+    const { stack, stackSet } = stackSetWithKmsBucket();
+
+    stackSet.grants.readAssets(new iam.OrganizationPrincipal('o-a1b2c3d4e5'));
+
+    expect(keyPolicyStatements(stack).filter((statement) => statement.Action === 'kms:Decrypt')).toEqual([{
+      Action: 'kms:Decrypt',
+      Effect: 'Allow',
+      Principal: { AWS: '*' },
+      Resource: '*',
+      Condition: { StringEquals: { 'aws:PrincipalOrgID': 'o-a1b2c3d4e5', ...viaS3In('us-east-1') } },
+    }]);
+    expect(bucketPolicyStatements(stack)).toEqual([{
+      Action: 's3:GetObject',
+      Effect: 'Allow',
+      Principal: { AWS: '*' },
+      Condition: { StringEquals: { 'aws:PrincipalOrgID': 'o-a1b2c3d4e5' } },
+      Resource: assetObjectsArn(bucketLogicalIdOf(stack)),
+    }]);
+  });
+
+  test('readAssets allows kms:Decrypt only through S3 in a region of the aws-cn partition', () => {
+    const { stack, stackSet } = stackSetWithKmsBucket('cn-north-1');
+
+    stackSet.grants.readAssets(new iam.AccountPrincipal('222222222222'));
+
+    // The kms:ViaService name ends in .amazonaws.com in all partitions, not in the URL suffix of the partition:
+    // https://docs.aws.amazon.com/kms/latest/developerguide/conditions-kms.html#conditions-kms-via-service
+    expect(keyPolicyStatements(stack).filter((statement) => statement.Action === 'kms:Decrypt')).toEqual([{
+      Action: 'kms:Decrypt',
+      Effect: 'Allow',
+      Principal: { AWS: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':iam::222222222222:root']] } },
+      Resource: '*',
+      Condition: { StringEquals: { 'kms:ViaService': 's3.cn-north-1.amazonaws.com' } },
+    }]);
+  });
+
+  test('readAssets with a role in the stack of the key allows kms:Decrypt in the policy of the role only through S3', () => {
+    const { stack, key, stackSet } = stackSetWithKmsBucket();
+    const role = new iam.Role(stack, 'Grantee', { assumedBy: new iam.AccountRootPrincipal() });
+
+    stackSet.grants.readAssets(role);
+
+    expect(roleKmsStatements(stack)).toEqual([{
+      Action: 'kms:Decrypt',
+      Effect: 'Allow',
+      Resource: { 'Fn::GetAtt': [stack.getLogicalId(key.node.defaultChild as kms.CfnKey), 'Arn'] },
+      Condition: { StringEquals: viaS3In('us-east-1') },
+    }]);
+  });
+
+  test('readAssets with a role in a stack that depends on the stack of the key synthesizes', () => {
+    const app = new App();
+    const bucketStack = new Stack(app, 'Buckets', { env: { account: ACCOUNT, region: 'us-east-1' } });
+    const key = new kms.Key(bucketStack, 'Key');
+    const bucket = new s3.Bucket(bucketStack, 'Bucket', { bucketName: 'my-assets-us-east-1', encryptionKey: key });
+    const stack = new Stack(app, 'Admin', { env: { account: ACCOUNT, region: 'us-east-1' } });
+    const stackSet = new StackSet(stack, 'StackSet', {
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': bucket }),
+    });
+    const role = new iam.Role(stack, 'Grantee', { assumedBy: new iam.AccountRootPrincipal() });
+
+    stackSet.grants.readAssets(role);
+
+    // The role's stack can reference the key, so the key policy doesn't name the role, which would be a cycle
+    expect(keyPolicyStatements(bucketStack).filter((statement) => statement.Action === 'kms:Decrypt')).toEqual([]);
+    expect(roleKmsStatements(stack)).toEqual([{
+      Action: 'kms:Decrypt',
+      Effect: 'Allow',
+      Resource: { 'Fn::ImportValue': expect.stringContaining('Key') },
+      Condition: { StringEquals: viaS3In('us-east-1') },
+    }]);
+  });
+
+  test('readAssets allows kms:Decrypt only through S3 in the region of an asset bucket in another region than the StackSet', () => {
+    const app = new App();
+    const stack = new Stack(app, 'Admin', { env: { account: ACCOUNT, region: 'us-east-1' } });
+    const bucketStack = new Stack(app, 'Assets', { env: { account: ACCOUNT, region: 'eu-west-1' } });
+    const key = new kms.Key(bucketStack, 'Key');
+    const bucket = new s3.Bucket(bucketStack, 'Bucket', { bucketName: 'my-assets-eu-west-1', encryptionKey: key });
+    const stackSet = new StackSet(stack, 'StackSet', {
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'eu-west-1': bucket }),
+    });
+
+    stackSet.grants.readAssets(new iam.AccountPrincipal('222222222222'));
+
+    expect(keyPolicyStatements(bucketStack).filter((statement) => statement.Action === 'kms:Decrypt')).toEqual([{
+      Action: 'kms:Decrypt',
+      Effect: 'Allow',
+      Principal: { AWS: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':iam::222222222222:root']] } },
+      Resource: '*',
+      Condition: { StringEquals: viaS3In('eu-west-1') },
+    }]);
+  });
+
+  function roleKmsStatements(stack: Stack): any[] {
+    return Object.values(Template.fromStack(stack).findResources('AWS::IAM::Policy'))
+      .flatMap((policy) => policy.Properties.PolicyDocument.Statement)
+      .filter((statement) => statement.Action === 'kms:Decrypt');
+  }
+
+  test.each([
+    ['in another region', 'eu-west-1', ACCOUNT],
+    ['of another account', 'us-east-1', '222222222222'],
+  ])('readAssets with a role %s than the key allows kms:Decrypt in the key policy only through S3', (_name, region, account) => {
+    const { stack, stackSet } = stackSetWithKmsBucket();
+    const granteeStack = new Stack(stack.node.scope as App, 'Reader', { env: { account, region } });
+    const role = new iam.Role(granteeStack, 'Grantee', { assumedBy: new iam.AccountRootPrincipal(), roleName: 'asset-reader' });
+
+    stackSet.grants.readAssets(role);
+
+    // The policy of the role allows kms:Decrypt on '*', as for any grant on a key of another environment
+    expect(roleKmsStatements(granteeStack)).toEqual([{ Action: 'kms:Decrypt', Effect: 'Allow', Resource: '*' }]);
+    expect(keyPolicyStatements(stack).filter((statement) => statement.Action === 'kms:Decrypt')).toEqual([{
+      Action: 'kms:Decrypt',
+      Effect: 'Allow',
+      Principal: { AWS: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, `:iam::${account}:role/asset-reader`]] } },
+      Resource: '*',
+      Condition: { StringEquals: viaS3In('us-east-1') },
     }]);
   });
 
@@ -1120,6 +1264,27 @@ describe('StackSet asset read grants', () => {
 
     expect(grant.success).toBe(false);
     Template.fromStack(stack).resourceCountIs('AWS::S3::BucketPolicy', 0);
+  });
+
+  test('without readAssets, asset buckets defined in the app and their keys allow no one to read the assets', () => {
+    const app = new App();
+    const stack = new Stack(app, 'Admin', { env: { account: ACCOUNT, region: 'us-east-1' } });
+    const kmsBucketStack = new Stack(app, 'Assets-us-east-1', { env: { account: ACCOUNT, region: 'us-east-1' } });
+    const s3BucketStack = new Stack(app, 'Assets-eu-west-1', { env: { account: ACCOUNT, region: 'eu-west-1' } });
+    new LambdaStackSet(stack, 'StackSet', {
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({
+        'us-east-1': new s3.Bucket(kmsBucketStack, 'Bucket', { bucketName: 'my-assets-us-east-1', encryptionKey: new kms.Key(kmsBucketStack, 'Key') }),
+        'eu-west-1': new s3.Bucket(s3BucketStack, 'Bucket', { bucketName: 'my-assets-eu-west-1', encryption: s3.BucketEncryption.S3_MANAGED }),
+      }),
+      targets: [StackSetTarget.fromOrganizationalUnits({ organizationalUnits: ['ou-1'], regions: ['us-east-1', 'eu-west-1'] })],
+      deploymentType: DeploymentType.serviceManaged(),
+    });
+
+    for (const s of [stack, kmsBucketStack, s3BucketStack]) {
+      Template.fromStack(s).resourceCountIs('AWS::S3::BucketPolicy', 0);
+    }
+    // The key policy keeps only its default statement, which lets the account administer the key with IAM policies
+    expect(keyPolicyStatements(kmsBucketStack).filter((statement) => [statement.Action].flat().includes('kms:Decrypt'))).toEqual([]);
   });
 
   test('readAssets without asset buckets grants nothing', () => {
