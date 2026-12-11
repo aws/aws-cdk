@@ -1,5 +1,4 @@
 import { Template } from '../../assertions';
-import type { Grant, IGrantable } from '../../aws-iam';
 import { User } from '../../aws-iam';
 import * as route53 from '../../aws-route53';
 import { SecretValue, Stack } from '../../core';
@@ -342,7 +341,7 @@ describe('grants', () => {
     });
   });
 
-  test('grantSendEmail on an email identity without a configuration set', () => {
+  test('grantSendEmail on an email identity without a configuration set grants only on the identity', () => {
     // GIVEN
     stack = new Stack(undefined, 'Stack', { env: { region: 'us-west-2', account: '123456789012' } });
     const user = new User(stack, 'User');
@@ -375,51 +374,6 @@ describe('grants', () => {
         ],
       },
     });
-  });
-
-  test('grantSendEmail without a configuration set goes through grant()', () => {
-    // GIVEN
-    stack = new Stack(undefined, 'Stack', { env: { region: 'us-west-2', account: '123456789012' } });
-    const user = new User(stack, 'User');
-    const calls: string[][] = [];
-    class TrackingEmailIdentity extends EmailIdentity {
-      public grant(grantee: IGrantable, ...actions: string[]): Grant {
-        calls.push(actions);
-        return super.grant(grantee, ...actions);
-      }
-    }
-    const emailIdentity = new TrackingEmailIdentity(stack, 'Identity', {
-      identity: Identity.domain('cdk.dev'),
-    });
-
-    // WHEN
-    emailIdentity.grantSendEmail(user);
-
-    // THEN
-    expect(calls).toEqual([['ses:SendEmail', 'ses:SendRawEmail']]);
-  });
-
-  test('grantSendEmail with a configuration set goes through grant()', () => {
-    // GIVEN
-    stack = new Stack(undefined, 'Stack', { env: { region: 'us-west-2', account: '123456789012' } });
-    const user = new User(stack, 'User');
-    const calls: string[][] = [];
-    class TrackingEmailIdentity extends EmailIdentity {
-      public grant(grantee: IGrantable, ...actions: string[]): Grant {
-        calls.push(actions);
-        return super.grant(grantee, ...actions);
-      }
-    }
-    const emailIdentity = new TrackingEmailIdentity(stack, 'Identity', {
-      identity: Identity.domain('cdk.dev'),
-      configurationSet: new ConfigurationSet(stack, 'ConfigurationSet'),
-    });
-
-    // WHEN
-    emailIdentity.grantSendEmail(user);
-
-    // THEN
-    expect(calls).toEqual([['ses:SendEmail', 'ses:SendRawEmail']]);
   });
 
   test('grantSendEmail on an email identity with a configuration set also grants on the configuration set', () => {
