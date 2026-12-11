@@ -151,6 +151,14 @@ export abstract class PrincipalBase implements IAssumeRolePrincipal, IComparable
    */
   public readonly assumeRoleAction: string = 'sts:AssumeRole';
 
+  /**
+   * Add to the policy of this principal.
+   *
+   * @returns true if the statement was added, false if the principal in
+   * question does not have a policy document to add the statement to.
+   *
+   * @deprecated Use `addToPrincipalPolicy` instead.
+   */
   public addToPolicy(statement: PolicyStatement): boolean {
     return this.addToPrincipalPolicy(statement).statementAdded;
   }
@@ -229,6 +237,14 @@ abstract class PrincipalAdapter extends PrincipalBase {
 
   public get policyFragment(): PrincipalPolicyFragment { return this.wrapped.policyFragment; }
 
+  /**
+   * Add to the policy of this principal.
+   *
+   * @returns true if the statement was added, false if the principal in
+   * question does not have a policy document to add the statement to.
+   *
+   * @deprecated Use `addToPrincipalPolicy` instead.
+   */
   public addToPolicy(statement: PolicyStatement): boolean {
     return this.wrapped.addToPrincipalPolicy(statement).statementAdded;
   }
