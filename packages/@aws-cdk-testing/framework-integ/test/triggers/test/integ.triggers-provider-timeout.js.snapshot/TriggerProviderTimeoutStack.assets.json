@@ -1,0 +1,34 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "91917c2430ef8b540593f5859014d91fdd6a534642da9ac37a9f6f7403e91d48": {
+      "displayName": "TriggerProviderTimeoutStack/AWSCDK.TriggerCustomResourceProviderCustomResourceProvider Code",
+      "source": {
+        "path": "asset.91917c2430ef8b540593f5859014d91fdd6a534642da9ac37a9f6f7403e91d48",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-ea065e37": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "91917c2430ef8b540593f5859014d91fdd6a534642da9ac37a9f6f7403e91d48.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "804a3175322e261f92cfaae44760fed7407f9c4adce4b6a52f92a5dc0e81f8b6": {
+      "displayName": "TriggerProviderTimeoutStack Template",
+      "source": {
+        "path": "TriggerProviderTimeoutStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-d93d40c0": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "804a3175322e261f92cfaae44760fed7407f9c4adce4b6a52f92a5dc0e81f8b6.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
