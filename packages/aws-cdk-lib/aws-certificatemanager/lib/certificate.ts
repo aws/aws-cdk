@@ -59,24 +59,6 @@ export interface CertificateProps {
   readonly subjectAlternativeNames?: string[];
 
   /**
-   * What validation domain to use for every requested domain.
-   *
-   * Has to be a superdomain of the requested domain.
-   *
-   * @default - Apex domain is used for every domain that's not overridden.
-   * @deprecated use `validation` instead.
-   */
-  readonly validationDomains?: {[domainName: string]: string};
-
-  /**
-   * Validation method used to assert domain ownership
-   *
-   * @default ValidationMethod.EMAIL
-   * @deprecated use `validation` instead.
-   */
-  readonly validationMethod?: ValidationMethod;
-
-  /**
    * How to validate this certificate
    *
    * @default CertificateValidation.fromEmail()
@@ -314,16 +296,7 @@ export class Certificate extends CertificateBase implements ICertificate {
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
-    let validation: CertificateValidation;
-    if (props.validation) {
-      validation = props.validation;
-    } else { // Deprecated props
-      if (props.validationMethod === ValidationMethod.DNS) {
-        validation = CertificateValidation.fromDns();
-      } else {
-        validation = CertificateValidation.fromEmail(props.validationDomains);
-      }
-    }
+    const validation = props.validation ?? CertificateValidation.fromEmail();
 
     // check if domain name is 64 characters or less
     if (!Token.isUnresolved(props.domainName) && props.domainName.length > 64) {
