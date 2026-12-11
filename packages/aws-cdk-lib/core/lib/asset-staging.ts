@@ -176,21 +176,6 @@ export class AssetStaging extends Construct {
    *
    * IMPORTANT: If you are going to call `addFileAsset()`, use
    * `relativeStagedPath()` instead.
-   *
-   * @deprecated - Use `absoluteStagedPath` instead.
-   */
-  public readonly stagedPath: string;
-
-  /**
-   * Absolute path to the asset data.
-   *
-   * If asset staging is disabled, this will just be the source path or
-   * a temporary directory used for bundling.
-   *
-   * If asset staging is enabled it will be the staged path.
-   *
-   * IMPORTANT: If you are going to call `addFileAsset()`, use
-   * `relativeStagedPath()` instead.
    */
   public readonly absoluteStagedPath: string;
 
@@ -275,7 +260,7 @@ export class AssetStaging extends Construct {
         Annotations.of(this).addWarningV2('@aws-cdk/core:meaninglessFollow', `On a bundled asset with assetHashType "${this.hashType}", only "follow: BLOCK_EXTERNAL" has an effect (got "${props.follow}")`);
       }
     }
-    if (!props.bundling && [AssetHashType.BUNDLE, AssetHashType.OUTPUT].includes(this.hashType)) {
+    if (!props.bundling && this.hashType === AssetHashType.OUTPUT) {
       throw new ValidationError(lit`CannotUseHashTypeWithoutBundling`, `Cannot use \`${this.hashType}\` hash type when \`bundling\` is not specified.`, this);
     }
 
@@ -312,20 +297,10 @@ export class AssetStaging extends Construct {
       staged = AssetStaging.deduplicationCache.obtain(this.deduplicationKey, () => this.stageByCopying());
     }
 
-    this.stagedPath = staged.stagedPath;
     this.absoluteStagedPath = staged.stagedPath;
     this.assetHash = staged.assetHash;
     this.packaging = staged.packaging;
     this.isArchive = staged.isArchive;
-  }
-
-  /**
-   * A cryptographic hash of the asset.
-   *
-   * @deprecated see `assetHash`.
-   */
-  public get sourceHash(): string {
-    return this.assetHash;
   }
 
   /**
@@ -352,14 +327,14 @@ export class AssetStaging extends Construct {
    */
   public relativeStagedPath(stack: Stack) {
     const asmManifestDir = stageOf(stack)?.outdir;
-    if (!asmManifestDir) { return this.stagedPath; }
+    if (!asmManifestDir) { return this.absoluteStagedPath; }
 
-    const isOutsideAssetDir = path.relative(this.assetOutdir, this.stagedPath).startsWith('..');
+    const isOutsideAssetDir = path.relative(this.assetOutdir, this.absoluteStagedPath).startsWith('..');
     if (isOutsideAssetDir || this.stagingDisabled) {
-      return this.stagedPath;
+      return this.absoluteStagedPath;
     }
 
-    return path.relative(asmManifestDir, this.stagedPath);
+    return path.relative(asmManifestDir, this.absoluteStagedPath);
   }
 
   /**
@@ -596,7 +571,7 @@ export class AssetStaging extends Construct {
   /**
    * Calculate the asset hash as a source hash
    *
-   * Must not be called if the asset hash type is `AssetHashType.BUNDLE` or `AssetHashType.OUTPUT`.
+   * Must not be called if the asset hash type is `AssetHashType.OUTPUT`.
    */
   private calculateSourceHash(bundling: BundlingOptions | undefined): string {
     if (!this.calculateHashBeforehand) {

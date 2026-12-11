@@ -118,7 +118,7 @@ export class ProductStackSynthesizer extends cdk.StackSynthesizer {
     const s3ObjectUrl = `s3://${bucketName}/${objectKey}`;
     const httpUrl = `https://s3.${bucketName}/${objectKey}`;
 
-    return { bucketName, objectKey, httpUrl, s3ObjectUrl, s3Url: httpUrl };
+    return { bucketName, objectKey, httpUrl, s3ObjectUrl };
   }
 
   /**

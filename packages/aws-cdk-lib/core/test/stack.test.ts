@@ -1,5 +1,4 @@
 import * as fs from 'fs';
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import type { IConstruct } from 'constructs';
 import { Construct, Node } from 'constructs';
 import { flattenMeta, getWarnings, toCloudFormation } from './util';
@@ -7,7 +6,7 @@ import * as cxapi from '../../cx-api';
 import { Fact, RegionInfo } from '../../region-info';
 import type { ITaggableV2 } from '../lib';
 import {
-  App, CfnCondition, CfnInclude, CfnOutput, CfnParameter,
+  App, CfnCondition, CfnOutput, CfnParameter,
   CfnResource, CrossStackReferences, ReferenceStrength, Lazy, ScopedAws, Stack, validateString,
   Tags, LegacyStackSynthesizer, DefaultStackSynthesizer,
   NestedStack,
@@ -191,7 +190,6 @@ describe('stack', () => {
 
     stack.templateOptions.description = 'StackDescription';
     stack.templateOptions.templateFormatVersion = 'TemplateVersion';
-    stack.templateOptions.transform = 'DeprecatedField';
     stack.templateOptions.transforms = ['Transform'];
     stack.templateOptions.metadata = {
       MetadataKey: 'MetadataValue',
@@ -199,7 +197,7 @@ describe('stack', () => {
 
     expect(toCloudFormation(stack)).toEqual({
       Description: 'StackDescription',
-      Transform: ['Transform', 'DeprecatedField'],
+      Transform: 'Transform',
       AWSTemplateFormatVersion: 'TemplateVersion',
       Metadata: { MetadataKey: 'MetadataValue' },
     });
@@ -301,20 +299,6 @@ describe('stack', () => {
      aliquam malesuada bibendum arcu vitae. Augue neque gravida in fermentum et sollicitudin ac orci phasellus.
      Ultrices tincidunt arcu non sodales neque sodales.`;
     expect(() => new Stack(new App(), 'MyStack', { description: desc }));
-  });
-
-  testDeprecated('Include should support non-hash top-level template elements like "Description"', () => {
-    const stack = new Stack();
-
-    const template = {
-      Description: 'hello, world',
-    };
-
-    new CfnInclude(stack, 'Include', { template });
-
-    const output = toCloudFormation(stack);
-
-    expect(typeof output.Description).toEqual('string');
   });
 
   test('Pseudo values attached to one stack can be referenced in another stack', () => {

@@ -1545,7 +1545,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
       });
 
@@ -1588,7 +1587,6 @@ describe('SpecRestApi', () => {
               resources: [Stack.of(stack).formatArn({
                 service: 'execute-api',
                 resource: '*',
-                sep: '/',
               })],
             }),
           ],
@@ -1601,7 +1599,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
         effect: iam.Effect.DENY,
         principals: [new iam.AnyPrincipal()],
@@ -1677,7 +1674,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
       });
 
@@ -1721,7 +1717,6 @@ describe('SpecRestApi', () => {
               resources: [Stack.of(stack).formatArn({
                 service: 'execute-api',
                 resource: '*',
-                sep: '/',
               })],
             }),
           ],
@@ -1734,7 +1729,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
         effect: iam.Effect.DENY,
         principals: [new iam.AnyPrincipal()],
@@ -1809,7 +1803,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
       }));
 
@@ -1829,7 +1822,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
       }));
 

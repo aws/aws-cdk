@@ -119,7 +119,7 @@ export class Activity extends Resource implements IActivity {
             'kms:EncryptionContext:aws:states:activityArn': Stack.of(this).formatArn({
               service: 'states',
               resource: 'activity',
-              sep: ':',
+              arnFormat: ArnFormat.COLON_RESOURCE_NAME,
               resourceName: this.physicalName,
             }),
           },
