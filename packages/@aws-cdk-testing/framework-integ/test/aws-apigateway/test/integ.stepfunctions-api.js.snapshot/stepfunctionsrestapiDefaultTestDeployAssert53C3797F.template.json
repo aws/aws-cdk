@@ -46,7 +46,7 @@
     },
     "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, there!\",\"body\":{\"name\":\"there\"},\"querystring\":{\"q\":\"hello\"},\"displayName\":\"alice\",\"userAgent\":\"integ-test/1.0\",\"caller\":\"alice\",\"principalId\":\"alice\",\"requestedBy\":\"integ-test/1.0 as [] in account []\"}}}}",
     "flattenResponse": "false",
-    "salt": "1796864197203"
+    "salt": "1796952379359"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -81,7 +81,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "4ea2c3c1e0d15a0ce7d64b8b58b6b399f3bad7a2062b27c664e11556d10ebaac.zip"
+     "S3Key": "bfe807f40ea627e59ebea0df776d75ca99f42b9ecb5cb2c332ab03a343d055f3.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -142,8 +142,11 @@
     },
     "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, who dis?!\",\"body\":{\"name\":\"who dis?\",\"details\":{\"team\":\"cdk\"}},\"caller\":\"bob\"}}}}",
     "flattenResponse": "false",
-    "salt": "1796864197204"
+    "salt": "1796952379361"
    },
+   "DependsOn": [
+    "HttpApiCalla1d646846ae845127a93d37383e0e762"
+   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
@@ -192,8 +195,11 @@
     },
     "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"body\":{\"name\":\"n\",\"whole\":10,\"zeros\":10,\"cents\":10.01}}}}}",
     "flattenResponse": "false",
-    "salt": "1796864197205"
+    "salt": "1796952379363"
    },
+   "DependsOn": [
+    "HttpApiCalle460c48493104c74deefd14919c4e056"
+   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
@@ -241,8 +247,11 @@
     },
     "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, stranger! You sent {}\"}}}}",
     "flattenResponse": "false",
-    "salt": "1796864197205"
+    "salt": "1796952379366"
    },
+   "DependsOn": [
+    "HttpApiCalladcbba8a6ff180523d4d9e01a0ca04f4"
+   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
@@ -291,8 +300,11 @@
     },
     "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, stranger! You sent \\\"just plain text\\\"\"}}}}",
     "flattenResponse": "false",
-    "salt": "1796864197205"
+    "salt": "1796952379367"
    },
+   "DependsOn": [
+    "HttpApiCall9b633f505c5294d05c2ad16d5fb3d32e"
+   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
@@ -341,8 +353,11 @@
     },
     "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, O'Brien says \\\"hi\\\" \\\\ bye!\",\"querystring\":{\"q\":\"O'Brien says \\\"hi\\\" \\\\ bye\",\"O'Brien says \\\"hi\\\" \\\\ bye\":\"named\"},\"displayName\":\"O'Brien says \\\"hi\\\" \\\\ bye\",\"caller\":\"O'Brien says \\\"hi\\\" \\\\ bye\",\"principalId\":\"O'Brien says \\\"hi\\\" \\\\ bye\"}}}}",
     "flattenResponse": "false",
-    "salt": "1796864197206"
+    "salt": "1796952379368"
    },
+   "DependsOn": [
+    "HttpApiCall27a94f53f7a3d6ca5182a6328f04272c"
+   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
@@ -390,8 +405,11 @@
     },
     "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Oh, you are trying a new path scenic-route, eh?\"}}}}",
     "flattenResponse": "false",
-    "salt": "1796864197206"
+    "salt": "1796952379368"
    },
+   "DependsOn": [
+    "HttpApiCalla8f61010bd7d2d71b112c75954c4b2b8"
+   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   }

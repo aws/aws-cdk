@@ -10407,7 +10407,7 @@ function futureFlagDefault(flag) {
   }
   return value;
 }
-var ENABLE_STACK_NAME_DUPLICATES_CONTEXT, ENABLE_DIFF_NO_FAIL_CONTEXT, NEW_STYLE_STACK_SYNTHESIS_CONTEXT, STACK_RELATIVE_EXPORTS_CONTEXT, DOCKER_IGNORE_SUPPORT, SECRETS_MANAGER_PARSE_OWNED_SECRET_NAME, KMS_DEFAULT_KEY_POLICIES, S3_GRANT_WRITE_WITHOUT_ACL, ECS_REMOVE_DEFAULT_DESIRED_COUNT, RDS_LOWERCASE_DB_IDENTIFIER, APIGATEWAY_USAGEPLANKEY_ORDERINSENSITIVE_ID, EFS_DEFAULT_ENCRYPTION_AT_REST, LAMBDA_RECOGNIZE_VERSION_PROPS, LAMBDA_RECOGNIZE_LAYER_VERSION, CLOUDFRONT_DEFAULT_SECURITY_POLICY_TLS_V1_2_2021, CHECK_SECRET_USAGE, TARGET_PARTITIONS, ECS_SERVICE_EXTENSIONS_ENABLE_DEFAULT_LOG_DRIVER, EC2_UNIQUE_IMDSV2_LAUNCH_TEMPLATE_NAME, ECS_ARN_FORMAT_INCLUDES_CLUSTER_NAME, IAM_MINIMIZE_POLICIES, IAM_IMPORTED_ROLE_STACK_SAFE_DEFAULT_POLICY_NAME, VALIDATE_SNAPSHOT_REMOVAL_POLICY, CODEPIPELINE_CROSS_ACCOUNT_KEY_ALIAS_STACK_SAFE_RESOURCE_NAME, S3_CREATE_DEFAULT_LOGGING_POLICY, SNS_SUBSCRIPTIONS_SQS_DECRYPTION_POLICY, APIGATEWAY_DISABLE_CLOUDWATCH_ROLE, ENABLE_PARTITION_LITERALS, EVENTS_TARGET_QUEUE_SAME_ACCOUNT, ECS_DISABLE_EXPLICIT_DEPLOYMENT_CONTROLLER_FOR_CIRCUIT_BREAKER, ECS_PATTERNS_SEC_GROUPS_DISABLES_IMPLICIT_OPEN_LISTENER, S3_SERVER_ACCESS_LOGS_USE_BUCKET_POLICY, ROUTE53_PATTERNS_USE_CERTIFICATE, ROUTE53_PATTERNS_USE_DISTRIBUTION, AWS_CUSTOM_RESOURCE_LATEST_SDK_DEFAULT, DATABASE_PROXY_UNIQUE_RESOURCE_NAME, CODEDEPLOY_REMOVE_ALARMS_FROM_DEPLOYMENT_GROUP, APIGATEWAY_AUTHORIZER_CHANGE_DEPLOYMENT_LOGICAL_ID, EC2_LAUNCH_TEMPLATE_DEFAULT_USER_DATA, SECRETS_MANAGER_TARGET_ATTACHMENT_RESOURCE_POLICY, REDSHIFT_COLUMN_ID, ENABLE_EMR_SERVICE_POLICY_V2, EC2_RESTRICT_DEFAULT_SECURITY_GROUP, APIGATEWAY_REQUEST_VALIDATOR_UNIQUE_ID, APIGATEWAY_LOG_GROUP_DESTINATION_ARN_WITHOUT_WILDCARD, INCLUDE_PREFIX_IN_UNIQUE_NAME_GENERATION, KMS_ALIAS_NAME_REF, KMS_APPLY_IMPORTED_ALIAS_PERMISSIONS_TO_PRINCIPAL, EFS_DENY_ANONYMOUS_ACCESS, EFS_MOUNTTARGET_ORDERINSENSITIVE_LOGICAL_ID, AUTOSCALING_GENERATE_LAUNCH_TEMPLATE, ENABLE_OPENSEARCH_MULTIAZ_WITH_STANDBY, LAMBDA_NODEJS_USE_LATEST_RUNTIME, RDS_PREVENT_RENDERING_DEPRECATED_CREDENTIALS, AURORA_CLUSTER_CHANGE_SCOPE_OF_INSTANCE_PARAMETER_GROUP_WITH_EACH_PARAMETERS, APPSYNC_ENABLE_USE_ARN_IDENTIFIER_SOURCE_API_ASSOCIATION, CODECOMMIT_SOURCE_ACTION_DEFAULT_BRANCH_NAME, LAMBDA_PERMISSION_LOGICAL_ID_FOR_LAMBDA_ACTION, CODEPIPELINE_CROSS_ACCOUNT_KEYS_DEFAULT_VALUE_TO_FALSE, CODEPIPELINE_DEFAULT_PIPELINE_TYPE_TO_V2, KMS_REDUCE_CROSS_ACCOUNT_REGION_POLICY_SCOPE, PIPELINE_REDUCE_ASSET_ROLE_TRUST_SCOPE, EKS_NODEGROUP_NAME, EKS_USE_NATIVE_OIDC_PROVIDER, ECS_PATTERNS_UNIQUE_TARGET_GROUP_ID, EBS_DEFAULT_GP3, ECS_REMOVE_DEFAULT_DEPLOYMENT_ALARM, LOG_API_RESPONSE_DATA_PROPERTY_TRUE_DEFAULT, S3_KEEP_NOTIFICATION_IN_IMPORTED_BUCKET, USE_NEW_S3URI_PARAMETERS_FOR_BEDROCK_INVOKE_MODEL_TASK, EXPLICIT_STACK_TAGS, REDUCE_EC2_FARGATE_CLOUDWATCH_PERMISSIONS, DYNAMODB_TABLEV2_RESOURCE_POLICY_PER_REPLICA, EC2_SUM_TIMEOUT_ENABLED, APPSYNC_GRAPHQLAPI_SCOPE_LAMBDA_FUNCTION_PERMISSION, USE_CORRECT_VALUE_FOR_INSTANCE_RESOURCE_ID_PROPERTY, CFN_INCLUDE_REJECT_COMPLEX_RESOURCE_UPDATE_CREATE_POLICY_INTRINSICS, LAMBDA_NODEJS_SDK_V3_EXCLUDE_SMITHY_PACKAGES, STEPFUNCTIONS_TASKS_FIX_RUN_ECS_TASK_POLICY, STEPFUNCTIONS_USE_DISTRIBUTED_MAP_RESULT_WRITER_V2, BASTION_HOST_USE_AMAZON_LINUX_2023_BY_DEFAULT, ASPECT_STABILIZATION, SIGNER_PROFILE_NAME_PASSED_TO_CFN, USER_POOL_DOMAIN_NAME_METHOD_WITHOUT_CUSTOM_RESOURCE, ALB_DUALSTACK_WITHOUT_PUBLIC_IPV4_SECURITY_GROUP_RULES_DEFAULT, IAM_OIDC_REJECT_UNAUTHORIZED_CONNECTIONS, ENABLE_ADDITIONAL_METADATA_COLLECTION, LAMBDA_CREATE_NEW_POLICIES_WITH_ADDTOROLEPOLICY, SET_UNIQUE_REPLICATION_ROLE_NAME, PIPELINE_REDUCE_STAGE_ROLE_TRUST_SCOPE, EVENTBUS_POLICY_SID_REQUIRED, ASPECT_PRIORITIES_MUTATING, DYNAMODB_TABLE_RETAIN_TABLE_REPLICA, LOG_USER_POOL_CLIENT_SECRET_VALUE, PIPELINE_REDUCE_CROSS_ACCOUNT_ACTION_ROLE_TRUST_SCOPE, S3_TRUST_KEY_POLICY_FOR_SNS_SUBSCRIPTIONS, EC2_REQUIRE_PRIVATE_SUBNETS_FOR_EGRESSONLYINTERNETGATEWAY, USE_RESOURCEID_FOR_VPCV2_MIGRATION, S3_PUBLIC_ACCESS_BLOCKED_BY_DEFAULT, USE_CDK_MANAGED_LAMBDA_LOGGROUP, NETWORK_LOAD_BALANCER_WITH_SECURITY_GROUP_BY_DEFAULT, STEPFUNCTIONS_TASKS_HTTPINVOKE_DYNAMIC_JSONPATH_ENDPOINT, CLOUDFRONT_FUNCTION_DEFAULT_RUNTIME_V2_0, ELB_USE_POST_QUANTUM_TLS_POLICY, AUTOMATIC_L1_TRAITS, BATCH_DEFAULT_AL2023, EKS_DEFAULT_AL2023, ANNOTATIONS_IN_VALIDATION_REPORT, DEFAULT_CROSS_STACK_REFERENCES, VALIDATE_AGAINST_DEFAULT_RULES, ECS_REMOVE_EMPTY_LOAD_BALANCERS, CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS, BUCKET_DEPLOYMENT_MODERN_RESOURCE, STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION, IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME, STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION, FLAGS, CURRENT_MV, CURRENT_VERSION_EXPIRED_FLAGS, CURRENTLY_RECOMMENDED_FLAGS, CURRENT_VERSION_FLAG_DEFAULTS, FUTURE_FLAGS, NEW_PROJECT_DEFAULT_CONTEXT;
+var ENABLE_STACK_NAME_DUPLICATES_CONTEXT, ENABLE_DIFF_NO_FAIL_CONTEXT, NEW_STYLE_STACK_SYNTHESIS_CONTEXT, STACK_RELATIVE_EXPORTS_CONTEXT, DOCKER_IGNORE_SUPPORT, SECRETS_MANAGER_PARSE_OWNED_SECRET_NAME, KMS_DEFAULT_KEY_POLICIES, S3_GRANT_WRITE_WITHOUT_ACL, ECS_REMOVE_DEFAULT_DESIRED_COUNT, RDS_LOWERCASE_DB_IDENTIFIER, APIGATEWAY_USAGEPLANKEY_ORDERINSENSITIVE_ID, EFS_DEFAULT_ENCRYPTION_AT_REST, LAMBDA_RECOGNIZE_VERSION_PROPS, LAMBDA_RECOGNIZE_LAYER_VERSION, CLOUDFRONT_DEFAULT_SECURITY_POLICY_TLS_V1_2_2021, CHECK_SECRET_USAGE, TARGET_PARTITIONS, ECS_SERVICE_EXTENSIONS_ENABLE_DEFAULT_LOG_DRIVER, EC2_UNIQUE_IMDSV2_LAUNCH_TEMPLATE_NAME, ECS_ARN_FORMAT_INCLUDES_CLUSTER_NAME, IAM_MINIMIZE_POLICIES, IAM_IMPORTED_ROLE_STACK_SAFE_DEFAULT_POLICY_NAME, VALIDATE_SNAPSHOT_REMOVAL_POLICY, CODEPIPELINE_CROSS_ACCOUNT_KEY_ALIAS_STACK_SAFE_RESOURCE_NAME, S3_CREATE_DEFAULT_LOGGING_POLICY, SNS_SUBSCRIPTIONS_SQS_DECRYPTION_POLICY, APIGATEWAY_DISABLE_CLOUDWATCH_ROLE, ENABLE_PARTITION_LITERALS, EVENTS_TARGET_QUEUE_SAME_ACCOUNT, ECS_DISABLE_EXPLICIT_DEPLOYMENT_CONTROLLER_FOR_CIRCUIT_BREAKER, ECS_PATTERNS_SEC_GROUPS_DISABLES_IMPLICIT_OPEN_LISTENER, S3_SERVER_ACCESS_LOGS_USE_BUCKET_POLICY, ROUTE53_PATTERNS_USE_CERTIFICATE, ROUTE53_PATTERNS_USE_DISTRIBUTION, AWS_CUSTOM_RESOURCE_LATEST_SDK_DEFAULT, DATABASE_PROXY_UNIQUE_RESOURCE_NAME, CODEDEPLOY_REMOVE_ALARMS_FROM_DEPLOYMENT_GROUP, APIGATEWAY_AUTHORIZER_CHANGE_DEPLOYMENT_LOGICAL_ID, EC2_LAUNCH_TEMPLATE_DEFAULT_USER_DATA, SECRETS_MANAGER_TARGET_ATTACHMENT_RESOURCE_POLICY, REDSHIFT_COLUMN_ID, ENABLE_EMR_SERVICE_POLICY_V2, EC2_RESTRICT_DEFAULT_SECURITY_GROUP, APIGATEWAY_REQUEST_VALIDATOR_UNIQUE_ID, APIGATEWAY_LOG_GROUP_DESTINATION_ARN_WITHOUT_WILDCARD, INCLUDE_PREFIX_IN_UNIQUE_NAME_GENERATION, KMS_ALIAS_NAME_REF, KMS_APPLY_IMPORTED_ALIAS_PERMISSIONS_TO_PRINCIPAL, EFS_DENY_ANONYMOUS_ACCESS, EFS_MOUNTTARGET_ORDERINSENSITIVE_LOGICAL_ID, AUTOSCALING_GENERATE_LAUNCH_TEMPLATE, ENABLE_OPENSEARCH_MULTIAZ_WITH_STANDBY, LAMBDA_NODEJS_USE_LATEST_RUNTIME, RDS_PREVENT_RENDERING_DEPRECATED_CREDENTIALS, AURORA_CLUSTER_CHANGE_SCOPE_OF_INSTANCE_PARAMETER_GROUP_WITH_EACH_PARAMETERS, APPSYNC_ENABLE_USE_ARN_IDENTIFIER_SOURCE_API_ASSOCIATION, CODECOMMIT_SOURCE_ACTION_DEFAULT_BRANCH_NAME, LAMBDA_PERMISSION_LOGICAL_ID_FOR_LAMBDA_ACTION, CODEPIPELINE_CROSS_ACCOUNT_KEYS_DEFAULT_VALUE_TO_FALSE, CODEPIPELINE_DEFAULT_PIPELINE_TYPE_TO_V2, KMS_REDUCE_CROSS_ACCOUNT_REGION_POLICY_SCOPE, PIPELINE_REDUCE_ASSET_ROLE_TRUST_SCOPE, EKS_NODEGROUP_NAME, EKS_USE_NATIVE_OIDC_PROVIDER, ECS_PATTERNS_UNIQUE_TARGET_GROUP_ID, EBS_DEFAULT_GP3, ECS_REMOVE_DEFAULT_DEPLOYMENT_ALARM, LOG_API_RESPONSE_DATA_PROPERTY_TRUE_DEFAULT, S3_KEEP_NOTIFICATION_IN_IMPORTED_BUCKET, USE_NEW_S3URI_PARAMETERS_FOR_BEDROCK_INVOKE_MODEL_TASK, EXPLICIT_STACK_TAGS, REDUCE_EC2_FARGATE_CLOUDWATCH_PERMISSIONS, DYNAMODB_TABLEV2_RESOURCE_POLICY_PER_REPLICA, EC2_SUM_TIMEOUT_ENABLED, APPSYNC_GRAPHQLAPI_SCOPE_LAMBDA_FUNCTION_PERMISSION, USE_CORRECT_VALUE_FOR_INSTANCE_RESOURCE_ID_PROPERTY, CFN_INCLUDE_REJECT_COMPLEX_RESOURCE_UPDATE_CREATE_POLICY_INTRINSICS, LAMBDA_NODEJS_SDK_V3_EXCLUDE_SMITHY_PACKAGES, STEPFUNCTIONS_TASKS_FIX_RUN_ECS_TASK_POLICY, STEPFUNCTIONS_USE_DISTRIBUTED_MAP_RESULT_WRITER_V2, BASTION_HOST_USE_AMAZON_LINUX_2023_BY_DEFAULT, ASPECT_STABILIZATION, SIGNER_PROFILE_NAME_PASSED_TO_CFN, USER_POOL_DOMAIN_NAME_METHOD_WITHOUT_CUSTOM_RESOURCE, ALB_DUALSTACK_WITHOUT_PUBLIC_IPV4_SECURITY_GROUP_RULES_DEFAULT, IAM_OIDC_REJECT_UNAUTHORIZED_CONNECTIONS, ENABLE_ADDITIONAL_METADATA_COLLECTION, LAMBDA_CREATE_NEW_POLICIES_WITH_ADDTOROLEPOLICY, SET_UNIQUE_REPLICATION_ROLE_NAME, PIPELINE_REDUCE_STAGE_ROLE_TRUST_SCOPE, EVENTBUS_POLICY_SID_REQUIRED, ASPECT_PRIORITIES_MUTATING, DYNAMODB_TABLE_RETAIN_TABLE_REPLICA, LOG_USER_POOL_CLIENT_SECRET_VALUE, PIPELINE_REDUCE_CROSS_ACCOUNT_ACTION_ROLE_TRUST_SCOPE, S3_TRUST_KEY_POLICY_FOR_SNS_SUBSCRIPTIONS, EC2_REQUIRE_PRIVATE_SUBNETS_FOR_EGRESSONLYINTERNETGATEWAY, USE_RESOURCEID_FOR_VPCV2_MIGRATION, S3_PUBLIC_ACCESS_BLOCKED_BY_DEFAULT, USE_CDK_MANAGED_LAMBDA_LOGGROUP, NETWORK_LOAD_BALANCER_WITH_SECURITY_GROUP_BY_DEFAULT, STEPFUNCTIONS_TASKS_HTTPINVOKE_DYNAMIC_JSONPATH_ENDPOINT, CLOUDFRONT_FUNCTION_DEFAULT_RUNTIME_V2_0, ELB_USE_POST_QUANTUM_TLS_POLICY, AUTOMATIC_L1_TRAITS, BATCH_DEFAULT_AL2023, EKS_DEFAULT_AL2023, ANNOTATIONS_IN_VALIDATION_REPORT, DEFAULT_CROSS_STACK_REFERENCES, VALIDATE_AGAINST_DEFAULT_RULES, ECS_REMOVE_EMPTY_LOAD_BALANCERS, CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS, BUCKET_DEPLOYMENT_MODERN_RESOURCE, STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION, IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME, STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION, EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION, FLAGS, CURRENT_MV, CURRENT_VERSION_EXPIRED_FLAGS, CURRENTLY_RECOMMENDED_FLAGS, CURRENT_VERSION_FLAG_DEFAULTS, FUTURE_FLAGS, NEW_PROJECT_DEFAULT_CONTEXT;
 var init_features = __esm({
   "../../aws-cdk-lib/cx-api/lib/features.ts"() {
     "use strict";
@@ -10528,6 +10528,7 @@ var init_features = __esm({
     STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = "@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction";
     IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = "@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName";
     STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = "@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction";
+    EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = "@aws-cdk/aws-events-targets:awsApiDedicatedFunction";
     FLAGS = {
       //////////////////////////////////////////////////////////////////////
       [SIGNER_PROFILE_NAME_PASSED_TO_CFN]: {
@@ -12159,16 +12160,22 @@ var init_features = __esm({
 
       The flag is read from the **consumer** stack's context, not the producer's.
 
-      - \`"strong"\` (default): Uses ExportWriter/ExportReader custom resources that
-        write values to SSM Parameters in the consuming region. This prevents the
-        producing stack from being deleted while consumers exist.
-      - \`"weak"\`: Uses Fn::GetStackOutput to read an output directly from the
-        producing stack. Simpler (no extra infrastructure), but the producing stack
-        can be deleted independently of consumers.
+      - \`"strong"\` (the behavior when the flag is unset): The producer exports the
+        value and the consumer imports it. Same-region references use a CloudFormation
+        export and \`Fn::ImportValue\`, which prevents the producing stack from being
+        deleted, or the exported value from being changed, while consumers import it.
+        Cross-region references use ExportWriter/ExportReader custom resources that
+        write the value to an SSM Parameter in the consuming region.
+      - \`"weak"\`: The producer adds a plain \`Output\` and the consumer reads it with
+        \`Fn::GetStackOutput\`. Simpler (no export to keep in sync), but the producing
+        stack can be deleted, or the value changed, independently of consumers.
       - \`"both"\`: A transitional state for migrating from strong to weak. The producer
-        keeps the ExportWriter (continues writing to SSM) and also adds an Output. The
-        consumer switches to Fn::GetStackOutput. This allows removing the ExportReader
-        without breaking anything.
+        keeps the strong export (the CloudFormation export or the ExportWriter) and
+        also adds the \`Output\`, while the consumer switches to \`Fn::GetStackOutput\`.
+        This allows removing the import side without breaking anything.
+
+      Cross-account references are always weak, regardless of this flag. Requesting
+      \`"strong"\` for one emits a warning and falls back to a weak reference.
 
       **Migration from strong to weak**: set to \`"both"\` and deploy, then set to
       \`"weak"\` and deploy again.
@@ -12329,6 +12336,32 @@ var init_features = __esm({
         recommendedValue: true,
         unconfiguredBehavesLike: { v2: true },
         compatibilityWithOldBehaviorMd: "Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack."
+      },
+      //////////////////////////////////////////////////////////////////////
+      [EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION]: {
+        type: 1 /* BugFix */,
+        summary: "When enabled, each AwsApi event rule target gets its own Lambda function and execution role",
+        detailsMd: `
+      When this feature flag is enabled, each \`AwsApi\` event rule target creates its own Lambda function and
+      execution role, so the role only holds that target's permission and only that target's rule can invoke the
+      function. The function also rejects a call to any other service or action than the one the target defines. A
+      service or action that is a token isn't checked, but a literal one still is. The call's parameters aren't
+      checked. The default permission applies to all resources, so pass a \`policyStatement\` to limit the target to
+      the resources it needs.
+
+      When this feature flag is disabled, all \`AwsApi\` targets in a stack share one Lambda function and one
+      execution role. The role holds the permissions of every target, and every rule with such a target can invoke
+      the function.
+
+      Enabling this flag replaces the shared function with one function and role per target on the next deployment.
+      Events that arrive during that deployment, after the rule points at the new function but before its invoke
+      permission is created, are not delivered. Each target adds a Lambda function, an execution role and a policy
+      to the stack, which count toward the CloudFormation limit of 500 resources per stack. Set the flag to
+      \`false\` to keep the shared function.`,
+        introducedIn: { v2: "V2NEXT" },
+        recommendedValue: true,
+        unconfiguredBehavesLike: { v2: true },
+        compatibilityWithOldBehaviorMd: "Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack."
       }
     };
     CURRENT_MV = "v2";
@@ -12648,19 +12681,70 @@ var init_cloud_assembly_schema = __esm({
   }
 });
 
+// ../../aws-cdk-lib/core/lib/private/associated-data.ts
+var AssociatedData, MarkedClassType;
+var init_associated_data = __esm({
+  "../../aws-cdk-lib/core/lib/private/associated-data.ts"() {
+    "use strict";
+    AssociatedData = class {
+      sym;
+      constructor(symbolName) {
+        this.sym = Symbol.for(symbolName);
+      }
+      get(x) {
+        return x[this.sym];
+      }
+      getOrCreate(x, factory) {
+        if (x[this.sym] !== void 0) {
+          return x[this.sym];
+        }
+        const ret = factory();
+        this.set(x, ret);
+        return ret;
+      }
+      set(x, value) {
+        Object.defineProperty(x, this.sym, { value, enumerable: false, writable: true });
+      }
+    };
+    MarkedClassType = class {
+      sym;
+      constructor(symbolName) {
+        this.sym = Symbol.for(symbolName);
+      }
+      mark(x) {
+        Object.defineProperty(x, this.sym, { value: true, enumerable: false });
+      }
+      markClass(ctor) {
+        Object.defineProperty(ctor.prototype, this.sym, { value: true, enumerable: false });
+      }
+      isMarked(x) {
+        return x !== null && typeof x === "object" && this.sym in x;
+      }
+      /**
+       * Same as isMarked(), but without the type guard.
+       *
+       * This is useful the actual type we are looking for is a subtype of `A`, but
+       * one that we cannot name because of dependency arrows.
+       *
+       * If this returns `true`, then it still guarantees that `x :: A` (because `x
+       * :: A` to begin with), but if this returns `false` it doesn't reduce `x` to
+       * `never` (which would otherwise happen with `isMarked()`).
+       */
+      isMarkedSubtype(x) {
+        return this.isMarked(x);
+      }
+    };
+  }
+});
+
 // ../../aws-cdk-lib/core/lib/private/core-construct-finders.ts
-function stackOf(construct) {
-  const cache = construct[MY_STACK_CACHE];
+function templateStackOf(construct) {
+  const cache = MY_STACK_CACHE.get(construct);
   if (cache) {
     return cache;
   } else {
     const value = _lookup(construct);
-    Object.defineProperty(construct, MY_STACK_CACHE, {
-      enumerable: false,
-      writable: false,
-      configurable: false,
-      value
-    });
+    MY_STACK_CACHE.set(construct, value);
     return value;
   }
   function _lookup(c) {
@@ -12684,29 +12768,19 @@ function appOf(construct) {
 function isCfnResource(x) {
   return x !== null && typeof x === "object" && x.cfnResourceType !== void 0;
 }
-var ConstructType, APP_TYPE, STACK_TYPE, STAGE_TYPE, NESTED_STACK_TYPE, MY_STACK_CACHE;
+var APP_TYPE, STACK_TYPE, STAGE_TYPE, NESTED_STACK_TYPE, SERVICE_SPECIFIC_TEMPLATE_PRODUCER, MY_STACK_CACHE;
 var init_core_construct_finders = __esm({
   "../../aws-cdk-lib/core/lib/private/core-construct-finders.ts"() {
     "use strict";
     init_errors();
+    init_associated_data();
     init_literal_string();
-    ConstructType = class {
-      constructor(sym) {
-        this.sym = sym;
-      }
-      sym;
-      mark(x) {
-        Object.defineProperty(x, this.sym, { value: true });
-      }
-      isMarked(x) {
-        return x !== null && typeof x === "object" && this.sym in x;
-      }
-    };
-    APP_TYPE = new ConstructType(/* @__PURE__ */ Symbol.for("@aws-cdk/core.App"));
-    STACK_TYPE = new ConstructType(/* @__PURE__ */ Symbol.for("@aws-cdk/core.Stack"));
-    STAGE_TYPE = new ConstructType(/* @__PURE__ */ Symbol.for("@aws-cdk/core.Stage"));
-    NESTED_STACK_TYPE = new ConstructType(/* @__PURE__ */ Symbol.for("@aws-cdk/core.NestedStack"));
-    MY_STACK_CACHE = /* @__PURE__ */ Symbol.for("@aws-cdk/core.Stack.myStack");
+    APP_TYPE = new MarkedClassType("@aws-cdk/core.App");
+    STACK_TYPE = new MarkedClassType("@aws-cdk/core.Stack");
+    STAGE_TYPE = new MarkedClassType("@aws-cdk/core.Stage");
+    NESTED_STACK_TYPE = new MarkedClassType("@aws-cdk/core.NestedStack");
+    SERVICE_SPECIFIC_TEMPLATE_PRODUCER = new MarkedClassType("@aws-cdk/core.ServiceSpecificTemplateProducer");
+    MY_STACK_CACHE = new AssociatedData("@aws-cdk/core.Stack.myStack");
   }
 });
 
@@ -15023,12 +15097,12 @@ var init_resolve = __esm({
   "../../aws-cdk-lib/core/lib/private/resolve.ts"() {
     "use strict";
     init_encoding();
+    init_literal_string();
     init_token_map();
     init_errors();
+    init_box();
     init_resolvable();
     init_type_hints();
-    init_literal_string();
-    init_box();
     tokenMap = TokenMap.instance();
     lookupToken = tokenMap.lookupToken.bind(tokenMap);
     MIN_NUMBER_TOKEN_LENGTH = 16;
@@ -15070,10 +15144,6 @@ var init_resolve = __esm({
       resolveToken(t, context, postProcessor) {
         this.tokensSeen.add(t);
         return super.resolveToken(t, context, postProcessor);
-      }
-      resolveString(s, context) {
-        const ret = super.resolveString(s, context);
-        return ret;
       }
       get tokens() {
         return Array.from(this.tokensSeen);
@@ -15605,22 +15675,18 @@ var init_reference = __esm({
 });
 
 // ../../aws-cdk-lib/core/lib/private/cfn-reference.ts
-var CFN_REFERENCE_SYMBOL, CfnReference;
+var CFN_REFERENCE_SYMBOL, CfnReference, OVERRIDDEN_REFERENCE_SYMBOL, StrengthTaggedReference;
 var init_cfn_reference = __esm({
   "../../aws-cdk-lib/core/lib/private/cfn-reference.ts"() {
     "use strict";
     init_reference();
+    init_intrinsic();
     init_token();
-    init_errors();
-    init_literal_string();
-    init_core_construct_finders();
     CFN_REFERENCE_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/core.CfnReference");
     CfnReference = class _CfnReference extends Reference {
       constructor(value, displayName, target, typeHint) {
         super(value, target, displayName, typeHint);
         this.target = target;
-        this.replacementTokens = /* @__PURE__ */ new Map();
-        this.targetStack = stackOf(target);
         Object.defineProperty(this, CFN_REFERENCE_SYMBOL, { value: true });
       }
       target;
@@ -15688,34 +15754,15 @@ var init_cfn_reference = __esm({
         }
         return ref;
       }
-      /**
-       * The Tokens that should be returned for each consuming stack (as decided by the producing Stack)
-       */
-      replacementTokens;
-      targetStack;
+      memory;
       resolve(context) {
-        const consumingStack = stackOf(context.scope);
-        const token = this.replacementTokens.get(consumingStack);
-        if (token) {
-          return token.resolve(context);
-        } else {
-          return super.resolve(context);
-        }
+        return this.memory?.get(context.scope) ?? super.resolve(context);
       }
-      hasValueForStack(stack) {
-        if (stack === this.targetStack) {
-          return true;
-        }
-        return this.replacementTokens.has(stack);
+      hasValueForConsumer(consumer) {
+        return this.memory?.has(consumer) ?? false;
       }
-      assignValueForStack(stack, value) {
-        if (stack === this.targetStack) {
-          throw new UnscopedValidationError(lit`CannotAssignValueStack`, "cannot assign a value for the same stack");
-        }
-        if (this.hasValueForStack(stack)) {
-          throw new UnscopedValidationError(lit`CannotAssignReferenceValueTwice`, "Cannot assign a reference value twice to the same stack. Use hasValueForStack to check first");
-        }
-        this.replacementTokens.set(stack, value);
+      assignValueForConsumer(consumer, value) {
+        (this.memory ??= /* @__PURE__ */ new Map()).set(consumer, value);
       }
       /**
        * Implementation of toString() that will use the display name
@@ -15724,6 +15771,30 @@ var init_cfn_reference = __esm({
         return Token.asString(this, {
           displayHint: `${this.target.node.id}.${this.displayName}`
         });
+      }
+    };
+    OVERRIDDEN_REFERENCE_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/core.StrengthTaggedReference");
+    StrengthTaggedReference = class extends Intrinsic {
+      static isStrengthTaggedReference(x) {
+        return OVERRIDDEN_REFERENCE_SYMBOL in x;
+      }
+      wrapped;
+      strength;
+      memory;
+      constructor(wrapped, strength) {
+        super(wrapped, { typeHint: wrapped.typeHint });
+        this.wrapped = wrapped;
+        this.strength = strength;
+        Object.defineProperty(this, OVERRIDDEN_REFERENCE_SYMBOL, { value: true });
+      }
+      resolve(context) {
+        return this.memory?.get(context.scope) ?? this.wrapped.resolve(context);
+      }
+      hasValueForConsumer(consumer) {
+        return this.memory?.has(consumer) ?? false;
+      }
+      assignValueForConsumer(consumer, value) {
+        (this.memory ??= /* @__PURE__ */ new Map()).set(consumer, value);
       }
     };
   }
@@ -55107,7 +55178,7 @@ var init_removal_policy = __esm({
 
 // ../../aws-cdk-lib/core/lib/util.ts
 function capitalizePropertyNames(construct, obj) {
-  const stack = stackOf(construct);
+  const stack = templateStackOf(construct);
   obj = stack.resolve(obj);
   if (typeof obj !== "object") {
     return obj;
@@ -55833,7 +55904,7 @@ var init_names = __esm({
 
 // ../../aws-cdk-lib/core/lib/private/physical-name-generator.ts
 function generatePhysicalName(resource) {
-  const stack = stackOf(resource);
+  const stack = templateStackOf(resource);
   const stackPart = new PrefixNamePart(stack.stackName, 25);
   const idPart = new SuffixNamePart(Names.nodeUniqueId(resource.node), 24);
   const region = stack.region;
@@ -56049,7 +56120,7 @@ var init_resource = __esm({
         return construct.node.defaultChild ? CfnResource.isCfnResource(construct.node.defaultChild) : false;
       }
       get stack() {
-        return stackOf(this);
+        return templateStackOf(this);
       }
       get env() {
         return {
@@ -56139,7 +56210,7 @@ var init_resource = __esm({
       getResourceNameAttribute(nameAttr) {
         return mimicReference(nameAttr, {
           produce: (context) => {
-            const consumingStack = stackOf(context.scope);
+            const consumingStack = templateStackOf(context.scope);
             if (this.stack.account !== consumingStack.account || this.stack.region !== consumingStack.region && !consumingStack._crossRegionReferences) {
               this._enableCrossEnvironment();
               return this.physicalName;
@@ -56169,7 +56240,7 @@ var init_resource = __esm({
       getResourceArnAttribute(arnAttr, arnComponents) {
         return mimicReference(arnAttr, {
           produce: (context) => {
-            const consumingStack = stackOf(context.scope);
+            const consumingStack = templateStackOf(context.scope);
             if (this.stack.account !== consumingStack.account || this.stack.region !== consumingStack.region && !consumingStack._crossRegionReferences) {
               this._enableCrossEnvironment();
               return this.stack.formatArn(arnComponents);
@@ -56992,11 +57063,13 @@ var require_commonjs2 = __commonJS({
     var escClose = "\0CLOSE" + Math.random().toFixed(16) + "\0";
     var escComma = "\0COMMA" + Math.random().toFixed(16) + "\0";
     var escPeriod = "\0PERIOD" + Math.random().toFixed(16) + "\0";
+    var escRewrittenClose = "\0RCLOS" + Math.random().toFixed(16) + "\0";
     var escSlashPattern = new RegExp(escSlash, "g");
     var escOpenPattern = new RegExp(escOpen, "g");
     var escClosePattern = new RegExp(escClose, "g");
     var escCommaPattern = new RegExp(escComma, "g");
     var escPeriodPattern = new RegExp(escPeriod, "g");
+    var escRewrittenClosePattern = new RegExp(escRewrittenClose, "g");
     var slashPattern = /\\\\/g;
     var openPattern = /\\{/g;
     var closePattern = /\\}/g;
@@ -57021,7 +57094,7 @@ var require_commonjs2 = __commonJS({
       if (str.indexOf("\0") === -1) {
         return str;
       }
-      return str.replace(escSlashPattern, "\\").replace(escOpenPattern, "{").replace(escClosePattern, "}").replace(escCommaPattern, ",").replace(escPeriodPattern, ".");
+      return str.replace(escSlashPattern, "\\").replace(escOpenPattern, "{").replace(escClosePattern, "}").replace(escRewrittenClosePattern, "}").replace(escCommaPattern, ",").replace(escPeriodPattern, ".");
     }
     function pushAll(target, items) {
       for (let i = 0; i < items.length; i++) {
@@ -57058,13 +57131,13 @@ var require_commonjs2 = __commonJS({
         }
       }
       let out = "";
-      let last2 = 0;
+      let last = 0;
       for (let i = 0; i < open.length; i++) {
         const at = open[i];
-        out += masked.slice(last2, at) + "\0";
-        last2 = at + 1;
+        out += masked.slice(last, at) + "\0";
+        last = at + 1;
       }
-      return out + masked.slice(last2);
+      return out + masked.slice(last);
     }
     function commaSetFollows(str, budget) {
       budget.remaining -= str.length;
@@ -57083,6 +57156,47 @@ var require_commonjs2 = __commonJS({
         }
       }
       return false;
+    }
+    function hasTopLevelSeq(body) {
+      if (body.indexOf("..") === -1) {
+        return false;
+      }
+      let depth = 0;
+      for (let i = 0; i < body.length; i++) {
+        const c = body.charCodeAt(i);
+        if (c === 123) {
+          depth++;
+        } else if (c === 125) {
+          depth--;
+        } else if (depth === 0 && c === 46 && body.charCodeAt(i + 1) === 46 && i + 2 < body.length && !body.startsWith(escRewrittenClose, i + 2)) {
+          return true;
+        }
+      }
+      return false;
+    }
+    function runsPast(str, budget) {
+      const limit = Math.min(str.length, budget.remaining + 1);
+      let depth = 0;
+      let separated = false;
+      for (let i = 0; i < limit; i++) {
+        const c = str.charCodeAt(i);
+        if (c === 123) {
+          depth++;
+        } else if (c === 125) {
+          if (depth > 0) {
+            depth--;
+          } else if (separated) {
+            budget.remaining -= i + 1;
+            return i;
+          }
+        } else if (depth === 0) {
+          if (c === 44 || c === 46 && str.charCodeAt(i + 1) === 46 && str.charCodeAt(i + 2) !== 125 && !str.startsWith(escRewrittenClose, i + 2)) {
+            separated = true;
+          }
+        }
+      }
+      budget.remaining -= str.length;
+      return -1;
     }
     function parseCommaParts(str, budget) {
       const parts = [];
@@ -57126,7 +57240,13 @@ var require_commonjs2 = __commonJS({
       if (str.slice(0, 2) === "{}") {
         str = "\\{\\}" + str.slice(2);
       }
-      return expand_(escapeBraces(str), max, maxLength, maxDepth, 0, maxRewrites, { remaining: maxSteps }, true).map(unescapeBraces);
+      const escaped = escapeBraces(str);
+      const budget = { remaining: maxSteps, rewrote: false };
+      const out = expand_(escaped, max, maxLength, maxDepth, 0, maxRewrites, budget, true);
+      if (escaped === str && !budget.rewrote) {
+        return out;
+      }
+      return out.map(unescapeBraces);
     }
     function embrace(str) {
       return "{" + str + "}";
@@ -57226,17 +57346,22 @@ var require_commonjs2 = __commonJS({
       let dropEmpties = false;
       let firstGroup = true;
       let masked = str;
+      let noCommaSet = false;
+      let noRunsPast = false;
+      let pending = "";
       for (; ; ) {
         const m = balancedWithBudget(str, masked, budget);
         if (!m) {
-          return combine(acc, str, [""], max, maxLength, dropEmpties, budget);
+          const tail = pending + str;
+          return combine(acc, tail, [""], max, maxLength, dropEmpties, budget);
         }
         if (m.unmatched) {
           masked = maskUnmatchedOpens(masked, budget);
         }
-        const pre = m.pre;
+        const pre = pending + m.pre;
         const literal = () => combine(acc, pre + "{" + m.body + "}" + m.post, [""], max, maxLength, dropEmpties, budget);
-        if (/\$$/.test(pre)) {
+        if (/\$$/.test(m.pre)) {
+          pending = "";
           acc = combine(acc, pre + "{" + m.body + "}", [""], max, maxLength, dropEmpties && !m.post.length, budget);
           firstGroup = false;
           if (!m.post.length)
@@ -57250,15 +57375,43 @@ var require_commonjs2 = __commonJS({
         const isSequence = isNumericSequence || isAlphaSequence;
         const isOptions = m.body.indexOf(",") >= 0;
         if (!isSequence && !isOptions) {
-          if (rewrites < maxRewrites && commaSetFollows(m.post, budget)) {
-            rewrites++;
-            str = m.pre + "{" + m.body + escClose + m.post;
-            masked = masked.slice(0, m.end) + escClose + masked.slice(m.end + 1);
-            isTop = true;
-            continue;
+          if (m.post.length && !hasTopLevelSeq(m.body)) {
+            if (!noCommaSet && rewrites < maxRewrites) {
+              if (commaSetFollows(m.post, budget)) {
+                rewrites++;
+                budget.rewrote = true;
+                str = m.pre + "{" + m.body + escRewrittenClose + m.post;
+                masked = masked.slice(0, m.end) + escRewrittenClose + masked.slice(m.end + 1);
+                isTop = true;
+                continue;
+              }
+              if (budget.remaining < 0) {
+                return literal();
+              }
+              noCommaSet = true;
+            }
+            if (!noRunsPast) {
+              const past = runsPast(m.post, budget);
+              if (budget.remaining < 0) {
+                return literal();
+              }
+              if (past >= 0) {
+                firstGroup = false;
+                pending = pre + "{" + m.body + "}" + m.post.slice(0, past + 1);
+                str = m.post.slice(past + 1);
+                masked = masked.slice(m.end + 1 + past + 1);
+                continue;
+              }
+              noRunsPast = true;
+            }
           }
-          return literal();
+          firstGroup = false;
+          pending = pre + "{" + m.body + "}";
+          str = m.post;
+          masked = masked.slice(m.end + 1);
+          continue;
         }
+        pending = "";
         if (firstGroup) {
           dropEmpties = isTop && !isSequence;
           firstGroup = false;
@@ -57354,11 +57507,11 @@ var require_numeric_range = __commonJS({
       const out = [];
       if (ra !== zeros)
         out.push(...prefix(lo++, fixed(ra, nines)));
-      const last2 = rb === nines ? [] : prefix(hi--, fixed(zeros, rb));
+      const last = rb === nines ? [] : prefix(hi--, fixed(zeros, rb));
       if (lo <= hi) {
         out.push([digit(lo, hi), ...Array.from(ra, () => digit(0, 9))]);
       }
-      out.push(...last2);
+      out.push(...last);
       return out;
     };
     var nonneg = (a, b, width) => {
@@ -58245,9 +58398,9 @@ var require_unescape = __commonJS({
         return "!" + (0, exports2.unescape)(s.slice(4), { windowsPathsNoEscape, magicalBraces });
       }
       if (magicalBraces) {
-        return windowsPathsNoEscape ? s.replace(/\[([^/\\])\]/g, "$1") : s.replace(/((?!\\).|^)\[([^/\\])\]/g, "$1$2").replace(/\\([^/])/g, "$1");
+        return windowsPathsNoEscape ? s.replace(/\[([^/\\])\]/g, "$1") : s.replace(/\\.|\[([^/\\])\]/g, (match, value) => value ?? match).replace(/\\([^/])/g, "$1");
       }
-      return windowsPathsNoEscape ? s.replace(/\[([^/\\{}])\]/g, "$1") : s.replace(/((?!\\).|^)\[([^/\\{}])\]/g, "$1$2").replace(/\\([^/{}])/g, "$1");
+      return windowsPathsNoEscape ? s.replace(/\[([^/\\{}])\]/g, "$1") : s.replace(/\\.|\[([^/\\{}])\]/g, (match, value) => value ?? match).replace(/\\([^/{}])/g, "$1");
     };
     exports2.unescape = unescape2;
   }
@@ -58266,6 +58419,7 @@ var require_commonjs4 = __commonJS({
     var unescape_js_1 = require_unescape();
     var DEFAULT_BRACE_EXPAND_MAX = 1e5;
     var DEFAULT_GLOB_STAR_RECURSION_MAX = 200;
+    var limit = (v) => Number.isFinite(v) ? v : void 0;
     var AWE_KEY = "allowWindowsEscape";
     var minimatch4 = (p, pattern, options) => {
       (0, assert_valid_pattern_js_1.assertValidPattern)(pattern);
@@ -58309,6 +58463,7 @@ var require_commonjs4 = __commonJS({
       preserveMultipleSlashes: 0,
       windowsNoMagicRoot: 0
     }).map((k, i) => [k, 24 * 3 ** i]));
+    var jsonKey = (o) => JSON.stringify(copyOptions(o), (_, v) => typeof v === "string" ? "s" + v : typeof v === "number" && !Number.isFinite(v) ? "n" + v : v);
     var optionsKey = (o) => {
       let n = 0;
       let wpe = false;
@@ -58335,7 +58490,7 @@ var require_commonjs4 = __commonJS({
             else if (p === "linux")
               n += 9;
             else
-              return JSON.stringify(o);
+              return jsonKey(o);
             break;
           }
           case "optimizationLevel":
@@ -58343,19 +58498,20 @@ var require_commonjs4 = __commonJS({
               break;
             n += v >= 2 ? 1 : v >= 1 ? 0 : 2;
             break;
+          // the same test as Minimatch: only a finite number is a limit
           case "braceExpandMax":
-            if (v !== void 0 && v !== DEFAULT_BRACE_EXPAND_MAX) {
-              return JSON.stringify(o);
+            if ((limit(v) ?? DEFAULT_BRACE_EXPAND_MAX) !== DEFAULT_BRACE_EXPAND_MAX) {
+              return jsonKey(o);
             }
             break;
           case "maxGlobstarRecursion":
-            if (v !== void 0 && v !== DEFAULT_GLOB_STAR_RECURSION_MAX) {
-              return JSON.stringify(o);
+            if ((limit(v) ?? DEFAULT_GLOB_STAR_RECURSION_MAX) !== DEFAULT_GLOB_STAR_RECURSION_MAX) {
+              return jsonKey(o);
             }
             break;
           case "normalize":
             if (v !== void 0)
-              return JSON.stringify(o);
+              return jsonKey(o);
             break;
           default:
             n += (booleanWeights.get(k) ?? 0) * tri(v);
@@ -58446,7 +58602,7 @@ var require_commonjs4 = __commonJS({
       if (options.windowsPathsNoEscape || options[AWE_KEY] === false) {
         p = p.replace(/\[([{}])\]/g, "[\\$1]");
       }
-      return (0, brace_expansion_1.expand)(p, { max: options.braceExpandMax });
+      return (0, brace_expansion_1.expand)(p, { max: limit(options.braceExpandMax) });
     };
     exports2.braceExpand = braceExpand;
     exports2.minimatch.braceExpand = exports2.braceExpand;
@@ -58575,7 +58731,7 @@ var require_commonjs4 = __commonJS({
     var lastSplit;
     var lastChecked;
     var portionMatch = (p, f) => typeof p === "string" ? f === p : f !== "" && p.testUnchecked(f);
-    var endIndex = (p, last2, lastStart, prev, prevStart) => portionMatch(p, last2) ? lastStart : prev !== void 0 && portionMatch(p, prev) ? prevStart : -1;
+    var endIndex = (p, last, lastStart, prev, prevStart) => portionMatch(p, last) ? lastStart : prev !== void 0 && portionMatch(p, prev) ? prevStart : -1;
     var isDots = (p) => p === "." || p === "..";
     var isDrive = (p) => typeof p === "string" && /^[a-z]:$/i.test(p);
     var isLongUNC = (p) => typeof p === "string" && /^unc$/i.test(p);
@@ -58661,7 +58817,7 @@ var require_commonjs4 = __commonJS({
         (0, assert_valid_pattern_js_1.assertValidPattern)(pattern);
         options = options || {};
         this.options = options;
-        this.maxGlobstarRecursion = options.maxGlobstarRecursion ?? DEFAULT_GLOB_STAR_RECURSION_MAX;
+        this.maxGlobstarRecursion = limit(options.maxGlobstarRecursion) ?? DEFAULT_GLOB_STAR_RECURSION_MAX;
         this.pattern = pattern;
         this.platform = options.platform || defaultPlatform;
         this.isWindows = this.platform === "win32";
@@ -58994,7 +59150,7 @@ var require_commonjs4 = __commonJS({
       #canMatch(f) {
         const sep3 = !this.isWindows || !f.includes("\\") ? "/" : f.includes("/") ? "both" : "\\";
         let ends = this.#endCheck ? 0 : -1;
-        let last2 = "";
+        let last = "";
         let lastStart = 0;
         let prev;
         let prevStart = 0;
@@ -59006,21 +59162,21 @@ var require_commonjs4 = __commonJS({
           if (end && ends === 0) {
             const i = lastSep(f, f.length, sep3);
             lastStart = i + 1;
-            last2 = f.slice(lastStart);
-            if (last2 === "" && i >= 0) {
+            last = f.slice(lastStart);
+            if (last === "" && i >= 0) {
               let j = i;
               while (j > 0 && isSep(f.charCodeAt(j - 1), sep3))
                 j--;
               prevStart = j === 0 ? 0 : lastSep(f, j - 1, sep3) + 1;
               prev = f.slice(prevStart, j);
             }
-            const resolves = this.#level2 && (isDots(last2) || last2 === "" && prev !== void 0 && isDots(prev));
+            const resolves = this.#level2 && (isDots(last) || last === "" && prev !== void 0 && isDots(prev));
             ends = resolves ? -1 : 1;
             end = !resolves;
           }
           let tailStart = -1;
           if (end && typeof p === "string") {
-            tailStart = endIndex(p, last2, lastStart, prev, prevStart);
+            tailStart = endIndex(p, last, lastStart, prev, prevStart);
             if (tailStart === -1)
               continue;
           }
@@ -59031,7 +59187,7 @@ var require_commonjs4 = __commonJS({
             }
           }
           if (end && typeof p === "object") {
-            tailStart = endIndex(p, last2, lastStart, prev, prevStart);
+            tailStart = endIndex(p, last, lastStart, prev, prevStart);
             if (tailStart === -1)
               continue;
           }
@@ -59124,8 +59280,8 @@ var require_commonjs4 = __commonJS({
       // the last split, if it was the same path with the same split
       // settings
       #cachedSplit(f) {
-        const last2 = lastSplit;
-        return last2?.f === f && last2.isWindows === this.isWindows && last2.preserveMultipleSlashes === this.preserveMultipleSlashes && last2.normalize === this.#form ? last2 : void 0;
+        const last = lastSplit;
+        return last?.f === f && last.isWindows === this.isWindows && last.preserveMultipleSlashes === this.preserveMultipleSlashes && last.normalize === this.#form ? last : void 0;
       }
       // split a path for match(), and keep the parts for the next call
       #split(f) {
@@ -59197,7 +59353,7 @@ var require_commonjs4 = __commonJS({
       // **/*/<rest> -> */**/<rest> <== not valid because ** doesn't follow
       // this WOULD be allowed if ** did follow symlinks, or * didn't
       firstPhasePreProcess(globParts) {
-        const { braceExpandMax = DEFAULT_BRACE_EXPAND_MAX } = this.options;
+        const braceExpandMax = limit(this.options.braceExpandMax) ?? DEFAULT_BRACE_EXPAND_MAX;
         let splitCells = 0;
         const maxSplitCells = 1e6;
         let didSomething = false;
@@ -59414,7 +59570,7 @@ var require_commonjs4 = __commonJS({
           }
           return partial || sawSome;
         }
-        return !!this.#matchGlobStarBodySections(file, segments, file.length - fileTailMatch, fileIndex, 0, partial, 0, !!fileTailMatch, /* @__PURE__ */ new Set());
+        return !!this.#matchGlobStarBodySections(file, segments, file.length - fileTailMatch, fileIndex, 0, partial, 0, !!fileTailMatch, new Array(segments.length).fill(-1));
       }
       // Split the pattern into head, tail, and middle of ** delimited
       // parts. The tail has to be at the end, and the others just have to
@@ -59476,10 +59632,9 @@ var require_commonjs4 = __commonJS({
         const [body, need] = bs;
         const after = partial ? fileLength : fileLength - need;
         while (fileIndex <= after) {
-          const key = bodyIndex * (file.length + 1) + fileIndex;
-          if (tried.has(key))
+          if (fileIndex <= tried[bodyIndex])
             return false;
-          tried.add(key);
+          tried[bodyIndex] = fileIndex;
           const m = this.#matchOne(file, body, partial, fileIndex, 0, fileIndex + body.length);
           if (m && globStarDepth < this.maxGlobstarRecursion) {
             const sub = this.#matchGlobStarBodySections(file, bodySegments, fileLength, fileIndex + body.length, bodyIndex + 1, partial, globStarDepth + 1, sawTail, tried);
@@ -61412,7 +61567,7 @@ var init_asset_staging2 = __esm({
         if (!props.bundling && ["bundle" /* BUNDLE */, "output" /* OUTPUT */].includes(this.hashType)) {
           throw new ValidationError(lit`CannotUseHashTypeWithoutBundling`, `Cannot use \`${this.hashType}\` hash type when \`bundling\` is not specified.`, this);
         }
-        const skip = props.bundling ? !stackOf(this).bundlingRequired : false;
+        const skip = props.bundling ? !templateStackOf(this).bundlingRequired : false;
         this.deduplicationKey = calculateDeduplicationKey({
           outdir: this.assetOutdir,
           sourcePath: path7.resolve(props.sourcePath),
@@ -62311,7 +62466,7 @@ var init_custom_resource_provider_base = __esm({
       _roleArn = "";
       constructor(scope, id, props) {
         super(scope, id);
-        const stack = stackOf(scope);
+        const stack = templateStackOf(scope);
         if (!fs8.existsSync(path8.join(props.codeDirectory, "index.js"))) {
           throw new ValidationError(lit`CannotFind`, `cannot find ${props.codeDirectory}/index.js`, this);
         }
@@ -62337,7 +62492,7 @@ var init_custom_resource_provider_base = __esm({
               return [];
             }
           });
-          this._roleArn = stackOf(this).formatArn({
+          this._roleArn = templateStackOf(this).formatArn({
             region: "",
             service: "iam",
             resource: "role",
@@ -71462,7 +71617,7 @@ var init_region_info2 = __esm({
 
 // ../../aws-cdk-lib/core/lib/custom-resource-provider/custom-resource-provider.ts
 function determineLatestNodeRuntimeName(scope) {
-  return stackOf(scope).regionalFact(FactName.LATEST_NODE_RUNTIME, "nodejs24.x");
+  return templateStackOf(scope).regionalFact(FactName.LATEST_NODE_RUNTIME, "nodejs24.x");
 }
 var init_custom_resource_provider = __esm({
   "../../aws-cdk-lib/core/lib/custom-resource-provider/custom-resource-provider.ts"() {
@@ -77140,7 +77295,7 @@ function tokenAwareStringify(root, space, ctx) {
         pushLiteral('"');
         return;
       case "string-list" /* STRING_LIST */:
-        const stack = stackOf(ctx.scope);
+        const stack = templateStackOf(ctx.scope);
         const stringifyResponse = stringifyCache.obtain(stack, JSON.stringify(intrinsic), () => {
           const id = makeUniqueId(["CdkJsonStringify", JSON.stringify(intrinsic)]);
           return CfnUtils.stringify(stack, id, intrinsic);
@@ -77154,12 +77309,12 @@ function tokenAwareStringify(root, space, ctx) {
     throw new UnscopedValidationError(lit`UnexpectedTypeHint`, `Unexpected type hint: ${resolvedTypeHint(intrinsic)}`);
   }
   function pushLiteral(literal) {
-    let last2 = ret[ret.length - 1];
-    if (last2?.type !== "literal") {
-      last2 = { type: "literal", parts: [] };
-      ret.push(last2);
+    let last = ret[ret.length - 1];
+    if (last?.type !== "literal") {
+      last = { type: "literal", parts: [] };
+      ret.push(last);
     }
-    last2.parts.push(literal);
+    last.parts.push(literal);
   }
   function pushIntrinsic(intrinsic) {
     ret.push({ type: "intrinsic", intrinsic });
@@ -77371,6 +77526,363 @@ var init_cloudformation_lang = __esm({
   }
 });
 
+// ../../aws-cdk-lib/core/lib/private/cfn-intrinsics.ts
+var FN_BASE_SYMBOL, FnBase, FnRef, FnFindInMap, FnTransform, FnGetAtt, FnGetAZs, FnImportValue, FnGetStackOutput, FnSelect, FnSplit, FnSub, FnBase64, FnCidr, FnConditionBase, FnAnd, FnEquals, FnIf, FnNot, FnOr, FnContains, FnEachMemberEquals, FnEachMemberIn, FnRefAll, FnValueOf, FnValueOfAll, FnJoin, FnToJsonString, FnLength;
+var init_cfn_intrinsics = __esm({
+  "../../aws-cdk-lib/core/lib/private/cfn-intrinsics.ts"() {
+    "use strict";
+    init_errors();
+    init_reference();
+    init_token();
+    init_cloudformation_lang();
+    init_core_construct_finders();
+    init_intrinsic();
+    init_literal_string();
+    FN_BASE_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/core.CfnFnBase");
+    FnBase = class extends Intrinsic {
+      constructor(name, value) {
+        super({ [name]: value });
+        Object.defineProperty(this, FN_BASE_SYMBOL, { value: true });
+      }
+    };
+    FnRef = class extends FnBase {
+      /**
+       * Creates an ``Ref`` function.
+       * @param logicalName The logical name of a parameter/resource for which you want to retrieve its value.
+       */
+      constructor(logicalName) {
+        super("Ref", logicalName);
+      }
+    };
+    FnFindInMap = class extends FnBase {
+      /**
+       * Creates an ``Fn::FindInMap`` function.
+       * @param mapName The logical name of a mapping declared in the Mappings section that contains the keys and values.
+       * @param topLevelKey The top-level key name. Its value is a list of key-value pairs.
+       * @param secondLevelKey The second-level key name, which is set to one of the keys from the list assigned to TopLevelKey.
+       * @param defaultValue The value of the default value returned if either the key is not found in the map
+       */
+      mapName;
+      topLevelKey;
+      secondLevelKey;
+      defaultValue;
+      constructor(mapName, topLevelKey, secondLevelKey, defaultValue) {
+        super("Fn::FindInMap", [mapName, topLevelKey, secondLevelKey, defaultValue !== void 0 ? { DefaultValue: defaultValue } : void 0]);
+        this.mapName = mapName;
+        this.topLevelKey = topLevelKey;
+        this.secondLevelKey = secondLevelKey;
+        this.defaultValue = defaultValue;
+      }
+      resolve(context) {
+        if (this.defaultValue !== void 0) {
+          templateStackOf(context.scope).addTransform("AWS::LanguageExtensions");
+        }
+        return { "Fn::FindInMap": [this.mapName, this.topLevelKey, this.secondLevelKey, this.defaultValue !== void 0 ? { DefaultValue: this.defaultValue } : void 0] };
+      }
+    };
+    FnTransform = class extends FnBase {
+      /**
+       * creates an ``Fn::Transform`` function.
+       * @param macroName The name of the macro to be invoked
+       * @param parameters the parameters to pass to it
+       */
+      constructor(macroName, parameters) {
+        super("Fn::Transform", { Name: macroName, Parameters: parameters });
+      }
+    };
+    FnGetAtt = class extends FnBase {
+      /**
+       * Creates a ``Fn::GetAtt`` function.
+       * @param logicalNameOfResource The logical name (also called logical ID) of the resource that contains the attribute that you want.
+       * @param attributeName The name of the resource-specific attribute whose value you want. See the resource's reference page for details about the attributes available for that resource type.
+       */
+      constructor(logicalNameOfResource, attributeName) {
+        super("Fn::GetAtt", [logicalNameOfResource, attributeName]);
+      }
+    };
+    FnGetAZs = class extends FnBase {
+      /**
+       * Creates an ``Fn::GetAZs`` function.
+       * @param region The name of the region for which you want to get the Availability Zones.
+       *         You can use the AWS::Region pseudo parameter to specify the region in
+       *         which the stack is created. Specifying an empty string is equivalent to
+       *         specifying AWS::Region.
+       */
+      constructor(region) {
+        super("Fn::GetAZs", region || "");
+      }
+    };
+    FnImportValue = class extends FnBase {
+      /**
+       * Creates an ``Fn::ImportValue`` function.
+       * @param sharedValueToImport The stack output value that you want to import.
+       */
+      constructor(sharedValueToImport) {
+        super("Fn::ImportValue", sharedValueToImport);
+      }
+    };
+    FnGetStackOutput = class extends FnBase {
+      constructor(stackName, outputName, region, roleArn) {
+        super("Fn::GetStackOutput", {
+          StackName: stackName,
+          Region: region,
+          RoleArn: roleArn,
+          OutputName: outputName
+        });
+      }
+    };
+    FnSelect = class extends FnBase {
+      /**
+       * Creates an ``Fn::Select`` function.
+       * @param index The index of the object to retrieve. This must be a value from zero to N-1, where N represents the number of elements in the array.
+       * @param array The list of objects to select from. This list must not be null, nor can it have null entries.
+       */
+      constructor(index, array) {
+        super("Fn::Select", [index, array]);
+      }
+    };
+    FnSplit = class extends FnBase {
+      /**
+       * Create an ``Fn::Split`` function.
+       * @param delimiter A string value that determines where the source string is divided.
+       * @param source The string value that you want to split.
+       */
+      constructor(delimiter, source) {
+        super("Fn::Split", [delimiter, source]);
+      }
+    };
+    FnSub = class extends FnBase {
+      /**
+       * Creates an ``Fn::Sub`` function.
+       * @param body A string with variables that AWS CloudFormation substitutes with their
+       *       associated values at runtime. Write variables as ${MyVarName}. Variables
+       *       can be template parameter names, resource logical IDs, resource attributes,
+       *       or a variable in a key-value map. If you specify only template parameter names,
+       *       resource logical IDs, and resource attributes, don't specify a key-value map.
+       * @param variables The name of a variable that you included in the String parameter.
+       *          The value that AWS CloudFormation substitutes for the associated variable name at runtime.
+       */
+      constructor(body, variables) {
+        super("Fn::Sub", variables ? [body, variables] : body);
+      }
+    };
+    FnBase64 = class extends FnBase {
+      /**
+       * Creates an ``Fn::Base64`` function.
+       * @param data The string value you want to convert to Base64.
+       */
+      constructor(data) {
+        super("Fn::Base64", data);
+      }
+    };
+    FnCidr = class extends FnBase {
+      /**
+       * Creates an ``Fn::Cidr`` function.
+       * @param ipBlock  The user-specified default Cidr address block.
+       * @param count  The number of subnets' Cidr block wanted. Count can be 1 to 256.
+       * @param sizeMask The digit covered in the subnet.
+       */
+      constructor(ipBlock, count2, sizeMask) {
+        if (count2 < 1 || count2 > 256) {
+          throw new UnscopedValidationError(lit`MustBeFnCidrSCountAttribute`, `Fn::Cidr's count attribute must be between 1 and 256, ${count2} was provided.`);
+        }
+        super("Fn::Cidr", [ipBlock, count2, sizeMask]);
+      }
+    };
+    FnConditionBase = class extends Intrinsic {
+      disambiguator = true;
+      constructor(type, value) {
+        super({ [type]: value });
+      }
+    };
+    FnAnd = class extends FnConditionBase {
+      constructor(...condition) {
+        super("Fn::And", condition);
+      }
+    };
+    FnEquals = class extends FnConditionBase {
+      /**
+       * Creates an ``Fn::Equals`` condition function.
+       * @param lhs A value of any type that you want to compare.
+       * @param rhs A value of any type that you want to compare.
+       */
+      constructor(lhs, rhs) {
+        super("Fn::Equals", [lhs, rhs]);
+      }
+    };
+    FnIf = class extends FnConditionBase {
+      /**
+       * Creates an ``Fn::If`` condition function.
+       * @param condition A reference to a condition in the Conditions section. Use the condition's name to reference it.
+       * @param valueIfTrue A value to be returned if the specified condition evaluates to true.
+       * @param valueIfFalse A value to be returned if the specified condition evaluates to false.
+       */
+      constructor(condition, valueIfTrue, valueIfFalse) {
+        super("Fn::If", [condition, valueIfTrue, valueIfFalse]);
+      }
+    };
+    FnNot = class extends FnConditionBase {
+      /**
+       * Creates an ``Fn::Not`` condition function.
+       * @param condition A condition such as ``Fn::Equals`` that evaluates to true or false.
+       */
+      constructor(condition) {
+        super("Fn::Not", [condition]);
+      }
+    };
+    FnOr = class extends FnConditionBase {
+      /**
+       * Creates an ``Fn::Or`` condition function.
+       * @param condition A condition that evaluates to true or false.
+       */
+      constructor(...condition) {
+        super("Fn::Or", condition);
+      }
+    };
+    FnContains = class extends FnConditionBase {
+      /**
+       * Creates an ``Fn::Contains`` function.
+       * @param listOfStrings A list of strings, such as "A", "B", "C".
+       * @param value A string, such as "A", that you want to compare against a list of strings.
+       */
+      constructor(listOfStrings, value) {
+        super("Fn::Contains", [listOfStrings, value]);
+      }
+    };
+    FnEachMemberEquals = class extends FnConditionBase {
+      /**
+       * Creates an ``Fn::EachMemberEquals`` function.
+       * @param listOfStrings A list of strings, such as "A", "B", "C".
+       * @param value A string, such as "A", that you want to compare against a list of strings.
+       */
+      constructor(listOfStrings, value) {
+        super("Fn::EachMemberEquals", [listOfStrings, value]);
+      }
+    };
+    FnEachMemberIn = class extends FnConditionBase {
+      /**
+       * Creates an ``Fn::EachMemberIn`` function.
+       * @param stringsToCheck A list of strings, such as "A", "B", "C". AWS CloudFormation checks whether each member in the strings_to_check parameter is in the strings_to_match parameter.
+       * @param stringsToMatch A list of strings, such as "A", "B", "C". Each member in the strings_to_match parameter is compared against the members of the strings_to_check parameter.
+       */
+      constructor(stringsToCheck, stringsToMatch) {
+        super("Fn::EachMemberIn", [stringsToCheck, stringsToMatch]);
+      }
+    };
+    FnRefAll = class extends FnBase {
+      /**
+       * Creates an ``Fn::RefAll`` function.
+       * @param parameterType An AWS-specific parameter type, such as AWS::EC2::SecurityGroup::Id or
+       *            AWS::EC2::VPC::Id. For more information, see Parameters in the AWS
+       *            CloudFormation User Guide.
+       */
+      constructor(parameterType) {
+        super("Fn::RefAll", parameterType);
+      }
+    };
+    FnValueOf = class extends FnBase {
+      /**
+       * Creates an ``Fn::ValueOf`` function.
+       * @param parameterOrLogicalId The name of a parameter for which you want to retrieve attribute values. The parameter must be declared in the Parameters section of the template.
+       * @param attribute The name of an attribute from which you want to retrieve a value.
+       */
+      constructor(parameterOrLogicalId, attribute) {
+        super("Fn::ValueOf", [parameterOrLogicalId, attribute]);
+      }
+    };
+    FnValueOfAll = class extends FnBase {
+      /**
+       * Creates an ``Fn::ValueOfAll`` function.
+       * @param parameterType An AWS-specific parameter type, such as AWS::EC2::SecurityGroup::Id or AWS::EC2::VPC::Id. For more information, see Parameters in the AWS CloudFormation User Guide.
+       * @param attribute The name of an attribute from which you want to retrieve a value. For more information about attributes, see Supported Attributes.
+       */
+      constructor(parameterType, attribute) {
+        super("Fn::ValueOfAll", [parameterType, attribute]);
+      }
+    };
+    FnJoin = class {
+      creationStack;
+      delimiter;
+      listOfValues;
+      /**
+       * Creates an ``Fn::Join`` function.
+       * @param delimiter The value you want to occur between fragments. The delimiter will occur between fragments only.
+       *          It will not terminate the final value.
+       * @param listOfValues The list of values you want combined.
+       */
+      constructor(delimiter, listOfValues) {
+        if (listOfValues.length === 0) {
+          throw new UnscopedValidationError(lit`RequiresFnjoinRequiresLeast`, "FnJoin requires at least one value to be provided");
+        }
+        this.delimiter = delimiter;
+        this.listOfValues = listOfValues;
+      }
+      resolve(context) {
+        if (Token.isUnresolved(this.listOfValues)) {
+          return { "Fn::Join": [this.delimiter, this.listOfValues] };
+        }
+        const resolved = this.resolveValues(context);
+        if (resolved.length === 1) {
+          return resolved[0];
+        }
+        return { "Fn::Join": [this.delimiter, resolved] };
+      }
+      toString() {
+        return Token.asString(this, { displayHint: "Fn::Join" });
+      }
+      toJSON() {
+        return "<Fn::Join>";
+      }
+      /**
+       * Optimization: if a Fn::Join is nested in another one and they share the same delimiter, then flatten it up. Also,
+       * if two concatenated elements are literal strings (not tokens), then pre-concatenate them with the delimiter, to
+       * generate shorter output.
+       */
+      resolveValues(context) {
+        const resolvedValues = this.listOfValues.map((x) => Reference.isReference(x) ? x : context.resolve(x));
+        return minimalCloudFormationJoin(this.delimiter, resolvedValues);
+      }
+    };
+    FnJoin.prototype.creationStack = ["Token stack traces are no longer captured"];
+    FnToJsonString = class {
+      creationStack;
+      object;
+      constructor(object) {
+        this.object = object;
+      }
+      resolve(context) {
+        templateStackOf(context.scope).addTransform("AWS::LanguageExtensions");
+        return { "Fn::ToJsonString": this.object };
+      }
+      toString() {
+        return Token.asString(this, { displayHint: "Fn::ToJsonString" });
+      }
+      toJSON() {
+        return "<Fn::ToJsonString>";
+      }
+    };
+    FnToJsonString.prototype.creationStack = ["Token stack traces are no longer captured"];
+    FnLength = class {
+      creationStack;
+      array;
+      constructor(array) {
+        this.array = array;
+      }
+      resolve(context) {
+        templateStackOf(context.scope).addTransform("AWS::LanguageExtensions");
+        return { "Fn::Length": this.array };
+      }
+      toString() {
+        return Token.asString(this, { displayHint: "Fn::Length" });
+      }
+      toJSON() {
+        return "<Fn::Length>";
+      }
+    };
+    FnLength.prototype.creationStack = ["Token stack traces are no longer captured"];
+  }
+});
+
 // ../../aws-cdk-lib/core/lib/cfn-fn.ts
 function _inGroupsOf(array, maxGroup) {
   const result = new Array();
@@ -77386,16 +77898,13 @@ function range2(n) {
   }
   return ret;
 }
-var Fn, FN_BASE_SYMBOL, FnBase, FnRef, FnFindInMap, FnTransform, FnGetAtt, FnGetAZs, FnImportValue, FnGetStackOutput, FnSelect, FnSplit, FnSub, FnBase64, FnCidr, FnConditionBase, FnAnd, FnEquals, FnIf, FnNot, FnOr, FnContains, FnEachMemberEquals, FnEachMemberIn, FnRefAll, FnValueOf, FnValueOfAll, FnJoin, FnToJsonString, FnLength;
+var Fn;
 var init_cfn_fn = __esm({
   "../../aws-cdk-lib/core/lib/cfn-fn.ts"() {
     "use strict";
     init_errors();
-    init_cloudformation_lang();
-    init_core_construct_finders();
-    init_intrinsic();
+    init_cfn_intrinsics();
     init_literal_string();
-    init_reference();
     init_token();
     Fn = class _Fn {
       /**
@@ -77813,359 +78322,9 @@ var init_cfn_fn = __esm({
         }
         return Token.asNumber(new FnLength(array));
       }
-      /**
-       * Test whether the given object extends FnBase class.
-       *
-       * @internal
-       */
-      static _isFnBase(x) {
-        return x !== null && typeof x === "object" && FN_BASE_SYMBOL in x;
-      }
       constructor() {
       }
     };
-    FN_BASE_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/core.CfnFnBase");
-    FnBase = class extends Intrinsic {
-      constructor(name, value) {
-        super({ [name]: value });
-        Object.defineProperty(this, FN_BASE_SYMBOL, { value: true });
-      }
-    };
-    FnRef = class extends FnBase {
-      /**
-       * Creates an ``Ref`` function.
-       * @param logicalName The logical name of a parameter/resource for which you want to retrieve its value.
-       */
-      constructor(logicalName) {
-        super("Ref", logicalName);
-      }
-    };
-    FnFindInMap = class extends FnBase {
-      /**
-       * Creates an ``Fn::FindInMap`` function.
-       * @param mapName The logical name of a mapping declared in the Mappings section that contains the keys and values.
-       * @param topLevelKey The top-level key name. Its value is a list of key-value pairs.
-       * @param secondLevelKey The second-level key name, which is set to one of the keys from the list assigned to TopLevelKey.
-       * @param defaultValue The value of the default value returned if either the key is not found in the map
-       */
-      mapName;
-      topLevelKey;
-      secondLevelKey;
-      defaultValue;
-      constructor(mapName, topLevelKey, secondLevelKey, defaultValue) {
-        super("Fn::FindInMap", [mapName, topLevelKey, secondLevelKey, defaultValue !== void 0 ? { DefaultValue: defaultValue } : void 0]);
-        this.mapName = mapName;
-        this.topLevelKey = topLevelKey;
-        this.secondLevelKey = secondLevelKey;
-        this.defaultValue = defaultValue;
-      }
-      resolve(context) {
-        if (this.defaultValue !== void 0) {
-          stackOf(context.scope).addTransform("AWS::LanguageExtensions");
-        }
-        return { "Fn::FindInMap": [this.mapName, this.topLevelKey, this.secondLevelKey, this.defaultValue !== void 0 ? { DefaultValue: this.defaultValue } : void 0] };
-      }
-    };
-    FnTransform = class extends FnBase {
-      /**
-       * creates an ``Fn::Transform`` function.
-       * @param macroName The name of the macro to be invoked
-       * @param parameters the parameters to pass to it
-       */
-      constructor(macroName, parameters) {
-        super("Fn::Transform", { Name: macroName, Parameters: parameters });
-      }
-    };
-    FnGetAtt = class extends FnBase {
-      /**
-       * Creates a ``Fn::GetAtt`` function.
-       * @param logicalNameOfResource The logical name (also called logical ID) of the resource that contains the attribute that you want.
-       * @param attributeName The name of the resource-specific attribute whose value you want. See the resource's reference page for details about the attributes available for that resource type.
-       */
-      constructor(logicalNameOfResource, attributeName) {
-        super("Fn::GetAtt", [logicalNameOfResource, attributeName]);
-      }
-    };
-    FnGetAZs = class extends FnBase {
-      /**
-       * Creates an ``Fn::GetAZs`` function.
-       * @param region The name of the region for which you want to get the Availability Zones.
-       *         You can use the AWS::Region pseudo parameter to specify the region in
-       *         which the stack is created. Specifying an empty string is equivalent to
-       *         specifying AWS::Region.
-       */
-      constructor(region) {
-        super("Fn::GetAZs", region || "");
-      }
-    };
-    FnImportValue = class extends FnBase {
-      /**
-       * Creates an ``Fn::ImportValue`` function.
-       * @param sharedValueToImport The stack output value that you want to import.
-       */
-      constructor(sharedValueToImport) {
-        super("Fn::ImportValue", sharedValueToImport);
-      }
-    };
-    FnGetStackOutput = class extends FnBase {
-      constructor(stackName, outputName, region, roleArn) {
-        super("Fn::GetStackOutput", {
-          StackName: stackName,
-          Region: region,
-          RoleArn: roleArn,
-          OutputName: outputName
-        });
-      }
-    };
-    FnSelect = class extends FnBase {
-      /**
-       * Creates an ``Fn::Select`` function.
-       * @param index The index of the object to retrieve. This must be a value from zero to N-1, where N represents the number of elements in the array.
-       * @param array The list of objects to select from. This list must not be null, nor can it have null entries.
-       */
-      constructor(index, array) {
-        super("Fn::Select", [index, array]);
-      }
-    };
-    FnSplit = class extends FnBase {
-      /**
-       * Create an ``Fn::Split`` function.
-       * @param delimiter A string value that determines where the source string is divided.
-       * @param source The string value that you want to split.
-       */
-      constructor(delimiter, source) {
-        super("Fn::Split", [delimiter, source]);
-      }
-    };
-    FnSub = class extends FnBase {
-      /**
-       * Creates an ``Fn::Sub`` function.
-       * @param body A string with variables that AWS CloudFormation substitutes with their
-       *       associated values at runtime. Write variables as ${MyVarName}. Variables
-       *       can be template parameter names, resource logical IDs, resource attributes,
-       *       or a variable in a key-value map. If you specify only template parameter names,
-       *       resource logical IDs, and resource attributes, don't specify a key-value map.
-       * @param variables The name of a variable that you included in the String parameter.
-       *          The value that AWS CloudFormation substitutes for the associated variable name at runtime.
-       */
-      constructor(body, variables) {
-        super("Fn::Sub", variables ? [body, variables] : body);
-      }
-    };
-    FnBase64 = class extends FnBase {
-      /**
-       * Creates an ``Fn::Base64`` function.
-       * @param data The string value you want to convert to Base64.
-       */
-      constructor(data) {
-        super("Fn::Base64", data);
-      }
-    };
-    FnCidr = class extends FnBase {
-      /**
-       * Creates an ``Fn::Cidr`` function.
-       * @param ipBlock  The user-specified default Cidr address block.
-       * @param count  The number of subnets' Cidr block wanted. Count can be 1 to 256.
-       * @param sizeMask The digit covered in the subnet.
-       */
-      constructor(ipBlock, count2, sizeMask) {
-        if (count2 < 1 || count2 > 256) {
-          throw new UnscopedValidationError(lit`MustBeFnCidrSCountAttribute`, `Fn::Cidr's count attribute must be between 1 and 256, ${count2} was provided.`);
-        }
-        super("Fn::Cidr", [ipBlock, count2, sizeMask]);
-      }
-    };
-    FnConditionBase = class extends Intrinsic {
-      disambiguator = true;
-      constructor(type, value) {
-        super({ [type]: value });
-      }
-    };
-    FnAnd = class extends FnConditionBase {
-      constructor(...condition) {
-        super("Fn::And", condition);
-      }
-    };
-    FnEquals = class extends FnConditionBase {
-      /**
-       * Creates an ``Fn::Equals`` condition function.
-       * @param lhs A value of any type that you want to compare.
-       * @param rhs A value of any type that you want to compare.
-       */
-      constructor(lhs, rhs) {
-        super("Fn::Equals", [lhs, rhs]);
-      }
-    };
-    FnIf = class extends FnConditionBase {
-      /**
-       * Creates an ``Fn::If`` condition function.
-       * @param condition A reference to a condition in the Conditions section. Use the condition's name to reference it.
-       * @param valueIfTrue A value to be returned if the specified condition evaluates to true.
-       * @param valueIfFalse A value to be returned if the specified condition evaluates to false.
-       */
-      constructor(condition, valueIfTrue, valueIfFalse) {
-        super("Fn::If", [condition, valueIfTrue, valueIfFalse]);
-      }
-    };
-    FnNot = class extends FnConditionBase {
-      /**
-       * Creates an ``Fn::Not`` condition function.
-       * @param condition A condition such as ``Fn::Equals`` that evaluates to true or false.
-       */
-      constructor(condition) {
-        super("Fn::Not", [condition]);
-      }
-    };
-    FnOr = class extends FnConditionBase {
-      /**
-       * Creates an ``Fn::Or`` condition function.
-       * @param condition A condition that evaluates to true or false.
-       */
-      constructor(...condition) {
-        super("Fn::Or", condition);
-      }
-    };
-    FnContains = class extends FnConditionBase {
-      /**
-       * Creates an ``Fn::Contains`` function.
-       * @param listOfStrings A list of strings, such as "A", "B", "C".
-       * @param value A string, such as "A", that you want to compare against a list of strings.
-       */
-      constructor(listOfStrings, value) {
-        super("Fn::Contains", [listOfStrings, value]);
-      }
-    };
-    FnEachMemberEquals = class extends FnConditionBase {
-      /**
-       * Creates an ``Fn::EachMemberEquals`` function.
-       * @param listOfStrings A list of strings, such as "A", "B", "C".
-       * @param value A string, such as "A", that you want to compare against a list of strings.
-       */
-      constructor(listOfStrings, value) {
-        super("Fn::EachMemberEquals", [listOfStrings, value]);
-      }
-    };
-    FnEachMemberIn = class extends FnConditionBase {
-      /**
-       * Creates an ``Fn::EachMemberIn`` function.
-       * @param stringsToCheck A list of strings, such as "A", "B", "C". AWS CloudFormation checks whether each member in the strings_to_check parameter is in the strings_to_match parameter.
-       * @param stringsToMatch A list of strings, such as "A", "B", "C". Each member in the strings_to_match parameter is compared against the members of the strings_to_check parameter.
-       */
-      constructor(stringsToCheck, stringsToMatch) {
-        super("Fn::EachMemberIn", [stringsToCheck, stringsToMatch]);
-      }
-    };
-    FnRefAll = class extends FnBase {
-      /**
-       * Creates an ``Fn::RefAll`` function.
-       * @param parameterType An AWS-specific parameter type, such as AWS::EC2::SecurityGroup::Id or
-       *            AWS::EC2::VPC::Id. For more information, see Parameters in the AWS
-       *            CloudFormation User Guide.
-       */
-      constructor(parameterType) {
-        super("Fn::RefAll", parameterType);
-      }
-    };
-    FnValueOf = class extends FnBase {
-      /**
-       * Creates an ``Fn::ValueOf`` function.
-       * @param parameterOrLogicalId The name of a parameter for which you want to retrieve attribute values. The parameter must be declared in the Parameters section of the template.
-       * @param attribute The name of an attribute from which you want to retrieve a value.
-       */
-      constructor(parameterOrLogicalId, attribute) {
-        super("Fn::ValueOf", [parameterOrLogicalId, attribute]);
-      }
-    };
-    FnValueOfAll = class extends FnBase {
-      /**
-       * Creates an ``Fn::ValueOfAll`` function.
-       * @param parameterType An AWS-specific parameter type, such as AWS::EC2::SecurityGroup::Id or AWS::EC2::VPC::Id. For more information, see Parameters in the AWS CloudFormation User Guide.
-       * @param attribute The name of an attribute from which you want to retrieve a value. For more information about attributes, see Supported Attributes.
-       */
-      constructor(parameterType, attribute) {
-        super("Fn::ValueOfAll", [parameterType, attribute]);
-      }
-    };
-    FnJoin = class {
-      creationStack;
-      delimiter;
-      listOfValues;
-      /**
-       * Creates an ``Fn::Join`` function.
-       * @param delimiter The value you want to occur between fragments. The delimiter will occur between fragments only.
-       *          It will not terminate the final value.
-       * @param listOfValues The list of values you want combined.
-       */
-      constructor(delimiter, listOfValues) {
-        if (listOfValues.length === 0) {
-          throw new UnscopedValidationError(lit`RequiresFnjoinRequiresLeast`, "FnJoin requires at least one value to be provided");
-        }
-        this.delimiter = delimiter;
-        this.listOfValues = listOfValues;
-      }
-      resolve(context) {
-        if (Token.isUnresolved(this.listOfValues)) {
-          return { "Fn::Join": [this.delimiter, this.listOfValues] };
-        }
-        const resolved = this.resolveValues(context);
-        if (resolved.length === 1) {
-          return resolved[0];
-        }
-        return { "Fn::Join": [this.delimiter, resolved] };
-      }
-      toString() {
-        return Token.asString(this, { displayHint: "Fn::Join" });
-      }
-      toJSON() {
-        return "<Fn::Join>";
-      }
-      /**
-       * Optimization: if a Fn::Join is nested in another one and they share the same delimiter, then flatten it up. Also,
-       * if two concatenated elements are literal strings (not tokens), then pre-concatenate them with the delimiter, to
-       * generate shorter output.
-       */
-      resolveValues(context) {
-        const resolvedValues = this.listOfValues.map((x) => Reference.isReference(x) ? x : context.resolve(x));
-        return minimalCloudFormationJoin(this.delimiter, resolvedValues);
-      }
-    };
-    FnJoin.prototype.creationStack = ["Token stack traces are no longer captured"];
-    FnToJsonString = class {
-      creationStack;
-      object;
-      constructor(object) {
-        this.object = object;
-      }
-      resolve(context) {
-        stackOf(context.scope).addTransform("AWS::LanguageExtensions");
-        return { "Fn::ToJsonString": this.object };
-      }
-      toString() {
-        return Token.asString(this, { displayHint: "Fn::ToJsonString" });
-      }
-      toJSON() {
-        return "<Fn::ToJsonString>";
-      }
-    };
-    FnToJsonString.prototype.creationStack = ["Token stack traces are no longer captured"];
-    FnLength = class {
-      creationStack;
-      array;
-      constructor(array) {
-        this.array = array;
-      }
-      resolve(context) {
-        stackOf(context.scope).addTransform("AWS::LanguageExtensions");
-        return { "Fn::Length": this.array };
-      }
-      toString() {
-        return Token.asString(this, { displayHint: "Fn::Length" });
-      }
-      toJSON() {
-        return "<Fn::Length>";
-      }
-    };
-    FnLength.prototype.creationStack = ["Token stack traces are no longer captured"];
   }
 });
 
@@ -78178,6 +78337,7 @@ var init_cfn_pseudo = __esm({
   "../../aws-cdk-lib/core/lib/cfn-pseudo.ts"() {
     "use strict";
     init_cfn_reference();
+    init_core_construct_finders();
     init_token();
     AWS_ACCOUNTID = "AWS::AccountId";
     AWS_URLSUFFIX = "AWS::URLSuffix";
@@ -78211,7 +78371,7 @@ var init_cfn_pseudo = __esm({
         return this.asString(AWS_URLSUFFIX);
       }
       get notificationArns() {
-        return Token.asList(CfnReference.forPseudo(AWS_NOTIFICATIONARNS, this.scope), {
+        return Token.asList(CfnReference.forPseudo(AWS_NOTIFICATIONARNS, templateStackOf(this.scope)), {
           displayHint: AWS_NOTIFICATIONARNS
         });
       }
@@ -78228,7 +78388,7 @@ var init_cfn_pseudo = __esm({
         return this.asString(AWS_STACKNAME);
       }
       asString(name) {
-        return Token.asString(CfnReference.forPseudo(name, this.scope), { displayHint: name });
+        return Token.asString(CfnReference.forPseudo(name, templateStackOf(this.scope)), { displayHint: name });
       }
     };
   }
@@ -78974,7 +79134,7 @@ var init_cfn_output = __esm({
       get importValue() {
         return Fn.importValue(Lazy.uncachedString({
           produce: (ctx) => {
-            if (stackOf(ctx.scope) === this.stack) {
+            if (templateStackOf(ctx.scope) === this.stack) {
               throw new ValidationError(lit`ImportvaluePropertyShouldOnly`, `'importValue' property of '${this.node.path}' should only be used in a different Stack`, this);
             }
             if (!this._exportName) {
@@ -79328,7 +79488,7 @@ var init_export_reader_provider = __esm({
     init_core_construct_finders();
     ExportReader = class _ExportReader extends import_constructs12.Construct {
       static getOrCreate(scope, uniqueId, _props = {}) {
-        const stack = stackOf(scope);
+        const stack = templateStackOf(scope);
         const existing = stack.node.tryFindChild(uniqueId);
         return existing ? existing : new _ExportReader(stack, uniqueId);
       }
@@ -79336,7 +79496,7 @@ var init_export_reader_provider = __esm({
       customResource;
       constructor(scope, id, _props = {}) {
         super(scope, id);
-        const stack = stackOf(this);
+        const stack = templateStackOf(this);
         const resourceType = "Custom::CrossRegionExportReader";
         const serviceToken = CrossRegionSsmReaderProvider.getOrCreate(this, resourceType, {
           policyStatements: [{
@@ -79460,7 +79620,7 @@ var init_export_writer_provider = __esm({
     CRProvider = class _CRProvider extends CrossRegionSsmWriterProvider {
       static getOrCreateProvider(scope, uniqueid, props) {
         const id = `${uniqueid}CustomResourceProvider`;
-        const stack = stackOf(scope);
+        const stack = templateStackOf(scope);
         const provider = stack.node.tryFindChild(id) ?? new _CRProvider(stack, id, props);
         return provider;
       }
@@ -79487,7 +79647,7 @@ var init_export_writer_provider = __esm({
     };
     ExportWriter = class _ExportWriter extends import_constructs13.Construct {
       static getOrCreate(scope, uniqueId, props) {
-        const stack = stackOf(scope);
+        const stack = templateStackOf(scope);
         const existing = stack.node.tryFindChild(uniqueId);
         return existing ? existing : new _ExportWriter(stack, uniqueId, {
           region: props.region
@@ -79497,20 +79657,19 @@ var init_export_writer_provider = __esm({
       provider;
       constructor(scope, id, props) {
         super(scope, id);
-        const stack = stackOf(this);
+        const stack = templateStackOf(this);
         const region = props.region ?? stack.region;
         const resourceType = "Custom::CrossRegionExportWriter";
         this.provider = CRProvider.getOrCreateProvider(this, resourceType);
         this.addRegionToPolicy(region);
-        const properties = {
-          region,
-          exports: this._references.derive((m) => Object.fromEntries(m))
-        };
         new CustomResource(this, "Resource", {
           resourceType,
           serviceToken: this.provider.serviceToken,
           properties: {
-            WriterProps: properties
+            WriterProps: {
+              region,
+              exports: this._references.derive((m) => Object.fromEntries(m))
+            }
           }
         });
       }
@@ -79539,7 +79698,7 @@ var init_export_writer_provider = __esm({
         this.registerExport(exportName, reference, importStack);
       }
       registerExport(exportName, reference, importStack) {
-        const stack = stackOf(this);
+        const stack = templateStackOf(this);
         const parameterName = `/${SSM_EXPORT_PATH_PREFIX}${exportName}`;
         this._references.put(parameterName, stack.resolve(reference.toString()));
         this.addRegionToPolicy(importStack.region);
@@ -79554,7 +79713,7 @@ var init_export_writer_provider = __esm({
        */
       addRegionToPolicy(region) {
         if (!Token.isUnresolved(region)) {
-          this.provider.addResourceArn(stackOf(this).formatArn({
+          this.provider.addResourceArn(templateStackOf(this).formatArn({
             service: "ssm",
             resource: "parameter",
             region,
@@ -79752,6 +79911,157 @@ var init_cross_stack_reference_strength = __esm({
   }
 });
 
+// ../../aws-cdk-lib/core/lib/private/get-stack-output.ts
+function createGetStackOutput(reference, options = {}) {
+  const exportingStack = templateStackOf(reference.target);
+  const resolved = JSON.stringify(exportingStack.resolve(reference));
+  const outputId = "Output" + resolved;
+  const roleId = "GetStackOutputRole";
+  const policyId = "GetStackOutputPolicy";
+  function createScope(stack) {
+    const scopeName = "Publish";
+    let scope2 = stack.node.tryFindChild(scopeName);
+    if (scope2 === void 0) {
+      scope2 = new import_constructs14.Construct(stack, scopeName);
+    }
+    return scope2;
+  }
+  const scope = createScope(exportingStack);
+  let output = scope.node.tryFindChild(outputId);
+  if (output == null) {
+    if (reference.typeHint === "string-list" /* STRING_LIST */) {
+      output = new CfnOutput(scope, outputId, { value: Fn.join(STRING_LIST_REFERENCE_DELIMITER, Token.asList(reference)) });
+    } else {
+      output = new CfnOutput(scope, outputId, {
+        value: Token.asString(reference)
+      });
+    }
+  }
+  let roleArn = void 0;
+  if (options.consumerRoleArn) {
+    let roleResource = scope.node.tryFindChild(roleId);
+    if (roleResource == null) {
+      const { resource, roleRef } = createGetStackOutputRole(scope, roleId, {
+        consumerRoleArn: options.consumerRoleArn,
+        producerAccount: options.producerAccount
+      });
+      roleResource = resource;
+      roleArn = roleRef.roleArn;
+    } else {
+      addConsumerToRole(roleResource, options.consumerRoleArn);
+      const roleName = Names.uniqueResourceName(roleResource, { maxLength: 64 });
+      roleArn = exportingStack.formatArn({
+        service: "iam",
+        resource: "role",
+        resourceName: roleName,
+        account: options.producerAccount,
+        arnFormat: "arn:aws:service:region:account:resource/resourceName" /* SLASH_RESOURCE_NAME */,
+        region: ""
+      });
+    }
+    let policy = scope.node.tryFindChild(policyId);
+    if (policy == null) {
+      createGetStackOutputPolicy(scope, policyId, {
+        role: roleResource,
+        producerStackArn: options.producerStackArn
+      });
+    }
+  }
+  const getStackOutput = Fn.getStackOutput(exportingStack.stackName, output.logicalId, exportingStack.region, roleArn);
+  if (reference.typeHint === "string-list" /* STRING_LIST */) {
+    return Tokenization.reverseList(Fn.split(STRING_LIST_REFERENCE_DELIMITER, getStackOutput));
+  }
+  return Tokenization.reverseCompleteString(getStackOutput);
+}
+function createGetStackOutputRole(scope, id, props) {
+  const consumers = /* @__PURE__ */ new Set([props.consumerRoleArn]);
+  const resource = new CfnResource(scope, id, {
+    type: "AWS::IAM::Role",
+    properties: {
+      AssumeRolePolicyDocument: {
+        Version: "2012-10-17",
+        Statement: [
+          {
+            Effect: "Allow",
+            Principal: {
+              AWS: Lazy.any({
+                produce: () => {
+                  const arns = [...consumers].map((arn) => ({ "Fn::Sub": arn }));
+                  return arns.length === 1 ? arns[0] : arns;
+                }
+              })
+            },
+            Action: [
+              "sts:AssumeRole"
+            ]
+          }
+        ]
+      }
+    }
+  });
+  ROLE_CONSUMERS.set(resource, consumers);
+  const roleName = Names.uniqueResourceName(resource, {
+    maxLength: 64
+  });
+  resource.addPropertyOverride("RoleName", roleName);
+  const roleArn = templateStackOf(scope).formatArn({
+    service: "iam",
+    resource: "role",
+    resourceName: roleName,
+    account: props.producerAccount,
+    arnFormat: "arn:aws:service:region:account:resource/resourceName" /* SLASH_RESOURCE_NAME */,
+    region: ""
+  });
+  return { resource, roleRef: { roleArn, roleName } };
+}
+function addConsumerToRole(roleResource, consumerRoleArn) {
+  const consumers = ROLE_CONSUMERS.get(roleResource);
+  if (consumers) {
+    consumers.add(consumerRoleArn);
+  }
+}
+function createGetStackOutputPolicy(scope, id, props) {
+  const resource = new CfnResource(scope, id, {
+    type: "AWS::IAM::Policy",
+    properties: {
+      Roles: [Fn.ref(props.role.logicalId)],
+      PolicyDocument: {
+        Version: "2012-10-17",
+        Statement: [
+          {
+            Effect: "Allow",
+            Action: "cloudformation:DescribeStacks",
+            Resource: props.producerStackArn
+          }
+        ]
+      }
+    }
+  });
+  const policyName = Names.uniqueResourceName(resource, {
+    maxLength: 128
+  });
+  resource.addPropertyOverride("PolicyName", policyName);
+  return { resource, policyRef: { policyId: policyName } };
+}
+var import_constructs14, ROLE_CONSUMERS;
+var init_get_stack_output = __esm({
+  "../../aws-cdk-lib/core/lib/private/get-stack-output.ts"() {
+    "use strict";
+    import_constructs14 = __toESM(require_lib4());
+    init_arn();
+    init_cfn_fn();
+    init_cfn_output();
+    init_cfn_resource();
+    init_lazy();
+    init_names();
+    init_token();
+    init_type_hints();
+    init_core_construct_finders();
+    init_refs();
+    ROLE_CONSUMERS = /* @__PURE__ */ new WeakMap();
+  }
+});
+
 // ../../aws-cdk-lib/core/lib/private/refs.ts
 function crossStackReferenceStrength(scope) {
   const value = scope.node.tryGetContext(DEFAULT_CROSS_STACK_REFERENCES);
@@ -79772,20 +80082,30 @@ function resolveReferences(scope) {
 function resolveReferencesInElements(elements) {
   const { refs, overrides } = findAllReferences(elements);
   for (const { source, value } of refs) {
-    const consumer = stackOf(source);
-    if (!value.hasValueForStack(consumer)) {
-      const resolved = resolveValue(consumer, value);
-      value.assignValueForStack(consumer, resolved);
+    if (value.hasValueForConsumer(source)) {
+      continue;
+    }
+    const consumerStack = templateStackOf(source);
+    const resolved = resolveValue(consumerStack, value);
+    if (resolved !== value) {
+      value.assignValueForConsumer(source, resolved);
+      value.assignValueForConsumer(consumerStack, resolved);
     }
   }
   for (const { source, override } of overrides) {
-    const consumer = stackOf(source);
-    const resolved = resolveValue(consumer, override.reference, override.strength);
-    override.assignValue(resolved);
+    if (override.hasValueForConsumer(source)) {
+      continue;
+    }
+    const consumerStack = templateStackOf(source);
+    const resolved = resolveValue(consumerStack, override.wrapped, override.strength);
+    if (resolved !== override.wrapped) {
+      override.assignValueForConsumer(source, resolved);
+      override.assignValueForConsumer(consumerStack, resolved);
+    }
   }
 }
 function resolveValue(consumer, reference, strengthOverride) {
-  const producer = stackOf(reference.target);
+  const producer = templateStackOf(reference.target);
   const producerAccount = !Token.isUnresolved(producer.account) ? producer.account : import_cloud_assembly_api2.UNKNOWN_ACCOUNT;
   const producerRegion = !Token.isUnresolved(producer.region) ? producer.region : import_cloud_assembly_api2.UNKNOWN_REGION;
   const consumerAccount = !Token.isUnresolved(consumer.account) ? consumer.account : import_cloud_assembly_api2.UNKNOWN_ACCOUNT;
@@ -79847,7 +80167,7 @@ function resolveValue(consumer, reference, strengthOverride) {
         `Stack "${consumer.node.path}" cannot reference ${renderReference(reference)} in stack "${producer.node.path}". Cross stack/region references are only supported for stacks with an explicit region defined. `
       );
     }
-    const producerStackArn = stackOf(reference.target).formatArn({
+    const producerStackArn = templateStackOf(reference.target).formatArn({
       service: "cloudformation",
       resource: "stack",
       resourceName: `${producer.stackName}/*`,
@@ -79914,7 +80234,7 @@ function findAllReferences(elements) {
     try {
       const tokens = findTokens(consumer, () => consumer._toCloudFormation());
       for (const token of tokens) {
-        if (CustomCoupledReference.isCustomCoupledReference(token)) {
+        if (StrengthTaggedReference.isStrengthTaggedReference(token)) {
           overrides.push({ source: consumer, override: token });
         } else if (CfnReference.isCfnReference(token)) {
           refs.push({ source: consumer, value: token });
@@ -79930,7 +80250,7 @@ function findAllReferences(elements) {
   return { refs, overrides };
 }
 function createImportValue(reference) {
-  const exportingStack = stackOf(reference.target);
+  const exportingStack = templateStackOf(reference.target);
   let importExpr;
   if (reference.typeHint === "string-list" /* STRING_LIST */) {
     importExpr = exportingStack.exportStringListValue(reference);
@@ -79940,7 +80260,7 @@ function createImportValue(reference) {
   return Tokenization.reverseCompleteString(importExpr);
 }
 function getOrCreateExportWriter(reference, importStack) {
-  const referenceStack = stackOf(reference.target);
+  const referenceStack = templateStackOf(reference.target);
   const exportingStack = referenceStack.nestedStackParent ?? referenceStack;
   const exportable = getExportable(exportingStack, reference);
   const id = JSON.stringify(exportingStack.resolve(exportable));
@@ -79967,7 +80287,7 @@ function createCrossRegionExportOnly(reference, importStack) {
   exportWriter.exportValueWriteOnly(exportName, reference, importStack);
 }
 function generateExportName(importStack, reference, id) {
-  const referenceStack = stackOf(reference.target);
+  const referenceStack = templateStackOf(reference.target);
   const components = [
     referenceStack.stackName ?? "",
     referenceStack.region,
@@ -79977,137 +80297,6 @@ function generateExportName(importStack, reference, id) {
   const localPart = makeUniqueId(components);
   const maxLength = 900;
   return prefix + localPart.slice(Math.max(0, localPart.length - maxLength + prefix.length));
-}
-function createGetStackOutputRole(scope, id, props) {
-  const consumers = /* @__PURE__ */ new Set([props.consumerRoleArn]);
-  const resource = new CfnResource(scope, id, {
-    type: "AWS::IAM::Role",
-    properties: {
-      AssumeRolePolicyDocument: {
-        Version: "2012-10-17",
-        Statement: [
-          {
-            Effect: "Allow",
-            Principal: {
-              AWS: Lazy.any({
-                produce: () => {
-                  const arns = [...consumers].map((arn) => ({ "Fn::Sub": arn }));
-                  return arns.length === 1 ? arns[0] : arns;
-                }
-              })
-            },
-            Action: [
-              "sts:AssumeRole"
-            ]
-          }
-        ]
-      }
-    }
-  });
-  ROLE_CONSUMERS.set(resource, consumers);
-  const roleName = Names.uniqueResourceName(resource, {
-    maxLength: 64
-  });
-  resource.addPropertyOverride("RoleName", roleName);
-  const roleArn = stackOf(scope).formatArn({
-    service: "iam",
-    resource: "role",
-    resourceName: roleName,
-    account: props.producerAccount,
-    arnFormat: "arn:aws:service:region:account:resource/resourceName" /* SLASH_RESOURCE_NAME */,
-    region: ""
-  });
-  return { resource, roleRef: { roleArn, roleName } };
-}
-function addConsumerToRole(roleResource, consumerRoleArn) {
-  const consumers = ROLE_CONSUMERS.get(roleResource);
-  if (consumers) {
-    consumers.add(consumerRoleArn);
-  }
-}
-function createGetStackOutputPolicy(scope, id, props) {
-  const resource = new CfnResource(scope, id, {
-    type: "AWS::IAM::Policy",
-    properties: {
-      Roles: [Fn.ref(props.role.logicalId)],
-      PolicyDocument: {
-        Version: "2012-10-17",
-        Statement: [
-          {
-            Effect: "Allow",
-            Action: "cloudformation:DescribeStacks",
-            Resource: props.producerStackArn
-          }
-        ]
-      }
-    }
-  });
-  const policyName = Names.uniqueResourceName(resource, {
-    maxLength: 128
-  });
-  resource.addPropertyOverride("PolicyName", policyName);
-  return { resource, policyRef: { policyId: policyName } };
-}
-function createGetStackOutput(reference, options = {}) {
-  const exportingStack = stackOf(reference.target);
-  const resolved = JSON.stringify(exportingStack.resolve(reference));
-  const outputId = "Output" + resolved;
-  const roleId = "GetStackOutputRole";
-  const policyId = "GetStackOutputPolicy";
-  function createScope(stack) {
-    const scopeName = "Publish";
-    let scope2 = stack.node.tryFindChild(scopeName);
-    if (scope2 === void 0) {
-      scope2 = new import_constructs14.Construct(stack, scopeName);
-    }
-    return scope2;
-  }
-  const scope = createScope(exportingStack);
-  let output = scope.node.tryFindChild(outputId);
-  if (output == null) {
-    if (reference.typeHint === "string-list" /* STRING_LIST */) {
-      output = new CfnOutput(scope, outputId, { value: Fn.join(STRING_LIST_REFERENCE_DELIMITER, Token.asList(reference)) });
-    } else {
-      output = new CfnOutput(scope, outputId, {
-        value: Token.asString(reference)
-      });
-    }
-  }
-  let roleArn = void 0;
-  if (options.consumerRoleArn) {
-    let roleResource = scope.node.tryFindChild(roleId);
-    if (roleResource == null) {
-      const { resource, roleRef } = createGetStackOutputRole(scope, roleId, {
-        consumerRoleArn: options.consumerRoleArn,
-        producerAccount: options.producerAccount
-      });
-      roleResource = resource;
-      roleArn = roleRef.roleArn;
-    } else {
-      addConsumerToRole(roleResource, options.consumerRoleArn);
-      const roleName = Names.uniqueResourceName(roleResource, { maxLength: 64 });
-      roleArn = exportingStack.formatArn({
-        service: "iam",
-        resource: "role",
-        resourceName: roleName,
-        account: options.producerAccount,
-        arnFormat: "arn:aws:service:region:account:resource/resourceName" /* SLASH_RESOURCE_NAME */,
-        region: ""
-      });
-    }
-    let policy = scope.node.tryFindChild(policyId);
-    if (policy == null) {
-      createGetStackOutputPolicy(scope, policyId, {
-        role: roleResource,
-        producerStackArn: options.producerStackArn
-      });
-    }
-  }
-  const getStackOutput = Fn.getStackOutput(exportingStack.stackName, output.logicalId, exportingStack.region, roleArn);
-  if (reference.typeHint === "string-list" /* STRING_LIST */) {
-    return Tokenization.reverseList(Fn.split(STRING_LIST_REFERENCE_DELIMITER, getStackOutput));
-  }
-  return Tokenization.reverseCompleteString(getStackOutput);
 }
 function getExportable(stack, reference) {
   if (CfnElement.isCfnElement(reference.target)) {
@@ -80143,14 +80332,14 @@ function createNestedStackOutput(producer, reference) {
   return producer.nestedStackResource.getAtt(`Outputs.${output.logicalId}`);
 }
 function referenceNestedStackValueInParent(reference, targetStack) {
-  let currentStack = stackOf(reference.target);
+  let currentStack = templateStackOf(reference.target);
   if (currentStack !== targetStack && !isNested(currentStack, targetStack)) {
     throw new UnscopedValidationError(lit`ReferencedResourceMustBeInTargetStack`, `Referenced resource must be in stack '${targetStack.node.path}', got '${reference.target.node.path}'`);
   }
   const isNestedListReference = currentStack !== targetStack && reference.typeHint === "string-list" /* STRING_LIST */;
   while (currentStack !== targetStack) {
-    reference = createNestedStackOutput(stackOf(reference.target), reference);
-    currentStack = stackOf(reference.target);
+    reference = createNestedStackOutput(templateStackOf(reference.target), reference);
+    currentStack = templateStackOf(reference.target);
   }
   if (isNestedListReference) {
     return Tokenization.reverseList(Fn.split(STRING_LIST_REFERENCE_DELIMITER, Token.asString(reference)));
@@ -80169,25 +80358,21 @@ function isNested(nested, parent) {
 function generateUniqueId(stack, ref, prefix = "") {
   return stack.resolve(`${prefix}${Names.nodeUniqueId(ref.target.node)}${ref.displayName}`);
 }
-var import_constructs14, STRING_LIST_REFERENCE_DELIMITER, WEAK_REFS_WARNING_EMITTED, OVERRIDDEN_REFERENCE_SYMBOL, CustomCoupledReference, ROLE_CONSUMERS;
+var STRING_LIST_REFERENCE_DELIMITER, WEAK_REFS_WARNING_EMITTED;
 var init_refs = __esm({
   "../../aws-cdk-lib/core/lib/private/refs.ts"() {
     "use strict";
-    import_constructs14 = __toESM(require_lib4());
     init_cfn_reference();
-    init_intrinsic();
     init_resolve();
     init_uniqueid();
     init_cx_api();
     init_annotations();
-    init_arn();
     init_cfn_element();
     init_cfn_fn();
     init_cfn_output();
     init_cfn_parameter();
     init_export_writer_provider();
     init_errors();
-    init_lazy();
     init_names();
     init_token();
     init_type_hints();
@@ -80196,33 +80381,239 @@ var init_refs = __esm({
     init_literal_string();
     init_cross_stack_reference_strength();
     init_core_construct_finders();
+    init_get_stack_output();
     STRING_LIST_REFERENCE_DELIMITER = "||";
     WEAK_REFS_WARNING_EMITTED = /* @__PURE__ */ Symbol.for("@aws-cdk/core.WeakRefsWarningEmitted");
-    OVERRIDDEN_REFERENCE_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/core.CustomCoupledReference");
-    CustomCoupledReference = class extends Intrinsic {
-      static isCustomCoupledReference(x) {
-        return OVERRIDDEN_REFERENCE_SYMBOL in x;
-      }
-      reference;
-      strength;
-      resolvedValue;
-      constructor(reference, strength) {
-        super(reference, { typeHint: reference.typeHint });
-        this.reference = reference;
-        this.strength = strength;
-        Object.defineProperty(this, OVERRIDDEN_REFERENCE_SYMBOL, { value: true });
-      }
-      assignValue(value) {
-        this.resolvedValue = value;
-      }
-      resolve(context) {
-        if (this.resolvedValue) {
-          return this.resolvedValue.resolve(context);
+  }
+});
+
+// ../../aws-cdk-lib/core/lib/private/construct-reference-handlers.ts
+function subT(x) {
+  return x;
+}
+function describeStage(assembly) {
+  if (!assembly) {
+    return "an unrooted construct tree";
+  }
+  if (!assembly.parentStage) {
+    return "the App";
+  }
+  return `Stage '${assembly.node.path}'`;
+}
+var CONSTRUCT_REFERENCE_HANDLER, DEFAULT_REFERENCE_HANDLERS;
+var init_construct_reference_handlers = __esm({
+  "../../aws-cdk-lib/core/lib/private/construct-reference-handlers.ts"() {
+    "use strict";
+    init_errors();
+    init_associated_data();
+    init_core_construct_finders();
+    init_literal_string();
+    CONSTRUCT_REFERENCE_HANDLER = new AssociatedData("@aws-cdk/core.ConstructReferenceHandler");
+    DEFAULT_REFERENCE_HANDLERS = {
+      stage: subT({
+        assertInnerTargetCanExposeDependency(_self, pair) {
+          this.nope(pair);
+        },
+        assertInnerSourceCanConsumeDependency(_self, pair) {
+          this.nope(pair);
+        },
+        nope(pair) {
+          const sourceStage = stageOf(pair.source.construct);
+          const targetStage = stageOf(pair.target.construct);
+          throw new UnscopedValidationError(lit`NoCrossStageDependency`, `You cannot have a dependency or reference from '${pair.source.construct.node.path}' (in ${describeStage(sourceStage)}) to '${pair.target.construct.node.path}' (in ${describeStage(targetStage)}): cannot cross stage boundaries`);
+        },
+        templateProducerProxyResource(self2) {
+          throw new AssumptionError(lit`NoTemplateProducer`, `templateProducerProxyResource: called on a non-template producer: ${self2.constructor.name}`);
         }
-        return this.reference.resolve(context);
+      }),
+      stack: {
+        assertInnerTargetCanExposeDependency(_self, _pair) {
+        },
+        assertInnerSourceCanConsumeDependency(_self, _pair) {
+        },
+        templateProducerProxyResource(self2) {
+          throw new AssumptionError(lit`NoTemplateProducer`, `templateProducerProxyResource: called on a non-template producer: ${self2.constructor.name}`);
+        }
+      },
+      construct: {
+        assertInnerTargetCanExposeDependency(_self, _pair) {
+        },
+        assertInnerSourceCanConsumeDependency(_self, _pair) {
+        },
+        templateProducerProxyResource(self2) {
+          throw new AssumptionError(lit`NoTemplateProducer`, `templateProducerProxyResource: called on a non-template producer: ${self2.constructor.name}`);
+        }
+      },
+      nestedStack: subT({
+        assertInnerTargetCanExposeDependency(_self, _pair) {
+        },
+        assertInnerSourceCanConsumeDependency(_self, _pair) {
+        },
+        templateProducerProxyResource(self2) {
+          return self2.nestedStackResource;
+        }
+      }),
+      defaultTemplateProducer: subT({
+        assertInnerTargetCanExposeDependency(_self, pair) {
+          this.nope(pair);
+        },
+        assertInnerSourceCanConsumeDependency(_self, pair) {
+          this.nope(pair);
+        },
+        templateProducerProxyResource(self2) {
+          throw new AssumptionError(lit`TemplateProducerNotImplemented`, `templateProducerProxyResource: template producer ${self2.constructor.name} should have called CONSTRUCT_REFERENCE_HANDLER.set(this, ...)`);
+        },
+        nope(pair) {
+          throw new UnscopedValidationError(lit`DependencyNotAllowed`, `You cannot have a dependency or reference from '${pair.source.construct.node.path}' to '${pair.target.construct.node.path}': cannot cross template boundaries`);
+        }
+      })
+    };
+  }
+});
+
+// ../../aws-cdk-lib/core/lib/private/construct-references.ts
+function deploymentUnitPath(start) {
+  const ret = [];
+  let construct = start;
+  while (construct) {
+    let candidate;
+    if (STAGE_TYPE.isMarked(construct)) {
+      candidate = { type: "stage", construct, references: DEFAULT_REFERENCE_HANDLERS.stage };
+    } else if (STACK_TYPE.isMarked(construct)) {
+      if (construct._isTopLevelStack) {
+        candidate = { type: "stack", construct, references: DEFAULT_REFERENCE_HANDLERS.stack };
+      } else {
+        candidate = recognizeTemplateProducer(construct);
+      }
+    } else {
+      candidate = { type: "construct", construct, references: DEFAULT_REFERENCE_HANDLERS.construct };
+    }
+    if (candidate && (ret.length === 0 || fitsInPath(ret[ret.length - 1], candidate))) {
+      ret.push(candidate);
+    }
+    construct = construct.node.scope;
+  }
+  return ret.reverse();
+  function fitsInPath(currentUnit, candidate) {
+    switch (candidate.type) {
+      case "stage":
+        return true;
+      case "stack":
+        return currentUnit.type !== "stack" && currentUnit.type !== "stage";
+      case "template-producer":
+        return currentUnit.type == "template-producer" || currentUnit.type == "construct";
+      case "construct":
+        return false;
+    }
+  }
+  function recognizeTemplateProducer(x) {
+    if (NESTED_STACK_TYPE.isMarked(x)) {
+      return {
+        type: "template-producer",
+        templateProducerType: "nested-stack",
+        construct: x,
+        references: DEFAULT_REFERENCE_HANDLERS.nestedStack
+      };
+    }
+    if (SERVICE_SPECIFIC_TEMPLATE_PRODUCER.isMarkedSubtype(x)) {
+      return {
+        type: "stack",
+        construct: x,
+        references: DEFAULT_REFERENCE_HANDLERS.stack
+      };
+    }
+    throw new AssumptionError(lit`UnrecognizedTemplateProducer`, `Unrecognized template producer: ${x.constructor?.name ?? "Construct"}`);
+  }
+}
+function sharedDependencyContainerIndex(as, bs) {
+  const minLength = Math.min(as.length, bs.length);
+  for (let i = minLength - 1; i >= 0; i--) {
+    if (as[i].construct === bs[i].construct) {
+      return i;
+    }
+  }
+  return -1;
+}
+var SourceTargetPaths;
+var init_construct_references = __esm({
+  "../../aws-cdk-lib/core/lib/private/construct-references.ts"() {
+    "use strict";
+    init_core_construct_finders();
+    init_errors();
+    init_construct_reference_handlers();
+    init_literal_string();
+    SourceTargetPaths = class _SourceTargetPaths {
+      /**
+       * Return a SourceTargetPaths instance representing the path from the source to the target construct.
+       */
+      static fromConstructPair(source, target) {
+        const producerPath = deploymentUnitPath(target);
+        const consumerPath = deploymentUnitPath(source);
+        const sharedIndex = sharedDependencyContainerIndex(producerPath, consumerPath);
+        if (sharedIndex === -1) {
+          throw new AssumptionError(lit`CannotReferenceAcrossApps`, `Cannot reference across apps: target/producer (${producerPath[0].construct.node.path}) and source/consumer (${consumerPath[0].construct.node.path}) must be in the same CDK App tree`);
+        }
+        return new _SourceTargetPaths(consumerPath[sharedIndex], consumerPath.slice(sharedIndex + 1), producerPath.slice(sharedIndex + 1));
+      }
+      sharedParent;
+      _sourcePath;
+      _targetPath;
+      constructor(sharedParent, sourcePath, targetPath) {
+        this.sharedParent = sharedParent;
+        this._sourcePath = sourcePath;
+        this._targetPath = targetPath;
+      }
+      get isSelfReference() {
+        return this.sourcePath.length === 0 && this.targetPath.length === 0;
+      }
+      get sourcePath() {
+        return this._sourcePath;
+      }
+      get targetPath() {
+        return this._targetPath;
+      }
+      get pair() {
+        return {
+          source: this.source,
+          target: this.target
+        };
+      }
+      get isSourcePathEmpty() {
+        return this._sourcePath.length === 0;
+      }
+      get sourceProxy() {
+        this.validateSourceNotEmpty();
+        return this.sourcePath[0];
+      }
+      get targetProxy() {
+        this.validateTargetNotEmpty();
+        return this.targetPath[0];
+      }
+      get source() {
+        return [this.sharedParent, ...this.sourcePath].slice(-1)[0];
+      }
+      get target() {
+        return [this.sharedParent, ...this.targetPath].slice(-1)[0];
+      }
+      get sourceContainersDown() {
+        this.validateSourceNotEmpty();
+        return this.sourcePath.slice(0, this.sourcePath.length - 1);
+      }
+      get targetContainersUp() {
+        this.validateTargetNotEmpty();
+        return this.targetPath.slice(0, this.targetPath.length - 1).reverse();
+      }
+      validateSourceNotEmpty() {
+        if (this.sourcePath.length === 0) {
+          throw new AssumptionError(lit`EmptyPath`, "Source path cannot be empty");
+        }
+      }
+      validateTargetNotEmpty() {
+        if (this.targetPath.length === 0) {
+          throw new AssumptionError(lit`EmptyPath`, "Target path cannot be empty");
+        }
       }
     };
-    ROLE_CONSUMERS = /* @__PURE__ */ new WeakMap();
   }
 });
 
@@ -80243,109 +80634,51 @@ function dispatchDependencyOperation(op) {
       console.error(`[CDK_DEBUG_DEPS] removing construct dependency ${op.source.node.path} -> ${op.target.node.path}`);
     }
   }
-  const sourcePath = dependencyContainerPath(op.source);
-  const targetPath = dependencyContainerPath(op.target);
-  const parentI = sharedDependencyContainerIndex(sourcePath, targetPath);
-  validateNoStagesCrossed(sourcePath, targetPath, op);
-  validateNoParentChildDependency(sourcePath, targetPath, parentI, op);
-  if (parentI < sourcePath.length - 1 && parentI < targetPath.length - 1) {
-    doDispatch(sourcePath[parentI + 1], targetPath[parentI + 1], op);
+  const pair = SourceTargetPaths.fromConstructPair(op.source, op.target);
+  if (!isValidNoParentChildDependency(pair)) {
+    return;
   }
-}
-function validateNoStagesCrossed(sourcePath, targetPath, op) {
-  const sourceStage = last(sourcePath.filter((c) => c.type === "stage"))?.construct;
-  const targetStage = last(targetPath.filter((c) => c.type === "stage"))?.construct;
-  if (sourceStage !== targetStage) {
-    throw new UnscopedValidationError(lit`NoCrossStageDependency`, `You cannot have a dependency from '${op.source.node.path}' (in ${describeStage(sourceStage)}) to '${op.target.node.path}' (in ${describeStage(targetStage)}): dependency cannot cross stage boundaries`);
+  for (const tgt of pair.targetContainersUp) {
+    tgt.references.assertInnerTargetCanExposeDependency(tgt.construct, pair.pair);
   }
-}
-function validateNoParentChildDependency(sourcePath, targetPath, parentI, op) {
-  if (parentI === targetPath.length - 1) {
-    throw new UnscopedValidationError(lit`CannotDependOnParent`, `'${op.source.node.path}' cannot depend on parent ${targetPath[parentI].type} '${op.target.node.path}'`);
+  for (const src of pair.sourceContainersDown) {
+    src.references.assertInnerSourceCanConsumeDependency(src.construct, pair.pair);
   }
-  void sourcePath;
+  doDispatch(pair.sourceProxy, pair.targetProxy, op);
 }
 function doDispatch(source, target, op) {
-  switch (source.type) {
-    case "stage":
-      break;
-    case "stack":
-      if (target.type === "stack") {
-        if (op.kind === "add") {
-          source.construct._addStackDependency(target.construct, op);
-        } else {
-          source.construct._removeStackDependency(target.construct, op);
-        }
-      }
-      break;
-    case "nested-stack":
-    case "construct":
-      for (const sourceResource of dependingResourcesFor(source)) {
-        for (const targetResource of dependingResourcesFor(target)) {
-          if (sourceResource === targetResource) {
-            continue;
-          }
-          if (op.kind === "add") {
-            sourceResource._addResourceDependency(targetResource);
-          } else {
-            sourceResource._removeResourceDependency(targetResource);
-          }
-        }
-      }
-      break;
-  }
-}
-function* dependingResourcesFor(construct) {
-  if (construct.type === "nested-stack" && construct.construct.nestedStackResource) {
-    yield construct.construct.nestedStackResource;
-  }
-  if (construct.type === "construct") {
-    yield* iterateTemplateCfnResources(construct.construct);
-  }
-}
-function dependencyContainerPath(start) {
-  const ret = [];
-  let construct = start;
-  while (construct) {
-    let candidate;
-    if (STAGE_TYPE.isMarked(construct)) {
-      candidate = { type: "stage", construct };
-    } else if (NESTED_STACK_TYPE.isMarked(construct)) {
-      candidate = { type: "nested-stack", construct };
-    } else if (STACK_TYPE.isMarked(construct)) {
-      candidate = { type: "stack", construct };
+  if (source.type === "stack" && target.type === "stack") {
+    if (op.kind === "add") {
+      source.construct._addStackDependency(target.construct, op);
     } else {
-      if (ret.length === 0) {
-        candidate = { type: "construct", construct };
+      source.construct._removeStackDependency(target.construct, op);
+    }
+    return;
+  }
+  const resourceTypes = ["construct", "template-producer"];
+  if (resourceTypes.includes(source.type) && resourceTypes.includes(target.type)) {
+    for (const sourceResource of dependingResourcesFor(source)) {
+      for (const targetResource of dependingResourcesFor(target)) {
+        if (sourceResource === targetResource) {
+          continue;
+        }
+        if (op.kind === "add") {
+          sourceResource._addResourceDependency(targetResource);
+        } else {
+          sourceResource._removeResourceDependency(targetResource);
+        }
       }
     }
-    if (candidate && (ret.length === 0 || contains(candidate, ret[ret.length - 1]))) {
-      ret.push(candidate);
-    }
-    construct = construct.node.scope;
-  }
-  return ret.reverse();
-  function contains(container, child) {
-    switch (child.type) {
-      case "stage":
-        return container.type == "stage";
-      case "nested-stack":
-        return container.type == "nested-stack" || container.type == "stack";
-      case "stack":
-        return container.type == "stage";
-      case "construct":
-        return true;
-    }
+    return;
   }
 }
-function sharedDependencyContainerIndex(as, bs) {
-  const minLength = Math.min(as.length, bs.length);
-  for (let i = minLength - 1; i >= 0; i--) {
-    if (as[i].construct === bs[i].construct) {
-      return i;
-    }
+function* dependingResourcesFor(unit) {
+  if (unit.type === "template-producer") {
+    yield unit.references.templateProducerProxyResource(unit.construct);
   }
-  return -1;
+  if (unit.type === "construct") {
+    yield* iterateTemplateCfnResources(unit.construct);
+  }
 }
 function* registeredConstructDependencies(root) {
   const found = /* @__PURE__ */ new Map();
@@ -80367,26 +80700,27 @@ function* registeredConstructDependencies(root) {
     }
   }
 }
-function describeStage(assembly) {
-  if (!assembly) {
-    return "an unrooted construct tree";
+function isValidNoParentChildDependency(pair) {
+  if (pair.targetPath.length === 0) {
+    const source = pair.source;
+    throw new UnscopedValidationError(lit`CannotDependOnParent`, `'${source.construct.node.path}' cannot depend on parent ${pair.sharedParent.type} '${pair.sharedParent.construct.node.path}'`);
   }
-  if (!assembly.parentStage) {
-    return "the App";
+  if (pair.isSourcePathEmpty) {
+    return false;
   }
-  return `Stage '${assembly.node.path}'`;
-}
-function last(xs) {
-  return xs[xs.length - 1];
+  if (pair.isSelfReference) {
+    return false;
+  }
+  return true;
 }
 var import_constructs15;
 var init_deps = __esm({
   "../../aws-cdk-lib/core/lib/private/deps.ts"() {
     "use strict";
     import_constructs15 = __toESM(require_lib4());
-    init_errors();
     init_construct_iteration();
-    init_core_construct_finders();
+    init_construct_references();
+    init_errors();
     init_literal_string();
   }
 });
@@ -80531,10 +80865,10 @@ function collectAnnotationReport(root) {
       }
       let templatePath;
       try {
-        templatePath = path13.join(stageOf(construct)?.outdir ?? ".", stackOf(construct).templateFile);
+        templatePath = path13.join(stageOf(construct)?.outdir ?? ".", templateStackOf(construct).templateFile);
       } catch (e) {
       }
-      const resourceLogicalId = CfnResource.isCfnResource(construct) ? stackOf(construct).resolve(construct.logicalId) : void 0;
+      const resourceLogicalId = CfnResource.isCfnResource(construct) ? templateStackOf(construct).resolve(construct.logicalId) : void 0;
       const violatingResource = {
         constructPath: construct.node.path,
         resourceLogicalId,
@@ -82584,15 +82918,15 @@ var init_construct_tree = __esm({
           this._constructByPath.set(child.node.path, child);
           const defaultChild = child.node.defaultChild;
           if (defaultChild && CfnResource.isCfnResource(defaultChild)) {
-            const stack = stackOf(defaultChild);
+            const stack = templateStackOf(defaultChild);
             const logicalId = stack.resolve(defaultChild.logicalId);
             this.setLogicalId(stack, logicalId, child);
           }
         }
         for (const child of iterateDfsPreorder(this.root)) {
           if (CfnResource.isCfnResource(child)) {
-            const stack = stackOf(child);
-            const logicalId = stackOf(child).resolve(child.logicalId);
+            const stack = templateStackOf(child);
+            const logicalId = templateStackOf(child).resolve(child.logicalId);
             this.setLogicalId(stack, logicalId, child);
           }
         }
@@ -83492,7 +83826,7 @@ var init_tree_metadata = __esm({
         const inspector = new TreeInspector();
         if (canInspect2(construct)) {
           construct.inspect(inspector);
-          return stackOf(construct).resolve(inspector.attributes);
+          return templateStackOf(construct).resolve(inspector.attributes);
         }
         return void 0;
       }
@@ -84885,7 +85219,7 @@ var init_context_provider = __esm({
        * @returns the context key or undefined if a key cannot be rendered (due to tokens used in any of the props)
        */
       static getKey(scope, options) {
-        const stack = stackOf(scope);
+        const stack = templateStackOf(scope);
         const props = {
           ...options.includeEnvironment ?? true ? { account: stack.account, region: stack.region } : {},
           ...options.additionalCacheKey ? { additionalCacheKey: options.additionalCacheKey } : {},
@@ -84909,7 +85243,7 @@ This usually happens when one or more of the provider props have unresolved toke
         if (options.mustExist !== void 0 && options.ignoreErrorOnMissingContext !== void 0) {
           throw new ValidationError(lit`ConflictingMustExistOptions`, "Only supply one of 'mustExist' and 'ignoreErrorOnMissingContext'", scope);
         }
-        const stack = stackOf(scope);
+        const stack = templateStackOf(scope);
         if (Token.isUnresolved(stack.account) || Token.isUnresolved(stack.region)) {
           throw new ValidationError(lit`StackAccountRegionNotSpecified`, `Cannot retrieve value from context provider ${options.provider} since account/region are not specified at the stack level. Configure "env" with an account and region when you define your stack.See https://docs.aws.amazon.com/cdk/latest/guide/environments.html for more details.`, scope);
         }
@@ -86189,8 +86523,8 @@ var init_cfn_mapping = __esm({
       defaultValue;
       creationStack = ["Token stack traces are no longer captured"];
       resolve(context) {
-        const consumingStack = stackOf(context.scope);
-        if (consumingStack === stackOf(this.cfnMapping)) {
+        const consumingStack = templateStackOf(context.scope);
+        if (consumingStack === templateStackOf(this.cfnMapping)) {
           return Fn.findInMap(this.cfnMapping.logicalId, this.key1, this.key2, this.defaultValue);
         }
         const constructScope = consumingStack;
@@ -86394,7 +86728,7 @@ function count(xs) {
 function sameReason(a) {
   return (b) => a.source === b.source && a.target === b.target;
 }
-function makeCustomCoupledReference(value, strength) {
+function makeStrengthTaggedReference(value, strength) {
   const resolvable = Tokenization.reverse(value);
   if (!resolvable || !CfnReference.isCfnReference(resolvable)) {
     throw new UnscopedValidationError(
@@ -86402,7 +86736,7 @@ function makeCustomCoupledReference(value, strength) {
       "consumeReference: the value must be a resource attribute reference (like 'bucket.bucketArn')"
     );
   }
-  return new CustomCoupledReference(resolvable, strength);
+  return new StrengthTaggedReference(resolvable, strength);
 }
 var fs17, path20, import_constructs22, minimatch2, STACK_RESOURCE_LIMIT_CONTEXT, SUPPRESS_TEMPLATE_INDENTATION_CONTEXT, TEMPLATE_BODY_MAXIMUM_SIZE, VALID_STACK_NAME_REGEX, MAX_RESOURCES, _resolve_dec, _a6, _init9, _Stack, Stack, firstTwoAgnosticAzs;
 var init_stack = __esm({
@@ -86455,6 +86789,7 @@ var init_stack = __esm({
     init_core_construct_finders();
     init_deps();
     init_validation2();
+    init_cfn_intrinsics();
     ({ minimatch: minimatch2 } = require_commonjs4());
     STACK_RESOURCE_LIMIT_CONTEXT = "@aws-cdk/core:stackResourceLimit";
     SUPPRESS_TEMPLATE_INDENTATION_CONTEXT = "@aws-cdk/core:suppressTemplateIndentation";
@@ -86551,6 +86886,8 @@ var init_stack = __esm({
         /**
          * The name of the CloudFormation template file emitted to the output
          * directory during synthesis.
+         *
+         * This file name is relative to the containing Stage's output directory.
          *
          * Example value: `MyStack.template.json`
          */
@@ -86687,7 +87024,7 @@ var init_stack = __esm({
        * @param construct The construct to start the search from.
        */
       static of(construct) {
-        return stackOf(construct);
+        return templateStackOf(construct);
       }
       /**
        * Override the reference strength for a specific cross-stack reference value.
@@ -86716,7 +87053,7 @@ var init_stack = __esm({
        * @returns A token that resolves to the same value but uses the overridden strength.
        */
       static consumeReference(value, strength = "both" /* BOTH */) {
-        return Token.asString(makeCustomCoupledReference(value, strength));
+        return Token.asString(makeStrengthTaggedReference(value, strength));
       }
       /**
        * Override the reference strength for a specific cross-stack string list reference.
@@ -86728,7 +87065,7 @@ var init_stack = __esm({
        * @returns A token that resolves to the same value but uses the overridden strength.
        */
       static consumeListReference(value, strength = "both" /* BOTH */) {
-        return Token.asList(makeCustomCoupledReference(value, strength));
+        return Token.asList(makeStrengthTaggedReference(value, strength));
       }
       /**
        * Whether termination protection is enabled for this stack.
@@ -86802,9 +87139,9 @@ var init_stack = __esm({
       with(...mixins) {
         return withMixins(this, ...mixins);
       }
-      resolve(obj) {
+      resolve(obj, scope) {
         return resolve(obj, {
-          scope: this,
+          scope: scope ?? this,
           prefix: [],
           resolver: CLOUDFORMATION_TOKEN_RESOLVER,
           preparing: false
@@ -87330,28 +87667,10 @@ var init_stack = __esm({
        * - Deploy again (this time only the `producerStack` will be changed -- the bucket will be deleted).
        */
       exportValue(exportedValue, options = {}) {
-        if (options.name) {
-          new CfnOutput(this, `Export${options.name}`, {
-            value: exportedValue,
-            exportName: options.name,
-            description: options.description
-          });
-          return Fn.importValue(options.name);
-        }
-        const { exportName, exportsScope, id, exportable } = this.resolveExportedValue(exportedValue);
-        const output = exportsScope.node.tryFindChild(id);
-        if (!output) {
-          new CfnOutput(exportsScope, id, {
-            value: Token.asString(exportable),
-            exportName,
-            description: options.description
-          });
-        }
-        const importValue = Fn.importValue(exportName);
-        if (Array.isArray(importValue)) {
-          throw new ValidationError(lit`ExportedListValueFromExportValue`, "Attempted to export a list value from `exportValue()`: use `exportStringListValue()` instead", this);
-        }
-        return importValue;
+        this.assertCanNameExport(exportedValue, options);
+        const valueHere = options.name ? exportedValue : getExportable(this, Tokenization.reverse(exportedValue));
+        const importValue = this._createStackExport(valueHere, valueHere, options);
+        return importValue.toString();
       }
       /**
        * Create a CloudFormation Export for a string list value
@@ -87375,32 +87694,32 @@ var init_stack = __esm({
        * See `exportValue` for an example of this process.
        */
       exportStringListValue(exportedValue, options = {}) {
-        if (options.name) {
-          new CfnOutput(this, `Export${options.name}`, {
-            value: Fn.join(STRING_LIST_REFERENCE_DELIMITER, exportedValue),
-            exportName: options.name,
-            description: options.description
-          });
-          return Fn.split(STRING_LIST_REFERENCE_DELIMITER, Fn.importValue(options.name));
-        }
-        const { exportName, exportsScope, id, exportable } = this.resolveExportedValue(exportedValue);
+        this.assertCanNameExport(exportedValue, options);
+        const list = options.name ? exportedValue : getExportable(this, Tokenization.reverse(exportedValue));
+        const importValue = this._createStackExport(new FnJoin(STRING_LIST_REFERENCE_DELIMITER, list), list, options);
+        return Fn.split(STRING_LIST_REFERENCE_DELIMITER, importValue.toString());
+      }
+      /**
+       * Add a stack export and return the Import expression to read it.
+       *
+       * Allows transforming the value as it is being exported, while still
+       * producing automatic export names from the untransformed value.
+       *
+       * The value is assumed to already be valid in the Stack scope.
+       *
+       * @internal
+       */
+      _createStackExport(value, originalReference, options = {}) {
+        const { exportName, exportsScope, id } = this.exportIdentity(originalReference, options.name);
         const output = exportsScope.node.tryFindChild(id);
         if (!output) {
           new CfnOutput(exportsScope, id, {
-            // this is a list so export an Fn::Join expression
-            // and import an Fn::Split expression,
-            // since CloudFormation Outputs can only be strings
-            // (string lists are invalid)
-            value: Fn.join(STRING_LIST_REFERENCE_DELIMITER, Token.asList(exportable)),
+            value,
             exportName,
             description: options.description
           });
         }
-        const importValue = Fn.split(STRING_LIST_REFERENCE_DELIMITER, Fn.importValue(exportName));
-        if (!Array.isArray(importValue)) {
-          throw new ValidationError(lit`ExportedStringValueFromExportStringListValue`, "Attempted to export a string value from `exportStringListValue()`: use `exportValue()` instead", this);
-        }
-        return importValue;
+        return new FnImportValue(exportName);
       }
       /**
        * Returns `true` if this stack is a top-level stack (i.e., not a nested stack).
@@ -87410,7 +87729,8 @@ var init_stack = __esm({
        * is `CloudFormationProduct`.
        *
        * This indicates whether the current class represents a top-level stack
-       * (should only be true for instances of the main `Stack` class), or false for
+       * (should only be true for instances of the main `Stack` class, or instances
+       * of customer-written subclasses of `Stack`), or false for
        * a construct that simply produces a template and happens to reuse `Stack`
        * for that purpose.
        *
@@ -87521,7 +87841,7 @@ var init_stack = __esm({
           Metadata: this.templateOptions.metadata
         };
         const elements = cfnElements(this);
-        const fragments = elements.map((e) => this.resolve(e._toCloudFormation()));
+        const fragments = elements.map((e) => this.resolve(e._toCloudFormation(), e));
         for (const fragment of fragments) {
           merge(template, fragment);
         }
@@ -87658,25 +87978,37 @@ var init_stack = __esm({
           reason: "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
         });
       }
-      resolveExportedValue(exportedValue) {
+      /**
+       * Calculate the export construct path and the export name
+       *
+       * The export name is based on the CloudFormation rendering of the value,
+       * if no name is provided.
+       */
+      exportIdentity(value, exportName) {
+        let id;
+        let exportsScope;
+        if (exportName) {
+          exportsScope = this;
+          id = `Export${exportName}`;
+        } else {
+          const resolved = this.resolve(value);
+          id = "Output" + JSON.stringify(resolved);
+          exportsScope = getCreateExportsScope(this);
+          exportName = generateExportName2(exportsScope, id);
+          if (Token.isUnresolved(exportName)) {
+            throw new ValidationError(lit`UnresolvedTokenInExportName`, `unresolved token in generated export name: ${JSON.stringify(this.resolve(exportName))}`, this);
+          }
+        }
+        return { exportsScope, id, exportName };
+      }
+      assertCanNameExport(exportedValue, options) {
+        if (options.name) {
+          return;
+        }
         const resolvable = Tokenization.reverse(exportedValue);
         if (!resolvable || !Reference.isReference(resolvable)) {
           throw new ValidationError(lit`ExportValueRequiresNameOrResourceAttribute`, "exportValue: either supply 'name' or make sure to export a resource attribute (like 'bucket.bucketName')", this);
         }
-        const exportable = getExportable(this, resolvable);
-        const exportsScope = getCreateExportsScope(this);
-        const resolved = this.resolve(exportable);
-        const id = "Output" + JSON.stringify(resolved);
-        const exportName = generateExportName2(exportsScope, id);
-        if (Token.isUnresolved(exportName)) {
-          throw new ValidationError(lit`UnresolvedTokenInExportName`, `unresolved token in generated export name: ${JSON.stringify(this.resolve(exportName))}`, this);
-        }
-        return {
-          exportable,
-          exportsScope,
-          id,
-          exportName
-        };
       }
       /**
        * Indicates whether the stack requires bundling or not

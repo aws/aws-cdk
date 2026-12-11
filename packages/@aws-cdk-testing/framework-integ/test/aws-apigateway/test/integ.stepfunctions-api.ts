@@ -231,4 +231,7 @@ invokePath.expect(ExpectedResult.objectLike({
   body: Match.objectLike({ message: 'Oh, you are trying a new path scenic-route, eh?' }),
 }));
 
+// Run the calls one after another. Sent together, they can go over an account's Lambda concurrency limit.
+invoke.next(invokeNested).next(invokeDecimal).next(invokeEmpty).next(invokePlain).next(invokeQuoted).next(invokePath);
+
 app.synth();
