@@ -108,6 +108,13 @@ new logs.LogGroup(this, 'LogGroup', {
 });
 ```
 
+CloudWatch Logs can only use the key when the key policy allows the
+`logs.<region>.amazonaws.com` service principal to use it. When the
+`@aws-cdk/aws-logs:logGroupGrantEncryptionKey` feature flag is enabled, the log group
+adds this statement to the key policy, limited with the `kms:EncryptionContext:aws:logs:arn`
+condition. The CDK cannot change the key policy of an imported key, so in that case
+the log group adds a warning and you must update the key policy yourself.
+
 See the AWS documentation for more detailed information about [encrypting CloudWatch
 Logs](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/encrypt-log-data-kms.html).
 

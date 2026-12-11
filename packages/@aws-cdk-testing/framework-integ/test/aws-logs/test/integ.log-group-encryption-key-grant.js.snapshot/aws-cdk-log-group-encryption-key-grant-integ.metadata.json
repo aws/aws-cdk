@@ -1,0 +1,62 @@
+{
+  "/aws-cdk-log-group-encryption-key-grant-integ": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-log-group-encryption-key-grant-integ.template.json"
+    }
+  ],
+  "/aws-cdk-log-group-encryption-key-grant-integ/Key": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy",
+        "pendingWindow": "*"
+      }
+    }
+  ],
+  "/aws-cdk-log-group-encryption-key-grant-integ/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "encryptionKey": "*",
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/aws-cdk-log-group-encryption-key-grant-integ/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-log-group-encryption-key-grant-integ/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-log-group-encryption-key-grant-integ/Key/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Key961B73FD"
+    }
+  ],
+  "/aws-cdk-log-group-encryption-key-grant-integ/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogGroupF5B46931"
+    }
+  ],
+  "/aws-cdk-log-group-encryption-key-grant-integ/Exports/Output{\"Ref\":\"LogGroupF5B46931\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefLogGroupF5B4693119CE9848"
+    }
+  ],
+  "/aws-cdk-log-group-encryption-key-grant-integ/Exports/Output{\"Fn::GetAtt\":[\"Key961B73FD\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttKey961B73FDArn5A860C43"
+    }
+  ]
+}

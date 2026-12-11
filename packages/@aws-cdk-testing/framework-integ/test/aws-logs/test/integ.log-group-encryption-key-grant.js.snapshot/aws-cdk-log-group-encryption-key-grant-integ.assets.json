@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "bba55f92e8574b6d21e593d92479f78f1307b33d19b3d54da4bff2c346000bc2": {
+      "displayName": "aws-cdk-log-group-encryption-key-grant-integ Template",
+      "source": {
+        "path": "aws-cdk-log-group-encryption-key-grant-integ.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-d27844bc": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "bba55f92e8574b6d21e593d92479f78f1307b33d19b3d54da4bff2c346000bc2.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

@@ -17,11 +17,12 @@ import * as cloudwatch from '../../aws-cloudwatch';
 import * as iam from '../../aws-iam';
 import type * as kms from '../../aws-kms';
 import type { RemovalPolicy } from '../../core';
-import { Arn, ArnFormat, Resource, Stack, Token, ValidationError } from '../../core';
+import { Annotations, Arn, ArnFormat, FeatureFlags, Resource, Stack, Token, ValidationError } from '../../core';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
+import * as cxapi from '../../cx-api';
 
 export interface ILogGroup extends iam.IResourceWithPolicy, ILogGroupRef {
   /**
@@ -753,6 +754,55 @@ export class LogGroup extends LogGroupBase {
     });
 
     this.resource.applyRemovalPolicy(props.removalPolicy);
+
+    if (props.encryptionKey && FeatureFlags.of(this).isEnabled(cxapi.LOG_GROUP_GRANT_ENCRYPTION_KEY)) {
+      this.grantEncryptionKeyToLogsService(props.encryptionKey, props.logGroupName);
+    }
+  }
+
+  /**
+   * Allow the CloudWatch Logs service to use the customer managed key of this log group.
+   *
+   * CloudWatch Logs rejects a log group whose key policy does not allow the service
+   * to use the key. The statement is scoped with the `aws:logs:arn` encryption context:
+   * to this log group when its name is known at synthesis time, otherwise to any log group
+   * in this account and Region, because referencing the generated name from the key
+   * policy would create a cyclic dependency between the key and the log group.
+   *
+   * @see https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/encrypt-log-data-kms.html
+   */
+  private grantEncryptionKeyToLogsService(encryptionKey: kms.IKeyRef, logGroupName?: string) {
+    const isKnownName = logGroupName !== undefined && !Token.isUnresolved(logGroupName);
+    const logGroupArn = this.stack.formatArn({
+      service: 'logs',
+      resource: 'log-group',
+      resourceName: isKnownName ? logGroupName : '*',
+      arnFormat: ArnFormat.COLON_RESOURCE_NAME,
+    });
+
+    const result = iam.ResourceWithPolicies.of(encryptionKey)?.addToResourcePolicy(new iam.PolicyStatement({
+      principals: [new iam.ServicePrincipal(`logs.${this.stack.region}.amazonaws.com`)],
+      actions: [
+        'kms:Encrypt*',
+        'kms:Decrypt*',
+        'kms:ReEncrypt*',
+        'kms:GenerateDataKey*',
+        'kms:Describe*',
+      ],
+      resources: ['*'],
+      conditions: {
+        [isKnownName ? 'ArnEquals' : 'ArnLike']: {
+          'kms:EncryptionContext:aws:logs:arn': logGroupArn,
+        },
+      },
+    }));
+
+    if (!result?.statementAdded) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-logs:encryptionKeyPolicyNotUpdated',
+        'Could not add a statement to the key policy of the encryption key, for example because the key is imported. ' +
+        'Allow the principal \'logs.<region>.amazonaws.com\' to use the key in its key policy, or the log group will fail to deploy. ' +
+        'See https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/encrypt-log-data-kms.html');
+    }
   }
 }
 

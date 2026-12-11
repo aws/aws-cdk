@@ -1,9 +1,10 @@
 import type { Construct } from 'constructs';
-import { Match, Template } from '../../assertions';
+import { Annotations, Match, Template } from '../../assertions';
 import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import { Bucket } from '../../aws-s3';
 import { App, CfnParameter, Fn, PhysicalName, RemovalPolicy, Stack } from '../../core';
+import * as cxapi from '../../cx-api';
 import type { ILogGroup, ILogSubscriptionDestination } from '../lib';
 import { LogGroupGrants, LogGroup, RetentionDays, LogGroupClass, DataProtectionPolicy, DataIdentifier, CustomDataIdentifier, FilterPattern, FieldIndexPolicy, ParserProcessor, ParserProcessorType, JsonMutatorType, JsonMutatorProcessor, CfnLogGroup } from '../lib';
 
@@ -1598,6 +1599,124 @@ test('encrypting log group with referenced alias', () => {
         ],
       ],
     },
+  });
+});
+
+describe('encryption key grant to the CloudWatch Logs service', () => {
+  const LOGS_KEY_ACTIONS = [
+    'kms:Encrypt*',
+    'kms:Decrypt*',
+    'kms:ReEncrypt*',
+    'kms:GenerateDataKey*',
+    'kms:Describe*',
+  ];
+
+  function stackWithFlag(enabled: boolean): Stack {
+    const app = new App({ context: { [cxapi.LOG_GROUP_GRANT_ENCRYPTION_KEY]: enabled } });
+    return new Stack(app, 'Stack', { env: { account: '123456789012', region: 'us-east-1' } });
+  }
+
+  function logsStatements(stack: Stack): any[] {
+    const keys = Template.fromStack(stack).findResources('AWS::KMS::Key');
+    return Object.values(keys).flatMap((key: any) => key.Properties.KeyPolicy.Statement)
+      .filter((statement: any) => statement.Principal?.Service === 'logs.us-east-1.amazonaws.com');
+  }
+
+  function logGroupArn(resourceName: string) {
+    return { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, `:logs:us-east-1:123456789012:log-group:${resourceName}`]] };
+  }
+
+  test('allows the logs service to use an owned key for log groups in the account and Region', () => {
+    // GIVEN
+    const stack = stackWithFlag(true);
+    const encryptionKey = new kms.Key(stack, 'Key');
+
+    // WHEN
+    new LogGroup(stack, 'LogGroup', { encryptionKey });
+
+    // THEN
+    expect(logsStatements(stack)).toEqual([{
+      Effect: 'Allow',
+      Principal: { Service: 'logs.us-east-1.amazonaws.com' },
+      Action: LOGS_KEY_ACTIONS,
+      Resource: '*',
+      Condition: { ArnLike: { 'kms:EncryptionContext:aws:logs:arn': logGroupArn('*') } },
+    }]);
+    Annotations.fromStack(stack).hasNoWarning('*', Match.anyValue());
+  });
+
+  test('limits the grant to the log group when its name is known', () => {
+    // GIVEN
+    const stack = stackWithFlag(true);
+    const encryptionKey = new kms.Key(stack, 'Key');
+
+    // WHEN
+    new LogGroup(stack, 'LogGroup', { encryptionKey, logGroupName: 'my-log-group' });
+
+    // THEN
+    expect(logsStatements(stack)).toEqual([expect.objectContaining({
+      Condition: { ArnEquals: { 'kms:EncryptionContext:aws:logs:arn': logGroupArn('my-log-group') } },
+    })]);
+  });
+
+  test('uses a wildcard when the log group name is a token', () => {
+    // GIVEN
+    const stack = stackWithFlag(true);
+    const encryptionKey = new kms.Key(stack, 'Key');
+    const logGroupName = new CfnParameter(stack, 'LogGroupName').valueAsString;
+
+    // WHEN
+    new LogGroup(stack, 'LogGroup', { encryptionKey, logGroupName });
+
+    // THEN
+    expect(logsStatements(stack)).toEqual([expect.objectContaining({
+      Condition: { ArnLike: { 'kms:EncryptionContext:aws:logs:arn': logGroupArn('*') } },
+    })]);
+  });
+
+  test('adds the grant to an L1 key', () => {
+    // GIVEN
+    const stack = stackWithFlag(true);
+    const encryptionKey = new kms.CfnKey(stack, 'Key', {
+      keyPolicy: {
+        Version: '2012-10-17',
+        Statement: [{ Effect: 'Allow', Principal: { AWS: 'arn:aws:iam::123456789012:root' }, Action: 'kms:*', Resource: '*' }],
+      },
+    });
+
+    // WHEN
+    new LogGroup(stack, 'LogGroup', { encryptionKey });
+
+    // THEN
+    expect(logsStatements(stack)).toHaveLength(1);
+  });
+
+  test('warns when the key policy of an imported key cannot be changed', () => {
+    // GIVEN
+    const stack = stackWithFlag(true);
+    const encryptionKey = kms.Key.fromKeyArn(stack, 'Key', 'arn:aws:kms:us-east-1:123456789012:key/12345678-1234-1234-1234-123456789012');
+
+    // WHEN
+    new LogGroup(stack, 'LogGroup', { encryptionKey });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::Logs::LogGroup', {
+      KmsKeyId: 'arn:aws:kms:us-east-1:123456789012:key/12345678-1234-1234-1234-123456789012',
+    });
+    Annotations.fromStack(stack).hasWarning('/Stack/LogGroup', Match.stringLikeRegexp('Could not add a statement to the key policy'));
+  });
+
+  test('does not change the key policy when the feature flag is disabled', () => {
+    // GIVEN
+    const stack = stackWithFlag(false);
+    const encryptionKey = new kms.Key(stack, 'Key');
+
+    // WHEN
+    new LogGroup(stack, 'LogGroup', { encryptionKey });
+
+    // THEN
+    expect(logsStatements(stack)).toEqual([]);
+    Annotations.fromStack(stack).hasNoWarning('*', Match.anyValue());
   });
 });
 
