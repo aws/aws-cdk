@@ -1,0 +1,90 @@
+{
+  "/OmniDashboardIntegStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "OmniDashboardIntegStack.template.json"
+    }
+  ],
+  "/OmniDashboardIntegStack/Domain": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniDashboardIntegStack/Space": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniDashboardIntegStack/FromObject": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniDashboardIntegStack/FromString": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniDashboardIntegStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/OmniDashboardIntegStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/OmniDashboardIntegStack/Domain/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Domain66AC69E0"
+    }
+  ],
+  "/OmniDashboardIntegStack/Space/DataAccessRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/OmniDashboardIntegStack/Space/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceA1081218"
+    }
+  ],
+  "/OmniDashboardIntegStack/FromObject/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FromObject98DA0954"
+    }
+  ],
+  "/OmniDashboardIntegStack/FromString/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FromStringA86E1C35"
+    }
+  ],
+  "/OmniDashboardIntegStack/Space/DataAccessRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceDataAccessRole0D7F6100"
+    }
+  ]
+}

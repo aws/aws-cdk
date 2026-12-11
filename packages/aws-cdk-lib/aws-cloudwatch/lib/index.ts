@@ -25,6 +25,8 @@ export * from './access-grant';
 export * from './access-grant-principal';
 export * from './access-grant-permission';
 export * from './access-grant-scoped-action';
+export * from './omni-dashboard';
+export * from './omni-dashboard-body';
 
 // AWS::CloudWatch CloudFormation Resources:
 export * from './cloudwatch.generated';

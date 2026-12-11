@@ -1335,8 +1335,8 @@ dashboard.addWidgets(new cloudwatch.LogQueryWidget({
 
 [CloudWatch Omni](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch-omni.html) is an observability
 experience for applications and AI agents that users reach through a sign-in URL, with identities they already have in IAM
-or IAM Identity Center. Its resources form a tree: a domain configures sign-in, and the spaces under a domain give access to
-the telemetry of one account and Region.
+or IAM Identity Center. Its resources form a tree: a domain configures sign-in, the spaces under a domain give access to
+the telemetry of one account and Region, and a space holds content such as dashboards.
 
 ### Domains
 
@@ -1499,6 +1499,94 @@ const withDomain = cloudwatch.Space.fromSpaceAttributes(this, 'WithDomain', {
   domainId: 'd-abc456',
 });
 ```
+
+### Omni dashboards
+
+A CloudWatch Omni dashboard is a saved arrangement of panels in a space. Its body is one JSON document in the format that
+CloudWatch Omni defines. `OmniDashboardBody` produces the body from an object, a string or a file:
+
+```ts
+declare const space: cloudwatch.Space;
+
+new cloudwatch.OmniDashboard(this, 'ServiceHealth', {
+  space,
+  omniDashboardName: 'service-health',
+  description: 'Service health for OrderProcessor',
+  body: cloudwatch.OmniDashboardBody.fromObject({
+    panels: [
+      {
+        type: 'markdown',
+        title: 'Overview',
+        layout: { x: 0, y: 0, w: 60, h: 120 },
+        config: { content: 'Service health for OrderProcessor.' },
+      },
+      {
+        type: 'explore',
+        title: 'Lambda errors',
+        layout: { x: 0, y: 120, w: 60, h: 400 },
+        config: {
+          queries: [{
+            queryId: 'A',
+            queryLanguage: 'promql',
+            queryString: 'sum(rate(aws_lambda_errors_sum{function_name="OrderProcessor"}[5m]))',
+          }],
+          visualization: 'line',
+        },
+      },
+    ],
+  }),
+});
+```
+
+`OmniDashboardBody.fromString()` takes the JSON as a string. `OmniDashboardBody.fromFile()` reads it from a file when the
+dashboard is defined; build the path from `__dirname` so that it does not depend on the directory the app runs in:
+
+```ts
+declare const space: cloudwatch.Space;
+
+new cloudwatch.OmniDashboard(this, 'FromFile', {
+  space,
+  omniDashboardName: 'from-file',
+  body: cloudwatch.OmniDashboardBody.fromFile(path.join(__dirname, 'dashboard.json')),
+});
+```
+
+The construct passes the body through without checking it: CloudFormation and the service reject a body they cannot read
+when the stack is deployed.
+
+A space, including one referenced with `Space.fromSpaceArn()` or `Space.fromSpaceAttributes()`, can also add the
+dashboard itself, with `addOmniDashboard()`:
+
+```ts
+declare const space: cloudwatch.ISpace;
+
+space.addOmniDashboard('Overview', {
+  omniDashboardName: 'overview',
+  body: cloudwatch.OmniDashboardBody.fromString('{"panels":[]}'),
+});
+```
+
+The dashboard's `space` is create-only, so moving a dashboard to another space replaces it. Its name, body, description
+and tags update in place. Removing `description` leaves the previous description on the dashboard. Who can see and edit a
+dashboard is set by the space's access grants, in addition to the IAM permissions that let a principal reach CloudWatch
+Omni.
+
+To reference an existing dashboard, use `OmniDashboard.fromOmniDashboardAttributes()` with its space and ID. A dashboard
+referenced with `OmniDashboard.fromOmniDashboardArn()` has no known space, because the ARN does not carry it, so reading its
+`omniDashboardRef` throws.
+
+```ts
+declare const space: cloudwatch.ISpace;
+
+const dashboard = cloudwatch.OmniDashboard.fromOmniDashboardAttributes(this, 'Existing', {
+  space,
+  omniDashboardId: 'c3d4e5f6-7a8b-4c9d-8e0f-1a2b3c4d5e6f',
+});
+```
+
+`OmniDashboard` and the [`Dashboard`](#dashboards) construct are separate resources. `Dashboard` creates a classic
+CloudWatch dashboard (`AWS::CloudWatch::Dashboard`) from widgets and metrics, and `OmniDashboard` creates a CloudWatch Omni
+dashboard (`AWS::CloudWatch::OmniDashboard`) in a space. They share no widget or metric classes.
 
 ### Access grants
 
