@@ -343,6 +343,55 @@ describe('IAM policy', () => {
     p3.attachToRole(role);
   });
 
+  test('fails if generated policy names collide on a principal shared across stacks', () => {
+    const shared = new Stack(app, 'Shared');
+    const role = new Role(shared, 'Role', { assumedBy: new ServicePrincipal('sns.amazonaws.com') });
+    const user = new User(shared, 'User');
+    const group = new Group(shared, 'Group');
+    const statements = [new PolicyStatement({ actions: ['sqs:SendMessage'], resources: ['*'] })];
+
+    // Same construct ID in two stacks: both generated names resolve to the same string
+    for (const id of ['ConsumerA', 'ConsumerB']) {
+      new Policy(new Stack(app, id), 'GatewayInvokesMcp', { roles: [role], users: [user], groups: [group], statements });
+    }
+
+    expect(() => app.synth()).toThrow(/Shared\/Role[\s\S]*ConsumerA\/GatewayInvokesMcp and ConsumerB\/GatewayInvokesMcp both resolve to the policy name "GatewayInvokesMcp983D9C48"/);
+    expect(() => app.synth()).toThrow(/Shared\/User[\s\S]*both resolve to the policy name "GatewayInvokesMcp983D9C48"/);
+    expect(() => app.synth()).toThrow(/Shared\/Group[\s\S]*both resolve to the policy name "GatewayInvokesMcp983D9C48"/);
+  });
+
+  test('fails if an explicit policy name collides with a generated one on a shared principal', () => {
+    const shared = new Stack(app, 'Shared');
+    const role = new Role(shared, 'Role', { assumedBy: new ServicePrincipal('sns.amazonaws.com') });
+    const statements = [new PolicyStatement({ actions: ['sqs:SendMessage'], resources: ['*'] })];
+
+    new Policy(new Stack(app, 'ConsumerA'), 'GatewayInvokesMcp', { roles: [role], statements });
+    new Policy(new Stack(app, 'ConsumerB'), 'Other', { policyName: 'GatewayInvokesMcp983D9C48', roles: [role], statements });
+
+    expect(() => app.synth()).toThrow(/both resolve to the policy name "GatewayInvokesMcp983D9C48"/);
+  });
+
+  test('a single empty policy attached to a shared principal is still not rendered', () => {
+    const shared = new Stack(app, 'Shared');
+    const role = new Role(shared, 'Role', { assumedBy: new ServicePrincipal('sns.amazonaws.com') });
+    const consumer = new Stack(app, 'Consumer');
+    new Policy(consumer, 'Empty', { roles: [role] });
+
+    app.synth();
+    Template.fromStack(consumer).resourceCountIs('AWS::IAM::Policy', 0);
+  });
+
+  test('policies with the same construct ID in different stacks can use distinct names on a shared principal', () => {
+    const shared = new Stack(app, 'Shared');
+    const role = new Role(shared, 'Role', { assumedBy: new ServicePrincipal('sns.amazonaws.com') });
+    const statements = [new PolicyStatement({ actions: ['sqs:SendMessage'], resources: ['*'] })];
+
+    new Policy(new Stack(app, 'ConsumerA'), 'GatewayInvokesMcp', { policyName: 'A', roles: [role], statements });
+    new Policy(new Stack(app, 'ConsumerB'), 'GatewayInvokesMcp', { roles: [role], statements });
+
+    expect(() => app.synth()).not.toThrow();
+  });
+
   test('idempotent if a principal (user/group/role) is attached twice', () => {
     const p = new Policy(stack, 'Policy');
     p.addStatements(new PolicyStatement({ resources: ['*'], actions: ['*'] }));
