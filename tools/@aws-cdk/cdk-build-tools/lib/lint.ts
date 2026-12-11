@@ -22,6 +22,7 @@ export async function lintCurrentPackage(
 
     await shell([
       eslintPath,
+      '--concurrency=auto',
       ...fixOption,
     ], { timers, env });
   }
