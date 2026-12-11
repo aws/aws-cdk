@@ -1,3 +1,5 @@
+import { Construct } from 'constructs';
+import { Template } from '../../../assertions';
 import * as ddb from '../../../aws-dynamodb';
 import * as sfn from '../../../aws-stepfunctions';
 import * as cdk from '../../../core';
@@ -133,6 +135,32 @@ test('UpdateItem task with a number from a json path and the feature flag disabl
       ExpressionAttributeValues: { ':viewCount': { 'N.$': '$.viewCount' } },
     }),
   }));
+});
+
+test.each([
+  ['the state machine', '{\\"N.$\\":\\"$.viewCount\\"}'],
+  ['the task', '{\\"N.$\\":\\"States.Format(\'{}\', $.viewCount)\\"}'],
+])('UpdateItem task with a number from a json path and the feature flag disabled on a construct that contains %s', (inFlagOff, expected) => {
+  // GIVEN
+  const flagOff = new Construct(stack, 'FlagOff');
+  flagOff.node.setContext(cxapi.STEPFUNCTIONS_TASKS_DYNAMO_FROM_NUMBER_JSON_PATH_AS_STRING, false);
+  const task = new tasks.DynamoUpdateItem(inFlagOff === 'the task' ? flagOff : stack, 'UpdateItem', {
+    key: { SOME_KEY: tasks.DynamoAttributeValue.fromString('1234') },
+    table,
+    expressionAttributeValues: {
+      ':viewCount': tasks.DynamoAttributeValue.fromNumber(sfn.JsonPath.numberAt('$.viewCount')),
+    },
+    updateExpression: 'SET viewCount = :viewCount',
+  });
+
+  // WHEN
+  new sfn.StateMachine(inFlagOff === 'the state machine' ? flagOff : stack, 'StateMachine', {
+    definitionBody: sfn.DefinitionBody.fromChainable(task),
+  });
+
+  // THEN
+  const stateMachines = Template.fromStack(stack).findResources('AWS::StepFunctions::StateMachine');
+  expect(JSON.stringify(Object.values(stateMachines)[0].Properties.DefinitionString)).toContain(expected);
 });
 
 test('UpdateItem task - using JSONata', () => {

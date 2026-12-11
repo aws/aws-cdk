@@ -807,6 +807,10 @@ with `States.Runtime`.
 
 The flag is on when an app does not set it.
 
+`fromNumber` has no construct scope. When CDK synthesizes the app, it reads the flag from the state machine whose
+definition includes the task. A value set on a construct that contains the task but not the state machine has no
+effect. Set the flag on the app, as in the example below, or on a construct that contains the state machine.
+
 _cdk.json_
 
 ```json
