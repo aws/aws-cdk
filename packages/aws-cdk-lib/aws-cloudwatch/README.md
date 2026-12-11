@@ -740,6 +740,210 @@ alarmMuteRule.addAlarm(alarm2);
 
 For more information on alarm mute rules, see the [AWS documentation](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-mute-rules.html).
 
+## Log Alarms
+
+Log alarms evaluate a scheduled CloudWatch Logs query against one or more log
+groups and alarm on the aggregated results. Instead of a metric, a `LogAlarm`
+runs a query on a schedule and compares an aggregation of the results (for
+example `count(*)`) against a threshold using an M-out-of-N evaluation.
+
+### How Log Alarms Differ from Standard CloudWatch Alarms
+
+The standard `Alarm` construct is built around a metric, a comparison operator,
+a threshold, and evaluation periods. Log alarms have a different model:
+
+- Instead of a metric, a log alarm runs a scheduled query (`queryString`) against log groups.
+- Instead of `evaluationPeriods` and `datapointsToAlarm`, log alarms use `queryResultsToEvaluate` (N) and `queryResultsToAlarm` (M).
+- The alarm can optionally include matching log lines in its notifications via `actionLogLines`.
+
+### Creating a Log Alarm
+
+```ts
+import * as logs from 'aws-cdk-lib/aws-logs';
+
+declare const logGroup: logs.LogGroup;
+
+new cloudwatch.LogAlarm(this, 'ErrorRateAlarm', {
+  threshold: 5,
+  comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+  queryResultsToEvaluate: 3,
+  queryResultsToAlarm: 2,
+  queryString: 'fields @message | filter @message like /ERROR/',
+  aggregationExpression: 'count(*)',
+  logGroups: [logGroup],
+  scheduleRate: Duration.minutes(5),
+});
+```
+
+Each run queries the window that ends at the run's scheduled time and starts `scheduleRate` before it, so consecutive runs cover adjacent windows. Set `scheduleStartTimeOffset` and `scheduleEndTimeOffset` to query a different window, for example to wait for late-arriving logs.
+
+The construct creates the scheduled query role and grants it query access to `logGroups`. Pass `scheduledQueryRole` to supply your own role instead. That role must trust `logs.amazonaws.com`.
+
+### Selecting Log Groups in the Query
+
+Omit `logGroups` when the query selects its own log groups with a `SOURCE` command. The construct cannot know those log groups at synthesis time, so it grants query access to every log group in the alarm's account and region. It emits a synthesis-time warning about that grant.
+
+```ts
+new cloudwatch.LogAlarm(this, 'SourceQueryAlarm', {
+  threshold: 5,
+  comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+  queryResultsToEvaluate: 3,
+  queryResultsToAlarm: 2,
+  queryString: "SOURCE logGroups(namePrefix: ['/aws/lambda/']) | fields @message | filter @message like /ERROR/",
+  aggregationExpression: 'count(*)',
+  scheduleRate: Duration.minutes(5),
+});
+```
+
+### Querying Encrypted Log Groups
+
+A log group encrypted with a KMS key can only be queried with `kms:Decrypt` on that key.
+The construct does not grant it.
+Grant it to the scheduled query role yourself:
+
+```ts
+import * as kms from 'aws-cdk-lib/aws-kms';
+
+declare const logGroupKey: kms.IKey;
+declare const logAlarm: cloudwatch.LogAlarm;
+
+logGroupKey.grantDecrypt(logAlarm.scheduledQueryRole);
+```
+
+### Including Log Lines in Notifications
+
+Set `actionLogLines` to include matching log lines in alarm notifications.
+A role that lets CloudWatch read the log lines is auto-created.
+Pass `role` to supply your own instead.
+Set `alarmName` to a literal name to scope the auto-created role's trust policy to this alarm.
+With a generated name, that trust policy matches any alarm in the account and region.
+
+The log lines are delivered verbatim to the alarm action targets.
+Those targets may reach a wider audience than the source log group.
+Shape the output with `fields` in the query.
+Mask sensitive data with CloudWatch Logs data protection.
+Restrict and encrypt the targets.
+
+```ts
+import * as logs from 'aws-cdk-lib/aws-logs';
+
+declare const logGroup: logs.LogGroup;
+
+new cloudwatch.LogAlarm(this, 'ErrorRateAlarm', {
+  threshold: 5,
+  comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+  queryResultsToEvaluate: 3,
+  queryResultsToAlarm: 2,
+  actionLogLines: {
+    count: 10,
+  },
+  queryString: 'fields @message | filter @message like /ERROR/',
+  aggregationExpression: 'count(*)',
+  logGroups: [logGroup],
+  scheduleRate: Duration.minutes(5),
+});
+```
+
+### Adding Actions
+
+`LogAlarm` extends `AlarmBase`, so you can add alarm, OK, and insufficient-data
+actions the same way as standard alarms:
+
+```ts
+import * as cw_actions from 'aws-cdk-lib/aws-cloudwatch-actions';
+
+declare const logAlarm: cloudwatch.LogAlarm;
+declare const topic: sns.Topic;
+
+logAlarm.addAlarmAction(new cw_actions.SnsAction(topic));
+```
+
+Log alarms dispatch a narrower set of action types than metric alarms.
+Each action list accepts at most 5 actions.
+See [PutLogAlarm](https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutLogAlarm.html) for the action types each alarm state supports.
+Adding an action of a type log alarms do not dispatch emits a synthesis-time warning.
+The type is only checked when the action ARN is known at synthesis time.
+
+The warning's context carries the action ARN's `service` and `resource` type, and the alarm `state` that triggers the action.
+Acknowledge it with a `where` filter on those keys to suppress it only for matching actions:
+
+```ts
+import { Validations } from 'aws-cdk-lib';
+
+declare const logAlarm: cloudwatch.LogAlarm;
+
+Validations.of(logAlarm).acknowledge({
+  id: 'aws-cdk-lib/aws-cloudwatch:logAlarmUnsupportedAction',
+  reason: 'this OpsItem action is attached to the OK state intentionally',
+  where: { service: 'ssm', resource: 'opsitem', state: cloudwatch.AlarmState.OK },
+});
+```
+
+### Delaying Evaluation with a Warm-Up Period
+
+Set `warmUp` to hold the alarm in `INSUFFICIENT_DATA` for a period after
+it is created or updated. This reduces alarm noise while a new resource starts
+publishing data. Alarm actions are not performed during the warm-up period.
+
+```ts
+import * as logs from 'aws-cdk-lib/aws-logs';
+
+declare const logGroup: logs.LogGroup;
+
+new cloudwatch.LogAlarm(this, 'ErrorRateAlarm', {
+  threshold: 5,
+  queryResultsToEvaluate: 1,
+  queryString: 'fields @message | filter @message like /ERROR/',
+  aggregationExpression: 'count(*)',
+  logGroups: [logGroup],
+  scheduleRate: Duration.minutes(5),
+  warmUp: {
+    warmUpPeriod: Duration.minutes(30),
+  },
+});
+```
+
+By default the alarm ends the warm-up period early once it has enough data to fill its
+evaluation window. Set `onlyStartEvaluatingAfterWarmUpPeriodEnds` to make it wait for
+the whole period.
+
+### Tagging a Log Alarm
+
+`tags` applies to the alarm.
+The scheduled query that backs the alarm is a separate CloudWatch Logs resource.
+Tag it through `scheduledQueryTags`:
+
+```ts
+import * as logs from 'aws-cdk-lib/aws-logs';
+
+declare const logGroup: logs.LogGroup;
+
+new cloudwatch.LogAlarm(this, 'TaggedAlarm', {
+  threshold: 5,
+  queryResultsToEvaluate: 1,
+  queryString: 'fields @message | filter @message like /ERROR/',
+  aggregationExpression: 'count(*)',
+  logGroups: [logGroup],
+  scheduleRate: Duration.minutes(5),
+  tags: { team: 'payments' },
+  scheduledQueryTags: { team: 'payments' },
+});
+```
+
+### Importing an Existing Log Alarm
+
+```ts
+const importedByArn = cloudwatch.LogAlarm.fromLogAlarmArn(
+  this, 'ImportedAlarm',
+  'arn:aws:cloudwatch:us-east-1:123456789012:alarm:MyLogAlarm',
+);
+
+const importedByName = cloudwatch.LogAlarm.fromLogAlarmName(
+  this, 'ImportedByName',
+  'MyLogAlarm',
+);
+```
+
 ## Dashboards
 
 Dashboards are set of Widgets stored server-side which can be accessed quickly
