@@ -24,7 +24,7 @@ import type { Duration, IResource } from '../../core';
 import { Annotations, Arn, ArnFormat, Names, PhysicalName, Reference, Resource, Stack, Token } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
-import { addConstructMetadata } from '../../core/lib/metadata-resource';
+import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
 import { findTokens } from '../../core/lib/private/resolve';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
@@ -658,6 +658,7 @@ export class WebFunction extends WebFunctionBase {
    * Use it to serve the function under a different auth type or endpoint type than `endpoint`,
    * for example a second, `IAM_AUTH` endpoint for a CloudFront origin.
    */
+  @MethodMetadata()
   public addEndpoint(id: string, options: WebFunctionEndpointOptions): WebFunctionEndpoint {
     return this.createEndpoint(id, options);
   }

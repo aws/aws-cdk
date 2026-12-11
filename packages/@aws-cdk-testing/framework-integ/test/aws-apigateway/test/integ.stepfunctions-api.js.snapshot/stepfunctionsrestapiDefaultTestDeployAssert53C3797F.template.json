@@ -1,4 +1,477 @@
 {
+ "Resources": {
+  "HttpApiCalla1d646846ae845127a93d37383e0e762": {
+   "Type": "Custom::DeployAssert@HttpCall",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "parameters": {
+     "url": {
+      "Fn::Join": [
+       "",
+       [
+        "https://",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiC6E3E88314479B64"
+        },
+        ".execute-api.",
+        {
+         "Ref": "AWS::Region"
+        },
+        ".",
+        {
+         "Ref": "AWS::URLSuffix"
+        },
+        "/",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiDeploymentStageprodE1E3545E4DD42A8F"
+        },
+        "/?q=hello"
+       ]
+      ]
+     },
+     "fetchOptions": {
+      "method": "POST",
+      "body": "{\"name\":\"there\"}",
+      "headers": {
+       "Content-Type": "application/json",
+       "x-display-name": "alice",
+       "User-Agent": "integ-test/1.0"
+      }
+     }
+    },
+    "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, there!\",\"body\":{\"name\":\"there\"},\"querystring\":{\"q\":\"hello\"},\"displayName\":\"alice\",\"userAgent\":\"integ-test/1.0\",\"caller\":\"alice\",\"principalId\":\"alice\",\"requestedBy\":\"integ-test/1.0 as [] in account []\"}}}}",
+    "flattenResponse": "false",
+    "salt": "1796952379359"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ]
+   }
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Runtime": "nodejs24.x",
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "bfe807f40ea627e59ebea0df776d75ca99f42b9ecb5cb2c332ab03a343d055f3.zip"
+    },
+    "Timeout": 120,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
+    }
+   }
+  },
+  "HttpApiCalle460c48493104c74deefd14919c4e056": {
+   "Type": "Custom::DeployAssert@HttpCall",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "parameters": {
+     "url": {
+      "Fn::Join": [
+       "",
+       [
+        "https://",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiC6E3E88314479B64"
+        },
+        ".execute-api.",
+        {
+         "Ref": "AWS::Region"
+        },
+        ".",
+        {
+         "Ref": "AWS::URLSuffix"
+        },
+        "/",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiDeploymentStageprodE1E3545E4DD42A8F"
+        },
+        "/"
+       ]
+      ]
+     },
+     "fetchOptions": {
+      "method": "POST",
+      "body": "{\"name\":\"who dis?\",\"details\":{\"team\":\"cdk\"}}",
+      "headers": {
+       "Content-Type": "application/json",
+       "x-display-name": "bob"
+      }
+     }
+    },
+    "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, who dis?!\",\"body\":{\"name\":\"who dis?\",\"details\":{\"team\":\"cdk\"}},\"caller\":\"bob\"}}}}",
+    "flattenResponse": "false",
+    "salt": "1796952379361"
+   },
+   "DependsOn": [
+    "HttpApiCalla1d646846ae845127a93d37383e0e762"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "HttpApiCalladcbba8a6ff180523d4d9e01a0ca04f4": {
+   "Type": "Custom::DeployAssert@HttpCall",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "parameters": {
+     "url": {
+      "Fn::Join": [
+       "",
+       [
+        "https://",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiC6E3E88314479B64"
+        },
+        ".execute-api.",
+        {
+         "Ref": "AWS::Region"
+        },
+        ".",
+        {
+         "Ref": "AWS::URLSuffix"
+        },
+        "/",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiDeploymentStageprodE1E3545E4DD42A8F"
+        },
+        "/"
+       ]
+      ]
+     },
+     "fetchOptions": {
+      "method": "POST",
+      "body": "{\"name\":\"n\",\"whole\":10,\"zeros\":10.00,\"cents\":10.01}",
+      "headers": {
+       "Content-Type": "application/json",
+       "x-display-name": "frank"
+      }
+     }
+    },
+    "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"body\":{\"name\":\"n\",\"whole\":10,\"zeros\":10,\"cents\":10.01}}}}}",
+    "flattenResponse": "false",
+    "salt": "1796952379363"
+   },
+   "DependsOn": [
+    "HttpApiCalle460c48493104c74deefd14919c4e056"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "HttpApiCall9b633f505c5294d05c2ad16d5fb3d32e": {
+   "Type": "Custom::DeployAssert@HttpCall",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "parameters": {
+     "url": {
+      "Fn::Join": [
+       "",
+       [
+        "https://",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiC6E3E88314479B64"
+        },
+        ".execute-api.",
+        {
+         "Ref": "AWS::Region"
+        },
+        ".",
+        {
+         "Ref": "AWS::URLSuffix"
+        },
+        "/",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiDeploymentStageprodE1E3545E4DD42A8F"
+        },
+        "/"
+       ]
+      ]
+     },
+     "fetchOptions": {
+      "method": "POST",
+      "headers": {
+       "Content-Type": "application/json",
+       "x-display-name": "carol"
+      }
+     }
+    },
+    "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, stranger! You sent {}\"}}}}",
+    "flattenResponse": "false",
+    "salt": "1796952379366"
+   },
+   "DependsOn": [
+    "HttpApiCalladcbba8a6ff180523d4d9e01a0ca04f4"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "HttpApiCall27a94f53f7a3d6ca5182a6328f04272c": {
+   "Type": "Custom::DeployAssert@HttpCall",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "parameters": {
+     "url": {
+      "Fn::Join": [
+       "",
+       [
+        "https://",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiC6E3E88314479B64"
+        },
+        ".execute-api.",
+        {
+         "Ref": "AWS::Region"
+        },
+        ".",
+        {
+         "Ref": "AWS::URLSuffix"
+        },
+        "/",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiDeploymentStageprodE1E3545E4DD42A8F"
+        },
+        "/"
+       ]
+      ]
+     },
+     "fetchOptions": {
+      "method": "POST",
+      "body": "just plain text",
+      "headers": {
+       "Content-Type": "application/json",
+       "x-display-name": "dave"
+      }
+     }
+    },
+    "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, stranger! You sent \\\"just plain text\\\"\"}}}}",
+    "flattenResponse": "false",
+    "salt": "1796952379367"
+   },
+   "DependsOn": [
+    "HttpApiCall9b633f505c5294d05c2ad16d5fb3d32e"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "HttpApiCalla8f61010bd7d2d71b112c75954c4b2b8": {
+   "Type": "Custom::DeployAssert@HttpCall",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "parameters": {
+     "url": {
+      "Fn::Join": [
+       "",
+       [
+        "https://",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiC6E3E88314479B64"
+        },
+        ".execute-api.",
+        {
+         "Ref": "AWS::Region"
+        },
+        ".",
+        {
+         "Ref": "AWS::URLSuffix"
+        },
+        "/",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiDeploymentStageprodE1E3545E4DD42A8F"
+        },
+        "/?q=O'Brien%20says%20%22hi%22%20%5C%20bye&O'Brien%20says%20%22hi%22%20%5C%20bye=named"
+       ]
+      ]
+     },
+     "fetchOptions": {
+      "method": "POST",
+      "body": "{\"name\":\"O'Brien says \\\"hi\\\" \\\\ bye\"}",
+      "headers": {
+       "Content-Type": "application/json",
+       "x-display-name": "O'Brien says \"hi\" \\ bye"
+      }
+     }
+    },
+    "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, O'Brien says \\\"hi\\\" \\\\ bye!\",\"querystring\":{\"q\":\"O'Brien says \\\"hi\\\" \\\\ bye\",\"O'Brien says \\\"hi\\\" \\\\ bye\":\"named\"},\"displayName\":\"O'Brien says \\\"hi\\\" \\\\ bye\",\"caller\":\"O'Brien says \\\"hi\\\" \\\\ bye\",\"principalId\":\"O'Brien says \\\"hi\\\" \\\\ bye\"}}}}",
+    "flattenResponse": "false",
+    "salt": "1796952379368"
+   },
+   "DependsOn": [
+    "HttpApiCall27a94f53f7a3d6ca5182a6328f04272c"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "HttpApiCallf39682463c508c3ed8cf86e1590f1c93": {
+   "Type": "Custom::DeployAssert@HttpCall",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "parameters": {
+     "url": {
+      "Fn::Join": [
+       "",
+       [
+        "https://",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiC6E3E88314479B64"
+        },
+        ".execute-api.",
+        {
+         "Ref": "AWS::Region"
+        },
+        ".",
+        {
+         "Ref": "AWS::URLSuffix"
+        },
+        "/",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiDeploymentStageprodE1E3545E4DD42A8F"
+        },
+        "/scenic-route"
+       ]
+      ]
+     },
+     "fetchOptions": {
+      "method": "POST",
+      "headers": {
+       "Content-Type": "application/json",
+       "x-display-name": "erin"
+      }
+     }
+    },
+    "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Oh, you are trying a new path scenic-route, eh?\"}}}}",
+    "flattenResponse": "false",
+    "salt": "1796952379368"
+   },
+   "DependsOn": [
+    "HttpApiCalla8f61010bd7d2d71b112c75954c4b2b8"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  }
+ },
+ "Outputs": {
+  "AssertionResultsHttpApiCalla1d646846ae845127a93d37383e0e762": {
+   "Value": {
+    "Fn::GetAtt": [
+     "HttpApiCalla1d646846ae845127a93d37383e0e762",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsHttpApiCalle460c48493104c74deefd14919c4e056": {
+   "Value": {
+    "Fn::GetAtt": [
+     "HttpApiCalle460c48493104c74deefd14919c4e056",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsHttpApiCalladcbba8a6ff180523d4d9e01a0ca04f4": {
+   "Value": {
+    "Fn::GetAtt": [
+     "HttpApiCalladcbba8a6ff180523d4d9e01a0ca04f4",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsHttpApiCall9b633f505c5294d05c2ad16d5fb3d32e": {
+   "Value": {
+    "Fn::GetAtt": [
+     "HttpApiCall9b633f505c5294d05c2ad16d5fb3d32e",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsHttpApiCall27a94f53f7a3d6ca5182a6328f04272c": {
+   "Value": {
+    "Fn::GetAtt": [
+     "HttpApiCall27a94f53f7a3d6ca5182a6328f04272c",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsHttpApiCalla8f61010bd7d2d71b112c75954c4b2b8": {
+   "Value": {
+    "Fn::GetAtt": [
+     "HttpApiCalla8f61010bd7d2d71b112c75954c4b2b8",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsHttpApiCallf39682463c508c3ed8cf86e1590f1c93": {
+   "Value": {
+    "Fn::GetAtt": [
+     "HttpApiCallf39682463c508c3ed8cf86e1590f1c93",
+     "assertion"
+    ]
+   }
+  }
+ },
  "Parameters": {
   "BootstrapVersion": {
    "Type": "AWS::SSM::Parameter::Value<String>",

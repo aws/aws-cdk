@@ -272,16 +272,11 @@ function templateString(
   options: StepFunctionsExecutionIntegrationOptions): string {
   let templateStr: string;
 
-  let requestContextStr = '';
-
   const includeHeader = options.headers?? false;
   const includeQueryString = options.querystring?? true;
   const includePath = options.path?? true;
   const includeAuthorizer = options.authorizer ?? false;
-
-  if (options.requestContext && Object.keys(options.requestContext).length > 0) {
-    requestContextStr = requestContext(options.requestContext);
-  }
+  const hasRequestContext = options.requestContext !== undefined && Object.keys(options.requestContext).length > 0;
 
   templateStr = fs.readFileSync(path.join(__dirname, 'stepfunctions.vtl'), { encoding: 'utf-8' });
   templateStr = templateStr.replace('%STATEMACHINE%', stateMachine.stateMachineArn);
@@ -289,11 +284,13 @@ function templateString(
   templateStr = templateStr.replace('%INCLUDE_QUERYSTRING%', String(includeQueryString));
   templateStr = templateStr.replace('%INCLUDE_PATH%', String(includePath));
   templateStr = templateStr.replace('%INCLUDE_AUTHORIZER%', String(includeAuthorizer));
-  templateStr = templateStr.replace('%REQUESTCONTEXT%', requestContextStr);
+  templateStr = templateStr.replace('%INCLUDE_REQUESTCONTEXT%', String(hasRequestContext));
+  templateStr = templateStr.replace('%REQUESTCONTEXT%', requestContext(options.requestContext));
 
   return templateStr;
 }
 
+/** The enabled request context fields as a JSON map of name to $context reference. */
 function requestContext(requestContextObj: RequestContext | undefined): string {
   const context = {
     accountId: requestContextObj?.accountId? '$context.identity.accountId': undefined,
@@ -316,13 +313,7 @@ function requestContext(requestContextObj: RequestContext | undefined): string {
     resourcePath: requestContextObj?.resourcePath? '$context.resourcePath': undefined,
   };
 
-  const contextAsString = JSON.stringify(context);
-
-  // The VTL Template conflicts with double-quotes (") for strings.
-  // Before sending to the template, we replace double-quotes (") with @@ and replace it back inside the .vtl file
-  const doublequotes = '"';
-  const replaceWith = '@@';
-  return contextAsString.split(doublequotes).join(replaceWith);
+  return JSON.stringify(context);
 }
 
 /**
