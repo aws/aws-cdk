@@ -108,11 +108,7 @@ Standard constructor: `constructor(scope: Construct, id: string, props: FooProps
 L1 `Cfn*` constructs have it auto-generated (via `spec2cdk`); some core classes, such as `App`,
 `Stack` and `Stage`, implement the same pattern by hand.
 
-```ts
-public static isFoo(x: any): x is Foo {
-  return x !== null && typeof x === 'object' && Symbol.for('@aws-cdk/aws-{service}.{Foo}') in x;
-}
-```
+See [`AGENTS_CONSTRUCT_IMPLEMENTATION.md § Static Type Check`](./docs/AGENTS_CONSTRUCT_IMPLEMENTATION.md#static-type-check) for the full pattern.
 
 ## Naming Conventions
 
@@ -224,7 +220,7 @@ this._alarmActionArns.push(newArn); // stack trace captured here
 
 - Use `Stack.of(scope).formatArn()` — never hardcode ARN strings
 - No `Fn::Sub` (FnSub) in CDK constructs
-- No `Lazy.string` for physical names — use `generatePhysicalName()` + `getResourceNameAttribute()`
+- Physical names: pass `physicalName` to `super()` and read names via `this.physicalName` / `getResourceNameAttribute()`, never `Lazy.string`. See [`AGENTS_CONSTRUCT_IMPLEMENTATION.md § Resource Name Generation`](./docs/AGENTS_CONSTRUCT_IMPLEMENTATION.md#resource-name-generation)
 
 ## Feature Flags
 
