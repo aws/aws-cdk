@@ -2259,6 +2259,34 @@ describe('stack', () => {
     });
   });
 
+  test.each([
+    ['exportValue', (stack: Stack, resource: CfnResource) => stack.exportValue(resource.ref, { name: 'MyExport' })],
+    ['exportStringListValue', (stack: Stack, resource: CfnResource) =>
+      stack.exportStringListValue(resource.getAtt('List', ResolutionTypeHint.STRING_LIST), { name: 'MyExport' })],
+  ])('fails to %s a value from another stack, even with a name', (_, doExport) => {
+    const app = new App();
+    const other = new Stack(app, 'Other');
+    const resource = new CfnResource(other, 'Resource', { type: 'AWS::Resource' });
+    const stack = new Stack(app, 'Stack');
+
+    expect(() => doExport(stack, resource)).toThrow(/'Stack' cannot export value from 'Other\/Resource': it must be under the exporting stack/);
+  });
+
+  test('named export of a value in a nested stack exports it through the nested stack output', () => {
+    const app = new App();
+    const stack = new Stack(app, 'Stack');
+    const nested = new NestedStack(stack, 'Nested');
+    const resource = new CfnResource(nested, 'Resource', { type: 'AWS::Resource' });
+
+    const importV = stack.exportValue(resource.ref, { name: 'MyExport' });
+
+    expect(stack.resolve(importV)).toEqual({ 'Fn::ImportValue': 'MyExport' });
+    expect(app.synth().getStackByName(stack.stackName).template.Outputs.ExportMyExport).toEqual({
+      Value: { 'Fn::GetAtt': [expect.stringMatching(/^NestedNestedStackNestedNestedStackResource/), expect.stringMatching(/^Outputs\.StackNested.*Ref/)] },
+      Export: { Name: 'MyExport' },
+    });
+  });
+
   test('CfnSynthesisError is ignored when preparing cross references', () => {
     // GIVEN
     const app = new App();
