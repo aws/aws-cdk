@@ -56,7 +56,7 @@ export abstract class CfnElement extends Construct {
    * Note that the root of the tree must be a Stack object (not just any Root).
    *
    * @param scope The parent construct
-   * @param props Construct properties
+   * @param id The construct identifier
    */
   constructor(scope: Construct, id: string) {
     super(scope, id);
