@@ -541,14 +541,6 @@ export interface DatabaseInstanceNewProps {
   /**
    * The type of subnets to add to the created DB subnet group.
    *
-   * @deprecated use `vpcSubnets`
-   * @default - private subnets
-   */
-  readonly vpcPlacement?: ec2.SubnetSelection;
-
-  /**
-   * The type of subnets to add to the created DB subnet group.
-   *
    * @default - private subnets
    */
   readonly vpcSubnets?: ec2.SubnetSelection;
@@ -925,10 +917,7 @@ abstract class DatabaseInstanceNew extends DatabaseInstanceBase implements IData
     });
 
     this.vpc = props.vpc;
-    if (props.vpcSubnets && props.vpcPlacement) {
-      throw new ValidationError(lit`OnlySpecified`, 'Only one of `vpcSubnets` or `vpcPlacement` can be specified', this);
-    }
-    this.vpcPlacement = props.vpcSubnets ?? props.vpcPlacement;
+    this.vpcPlacement = props.vpcSubnets;
 
     if (props.multiAz === true && props.availabilityZone) {
       throw new ValidationError(lit`RequestingSpecificAvailabilityZoneValid`, 'Requesting a specific availability zone is not valid for Multi-AZ instances', this);
