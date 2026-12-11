@@ -56,7 +56,7 @@ You MUST implement new features as building blocks first, optionally exposing th
 
 ### Documentation
 
-- You MUST include a `## Mixins` section in the service module README documenting each mixin with a brief description and usage example
+- You MUST include a `## Mixins` section in the service module README documenting each mixin with a brief description and usage example; the example SHOULD show the mixin applied to an L1 (`Cfn*`) construct
 
 ---
 
