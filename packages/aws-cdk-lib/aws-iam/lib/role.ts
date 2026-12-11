@@ -539,7 +539,7 @@ export class Role extends Resource implements IRole {
       // CDKv1, removed but accidentally accepted in CDKv2 until now) while
       // disregarding the type checker, fail loudly instead of silently ignoring
       // their request.
-      throw new ValidationError(lit`RoleExternalIdRemoved`, 'The \'externalId\' property was removed in CDK v2; use \'externalIds\' instead.', this);
+      throw new ValidationError(lit`RoleExternalIdRemoved`, 'The \'externalId\' property was only officially supported in CDK v1; starting in v2, use \'externalIds\' instead', this);
     }
 
     this.assumeRolePolicy = createAssumeRolePolicy(props.assumedBy, props.externalIds || []);
