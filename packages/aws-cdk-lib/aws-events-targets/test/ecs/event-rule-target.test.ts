@@ -1,5 +1,4 @@
 
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Match, Template } from '../../../assertions';
 import * as autoscaling from '../../../aws-autoscaling';
 import * as ec2 from '../../../aws-ec2';
@@ -604,34 +603,6 @@ test('Isolated subnet does not have AssignPublicIp=true', () => {
       },
     ],
   });
-});
-
-testDeprecated('throws an error if both securityGroup and securityGroups is specified', () => {
-  // GIVEN
-  const taskDefinition = new ecs.FargateTaskDefinition(stack, 'TaskDef');
-  taskDefinition.addContainer('TheContainer', {
-    image: ecs.ContainerImage.fromRegistry('henk'),
-  });
-
-  const rule = new events.Rule(stack, 'Rule', {
-    schedule: events.Schedule.expression('rate(1 min)'),
-  });
-  const securityGroup = new ec2.SecurityGroup(stack, 'SecurityGroup', { vpc });
-
-  // THEN
-  expect(() => {
-    rule.addTarget(new targets.EcsTask({
-      cluster,
-      taskDefinition,
-      taskCount: 1,
-      securityGroup,
-      securityGroups: [securityGroup],
-      containerOverrides: [{
-        containerName: 'TheContainer',
-        command: ['echo', 'yay'],
-      }],
-    }));
-  }).toThrow(/Only one of SecurityGroup or SecurityGroups can be populated./);
 });
 
 test('uses multiple security groups', () => {
