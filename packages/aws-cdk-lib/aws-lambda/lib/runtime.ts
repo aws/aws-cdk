@@ -1,5 +1,4 @@
 import type { Construct } from 'constructs';
-import type { BundlingDockerImage } from '../../core';
 import { DockerImage, Stack } from '../../core';
 import { FactName } from '../../region-info';
 
@@ -451,12 +450,6 @@ export class Runtime {
   public readonly family?: RuntimeFamily;
 
   /**
-   * DEPRECATED
-   * @deprecated use `bundlingImage`
-   */
-  public readonly bundlingDockerImage: BundlingDockerImage;
-
-  /**
    * The bundling Docker image for this runtime.
    *
    * Unless the runtime was created with the `bundlingDockerImage` prop of
@@ -489,8 +482,7 @@ export class Runtime {
     this.isVariable = !!props.isVariable;
 
     const imageName = props.bundlingDockerImage ?? `public.ecr.aws/sam/build-${name}`;
-    this.bundlingDockerImage = DockerImage.fromRegistry(imageName);
-    this.bundlingImage = this.bundlingDockerImage;
+    this.bundlingImage = DockerImage.fromRegistry(imageName);
     this.supportsCodeGuruProfiling = props.supportsCodeGuruProfiling ?? false;
     this.supportsSnapStart = props.supportsSnapStart ?? false;
 

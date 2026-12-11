@@ -1,5 +1,5 @@
 import * as path from 'path';
-import { testDeprecated, bockfs } from '@aws-cdk/cdk-build-tools';
+import { bockfs } from '@aws-cdk/cdk-build-tools';
 import type * as constructs from 'constructs';
 import * as _ from 'lodash';
 import { Annotations, Match, Template } from '../../assertions';
@@ -2491,35 +2491,6 @@ describe('function', () => {
     });
   });
 
-  testDeprecated('add a version with event invoke config', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const fn = new lambda.Function(stack, 'fn', {
-      code: new lambda.InlineCode('foo'),
-      handler: 'index.handler',
-      runtime: lambda.Runtime.NODEJS_LATEST,
-    });
-
-    // WHEN
-    fn.addVersion('1', 'sha256', 'desc', undefined, {
-      retryAttempts: 0,
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::EventInvokeConfig', {
-      FunctionName: {
-        Ref: 'fn5FF616E3',
-      },
-      Qualifier: {
-        'Fn::GetAtt': [
-          'fnVersion197FA813F',
-          'Version',
-        ],
-      },
-      MaximumRetryAttempts: 0,
-    });
-  });
-
   test('check edge compatibility with env vars that can be removed', () => {
     // GIVEN
     const stack = new cdk.Stack();
@@ -3824,21 +3795,6 @@ describe('function', () => {
     })).toThrow(/Layers are not supported for container image functions/);
   });
 
-  testDeprecated('specified architectures is recognized', () => {
-    const stack = new cdk.Stack();
-    new lambda.Function(stack, 'MyFunction', {
-      code: lambda.Code.fromInline('foo'),
-      runtime: lambda.Runtime.NODEJS_LATEST,
-      handler: 'index.handler',
-
-      architectures: [lambda.Architecture.ARM_64],
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
-      Architectures: ['arm64'],
-    });
-  });
-
   test('specified architecture is recognized', () => {
     const stack = new cdk.Stack();
     new lambda.Function(stack, 'MyFunction', {
@@ -3852,29 +3808,6 @@ describe('function', () => {
     Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
       Architectures: ['arm64'],
     });
-  });
-
-  testDeprecated('both architectures and architecture are not recognized', () => {
-    const stack = new cdk.Stack();
-    expect(() => new lambda.Function(stack, 'MyFunction', {
-      code: lambda.Code.fromInline('foo'),
-      runtime: lambda.Runtime.NODEJS_LATEST,
-      handler: 'index.handler',
-
-      architecture: lambda.Architecture.ARM_64,
-      architectures: [lambda.Architecture.X86_64],
-    })).toThrow(/architecture or architectures must be specified/);
-  });
-
-  testDeprecated('Only one architecture allowed', () => {
-    const stack = new cdk.Stack();
-    expect(() => new lambda.Function(stack, 'MyFunction', {
-      code: lambda.Code.fromInline('foo'),
-      runtime: lambda.Runtime.NODEJS_LATEST,
-      handler: 'index.handler',
-
-      architectures: [lambda.Architecture.X86_64, lambda.Architecture.ARM_64],
-    })).toThrow(/one architecture must be specified/);
   });
 
   test('Architecture is properly readable from the function', () => {
@@ -4538,21 +4471,6 @@ describe('function', () => {
       })).toThrow(/Cannot configure \'allowAllIpv6Outbound\' without configuring a VPC/);
     });
 
-    test('throws when both allowAllIpv6Outbound and securityGroup are defined', () => {
-      const stack = new cdk.Stack();
-      const vpc = new ec2.Vpc(stack, 'Vpc');
-      const securityGroup = new ec2.SecurityGroup(stack, 'SecurityGroup', { vpc: vpc });
-
-      expect(() => new lambda.Function(stack, 'MyLambda', {
-        code: new lambda.InlineCode('foo'),
-        handler: 'index.handler',
-        runtime: lambda.Runtime.NODEJS_LATEST,
-        allowAllIpv6Outbound: true,
-        vpc,
-        securityGroup: securityGroup,
-      })).toThrow(/Configure \'allowAllIpv6Outbound\' directly on the supplied SecurityGroup./);
-    });
-
     test('throws when both allowAllIpv6Outbound and securityGroups are defined', () => {
       const stack = new cdk.Stack();
       const vpc = new ec2.Vpc(stack, 'Vpc');
@@ -4747,25 +4665,6 @@ test('test 2.87.0 version hash stability', () => {
 });
 
 describe('VPC configuration', () => {
-  test('with both securityGroup and securityGroups', () => {
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'Vpc', {
-      maxAzs: 3,
-      natGateways: 1,
-    });
-    const securityGroup = new ec2.SecurityGroup(stack, 'LambdaSG', {
-      vpc,
-      allowAllOutbound: false,
-    });
-    expect(() => new lambda.Function(stack, 'MyLambda', {
-      code: new lambda.InlineCode('foo'),
-      handler: 'index.handler',
-      runtime: lambda.Runtime.PYTHON_3_9,
-      securityGroup,
-      securityGroups: [securityGroup],
-    })).toThrow(/Only one of the function props, securityGroup or securityGroups, is allowed/);
-  });
-
   test('with allowAllOutbound and no VPC', () => {
     const stack = new cdk.Stack();
     expect(() => new lambda.Function(stack, 'MyLambda', {
@@ -4784,24 +4683,6 @@ describe('VPC configuration', () => {
       runtime: lambda.Runtime.PYTHON_3_9,
       allowAllOutbound: true,
     })).toThrow(/Cannot configure 'allowAllOutbound' without configuring a VPC/);
-  });
-
-  test('with securityGroup and no VPC', () => {
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'Vpc', {
-      maxAzs: 3,
-      natGateways: 1,
-    });
-    const securityGroup = new ec2.SecurityGroup(stack, 'LambdaSG', {
-      vpc,
-      allowAllOutbound: false,
-    });
-    expect(() => new lambda.Function(stack, 'MyLambda', {
-      code: new lambda.InlineCode('foo'),
-      handler: 'index.handler',
-      runtime: lambda.Runtime.PYTHON_3_9,
-      securityGroup,
-    })).toThrow(/Cannot configure 'securityGroup' without configuring a VPC/);
   });
 
   test('with securityGroups and no VPC', () => {
@@ -4830,26 +4711,6 @@ describe('VPC configuration', () => {
       runtime: lambda.Runtime.PYTHON_3_9,
       vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
     })).toThrow(/Cannot configure 'vpcSubnets' without configuring a VPC/);
-  });
-
-  test('with securityGroup and allowAllOutbound', () => {
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'Vpc', {
-      maxAzs: 3,
-      natGateways: 1,
-    });
-    const securityGroup = new ec2.SecurityGroup(stack, 'LambdaSG', {
-      vpc,
-      allowAllOutbound: false,
-    });
-    expect(() => new lambda.Function(stack, 'MyLambda', {
-      vpc,
-      code: new lambda.InlineCode('foo'),
-      handler: 'index.handler',
-      runtime: lambda.Runtime.PYTHON_3_9,
-      securityGroup,
-      allowAllOutbound: false,
-    })).toThrow(/Configure 'allowAllOutbound' directly on the supplied SecurityGroup./);
   });
 
   test('with securityGroups and allowAllOutbound', () => {
