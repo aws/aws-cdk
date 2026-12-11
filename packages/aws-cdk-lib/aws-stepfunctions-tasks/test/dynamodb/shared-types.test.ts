@@ -113,6 +113,69 @@ describe('DynamoAttributeValue', () => {
     });
   });
 
+  test('from string set with JsonPath.listAt', () => {
+    // WHEN
+    const attribute = tasks.DynamoAttributeValue.fromStringSet(sfn.JsonPath.listAt('$.tags'));
+
+    // THEN
+    expect(sfn.FieldUtils.renderObject(attribute)).toEqual({
+      attributeValue: {
+        'SS.$': '$.tags',
+      },
+    });
+  });
+
+  test.each([
+    ['a path', '$.tags', '$.tags'],
+    ['an encoded json path', sfn.JsonPath.stringAt('$.tags'), '$.tags'],
+    ['an intrinsic function', sfn.JsonPath.array(sfn.JsonPath.executionId), 'States.Array($$.Execution.Id)'],
+    ['a plain intrinsic function', 'States.Array($$.Execution.Id)', 'States.Array($$.Execution.Id)'],
+    ['a context object path', '$$.Execution.Input.tags', '$$.Execution.Input.tags'],
+    ['a path that starts with an array index', '$[1].tags', '$[1].tags'],
+    ['States.StringSplit', sfn.JsonPath.stringSplit(sfn.JsonPath.stringAt('$.csv'), ','), "States.StringSplit($.csv, ',')"],
+    ['States.ArrayUnique', sfn.JsonPath.arrayUnique(sfn.JsonPath.listAt('$.tags')), 'States.ArrayUnique($.tags)'],
+  ])('string set from json path with %s', (_label, value, expected) => {
+    // WHEN
+    const attribute = tasks.DynamoAttributeValue.stringSetFromJsonPath(value);
+
+    // THEN
+    expect(sfn.FieldUtils.renderObject(attribute)).toEqual({
+      attributeValue: {
+        'SS.$': expected,
+      },
+    });
+  });
+
+  test('fails for string set from json path with an invalid path', () => {
+    expect(() => tasks.DynamoAttributeValue.stringSetFromJsonPath('tags')).toThrow(
+      /JSON path values must be exactly .* Received: tags/,
+    );
+  });
+
+  test('fails for string set from json path with a concatenated json path', () => {
+    expect(() => tasks.DynamoAttributeValue.stringSetFromJsonPath('x' + sfn.JsonPath.stringAt('$.tags'))).toThrow(
+      /Field references must be the entire string/,
+    );
+  });
+
+  test('string set from JSONata expression', () => {
+    // WHEN
+    const attribute = tasks.DynamoAttributeValue.stringSetFromJsonata('{% $states.input.tags %}');
+
+    // THEN
+    expect(sfn.FieldUtils.renderObject(attribute)).toEqual({
+      attributeValue: {
+        SS: '{% $states.input.tags %}',
+      },
+    });
+  });
+
+  test('fails for string set from invalid JSONata expression', () => {
+    expect(() => tasks.DynamoAttributeValue.stringSetFromJsonata('$.tags')).toThrow(
+      "Data JSONata expression values must either be exactly start with '{%' and end with '%}'",
+    );
+  });
+
   test('from number set', () => {
     // GIVEN
     const ns = [1, 2];

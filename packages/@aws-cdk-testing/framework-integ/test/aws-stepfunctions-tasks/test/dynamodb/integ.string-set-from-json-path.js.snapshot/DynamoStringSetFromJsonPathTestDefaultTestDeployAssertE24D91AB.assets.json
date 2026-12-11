@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "0d74707a5674b2da1dd13e0176e163f7b4df849177a09ca60a34eaf5f017eae0": {
+      "source": {
+        "path": "asset.0d74707a5674b2da1dd13e0176e163f7b4df849177a09ca60a34eaf5f017eae0.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-6e9e19d4": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "0d74707a5674b2da1dd13e0176e163f7b4df849177a09ca60a34eaf5f017eae0.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "d37f6233873c0029433efec729ef4e96a9b05cf05e00460260b2438a48d9615c": {
+      "displayName": "DynamoStringSetFromJsonPathTestDefaultTestDeployAssertE24D91AB Template",
+      "source": {
+        "path": "DynamoStringSetFromJsonPathTestDefaultTestDeployAssertE24D91AB.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-64934069": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "d37f6233873c0029433efec729ef4e96a9b05cf05e00460260b2438a48d9615c.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
