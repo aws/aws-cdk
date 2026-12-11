@@ -642,6 +642,10 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
    *
    * The source is named exactly when its name is known at synthesis time, so `*` and `?`
    * in the name match only themselves, and matched by wildcard otherwise.
+   *
+   * This confused-deputy protection also depends on restricting `iam:PassRole` on
+   * these roles: within the account, any principal that can pass one of them to a
+   * scheduled query can reuse it.
    */
   private createServiceRole(id: string, servicePrincipal: string, sourceService: string, sourceResource: string, sourceName?: string): IRole {
     const stack = Stack.of(this);
