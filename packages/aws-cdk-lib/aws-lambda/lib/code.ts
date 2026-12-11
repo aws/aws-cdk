@@ -281,6 +281,12 @@ export interface CodeImageConfig {
  * Lambda code from an S3 archive.
  */
 export class S3Code extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = false;
   private bucketName: string;
 
@@ -309,6 +315,12 @@ export class S3Code extends Code {
  * Lambda code from an S3 archive. With option to set KMSKey for encryption.
  */
 export class S3CodeV2 extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = false;
   private bucketName: string;
 
@@ -456,6 +468,12 @@ export class S3CodeV2 extends Code {
  * Lambda code from an inline string.
  */
 export class InlineCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = true;
 
   constructor(private code: string) {
@@ -477,6 +495,12 @@ export class InlineCode extends Code {
  * Lambda code from a local directory.
  */
 export class AssetCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = false;
   private asset?: s3_assets.Asset;
 
@@ -572,6 +596,12 @@ export interface CfnParametersCodeProps {
  * you can fill the parameters using the `#assign` method.
  */
 export class CfnParametersCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = false;
   private _bucketNameParam?: cdk.CfnParameter;
   private _objectKeyParam?: cdk.CfnParameter;
@@ -691,6 +721,12 @@ export interface EcrImageCodeProps {
  * Represents a Docker image in ECR that can be bound as Lambda Code.
  */
 export class EcrImageCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline: boolean = false;
 
   constructor(private readonly repository: ecr.IRepository, private readonly props: EcrImageCodeProps = {}) {
@@ -745,6 +781,12 @@ export interface AssetImageCodeProps extends ecr_assets.DockerImageAssetOptions 
  * Represents an ECR image that will be constructed from the specified asset and can be bound as Lambda code.
  */
 export class AssetImageCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline: boolean = false;
   private asset?: ecr_assets.DockerImageAsset;
 
