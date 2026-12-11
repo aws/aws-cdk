@@ -241,7 +241,8 @@ export interface ImportSourceSpecification {
 
 /**
  * The precision associated with the DynamoDB write timestamps that will be replicated to Kinesis.
- * The default setting for record timestamp precision is microseconds. You can change this setting at any time.
+ * The default setting for record timestamp precision is milliseconds
+ * (https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/kds.html). You can change this setting at any time.
  * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-dynamodb-table-kinesisstreamspecification.html#aws-properties-dynamodb-table-kinesisstreamspecification-properties
  */
 export enum ApproximateCreationDateTimePrecision {
@@ -514,7 +515,7 @@ export interface TableProps extends TableOptions {
   /**
    * Kinesis Data Stream approximate creation timestamp precision
    *
-   * @default ApproximateCreationDateTimePrecision.MICROSECOND
+   * @default ApproximateCreationDateTimePrecision.MILLISECOND
    */
   readonly kinesisPrecisionTimestamp?: ApproximateCreationDateTimePrecision;
 }

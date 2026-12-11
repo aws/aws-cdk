@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "30bbeb44dd5f7e8576a8099d6dc86c253ced910ac4ca0da70d2bf50e1c9f332b": {
+      "displayName": "aws-cdk-dynamodb-v2-kinesis-stream Template",
+      "source": {
+        "path": "aws-cdk-dynamodb-v2-kinesis-stream.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-d5c3ffbb": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "30bbeb44dd5f7e8576a8099d6dc86c253ced910ac4ca0da70d2bf50e1c9f332b.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
