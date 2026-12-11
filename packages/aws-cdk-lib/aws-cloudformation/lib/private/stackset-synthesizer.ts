@@ -2,7 +2,6 @@ import * as path from 'path';
 import type { IDependable } from 'constructs';
 import { Construct, DependencyGroup } from 'constructs';
 import * as iam from '../../../aws-iam';
-import { ViaServicePrincipal } from '../../../aws-kms';
 import type { CfnBucket, IBucket } from '../../../aws-s3';
 import { Bucket, BucketGrants } from '../../../aws-s3';
 import type { ISource } from '../../../aws-s3-deployment';
@@ -261,18 +260,10 @@ export class StackSetSynthesizer extends StackSynthesizer {
   private grantDecryptThroughS3(grantee: iam.IGrantable, region: string, bucket: IBucket) {
     // The kms:ViaService name ends in .amazonaws.com in all partitions
     // https://docs.aws.amazon.com/kms/latest/developerguide/conditions-kms.html#conditions-kms-via-service
-    const viaS3 = `s3.${region}.amazonaws.com`;
-    const principal = grantee.grantPrincipal;
-    // The key policy allows the principal to decrypt only through S3
-    iam.EncryptedResources.of(bucket)?.grantOnKey(new ViaServicePrincipal(viaS3, principal), 'kms:Decrypt');
-    // A principal of another account also needs the permission in its own policy. Its stack can't reference
-    // the key of another account, so the condition limits the statement to the keys that S3 uses in the region.
-    if (bucket.encryptionKey && iam.principalIsOwnedResource(principal) && Stack.of(principal).account !== Stack.of(bucket.encryptionKey).account) {
-      principal.addToPrincipalPolicy(new iam.PolicyStatement({
-        actions: ['kms:Decrypt'],
-        resources: ['*'],
-        conditions: { StringEquals: { 'kms:ViaService': viaS3 } },
-      }));
+    const conditions = { StringEquals: { 'kms:ViaService': `s3.${region}.amazonaws.com` } };
+    const grant = iam.EncryptedResources.of(bucket)?.grantOnKey(grantee, 'kms:Decrypt').grant;
+    for (const statement of [...grant?.principalStatements ?? [], ...grant?.resourceStatements ?? []]) {
+      statement.addConditions(conditions);
     }
   }
 

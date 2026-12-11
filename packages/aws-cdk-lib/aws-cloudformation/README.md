@@ -399,11 +399,11 @@ CloudFormation to assume it on behalf of this StackSet, using the
 `aws:SourceAccount` and `aws:SourceArn` condition keys to protect against the
 [confused deputy problem](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-prereqs-self-managed.html).
 `aws:SourceArn` matches the ARN of the StackSet by its name, in any region, so a StackSet with the same
-name in another region of this account can also use the role. To share an admin role between StackSets,
-create it yourself with the conditions for each of them, and pass it to each StackSet.
-If you pass in your own `adminRole`, the CDK does not add these conditions to its existing trust
-policy, so you need to add them. The StackSet still grants the role permission to assume the execution
-role. If the role is defined in your app and the StackSet targets opt-in regions, the StackSet also
+name in another region of this account can also use the role.
+If you pass in your own `adminRole` and it is defined in your app, for example the `adminRole` of
+another StackSet, the StackSet adds a statement with these conditions to its trust policy. For an
+imported role, add the conditions to its trust policy yourself. The StackSet still grants the role
+permission to assume the execution role. If the role is defined in your app and the StackSet targets opt-in regions, the StackSet also
 adds a statement to its trust policy that allows the CloudFormation service principal of each opt-in
 region to assume it, with the same conditions for this StackSet. Each StackSet that shares the role
 adds its own statement. To detect misuse of the admin role, monitor `sts:AssumeRole` calls on it and
@@ -571,9 +571,12 @@ Keep these points in mind:
 - **Encryption**: for a bucket defined in the app and encrypted with a customer managed key defined in
   the app, `readAssets()` also allows `kms:Decrypt` on the key, in the key policy or the grantee's policy
   as needed, only through S3 in the region of the bucket (the `kms:ViaService` condition key). Such a
-  bucket must be in the `Stage` of the stack that contains the StackSet. For a referenced bucket or an
-  imported key, `readAssets()` grants nothing on the key, so allow the target accounts to decrypt in its
-  key policy yourself, with the `kms:ViaService` condition key set to `s3.<region>.amazonaws.com`. Objects encrypted with the AWS managed key `aws/s3`
+  bucket must be in the `Stage` of the stack that contains the StackSet. For a referenced bucket,
+  `readAssets()` grants nothing on the key. For an imported key, it can't change the key policy, so allow
+  the target accounts to decrypt in it yourself, with the `kms:ViaService` condition key set to
+  `s3.<region>.amazonaws.com`. A grantee defined in the app in the account of the key but in another
+  region also gets `kms:Decrypt` in its own policy without the condition, so prefer the accounts of
+  the targets or the organization as grantees. Objects encrypted with the AWS managed key `aws/s3`
   (`s3.BucketEncryption.KMS_MANAGED`) can't be read from other accounts, so use SSE-S3
   (`s3.BucketEncryption.S3_MANAGED`) or a customer managed key.
 - **Existing buckets**: you can pass buckets you reference with `s3.Bucket.fromBucketName()` or

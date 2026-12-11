@@ -610,6 +610,8 @@ export interface StackSetProps {
   /**
    * The name of the StackSet
    *
+   * Changing this value replaces the StackSet. See the README for how to rename a StackSet safely.
+   *
    * @default - a name generated from the construct path
    */
   readonly stackSetName?: string;
@@ -1100,6 +1102,15 @@ export class StackSet extends Stack implements IStackSet {
           conditions: this.adminRoleTrustConditions(),
         }),
       });
+      // A role defined in the app may be shared, for example the admin role of another StackSet,
+      // so it also trusts CloudFormation on behalf of this StackSet
+      if (deploymentTypeConfig.adminRole && iam.Role.isRole(deploymentTypeConfig.adminRole)) {
+        deploymentTypeConfig.adminRole.assumeRolePolicy?.addStatements(new iam.PolicyStatement({
+          actions: ['sts:AssumeRole'],
+          principals: [new iam.ServicePrincipal('cloudformation.amazonaws.com')],
+          conditions: this.adminRoleTrustConditions(),
+        }));
+      }
 
       this.adminRole.addToPrincipalPolicy(new iam.PolicyStatement({
         effect: iam.Effect.ALLOW,

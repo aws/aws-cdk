@@ -17,7 +17,7 @@
      "Payload": "\"{\\\"message\\\":\\\"read from the asset bucket of the region\\\"}\""
     },
     "flattenResponse": "false",
-    "salt": "1796301944061"
+    "salt": "1797001904888"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

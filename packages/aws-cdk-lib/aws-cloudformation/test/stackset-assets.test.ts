@@ -1112,24 +1112,41 @@ describe('StackSet asset read grants', () => {
     }]);
   });
 
-  test('readAssets with a role of the account of the key allows kms:Decrypt in the key policy only through S3', () => {
-    const { stack, stackSet } = stackSetWithKmsBucket();
+  test('readAssets with a role in the stack of the key allows kms:Decrypt in the policy of the role only through S3', () => {
+    const { stack, key, stackSet } = stackSetWithKmsBucket();
     const role = new iam.Role(stack, 'Grantee', { assumedBy: new iam.AccountRootPrincipal() });
-    const roleId = stack.getLogicalId(role.node.defaultChild as iam.CfnRole);
 
     stackSet.grants.readAssets(role);
 
-    // The key policy names the role, so the role doesn't also need the permission in its own policy
-    expect(keyPolicyStatements(stack).filter((statement) => statement.Action === 'kms:Decrypt')).toEqual([{
+    expect(roleKmsStatements(stack)).toEqual([{
       Action: 'kms:Decrypt',
       Effect: 'Allow',
-      Principal: { AWS: { 'Fn::GetAtt': [roleId, 'Arn'] } },
-      Resource: '*',
+      Resource: { 'Fn::GetAtt': [stack.getLogicalId(key.node.defaultChild as kms.CfnKey), 'Arn'] },
       Condition: { StringEquals: viaS3In('us-east-1') },
     }]);
-    expect(Object.values(Template.fromStack(stack).findResources('AWS::IAM::Policy', { Properties: { Roles: [{ Ref: roleId }] } }))
-      .flatMap((policy) => policy.Properties.PolicyDocument.Statement)
-      .filter((statement) => statement.Action === 'kms:Decrypt')).toEqual([]);
+  });
+
+  test('readAssets with a role in a stack that depends on the stack of the key synthesizes', () => {
+    const app = new App();
+    const bucketStack = new Stack(app, 'Buckets', { env: { account: ACCOUNT, region: 'us-east-1' } });
+    const key = new kms.Key(bucketStack, 'Key');
+    const bucket = new s3.Bucket(bucketStack, 'Bucket', { bucketName: 'my-assets-us-east-1', encryptionKey: key });
+    const stack = new Stack(app, 'Admin', { env: { account: ACCOUNT, region: 'us-east-1' } });
+    const stackSet = new StackSet(stack, 'StackSet', {
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': bucket }),
+    });
+    const role = new iam.Role(stack, 'Grantee', { assumedBy: new iam.AccountRootPrincipal() });
+
+    stackSet.grants.readAssets(role);
+
+    // The role's stack can reference the key, so the key policy doesn't name the role, which would be a cycle
+    expect(keyPolicyStatements(bucketStack).filter((statement) => statement.Action === 'kms:Decrypt')).toEqual([]);
+    expect(roleKmsStatements(stack)).toEqual([{
+      Action: 'kms:Decrypt',
+      Effect: 'Allow',
+      Resource: { 'Fn::ImportValue': expect.stringContaining('Key') },
+      Condition: { StringEquals: viaS3In('us-east-1') },
+    }]);
   });
 
   test('readAssets allows kms:Decrypt only through S3 in the region of an asset bucket in another region than the StackSet', () => {
@@ -1160,23 +1177,17 @@ describe('StackSet asset read grants', () => {
   }
 
   test.each([
-    ['in another region', 'eu-west-1', ACCOUNT, []],
-    // The key of another account is referenced by '*', so only the condition limits the statement to this key's use by S3
-    ['of another account', 'us-east-1', '222222222222', [{
-      Action: 'kms:Decrypt',
-      Effect: 'Allow',
-      Resource: '*',
-      Condition: { StringEquals: { 'kms:ViaService': 's3.us-east-1.amazonaws.com' } },
-    }]],
-  ])('readAssets with a role %s than the key allows kms:Decrypt only through S3', (_name, region, account, roleStatements) => {
+    ['in another region', 'eu-west-1', ACCOUNT],
+    ['of another account', 'us-east-1', '222222222222'],
+  ])('readAssets with a role %s than the key allows kms:Decrypt in the key policy only through S3', (_name, region, account) => {
     const { stack, stackSet } = stackSetWithKmsBucket();
     const granteeStack = new Stack(stack.node.scope as App, 'Reader', { env: { account, region } });
     const role = new iam.Role(granteeStack, 'Grantee', { assumedBy: new iam.AccountRootPrincipal(), roleName: 'asset-reader' });
 
     stackSet.grants.readAssets(role);
 
-    // A role of the account of the key needs only the key policy, a role of another account also its own policy
-    expect(roleKmsStatements(granteeStack)).toEqual(roleStatements);
+    // The policy of the role allows kms:Decrypt on '*', as for any grant on a key of another environment
+    expect(roleKmsStatements(granteeStack)).toEqual([{ Action: 'kms:Decrypt', Effect: 'Allow', Resource: '*' }]);
     expect(keyPolicyStatements(stack).filter((statement) => statement.Action === 'kms:Decrypt')).toEqual([{
       Action: 'kms:Decrypt',
       Effect: 'Allow',
