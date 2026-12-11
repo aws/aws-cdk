@@ -2,11 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-## [2.279.0](https://github.com/aws/aws-cdk/compare/v2.278.0...v2.279.0) (2026-12-10)
+## [2.279.0](https://github.com/aws/aws-cdk/compare/v2.278.0...v2.279.0) (2026-12-11)
 
 
 ### ⚠ BREAKING CHANGES
 
+* **apigateway:** `StepFunctionsRestApi` and `StepFunctionsIntegration.startExecution` now read the request body with `$input.json('$')`. A request with `Content-Type: application/json` and a body that is not valid JSON returned `400` before this change, because the raw body made the execution input invalid. The execution now starts, and the state machine gets the body as a JSON string. The request returns `200` if the execution succeeds and `500` if it fails, for example when the workflow reads a field from the body.
 * **lambda-nodejs:** `NodejsFunction` now fails synthesis when CDK builds its bundling image and `bundling.esbuildVersion` is not a plain version, range or dist-tag of esbuild, for example an npm alias of another package, `npm:esbuild` without a version, a file, git or URL specifier other than esbuild's registry tarball URL, build metadata (`0.21.5+build`) or an empty `||` alternative. An empty value now installs `0.21` instead of the latest esbuild. Use a version such as `0.21.5`, or a custom `dockerImage` to install esbuild another way.
 * **appconfig:** `LambdaValidator.fromFunction` and `LambdaDestination` add their Lambda permission for the configuration profile or extension association that uses the function. If AWS AppConfig calls the function another way, for example through a `CfnConfigurationProfile` or an extension imported without its `actions`, add a permission to the function yourself, with your account and the ARN of that profile or association as its source. If the function is in a different stack than the configuration or extension that uses it, the function's stack removes the old permission before the other stack adds the new one, so AWS AppConfig cannot call the function until both stacks are deployed.
 
@@ -36,6 +37,7 @@ L1 resources are automatically generated from public CloudFormation Resource Sch
 
 ### Bug Fixes
 
+* **apigateway:** escape request values in Step Functions mapping template ([#40099](https://github.com/aws/aws-cdk/issues/40099)) ([2b42a3f](https://github.com/aws/aws-cdk/commit/2b42a3f0cc846d538d4e89ff1cd5134d7f68da8a))
 * **appconfig:** add Lambda permissions per extension association and configuration profile ([#40000](https://github.com/aws/aws-cdk/issues/40000)) ([26b03ee](https://github.com/aws/aws-cdk/commit/26b03eea6d59e81b0dde36f419cbed0b1df5a3fc))
 * **bedrockagentcore:** allow eventExpiryDuration minimum of 3 days ([#39673](https://github.com/aws/aws-cdk/issues/39673)) ([78649cb](https://github.com/aws/aws-cdk/commit/78649cb7cf7399204ed63f629964779eeaa8b37a)), closes [#39671](https://github.com/aws/aws-cdk/issues/39671)
 * **bedrockagentcore:** scope credential provider secret grants to the provider ([#40042](https://github.com/aws/aws-cdk/issues/40042)) ([551a851](https://github.com/aws/aws-cdk/commit/551a851033323e37f89d0d98879589083e75205a))
