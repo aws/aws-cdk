@@ -794,3 +794,22 @@ _cdk.json_
   }
 }
 ```
+
+* `@aws-cdk/aws-stepfunctions-tasks:dynamoRejectUnsupportedIntegrationPattern`
+
+When enabled, the `DynamoGetItem`, `DynamoPutItem`, `DynamoUpdateItem` and `DynamoDeleteItem` tasks throw an
+error when `integrationPattern` is `RUN_JOB` or `WAIT_FOR_TASK_TOKEN`. The Step Functions optimized integration
+for DynamoDB only supports the Request Response integration pattern.
+
+When disabled, these tasks add a warning and ignore the pattern. The error is behind a flag because apps that set
+one of these patterns synthesize and deploy today. The synthesized template is the same either way.
+
+_cdk.json_
+
+```json
+{
+  "context": {
+    "@aws-cdk/aws-stepfunctions-tasks:dynamoRejectUnsupportedIntegrationPattern": true
+  }
+}
+```
