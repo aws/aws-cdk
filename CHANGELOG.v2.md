@@ -9,28 +9,14 @@ All notable changes to this project will be documented in this file. See [standa
 
 * **apigateway:** `StepFunctionsRestApi` and `StepFunctionsIntegration.startExecution` now read the request body with `$input.json('$')`. A request with `Content-Type: application/json` and a body that is not valid JSON returned `400` before this change, because the raw body made the execution input invalid. The execution now starts, and the state machine gets the body as a JSON string. The request returns `200` if the execution succeeds and `500` if it fails, for example when the workflow reads a field from the body.
 * **lambda-nodejs:** `NodejsFunction` now fails synthesis when CDK builds its bundling image and `bundling.esbuildVersion` is not a plain version, range or dist-tag of esbuild, for example an npm alias of another package, `npm:esbuild` without a version, a file, git or URL specifier other than esbuild's registry tarball URL, build metadata (`0.21.5+build`) or an empty `||` alternative. An empty value now installs `0.21` instead of the latest esbuild. Use a version such as `0.21.5`, or a custom `dockerImage` to install esbuild another way.
-* ** L1 resources are automatically generated from public CloudFormation Resource Schemas. They are built to closely reflect the real state of CloudFormation. Sometimes these updates can contain changes that are incompatible with previous types, but more accurately reflect reality. In this release we have changed:
-
-No breaking changes detected in this release.
 * **appconfig:** `LambdaValidator.fromFunction` and `LambdaDestination` add their Lambda permission for the configuration profile or extension association that uses the function. If AWS AppConfig calls the function another way, for example through a `CfnConfigurationProfile` or an extension imported without its `actions`, add a permission to the function yourself, with your account and the ARN of that profile or association as its source. If the function is in a different stack than the configuration or extension that uses it, the function's stack removes the old permission before the other stack adds the new one, so AWS AppConfig cannot call the function until both stacks are deployed.
-* ** L1 resources are automatically generated from public CloudFormation Resource Schemas. They are built to closely reflect the real state of CloudFormation. Sometimes these updates can contain changes that are incompatible with previous types, but more accurately reflect reality. In this release we have changed:
 
-aws-appstream: AWS::AppStream::ImageBuilder: AccessEndpoints property is now immutable.
-aws-appstream: AWS::AppStream::ImageBuilder: AppstreamAgentVersion property is now immutable.
-aws-appstream: AWS::AppStream::ImageBuilder: DisableIMDSV1 property is now immutable.
-aws-appstream: AWS::AppStream::ImageBuilder: DomainJoinInfo property is now immutable.
-aws-appstream: AWS::AppStream::ImageBuilder: EnableDefaultInternetAccess property is now immutable.
-aws-appstream: AWS::AppStream::ImageBuilder: IamRoleArn property is now immutable.
-aws-appstream: AWS::AppStream::ImageBuilder: ImageArn property is now immutable.
-aws-appstream: AWS::AppStream::ImageBuilder: ImageName property is now immutable.
-aws-appstream: AWS::AppStream::ImageBuilder: InstanceType property is now immutable.
-aws-appstream: AWS::AppStream::ImageBuilder: RootVolumeConfig property is now immutable.
-aws-appstream: AWS::AppStream::ImageBuilder: SoftwaresToInstall property is now immutable.
-aws-appstream: AWS::AppStream::ImageBuilder: SoftwaresToUninstall property is now immutable.
-aws-appstream: AWS::AppStream::ImageBuilder: VpcConfig property is now immutable.
-aws-docdb: AWS::DocDB::DBInstance: Id attribute removed.
-aws-medialive: AWS::MediaLive::Channel: CmafIngestFrameCaptureOutputSettings type removed.
-aws-s3vectors: AWS::S3Vectors::Index: MetadataConfiguration.NonFilterableMetadataKeys property is now immutable.
+L1 resources are automatically generated from public CloudFormation Resource Schemas. They are built to closely reflect the real state of CloudFormation. Sometimes these updates can contain changes that are incompatible with previous types, but more accurately reflect reality. In this release we have changed:
+
+* **aws-appstream:** `AWS::AppStream::ImageBuilder` `AccessEndpoints`, `AppstreamAgentVersion`, `DisableIMDSV1`, `DomainJoinInfo`, `EnableDefaultInternetAccess`, `IamRoleArn`, `ImageArn`, `ImageName`, `InstanceType`, `RootVolumeConfig`, `SoftwaresToInstall`, `SoftwaresToUninstall` and `VpcConfig` are now immutable.
+* **aws-docdb:** `AWS::DocDB::DBInstance` `Id` attribute removed.
+* **aws-medialive:** `AWS::MediaLive::Channel` `CmafIngestFrameCaptureOutputSettings` type removed.
+* **aws-s3vectors:** `AWS::S3Vectors::Index` `MetadataConfiguration.NonFilterableMetadataKeys` is now immutable.
 
 ### Features
 
