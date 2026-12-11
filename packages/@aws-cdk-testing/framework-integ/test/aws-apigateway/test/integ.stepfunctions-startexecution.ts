@@ -50,7 +50,7 @@ const integTest = new IntegTest(app, 'aws-apigateway-stepfunctions-startexecutio
   stackUpdateWorkflow: true,
 });
 
-// This API has no request context, so the template runs its empty map path.
+// This API has no request context, so the template skips its request-context block.
 const invoke = integTest.assertions.httpApiCall(api.url, {
   method: 'POST',
   body: JSON.stringify({ somekey: 'hello' }),
