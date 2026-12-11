@@ -317,7 +317,6 @@ export class Distribution extends Resource implements IDistribution {
    */
   public static fromDistributionAttributes(scope: Construct, id: string, attrs: DistributionAttributes): IDistribution {
     return new class extends Resource implements IDistribution {
-      public readonly domainName: string;
       public readonly distributionDomainName: string;
       public readonly distributionId: string;
       public readonly distributionRef = {
@@ -326,7 +325,6 @@ export class Distribution extends Resource implements IDistribution {
 
       constructor() {
         super(scope, id);
-        this.domainName = attrs.domainName;
         this.distributionDomainName = attrs.domainName;
         this.distributionId = attrs.distributionId;
       }
@@ -354,6 +352,12 @@ export class Distribution extends Resource implements IDistribution {
     }();
   }
 
+  /**
+   * The domain name of the Distribution, such as d111111abcdef8.cloudfront.net.
+   *
+   * @attribute
+   * @deprecated - Use `distributionDomainName` instead.
+   */
   public readonly domainName: string;
   public readonly distributionDomainName: string;
   public readonly distributionId: string;
