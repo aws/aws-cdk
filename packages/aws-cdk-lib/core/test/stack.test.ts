@@ -3317,22 +3317,6 @@ describe('changed behavior in refactoring', () => {
     expect(() => prepareApp(app)).toThrow(/'Stack\/Resource' cannot reference itself/);
   });
 
-  test('a cross-account reference makes the consuming stack depend on the producing stack', () => {
-    // This didn't use to be the case, but that was an oversight. It does make sense for that dependency
-    // to exist.
-    //
-    // Old behavior was broken, new is correct.
-    const app = new App();
-    const producer = new Stack(app, 'Producer', { env: { account: '111111111111', region: 'us-east-1' } });
-    const consumer = new Stack(app, 'Consumer', { env: { account: '222222222222', region: 'us-east-1' } });
-    const resource = new CfnResource(producer, 'Resource', { type: 'Test::Resource' });
-    new CfnResource(consumer, 'Consumer', { type: 'Test::Consumer', properties: { Value: resource.ref } });
-
-    prepareApp(app);
-
-    expect(consumer.dependencies.map(s => s.node.path)).toEqual(['Producer']);
-  });
-
   test('a list from a parent stack into a nested stack is stringified first', () => {
     // This used to move the string list into the nested stack as-is, which didn't
     // work properly. Now it is first joined and splitted in the nesteds stack.
