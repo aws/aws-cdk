@@ -10,6 +10,12 @@ import { lit } from './private/literal-string';
 import { profileFn, profileSpan } from './private/perf';
 
 /**
+ * Path inside the bundling container where the SSH agent socket is mounted
+ * when `sshForwarding` is set on `DockerRunOptions`.
+ */
+const SSH_AGENT_CONTAINER_SOCKET = '/run/host-services/ssh-auth.sock';
+
+/**
  * Methods to build Docker CLI arguments for builds using secrets.
  *
  * Docker BuildKit must be enabled to use build secrets.
@@ -24,6 +30,59 @@ export class DockerBuildSecret {
    */
   public static fromSrc(src: string): string {
     return `src=${src}`;
+  }
+}
+
+/**
+ * The SSH agent socket to forward into a bundling container.
+ *
+ * The socket is mounted at `/run/host-services/ssh-auth.sock` inside the
+ * container, and `SSH_AUTH_SOCK` is set to that path.
+ */
+export class SshForwarding {
+  /**
+   * Forward the SSH agent named by the `SSH_AUTH_SOCK` environment variable on the host.
+   *
+   * Use this when the Docker engine runs on the same host, for example Docker Engine
+   * on Linux. Bundling fails if `SSH_AUTH_SOCK` is not set when the asset is bundled
+   * in Docker.
+   */
+  public static fromHostAgent(): SshForwarding {
+    return new SshForwarding();
+  }
+
+  /**
+   * Forward the SSH agent socket at the given path on the Docker host.
+   *
+   * Use this when the Docker engine can't reach the host's `SSH_AUTH_SOCK`. For
+   * example, Docker Desktop provides the host's SSH agent at
+   * `/run/host-services/ssh-auth.sock`.
+   *
+   * @param socketPath The path of the SSH agent socket on the Docker host
+   */
+  public static fromSocketPath(socketPath: string): SshForwarding {
+    return new SshForwarding(socketPath);
+  }
+
+  private constructor(private readonly socketPath?: string) {}
+
+  /**
+   * The path of the SSH agent socket on the Docker host
+   *
+   * @internal
+   */
+  public _resolveSocketPath(): string {
+    if (this.socketPath !== undefined) {
+      return this.socketPath;
+    }
+    const sshAuthSock = process.env.SSH_AUTH_SOCK;
+    if (!sshAuthSock) {
+      throw new UnscopedValidationError(
+        lit`SshForwardingRequiresSshAuthSock`,
+        "'SshForwarding.fromHostAgent()' reads the SSH_AUTH_SOCK environment variable, but it is not set on the host; start an SSH agent and export SSH_AUTH_SOCK, or use 'SshForwarding.fromSocketPath()'",
+      );
+    }
+    return sshAuthSock;
   }
 }
 
@@ -146,6 +205,24 @@ export interface BundlingOptions {
    * @default - no platform specified (the current machine architecture will be used)
    */
   readonly platform?: string;
+
+  /**
+   * Forward an SSH agent into the bundling container.
+   *
+   * The agent socket is bind-mounted into the bundling container and the
+   * in-container `SSH_AUTH_SOCK` env var is pointed at the mount path. This
+   * lets bundling commands (for example `pip`, `npm`, or `cargo` resolving
+   * private git dependencies over SSH) reuse an SSH agent without copying
+   * private keys into the container.
+   *
+   * Use `SshForwarding.fromHostAgent()` when the Docker engine runs on the same
+   * host, and `SshForwarding.fromSocketPath()` for Docker Desktop or a remote
+   * engine. Bundling fails if `environment` already sets `SSH_AUTH_SOCK` or a
+   * volume is mounted at the socket path.
+   *
+   * @default - no SSH agent is forwarded
+   */
+  readonly sshForwarding?: SshForwarding;
 }
 
 /**
@@ -270,8 +347,20 @@ export class BundlingDockerImage {
    */
   @profileFn('BundlingDockerImage.run', { telemetry: true })
   public run(options: DockerRunOptions = {}) {
-    const volumes = options.volumes || [];
-    const environment = options.environment || {};
+    const volumes = [...(options.volumes ?? [])];
+    const environment = { ...(options.environment ?? {}) };
+
+    if (options.sshForwarding) {
+      if (environment.SSH_AUTH_SOCK !== undefined || volumes.some(v => v.containerPath === SSH_AGENT_CONTAINER_SOCKET)) {
+        throw new UnscopedValidationError(
+          lit`SshForwardingConflictsWithEnvironment`,
+          `'sshForwarding' sets SSH_AUTH_SOCK and mounts ${SSH_AGENT_CONTAINER_SOCKET}, but 'environment.SSH_AUTH_SOCK' or a volume at that path is also set; remove one of them`,
+        );
+      }
+      volumes.push({ hostPath: options.sshForwarding._resolveSocketPath(), containerPath: SSH_AGENT_CONTAINER_SOCKET });
+      environment.SSH_AUTH_SOCK = SSH_AGENT_CONTAINER_SOCKET;
+    }
+
     const entrypoint = options.entrypoint?.[0] || null;
     const command = [
       ...options.entrypoint?.[1]
@@ -705,6 +794,24 @@ export interface DockerRunOptions {
    * @default - no platform specified
    */
   readonly platform?: string;
+
+  /**
+   * Forward an SSH agent into the container.
+   *
+   * The agent socket is bind-mounted into the container and the `SSH_AUTH_SOCK`
+   * environment variable inside the container is set to that mount path. This
+   * lets commands (for example, `pip`, `npm`, or `cargo` resolving private git
+   * dependencies over SSH) reuse an SSH agent without copying private keys into
+   * the container.
+   *
+   * Use `SshForwarding.fromHostAgent()` when the Docker engine runs on the same
+   * host, and `SshForwarding.fromSocketPath()` for Docker Desktop or a remote
+   * engine. Running the container fails if `environment` already sets
+   * `SSH_AUTH_SOCK` or a volume is mounted at the socket path.
+   *
+   * @default - no SSH agent is forwarded
+   */
+  readonly sshForwarding?: SshForwarding;
 }
 
 /**
