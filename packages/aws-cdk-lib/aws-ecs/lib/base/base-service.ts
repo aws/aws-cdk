@@ -487,15 +487,6 @@ export interface BaseServiceOptions {
   readonly propagateTags?: PropagatedTagSource;
 
   /**
-   * Specifies whether to propagate the tags from the task definition or the service to the tasks in the service.
-   * Tags can only be propagated to the tasks within the service during service creation.
-   *
-   * @deprecated Use `propagateTags` instead.
-   * @default PropagatedTagSource.NONE
-   */
-  readonly propagateTaskTagsFrom?: PropagatedTagSource;
-
-  /**
    * Specifies whether to enable Amazon ECS managed tags for the tasks within the service. For more information, see
    * [Tagging Your Amazon ECS Resources](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-using-tags.html)
    *
@@ -937,10 +928,6 @@ export abstract class BaseService extends Resource
     super(scope, id, {
       physicalName: props.serviceName,
     });
-    if (props.propagateTags && props.propagateTaskTagsFrom) {
-      throw new ValidationError(lit`OnlySpecifyEitherPropagateTags`, 'You can only specify either propagateTags or propagateTaskTagsFrom. Alternatively, you can leave both blank', this);
-    }
-
     this.taskDefinition = taskDefinition;
     this._volumes = Box.fromArray();
     this._lifecycleHooks = Box.fromArray();
@@ -950,7 +937,7 @@ export abstract class BaseService extends Resource
       props.capacityProviderStrategies !== undefined ?
       undefined : props.launchType;
 
-    const propagateTagsFromSource = props.propagateTaskTagsFrom ?? props.propagateTags ?? PropagatedTagSource.NONE;
+    const propagateTagsFromSource = props.propagateTags ?? PropagatedTagSource.NONE;
     const deploymentController = this.getDeploymentController(props);
 
     // Determine if this service is using the ECS deployment controller
@@ -1851,29 +1838,6 @@ export abstract class BaseService extends Resource
    */
   public metricCpuUtilization(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
     return this.metric('CPUUtilization', props);
-  }
-
-  /**
-   * This method is called to create a networkConfiguration.
-   * @deprecated use configureAwsVpcNetworkingWithSecurityGroups instead.
-   */
-
-  protected configureAwsVpcNetworking(vpc: ec2.IVpc, assignPublicIp?: boolean, vpcSubnets?: ec2.SubnetSelection, securityGroup?: ec2.ISecurityGroup) {
-    if (vpcSubnets === undefined) {
-      vpcSubnets = assignPublicIp ? { subnetType: ec2.SubnetType.PUBLIC } : {};
-    }
-    if (securityGroup === undefined) {
-      securityGroup = new ec2.SecurityGroup(this, 'SecurityGroup', { vpc });
-    }
-    this.connections.addSecurityGroup(securityGroup);
-
-    this.networkConfiguration = {
-      awsvpcConfiguration: {
-        assignPublicIp: assignPublicIp ? 'ENABLED' : 'DISABLED',
-        subnets: vpc.selectSubnets(vpcSubnets).subnetIds,
-        securityGroups: [securityGroup!.securityGroupId],
-      },
-    };
   }
 
   /**
