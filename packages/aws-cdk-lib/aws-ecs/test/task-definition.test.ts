@@ -3,6 +3,7 @@ import { Match, Template } from '../../assertions';
 import { EbsDeviceVolumeType } from '../../aws-ec2';
 import * as ecr from '../../aws-ecr';
 import * as iam from '../../aws-iam';
+import * as s3files from '../../aws-s3files';
 import * as cdk from '../../core';
 import * as ecs from '../lib';
 import { ServiceManagedVolume } from '../lib/base/service-managed-volume';
@@ -1103,6 +1104,30 @@ describe('Managed Instances compatibility', () => {
           configuredAtLaunch: true,
           efsVolumeConfiguration: {
             fileSystemId: 'fs-12345678',
+          },
+        });
+      }).toThrow("Volume Configurations must not be specified for 'my-volume' when 'configuredAtLaunch' is set to true");
+    });
+
+    test('throws when volume with configuredAtLaunch has s3FilesVolumeConfiguration', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const taskDefinition = new ecs.TaskDefinition(stack, 'TD', {
+        cpu: '512',
+        memoryMiB: '512',
+        compatibility: ecs.Compatibility.FARGATE,
+      });
+
+      // THEN
+      expect(() => {
+        taskDefinition.addVolume({
+          name: 'my-volume',
+          configuredAtLaunch: true,
+          s3FilesVolumeConfiguration: {
+            fileSystem: new s3files.CfnFileSystem(stack, 'FileSystem', {
+              bucket: 'arn:aws:s3:::my-bucket',
+              roleArn: 'arn:aws:iam::123456789012:role/S3FilesRole',
+            }),
           },
         });
       }).toThrow("Volume Configurations must not be specified for 'my-volume' when 'configuredAtLaunch' is set to true");
