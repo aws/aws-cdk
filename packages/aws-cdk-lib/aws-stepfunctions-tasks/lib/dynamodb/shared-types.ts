@@ -1,5 +1,4 @@
-import { isIntrinsicArgumentPath, transformAttributeValueMap, validateJsonata, validateJsonPath } from './private/utils';
-import { JsonPath } from '../../../aws-stepfunctions';
+import { isIntrinsicArgumentPath, jsonPathNumberAsString, transformAttributeValueMap, validateJsonata, validateJsonPath } from './private/utils';
 import { jsonPathFromAny } from '../../../aws-stepfunctions/lib/private/json-path';
 import { UnscopedValidationError } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
@@ -158,11 +157,15 @@ export class DynamoAttributeValue {
    * `numberFromString(JsonPath.format('{}', JsonPath.stringAt('$.items[0]')))`. In that form, an index past
    * the end of the array fails the execution with `States.Runtime`, which a `Retry` or `Catch` on
    * `States.ALL` does not match. The other parts of the path must have the forms above.
+   *
+   * With the feature flag `@aws-cdk/aws-stepfunctions-tasks:dynamoFromNumberJsonPathAsString` set to `false`,
+   * `fromNumber` renders every JsonPath reference as the path itself. In that case, for a number at a path that
+   * meets the conditions above, use `numberFromString(JsonPath.format('{}', JsonPath.stringAt(path)))`.
    */
   public static fromNumber(value: number) {
     const path = jsonPathFromAny(value);
     if (path !== undefined && isIntrinsicArgumentPath(path)) {
-      return new DynamoAttributeValue({ N: JsonPath.format('{}', JsonPath.stringAt(path)) });
+      return new DynamoAttributeValue({ N: jsonPathNumberAsString(path) });
     }
     return new DynamoAttributeValue({ N: value.toString() });
   }

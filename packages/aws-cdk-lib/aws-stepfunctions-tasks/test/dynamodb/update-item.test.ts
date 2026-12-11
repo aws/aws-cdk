@@ -1,6 +1,7 @@
 import * as ddb from '../../../aws-dynamodb';
 import * as sfn from '../../../aws-stepfunctions';
 import * as cdk from '../../../core';
+import * as cxapi from '../../../cx-api';
 import * as tasks from '../../lib';
 
 let stack: cdk.Stack;
@@ -102,6 +103,36 @@ test('UpdateItem task with a number from a json path', () => {
       UpdateExpression: 'SET viewCount = :viewCount',
     },
   });
+});
+
+test('UpdateItem task with a number from a json path and the feature flag disabled', () => {
+  // GIVEN
+  const app = new cdk.App({ context: { [cxapi.STEPFUNCTIONS_TASKS_DYNAMO_FROM_NUMBER_JSON_PATH_AS_STRING]: false } });
+  const flagStack = new cdk.Stack(app, 'Stack');
+  const flagTable = new ddb.Table(flagStack, 'my-table', {
+    tableName: 'my-table',
+    partitionKey: {
+      name: 'name',
+      type: ddb.AttributeType.STRING,
+    },
+  });
+
+  // WHEN
+  const task = new tasks.DynamoUpdateItem(flagStack, 'UpdateItem', {
+    key: { SOME_KEY: tasks.DynamoAttributeValue.fromString('1234') },
+    table: flagTable,
+    expressionAttributeValues: {
+      ':viewCount': tasks.DynamoAttributeValue.fromNumber(sfn.JsonPath.numberAt('$.viewCount')),
+    },
+    updateExpression: 'SET viewCount = :viewCount',
+  });
+
+  // THEN
+  expect(flagStack.resolve(task.toStateJson())).toEqual(expect.objectContaining({
+    Parameters: expect.objectContaining({
+      ExpressionAttributeValues: { ':viewCount': { 'N.$': '$.viewCount' } },
+    }),
+  }));
 });
 
 test('UpdateItem task - using JSONata', () => {

@@ -1,5 +1,7 @@
+import { Construct } from 'constructs';
 import * as sfn from '../../../aws-stepfunctions';
 import * as cdk from '../../../core';
+import * as cxapi from '../../../cx-api';
 import * as tasks from '../../lib';
 
 describe('DynamoProjectionExpression', () => {
@@ -71,17 +73,66 @@ describe('DynamoAttributeValue', () => {
 
   test('from number with a json path', () => {
     // GIVEN
+    const stack = new cdk.Stack();
     const n = '$.number';
 
     // WHEN
     const attribute = tasks.DynamoAttributeValue.fromNumber(sfn.JsonPath.numberAt(n));
 
     // THEN
-    expect(sfn.FieldUtils.renderObject(attribute)).toEqual({
+    expect(stack.resolve(sfn.FieldUtils.renderObject(attribute))).toEqual({
       attributeValue: {
         'N.$': "States.Format('{}', $.number)",
       },
     });
+  });
+
+  test.each([
+    [true, "States.Format('{}', $.number)"],
+    [false, '$.number'],
+  ])('from number with a json path and the feature flag set to %s', (flag, expected) => {
+    // GIVEN
+    const app = new cdk.App({ context: { [cxapi.STEPFUNCTIONS_TASKS_DYNAMO_FROM_NUMBER_JSON_PATH_AS_STRING]: flag } });
+    const stack = new cdk.Stack(app, 'Stack');
+
+    // WHEN
+    const attribute = tasks.DynamoAttributeValue.fromNumber(sfn.JsonPath.numberAt('$.number'));
+
+    // THEN
+    expect(stack.resolve(sfn.FieldUtils.renderObject(attribute))).toEqual({
+      attributeValue: {
+        'N.$': expected,
+      },
+    });
+  });
+
+  test('from number with a json path reads the feature flag of each stack that resolves it', () => {
+    // GIVEN
+    const app = new cdk.App();
+    const flagOff = new cdk.Stack(app, 'FlagOff');
+    flagOff.node.setContext(cxapi.STEPFUNCTIONS_TASKS_DYNAMO_FROM_NUMBER_JSON_PATH_AS_STRING, false);
+    const flagUnset = new cdk.Stack(app, 'FlagUnset');
+
+    // WHEN
+    const rendered = sfn.FieldUtils.renderObject(tasks.DynamoAttributeValue.fromNumber(sfn.JsonPath.numberAt('$.number')));
+
+    // THEN
+    expect(flagOff.resolve(rendered)).toEqual({ attributeValue: { 'N.$': '$.number' } });
+    expect(flagUnset.resolve(rendered)).toEqual({ attributeValue: { 'N.$': "States.Format('{}', $.number)" } });
+  });
+
+  test('from number with a json path reads the feature flag of the construct that resolves it', () => {
+    // GIVEN
+    const stack = new cdk.Stack(new cdk.App(), 'Stack');
+    const flagOff = new Construct(stack, 'FlagOff');
+    flagOff.node.setContext(cxapi.STEPFUNCTIONS_TASKS_DYNAMO_FROM_NUMBER_JSON_PATH_AS_STRING, false);
+
+    // WHEN
+    const rendered = sfn.FieldUtils.renderObject(tasks.DynamoAttributeValue.fromNumber(sfn.JsonPath.numberAt('$.number')));
+
+    // THEN
+    expect(stack.resolve(rendered, flagOff)).toEqual({ attributeValue: { 'N.$': '$.number' } });
+    expect(stack.resolve(rendered)).toEqual({ attributeValue: { 'N.$': "States.Format('{}', $.number)" } });
   });
 
   test.each([
@@ -114,11 +165,14 @@ describe('DynamoAttributeValue', () => {
     "$['1']",
     "$['\u00fc']",
   ])('from number with the json path %s', (path) => {
+    // GIVEN
+    const stack = new cdk.Stack();
+
     // WHEN
     const attribute = tasks.DynamoAttributeValue.fromNumber(sfn.JsonPath.numberAt(path));
 
     // THEN
-    expect(sfn.FieldUtils.renderObject(attribute)).toEqual({
+    expect(stack.resolve(sfn.FieldUtils.renderObject(attribute))).toEqual({
       attributeValue: {
         'N.$': `States.Format('{}', ${path})`,
       },

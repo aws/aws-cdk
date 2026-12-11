@@ -1,6 +1,9 @@
 import * as sfn from '../../../../aws-stepfunctions';
-import { UnscopedValidationError } from '../../../../core';
+import { JsonPathToken } from '../../../../aws-stepfunctions/lib/private/json-path';
+import type { IResolvable, IResolveContext } from '../../../../core';
+import { FeatureFlags, Token, UnscopedValidationError } from '../../../../core';
 import { lit } from '../../../../core/lib/private/literal-string';
+import * as cxapi from '../../../../cx-api';
 import { integrationResourceArn } from '../../private/task-utils';
 import type { DynamoAttributeValue } from '../shared-types';
 
@@ -54,6 +57,31 @@ export function validateJsonPath(value: string) {
 export function isIntrinsicArgumentPath(path: string): boolean {
   return /^(\$|\$\$(?=\.))(\.[A-Za-z][A-Za-z0-9_]*|\[(0|[1-9]\d*)\]|\['[^'\\{}[\]]+'\])*$/.test(path)
     && !/\[\d+\]$/.test(path);
+}
+
+/**
+ * A JsonPath for the `N` field of a DynamoDB attribute value, for a JsonPath number at the given path.
+ *
+ * With the feature flag `@aws-cdk/aws-stepfunctions-tasks:dynamoFromNumberJsonPathAsString` enabled, it resolves to
+ * `States.Format('{}', <path>)`, which returns a number at the path as a string. With the flag disabled, it resolves
+ * to the path itself. `DynamoAttributeValue.fromNumber` is a static method with no construct scope, so the flag is
+ * read from the scope that resolves the state machine definition.
+ */
+export function jsonPathNumberAsString(path: string): string {
+  return new JsonPathToken(Token.asString(new NumberPathForFlag(path))).toString();
+}
+
+class NumberPathForFlag implements IResolvable {
+  public readonly creationStack: string[] = ['Token stack traces are no longer captured'];
+  private readonly formatted: string;
+
+  constructor(private readonly path: string) {
+    this.formatted = sfn.JsonPath.format('{}', sfn.JsonPath.stringAt(path));
+  }
+
+  public resolve(context: IResolveContext): string {
+    return FeatureFlags.of(context.scope).isEnabled(cxapi.STEPFUNCTIONS_TASKS_DYNAMO_FROM_NUMBER_JSON_PATH_AS_STRING) ? this.formatted : this.path;
+  }
 }
 
 export function validateJsonata(value: string) {
