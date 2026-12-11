@@ -85,9 +85,12 @@ export async function generateAll(
 
   let scopes: ModuleMapScope[];
   if (singleModule != null) {
+    // An alpha package name can separate words that the CloudFormation namespace runs together
+    // (e.g. aws-bedrock-agentcore-alpha for AWS::BedrockAgentCore), so hyphens are ignored when matching.
+    const wanted = withoutHyphens(singleModule);
     scopes = allScopes.filter((scope) => {
       const moduleName = naming.modulePartsFromNamespace(scope.namespace).moduleName;
-      return moduleName === singleModule;
+      return withoutHyphens(moduleName) === wanted;
     });
   } else {
     scopes = skippedServices ? allScopes.filter((scope) => !skippedServices.includes(scope.namespace)) : allScopes;
@@ -155,3 +158,6 @@ export async function generateAll(
   ]));
 }
 
+function withoutHyphens(moduleName: string) {
+  return moduleName.replace(/-/g, '');
+}
