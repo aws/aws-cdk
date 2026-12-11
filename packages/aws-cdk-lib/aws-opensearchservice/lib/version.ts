@@ -123,6 +123,9 @@ export class EngineVersion {
   /** AWS OpenSearch 3.7 */
   public static readonly OPENSEARCH_3_7 = EngineVersion.openSearch('3.7');
 
+  /** AWS OpenSearch 3.9 */
+  public static readonly OPENSEARCH_3_9 = EngineVersion.openSearch('3.9');
+
   /**
    * Custom ElasticSearch version
    * @param version custom version number
