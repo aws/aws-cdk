@@ -280,15 +280,6 @@ export interface NodegroupOptions {
    */
   readonly forceUpdate?: boolean;
   /**
-   * The instance type to use for your node group. Currently, you can specify a single instance type for a node group.
-   * The default value for this parameter is `t3.medium`. If you choose a GPU instance type, be sure to specify the
-   * `AL2_x86_64_GPU`, `BOTTLEROCKET_ARM_64_NVIDIA`, or `BOTTLEROCKET_x86_64_NVIDIA` with the amiType parameter.
-   *
-   * @default t3.medium
-   * @deprecated Use `instanceTypes` instead.
-   */
-  readonly instanceType?: InstanceType;
-  /**
    * The instance types to use for your node group.
    * @default t3.medium will be used according to the cloudformation document.
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-eks-nodegroup.html#cfn-eks-nodegroup-instancetypes
@@ -485,14 +476,7 @@ export class Nodegroup extends Resource implements INodegroup {
       throw new ValidationError(lit`DiskSizeMustBeSpecifiedInLaunchTemplate`, 'diskSize must be specified within the launch template', this);
     }
 
-    if (props.instanceType && props.instanceTypes) {
-      throw new ValidationError(lit`InstanceTypeDeprecated`, '"instanceType is deprecated, please use "instanceTypes" only.', this);
-    }
-
-    if (props.instanceType) {
-      Annotations.of(this).addWarningV2('@aws-cdk/aws-eks:managedNodeGroupDeprecatedInstanceType', '"instanceType" is deprecated and will be removed in the next major version. please use "instanceTypes" instead');
-    }
-    const instanceTypes = props.instanceTypes ?? (props.instanceType ? [props.instanceType] : undefined);
+    const instanceTypes = props.instanceTypes;
     let possibleAmiTypes: NodegroupAmiType[] = [];
 
     if (instanceTypes && instanceTypes.length > 0) {
