@@ -36,14 +36,10 @@ const databaseName = 'my_db';
 const cluster = new redshift.Cluster(stack, 'Cluster', {
   vpc: vpc,
   nodeType: redshift.NodeType.RA3_LARGE,
-  vpcSubnets: {
-    subnetType: ec2.SubnetType.PUBLIC,
-  },
   masterUser: {
     masterUsername: 'admin',
   },
   defaultDatabaseName: databaseName,
-  publiclyAccessible: true,
   encryptionKey: key,
 });
 

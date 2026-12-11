@@ -1,16 +1,16 @@
 {
-  "version": "54.0.0",
+  "version": "55.0.0",
   "files": {
-    "ed8d3b77dedd1ce73c9c51e239361d4cfee1cfd62b4bd8e52809ef9c4776a44a": {
+    "fe7f96e33c87c1b3cf1eb1bfd410f9b073f35d9a16c0a15d1ac1b05e7c21cd3a": {
       "displayName": "StepFunctionsRestApiDeploymentStack Template",
       "source": {
         "path": "StepFunctionsRestApiDeploymentStack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-543a6816": {
+        "current_account-current_region-d6baf004": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "ed8d3b77dedd1ce73c9c51e239361d4cfee1cfd62b4bd8e52809ef9c4776a44a.json",
+          "objectKey": "fe7f96e33c87c1b3cf1eb1bfd410f9b073f35d9a16c0a15d1ac1b05e7c21cd3a.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
