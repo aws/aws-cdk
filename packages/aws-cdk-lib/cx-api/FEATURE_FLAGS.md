@@ -126,6 +126,7 @@ Flags come in three types:
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
+| [@aws-cdk/aws-stepfunctions-tasks:dynamoFromNumberJsonPathAsString](#aws-cdkaws-stepfunctions-tasksdynamofromnumberjsonpathasstring) | When enabled, DynamoDB tasks render a JsonPath number from DynamoAttributeValue.fromNumber with States.Format, which gives the N field a string | V2NEXT | fix |
 
 <!-- END table -->
 
@@ -284,6 +285,7 @@ are migrating a v1 CDK project to v2, explicitly set any of these flags which do
 | [@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction](#aws-cdkaws-stepfunctions-tasksevaluateexpressiondedicatedfunction) | When enabled, each EvaluateExpression task gets its own Lambda function | fix |  | `false` | `true` |
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | fix |  | `false` | `true` |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | fix |  | `false` | `true` |
+| [@aws-cdk/aws-stepfunctions-tasks:dynamoFromNumberJsonPathAsString](#aws-cdkaws-stepfunctions-tasksdynamofromnumberjsonpathasstring) | When enabled, DynamoDB tasks render a JsonPath number from DynamoAttributeValue.fromNumber with States.Format, which gives the N field a string | fix |  | `false` | `true` |
 
 <!-- END diff -->
 
@@ -2780,6 +2782,36 @@ deployment, so let running executions finish first.
 | 2.279.0 | `true` | `true` |
 
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
+
+
+### @aws-cdk/aws-stepfunctions-tasks:dynamoFromNumberJsonPathAsString
+
+*When enabled, DynamoDB tasks render a JsonPath number from DynamoAttributeValue.fromNumber with States.Format, which gives the N field a string*
+
+Flag type: Backwards incompatible bugfix
+
+When this feature flag is enabled, the DynamoDB tasks (`DynamoGetItem`, `DynamoPutItem`, `DynamoUpdateItem` and
+`DynamoDeleteItem`) render `DynamoAttributeValue.fromNumber(JsonPath.numberAt(path))` as
+`"N.$": "States.Format('{}', <path>)"` for the path forms that the `fromNumber` doc lists. At run time,
+`States.Format` returns a number at the path as a string and returns a string unchanged. The `N` field of a
+DynamoDB attribute value must be a string.
+
+When this feature flag is disabled, the tasks render `"N.$": "<path>"`. A number at the path then fails
+the task state with `States.Runtime`.
+
+The flag is on when an app does not set it. With the flag on, the state machine definition changes where a
+DynamoDB task renders a JsonPath number from `fromNumber` at one of those path forms. A string at the path gives the same
+value as before. A boolean, an array or an object at the path fails the task with
+`DynamoDB.AmazonDynamoDBException` instead of `States.Runtime`, and a `Retry` or `Catch` on `States.ALL`
+matches `DynamoDB.AmazonDynamoDBException`.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `true` | `true` |
+
+**Compatibility with old behavior:** Disable the feature flag to keep rendering a JsonPath number from `DynamoAttributeValue.fromNumber` as the path itself.
 
 
 <!-- END details -->

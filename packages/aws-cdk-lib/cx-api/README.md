@@ -794,3 +794,25 @@ _cdk.json_
   }
 }
 ```
+
+* `@aws-cdk/aws-stepfunctions-tasks:dynamoFromNumberJsonPathAsString`
+
+When enabled, the DynamoDB tasks render `DynamoAttributeValue.fromNumber(JsonPath.numberAt(path))` as
+`"N.$": "States.Format('{}', <path>)"` for the path forms that the `fromNumber` doc lists. At run time,
+`States.Format` returns a number at the path as a string, which the `N` field of a DynamoDB attribute
+value needs.
+
+When disabled, the tasks render `"N.$": "<path>"`, and a number at the path fails the task state
+with `States.Runtime`.
+
+The flag is on when an app does not set it. Each task reads the flag from its own scope.
+
+_cdk.json_
+
+```json
+{
+  "context": {
+    "@aws-cdk/aws-stepfunctions-tasks:dynamoFromNumberJsonPathAsString": true
+  }
+}
+```
