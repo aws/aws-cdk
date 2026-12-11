@@ -458,7 +458,7 @@ const IS_FOO = Symbol.for('@aws-cdk/aws-foo.Foo');
 
 export class Foo {
   public static isFoo(x: any): x is Foo {
-    return IS_FOO in x;
+    return x !== null && typeof x === 'object' && IS_FOO in x;
   }
 
   constructor(scope: Construct, id: string, props: FooProps) {
