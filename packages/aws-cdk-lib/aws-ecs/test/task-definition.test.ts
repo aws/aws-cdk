@@ -1108,4 +1108,94 @@ describe('Managed Instances compatibility', () => {
       }).toThrow("Volume Configurations must not be specified for 'my-volume' when 'configuredAtLaunch' is set to true");
     });
   });
+
+  describe('runtimePlatform on non-Fargate tasks', () => {
+    test('allows runtimePlatform on EC2-compatible TaskDefinition', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      acknowledgeTestValidationRules(stack);
+
+      // WHEN
+      new ecs.TaskDefinition(stack, 'TD', {
+        compatibility: ecs.Compatibility.EC2,
+        runtimePlatform: {
+          cpuArchitecture: ecs.CpuArchitecture.ARM64,
+          operatingSystemFamily: ecs.OperatingSystemFamily.LINUX,
+        },
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+        RequiresCompatibilities: ['EC2'],
+        RuntimePlatform: {
+          CpuArchitecture: 'ARM64',
+          OperatingSystemFamily: 'LINUX',
+        },
+      });
+    });
+
+    test('allows runtimePlatform on Ec2TaskDefinition', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      acknowledgeTestValidationRules(stack);
+
+      // WHEN
+      new ecs.Ec2TaskDefinition(stack, 'TD', {
+        runtimePlatform: {
+          cpuArchitecture: ecs.CpuArchitecture.X86_64,
+          operatingSystemFamily: ecs.OperatingSystemFamily.LINUX,
+        },
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+        RequiresCompatibilities: ['EC2'],
+        RuntimePlatform: {
+          CpuArchitecture: 'X86_64',
+          OperatingSystemFamily: 'LINUX',
+        },
+      });
+    });
+
+    test('allows Windows runtimePlatform on EC2-compatible TaskDefinition without cpu and memoryMiB', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      acknowledgeTestValidationRules(stack);
+
+      // WHEN
+      new ecs.TaskDefinition(stack, 'TD', {
+        compatibility: ecs.Compatibility.EC2,
+        runtimePlatform: {
+          cpuArchitecture: ecs.CpuArchitecture.X86_64,
+          operatingSystemFamily: ecs.OperatingSystemFamily.WINDOWS_SERVER_2019_CORE,
+        },
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+        RequiresCompatibilities: ['EC2'],
+        RuntimePlatform: {
+          CpuArchitecture: 'X86_64',
+          OperatingSystemFamily: 'WINDOWS_SERVER_2019_CORE',
+        },
+      });
+    });
+
+    test('throws when specifying runtimePlatform on External-compatible TaskDefinition', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      acknowledgeTestValidationRules(stack);
+
+      // THEN
+      expect(() => {
+        new ecs.TaskDefinition(stack, 'TD', {
+          compatibility: ecs.Compatibility.EXTERNAL,
+          runtimePlatform: {
+            cpuArchitecture: ecs.CpuArchitecture.X86_64,
+            operatingSystemFamily: ecs.OperatingSystemFamily.LINUX,
+          },
+        });
+      }).toThrow('Cannot specify runtimePlatform in External compatible tasks');
+    });
+  });
 });
