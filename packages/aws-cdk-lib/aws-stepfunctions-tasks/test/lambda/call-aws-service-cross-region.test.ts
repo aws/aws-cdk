@@ -293,6 +293,265 @@ describe('default tests', () => {
     });
   });
 
+  test('does not grant sts:AssumeRole when awsSdkCredentials is not specified', () => {
+    // WHEN
+    const task = new tasks.CallAwsServiceCrossRegion(stack, 'GetObject', {
+      service: 's3',
+      action: 'getObject',
+      region: 'us-east-1',
+      iamResources: ['*'],
+    });
+
+    new sfn.StateMachine(stack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: [
+          {
+            Action: 's3:getObject',
+            Effect: 'Allow',
+            Resource: '*',
+          },
+        ],
+        Version: '2012-10-17',
+      },
+    });
+  });
+
+  test('with awsSdkCredentials of a specified role', () => {
+    // WHEN
+    const role = iam.Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/example-role');
+    const task = new tasks.CallAwsServiceCrossRegion(stack, 'GetObject', {
+      service: 's3',
+      action: 'getObject',
+      parameters: {
+        Bucket: 'my-bucket',
+        Key: sfn.JsonPath.stringAt('$.key'),
+      },
+      region: 'us-east-1',
+      iamResources: ['*'],
+      awsSdkCredentials: {
+        role: sfn.TaskRole.fromRole(role),
+      },
+    });
+
+    new sfn.StateMachine(stack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+    });
+
+    // THEN
+    expect(stack.resolve(task.toStateJson())).toEqual({
+      Type: 'Task',
+      Resource: {
+        'Fn::GetAtt': [
+          handlerLogicalId(stack),
+          'Arn',
+        ],
+      },
+      End: true,
+      Parameters: {
+        parameters: {
+          'Bucket': 'my-bucket',
+          'Key.$': '$.key',
+        },
+        action: 'getObject',
+        region: 'us-east-1',
+        service: 's3',
+        assumeRoleArn: 'arn:aws:iam::123456789012:role/example-role',
+      },
+      Retry: [
+        {
+          ErrorEquals: [
+            'Lambda.ClientExecutionTimeoutException',
+            'Lambda.ServiceException',
+            'Lambda.AWSLambdaException',
+            'Lambda.SdkClientException',
+          ],
+          IntervalSeconds: 2,
+          MaxAttempts: 6,
+          BackoffRate: 2,
+        },
+      ],
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: [
+          {
+            Action: 's3:getObject',
+            Effect: 'Allow',
+            Resource: '*',
+          },
+          {
+            Action: 'sts:AssumeRole',
+            Effect: 'Allow',
+            Resource: 'arn:aws:iam::123456789012:role/example-role',
+          },
+        ],
+        Version: '2012-10-17',
+      },
+    });
+  });
+
+  test('with awsSdkCredentials of json expression roleArn', () => {
+    // WHEN
+    const task = new tasks.CallAwsServiceCrossRegion(stack, 'GetObject', {
+      service: 's3',
+      action: 'getObject',
+      parameters: {
+        Bucket: 'my-bucket',
+        Key: sfn.JsonPath.stringAt('$.key'),
+      },
+      region: 'us-east-1',
+      iamResources: ['*'],
+      awsSdkCredentials: {
+        role: sfn.TaskRole.fromRoleArnJsonPath('$.Input.RoleArn'),
+      },
+    });
+
+    new sfn.StateMachine(stack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+    });
+
+    // THEN
+    expect(stack.resolve(task.toStateJson())).toEqual({
+      Type: 'Task',
+      Resource: {
+        'Fn::GetAtt': [
+          handlerLogicalId(stack),
+          'Arn',
+        ],
+      },
+      End: true,
+      Parameters: {
+        'parameters': {
+          'Bucket': 'my-bucket',
+          'Key.$': '$.key',
+        },
+        'action': 'getObject',
+        'region': 'us-east-1',
+        'service': 's3',
+        'assumeRoleArn.$': '$.Input.RoleArn',
+      },
+      Retry: [
+        {
+          ErrorEquals: [
+            'Lambda.ClientExecutionTimeoutException',
+            'Lambda.ServiceException',
+            'Lambda.AWSLambdaException',
+            'Lambda.SdkClientException',
+          ],
+          IntervalSeconds: 2,
+          MaxAttempts: 6,
+          BackoffRate: 2,
+        },
+      ],
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: [
+          {
+            Action: 's3:getObject',
+            Effect: 'Allow',
+            Resource: '*',
+          },
+          {
+            Action: 'sts:AssumeRole',
+            Effect: 'Allow',
+            Resource: '*',
+          },
+        ],
+        Version: '2012-10-17',
+      },
+    });
+  });
+
+  test('with awsSdkCredentials of a specified role, using JSONata', () => {
+    // WHEN
+    const role = iam.Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/example-role');
+    const task = tasks.CallAwsServiceCrossRegion.jsonata(stack, 'GetObject', {
+      service: 's3',
+      action: 'getObject',
+      parameters: {
+        Bucket: 'my-bucket',
+        Key: '{% $key %}',
+      },
+      region: 'us-east-1',
+      iamResources: ['*'],
+      awsSdkCredentials: {
+        role: sfn.TaskRole.fromRole(role),
+      },
+    });
+
+    new sfn.StateMachine(stack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+    });
+
+    // THEN
+    expect(stack.resolve(task.toStateJson())).toEqual({
+      Type: 'Task',
+      QueryLanguage: 'JSONata',
+      Resource: {
+        'Fn::GetAtt': [
+          handlerLogicalId(stack),
+          'Arn',
+        ],
+      },
+      End: true,
+      Arguments: {
+        parameters: {
+          Bucket: 'my-bucket',
+          Key: '{% $key %}',
+        },
+        action: 'getObject',
+        region: 'us-east-1',
+        service: 's3',
+        assumeRoleArn: 'arn:aws:iam::123456789012:role/example-role',
+      },
+      Retry: [
+        {
+          ErrorEquals: [
+            'Lambda.ClientExecutionTimeoutException',
+            'Lambda.ServiceException',
+            'Lambda.AWSLambdaException',
+            'Lambda.SdkClientException',
+          ],
+          IntervalSeconds: 2,
+          MaxAttempts: 6,
+          BackoffRate: 2,
+        },
+      ],
+    });
+  });
+
+  test('throws when awsSdkCredentials with TaskRole.fromRoleArnJsonPath is used with JSONata', () => {
+    // WHEN
+    const task = tasks.CallAwsServiceCrossRegion.jsonata(stack, 'GetObject', {
+      service: 's3',
+      action: 'getObject',
+      parameters: {
+        Bucket: 'my-bucket',
+        Key: '{% $key %}',
+      },
+      region: 'us-east-1',
+      iamResources: ['*'],
+      awsSdkCredentials: {
+        role: sfn.TaskRole.fromRoleArnJsonPath('$.Input.RoleArn'),
+      },
+    });
+
+    // THEN
+    expect(() => new sfn.StateMachine(stack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+    })).toThrow(
+      'awsSdkCredentials created with TaskRole.fromRoleArnJsonPath() cannot be used with the JSONata query language, use TaskRole.fromRole() instead',
+    );
+  });
+
   test('throws with invalid integration pattern', () => {
     expect(() => new tasks.CallAwsServiceCrossRegion(stack, 'GetObject', {
       integrationPattern: sfn.IntegrationPattern.RUN_JOB,
@@ -361,6 +620,78 @@ describe('default tests', () => {
           },
           region: 'us-east-1',
           service: 'sfn',
+        },
+      },
+      Resource: {
+        'Fn::Join': [
+          '',
+          [
+            'arn:',
+            {
+              Ref: 'AWS::Partition',
+            },
+            ':states:::lambda:invoke.waitForTaskToken',
+          ],
+        ],
+      },
+      Retry: [
+        {
+          BackoffRate: 2,
+          ErrorEquals: ['Lambda.ClientExecutionTimeoutException', 'Lambda.ServiceException', 'Lambda.AWSLambdaException', 'Lambda.SdkClientException'],
+          IntervalSeconds: 2,
+          MaxAttempts: 6,
+        },
+      ],
+      Type: 'Task',
+    });
+  });
+
+  test('integrationPattern is WAIT_FOR_TASK_TOKEN with awsSdkCredentials', () => {
+    // WHEN
+    const role = iam.Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/example-role');
+    const task = new tasks.CallAwsServiceCrossRegion(stack, 'StartExecution', {
+      integrationPattern: sfn.IntegrationPattern.WAIT_FOR_TASK_TOKEN,
+      service: 'sfn',
+      action: 'startExecution',
+      region: 'us-east-1',
+      parameters: {
+        StateMachineArn: 'dummy-arn',
+        Input: sfn.TaskInput.fromObject({
+          taskToken: sfn.JsonPath.taskToken,
+          payload: sfn.JsonPath.stringAt('$.payload'),
+        }),
+      },
+      iamResources: ['*'],
+      awsSdkCredentials: {
+        role: sfn.TaskRole.fromRole(role),
+      },
+    });
+    new sfn.StateMachine(stack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+    });
+
+    // THEN
+    expect(stack.resolve(task.toStateJson())).toEqual({
+      End: true,
+      Parameters: {
+        FunctionName: {
+          'Fn::GetAtt': [handlerLogicalId(stack), 'Arn'],
+        },
+        Payload: {
+          action: 'startExecution',
+          parameters: {
+            Input: {
+              type: 1,
+              value: {
+                'payload.$': '$.payload',
+                'taskToken.$': '$$.Task.Token',
+              },
+            },
+            StateMachineArn: 'dummy-arn',
+          },
+          region: 'us-east-1',
+          service: 'sfn',
+          assumeRoleArn: 'arn:aws:iam::123456789012:role/example-role',
         },
       },
       Resource: {
@@ -644,5 +975,38 @@ describe('shared function', () => {
       '^The feature flag \'@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction\' is disabled, .* share one Lambda function, ' +
       'including tasks in different state machines. .* Remove the flag or set it to true',
     ));
+  });
+
+  test('grants sts:AssumeRole on the shared function role with awsSdkCredentials', () => {
+    // WHEN
+    const role = iam.Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/example-role');
+    const task = new tasks.CallAwsServiceCrossRegion(stack, 'GetObject', {
+      service: 's3',
+      action: 'getObject',
+      region: 'us-east-1',
+      iamResources: ['*'],
+      awsSdkCredentials: {
+        role: sfn.TaskRole.fromRole(role),
+      },
+    });
+
+    new sfn.StateMachine(stack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+    });
+
+    // THEN
+    expect(handlerLogicalId(stack)).toEqual('CrossRegionAwsSdk8a0c93f3dbef4b71ac137aaf2048ce7eF7430F4F');
+    expect(stack.resolve(task.toStateJson()).Parameters.assumeRoleArn).toEqual('arn:aws:iam::123456789012:role/example-role');
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          {
+            Action: 'sts:AssumeRole',
+            Effect: 'Allow',
+            Resource: 'arn:aws:iam::123456789012:role/example-role',
+          },
+        ]),
+      },
+    });
   });
 });
