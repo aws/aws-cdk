@@ -294,7 +294,7 @@ test('esbuild bundling with esbuild options', () => {
           defineInstructions,
           '\'--log-level=silent\' \'--keep-names\' \'--tsconfig=/asset-input/lib/custom-tsconfig.ts\'',
           '\'--metafile=/asset-output/index.meta.json\' \'--banner:js=/* comments */\' \'--footer:js=/* comments */\'',
-          '\'--main-fields=module,main\' \'--inject:./my-shim.js\' \'--inject:./path with space/second-shim.js\'',
+          '\'--charset=utf8\' \'--main-fields=module,main\' \'--inject:./my-shim.js\' \'--inject:./path with space/second-shim.js\'',
           '\'--log-limit=0\' \'--resolve-extensions=.ts,.js\' \'--splitting\' \'--keep-names\' \'--out-extension:.js=.mjs\'',
         ].join(' '),
       ],
@@ -1779,6 +1779,7 @@ test('Local bundling with esbuild options via spawn', () => {
   expect(args).toContain('--keep-names');
   expect(args).toContain('--banner:js=/* comments */');
   expect(args).toContain('--footer:js=/* comments */');
+  expect(args).toContain('--charset=utf8');
   expect(args).toContain('--main-fields=module,main');
   expect(args).toContain('--inject:./my-shim.js');
   expect(args).toContain('--outfile=/outdir/index.mjs');

@@ -7,7 +7,7 @@ import {
   createProject,
   findAssetDir,
 } from './bundling-e2e-helpers';
-import { OutputFormat } from '../../lib';
+import { Charset, OutputFormat } from '../../lib';
 
 // Increase timeout — Docker bundling can take a while
 jest.setTimeout(3_000_000);
@@ -111,6 +111,22 @@ test('define substitutes constants in bundled output', () => {
   const bundledContent = fs.readFileSync(path.join(findAssetDir(project.outdir), 'index.js'), 'utf-8');
   expect(bundledContent).toContain('substituted-value');
   expect(bundledContent).not.toContain('BUILD_TIME_VALUE');
+});
+
+test.each([
+  { charset: Charset.UTF8, expected: 'あ' },
+  { charset: Charset.ASCII, expected: '\\u3042' },
+  { charset: undefined, expected: '\\u3042' },
+])('bundles a Unicode string with charset $charset', ({ charset, expected }) => {
+  project = createProject(pkgManager, '.ts');
+  fs.writeFileSync(project.entryFile, 'export const handler = async () => "あ";\n');
+  cdkSynth(project, {
+    entry: project.entryFile,
+    bundling: { charset, forceDockerBundling },
+  });
+
+  const bundledContent = fs.readFileSync(path.join(findAssetDir(project.outdir), 'index.js'), 'utf-8');
+  expect(bundledContent).toContain(expected);
 });
 
 test('banner adds text to beginning of output', () => {
