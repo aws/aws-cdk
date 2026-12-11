@@ -138,9 +138,9 @@ test('UpdateItem task with a number from a json path and the feature flag disabl
 });
 
 test.each([
-  ['the state machine', '{\\"N.$\\":\\"$.viewCount\\"}'],
-  ['the task', '{\\"N.$\\":\\"States.Format(\'{}\', $.viewCount)\\"}'],
-])('UpdateItem task with a number from a json path and the feature flag disabled on a construct that contains %s', (inFlagOff, expected) => {
+  ['the task', '{\\"N.$\\":\\"$.viewCount\\"}'],
+  ['the state machine', '{\\"N.$\\":\\"States.Format(\'{}\', $.viewCount)\\"}'],
+])('UpdateItem task with a number from a json path and the feature flag disabled on a construct that contains only %s', (inFlagOff, expected) => {
   // GIVEN
   const flagOff = new Construct(stack, 'FlagOff');
   flagOff.node.setContext(cxapi.STEPFUNCTIONS_TASKS_DYNAMO_FROM_NUMBER_JSON_PATH_AS_STRING, false);

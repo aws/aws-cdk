@@ -1,4 +1,13 @@
-import { isIntrinsicArgumentPath, jsonPathNumberAsString, transformAttributeValueMap, validateJsonata, validateJsonPath } from './private/utils';
+import {
+  hasJsonPathNumberAsStringForm,
+  isIntrinsicArgumentPath,
+  jsonPathNumberAsString,
+  renderAttributeValue,
+  setJsonPathNumberAsStringForm,
+  transformAttributeValueMap,
+  validateJsonata,
+  validateJsonPath,
+} from './private/utils';
 import { jsonPathFromAny } from '../../../aws-stepfunctions/lib/private/json-path';
 import { UnscopedValidationError } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
@@ -140,8 +149,13 @@ export class DynamoAttributeValue {
    *
    * In a state that uses JSONPath, the number may also be a JsonPath reference, for example
    * `DynamoAttributeValue.fromNumber(JsonPath.numberAt('$.count'))`.
-   * `fromNumber` renders the reference as `States.Format('{}', <path>)`, which converts the value
-   * at the path to a string at run time. The `N` field of a DynamoDB attribute value must be a string.
+   * `DynamoGetItem`, `DynamoPutItem`, `DynamoUpdateItem` and `DynamoDeleteItem` render the reference as
+   * `States.Format('{}', <path>)`, which converts the value at the path to a string at run time. The `N` field
+   * of a DynamoDB attribute value must be a string. The tasks also convert a reference in a value from
+   * `fromMap` or `fromList`. `toObject()` returns the reference unchanged, and it renders as the path itself.
+   * For a number in a value that you pass to another state with `toObject()`, use
+   * `numberFromString(JsonPath.format('{}', JsonPath.stringAt(path)))`. The path must start with `$`, or with `$$.`,
+   * and its parts must have the forms below.
    *
    * The conversion applies when the path starts with `$`, or with `$$.` for the context object, and does
    * not end with an array index. Each part of the path must also have one of these forms:
@@ -158,16 +172,18 @@ export class DynamoAttributeValue {
    * the end of the array fails the execution with `States.Runtime`, which a `Retry` or `Catch` on
    * `States.ALL` does not match. The other parts of the path must have the forms above.
    *
-   * With the feature flag `@aws-cdk/aws-stepfunctions-tasks:dynamoFromNumberJsonPathAsString` set to `false`,
-   * `fromNumber` renders every JsonPath reference as the path itself. In that case, for a number at a path that
-   * meets the conditions above, use `numberFromString(JsonPath.format('{}', JsonPath.stringAt(path)))`.
+   * The task reads the feature flag `@aws-cdk/aws-stepfunctions-tasks:dynamoFromNumberJsonPathAsString` from
+   * its own scope. With the flag set to `false`, the task renders every JsonPath reference as the path itself.
+   * In that case, for a number at a path that meets the conditions above, use
+   * `numberFromString(JsonPath.format('{}', JsonPath.stringAt(path)))`.
    */
   public static fromNumber(value: number) {
+    const attribute = new DynamoAttributeValue({ N: value.toString() });
     const path = jsonPathFromAny(value);
     if (path !== undefined && isIntrinsicArgumentPath(path)) {
-      return new DynamoAttributeValue({ N: jsonPathNumberAsString(path) });
+      setJsonPathNumberAsStringForm(attribute, { N: jsonPathNumberAsString(path) });
     }
-    return new DynamoAttributeValue({ N: value.toString() });
+    return attribute;
   }
 
   /**
@@ -180,7 +196,7 @@ export class DynamoAttributeValue {
    *
    * With a JsonPath such as `JsonPath.stringAt('$.count')`, the value at the path must be a JSON string.
    * For a JSON number, use `fromNumber(JsonPath.numberAt('$.count'))`. The `fromNumber` doc lists the
-   * paths that it converts, and what to write for a number at other paths.
+   * paths that the DynamoDB tasks convert, and what to write for a number at other paths.
    */
   public static numberFromString(value: string) {
     return new DynamoAttributeValue({ N: value.toString() });
@@ -238,7 +254,11 @@ export class DynamoAttributeValue {
    * Sets an attribute of type Map. For example:  "M": {"Name": {"S": "Joe"}, "Age": {"N": "35"}}
    */
   public static fromMap(value: { [key: string]: DynamoAttributeValue }) {
-    return new DynamoAttributeValue({ M: transformAttributeValueMap(value) });
+    const attribute = new DynamoAttributeValue({ M: transformAttributeValueMap(value) });
+    if (Object.values(value ?? {}).some(hasJsonPathNumberAsStringForm)) {
+      setJsonPathNumberAsStringForm(attribute, { M: transformAttributeValueMap(value, true) });
+    }
+    return attribute;
   }
 
   /**
@@ -265,7 +285,11 @@ export class DynamoAttributeValue {
    * Sets an attribute of type List. For example:  "L": [ {"S": "Cookies"} , {"S": "Coffee"}, {"N", "3.14159"}]
    */
   public static fromList(value: DynamoAttributeValue[]) {
-    return new DynamoAttributeValue({ L: value.map((val) => val.toObject()) });
+    const attribute = new DynamoAttributeValue({ L: value.map((val) => val.toObject()) });
+    if (value.some(hasJsonPathNumberAsStringForm)) {
+      setJsonPathNumberAsStringForm(attribute, { L: value.map((val) => renderAttributeValue(val, true)) });
+    }
+    return attribute;
   }
 
   /**

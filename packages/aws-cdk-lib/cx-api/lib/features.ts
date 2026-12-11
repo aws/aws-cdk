@@ -2119,25 +2119,26 @@ export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
   [STEPFUNCTIONS_TASKS_DYNAMO_FROM_NUMBER_JSON_PATH_AS_STRING]: {
     type: FlagType.BugFix,
-    summary: 'When enabled, DynamoAttributeValue.fromNumber renders a JsonPath number with States.Format, which gives the N field a string',
+    summary: 'When enabled, DynamoDB tasks render a JsonPath number from DynamoAttributeValue.fromNumber with States.Format, which gives the N field a string',
     detailsMd: `
-      When this feature flag is enabled, \`DynamoAttributeValue.fromNumber(JsonPath.numberAt(path))\` renders
+      When this feature flag is enabled, the DynamoDB tasks (\`DynamoGetItem\`, \`DynamoPutItem\`, \`DynamoUpdateItem\` and
+      \`DynamoDeleteItem\`) render \`DynamoAttributeValue.fromNumber(JsonPath.numberAt(path))\` as
       \`"N.$": "States.Format('{}', <path>)"\` for the path forms that the \`fromNumber\` doc lists. At run time,
       \`States.Format\` returns a number at the path as a string and returns a string unchanged. The \`N\` field of a
       DynamoDB attribute value must be a string.
 
-      When this feature flag is disabled, \`fromNumber\` renders \`"N.$": "<path>"\`. A number at the path then fails
+      When this feature flag is disabled, the tasks render \`"N.$": "<path>"\`. A number at the path then fails
       the task state with \`States.Runtime\`.
 
-      The flag is on when an app does not set it. With the flag on, the state machine definition changes for an app
-      that passes a JsonPath number at one of those path forms to \`fromNumber\`. A string at the path gives the same
+      The flag is on when an app does not set it. With the flag on, the state machine definition changes where a
+      DynamoDB task renders a JsonPath number from \`fromNumber\` at one of those path forms. A string at the path gives the same
       value as before. A boolean, an array or an object at the path fails the task with
       \`DynamoDB.AmazonDynamoDBException\` instead of \`States.Runtime\`, and a \`Retry\` or \`Catch\` on \`States.ALL\`
       matches \`DynamoDB.AmazonDynamoDBException\`.`,
     introducedIn: { v2: 'V2NEXT' },
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
-    compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep rendering a JsonPath number in `DynamoAttributeValue.fromNumber` as the path itself.',
+    compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep rendering a JsonPath number from `DynamoAttributeValue.fromNumber` as the path itself.',
   },
 };
 

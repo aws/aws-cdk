@@ -1,5 +1,5 @@
 import type { Construct } from 'constructs';
-import { DynamoMethod, getDynamoResourceArn, transformAttributeValueMap } from './private/utils';
+import { DynamoMethod, formatJsonPathNumbers, getDynamoResourceArn, transformAttributeValueMap } from './private/utils';
 import type { DynamoAttributeValue, DynamoConsumedCapacity, DynamoProjectionExpression } from './shared-types';
 import type * as ddb from '../../../aws-dynamodb';
 import * as iam from '../../../aws-iam';
@@ -122,7 +122,7 @@ export class DynamoGetItem extends sfn.TaskStateBase {
     return {
       Resource: getDynamoResourceArn(DynamoMethod.GET),
       ...this._renderParametersOrArguments({
-        Key: transformAttributeValueMap(this.props.key),
+        Key: transformAttributeValueMap(this.props.key, formatJsonPathNumbers(this)),
         TableName: this.props.table.tableRef.tableName,
         ConsistentRead: this.props.consistentRead ?? false,
         ExpressionAttributeNames: this.props.expressionAttributeNames,

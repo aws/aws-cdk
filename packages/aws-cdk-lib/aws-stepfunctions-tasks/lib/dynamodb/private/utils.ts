@@ -1,7 +1,6 @@
+import type { IConstruct } from 'constructs';
 import * as sfn from '../../../../aws-stepfunctions';
-import { JsonPathToken } from '../../../../aws-stepfunctions/lib/private/json-path';
-import type { IResolvable, IResolveContext } from '../../../../core';
-import { FeatureFlags, Token, UnscopedValidationError } from '../../../../core';
+import { FeatureFlags, UnscopedValidationError } from '../../../../core';
 import { lit } from '../../../../core/lib/private/literal-string';
 import * as cxapi from '../../../../cx-api';
 import { integrationResourceArn } from '../../private/task-utils';
@@ -18,14 +17,48 @@ export function getDynamoResourceArn(method: DynamoMethod) {
   return integrationResourceArn('dynamodb', `${method.toLowerCase()}Item`, sfn.IntegrationPattern.REQUEST_RESPONSE);
 }
 
-export function transformAttributeValueMap(attrMap?: { [key: string]: DynamoAttributeValue }) {
+export function transformAttributeValueMap(attrMap?: { [key: string]: DynamoAttributeValue }, formatNumbers = false) {
   const transformedValue: any = {};
   for (const key in attrMap) {
     if (key) {
-      transformedValue[key] = attrMap[key].toObject();
+      transformedValue[key] = renderAttributeValue(attrMap[key], formatNumbers);
     }
   }
   return attrMap ? transformedValue : undefined;
+}
+
+/**
+ * For each attribute value whose rendering depends on the feature flag
+ * `@aws-cdk/aws-stepfunctions-tasks:dynamoFromNumberJsonPathAsString`, the value that a DynamoDB task renders with
+ * the flag enabled. These are the `DynamoAttributeValue.fromNumber` values for a JsonPath number at a path that
+ * `isIntrinsicArgumentPath` accepts, and the Map and List values that hold one. `toObject()` returns the value as
+ * before, so the flag changes only what the tasks render.
+ */
+const jsonPathNumberAsStringForms = new WeakMap<DynamoAttributeValue, any>();
+
+export function setJsonPathNumberAsStringForm(attribute: DynamoAttributeValue, form: any): void {
+  jsonPathNumberAsStringForms.set(attribute, form);
+}
+
+export function hasJsonPathNumberAsStringForm(attribute: DynamoAttributeValue): boolean {
+  return jsonPathNumberAsStringForms.has(attribute);
+}
+
+/**
+ * The value that a DynamoDB task renders for an attribute value.
+ */
+export function renderAttributeValue(attribute: DynamoAttributeValue, formatNumbers: boolean): any {
+  return formatNumbers && jsonPathNumberAsStringForms.has(attribute)
+    ? jsonPathNumberAsStringForms.get(attribute)
+    : attribute.toObject();
+}
+
+/**
+ * Whether the task renders a JsonPath number from `DynamoAttributeValue.fromNumber` as `States.Format('{}', <path>)`.
+ * The task reads the feature flag `@aws-cdk/aws-stepfunctions-tasks:dynamoFromNumberJsonPathAsString` from its own scope.
+ */
+export function formatJsonPathNumbers(task: IConstruct): boolean {
+  return FeatureFlags.of(task).isEnabled(cxapi.STEPFUNCTIONS_TASKS_DYNAMO_FROM_NUMBER_JSON_PATH_AS_STRING) ?? false;
 }
 
 export function validateJsonPath(value: string) {
@@ -60,28 +93,11 @@ export function isIntrinsicArgumentPath(path: string): boolean {
 }
 
 /**
- * A JsonPath for the `N` field of a DynamoDB attribute value, for a JsonPath number at the given path.
- *
- * With the feature flag `@aws-cdk/aws-stepfunctions-tasks:dynamoFromNumberJsonPathAsString` enabled, it resolves to
- * `States.Format('{}', <path>)`, which returns a number at the path as a string. With the flag disabled, it resolves
- * to the path itself. `DynamoAttributeValue.fromNumber` is a static method with no construct scope, so the flag is
- * read from the scope that resolves the state machine definition.
+ * The value of the `N` field for a JsonPath number at the given path: `States.Format('{}', <path>)`. It returns a
+ * number at the path as a string and returns a string unchanged.
  */
 export function jsonPathNumberAsString(path: string): string {
-  return new JsonPathToken(Token.asString(new NumberPathForFlag(path))).toString();
-}
-
-class NumberPathForFlag implements IResolvable {
-  public readonly creationStack: string[] = ['Token stack traces are no longer captured'];
-  private readonly formatted: string;
-
-  constructor(private readonly path: string) {
-    this.formatted = sfn.JsonPath.format('{}', sfn.JsonPath.stringAt(path));
-  }
-
-  public resolve(context: IResolveContext): string {
-    return FeatureFlags.of(context.scope).isEnabled(cxapi.STEPFUNCTIONS_TASKS_DYNAMO_FROM_NUMBER_JSON_PATH_AS_STRING) ? this.formatted : this.path;
-  }
+  return sfn.JsonPath.format('{}', sfn.JsonPath.stringAt(path));
 }
 
 export function validateJsonata(value: string) {

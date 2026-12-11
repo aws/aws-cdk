@@ -1,5 +1,5 @@
 import type { Construct } from 'constructs';
-import { DynamoMethod, getDynamoResourceArn, transformAttributeValueMap } from './private/utils';
+import { DynamoMethod, formatJsonPathNumbers, getDynamoResourceArn, transformAttributeValueMap } from './private/utils';
 import type { DynamoAttributeValue, DynamoConsumedCapacity, DynamoItemCollectionMetrics, DynamoReturnValues } from './shared-types';
 import type * as ddb from '../../../aws-dynamodb';
 import * as iam from '../../../aws-iam';
@@ -147,14 +147,15 @@ export class DynamoUpdateItem extends sfn.TaskStateBase {
    */
   protected _renderTask(topLevelQueryLanguage?: sfn.QueryLanguage): any {
     const queryLanguage = sfn._getActualQueryLanguage(topLevelQueryLanguage, this.props.queryLanguage);
+    const formatNumbers = formatJsonPathNumbers(this);
     return {
       Resource: getDynamoResourceArn(DynamoMethod.UPDATE),
       ...this._renderParametersOrArguments({
-        Key: transformAttributeValueMap(this.props.key),
+        Key: transformAttributeValueMap(this.props.key, formatNumbers),
         TableName: this.props.table.tableRef.tableName,
         ConditionExpression: this.props.conditionExpression,
         ExpressionAttributeNames: this.props.expressionAttributeNames,
-        ExpressionAttributeValues: transformAttributeValueMap(this.props.expressionAttributeValues),
+        ExpressionAttributeValues: transformAttributeValueMap(this.props.expressionAttributeValues, formatNumbers),
         ReturnConsumedCapacity: this.props.returnConsumedCapacity,
         ReturnItemCollectionMetrics: this.props.returnItemCollectionMetrics,
         ReturnValues: this.props.returnValues,
