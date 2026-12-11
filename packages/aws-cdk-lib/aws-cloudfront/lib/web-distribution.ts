@@ -699,7 +699,6 @@ export class CloudFrontWebDistribution extends cdk.Resource implements IDistribu
    */
   public static fromDistributionAttributes(scope: Construct, id: string, attrs: CloudFrontWebDistributionAttributes): IDistribution {
     return new class extends cdk.Resource implements IDistribution {
-      public readonly domainName: string;
       public readonly distributionDomainName: string;
       public readonly distributionId: string;
       public readonly distributionRef = {
@@ -708,7 +707,6 @@ export class CloudFrontWebDistribution extends cdk.Resource implements IDistribu
 
       constructor() {
         super(scope, id);
-        this.domainName = attrs.domainName;
         this.distributionDomainName = attrs.domainName;
         this.distributionId = attrs.distributionId;
       }
