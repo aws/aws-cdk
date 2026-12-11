@@ -57,6 +57,17 @@ export function templateStackOf(construct: IConstruct): Stack {
   }
 }
 
+/**
+ * Returns the containing top-level Stack (i.e., the Stack that is a deployment target)
+ */
+export function topLevelStackOf(construct: IConstruct): Stack {
+  let stack = templateStackOf(construct);
+  while (!stack._isTopLevelStack) {
+    stack = templateStackOf(stack.node.scope!);
+  }
+  return stack;
+}
+
 export function stageOf(construct: IConstruct): Stage | undefined {
   return construct.node.scopes.reverse().slice(1).find(STAGE_TYPE.isMarked.bind(STAGE_TYPE));
 }

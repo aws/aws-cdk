@@ -1278,7 +1278,7 @@ export class Stack extends Construct implements ITaggable {
 
     // "teleport" the value here, in case it comes from a nested stack. This will also
     // ensure the value is from our own scope.
-    const valueHere = options.name ? exportedValue : getExportable(this, Tokenization.reverse(exportedValue) as Reference);
+    const { valueHere } = moveChildValueToStackScope(this, exportedValue);
     const importValue = this._createStackExport(valueHere, valueHere, options);
     return importValue.toString();
   }
@@ -1313,7 +1313,8 @@ export class Stack extends Construct implements ITaggable {
     // output names on (and that was typically `JSON.stringify()` of whatever CloudFormation
     // intrinsic was to hand) needs to remain, whether it makes sense or not.
 
-    const list = options.name ? exportedValue : getExportable(this, Tokenization.reverse(exportedValue) as Reference);
+    const { valueHere, didMove } = moveChildValueToStackScope(this, exportedValue);
+    const list = didMove ? new FnSplit(STRING_LIST_REFERENCE_DELIMITER, valueHere) : valueHere;
 
     const importValue = this._createStackExport(new FnJoin(STRING_LIST_REFERENCE_DELIMITER, list), list, options);
     return Fn.split(STRING_LIST_REFERENCE_DELIMITER, importValue.toString());
@@ -1995,7 +1996,7 @@ import { Stage } from './stage';
 import type { ITaggable } from './tag-manager';
 import { TagManager } from './tag-manager';
 import { Token, Tokenization } from './token';
-import { getExportable, STRING_LIST_REFERENCE_DELIMITER } from './private/refs';
+import { moveChildValueToStackScope, STRING_LIST_REFERENCE_DELIMITER } from './private/refs';
 import { CfnReference, StrengthTaggedReference } from './private/cfn-reference';
 import { Fact, RegionInfo } from '../../region-info';
 import { deployTimeLookup } from './private/region-lookup';
@@ -2010,7 +2011,7 @@ import { captureStackTrace } from './private/stack-trace';
 import { STACK_TYPE, templateStackOf } from './private/core-construct-finders';
 import { dispatchDependencyOperation } from './private/deps';
 import { Validations } from './validation';
-import { FnImportValue, FnJoin } from './private/cfn-intrinsics';
+import { FnImportValue, FnJoin, FnSplit } from './private/cfn-intrinsics';
 /* eslint-enable import/order */
 
 function makeStrengthTaggedReference(value: any, strength: ReferenceStrength): StrengthTaggedReference {
