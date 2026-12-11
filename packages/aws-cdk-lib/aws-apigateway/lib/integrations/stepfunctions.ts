@@ -83,6 +83,10 @@ export interface StepFunctionsExecutionIntegrationOptions extends IntegrationOpt
    *   }
    * }
    *
+   * For Cognito user pool authorizers, the token claims (`$context.authorizer.claims`)
+   * are used as the `authorizer` object. For other authorizers, such as Lambda authorizers,
+   * the values of `$context.authorizer` are used.
+   *
    * @default false
    */
   readonly authorizer?: boolean;
