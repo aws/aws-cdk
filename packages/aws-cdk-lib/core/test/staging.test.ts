@@ -2472,6 +2472,172 @@ describe('staging', () => {
       expect(countStagings((s, id) => new AssetStaging(s, id, BASE), (s, id) => new AssetStaging(s, id, BASE))).toEqual(1);
     });
   });
+
+  // The cloud assembly directory is where staged assets are written. When it lives inside the
+  // source directory, it is output and must not be copied or fingerprinted as part of the source.
+  describe('outdir inside source directory', () => {
+    function withTempDir(run: (dir: string) => void) {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-outdir-in-source-'));
+      try {
+        run(dir);
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    }
+
+    function stageSource(outdir: string, sourcePath: string, props: Omit<AssetStagingProps, 'sourcePath'> = {}) {
+      const stack = new Stack(new App({ outdir }), 'Stack');
+      return new AssetStaging(stack, 'Asset', { sourcePath, ...props });
+    }
+
+    test('does not recurse into a direct child outdir and keeps the asset hash stable', () => {
+      withTempDir((srcDir) => {
+        // GIVEN
+        fs.outputFileSync(path.join(srcDir, 'index.js'), 'exports.handler = () => {};');
+        const outdir = path.join(srcDir, 'cdk.out');
+
+        // WHEN
+        const staging = stageSource(outdir, srcDir);
+
+        // THEN - the outdir is not part of the staged asset
+        expect(fs.readdirSync(staging.absoluteStagedPath)).toEqual(['index.js']);
+
+        // WHEN - a later synth finds the previously staged asset in the outdir
+        AssetStaging.clearAssetHashCache();
+        const again = stageSource(outdir, srcDir);
+
+        // THEN - the previous output does not change the hash, which is what an explicit exclude gives
+        AssetStaging.clearAssetHashCache();
+        const excluded = stageSource(outdir, srcDir, { exclude: ['cdk.out'] });
+        expect(again.assetHash).toEqual(staging.assetHash);
+        expect(excluded.assetHash).toEqual(staging.assetHash);
+      });
+    });
+
+    test('does not recurse into a nested outdir', () => {
+      withTempDir((srcDir) => {
+        // GIVEN
+        fs.outputFileSync(path.join(srcDir, 'index.js'), 'exports.handler = () => {};');
+        fs.outputFileSync(path.join(srcDir, 'build', 'keep.txt'), 'keep');
+
+        // WHEN
+        const staging = stageSource(path.join(srcDir, 'build', 'cdk.out'), srcDir);
+
+        // THEN - only the outdir is left out, not its siblings
+        expect(fs.readdirSync(staging.absoluteStagedPath).sort()).toEqual(['build', 'index.js']);
+        expect(fs.readdirSync(path.join(staging.absoluteStagedPath, 'build'))).toEqual(['keep.txt']);
+      });
+    });
+
+    test('does not recurse into the outdir of the app when the stack is in a nested stage', () => {
+      withTempDir((srcDir) => {
+        // GIVEN - assets of a nested stage are staged in the outdir of the app, not that of the stage
+        fs.outputFileSync(path.join(srcDir, 'index.js'), 'exports.handler = () => {};');
+        const app = new App({ outdir: path.join(srcDir, 'cdk.out') });
+        const stack = new Stack(new Stage(app, 'MyStage'), 'Stack');
+
+        // WHEN
+        const staging = new AssetStaging(stack, 'Asset', { sourcePath: srcDir });
+
+        // THEN
+        expect(fs.readdirSync(staging.absoluteStagedPath)).toEqual(['index.js']);
+      });
+    });
+
+    test('does not recurse into an outdir reached through a symlink in the source directory', () => {
+      withTempDir((srcDir) => {
+        // GIVEN
+        fs.outputFileSync(path.join(srcDir, 'index.js'), 'exports.handler = () => {};');
+        fs.mkdirSync(path.join(srcDir, 'real'));
+        fs.symlinkSync(path.join(srcDir, 'real'), path.join(srcDir, 'link'));
+
+        // WHEN
+        const staging = stageSource(path.join(srcDir, 'link', 'cdk.out'), srcDir);
+
+        // THEN - the outdir is left out by where it really is
+        expect(fs.readdirSync(staging.absoluteStagedPath).sort()).toEqual(['index.js', 'link', 'real']);
+        expect(fs.readdirSync(path.join(staging.absoluteStagedPath, 'real'))).toEqual([]);
+      });
+    });
+
+    test('does not recurse into an outdir when the source directory is reached through a symlink', () => {
+      withTempDir((dir) => {
+        // GIVEN
+        const srcDir = path.join(dir, 'src');
+        fs.outputFileSync(path.join(srcDir, 'index.js'), 'exports.handler = () => {};');
+        const srcLink = path.join(dir, 'src-link');
+        fs.symlinkSync(srcDir, srcLink);
+
+        // WHEN
+        const staging = stageSource(path.join(srcLink, 'cdk.out'), srcDir);
+
+        // THEN
+        expect(fs.readdirSync(staging.absoluteStagedPath)).toEqual(['index.js']);
+      });
+    });
+
+    test.each([IgnoreMode.GLOB, IgnoreMode.GIT, IgnoreMode.DOCKER])('does not recurse into the outdir with ignoreMode %s', (ignoreMode) => {
+      withTempDir((srcDir) => {
+        // GIVEN
+        fs.outputFileSync(path.join(srcDir, 'index.js'), 'exports.handler = () => {};');
+
+        // WHEN
+        const staging = stageSource(path.join(srcDir, 'cdk.out'), srcDir, { ignoreMode });
+
+        // THEN
+        expect(fs.readdirSync(staging.absoluteStagedPath)).toEqual(['index.js']);
+      });
+    });
+
+    // Controls: these pass without the fix and must keep passing with it
+    describe('compatibility', () => {
+      test('does not exclude a sibling whose name starts with the name of the outdir', () => {
+        withTempDir((srcDir) => {
+          // GIVEN - an explicit exclude keeps the copy from recursing on any version
+          fs.outputFileSync(path.join(srcDir, 'cdk.out-extra', 'keep.txt'), 'keep');
+
+          // WHEN
+          const staging = stageSource(path.join(srcDir, 'cdk.out'), srcDir, { exclude: ['cdk.out'] });
+
+          // THEN
+          expect(fs.readdirSync(staging.absoluteStagedPath)).toEqual(['cdk.out-extra']);
+          expect(fs.readdirSync(path.join(staging.absoluteStagedPath, 'cdk.out-extra'))).toEqual(['keep.txt']);
+        });
+      });
+
+      test('stages a source directory that is inside the outdir', () => {
+        withTempDir((dir) => {
+          // GIVEN
+          const outdir = path.join(dir, 'cdk.out');
+          const sourcePath = path.join(outdir, 'generated');
+          fs.outputFileSync(path.join(sourcePath, 'index.js'), 'exports.handler = () => {};');
+
+          // WHEN
+          const staging = stageSource(outdir, sourcePath);
+
+          // THEN
+          expect(fs.readdirSync(staging.absoluteStagedPath)).toEqual(['index.js']);
+        });
+      });
+
+      test('does not copy anything when staging is disabled', () => {
+        withTempDir((srcDir) => {
+          // GIVEN
+          fs.outputFileSync(path.join(srcDir, 'index.js'), 'exports.handler = () => {};');
+          const outdir = path.join(srcDir, 'cdk.out');
+          const app = new App({ outdir, context: { [cxapi.DISABLE_ASSET_STAGING_CONTEXT]: true } });
+          const stack = new Stack(app, 'Stack');
+
+          // WHEN
+          const staging = new AssetStaging(stack, 'Asset', { sourcePath: srcDir });
+
+          // THEN
+          expect(staging.absoluteStagedPath).toEqual(srcDir);
+          expect(fs.readdirSync(outdir)).toEqual([]);
+        });
+      });
+    });
+  });
 });
 
 describe('staging with docker cp', () => {

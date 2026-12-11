@@ -10,7 +10,7 @@ import type { BundlingOptions } from './bundling';
 import { BundlingFileAccess, BundlingOutput, PERF_BUNDLING_SRC_SYM } from './bundling';
 import { AssumptionError, ValidationError } from './errors';
 import type { FingerprintOptions } from './fs';
-import { FileSystem, IgnoreStrategy, SymlinkFollowMode } from './fs';
+import { FileSystem, IgnoreMode, IgnoreStrategy, SymlinkFollowMode } from './fs';
 import { clearLargeFileFingerprintCache } from './fs/fingerprint';
 import { Names } from './names';
 import { AssetBundlingVolumeCopy, AssetBundlingBindMount } from './private/asset-staging';
@@ -239,12 +239,6 @@ export class AssetStaging extends Construct {
     const salt = this.node.tryGetContext(ASSET_SALT_CONTEXT_KEY);
 
     this.sourcePath = path.resolve(props.sourcePath);
-    this.fingerprintOptions = {
-      follow: props.follow,
-      ignoreMode: props.ignoreMode,
-      exclude: ['.is_custom_resource', ...props.exclude ?? []],
-      extraHash: props.extraHash || salt ? `${props.extraHash ?? ''}${salt ?? ''}` : undefined,
-    };
 
     if (!fs.existsSync(this.sourcePath)) {
       throw new ValidationError(lit`CannotFindAsset`, `Cannot find asset at ${this.sourcePath}`, this);
@@ -258,6 +252,17 @@ export class AssetStaging extends Construct {
       throw new ValidationError(lit`UnableToDetermineCloudAssembly`, 'unable to determine cloud assembly asset output directory. Assets must be defined indirectly within a "Stage" or an "App" scope', this);
     }
     this.assetOutdir = outdir;
+
+    const outdirExcludes = !props.bundling && !this.stagingDisabled && this.sourceStats.isDirectory()
+      ? outdirExcludePatterns(this.sourcePath, this.assetOutdir, props.ignoreMode)
+      : [];
+
+    this.fingerprintOptions = {
+      follow: props.follow,
+      ignoreMode: props.ignoreMode,
+      exclude: ['.is_custom_resource', ...props.exclude ?? [], ...outdirExcludes],
+      extraHash: props.extraHash || salt ? `${props.extraHash ?? ''}${salt ?? ''}` : undefined,
+    };
 
     // Determine the hash type based on the props as props.assetHashType is
     // optional from a caller perspective.
@@ -890,4 +895,28 @@ function isLegacyPlaceholderDirectory(bundleDir: string) {
   const singleFile = path.join(bundleDir, files[0]);
   const stats = fs.lstatSync(singleFile);
   return stats.isFile() && stats.size === 0;
+}
+
+/**
+ * Returns exclude patterns for `assetOutdir` when it is strictly inside `sourcePath`,
+ * so copy-staging does not recurse into or fingerprint its own output directory.
+ */
+function outdirExcludePatterns(sourcePath: string, assetOutdir: string, ignoreMode?: IgnoreMode): string[] {
+  const resolvedOutdir = path.resolve(assetOutdir);
+  const patterns = new Set<string>();
+
+  const addIfInside = (base: string, target: string) => {
+    const rel = path.relative(base, target);
+    if (rel !== '' && rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel)) {
+      const posixRel = rel.split(path.sep).join('/');
+      patterns.add(ignoreMode === IgnoreMode.GIT ? `/${posixRel}` : posixRel);
+    }
+  };
+
+  addIfInside(sourcePath, resolvedOutdir);
+  if (fs.existsSync(resolvedOutdir)) {
+    addIfInside(fs.realpathSync(sourcePath), fs.realpathSync(resolvedOutdir));
+  }
+
+  return [...patterns];
 }
