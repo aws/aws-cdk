@@ -4,6 +4,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { version as delayVersion } from 'delay/package.json';
+import * as YAML from 'yaml';
 import { Annotations } from '../../assertions';
 import { Architecture, Code, Runtime, RuntimeFamily } from '../../aws-lambda';
 import { App, AssetHashType, BundlingFileAccess, DockerImage, Stack } from '../../core';
@@ -2284,4 +2285,79 @@ test('repeated esbuild arguments are individual values in local spawn', () => {
     '--conditions=first,second',
   ]));
   expect(args.some(arg => arg.startsWith('--drop'))).toBe(false);
+});
+
+function setupPnpmWorkspaceFixture(tmpDir: string) {
+  const fnDir = path.join(tmpDir, 'apps', 'fn');
+  fs.mkdirSync(fnDir, { recursive: true });
+  const entryFile = path.join(fnDir, 'index.ts');
+  fs.writeFileSync(entryFile, 'export const handler = () => {};');
+  fs.writeFileSync(path.join(fnDir, 'package.json'), JSON.stringify({ name: 'fn', dependencies: { chalk: '^4.1.2' } }));
+  fs.writeFileSync(path.join(tmpDir, 'pnpm-workspace.yaml'), 'packages:\n  - apps/*\nminimumReleaseAge: 4320\nallowBuilds:\n  esbuild: true\n');
+  const lockPath = path.join(tmpDir, 'pnpm-lock.yaml');
+  fs.writeFileSync(lockPath, [
+    "lockfileVersion: '9.0'",
+    'importers:',
+    '  apps/fn:',
+    "    dependencies: { chalk: { specifier: '^4.1.2', version: '4.1.2' } }",
+    '  apps/other:',
+    "    dependencies: { 'supports-color': { specifier: '^7.2.0', version: '7.2.0' } }",
+    'packages:',
+    "  'chalk@4.1.2': { resolution: { integrity: 'sha512-chalk' } }",
+    "  'supports-color@7.1.0': { resolution: { integrity: 'sha512-sc71' } }",
+    "  'supports-color@7.2.0': { resolution: { integrity: 'sha512-sc72' } }",
+    'snapshots:',
+    "  'chalk@4.1.2': { dependencies: { 'supports-color': '7.1.0' } }",
+    "  'supports-color@7.1.0': {}",
+    "  'supports-color@7.2.0': {}",
+  ].join('\n'));
+  return { entryFile, lockPath };
+}
+
+test('Docker bundling with real pnpm lockfile prunes lockfile, preserves workspace settings, and uses --frozen-lockfile', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-bundling-pnpm-docker-'));
+  try {
+    const { entryFile, lockPath } = setupPnpmWorkspaceFixture(tmpDir);
+    const base = { entry: entryFile, projectRoot: tmpDir, depsLockFilePath: lockPath, runtime: STANDARD_RUNTIME, architecture: Architecture.X86_64, nodeModules: ['chalk'], forceDockerBundling: true };
+    const customCmd = new Bundling(stack, { ...base, dockerImage: DockerImage.fromRegistry('custom-node-pnpm') }).command[2];
+    expect(customCmd).toContain('minimumReleaseAge: 4320');
+    expect(customCmd).toContain('allowBuilds:');
+    expect(customCmd).not.toContain('apps/*');
+    expect(customCmd).not.toContain('supports-color@7.2.0');
+    expect(customCmd).toContain('supports-color@7.1.0');
+    expect(customCmd).toContain('--frozen-lockfile');
+    expect(customCmd).not.toContain('--no-prefer-frozen-lockfile');
+
+    const defaultCmd = new Bundling(stack, base).command[2];
+    expect(defaultCmd).toContain('minimumReleaseAge: 4320');
+    expect(defaultCmd).not.toContain('supports-color@7.2.0');
+    expect(defaultCmd).toContain('--no-prefer-frozen-lockfile');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('Local bundling with real pnpm lockfile writes pruned lockfile and preserved workspace settings and spawns --frozen-lockfile', () => {
+  const spawnSyncMock = jest.spyOn(child_process, 'spawnSync').mockReturnValue({
+    status: 0, stderr: Buffer.from(''), stdout: Buffer.from(''), pid: 123, output: ['', Buffer.from(''), Buffer.from('')], signal: null,
+  });
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-bundling-pnpm-local-'));
+  const outDir = path.join(tmpDir, 'out');
+  fs.mkdirSync(outDir, { recursive: true });
+  try {
+    const { entryFile, lockPath } = setupPnpmWorkspaceFixture(tmpDir);
+    const bundler = new Bundling(stack, { entry: entryFile, projectRoot: tmpDir, depsLockFilePath: lockPath, runtime: STANDARD_RUNTIME, architecture: Architecture.X86_64, nodeModules: ['chalk'] });
+    expect(bundler.local?.tryBundle(outDir, { image: STANDARD_RUNTIME.bundlingDockerImage })).toBe(true);
+    expect(YAML.parse(fs.readFileSync(path.join(outDir, 'pnpm-workspace.yaml'), 'utf8'))).toEqual({ minimumReleaseAge: 4320, allowBuilds: { esbuild: true } });
+    const writtenLock = YAML.parse(fs.readFileSync(path.join(outDir, 'pnpm-lock.yaml'), 'utf8')) as Record<string, any>;
+    expect(Object.keys(writtenLock.importers)).toEqual(['.']);
+    expect(writtenLock.packages['supports-color@7.2.0']).toBeUndefined();
+    expect(writtenLock.packages['chalk@4.1.2']).toBeDefined();
+    expect(spawnSyncMock.mock.calls.some(([cmd, args, opts]) =>
+      opts?.cwd === outDir && (cmd === 'pnpm' || String(cmd).includes('powershell')) && (args ?? []).map(String).join(' ').includes('--frozen-lockfile'),
+    )).toBe(true);
+  } finally {
+    spawnSyncMock.mockRestore();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
