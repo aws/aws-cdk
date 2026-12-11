@@ -1,0 +1,20 @@
+{
+  "version": "54.0.0",
+  "files": {
+    "089dedf228d26f1d60a3081aeb71c28d6a4eb75367384f27ae5f1aaebd40bfdb": {
+      "displayName": "integ-connect-flow-builder Template",
+      "source": {
+        "path": "integ-connect-flow-builder.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-02085b70": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "089dedf228d26f1d60a3081aeb71c28d6a4eb75367384f27ae5f1aaebd40bfdb.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
