@@ -164,6 +164,7 @@ export const CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS = '@aws
 export const BUCKET_DEPLOYMENT_MODERN_RESOURCE = '@aws-cdk/aws-s3-deployment:modernResource';
 export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction';
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
+export const EC2_NAT_INSTANCE_V2_RETRY_IPTABLES_INSTALL = '@aws-cdk/aws-ec2:natInstanceV2RetryIptablesInstall';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
 
@@ -2064,6 +2065,26 @@ export const FLAGS: Record<string, FlagInfo> = {
     introducedIn: { v2: '2.278.0' },
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: false },
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [EC2_NAT_INSTANCE_V2_RETRY_IPTABLES_INSTALL]: {
+    type: FlagType.BugFix,
+    summary: 'When enabled, the default NatInstanceProviderV2 user data retries the iptables-services install',
+    detailsMd: `
+      Other boot-time processes can run \`dnf clean all\` while the NAT instance installs
+      \`iptables-services\`, which fails the install and leaves the instance without NAT rules.
+      When this flag is enabled, the default user data retries the install up to 30 times,
+      10 seconds apart, and fails the user data script if every attempt fails or if any of
+      the NAT setup commands after the install fails.
+
+      Enabling this changes the UserData of existing NAT instances that do not pass their own
+      \`userData\`. CloudFormation restarts those instances once, and because the provider does not
+      attach Elastic IPs they come back with new public IPs.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Set this flag to `false` to keep the current user data, or pass your own `userData` to the provider.',
   },
 
   //////////////////////////////////////////////////////////////////////
