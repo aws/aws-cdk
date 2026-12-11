@@ -9,7 +9,7 @@ import sinon from 'sinon';
 import { FileAssetPackaging } from '../../cloud-assembly-schema';
 import * as cxapi from '../../cx-api';
 import type { AssetStagingProps, BundlingOptions } from '../lib';
-import { App, AssetHashType, AssetStaging, DockerImage, BundlingOutput, FileSystem, IgnoreMode, Stack, NestedStack, Stage, BundlingFileAccess, SymlinkFollowMode } from '../lib';
+import { App, AssetHashType, AssetStaging, DockerImage, BundlingOutput, FileSystem, IgnoreMode, Stack, NestedStack, Stage, BundlingFileAccess, SshForwarding, SymlinkFollowMode } from '../lib';
 import { readPerfCounters, resetCounters } from '../lib/private/perf';
 
 const STUB_INPUT_FILE = '/tmp/docker-stub.input';
@@ -1065,7 +1065,7 @@ describe('staging', () => {
       bundling: {
         image: DockerImage.fromRegistry('alpine'),
         command: [DockerStubCommand.SUCCESS],
-        sshForwarding: true,
+        sshForwarding: SshForwarding.fromHostAgent(),
       },
       assetHashType: AssetHashType.BUNDLE,
     });
@@ -1091,9 +1091,9 @@ describe('staging', () => {
       bundling: {
         image: DockerImage.fromRegistry('alpine'),
         command: [DockerStubCommand.SUCCESS],
-        sshForwarding: true,
+        sshForwarding: SshForwarding.fromHostAgent(),
       },
-    })).toThrow(/SSH_AUTH_SOCK environment variable is not set/);
+    })).toThrow(/reads the SSH_AUTH_SOCK environment variable, but it is not set on the host/);
   });
 
   test('bundling with docker entrypoint', () => {
@@ -2496,7 +2496,7 @@ describe('staging', () => {
       network: { network: 'host' },
       bundlingFileAccess: { bundlingFileAccess: BundlingFileAccess.BIND_MOUNT },
       platform: { platform: 'linux/arm64' },
-      sshForwarding: { sshForwarding: true },
+      sshForwarding: { sshForwarding: SshForwarding.fromHostAgent() },
     };
 
     test.each(Object.entries(PROP_VARIATIONS))('prop %s', (_, { base, other }) => {
@@ -2612,7 +2612,7 @@ describe('staging with docker cp', () => {
         image: DockerImage.fromRegistry('alpine'),
         command: [DockerStubCommand.VOLUME_SINGLE_ARCHIVE],
         bundlingFileAccess: BundlingFileAccess.VOLUME_COPY,
-        sshForwarding: true,
+        sshForwarding: SshForwarding.fromHostAgent(),
       },
     });
 

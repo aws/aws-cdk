@@ -1,5 +1,5 @@
 import * as path from 'path';
-import { App, AssetStaging, DockerBuildSecret, DockerImage, FileSystem } from '../lib';
+import { App, AssetStaging, DockerBuildSecret, DockerImage, FileSystem, SshForwarding } from '../lib';
 import { FakeDocker } from './fake-docker';
 import { readPerfCounters, resetCounters } from '../lib/private/perf';
 
@@ -711,14 +711,30 @@ describe('selinux docker mount', () => {
       }
     });
 
-    test('mounts the host SSH agent socket and sets SSH_AUTH_SOCK', () => {
+    test('fromHostAgent mounts the host SSH agent socket and sets SSH_AUTH_SOCK', () => {
       // WHEN
-      DockerImage.fromRegistry('alpine').run({ sshForwarding: true });
+      DockerImage.fromRegistry('alpine').run({ sshForwarding: SshForwarding.fromHostAgent() });
 
       // THEN
       fakeDocker.assertCalled([
         'run', '--rm',
         '-v', '/tmp/ssh-agent.sock:/run/host-services/ssh-auth.sock:delegated',
+        '--env', 'SSH_AUTH_SOCK=/run/host-services/ssh-auth.sock',
+        'alpine',
+      ]);
+    });
+
+    test('fromSocketPath mounts the given socket without reading SSH_AUTH_SOCK on the host', () => {
+      // GIVEN
+      delete process.env.SSH_AUTH_SOCK;
+
+      // WHEN
+      DockerImage.fromRegistry('alpine').run({ sshForwarding: SshForwarding.fromSocketPath('/run/host-services/ssh-auth.sock') });
+
+      // THEN
+      fakeDocker.assertCalled([
+        'run', '--rm',
+        '-v', '/run/host-services/ssh-auth.sock:/run/host-services/ssh-auth.sock:delegated',
         '--env', 'SSH_AUTH_SOCK=/run/host-services/ssh-auth.sock',
         'alpine',
       ]);
@@ -730,7 +746,7 @@ describe('selinux docker mount', () => {
       const environment = { VAR1: 'value1' };
 
       // WHEN
-      DockerImage.fromRegistry('alpine').run({ sshForwarding: true, volumes, environment });
+      DockerImage.fromRegistry('alpine').run({ sshForwarding: SshForwarding.fromHostAgent(), volumes, environment });
 
       // THEN
       fakeDocker.assertCalled([
@@ -745,19 +761,21 @@ describe('selinux docker mount', () => {
       expect(environment).toEqual({ VAR1: 'value1' });
     });
 
-    test('fails when SSH_AUTH_SOCK is not set on the host', () => {
+    test('fromHostAgent fails when SSH_AUTH_SOCK is not set on the host', () => {
       // GIVEN
       delete process.env.SSH_AUTH_SOCK;
 
       // WHEN / THEN
-      expect(() => DockerImage.fromRegistry('alpine').run({ sshForwarding: true })).toThrow(/SSH_AUTH_SOCK environment variable is not set/);
+      expect(() => DockerImage.fromRegistry('alpine').run({ sshForwarding: SshForwarding.fromHostAgent() }))
+        .toThrow(/reads the SSH_AUTH_SOCK environment variable, but it is not set on the host/);
     });
 
     test.each([
       ['environment.SSH_AUTH_SOCK', { environment: { SSH_AUTH_SOCK: '/custom/agent.sock' } }],
       ['a volume at the socket path', { volumes: [{ hostPath: '/custom/agent.sock', containerPath: '/run/host-services/ssh-auth.sock' }] }],
     ])('fails when %s is also set', (_, options) => {
-      expect(() => DockerImage.fromRegistry('alpine').run({ sshForwarding: true, ...options })).toThrow(/'sshForwarding' sets SSH_AUTH_SOCK .* remove one of them/);
+      expect(() => DockerImage.fromRegistry('alpine').run({ sshForwarding: SshForwarding.fromHostAgent(), ...options }))
+        .toThrow(/'sshForwarding' sets SSH_AUTH_SOCK .* remove one of them/);
     });
 
     test('does not mount the SSH agent socket by default', () => {

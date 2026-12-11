@@ -92,6 +92,7 @@ export class Bundling implements cdk.BundlingOptions {
         user: bundling.user,
         securityOpt: bundling.securityOpt,
         network: bundling.network,
+        sshForwarding: bundling.sshForwarding,
         bundlingFileAccess: bundling.bundlingFileAccess,
       },
     });
@@ -117,6 +118,7 @@ export class Bundling implements cdk.BundlingOptions {
   public readonly user?: string;
   public readonly securityOpt?: string;
   public readonly network?: string;
+  public readonly sshForwarding?: cdk.SshForwarding;
   public readonly bundlingFileAccess?: cdk.BundlingFileAccess;
 
   private readonly relativeEntryPath: string;
@@ -188,6 +190,7 @@ export class Bundling implements cdk.BundlingOptions {
     this.user = props.user;
     this.securityOpt = props.securityOpt;
     this.network = props.network;
+    this.sshForwarding = props.sshForwarding;
     this.bundlingFileAccess = props.bundlingFileAccess;
 
     // Local bundling
