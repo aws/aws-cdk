@@ -1,6 +1,6 @@
-import * as crypto from 'crypto';
-import * as path from 'path';
-import { performance } from 'perf_hooks';
+import * as crypto from 'node:crypto';
+import * as path from 'node:path';
+import { performance } from 'node:perf_hooks';
 import { Construct } from 'constructs';
 import * as fs from 'fs-extra';
 import { Annotations } from './annotations';

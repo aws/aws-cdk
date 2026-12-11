@@ -1,5 +1,5 @@
-import * as fs from 'fs';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { CompositeEngine, TemplateContent, version } from '@aws/cloudformation-validate';
 import type { AdditionalSchemaSource, CompositeEngineConfig, Engine, Severity } from '@aws/cloudformation-validate';
 import type { PolicyValidationPluginReport, PolicyViolatingResource } from './report';

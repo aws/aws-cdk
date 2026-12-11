@@ -1,5 +1,4 @@
-import { spawnSync } from 'child_process';
-import { isAbsolute, join } from 'path';
+import { isAbsolute, join } from 'node:path';
 import type { DockerCacheOption } from './assets';
 import { ExecutionError, UnscopedValidationError } from './errors';
 import { FileSystem } from './fs';
@@ -794,6 +793,8 @@ function isSeLinux(): boolean {
     return false;
   }
   const prog = 'selinuxenabled';
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { spawnSync } = require('node:child_process');
   const proc = spawnSync(prog, [], {
     stdio: [ // show selinux status output
       'pipe', // get value of stdio
