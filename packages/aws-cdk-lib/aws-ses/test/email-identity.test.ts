@@ -340,4 +340,91 @@ describe('grants', () => {
       ],
     });
   });
+
+  test('grantSendEmail on an email identity without a configuration set grants only on the identity', () => {
+    // GIVEN
+    stack = new Stack(undefined, 'Stack', { env: { region: 'us-west-2', account: '123456789012' } });
+    const user = new User(stack, 'User');
+    const emailIdentity = new EmailIdentity(stack, 'Identity', {
+      identity: Identity.domain('cdk.dev'),
+    });
+
+    // WHEN
+    emailIdentity.grantSendEmail(user);
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: [
+          {
+            Action: ['ses:SendEmail', 'ses:SendRawEmail'],
+            Effect: 'Allow',
+            Resource: {
+              'Fn::Join': [
+                '',
+                [
+                  'arn:',
+                  { Ref: 'AWS::Partition' },
+                  ':ses:us-west-2:123456789012:identity/',
+                  { Ref: 'Identity2D60E2CC' },
+                ],
+              ],
+            },
+          },
+        ],
+      },
+    });
+  });
+
+  test('grantSendEmail on an email identity with a configuration set also grants on the configuration set', () => {
+    // GIVEN
+    stack = new Stack(undefined, 'Stack', { env: { region: 'us-west-2', account: '123456789012' } });
+    const user = new User(stack, 'User');
+    const configurationSet = new ConfigurationSet(stack, 'ConfigurationSet');
+    const emailIdentity = new EmailIdentity(stack, 'Identity', {
+      identity: Identity.domain('cdk.dev'),
+      configurationSet,
+    });
+
+    // WHEN
+    emailIdentity.grantSendEmail(user);
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: [
+          {
+            Action: ['ses:SendEmail', 'ses:SendRawEmail'],
+            Effect: 'Allow',
+            Resource: {
+              'Fn::Join': [
+                '',
+                [
+                  'arn:',
+                  { Ref: 'AWS::Partition' },
+                  ':ses:us-west-2:123456789012:identity/',
+                  { Ref: 'Identity2D60E2CC' },
+                ],
+              ],
+            },
+          },
+          {
+            Action: ['ses:SendEmail', 'ses:SendRawEmail'],
+            Effect: 'Allow',
+            Resource: {
+              'Fn::Join': [
+                '',
+                [
+                  'arn:',
+                  { Ref: 'AWS::Partition' },
+                  ':ses:us-west-2:123456789012:configuration-set/',
+                  { Ref: 'ConfigurationSet3DD38186' },
+                ],
+              ],
+            },
+          },
+        ],
+      },
+    });
+  });
 });

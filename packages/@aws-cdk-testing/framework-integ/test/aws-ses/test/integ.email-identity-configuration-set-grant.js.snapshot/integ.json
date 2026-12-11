@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "EmailIdentityConfigurationSetGrantInteg/DefaultTest": {
+      "stacks": [
+        "cdk-ses-email-identity-configuration-set-grant-integ"
+      ],
+      "assertionStack": "EmailIdentityConfigurationSetGrantInteg/DefaultTest/DeployAssert",
+      "assertionStackName": "EmailIdentityConfigurationSetGrantIntegDefaultTestDeployAssertE9F0B5BD"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}
