@@ -61,7 +61,7 @@ export function validateTemplates(root: IConstruct, outdir: string, assembly: pr
 
   if (stacksByPlugin.size === 0) return;
 
-  const reports: NamedValidationPluginReport[] = doInvokeValidationPlugins(outdir, Array.from(stacksByPlugin), root);
+  const reports: NamedValidationPluginReport[] = doInvokeValidationPlugins(outdir, Array.from(stacksByPlugin), root, assemblies);
 
   // When the default validation plugin is not explicitly opted-in, downgrade
   // its errors to warnings so synthesis does not fail.
@@ -477,18 +477,22 @@ function collectViolationStackTraces(
 }
 
 /**
- * Invoke all validation plugins, make sure they don't accidentally modify any files in the output directory (so they are strictly readonly).
+ * Invoke all validation plugins, making sure they don't modify files belonging to the
+ * synthesized cloud assembly (manifests, templates, metadata, tree files, and assembly-scoped assets).
  */
 function doInvokeValidationPlugins(
   outdir: string,
   plugins: Array<[IPolicyValidationPlugin, Map<string, PolicyValidationStack>]>,
   root: App,
+  assemblies: Map<string, private_cxapi.CloudAssembly>,
 ) {
   const untrustedPlugins = new Set(Array.from(plugins.values())
     .map(p => p[0])
     .filter(p => !isTrustedPlugin(p)));
 
-  const preExistingFileHashes = untrustedPlugins.size > 0 && root._confirmValidationPluginsDoNotMutate ? snapshotFileHashes(outdir) : undefined;
+  const preExistingFileHashes = untrustedPlugins.size > 0 && root._confirmValidationPluginsDoNotMutate
+    ? snapshotFileHashes(collectAssemblyFilePaths(outdir, assemblies, plugins))
+    : undefined;
 
   const ret = plugins.flatMap(([plugin, stacks]) => invokeSinglePlugin(plugin, Array.from(stacks.values())));
 
@@ -568,12 +572,146 @@ function getBooleanContext(root: IConstruct, key: string, defaultValue: boolean)
   return raw !== false && raw !== 'false';
 }
 
-function snapshotFileHashes(dir: string): Map<string, string> {
+function snapshotFileHashes(filePaths: Iterable<string>): Map<string, string> {
   const hashes = new Map<string, string>();
-  for (const filePath of collectFilePaths(dir)) {
+  for (const filePath of filePaths) {
     hashes.set(filePath, hashFile(filePath));
   }
   return hashes;
+}
+
+/**
+ * Collect files belonging to the synthesized cloud assembly without scanning stale
+ * prior-run artifacts (such as unreferenced `asset.*` directories) left in `outdir`.
+ */
+function collectAssemblyFilePaths(
+  outdir: string,
+  assemblies: Map<string, private_cxapi.CloudAssembly>,
+  plugins: Array<[IPolicyValidationPlugin, Map<string, PolicyValidationStack>]>,
+): Set<string> {
+  const normalizedOutdir = path.resolve(outdir);
+  const seenAssemblies = new Set<string>();
+  const results = new Set<string>();
+
+  const addEntry = (candidatePath: string, requireWithinOutdir: boolean): void => {
+    const resolved = path.resolve(candidatePath);
+    if (requireWithinOutdir && !isStrictlyWithinDir(normalizedOutdir, resolved)) {
+      return;
+    }
+
+    let st: fs.Stats;
+    try {
+      st = fs.lstatSync(resolved);
+    } catch {
+      return;
+    }
+
+    if (st.isFile() || st.isSymbolicLink()) {
+      results.add(resolved);
+    } else if (st.isDirectory()) {
+      for (const filePath of collectFilePaths(resolved)) {
+        results.add(filePath);
+      }
+    }
+  };
+
+  const visitAssembly = (asm: private_cxapi.CloudAssembly): void => {
+    const asmDir = path.resolve(asm.directory);
+    if (seenAssemblies.has(asmDir)) {
+      return;
+    }
+    seenAssemblies.add(asmDir);
+
+    addEntry(path.join(asmDir, private_cxapi.MANIFEST_FILE), false);
+    addEntry(path.join(asmDir, 'cdk.out'), false);
+
+    for (const artifact of asm.artifacts) {
+      if (artifact.manifest.additionalMetadataFile) {
+        addEntry(path.resolve(asmDir, artifact.manifest.additionalMetadataFile), false);
+      }
+
+      if (private_cxapi.NestedCloudAssemblyArtifact.isNestedCloudAssemblyArtifact(artifact)) {
+        visitAssembly(artifact.nestedAssembly);
+      } else {
+        collectArtifactFilePaths(asmDir, artifact, addEntry);
+      }
+    }
+  };
+
+  for (const asm of assemblies.values()) {
+    visitAssembly(asm);
+  }
+
+  for (const [, stacks] of plugins) {
+    for (const stack of stacks.values()) {
+      addEntry(stack.templatePath, false);
+    }
+  }
+
+  addEntry(path.join(normalizedOutdir, 'iam-policy-report.txt'), true);
+  addEntry(path.join(normalizedOutdir, 'iam-policy-report.json'), true);
+
+  return results;
+}
+
+function collectArtifactFilePaths(
+  asmDir: string,
+  artifact: private_cxapi.CloudArtifact,
+  addEntry: (candidatePath: string, requireWithinOutdir: boolean) => void,
+): void {
+  if (private_cxapi.CloudFormationStackArtifact.isCloudFormationStackArtifact(artifact)) {
+    addEntry(artifact.templateFullPath, false);
+    for (const asset of artifact.assets) {
+      if (asset.path) {
+        addEntry(path.resolve(asmDir, asset.path), true);
+      }
+    }
+    return;
+  }
+
+  if (private_cxapi.TreeCloudArtifact.isTreeCloudArtifact(artifact)) {
+    addEntry(path.resolve(asmDir, artifact.file), false);
+    for (let index = 1; ; index++) {
+      const forestFile = path.join(asmDir, `trees-${index}.json`);
+      if (!fileOrSymlinkExists(forestFile)) {
+        break;
+      }
+      addEntry(forestFile, false);
+    }
+    return;
+  }
+
+  if (private_cxapi.AssetManifestArtifact.isAssetManifestArtifact(artifact)) {
+    addEntry(path.resolve(asmDir, artifact.file), false);
+    collectAssetManifestPaths(asmDir, artifact, addEntry);
+  }
+}
+
+function collectAssetManifestPaths(
+  asmDir: string,
+  artifact: private_cxapi.AssetManifestArtifact,
+  addEntry: (candidatePath: string, requireWithinOutdir: boolean) => void,
+): void {
+  for (const fileAsset of Object.values(artifact.contents.files ?? {})) {
+    if (fileAsset.source.path) {
+      addEntry(path.resolve(asmDir, fileAsset.source.path), true);
+    }
+  }
+  for (const dockerAsset of Object.values(artifact.contents.dockerImages ?? {})) {
+    if (dockerAsset.source.directory) {
+      addEntry(path.resolve(asmDir, dockerAsset.source.directory), true);
+    }
+    for (const buildContext of Object.values(dockerAsset.source.dockerBuildContexts ?? {})) {
+      if (buildContext) {
+        addEntry(path.resolve(asmDir, buildContext), true);
+      }
+    }
+  }
+}
+
+function isStrictlyWithinDir(baseDir: string, targetPath: string): boolean {
+  const rel = path.relative(baseDir, targetPath);
+  return rel !== '' && rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
 }
 
 function hasModifiedPreExistingFiles(snapshot: Map<string, string>): boolean {
