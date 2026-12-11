@@ -191,7 +191,9 @@ export class Bundling implements cdk.BundlingOptions {
   constructor(scope: IConstruct, private readonly props: BundlingProps) {
     this.packageManager = PackageManager.fromLockFile(props.depsLockFilePath, props.logLevel);
 
-    Bundling.esbuildInstallation = Bundling.esbuildInstallation ?? PackageInstallation.detect('esbuild');
+    // The paths that bundling passes to esbuild are absolute, so esbuild can run from the directory where it is
+    // installed. tsc is not looked up there, because its `--rootDir` and `--outDir` are relative to its working directory.
+    Bundling.esbuildInstallation = Bundling.esbuildInstallation ?? PackageInstallation.detect('esbuild', process.cwd());
     Bundling.tscInstallation = Bundling.tscInstallation ?? PackageInstallation.detect('typescript');
 
     this.projectRoot = props.projectRoot;
@@ -481,6 +483,7 @@ export class Bundling implements cdk.BundlingOptions {
           outputDir,
           pathJoin: (...args: string[]) => path.join(...args),
           esbuildRunner: esbuild.isWorkspacePackage ? this.packageManager.runBinCommand('esbuild') : ['esbuild'],
+          esbuildCwd: esbuild.cwd,
           createTscStep: tsc && ((args) => {
             const tscRunner = tsc.isWorkspacePackage ? this.packageManager.runBinCommand('tsc') : ['tsc'];
             const ignoreConfig = tscRequiresIgnoreConfig(tsc.version) ? ['--ignoreConfig'] : [];
@@ -537,6 +540,7 @@ export class Bundling implements cdk.BundlingOptions {
     steps.push({
       type: 'spawn',
       command: [...options.esbuildRunner, '--bundle', entryPath, ...esbuildArgs],
+      cwd: options.esbuildCwd,
       counter: esbuildCounter(options.esbuildRunner),
     });
 
@@ -681,6 +685,8 @@ interface StepBuilderOptions {
   readonly pathJoin: (...parts: string[]) => string;
   /** The esbuild command as an argv array */
   readonly esbuildRunner: string[];
+  /** The directory to run esbuild from, or undefined for the project root */
+  readonly esbuildCwd?: string;
   /**
    * Produces the tsc pre-compilation step for the given tsc arguments
    * (differs between local and Docker), or undefined if tsc is not available
