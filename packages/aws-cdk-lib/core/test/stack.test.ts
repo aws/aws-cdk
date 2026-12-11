@@ -1834,6 +1834,41 @@ describe('stack', () => {
     expect(() => Stack.consumeReference('just-a-string')).toThrow(/consumeReference: the value must be a resource attribute reference/);
   });
 
+  test('consumeReference called again during resolution renders the consumer-side expression', () => {
+    const app = makeCrossStackApp();
+    const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
+    const resource = new CfnResource(stack1, 'MyResource', { type: 'AWS::S3::Bucket' });
+    const stack2 = new Stack(app, 'Stack2', { env: { region: 'us-east-1', account: '111111111111' } });
+
+    // A fresh consumeReference() on every resolve, so prepare and render see different calls
+    new CfnResource(stack2, 'Consumer', {
+      type: 'AWS::Lambda::Function',
+      properties: {
+        Description: Lazy.uncachedString({ produce: () => Stack.consumeReference(resource.getAtt('Arn').toString(), ReferenceStrength.WEAK) }),
+      },
+    });
+
+    const template2 = app.synth().getStackByName(stack2.stackName).template;
+    expect(template2.Resources.Consumer.Properties.Description).toHaveProperty('Fn::GetStackOutput');
+  });
+
+  test('consumeReference of an already tagged value replaces its strength', () => {
+    const app = makeCrossStackApp();
+    const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
+    const resource = new CfnResource(stack1, 'MyResource', { type: 'AWS::S3::Bucket' });
+    const stack2 = new Stack(app, 'Stack2', { env: { region: 'us-east-1', account: '111111111111' } });
+
+    const strong = Stack.consumeReference(resource.getAtt('Arn').toString(), ReferenceStrength.STRONG);
+    new CfnResource(stack2, 'Consumer', {
+      type: 'AWS::Lambda::Function',
+      properties: { Description: Stack.consumeReference(strong, ReferenceStrength.WEAK) },
+    });
+
+    const assembly = app.synth();
+    expect(assembly.getStackByName(stack2.stackName).template.Resources.Consumer.Properties.Description).toHaveProperty('Fn::GetStackOutput');
+    expect(Object.values(assembly.getStackByName(stack1.stackName).template.Outputs ?? {}).some((o: any) => o.Export)).toBe(false);
+  });
+
   test('cross stack references and dependencies work within child stacks (non-nested)', () => {
     // GIVEN
     const app = makeCrossStackApp({
