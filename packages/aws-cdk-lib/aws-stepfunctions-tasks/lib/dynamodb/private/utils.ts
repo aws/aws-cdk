@@ -17,11 +17,11 @@ export function getDynamoResourceArn(method: DynamoMethod) {
   return integrationResourceArn('dynamodb', `${method.toLowerCase()}Item`, sfn.IntegrationPattern.REQUEST_RESPONSE);
 }
 
-export function transformAttributeValueMap(attrMap?: { [key: string]: DynamoAttributeValue }, formatNumbers = false) {
+export function transformAttributeValueMap(attrMap?: { [key: string]: DynamoAttributeValue }, isJsonPathNumberAsString = false) {
   const transformedValue: any = {};
   for (const key in attrMap) {
     if (key) {
-      transformedValue[key] = renderAttributeValue(attrMap[key], formatNumbers);
+      transformedValue[key] = renderAttributeValue(attrMap[key], isJsonPathNumberAsString);
     }
   }
   return attrMap ? transformedValue : undefined;
@@ -47,8 +47,8 @@ export function hasJsonPathNumberAsStringForm(attribute: DynamoAttributeValue): 
 /**
  * The value that a DynamoDB task renders for an attribute value.
  */
-export function renderAttributeValue(attribute: DynamoAttributeValue, formatNumbers: boolean): any {
-  return formatNumbers && jsonPathNumberAsStringForms.has(attribute)
+export function renderAttributeValue(attribute: DynamoAttributeValue, isJsonPathNumberAsString: boolean): any {
+  return isJsonPathNumberAsString && jsonPathNumberAsStringForms.has(attribute)
     ? jsonPathNumberAsStringForms.get(attribute)
     : attribute.toObject();
 }
@@ -57,7 +57,7 @@ export function renderAttributeValue(attribute: DynamoAttributeValue, formatNumb
  * Whether the task renders a JsonPath number from `DynamoAttributeValue.fromNumber` as `States.Format('{}', <path>)`.
  * The task reads the feature flag `@aws-cdk/aws-stepfunctions-tasks:dynamoFromNumberJsonPathAsString` from its own scope.
  */
-export function formatJsonPathNumbers(task: IConstruct): boolean {
+export function isJsonPathNumberAsStringEnabled(task: IConstruct): boolean {
   return FeatureFlags.of(task).isEnabled(cxapi.STEPFUNCTIONS_TASKS_DYNAMO_FROM_NUMBER_JSON_PATH_AS_STRING) ?? false;
 }
 
