@@ -2213,7 +2213,6 @@ describe('metrics', () => {
     ]);
   });
 
-
   testDeprecated('Can use metricSystemErrors without the TableName dimension', () => {
     const stack = new Stack();
     const table = new Table(stack, 'Table', {
@@ -2275,7 +2274,6 @@ describe('metrics', () => {
       },
     });
   });
-
 
   testDeprecated('Can use metricSystemErrors on a Dynamodb Table', () => {
     // GIVEN
@@ -4469,7 +4467,7 @@ function testGrant(expectedActions: string[], invocation: (user: iam.IPrincipal,
 
   for (const statement of capture.asArray()) {
     if (statement.Effect === 'Allow' &&
-        JSON.stringify(statement.Resource) === JSON.stringify([tableResource])) {
+      JSON.stringify(statement.Resource) === JSON.stringify([tableResource])) {
       if (Array.isArray(statement.Action)) {
         allActions.push(...statement.Action);
       } else {
