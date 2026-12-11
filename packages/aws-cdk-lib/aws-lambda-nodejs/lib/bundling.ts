@@ -7,7 +7,7 @@ import { PackageInstallation } from './package-installation';
 import { LockFile, PackageManager } from './package-manager';
 import type { BundlingOptions } from './types';
 import { OutputFormat, SourceMapMode } from './types';
-import { exec, extractDependencies, findUp, getTsconfigCompilerOptionsArray, isSdkV2Runtime, tscRequiresIgnoreConfig } from './util';
+import { exec, extractDependencies, findUp, getTsconfigCompilerOptionsArray, isSdkV2Runtime, readDevEngines, tscRequiresIgnoreConfig } from './util';
 import type { Architecture, AssetCode } from '../../aws-lambda';
 import { Code, Runtime } from '../../aws-lambda';
 import * as cdk from '../../core';
@@ -400,7 +400,10 @@ export class Bundling implements cdk.BundlingOptions {
       type: 'shell',
       commands: [chain([
         isPnpm ? osCommand.write(pathJoin(options.outputDir, 'pnpm-workspace.yaml'), '') : '',
-        osCommand.writeJson(pathJoin(options.outputDir, 'package.json'), { dependencies: deps.dependencies }),
+        osCommand.writeJson(pathJoin(options.outputDir, 'package.json'), {
+          ...(deps.devEngines ? { devEngines: deps.devEngines } : {}),
+          dependencies: deps.dependencies,
+        }),
         osCommand.copy(lockFilePath, pathJoin(options.outputDir, this.packageManager.lockFile)),
         osCommand.changeDirectory(options.outputDir),
         this.packageManager.installCommand.map(posixShellEscapeMinimal).join(' '),
@@ -426,7 +429,10 @@ export class Bundling implements cdk.BundlingOptions {
         if (isPnpm) {
           fs.writeFileSync(path.join(outputDir, 'pnpm-workspace.yaml'), '');
         }
-        fs.writeFileSync(path.join(outputDir, 'package.json'), JSON.stringify({ dependencies: deps.dependencies }));
+        fs.writeFileSync(path.join(outputDir, 'package.json'), JSON.stringify({
+          ...(deps.devEngines ? { devEngines: deps.devEngines } : {}),
+          dependencies: deps.dependencies,
+        }));
         fs.copyFileSync(lockFilePath, path.join(outputDir, this.packageManager.lockFile));
       },
     });
@@ -554,7 +560,8 @@ export class Bundling implements cdk.BundlingOptions {
       }
 
       const dependencies = extractDependencies(pkgPath, this.props.nodeModules);
-      steps.push(...options.createFileOps({ dependencies }));
+      const devEngines = readDevEngines(pkgPath);
+      steps.push(...options.createFileOps({ dependencies, devEngines }));
     }
 
     // 6. After bundling hooks
@@ -667,6 +674,8 @@ interface BundlingCommandOptions {
  */
 interface NodeModuleDeps {
   readonly dependencies: { [key: string]: string };
+  /** The `devEngines` field of the project's `package.json`, forwarded verbatim */
+  readonly devEngines?: Record<string, unknown>;
 }
 
 /**
