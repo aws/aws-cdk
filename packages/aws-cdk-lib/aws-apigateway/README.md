@@ -161,7 +161,7 @@ The construct sets up an API endpoint and maps the `ANY` HTTP method and any cal
 
 Invoking the endpoint with any HTTP method (`GET`, `POST`, `PUT`, `DELETE`, ...) in the example below will send the request to the state machine as a new execution. On success, an HTTP code `200` is returned with the execution output as the Response Body.
 
-If the execution fails, an HTTP `500` response is returned with the `error` and `cause` from the execution output as the Response Body. If the request is invalid (ex. bad execution input) HTTP code `400` is returned.
+If the execution fails, an HTTP `500` response is returned with the `error` and `cause` from the execution output as the Response Body. If `StartSyncExecution` returns a 4xx response, for example when the execution input is over the size limit, the integration returns HTTP code `400`.
 
 To disable default response models generation use the `useDefaultMethodResponses` property:
 
@@ -277,6 +277,12 @@ AWS Step Functions will receive the following execution input:
   "body": {}
 }
 ```
+
+> The request body, headers, query string, path, authorizer, and request context values
+> are escaped before they are placed into the execution input, so values that contain
+> quotes, backslashes, or newlines stay valid JSON strings. The body is forwarded as a parsed JSON value, so `$.body`
+> keeps its object shape.
+> For an `application/json` request, an empty body arrives as `{}`, and a body that is not valid JSON arrives as a JSON string.
 
 ## Integration Targets
 

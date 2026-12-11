@@ -1,4 +1,10 @@
 {
+  "/SfnRestApiWithoutDefaultMethodResponses": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "SfnRestApiWithoutDefaultMethodResponses.template.json"
+    }
+  ],
   "/SfnRestApiWithoutDefaultMethodResponses/StateMachine": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -88,7 +94,7 @@
   "/SfnRestApiWithoutDefaultMethodResponses/StepFunctionsRestApi/Deployment/Resource": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "StepFunctionsRestApiDeployment8FF8D52Afb21ad980b99258ceeed145ec1ebe3b5"
+      "data": "StepFunctionsRestApiDeployment8FF8D52A33d14d74bcb50fc0868da2532f609bdf"
     }
   ],
   "/SfnRestApiWithoutDefaultMethodResponses/StepFunctionsRestApi/DeploymentStage.prod/Resource": [
