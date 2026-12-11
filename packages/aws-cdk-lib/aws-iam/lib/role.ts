@@ -70,18 +70,6 @@ export interface RoleProps {
   readonly assumedBy: IPrincipal;
 
   /**
-   * ID that the role assumer needs to provide when assuming this role
-   *
-   * If the configured and provided external IDs do not match, the
-   * AssumeRole operation will fail.
-   *
-   * @deprecated see `externalIds`
-   *
-   * @default No external ID required
-   */
-  readonly externalId?: string;
-
-  /**
    * List of IDs that the role assumer needs to provide one of when assuming this role
    *
    * If the configured and provided external IDs do not match, the
@@ -546,12 +534,15 @@ export class Role extends Resource implements IRole {
       throw new ValidationError(lit`InvalidRoleName`, 'Invalid roleName. The name must be a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-. Length must be between 1 and 64 characters.', this);
     }
 
-    const externalIds = props.externalIds || [];
-    if (props.externalId) {
-      externalIds.push(props.externalId);
+    if ((props as any).externalId !== undefined) {
+      // Just to be veeery safe -- if people are passing `externalId` (documented in
+      // CDKv1, removed but accidentally accepted in CDKv2 until now) while
+      // disregarding the type checker, fail loudly instead of silently ignoring
+      // their request.
+      throw new ValidationError(lit`RoleExternalIdRemoved`, 'The \'externalId\' property was only officially supported in CDK v1; starting in v2, use \'externalIds\' instead', this);
     }
 
-    this.assumeRolePolicy = createAssumeRolePolicy(props.assumedBy, externalIds);
+    this.assumeRolePolicy = createAssumeRolePolicy(props.assumedBy, props.externalIds || []);
     this.managedPolicies.push(...props.managedPolicies || []);
     this.inlinePolicies = props.inlinePolicies || {};
     this.permissionsBoundary = props.permissionsBoundary;
@@ -667,10 +658,18 @@ export class Role extends Resource implements IRole {
     }
   }
 
+  /**
+   * Add to the policy of this principal.
+   *
+   * @returns true if the statement was added, false if the principal in
+   * question does not have a policy document to add the statement to.
+   *
+   * @deprecated Use `addToPrincipalPolicy` instead.
+   */
   @MethodMetadata()
   public addToPolicy(statement: PolicyStatement): boolean {
     if (this._precreatedRole) {
-      return this._precreatedRole.addToPolicy(statement);
+      return this._precreatedRole.addToPrincipalPolicy(statement).statementAdded;
     } else {
       return this.addToPrincipalPolicy(statement).statementAdded;
     }

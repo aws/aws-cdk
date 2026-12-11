@@ -112,7 +112,7 @@ export class PipelineInvokeAction extends Action {
 
   protected bound(scope: Construct, _stage: codepipeline.IStage, options: codepipeline.ActionBindOptions):
   codepipeline.ActionConfig {
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       actions: ['codepipeline:StartPipelineExecution'],
       resources: [codepipeline.CfnPipeline.arnForPipeline(this.props.targetPipeline)],
     }));

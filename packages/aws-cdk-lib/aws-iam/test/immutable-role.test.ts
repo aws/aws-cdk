@@ -114,12 +114,12 @@ describe('ImmutableRole', () => {
   });
 
   test('ignores calls to addToPolicy', () => {
-    immutableRole.addToPolicy(new iam.PolicyStatement({
+    immutableRole.addToPrincipalPolicy(new iam.PolicyStatement({
       resources: ['*'],
       actions: ['iam:*'],
     }));
 
-    mutableRole.addToPolicy(new iam.PolicyStatement({
+    mutableRole.addToPrincipalPolicy(new iam.PolicyStatement({
       resources: ['*'],
       actions: ['s3:*'],
     }));

@@ -376,6 +376,14 @@ export class User extends Resource implements IIdentity, IUser {
     return { statementAdded: true, policyDependable: this.defaultPolicy };
   }
 
+  /**
+   * Add to the policy of this principal.
+   *
+   * @returns true if the statement was added, false if the principal in
+   * question does not have a policy document to add the statement to.
+   *
+   * @deprecated Use `addToPrincipalPolicy` instead.
+   */
   @MethodMetadata()
   public addToPolicy(statement: PolicyStatement): boolean {
     return this.addToPrincipalPolicy(statement).statementAdded;

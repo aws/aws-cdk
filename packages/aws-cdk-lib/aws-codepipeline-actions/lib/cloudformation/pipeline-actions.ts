@@ -271,7 +271,7 @@ abstract class CloudFormationDeployAction extends CloudFormationAction {
    * Add statement to the service role assumed by CloudFormation while executing this action.
    */
   public addToDeploymentRolePolicy(statement: iam.PolicyStatement) {
-    return this.getDeploymentRole('method addToRolePolicy()').addToPolicy(statement);
+    return this.getDeploymentRole('method addToRolePolicy()').addToPrincipalPolicy(statement).statementAdded;
   }
 
   public get deploymentRole(): iam.IRole {
@@ -307,7 +307,7 @@ abstract class CloudFormationDeployAction extends CloudFormationAction {
       options.bucket.grantRead(this._deploymentRole);
 
       if (this.props2.adminPermissions) {
-        this._deploymentRole.addToPolicy(new iam.PolicyStatement({
+        this._deploymentRole.addToPrincipalPolicy(new iam.PolicyStatement({
           actions: ['*'],
           resources: ['*'],
         }));
