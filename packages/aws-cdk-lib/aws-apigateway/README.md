@@ -30,6 +30,7 @@ running on AWS Lambda, or any web application.
     - [Lambda-based token authorizer](#lambda-based-token-authorizer)
     - [Lambda-based request authorizer](#lambda-based-request-authorizer)
     - [Cognito User Pools authorizer](#cognito-user-pools-authorizer)
+    - [JWT authorizer](#jwt-authorizer)
   - [Mutual TLS (mTLS)](#mutual-tls-mtls)
   - [Deployments](#deployments)
     - [Deploying to an existing stage](#deploying-to-an-existing-stage)
@@ -1007,6 +1008,52 @@ books.addMethod('GET', new apigateway.HttpIntegration('http://amazon.com'), {
   authorizationType: apigateway.AuthorizationType.COGNITO,
 });
 ```
+
+### JWT authorizer
+
+API Gateway can [validate JSON Web Tokens (JWTs) itself](https://docs.aws.amazon.com/apigateway/latest/developerguide/rest-api-jwt-authorizer.html),
+without a Lambda function. This works with any OpenID Connect or OAuth 2.0 identity provider, including Amazon Cognito user pools.
+API Gateway checks the token's signature, issuer, audience and time claims, plus any additional claims you configure.
+
+The following snippet accepts tokens from one issuer and requires a scope on the method:
+
+```ts
+const auth = new apigateway.JwtAuthorizer(this, 'ordersAuthorizer', {
+  defaultAlgorithms: [apigateway.JwtAlgorithm.RS256],
+  issuers: [{
+    issuer: 'https://idp.example.com',
+    audiences: ['orders-api'],
+    additionalClaims: [{
+      claimName: 'tenant',
+      required: true,
+      expectedValues: ['example'],
+    }],
+  }],
+});
+
+declare const orders: apigateway.Resource;
+orders.addMethod('GET', new apigateway.HttpIntegration('http://amazon.com'), {
+  authorizer: auth,
+  authorizationScopes: ['orders:read'],
+});
+```
+
+`defaultAlgorithms` and `issuers` are required. Each issuer needs an HTTPS URL that matches the token's `iss` claim exactly,
+and between 1 and 100 audiences. An authorizer accepts up to 10 issuers, and each issuer up to 10 additional claims.
+An additional claim is read as a single string and can have at most one expected value. Set `required: true` to reject tokens
+without the claim; without it, the claim is checked only when the token carries it and `expectedValues` is set. The claims that API Gateway checks itself
+(`iss`, `aud`, `exp`, `nbf`, `iat`, `scope` and `scp`) can't be additional claims.
+
+API Gateway reads the issuer's OpenID Connect discovery document (`<issuer>/.well-known/openid-configuration`) when it creates the
+authorizer, so the document must be reachable from the public internet. For an Amazon Cognito user pool, the issuer is
+`https://cognito-idp.<region>.amazonaws.com/<user-pool-id>`, and for a Cognito access token API Gateway checks the `client_id`
+claim against the audiences.
+
+The authorizer reads the token from the `Authorization` header by default. Use `identitySource` to read it from another header.
+API Gateway doesn't support a result cache TTL (`authorizerResultTtlInSeconds`) for JWT authorizers, so there is no `resultsCacheTtl` property.
+
+`authorizationScopes` is kept for methods that use a `COGNITO_USER_POOLS` or `JWT` authorizer. For any other authorization type the
+scopes are dropped with a warning.
 
 ## Mutual TLS (mTLS)
 

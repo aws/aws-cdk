@@ -127,7 +127,7 @@ export interface MethodOptions {
 
   /**
    * A list of authorization scopes configured on the method. The scopes are used with
-   * a COGNITO_USER_POOLS authorizer to authorize the method invocation.
+   * a COGNITO_USER_POOLS or JWT authorizer to authorize the method invocation.
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-apigateway-method.html#cfn-apigateway-method-authorizationscopes
    * @default - no authorization scopes
    */
@@ -232,11 +232,12 @@ export class Method extends Resource {
      */
     const authorizationType = this.getMethodAuthorizationType(options, defaultMethodOptions, authorizer);
 
-    // AuthorizationScope should only be applied to COGNITO_USER_POOLS AuthorizationType.
+    // AuthorizationScope should only be applied to COGNITO_USER_POOLS and JWT AuthorizationType.
     const defaultScopes = options.authorizationScopes ?? defaultMethodOptions.authorizationScopes;
-    const authorizationScopes = authorizationType === AuthorizationType.COGNITO ? defaultScopes : undefined;
-    if (authorizationType !== AuthorizationType.COGNITO && defaultScopes) {
-      Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:invalidAuthScope', '\'AuthorizationScopes\' can only be set when \'AuthorizationType\' sets \'COGNITO_USER_POOLS\'. Default to ignore the values set in \'AuthorizationScopes\'.');
+    const scopesSupported = authorizationType === AuthorizationType.COGNITO || authorizationType === AuthorizationType.JWT;
+    const authorizationScopes = scopesSupported ? defaultScopes : undefined;
+    if (!scopesSupported && defaultScopes) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:invalidAuthScope', '\'AuthorizationScopes\' can only be set when \'AuthorizationType\' sets \'COGNITO_USER_POOLS\' or \'JWT\'. Default to ignore the values set in \'AuthorizationScopes\'.');
     }
 
     if (Authorizer.isAuthorizer(authorizer)) {
@@ -581,6 +582,11 @@ export enum AuthorizationType {
    * Use an AWS Cognito user pool.
    */
   COGNITO = 'COGNITO_USER_POOLS',
+
+  /**
+   * Use a JSON Web Token (JWT) authorizer.
+   */
+  JWT = 'JWT',
 }
 
 function pathForArn(path: string): string {
