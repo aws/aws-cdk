@@ -81,12 +81,12 @@ describe('rule', () => {
     new Rule(stack, 'MyRule', {
       schedule: Schedule.rate(cdk.Duration.minutes(10)),
       targets: [
-        new SomeTarget('T1', resource),
-        new SomeTarget('T2', resource),
-        new SomeTarget('T3', resource),
-        new SomeTarget('T4', resource),
-        new SomeTarget('T5', resource),
-        new SomeTarget('T6', resource),
+        new SomeTarget(resource),
+        new SomeTarget(resource),
+        new SomeTarget(resource),
+        new SomeTarget(resource),
+        new SomeTarget(resource),
+        new SomeTarget(resource),
       ],
     });
 
@@ -340,7 +340,6 @@ describe('rule', () => {
     const stack = new cdk.Stack();
     const t1: IRuleTarget = {
       bind: () => ({
-        id: '',
         arn: 'ARN1',
         kinesisParameters: { partitionKeyPath: 'partitionKeyPath' },
       }),
@@ -348,7 +347,6 @@ describe('rule', () => {
 
     const t2: IRuleTarget = {
       bind: () => ({
-        id: '',
         arn: 'ARN2',
         input: RuleTargetInput.fromText(`This is ${EventField.fromPath('$.detail.bla')}`),
       }),
@@ -403,7 +401,7 @@ describe('rule', () => {
     // a plain string should just be stringified (i.e. double quotes added and escaped)
     rule.addTarget({
       bind: () => ({
-        id: '', arn: 'ARN2', input: RuleTargetInput.fromText('Hello, "world"'),
+        arn: 'ARN2', input: RuleTargetInput.fromText('Hello, "world"'),
       }),
     });
 
@@ -411,7 +409,6 @@ describe('rule', () => {
     // expect it to be wrapped in double quotes automatically for us.
     rule.addTarget({
       bind: () => ({
-        id: '',
         arn: 'ARN1',
         kinesisParameters: { partitionKeyPath: 'partitionKeyPath' },
         input: RuleTargetInput.fromText(cdk.Fn.join('', ['a', 'b']).toString()),
@@ -421,7 +418,6 @@ describe('rule', () => {
     // jsonTemplate can be used to format JSON documents with replacements
     rule.addTarget({
       bind: () => ({
-        id: '',
         arn: 'ARN3',
         input: RuleTargetInput.fromObject({ foo: EventField.fromPath('$.detail.bar') }),
       }),
@@ -430,7 +426,6 @@ describe('rule', () => {
     // tokens can also used for JSON templates.
     rule.addTarget({
       bind: () => ({
-        id: '',
         arn: 'ARN4',
         input: RuleTargetInput.fromText(cdk.Fn.join(' ', ['hello', '"world"']).toString()),
       }),
@@ -494,7 +489,6 @@ describe('rule', () => {
     // a plain string should just be stringified (i.e. double quotes added and escaped)
     rule.addTarget({
       bind: () => ({
-        id: '',
         arn: 'ARN2',
         role,
       }),
@@ -529,7 +523,6 @@ describe('rule', () => {
     // a plain string should just be stringified (i.e. double quotes added and escaped)
     rule.addTarget({
       bind: () => ({
-        id: '',
         arn: 'ARN2',
         role,
         targetResource: role, // Not really but good enough
@@ -571,7 +564,6 @@ describe('rule', () => {
         receivedRuleId = cdk.Names.nodeUniqueId(eventRule.node);
 
         return {
-          id: '',
           arn: 'ARN1',
           kinesisParameters: { partitionKeyPath: 'partitionKeyPath' },
         };
@@ -690,7 +682,6 @@ describe('rule', () => {
     const stack = new cdk.Stack();
     const t1: IRuleTarget = {
       bind: () => ({
-        id: '',
         arn: 'ARN1',
         sqsParameters: { messageGroupId: 'messageGroupId' },
       }),
@@ -718,7 +709,6 @@ describe('rule', () => {
     const stack = new cdk.Stack();
     const t1: IRuleTarget = {
       bind: () => ({
-        id: '',
         arn: 'ARN1',
         redshiftDataParameters: {
           database: 'database',
@@ -804,13 +794,13 @@ describe('rule', () => {
 
     const resource = EventBus.fromEventBusArn(sourceStack, 'TargetEventBus', `arn:aws:events:${sourceRegion}:${sourceAccount}:event-bus/default`);
 
-    rule.addTarget(new SomeTarget('T', resource));
+    rule.addTarget(new SomeTarget(resource));
 
     Template.fromStack(sourceStack).hasResourceProperties('AWS::Events::Rule', {
       Targets: [
         {
           'Arn': 'ARN1',
-          'Id': 'T',
+          'Id': 'Target0',
           'KinesisParameters': {
             'PartitionKeyPath': 'partitionKeyPath',
           },
@@ -833,11 +823,11 @@ describe('rule', () => {
       const targetAccount = '234567890123';
       const targetStack = new cdk.Stack(app, 'TargetStack', { env: { account: targetAccount } });
       const resource = new Construct(targetStack, 'Resource');
-      rule.addTarget(new SomeTarget('T', resource));
+      rule.addTarget(new SomeTarget(resource));
       Template.fromStack(sourceStack).hasResourceProperties('AWS::Events::Rule', {
         'Targets': [
           {
-            'Id': 'T',
+            'Id': 'Target0',
             'Arn': 'ARN1',
           },
         ],
@@ -858,11 +848,11 @@ describe('rule', () => {
 
       const targetStack = new cdk.Stack(app, 'TargetStack');
       const resource = new Construct(targetStack, 'Resource');
-      rule.addTarget(new SomeTarget('T', resource));
+      rule.addTarget(new SomeTarget(resource));
       Template.fromStack(sourceStack).hasResourceProperties('AWS::Events::Rule', {
         'Targets': [
           {
-            'Id': 'T',
+            'Id': 'Target0',
             'Arn': 'ARN1',
           },
         ],
@@ -882,7 +872,7 @@ describe('rule', () => {
       const resource = new Construct(targetStack, 'Resource');
 
       expect(() => {
-        rule.addTarget(new SomeTarget('T', resource));
+        rule.addTarget(new SomeTarget(resource));
       }).toThrow(/You need to provide a concrete region for the target stack when using cross-account or cross-region events/);
     });
 
@@ -903,13 +893,13 @@ describe('rule', () => {
       const targetStack = new cdk.Stack(app, 'TargetStack', { env: { account: targetAccount, region: targetRegion } });
       const resource = new Construct(targetStack, 'Resource');
 
-      rule.addTarget(new SomeTarget('T', resource));
+      rule.addTarget(new SomeTarget(resource));
 
       Template.fromStack(sourceStack).hasResourceProperties('AWS::Events::Rule', {
         'State': 'ENABLED',
         'Targets': [
           {
-            'Id': 'T',
+            'Id': 'Target0',
             'Arn': {
               'Fn::Join': [
                 '',
@@ -928,7 +918,7 @@ describe('rule', () => {
         Targets: [
           {
             'Arn': 'ARN1',
-            'Id': 'T',
+            'Id': 'Target0',
             'KinesisParameters': {
               'PartitionKeyPath': 'partitionKeyPath',
             },
@@ -954,13 +944,13 @@ describe('rule', () => {
       const targetStack = new cdk.Stack(app, 'TargetStack', { env: { account: targetAccount, region: targetRegion } });
       const resource = new Construct(targetStack, 'Resource');
 
-      rule.addTarget(new SomeTarget('T', resource));
+      rule.addTarget(new SomeTarget(resource));
 
       Template.fromStack(sourceStack).hasResourceProperties('AWS::Events::Rule', {
         'State': 'ENABLED',
         'Targets': [
           {
-            'Id': 'T',
+            'Id': 'Target0',
             'Arn': {
               'Fn::Join': [
                 '',
@@ -979,7 +969,7 @@ describe('rule', () => {
         Targets: [
           {
             'Arn': 'ARN1',
-            'Id': 'T',
+            'Id': 'Target0',
             'KinesisParameters': {
               'PartitionKeyPath': 'partitionKeyPath',
             },
@@ -1005,15 +995,15 @@ describe('rule', () => {
       const targetStack = new cdk.Stack(app, 'TargetStack', { env: { account: targetAccount, region: targetRegion } });
       const resource = new Construct(targetStack, 'Resource');
 
-      rule.addTarget(new SomeTarget('T', resource));
+      rule.addTarget(new SomeTarget(resource));
       // same target should be skipped
-      rule.addTarget(new SomeTarget('T1', resource));
+      rule.addTarget(new SomeTarget(resource));
 
       Template.fromStack(sourceStack).hasResourceProperties('AWS::Events::Rule', {
         'State': 'ENABLED',
         'Targets': [
           {
-            'Id': 'T',
+            'Id': 'Target0',
             'Arn': {
               'Fn::Join': [
                 '',
@@ -1032,7 +1022,7 @@ describe('rule', () => {
         'State': 'ENABLED',
         'Targets': [
           {
-            'Id': 'T1',
+            'Id': 'Target1',
             'Arn': {
               'Fn::Join': [
                 '',
@@ -1064,7 +1054,7 @@ describe('rule', () => {
       const targetRegion = 'us-west-1';
       const resource = EventBus.fromEventBusArn(sourceStack, 'TargetEventBus', `arn:aws:events:${targetRegion}:${targetAccount}:event-bus/default`);
       expect(() => {
-        rule.addTarget(new SomeTarget('T', resource));
+        rule.addTarget(new SomeTarget(resource));
       }).toThrow(/Cannot create a cross-account or cross-region rule for an imported resource/);
     });
 
@@ -1080,7 +1070,7 @@ describe('rule', () => {
       const resource = new Construct(targetStack, 'Resource');
 
       expect(() => {
-        rule.addTarget(new SomeTarget('T', resource));
+        rule.addTarget(new SomeTarget(resource));
       }).toThrow(/Event stack and target stack must belong to the same CDK app/);
     });
 
@@ -1111,8 +1101,8 @@ describe('rule', () => {
       const resource1 = new Construct(targetStack, 'Resource1');
       const resource2 = new Construct(targetStack, 'Resource2');
 
-      rule.addTarget(new SomeTarget('T1', resource1));
-      rule.addTarget(new SomeTarget('T2', resource2));
+      rule.addTarget(new SomeTarget(resource1));
+      rule.addTarget(new SomeTarget(resource2));
 
       Template.fromStack(sourceStack).hasResourceProperties('AWS::Events::Rule', {
         'EventPattern': {
@@ -1123,7 +1113,7 @@ describe('rule', () => {
         'State': 'ENABLED',
         'Targets': [
           {
-            'Id': 'T1',
+            'Id': 'Target0',
             'Arn': {
               'Fn::Join': [
                 '',
@@ -1138,7 +1128,7 @@ describe('rule', () => {
         ],
       });
 
-      Template.fromStack(targetStack).hasResourceProperties('AWS::Events::Rule', {
+      Template.fromStack(targetStack).resourcePropertiesCountIs('AWS::Events::Rule', {
         'EventPattern': {
           'source': [
             'some-event',
@@ -1147,25 +1137,11 @@ describe('rule', () => {
         'State': 'ENABLED',
         'Targets': [
           {
-            'Id': 'T1',
+            'Id': 'Target0',
             'Arn': 'ARN1',
           },
         ],
-      });
-      Template.fromStack(targetStack).hasResourceProperties('AWS::Events::Rule', {
-        'EventPattern': {
-          'source': [
-            'some-event',
-          ],
-        },
-        'State': 'ENABLED',
-        'Targets': [
-          {
-            'Id': 'T2',
-            'Arn': 'ARN1',
-          },
-        ],
-      });
+      }, 2);
 
       const eventBusPolicyStack = app.node.findChild(`EventBusPolicy-${sourceAccount}-us-west-2-${targetAccount}`) as cdk.Stack;
       Template.fromStack(eventBusPolicyStack).hasResourceProperties('AWS::Events::EventBusPolicy', {
@@ -1196,7 +1172,7 @@ describe('rule', () => {
       });
       const resource = new Construct(targetStack, 'Resource1');
 
-      rule.addTarget(new SomeTarget('T', resource));
+      rule.addTarget(new SomeTarget(resource));
 
       rule.addEventPattern({
         source: ['some-event'],
@@ -1211,7 +1187,7 @@ describe('rule', () => {
         'State': 'ENABLED',
         'Targets': [
           {
-            'Id': 'T',
+            'Id': 'Target0',
             'Arn': 'ARN1',
           },
         ],
@@ -1221,12 +1197,11 @@ describe('rule', () => {
 });
 
 class SomeTarget implements IRuleTarget {
-  public constructor(private readonly id?: string, private readonly resource?: IConstruct) {
+  public constructor(private readonly resource?: IConstruct) {
   }
 
   public bind(): RuleTargetConfig {
     return {
-      id: this.id || '',
       arn: 'ARN1',
       kinesisParameters: { partitionKeyPath: 'partitionKeyPath' },
       targetResource: this.resource,

@@ -37,7 +37,6 @@ export class CodePipeline implements events.IRuleTarget {
 
     return {
       ...bindBaseTargetConfig(this.options),
-      id: '',
       arn: pipelineArn,
       role,
       targetResource: this.pipeline,

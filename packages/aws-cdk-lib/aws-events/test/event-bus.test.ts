@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Template } from '../../assertions';
 import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
@@ -329,36 +328,6 @@ describe('event bus', () => {
         description: tooLongDescription,
       });
     }).toThrow('description must be less than or equal to 512 characters, got 513');
-  });
-
-  testDeprecated('can grant PutEvents', () => {
-    // GIVEN
-    const stack = new Stack();
-    const role = new iam.Role(stack, 'Role', {
-      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
-    });
-
-    // WHEN
-    EventBus.grantPutEvents(role);
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
-      PolicyDocument: {
-        Statement: [
-          {
-            Action: 'events:PutEvents',
-            Effect: 'Allow',
-            Resource: '*',
-          },
-        ],
-        Version: '2012-10-17',
-      },
-      Roles: [
-        {
-          Ref: 'Role1ABCC5F0',
-        },
-      ],
-    });
   });
 
   test('can grant PutEvents using grantAllPutEvents', () => {
