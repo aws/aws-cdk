@@ -196,14 +196,10 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       emitRefStrengthHint(self);
 
       // No translation necessary, but we do take a dependency on the producing stack
-      const { topLevelStack: producerStack, account: producerAccount } = constructEnv(value.target.construct);
-
-      // Temporarily don't add stack dependencies for cross-account values. This is a bug, but
-      // it's a historical bug.
-      const isCrossAccountSkipDep = producerAccount !== constructEnv(self).account;
+      const { topLevelStack: producerStack } = constructEnv(value.target.construct);
 
       // A cross-account value may come from another Stage, where no dependency can be expressed
-      if (stageOf(self) === stageOf(producerStack) && !isCrossAccountSkipDep) {
+      if (stageOf(self) === stageOf(producerStack)) {
         (self as Stack).addStackDependency(producerStack,
           `${value.source.construct.node.path} -> ${value.target.construct.node.path}.${value.originalRef.displayName}`);
       }
