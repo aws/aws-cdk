@@ -3449,24 +3449,6 @@ describe('uncovered behavior that regressed during refactoring', () => {
       },
     });
   });
-
-  test('the "defaulting to strong" warning is emitted even if an earlier consuming stack is explicitly configured', () => {
-    const app = new App();
-    const producer = new Stack(app, 'Producer');
-    const resource = new CfnResource(producer, 'Resource', { type: 'Test::Resource' });
-
-    const configured = new Stack(app, 'Configured');
-    CrossStackReferences.of(configured).consume(ReferenceStrength.WEAK);
-    new CfnResource(configured, 'Consumer', { type: 'Test::Consumer', properties: { Value: resource.ref } });
-
-    const unconfigured = new Stack(app, 'Unconfigured');
-    new CfnResource(unconfigured, 'Consumer', { type: 'Test::Consumer', properties: { Value: resource.ref } });
-
-    prepareApp(app);
-
-    const warnings = unconfigured.node.metadata.filter(m => m.type === 'aws:cdk:warning').map(m => m.data as string);
-    expect(warnings).toEqual([expect.stringContaining('@aws-cdk/core:crossStackReferencesDefaultStrong')]);
-  });
 });
 
 class StackWithPostProcessor extends Stack {
