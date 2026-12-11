@@ -142,6 +142,7 @@ export interface DockerImageAssetInvalidationOptions {
    * Use `repositoryName` while calculating the asset hash
    *
    * @default true
+   * @deprecated this option has no effect, because `DockerImageAssetOptions.repositoryName` has been removed.
    */
   readonly repositoryName?: boolean;
 
