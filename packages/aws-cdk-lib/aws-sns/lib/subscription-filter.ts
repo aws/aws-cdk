@@ -1,25 +1,8 @@
-import { UnscopedValidationError } from '../../core/lib/errors';
-import { lit } from '../../core/lib/private/literal-string';
 
 /**
  * Conditions that can be applied to string attributes.
  */
 export interface StringConditions {
-  /**
-   * Match one or more values.
-   *
-   * @deprecated use `allowlist`
-   * @default - None
-   */
-  readonly whitelist?: string[];
-
-  /**
-   * Match any value that doesn't include any of the specified values.
-   * @deprecated use `denylist`
-   * @default - None
-   */
-  readonly blacklist?: string[];
-
   /**
    * Match one or more values.
    * @default - None
@@ -66,13 +49,6 @@ export interface BetweenCondition {
  * Conditions that can be applied to numeric attributes.
  */
 export interface NumericConditions {
-  /**
-   * Match one or more values.
-   * @deprecated use `allowlist`
-   * @default - None
-   */
-  readonly whitelist?: number[];
-
   /**
    * Match one or more values.
    *
@@ -133,21 +109,12 @@ export class SubscriptionFilter {
   public static stringFilter(stringConditions: StringConditions) {
     const conditions = new Array<any>();
 
-    if (stringConditions.whitelist && stringConditions.allowlist) {
-      throw new UnscopedValidationError(lit`DeprecatedPleaseInstead`, '`whitelist` is deprecated; please use `allowlist` instead');
-    }
-    if (stringConditions.blacklist && stringConditions.denylist) {
-      throw new UnscopedValidationError(lit`DeprecatedPleaseInstead`, '`blacklist` is deprecated; please use `denylist` instead');
-    }
-    const allowlist = stringConditions.allowlist ?? stringConditions.whitelist;
-    const denylist = stringConditions.denylist ?? stringConditions.blacklist;
-
-    if (allowlist) {
-      conditions.push(...allowlist);
+    if (stringConditions.allowlist) {
+      conditions.push(...stringConditions.allowlist);
     }
 
-    if (denylist) {
-      conditions.push({ 'anything-but': denylist });
+    if (stringConditions.denylist) {
+      conditions.push({ 'anything-but': stringConditions.denylist });
     }
 
     if (stringConditions.matchPrefixes) {
@@ -167,13 +134,8 @@ export class SubscriptionFilter {
   public static numericFilter(numericConditions: NumericConditions) {
     const conditions = new Array<any>();
 
-    if (numericConditions.whitelist && numericConditions.allowlist) {
-      throw new UnscopedValidationError(lit`DeprecatedPleaseInstead`, '`whitelist` is deprecated; please use `allowlist` instead');
-    }
-    const allowlist = numericConditions.allowlist ?? numericConditions.whitelist;
-
-    if (allowlist) {
-      conditions.push(...allowlist.map(v => ({ numeric: ['=', v] })));
+    if (numericConditions.allowlist) {
+      conditions.push(...numericConditions.allowlist.map(v => ({ numeric: ['=', v] })));
     }
 
     if (numericConditions.greaterThan !== undefined) {
