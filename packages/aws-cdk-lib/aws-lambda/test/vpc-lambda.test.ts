@@ -293,7 +293,7 @@ describe('lambda + vpc', () => {
         code: new lambda.InlineCode('foo'),
         handler: 'index.handler',
         runtime: lambda.Runtime.NODEJS_LATEST,
-        vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE },
+        vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
       });
     }).toThrow('Cannot configure \'vpcSubnets\' without configuring a VPC');
   });

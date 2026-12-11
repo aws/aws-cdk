@@ -24,7 +24,10 @@ const vpc = new ec2.Vpc(stack, 'VPC', {
   ],
 });
 
-vpc.addS3Endpoint('S3Endpoint', [{ subnetType: ec2.SubnetType.PRIVATE_ISOLATED }]);
+vpc.addGatewayEndpoint('S3Endpoint', {
+  service: ec2.GatewayVpcEndpointAwsService.S3,
+  subnets: [{ subnetType: ec2.SubnetType.PRIVATE_ISOLATED }],
+});
 
 const securityGroup = new ec2.SecurityGroup(stack, 'MyCustomSG', {
   vpc,
