@@ -1,6 +1,7 @@
 import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Match, Template } from '../../../assertions';
 import * as ec2 from '../../../aws-ec2';
+import * as targets from '../../../aws-elasticloadbalancingv2-targets';
 import * as cdk from '../../../core';
 import * as elbv2 from '../../lib';
 import { FakeSelfRegisteringTarget } from '../helpers';
@@ -90,7 +91,7 @@ describe('tests', () => {
 
     // WHEN
     expect(() => {
-      tg.addTarget(new elbv2.InstanceTarget('i-1234'));
+      tg.addTarget(new targets.InstanceIdTarget('i-1234'));
     }).toThrow(/Cannot add a non-self registering target to an imported TargetGroup/);
   });
 
@@ -105,7 +106,7 @@ describe('tests', () => {
     });
 
     // WHEN
-    const ipTarget = new elbv2.IpTarget('10.10.12.12');
+    const ipTarget = new targets.IpTarget('10.10.12.12');
     listener.addTargets('TargetGroup', {
       targets: [ipTarget],
       port: 80,

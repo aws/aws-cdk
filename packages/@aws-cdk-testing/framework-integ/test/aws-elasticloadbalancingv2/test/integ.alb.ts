@@ -2,6 +2,7 @@
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as cdk from 'aws-cdk-lib';
 import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+import * as targets from 'aws-cdk-lib/aws-elasticloadbalancingv2-targets';
 
 const app = new cdk.App();
 const stack = new cdk.Stack(app, 'aws-cdk-elbv2-integ');
@@ -23,15 +24,15 @@ const listener = lb.addListener('Listener', {
 
 const group1 = listener.addTargets('Target', {
   port: 80,
-  targets: [new elbv2.IpTarget('10.0.128.6')],
+  targets: [new targets.IpTarget('10.0.128.6')],
   stickinessCookieDuration: cdk.Duration.minutes(5),
 });
 
 const group2 = listener.addTargets('ConditionalTarget', {
   priority: 10,
-  hostHeader: 'example.com',
+  conditions: [elbv2.ListenerCondition.hostHeaders(['example.com'])],
   port: 80,
-  targets: [new elbv2.IpTarget('10.0.128.5')],
+  targets: [new targets.IpTarget('10.0.128.5')],
   stickinessCookieDuration: cdk.Duration.minutes(5),
   stickinessCookieName: 'MyDeliciousCookie',
   slowStart: cdk.Duration.minutes(1),
