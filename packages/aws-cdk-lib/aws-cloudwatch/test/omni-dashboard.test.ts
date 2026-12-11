@@ -229,6 +229,21 @@ describe('OmniDashboard', () => {
         Tags: [{ Key: 'Team', Value: 'observability' }],
       }));
     });
+
+    test('creates a dashboard in a referenced space', () => {
+      const imported = cloudwatch.Space.fromSpaceArn(stack, 'Imported', SPACE_ARN);
+      const dashboard = imported.addOmniDashboard('Health', {
+        omniDashboardName: 'health',
+        body: cloudwatch.OmniDashboardBody.fromString('{"panels":[]}'),
+      });
+
+      expect(dashboard.space).toBe(imported);
+      expect(dashboard.node.scope).toBe(imported);
+      Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::OmniDashboard', {
+        SpaceId: SPACE_ID,
+        Name: 'health',
+      });
+    });
   });
 
   describe('fromOmniDashboardArn', () => {

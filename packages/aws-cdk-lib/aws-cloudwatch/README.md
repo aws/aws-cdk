@@ -1554,10 +1554,11 @@ new cloudwatch.OmniDashboard(this, 'FromFile', {
 The construct passes the body through without checking it: CloudFormation and the service reject a body they cannot read
 when the stack is deployed.
 
-A space defined in the app can also add the dashboard itself, with `addOmniDashboard()`:
+A space, including one referenced with `Space.fromSpaceArn()` or `Space.fromSpaceAttributes()`, can also add the
+dashboard itself, with `addOmniDashboard()`:
 
 ```ts
-declare const space: cloudwatch.Space;
+declare const space: cloudwatch.ISpace;
 
 space.addOmniDashboard('Overview', {
   omniDashboardName: 'overview',

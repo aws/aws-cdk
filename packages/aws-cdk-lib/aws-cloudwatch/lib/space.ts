@@ -90,6 +90,36 @@ export interface ISpace extends cdk.IResource, ISpaceRef {
    * Undefined for a referenced space.
    */
   readonly dataAccessRole?: iam.IRole;
+
+  /**
+   * Add a dashboard to this space.
+   *
+   * @param id The construct ID of the dashboard
+   * @param options The dashboard options
+   */
+  addOmniDashboard(id: string, options: OmniDashboardOptions): OmniDashboard;
+}
+
+/**
+ * The implementation of `ISpace` shared by a space defined in the app and a referenced space.
+ */
+abstract class SpaceBase extends cdk.Resource implements ISpace {
+  public abstract readonly spaceArn: string;
+  public abstract readonly spaceId: string;
+  public abstract readonly spaceOwnerAccountId: string;
+  public abstract readonly spaceRegion: string;
+  public abstract readonly spaceStatus: string;
+  public abstract readonly spaceCreatedAt: string;
+  public abstract readonly spaceUpdatedAt: string;
+  public abstract readonly domainId?: string;
+  public abstract readonly encryptionKey?: kms.IKeyRef;
+  public abstract readonly dataAccessRole?: iam.IRole;
+  public abstract readonly spaceRef: SpaceReference;
+
+  @MethodMetadata()
+  public addOmniDashboard(id: string, options: OmniDashboardOptions): OmniDashboard {
+    return new OmniDashboard(this, id, { ...options, space: this });
+  }
 }
 
 /**
@@ -197,7 +227,7 @@ export interface SpaceAttributes {
  * @resource AWS::CloudWatch::Space
  */
 @propertyInjectable
-export class Space extends cdk.Resource implements ISpace {
+export class Space extends SpaceBase {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-cloudwatch.Space';
 
@@ -224,7 +254,7 @@ export class Space extends cdk.Resource implements ISpace {
   public static fromSpaceAttributes(scope: Construct, id: string, attrs: SpaceAttributes): ISpace {
     const spaceId = parseSpaceId(scope, attrs.spaceArn);
     const arn = cdk.Arn.split(attrs.spaceArn, cdk.ArnFormat.SLASH_RESOURCE_NAME);
-    class Import extends cdk.Resource implements ISpace {
+    class Import extends SpaceBase {
       public readonly spaceArn = attrs.spaceArn;
       public readonly spaceId = spaceId;
       public readonly spaceOwnerAccountId = arn.account!;
@@ -244,6 +274,7 @@ export class Space extends cdk.Resource implements ISpace {
 
       public readonly domainId = attrs.domainId;
       public readonly encryptionKey = attrs.encryptionKey;
+      public readonly dataAccessRole = undefined;
       public readonly spaceRef = { spaceArn: attrs.spaceArn };
     }
     return new Import(scope, id, { environmentFromArn: attrs.spaceArn });
@@ -372,17 +403,6 @@ export class Space extends cdk.Resource implements ISpace {
 
   public get spaceRef(): SpaceReference {
     return { spaceArn: this.spaceArn };
-  }
-
-  /**
-   * Add a dashboard to this space.
-   *
-   * @param id The construct ID of the dashboard
-   * @param options The dashboard options
-   */
-  @MethodMetadata()
-  public addOmniDashboard(id: string, options: OmniDashboardOptions): OmniDashboard {
-    return new OmniDashboard(this, id, { ...options, space: this });
   }
 
   /**
