@@ -934,6 +934,14 @@ describe('IAM role', () => {
 
     expect(() => app.synth()).toThrow(/A PolicyStatement used in a trust policy must specify at least one IAM principal/);
   });
+
+  test('fails when the removed externalId property is passed', () => {
+    const stack = new Stack();
+    expect(() => new Role(stack, 'MyRole', {
+      assumedBy: new ServicePrincipal('sns.amazonaws.com'),
+      externalId: 'SomeSecret',
+    } as any)).toThrow(/externalIds/);
+  });
 });
 
 describe('permissions boundary', () => {
