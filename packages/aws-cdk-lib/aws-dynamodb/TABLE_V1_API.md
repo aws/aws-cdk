@@ -180,8 +180,8 @@ instead.
 A table counts only when CDK attaches its two managed policies to the handler roles in the template. A call of
 `iam.Role.customizeRoles()` on the stack of a table, or on a scope that holds that stack, also covers the replica
 provider. Such a scope is a parent stack, a construct that holds the stack, a stage or the app. For a table in a
-nested stack, the stack of the table is the nested stack. The template then refers to precreated roles in place of the
-handler roles, and CDK adds no warning and no error. With a call on a construct inside the stack, CDK counts
+nested stack, the stack of the table is the nested stack. With such a call, the template refers to precreated roles in
+place of the handler roles, and CDK adds no warning and no error. With a call on a construct inside the stack, CDK counts
 the tables in that construct only if `preventSynthesis` is `false`. Otherwise it creates no managed policy for them. A
 table that CDK does not count takes no number.
 

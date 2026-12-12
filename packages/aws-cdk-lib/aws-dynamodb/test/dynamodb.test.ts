@@ -4599,9 +4599,9 @@ describe('global', () => {
       expect(quotaWarnings(second)).toEqual([]);
     });
 
-    test('the tables of a stack under iam.Role.customizeRoles() are not counted', () => {
+    test('with the feature flag, the tables of a stack under iam.Role.customizeRoles() are not counted', () => {
       // GIVEN
-      const stack = new Stack(undefined, 'Stack', { env });
+      const stack = new Stack(new App({ context: quotaErrorContext }), 'Stack', { env });
       iam.Role.customizeRoles(stack);
 
       // WHEN
