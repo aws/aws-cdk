@@ -470,9 +470,12 @@ describe('cross environment', () => {
           .toThrow(/Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion/);
       });
 
-      test('throws when the region of the alarm stack is a token', () => {
-        expect(() => alarmOn(stack4, new MathExpression({ expression: query, searchRegion: 'pluto' })))
-          .toThrow(/Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion/);
+      test('synthesizes when the region of the alarm stack is a token', () => {
+        // WHEN
+        alarmOn(stack4, new MathExpression({ expression: query, searchAccount: '1234', searchRegion: 'pluto' }));
+
+        // THEN
+        Template.fromStack(stack4).resourceCountIs('AWS::CloudWatch::Alarm', 1);
       });
 
       test('synthesizes when searchRegion is the token of the region of an environment-agnostic alarm stack', () => {
@@ -483,12 +486,23 @@ describe('cross environment', () => {
         Template.fromStack(stack4).resourceCountIs('AWS::CloudWatch::Alarm', 1);
       });
 
-      test('throws when searchAccount is set and the account of the alarm stack is a token', () => {
+      test('synthesizes when searchAccount is set and the account of the alarm stack is a token', () => {
+        // GIVEN
+        const regionOnly = new Stack(undefined, undefined, { env: { region: 'pluto' } });
+
+        // WHEN
+        alarmOn(regionOnly, new MathExpression({ expression: query, searchAccount: '1234', searchRegion: 'pluto' }));
+
+        // THEN
+        Template.fromStack(regionOnly).resourceCountIs('AWS::CloudWatch::Alarm', 1);
+      });
+
+      test('throws for a different searchRegion when only the account of the alarm stack is a token', () => {
         // GIVEN
         const regionOnly = new Stack(undefined, undefined, { env: { region: 'pluto' } });
 
         // THEN
-        expect(() => alarmOn(regionOnly, new MathExpression({ expression: query, searchAccount: '1234', searchRegion: 'pluto' })))
+        expect(() => alarmOn(regionOnly, new MathExpression({ expression: query, searchAccount: '1234', searchRegion: 'mars' })))
           .toThrow(/Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion/);
       });
 

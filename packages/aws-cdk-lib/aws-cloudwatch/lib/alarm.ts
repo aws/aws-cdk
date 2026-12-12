@@ -578,8 +578,9 @@ export class Alarm extends AlarmBase {
    * Validates that the expression config does not specify searchAccount or searchRegion props
    * as search expressions are not supported by Alarms.
    *
-   * A Metrics Insights query may set them to the account and region of the alarm. CloudWatch
-   * evaluates the query in the account and region of the alarm.
+   * A Metrics Insights query may set them to the account and region of the alarm. Each value passes
+   * when the matching value of the alarm stack is a token, as for the region of a metric. The alarm
+   * template has no field for these values, so they do not change which metrics the alarm reads.
    */
   private validateMetricExpression(expr: MetricExpressionConfig) {
     if (expr.searchAccount === undefined && expr.searchRegion === undefined) {
@@ -587,8 +588,8 @@ export class Alarm extends AlarmBase {
     }
     const stack = Stack.of(this);
     if (isMetricsInsightsQuery(expr.expression)
-      && isAlarmEnvironment(expr.searchAccount, stack.account)
-      && isAlarmEnvironment(expr.searchRegion, stack.region)) {
+      && !definitelyDifferent(expr.searchAccount, stack.account)
+      && !definitelyDifferent(expr.searchRegion, stack.region)) {
       return;
     }
     throw new ValidationError(lit`MathExpressionSearchNotSupportedInAlarms`, 'Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion, except a Metrics Insights query whose searchAccount and searchRegion are the account and region of the alarm', this);
@@ -917,15 +918,6 @@ function definitelyDifferent(x: string | undefined, y: string) {
  */
 function isMetricsInsightsQuery(expression: string): boolean {
   return /^\s*SELECT\b/i.test(expression);
-}
-
-/**
- * Whether the search value is unset or equals the value of the alarm stack
- *
- * A literal never equals a token, so a literal search value in an environment-agnostic alarm stack does not match.
- */
-function isAlarmEnvironment(searchValue: string | undefined, stackValue: string): boolean {
-  return searchValue === undefined || searchValue === stackValue;
 }
 
 /**

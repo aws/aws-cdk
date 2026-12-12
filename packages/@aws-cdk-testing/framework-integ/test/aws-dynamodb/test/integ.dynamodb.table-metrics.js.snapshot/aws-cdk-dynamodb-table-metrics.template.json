@@ -60,7 +60,7 @@
          {
           "Ref": "TableCD117FA1"
          },
-         "'"
+         "' AND AWS.AccountId = CURRENT_ACCOUNT_ID()"
         ]
        ]
       },
@@ -89,7 +89,7 @@
          {
           "Ref": "TableCD117FA1"
          },
-         "'"
+         "' AND AWS.AccountId = CURRENT_ACCOUNT_ID()"
         ]
        ]
       },
@@ -118,7 +118,7 @@
          {
           "Ref": "CfnTable"
          },
-         "'"
+         "' AND AWS.AccountId = CURRENT_ACCOUNT_ID()"
         ]
        ]
       },
@@ -147,7 +147,7 @@
        {
         "Ref": "TableCD117FA1"
        },
-       "'\"}]],\"yAxis\":{}}},{\"type\":\"metric\",\"width\":6,\"height\":6,\"x\":6,\"y\":0,\"properties\":{\"view\":\"timeSeries\",\"title\":\"System errors\",\"region\":\"",
+       "' AND AWS.AccountId = CURRENT_ACCOUNT_ID()\"}]],\"yAxis\":{}}},{\"type\":\"metric\",\"width\":6,\"height\":6,\"x\":6,\"y\":0,\"properties\":{\"view\":\"timeSeries\",\"title\":\"System errors\",\"region\":\"",
        {
         "Ref": "AWS::Region"
        },
@@ -155,7 +155,7 @@
        {
         "Ref": "TableCD117FA1"
        },
-       "'\"}]],\"yAxis\":{}}}]}"
+       "' AND AWS.AccountId = CURRENT_ACCOUNT_ID()\"}]],\"yAxis\":{}}}]}"
       ]
      ]
     }

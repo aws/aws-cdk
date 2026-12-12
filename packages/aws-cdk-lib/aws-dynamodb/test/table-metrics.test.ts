@@ -6,6 +6,7 @@ import { AttributeType, CfnTable, Table, TableMetrics, TableV2 } from '../lib';
 
 const QUERY_PREFIX = 'SELECT SUM(ThrottledRequests) FROM SCHEMA("AWS/DynamoDB", Operation, TableName) WHERE TableName = \'';
 const ERRORS_PREFIX = 'SELECT SUM(SystemErrors) FROM SCHEMA("AWS/DynamoDB", Operation, TableName) WHERE TableName = \'';
+const QUERY_SUFFIX = '\' AND AWS.AccountId = CURRENT_ACCOUNT_ID()';
 const schema = { partitionKey: { name: 'pk', type: AttributeType.STRING } };
 
 function cfnTable(stack: Stack, id: string, tableName?: string): CfnTable {
@@ -41,7 +42,7 @@ describe('TableMetrics', () => {
       // THEN
       Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
         Metrics: [{
-          Expression: { 'Fn::Join': ['', [prefix, { Ref: Match.stringLikeRegexp('^Table') }, '\'']] },
+          Expression: { 'Fn::Join': ['', [prefix, { Ref: Match.stringLikeRegexp('^Table') }, QUERY_SUFFIX]] },
           Id: 'expr_1',
           Label: label,
           Period: 300,
@@ -61,8 +62,8 @@ describe('TableMetrics', () => {
     const errors = TableMetrics.fromTable(table).systemErrorsForAllOperations();
 
     // THEN
-    expect(throttled.expression).toEqual(`${QUERY_PREFIX}my-table'`);
-    expect(errors.expression).toEqual(`${ERRORS_PREFIX}my-table'`);
+    expect(throttled.expression).toEqual(`${QUERY_PREFIX}my-table${QUERY_SUFFIX}`);
+    expect(errors.expression).toEqual(`${ERRORS_PREFIX}my-table${QUERY_SUFFIX}`);
     expect(throttled.period.toSeconds()).toEqual(300);
     expect(throttled.usingMetrics).toEqual({});
   });
@@ -82,8 +83,8 @@ describe('TableMetrics', () => {
       const errors = table.metrics.systemErrorsForAllOperations();
 
       // THEN
-      expect(throttled.expression).toEqual(`${QUERY_PREFIX}${table.tableName}'`);
-      expect(errors.expression).toEqual(`${ERRORS_PREFIX}${table.tableName}'`);
+      expect(throttled.expression).toEqual(`${QUERY_PREFIX}${table.tableName}${QUERY_SUFFIX}`);
+      expect(errors.expression).toEqual(`${ERRORS_PREFIX}${table.tableName}${QUERY_SUFFIX}`);
     });
 
     test('a replica returns the metrics of the replica', () => {
@@ -96,7 +97,7 @@ describe('TableMetrics', () => {
       const query = replica.metrics.throttledRequestsForAllOperations();
 
       // THEN
-      expect(query.expression).toEqual(`${QUERY_PREFIX}${replica.tableName}'`);
+      expect(query.expression).toEqual(`${QUERY_PREFIX}${replica.tableName}${QUERY_SUFFIX}`);
       expect(query.searchRegion).toEqual('us-east-1');
       expect(query.searchAccount).toEqual('111111111111');
     });
@@ -116,8 +117,51 @@ describe('TableMetrics', () => {
       expect(query.searchAccount).toEqual('111111111111');
       expect(query.searchRegion).toEqual('us-west-2');
       Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
-        Metrics: [Match.objectLike({ Expression: Match.anyValue(), Period: 300, ReturnData: true })],
+        Metrics: [Match.objectLike({
+          Expression: { 'Fn::Join': ['', [QUERY_PREFIX, { Ref: Match.stringLikeRegexp('^Table') }, QUERY_SUFFIX]] },
+          Period: 300,
+          ReturnData: true,
+          AccountId: Match.absent(),
+        })],
       });
+    });
+
+    test('an alarm on a math expression that wraps the query synthesizes', () => {
+      // GIVEN
+      const stack = new Stack(new App(), 'Stack', { env: { account: '111111111111', region: 'us-west-2' } });
+      const table = new TableV2(stack, 'Table', schema);
+
+      // WHEN
+      alarmOn(stack, new cloudwatch.MathExpression({
+        expression: 'q * 2',
+        usingMetrics: { q: table.metrics.throttledRequestsForAllOperations() },
+      }));
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
+        Metrics: Match.arrayWith([Match.objectLike({
+          Expression: { 'Fn::Join': ['', [QUERY_PREFIX, { Ref: Match.stringLikeRegexp('^Table') }, QUERY_SUFFIX]] },
+          Id: 'q',
+          Period: 300,
+          ReturnData: false,
+          AccountId: Match.absent(),
+        })]),
+      });
+    });
+
+    test('an alarm in an environment-agnostic stack synthesizes for a table imported from an ARN', () => {
+      // GIVEN
+      const stack = new Stack();
+      const table = TableV2.fromTableArn(stack, 'T', 'arn:aws:dynamodb:us-east-1:111111111111:table/other');
+
+      // WHEN
+      const query = table.metrics.throttledRequestsForAllOperations();
+      alarmOn(stack, query);
+
+      // THEN
+      expect(query.searchAccount).toEqual('111111111111');
+      expect(query.searchRegion).toEqual('us-east-1');
+      Template.fromStack(stack).resourceCountIs('AWS::CloudWatch::Alarm', 1);
     });
 
     test('a Region-agnostic stack sets no account or Region on the query', () => {
@@ -241,7 +285,7 @@ describe('TableMetrics', () => {
       // THEN
       expect(stack.resolve(widget.toJson())[0].properties.metrics).toEqual([[{
         label: 'Sum of throttled requests across all operations',
-        expression: { 'Fn::Join': ['', [QUERY_PREFIX, stack.resolve(table.tableName), '\'']] },
+        expression: { 'Fn::Join': ['', [QUERY_PREFIX, stack.resolve(table.tableName), QUERY_SUFFIX]] },
       }]]);
     });
 
@@ -258,7 +302,7 @@ describe('TableMetrics', () => {
       // THEN
       expect(dashboardStack.resolve(widget.toJson())[0].properties.metrics).toEqual([[{
         label: 'Sum of throttled requests across all operations',
-        expression: `${QUERY_PREFIX}graph-table'`,
+        expression: `${QUERY_PREFIX}graph-table${QUERY_SUFFIX}`,
         region: 'us-west-2',
       }]]);
     });

@@ -1271,7 +1271,7 @@ new cloudwatch.Alarm(this, 'ErrorAlarm', {
 });
 ```
 
-CloudWatch evaluates the query in the account and Region of the alarm or graph. Each of the account and Region of the table that CDK knows at synth becomes `searchAccount` or `searchRegion` of the query. An alarm in another account or Region then fails at synth. For a replica, create the alarm in a stack in the Region of the replica:
+The query reads the metrics of the account and Region where CloudWatch evaluates the alarm or graph. The condition `AWS.AccountId = CURRENT_ACCOUNT_ID()` keeps the query to that account, also in a monitoring account of CloudWatch cross-account observability. Each of the account and Region of the table that CDK knows at synth becomes `searchAccount` or `searchRegion` of the query. An alarm then fails at synth when CDK knows the account or Region of the alarm stack and it is different. When CDK knows neither of them, an alarm deployed to another account or Region than the table reads the table with the same name there. When there is no such table, the alarm has no data. For a replica, create the alarm in a stack in the Region of the replica:
 
 ```ts
 import * as cdk from 'aws-cdk-lib';

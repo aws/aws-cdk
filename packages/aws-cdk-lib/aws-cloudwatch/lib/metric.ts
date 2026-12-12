@@ -243,7 +243,10 @@ export interface MathExpressionOptions {
    * for metrics within the expression (passed via usingMetrics).
    *
    * An alarm accepts a searchAccount only on a Metrics Insights query, an expression that starts
-   * with `SELECT`. The searchAccount must be the account of the alarm.
+   * with `SELECT`. When CDK knows the account of the alarm stack at synth, the searchAccount must
+   * be that account. The alarm template has no field for the value, so it does not change which
+   * metrics the alarm reads. In a monitoring account of CloudWatch cross-account observability, an
+   * `AWS.AccountId` condition in the query keeps the query to one account.
    *
    * @default - Deployment account.
    */
@@ -256,7 +259,8 @@ export interface MathExpressionOptions {
    * for metrics within the expression (passed via usingMetrics).
    *
    * An alarm accepts a searchRegion only on a Metrics Insights query, an expression that starts
-   * with `SELECT`. The searchRegion must be the region of the alarm.
+   * with `SELECT`. When CDK knows the region of the alarm stack at synth, the searchRegion must
+   * be that region. The alarm template has no field for the value.
    *
    * @default - Deployment region.
    */

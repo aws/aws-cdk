@@ -19,7 +19,7 @@
        {
         "Fn::ImportValue": "aws-cdk-dynamodb-table-metrics:ExportsOutputRefTableCD117FA1D18A8047"
        },
-       "'\",\"Period\":300,\"ReturnData\":true}}]}}]}}}"
+       "' AND AWS.AccountId = CURRENT_ACCOUNT_ID()\",\"Period\":300,\"ReturnData\":true}}]}}]}}}"
       ]
      ]
     },
@@ -38,7 +38,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1797037140388"
+    "salt": "1797042765334"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -145,7 +145,7 @@
        {
         "Fn::ImportValue": "aws-cdk-dynamodb-table-metrics:ExportsOutputRefTableCD117FA1D18A8047"
        },
-       "'\",\"Period\":300,\"ReturnData\":true}}]}}]}}}"
+       "' AND AWS.AccountId = CURRENT_ACCOUNT_ID()\",\"Period\":300,\"ReturnData\":true}}]}}]}}}"
       ]
      ]
     },
@@ -164,7 +164,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1797037140392"
+    "salt": "1797042765339"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -188,7 +188,7 @@
        {
         "Fn::ImportValue": "aws-cdk-dynamodb-table-metrics:ExportsOutputRefCfnTable465E48DD"
        },
-       "'\",\"Period\":300,\"ReturnData\":true}}]}}]}}}"
+       "' AND AWS.AccountId = CURRENT_ACCOUNT_ID()\",\"Period\":300,\"ReturnData\":true}}]}}]}}}"
       ]
      ]
     },
@@ -207,7 +207,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1797037140393"
+    "salt": "1797042765341"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
