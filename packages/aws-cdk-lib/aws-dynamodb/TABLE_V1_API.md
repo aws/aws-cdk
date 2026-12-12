@@ -171,7 +171,7 @@ with the same error. The rollback of that deployment
 leaves the index and its write auto scaling from DynamoDB unchanged. A deployment or a stack deletion can delete such an
 index. After that, check for its scalable targets in the stack Region and in each Region in `replicationRegions`. Run
 `aws application-autoscaling describe-scalable-targets --service-namespace dynamodb --resource-ids table/<table>/index/<index> --scalable-dimension dynamodb:index:WriteCapacityUnits --region <region>`
-in each of them. For a deleted index, deregister any that it lists with the command above.
+in each of them. For a deleted index, deregister each listed target with the `deregister-scalable-target` command above.
 
 [aws-cdk#19083](https://github.com/aws/aws-cdk/issues/19083) reports the same failure for an index with
 `autoScaleGlobalSecondaryIndexReadCapacity()` on a table with read auto scaling. The identifier in that report has
