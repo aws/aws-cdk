@@ -611,6 +611,17 @@ const stack = new Stack();
 Aspects.of(stack).add(new lambda.FunctionVersionUpgrade(LAMBDA_RECOGNIZE_LAYER_VERSION));
 ```
 
+### `currentVersion`: Deterministic VPC and layer hashing
+
+An additional update fixes non-determinism in `fn.currentVersion` hashes caused
+by unsorted `VpcConfig.SubnetIds` / `SecurityGroupIds` arrays (such as from
+`Vpc.fromLookup()`), default layer array sorting, layer config object key order,
+and imported layers referencing the mutable `Runtime.ALL` list.
+
+New CDK projects opt into this fix by default via the
+`@aws-cdk/aws-lambda:stableFunctionHash` [feature flag]. Existing applications
+continue using the previous hash calculation unless the flag is enabled.
+
 [feature flag]: https://docs.aws.amazon.com/cdk/latest/guide/featureflags.html
 [property overrides]: https://docs.aws.amazon.com/cdk/latest/guide/cfn_layer.html#cfn_layer_raw
 [UpdateFunctionConfiguration]: https://docs.aws.amazon.com/lambda/latest/dg/API_UpdateFunctionConfiguration.html

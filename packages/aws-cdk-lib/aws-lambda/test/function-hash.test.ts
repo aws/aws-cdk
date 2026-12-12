@@ -1,8 +1,9 @@
 import * as path from 'path';
 import { loadAwsServiceSpec } from '@aws-cdk/aws-service-spec';
 import { Template } from '../../assertions';
+import * as ec2 from '../../aws-ec2';
 import * as ssm from '../../aws-ssm';
-import { App, CfnOutput, CfnResource, Stack } from '../../core';
+import { App, CfnOutput, CfnResource, Fn, Stack } from '../../core';
 import * as cxapi from '../../cx-api';
 import * as lambda from '../lib';
 import { calculateFunctionHash, trimFromStart, VERSION_LOCKED } from '../lib/function-hash';
@@ -524,4 +525,136 @@ test.each([false, true])('can invalidate version hash using invalidateVersionBas
   } else {
     expect(template1.toJSON()).toEqual(template2.toJSON());
   }
+});
+
+describe('stable function hash', () => {
+  const createVpcFunction = (app: App, stackName: string, subnetIds: string[], securityGroupIds: string[]) => {
+    const stack = new Stack(app, stackName);
+    const vpc = ec2.Vpc.fromVpcAttributes(stack, 'Vpc', {
+      vpcId: 'vpc-12345',
+      availabilityZones: subnetIds.map((_, i) => `az-${i}`),
+      privateSubnetIds: subnetIds,
+    });
+    return new lambda.Function(stack, 'MyFunction', {
+      runtime: THE_RUNTIME,
+      code: lambda.Code.fromInline('foo'),
+      handler: 'index.handler',
+      vpc,
+      securityGroups: securityGroupIds.map((id, i) => ec2.SecurityGroup.fromSecurityGroupId(stack, `SG${i}`, id)),
+    });
+  };
+
+  const layerApp = (stable: boolean) => new App({
+    context: { [cxapi.LAMBDA_RECOGNIZE_LAYER_VERSION]: true, [cxapi.LAMBDA_STABLE_FUNCTION_HASH]: stable },
+  });
+
+  const withDynamicRuntime = (name: string, assertFn: () => void) => {
+    const extraRuntime = new lambda.Runtime(name, lambda.RuntimeFamily.NODEJS);
+    try {
+      assertFn();
+    } finally {
+      const idx = lambda.Runtime.ALL.indexOf(extraRuntime);
+      if (idx !== -1) lambda.Runtime.ALL.splice(idx, 1);
+    }
+  };
+
+  describe('VpcConfig array ordering', () => {
+    test('normalizes SubnetIds and SecurityGroupIds behind feature flag even without VERSION_PROPS', () => {
+      for (const extraContext of [{}, { [cxapi.LAMBDA_RECOGNIZE_VERSION_PROPS]: false }]) {
+        const app = new App({ context: { [cxapi.LAMBDA_STABLE_FUNCTION_HASH]: true, ...extraContext } });
+        const fn1 = createVpcFunction(app, 'Stack1', ['subnet-aaa', 'subnet-bbb', 'subnet-ccc'], ['sg-111', 'sg-222']);
+        const fn2 = createVpcFunction(app, 'Stack2', ['subnet-ccc', 'subnet-aaa', 'subnet-bbb'], ['sg-222', 'sg-111']);
+        const fnDiffSubnet = createVpcFunction(app, 'Stack3', ['subnet-aaa', 'subnet-ddd', 'subnet-ccc'], ['sg-111', 'sg-222']);
+        const fnDiffSg = createVpcFunction(app, 'Stack4', ['subnet-aaa', 'subnet-bbb', 'subnet-ccc'], ['sg-999', 'sg-222']);
+
+        expect(calculateFunctionHash(fn1)).toEqual(calculateFunctionHash(fn2));
+        expect(calculateFunctionHash(fn1)).not.toEqual(calculateFunctionHash(fnDiffSubnet));
+        expect(calculateFunctionHash(fn1)).not.toEqual(calculateFunctionHash(fnDiffSg));
+      }
+    });
+
+    test('preserves historical permutation sensitivity when feature flag is off and skips tokenized SubnetIds', () => {
+      const legacyApp = new App();
+      const fnA = createVpcFunction(legacyApp, 'Stack1', ['subnet-aaa', 'subnet-bbb', 'subnet-ccc'], ['sg-111']);
+      const fnB = createVpcFunction(legacyApp, 'Stack2', ['subnet-ccc', 'subnet-aaa', 'subnet-bbb'], ['sg-111']);
+      expect(calculateFunctionHash(fnA)).not.toEqual(calculateFunctionHash(fnB));
+
+      const stack = new Stack(new App({ context: { [cxapi.LAMBDA_STABLE_FUNCTION_HASH]: true } }), 'Stack1');
+      const vpc = ec2.Vpc.fromVpcAttributes(stack, 'Vpc', {
+        vpcId: 'vpc-12345',
+        availabilityZones: ['us-east-1a', 'us-east-1b'],
+        privateSubnetIds: Fn.split(',', 'subnet-aaa,subnet-bbb'),
+      });
+      const fn = new lambda.Function(stack, 'Fn', { runtime: THE_RUNTIME, code: lambda.Code.fromInline('foo'), handler: 'index.handler', vpc });
+      expect(() => calculateFunctionHash(fn)).not.toThrow();
+    });
+  });
+
+  describe('layer hashing', () => {
+    test('imported layers stay invariant to Runtime.ALL growth with flag on, but shift under legacy mode', () => {
+      const stable = layerApp(true);
+      const s1 = new Stack(stable, 'Stack1');
+      const param = ssm.StringParameter.fromStringParameterName(s1, 'Param', 'ParamName');
+      const makeImportedFn = (scope: Stack, id: string, arn: string) => new lambda.Function(scope, id, {
+        runtime: THE_RUNTIME,
+        code: lambda.Code.fromInline('foo'),
+        handler: 'index.handler',
+        layers: [lambda.LayerVersion.fromLayerVersionArn(scope, `${id}Layer`, arn)],
+      });
+      const concrete = makeImportedFn(s1, 'ConcreteFn', 'arn:partition:lambda:us-east-1:123456789012:layer:shared:1');
+      const tokenized = makeImportedFn(s1, 'TokenFn', `arn:partition:lambda:us-east-1:123456789012:layer:shared:${param.stringValue}`);
+      const legacy = makeImportedFn(new Stack(layerApp(false), 'Legacy'), 'Fn', 'arn:partition:lambda:us-east-1:123456789012:layer:shared:1');
+
+      const [concreteBefore, tokenBefore, legacyBefore] = [concrete, tokenized, legacy].map(fn => calculateFunctionHash(fn));
+      withDynamicRuntime('dynamic-test-runtime-1', () => {
+        expect(calculateFunctionHash(concrete)).toEqual(concreteBefore);
+        expect(calculateFunctionHash(tokenized)).toEqual(tokenBefore);
+        expect(calculateFunctionHash(legacy)).not.toEqual(legacyBefore);
+      });
+    });
+
+    test('normalizes imported compatibleRuntimes, nested construct IDs, and in-app layer arrays', () => {
+      const app = layerApp(true);
+      const makeAttrsFn = (name: string, compatibleRuntimes: lambda.Runtime[]) => {
+        const s = new Stack(app, name);
+        const layer = lambda.LayerVersion.fromLayerVersionAttributes(s, 'Layer', {
+          layerVersionArn: 'arn:partition:lambda:us-east-1:123456789012:layer:attrs:1',
+          compatibleRuntimes,
+        });
+        return new lambda.Function(s, 'Fn', { runtime: lambda.Runtime.PYTHON_3_12, code: lambda.Code.fromInline('foo'), handler: 'index.handler', layers: [layer] });
+      };
+      const fnA = makeAttrsFn('Attrs1', [lambda.Runtime.PYTHON_3_12, lambda.Runtime.PYTHON_3_11]);
+      expect(calculateFunctionHash(fnA)).toEqual(calculateFunctionHash(makeAttrsFn('Attrs2', [lambda.Runtime.PYTHON_3_11, lambda.Runtime.PYTHON_3_12])));
+      expect(calculateFunctionHash(fnA)).not.toEqual(calculateFunctionHash(makeAttrsFn('Attrs3', [lambda.Runtime.PYTHON_3_12])));
+
+      const makeNestedFn = (name: string, exportA: string) => {
+        const s = new Stack(app, name);
+        const scopeA = new CfnResource(s, 'ScopeA', { type: 'AWS::CloudFormation::WaitConditionHandle' });
+        const scopeB = new CfnResource(s, 'ScopeB', { type: 'AWS::CloudFormation::WaitConditionHandle' });
+        return new lambda.Function(s, 'Fn', {
+          runtime: THE_RUNTIME,
+          code: lambda.Code.fromInline('foo'),
+          handler: 'index.handler',
+          layers: [
+            lambda.LayerVersion.fromLayerVersionArn(scopeA, 'Layer', `arn:partition:lambda:us-east-1:123456789012:layer:a:${Fn.importValue(exportA)}`),
+            lambda.LayerVersion.fromLayerVersionArn(scopeB, 'Layer', `arn:partition:lambda:us-east-1:123456789012:layer:b:${Fn.importValue('ExportB')}`),
+          ],
+        });
+      };
+      expect(calculateFunctionHash(makeNestedFn('Nested1', 'ExportA1'))).not.toEqual(calculateFunctionHash(makeNestedFn('Nested2', 'ExportA2')));
+
+      const makeAppLayerFn = (name: string, compatibleRuntimes: lambda.Runtime[], compatibleArchitectures: lambda.Architecture[]) => {
+        const s = new Stack(app, name);
+        const layer = new lambda.LayerVersion(s, 'Layer', {
+          code: lambda.Code.fromAsset(path.join(__dirname, 'layer-code')),
+          compatibleRuntimes,
+          compatibleArchitectures,
+        });
+        return new lambda.Function(s, 'Fn', { runtime: lambda.Runtime.PYTHON_3_12, code: lambda.Code.fromInline('foo'), handler: 'index.handler', layers: [layer] });
+      };
+      const fnL1 = makeAppLayerFn('AppL1', [lambda.Runtime.PYTHON_3_12, lambda.Runtime.PYTHON_3_11], [lambda.Architecture.ARM_64, lambda.Architecture.X86_64]);
+      const fnL2 = makeAppLayerFn('AppL2', [lambda.Runtime.PYTHON_3_11, lambda.Runtime.PYTHON_3_12], [lambda.Architecture.X86_64, lambda.Architecture.ARM_64]);
+      expect(calculateFunctionHash(fnL1)).toEqual(calculateFunctionHash(fnL2));
+    });
+  });
 });

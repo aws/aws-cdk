@@ -126,6 +126,7 @@ Flags come in three types:
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
+| [@aws-cdk/aws-lambda:stableFunctionHash](#aws-cdkaws-lambdastablefunctionhash) | Make Lambda currentVersion function hash deterministic across VPC subnet ordering and Lambda layers | V2NEXT | fix |
 
 <!-- END table -->
 
@@ -191,6 +192,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-lambda-nodejs:useLatestRuntimeVersion": true,
     "@aws-cdk/aws-lambda:createNewPoliciesWithAddToRolePolicy": false,
     "@aws-cdk/aws-lambda:recognizeLayerVersion": true,
+    "@aws-cdk/aws-lambda:stableFunctionHash": true,
     "@aws-cdk/aws-lambda:useCdkManagedLogGroup": true,
     "@aws-cdk/aws-opensearchservice:enableOpensearchMultiAzWithStandby": true,
     "@aws-cdk/aws-rds:auroraClusterChangeScopeOfInstanceParameterGroupWithEachParameters": true,
@@ -2780,6 +2782,31 @@ deployment, so let running executions finish first.
 | 2.279.0 | `true` | `true` |
 
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
+
+
+### @aws-cdk/aws-lambda:stableFunctionHash
+
+*Make Lambda currentVersion function hash deterministic across VPC subnet ordering and Lambda layers*
+
+Flag type: Backwards incompatible bugfix
+
+The hash behind `fn.currentVersion` was sensitive to orderings and mutable globals
+that carry no execution semantics: `VpcConfig.SubnetIds` and `VpcConfig.SecurityGroupIds`
+were hashed in context-lookup order, layers were sorted by construct path via default
+array sorting, layer config object key order leaked into the hash, and imported layers
+using `Runtime.ALL` serialized a shared mutable global array.
+
+When this flag is enabled, `VpcConfig` arrays are sorted deterministically, layers and
+their array properties are normalized with locale-independent ordering, and imported
+layer `compatibleRuntimes` are normalized as sorted runtime names (treating `Runtime.ALL`
+as unrestricted). Enabling this flag changes `currentVersion` logical IDs once on the next
+deployment for functions using a VPC or Lambda layers.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
 
 
 <!-- END details -->
