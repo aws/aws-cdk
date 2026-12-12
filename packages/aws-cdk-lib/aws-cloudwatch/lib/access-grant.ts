@@ -135,6 +135,7 @@ export interface AccessGrantProps extends AccessGrantOptions {
  * it creates the new one.
  *
  * @resource AWS::CloudWatch::AccessGrant
+ * @stateless
  */
 @propertyInjectable
 export class AccessGrant extends cdk.Resource implements IAccessGrant {
