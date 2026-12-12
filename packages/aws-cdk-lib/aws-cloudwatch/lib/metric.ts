@@ -242,6 +242,9 @@ export interface MathExpressionOptions {
    * Specifying a searchAccount has no effect to the account used
    * for metrics within the expression (passed via usingMetrics).
    *
+   * An alarm accepts a searchAccount only on a Metrics Insights query, an expression that starts
+   * with `SELECT`. The searchAccount must be the account of the alarm.
+   *
    * @default - Deployment account.
    */
   readonly searchAccount?: string;
@@ -251,6 +254,9 @@ export interface MathExpressionOptions {
    *
    * Specifying a searchRegion has no effect to the region used
    * for metrics within the expression (passed via usingMetrics).
+   *
+   * An alarm accepts a searchRegion only on a Metrics Insights query, an expression that starts
+   * with `SELECT`. The searchRegion must be the region of the alarm.
    *
    * @default - Deployment region.
    */

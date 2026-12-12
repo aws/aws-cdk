@@ -1235,6 +1235,72 @@ const barStack = new BarStack(app, 'BarStack', {
 });
 ```
 
+### Alarms on throttled requests and system errors across all operations
+
+`metricThrottledRequestsForOperations()` and `metricSystemErrorsForOperations()` add one metric for each operation, 14 metrics when you do not pass `operations`. An alarm on a math expression can use at most 10 metrics, so an alarm on either method without `operations` fails at synth.
+
+The `metrics` property of a table returns a `TableMetrics` object. Its `throttledRequestsForAllOperations()` and `systemErrorsForAllOperations()` methods return one CloudWatch Metrics Insights query that sums the metric over all operations of the table, and an alarm can use it:
+
+```ts
+import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
+
+const table = new dynamodb.TableV2(this, 'Table', {
+  partitionKey: { name: 'pk', type: dynamodb.AttributeType.STRING },
+});
+
+new cloudwatch.Alarm(this, 'ThrottleAlarm', {
+  metric: table.metrics.throttledRequestsForAllOperations(),
+  evaluationPeriods: 1,
+  threshold: 1,
+  treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+});
+```
+
+For a `CfnTable` or another reference to a table, use `TableMetrics.fromTable()`:
+
+```ts
+import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
+
+declare const cfnTable: dynamodb.CfnTable;
+
+new cloudwatch.Alarm(this, 'ErrorAlarm', {
+  metric: dynamodb.TableMetrics.fromTable(cfnTable).systemErrorsForAllOperations(),
+  evaluationPeriods: 1,
+  threshold: 1,
+  treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+});
+```
+
+CloudWatch evaluates the query in the account and Region of the alarm or graph. Each of the account and Region of the table that CDK knows at synth becomes `searchAccount` or `searchRegion` of the query. An alarm in another account or Region then fails at synth. For a replica, create the alarm in a stack in the Region of the replica:
+
+```ts
+import * as cdk from 'aws-cdk-lib';
+import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
+
+const app = new cdk.App();
+const primaryStack = new cdk.Stack(app, 'PrimaryStack', { env: { account: '123456789012', region: 'us-west-2' } });
+const replicaStack = new cdk.Stack(app, 'ReplicaStack', { env: { account: '123456789012', region: 'us-east-1' } });
+
+const globalTable = new dynamodb.TableV2(primaryStack, 'GlobalTable', {
+  partitionKey: { name: 'pk', type: dynamodb.AttributeType.STRING },
+  replicas: [{ region: 'us-east-1' }],
+});
+
+new cloudwatch.Alarm(replicaStack, 'ReplicaThrottleAlarm', {
+  metric: globalTable.replica('us-east-1').metrics.throttledRequestsForAllOperations(),
+  evaluationPeriods: 1,
+  threshold: 1,
+  treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+});
+```
+
+A Metrics Insights query has these limits:
+
+* A graph can hold one Metrics Insights query, so put the two queries in separate graphs.
+* A graph shows at most two weeks of the query, and an alarm evaluates the most recent three hours.
+* An account can have at most 200 Metrics Insights alarms in each Region.
+* When no operation of the table published the metric in a period, the query has no value for that period. Set `treatMissingData` on the alarm.
+
 ## import from S3 Bucket
 You can import data in S3 when creating a Table using the `Table` construct.
 To import data into DynamoDB, it is required that your data is in a CSV, DynamoDB JSON, or Amazon Ion format within an Amazon S3 bucket.

@@ -3,6 +3,7 @@ import * as perms from './perms';
 import type { SystemErrorsForOperationsMetricOptions, OperationsMetricOptions, ITable } from './shared';
 import { Operation } from './shared';
 import type { TableGrants } from './table-grants';
+import { TableMetrics } from './table-metrics';
 import type { IMetric, MetricOptions, MetricProps } from '../../aws-cloudwatch';
 import { MathExpression, Metric } from '../../aws-cloudwatch';
 import type { AddToResourcePolicyResult, GrantOnKeyResult, IGrantable, IResourceWithPolicy, PolicyDocument, PolicyStatement } from '../../aws-iam';
@@ -28,6 +29,11 @@ export interface ITableV2 extends ITable {
    * Grants for this table
    */
   readonly grants: TableGrants;
+
+  /**
+   * CloudWatch metrics for this table.
+   */
+  readonly metrics: TableMetrics;
 }
 
 /**
@@ -66,6 +72,13 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    * Grants for this table.
    */
   public abstract readonly grants: TableGrants;
+
+  /**
+   * CloudWatch metrics for this table.
+   */
+  public get metrics(): TableMetrics {
+    return TableMetrics.fromTable(this);
+  }
 
   /**
    * The KMS encryption key for the table.
@@ -388,6 +401,10 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * By default, each individual metric will be calculated as a sum over a period of 5 minutes.
    * You can customize this by using the `statistic` and `period` properties.
+   *
+   * Without `operations`, the returned math expression has one metric for each of the 14 operations. An alarm
+   * on it fails at synth, because an alarm on a math expression can use at most 10 metrics. For an alarm, use
+   * `metrics.throttledRequestsForAllOperations()`.
    */
   public metricThrottledRequestsForOperations(props?: OperationsMetricOptions): IMetric {
     return this.sumMetricsForOperations('ThrottledRequests', 'Sum of throttled requests across all operations', props);
@@ -398,6 +415,10 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * By default, each individual metric will be calculated as a sum over a period of 5 minutes.
    * You can customize this by using the `statistic` and `period` properties.
+   *
+   * Without `operations`, the returned math expression has one metric for each of the 14 operations. An alarm
+   * on it fails at synth, because an alarm on a math expression can use at most 10 metrics. For an alarm, use
+   * `metrics.systemErrorsForAllOperations()`.
    */
   public metricSystemErrorsForOperations(props?: SystemErrorsForOperationsMetricOptions): IMetric {
     return this.sumMetricsForOperations('SystemErrors', 'Sum of errors across all operations', props);

@@ -577,11 +577,21 @@ export class Alarm extends AlarmBase {
   /**
    * Validates that the expression config does not specify searchAccount or searchRegion props
    * as search expressions are not supported by Alarms.
+   *
+   * A Metrics Insights query may set them to the account and region of the alarm. CloudWatch
+   * evaluates the query in the account and region of the alarm.
    */
   private validateMetricExpression(expr: MetricExpressionConfig) {
-    if (expr.searchAccount !== undefined || expr.searchRegion !== undefined) {
-      throw new ValidationError(lit`MathExpressionSearchNotSupportedInAlarms`, 'Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion', this);
+    if (expr.searchAccount === undefined && expr.searchRegion === undefined) {
+      return;
     }
+    const stack = Stack.of(this);
+    if (isMetricsInsightsQuery(expr.expression)
+      && isAlarmEnvironment(expr.searchAccount, stack.account)
+      && isAlarmEnvironment(expr.searchRegion, stack.region)) {
+      return;
+    }
+    throw new ValidationError(lit`MathExpressionSearchNotSupportedInAlarms`, 'Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion, except a Metrics Insights query whose searchAccount and searchRegion are the account and region of the alarm', this);
   }
 
   /**
@@ -832,7 +842,7 @@ function collectMetricsInsightsPeriods(metricProps: AlarmMetricFields): number[]
       continue;
     }
     const query = entry as CfnAlarm.MetricDataQueryProperty;
-    if (query.expression === undefined || Token.isUnresolved(query.expression) || !/^\s*SELECT\b/i.test(query.expression)) {
+    if (query.expression === undefined || Token.isUnresolved(query.expression) || !isMetricsInsightsQuery(query.expression)) {
       continue;
     }
     if (query.period !== undefined && !Token.isUnresolved(query.period)) {
@@ -900,6 +910,22 @@ export class AnomalyDetectionAlarm extends Alarm {
 
 function definitelyDifferent(x: string | undefined, y: string) {
   return x && !Token.isUnresolved(y) && x !== y;
+}
+
+/**
+ * Whether the expression is a Metrics Insights query, which starts with `SELECT`
+ */
+function isMetricsInsightsQuery(expression: string): boolean {
+  return /^\s*SELECT\b/i.test(expression);
+}
+
+/**
+ * Whether the search value is unset or equals the value of the alarm stack
+ *
+ * A literal never equals a token, so a literal search value in an environment-agnostic alarm stack does not match.
+ */
+function isAlarmEnvironment(searchValue: string | undefined, stackValue: string): boolean {
+  return searchValue === undefined || searchValue === stackValue;
 }
 
 /**
