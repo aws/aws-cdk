@@ -1707,9 +1707,9 @@ new cloudwatch.AccessGrant(this, 'SlackResponders', {
 });
 ```
 
-`withScopedActions()` adds scoped actions to a permission. On a built-in level, each scoped action narrows only the actions
-it names and must belong to the level, and the principal keeps the rest of the level; to allow only the listed actions, use
-`custom()`. On a custom permission, they add actions.
+`withActionScopes()` narrows a built-in level: each scoped action limits only the actions it names, which must belong to
+the level, and the principal keeps the rest of the level. To allow only the listed actions, use `custom()`, which lists
+every scoped action of a custom permission; `withActionScopes()` throws on a custom permission.
 
 On `ScopedResourceType.DATASET`, a `dataScope` limits which rows of telemetry the principal can read. A row matches when
 it matches every condition of any one `RowScopeGroup`, and a condition matches when the field equals one of its values.
@@ -1730,7 +1730,7 @@ declare const checkoutTeam: iam.IRole;
 new cloudwatch.AccessGrant(this, 'CheckoutView', {
   space,
   principal: cloudwatch.AccessGrantPrincipal.iamRole(checkoutTeam),
-  permission: cloudwatch.AccessGrantPermission.READ.withScopedActions([{
+  permission: cloudwatch.AccessGrantPermission.READ.withActionScopes([{
     actions: ['cloudwatch:GetRecords', 'cloudwatch:GetMetricData', 'cloudwatch:ListMetrics'],
     resources: [{
       resourceType: cloudwatch.ScopedResourceType.DATASET,

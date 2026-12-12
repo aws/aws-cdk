@@ -391,8 +391,8 @@ describe('AccessGrant', () => {
       });
     });
 
-    test('withScopedActions keeps the built-in level and adds a scoped action', () => {
-      const permission = cloudwatch.AccessGrantPermission.READ.withScopedActions([{
+    test('withActionScopes keeps the built-in level and adds a scoped action', () => {
+      const permission = cloudwatch.AccessGrantPermission.READ.withActionScopes([{
         actions: ['cloudwatch:GetOmniDashboard'],
         resources: [{ resourceType: cloudwatch.ScopedResourceType.OMNI_DASHBOARD, tags: { Team: 'sre' } }],
       }]);
@@ -408,14 +408,33 @@ describe('AccessGrant', () => {
       expect(cloudwatch.AccessGrantPermission.READ.scopedActions).toBeUndefined();
     });
 
-    test('withScopedActions appends to a custom permission', () => {
-      const permission = cloudwatch.AccessGrantPermission.custom([{ actions: ['cloudwatch:GetOmniDashboard'] }])
-        .withScopedActions([{ actions: ['cloudwatch:ListOmniDashboards'] }]);
+    test('fails to add action scopes to a custom permission', () => {
+      const permission = cloudwatch.AccessGrantPermission.custom([{ actions: ['cloudwatch:GetOmniDashboard'] }]);
+
+      expect(() => permission.withActionScopes([{ actions: ['cloudwatch:ListOmniDashboards'] }]))
+        .toThrow(/withActionScopes\(\) narrows a built-in level/);
+    });
+
+    test('fails to add action scopes to assumeAccessProfile', () => {
+      const profile = new cloudwatch.CfnAccessProfile(stack, 'Profile', { spaceId: space.spaceId, name: 'alerts' });
+
+      expect(() => cloudwatch.AccessGrantPermission.assumeAccessProfile(profile).withActionScopes([{ actions: ['cloudwatch:GetAlert'] }]))
+        .toThrow(/withActionScopes\(\) narrows a built-in level/);
+    });
+
+    test.each(['READ_WRITE_DELETE', 'SPACE_ADMIN'] as const)('withActionScopes keeps the %s level and appends on repeat calls', (level) => {
+      const dashboards = [{ resourceType: cloudwatch.ScopedResourceType.OMNI_DASHBOARD, tags: { Team: 'sre' } }];
+      const permission = cloudwatch.AccessGrantPermission[level]
+        .withActionScopes([{ actions: ['cloudwatch:GetOmniDashboard'], resources: dashboards }])
+        .withActionScopes([{ actions: ['cloudwatch:DeleteOmniDashboard'], resources: dashboards }]);
       newGrant({ permission });
 
       Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::AccessGrant', {
-        Permission: 'CUSTOM',
-        ScopedActions: [{ Actions: ['cloudwatch:GetOmniDashboard'] }, { Actions: ['cloudwatch:ListOmniDashboards'] }],
+        Permission: level,
+        ScopedActions: [
+          { Actions: ['cloudwatch:GetOmniDashboard'], Resources: [{ ResourceType: 'OmniDashboard', Tags: { Team: 'sre' } }] },
+          { Actions: ['cloudwatch:DeleteOmniDashboard'], Resources: [{ ResourceType: 'OmniDashboard', Tags: { Team: 'sre' } }] },
+        ],
       });
     });
 

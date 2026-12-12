@@ -69,7 +69,7 @@ new AccessGrant(stack, 'LogReadersCustom', {
 new AccessGrant(stack, 'RootViewSreDashboardsOnly', {
   space,
   principal: AccessGrantPrincipal.accountRoot(),
-  permission: AccessGrantPermission.READ.withScopedActions([{
+  permission: AccessGrantPermission.READ.withActionScopes([{
     actions: ['cloudwatch:GetOmniDashboard'],
     resources: [{ resourceType: ScopedResourceType.OMNI_DASHBOARD, tags: { Team: 'sre' } }],
   }]),

@@ -1,6 +1,8 @@
 import type { ScopedAction } from './access-grant-scoped-action';
 import { ScopedResourceType } from './access-grant-scoped-action';
 import type { IAccessProfileRef } from './cloudwatch.generated';
+import { UnscopedValidationError } from '../../core';
+import { lit } from '../../core/lib/helpers-internal';
 
 /**
  * What a principal can do in a CloudWatch Omni space. Renders an access grant's `Permission` and `ScopedActions`.
@@ -63,15 +65,21 @@ export class AccessGrantPermission {
   ) {}
 
   /**
-   * A permission at the same level with the given scoped actions added.
+   * The same built-in level, with the given actions limited to resources or context conditions.
    *
-   * On a built-in level, each scoped action narrows only the actions it names, and each action must
-   * belong to the level; the principal keeps every other action of the level. To allow only the
-   * listed actions, use `AccessGrantPermission.custom()`. On a custom permission, they add actions.
+   * Each scoped action narrows only the actions it names, and each action must belong to the
+   * level; the principal keeps every other action of the level. To allow only the listed actions,
+   * use `AccessGrantPermission.custom()` instead.
    *
-   * @param scopedActions the scoped actions to add; a grant has at most 20 in total
+   * @param scopedActions the action scopes to add; a grant has at most 20 in total
    */
-  public withScopedActions(scopedActions: ScopedAction[]): AccessGrantPermission {
+  public withActionScopes(scopedActions: ScopedAction[]): AccessGrantPermission {
+    if (this.permission === 'CUSTOM') {
+      throw new UnscopedValidationError(
+        lit`ActionScopesOnCustomPermission`,
+        'withActionScopes() narrows a built-in level (READ, READ_WRITE_DELETE or SPACE_ADMIN); list the scoped actions of a custom permission in AccessGrantPermission.custom() instead',
+      );
+    }
     return new AccessGrantPermission(this.permission, [...(this.scopedActions ?? []), ...scopedActions]);
   }
 }
