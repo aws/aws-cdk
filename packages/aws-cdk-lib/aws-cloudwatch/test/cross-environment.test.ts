@@ -1,4 +1,4 @@
-import { Match, Template } from '../../assertions';
+import { Annotations, Match, Template } from '../../assertions';
 import { Duration, Stack, Token, Aws } from '../../core';
 import type { IWidget } from '../lib';
 import { Alarm, GraphWidget, MathExpression, Metric } from '../lib';
@@ -420,6 +420,8 @@ describe('cross environment', () => {
         return new Alarm(stack, 'Alarm', { threshold: 1, evaluationPeriods: 1, metric: expr });
       }
 
+      const NOT_CHECKED = Match.stringLikeRegexp('CDK cannot check at synth that search');
+
       test('synthesizes when both are the account and region of the alarm', () => {
         // WHEN
         alarmOn(stack1, new MathExpression({ expression: query, searchAccount: '1234', searchRegion: 'pluto' }));
@@ -428,6 +430,7 @@ describe('cross environment', () => {
         Template.fromStack(stack1).hasResourceProperties('AWS::CloudWatch::Alarm', {
           Metrics: [{ Expression: query, Id: 'expr_1', Period: 300, ReturnData: true }],
         });
+        expect(Annotations.fromStack(stack1).findWarning('*', NOT_CHECKED)).toHaveLength(0);
       });
 
       test('synthesizes when only searchRegion is set and is the region of the alarm', () => {
@@ -447,6 +450,7 @@ describe('cross environment', () => {
 
         // THEN
         Template.fromStack(regionOnly).resourceCountIs('AWS::CloudWatch::Alarm', 1);
+        expect(Annotations.fromStack(regionOnly).findWarning('*', NOT_CHECKED)).toHaveLength(0);
       });
 
       test('synthesizes for a lowercase select query that holds a token', () => {
@@ -477,23 +481,39 @@ describe('cross environment', () => {
             'searchAccount undefined and searchRegion "mars" for an alarm in account "1234" and region "pluto"');
       });
 
-      test('synthesizes when the region of the alarm stack is a token', () => {
+      test('synthesizes with a warning when the account and region of the alarm stack are tokens', () => {
         // WHEN
         alarmOn(stack4, new MathExpression({ expression: query, searchAccount: '1234', searchRegion: 'pluto' }));
 
         // THEN
         Template.fromStack(stack4).resourceCountIs('AWS::CloudWatch::Alarm', 1);
+        Annotations.fromStack(stack4).hasWarning('/Default/Alarm',
+          'CDK cannot check at synth that searchAccount "1234" and searchRegion "pluto" are the account and region of the ' +
+          'alarm. The account and region of the alarm stack are tokens. These values do not change which metrics the alarm ' +
+          'reads, because the alarm template has no field for them. [ack: aws-cdk-lib/aws-cloudwatch:searchEnvironmentNotChecked]');
       });
 
-      test('synthesizes when searchRegion is the token of the region of an environment-agnostic alarm stack', () => {
+      test('synthesizes with a warning for only a searchRegion when the region of the alarm stack is a token', () => {
+        // WHEN
+        alarmOn(stack4, new MathExpression({ expression: query, searchRegion: 'eu-west-1' }));
+
+        // THEN
+        Annotations.fromStack(stack4).hasWarning('/Default/Alarm',
+          'CDK cannot check at synth that searchRegion "eu-west-1" is the region of the alarm. The region of the alarm ' +
+          'stack is a token. This value does not change which metrics the alarm reads, because the alarm template has no ' +
+          'field for it. [ack: aws-cdk-lib/aws-cloudwatch:searchEnvironmentNotChecked]');
+      });
+
+      test('synthesizes with no warning when searchRegion is the token of the region of an environment-agnostic alarm stack', () => {
         // WHEN
         alarmOn(stack4, new MathExpression({ expression: query, searchRegion: stack4.region }));
 
         // THEN
         Template.fromStack(stack4).resourceCountIs('AWS::CloudWatch::Alarm', 1);
+        expect(Annotations.fromStack(stack4).findWarning('*', NOT_CHECKED)).toHaveLength(0);
       });
 
-      test('synthesizes when searchAccount is set and the account of the alarm stack is a token', () => {
+      test('synthesizes with a warning when searchAccount is set and the account of the alarm stack is a token', () => {
         // GIVEN
         const regionOnly = new Stack(undefined, undefined, { env: { region: 'pluto' } });
 
@@ -502,6 +522,10 @@ describe('cross environment', () => {
 
         // THEN
         Template.fromStack(regionOnly).resourceCountIs('AWS::CloudWatch::Alarm', 1);
+        Annotations.fromStack(regionOnly).hasWarning('/Default/Alarm',
+          'CDK cannot check at synth that searchAccount "1234" is the account of the alarm. The account of the alarm ' +
+          'stack is a token. This value does not change which metrics the alarm reads, because the alarm template has no ' +
+          'field for it. [ack: aws-cdk-lib/aws-cloudwatch:searchEnvironmentNotChecked]');
       });
 
       test('throws for a different searchRegion when only the account of the alarm stack is a token', () => {

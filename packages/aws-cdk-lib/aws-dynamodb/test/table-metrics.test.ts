@@ -1,4 +1,4 @@
-import { Match, Template } from '../../assertions';
+import { Annotations, Match, Template } from '../../assertions';
 import * as cloudwatch from '../../aws-cloudwatch';
 import { App, Duration, Fn, Stack } from '../../core';
 import type { ITableRef } from '../lib';
@@ -162,6 +162,8 @@ describe('TableMetrics', () => {
       expect(query.searchAccount).toEqual('111111111111');
       expect(query.searchRegion).toEqual('us-east-1');
       Template.fromStack(stack).resourceCountIs('AWS::CloudWatch::Alarm', 1);
+      Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp(
+        'CDK cannot check at synth that searchAccount "111111111111" and searchRegion "us-east-1"'));
     });
 
     test('a Region-agnostic stack sets no account or Region on the query', () => {

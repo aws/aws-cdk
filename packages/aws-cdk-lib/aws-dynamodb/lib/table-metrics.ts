@@ -25,7 +25,10 @@ export class TableMetrics {
    * The metric is in the `AWS/DynamoDB` namespace and has the `TableName` dimension. It has the account and
    * Region of the table when CDK knows them at synth. Otherwise, it has the account and Region of the stack of
    * the table when CDK knows them. For a table imported with `Table.fromTableArn` or `Table.fromTableAttributes`,
-   * the metric has the account and Region of the importing stack.
+   * the metric has the account and Region of the importing stack. When the account in the ARN of an imported `TableV2`
+   * is not a token, this method uses that account. `TableV2.metric()` uses the account of the importing stack. When the
+   * Region in the ARN is a token, `TableV2.metric()` uses the Region from the ARN, and this method uses the Region of
+   * the importing stack.
    *
    * @param metricName The name of the metric in the `AWS/DynamoDB` namespace
    * @param props Properties to override on the metric
@@ -59,9 +62,10 @@ export class TableMetrics {
    * `Table.fromTableArn` or `Table.fromTableAttributes`, the query uses the account and Region of the importing
    * stack. Import a table in another Region with `TableV2.fromTableArn` or `CfnTable.fromTableArn` and an ARN that
    * is not a token. Then the query has the Region of the table, and an alarm in a stack with another known Region
-   * fails at synth. When CDK knows neither the account nor the Region of the alarm stack, the alarm synthesizes.
-   * Deployed to another account or Region than the table, it reads the table with the same name there. When there is
-   * no such table, it has no data.
+   * fails at synth. When CDK does not know the account or the Region of the alarm stack, a search value for it
+   * passes. The alarm then gets the warning `aws-cdk-lib/aws-cloudwatch:searchEnvironmentNotChecked`. Deployed to
+   * another account or Region than the table, the alarm reads the table with the same name there. When there is no
+   * such table, it has no data.
    *
    * A graph can hold one Metrics Insights query and shows at most two weeks of it, and an alarm evaluates the most
    * recent three hours. When no operation of the table published the metric in a period, the query has no value for
@@ -91,9 +95,10 @@ export class TableMetrics {
    * `Table.fromTableArn` or `Table.fromTableAttributes`, the query uses the account and Region of the importing
    * stack. Import a table in another Region with `TableV2.fromTableArn` or `CfnTable.fromTableArn` and an ARN that
    * is not a token. Then the query has the Region of the table, and an alarm in a stack with another known Region
-   * fails at synth. When CDK knows neither the account nor the Region of the alarm stack, the alarm synthesizes.
-   * Deployed to another account or Region than the table, it reads the table with the same name there. When there is
-   * no such table, it has no data.
+   * fails at synth. When CDK does not know the account or the Region of the alarm stack, a search value for it
+   * passes. The alarm then gets the warning `aws-cdk-lib/aws-cloudwatch:searchEnvironmentNotChecked`. Deployed to
+   * another account or Region than the table, the alarm reads the table with the same name there. When there is no
+   * such table, it has no data.
    *
    * A graph can hold one Metrics Insights query and shows at most two weeks of it, and an alarm evaluates the most
    * recent three hours. When no operation of the table published the metric in a period, the query has no value for

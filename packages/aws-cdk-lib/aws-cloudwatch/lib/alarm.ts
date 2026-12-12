@@ -575,12 +575,14 @@ export class Alarm extends AlarmBase {
   }
 
   /**
-   * Validates that the expression config does not specify searchAccount or searchRegion props
-   * as search expressions are not supported by Alarms.
+   * Checks that the expression config sets no searchAccount or searchRegion, because alarms do not
+   * support search expressions.
    *
    * A Metrics Insights query may set them to the account and region of the alarm. Each value passes
-   * when the matching value of the alarm stack is a token, as for the region of a metric. The alarm
-   * template has no field for these values, so they do not change which metrics the alarm reads.
+   * when the matching value of the alarm stack is a token, as for the region of a metric. CDK cannot
+   * compare such a value at synth, so the alarm then gets a warning, unless the value is the token
+   * of the alarm stack. The alarm template has no field for these values, so they do not change
+   * which metrics the alarm reads.
    */
   private validateMetricExpression(expr: MetricExpressionConfig) {
     if (expr.searchAccount === undefined && expr.searchRegion === undefined) {
@@ -590,6 +592,12 @@ export class Alarm extends AlarmBase {
     if (isMetricsInsightsQuery(expr.expression)
       && !definitelyDifferent(expr.searchAccount, stack.account)
       && !definitelyDifferent(expr.searchRegion, stack.region)) {
+      const account = notCheckable(expr.searchAccount, stack.account);
+      const region = notCheckable(expr.searchRegion, stack.region);
+      if (account || region) {
+        Annotations.of(this).addWarningV2('aws-cdk-lib/aws-cloudwatch:searchEnvironmentNotChecked',
+          notCheckedMessage(expr, account, region));
+      }
       return;
     }
     throw new ValidationError(lit`MathExpressionSearchNotSupportedInAlarms`, `Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion, except a Metrics Insights query whose searchAccount and searchRegion are the account and region of the alarm; got searchAccount ${JSON.stringify(expr.searchAccount)} and searchRegion ${JSON.stringify(expr.searchRegion)} for an alarm in account ${JSON.stringify(stack.account)} and region ${JSON.stringify(stack.region)}`, this);
@@ -911,6 +919,33 @@ export class AnomalyDetectionAlarm extends Alarm {
 
 function definitelyDifferent(x: string | undefined, y: string) {
   return x && !Token.isUnresolved(y) && x !== y;
+}
+
+/**
+ * Whether there is a search value, the value of the alarm stack is a token, and the search value is not that token
+ *
+ * CDK cannot compare such a search value with the value of the alarm stack at synth.
+ */
+function notCheckable(searchValue: string | undefined, stackValue: string): boolean {
+  return searchValue !== undefined && Token.isUnresolved(stackValue) && searchValue !== stackValue;
+}
+
+/**
+ * The warning for the search values that CDK cannot compare with the alarm stack at synth
+ *
+ * It names only those values: the account, the region, or both.
+ */
+function notCheckedMessage(expr: MetricExpressionConfig, account: boolean, region: boolean): string {
+  const searchAccount = `searchAccount ${JSON.stringify(expr.searchAccount)}`;
+  const searchRegion = `searchRegion ${JSON.stringify(expr.searchRegion)}`;
+  if (account && region) {
+    return `CDK cannot check at synth that ${searchAccount} and ${searchRegion} are the account and region of the alarm. `
+      + 'The account and region of the alarm stack are tokens. These values do not change which metrics the alarm reads, '
+      + 'because the alarm template has no field for them.';
+  }
+  const [value, name] = account ? [searchAccount, 'account'] : [searchRegion, 'region'];
+  return `CDK cannot check at synth that ${value} is the ${name} of the alarm. The ${name} of the alarm stack is a token. `
+    + 'This value does not change which metrics the alarm reads, because the alarm template has no field for it.';
 }
 
 /**
