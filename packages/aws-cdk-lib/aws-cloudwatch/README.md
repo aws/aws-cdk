@@ -1587,3 +1587,205 @@ const dashboard = cloudwatch.OmniDashboard.fromOmniDashboardAttributes(this, 'Ex
 `OmniDashboard` and the [`Dashboard`](#dashboards) construct are separate resources. `Dashboard` creates a classic
 CloudWatch dashboard (`AWS::CloudWatch::Dashboard`) from widgets and metrics, and `OmniDashboard` creates a CloudWatch Omni
 dashboard (`AWS::CloudWatch::OmniDashboard`) in a space. They share no widget or metric classes.
+
+### Access grants
+
+An access grant gives a principal a permission in a space. The principal is who gets access, such as an IAM role or an
+IAM Identity Center group, and the permission is either a built-in level that covers the whole space or a list of
+specific actions (see [Scoped actions and custom permissions](#scoped-actions-and-custom-permissions)). The built-in
+levels are:
+
+- `AccessGrantPermission.READ` (Viewer): read-only access to the whole space, including queries and the Omni agent.
+- `AccessGrantPermission.READ_WRITE_DELETE` (Editor): everything a Viewer can do, plus creating, changing and deleting
+  resources other than integrations, and managing datasets.
+- `AccessGrantPermission.SPACE_ADMIN` (Space Admin): full access, including managing members and their permissions, and
+  connecting, changing and removing integrations.
+
+```ts
+declare const space: cloudwatch.Space;
+declare const operators: iam.IRole;
+
+new cloudwatch.AccessGrant(this, 'OperatorsView', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.iamRole(operators),
+  permission: cloudwatch.AccessGrantPermission.READ,
+});
+new cloudwatch.AccessGrant(this, 'SreEditors', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.identityCenterGroup('a1b2c3d4-e5f6-7a8b-9c0d-e1f2a3b4c5d6'),
+  permission: cloudwatch.AccessGrantPermission.READ_WRITE_DELETE,
+});
+```
+
+`space.addAccessGrant()` defines the grant as a child of the space, with the space filled in:
+
+```ts
+declare const space: cloudwatch.Space;
+declare const operators: iam.IRole;
+
+space.addAccessGrant('OperatorsAdmin', {
+  principal: cloudwatch.AccessGrantPrincipal.iamRole(operators),
+  permission: cloudwatch.AccessGrantPermission.SPACE_ADMIN,
+});
+```
+
+`AccessGrantPrincipal` sends the identifier that the service expects:
+
+| Factory | Principal type | Principal ID |
+| --- | --- | --- |
+| `iamRole(role)` | `IAM_ROLE` | The role ARN |
+| `iamUser(user)` | `IAM_USER` | The user ARN |
+| `accountRoot()` | `IAM_ROOT` | `arn:<partition>:iam::<account>:root` of the account the grant is deployed in |
+| `identityCenterUser(options)` | `IDC_USER` | The Identity Store user ID, and optionally user attributes |
+| `identityCenterGroup(groupId)` | `IDC_GROUP` | The Identity Store group ID |
+| `accessProfile(profile)` | `ACCESS_PROFILE` | The access profile ID |
+| `allAlerts()` | `ALERT` | `ALL`, every alert in the space |
+| `of(principalType, principalId)` | as given | as given |
+
+An IAM principal must be in the space's account. An
+access profile cannot get `SPACE_ADMIN`.
+
+An Identity Center user is selected by user ID, by user attributes, or both. With attributes and no user ID, the grant
+applies to every Identity Center user who matches all the attributes, including users added later. With both, it applies
+to that user while the user matches the attributes. The attribute keys are `userName`, `active`, `userStatus`,
+`displayName`, `email`, `name.givenName`, `name.familyName`, `enterprise.department`, `enterprise.division`,
+`enterprise.organization`, `enterprise.costCenter` and `enterprise.employeeNumber`, and the value of `active` is `true` or
+`false`.
+
+```ts
+declare const space: cloudwatch.Space;
+
+// Every active Identity Center user in the SRE department gets Viewer access
+new cloudwatch.AccessGrant(this, 'SreDepartmentView', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.identityCenterUser({
+    attributes: { 'enterprise.department': 'sre', 'active': 'true' },
+  }),
+  permission: cloudwatch.AccessGrantPermission.READ,
+});
+```
+
+#### Scoped actions and custom permissions
+
+`AccessGrantPermission.custom()` gives exactly the listed actions, optionally limited to resources, and nothing else. Each
+`ScopedAction` lists actions in `service:Action` form, and each `ResourceScope` limits them to one `ScopedResourceType`, to
+specific resource ARNs, or to resources with given tags. A grant has at most 20 scoped actions. See
+[Custom grant actions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-custom-grant-actions.html) for
+the actions and what each one needs; for example, viewing a dashboard also needs the query actions.
+
+```ts
+declare const space: cloudwatch.Space;
+declare const sre: iam.IRole;
+
+// Lists and opens only the dashboards tagged Team=sre
+new cloudwatch.AccessGrant(this, 'SreDashboards', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.iamRole(sre),
+  permission: cloudwatch.AccessGrantPermission.custom([{
+    actions: ['cloudwatch:ListOmniDashboards', 'cloudwatch:GetOmniDashboard'],
+    resources: [{ resourceType: cloudwatch.ScopedResourceType.OMNI_DASHBOARD, tags: { Team: 'sre' } }],
+  }]),
+});
+```
+
+`contextConditions` limits which integration target a `cloudwatch:InvokeIntegration` request can name: `channelNames`
+for Slack channels and `serviceIds` for PagerDuty services. Use one key per scoped action, and put Slack and PagerDuty in
+separate scoped actions.
+
+```ts
+declare const space: cloudwatch.Space;
+declare const responders: iam.IRole;
+
+// Posts only to the Slack channels oncall-alerts and sre
+new cloudwatch.AccessGrant(this, 'SlackResponders', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.iamRole(responders),
+  permission: cloudwatch.AccessGrantPermission.custom([{
+    actions: ['cloudwatch:InvokeIntegration'],
+    contextConditions: { channelNames: ['oncall-alerts', 'sre'] },
+  }]),
+});
+```
+
+`withActionScopes()` narrows a built-in level: each scoped action limits only the actions it names, which must belong to
+the level, and the principal keeps the rest of the level. To allow only the listed actions, use `custom()`, which lists
+every scoped action of a custom permission; `withActionScopes()` throws on a custom permission.
+
+On `ScopedResourceType.DATASET`, a `dataScope` limits which rows of telemetry the principal can read. A row matches when
+it matches every condition of any one `RowScopeGroup`, and a condition matches when the field equals one of its values.
+The conditions filter only the signal types in `signalTypes`: the principal reads every row of a signal type the list
+does not name. Dataset scopes allow the actions `GetRecords`, `GetMetricData` and `ListMetrics`.
+
+A data scope filters log and trace rows at read time; it is not a containment boundary. It does not filter metrics, and it
+does not apply to dataset creation and export, AI-assisted summaries or prompt playground runs, so a principal that can
+build a dataset can still reach the filtered rows. Scope or leave out those actions as well. See
+[Control access to your space](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-control-access-to-your-space.html).
+
+```ts
+declare const space: cloudwatch.Space;
+declare const checkoutTeam: iam.IRole;
+
+// Viewer access, with log and trace queries filtered to rows where
+// (service.name = checkout AND environment = prod) OR (service.name = payments)
+new cloudwatch.AccessGrant(this, 'CheckoutView', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.iamRole(checkoutTeam),
+  permission: cloudwatch.AccessGrantPermission.READ.withActionScopes([{
+    actions: ['cloudwatch:GetRecords', 'cloudwatch:GetMetricData', 'cloudwatch:ListMetrics'],
+    resources: [{
+      resourceType: cloudwatch.ScopedResourceType.DATASET,
+      dataScope: {
+        signalTypes: [cloudwatch.SignalType.LOGS, cloudwatch.SignalType.TRACES],
+        rowScopeGroups: [
+          {
+            conditions: [
+              { field: "resource['attributes']['service.name']", values: ['checkout'] },
+              { field: "resource['attributes']['deployment.environment.name']", values: ['prod'] },
+            ],
+          },
+          { conditions: [{ field: "resource['attributes']['service.name']", values: ['payments'] }] },
+        ],
+      },
+    }],
+  }]),
+});
+```
+
+A principal with several grants gets the union of what they allow, so a grant without a row scope gives the full view
+whatever the others limit.
+
+`AccessGrantPermission.assumeAccessProfile()` lets a principal run as an access profile. It renders a custom permission
+with the action `cloudwatch:AssumeAccessProfile` on the profile's ARN. `AccessGrantPrincipal.allAlerts()` names every
+alert in the space and accepts only this permission:
+
+```ts
+declare const space: cloudwatch.Space;
+declare const profile: cloudwatch.CfnAccessProfile;
+
+new cloudwatch.AccessGrant(this, 'AlertsAssumeProfile', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.allAlerts(),
+  permission: cloudwatch.AccessGrantPermission.assumeAccessProfile(profile),
+});
+```
+
+`ScopedResourceType.of()` and `SignalType.of()` name values that have no static member yet.
+
+#### Domain ID and replacement
+
+An access grant needs the ID of its space's domain. A `Space` or `CfnSpace` of the app carries it, and so does a space
+referenced with `Space.fromSpaceAttributes({ spaceArn, domainId })`. A space referenced with `Space.fromSpaceArn()` does
+not, and an access grant on it throws at synthesis.
+
+Every property of an access grant is create-only, so any change to a grant replaces it. Unlike the CloudFormation default,
+the `AWS::CloudWatch::AccessGrant` resource type declares the replacement strategy `delete_then_create`: CloudFormation
+deletes the old grant before it creates the new one, and the principal has no access in between. This includes tags, and
+tags added with `Tags.of()` to a scope that contains the grant, so a tag change on a stack replaces every grant in it. When
+`accessGrantName` is omitted, the construct generates a name from the construct path.
+
+To reference an existing access grant, use `AccessGrant.fromAccessGrantArn()`:
+
+```ts
+const grant = cloudwatch.AccessGrant.fromAccessGrantArn(this, 'Grant',
+  'arn:aws:cloudwatch:us-east-1:123456789012:access-grant/0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d');
+```

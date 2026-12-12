@@ -1,4 +1,6 @@
 import type { Construct } from 'constructs';
+import type { AccessGrantOptions } from './access-grant';
+import { AccessGrant } from './access-grant';
 import type { ISpaceRef, SpaceReference } from './cloudwatch.generated';
 import { CfnSpace } from './cloudwatch.generated';
 import type { DomainIdentifier } from './domain-identifier';
@@ -92,6 +94,16 @@ export interface ISpace extends cdk.IResource, ISpaceRef {
   readonly dataAccessRole?: iam.IRole;
 
   /**
+   * Gives a principal a permission in this space, with an access grant defined as a child of the space.
+   *
+   * Throws when the domain ID of the space is not known, as for a space referenced with `Space.fromSpaceArn()`.
+   *
+   * @param id The construct ID of the access grant
+   * @param options The principal, permission and other properties of the access grant
+   */
+  addAccessGrant(id: string, options: AccessGrantOptions): AccessGrant;
+
+  /**
    * Add a dashboard to this space.
    *
    * @param id The construct ID of the dashboard
@@ -115,6 +127,11 @@ abstract class SpaceBase extends cdk.Resource implements ISpace {
   public abstract readonly encryptionKey?: kms.IKeyRef;
   public abstract readonly dataAccessRole?: iam.IRole;
   public abstract readonly spaceRef: SpaceReference;
+
+  @MethodMetadata()
+  public addAccessGrant(id: string, options: AccessGrantOptions): AccessGrant {
+    return new AccessGrant(this, id, { ...options, space: this });
+  }
 
   @MethodMetadata()
   public addOmniDashboard(id: string, options: OmniDashboardOptions): OmniDashboard {
