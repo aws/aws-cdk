@@ -143,7 +143,8 @@ export interface AccessGrantProps extends AccessGrantOptions {
  *
  * Every property of an access grant is create-only, and the resource type's replacement strategy is
  * `delete_then_create`, so any change replaces the grant: CloudFormation deletes the old grant before
- * it creates the new one.
+ * it creates the new one. The service does not delete the last grant that gives Space Admin access in
+ * a space, so replacing or removing that grant fails until another Space Admin grant exists.
  *
  * @resource AWS::CloudWatch::AccessGrant
  * @stateless

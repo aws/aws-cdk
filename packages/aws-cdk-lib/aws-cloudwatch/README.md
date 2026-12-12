@@ -1795,6 +1795,11 @@ deletes the old grant before it creates the new one, and the principal has no ac
 tags added with `Tags.of()` to a scope that contains the grant, so a tag change on a stack replaces every grant in it. When
 `accessGrantName` is omitted, the construct generates a name from the construct path.
 
+The service does not delete the last grant that gives Space Admin access in a space, so replacing or removing that grant
+fails. Before you change or remove it, add another Space Admin grant. The identity that creates a space gets a
+service-managed Space Admin grant, so a grant defined in the app is usually not the last one. See
+[Manage space members and permissions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-manage-space-members-and-permissions.html).
+
 To reference an existing access grant, use `AccessGrant.fromAccessGrantArn()`:
 
 ```ts
