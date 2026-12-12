@@ -252,6 +252,16 @@
         ]
        }
       ]
+     },
+     {
+      "Actions": [
+       "cloudwatch:InvokeIntegration"
+      ],
+      "ContextConditions": {
+       "channelNames": [
+        "oncall-alerts"
+       ]
+      }
      }
     ],
     "SpaceId": {

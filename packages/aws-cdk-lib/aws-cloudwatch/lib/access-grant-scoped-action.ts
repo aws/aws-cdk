@@ -17,6 +17,10 @@ export interface ScopedAction {
   /**
    * Up to 10 condition keys, each with the values it accepts.
    *
+   * The keys limit which integration target a `cloudwatch:InvokeIntegration` request can name:
+   * `channelNames` for Slack channels and `serviceIds` for PagerDuty services. One scoped action
+   * can use one of the two keys, not both.
+   *
    * Write-only in CloudFormation, so drift detection does not see it.
    *
    * @default - no conditions

@@ -59,6 +59,9 @@ new AccessGrant(stack, 'LogReadersCustom', {
         ],
       },
     }],
+  }, {
+    actions: ['cloudwatch:InvokeIntegration'],
+    contextConditions: { channelNames: ['oncall-alerts'] },
   }]),
 });
 

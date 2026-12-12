@@ -1688,6 +1688,25 @@ new cloudwatch.AccessGrant(this, 'SreDashboards', {
 });
 ```
 
+`contextConditions` limits which integration target a `cloudwatch:InvokeIntegration` request can name: `channelNames`
+for Slack channels and `serviceIds` for PagerDuty services. Use one key per scoped action, and put Slack and PagerDuty in
+separate scoped actions.
+
+```ts
+declare const space: cloudwatch.Space;
+declare const responders: iam.IRole;
+
+// Posts only to the Slack channels oncall-alerts and sre
+new cloudwatch.AccessGrant(this, 'SlackResponders', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.iamRole(responders),
+  permission: cloudwatch.AccessGrantPermission.custom([{
+    actions: ['cloudwatch:InvokeIntegration'],
+    contextConditions: { channelNames: ['oncall-alerts', 'sre'] },
+  }]),
+});
+```
+
 `withScopedActions()` adds scoped actions to a permission. On a built-in level, each scoped action narrows only the actions
 it names and must belong to the level, and the principal keeps the rest of the level; to allow only the listed actions, use
 `custom()`. On a custom permission, they add actions.

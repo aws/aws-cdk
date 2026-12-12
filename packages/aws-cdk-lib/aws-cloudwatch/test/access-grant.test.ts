@@ -336,7 +336,10 @@ describe('AccessGrant', () => {
               resourceArns: [DASHBOARD_ARN],
               tags: { Team: 'sre' },
             }],
-            contextConditions: { 'cloudwatch:RequestTag/Team': ['sre'] },
+          },
+          {
+            actions: ['cloudwatch:InvokeIntegration'],
+            contextConditions: { channelNames: ['oncall-alerts', 'sre'] },
           },
         ]),
       });
@@ -361,7 +364,10 @@ describe('AccessGrant', () => {
           {
             Actions: ['cloudwatch:GetOmniDashboard'],
             Resources: [{ ResourceType: 'OmniDashboard', ResourceArns: [DASHBOARD_ARN], Tags: { Team: 'sre' } }],
-            ContextConditions: { 'cloudwatch:RequestTag/Team': ['sre'] },
+          },
+          {
+            Actions: ['cloudwatch:InvokeIntegration'],
+            ContextConditions: { channelNames: ['oncall-alerts', 'sre'] },
           },
         ]),
       });
