@@ -153,10 +153,58 @@ const globalTable = new dynamodb.Table(this, 'Table', {
 });
 ```
 
-A maximum of 10 tables with replication can be added to a stack without a limit increase for
-[managed policies attached to an IAM role](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entities).
-This is because more than 10 managed policies will be attached to the DynamoDB service replication role - one policy per replication table.
-Consider splitting your tables across multiple stacks if your reach this limit.
+A table with a non-empty `replicationRegions` creates its replicas through a replica provider, a nested stack with two
+Lambda handlers. All such tables of a stack share one replica provider, and they use the `replicationTimeout` of the
+first such table that the code creates. Tables in a nested stack use the replica provider of the nested stack.
+
+Each such table attaches one managed policy to each handler role, and each role also has the AWS managed policy
+`AWSLambdaBasicExecutionRole`. IAM allows 20
+[managed policies attached to an IAM role](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entities)
+by default, and an account can raise the quota to 25. Service Quotas lists this quota as "Managed policies per role".
+A stack can therefore hold 19 such tables with the default quota, and 24 with a quota of 25. CloudFormation deletes
+the managed policies of a replaced or deleted table in the cleanup phase of a deployment. Until then, each handler
+role holds a managed policy for each table of the deployed stack. It also holds one for each table that the
+deployment adds or replaces. A deployment that replaces one table, or deletes one and adds another, therefore needs
+room for one more managed policy on each handler role. With the default quota, a stack has that room with at most 18
+such tables. With a quota of 25, it has that room with at most 23 such tables.
+
+CDK adds the warning `@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyDefaultQuotaExceeded` to the 20th to the
+24th such table of a stack. The number of a table is its position in the order in which the code creates such tables.
+The warning gives the quota that the deployment needs for the tables up to that one. It also gives the quota for a
+deployment that replaces one table, or says that such a deployment fails at any quota. From the 25th such table on,
+the deployment fails at any quota, and CDK adds a second warning,
+`@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaExceeded`. With the feature flag
+`@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaError`, which new projects set, CDK adds an error
+instead.
+
+A table counts only when CDK attaches its two managed policies to the handler roles in the template. A call of
+`iam.Role.customizeRoles()` on the stack of a table, or on a scope that holds that stack, also covers the replica
+provider. Such a scope is a parent stack, a construct that holds the stack, a stage or the app. For a table in a
+nested stack, the stack of the table is the nested stack. With such a call, the template refers to precreated roles in
+place of the handler roles, and CDK adds no warning and no error. With a call on a construct inside the stack, CDK counts
+the tables in that construct only if `preventSynthesis` is `false`. Otherwise it creates no managed policy for them. A
+table that CDK does not count takes no number.
+
+The first warning carries the quota that it gives for the deployment as `requiredQuota` in its context. To acknowledge
+the warning for the quota of your accounts, call `Validations.of(stack).acknowledge()`. Pass
+`{ id, reason, where: { requiredQuota: n } }` for each `n` from 21 to the lowest quota of the accounts that the stack
+deploys to. A warning that needs a higher quota then still shows, whatever the position of its table. For room to
+replace one table, stop at one below the lowest quota. An acknowledgement of the first warning without `where` hides
+it on every table. Such an acknowledgement hides neither the second warning nor the error.
+
+The warnings and the error assume that each handler role keeps `AWSLambdaBasicExecutionRole` and the managed policy
+of each counted table. They do not count managed policies that an app adds to the handler roles. Each managed policy
+that an app detaches from each handler role with an escape hatch lowers the quota that the stack needs by one. Each
+managed policy that an app adds to each handler role raises that quota by one. Such an app ends its acknowledgements
+at the lowest quota of its accounts, plus the detached policies and minus the added ones. The second warning carries
+`requiredQuota` too. Its value is the number of managed policies that its message gives. For 25 or more counted
+tables, an app that detaches more managed policies than it adds sets the feature flag to `false`. It acknowledges the
+second warning in the same way. For example, an app detaches `AWSLambdaBasicExecutionRole` from both handler roles
+and deploys to accounts with a quota of 25. That app acknowledges the second warning with `requiredQuota: 26`.
+
+For more such tables than the quota allows, create the new tables in another stack or in a nested stack, or use
+`TableV2`. `TableV2` creates replicas with the `AWS::DynamoDB::GlobalTable` resource instead of a custom resource. Its
+replicas need a stack with a known Region.
 
 ## Encryption
 
