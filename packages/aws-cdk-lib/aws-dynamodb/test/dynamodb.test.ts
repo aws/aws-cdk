@@ -4385,6 +4385,9 @@ describe('global', () => {
 
   describe('managed policy quota of the replica handler roles', () => {
     const QUOTA_WARNING = '@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyDefaultQuotaExceeded';
+    const MAXIMUM_WARNING = '@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaExceeded';
+    const ANY_QUOTA_WARNING = '@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicy(Default|Maximum)QuotaExceeded';
+    const quotaErrorContext = { [cxapi.DYNAMODB_REPLICA_HANDLER_ROLE_MANAGED_POLICY_MAXIMUM_QUOTA_ERROR]: true };
 
     // The stacks have a known Region, so the replicas get no conditions. Otherwise the template validation of the
     // test setup reports the conditions of tables with the same replica Region as equivalent.
@@ -4400,7 +4403,7 @@ describe('global', () => {
     }
 
     function quotaWarnings(stack: Stack) {
-      return Annotations.fromStack(stack).findWarning('*', Match.stringLikeRegexp(QUOTA_WARNING));
+      return Annotations.fromStack(stack).findWarning('*', Match.stringLikeRegexp(ANY_QUOTA_WARNING));
     }
 
     function quotaErrors(stack: Stack) {
@@ -4419,6 +4422,10 @@ describe('global', () => {
       return `${quotaMessage(tables, managedPolicies, outcome)} Acknowledge this warning with `
         + `Validations.of(stack).acknowledge({ id, reason, where: { requiredQuota: ${managedPolicies} } }). Do so only if `
         + `every account that the stack deploys to has a quota of at least ${managedPolicies}. [ack: ${QUOTA_WARNING}]`;
+    }
+
+    function maximumWarning(tables: number, managedPolicies: number) {
+      return `${quotaMessage(tables, managedPolicies, ABOVE_MAXIMUM)} [ack: ${MAXIMUM_WARNING}]`;
     }
 
     // The roles that the table policies name, and the two handler roles. The tests with iam.Role.customizeRoles()
@@ -4458,7 +4465,7 @@ describe('global', () => {
       expect(quotaErrors(stack)).toEqual([]);
     });
 
-    test('the 20th to the 24th table in a stack get the warning, and each later table gets an error', () => {
+    test('the 20th to the 24th table in a stack get the warning, and each later table gets the second warning', () => {
       // GIVEN
       const stack = new Stack(undefined, 'Stack', { env });
 
@@ -4472,7 +4479,23 @@ describe('global', () => {
         ['/Stack/Table21', quotaWarning(22, 23, quotaNeeded(23, 24))],
         ['/Stack/Table22', quotaWarning(23, 24, quotaNeeded(24, 25))],
         ['/Stack/Table23', quotaWarning(24, 25, AT_MAXIMUM)],
+        ['/Stack/Table24', maximumWarning(25, 26)],
+        ['/Stack/Table25', maximumWarning(26, 27)],
       ]);
+      expect(quotaErrors(stack)).toEqual([]);
+      expect(errorCodes(stack, 'Table24')).toEqual([]);
+    });
+
+    test('with the feature flag, each table from the 25th on gets an error in place of the second warning', () => {
+      // GIVEN
+      const stack = new Stack(new App({ context: quotaErrorContext }), 'Stack', { env });
+
+      // WHEN
+      addReplicatedTables(stack, 26);
+
+      // THEN
+      expect(quotaWarnings(stack).map((w) => w.id)).toEqual(
+        ['/Stack/Table19', '/Stack/Table20', '/Stack/Table21', '/Stack/Table22', '/Stack/Table23']);
       expect(quotaErrors(stack).map((e) => [e.id, e.entry.data])).toEqual([
         ['/Stack/Table24', quotaMessage(25, 26, ABOVE_MAXIMUM)],
         ['/Stack/Table25', quotaMessage(26, 27, ABOVE_MAXIMUM)],
@@ -4587,7 +4610,7 @@ describe('global', () => {
       // THEN
       // One synthesis only: the IAM policy report of customizeRoles() accepts each policy once
       const annotations = Annotations.fromStack(stack);
-      expect(annotations.findWarning('*', Match.stringLikeRegexp(QUOTA_WARNING))).toEqual([]);
+      expect(annotations.findWarning('*', Match.stringLikeRegexp(ANY_QUOTA_WARNING))).toEqual([]);
       expect(annotations.findError('*', Match.stringLikeRegexp('of the tables with replicas in its stack'))).toEqual([]);
     });
 
@@ -4605,7 +4628,7 @@ describe('global', () => {
       expect(policyRoles).toHaveLength(52);
       expect(policyRoles.filter((role) => handlerRoles.includes(role))).toEqual([]);
       const annotations = Annotations.fromStack(stack);
-      expect(annotations.findWarning('*', Match.stringLikeRegexp(QUOTA_WARNING))).toEqual([]);
+      expect(annotations.findWarning('*', Match.stringLikeRegexp(ANY_QUOTA_WARNING))).toEqual([]);
       expect(annotations.findError('*', Match.stringLikeRegexp('of the tables with replicas in its stack'))).toEqual([]);
     });
 
@@ -4659,9 +4682,27 @@ describe('global', () => {
       ]);
     });
 
-    test('an acknowledgement of the warning on the stack without where leaves the error above the maximum quota', () => {
+    test('an acknowledgement of the first warning leaves the second warning, and one with where hides it by requiredQuota', () => {
       // GIVEN
       const stack = new Stack(undefined, 'Stack', { env });
+      Validations.of(stack).acknowledge(
+        { id: QUOTA_WARNING, reason: 'The account quota is 25' },
+        { id: MAXIMUM_WARNING, reason: 'An escape hatch detaches AWSLambdaBasicExecutionRole', where: { requiredQuota: 26 } },
+      );
+
+      // WHEN
+      addReplicatedTables(stack, 26);
+
+      // THEN
+      expect(quotaWarnings(stack).map((w) => [w.id, w.entry.data])).toEqual([
+        ['/Stack/Table25', maximumWarning(26, 27)],
+      ]);
+      expect(quotaErrors(stack)).toEqual([]);
+    });
+
+    test('with the feature flag, an acknowledgement of the first warning on the stack without where leaves the error', () => {
+      // GIVEN
+      const stack = new Stack(new App({ context: quotaErrorContext }), 'Stack', { env });
       Validations.of(stack).acknowledge({ id: QUOTA_WARNING, reason: 'The account quota is 25' });
 
       // WHEN

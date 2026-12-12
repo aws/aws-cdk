@@ -172,22 +172,35 @@ CDK adds the warning `@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyDefau
 24th such table of a stack. The number of a table is its position in the order in which the code creates such tables.
 The warning gives the quota that the deployment needs for the tables up to that one. It also gives the quota for a
 deployment that replaces one table, or says that such a deployment fails at any quota. From the 25th such table on,
-CDK adds an error, because the deployment fails at any quota.
+the deployment fails at any quota, and CDK adds a second warning,
+`@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaExceeded`. With the feature flag
+`@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaError`, which new projects set, CDK adds an error
+instead.
 
-A table counts only when its two managed policies attach to the handler roles in the template. A call of
+A table counts only when CDK attaches its two managed policies to the handler roles in the template. A call of
 `iam.Role.customizeRoles()` on the stack of a table, or on a scope that holds that stack, also covers the replica
 provider. Such a scope is a parent stack, a construct that holds the stack, a stage or the app. For a table in a
 nested stack, the stack of the table is the nested stack. The template then refers to precreated roles in place of the
-handler roles, and CDK adds neither the warning nor the error. With a call on a construct inside the stack, CDK counts
+handler roles, and CDK adds no warning and no error. With a call on a construct inside the stack, CDK counts
 the tables in that construct only if `preventSynthesis` is `false`. Otherwise it creates no managed policy for them. A
 table that CDK does not count takes no number.
 
-The warning carries the quota that it gives for the deployment as `requiredQuota` in its context. To acknowledge the
-warning for the quota of your accounts, call `Validations.of(stack).acknowledge()`. Pass
+The first warning carries the quota that it gives for the deployment as `requiredQuota` in its context. To acknowledge
+the warning for the quota of your accounts, call `Validations.of(stack).acknowledge()`. Pass
 `{ id, reason, where: { requiredQuota: n } }` for each `n` from 21 to the lowest quota of the accounts that the stack
 deploys to. A warning that needs a higher quota then still shows, whatever the position of its table. For room to
-replace one table, stop at one below the lowest quota. An acknowledgement without `where` hides the warning on every
-table, and the error from the 25th such table on still shows.
+replace one table, stop at one below the lowest quota. An acknowledgement of the first warning without `where` hides
+it on every table. Such an acknowledgement hides neither the second warning nor the error.
+
+The warnings and the error assume that each handler role keeps `AWSLambdaBasicExecutionRole` and the managed policy
+of each counted table. They do not count managed policies that an app adds to the handler roles. Each managed policy
+that an app detaches from each handler role with an escape hatch lowers the quota that the stack needs by one. Each
+managed policy that an app adds to each handler role raises that quota by one. Such an app ends its acknowledgements
+at the lowest quota of its accounts, plus the detached policies and minus the added ones. The second warning carries
+`requiredQuota` too. Its value is the number of managed policies that its message gives. For 25 or more counted
+tables, an app that detaches more managed policies than it adds sets the feature flag to `false`. It acknowledges the
+second warning in the same way. For example, an app detaches `AWSLambdaBasicExecutionRole` from both handler roles
+and deploys to accounts with a quota of 25. That app acknowledges the second warning with `requiredQuota: 26`.
 
 For more such tables than the quota allows, create the new tables in another stack or in a nested stack, or use
 `TableV2`. `TableV2` creates replicas with the `AWS::DynamoDB::GlobalTable` resource instead of a custom resource. Its
