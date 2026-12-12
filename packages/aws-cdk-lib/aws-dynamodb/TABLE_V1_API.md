@@ -164,13 +164,14 @@ once for each Region. Deregistering a scalable target also deletes its scaling p
 
 To add an index to a deployed table with write auto scaling and replicas, add it without
 `autoScaleGlobalSecondaryIndexWriteCapacity()`. The index then gets the write auto scaling of the table from
-DynamoDB, and CloudFormation does not manage that auto scaling. With one replica, check after the deployment that the
-index has its scalable targets. Use the `describe-scalable-targets` command below. A later deployment that calls
-`autoScaleGlobalSecondaryIndexWriteCapacity()` for the index fails with the same error. The rollback of that deployment
+DynamoDB, and CloudFormation does not manage that auto scaling. With one replica, check that the index has its
+scalable targets after the index is `ACTIVE`. Use the `describe-scalable-targets` command below. When the index has
+its scalable targets, a later deployment that calls `autoScaleGlobalSecondaryIndexWriteCapacity()` for the index fails
+with the same error. The rollback of that deployment
 leaves the index and its write auto scaling from DynamoDB unchanged. A deployment or a stack deletion can delete such an
 index. After that, check for its scalable targets in the stack Region and in each Region in `replicationRegions`. Run
 `aws application-autoscaling describe-scalable-targets --service-namespace dynamodb --resource-ids table/<table>/index/<index> --scalable-dimension dynamodb:index:WriteCapacityUnits --region <region>`
-in each of them. Deregister any that it lists with the command above.
+in each of them. For a deleted index, deregister any that it lists with the command above.
 
 [aws-cdk#19083](https://github.com/aws/aws-cdk/issues/19083) reports the same failure for an index with
 `autoScaleGlobalSecondaryIndexReadCapacity()` on a table with read auto scaling. The identifier in that report has
