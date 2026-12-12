@@ -77,9 +77,9 @@ export class ScalableTableAttribute extends appscaling.BaseScalableAttribute {
 
   /**
    * Whether a `CfnScalingPolicy` in the app uses this scalable target. A `StepScalingPolicy` or a
-   * `TargetTrackingScalingPolicy` creates one. The `CfnScalingPolicy` must be in a stack with the same account and
-   * Region as the stack of this attribute. Its `scalingTargetId` must be the target, or its `resourceId` and
-   * `scalableDimension` must be those of the target. The method checks the account and Region because a policy
+   * `TargetTrackingScalingPolicy` creates one. The `CfnScalingPolicy` must be in a stack whose `account` and `region`
+   * are equal to those of the stack of this attribute. Its `scalingTargetId` must be the target, or its `resourceId`
+   * and `scalableDimension` must be those of the target. The method checks the account and Region because a policy
    * applies only to a scalable target registered in its own account and Region.
    */
   private hasScalingPolicyInApp(): boolean {
@@ -99,7 +99,7 @@ export class ScalableTableAttribute extends appscaling.BaseScalableAttribute {
   }
 
   /**
-   * Whether the construct is in a stack with the same account and Region as this attribute
+   * Whether the construct is in a stack whose `account` and `region` are equal to those of the stack of this attribute
    */
   private isInSameEnvironment(construct: Construct): boolean {
     const otherStack = Stack.of(construct);

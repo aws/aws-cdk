@@ -2504,21 +2504,19 @@ describe('auto scaling without a scaling policy', () => {
     Annotations.fromStack(tableStack).hasWarning(`/TableStack/${CONSTRUCT_NAME}/ReadScaling`, NO_POLICY);
   });
 
-  test('a CfnScalingPolicy of another scalable target with the same dimension does not count', () => {
+  test('a CfnScalingPolicy with the ID of another scalable target does not count', () => {
     // GIVEN
     const stack = new Stack();
     const table = provisionedTableWithIndex(stack);
     table.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
     const other = new Table(stack, 'Other', { readCapacity: 5, writeCapacity: 5, partitionKey: TABLE_PARTITION_KEY });
     const otherScaling = other.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
-    otherScaling.scaleOnUtilization({ targetUtilizationPercent: 70 });
 
     // WHEN
     new appscaling.CfnScalingPolicy(stack, 'OtherPolicy', {
       policyName: 'OtherReads',
       policyType: 'TargetTrackingScaling',
       scalingTargetId: otherScaling.scalableTargetRef.resourceId,
-      scalableDimension: 'dynamodb:table:ReadCapacityUnits',
       targetTrackingScalingPolicyConfiguration: {
         targetValue: 70,
         predefinedMetricSpecification: { predefinedMetricType: 'DynamoDBReadCapacityUtilization' },
@@ -2526,6 +2524,43 @@ describe('auto scaling without a scaling policy', () => {
     });
 
     // THEN
+    Annotations.fromStack(stack).hasWarning(`/Default/${CONSTRUCT_NAME}/ReadScaling`, NO_POLICY);
+    expect(Annotations.fromStack(stack).findWarning('/Default/Other/ReadScaling', NO_POLICY)).toHaveLength(0);
+  });
+
+  test('a CfnScalingPolicy whose resource ID override names another table does not count', () => {
+    // GIVEN
+    const stack = new Stack();
+    const table = provisionedTableWithIndex(stack);
+    table.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
+    const other = new Table(stack, 'Other', { readCapacity: 5, writeCapacity: 5, partitionKey: TABLE_PARTITION_KEY });
+    other.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
+
+    // WHEN
+    const policy = new appscaling.CfnScalingPolicy(stack, 'OverridePolicy', {
+      policyName: 'OtherReads',
+      policyType: 'TargetTrackingScaling',
+      serviceNamespace: 'dynamodb',
+      scalableDimension: 'dynamodb:table:ReadCapacityUnits',
+      targetTrackingScalingPolicyConfiguration: {
+        targetValue: 70,
+        predefinedMetricSpecification: { predefinedMetricType: 'DynamoDBReadCapacityUtilization' },
+      },
+    });
+    policy.addPropertyOverride('ResourceId', `table/${other.tableName}`);
+    policy.node.addDependency(other.node.findChild('ReadScaling'));
+
+    // THEN
+    Template.fromStack(stack).hasResource('AWS::ApplicationAutoScaling::ScalingPolicy', {
+      Properties: {
+        PolicyName: 'OtherReads',
+        ResourceId: { 'Fn::Join': ['', ['table/', { Ref: Match.stringLikeRegexp('^Other') }]] },
+        ScalableDimension: 'dynamodb:table:ReadCapacityUnits',
+        ServiceNamespace: 'dynamodb',
+        ScalingTargetId: Match.absent(),
+      },
+      DependsOn: [Match.stringLikeRegexp('^OtherReadScalingTarget')],
+    });
     Annotations.fromStack(stack).hasWarning(`/Default/${CONSTRUCT_NAME}/ReadScaling`, NO_POLICY);
   });
 

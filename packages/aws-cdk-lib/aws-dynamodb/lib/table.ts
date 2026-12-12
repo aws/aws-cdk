@@ -1539,7 +1539,9 @@ export class Table extends TableBase {
    *
    * Call `scaleOnUtilization()` or `scaleOnSchedule()` on the returned object. Without a scaling policy or a
    * scheduled action, the capacity does not change when the load changes, and CDK adds a warning at synth. For a
-   * table with `replicationRegions` and `PROVISIONED` billing, synth fails instead.
+   * table with `replicationRegions` and `PROVISIONED` billing, synth fails unless the app calls `scaleOnUtilization()`
+   * or `scaleOnSchedule()` on the returned object. A scaling policy that the app creates in another way does not
+   * prevent this failure.
    *
    * @returns An object to configure additional AutoScaling settings for this attribute
    */

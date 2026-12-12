@@ -113,12 +113,18 @@ Call `scaleOnUtilization()` or `scaleOnSchedule()` on the object that `autoScale
 it raises a lower capacity to `minCapacity`. Without a scaling policy or a scheduled action, it does not change the
 capacity after that. CDK adds the warning `@aws-cdk/aws-dynamodb:autoScalingWithoutPolicy` at synth for such a target.
 
-CDK adds no warning when a scaling policy in the app uses the scalable target. The policy must be in a stack with the
-same account and Region as the stack of the table. An `appscaling.StepScalingPolicy` or
-`appscaling.TargetTrackingScalingPolicy` uses the target when its `scalingTarget` is the returned object. A
-`CfnScalingPolicy` uses the target when it names the target by its ID, or by the resource ID and dimension of the
-target. If CDK does not detect the policy, for example because it is outside the app, acknowledge the warning with
+CDK adds no warning when a scaling policy in the app uses the scalable target. The policy must be in a stack whose
+`account` and `region` are equal to those of the stack of the table. CDK compares these values at synth. Two
+environment-agnostic stacks match each other, and an environment-agnostic stack does not match a stack with an
+explicit account or Region. An `appscaling.StepScalingPolicy` or `appscaling.TargetTrackingScalingPolicy` uses the
+target when its `scalingTarget` is the returned object. A `CfnScalingPolicy` uses the target when it names the target
+by its ID, or by the resource ID and dimension of the target. If CDK does not detect the policy, for example because it
+is outside the app, acknowledge the warning with
 `Annotations.of(scope).acknowledgeWarning('@aws-cdk/aws-dynamodb:autoScalingWithoutPolicy')`.
+
+For a table with `replicationRegions` and `PROVISIONED` billing, synth fails unless the app calls `scaleOnUtilization()`
+or `scaleOnSchedule()` on the object that `autoScaleWriteCapacity()` returns. A scaling policy that the app creates in
+another way does not prevent this failure.
 
 Further reading:
 https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/AutoScaling.html
