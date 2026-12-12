@@ -8,12 +8,14 @@ import * as kinesis from '../../aws-kinesis';
 import * as kms from '../../aws-kms';
 import * as s3 from '../../aws-s3';
 import {
+  Annotations as CoreAnnotations,
   App,
   ArnFormat,
   Aws,
   CfnDeletionPolicy,
   Duration,
   Fn,
+  NestedStack,
   PhysicalName,
   RemovalPolicy,
   Resource,
@@ -4379,6 +4381,184 @@ describe('global', () => {
     expect(cr.Provider).toHaveBeenCalledWith(expect.anything(), expect.any(String), expect.objectContaining({
       totalTimeout: Duration.hours(1),
     }));
+  });
+
+  describe('managed policy quota of the replica handler roles', () => {
+    const DEFAULT_QUOTA_WARNING = '@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyDefaultQuotaExceeded';
+    const MAXIMUM_QUOTA_WARNING = '@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaExceeded';
+
+    // The stacks have a known Region, so the replicas get no conditions. Otherwise the template validation of the
+    // test setup reports the conditions of tables with the same replica Region as equivalent.
+    const env = { account: '123456789012', region: 'us-west-2' };
+
+    function addReplicatedTables(scope: Construct, count: number, replicationRegions = ['eu-central-1'], prefix = 'Table') {
+      for (let i = 0; i < count; i++) {
+        new Table(scope, `${prefix}${i}`, {
+          partitionKey: { name: 'id', type: AttributeType.STRING },
+          replicationRegions,
+        });
+      }
+    }
+
+    function quotaWarnings(stack: Stack) {
+      return Annotations.fromStack(stack).findWarning('*',
+        Match.stringLikeRegexp('@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicy'));
+    }
+
+    function quotaMessage(tables: number, managedPolicies: number, outcome: string, id: string) {
+      return `This table is number ${tables} of the tables with replicas in its stack. Each such table attaches one managed `
+        + 'policy to each of the two handler roles of the replica provider of the stack. With this table and '
+        + `AWSLambdaBasicExecutionRole, each handler role has at least ${managedPolicies} managed policies. IAM allows 20 `
+        + `managed policies per role by default and 25 at most. ${outcome} Create new tables in another stack or a nested `
+        + `stack, or use TableV2 for new tables in a stack with a known Region. [ack: ${id}]`;
+    }
+
+    function quotaNeeded(quota: number, replacementQuota: number) {
+      return `The deployment fails unless the account quota "Managed policies per role" is at least ${quota}. A deployment `
+        + `that replaces one table, or deletes one and adds another, needs a quota of at least ${replacementQuota}.`;
+    }
+
+    const AT_MAXIMUM = 'The deployment fails unless the account quota "Managed policies per role" is at least 25. A '
+      + 'deployment that replaces one table, or deletes one and adds another, fails at any quota.';
+    const ABOVE_MAXIMUM = 'The deployment fails at any quota.';
+
+    test('19 tables with two replication Regions each in a stack get no warning', () => {
+      // GIVEN
+      const stack = new Stack(undefined, 'Stack', { env });
+
+      // WHEN
+      addReplicatedTables(stack, 19, ['eu-central-1', 'eu-west-1']);
+
+      // THEN
+      expect(quotaWarnings(stack)).toEqual([]);
+    });
+
+    test('the 20th to the 24th table in a stack get the default quota warning, and later tables the maximum quota warning', () => {
+      // GIVEN
+      const stack = new Stack(undefined, 'Stack', { env });
+
+      // WHEN
+      addReplicatedTables(stack, 25);
+
+      // THEN
+      expect(quotaWarnings(stack).map((w) => [w.id, w.entry.data])).toEqual([
+        ['/Stack/Table19', quotaMessage(20, 21, quotaNeeded(21, 22), DEFAULT_QUOTA_WARNING)],
+        ['/Stack/Table20', quotaMessage(21, 22, quotaNeeded(22, 23), DEFAULT_QUOTA_WARNING)],
+        ['/Stack/Table21', quotaMessage(22, 23, quotaNeeded(23, 24), DEFAULT_QUOTA_WARNING)],
+        ['/Stack/Table22', quotaMessage(23, 24, quotaNeeded(24, 25), DEFAULT_QUOTA_WARNING)],
+        ['/Stack/Table23', quotaMessage(24, 25, AT_MAXIMUM, DEFAULT_QUOTA_WARNING)],
+        ['/Stack/Table24', quotaMessage(25, 26, ABOVE_MAXIMUM, MAXIMUM_QUOTA_WARNING)],
+      ]);
+    });
+
+    test('the number of managed policies in the warning matches the managed policies of the handler roles in the templates', () => {
+      // GIVEN
+      const stack = new Stack(undefined, 'Stack', { env });
+
+      // WHEN
+      addReplicatedTables(stack, 20);
+
+      // THEN
+      // The parent stack holds one managed policy for each table and handler role
+      const policiesOfRole = new Map<string, number>();
+      for (const policy of Object.values(Template.fromStack(stack).findResources('AWS::IAM::ManagedPolicy'))) {
+        const roles = JSON.stringify(policy.Properties.Roles);
+        policiesOfRole.set(roles, (policiesOfRole.get(roles) ?? 0) + 1);
+      }
+      expect([...policiesOfRole.values()]).toEqual([20, 20]);
+      // The template of the replica provider attaches no managed policy resource, and it gives each handler role one
+      // AWS managed policy
+      const provider = ReplicaProvider.getOrCreate(stack, { tableName: 'other', regions: ['eu-central-1'] });
+      const providerTemplate = Template.fromStack(provider);
+      providerTemplate.resourceCountIs('AWS::IAM::ManagedPolicy', 0);
+      const providerResources = providerTemplate.toJSON().Resources;
+      for (const handler of [provider.onEventHandler, provider.isCompleteHandler]) {
+        const role = handler.role!.node.defaultChild as iam.CfnRole;
+        expect(providerResources[provider.getLogicalId(role)].Properties.ManagedPolicyArns).toHaveLength(1);
+      }
+      expect(quotaWarnings(stack).map((w) => [w.id, w.entry.data])).toEqual([
+        ['/Stack/Table19', quotaMessage(20, 21, quotaNeeded(21, 22), DEFAULT_QUOTA_WARNING)],
+      ]);
+    });
+
+    test('tables without replicationRegions and calls of ReplicaProvider.getOrCreate() outside a table do not count', () => {
+      // GIVEN
+      const stack = new Stack(undefined, 'Stack', { env });
+      new Table(stack, 'Unreplicated', { partitionKey: { name: 'id', type: AttributeType.STRING } });
+      // This call creates the replica provider, and the call between the tables finds it
+      ReplicaProvider.getOrCreate(stack, { tableName: 'other', regions: ['eu-central-1'] });
+
+      // WHEN
+      addReplicatedTables(stack, 10);
+      ReplicaProvider.getOrCreate(stack, { tableName: 'other', regions: ['eu-central-1'] });
+      addReplicatedTables(stack, 9, ['eu-central-1'], 'Later');
+
+      // THEN
+      expect(quotaWarnings(stack)).toEqual([]);
+    });
+
+    test('the tables of a stack without a known Region count the same way', () => {
+      // GIVEN
+      const stack = new Stack(undefined, 'Stack');
+      // Each table has its own replica Region, so no two replica conditions have the same expression
+      const regions = ['us-east-1', 'us-east-2', 'us-west-1', 'us-west-2', 'ca-central-1', 'sa-east-1', 'eu-west-1',
+        'eu-west-2', 'eu-west-3', 'eu-central-1', 'eu-north-1', 'eu-south-1', 'ap-south-1', 'ap-east-1', 'ap-northeast-1',
+        'ap-northeast-2', 'ap-northeast-3', 'ap-southeast-1', 'ap-southeast-2', 'me-south-1'];
+
+      // WHEN
+      regions.forEach((region, i) => new Table(stack, `Table${i}`, {
+        partitionKey: { name: 'id', type: AttributeType.STRING },
+        replicationRegions: [region],
+      }));
+
+      // THEN
+      expect(quotaWarnings(stack).map((w) => [w.id, w.entry.data])).toEqual([
+        ['/Stack/Table19', quotaMessage(20, 21, quotaNeeded(21, 22), DEFAULT_QUOTA_WARNING)],
+      ]);
+    });
+
+    test('the tables of each stack and of each nested stack have their own count', () => {
+      // GIVEN
+      const app = new App();
+      const first = new Stack(app, 'First', { env });
+      const second = new Stack(app, 'Second', { env });
+      const nested = new NestedStack(first, 'Nested');
+
+      // WHEN
+      addReplicatedTables(first, 19);
+      addReplicatedTables(second, 19);
+      addReplicatedTables(nested, 20);
+
+      // THEN
+      expect(quotaWarnings(first).map((w) => w.id)).toEqual(['/First/Nested/Table19']);
+      expect(quotaWarnings(second)).toEqual([]);
+    });
+
+    test('the default quota warning can be acknowledged on a table', () => {
+      // GIVEN
+      const stack = new Stack(undefined, 'Stack', { env });
+      addReplicatedTables(stack, 21);
+
+      // WHEN
+      CoreAnnotations.of(stack.node.findChild('Table19')).acknowledgeWarning(DEFAULT_QUOTA_WARNING, 'The account quota covers this table');
+
+      // THEN
+      expect(quotaWarnings(stack).map((w) => w.id)).toEqual(['/Stack/Table20']);
+    });
+
+    test('an acknowledgement of the default quota warning on the stack leaves the maximum quota warning', () => {
+      // GIVEN
+      const stack = new Stack(undefined, 'Stack', { env });
+      CoreAnnotations.of(stack).acknowledgeWarning(DEFAULT_QUOTA_WARNING, 'The account has a quota of 25');
+
+      // WHEN
+      addReplicatedTables(stack, 25);
+
+      // THEN
+      expect(quotaWarnings(stack).map((w) => [w.id, w.entry.data])).toEqual([
+        ['/Stack/Table24', quotaMessage(25, 26, ABOVE_MAXIMUM, MAXIMUM_QUOTA_WARNING)],
+      ]);
+    });
   });
 });
 

@@ -28,7 +28,7 @@ import * as kms from '../../aws-kms';
 import type * as s3 from '../../aws-s3';
 import type { CfnCustomResource, CfnResource, Duration } from '../../core';
 import {
-  ArnFormat, Resource,
+  Annotations, ArnFormat, Resource,
   Aws, CfnCondition,
   Fn, Lazy, Names, RemovalPolicy, Stack, Token, CustomResource,
   CfnDeletionPolicy,
@@ -48,6 +48,16 @@ const RANGE_KEY_TYPE = 'RANGE';
 
 // https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Limits.html#limits-secondary-indexes
 const MAX_LOCAL_SECONDARY_INDEX_COUNT = 5;
+
+// The default and the maximum IAM quota of managed policies attached to a role
+// https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entities
+const DEFAULT_MANAGED_POLICIES_PER_ROLE = 20;
+const MAX_MANAGED_POLICIES_PER_ROLE = 25;
+
+/**
+ * For each replica provider, the number of tables that attached one managed policy to each of its handler roles
+ */
+const tablesOfReplicaProvider = new WeakMap<ReplicaProvider, number>();
 
 /**
  * Represents the table schema attributes.
@@ -1846,6 +1856,9 @@ export class Table extends TableBase {
 
     const onEventHandlerPolicy = new SourceTableAttachedPolicy(this, provider.onEventHandler.role!);
     const isCompleteHandlerPolicy = new SourceTableAttachedPolicy(this, provider.isCompleteHandler.role!);
+    const tablesOfProvider = (tablesOfReplicaProvider.get(provider) ?? 0) + 1;
+    tablesOfReplicaProvider.set(provider, tablesOfProvider);
+    this.warnOnHandlerRoleManagedPolicyQuota(tablesOfProvider);
 
     // IMPORTANT: Add permissions directly to Lambda role policies instead of using this.grant()
     //
@@ -1977,6 +1990,39 @@ export class Table extends TableBase {
       actions: ['dynamodb:*'],
       resources: this.regionalArns,
     }));
+  }
+
+  /**
+   * Adds a warning when this table brings the handler roles of the replica provider above the default IAM quota
+   *
+   * Each handler role has the AWS managed policy `AWSLambdaBasicExecutionRole` and one managed policy for each table
+   * of the provider.
+   *
+   * @param tables the number of tables of the provider, this one included
+   */
+  private warnOnHandlerRoleManagedPolicyQuota(tables: number) {
+    const managedPolicies = tables + 1;
+    if (managedPolicies <= DEFAULT_MANAGED_POLICIES_PER_ROLE) {
+      return;
+    }
+    const withinMaximum = managedPolicies <= MAX_MANAGED_POLICIES_PER_ROLE;
+    // CloudFormation deletes the managed policies of a replaced or deleted table in the cleanup phase
+    const replacement = managedPolicies < MAX_MANAGED_POLICIES_PER_ROLE
+      ? `needs a quota of at least ${managedPolicies + 1}`
+      : 'fails at any quota';
+    const outcome = withinMaximum
+      ? `The deployment fails unless the account quota "Managed policies per role" is at least ${managedPolicies}. A `
+        + `deployment that replaces one table, or deletes one and adds another, ${replacement}.`
+      : 'The deployment fails at any quota.';
+    Annotations.of(this).addWarningV2(withinMaximum
+      ? '@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyDefaultQuotaExceeded'
+      : '@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaExceeded',
+    `This table is number ${tables} of the tables with replicas in its stack. Each such table attaches one managed `
+      + 'policy to each of the two handler roles of the replica provider of the stack. With this table and '
+      + `AWSLambdaBasicExecutionRole, each handler role has at least ${managedPolicies} managed policies. IAM allows `
+      + `${DEFAULT_MANAGED_POLICIES_PER_ROLE} managed policies per role by default and ${MAX_MANAGED_POLICIES_PER_ROLE} `
+      + `at most. ${outcome} Create new tables in another stack or a nested stack, or use TableV2 for new tables in `
+      + 'a stack with a known Region.');
   }
 
   /**
