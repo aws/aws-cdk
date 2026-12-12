@@ -385,16 +385,19 @@ describe('AccessGrant', () => {
       });
     });
 
-    test('withScopedActions narrows a built-in level', () => {
+    test('withScopedActions keeps the built-in level and adds a scoped action', () => {
       const permission = cloudwatch.AccessGrantPermission.READ.withScopedActions([{
-        actions: ['cloudwatch:GetRecords'],
-        resources: [{ resourceType: cloudwatch.ScopedResourceType.DATASET }],
+        actions: ['cloudwatch:GetOmniDashboard'],
+        resources: [{ resourceType: cloudwatch.ScopedResourceType.OMNI_DASHBOARD, tags: { Team: 'sre' } }],
       }]);
       newGrant({ permission });
 
       Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::AccessGrant', {
         Permission: 'READ',
-        ScopedActions: [{ Actions: ['cloudwatch:GetRecords'], Resources: [{ ResourceType: 'DataSet' }] }],
+        ScopedActions: [{
+          Actions: ['cloudwatch:GetOmniDashboard'],
+          Resources: [{ ResourceType: 'OmniDashboard', Tags: { Team: 'sre' } }],
+        }],
       });
       expect(cloudwatch.AccessGrantPermission.READ.scopedActions).toBeUndefined();
     });

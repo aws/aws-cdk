@@ -48,9 +48,11 @@ export interface ResourceScope {
   readonly tags?: { [key: string]: string };
 
   /**
-   * The signal types and row conditions that limit which rows of telemetry the principal can read.
+   * The signal types and row conditions that filter which log and trace rows the principal reads.
    *
-   * Only on `ScopedResourceType.DATASET`.
+   * Only on `ScopedResourceType.DATASET`. The filter applies at read time and is not a containment
+   * boundary: it does not filter metrics, dataset creation and export, AI-assisted summaries or
+   * prompt playground runs.
    *
    * @default - rows are not limited
    */
@@ -58,7 +60,10 @@ export interface ResourceScope {
 }
 
 /**
- * Limits the rows of telemetry that a principal can read.
+ * Filters the log and trace rows that a principal reads, at read time.
+ *
+ * Not a containment boundary: it does not filter metrics, dataset creation and export,
+ * AI-assisted summaries or prompt playground runs.
  */
 export interface DataScope {
   /**

@@ -1697,11 +1697,16 @@ it matches every condition of any one `RowScopeGroup`, and a condition matches w
 The conditions filter only the signal types in `signalTypes`: the principal reads every row of a signal type the list
 does not name. Dataset scopes allow the actions `GetRecords`, `GetMetricData` and `ListMetrics`.
 
+A data scope filters log and trace rows at read time; it is not a containment boundary. It does not filter metrics, and it
+does not apply to dataset creation and export, AI-assisted summaries or prompt playground runs, so a principal that can
+build a dataset can still reach the filtered rows. Scope or leave out those actions as well. See
+[Control access to your space](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-control-access-to-your-space.html).
+
 ```ts
 declare const space: cloudwatch.Space;
 declare const checkoutTeam: iam.IRole;
 
-// Viewer access, with logs and traces limited to rows where
+// Viewer access, with log and trace queries filtered to rows where
 // (service.name = checkout AND environment = prod) OR (service.name = payments)
 new cloudwatch.AccessGrant(this, 'CheckoutView', {
   space,

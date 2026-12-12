@@ -265,7 +265,7 @@
     "LogReaders51195F26"
    ]
   },
-  "RootDashboards3EDE4A96": {
+  "RootViewSreDashboardsOnlyEE247E25": {
    "Type": "AWS::CloudWatch::AccessGrant",
    "Properties": {
     "DomainId": {
@@ -274,7 +274,7 @@
       "DomainId"
      ]
     },
-    "Name": "OmniAccessGrantIntegStack-RootDashboards-C2D727B0",
+    "Name": "OmniAccessGrantIntegStack-RootViewSreDashboardsOnly-EB9D604C",
     "Permission": "READ",
     "Principal": {
      "PrincipalId": {
@@ -298,12 +298,14 @@
     "ScopedActions": [
      {
       "Actions": [
-       "cloudwatch:GetOmniDashboard",
-       "cloudwatch:ListOmniDashboards"
+       "cloudwatch:GetOmniDashboard"
       ],
       "Resources": [
        {
-        "ResourceType": "OmniDashboard"
+        "ResourceType": "OmniDashboard",
+        "Tags": {
+         "Team": "sre"
+        }
        }
       ]
      }

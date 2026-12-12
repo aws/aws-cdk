@@ -62,12 +62,13 @@ new AccessGrant(stack, 'LogReadersCustom', {
   }]),
 });
 
-new AccessGrant(stack, 'RootDashboards', {
+// Viewer, except that GetOmniDashboard is limited to dashboards tagged Team=sre
+new AccessGrant(stack, 'RootViewSreDashboardsOnly', {
   space,
   principal: AccessGrantPrincipal.accountRoot(),
   permission: AccessGrantPermission.READ.withScopedActions([{
-    actions: ['cloudwatch:GetOmniDashboard', 'cloudwatch:ListOmniDashboards'],
-    resources: [{ resourceType: ScopedResourceType.OMNI_DASHBOARD }],
+    actions: ['cloudwatch:GetOmniDashboard'],
+    resources: [{ resourceType: ScopedResourceType.OMNI_DASHBOARD, tags: { Team: 'sre' } }],
   }]),
 });
 

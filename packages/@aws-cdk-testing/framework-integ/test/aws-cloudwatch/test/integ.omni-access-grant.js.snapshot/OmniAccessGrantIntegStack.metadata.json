@@ -8,17 +8,25 @@
   "/OmniAccessGrantIntegStack/Domain": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "domainName": "*",
+        "identityProviders": "*",
+        "removalPolicy": "destroy"
+      }
     }
   ],
   "/OmniAccessGrantIntegStack/Space": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "domain": "*",
+        "spaceName": "*",
+        "removalPolicy": "destroy"
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {}
     }
   ],
   "/OmniAccessGrantIntegStack/Editor": [
@@ -61,7 +69,7 @@
       "data": "*"
     }
   ],
-  "/OmniAccessGrantIntegStack/RootDashboards": [
+  "/OmniAccessGrantIntegStack/RootViewSreDashboardsOnly": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": "*"
@@ -161,10 +169,10 @@
       "data": "LogReadersCustomB636A86C"
     }
   ],
-  "/OmniAccessGrantIntegStack/RootDashboards/Resource": [
+  "/OmniAccessGrantIntegStack/RootViewSreDashboardsOnly/Resource": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "RootDashboards3EDE4A96"
+      "data": "RootViewSreDashboardsOnlyEE247E25"
     }
   ],
   "/OmniAccessGrantIntegStack/AlertsAssumeProfile/Resource": [
