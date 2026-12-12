@@ -2396,6 +2396,18 @@ describe('auto scaling without a scaling policy', () => {
     expect(Annotations.fromStack(stack).findWarning('*', NO_POLICY)).toHaveLength(0);
   });
 
+  test('a CfnScalingPolicy with the literal table name for another dimension does not count', () => {
+    // GIVEN
+    const stack = new Stack();
+    namedTable(stack).autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
+
+    // WHEN
+    literalPolicy(stack, `table/${TABLE_NAME}`, 'dynamodb:table:WriteCapacityUnits');
+
+    // THEN
+    Annotations.fromStack(stack).hasWarning(`/Default/${CONSTRUCT_NAME}/ReadScaling`, NO_POLICY);
+  });
+
   test('a CfnScalingPolicy with the literal name of another table does not count', () => {
     // GIVEN
     const stack = new Stack();
