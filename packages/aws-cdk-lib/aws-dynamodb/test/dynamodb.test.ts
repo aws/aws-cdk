@@ -14,6 +14,7 @@ import {
   CfnDeletionPolicy,
   Duration,
   Fn,
+  Lazy,
   PhysicalName,
   RemovalPolicy,
   Resource,
@@ -4379,6 +4380,125 @@ describe('global', () => {
     expect(cr.Provider).toHaveBeenCalledWith(expect.anything(), expect.any(String), expect.objectContaining({
       totalTimeout: Duration.hours(1),
     }));
+  });
+
+  describe('replicationTimeout above one hour', () => {
+    const TIMEOUT_WARNING = '@aws-cdk/aws-dynamodb:replicationTimeoutAboveOneHour';
+
+    function timeoutMessage(timeout: string) {
+      return `replicationTimeout is ${timeout}, but CloudFormation waits at most one hour for the custom resource that `
+        + 'creates a replica. A custom resource that has not finished after one hour fails the deployment. Set '
+        + 'replicationTimeout to one hour. All tables with replicationRegions in a stack use the replicationTimeout '
+        + 'of the first such table that the code creates. For a replica that takes more than one hour to create, migrate '
+        + `the table to TableV2, which creates replicas without a custom resource. [ack: ${TIMEOUT_WARNING}]`;
+    }
+
+    // The replica provider needs a timeout that is a whole number of its 10 second query intervals
+    // (`calculateRetryPolicy` in custom-resources). For a first table, the smallest such timeout above one hour is
+    // 3610 seconds. This file mocks the provider framework.
+    test.each([
+      ['61 minutes', Duration.minutes(61), '1 hour 1 minute'],
+      ['3610 seconds', Duration.seconds(3610), '1 hour 10 seconds'],
+    ])('warns for a replicationTimeout of %s', (_, replicationTimeout, humanString) => {
+      // GIVEN
+      const stack = new Stack();
+
+      // WHEN
+      new Table(stack, 'Table', {
+        partitionKey: { name: 'id', type: AttributeType.STRING },
+        replicationRegions: ['eu-central-1'],
+        replicationTimeout,
+      });
+
+      // THEN
+      Annotations.fromStack(stack).hasWarning('/Default/Table', timeoutMessage(humanString));
+    });
+
+    // The replica provider reads only the value of the first table, so the value of a later table reaches only
+    // warnOnReplicationTimeoutAboveOneHour
+    test.each([
+      ['Duration.hours(1.1), which toMilliseconds() cannot convert to whole milliseconds', Duration.hours(1.1), '1 hour 6 minutes'],
+      ['Duration.seconds(3601)', Duration.seconds(3601), '1 hour 1 second'],
+    ])('warns for a later table with %s', (_, replicationTimeout, humanString) => {
+      // GIVEN
+      const stack = new Stack(undefined, 'Stack', { env: { account: '123456789012', region: 'us-west-2' } });
+
+      // WHEN
+      new Table(stack, 'First', {
+        partitionKey: { name: 'id', type: AttributeType.STRING },
+        replicationRegions: ['eu-central-1'],
+      });
+      new Table(stack, 'Second', {
+        partitionKey: { name: 'id', type: AttributeType.STRING },
+        replicationRegions: ['eu-central-1'],
+        replicationTimeout,
+      });
+
+      // THEN
+      const warnings = Annotations.fromStack(stack).findWarning('*', Match.stringLikeRegexp(TIMEOUT_WARNING));
+      expect(warnings.map((w) => [w.id, w.entry.data])).toEqual([['/Stack/Second', timeoutMessage(humanString)]]);
+    });
+
+    test.each([
+      ['a token in minutes', Duration.minutes(Lazy.number({ produce: () => 120 }))],
+      ['Duration.seconds(NaN), which is not above one hour', Duration.seconds(NaN)],
+    ])('does not warn for a later table with %s', (_, replicationTimeout) => {
+      // GIVEN
+      const stack = new Stack(undefined, 'Stack', { env: { account: '123456789012', region: 'us-west-2' } });
+
+      // WHEN
+      new Table(stack, 'First', {
+        partitionKey: { name: 'id', type: AttributeType.STRING },
+        replicationRegions: ['eu-central-1'],
+      });
+      new Table(stack, 'Second', {
+        partitionKey: { name: 'id', type: AttributeType.STRING },
+        replicationRegions: ['eu-central-1'],
+        replicationTimeout,
+      });
+
+      // THEN
+      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp(TIMEOUT_WARNING));
+    });
+
+    test.each([
+      ['one hour', Duration.hours(1)],
+      ['the default', undefined],
+      ['null, which a JavaScript app can pass', null as unknown as Duration],
+      ['false, which a JavaScript app can pass', false as unknown as Duration],
+      ['a token', Duration.seconds(Lazy.number({ produce: () => 7200 }))],
+    ])('does not warn for a replicationTimeout of %s', (_, replicationTimeout) => {
+      // GIVEN
+      const stack = new Stack();
+
+      // WHEN
+      new Table(stack, 'Table', {
+        partitionKey: { name: 'id', type: AttributeType.STRING },
+        replicationRegions: ['eu-central-1'],
+        replicationTimeout,
+      });
+
+      // THEN
+      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp(TIMEOUT_WARNING));
+    });
+
+    test.each([
+      ['without replicationRegions', undefined],
+      ['with an empty replicationRegions', []],
+    ])('does not warn for a replicationTimeout above one hour %s', (_, replicationRegions) => {
+      // GIVEN
+      const stack = new Stack();
+
+      // WHEN
+      new Table(stack, 'Table', {
+        partitionKey: { name: 'id', type: AttributeType.STRING },
+        replicationRegions,
+        replicationTimeout: Duration.hours(2),
+      });
+
+      // THEN
+      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp(TIMEOUT_WARNING));
+    });
   });
 });
 

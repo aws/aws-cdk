@@ -28,7 +28,7 @@ import * as kms from '../../aws-kms';
 import type * as s3 from '../../aws-s3';
 import type { CfnCustomResource, CfnResource, Duration } from '../../core';
 import {
-  ArnFormat, Resource,
+  Annotations, ArnFormat, Resource,
   Aws, CfnCondition,
   Fn, Lazy, Names, RemovalPolicy, Stack, Token, CustomResource,
   CfnDeletionPolicy,
@@ -48,6 +48,10 @@ const RANGE_KEY_TYPE = 'RANGE';
 
 // https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Limits.html#limits-secondary-indexes
 const MAX_LOCAL_SECONDARY_INDEX_COUNT = 5;
+
+// The maximum ServiceTimeout of a CloudFormation custom resource, one hour
+// https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cloudformation-customresource.html
+const CUSTOM_RESOURCE_MAX_WAIT_MILLIS = 3_600_000;
 
 /**
  * Represents the table schema attributes.
@@ -431,6 +435,13 @@ export interface TableOptions extends SchemaOptions {
   /**
    * The timeout for a table replication operation in a single region.
    *
+   * CloudFormation waits at most one hour for the custom resource that creates a replica. A value above one hour does
+   * not make CloudFormation wait longer. CDK adds a warning for such a value, unless the value is a token. All tables
+   * with a non-empty `replicationRegions` in a stack use the `replicationTimeout` of the first such table that the
+   * code creates. For a replica that takes more than one hour to create, migrate the table to `TableV2`, which
+   * creates replicas without a custom resource.
+   *
+   * @see https://aws.amazon.com/blogs/database/zero-downtime-dynamodb-construct-migration-from-table-to-tablev2-with-cdk-orphan/
    * @default Duration.minutes(30)
    */
   readonly replicationTimeout?: Duration;
@@ -1411,9 +1422,29 @@ export class Table extends TableBase {
 
     if (props.replicationRegions && props.replicationRegions.length > 0) {
       this.createReplicaTables(props.replicationRegions, props.replicationTimeout, props.waitForReplicationToFinish, props.replicaRemovalPolicy);
+      this.warnOnReplicationTimeoutAboveOneHour(props.replicationTimeout);
     }
 
     this.node.addValidation({ validate: () => this.validateTable() });
+  }
+
+  /**
+   * Adds a warning when `replicationTimeout` is above one hour
+   *
+   * CloudFormation waits at most one hour for a custom resource, so a replica custom resource that has not finished
+   * at one hour fails.
+   */
+  private warnOnReplicationTimeoutAboveOneHour(timeout?: Duration) {
+    if (!timeout || timeout.isUnresolved()
+      || !(timeout.toMilliseconds({ integral: false }) > CUSTOM_RESOURCE_MAX_WAIT_MILLIS)) {
+      return;
+    }
+    Annotations.of(this).addWarningV2('@aws-cdk/aws-dynamodb:replicationTimeoutAboveOneHour',
+      `replicationTimeout is ${timeout.toHumanString()}, but CloudFormation waits at most one hour for the custom resource `
+      + 'that creates a replica. A custom resource that has not finished after one hour fails the deployment. Set '
+      + 'replicationTimeout to one hour. All tables with replicationRegions in a stack use the replicationTimeout '
+      + 'of the first such table that the code creates. For a replica that takes more than one hour to create, migrate '
+      + 'the table to TableV2, which creates replicas without a custom resource.');
   }
 
   /**
