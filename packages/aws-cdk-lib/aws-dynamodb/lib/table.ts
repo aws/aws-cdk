@@ -36,7 +36,7 @@ import {
 } from '../../core';
 import { UnscopedValidationError, ValidationError } from '../../core/lib/errors';
 import type { IArrayBox, IReadableBox } from '../../core/lib/helpers-internal';
-import { Box, memoizedGetter } from '../../core/lib/helpers-internal';
+import { Box, getCustomizeRolesConfig, memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
 import { lit } from '../../core/lib/private/literal-string';
@@ -1856,9 +1856,16 @@ export class Table extends TableBase {
 
     const onEventHandlerPolicy = new SourceTableAttachedPolicy(this, provider.onEventHandler.role!);
     const isCompleteHandlerPolicy = new SourceTableAttachedPolicy(this, provider.isCompleteHandler.role!);
-    const tablesOfProvider = (tablesOfReplicaProvider.get(provider) ?? 0) + 1;
-    tablesOfReplicaProvider.set(provider, tablesOfProvider);
-    this.warnOnHandlerRoleManagedPolicyQuota(tablesOfProvider);
+    // A table counts only when its two policies attach to the handler roles in the template. Under
+    // iam.Role.customizeRoles(), the policies create no resource unless preventSynthesis is false. With
+    // preventSynthesis false and a call that also covers the replica provider, the policies name a placeholder role
+    // in place of the handler roles.
+    if ((onEventHandlerPolicy.policy as iam.ManagedPolicy).node.defaultChild
+      && !getCustomizeRolesConfig(provider.onEventHandler.role!).enabled) {
+      const tablesOfProvider = (tablesOfReplicaProvider.get(provider) ?? 0) + 1;
+      tablesOfReplicaProvider.set(provider, tablesOfProvider);
+      this.checkHandlerRoleManagedPolicyQuota(tablesOfProvider);
+    }
 
     // IMPORTANT: Add permissions directly to Lambda role policies instead of using this.grant()
     //
@@ -1993,14 +2000,14 @@ export class Table extends TableBase {
   }
 
   /**
-   * Adds a warning when this table brings the handler roles of the replica provider above the default IAM quota
+   * Checks the managed policies of the handler roles of the replica provider against the IAM quota
    *
-   * Each handler role has the AWS managed policy `AWSLambdaBasicExecutionRole` and one managed policy for each table
-   * of the provider.
+   * Adds a warning above the default quota and an error above the maximum quota. Each handler role has the AWS
+   * managed policy `AWSLambdaBasicExecutionRole` and one managed policy for each table of the provider.
    *
    * @param tables the number of tables of the provider, this one included
    */
-  private warnOnHandlerRoleManagedPolicyQuota(tables: number) {
+  private checkHandlerRoleManagedPolicyQuota(tables: number) {
     const managedPolicies = tables + 1;
     if (managedPolicies <= DEFAULT_MANAGED_POLICIES_PER_ROLE) {
       return;
@@ -2014,15 +2021,22 @@ export class Table extends TableBase {
       ? `The deployment fails unless the account quota "Managed policies per role" is at least ${managedPolicies}. A `
         + `deployment that replaces one table, or deletes one and adds another, ${replacement}.`
       : 'The deployment fails at any quota.';
-    Annotations.of(this).addWarningV2(withinMaximum
-      ? '@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyDefaultQuotaExceeded'
-      : '@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaExceeded',
-    `This table is number ${tables} of the tables with replicas in its stack. Each such table attaches one managed `
-      + 'policy to each of the two handler roles of the replica provider of the stack. With this table and '
+    const message = `This table is number ${tables} of the tables with replicas in its stack. Each such table attaches `
+      + 'one managed policy to each of the two handler roles of the replica provider of the stack. With this table and '
       + `AWSLambdaBasicExecutionRole, each handler role has at least ${managedPolicies} managed policies. IAM allows `
       + `${DEFAULT_MANAGED_POLICIES_PER_ROLE} managed policies per role by default and ${MAX_MANAGED_POLICIES_PER_ROLE} `
       + `at most. ${outcome} Create new tables in another stack or a nested stack, or use TableV2 for new tables in `
-      + 'a stack with a known Region.');
+      + 'a stack with a known Region.';
+    if (withinMaximum) {
+      // The context lets an app acknowledge the warning for the quotas that its accounts have
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyDefaultQuotaExceeded',
+        `${message} Acknowledge this warning with Validations.of(stack).acknowledge({ id, reason, where: { `
+        + `requiredQuota: ${managedPolicies} } }). Do so only if every account that the stack deploys to has a quota `
+        + `of at least ${managedPolicies}.`,
+        { context: { requiredQuota: managedPolicies } });
+    } else {
+      Annotations.of(this)._addTrackableError(lit`ReplicaHandlerRoleManagedPolicyMaximumQuotaExceeded`, message);
+    }
   }
 
   /**

@@ -169,18 +169,25 @@ room for one more managed policy on each handler role. With the default quota, a
 such tables. With a quota of 25, it has that room with at most 23 such tables.
 
 CDK adds the warning `@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyDefaultQuotaExceeded` to the 20th to the
-24th such table of a stack, and `@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaExceeded` to each
-later one. The number of a table is its position in the order in which the code creates such tables. Its warning
-gives the quota that the deployment needs for the tables up to that one. It also gives the quota for a deployment
-that replaces one table.
+24th such table of a stack. The number of a table is its position in the order in which the code creates such tables.
+The warning gives the quota that the deployment needs for the tables up to that one. It also gives the quota for a
+deployment that replaces one table, or says that such a deployment fails at any quota. From the 25th such table on,
+CDK adds an error, because the deployment fails at any quota.
 
-In an account with a quota of 25, acknowledge the first warning on the stack, with
-`Annotations.of(stack).acknowledgeWarning('@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyDefaultQuotaExceeded', 'reason')`.
-The second warning then still shows from the 25th such table on. With a quota from 21 to 24, acknowledge the first
-warning only on the tables that the quota covers, with `Annotations.of(table).acknowledgeWarning(...)`. The quota
-covers a table when it is at least the quota that the warning of the table gives for the deployment. A table that the
-code creates before an acknowledged table raises the number of that table without a new warning. After such a
-change, check that the stack has fewer such tables than the account quota.
+A table counts only when its two managed policies attach to the handler roles in the template. A call of
+`iam.Role.customizeRoles()` on the stack of a table, or on a scope that holds that stack, also covers the replica
+provider. Such a scope is a parent stack, a construct that holds the stack, a stage or the app. For a table in a
+nested stack, the stack of the table is the nested stack. The template then refers to precreated roles in place of the
+handler roles, and CDK adds neither the warning nor the error. With a call on a construct inside the stack, CDK counts
+the tables in that construct only if `preventSynthesis` is `false`. Otherwise it creates no managed policy for them. A
+table that CDK does not count takes no number.
+
+The warning carries the quota that it gives for the deployment as `requiredQuota` in its context. To acknowledge the
+warning for the quota of your accounts, call `Validations.of(stack).acknowledge()`. Pass
+`{ id, reason, where: { requiredQuota: n } }` for each `n` from 21 to the lowest quota of the accounts that the stack
+deploys to. A warning that needs a higher quota then still shows, whatever the position of its table. For room to
+replace one table, stop at one below the lowest quota. An acknowledgement without `where` hides the warning on every
+table, and the error from the 25th such table on still shows.
 
 For more such tables than the quota allows, create the new tables in another stack or in a nested stack, or use
 `TableV2`. `TableV2` creates replicas with the `AWS::DynamoDB::GlobalTable` resource instead of a custom resource. Its
