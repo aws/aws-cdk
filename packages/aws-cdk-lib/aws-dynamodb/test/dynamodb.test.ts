@@ -14,6 +14,7 @@ import {
   CfnDeletionPolicy,
   Duration,
   Fn,
+  NestedStack,
   PhysicalName,
   RemovalPolicy,
   Resource,
@@ -22,7 +23,7 @@ import {
 } from '../../core';
 import * as cr from '../../custom-resources';
 import * as cxapi from '../../cx-api';
-import type { Attribute, GlobalSecondaryIndexProps, LocalSecondaryIndexProps } from '../lib';
+import type { Attribute, GlobalSecondaryIndexProps, IScalableTableAttribute, LocalSecondaryIndexProps } from '../lib';
 import {
   ApproximateCreationDateTimePrecision,
   AttributeType,
@@ -2175,6 +2176,395 @@ test('scheduled scaling shows no warning when minute is * in cron', () => {
   // THEN
   const annotations = Annotations.fromStack(stack).findWarning('*', Match.anyValue());
   expect(annotations.length).toBe(0);
+});
+
+describe('auto scaling without a scaling policy', () => {
+  const WARNING_ID = '@aws-cdk/aws-dynamodb:autoScalingWithoutPolicy';
+  const NO_POLICY = Match.stringLikeRegexp('found no scaling policy and no scheduled action');
+
+  function provisionedTableWithIndex(scope: Construct): Table {
+    const table = new Table(scope, CONSTRUCT_NAME, { readCapacity: 42, writeCapacity: 1337, partitionKey: TABLE_PARTITION_KEY });
+    table.addGlobalSecondaryIndex({ indexName: GSI_NAME, partitionKey: GSI_PARTITION_KEY, readCapacity: 5, writeCapacity: 5 });
+    return table;
+  }
+
+  function stepScalingPolicy(scope: Construct, table: Table, scalingTarget: IScalableTableAttribute) {
+    return new appscaling.StepScalingPolicy(scope, 'StepPolicy', {
+      scalingTarget,
+      metric: table.metricConsumedReadCapacityUnits(),
+      scalingSteps: [
+        { upper: 1, change: -1 },
+        { lower: 5, change: +1 },
+      ],
+    });
+  }
+
+  const ENABLE_SCALING: Array<[string, string, string, (table: Table) => IScalableTableAttribute]> = [
+    ['autoScaleReadCapacity', 'ReadScaling', 'dynamodb:table:ReadCapacityUnits',
+      (table) => table.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 })],
+    ['autoScaleWriteCapacity', 'WriteScaling', 'dynamodb:table:WriteCapacityUnits',
+      (table) => table.autoScaleWriteCapacity({ minCapacity: 1, maxCapacity: 10 })],
+    ['autoScaleGlobalSecondaryIndexReadCapacity', `${GSI_NAME}ReadScaling`, 'dynamodb:index:ReadCapacityUnits',
+      (table) => table.autoScaleGlobalSecondaryIndexReadCapacity(GSI_NAME, { minCapacity: 1, maxCapacity: 10 })],
+    ['autoScaleGlobalSecondaryIndexWriteCapacity', `${GSI_NAME}WriteScaling`, 'dynamodb:index:WriteCapacityUnits',
+      (table) => table.autoScaleGlobalSecondaryIndexWriteCapacity(GSI_NAME, { minCapacity: 1, maxCapacity: 10 })],
+  ];
+
+  test.each(ENABLE_SCALING)('%s without a policy adds a warning', (_method, id, dimension, enableScaling) => {
+    // GIVEN
+    const stack = new Stack();
+
+    // WHEN
+    enableScaling(provisionedTableWithIndex(stack));
+
+    // THEN
+    Annotations.fromStack(stack).hasWarning(`/Default/${CONSTRUCT_NAME}/${id}`,
+      `CDK found no scaling policy and no scheduled action for auto scaling of ${dimension}. Without one, the ` +
+      'capacity does not change when the load changes. Call scaleOnUtilization() or scaleOnSchedule() on the object ' +
+      'that the autoScale*Capacity() method returned. If this scalable target has a scaling policy or a scheduled ' +
+      `action that CDK does not detect, acknowledge this warning. [ack: ${WARNING_ID}]`);
+  });
+
+  test.each(ENABLE_SCALING)('%s with scaleOnUtilization adds no warning', (_method, _id, _dimension, enableScaling) => {
+    // GIVEN
+    const stack = new Stack();
+
+    // WHEN
+    enableScaling(provisionedTableWithIndex(stack)).scaleOnUtilization({ targetUtilizationPercent: 70 });
+
+    // THEN
+    expect(Annotations.fromStack(stack).findWarning('*', NO_POLICY)).toHaveLength(0);
+  });
+
+  test.each(ENABLE_SCALING)('%s with scaleOnSchedule adds no warning', (_method, _id, _dimension, enableScaling) => {
+    // GIVEN
+    const stack = new Stack();
+
+    // WHEN
+    enableScaling(provisionedTableWithIndex(stack)).scaleOnSchedule('Morning', {
+      schedule: appscaling.Schedule.cron({ hour: '8', minute: '0' }),
+      minCapacity: 5,
+    });
+
+    // THEN
+    expect(Annotations.fromStack(stack).findWarning('*', NO_POLICY)).toHaveLength(0);
+  });
+
+  test('a StepScalingPolicy that uses the returned object counts as a policy', () => {
+    // GIVEN
+    const stack = new Stack();
+    const table = provisionedTableWithIndex(stack);
+
+    // WHEN
+    stepScalingPolicy(stack, table, table.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 }));
+
+    // THEN
+    expect(Annotations.fromStack(stack).findWarning('*', NO_POLICY)).toHaveLength(0);
+  });
+
+  test('a TargetTrackingScalingPolicy that uses the returned object counts as a policy', () => {
+    // GIVEN
+    const stack = new Stack();
+    const table = provisionedTableWithIndex(stack);
+
+    // WHEN
+    new appscaling.TargetTrackingScalingPolicy(stack, 'TrackingPolicy', {
+      scalingTarget: table.autoScaleGlobalSecondaryIndexWriteCapacity(GSI_NAME, { minCapacity: 1, maxCapacity: 10 }),
+      targetValue: 70,
+      predefinedMetric: appscaling.PredefinedMetric.DYNAMODB_WRITE_CAPACITY_UTILIZATION,
+    });
+
+    // THEN
+    expect(Annotations.fromStack(stack).findWarning('*', NO_POLICY)).toHaveLength(0);
+  });
+
+  test('a policy in another stack of the app counts as a policy', () => {
+    // GIVEN
+    const app = new App();
+    const tableStack = new Stack(app, 'TableStack');
+    const table = provisionedTableWithIndex(tableStack);
+
+    // WHEN
+    stepScalingPolicy(new Stack(app, 'PolicyStack'), table, table.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 }));
+
+    // THEN
+    expect(Annotations.fromStack(tableStack).findWarning('*', NO_POLICY)).toHaveLength(0);
+  });
+
+  test('a policy in a nested stack of the table stack counts as a policy', () => {
+    // GIVEN
+    const app = new App();
+    const tableStack = new Stack(app, 'TableStack', { env: { account: '111111111111', region: 'us-east-1' } });
+    const table = provisionedTableWithIndex(tableStack);
+
+    // WHEN
+    stepScalingPolicy(new NestedStack(tableStack, 'Nested'), table, table.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 }));
+
+    // THEN
+    expect(Annotations.fromStack(tableStack).findWarning('*', NO_POLICY)).toHaveLength(0);
+  });
+
+  test('a CfnScalingPolicy with the resource ID and dimension of the target counts as a policy', () => {
+    // GIVEN
+    const stack = new Stack();
+    const table = provisionedTableWithIndex(stack);
+    table.autoScaleGlobalSecondaryIndexReadCapacity(GSI_NAME, { minCapacity: 1, maxCapacity: 10 });
+
+    // WHEN
+    new appscaling.CfnScalingPolicy(stack, 'Policy', {
+      policyName: 'IndexReads',
+      policyType: 'TargetTrackingScaling',
+      serviceNamespace: 'dynamodb',
+      resourceId: `table/${table.tableName}/index/${GSI_NAME}`,
+      scalableDimension: 'dynamodb:index:ReadCapacityUnits',
+      targetTrackingScalingPolicyConfiguration: {
+        targetValue: 70,
+        predefinedMetricSpecification: { predefinedMetricType: 'DynamoDBReadCapacityUtilization' },
+      },
+    });
+
+    // THEN
+    expect(Annotations.fromStack(stack).findWarning('*', NO_POLICY)).toHaveLength(0);
+  });
+
+  test('a CfnScalingPolicy for another dimension of the same resource does not count', () => {
+    // GIVEN
+    const stack = new Stack();
+    const table = provisionedTableWithIndex(stack);
+    table.autoScaleGlobalSecondaryIndexReadCapacity(GSI_NAME, { minCapacity: 1, maxCapacity: 10 });
+
+    // WHEN
+    new appscaling.CfnScalingPolicy(stack, 'Policy', {
+      policyName: 'IndexWrites',
+      policyType: 'TargetTrackingScaling',
+      serviceNamespace: 'dynamodb',
+      resourceId: `table/${table.tableName}/index/${GSI_NAME}`,
+      scalableDimension: 'dynamodb:index:WriteCapacityUnits',
+      targetTrackingScalingPolicyConfiguration: {
+        targetValue: 70,
+        predefinedMetricSpecification: { predefinedMetricType: 'DynamoDBWriteCapacityUtilization' },
+      },
+    });
+
+    // THEN
+    Annotations.fromStack(stack).hasWarning(`/Default/${CONSTRUCT_NAME}/${GSI_NAME}ReadScaling`, NO_POLICY);
+  });
+
+  function literalPolicy(scope: Construct, resourceId: string, scalableDimension: string) {
+    const reads = scalableDimension.endsWith(':ReadCapacityUnits');
+    return new appscaling.CfnScalingPolicy(scope, 'LiteralPolicy', {
+      policyName: reads ? 'Reads' : 'Writes',
+      policyType: 'TargetTrackingScaling',
+      serviceNamespace: 'dynamodb',
+      resourceId,
+      scalableDimension,
+      targetTrackingScalingPolicyConfiguration: {
+        targetValue: 70,
+        predefinedMetricSpecification: {
+          predefinedMetricType: reads ? 'DynamoDBReadCapacityUtilization' : 'DynamoDBWriteCapacityUtilization',
+        },
+      },
+    });
+  }
+
+  function namedTable(scope: Construct): Table {
+    const table = new Table(scope, CONSTRUCT_NAME, {
+      tableName: TABLE_NAME, readCapacity: 42, writeCapacity: 1337, partitionKey: TABLE_PARTITION_KEY,
+    });
+    table.addGlobalSecondaryIndex({ indexName: GSI_NAME, partitionKey: GSI_PARTITION_KEY, readCapacity: 5, writeCapacity: 5 });
+    return table;
+  }
+
+  test.each([
+    ['table reads', `table/${TABLE_NAME}`, 'dynamodb:table:ReadCapacityUnits',
+      (table: Table) => table.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 })],
+    ['table writes', `table/${TABLE_NAME}`, 'dynamodb:table:WriteCapacityUnits',
+      (table: Table) => table.autoScaleWriteCapacity({ minCapacity: 1, maxCapacity: 10 })],
+    ['index reads', `table/${TABLE_NAME}/index/${GSI_NAME}`, 'dynamodb:index:ReadCapacityUnits',
+      (table: Table) => table.autoScaleGlobalSecondaryIndexReadCapacity(GSI_NAME, { minCapacity: 1, maxCapacity: 10 })],
+    ['index writes', `table/${TABLE_NAME}/index/${GSI_NAME}`, 'dynamodb:index:WriteCapacityUnits',
+      (table: Table) => table.autoScaleGlobalSecondaryIndexWriteCapacity(GSI_NAME, { minCapacity: 1, maxCapacity: 10 })],
+  ])('a CfnScalingPolicy with the literal table name counts as a policy for %s', (_name, resourceId, dimension, enableScaling) => {
+    // GIVEN
+    const stack = new Stack();
+    enableScaling(namedTable(stack));
+
+    // WHEN
+    literalPolicy(stack, resourceId, dimension);
+
+    // THEN
+    expect(Annotations.fromStack(stack).findWarning('*', NO_POLICY)).toHaveLength(0);
+  });
+
+  test('a CfnScalingPolicy with the literal name of another table does not count', () => {
+    // GIVEN
+    const stack = new Stack();
+    const table = new Table(stack, CONSTRUCT_NAME, {
+      tableName: TABLE_NAME, readCapacity: 42, writeCapacity: 1337, partitionKey: TABLE_PARTITION_KEY,
+    });
+    table.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
+
+    // WHEN
+    literalPolicy(stack, 'table/OtherTable', 'dynamodb:table:ReadCapacityUnits');
+
+    // THEN
+    Annotations.fromStack(stack).hasWarning(`/Default/${CONSTRUCT_NAME}/ReadScaling`, NO_POLICY);
+  });
+
+  test('a CfnScalingPolicy with a literal table name does not count when CDK generates the name', () => {
+    // GIVEN
+    const stack = new Stack();
+    const table = provisionedTableWithIndex(stack);
+    table.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
+
+    // WHEN
+    literalPolicy(stack, `table/${TABLE_NAME}`, 'dynamodb:table:ReadCapacityUnits');
+
+    // THEN
+    Annotations.fromStack(stack).hasWarning(`/Default/${CONSTRUCT_NAME}/ReadScaling`, NO_POLICY);
+  });
+
+  test('a CfnScalingPolicy with the literal table name counts in another stack of the same environment', () => {
+    // GIVEN
+    const app = new App();
+    const env = { account: '111111111111', region: 'us-east-1' };
+    const tableStack = new Stack(app, 'TableStack', { env });
+    namedTable(tableStack).autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
+
+    // WHEN
+    literalPolicy(new Stack(app, 'PolicyStack', { env }), `table/${TABLE_NAME}`, 'dynamodb:table:ReadCapacityUnits');
+
+    // THEN
+    expect(Annotations.fromStack(tableStack).findWarning('*', NO_POLICY)).toHaveLength(0);
+  });
+
+  test('a CfnScalingPolicy with the literal table name counts in another environment-agnostic stack', () => {
+    // GIVEN
+    const app = new App();
+    const tableStack = new Stack(app, 'TableStack');
+    namedTable(tableStack).autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
+
+    // WHEN
+    literalPolicy(new Stack(app, 'PolicyStack'), `table/${TABLE_NAME}`, 'dynamodb:table:ReadCapacityUnits');
+
+    // THEN
+    expect(Annotations.fromStack(tableStack).findWarning('*', NO_POLICY)).toHaveLength(0);
+  });
+
+  test('a CfnScalingPolicy with the resource ID built from tableName does not count in a stack of another Region', () => {
+    // GIVEN
+    const app = new App();
+    const tableStack = new Stack(app, 'TableStack', { env: { account: '111111111111', region: 'us-east-1' } });
+    const table = namedTable(tableStack);
+    table.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
+
+    // WHEN
+    literalPolicy(new Stack(app, 'PolicyStack', { env: { account: '111111111111', region: 'eu-west-1' } }),
+      `table/${table.tableName}`, 'dynamodb:table:ReadCapacityUnits');
+
+    // THEN
+    Annotations.fromStack(tableStack).hasWarning(`/TableStack/${CONSTRUCT_NAME}/ReadScaling`, NO_POLICY);
+  });
+
+  test('a CfnScalingPolicy with the ID of the scalable target does not count in a stack of another Region', () => {
+    // GIVEN
+    const app = new App();
+    const tableStack = new Stack(app, 'TableStack', { env: { account: '111111111111', region: 'us-east-1' } });
+    const scaling = namedTable(tableStack).autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
+
+    // WHEN
+    new appscaling.CfnScalingPolicy(new Stack(app, 'PolicyStack', { env: { account: '111111111111', region: 'eu-west-1' } }), 'Policy', {
+      policyName: 'Reads',
+      policyType: 'TargetTrackingScaling',
+      scalingTargetId: scaling.scalableTargetRef.resourceId,
+      targetTrackingScalingPolicyConfiguration: {
+        targetValue: 70,
+        predefinedMetricSpecification: { predefinedMetricType: 'DynamoDBReadCapacityUtilization' },
+      },
+    });
+
+    // THEN
+    Annotations.fromStack(tableStack).hasWarning(`/TableStack/${CONSTRUCT_NAME}/ReadScaling`, NO_POLICY);
+  });
+
+  test.each([
+    ['another Region', { account: '111111111111', region: 'eu-west-1' }],
+    ['another account', { account: '222222222222', region: 'us-east-1' }],
+    ['no Region', { account: '111111111111' }],
+  ])('a CfnScalingPolicy with the literal table name does not count in a stack with %s', (_name, policyEnv) => {
+    // GIVEN
+    const app = new App();
+    const tableStack = new Stack(app, 'TableStack', { env: { account: '111111111111', region: 'us-east-1' } });
+    namedTable(tableStack).autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
+
+    // WHEN
+    literalPolicy(new Stack(app, 'PolicyStack', { env: policyEnv }), `table/${TABLE_NAME}`, 'dynamodb:table:ReadCapacityUnits');
+
+    // THEN
+    Annotations.fromStack(tableStack).hasWarning(`/TableStack/${CONSTRUCT_NAME}/ReadScaling`, NO_POLICY);
+  });
+
+  test('a CfnScalingPolicy of another scalable target with the same dimension does not count', () => {
+    // GIVEN
+    const stack = new Stack();
+    const table = provisionedTableWithIndex(stack);
+    table.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
+    const other = new Table(stack, 'Other', { readCapacity: 5, writeCapacity: 5, partitionKey: TABLE_PARTITION_KEY });
+    const otherScaling = other.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
+    otherScaling.scaleOnUtilization({ targetUtilizationPercent: 70 });
+
+    // WHEN
+    new appscaling.CfnScalingPolicy(stack, 'OtherPolicy', {
+      policyName: 'OtherReads',
+      policyType: 'TargetTrackingScaling',
+      scalingTargetId: otherScaling.scalableTargetRef.resourceId,
+      scalableDimension: 'dynamodb:table:ReadCapacityUnits',
+      targetTrackingScalingPolicyConfiguration: {
+        targetValue: 70,
+        predefinedMetricSpecification: { predefinedMetricType: 'DynamoDBReadCapacityUtilization' },
+      },
+    });
+
+    // THEN
+    Annotations.fromStack(stack).hasWarning(`/Default/${CONSTRUCT_NAME}/ReadScaling`, NO_POLICY);
+  });
+
+  test('a CfnScalingPolicy for the same dimension of another resource does not count', () => {
+    // GIVEN
+    const stack = new Stack();
+    const table = provisionedTableWithIndex(stack);
+    table.autoScaleGlobalSecondaryIndexReadCapacity(GSI_NAME, { minCapacity: 1, maxCapacity: 10 });
+
+    // WHEN
+    new appscaling.CfnScalingPolicy(stack, 'Policy', {
+      policyName: 'OtherIndexReads',
+      policyType: 'TargetTrackingScaling',
+      serviceNamespace: 'dynamodb',
+      resourceId: `table/${table.tableName}/index/OtherIndex`,
+      scalableDimension: 'dynamodb:index:ReadCapacityUnits',
+      targetTrackingScalingPolicyConfiguration: {
+        targetValue: 70,
+        predefinedMetricSpecification: { predefinedMetricType: 'DynamoDBReadCapacityUtilization' },
+      },
+    });
+
+    // THEN
+    Annotations.fromStack(stack).hasWarning(`/Default/${CONSTRUCT_NAME}/${GSI_NAME}ReadScaling`, NO_POLICY);
+  });
+
+  test('a policy of another scalable target does not count', () => {
+    // GIVEN
+    const stack = new Stack();
+    const table = provisionedTableWithIndex(stack);
+
+    // WHEN
+    table.autoScaleReadCapacity({ minCapacity: 1, maxCapacity: 10 });
+    table.autoScaleWriteCapacity({ minCapacity: 1, maxCapacity: 10 }).scaleOnUtilization({ targetUtilizationPercent: 70 });
+
+    // THEN
+    Annotations.fromStack(stack).hasWarning(`/Default/${CONSTRUCT_NAME}/ReadScaling`, NO_POLICY);
+    expect(Annotations.fromStack(stack).findWarning(`/Default/${CONSTRUCT_NAME}/WriteScaling`, NO_POLICY)).toHaveLength(0);
+  });
 });
 
 describe('metrics', () => {

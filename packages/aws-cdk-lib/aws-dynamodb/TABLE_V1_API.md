@@ -107,6 +107,19 @@ Auto-scaling is only relevant for tables with the billing mode, PROVISIONED.
 
 [Example of configuring autoscaling](test/integ.autoscaling.lit.ts)
 
+Call `scaleOnUtilization()` or `scaleOnSchedule()` on the object that `autoScaleReadCapacity()`,
+`autoScaleWriteCapacity()`, `autoScaleGlobalSecondaryIndexReadCapacity()` or
+`autoScaleGlobalSecondaryIndexWriteCapacity()` returns. When Application Auto Scaling registers the scalable target,
+it raises a lower capacity to `minCapacity`. Without a scaling policy or a scheduled action, it does not change the
+capacity after that. CDK adds the warning `@aws-cdk/aws-dynamodb:autoScalingWithoutPolicy` at synth for such a target.
+
+CDK adds no warning when a scaling policy in the app uses the scalable target. The policy must be in a stack with the
+same account and Region as the stack of the table. An `appscaling.StepScalingPolicy` or
+`appscaling.TargetTrackingScalingPolicy` uses the target when its `scalingTarget` is the returned object. A
+`CfnScalingPolicy` uses the target when it names the target by its ID, or by the resource ID and dimension of the
+target. If CDK does not detect the policy, for example because it is outside the app, acknowledge the warning with
+`Annotations.of(scope).acknowledgeWarning('@aws-cdk/aws-dynamodb:autoScalingWithoutPolicy')`.
+
 Further reading:
 https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/AutoScaling.html
 https://aws.amazon.com/blogs/database/how-to-use-aws-cloudformation-to-configure-auto-scaling-for-amazon-dynamodb-tables-and-indexes/
