@@ -1,0 +1,21 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "8a10c057329f6a0f31b9badad84ae854dce07fd7db8e0403594754df05b1eb39": {
+      "displayName": "aws-cdk-dynamodb-table-metrics Template",
+      "source": {
+        "path": "aws-cdk-dynamodb-table-metrics.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-us-east-1-9d69ca31": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1",
+          "objectKey": "8a10c057329f6a0f31b9badad84ae854dce07fd7db8e0403594754df05b1eb39.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

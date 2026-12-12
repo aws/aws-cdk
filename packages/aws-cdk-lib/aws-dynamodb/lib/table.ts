@@ -19,6 +19,7 @@ import {
 } from './shared';
 import { StreamGrants } from './stream-grants';
 import { TableGrants } from './table-grants';
+import { TableMetrics } from './table-metrics';
 import * as appscaling from '../../aws-applicationautoscaling';
 import * as cloudwatch from '../../aws-cloudwatch';
 import * as iam from '../../aws-iam';
@@ -745,6 +746,13 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
   }
 
   /**
+   * CloudWatch metrics for this table.
+   */
+  public get metrics(): TableMetrics {
+    return TableMetrics.fromTable(this);
+  }
+
+  /**
    * Grant a predefined set of permissions on this Table's Stream, if present.
    *
    * Will throw if the Table has not been configured for streaming.
@@ -1038,6 +1046,10 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    * This will sum errors across all possible operations.
    * Note that by default, each individual metric will be calculated as a sum over a period of 5 minutes.
    * You can customize this by using the `statistic` and `period` properties.
+   *
+   * Without `operations`, the returned math expression has one metric for each of the 14 operations. An alarm
+   * on it fails at synth, because an alarm on a math expression can use at most 10 metrics. For an alarm, use
+   * `metrics.throttledRequestsForAllOperations()`.
    */
   public metricThrottledRequestsForOperations(props?: OperationsMetricOptions): cloudwatch.IMetric {
     return this.sumMetricsForOperations('ThrottledRequests', 'Sum of throttled requests across all operations', props);
@@ -1049,6 +1061,10 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    * This will sum errors across all possible operations.
    * Note that by default, each individual metric will be calculated as a sum over a period of 5 minutes.
    * You can customize this by using the `statistic` and `period` properties.
+   *
+   * Without `operations`, the returned math expression has one metric for each of the 14 operations. An alarm
+   * on it fails at synth, because an alarm on a math expression can use at most 10 metrics. For an alarm, use
+   * `metrics.systemErrorsForAllOperations()`.
    */
   public metricSystemErrorsForOperations(props?: SystemErrorsForOperationsMetricOptions): cloudwatch.IMetric {
     return this.sumMetricsForOperations('SystemErrors', 'Sum of errors across all operations', props);

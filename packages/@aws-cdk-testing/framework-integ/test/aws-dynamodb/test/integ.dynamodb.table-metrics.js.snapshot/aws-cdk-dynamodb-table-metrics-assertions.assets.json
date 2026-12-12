@@ -1,0 +1,35 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "ba8dfa46d310e76664d79640deb90e648bd58ad11454e954d42d8a96606e77ea": {
+      "source": {
+        "path": "asset.ba8dfa46d310e76664d79640deb90e648bd58ad11454e954d42d8a96606e77ea.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-us-east-1-1d71ad1a": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1",
+          "objectKey": "ba8dfa46d310e76664d79640deb90e648bd58ad11454e954d42d8a96606e77ea.zip",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-east-1"
+        }
+      }
+    },
+    "3225cc48ee78fe1442d4846066849ebb6ccf5b1168e8f2db7bee8035f9bd5b9a": {
+      "displayName": "aws-cdk-dynamodb-table-metrics-assertions Template",
+      "source": {
+        "path": "aws-cdk-dynamodb-table-metrics-assertions.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-us-east-1-f65e5a17": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1",
+          "objectKey": "3225cc48ee78fe1442d4846066849ebb6ccf5b1168e8f2db7bee8035f9bd5b9a.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

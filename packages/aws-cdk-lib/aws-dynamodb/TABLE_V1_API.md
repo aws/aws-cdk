@@ -301,6 +301,25 @@ new cloudwatch.Alarm(this, 'Alarm', {
 });
 ```
 
+Without `operations`, `metricThrottledRequestsForOperations()` and `metricSystemErrorsForOperations()` return a math expression with one metric for each of the 14 operations. An alarm on them fails at synth, because an alarm on a math expression can use at most 10 metrics. For an alarm on all operations, use the Metrics Insights query of the `metrics` property:
+
+```ts
+import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
+
+const table = new dynamodb.Table(this, 'Table', {
+  partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
+});
+
+new cloudwatch.Alarm(this, 'Alarm', {
+  metric: table.metrics.throttledRequestsForAllOperations(),
+  evaluationPeriods: 1,
+  threshold: 1,
+  treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+});
+```
+
+The [README](./README.md#alarms-on-throttled-requests-and-system-errors-across-all-operations) lists the limits of the query.
+
 ## Deletion Protection for Tables
 
 You can enable deletion protection for a table by setting the `deletionProtection` property to `true`.

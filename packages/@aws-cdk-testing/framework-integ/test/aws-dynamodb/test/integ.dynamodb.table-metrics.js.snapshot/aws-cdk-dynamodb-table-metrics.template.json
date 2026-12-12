@@ -1,0 +1,241 @@
+{
+ "Resources": {
+  "TableCD117FA1": {
+   "Type": "AWS::DynamoDB::GlobalTable",
+   "Properties": {
+    "AttributeDefinitions": [
+     {
+      "AttributeName": "pk",
+      "AttributeType": "S"
+     }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "KeySchema": [
+     {
+      "AttributeName": "pk",
+      "KeyType": "HASH"
+     }
+    ],
+    "Replicas": [
+     {
+      "Region": "us-east-1"
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "CfnTable": {
+   "Type": "AWS::DynamoDB::Table",
+   "Properties": {
+    "AttributeDefinitions": [
+     {
+      "AttributeName": "pk",
+      "AttributeType": "S"
+     }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "KeySchema": [
+     {
+      "AttributeName": "pk",
+      "KeyType": "HASH"
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "ThrottleAlarm26FC7A69": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "EvaluationPeriods": 1,
+    "Metrics": [
+     {
+      "Expression": {
+       "Fn::Join": [
+        "",
+        [
+         "SELECT SUM(ThrottledRequests) FROM SCHEMA(\"AWS/DynamoDB\", Operation, TableName) WHERE TableName = '",
+         {
+          "Ref": "TableCD117FA1"
+         },
+         "' AND AWS.AccountId = CURRENT_ACCOUNT_ID()"
+        ]
+       ]
+      },
+      "Id": "expr_1",
+      "Label": "Sum of throttled requests across all operations",
+      "Period": 300,
+      "ReturnData": true
+     }
+    ],
+    "Threshold": 1,
+    "TreatMissingData": "notBreaching"
+   }
+  },
+  "ErrorAlarmC73DBEA2": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "EvaluationPeriods": 1,
+    "Metrics": [
+     {
+      "Expression": {
+       "Fn::Join": [
+        "",
+        [
+         "SELECT SUM(SystemErrors) FROM SCHEMA(\"AWS/DynamoDB\", Operation, TableName) WHERE TableName = '",
+         {
+          "Ref": "TableCD117FA1"
+         },
+         "' AND AWS.AccountId = CURRENT_ACCOUNT_ID()"
+        ]
+       ]
+      },
+      "Id": "expr_1",
+      "Label": "Sum of errors across all operations",
+      "Period": 300,
+      "ReturnData": true
+     }
+    ],
+    "Threshold": 1,
+    "TreatMissingData": "notBreaching"
+   }
+  },
+  "CfnTableThrottleAlarmBF841350": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "EvaluationPeriods": 1,
+    "Metrics": [
+     {
+      "Expression": {
+       "Fn::Join": [
+        "",
+        [
+         "SELECT SUM(ThrottledRequests) FROM SCHEMA(\"AWS/DynamoDB\", Operation, TableName) WHERE TableName = '",
+         {
+          "Ref": "CfnTable"
+         },
+         "' AND AWS.AccountId = CURRENT_ACCOUNT_ID()"
+        ]
+       ]
+      },
+      "Id": "expr_1",
+      "Label": "Sum of throttled requests across all operations",
+      "Period": 300,
+      "ReturnData": true
+     }
+    ],
+    "Threshold": 1,
+    "TreatMissingData": "notBreaching"
+   }
+  },
+  "Dashboard9E4231ED": {
+   "Type": "AWS::CloudWatch::Dashboard",
+   "Properties": {
+    "DashboardBody": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"widgets\":[{\"type\":\"metric\",\"width\":6,\"height\":6,\"x\":0,\"y\":0,\"properties\":{\"view\":\"timeSeries\",\"title\":\"Throttled requests\",\"region\":\"",
+       {
+        "Ref": "AWS::Region"
+       },
+       "\",\"metrics\":[[{\"label\":\"Sum of throttled requests across all operations\",\"expression\":\"SELECT SUM(ThrottledRequests) FROM SCHEMA(\\\"AWS/DynamoDB\\\", Operation, TableName) WHERE TableName = '",
+       {
+        "Ref": "TableCD117FA1"
+       },
+       "' AND AWS.AccountId = CURRENT_ACCOUNT_ID()\"}]],\"yAxis\":{}}},{\"type\":\"metric\",\"width\":6,\"height\":6,\"x\":6,\"y\":0,\"properties\":{\"view\":\"timeSeries\",\"title\":\"System errors\",\"region\":\"",
+       {
+        "Ref": "AWS::Region"
+       },
+       "\",\"metrics\":[[{\"label\":\"Sum of errors across all operations\",\"expression\":\"SELECT SUM(SystemErrors) FROM SCHEMA(\\\"AWS/DynamoDB\\\", Operation, TableName) WHERE TableName = '",
+       {
+        "Ref": "TableCD117FA1"
+       },
+       "' AND AWS.AccountId = CURRENT_ACCOUNT_ID()\"}]],\"yAxis\":{}}}]}"
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "Outputs": {
+  "ExportsOutputRefTableCD117FA1D18A8047": {
+   "Value": {
+    "Ref": "TableCD117FA1"
+   },
+   "Export": {
+    "Name": "aws-cdk-dynamodb-table-metrics:ExportsOutputRefTableCD117FA1D18A8047"
+   }
+  },
+  "ExportsOutputRefThrottleAlarm26FC7A69B136D47B": {
+   "Value": {
+    "Ref": "ThrottleAlarm26FC7A69"
+   },
+   "Export": {
+    "Name": "aws-cdk-dynamodb-table-metrics:ExportsOutputRefThrottleAlarm26FC7A69B136D47B"
+   }
+  },
+  "ExportsOutputRefErrorAlarmC73DBEA2A3CA3460": {
+   "Value": {
+    "Ref": "ErrorAlarmC73DBEA2"
+   },
+   "Export": {
+    "Name": "aws-cdk-dynamodb-table-metrics:ExportsOutputRefErrorAlarmC73DBEA2A3CA3460"
+   }
+  },
+  "ExportsOutputRefCfnTable465E48DD": {
+   "Value": {
+    "Ref": "CfnTable"
+   },
+   "Export": {
+    "Name": "aws-cdk-dynamodb-table-metrics:ExportsOutputRefCfnTable465E48DD"
+   }
+  },
+  "ExportsOutputRefCfnTableThrottleAlarmBF841350BA1326DD": {
+   "Value": {
+    "Ref": "CfnTableThrottleAlarmBF841350"
+   },
+   "Export": {
+    "Name": "aws-cdk-dynamodb-table-metrics:ExportsOutputRefCfnTableThrottleAlarmBF841350BA1326DD"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

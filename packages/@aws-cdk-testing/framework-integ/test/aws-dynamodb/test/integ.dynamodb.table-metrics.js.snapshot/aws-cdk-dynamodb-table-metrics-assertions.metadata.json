@@ -1,0 +1,137 @@
+{
+  "/aws-cdk-dynamodb-table-metrics-assertions": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/workplace/lhnng/aws-cdk-24509/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workplace/lhnng/aws-cdk-24509/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "emitRefStrengthHint (/workplace/lhnng/aws-cdk-24509/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:315:58)",
+        "Object.consumeOuterValue (/workplace/lhnng/aws-cdk-24509/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:130:13)",
+        "transportExpression (/workplace/lhnng/aws-cdk-24509/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/workplace/lhnng/aws-cdk-24509/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/workplace/lhnng/aws-cdk-24509/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/workplace/lhnng/aws-cdk-24509/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/workplace/lhnng/aws-cdk-24509/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/workplace/lhnng/aws-cdk-24509/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/workplace/lhnng/aws-cdk-24509/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/workplace/lhnng/aws-cdk-24509/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/workplace/lhnng/aws-cdk-24509/packages/@aws-cdk-testing/framework-integ/test/aws-dynamodb/test/integ.dynamodb.table-metrics.js:105:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1688:14)",
+        "Object..js (node:internal/modules/cjs/loader:1820:10)",
+        "Module.load (node:internal/modules/cjs/loader:1423:32)",
+        "Function._load (node:internal/modules/cjs/loader:1246:12)",
+        "TracingChannel.traceSync (node:diagnostics_channel:322:14)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:235:24)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-dynamodb-table-metrics-assertions.template.json"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics-assertions/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics-assertions/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics-assertions/AwsApiCallCloudWatchdescribeAlarms4db1779372ec7c35d03e020dd451f6ef/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics-assertions/AwsApiCallCloudWatchdescribeAlarms4db1779372ec7c35d03e020dd451f6ef/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCloudWatchdescribeAlarms4db1779372ec7c35d03e020dd451f6ef"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics-assertions/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics-assertions/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics-assertions/AwsApiCallCloudWatchdescribeAlarms99c9526f679b726a45f2275e92830851/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics-assertions/AwsApiCallCloudWatchdescribeAlarms99c9526f679b726a45f2275e92830851/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCloudWatchdescribeAlarms99c9526f679b726a45f2275e92830851"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics-assertions/AwsApiCallCloudWatchdescribeAlarms6b9b7986385340ea4ed63b5bc9f4595a/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics-assertions/AwsApiCallCloudWatchdescribeAlarms6b9b7986385340ea4ed63b5bc9f4595a/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCloudWatchdescribeAlarms6b9b7986385340ea4ed63b5bc9f4595a"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics-assertions/AwsApiCallCloudWatchdescribeAlarms4db1779372ec7c35d03e020dd451f6ef/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCloudWatchdescribeAlarms4db1779372ec7c35d03e020dd451f6ef"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics-assertions/AwsApiCallCloudWatchdescribeAlarms99c9526f679b726a45f2275e92830851/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCloudWatchdescribeAlarms99c9526f679b726a45f2275e92830851"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics-assertions/AwsApiCallCloudWatchdescribeAlarms6b9b7986385340ea4ed63b5bc9f4595a/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCloudWatchdescribeAlarms6b9b7986385340ea4ed63b5bc9f4595a"
+    }
+  ]
+}

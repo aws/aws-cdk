@@ -242,6 +242,14 @@ export interface MathExpressionOptions {
    * Specifying a searchAccount has no effect to the account used
    * for metrics within the expression (passed via usingMetrics).
    *
+   * An alarm accepts a searchAccount only on a Metrics Insights query, an expression that starts
+   * with `SELECT`. When CDK knows the account of the alarm stack at synth, the searchAccount must
+   * be that account. When the account of the alarm stack is a token, the alarm gets the warning
+   * `aws-cdk-lib/aws-cloudwatch:searchEnvironmentNotChecked`. A searchAccount that is the token of
+   * the alarm stack gets no warning. The searchAccount does not change which metrics the alarm reads,
+   * because the alarm template has no field for it. In a monitoring account of CloudWatch cross-account
+   * observability, an `AWS.AccountId` condition in the query keeps the query to one account.
+   *
    * @default - Deployment account.
    */
   readonly searchAccount?: string;
@@ -251,6 +259,12 @@ export interface MathExpressionOptions {
    *
    * Specifying a searchRegion has no effect to the region used
    * for metrics within the expression (passed via usingMetrics).
+   *
+   * An alarm accepts a searchRegion only on a Metrics Insights query, an expression that starts
+   * with `SELECT`. When CDK knows the region of the alarm stack at synth, the searchRegion must
+   * be that region. When the region of the alarm stack is a token, the alarm gets the warning
+   * `aws-cdk-lib/aws-cloudwatch:searchEnvironmentNotChecked`. A searchRegion that is the token of
+   * the alarm stack gets no warning. The alarm template has no field for the value.
    *
    * @default - Deployment region.
    */
