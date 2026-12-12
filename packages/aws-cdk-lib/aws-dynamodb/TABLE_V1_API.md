@@ -142,6 +142,48 @@ globalTable.autoScaleWriteCapacity({
 }).scaleOnUtilization({ targetUtilizationPercent: 75 });
 ```
 
+A deployment can add a global secondary index to a deployed table that has write auto scaling and replicas. DynamoDB
+then gives the new index the write auto scaling of the table. DynamoDB registers a
+scalable target for the write capacity of the index in the stack Region and in each Region in `replicationRegions`. The
+target has the minimum and maximum capacity of the table. In each of these Regions, DynamoDB also adds a target tracking
+policy with the target value of the table. `autoScaleGlobalSecondaryIndexWriteCapacity()` creates an
+`AWS::ApplicationAutoScaling::ScalableTarget` for the write capacity of the index in the stack Region. A deployment that
+adds an index and calls this method for it therefore fails with
+`Resource of type 'AWS::ApplicationAutoScaling::ScalableTarget' with identifier 'table/<table>/index/<index>|dynamodb:index:WriteCapacityUnits|dynamodb' already exists`.
+The rollback deletes the index, but the scalable targets and policies that DynamoDB added for it stay. They are not
+part of the stack. With one replica,
+[aws-cdk#19083](https://github.com/aws/aws-cdk/issues/19083#issuecomment-1057257194) reports this failure, and
+[aws-cdk#23217](https://github.com/aws/aws-cdk/issues/23217) reports that such a deployment passes.
+
+After that failure, you can add the index again under the same name without
+`autoScaleGlobalSecondaryIndexWriteCapacity()`. The index then uses the scalable targets and policies that stayed. If
+you do not add the index again, deregister its scalable targets in the stack Region and in each Region in
+`replicationRegions`. Run
+`aws application-autoscaling deregister-scalable-target --service-namespace dynamodb --resource-id table/<table>/index/<index> --scalable-dimension dynamodb:index:WriteCapacityUnits --region <region>`
+once for each Region. Deregistering a scalable target also deletes its scaling policies.
+
+To add an index to a deployed table with write auto scaling and replicas, add it without
+`autoScaleGlobalSecondaryIndexWriteCapacity()`. The index then gets the write auto scaling of the table from
+DynamoDB, and CloudFormation does not manage that auto scaling. With one replica, check that the index has its
+scalable targets after the index is `ACTIVE`. Use the `describe-scalable-targets` command below. When the index has
+its scalable targets, a later deployment that calls `autoScaleGlobalSecondaryIndexWriteCapacity()` for the index fails
+with the same error. The rollback of that deployment
+leaves the index and its write auto scaling from DynamoDB unchanged. A deployment or a stack deletion can delete such an
+index. After that, check for its scalable targets in the stack Region and in each Region in `replicationRegions`. Run
+`aws application-autoscaling describe-scalable-targets --service-namespace dynamodb --resource-ids table/<table>/index/<index> --scalable-dimension dynamodb:index:WriteCapacityUnits --region <region>`
+in each of them. For a deleted index, deregister each listed target with the `deregister-scalable-target` command above.
+
+[aws-cdk#19083](https://github.com/aws/aws-cdk/issues/19083) reports the same failure for an index with
+`autoScaleGlobalSecondaryIndexReadCapacity()` on a table with read auto scaling. The identifier in that report has
+`dynamodb:index:ReadCapacityUnits`. The steps above cover only the write capacity of an index.
+
+An index in the deployment that creates the table can use `autoScaleGlobalSecondaryIndexWriteCapacity()`. `TableV2`
+sets the write auto scaling of each index in the `AWS::DynamoDB::GlobalTable` resource and creates no
+`AWS::ApplicationAutoScaling::ScalableTarget`. A move from `Table` to `TableV2` needs extra deployment steps. The AWS
+Database Blog post
+[Zero-downtime DynamoDB construct migration: from Table to TableV2 with cdk orphan](https://aws.amazon.com/blogs/database/zero-downtime-dynamodb-construct-migration-from-table-to-tablev2-with-cdk-orphan/)
+describes them.
+
 When adding a replica region for a large table, you might want to increase the
 timeout for the replication operation:
 
