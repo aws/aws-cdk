@@ -1,33 +1,89 @@
 import { Function as LambdaFunction } from './function';
 import type { ILayerVersion } from './layers';
+import { Runtime } from './runtime';
 import type { CfnResource } from '../../core';
 import { FeatureFlags, Stack, Token } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
 import { md5hash } from '../../core/lib/helpers-internal';
 import { lit } from '../../core/lib/private/literal-string';
-import { LAMBDA_RECOGNIZE_LAYER_VERSION, LAMBDA_RECOGNIZE_VERSION_PROPS } from '../../cx-api';
+import {
+  LAMBDA_RECOGNIZE_LAYER_VERSION,
+  LAMBDA_RECOGNIZE_VERSION_PROPS,
+  LAMBDA_STABLE_FUNCTION_HASH,
+} from '../../cx-api';
 
 export function calculateFunctionHash(fn: LambdaFunction, additional: string = '') {
   const stack = Stack.of(fn);
+  const isStableHash = FeatureFlags.of(fn).isEnabled(LAMBDA_STABLE_FUNCTION_HASH);
 
   const functionResource = fn.node.defaultChild as CfnResource;
   const { properties, template, logicalId } = resolveSingleResourceProperties(stack, functionResource);
+  const normalizedProperties = isStableHash ? sortVpcConfigArrays(properties) : properties;
 
   let stringifiedConfig;
   if (FeatureFlags.of(fn).isEnabled(LAMBDA_RECOGNIZE_VERSION_PROPS)) {
-    const updatedProps = sortFunctionProperties(filterUsefulKeys(properties, fn));
+    const updatedProps = sortFunctionProperties(filterUsefulKeys(normalizedProperties, fn));
     stringifiedConfig = JSON.stringify(updatedProps);
   } else {
-    const sorted = sortFunctionProperties(properties);
+    const sorted = sortFunctionProperties(normalizedProperties);
     template.Resources[logicalId].Properties = sorted;
     stringifiedConfig = JSON.stringify(template);
   }
 
   if (FeatureFlags.of(fn).isEnabled(LAMBDA_RECOGNIZE_LAYER_VERSION)) {
-    stringifiedConfig = stringifiedConfig + calculateLayersHash([...fn._layers].sort());
+    const layers = isStableHash ? [...fn._layers] : [...fn._layers].sort();
+    stringifiedConfig = stringifiedConfig + calculateLayersHash(layers, isStableHash);
   }
 
   return md5hash(stringifiedConfig + additional);
+}
+
+function compareCodeUnits(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
+function compareByJson(a: unknown, b: unknown): number {
+  return compareCodeUnits(JSON.stringify(a), JSON.stringify(b));
+}
+
+function sortVpcConfigArrays(properties: any): any {
+  const vpcConfig = properties?.VpcConfig;
+  if (vpcConfig == null || typeof vpcConfig !== 'object' || Token.isUnresolved(vpcConfig)) {
+    return properties;
+  }
+
+  const nextVpcConfig = { ...vpcConfig };
+  let changed = false;
+  for (const key of ['SubnetIds', 'SecurityGroupIds']) {
+    if (Array.isArray(nextVpcConfig[key])) {
+      nextVpcConfig[key] = [...nextVpcConfig[key]].sort(compareByJson);
+      changed = true;
+    }
+  }
+
+  return changed ? { ...properties, VpcConfig: nextVpcConfig } : properties;
+}
+
+function normalizeCompatibleRuntimes(compatibleRuntimes?: Runtime[]): string[] | undefined {
+  if (compatibleRuntimes == null || compatibleRuntimes === Runtime.ALL) {
+    return undefined;
+  }
+  return compatibleRuntimes.map(r => r.name).sort(compareCodeUnits);
+}
+
+function normalizeLayerProperties(properties: any): any {
+  if (properties == null || typeof properties !== 'object') {
+    return properties;
+  }
+
+  const next = { ...properties };
+  for (const key of ['CompatibleRuntimes', 'CompatibleArchitectures']) {
+    if (Array.isArray(next[key])) {
+      next[key] = [...next[key]].sort(compareByJson);
+    }
+  }
+  return next;
 }
 
 export function trimFromStart(s: string, maxLength: number) {
@@ -105,34 +161,61 @@ function filterUsefulKeys(properties: any, fn: LambdaFunction) {
   return ret;
 }
 
-function calculateLayersHash(layers: ILayerVersion[]): string {
-  const layerConfig: {[key: string]: any } = {};
-  for (const layer of layers) {
+function calculateLayersHash(layers: ILayerVersion[], isStableHash = false): string {
+  if (!isStableHash) {
+    const layerConfig: {[key: string]: any } = {};
+    for (const layer of layers) {
+      const stack = Stack.of(layer);
+      const layerResource = layer.node.defaultChild as CfnResource;
+      // if there is no layer resource, then the layer was imported
+      // and we will include the layer arn and runtimes in the hash
+      if (layerResource === undefined) {
+        // ARN may have unresolved parts in it, but we didn't deal with this previously
+        // so deal with it now for backwards compatibility.
+        if (!Token.isUnresolved(layer.layerVersionArn)) {
+          layerConfig[layer.layerVersionArn] = layer.compatibleRuntimes;
+        } else {
+          layerConfig[layer.node.id] = {
+            arn: stack.resolve(layer.layerVersionArn),
+            runtimes: layer.compatibleRuntimes?.map(r => r.name),
+          };
+        }
+        continue;
+      }
+
+      const { properties } = resolveSingleResourceProperties(stack, layerResource);
+
+      // all properties require replacement, so they are all version locked.
+      layerConfig[layer.node.id] = sortLayerVersionProperties(properties);
+    }
+
+    return md5hash(JSON.stringify(layerConfig));
+  }
+
+  // Sort normalized entries instead of mutating a plain object map so that
+  // insertion order and construct-ID collisions across child scopes cannot alter or drop layers.
+  const entries: Array<[string, any]> = [...layers].map((layer) => {
     const stack = Stack.of(layer);
     const layerResource = layer.node.defaultChild as CfnResource;
-    // if there is no layer resource, then the layer was imported
-    // and we will include the layer arn and runtimes in the hash
     if (layerResource === undefined) {
-      // ARN may have unresolved parts in it, but we didn't deal with this previously
-      // so deal with it now for backwards compatibility.
       if (!Token.isUnresolved(layer.layerVersionArn)) {
-        layerConfig[layer.layerVersionArn] = layer.compatibleRuntimes;
-      } else {
-        layerConfig[layer.node.id] = {
-          arn: stack.resolve(layer.layerVersionArn),
-          runtimes: layer.compatibleRuntimes?.map(r => r.name),
-        };
+        return [layer.layerVersionArn, normalizeCompatibleRuntimes(layer.compatibleRuntimes)];
       }
-      continue;
+      return [
+        layer.node.id,
+        {
+          arn: stack.resolve(layer.layerVersionArn),
+          runtimes: normalizeCompatibleRuntimes(layer.compatibleRuntimes),
+        },
+      ];
     }
 
     const { properties } = resolveSingleResourceProperties(stack, layerResource);
+    return [layer.node.id, sortLayerVersionProperties(normalizeLayerProperties(properties))];
+  });
 
-    // all properties require replacement, so they are all version locked.
-    layerConfig[layer.node.id] = sortLayerVersionProperties(properties);
-  }
-
-  return md5hash(JSON.stringify(layerConfig));
+  entries.sort(compareByJson);
+  return md5hash(JSON.stringify(entries));
 }
 
 /**
