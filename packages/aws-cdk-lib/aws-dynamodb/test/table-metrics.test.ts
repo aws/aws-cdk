@@ -186,7 +186,9 @@ describe('TableMetrics', () => {
 
       // THEN
       expect(() => alarmOn(alarmStack, table.metrics.throttledRequestsForAllOperations()))
-        .toThrow(/Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion/);
+        .toThrow('Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion, except a ' +
+          'Metrics Insights query whose searchAccount and searchRegion are the account and region of the alarm; got ' +
+          'searchAccount "111111111111" and searchRegion "us-west-2" for an alarm in account "111111111111" and region "us-east-1"');
     });
 
     test('fails for an alarm in another account', () => {

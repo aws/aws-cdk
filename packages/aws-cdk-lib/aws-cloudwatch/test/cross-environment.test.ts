@@ -470,6 +470,13 @@ describe('cross environment', () => {
           .toThrow(/Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion/);
       });
 
+      test('the error has the search values and the account and region of the alarm', () => {
+        expect(() => alarmOn(stack1, new MathExpression({ expression: query, searchRegion: 'mars' })))
+          .toThrow('Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion, except a ' +
+            'Metrics Insights query whose searchAccount and searchRegion are the account and region of the alarm; got ' +
+            'searchAccount undefined and searchRegion "mars" for an alarm in account "1234" and region "pluto"');
+      });
+
       test('synthesizes when the region of the alarm stack is a token', () => {
         // WHEN
         alarmOn(stack4, new MathExpression({ expression: query, searchAccount: '1234', searchRegion: 'pluto' }));

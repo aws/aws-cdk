@@ -592,7 +592,7 @@ export class Alarm extends AlarmBase {
       && !definitelyDifferent(expr.searchRegion, stack.region)) {
       return;
     }
-    throw new ValidationError(lit`MathExpressionSearchNotSupportedInAlarms`, 'Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion, except a Metrics Insights query whose searchAccount and searchRegion are the account and region of the alarm', this);
+    throw new ValidationError(lit`MathExpressionSearchNotSupportedInAlarms`, `Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion, except a Metrics Insights query whose searchAccount and searchRegion are the account and region of the alarm; got searchAccount ${JSON.stringify(expr.searchAccount)} and searchRegion ${JSON.stringify(expr.searchRegion)} for an alarm in account ${JSON.stringify(stack.account)} and region ${JSON.stringify(stack.region)}`, this);
   }
 
   /**
