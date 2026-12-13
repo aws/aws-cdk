@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "9e2480c9dd97e23a3ea8ea8808de18b04a71d648ad83cf10d44de6605bc09cc9": {
+      "displayName": "aws-cdk-cloudwatch-alarm-warmup Template",
+      "source": {
+        "path": "aws-cdk-cloudwatch-alarm-warmup.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-f1257df6": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "9e2480c9dd97e23a3ea8ea8808de18b04a71d648ad83cf10d44de6605bc09cc9.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

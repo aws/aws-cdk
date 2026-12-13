@@ -3,6 +3,7 @@ import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import type { IConstruct } from 'constructs';
 import { Construct, Node } from 'constructs';
 import { flattenMeta, getWarnings, toCloudFormation } from './util';
+import { Template } from '../../assertions';
 import * as cxapi from '../../cx-api';
 import { Fact, RegionInfo } from '../../region-info';
 import type { ITaggableV2 } from '../lib';
@@ -21,6 +22,7 @@ import {
   Validations,
 } from '../lib';
 import { Intrinsic } from '../lib/private/intrinsic';
+import { prepareApp } from '../lib/private/prepare-app';
 import { resolveReferences } from '../lib/private/refs';
 import { PostResolveToken } from '../lib/util';
 
@@ -1832,6 +1834,41 @@ describe('stack', () => {
     expect(() => Stack.consumeReference('just-a-string')).toThrow(/consumeReference: the value must be a resource attribute reference/);
   });
 
+  test('consumeReference called again during resolution renders the consumer-side expression', () => {
+    const app = makeCrossStackApp();
+    const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
+    const resource = new CfnResource(stack1, 'MyResource', { type: 'AWS::S3::Bucket' });
+    const stack2 = new Stack(app, 'Stack2', { env: { region: 'us-east-1', account: '111111111111' } });
+
+    // A fresh consumeReference() on every resolve, so prepare and render see different calls
+    new CfnResource(stack2, 'Consumer', {
+      type: 'AWS::Lambda::Function',
+      properties: {
+        Description: Lazy.uncachedString({ produce: () => Stack.consumeReference(resource.getAtt('Arn').toString(), ReferenceStrength.WEAK) }),
+      },
+    });
+
+    const template2 = app.synth().getStackByName(stack2.stackName).template;
+    expect(template2.Resources.Consumer.Properties.Description).toHaveProperty('Fn::GetStackOutput');
+  });
+
+  test('consumeReference of an already tagged value replaces its strength', () => {
+    const app = makeCrossStackApp();
+    const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
+    const resource = new CfnResource(stack1, 'MyResource', { type: 'AWS::S3::Bucket' });
+    const stack2 = new Stack(app, 'Stack2', { env: { region: 'us-east-1', account: '111111111111' } });
+
+    const strong = Stack.consumeReference(resource.getAtt('Arn').toString(), ReferenceStrength.STRONG);
+    new CfnResource(stack2, 'Consumer', {
+      type: 'AWS::Lambda::Function',
+      properties: { Description: Stack.consumeReference(strong, ReferenceStrength.WEAK) },
+    });
+
+    const assembly = app.synth();
+    expect(assembly.getStackByName(stack2.stackName).template.Resources.Consumer.Properties.Description).toHaveProperty('Fn::GetStackOutput');
+    expect(Object.values(assembly.getStackByName(stack1.stackName).template.Outputs ?? {}).some((o: any) => o.Export)).toBe(false);
+  });
+
   test('cross stack references and dependencies work within child stacks (non-nested)', () => {
     // GIVEN
     const app = makeCrossStackApp({
@@ -2166,6 +2203,20 @@ describe('stack', () => {
     });
   });
 
+  test('manual exports can have a tokenized name', () => {
+    const app = new App();
+    const stack = new Stack(app, 'Stack');
+    const name = Fn.join('-', [Aws.STACK_NAME, 'Export']);
+
+    const importV = stack.exportValue('someValue', { name });
+    const importL = stack.exportStringListValue(['a', 'b'], { name: Fn.join('-', [Aws.STACK_NAME, 'ListExport']) });
+
+    expect(stack.resolve(importV)).toEqual({ 'Fn::ImportValue': { 'Fn::Join': ['-', [{ Ref: 'AWS::StackName' }, 'Export']] } });
+    expect(stack.resolve(importL)).toEqual({
+      'Fn::Split': ['||', { 'Fn::ImportValue': { 'Fn::Join': ['-', [{ Ref: 'AWS::StackName' }, 'ListExport']] } }],
+    });
+  });
+
   test('exports with name can include description', () => {
     const app = new App();
     const stack = new Stack(app, 'Stack');
@@ -2240,6 +2291,34 @@ describe('stack', () => {
           Description: 'This is a description',
         },
       },
+    });
+  });
+
+  test.each([
+    ['exportValue', (stack: Stack, resource: CfnResource) => stack.exportValue(resource.ref, { name: 'MyExport' })],
+    ['exportStringListValue', (stack: Stack, resource: CfnResource) =>
+      stack.exportStringListValue(resource.getAtt('List', ResolutionTypeHint.STRING_LIST), { name: 'MyExport' })],
+  ])('fails to %s a value from another stack, even with a name', (_, doExport) => {
+    const app = new App();
+    const other = new Stack(app, 'Other');
+    const resource = new CfnResource(other, 'Resource', { type: 'AWS::Resource' });
+    const stack = new Stack(app, 'Stack');
+
+    expect(() => doExport(stack, resource)).toThrow(/'Stack' cannot export value from 'Other\/Resource': it must be under the exporting stack/);
+  });
+
+  test('named export of a value in a nested stack exports it through the nested stack output', () => {
+    const app = new App();
+    const stack = new Stack(app, 'Stack');
+    const nested = new NestedStack(stack, 'Nested');
+    const resource = new CfnResource(nested, 'Resource', { type: 'AWS::Resource' });
+
+    const importV = stack.exportValue(resource.ref, { name: 'MyExport' });
+
+    expect(stack.resolve(importV)).toEqual({ 'Fn::ImportValue': 'MyExport' });
+    expect(app.synth().getStackByName(stack.stackName).template.Outputs.ExportMyExport).toEqual({
+      Value: { 'Fn::GetAtt': [expect.stringMatching(/^NestedNestedStackNestedNestedStackResource/), expect.stringMatching(/^Outputs\.StackNested.*Ref/)] },
+      Export: { Name: 'MyExport' },
     });
   });
 
@@ -2419,7 +2498,7 @@ describe('stack', () => {
 
     expect(() => {
       app.synth();
-    }).toThrow("'Stack1' depends on 'Stack2' (Stack1 -> Stack2.AWS::AccountId). Adding this dependency (Stack2 -> Stack1.AWS::AccountId) would create a cyclic reference.");
+    }).toThrow("'Stack1' depends on 'Stack2' (Stack1/SomeParameter -> Stack2.AWS::AccountId). Adding this dependency (Stack2/SomeParameter -> Stack1.AWS::AccountId) would create a cyclic reference.");
   });
 
   test('stacks know about their dependencies', () => {
@@ -3283,6 +3362,125 @@ describe('regionalFact', () => {
       Metadata: {
         Instances: { Description: 'Information about the instances' },
         Databases: { Description: 'Information about the databases' },
+      },
+    });
+  });
+});
+
+describe('changed behavior in refactoring', () => {
+  test('fails with a clear error if a resource references itself', () => {
+    // This didn't use to fail, but it doesn't deploy so it makes sense to fail now.
+    //
+    // Old behavior was incorrect, new is correct.
+    const app = new App();
+    const stack = new Stack(app, 'Stack');
+    const resource = new CfnResource(stack, 'Resource', { type: 'Test::Resource' });
+    resource.addPropertyOverride('Self', resource.ref);
+
+    expect(() => prepareApp(app)).toThrow(/'Stack\/Resource' cannot reference itself/);
+  });
+
+  test('a cross-account reference makes the consuming stack depend on the producing stack', () => {
+    // This didn't use to be the case, but that was an oversight. It does make sense for that dependency
+    // to exist.
+    //
+    // Old behavior was broken, new is correct.
+    const app = new App();
+    const producer = new Stack(app, 'Producer', { env: { account: '111111111111', region: 'us-east-1' } });
+    const consumer = new Stack(app, 'Consumer', { env: { account: '222222222222', region: 'us-east-1' } });
+    const resource = new CfnResource(producer, 'Resource', { type: 'Test::Resource' });
+    new CfnResource(consumer, 'Consumer', { type: 'Test::Consumer', properties: { Value: resource.ref } });
+
+    prepareApp(app);
+
+    expect(consumer.dependencies.map(s => s.node.path)).toEqual(['Producer']);
+  });
+
+  test('a list from a parent stack into a nested stack is stringified first', () => {
+    // This used to move the string list into the nested stack as-is, which didn't
+    // work properly. Now it is first joined and splitted in the nesteds stack.
+    //
+    // Old behavior was broken, new is correct.
+    const app = new App();
+    const parent = new Stack(app, 'Parent');
+    const resource = new CfnResource(parent, 'Resource', { type: 'Test::Resource' });
+    const nested = new NestedStack(parent, 'Nested');
+    new CfnResource(nested, 'Consumer', {
+      type: 'Test::Consumer',
+      properties: { Value: resource.getAtt('List', ResolutionTypeHint.STRING_LIST) },
+    });
+
+    prepareApp(app);
+
+    const template = Template.fromStack(nested).toJSON();
+    expect(template.Resources.Consumer.Properties).toEqual({
+      Value: { 'Fn::Split': ['||', { Ref: 'referencetoParent8B210403List' }] },
+    });
+    expect(parent.resolve((nested.nestedStackResource as CfnResource)._toCloudFormation()).Resources).toEqual({
+      NestedNestedStackNestedNestedStackResourceDEFDAA4D: expect.objectContaining({
+        Properties: expect.objectContaining({
+          Parameters: {
+            referencetoParent8B210403List:
+            { 'Fn::Join': ['||', { 'Fn::GetAtt': ['Resource', 'List'] }] },
+          },
+        }),
+      }),
+    });
+  });
+
+  test('stack.resolve() *after* prepareApp() used to return the cached result, now no longer does', () => {
+    // This test demonstrates the change in behavior of stack.resolve() after prepareApp() is called.
+    //
+    //                                        OLD BEHAVIOR             NEW BEHAVIOR
+    //                                        --------------           --------------
+    // 1. consumer.resolve(...)               { Ref: ... }             { Ref: ... }
+    // 2. prepareApp(app)
+    // 3. consumer.resolve(...) again         { Fn::ImportValue }[1]   { Ref: ... }
+    //
+    // [1] The old behavior used to hit the per-stack cached result here and return the import value.
+    //
+    // Neither a regression nor a fix, the behavior was never reliable and it still isn't.
+    const app = new App();
+    const producer = new Stack(app, 'Producer');
+    const resource = new CfnResource(producer, 'Resource', { type: 'Test::Resource' });
+    const consumer = new Stack(app, 'Consumer');
+    new CfnResource(consumer, 'Consumer', { type: 'Test::Consumer', properties: { Value: resource.ref } });
+
+    prepareApp(app);
+
+    // Explicitly: don't care about what this returns
+    expect(consumer.resolve(resource.ref)).toEqual(expect.anything());
+  });
+});
+
+describe('uncovered behavior that regressed during refactoring', () => {
+  // Render a (nested) stack's template after preparing the app, without template validation getting in the way
+  function templateOf(stack: Stack): any {
+    return Template.fromStack(stack).toJSON();
+    // return (stack as any)._toCloudFormation();
+  }
+
+  test('exportStringListValue of a list in a nested stack keeps its export name and value', () => {
+    const app = new App();
+    const producer = new Stack(app, 'Producer');
+    const nested = new NestedStack(producer, 'Nested');
+    const resource = new CfnResource(nested, 'Resource', { type: 'Test::Resource' });
+
+    const imported = producer.exportStringListValue(resource.getAtt('List', ResolutionTypeHint.STRING_LIST));
+    prepareApp(app);
+
+    const exportName = 'Producer:ExportsOutputFnSplitFnGetAttNestedNestedStackNestedNestedStackResourceDEFDAA4DOutputsProducerNestedC1FFC01AListF79BD528';
+    expect(producer.resolve(imported)).toEqual({ 'Fn::Split': ['||', { 'Fn::ImportValue': exportName }] });
+    expect(templateOf(producer).Outputs).toEqual({
+      ExportsOutputFnSplitFnGetAttNestedNestedStackNestedNestedStackResourceDEFDAA4DOutputsProducerNestedC1FFC01AListF79BD528: {
+        Value: {
+          'Fn::Join': ['||', {
+            'Fn::Split': ['||', {
+              'Fn::GetAtt': ['NestedNestedStackNestedNestedStackResourceDEFDAA4D', 'Outputs.ProducerNestedC1FFC01AList'],
+            }],
+          }],
+        },
+        Export: { Name: exportName },
       },
     });
   });
