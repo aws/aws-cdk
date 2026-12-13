@@ -34,6 +34,7 @@
   ],
   "exclude": [
     "resources/**/*",
-    "**/*.snapshot/**/*"
+    "**/*.snapshot/**/*",
+    "test/aws-bedrockagentcore/test/agentcore/identity/identity-grants-probe/**/*"
   ]
 }
