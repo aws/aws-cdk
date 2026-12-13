@@ -21,6 +21,9 @@ export const STACK_TYPE = new MarkedClassType<Stack>('@aws-cdk/core.Stack');
 export const STAGE_TYPE = new MarkedClassType<Stage>('@aws-cdk/core.Stage');
 export const NESTED_STACK_TYPE = new MarkedClassType<NestedStack>('@aws-cdk/core.NestedStack');
 
+// We're not going to be more specific than this, for now.
+export const SERVICE_SPECIFIC_TEMPLATE_PRODUCER = new MarkedClassType<Stack>('@aws-cdk/core.ServiceSpecificTemplateProducer');
+
 const MY_STACK_CACHE = new AssociatedData<Stack>('@aws-cdk/core.Stack.myStack');
 
 /**
@@ -52,6 +55,17 @@ export function templateStackOf(construct: IConstruct): Stack {
 
     return _lookup(_scope);
   }
+}
+
+/**
+ * Returns the containing top-level Stack (i.e., the Stack that is a deployment target)
+ */
+export function topLevelStackOf(construct: IConstruct): Stack {
+  let stack = templateStackOf(construct);
+  while (!stack._isTopLevelStack) {
+    stack = templateStackOf(stack.node.scope!);
+  }
+  return stack;
 }
 
 export function stageOf(construct: IConstruct): Stage | undefined {

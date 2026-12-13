@@ -267,7 +267,7 @@ export class Stack extends Construct implements ITaggable {
    * @returns A token that resolves to the same value but uses the overridden strength.
    */
   public static consumeReference(value: string, strength: ReferenceStrength = ReferenceStrength.BOTH): string {
-    return Token.asString(makeCustomCoupledReference(value, strength));
+    return Token.asString(makeStrengthTaggedReference(value, strength));
   }
 
   /**
@@ -280,7 +280,7 @@ export class Stack extends Construct implements ITaggable {
    * @returns A token that resolves to the same value but uses the overridden strength.
    */
   public static consumeListReference(value: string[], strength: ReferenceStrength = ReferenceStrength.BOTH): string[] {
-    return Token.asList(makeCustomCoupledReference(value, strength));
+    return Token.asList(makeStrengthTaggedReference(value, strength));
   }
 
   /**
@@ -650,6 +650,10 @@ export class Stack extends Construct implements ITaggable {
    * `scope` will be passed as the resolution context for the token,
    * and should preferably be set. It will be set to the Stack
    * if not given.
+   *
+   * References will resolve to their in-scope values. If the input contains
+   * cross-stack references, the output may not be valid deployable
+   * CloudFormation.
    */
   @profileFn('Stack.resolve', { telemetry: true })
   public resolve(obj: any, scope?: IConstruct): any {
@@ -1270,33 +1274,13 @@ export class Stack extends Construct implements ITaggable {
    * - Deploy again (this time only the `producerStack` will be changed -- the bucket will be deleted).
    */
   public exportValue(exportedValue: any, options: ExportValueOptions = {}): string {
-    if (options.name) {
-      new CfnOutput(this, `Export${options.name}`, {
-        value: exportedValue,
-        exportName: options.name,
-        description: options.description,
-      });
-      return Fn.importValue(options.name);
-    }
+    this.assertCanNameExport(exportedValue, options);
 
-    const { exportName, exportsScope, id, exportable } = this.resolveExportedValue(exportedValue);
-
-    const output = exportsScope.node.tryFindChild(id) as CfnOutput;
-    if (!output) {
-      new CfnOutput(exportsScope, id, {
-        value: Token.asString(exportable),
-        exportName,
-        description: options.description,
-      });
-    }
-
-    const importValue = Fn.importValue(exportName);
-
-    if (Array.isArray(importValue)) {
-      throw new ValidationError(lit`ExportedListValueFromExportValue`, 'Attempted to export a list value from `exportValue()`: use `exportStringListValue()` instead', this);
-    }
-
-    return importValue;
+    // "teleport" the value here, in case it comes from a nested stack. This will also
+    // ensure the value is from our own scope.
+    const { valueHere } = moveChildValueToStackScope(this, exportedValue);
+    const importValue = this._createStackExport(valueHere, valueHere, options);
+    return importValue.toString();
   }
 
   /**
@@ -1321,38 +1305,43 @@ export class Stack extends Construct implements ITaggable {
    * See `exportValue` for an example of this process.
    */
   public exportStringListValue(exportedValue: any, options: ExportValueOptions = {}): string[] {
-    if (options.name) {
-      new CfnOutput(this, `Export${options.name}`, {
-        value: Fn.join(STRING_LIST_REFERENCE_DELIMITER, exportedValue),
-        exportName: options.name,
-        description: options.description,
-      });
-      return Fn.split(STRING_LIST_REFERENCE_DELIMITER, Fn.importValue(options.name));
-    }
+    this.assertCanNameExport(exportedValue, options);
 
-    const { exportName, exportsScope, id, exportable } = this.resolveExportedValue(exportedValue);
+    // Things are wonky around lists, because we need to maintain compatibility with old behavior
+    // (specifically, we are not allowed to change the names of exports and the templates need to
+    // stay the same). So whatever expression the previous implementation used to base their
+    // output names on (and that was typically `JSON.stringify()` of whatever CloudFormation
+    // intrinsic was to hand) needs to remain, whether it makes sense or not.
 
+    const { valueHere, didMove } = moveChildValueToStackScope(this, exportedValue);
+    const list = didMove ? new FnSplit(STRING_LIST_REFERENCE_DELIMITER, valueHere) : valueHere;
+
+    const importValue = this._createStackExport(new FnJoin(STRING_LIST_REFERENCE_DELIMITER, list), list, options);
+    return Fn.split(STRING_LIST_REFERENCE_DELIMITER, importValue.toString());
+  }
+
+  /**
+   * Add a stack export and return the Import expression to read it.
+   *
+   * Allows transforming the value as it is being exported, while still
+   * producing automatic export names from the untransformed value.
+   *
+   * The value is assumed to already be valid in the Stack scope.
+   *
+   * @internal
+   */
+  public _createStackExport(value: any, originalReference: any, options: ExportValueOptions = {}): Intrinsic {
+    const { exportName, exportsScope, id } = this.exportIdentity(originalReference, options.name);
     const output = exportsScope.node.tryFindChild(id) as CfnOutput;
     if (!output) {
       new CfnOutput(exportsScope, id, {
-        // this is a list so export an Fn::Join expression
-        // and import an Fn::Split expression,
-        // since CloudFormation Outputs can only be strings
-        // (string lists are invalid)
-        value: Fn.join(STRING_LIST_REFERENCE_DELIMITER, Token.asList(exportable)),
+        value,
         exportName,
         description: options.description,
       });
     }
 
-    // we don't use `Fn.importListValue()` since this array is a CFN attribute, and we don't know how long this attribute is
-    const importValue = Fn.split(STRING_LIST_REFERENCE_DELIMITER, Fn.importValue(exportName));
-
-    if (!Array.isArray(importValue)) {
-      throw new ValidationError(lit`ExportedStringValueFromExportStringListValue`, 'Attempted to export a string value from `exportStringListValue()`: use `exportValue()` instead', this);
-    }
-
-    return importValue;
+    return new FnImportValue(exportName);
   }
 
   /**
@@ -1652,37 +1641,49 @@ export class Stack extends Construct implements ITaggable {
     });
   }
 
-  private resolveExportedValue(exportedValue: any): ResolvedExport {
+  /**
+   * Calculate the export construct path and the export name
+   *
+   * The export name is based on the CloudFormation rendering of the value,
+   * if no name is provided.
+   */
+  private exportIdentity(value: any, exportName?: string): ExportIdentity {
+    let id;
+    let exportsScope;
+    if (exportName) {
+      // A direct export name behaves very differently than an auto-generated one
+      exportsScope = this;
+      id = `Export${exportName}`;
+    } else {
+      // Ensure a singleton CfnOutput for this value
+      const resolved = this.resolve(value);
+
+      id = 'Output' + JSON.stringify(resolved);
+
+      // Ensure a singleton "Exports" scoping Construct
+      // This mostly exists to trigger LogicalID munging, which would be
+      // disabled if we parented constructs directly under Stack.
+      // Also it nicely prevents likely construct name clashes
+      exportsScope = getCreateExportsScope(this);
+      exportName = generateExportName(exportsScope, id);
+
+      if (Token.isUnresolved(exportName)) {
+        throw new ValidationError(lit`UnresolvedTokenInExportName`, `unresolved token in generated export name: ${JSON.stringify(this.resolve(exportName))}`, this);
+      }
+    }
+
+    return { exportsScope, id, exportName };
+  }
+
+  private assertCanNameExport(exportedValue: any, options: ExportValueOptions) {
+    if (options.name) {
+      return;
+    }
+
     const resolvable = Tokenization.reverse(exportedValue);
     if (!resolvable || !Reference.isReference(resolvable)) {
       throw new ValidationError(lit`ExportValueRequiresNameOrResourceAttribute`, 'exportValue: either supply \'name\' or make sure to export a resource attribute (like \'bucket.bucketName\')', this);
     }
-
-    // "teleport" the value here, in case it comes from a nested stack. This will also
-    // ensure the value is from our own scope.
-    const exportable = getExportable(this, resolvable);
-
-    // Ensure a singleton "Exports" scoping Construct
-    // This mostly exists to trigger LogicalID munging, which would be
-    // disabled if we parented constructs directly under Stack.
-    // Also it nicely prevents likely construct name clashes
-    const exportsScope = getCreateExportsScope(this);
-
-    // Ensure a singleton CfnOutput for this value
-    const resolved = this.resolve(exportable);
-    const id = 'Output' + JSON.stringify(resolved);
-    const exportName = generateExportName(exportsScope, id);
-
-    if (Token.isUnresolved(exportName)) {
-      throw new ValidationError(lit`UnresolvedTokenInExportName`, `unresolved token in generated export name: ${JSON.stringify(this.resolve(exportName))}`, this);
-    }
-
-    return {
-      exportable,
-      exportsScope,
-      id,
-      exportName,
-    };
   }
 
   /**
@@ -1923,8 +1924,7 @@ interface StackDependency {
   reasons: StackDependencyReason[];
 }
 
-interface ResolvedExport {
-  exportable: Intrinsic;
+interface ExportIdentity {
   exportsScope: Construct;
   id: string;
   exportName: string;
@@ -1996,8 +1996,8 @@ import { Stage } from './stage';
 import type { ITaggable } from './tag-manager';
 import { TagManager } from './tag-manager';
 import { Token, Tokenization } from './token';
-import { getExportable, CustomCoupledReference, STRING_LIST_REFERENCE_DELIMITER } from './private/refs';
-import { CfnReference } from './private/cfn-reference';
+import { moveChildValueToStackScope, STRING_LIST_REFERENCE_DELIMITER } from './private/refs';
+import { CfnReference, StrengthTaggedReference } from './private/cfn-reference';
 import { Fact, RegionInfo } from '../../region-info';
 import { deployTimeLookup } from './private/region-lookup';
 import { makeUniqueResourceName } from './private/unique-resource-name';
@@ -2011,16 +2011,21 @@ import { captureStackTrace } from './private/stack-trace';
 import { STACK_TYPE, templateStackOf } from './private/core-construct-finders';
 import { dispatchDependencyOperation } from './private/deps';
 import { Validations } from './validation';
+import { FnImportValue, FnJoin, FnSplit } from './private/cfn-intrinsics';
 /* eslint-enable import/order */
 
-function makeCustomCoupledReference(value: any, strength: ReferenceStrength): CustomCoupledReference {
-  const resolvable = Tokenization.reverse(value);
+function makeStrengthTaggedReference(value: any, strength: ReferenceStrength): StrengthTaggedReference {
+  let resolvable = Tokenization.reverse(value);
+
+  while (resolvable && StrengthTaggedReference.isStrengthTaggedReference(resolvable)) {
+    resolvable = resolvable.wrapped;
+  }
+
   if (!resolvable || !CfnReference.isCfnReference(resolvable)) {
     throw new UnscopedValidationError(
       lit`ConsumeReferenceRequiresResourceAttribute`,
       'consumeReference: the value must be a resource attribute reference (like \'bucket.bucketArn\')',
     );
   }
-  return new CustomCoupledReference(resolvable, strength);
+  return StrengthTaggedReference.obtain(resolvable, strength);
 }
-

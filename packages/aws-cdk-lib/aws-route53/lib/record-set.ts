@@ -573,14 +573,6 @@ export class RecordSet extends Resource implements IRecordSet {
 }
 
 /**
- * Target for a DNS A Record
- *
- * @deprecated Use RecordTarget
- */
-export class AddressRecordTarget extends RecordTarget {
-}
-
-/**
  * Construction properties for a ARecord.
  */
 export interface ARecordProps extends RecordSetOptions {
