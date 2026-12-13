@@ -402,9 +402,9 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "1bafa5cc7c5715cb55d1b3fa2755b20db63c75d154ba9a23604c103568491420.zip"
+     "S3Key": "9953ad4c3e84d120643ece4b2e51caf43fd9850063641b4d78bf30fbe6b4d381.zip"
     },
-    "Description": "/opt/kubectl/kubectl 1.36.3; /opt/helm/helm 4.2.3",
+    "Description": "/opt/kubectl/kubectl 1.30; /opt/helm/helm 3.17.1",
     "LicenseInfo": "Apache-2.0"
    }
   },
@@ -723,7 +723,7 @@
      ]
     },
     "Config": {
-     "version": "1.36",
+     "version": "1.30",
      "roleArn": {
       "Fn::GetAtt": [
        "ClusterRoleFA261979",
@@ -923,7 +923,7 @@
   "ClusterNodegroupDefaultCapacityDA0920A3": {
    "Type": "AWS::EKS::Nodegroup",
    "Properties": {
-    "AmiType": "AL2023_x86_64_STANDARD",
+    "AmiType": "AL2_x86_64",
     "ClusterName": {
      "Ref": "Cluster9EE0221C"
     },
@@ -1047,7 +1047,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/47d20e191709d06722a6637955338f8b9274fabae1f57dbfd33a1b82df9dc21c.json"
+       "/88abeaff31d959c2fdc3243d478afa20de2532f3b7b902d191ceb8afa8684d0b.json"
       ]
      ]
     }
@@ -1097,7 +1097,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/c5531b8e6966b61cb1adc0f238996b2cb41012aa1879201062749974568e1e8d.json"
+       "/7d59a3792c93c7a169b30da0acd52b13b97f468de9a478ed4f39dd022eb58a0a.json"
       ]
      ]
     }
@@ -1641,25 +1641,7 @@
        {
         "Ref": "Vpc8378EB38"
        },
-       "\",\"image\":{\"repository\":\"",
-       {
-        "Fn::FindInMap": [
-         "EksAddonRepositoryAccountMap",
-         {
-          "Ref": "AWS::Region"
-         },
-         "value"
-        ]
-       },
-       ".dkr.ecr.",
-       {
-        "Ref": "AWS::Region"
-       },
-       ".",
-       {
-        "Ref": "AWS::URLSuffix"
-       },
-       "/amazon/aws-load-balancer-controller\",\"tag\":\"v3.2.2\"},\"enableWafv2\":false}"
+       "\",\"image\":{\"repository\":\"602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller\",\"tag\":\"v3.2.2\"},\"enableWafv2\":false}"
       ]
      ]
     },
@@ -2014,127 +1996,6 @@
     },
     "aws"
    ]
-  }
- },
- "Mappings": {
-  "EksAddonRepositoryAccountMap": {
-   "af-south-1": {
-    "value": "877085696533"
-   },
-   "ap-east-1": {
-    "value": "800184023465"
-   },
-   "ap-east-2": {
-    "value": "533267051163"
-   },
-   "ap-northeast-1": {
-    "value": "602401143452"
-   },
-   "ap-northeast-2": {
-    "value": "602401143452"
-   },
-   "ap-northeast-3": {
-    "value": "602401143452"
-   },
-   "ap-south-1": {
-    "value": "602401143452"
-   },
-   "ap-south-2": {
-    "value": "900889452093"
-   },
-   "ap-southeast-1": {
-    "value": "602401143452"
-   },
-   "ap-southeast-2": {
-    "value": "602401143452"
-   },
-   "ap-southeast-3": {
-    "value": "296578399912"
-   },
-   "ap-southeast-4": {
-    "value": "491585149902"
-   },
-   "ap-southeast-5": {
-    "value": "151610086707"
-   },
-   "ap-southeast-6": {
-    "value": "333609536671"
-   },
-   "ap-southeast-7": {
-    "value": "121268973566"
-   },
-   "ca-central-1": {
-    "value": "602401143452"
-   },
-   "ca-west-1": {
-    "value": "761377655185"
-   },
-   "cn-north-1": {
-    "value": "918309763551"
-   },
-   "cn-northwest-1": {
-    "value": "961992271922"
-   },
-   "eu-central-1": {
-    "value": "602401143452"
-   },
-   "eu-central-2": {
-    "value": "900612956339"
-   },
-   "eu-north-1": {
-    "value": "602401143452"
-   },
-   "eu-south-1": {
-    "value": "590381155156"
-   },
-   "eu-south-2": {
-    "value": "455263428931"
-   },
-   "eu-west-1": {
-    "value": "602401143452"
-   },
-   "eu-west-2": {
-    "value": "602401143452"
-   },
-   "eu-west-3": {
-    "value": "602401143452"
-   },
-   "eusc-de-east-1": {
-    "value": "877088126301"
-   },
-   "il-central-1": {
-    "value": "066635153087"
-   },
-   "me-central-1": {
-    "value": "759879836304"
-   },
-   "me-south-1": {
-    "value": "558608220178"
-   },
-   "mx-central-1": {
-    "value": "730335286997"
-   },
-   "sa-east-1": {
-    "value": "602401143452"
-   },
-   "us-east-1": {
-    "value": "602401143452"
-   },
-   "us-east-2": {
-    "value": "602401143452"
-   },
-   "us-gov-east-1": {
-    "value": "151742754352"
-   },
-   "us-gov-west-1": {
-    "value": "013241004608"
-   },
-   "us-west-1": {
-    "value": "602401143452"
-   },
-   "us-west-2": {
-    "value": "602401143452"
-   }
   }
  },
  "Outputs": {

@@ -63,6 +63,13 @@
       }
     ]
   },
+  "aws-amplifygen3": {
+    "scopes": [
+      {
+        "namespace": "AWS::AmplifyGen3"
+      }
+    ]
+  },
   "aws-amplifyuibuilder": {
     "scopes": [
       {
@@ -203,6 +210,13 @@
     "scopes": [
       {
         "namespace": "AWS::ARCZonalShift"
+      }
+    ]
+  },
+  "aws-assurance": {
+    "scopes": [
+      {
+        "namespace": "AWS::Assurance"
       }
     ]
   },
@@ -399,6 +413,13 @@
     "scopes": [
       {
         "namespace": "AWS::Cloud9"
+      }
+    ]
+  },
+  "aws-cloudextensions": {
+    "scopes": [
+      {
+        "namespace": "AWS::CloudExtensions"
       }
     ]
   },
