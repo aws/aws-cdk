@@ -454,6 +454,8 @@ class CloudWatchLogsDestination extends FlowLogDestination {
 
     const isScopedCloudWatchLogsPermissions =
       FeatureFlags.of(scope).isEnabled(EC2_FLOW_LOGS_CLOUDWATCH_LOGS_PERMISSIONS_SCOPED);
+    // Keep these as identity-policy grants. LogGroupGrants may also add a log-group resource policy
+    // for cross-account grants.
     iamRole.addToPrincipalPolicy(
       new iam.PolicyStatement({
         actions: isScopedCloudWatchLogsPermissions
