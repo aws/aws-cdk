@@ -299,3 +299,9 @@ const fileSystem =  new efs.FileSystem(this, 'EfsFileSystem', {
   removalPolicy: RemovalPolicy.DESTROY,
 });
 ```
+
+If `enableAutomaticBackups` is enabled and `removalPolicy` is `RemovalPolicy.DESTROY`, deleting
+the file system does not delete its automatic backup recovery points in the
+`aws/efs/automatic-backup-vault`. They remain until their retention expires and cannot be deleted
+manually, so CDK emits a warning for this combination. Disable automatic backups before deleting
+the file system if you do not want the recovery points to remain.
