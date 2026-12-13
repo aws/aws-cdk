@@ -10,8 +10,10 @@ import * as iam from '../../aws-iam';
 // eslint-disable-next-line
 import { Annotations, Aws, Duration, FeatureFlags, Names, RemovalPolicy, Stack, Token, ValidationError } from '../../core';
 import { lit } from '../../core/lib/private/literal-string';
+import { deployTimeLookup } from '../../core/lib/private/region-lookup';
 import * as cxapi from '../../cx-api';
-import { FactName } from '../../region-info';
+import { Fact, FactName, RegionInfo } from '../../region-info';
+import { partitionInformation } from '../../region-info/lib/aws-entities';
 
 /**
  * The name of the controller image in the Amazon EKS add-on image registries.
@@ -392,15 +394,12 @@ export interface AlbControllerOptions {
    *
    * When the `@aws-cdk/aws-eks:albControllerRegionalImageRepository` feature flag is enabled,
    * the default repository is in the Amazon EKS add-on image registry of the stack's region
-   * (see https://docs.aws.amazon.com/eks/latest/userguide/add-ons-images.html). If the stack's
-   * region is known at synthesis time but has no registry known to the CDK, the `us-west-2`
-   * repository is used. If the stack's region is not known at synthesis time, the repository is
-   * looked up at deployment time, and the deployment fails in a region that is not in the lookup
-   * map. The map only includes regions that have a registry known to the CDK, so the deployment
-   * also fails in a region that the CDK knows but has no known registry for. When the
-   * `@aws-cdk/core:target-partitions` context value is set, the map only includes regions in
-   * those partitions; if none of them has a known registry, the `us-west-2` repository is used
-   * and a warning is reported at synthesis time.
+   * (see https://docs.aws.amazon.com/eks/latest/userguide/add-ons-images.html). In a region that
+   * has no registry known to the CDK, the `us-west-2` repository is used. If the stack's region is
+   * not known at synthesis time, the repository is looked up at deployment time in a map of the
+   * regions known to the CDK, so the deployment fails in a region that the CDK does not know.
+   * When the `@aws-cdk/core:target-partitions` context value is set, the map only includes regions
+   * in those partitions; if none of them has a known registry, the `us-west-2` repository is used.
    *
    * When the feature flag is disabled, the default repository is always in `us-west-2`. It works
    * for most regions, but not all.
@@ -567,19 +566,59 @@ export class AlbController extends Construct {
     }
 
     const stack = Stack.of(this);
+    if (Token.isUnresolved(stack.region)) {
+      return this.lookUpDefaultRepository(stack);
+    }
+
     const account = stack.regionalFact(FactName.EKS_ADDON_ECR_ACCOUNT, NO_REGISTRY);
     if (account === NO_REGISTRY) {
-      Annotations.of(this).addWarningV2('@aws-cdk/aws-eks:albControllerRepositoryLegacyFallback',
-        'No Amazon EKS add-on image registry is known for the region of the stack, so the AWS Load Balancer Controller image is pulled from '
-        + 'us-west-2. Set the repository property to use another repository');
+      this.warnLegacyFallback();
       return LEGACY_REPOSITORY;
     }
-    if (Token.isUnresolved(stack.region)) {
-      Annotations.of(this).addWarningV2('@aws-cdk/aws-eks:albControllerRepositoryDeployTimeLookup',
-        'The AWS Load Balancer Controller image repository is looked up at deployment time, and the deployment fails in a region '
-        + 'that has no Amazon EKS add-on image registry known to the CDK. Set the region of the stack or the repository property to avoid this');
-    }
     return `${account}.dkr.ecr.${stack.region}.${stack.urlSuffix}/${IMAGE_NAME}`;
+  }
+
+  /**
+   * Look up the default repository at deployment time, for a stack whose region is not known at synthesis time.
+   *
+   * The lookup map has every region known to the CDK, limited to the partitions in the
+   * `@aws-cdk/core:target-partitions` context value if it is set. A region without a known registry
+   * maps to the `us-west-2` repository, as it does when the region is known at synthesis time.
+   */
+  private lookUpDefaultRepository(stack: Stack): string {
+    const partitions = stack.node.tryGetContext(cxapi.TARGET_PARTITIONS);
+    const limitPartitions = partitions !== undefined && partitions !== 'undefined';
+    if (limitPartitions && !Array.isArray(partitions)) {
+      throw new ValidationError(lit`TargetPartitionsContextValueInvalid`, `Context value '${cxapi.TARGET_PARTITIONS}' should be a list of strings, got: ${JSON.stringify(partitions)}`, this);
+    }
+
+    const repositories: Record<string, string> = {};
+    let hasRegistry = false;
+    for (const region of Fact.regions) {
+      const { partition, domainSuffix } = partitionInformation(region);
+      if (limitPartitions && !partitions.includes(partition)) {
+        continue;
+      }
+      const account = RegionInfo.get(region).eksAddonRepositoryAccount;
+      if (account === undefined) {
+        repositories[region] = LEGACY_REPOSITORY;
+      } else {
+        repositories[region] = `${account}.dkr.ecr.${region}.${domainSuffix}/${IMAGE_NAME}`;
+        hasRegistry = true;
+      }
+    }
+
+    if (!hasRegistry) {
+      this.warnLegacyFallback();
+      return LEGACY_REPOSITORY;
+    }
+    return deployTimeLookup(stack, 'albControllerRepository', repositories);
+  }
+
+  private warnLegacyFallback() {
+    Annotations.of(this).addWarningV2('@aws-cdk/aws-eks:albControllerRepositoryLegacyFallback',
+      'No Amazon EKS add-on image registry is known for the region of the stack, so the AWS Load Balancer Controller image is pulled from '
+      + 'us-west-2. Set the repository property to use another repository');
   }
 
   private rewritePolicyResources(resources: string | string[] | undefined): string | string[] | undefined {

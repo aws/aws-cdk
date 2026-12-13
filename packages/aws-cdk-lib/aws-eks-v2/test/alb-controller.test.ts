@@ -297,18 +297,26 @@ describe('default image repository with the albControllerRegionalImageRepository
 
     expectValues(template,
       '","image":{"repository":"',
-      { 'Fn::FindInMap': ['EksAddonRepositoryAccountMap', { Ref: 'AWS::Region' }, 'value'] },
-      '.dkr.ecr.',
-      { Ref: 'AWS::Region' },
-      '.',
-      { Ref: 'AWS::URLSuffix' },
-      `/${IMAGE_NAME}","tag":"v2.8.2"}}`,
+      { 'Fn::FindInMap': ['AlbControllerRepositoryMap', { Ref: 'AWS::Region' }, 'value'] },
+      '","tag":"v2.8.2"}}',
     );
-    template.hasMapping('EksAddonRepositoryAccountMap', {
-      'us-east-1': { value: '602401143452' },
-      'af-south-1': { value: '877085696533' },
-      'cn-north-1': { value: '918309763551' },
+    template.hasMapping('AlbControllerRepositoryMap', {
+      'us-east-1': { value: `602401143452.dkr.ecr.us-east-1.amazonaws.com/${IMAGE_NAME}` },
+      'af-south-1': { value: `877085696533.dkr.ecr.af-south-1.amazonaws.com/${IMAGE_NAME}` },
+      'cn-north-1': { value: `918309763551.dkr.ecr.cn-north-1.amazonaws.com.cn/${IMAGE_NAME}` },
+      'us-gov-west-1': { value: `013241004608.dkr.ecr.us-gov-west-1.amazonaws.com/${IMAGE_NAME}` },
+      'us-iso-east-1': { value: LEGACY_REPOSITORY },
     });
+  });
+
+  test('looks up the repository only in the target partitions when the stack region is a token', () => {
+    const stack = createStack(undefined, true, undefined, { [cxapi.TARGET_PARTITIONS]: ['aws', 'aws-cn'] });
+
+    const mappings = Template.fromStack(stack).findMappings('AlbControllerRepositoryMap');
+    const regions = Object.keys(mappings.AlbControllerRepositoryMap);
+    expect(regions).toEqual(expect.arrayContaining(['us-east-1', 'cn-north-1', 'cn-northwest-1']));
+    expect(regions).not.toContain('us-gov-west-1');
+    expect(regions).not.toContain('us-iso-east-1');
   });
 
   test('uses the specified repository when the flag is enabled', () => {
@@ -324,16 +332,10 @@ describe('default image repository with the albControllerRegionalImageRepository
       'No Amazon EKS add-on image registry is known for the region of the stack.*\\[ack: @aws-cdk/aws-eks:albControllerRepositoryLegacyFallback\\]'));
   });
 
-  test('warns that the repository is looked up at deployment time when the stack region is a token', () => {
-    const stack = createStack(undefined, true);
-
-    Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp(
-      'looked up at deployment time.*\\[ack: @aws-cdk/aws-eks:albControllerRepositoryDeployTimeLookup\\]'));
-  });
-
   test.each([
     ['the flag is disabled', undefined, false, undefined],
     ['the stack region has a known registry', 'us-east-2', true, undefined],
+    ['the stack region is a token', undefined, true, undefined],
     ['the repository is specified', undefined, true, 'custom'],
   ])('does not warn about the repository when %s', (_, region, flag, repository) => {
     const stack = createStack(region, flag, repository);
@@ -346,10 +348,8 @@ describe('default image repository with the albControllerRegionalImageRepository
 
     const template = Template.fromStack(stack);
     expectValues(template, `","image":{"repository":"${LEGACY_REPOSITORY}","tag":"v2.8.2"}}`);
-    expect(template.findMappings('EksAddonRepositoryAccountMap')).toEqual({});
-    const annotations = Annotations.fromStack(stack);
-    annotations.hasWarning('*', Match.stringLikeRegexp(
+    expect(template.findMappings('AlbControllerRepositoryMap')).toEqual({});
+    Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp(
       'No Amazon EKS add-on image registry is known for the region of the stack.*\\[ack: @aws-cdk/aws-eks:albControllerRepositoryLegacyFallback\\]'));
-    annotations.hasNoWarning('*', Match.stringLikeRegexp('albControllerRepositoryDeployTimeLookup'));
   });
 });

@@ -2736,41 +2736,6 @@ to the stack, which count toward the CloudFormation limit of 500 resources per s
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.
 
 
-### @aws-cdk/aws-eks:albControllerRegionalImageRepository
-
-*Use the Amazon EKS add-on image registry of the stack region as the default image repository of the AWS Load Balancer Controller*
-
-Flag type: New default behavior
-
-When enabled, an `AlbController` that does not specify a `repository` pulls the AWS Load Balancer
-Controller image from the Amazon EKS add-on image registry of the region the stack is deployed to
-(for example `602401143452.dkr.ecr.us-east-2.amazonaws.com` or `918309763551.dkr.ecr.cn-north-1.amazonaws.com.cn`),
-instead of always pulling it from `us-west-2`.
-
-Pulling from the same region works in clusters that reach Amazon ECR only through VPC endpoints, which do
-not support cross-region requests, and in partitions other than `aws` (China, AWS GovCloud (US), AWS European
-Sovereign Cloud), which cannot pull from `us-west-2` at all.
-
-If the region of the stack is known at synthesis time and has no Amazon EKS add-on image registry known to
-the CDK, the controller keeps using the `us-west-2` repository. If the region is not known at synthesis time
-(the stack has no `env`), the repository is looked up with `Fn::FindInMap`, and the deployment fails in a region
-that is not in the mapping. The mapping only includes regions that have a registry known to the CDK, so this
-also happens in a region that the CDK knows but has no known registry for. When the
-`@aws-cdk/core:target-partitions` context value is set, the mapping only includes regions in those partitions,
-and if none of them has a known registry, the controller keeps using the `us-west-2` repository.
-
-Enabling this flag changes the Helm values of the controller, so the next deployment upgrades the Helm release
-and replaces the controller pods. The image itself is the same.
-
-
-| Since | Unset behaves like | Recommended value |
-| ----- | ----- | ----- |
-| (not in v1) |  |  |
-| V2NEXT | `false` | `true` |
-
-**Compatibility with old behavior:** Explicitly set `repository` to `602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller` in the `AlbController` options.
-
-
 ### @aws-cdk/aws-s3-deployment:modernResource
 
 *Use the new BucketDeployment resource*
@@ -2817,6 +2782,40 @@ deployment, so let running executions finish first.
 | 2.279.0 | `true` | `true` |
 
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
+
+
+### @aws-cdk/aws-eks:albControllerRegionalImageRepository
+
+*Use the Amazon EKS add-on image registry of the stack region as the default image repository of the AWS Load Balancer Controller*
+
+Flag type: New default behavior
+
+When enabled, an `AlbController` that does not specify a `repository` pulls the AWS Load Balancer
+Controller image from the Amazon EKS add-on image registry of the region the stack is deployed to
+(for example `602401143452.dkr.ecr.us-east-2.amazonaws.com` or `918309763551.dkr.ecr.cn-north-1.amazonaws.com.cn`),
+instead of always pulling it from `us-west-2`.
+
+Pulling from the same region works in clusters that reach Amazon ECR only through VPC endpoints, which do
+not support cross-region requests, and in partitions other than `aws` (China, AWS GovCloud (US), AWS European
+Sovereign Cloud), which cannot pull from `us-west-2` at all.
+
+In a region that has no Amazon EKS add-on image registry known to the CDK, the controller keeps using the
+`us-west-2` repository. If the region is not known at synthesis time (the stack has no `env`), the repository
+is looked up with `Fn::FindInMap` in a mapping of the regions known to the CDK, so the deployment fails in a
+region that the CDK does not know. When the `@aws-cdk/core:target-partitions` context value is set, the mapping
+only includes regions in those partitions, and if none of them has a known registry, the controller keeps using
+the `us-west-2` repository.
+
+Enabling this flag changes the Helm values of the controller, so the next deployment upgrades the Helm release
+and replaces the controller pods. The image itself is the same.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
+
+**Compatibility with old behavior:** Explicitly set `repository` to `602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller` in the `AlbController` options.
 
 
 <!-- END details -->

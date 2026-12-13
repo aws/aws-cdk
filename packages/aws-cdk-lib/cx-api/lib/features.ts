@@ -2130,13 +2130,12 @@ export const FLAGS: Record<string, FlagInfo> = {
       not support cross-region requests, and in partitions other than \`aws\` (China, AWS GovCloud (US), AWS European
       Sovereign Cloud), which cannot pull from \`us-west-2\` at all.
 
-      If the region of the stack is known at synthesis time and has no Amazon EKS add-on image registry known to
-      the CDK, the controller keeps using the \`us-west-2\` repository. If the region is not known at synthesis time
-      (the stack has no \`env\`), the repository is looked up with \`Fn::FindInMap\`, and the deployment fails in a region
-      that is not in the mapping. The mapping only includes regions that have a registry known to the CDK, so this
-      also happens in a region that the CDK knows but has no known registry for. When the
-      \`@aws-cdk/core:target-partitions\` context value is set, the mapping only includes regions in those partitions,
-      and if none of them has a known registry, the controller keeps using the \`us-west-2\` repository.
+      In a region that has no Amazon EKS add-on image registry known to the CDK, the controller keeps using the
+      \`us-west-2\` repository. If the region is not known at synthesis time (the stack has no \`env\`), the repository
+      is looked up with \`Fn::FindInMap\` in a mapping of the regions known to the CDK, so the deployment fails in a
+      region that the CDK does not know. When the \`@aws-cdk/core:target-partitions\` context value is set, the mapping
+      only includes regions in those partitions, and if none of them has a known registry, the controller keeps using
+      the \`us-west-2\` repository.
 
       Enabling this flag changes the Helm values of the controller, so the next deployment upgrades the Helm release
       and replaces the controller pods. The image itself is the same.`,

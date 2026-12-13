@@ -835,12 +835,11 @@ and in partitions other than `aws`.
 
 With the feature flag enabled:
 
-* If the stack's region is known at synthesis time but has no registry known to the CDK, the `us-west-2` repository is used,
-  and a warning is reported at synthesis time.
-* If the stack's region is not known at synthesis time (the stack has no `env`), the repository is looked up at deployment time,
-  and the deployment fails in a region that is not in the lookup map. A warning is reported at synthesis time.
-  The map only includes regions that have a registry known to the CDK, so the deployment also fails in a region that the CDK
-  knows but has no known registry for.
+* If the stack's region has no registry known to the CDK, the `us-west-2` repository is used. When the region is known at
+  synthesis time, a warning is reported.
+* If the stack's region is not known at synthesis time (the stack has no `env`), the repository is looked up at deployment time
+  in a map of the regions known to the CDK. A region without a known registry maps to the `us-west-2` repository, so the
+  result is the same as for a stack with `env`, but the deployment fails in a region that the CDK does not know.
   When the `@aws-cdk/core:target-partitions` context value is set, the map only includes regions in those partitions;
   if none of them has a known registry, the `us-west-2` repository is used and a warning is reported at synthesis time.
 
