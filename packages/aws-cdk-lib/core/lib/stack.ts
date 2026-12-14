@@ -1376,7 +1376,7 @@ export class Stack extends Construct implements ITaggable {
    *
    * @internal
    */
-  public get _isTopLevelStack(): boolean {
+  public get _producesArtifact(): boolean {
     return true;
   }
 

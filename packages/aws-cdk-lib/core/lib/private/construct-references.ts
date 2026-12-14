@@ -1,5 +1,5 @@
 import type { IConstruct } from 'constructs';
-import { NESTED_STACK_TYPE, SERVICE_SPECIFIC_TEMPLATE_PRODUCER, STACK_TYPE, STAGE_TYPE } from './core-construct-finders';
+import { NESTED_STACK_TYPE, STACK_TYPE, STAGE_TYPE } from './core-construct-finders';
 import { AssumptionError } from '../errors';
 import type { Stack } from '../stack';
 import type { Stage } from '../stage';
@@ -22,7 +22,8 @@ import { lit } from './literal-string';
 export type DeploymentUnit =
   | { type: 'stage'; construct: Stage; references: IConstructReferenceHandler }
   | { type: 'stack'; construct: Stack; references: IConstructReferenceHandler }
-  | { type: 'template-producer'; templateProducerType: TemplateProducerType; /* provisioningConstruct: IConstruct; */ construct: Stack; references: IConstructReferenceHandler }
+  | { type: 'nested-stack'; construct: Stack; references: IConstructReferenceHandler }
+  | { type: 'other-template-producer'; construct: Stack; references: IConstructReferenceHandler }
   | { type: 'construct'; construct: IConstruct; references: IConstructReferenceHandler }
   ;
 
@@ -41,8 +42,6 @@ export type DeploymentUnit =
  * may just no-op for other types of constructs.
  */
 export type DeploymentUnitPath = DeploymentUnit[];
-
-export type TemplateProducerType = 'nested-stack' | 'other-producer';
 
 /**
  * Find the deployment unit path for a given construct
@@ -72,11 +71,7 @@ function deploymentUnitPath(start: IConstruct): DeploymentUnitPath {
     if (STAGE_TYPE.isMarked(construct)) {
       candidate = { type: 'stage', construct: construct, references: DEFAULT_REFERENCE_HANDLERS.stage };
     } else if (STACK_TYPE.isMarked(construct)) {
-      if (construct._isTopLevelStack) {
-        candidate = { type: 'stack', construct: construct, references: DEFAULT_REFERENCE_HANDLERS.stack };
-      } else {
-        candidate = recognizeTemplateProducer(construct);
-      }
+      candidate = recognizeStackUnit(construct);
     } else {
       candidate = { type: 'construct', construct, references: DEFAULT_REFERENCE_HANDLERS.construct };
     }
@@ -106,9 +101,11 @@ function deploymentUnitPath(start: IConstruct): DeploymentUnitPath {
       case 'stack':
         // Only the first encountered Stack is meaningful (so stop adding stacks once we get to Stacks/Stages)
         return currentUnit.type !== 'stack' && currentUnit.type !== 'stage';
-      case 'template-producer':
-        // Template Producers contain only other template producers or constructs (resources, effectively)
-        return currentUnit.type == 'template-producer' || currentUnit.type == 'construct';
+      case 'nested-stack':
+        return currentUnit.type !== 'stack' && currentUnit.type !== 'stage';
+      case 'other-template-producer':
+        // We will treat other template producers similarly to nested stacks in terms of path fitting.
+        return currentUnit.type !== 'stack' && currentUnit.type !== 'stage';
       case 'construct':
         // Constructs are never added (the first one is added unconditionally elsewhere)
         return false;
@@ -120,27 +117,21 @@ function deploymentUnitPath(start: IConstruct): DeploymentUnitPath {
    *
    * Not quite sure yet if we're going to go fine-grained or not. This now uses a middle-of-the-road strategy.
    */
-  function recognizeTemplateProducer(x: Stack): Extract<DeploymentUnit, { type: 'template-producer' }> {
+  function recognizeStackUnit(x: Stack): DeploymentUnit {
     if (NESTED_STACK_TYPE.isMarked(x)) {
-      return {
-        type: 'template-producer',
-        templateProducerType: 'nested-stack',
-        /* provisioningConstruct: x.nestedStackResource, */
-        construct: x,
-        references: DEFAULT_REFERENCE_HANDLERS.nestedStack,
-      };
+      // Nested Stack
+      return { type: 'nested-stack', construct: x, references: DEFAULT_REFERENCE_HANDLERS.nestedStack };
+    } else if (x._producesArtifact) {
+      // Regular Stack
+      return { type: 'stack', construct: x, references: DEFAULT_REFERENCE_HANDLERS.stack };
     }
 
-    if (SERVICE_SPECIFIC_TEMPLATE_PRODUCER.isMarkedSubtype(x)) {
-      return {
-        type: 'template-producer',
-        templateProducerType: 'other-producer',
-        construct: x,
-        references: CONSTRUCT_REFERENCE_HANDLER.get(x) ?? DEFAULT_REFERENCE_HANDLERS.defaultTemplateProducer,
-      };
-    }
-
-    throw new AssumptionError(lit`UnrecognizedTemplateProducer`, `Unrecognized template producer: ${x.constructor?.name ?? 'Construct'}`);
+    const references = CONSTRUCT_REFERENCE_HANDLER.get(x) ?? DEFAULT_REFERENCE_HANDLERS.defaultTemplateProducer;
+    return {
+      type: references.deploysAsIndependentStack ? 'stack' : 'other-template-producer',
+      construct: x,
+      references,
+    };
   }
 }
 
@@ -234,7 +225,7 @@ export class SourceTargetPaths {
    * from the target to a hypothetical consuming construct in the stack.
    */
   public stackSourceMeansStackScope() {
-    if (this.source.type === 'stack' || this.source.type === 'template-producer') {
+    if (isTemplateProducer(this.source)) {
       this._sourcePath.push({
         ...this.source,
         type: 'construct',
@@ -251,7 +242,7 @@ export class SourceTargetPaths {
    * a consumer.
    */
   public stackTargetMeansStackScope() {
-    if (this.target.type === 'stack' || this.target.type === 'template-producer') {
+    if (isTemplateProducer(this.target)) {
       this._targetPath.push({
         ...this.target,
         type: 'construct',
@@ -271,6 +262,15 @@ export class SourceTargetPaths {
       throw new AssumptionError(lit`EmptyPath`, 'Target path cannot be empty');
     }
   }
+}
+
+function isTemplateProducer(x: DeploymentUnit): x is Extract<DeploymentUnit, { type: 'stack' | 'nested-stack' | 'other-template-producer' }> {
+  return x.type === 'stack' || x.type === 'nested-stack' || x.type === 'other-template-producer';
+}
+
+export function isUnitWithResource(x: DeploymentUnit): x is Extract<DeploymentUnit, { type: 'construct' | 'nested-stack' | 'other-template-producer' }> {
+  const resourceTypes = ['construct', 'nested-stack', 'other-template-producer'];
+  return resourceTypes.includes(x.type);
 }
 
 /**

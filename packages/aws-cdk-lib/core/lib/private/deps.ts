@@ -1,7 +1,7 @@
 import { Dependable, type IConstruct } from 'constructs';
 import { iterateDfsPreorderStopAtStage, iterateTemplateCfnResources } from './construct-iteration';
 import type { DeploymentUnit } from './construct-references';
-import { SourceTargetPaths } from './construct-references';
+import { isUnitWithResource, SourceTargetPaths } from './construct-references';
 import { UnscopedValidationError } from '../errors';
 import { lit } from './literal-string';
 
@@ -15,7 +15,7 @@ import { lit } from './literal-string';
  *
  * These will either turn into:
  *
- * - `stack.addStackDependency()` calls
+ * - `stack._addStackDependency()` calls
  * - `resource.addResourceDependency()` calls
  *
  * As is appropriate for the constructs involved.
@@ -72,8 +72,7 @@ function doDispatch(source: DeploymentUnit, target: DeploymentUnit, op: Dependen
     return;
   }
 
-  const resourceTypes: DeploymentUnit['type'][] = ['construct', 'template-producer'];
-  if (resourceTypes.includes(source.type) && resourceTypes.includes(target.type)) {
+  if (isUnitWithResource(source) && isUnitWithResource(target)) {
     for (const sourceResource of dependingResourcesFor(source)) {
       for (const targetResource of dependingResourcesFor(target)) {
         if (sourceResource === targetResource) {
@@ -91,8 +90,8 @@ function doDispatch(source: DeploymentUnit, target: DeploymentUnit, op: Dependen
   }
 }
 
-function* dependingResourcesFor(unit: DeploymentUnit) {
-  if (unit.type === 'template-producer') {
+function* dependingResourcesFor(unit: Extract<DeploymentUnit, { type: 'nested-stack' | 'other-template-producer' | 'construct' }>) {
+  if (unit.type === 'nested-stack' || unit.type === 'other-template-producer') {
     yield unit.references.templateProducerProxyResource(unit.construct);
   }
   if (unit.type === 'construct') {

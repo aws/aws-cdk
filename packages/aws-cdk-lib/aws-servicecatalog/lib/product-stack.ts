@@ -175,15 +175,17 @@ export class ProductStack extends cdk.Stack {
 
   /**
    * Not a true top-level stack.
-   *
+   *_producesArtifact
    * @internal
    */
-  public get _isTopLevelStack(): boolean {
+  public get _producesArtifact(): boolean {
     return false;
   }
 }
 
 const PRODUCT_STACK_REFERENCE_HANDLER: IConstructReferenceHandler = {
+  deploysAsIndependentStack: true,
+
   assertInnerTargetCanExposeDependency(_self: IConstruct, pair: DependencyPair): void {
     // There may be 0..N deployments of the ProductStack at any time in the future, so there's no way to wait for a resource inside
     throw new UnscopedValidationError(lit`DependencyNotAllowed`, `You cannot have a dependency from '${pair.source.construct.node.path}' to '${pair.target.construct.node.path}' (inside a ProductStack): the ProductStack may be deployed any time, or never at all`);
@@ -200,7 +202,7 @@ const PRODUCT_STACK_REFERENCE_HANDLER: IConstructReferenceHandler = {
   },
 
   templateProducerProxyResource(_self: IConstruct): cdk.CfnResource {
-    throw new cdk.AssumptionError(lit`NotCalled`, 'This should never have been called');
+    throw new cdk.AssumptionError(lit`DependencyNotAllowed`, 'You can not add a dependency on a ProductStack construct; it is not a deployable construct itself');
   },
 
   exposeInnerValue: function (_self: IConstruct, value: ReferenceValue): ReferenceValue {
@@ -209,9 +211,12 @@ const PRODUCT_STACK_REFERENCE_HANDLER: IConstructReferenceHandler = {
   },
 
   consumeOuterValue: function (_self: IConstruct, value: ReferenceValue): ReferenceValue {
-    // There is no `Parameters` mechanism to pass values into the ProductStack at deploy-time. The best we could do is `{ Fn::ImportValue }`, but that will
-    // only work if the ProductStack is deployed in the same account and region as the producing stack, of which the chances are QUITE SLIM.
-    throw new UnscopedValidationError(lit`ReferenceNotAllowed`, `You cannot reference a value from '${value.source.construct.node.path}' (inside a ProductStack) at '${value.target.construct.node.path}': there is no way to pass the correct deploy-time value into this Stack`);
+    switch (value.expression.type) {
+      case 'global-expression':
+        return value;
+      default:
+        throw new cdk.AssumptionError(lit`InvalidCrossStackValue`, 'ProductStack: only strong in-environment references, or weak references, are allowed in a ProductStack');
+    }
   },
 };
 

@@ -32,6 +32,14 @@ import { ExportWriter } from '../custom-resource-provider/cross-region-export-pr
  */
 export interface IConstructReferenceHandler {
   /**
+   * The template is deployed independently of the Stack that encloses it.
+   *
+   * For references and dependencies it sits next to the top-level Stacks in its
+   * Stage, not inside its parent Stack.
+   */
+  readonly deploysAsIndependentStack: boolean;
+
+  /**
    * Called on parent deployment units if something outside the deployment takes a dependency on a deployment unit inside it.
    *
    * Ultimately the dependency will be reified on the sibling deployment units at the top level of the deployment unit hierarchy,
@@ -136,6 +144,7 @@ export const CONSTRUCT_REFERENCE_HANDLER = new AssociatedData<IConstructReferenc
  */
 export const DEFAULT_REFERENCE_HANDLERS = {
   stage: subT({
+    deploysAsIndependentStack: false,
     assertInnerTargetCanExposeDependency(_self: IConstruct, pair: DependencyPair): void {
       this.nope(pair);
     },
@@ -165,6 +174,7 @@ export const DEFAULT_REFERENCE_HANDLERS = {
   }),
 
   stack: {
+    deploysAsIndependentStack: true,
     assertInnerTargetCanExposeDependency(_self: IConstruct, _pair: DependencyPair): void {
       // A stack can always expose a dependency.
     },
@@ -176,7 +186,7 @@ export const DEFAULT_REFERENCE_HANDLERS = {
     },
     exposeInnerValue(self: IConstruct, value: ReferenceValue): ReferenceValue {
       const { account: producerAccount, region: producerRegion } = constructEnv(self);
-      const { account: consumerAccount, region: consumerRegion, topLevelStack: consumerStack } = constructEnv(value.source.construct);
+      const { account: consumerAccount, region: consumerRegion, templateStack: consumerStack } = constructEnv(value.source.construct);
 
       let expression;
       if (producerAccount !== consumerAccount) {
@@ -196,7 +206,7 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       emitRefStrengthHint(self);
 
       // No translation necessary, but we do take a dependency on the producing stack
-      const { topLevelStack: producerStack } = constructEnv(value.target.construct);
+      const { templateStack: producerStack } = constructEnv(value.target.construct);
 
       (self as Stack).addStackDependency(producerStack,
         `${value.source.construct.node.path} -> ${value.target.construct.node.path}.${value.originalRef.displayName}`);
@@ -220,6 +230,7 @@ export const DEFAULT_REFERENCE_HANDLERS = {
   },
 
   construct: {
+    deploysAsIndependentStack: false,
     assertInnerTargetCanExposeDependency(_self: IConstruct, _pair: DependencyPair): void {
       // A construct never contains anything
     },
@@ -238,6 +249,7 @@ export const DEFAULT_REFERENCE_HANDLERS = {
   },
 
   nestedStack: subT({
+    deploysAsIndependentStack: false,
     assertInnerTargetCanExposeDependency(_self: IConstruct, _pair: DependencyPair): void {
       // A stack can always expose a dependency.
     },
@@ -280,6 +292,7 @@ export const DEFAULT_REFERENCE_HANDLERS = {
   }),
 
   defaultTemplateProducer: subT({
+    deploysAsIndependentStack: false,
     assertInnerTargetCanExposeDependency(_self: IConstruct, pair: DependencyPair): void {
       this.nope(pair);
     },
@@ -412,7 +425,7 @@ function emitRefStrengthHint(consumer: IConstruct) {
 }
 
 function createCrossAccountExpression(consumerStack: Stack, v: ReferenceValue, originalRef: Reference): ReferenceExpression {
-  const { account: producerAccount, region: producerRegion, topLevelStack: producerStack } = constructEnv(v.target.construct);
+  const { account: producerAccount, region: producerRegion, templateStack: producerStack } = constructEnv(v.target.construct);
   const { region: consumerRegion } = constructEnv(consumerStack);
 
   if (v.crossStackStrength === ReferenceStrength.STRONG) {
@@ -453,7 +466,7 @@ function createCrossAccountExpression(consumerStack: Stack, v: ReferenceValue, o
 function createCrossRegionExpression(consumerStack: Stack, v: ReferenceValue, originalRef: Reference): ReferenceExpression {
   assertElementReference(v.expression);
 
-  const { region: producerRegion, topLevelStack: producerStack } = constructEnv(v.target.construct);
+  const { region: producerRegion, templateStack: producerStack } = constructEnv(v.target.construct);
   const { region: consumerRegion } = constructEnv(consumerStack);
 
   if (producerRegion === cxapi.UNKNOWN_REGION || consumerRegion === cxapi.UNKNOWN_REGION) {
@@ -511,10 +524,9 @@ export function consumerStrength(scope: IConstruct): ReferenceStrength | undefin
  */
 export function constructEnv(construct: IConstruct) {
   const templateStack = templateStackOf(construct);
-  const topLevelStack = topLevelStackOf(construct);
-  const account = !Token.isUnresolved(topLevelStack.account) ? topLevelStack.account : cxapi.UNKNOWN_ACCOUNT;
-  const region = !Token.isUnresolved(topLevelStack.region) ? topLevelStack.region : cxapi.UNKNOWN_REGION;
-  return { templateStack, topLevelStack, account, region };
+  const account = !Token.isUnresolved(templateStack.account) ? templateStack.account : cxapi.UNKNOWN_ACCOUNT;
+  const region = !Token.isUnresolved(templateStack.region) ? templateStack.region : cxapi.UNKNOWN_REGION;
+  return { templateStack, account, region };
 }
 
 /**
