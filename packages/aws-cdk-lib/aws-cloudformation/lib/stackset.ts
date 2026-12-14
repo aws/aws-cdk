@@ -1033,6 +1033,7 @@ export class StackSet extends Stack implements IStackSet {
   private readonly externalTemplate: boolean;
   private readonly userParameters: { [key: string]: string };
   private readonly permissionModel: PermissionModel;
+  private readonly autoDeploymentEnabled: boolean;
   private readonly resource: CfnStackSet;
 
   /**
@@ -1128,6 +1129,7 @@ export class StackSet extends Stack implements IStackSet {
     }
 
     this.permissionModel = deploymentTypeConfig.permissionsModel;
+    this.autoDeploymentEnabled = deploymentTypeConfig.autoDeployment?.enabled === true;
 
     for (const target of props.targets ?? []) {
       this.addTarget(target);
@@ -1231,6 +1233,15 @@ export class StackSet extends Stack implements IStackSet {
     }
     if (this.permissionModel === PermissionModel.SERVICE_MANAGED && targetConfig.organizationalUnits === undefined) {
       throw new ValidationError(lit`StackSetServiceManagedRequiresOrganizationalUnits`, 'a service managed StackSet cannot deploy without organizational units, use StackSetTarget.fromOrganizationalUnits or set \'deploymentType: DeploymentType.selfManaged\'', this);
+    }
+
+    // Automatic deployments don't apply the account filter, so accounts that join the organizational units get the stack
+    // https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-manage-auto-deployment.html#stacksets-orgs-auto-deployment-considerations
+    if (this.autoDeploymentEnabled
+      && (targetConfig.accountFilterType === AccountFilterType.INTERSECTION || targetConfig.accountFilterType === AccountFilterType.DIFFERENCE)) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-cloudformation:stackSetAccountFilterIgnoredByAutoDeployment',
+        'automatic deployments don\'t apply \'accountFilter\', so accounts that join the organizational units later get the stack, '
+        + 'set \'autoDeployment: StackSetAutoDeployment.disabled()\' to deploy only to the accounts the filter selects');
     }
 
     if (this.adminRole && iam.Role.isRole(this.adminRole)) {
