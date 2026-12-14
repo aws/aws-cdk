@@ -1,7 +1,7 @@
 import { Dependable, type IConstruct } from 'constructs';
-import { iterateDfsPreorderStopAtStage, iterateTemplateCfnResources } from './construct-iteration';
+import { iterateDfsPreorderStopAtStage } from './construct-iteration';
 import type { DeploymentUnit } from './construct-references';
-import { isUnitWithResource, SourceTargetPaths } from './construct-references';
+import { SourceTargetPaths } from './construct-references';
 import { UnscopedValidationError } from '../errors';
 import { lit } from './literal-string';
 
@@ -63,18 +63,21 @@ export function dispatchDependencyOperation(op: DependencyOperation) {
 }
 
 function doDispatch(source: DeploymentUnit, target: DeploymentUnit, op: DependencyOperation) {
-  if (source.type === 'stack' && target.type === 'stack') {
+  const sourceProxy = source.references.dependencyProxy(source.construct);
+  const targetProxy = target.references.dependencyProxy(target.construct);
+
+  if (sourceProxy.type === 'stack' && targetProxy.type === 'stack') {
     if (op.kind === 'add') {
-      source.construct._addStackDependency(target.construct, op);
+      sourceProxy.stack._addStackDependency(targetProxy.stack, op);
     } else {
-      source.construct._removeStackDependency(target.construct, op);
+      sourceProxy.stack._removeStackDependency(targetProxy.stack, op);
     }
     return;
   }
 
-  if (isUnitWithResource(source) && isUnitWithResource(target)) {
-    for (const sourceResource of dependingResourcesFor(source)) {
-      for (const targetResource of dependingResourcesFor(target)) {
+  if (sourceProxy.type === 'resources' && targetProxy.type === 'resources') {
+    for (const sourceResource of sourceProxy.resources()) {
+      for (const targetResource of targetProxy.resources()) {
         if (sourceResource === targetResource) {
           continue;
         }
@@ -87,15 +90,6 @@ function doDispatch(source: DeploymentUnit, target: DeploymentUnit, op: Dependen
       }
     }
     return;
-  }
-}
-
-function* dependingResourcesFor(unit: Extract<DeploymentUnit, { type: 'nested-stack' | 'other-template-producer' | 'construct' }>) {
-  if (unit.type === 'nested-stack' || unit.type === 'other-template-producer') {
-    yield unit.references.templateProducerProxyResource(unit.construct);
-  }
-  if (unit.type === 'construct') {
-    yield* iterateTemplateCfnResources(unit.construct);
   }
 }
 

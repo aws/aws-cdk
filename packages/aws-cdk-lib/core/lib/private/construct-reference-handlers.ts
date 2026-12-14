@@ -2,7 +2,7 @@ import type { IConstruct } from 'constructs';
 import * as cxapi from '../../../cx-api';
 import { AssumptionError, UnscopedValidationError } from '../errors';
 import type { Stage } from '../stage';
-import type { DeploymentUnit } from './construct-references';
+import { deploymentStackOf, type DeploymentUnit } from './construct-references';
 import { templateStackOf, stageOf, topLevelStackOf } from './core-construct-finders';
 import { lit } from './literal-string';
 import { Annotations } from '../annotations';
@@ -20,6 +20,7 @@ import { Token } from '../token';
 import { ResolutionTypeHint } from '../type-hints';
 import { AssociatedData } from './associated-data';
 import type { CfnReference } from './cfn-reference';
+import { iterateTemplateCfnResources } from './construct-iteration';
 import type { Intrinsic } from './intrinsic';
 import { STRING_LIST_REFERENCE_DELIMITER } from './refs';
 import { CfnParameter } from '../cfn-parameter';
@@ -34,10 +35,13 @@ export interface IConstructReferenceHandler {
   /**
    * The template is deployed independently of the Stack that encloses it.
    *
+   * This means that, when deployed, it will create a "CloudFormation Stack"
+   * that is not nested in another CloudFormation Stack.
+   *
    * For references and dependencies it sits next to the top-level Stacks in its
    * Stage, not inside its parent Stack.
    */
-  readonly deploysAsIndependentStack: boolean;
+  readonly deploysAsTopLevelStack: boolean;
 
   /**
    * Called on parent deployment units if something outside the deployment takes a dependency on a deployment unit inside it.
@@ -58,9 +62,11 @@ export interface IConstructReferenceHandler {
   /**
    * For template producers, this returns the resource that should be used to establish the dependency.
    *
-   * This is the resource that represents the entire deployment unit. Will never be called on non-template producers.
+   * Either a 'Stack' resource that we will call `_addStackDependency` on, or a
+   * 'Resource' that we will call `_addResourceDependency` on. This is the opportunity for an implementor
+   * to throw an error if taking dependencies is not possible.
    */
-  templateProducerProxyResource(self: IConstruct): CfnResource;
+  dependencyProxy(self: IConstruct): DependencyProxy;
 
   /**
    * Called on a deployment unit if a value inside its scope needs to be transported outside of it.
@@ -76,6 +82,16 @@ export interface IConstructReferenceHandler {
    */
   consumeOuterValue(self: IConstruct, value: ReferenceValue): ReferenceValue;
 }
+
+/**
+ * The resource(s) that will be involved in establishing a dependency between given deployment units.
+ *
+ * Dependencies will only be established between proxies of the same type.
+ */
+export type DependencyProxy =
+  | { type: 'stack'; stack: Stack }
+  | { type: 'resources'; resources: () => Iterable<CfnResource> }
+  ;
 
 /**
  * A representation of a pair of deployment units involved in a dependency or reference
@@ -144,7 +160,7 @@ export const CONSTRUCT_REFERENCE_HANDLER = new AssociatedData<IConstructReferenc
  */
 export const DEFAULT_REFERENCE_HANDLERS = {
   stage: subT({
-    deploysAsIndependentStack: false,
+    deploysAsTopLevelStack: false,
     assertInnerTargetCanExposeDependency(_self: IConstruct, pair: DependencyPair): void {
       this.nope(pair);
     },
@@ -162,8 +178,8 @@ export const DEFAULT_REFERENCE_HANDLERS = {
 
       throw new UnscopedValidationError(lit`NoCrossStageDependency`, `You cannot have a dependency or reference from '${pair.source.construct.node.path}' (in ${describeStage(sourceStage)}) to '${pair.target.construct.node.path}' (in ${describeStage(targetStage)}): cannot cross stage boundaries`);
     },
-    templateProducerProxyResource(self: IConstruct): CfnResource {
-      throw new AssumptionError(lit`NoTemplateProducer`, `templateProducerProxyResource: called on a non-template producer: ${self.constructor.name}`);
+    dependencyProxy(self: IConstruct): DependencyProxy {
+      throw new AssumptionError(lit`NoTemplateProducer`, `dependencyProxy: called on a non-template producer: ${self.constructor.name}`);
     },
     exposeInnerValue(_self: IConstruct, value: ReferenceValue): ReferenceValue {
       return this.nope(value);
@@ -173,20 +189,21 @@ export const DEFAULT_REFERENCE_HANDLERS = {
     },
   }),
 
-  stack: {
-    deploysAsIndependentStack: true,
+  // This is the handler for an artifact-producting `cdk.Stack`
+  artifactStack: {
+    deploysAsTopLevelStack: true,
     assertInnerTargetCanExposeDependency(_self: IConstruct, _pair: DependencyPair): void {
       // A stack can always expose a dependency.
     },
     assertInnerSourceCanConsumeDependency(_self: IConstruct, _pair: DependencyPair): void {
       // A stack can always consume a dependency.
     },
-    templateProducerProxyResource(self: IConstruct): CfnResource {
-      throw new AssumptionError(lit`NoTemplateProducer`, `templateProducerProxyResource: called on a non-template producer: ${self.constructor.name}`);
+    dependencyProxy(self: IConstruct): DependencyProxy {
+      return { type: 'stack', stack: self as Stack };
     },
     exposeInnerValue(self: IConstruct, value: ReferenceValue): ReferenceValue {
       const { account: producerAccount, region: producerRegion } = constructEnv(self);
-      const { account: consumerAccount, region: consumerRegion, templateStack: consumerStack } = constructEnv(value.source.construct);
+      const { account: consumerAccount, region: consumerRegion, deploymentStack: consumerStack } = constructEnv(value.source.construct);
 
       let expression;
       if (producerAccount !== consumerAccount) {
@@ -206,7 +223,7 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       emitRefStrengthHint(self);
 
       // No translation necessary, but we do take a dependency on the producing stack
-      const { templateStack: producerStack } = constructEnv(value.target.construct);
+      const { deploymentStack: producerStack } = constructEnv(value.target.construct);
 
       (self as Stack).addStackDependency(producerStack,
         `${value.source.construct.node.path} -> ${value.target.construct.node.path}.${value.originalRef.displayName}`);
@@ -230,15 +247,15 @@ export const DEFAULT_REFERENCE_HANDLERS = {
   },
 
   construct: {
-    deploysAsIndependentStack: false,
+    deploysAsTopLevelStack: false,
     assertInnerTargetCanExposeDependency(_self: IConstruct, _pair: DependencyPair): void {
       // A construct never contains anything
     },
     assertInnerSourceCanConsumeDependency(_self: IConstruct, _pair: DependencyPair): void {
       // A construct never contains anything
     },
-    templateProducerProxyResource(self: IConstruct): CfnResource {
-      throw new AssumptionError(lit`NoTemplateProducer`, `templateProducerProxyResource: called on a non-template producer: ${self.constructor.name}`);
+    dependencyProxy(self: IConstruct): DependencyProxy {
+      return { type: 'resources', resources: () => iterateTemplateCfnResources(self) };
     },
     exposeInnerValue(_self: IConstruct, value: ReferenceValue): ReferenceValue {
       return value;
@@ -249,15 +266,15 @@ export const DEFAULT_REFERENCE_HANDLERS = {
   },
 
   nestedStack: subT({
-    deploysAsIndependentStack: false,
+    deploysAsTopLevelStack: false,
     assertInnerTargetCanExposeDependency(_self: IConstruct, _pair: DependencyPair): void {
       // A stack can always expose a dependency.
     },
     assertInnerSourceCanConsumeDependency(_self: IConstruct, _pair: DependencyPair): void {
       // A stack can always consume a dependency.
     },
-    templateProducerProxyResource(self: IConstruct): CfnResource {
-      return (self as NestedStack).nestedStackResource!;
+    dependencyProxy(self: IConstruct): DependencyProxy {
+      return { type: 'resources', resources: () => [(self as NestedStack).nestedStackResource!] };
     },
     exposeInnerValue(self: IConstruct, value: ReferenceValue): ReferenceValue {
       assertElementReference(value.expression);
@@ -292,7 +309,7 @@ export const DEFAULT_REFERENCE_HANDLERS = {
   }),
 
   defaultTemplateProducer: subT({
-    deploysAsIndependentStack: false,
+    deploysAsTopLevelStack: false,
     assertInnerTargetCanExposeDependency(_self: IConstruct, pair: DependencyPair): void {
       this.nope(pair);
     },
@@ -300,8 +317,8 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       // Default implementation does not allow exposing inner dependency targets; can be overridden by specific handlers if needed.
       this.nope(pair);
     },
-    templateProducerProxyResource(self: IConstruct): CfnResource {
-      throw new AssumptionError(lit`TemplateProducerNotImplemented`, `templateProducerProxyResource: template producer ${self.constructor.name} should have called CONSTRUCT_REFERENCE_HANDLER.set(this, ...)`);
+    dependencyProxy(self: IConstruct): DependencyProxy {
+      throw new AssumptionError(lit`TemplateProducerNotImplemented`, `dependencyProxy: template producer ${self.constructor.name} should have called CONSTRUCT_REFERENCE_HANDLER.set(this, ...)`);
     },
     exposeInnerValue(_self: IConstruct, value: ReferenceValue): ReferenceValue {
       return this.nope(value);
@@ -425,7 +442,7 @@ function emitRefStrengthHint(consumer: IConstruct) {
 }
 
 function createCrossAccountExpression(consumerStack: Stack, v: ReferenceValue, originalRef: Reference): ReferenceExpression {
-  const { account: producerAccount, region: producerRegion, templateStack: producerStack } = constructEnv(v.target.construct);
+  const { account: producerAccount, region: producerRegion, deploymentStack: producerStack } = constructEnv(v.target.construct);
   const { region: consumerRegion } = constructEnv(consumerStack);
 
   if (v.crossStackStrength === ReferenceStrength.STRONG) {
@@ -466,7 +483,7 @@ function createCrossAccountExpression(consumerStack: Stack, v: ReferenceValue, o
 function createCrossRegionExpression(consumerStack: Stack, v: ReferenceValue, originalRef: Reference): ReferenceExpression {
   assertElementReference(v.expression);
 
-  const { region: producerRegion, templateStack: producerStack } = constructEnv(v.target.construct);
+  const { region: producerRegion, deploymentStack: producerStack } = constructEnv(v.target.construct);
   const { region: consumerRegion } = constructEnv(consumerStack);
 
   if (producerRegion === cxapi.UNKNOWN_REGION || consumerRegion === cxapi.UNKNOWN_REGION) {
@@ -524,9 +541,10 @@ export function consumerStrength(scope: IConstruct): ReferenceStrength | undefin
  */
 export function constructEnv(construct: IConstruct) {
   const templateStack = templateStackOf(construct);
-  const account = !Token.isUnresolved(templateStack.account) ? templateStack.account : cxapi.UNKNOWN_ACCOUNT;
-  const region = !Token.isUnresolved(templateStack.region) ? templateStack.region : cxapi.UNKNOWN_REGION;
-  return { templateStack, account, region };
+  const deploymentStack = deploymentStackOf(construct);
+  const account = !Token.isUnresolved(deploymentStack.account) ? deploymentStack.account : cxapi.UNKNOWN_ACCOUNT;
+  const region = !Token.isUnresolved(deploymentStack.region) ? deploymentStack.region : cxapi.UNKNOWN_REGION;
+  return { templateStack, deploymentStack, account, region };
 }
 
 /**

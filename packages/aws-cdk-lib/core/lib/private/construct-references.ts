@@ -21,9 +21,9 @@ import { lit } from './literal-string';
  */
 export type DeploymentUnit =
   | { type: 'stage'; construct: Stage; references: IConstructReferenceHandler }
-  | { type: 'stack'; construct: Stack; references: IConstructReferenceHandler }
+  | { type: 'top-level-stack'; construct: Stack; references: IConstructReferenceHandler }
   | { type: 'nested-stack'; construct: Stack; references: IConstructReferenceHandler }
-  | { type: 'other-template-producer'; construct: Stack; references: IConstructReferenceHandler }
+  | { type: 'nested-other'; construct: Stack; references: IConstructReferenceHandler }
   | { type: 'construct'; construct: IConstruct; references: IConstructReferenceHandler }
   ;
 
@@ -98,14 +98,11 @@ function deploymentUnitPath(start: IConstruct): DeploymentUnitPath {
       case 'stage':
         // Stages are always added
         return true;
-      case 'stack':
-        // Only the first encountered Stack is meaningful (so stop adding stacks once we get to Stacks/Stages)
-        return currentUnit.type !== 'stack' && currentUnit.type !== 'stage';
+      case 'top-level-stack':
       case 'nested-stack':
-        return currentUnit.type !== 'stack' && currentUnit.type !== 'stage';
-      case 'other-template-producer':
-        // We will treat other template producers similarly to nested stacks in terms of path fitting.
-        return currentUnit.type !== 'stack' && currentUnit.type !== 'stage';
+      case 'nested-other':
+        // Only the first encountered Stack is meaningful (so stop adding stacks once we get to Stacks/Stages)
+        return currentUnit.type !== 'top-level-stack' && currentUnit.type !== 'stage';
       case 'construct':
         // Constructs are never added (the first one is added unconditionally elsewhere)
         return false;
@@ -122,17 +119,33 @@ function deploymentUnitPath(start: IConstruct): DeploymentUnitPath {
       // Nested Stack
       return { type: 'nested-stack', construct: x, references: DEFAULT_REFERENCE_HANDLERS.nestedStack };
     } else if (x._producesArtifact) {
-      // Regular Stack
-      return { type: 'stack', construct: x, references: DEFAULT_REFERENCE_HANDLERS.stack };
+      // Top level Stack
+      return { type: 'top-level-stack', construct: x, references: DEFAULT_REFERENCE_HANDLERS.artifactStack };
     }
 
     const references = CONSTRUCT_REFERENCE_HANDLER.get(x) ?? DEFAULT_REFERENCE_HANDLERS.defaultTemplateProducer;
     return {
-      type: references.deploysAsIndependentStack ? 'stack' : 'other-template-producer',
+      type: references.deploysAsTopLevelStack ? 'top-level-stack' : 'nested-other',
       construct: x,
       references,
     };
   }
+}
+
+/**
+ * The top-level Stack deployment unit that the given construct is deployed as part of
+ *
+ * This is the stack that CloudFormation deploys as a stack of its own, and so
+ * determines both the deployment environment and the deployer's identity. This
+ * differs from `topLevelStackOf()` for template producers that are deployed
+ * independently of the Stack whose artifact they are part of (like ProductStack).
+ */
+export function deploymentStackOf(construct: IConstruct): Stack {
+  const unit = deploymentUnitPath(construct).find(u => u.type === 'top-level-stack');
+  if (!unit) {
+    throw new AssumptionError(lit`NotInStack`, `'${construct.node.path}' is not in a Stack`);
+  }
+  return unit.construct as Stack;
 }
 
 /**
@@ -264,13 +277,8 @@ export class SourceTargetPaths {
   }
 }
 
-function isTemplateProducer(x: DeploymentUnit): x is Extract<DeploymentUnit, { type: 'stack' | 'nested-stack' | 'other-template-producer' }> {
-  return x.type === 'stack' || x.type === 'nested-stack' || x.type === 'other-template-producer';
-}
-
-export function isUnitWithResource(x: DeploymentUnit): x is Extract<DeploymentUnit, { type: 'construct' | 'nested-stack' | 'other-template-producer' }> {
-  const resourceTypes = ['construct', 'nested-stack', 'other-template-producer'];
-  return resourceTypes.includes(x.type);
+function isTemplateProducer(x: DeploymentUnit): x is Extract<DeploymentUnit, { type: 'stack' | 'nested-stack' | 'nested-other' }> {
+  return x.type === 'top-level-stack' || x.type === 'nested-stack' || x.type === 'nested-other';
 }
 
 /**
