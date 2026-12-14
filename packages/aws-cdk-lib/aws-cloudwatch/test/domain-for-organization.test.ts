@@ -15,12 +15,14 @@ describe('DomainForOrganization', () => {
   });
 
   test('minimal configuration creates the default domain access role', () => {
-    new cloudwatch.DomainForOrganization(stack, 'OrgDomain', {
+    const domain = new cloudwatch.DomainForOrganization(stack, 'OrgDomain', {
       domainName: 'org-observability',
       identityProviders: [cloudwatch.IdentityProvider.IAM],
     });
 
     const template = Template.fromStack(stack);
+    expect(iam.Role.isRole(domain.domainAccessRole)).toBe(true);
+    expect(stack.resolve(domain.domainAccessRole!.roleArn)).toEqual({ 'Fn::GetAtt': ['OrgDomainDomainAccessRole1FF0A5A8', 'Arn'] });
     template.hasResource('AWS::CloudWatch::DomainForOrganization', {
       Properties: Match.objectEquals({
         Name: 'org-observability',
@@ -103,12 +105,14 @@ describe('DomainForOrganization', () => {
       identityProviders: [cloudwatch.IdentityProvider.IAM],
       domainAccessRole: role,
     });
+    domain.domainAccessRole!.addToPrincipalPolicy(new iam.PolicyStatement({ actions: ['s3:GetObject'], resources: ['*'] }));
 
     const template = Template.fromStack(stack);
     template.hasResourceProperties('AWS::CloudWatch::DomainForOrganization', {
       DomainAccessRoleArn: 'arn:aws:iam::123456789012:role/OmniDomainAccess',
     });
     template.resourceCountIs('AWS::IAM::Role', 0);
+    template.resourceCountIs('AWS::IAM::Policy', 0);
     expect(domain.domainAccessRole!.roleArn).toEqual('arn:aws:iam::123456789012:role/OmniDomainAccess');
   });
 
@@ -136,10 +140,13 @@ describe('DomainForOrganization', () => {
       identityProviders: [cloudwatch.IdentityProvider.IAM],
       domainAccessRole: cfnRole,
     });
+    domain.domainAccessRole!.addToPrincipalPolicy(new iam.PolicyStatement({ actions: ['s3:GetObject'], resources: ['*'] }));
 
-    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::DomainForOrganization', {
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::CloudWatch::DomainForOrganization', {
       DomainAccessRoleArn: { 'Fn::GetAtt': ['CfnRole', 'Arn'] },
     });
+    template.resourceCountIs('AWS::IAM::Policy', 0);
     expect(stack.resolve(domain.domainAccessRole!.roleArn)).toEqual({ 'Fn::GetAtt': ['CfnRole', 'Arn'] });
   });
 
