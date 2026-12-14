@@ -277,8 +277,11 @@ export class DomainName extends Resource implements IDomainName {
       throw new ValidationError(lit`DomainNameDoesNotSupportUppercase`, `Domain name does not support uppercase letters. Got: ${props.domainName}`, scope);
     }
 
-    // Only reject an explicit IPV4: unresolved tokens are left for CloudFormation to validate at deploy time.
-    if (this.endpointType === EndpointType.PRIVATE && props.ipAddressType === IpAddressType.IPV4) {
+    // An unset ipAddressType defaults to DUAL_STACK for PRIVATE, and unresolved tokens are left for CloudFormation to validate at deploy time.
+    if (this.endpointType === EndpointType.PRIVATE &&
+        props.ipAddressType !== undefined &&
+        !Token.isUnresolved(props.ipAddressType) &&
+        props.ipAddressType !== IpAddressType.DUAL_STACK) {
       throw new ValidationError(
         lit`PrivateDualstackAddressType`,
         `For PRIVATE endpoint type, only DUAL_STACK is supported. Got ${props.ipAddressType}.`,
