@@ -7,13 +7,20 @@ import type { Construct } from 'constructs';
 import type { IpAddressType } from './file-system';
 
 /**
- * Options for a single mount target.
+ * Options shared by `MountTargetOptions` and `MountTargetProps`.
+ *
+ * `securityGroups` is deliberately not here: it is optional on
+ * `MountTargetOptions`, where `addMountTarget()` supplies the file system's
+ * groups, and required on `MountTargetProps`, where nothing can default it.
  */
-export interface MountTargetOptions {
+export interface MountTargetCommonOptions {
   /**
    * The subnet to place the mount target in.
    *
    * S3 Files allows only one mount target per Availability Zone.
+   * `fileSystem.addMountTarget()` enforces this; constructing `MountTarget`
+   * directly does not, since the file system's other mount targets may live
+   * outside this app.
    *
    * [disable-awslint:prefer-ref-interface] the availability zone is read to
    * enforce the one mount target per zone rule, and ISubnetRef carries only
@@ -43,7 +50,12 @@ export interface MountTargetOptions {
    * of `IpAddressType.IPV4_ONLY`
    */
   readonly ipAddressType?: IpAddressType;
+}
 
+/**
+ * Options for a mount target added with `fileSystem.addMountTarget()`.
+ */
+export interface MountTargetOptions extends MountTargetCommonOptions {
   /**
    * Security groups for this mount target.
    *
@@ -63,12 +75,8 @@ export interface MountTargetOptions {
 
 /**
  * Properties for a MountTarget.
- *
- * Deliberately not an extension of `MountTargetOptions`: `securityGroups` is
- * required here but optional there, because only `addMountTarget()` has a file
- * system to take default groups from.
  */
-export interface MountTargetProps {
+export interface MountTargetProps extends MountTargetCommonOptions {
   /**
    * The file system to create the mount target on.
    *
@@ -76,18 +84,6 @@ export interface MountTargetProps {
    * this app does not own.
    */
   readonly fileSystem: IFileSystemRef;
-
-  /**
-   * The subnet to place the mount target in.
-   *
-   * S3 Files allows only one mount target per Availability Zone. Constructing
-   * `MountTarget` directly does not check this, since the file system's other
-   * mount targets may live outside this app.
-   *
-   * [disable-awslint:prefer-ref-interface] matches `MountTargetOptions.subnet`,
-   * and ISubnetRef carries only identifiers.
-   */
-  readonly subnet: ec2.ISubnet;
 
   /**
    * Security groups for this mount target.
@@ -107,27 +103,6 @@ export interface MountTargetProps {
    * example `fileSystem.connections.allowDefaultPortFrom(fn)`.
    */
   readonly securityGroups: ec2.ISecurityGroup[];
-
-  /**
-   * The IPv4 address to assign to the mount target.
-   *
-   * @default - an address is chosen from the subnet when the IP address type supports IPv4
-   */
-  readonly ipv4Address?: string;
-
-  /**
-   * The IPv6 address to assign to the mount target.
-   *
-   * @default - an address is chosen from the subnet when the IP address type supports IPv6
-   */
-  readonly ipv6Address?: string;
-
-  /**
-   * The IP address type for this mount target.
-   *
-   * @default - the service default of `IpAddressType.IPV4_ONLY`
-   */
-  readonly ipAddressType?: IpAddressType;
 }
 
 /**
@@ -147,7 +122,7 @@ export interface MountTargetAttributes {
    * [disable-awslint:prefer-ref-interface] feeds `ec2.Connections`, which
    * requires `ISecurityGroup`.
    *
-   * @default - `connections` allows nothing to be added
+   * @default - `connections` throws `MountTargetConnectionsUnavailable`
    */
   readonly securityGroups?: ec2.ISecurityGroup[];
 }
@@ -224,10 +199,25 @@ export class MountTarget extends MountTargetBase {
   public static fromMountTargetAttributes(scope: Construct, id: string, attrs: MountTargetAttributes): IMountTarget {
     class Import extends MountTargetBase {
       public readonly mountTargetId = attrs.mountTargetId;
-      public readonly connections = new ec2.Connections({
-        securityGroups: attrs.securityGroups ?? [],
-        defaultPort: ec2.Port.tcp(MountTarget.NFS_PORT),
-      });
+      // An empty Connections would accept `allowDefaultPortFrom` and add no
+      // rule. Throw instead, as an imported file system's does.
+      private readonly _connections = attrs.securityGroups && attrs.securityGroups.length > 0
+        ? new ec2.Connections({
+          securityGroups: attrs.securityGroups,
+          defaultPort: ec2.Port.tcp(MountTarget.NFS_PORT),
+        })
+        : undefined;
+
+      public get connections(): ec2.Connections {
+        if (!this._connections) {
+          throw new ValidationError(
+            lit`MountTargetConnectionsUnavailable`,
+            'connections is unavailable on a mount target imported without securityGroups. Pass securityGroups to ' +
+            'fromMountTargetAttributes, or allow the traffic on the security group directly.',
+            this);
+        }
+        return this._connections;
+      }
     }
 
     return new Import(scope, id);

@@ -133,12 +133,19 @@ describe('FileSystem', () => {
       },
     });
 
-    // Bucket-level and object-level S3 statements.
+    // Bucket-level and object-level S3 statements, each pinned to its resource
+    // so a widened Resource or a swap between the two fails here.
     template.hasResourceProperties('AWS::IAM::Policy', {
       PolicyDocument: {
         Statement: Match.arrayWith([
-          Match.objectLike({ Action: Match.arrayWith(['s3:ListBucket', 's3:ListBucketVersions']) }),
-          Match.objectLike({ Action: Match.arrayWith(['s3:DeleteObject*', 's3:GetObject*', 's3:PutObject*']) }),
+          Match.objectLike({
+            Action: ['s3:ListBucket', 's3:ListBucketVersions', 's3:GetBucketLocation'],
+            Resource: { 'Fn::GetAtt': [Match.stringLikeRegexp('Bucket.*'), 'Arn'] },
+          }),
+          Match.objectLike({
+            Action: ['s3:AbortMultipartUpload', 's3:DeleteObject*', 's3:GetObject*', 's3:List*', 's3:PutObject*'],
+            Resource: { 'Fn::Join': ['', [{ 'Fn::GetAtt': [Match.stringLikeRegexp('Bucket.*'), 'Arn'] }, '/*']] },
+          }),
         ]),
       },
     });
@@ -849,10 +856,13 @@ describe('FileSystem', () => {
       subnet: vpc.privateSubnets[1],
       securityGroups: [mtSg],
     });
+    // A deliberately scoped mount target must not pick up groups added later.
+    fs.addSecurityGroup(new ec2.SecurityGroup(stack, 'LaterSg', { vpc }));
 
-    Template.fromStack(stack).hasResourceProperties('AWS::S3Files::MountTarget', {
-      SecurityGroups: [{ 'Fn::GetAtt': [Match.stringLikeRegexp('MtSg.*'), 'GroupId'] }],
-    });
+    const mountTargets = Object.values(Template.fromStack(stack).findResources('AWS::S3Files::MountTarget'));
+    const scoped = mountTargets.filter(mt => JSON.stringify(mt.Properties.SecurityGroups).includes('MtSg'));
+    expect(scoped).toHaveLength(1);
+    expect(scoped[0].Properties.SecurityGroups).toHaveLength(1);
   });
 
   test('addMountTarget passes ipv6Address through', () => {
@@ -1450,6 +1460,84 @@ describe('FileSystem', () => {
     );
   });
 
+  test('an empty fileSystemPolicy creates no policy resource', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+
+    new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+      fileSystemPolicy: new iam.PolicyDocument(),
+    });
+
+    Template.fromStack(stack).resourceCountIs('AWS::S3Files::FileSystemPolicy', 0);
+  });
+
+  test('addToResourcePolicy after an empty fileSystemPolicy creates exactly one policy resource', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+
+    const fs = new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+      fileSystemPolicy: new iam.PolicyDocument(),
+    });
+    fs.addToResourcePolicy(new iam.PolicyStatement({
+      actions: ['s3files:ClientMount'],
+      principals: [new iam.ArnPrincipal('arn:aws:iam::123456789012:role/Reader')],
+    }));
+
+    Template.fromStack(stack).resourceCountIs('AWS::S3Files::FileSystemPolicy', 1);
+  });
+
+  test('warns when an Allow uses NotPrincipal', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+
+    const fs = new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+    });
+    fs.addToResourcePolicy(new iam.PolicyStatement({
+      actions: ['s3files:ClientMount'],
+      notPrincipals: [new iam.ArnPrincipal('arn:aws:iam::123456789012:role/Blocked')],
+    }));
+
+    Annotations.fromStack(stack).hasWarning(
+      '/Default/FileSystem',
+      Match.stringLikeRegexp('allows any principal'),
+    );
+  });
+
+  test.each([
+    ['a negated operator', { StringNotEquals: { 'aws:PrincipalAccount': '123456789012' } }],
+    ['an IfExists operator', { StringEqualsIfExists: { 'aws:SourceArn': 'arn:aws:iam::123456789012:role/Reader' } }],
+    ['a Null operator', { Null: { 'aws:PrincipalArn': 'false' } }],
+    ['a wildcard value', { StringLike: { 'aws:PrincipalArn': '*' } }],
+  ])('warns when a wildcard principal is only narrowed by %s', (_name, conditions) => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+
+    const fs = new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+    });
+    fs.addToResourcePolicy(new iam.PolicyStatement({
+      actions: ['s3files:ClientMount'],
+      principals: [new iam.AnyPrincipal()],
+      conditions,
+    }));
+
+    Annotations.fromStack(stack).hasWarning(
+      '/Default/FileSystem',
+      Match.stringLikeRegexp('allows any principal'),
+    );
+  });
+
   test('does not warn when a wildcard principal is narrowed by a principal condition', () => {
     const stack = new Stack();
     const vpc = new ec2.Vpc(stack, 'Vpc');
@@ -1610,6 +1698,27 @@ describe('FileSystem', () => {
 
     Template.fromStack(stack).resourceCountIs('AWS::IAM::Policy', 0);
     Template.fromStack(stack).resourceCountIs('AWS::S3Files::FileSystemPolicy', 0);
+  });
+
+  test('a caller-supplied role gates the file system on its policy, not just the role', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+    const role = new iam.Role(stack, 'CallerRole', {
+      assumedBy: new iam.ServicePrincipal('s3files.amazonaws.com'),
+    });
+    // Lands in the role's DefaultPolicy, which RoleArn's GetAtt does not wait for.
+    bucket.grantReadWrite(role);
+
+    new FileSystem(stack, 'FileSystem', {
+      bucket,
+      role,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+    });
+
+    Template.fromStack(stack).hasResource('AWS::S3Files::FileSystem', {
+      DependsOn: Match.arrayWith([Match.stringLikeRegexp('CallerRoleDefaultPolicy.*')]),
+    });
   });
 
   test('an imported file system has no mount targets to wait for', () => {
@@ -1795,8 +1904,43 @@ describe('FileSystem', () => {
 
     Template.fromStack(stack).hasResourceProperties('AWS::S3Files::MountTarget', {
       FileSystemId: 'arn:aws:s3files:us-east-1:123456789012:file-system/fs-1234567890abcdef0',
-      SubnetId: { Ref: Match.anyValue() },
-      SecurityGroups: [{ 'Fn::GetAtt': [Match.anyValue(), 'GroupId'] }],
+      SubnetId: { Ref: Match.stringLikeRegexp('VpcPrivateSubnet1Subnet.*') },
+      SecurityGroups: [{ 'Fn::GetAtt': [Match.stringLikeRegexp('Sg.*'), 'GroupId'] }],
+    });
+  });
+
+  test('fromMountTargetId exposes the given id', () => {
+    const stack = new Stack();
+
+    const imported = MountTarget.fromMountTargetId(stack, 'Imported', 'fsmt-0123456789abcdef0');
+
+    expect(imported.mountTargetId).toBe('fsmt-0123456789abcdef0');
+    expect(imported.mountTargetRef.mountTargetId).toBe('fsmt-0123456789abcdef0');
+  });
+
+  test('connections on a mount target imported without security groups throws', () => {
+    const stack = new Stack();
+
+    const imported = MountTarget.fromMountTargetId(stack, 'Imported', 'fsmt-0123456789abcdef0');
+
+    expect(() => imported.connections).toThrow(/connections is unavailable/);
+  });
+
+  test('connections on a mount target imported with security groups works', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const sg = new ec2.SecurityGroup(stack, 'Sg', { vpc });
+
+    const imported = MountTarget.fromMountTargetAttributes(stack, 'Imported', {
+      mountTargetId: 'fsmt-0123456789abcdef0',
+      securityGroups: [sg],
+    });
+    imported.connections.allowDefaultPortFrom(new ec2.SecurityGroup(stack, 'Client', { vpc }));
+
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::SecurityGroupIngress', {
+      FromPort: 2049,
+      ToPort: 2049,
+      GroupId: { 'Fn::GetAtt': [Match.stringLikeRegexp('Sg.*'), 'GroupId'] },
     });
   });
 

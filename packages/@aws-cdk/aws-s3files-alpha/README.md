@@ -54,6 +54,11 @@ The construct automatically:
 * Creates an IAM role with S3 bucket/object permissions and
   EventBridge permissions for the S3 Files service
 * Sets `AcceptBucketWarning: true` on the CFN resource by default
+* Retains the file system when it is removed from the stack (`removalPolicy`
+  defaults to `RemovalPolicy.RETAIN`). The auto-created service role is deleted
+  with the stack, and S3 Files cannot sync a file system with its bucket once
+  that role is gone. Set `removalPolicy: RemovalPolicy.DESTROY` to delete the
+  file system alongside the stack, or pass a `role` you manage yourself
 
 Allow your clients to reach the mount targets:
 

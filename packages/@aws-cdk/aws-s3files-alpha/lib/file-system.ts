@@ -324,8 +324,9 @@ export interface IFileSystem extends IResource, ec2.IConnectable, iam.IResourceW
   /**
    * Add a statement to the policy of the role the S3 Files service assumes.
    *
-   * Does nothing when the role is not available, which is the case for an
-   * imported file system.
+   * On an imported file system no role is available, so the statement is not
+   * added and a `@aws-cdk/aws-iam:unknownPrincipalAddStatementToRole` warning
+   * is emitted instead.
    */
   addToRolePolicy(statement: iam.PolicyStatement): void;
 
@@ -691,11 +692,8 @@ export class FileSystem extends FileSystemBase {
 
     // S3 Files checks bucket access while creating the file system, so the
     // role's policies must exist first. Depending on the role construct covers
-    // its child policy resources too. A caller-supplied role is theirs to
-    // order, and may not even be a construct in this tree.
-    if (createdRole) {
-      this._resource.node.addDependency(createdRole);
-    }
+    // its child policy resources too, which `RoleArn`'s GetAtt does not.
+    this._resource.node.addDependency(role);
 
     this._resource.applyRemovalPolicy(props.removalPolicy ?? RemovalPolicy.RETAIN);
 
@@ -851,7 +849,9 @@ export class FileSystem extends FileSystemBase {
       // aws:ResourceTag/* — restrict how the file system is reached, not by whom.
       if (narrowsPrincipal(statement.Condition)) continue;
       const principal = statement.Principal;
-      const isWildcard = principal === '*'
+      // NotPrincipal on an Allow grants every principal except those named.
+      const isWildcard = statement.NotPrincipal !== undefined
+        || principal === '*'
         || principal?.AWS === '*'
         || (Array.isArray(principal?.AWS) && principal.AWS.includes('*'));
       if (isWildcard) {
@@ -1130,10 +1130,17 @@ function narrowsPrincipal(condition: any): boolean {
     'aws:principalservicename', 'aws:userid', 'aws:username', 'aws:sourcearn',
     'aws:sourceaccount', 'aws:sourceorgid', 'aws:sourceorgpaths',
   ];
-  for (const operands of Object.values(condition as Record<string, any>)) {
-    for (const key of Object.keys(operands ?? {})) {
+  for (const [operator, operands] of Object.entries(condition as Record<string, any>)) {
+    const op = operator.toLowerCase();
+    // Negated, IfExists and Null operators all let through callers the key does
+    // not name, so they narrow nothing.
+    if (op.includes('not') || op.endsWith('ifexists') || op === 'null') continue;
+    for (const [key, value] of Object.entries(operands ?? {})) {
       const k = key.toLowerCase();
-      if (principalKeys.some(p => k === p || k.startsWith(`${p}/`))) return true;
+      if (!principalKeys.some(p => k === p || k.startsWith(`${p}/`))) continue;
+      // A wildcard in the value matches any caller.
+      const values = Array.isArray(value) ? value : [value];
+      if (values.every(v => typeof v === 'string' && !v.includes('*') && !v.includes('?'))) return true;
     }
   }
   return false;
