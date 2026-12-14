@@ -227,6 +227,39 @@ export class SourceTargetPaths {
     return this.targetPath.slice(0, this.targetPath.length - 1).reverse();
   }
 
+  /**
+   * If the last construct in the source path is a stack, we mean "stack scope"
+   *
+   * Add a fake construct to the chain, so that the actual value transport happens
+   * from the target to a hypothetical consuming construct in the stack.
+   */
+  public stackSourceMeansStackScope() {
+    if (this.source.type === 'stack' || this.source.type === 'template-producer') {
+      this._sourcePath.push({
+        ...this.source,
+        type: 'construct',
+        references: DEFAULT_REFERENCE_HANDLERS.construct,
+      });
+    }
+  }
+
+  /**
+   * If the last construct in the target path is a stack, we mean "stack scope"
+   *
+   * Add a fake construct to the chain, so that the actual value transport happens
+   * for an expression that happens to be correct in the target stack scope, to
+   * a consumer.
+   */
+  public stackTargetMeansStackScope() {
+    if (this.target.type === 'stack' || this.target.type === 'template-producer') {
+      this._targetPath.push({
+        ...this.target,
+        type: 'construct',
+        references: DEFAULT_REFERENCE_HANDLERS.construct,
+      });
+    }
+  }
+
   private validateSourceNotEmpty() {
     if (this.sourcePath.length === 0) {
       throw new AssumptionError(lit`EmptyPath`, 'Source path cannot be empty');
