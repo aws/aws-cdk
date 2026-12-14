@@ -31,8 +31,8 @@ Principles:
 | Test one module | `yarn test aws-lambda` | `packages/aws-cdk-lib` |
 | Test one file | `npx jest aws-lambda/test/function.test.ts` | `packages/aws-cdk-lib` |
 | Lint | `npx lerna run lint` | repo root |
-| Lint one package | `yarn lint` | `packages/aws-cdk-lib` (or any package root) |
-| Lint with auto-fix | `yarn lint --fix` | `packages/aws-cdk-lib` (or any package root) |
+| Lint one package | `yarn lint` | `packages/aws-cdk-lib` (or any package with a `lint` script) |
+| Lint with auto-fix | `yarn lint --fix` | `packages/aws-cdk-lib` (or any package whose `lint` script is `cdk-lint`) |
 | Check skills | `node scripts/check-skills.js` | repo root |
 | Rosetta (README compile check) | `/bin/bash ./scripts/run-rosetta.sh` | repo root |
 | Run all integ snapshots | `yarn integ` | `packages/@aws-cdk-testing/framework-integ` |

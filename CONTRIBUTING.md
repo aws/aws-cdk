@@ -427,7 +427,8 @@ Work your magic. Here are some guidelines:
     construct libraries.
     We also have an [example construct library](packages/@aws-cdk/example-construct-library) that showcases a simple
     construct library with a single construct.
-  * We have a number of linters that run during standard build that will enforce coding consistency and correctness.
+  * We have a number of linters that enforce coding consistency and correctness. They run as a separate lint step
+    (`yarn lint` in a package, and in PR builds), not as part of `yarn build`.
     Watch out for their error messages and adjust your code accordingly.
 * For new features, prefer implementing as a [Mixin, Facade, or Trait](./docs/DESIGN_GUIDELINES.md#mixins-facades-and-traits)
   over adding properties or methods directly to L2 constructs. This makes the feature available to both L1 and L2 users.
@@ -1170,15 +1171,15 @@ $ lr pkglint
 
 #### awslint
 
-**awslint** is a linter for the AWS Construct Library APIs. It is executed as a
-part of the build of all AWS modules in the project and enforces the [AWS
+**awslint** is a linter for the AWS Construct Library APIs. It is run as
+part of the lint step of all AWS modules in the project and enforces the [AWS
 Construct Library Design Guidelines](./docs/DESIGN_GUIDELINES.md).
 
 For more information about this tool, see the [awslint
 README](./packages/awslint/README.md).
 
-Generally speaking, if you make any changes which violate an awslint rule, build
-will fail with appropriate messages. All rules are documented and explained in
+Generally speaking, if you make any changes which violate an awslint rule, `yarn lint`
+(and the PR build) will fail with appropriate messages. All rules are documented and explained in
 the [guidelines](./docs/DESIGN_GUIDELINES.md).
 
 Here are a few useful commands:
