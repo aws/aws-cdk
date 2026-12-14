@@ -157,7 +157,7 @@ export class LazyRole extends cdk.Resource implements IRole {
   private instantiate(): Role {
     if (!this.role) {
       const role = new Role(this, 'Default', this.props);
-      this.statements.forEach(role.addToPolicy.bind(role));
+      this.statements.forEach(role.addToPrincipalPolicy.bind(role));
       this.policies.forEach(role.attachInlinePolicy.bind(role));
       this.managedPolicies.forEach(role.addManagedPolicy.bind(role));
       this.role = role;
