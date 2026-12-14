@@ -1848,7 +1848,8 @@ new cloudwatch.AccessGrant(this, 'ProfileView', {
 ```
 
 To reference an existing access profile, use `AccessProfile.fromAccessProfileAttributes()` with its space and ID. The
-profile's ARN does not carry the ID of its space, so there is no method that takes only the ARN:
+profile's ARN does not carry the ID of its space, so there is no method that takes only the ARN. A referenced profile
+also has `addAccessGrant()`:
 
 ```ts
 declare const space: cloudwatch.ISpace;
@@ -1857,4 +1858,5 @@ const profile = cloudwatch.AccessProfile.fromAccessProfileAttributes(this, 'Prof
   space,
   accessProfileId: 'cw-ap-123456789012-use1-readers-a1b2c3d4',
 });
+profile.addAccessGrant('View', { permission: cloudwatch.AccessGrantPermission.READ });
 ```

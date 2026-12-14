@@ -31,6 +31,11 @@ const profile = new AccessProfile(stack, 'AlertsProfile', {
 
 profile.addAccessGrant('Read', { permission: AccessGrantPermission.READ });
 
+new AccessProfile(stack, 'MinimalProfile', {
+  space,
+  accessProfileName: 'cdk integ minimal',
+});
+
 profile.addAccessGrant('DatasetRecords', {
   permission: AccessGrantPermission.custom([{
     actions: ['cloudwatch:GetRecords'],

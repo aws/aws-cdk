@@ -39,6 +39,12 @@
       "data": "*"
     }
   ],
+  "/OmniAccessProfileIntegStack/MinimalProfile": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
   "/OmniAccessProfileIntegStack/AlertsAssumeProfile": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -101,6 +107,12 @@
     {
       "type": "aws:cdk:analytics:construct",
       "data": "*"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/MinimalProfile/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MinimalProfile6DAD6F66"
     }
   ],
   "/OmniAccessProfileIntegStack/AlertsAssumeProfile/Resource": [

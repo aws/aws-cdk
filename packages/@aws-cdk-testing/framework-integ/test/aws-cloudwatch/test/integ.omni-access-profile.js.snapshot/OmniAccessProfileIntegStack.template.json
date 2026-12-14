@@ -164,6 +164,18 @@
     }
    }
   },
+  "MinimalProfile6DAD6F66": {
+   "Type": "AWS::CloudWatch::AccessProfile",
+   "Properties": {
+    "Name": "cdk integ minimal",
+    "SpaceId": {
+     "Fn::GetAtt": [
+      "SpaceA1081218",
+      "SpaceId"
+     ]
+    }
+   }
+  },
   "AlertsAssumeProfile80B1E956": {
    "Type": "AWS::CloudWatch::AccessGrant",
    "Properties": {

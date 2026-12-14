@@ -235,6 +235,26 @@ describe('AccessProfile', () => {
       expect(stack.resolve(profile.accessProfileRef.spaceId)).toEqual({ 'Fn::GetAtt': ['SpaceA1081218', 'SpaceId'] });
     });
 
+    test('addAccessGrant creates a grant to the referenced profile', () => {
+      const profile = cloudwatch.AccessProfile.fromAccessProfileAttributes(stack, 'Imported', {
+        space,
+        accessProfileId: PROFILE_ID,
+      });
+
+      const grant = profile.addAccessGrant('View', { permission: cloudwatch.AccessGrantPermission.READ });
+
+      expect(grant.node.scope).toBe(profile);
+      Template.fromStack(stack).hasResource('AWS::CloudWatch::AccessGrant', {
+        Properties: Match.objectEquals({
+          DomainId: { 'Fn::GetAtt': ['Domain66AC69E0', 'DomainId'] },
+          SpaceId: { 'Fn::GetAtt': ['SpaceA1081218', 'SpaceId'] },
+          Name: Match.stringLikeRegexp('^Stack-Imported-View-[0-9A-F]{8}$'),
+          Principal: { PrincipalType: 'ACCESS_PROFILE', PrincipalId: PROFILE_ID },
+          Permission: 'READ',
+        }),
+      });
+    });
+
     test('can be the principal of an access grant', () => {
       const profile = cloudwatch.AccessProfile.fromAccessProfileAttributes(stack, 'Imported', {
         space,

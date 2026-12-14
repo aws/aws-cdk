@@ -1,10 +1,9 @@
 import type { Construct } from 'constructs';
+import type { AccessGrantCommonOptions } from './access-grant';
 import { AccessGrant } from './access-grant';
-import type { AccessGrantPermission } from './access-grant-permission';
 import { AccessGrantPrincipal } from './access-grant-principal';
 import type { AccessProfileReference, IAccessProfileRef, ISpaceRef } from './cloudwatch.generated';
 import { CfnAccessProfile } from './cloudwatch.generated';
-import type { DomainIdentifier } from './domain-identifier';
 import { spaceIdFromRef } from './private/omni-ids';
 import * as cdk from '../../core';
 import { lit } from '../../core/lib/helpers-internal';
@@ -71,6 +70,16 @@ export interface IAccessProfile extends cdk.IResource, IAccessProfileRef {
    * The space that the access profile belongs to.
    */
   readonly space: ISpaceRef;
+
+  /**
+   * Give this access profile a permission in its space.
+   *
+   * Defines an `AccessGrant` whose principal is this profile, as a child of this construct.
+   *
+   * @param id The construct ID of the access grant
+   * @param options The access grant options
+   */
+  addAccessGrant(id: string, options: AccessProfileGrantOptions): AccessGrant;
 }
 
 /**
@@ -124,47 +133,34 @@ export interface AccessProfileAttributes {
 }
 
 /**
- * Options for an access grant whose principal is an access profile, for `AccessProfile.addAccessGrant()`.
+ * Options for an access grant whose principal is an access profile, for `IAccessProfile.addAccessGrant()`.
  *
- * The same as `AccessGrantOptions` without `principal`, which is the profile.
+ * The same as `AccessGrantOptions` without `principal`, which is the profile. The service rejects
+ * `AccessGrantPermission.SPACE_ADMIN` for an access profile.
  */
-export interface AccessProfileGrantOptions {
-  /**
-   * What the access profile can do in its space.
-   *
-   * The service rejects `AccessGrantPermission.SPACE_ADMIN` for an access profile.
-   *
-   * Create-only. A change to it replaces the grant.
-   */
-  readonly permission: AccessGrantPermission;
+export interface AccessProfileGrantOptions extends AccessGrantCommonOptions {}
 
-  /**
-   * The name of the access grant, 1 to 64 letters, digits, `_` and `-`.
-   *
-   * Create-only. A change to it replaces the grant.
-   *
-   * @default - a name generated from the construct path
-   */
-  readonly accessGrantName?: string;
+/**
+ * The implementation of `IAccessProfile` shared by a profile defined in the app and a referenced profile.
+ */
+abstract class AccessProfileBase extends cdk.Resource implements IAccessProfile {
+  public abstract readonly accessProfileArn: string;
+  public abstract readonly accessProfileId: string;
+  public abstract readonly accessProfileType: string;
+  public abstract readonly accessProfileAssumeStatus: string;
+  public abstract readonly accessProfileCreatedAt: string;
+  public abstract readonly accessProfileUpdatedAt: string;
+  public abstract readonly space: ISpaceRef;
+  public abstract readonly accessProfileRef: AccessProfileReference;
 
-  /**
-   * Up to 50 tags for the access grant.
-   *
-   * Create-only. A change to them, including one made with `Tags.of()`, replaces the grant.
-   *
-   * @default - no tags
-   */
-  readonly tags?: { [key: string]: string };
-
-  /**
-   * The domain of the profile's space.
-   *
-   * Needed only when the space does not carry its domain ID, for example a space from
-   * `Space.fromSpaceArn()`. When the space carries one, that ID is used.
-   *
-   * @default - the domain ID of the space
-   */
-  readonly domain?: DomainIdentifier;
+  @MethodMetadata()
+  public addAccessGrant(id: string, options: AccessProfileGrantOptions): AccessGrant {
+    return new AccessGrant(this, id, {
+      ...options,
+      space: this.space,
+      principal: AccessGrantPrincipal.accessProfile(this),
+    });
+  }
 }
 
 /**
@@ -183,7 +179,7 @@ export interface AccessProfileGrantOptions {
  * @stateless
  */
 @propertyInjectable
-export class AccessProfile extends cdk.Resource implements IAccessProfile {
+export class AccessProfile extends AccessProfileBase {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-cloudwatch.AccessProfile';
 
@@ -204,7 +200,7 @@ export class AccessProfile extends cdk.Resource implements IAccessProfile {
       resourceName: attrs.accessProfileId,
       arnFormat: cdk.ArnFormat.SLASH_RESOURCE_NAME,
     }, cdk.Stack.of(scope));
-    class Import extends cdk.Resource implements IAccessProfile {
+    class Import extends AccessProfileBase {
       public readonly accessProfileArn = accessProfileArn;
       public readonly accessProfileId = attrs.accessProfileId;
       public readonly space = attrs.space;
@@ -312,23 +308,6 @@ export class AccessProfile extends cdk.Resource implements IAccessProfile {
       profileId: this.accessProfileId,
       accessProfileArn: this.accessProfileArn,
     };
-  }
-
-  /**
-   * Give this access profile a permission in its space.
-   *
-   * Defines an `AccessGrant` whose principal is this profile, as a child of this construct.
-   *
-   * @param id The construct ID of the access grant
-   * @param options The access grant options
-   */
-  @MethodMetadata()
-  public addAccessGrant(id: string, options: AccessProfileGrantOptions): AccessGrant {
-    return new AccessGrant(this, id, {
-      ...options,
-      space: this.space,
-      principal: AccessGrantPrincipal.accessProfile(this),
-    });
   }
 }
 
