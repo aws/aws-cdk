@@ -11,6 +11,7 @@ import {
 } from 'aws-cdk-lib';
 import type { StackProps } from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as kms from 'aws-cdk-lib/aws-kms';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as s3 from 'aws-cdk-lib/aws-s3';
@@ -19,6 +20,10 @@ import * as cfn from 'aws-cdk-lib/aws-cloudformation';
 /**
  * Deploys a self-managed StackSet whose template has a file asset (the code of a Lambda function)
  * into another region than the stack that contains the StackSet, and invokes the function.
+ *
+ * The asset bucket is encrypted with a customer managed key, to test the permissions on the key: the
+ * execution role in the target account decrypts the code of the function through S3, and the copy job
+ * in the stack that contains the StackSet writes the assets to the bucket from another region.
  *
  * The requirements for running this test are:
  *
@@ -81,7 +86,8 @@ class SupportStack extends Stack {
 }
 
 /**
- * Create the bucket that holds the file assets of the StackSet in the asset target region
+ * Create the bucket that holds the file assets of the StackSet in the asset target region,
+ * encrypted with a customer managed key
  */
 class AssetBucketStack extends Stack {
   public readonly bucket: s3.IBucket;
@@ -90,6 +96,8 @@ class AssetBucketStack extends Stack {
 
     this.bucket = new s3.Bucket(this, 'AssetBucket', {
       bucketName: `integ-stackset-assets-${deploymentAccount}-${assetTargetRegion}`,
+      encryption: s3.BucketEncryption.KMS,
+      encryptionKey: new kms.Key(this, 'AssetKey', { removalPolicy: RemovalPolicy.DESTROY }),
       removalPolicy: RemovalPolicy.DESTROY,
       autoDeleteObjects: true,
     });
