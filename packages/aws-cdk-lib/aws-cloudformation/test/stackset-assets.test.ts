@@ -818,6 +818,26 @@ describe('StackSet asset buckets', () => {
 
     expect(stack.dependencies).toEqual([assetsStack]);
   });
+
+  test('a file asset in a bucket of another region encrypted with a key of the app synthesizes', () => {
+    const app = new App();
+    const stack = hostStack(app);
+    const assetsStack = bucketStack(app, 'eu-west-1');
+    const stackSet = new StackSet(stack, 'StackSet', {
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({
+        'us-east-1': s3.Bucket.fromBucketName(stack, 'Bucket', 'my-assets-us-east-1'),
+        'eu-west-1': new s3.Bucket(assetsStack, 'Bucket', {
+          bucketName: 'my-assets-eu-west-1',
+          encryptionKey: new kms.Key(assetsStack, 'Key'),
+        }),
+      }),
+    });
+    addLambda(stackSet);
+
+    // Without the dependency before the copy job, the key policy names the copy job's role of another region
+    expect(() => Template.fromStack(assetsStack)).not.toThrow();
+    expect(stack.dependencies).toEqual([assetsStack]);
+  });
 });
 
 describe('StackSet asset bucket regions', () => {

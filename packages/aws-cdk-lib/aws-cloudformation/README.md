@@ -574,8 +574,8 @@ Keep these points in mind:
   bucket must be in the `Stage` of the stack that contains the StackSet. For a referenced bucket,
   `readAssets()` grants nothing on the key. For an imported key, it can't change the key policy, so allow
   the target accounts to decrypt in it yourself, with the `kms:ViaService` condition key set to
-  `s3.<region>.amazonaws.com`. A grantee defined in the app in the account of the key but in another
-  region also gets `kms:Decrypt` in its own policy without the condition, so prefer the accounts of
+  `s3.<region>.amazonaws.com`. A grantee defined in the app in another account or region than the key
+  also gets `kms:Decrypt` on `*` in its own policy without the condition, so prefer the accounts of
   the targets or the organization as grantees. Objects encrypted with the AWS managed key `aws/s3`
   (`s3.BucketEncryption.KMS_MANAGED`) can't be read from other accounts, so use SSE-S3
   (`s3.BucketEncryption.S3_MANAGED`) or a customer managed key.
