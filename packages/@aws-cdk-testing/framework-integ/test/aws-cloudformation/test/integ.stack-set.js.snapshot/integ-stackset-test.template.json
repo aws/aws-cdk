@@ -20,7 +20,7 @@
             {
              "Ref": "AWS::Partition"
             },
-            ":cloudformation:*:12345678:stackset/*"
+            ":cloudformation:*:12345678:stackset/integ-stackset-test:*"
            ]
           ]
          }
