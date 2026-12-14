@@ -866,7 +866,7 @@ export class Gateway extends GatewayBase {
     );
 
     if (this.kmsKey) {
-      role.addToPolicy(new iam.PolicyStatement({
+      role.addToPrincipalPolicy(new iam.PolicyStatement({
         effect: iam.Effect.ALLOW,
         actions: GATEWAY_KMS_KEY_PERMS,
         resources: [this.kmsKey.keyArn],

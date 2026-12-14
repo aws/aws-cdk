@@ -393,6 +393,40 @@ Please note that it is **not possible** to:
   used to evaluate the Alarm doesn't have a `SampleCount` field anymore ("[When CloudWatch evaluates alarms, periods are aggregated into single data points](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create-alarm-on-metric-math-expression.html)"). The result is that the Alarm cannot evaluate at all.
 - Create a cross-Region alarm ([source](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Cross-Account-Cross-Region.html)).
 
+### Alarm warm-up periods
+
+A warm-up period delays alarm evaluation after an alarm is created. This reduces noise while a new
+resource or service starts to publish data: during warm-up the alarm stays in `INSUFFICIENT_DATA` and
+does not perform alarm actions. By default the warm-up ends early as soon as enough metric data is
+available to fill the evaluation window (`period` x `evaluationPeriods`); set
+`onlyStartEvaluatingAfterWarmUpPeriodEnds` to wait for the whole warm-up period instead.
+
+```ts
+declare const fn: lambda.Function;
+
+new cloudwatch.Alarm(this, 'Alarm', {
+  metric: fn.metricErrors(),
+  threshold: 100,
+  evaluationPeriods: 2,
+  warmUpConfiguration: {
+    warmUpPeriod: Duration.minutes(10),
+    onlyStartEvaluatingAfterWarmUpPeriodEnds: true,
+  },
+});
+```
+
+`warmUpPeriod` must be a whole number of minutes between 1 minute and 2 days (2880 minutes).
+
+Warm-up applies once, when the alarm is created. Changing `warmUpConfiguration` on an alarm that is still
+in its warm-up period changes or ends the warm-up; other updates to the alarm leave the warm-up in progress.
+Adding or changing `warmUpConfiguration` on an alarm whose warm-up has already ended updates the stored
+configuration but does not start a new warm-up period.
+
+Warm-up is available for metric alarms, including metric math, Metrics Insights queries (with or without
+`GROUP BY`) and `AnomalyDetectionAlarm`. It is not available for `PromQLAlarm` or `CompositeAlarm`.
+See [Alarm warm-up periods](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-warm-up.html)
+in the CloudWatch User Guide.
+
 ### Alarm Actions
 
 To add actions to an alarm, use the integration classes from the
@@ -489,6 +523,39 @@ myCompositeAlarm.addOkAction(onOkAction);
 
 In the provided example, if `actionsSuppressor` is in `ALARM` state, `onAlarmAction` won't be triggered even if `myCompositeAlarm` goes into `ALARM` state.
 Similar, if `actionsSuppressor` is in `ALARM` state and `myCompositeAlarm` goes from `ALARM` into `OK` state, `onOkAction` won't be triggered.
+
+### Wall clock evaluation windows
+
+By default, an alarm evaluates the most recent data points as they arrive (a *sliding window*).
+You can instead align the evaluated range to fixed clock boundaries that match the alarm's period,
+such as the top of the hour, midnight, or the start of the calendar week (a *wall clock window*).
+Choose a wall clock window when monitoring is tied to a business or calendar period; it also avoids
+false alarms that can occur when events span rolling window boundaries.
+
+```ts
+declare const metric: cloudwatch.Metric;
+
+new cloudwatch.Alarm(this, 'WallClockAlarm', {
+  metric: metric.with({ period: Duration.hours(1) }),
+  threshold: 100,
+  evaluationPeriods: 1,
+  evaluationWindow: cloudwatch.EvaluationWindow.wallClockWindow({ timeZone: TimeZone.AMERICA_NEW_YORK }),
+});
+```
+
+The optional `timeZone` determines where the clock boundaries fall. Use a predefined IANA zone such as
+`TimeZone.AMERICA_NEW_YORK` or `TimeZone.ASIA_KOLKATA`, or `TimeZone.of()` with a fixed UTC offset
+(`'+05:30'`, `'-08:00'`, `'Z'`) or an offset-prefixed identifier (`'UTC+05:30'`, `'GMT-08:00'`); the
+offset must be a multiple of 5 minutes. Only IANA zones follow daylight saving time transitions. If not
+specified, UTC is used. `EvaluationWindow.slidingWindow()` selects the default behavior explicitly.
+
+Wall clock windows work with single-metric alarms, metric math alarms, Metrics Insights alarms,
+and anomaly detection alarms. They are not available for high-resolution alarms, composite alarms,
+or PromQL alarms, and all metric periods must be one of 1 minute, 5 minutes, 1 hour, 1 day, or
+1 week. For Metrics Insights alarms, CloudWatch reserves one extra period to align a wall clock
+window, so `period x (evaluationPeriods + 1)` must be 3 hours or less (a 1-hour period allows at most
+2 evaluation periods). See [Alarm evaluation window](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-evaluation-window.html)
+in the CloudWatch User Guide.
 
 ### A note on units
 
@@ -1263,3 +1330,260 @@ dashboard.addWidgets(new cloudwatch.LogQueryWidget({
   ],
 }));
 ```
+
+## CloudWatch Omni
+
+[CloudWatch Omni](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch-omni.html) is an observability
+experience for applications and AI agents that users reach through a sign-in URL, with identities they already have in IAM
+or IAM Identity Center. Its resources form a tree: a domain configures sign-in, the spaces under a domain give access to
+the telemetry of one account and Region, and a space holds content such as dashboards.
+
+### Domains
+
+A domain is the root of CloudWatch Omni in an account. Users reach it at two URLs: one based on the domain ID,
+`https://<domain-id>.cloudwatch-omni.global.app.aws`, and one based on the domain name,
+`https://<domain-name>.cloudwatch-omni.global.app.aws`. `identityProviders` sets how users sign in: with IAM users and
+roles, through IAM Identity Center, or both. An account has at most one domain across all Regions.
+
+```ts
+const domain = new cloudwatch.Domain(this, 'Domain', {
+  domainName: 'observability',
+  identityProviders: [cloudwatch.IdentityProvider.IAM],
+  tags: { Team: 'observability' },
+});
+
+// The ID-based URL of the domain
+new CfnOutput(this, 'DomainUrl', { value: domain.domainEndpointUrl! });
+```
+
+Sign-in through IAM Identity Center needs the Identity Center instance. Give it by ARN, or pass an L1 `CfnInstance`
+with `IdentityCenterInstance.fromInstance()`:
+
+```ts
+new cloudwatch.Domain(this, 'Domain', {
+  domainName: 'observability',
+  identityProviders: [cloudwatch.IdentityProvider.IDC, cloudwatch.IdentityProvider.IAM],
+  identityCenterInstance: cloudwatch.IdentityCenterInstance.fromInstanceArn(
+    'arn:aws:sso:::instance/ssoins-1a2b3c4d5e6f7a8b'),
+});
+```
+
+`IdentityProvider.of()` names a provider that has no static member yet.
+
+By default the domain is retained when it is removed from the stack. Set `removalPolicy: RemovalPolicy.DESTROY` to delete it
+with the stack.
+
+To reference an existing domain, use `Domain.fromDomainArn()`, or `Domain.fromDomainId()` when only the ID is known. A domain
+referenced by ID has no known ARN, and reading its `domainArn` throws.
+
+```ts
+const byArn = cloudwatch.Domain.fromDomainArn(this, 'ByArn',
+  'arn:aws:cloudwatch:us-east-1:123456789012:domain/d-abc456');
+const byId = cloudwatch.Domain.fromDomainId(this, 'ById', 'd-abc456');
+```
+
+### Spaces
+
+A space gives access to the telemetry of the account and Region it is created in, and controls who can see it. A domain can
+contain many spaces, but an account has at most one space per Region, so teams that need separate spaces use separate
+accounts or Regions.
+
+A space names its domain with a `DomainIdentifier`. Pass a domain from the same app with `DomainIdentifier.fromDomain()`:
+
+```ts
+declare const domain: cloudwatch.Domain;
+
+const space = new cloudwatch.Space(this, 'Space', {
+  domain: cloudwatch.DomainIdentifier.fromDomain(domain),
+  spaceName: 'observability',
+  tags: { Team: 'observability' },
+});
+```
+
+In a member account of an organization, the space belongs to the organization domain that the management account created.
+That domain is defined in another app, so use its ID. `DomainIdentifier.fromDomainForOrganization()` takes an organization
+domain defined in the same app, such as a `CfnDomainForOrganization`. The management account itself cannot create a space
+in its organization domain.
+
+```ts
+const space = new cloudwatch.Space(this, 'Space', {
+  domain: cloudwatch.DomainIdentifier.fromDomainId('d-abc456'),
+  spaceName: 'payments',
+});
+```
+
+Every space defined in the app knows its domain ID, as `space.domainId`.
+
+#### Data access role
+
+CloudWatch Omni assumes the space's data access role when it gives the space's users access to telemetry. When
+`dataAccessRole` is omitted, the construct creates a role that trusts `cloudwatch.amazonaws.com` for `sts:AssumeRole`,
+`sts:TagSession`, `sts:SetSourceIdentity` and `sts:SetContext`, on the condition that `aws:SourceAccount` is the stack's
+account, and attaches the AWS managed policy `CloudWatchOmniSpaceAccessPolicy`. A role you supply needs the same trust and
+permissions. The role is available as `space.dataAccessRole`.
+
+```ts
+declare const domain: cloudwatch.Domain;
+
+new cloudwatch.Space(this, 'Space', {
+  domain: cloudwatch.DomainIdentifier.fromDomain(domain),
+  spaceName: 'observability',
+  dataAccessRole: iam.Role.fromRoleArn(this, 'DataAccessRole', 'arn:aws:iam::123456789012:role/MySpaceDataAccessRole'),
+});
+```
+
+`agentCoreEvaluationRole` sets the role that Amazon Bedrock AgentCore assumes to evaluate the space's agent telemetry. The
+construct never creates or changes this role; see the AgentCore
+[evaluations prerequisites](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations-prerequisites.html) for
+the trust policy it needs.
+
+The identity that deploys the stack passes the space's roles to the service, so it needs `iam:PassRole` on the data access
+role (with `iam:PassedToService` equal to `cloudwatch.amazonaws.com`) and, if set, on the evaluation role (with
+`iam:PassedToService` equal to `bedrock-agentcore.amazonaws.com`). The default CDK bootstrap execution role already allows
+this.
+
+#### Encryption
+
+By default a space is encrypted with an AWS owned key. Set `encryptionKey` to use a customer managed key:
+
+```ts
+declare const domain: cloudwatch.Domain;
+
+const key = new kms.Key(this, 'Key');
+
+new cloudwatch.Space(this, 'Space', {
+  domain: cloudwatch.DomainIdentifier.fromDomain(domain),
+  spaceName: 'observability',
+  encryptionKey: key,
+});
+```
+
+For a key defined in the app, the construct:
+
+- adds a key-policy statement that allows `cloudwatch.amazonaws.com` to call `kms:Decrypt` and `kms:GenerateDataKey`, on the
+  conditions that `aws:SourceAccount` is the stack's account and that both `aws:SourceArn` and the encryption context key
+  `aws:cloudwatch:arn` match `arn:<partition>:cloudwatch:<region>:<account>:space/*`;
+- allows the data access role to call `kms:Decrypt` and `kms:GenerateDataKey` on the key through
+  `cloudwatch.<region>.amazonaws.com`, for the same encryption context; a role imported with `mutable: false` gets no
+  statement for an L2 key, so grant it these permissions yourself;
+- tags the key with `cw-omni=true`, so that the key permissions in `CloudWatchOmniSpaceAccessPolicy` apply to it.
+
+`encryptionKey` must be a key, not an alias. An L1 `CfnKey` must have an explicit `keyPolicy` that keeps account access,
+because adding the statements replaces the default key policy. For a referenced key, such as one from
+`kms.Key.fromKeyArn()`, the construct changes nothing: add these statements and the tag to the key yourself. The identity that deploys the stack also needs `kms:DescribeKey`, `kms:Decrypt` and
+`kms:GenerateDataKey` on the key, which the default key policy allows to the account.
+
+Removing `encryptionKey` from an existing space moves the space to an AWS owned key in the same deployment, and removes the
+key-policy statements, the role statement and the tag that the construct added.
+
+#### Removal and replacement
+
+By default the space is retained when it is removed from the stack or the stack is deleted. Set
+`removalPolicy: RemovalPolicy.DESTROY` to delete it with the stack.
+
+The space's `domain` and `dataAccessRole` are create-only. CloudFormation replaces a space by creating the new space before
+it deletes the old one, and an account has at most one space per Region, so changing either of them, including switching
+between the default data access role and a role you supply, fails the deployment and rolls it back, and the old space
+stays as it was. To move a space to another domain or data access role, delete the space in one deployment and create it
+again in the next. Deleting a space deletes everything in it, such as its dashboards, alerts, access profiles and access
+grants.
+
+To reference an existing space, use `Space.fromSpaceArn()`, or `Space.fromSpaceAttributes()` to also give its domain ID,
+which an access grant on the space needs:
+
+```ts
+const byArn = cloudwatch.Space.fromSpaceArn(this, 'ByArn',
+  'arn:aws:cloudwatch:us-east-1:123456789012:space/abcd1234-5678-90ab-cdef-1234567890ab');
+const withDomain = cloudwatch.Space.fromSpaceAttributes(this, 'WithDomain', {
+  spaceArn: 'arn:aws:cloudwatch:us-east-1:123456789012:space/abcd1234-5678-90ab-cdef-1234567890ab',
+  domainId: 'd-abc456',
+});
+```
+
+### Omni dashboards
+
+A CloudWatch Omni dashboard is a saved arrangement of panels in a space. Its body is one JSON document in the format that
+CloudWatch Omni defines. `OmniDashboardBody` produces the body from an object, a string or a file:
+
+```ts
+declare const space: cloudwatch.Space;
+
+new cloudwatch.OmniDashboard(this, 'ServiceHealth', {
+  space,
+  omniDashboardName: 'service-health',
+  description: 'Service health for OrderProcessor',
+  body: cloudwatch.OmniDashboardBody.fromObject({
+    panels: [
+      {
+        type: 'markdown',
+        title: 'Overview',
+        layout: { x: 0, y: 0, w: 60, h: 120 },
+        config: { content: 'Service health for OrderProcessor.' },
+      },
+      {
+        type: 'explore',
+        title: 'Lambda errors',
+        layout: { x: 0, y: 120, w: 60, h: 400 },
+        config: {
+          queries: [{
+            queryId: 'A',
+            queryLanguage: 'promql',
+            queryString: 'sum(rate(aws_lambda_errors_sum{function_name="OrderProcessor"}[5m]))',
+          }],
+          visualization: 'line',
+        },
+      },
+    ],
+  }),
+});
+```
+
+`OmniDashboardBody.fromString()` takes the JSON as a string. `OmniDashboardBody.fromFile()` reads it from a file when the
+dashboard is defined; build the path from `__dirname` so that it does not depend on the directory the app runs in:
+
+```ts
+declare const space: cloudwatch.Space;
+
+new cloudwatch.OmniDashboard(this, 'FromFile', {
+  space,
+  omniDashboardName: 'from-file',
+  body: cloudwatch.OmniDashboardBody.fromFile(path.join(__dirname, 'dashboard.json')),
+});
+```
+
+The construct passes the body through without checking it: CloudFormation and the service reject a body they cannot read
+when the stack is deployed.
+
+A space, including one referenced with `Space.fromSpaceArn()` or `Space.fromSpaceAttributes()`, can also add the
+dashboard itself, with `addOmniDashboard()`:
+
+```ts
+declare const space: cloudwatch.ISpace;
+
+space.addOmniDashboard('Overview', {
+  omniDashboardName: 'overview',
+  body: cloudwatch.OmniDashboardBody.fromString('{"panels":[]}'),
+});
+```
+
+The dashboard's `space` is create-only, so moving a dashboard to another space replaces it. Its name, body, description
+and tags update in place. Removing `description` leaves the previous description on the dashboard. Who can see and edit a
+dashboard is set by the space's access grants, in addition to the IAM permissions that let a principal reach CloudWatch
+Omni.
+
+To reference an existing dashboard, use `OmniDashboard.fromOmniDashboardAttributes()` with its space and ID. A dashboard
+referenced with `OmniDashboard.fromOmniDashboardArn()` has no known space, because the ARN does not carry it, so reading its
+`omniDashboardRef` throws.
+
+```ts
+declare const space: cloudwatch.ISpace;
+
+const dashboard = cloudwatch.OmniDashboard.fromOmniDashboardAttributes(this, 'Existing', {
+  space,
+  omniDashboardId: 'c3d4e5f6-7a8b-4c9d-8e0f-1a2b3c4d5e6f',
+});
+```
+
+`OmniDashboard` and the [`Dashboard`](#dashboards) construct are separate resources. `Dashboard` creates a classic
+CloudWatch dashboard (`AWS::CloudWatch::Dashboard`) from widgets and metrics, and `OmniDashboard` creates a CloudWatch Omni
+dashboard (`AWS::CloudWatch::OmniDashboard`) in a space. They share no widget or metric classes.
