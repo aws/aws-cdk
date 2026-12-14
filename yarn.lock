@@ -58,12 +58,12 @@
     "@aws-cdk/service-spec-types" "^0.0.298"
     "@cdklabs/tskb" "^0.0.4"
 
-"@aws-cdk/aws-service-spec@0.1.240":
-  version "0.1.240"
-  resolved "https://registry.npmjs.org/@aws-cdk/aws-service-spec/-/aws-service-spec-0.1.240.tgz#46f8bd3684698d56324fb029d1fa556df4a59e30"
-  integrity sha512-Rp7f9fLBm1o8sGNCuVDAHW02YKkI7WzuGP+Dc0PiVqyM8WHCnpEzBy8P3KtJ4Lp2OsZ8bojLUrn1Jbutt+s2qA==
+"@aws-cdk/aws-service-spec@0.1.242":
+  version "0.1.242"
+  resolved "https://registry.npmjs.org/@aws-cdk/aws-service-spec/-/aws-service-spec-0.1.242.tgz#35b5b4c702b6e04078167c3428df6050c7026228"
+  integrity sha512-f+nUIJAlLdCTw6+Dn+bGv+SnzKLbni5L5trKW91j9fOox/0nZhKBCAY/9uj+aAQGVnlEY8C+NbJYp56kPClQjQ==
   dependencies:
-    "@aws-cdk/service-spec-types" "^0.0.306"
+    "@aws-cdk/service-spec-types" "^0.0.308"
     "@cdklabs/tskb" "^0.0.4"
 
 "@aws-cdk/cloud-assembly-api@^2.5.0":
@@ -140,26 +140,26 @@
   resolved "https://registry.npmjs.org/@aws-cdk/lambda-layer-kubectl-v37/-/lambda-layer-kubectl-v37-2.0.0.tgz#cd657766c134f6c5380354163772ce1cebb230c7"
   integrity sha512-DpgsUR2SPcpEUeNvdHf9yjhfvh2h5rjouAC24tkgpjAeEw4QAu4DHDrq23YP/ISKcl9FfkrEGQOTOtQOK8fI9Q==
 
-"@aws-cdk/service-spec-importers@0.0.149":
-  version "0.0.149"
-  resolved "https://registry.npmjs.org/@aws-cdk/service-spec-importers/-/service-spec-importers-0.0.149.tgz#ba267fba4b94680ce14cae1828b40b391afbf506"
-  integrity sha512-pegBZz/a7o3p23wssgUYahDgUBsjutRpYxSunovGBMvkM7kzL1ebGJQgrurUdLigfe28mOvChyjYzkkhu5JLxg==
+"@aws-cdk/service-spec-importers@0.0.150":
+  version "0.0.150"
+  resolved "https://registry.npmjs.org/@aws-cdk/service-spec-importers/-/service-spec-importers-0.0.150.tgz#196d6a66e7fe09ab31a4ac1c29d41237d6c57cbb"
+  integrity sha512-JXSZu1HbJQJyMn6v6ABsP9plNsS8GPC7SCrdGuJIftQOzLbfouyZQENp779gO9InOzDcvx/DjzWnphwC6gsQsw==
   dependencies:
-    "@aws-cdk/service-spec-types" "^0.0.307"
+    "@aws-cdk/service-spec-types" "^0.0.308"
     "@cdklabs/tskb" "^0.0.4"
     ajv "^6"
     canonicalize "^2.1.0"
     chalk "^4"
     commander "^11.1.0"
-    fast-json-patch "^3.1.2"
+    fast-json-patch "^3.1.3"
     fs-extra "^11.4.1"
     glob "^8"
     sort-json "^2.0.1"
 
-"@aws-cdk/service-spec-types@0.0.306", "@aws-cdk/service-spec-types@^0.0.306":
-  version "0.0.306"
-  resolved "https://registry.npmjs.org/@aws-cdk/service-spec-types/-/service-spec-types-0.0.306.tgz#feb634d6e3f5061774b5a9fb310de16df217ec79"
-  integrity sha512-u2Alb9xXk/W+Bp9SY+TfgryRTfFMrWGAP1MYxVQ6Ii1yNwxAE9Q5N4rHXFXidYJTANMutaD2qfzrsR30bBeaOg==
+"@aws-cdk/service-spec-types@0.0.308", "@aws-cdk/service-spec-types@^0.0.308":
+  version "0.0.308"
+  resolved "https://registry.npmjs.org/@aws-cdk/service-spec-types/-/service-spec-types-0.0.308.tgz#546b4e62774815628f2090589188684b00b41c6d"
+  integrity sha512-zdq4Z2jlQa7lrSeGK5ZcKURR1cQCwxqg51rhtNKinhVZd1dgfZd/q9GuiqLI+htthtCqZ9GMa7JzAK5zPlRKtQ==
   dependencies:
     "@cdklabs/tskb" "^0.0.4"
 
@@ -167,13 +167,6 @@
   version "0.0.298"
   resolved "https://registry.npmjs.org/@aws-cdk/service-spec-types/-/service-spec-types-0.0.298.tgz#6d2ee5a8042f23e612c343b9a3cac705ad52660b"
   integrity sha512-3rpbDT47s7gROWjbnBjRvT1J2yNYOWRAW0mD/KujVvFBXDBUUMLbC5g/6kcjAUQb7K6CeJ0q475SxtsOIJoXVQ==
-  dependencies:
-    "@cdklabs/tskb" "^0.0.4"
-
-"@aws-cdk/service-spec-types@^0.0.307":
-  version "0.0.307"
-  resolved "https://registry.npmjs.org/@aws-cdk/service-spec-types/-/service-spec-types-0.0.307.tgz#c6b30b84f219a97798a16fe9486ca71c4e857920"
-  integrity sha512-c/zQZ/5a2cIjHdwp7AYWnj2SvViYiEQK5JUg4gPZQO3EN+gTKRpM589pZOt6gaZWpMnBsh7goHunPmIVsEerAw==
   dependencies:
     "@cdklabs/tskb" "^0.0.4"
 
@@ -387,10 +380,10 @@
     "@smithy/util-utf8" "^3.0.0"
     tslib "^2.6.2"
 
-"@aws-sdk/client-bedrock-agentcore@3.1166.0":
+"@aws-sdk/client-bedrock-agentcore-control@3.1166.0":
   version "3.1166.0"
-  resolved "https://registry.npmjs.org/@aws-sdk/client-bedrock-agentcore/-/client-bedrock-agentcore-3.1166.0.tgz#4060876c096dfcb40d663969e324941246caca11"
-  integrity sha512-ewaYuZDZgyokFKM430zDh/1W7QjaZOu6IQSlGhY6+8iYXbHIqQTjQcSJdEvkwTGOFdlf1VDm33vsTO6gtAItXQ==
+  resolved "https://registry.npmjs.org/@aws-sdk/client-bedrock-agentcore-control/-/client-bedrock-agentcore-control-3.1166.0.tgz#58f03f6996487bfab19868e247c19838f72a65a7"
+  integrity sha512-j+x61TizNJit8d569N+MX7H5MhEGvt7THnqSaodIu9DzarirXyXH6+MbKwgOkDd/jte4CBMfr68Rl5B6Yp0BHg==
   dependencies:
     "@aws-sdk/core" "^3.981.0"
     "@aws-sdk/credential-provider-node" "^3.972.96"
@@ -401,10 +394,10 @@
     "@smithy/types" "^4.20.0"
     tslib "^2.6.2"
 
-"@aws-sdk/client-bedrock-agentcore-control@3.1166.0":
+"@aws-sdk/client-bedrock-agentcore@3.1166.0":
   version "3.1166.0"
-  resolved "https://registry.npmjs.org/@aws-sdk/client-bedrock-agentcore-control/-/client-bedrock-agentcore-control-3.1166.0.tgz#58f03f6996487bfab19868e247c19838f72a65a7"
-  integrity sha512-j+x61TizNJit8d569N+MX7H5MhEGvt7THnqSaodIu9DzarirXyXH6+MbKwgOkDd/jte4CBMfr68Rl5B6Yp0BHg==
+  resolved "https://registry.npmjs.org/@aws-sdk/client-bedrock-agentcore/-/client-bedrock-agentcore-3.1166.0.tgz#4060876c096dfcb40d663969e324941246caca11"
+  integrity sha512-ewaYuZDZgyokFKM430zDh/1W7QjaZOu6IQSlGhY6+8iYXbHIqQTjQcSJdEvkwTGOFdlf1VDm33vsTO6gtAItXQ==
   dependencies:
     "@aws-sdk/core" "^3.981.0"
     "@aws-sdk/credential-provider-node" "^3.972.96"
@@ -7959,7 +7952,7 @@ fast-glob@^3.2.9, fast-glob@^3.3.3:
     merge2 "^1.3.0"
     micromatch "^4.0.8"
 
-fast-json-patch@^3.1.2:
+fast-json-patch@^3.1.2, fast-json-patch@^3.1.3:
   version "3.1.3"
   resolved "https://registry.npmjs.org/fast-json-patch/-/fast-json-patch-3.1.3.tgz#e89d32619cfe085b0c234d15646bd8dc18a621b3"
   integrity sha512-Z9RYMY9uZEL5cRwwTkYIbavE0fKOnbqptnosQHPMTPr5hZDI4slZr8CRTdDwqwNgvL4e0VVGhKUVSQB7Ip4AKw==
@@ -13418,7 +13411,7 @@ tar-stream@2.2.0, tar-stream@~2.2.0:
     inherits "^2.0.3"
     readable-stream "^3.1.1"
 
-tar@6.2.1, tar@^6.1.11, tar@^6.2.1, tar@^8.0.2, tar@^8.1.5:
+tar@6.2.1, tar@^6.1.11, tar@^6.2.1, tar@^8.0.2:
   version "8.1.5"
   resolved "https://registry.npmjs.org/tar/-/tar-8.1.5.tgz#3b5e67e1ba9648713ae391c03377936798958fee"
   integrity sha512-59kJNNa8gqGzB/R+qFijxZx6HY0ItDoEutkEG9BY00b4vbJ9F3QdP4jLg9LkP6sG0fPSBL9wVSCrEhFRHEbjaA==
