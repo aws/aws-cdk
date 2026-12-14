@@ -1,0 +1,107 @@
+{
+  "/OmniDomainForOrganizationIntegStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "OmniDomainForOrganizationIntegStack.template.json"
+    }
+  ],
+  "/OmniDomainForOrganizationIntegStack/OrgDomain": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/OmniDomainForOrganizationIntegStack/Admins": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    }
+  ],
+  "/OmniDomainForOrganizationIntegStack/RootGrant": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniDomainForOrganizationIntegStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/OmniDomainForOrganizationIntegStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/OmniDomainForOrganizationIntegStack/OrgDomain/DomainAccessRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "applyRemovalPolicy": [
+          "destroy"
+        ]
+      }
+    }
+  ],
+  "/OmniDomainForOrganizationIntegStack/OrgDomain/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrgDomain9C1CDD7A"
+    }
+  ],
+  "/OmniDomainForOrganizationIntegStack/OrgDomain/AdminsGrant": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniDomainForOrganizationIntegStack/Admins/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Admins8B360DEA"
+    }
+  ],
+  "/OmniDomainForOrganizationIntegStack/RootGrant/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RootGrantB0F856B5"
+    }
+  ],
+  "/OmniDomainForOrganizationIntegStack/OrgDomain/DomainAccessRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrgDomainDomainAccessRole1FF0A5A8"
+    }
+  ],
+  "/OmniDomainForOrganizationIntegStack/OrgDomain/AdminsGrant/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OrgDomainAdminsGrant022F10D4"
+    }
+  ]
+}

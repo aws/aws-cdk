@@ -1,0 +1,20 @@
+{
+  "/OmniDomainForOrganizationInteg/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "OmniDomainForOrganizationIntegDefaultTestDeployAssert44FF8029.template.json"
+    }
+  ],
+  "/OmniDomainForOrganizationInteg/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/OmniDomainForOrganizationInteg/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}
