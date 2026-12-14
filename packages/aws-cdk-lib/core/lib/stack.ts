@@ -1048,6 +1048,9 @@ export class Stack extends Construct implements ITaggable {
     if (!reason.reason) {
       throw new ValidationError(lit`MissingDependencyReason`, 'A stack dependency reason must be provided', this);
     }
+    if (!this._producesArtifact || !target._producesArtifact) {
+      throw new ValidationError(lit`InvalidStack`, 'Cannot only add a stack dependency to a stack that is a top-level Stack instance', this);
+    }
 
     const cycle = target.stackDependencyReasons(this);
     if (cycle !== undefined) {
