@@ -194,7 +194,8 @@ new MyStackSet(stack, 'MyStackSet', {
 StackSet parameters are not secret. Anyone who can read the StackSet or its stack instances can see
 their values. The parameters that pass values from other stacks are never `NoEcho`, even when the
 value comes from a `NoEcho` parameter. So don't pass secrets as parameters. Instead, store the secret
-in each target account, and read it in the template of the StackSet with a dynamic reference, such as
+in each account and region that the StackSet deploys to (for example by replicating it to those
+regions), and read it in the template of the StackSet with a dynamic reference, such as
 `SecretValue.secretsManager('my-secret')`.
 
 ### Deploying a StackSet
