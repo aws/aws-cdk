@@ -736,6 +736,42 @@ describe('StackSet asset buckets', () => {
     Template.fromStack(stack).resourceCountIs('Custom::CDKBucketDeployment', 2);
   });
 
+  test('in a region of the aws-cn partition, copies the assets under the key prefix and reads them through the URL suffix', () => {
+    const app = new App();
+    const stack = new Stack(app, 'Admin', { env: { account: ACCOUNT, region: 'cn-north-1' } });
+    const stackSet = new StackSet(stack, 'StackSet', {
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'cn-north-1': s3.Bucket.fromBucketName(stack, 'Bucket', 'my-assets-cn-north-1') }),
+      targets: [StackSetTarget.fromAccounts({ accounts: ['222222222222'], regions: ['cn-north-1'] })],
+    });
+    addLambda(stackSet);
+    const scriptPath = path.join(__dirname, 'stackset-script', 'script.py');
+    const script = new s3_assets.Asset(stackSet, 'Script', { path: scriptPath });
+    new CfnOutput(stackSet, 'HttpUrl', { value: script.httpUrl });
+
+    Template.fromStack(stack).hasResourceProperties('Custom::CDKBucketDeployment', {
+      DestinationBucketName: 'my-assets-cn-north-1',
+      DestinationBucketKeyPrefix: 'cdk-stackset-assets/',
+      Extract: false,
+      Prune: false,
+    });
+    const template = Template.fromStack(stackSet);
+    expect(template.toJSON().Mappings).toEqual({ StackSetAssetBuckets: { 'cn-north-1': { BucketName: 'my-assets-cn-north-1' } } });
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      Code: { S3Bucket: MAPPING_LOOKUP, S3Key: Match.stringLikeRegexp('^cdk-stackset-assets/[0-9a-f]{64}\\.zip$') },
+    });
+    // The template is environment agnostic, so CloudFormation resolves the suffix to amazonaws.com.cn in the region
+    const outputs = template.toJSON().Outputs;
+    const expectedUrl = {
+      'Fn::Join': ['', [
+        'https://s3.', { Ref: 'AWS::Region' }, '.', { Ref: 'AWS::URLSuffix' }, '/',
+        MAPPING_LOOKUP,
+        `/${stackSet.resolve(script.s3ObjectKey)}`,
+      ]],
+    };
+    expect(outputs.HttpUrl.Value).toEqual(expectedUrl);
+    expect(JSON.stringify(outputs)).not.toContain('amazonaws.com');
+  });
+
   test('reordering the buckets keeps the logical IDs of the bucket deployments', () => {
     function deploymentIds(regions: string[]) {
       const { stack } = twoRegionStackSet(regions);
@@ -1323,5 +1359,80 @@ describe('StackSet asset read grants', () => {
     const stackSet = new StackSet(new Stack(app, 'Admin'), 'StackSet');
 
     expect(stackSet.grants.readAssets(new iam.OrganizationPrincipal('o-a1b2c3d4e5')).success).toBe(false);
+  });
+});
+
+describe('StackSet referenced asset buckets', () => {
+  const ACCOUNT = '111111111111';
+  const OWNER_UNKNOWN = '@aws-cdk/aws-cloudformation:stackSetAssetBucketOwnerUnknown';
+
+  function ownerUnknownMessage(region: string) {
+    return `the asset bucket for region ${JSON.stringify(region)} is referenced, so CDK can't check that it exists or which account owns it, ` +
+      'make sure that it exists and is owned by the expected account before you deploy, and in the target accounts deny the execution roles ' +
+      `access to that bucket unless 's3:ResourceAccount' is the expected account [ack: ${OWNER_UNKNOWN}]`;
+  }
+
+  function hostStack(app: App = new App()) {
+    return new Stack(app, 'Admin', { env: { account: ACCOUNT, region: 'us-east-1' } });
+  }
+
+  test.each([
+    ['fromBucketName', (host: Stack) => s3.Bucket.fromBucketName(host, 'Bucket', 'my-assets')],
+    ['fromBucketAttributes with a name', (host: Stack) => s3.Bucket.fromBucketAttributes(host, 'Bucket', { bucketName: 'my-assets' })],
+    ['fromBucketAttributes with the account of the stack', (host: Stack) => s3.Bucket.fromBucketAttributes(host, 'Bucket', { bucketName: 'my-assets', account: ACCOUNT })],
+    ['fromBucketAttributes with another account', (host: Stack) => s3.Bucket.fromBucketAttributes(host, 'Bucket', { bucketName: 'my-assets', account: '222222222222' })],
+  ])('warns that the owner of an asset bucket referenced with %s is unknown', (_name, bucketOf) => {
+    const stack = hostStack();
+    new StackSet(stack, 'StackSet', {
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': bucketOf(stack) }),
+    });
+
+    const annotations = Annotations.fromStack(stack);
+    annotations.hasWarning('/Admin/StackSet', ownerUnknownMessage('us-east-1'));
+    // The warning about the bucket policy still needs readAssets()
+    annotations.hasNoWarning('*', Match.stringLikeRegexp('stackSetAssetBucketNotGranted'));
+  });
+
+  test('warns once for each region with a referenced asset bucket', () => {
+    const stack = hostStack();
+    const stackSet = new StackSet(stack, 'StackSet', {
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({
+        'us-east-1': s3.Bucket.fromBucketName(stack, 'Bucket-us-east-1', 'my-assets-us-east-1'),
+        'eu-west-1': s3.Bucket.fromBucketName(stack, 'Bucket-eu-west-1', 'my-assets-eu-west-1'),
+      }),
+    });
+    stackSet.grants.readAssets(new iam.AccountPrincipal('222222222222'));
+    stackSet.grants.readAssets(new iam.AccountPrincipal('333333333333'));
+
+    const warnings = Annotations.fromStack(stack).findWarning('*', Match.stringLikeRegexp(OWNER_UNKNOWN));
+    expect(warnings.map((warning) => warning.entry.data).sort()).toEqual([
+      ownerUnknownMessage('eu-west-1'),
+      ownerUnknownMessage('us-east-1'),
+    ]);
+  });
+
+  test.each([
+    ['in the stack that contains the StackSet', (_app: App, host: Stack) => new s3.Bucket(host, 'Bucket', { bucketName: 'my-assets-us-east-1' }), 'us-east-1'],
+    ['in a stack of another region', (app: App) => new s3.Bucket(new Stack(app, 'Assets-eu-west-1', { env: { account: ACCOUNT, region: 'eu-west-1' } }), 'Bucket', { bucketName: 'my-assets-eu-west-1' }), 'eu-west-1'],
+  ])('does not warn about the owner of an asset bucket defined %s', (_name, bucketOf, region) => {
+    const app = new App();
+    const stack = hostStack(app);
+    new StackSet(stack, 'StackSet', {
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ [region]: bucketOf(app, stack) }),
+    });
+
+    Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp(OWNER_UNKNOWN));
+  });
+
+  test('does not warn about the owner of a referenced asset bucket once acknowledged', () => {
+    const stack = hostStack();
+    const stackSet = new StackSet(stack, 'StackSet', {
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': s3.Bucket.fromBucketName(stack, 'Bucket', 'my-assets') }),
+    });
+    // The warning is added when the StackSet is created, so it is acknowledged after that
+    expect(stackSet.node.metadata.map((entry) => entry.data)).toContain(ownerUnknownMessage('us-east-1'));
+    CoreAnnotations.of(stackSet).acknowledgeWarning(OWNER_UNKNOWN, 'the bucket is created and owned by the account of the StackSet');
+
+    Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp(OWNER_UNKNOWN));
   });
 });
