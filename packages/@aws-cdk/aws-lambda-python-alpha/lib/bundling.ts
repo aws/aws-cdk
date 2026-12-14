@@ -1,7 +1,7 @@
 import * as path from 'path';
 import type { AssetCode, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { Architecture, Code } from 'aws-cdk-lib/aws-lambda';
-import type { BundlingFileAccess, BundlingOptions as CdkBundlingOptions, DockerVolume } from 'aws-cdk-lib/core';
+import type { BundlingFileAccess, BundlingOptions as CdkBundlingOptions, DockerVolume, SshForwarding } from 'aws-cdk-lib/core';
 import { AssetHashType, AssetStaging, DockerImage, PERF_BUNDLING_SRC_SYM } from 'aws-cdk-lib/core';
 import { UnscopedValidationError } from 'aws-cdk-lib/core/lib/errors';
 import { lit, posixShellEscape, recordPerformanceEntry } from 'aws-cdk-lib/core/lib/helpers-internal';
@@ -89,6 +89,7 @@ export class Bundling implements CdkBundlingOptions {
   public readonly user?: string;
   public readonly securityOpt?: string;
   public readonly network?: string;
+  public readonly sshForwarding?: SshForwarding;
   public readonly bundlingFileAccess?: BundlingFileAccess;
 
   constructor(props: BundlingProps) {
@@ -140,6 +141,7 @@ export class Bundling implements CdkBundlingOptions {
     this.user = props.user;
     this.securityOpt = props.securityOpt;
     this.network = props.network;
+    this.sshForwarding = props.sshForwarding;
     this.bundlingFileAccess = props.bundlingFileAccess;
   }
 

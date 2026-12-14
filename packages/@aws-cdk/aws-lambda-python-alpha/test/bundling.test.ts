@@ -1,7 +1,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { AssetStaging, BundlingFileAccess, DockerImage, Stack } from 'aws-cdk-lib';
+import { AssetStaging, BundlingFileAccess, DockerImage, SshForwarding, Stack } from 'aws-cdk-lib';
 import { Architecture, Code, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { Bundling } from '../lib/bundling';
 
@@ -593,6 +593,22 @@ test('Bundling with custom network', () => {
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
     bundling: expect.objectContaining({
       network: 'host',
+    }),
+  }));
+});
+
+test('Bundling with sshForwarding', () => {
+  const entry = path.join(__dirname, 'lambda-handler');
+  const sshForwarding = SshForwarding.fromSocketPath('/run/host-services/ssh-auth.sock');
+  Bundling.bundle({
+    entry: entry,
+    runtime: Runtime.PYTHON_3_12,
+    sshForwarding,
+  });
+
+  expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    bundling: expect.objectContaining({
+      sshForwarding,
     }),
   }));
 });

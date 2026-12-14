@@ -6,7 +6,7 @@ import path from 'path';
 import { version as delayVersion } from 'delay/package.json';
 import { Annotations } from '../../assertions';
 import { Architecture, Code, Runtime, RuntimeFamily } from '../../aws-lambda';
-import { App, AssetHashType, BundlingFileAccess, DockerImage, Stack } from '../../core';
+import { App, AssetHashType, BundlingFileAccess, DockerImage, SshForwarding, Stack } from '../../core';
 import { readPerfCounters, resetCounters } from '../../core/lib/private/perf';
 import { Bundling } from '../lib/bundling';
 import { PackageInstallation } from '../lib/package-installation';
@@ -1501,6 +1501,26 @@ test('Custom bundling network', () => {
     assetHashType: AssetHashType.OUTPUT,
     bundling: expect.objectContaining({
       network: 'host',
+    }),
+  });
+});
+
+test('Custom bundling sshForwarding', () => {
+  const sshForwarding = SshForwarding.fromSocketPath('/run/host-services/ssh-auth.sock');
+  Bundling.bundle(stack, {
+    entry,
+    projectRoot,
+    depsLockFilePath,
+    runtime: STANDARD_RUNTIME,
+    architecture: Architecture.X86_64,
+    forceDockerBundling: true,
+    sshForwarding,
+  });
+
+  expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
+    assetHashType: AssetHashType.OUTPUT,
+    bundling: expect.objectContaining({
+      sshForwarding,
     }),
   });
 });

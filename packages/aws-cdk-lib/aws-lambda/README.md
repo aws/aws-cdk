@@ -2129,6 +2129,57 @@ new lambda.Function(this, 'Function', {
 });
 ```
 
+When the bundling command needs to resolve private dependencies over SSH
+(for example `pip` or `npm` pulling from a private git repository), set
+`sshForwarding` on the bundling options. The SSH agent socket is
+bind-mounted into the bundling container and the in-container
+`SSH_AUTH_SOCK` env var is pointed at the mount path, letting the bundling
+process reuse an SSH agent without copying private keys into the container.
+
+`SshForwarding.fromHostAgent()` forwards the agent named by `SSH_AUTH_SOCK`
+on the host, which works when the Docker engine runs on the same host (for
+example Docker Engine on Linux). If `SSH_AUTH_SOCK` is not set when the asset
+is bundled in Docker, bundling fails with an error.
+
+```ts
+new lambda.Function(this, 'Function', {
+  code: lambda.Code.fromAsset('/path/to/handler', {
+    bundling: {
+      image: lambda.Runtime.PYTHON_3_13.bundlingImage,
+      command: [
+        'bash', '-c',
+        'pip install -r requirements.txt -t /asset-output && cp -au . /asset-output',
+      ],
+      sshForwarding: SshForwarding.fromHostAgent(),
+    },
+  }),
+  runtime: lambda.Runtime.PYTHON_3_13,
+  handler: 'index.handler',
+});
+```
+
+Docker Desktop runs the engine in a virtual machine that can't reach the
+host's `SSH_AUTH_SOCK`, and provides the host's SSH agent at
+`/run/host-services/ssh-auth.sock` instead. Pass that path with
+`SshForwarding.fromSocketPath()`:
+
+```ts
+new lambda.Function(this, 'Function', {
+  code: lambda.Code.fromAsset('/path/to/handler', {
+    bundling: {
+      image: lambda.Runtime.PYTHON_3_13.bundlingImage,
+      command: [
+        'bash', '-c',
+        'pip install -r requirements.txt -t /asset-output && cp -au . /asset-output',
+      ],
+      sshForwarding: SshForwarding.fromSocketPath('/run/host-services/ssh-auth.sock'),
+    },
+  }),
+  runtime: lambda.Runtime.PYTHON_3_13,
+  handler: 'index.handler',
+});
+```
+
 ## Language-specific APIs
 
 Language-specific higher level constructs are provided in separate modules:

@@ -2,7 +2,7 @@
 import child_process from 'child_process';
 import os from 'os';
 import path from 'path';
-import { AssetHashType, BundlingFileAccess, DockerImage } from 'aws-cdk-lib';
+import { AssetHashType, BundlingFileAccess, DockerImage, SshForwarding } from 'aws-cdk-lib';
 import { Architecture, Code, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { Bundling } from '../lib/bundling';
 import * as util from '../lib/util';
@@ -697,6 +697,25 @@ test('Custom bundling network', () => {
     assetHashType: AssetHashType.OUTPUT,
     bundling: expect.objectContaining({
       network: 'host',
+    }),
+  });
+});
+
+test('Custom bundling sshForwarding', () => {
+  const sshForwarding = SshForwarding.fromSocketPath('/run/host-services/ssh-auth.sock');
+  Bundling.bundle({
+    entry,
+    moduleDir,
+    runtime: Runtime.PROVIDED_AL2023,
+    architecture: Architecture.X86_64,
+    forcedDockerBundling: true,
+    sshForwarding,
+  });
+
+  expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
+    assetHashType: AssetHashType.OUTPUT,
+    bundling: expect.objectContaining({
+      sshForwarding,
     }),
   });
 });
