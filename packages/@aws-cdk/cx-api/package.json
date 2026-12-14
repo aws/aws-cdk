@@ -65,10 +65,9 @@
     "validateTsconfig": "minimal"
   },
   "scripts": {
-    "build": "yarn gen && cdk-build --skip-lint",
+    "build": "yarn gen && cdk-build",
     "gen": "cdk-copy cx-api",
     "watch": "cdk-watch",
-    "lint": "cdk-lint && madge --circular --extensions js lib",
     "test": "jest",
     "pkglint": "pkglint -f",
     "package": "cdk-package",
