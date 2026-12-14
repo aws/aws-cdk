@@ -65,10 +65,9 @@
     "validateTsconfig": "minimal"
   },
   "scripts": {
-    "build": "yarn gen && cdk-build --skip-lint",
+    "build": "yarn gen && cdk-build",
     "gen": "cdk-copy region-info",
     "watch": "cdk-watch",
-    "lint": "cdk-lint",
     "test": "cdk-test",
     "pkglint": "pkglint -f",
     "awslint": "cdk-awslint",
