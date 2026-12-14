@@ -2971,6 +2971,7 @@ describe('ec2 service', () => {
           service.enableDeploymentAlarms([alarm.alarmName]);
           Annotations.fromStack(stack).hasInfo(`/${service.node.path}`, Match.exact(infoMessage(JSON.stringify(stack.resolve(alarm.alarmName)), service.node.id)));
         });
+
         test ('alarm name references the service', () => {
           // This configuration will fail deployment
           const alarmName = `${service.serviceName}Alarm`;
@@ -2982,8 +2983,9 @@ describe('ec2 service', () => {
             threshold: 2,
           });
           service.enableDeploymentAlarms([alarmName]);
-          Annotations.fromStack(stack).hasInfo(`/${service.node.path}`, Match.exact(infoMessage(JSON.stringify(stack.resolve(alarmName)), service.node.id)));
+          expect(() => Annotations.fromStack(stack)).toThrow(/cannot reference itself/);
         });
+
         test ('alarm name references other resource and alarm metric references service', () => {
           // This will succeed deployment, but we still have an info message because we can't tell it apart from scenarios that will fail deployment
           const alarmName = `${cluster.clusterName}ServiceCpuAlarm`;

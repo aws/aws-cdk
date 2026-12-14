@@ -495,15 +495,6 @@ export interface ITable extends IResource, ITableRef {
   metricConsumedWriteCapacityUnits(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
   /**
-   * Metric for the system errors
-   *
-   * @param props properties of a metric
-   *
-   * @deprecated use `metricSystemErrorsForOperations`
-   */
-  metricSystemErrors(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
-
-  /**
    * Metric for the system errors this table
    *
    * @param props properties of a metric

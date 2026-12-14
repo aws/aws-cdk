@@ -10,6 +10,20 @@ import path from 'path';
 import fs from 'fs';
 import { makeIntegTestRules, makeRules, makeTestRules } from './rules.js';
 
+// The node resolver reads and parses a handful of package.json files from disk for every
+// import it resolves, which made `import/no-extraneous-dependencies` the slowest rule we have.
+// shortcut: never invalidated, restart a long-running ESLint server after editing 'main' or 'exports' of a package.json
+/** @type{Map<string, any>} */
+const packageJsons = new Map();
+function readPackageSync(/** @type{typeof fs.readFileSync} */ readFileSync, /** @type{string} */ pkgfile) {
+  let pkg = packageJsons.get(pkgfile);
+  if (!pkg) {
+    pkg = JSON.parse(readFileSync(pkgfile, 'utf-8'));
+    packageJsons.set(pkgfile, pkg);
+  }
+  return pkg;
+}
+
 export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ options) {
   options = options ?? {};
   tsconfigFile = path.resolve(tsconfigFile);
@@ -63,7 +77,7 @@ export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ 
         '@typescript-eslint/parser': ['.ts', '.tsx'],
       },
       'import/resolver': {
-        node: {},
+        node: { readPackageSync },
         typescript: {
           project: './tsconfig.json',
         },

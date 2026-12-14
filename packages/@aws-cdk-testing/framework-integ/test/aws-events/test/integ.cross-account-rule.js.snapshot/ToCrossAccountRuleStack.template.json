@@ -7,7 +7,7 @@
     "ReceiveMessageWaitTimeSeconds": 20
    }
   },
-  "FromCrossAccountRuleStackMyRule68A189EDSQS1A422535": {
+  "FromCrossAccountRuleStackMyRule68A189EDTarget0890232E4": {
    "Type": "AWS::Events::Rule",
    "Properties": {
     "EventPattern": {
@@ -38,7 +38,7 @@
         ]
        ]
       },
-      "Id": "SQS"
+      "Id": "Target0"
      }
     ]
    }
