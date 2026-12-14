@@ -16,7 +16,7 @@
      "TopicArn": "\"arn:aws:sns:us-east-1:12345678:integ-stackset-template-from-asset-topic\""
     },
     "flattenResponse": "false",
-    "salt": "1795772532796"
+    "salt": "1797001121661"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -77,7 +77,7 @@
     "Runtime": "nodejs24.x",
     "Code": {
      "S3Bucket": "cdk-hnb659fds-assets-12345678-us-east-1",
-     "S3Key": "801efa9ceb5e547293abc67fc79a362ee8af3abde1e07ee57baa142dc79a90df.zip"
+     "S3Key": "d7e16f6be59f955b4c4bc2ffe83da1801cd89cb979e5b03f5b0a7176b3ab065f.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -109,7 +109,7 @@
      "ResourceArn": "\"arn:aws:sns:us-east-1:12345678:integ-stackset-template-from-asset-topic\""
     },
     "flattenResponse": "false",
-    "salt": "1795772532799"
+    "salt": "1797001121663"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

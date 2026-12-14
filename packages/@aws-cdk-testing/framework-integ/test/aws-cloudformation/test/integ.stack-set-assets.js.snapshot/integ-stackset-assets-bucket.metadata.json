@@ -5,11 +5,21 @@
       "data": "integ-stackset-assets-bucket.template.json"
     }
   ],
+  "/integ-stackset-assets-bucket/AssetKey": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
   "/integ-stackset-assets-bucket/AssetBucket": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": {
         "bucketName": "*",
+        "encryption": "KMS",
+        "encryptionKey": "*",
         "removalPolicy": "destroy",
         "autoDeleteObjects": true
       }
@@ -31,6 +41,12 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integ-stackset-assets-bucket/AssetKey/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssetKey2C4D3D75"
     }
   ],
   "/integ-stackset-assets-bucket/AssetBucket/Resource": [
