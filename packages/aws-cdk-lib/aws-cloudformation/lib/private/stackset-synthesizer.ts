@@ -255,7 +255,8 @@ export class StackSetSynthesizer extends StackSynthesizer {
   /**
    * Allows the grantee to decrypt the assets in a bucket encrypted with a KMS key defined in the app
    *
-   * The grantee can use the key only through S3 in the region of the bucket, not by calling KMS directly.
+   * In the key policy, the grantee can use the key only through S3 in the region of the bucket. A grantee in
+   * another account or region than the key also gets `kms:Decrypt` on `*` in its own policy, without the condition.
    */
   private grantDecryptThroughS3(grantee: iam.IGrantable, region: string, bucket: IBucket) {
     // The kms:ViaService name ends in .amazonaws.com in all partitions

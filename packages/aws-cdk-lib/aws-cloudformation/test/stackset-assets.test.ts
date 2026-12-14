@@ -837,6 +837,22 @@ describe('StackSet asset buckets', () => {
     // Without the dependency before the copy job, the key policy names the copy job's role of another region
     expect(() => Template.fromStack(assetsStack)).not.toThrow();
     expect(stack.dependencies).toEqual([assetsStack]);
+
+    // The bucket deployment grants the copy job the key's read and write actions. For a key of another region,
+    // they are on '*' in the policy of the copy job's role, and the key policy allows the account of that role.
+    const keyActions = ['kms:Decrypt', 'kms:DescribeKey', 'kms:Encrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKey*'];
+    const copyJobKmsStatements = Object.values(Template.fromStack(stack).findResources('AWS::IAM::Policy'))
+      .flatMap((policy) => policy.Properties.PolicyDocument.Statement)
+      .filter((statement) => JSON.stringify(statement.Action).includes('kms:'));
+    expect(copyJobKmsStatements).toEqual([{ Action: keyActions, Effect: 'Allow', Resource: '*' }]);
+    const keyPolicyStatements = Object.values(Template.fromStack(assetsStack).findResources('AWS::KMS::Key'))
+      .flatMap((key) => key.Properties.KeyPolicy.Statement);
+    expect(keyPolicyStatements).toContainEqual({
+      Action: keyActions,
+      Effect: 'Allow',
+      Principal: { AWS: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, `:iam::${ACCOUNT}:root`]] } },
+      Resource: '*',
+    });
   });
 });
 
