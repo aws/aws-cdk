@@ -696,7 +696,9 @@
      ],
      "Version": "2012-10-17"
     }
-   }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
   },
   "FileSystemServiceRoleDefaultPolicy458B4F25": {
    "Type": "AWS::IAM::Policy",
@@ -815,7 +817,9 @@
       "Ref": "FileSystemServiceRole31A18070"
      }
     ]
-   }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
   },
   "FileSystemSecurityGroup2269DE17": {
    "Type": "AWS::EC2::SecurityGroup",

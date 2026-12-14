@@ -204,6 +204,10 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
     }
   ],
   "/S3FilesApSourceStack/FileSystem/SecurityGroup": [

@@ -214,6 +214,10 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
     }
   ],
   "/S3FilesMountStack/FileSystem/SecurityGroup": [

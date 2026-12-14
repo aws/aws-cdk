@@ -873,6 +873,10 @@
      }
     ]
    },
+   "DependsOn": [
+    "ServiceRoleDefaultPolicy94CF55F6",
+    "ServiceRole4288B192"
+   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },

@@ -1,9 +1,9 @@
-import { Annotations, Arn, type Duration, type IResource, RemovalPolicy, Resource, Size, Stack, Token, ValidationError } from 'aws-cdk-lib';
+import { Annotations, Arn, type CfnResource, type Duration, type IResource, RemovalPolicy, Resource, Size, Stack, Token, ValidationError } from 'aws-cdk-lib';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import type * as kms from 'aws-cdk-lib/aws-kms';
-import type * as s3 from 'aws-cdk-lib/aws-s3';
+import * as s3 from 'aws-cdk-lib/aws-s3';
 import { CfnFileSystem, CfnFileSystemPolicy } from 'aws-cdk-lib/aws-s3files';
 import type { CfnMountTarget, IFileSystemRef, FileSystemReference } from 'aws-cdk-lib/aws-s3files';
 import { Box, type IArrayBox, lit } from 'aws-cdk-lib/core/lib/helpers-internal';
@@ -224,7 +224,10 @@ export interface FileSystemProps {
   /**
    * Synchronization configuration controlling data import and expiration.
    *
-   * @default - no synchronization configuration
+   * @default - S3 Files applies its own defaults: data for files smaller than
+   * 128 KiB is imported when their directory is first accessed, larger files
+   * are read directly from S3, and data is removed from the file system 30 days
+   * after it was last read
    */
   readonly synchronizationConfiguration?: SynchronizationConfiguration;
 
@@ -322,6 +325,15 @@ export interface IFileSystem extends IResource, ec2.IConnectable, iam.IResourceW
   addAccessPoint(id: string, options?: AccessPointOptions): AccessPoint;
 
   /**
+   * Add a mount target to this file system.
+   *
+   * On an imported file system the security group given to
+   * `fromFileSystemAttributes` is used when `options.securityGroups` is
+   * omitted; without either, this throws.
+   */
+  addMountTarget(id: string, options: MountTargetOptions): MountTarget;
+
+  /**
    * Add a statement to the policy of the role the S3 Files service assumes.
    *
    * On an imported file system no role is available, so the statement is not
@@ -403,6 +415,32 @@ abstract class FileSystemBase extends Resource implements IFileSystem {
       fileSystem: this,
       ...options,
     });
+  }
+
+  public addMountTarget(id: string, options: MountTargetOptions): MountTarget {
+    return new MountTarget(this, id, {
+      ...options,
+      fileSystem: this,
+      securityGroups: options.securityGroups ?? this.mountTargetSecurityGroups(),
+    });
+  }
+
+  /**
+   * The groups `addMountTarget` falls back to. Reading `connections` throws on
+   * a file system imported without a security group, which is the right error
+   * here too, but say what the caller can do about it.
+   */
+  protected mountTargetSecurityGroups(): ec2.ISecurityGroup[] {
+    try {
+      return this.connections.securityGroups;
+    } catch {
+      throw new ValidationError(
+        lit`MountTargetSecurityGroupsRequired`,
+        'securityGroups is required when adding a mount target to a file system imported without a ' +
+        'securityGroup. Pass securityGroups to addMountTarget(), or import with ' +
+        'FileSystem.fromFileSystemAttributes({ ..., securityGroup }).',
+        this);
+    }
   }
 
   public addToResourcePolicy(_statement: iam.PolicyStatement): iam.AddToResourcePolicyResult {
@@ -695,7 +733,17 @@ export class FileSystem extends FileSystemBase {
     // its child policy resources too, which `RoleArn`'s GetAtt does not.
     this._resource.node.addDependency(role);
 
-    this._resource.applyRemovalPolicy(props.removalPolicy ?? RemovalPolicy.RETAIN);
+    const removalPolicy = props.removalPolicy ?? RemovalPolicy.RETAIN;
+    this._resource.applyRemovalPolicy(removalPolicy);
+
+    // S3 Files uses the role for as long as the file system runs, to sync it
+    // with the bucket. A retained file system whose role was deleted with the
+    // stack stops syncing, so the role we create follows the file system.
+    if (createdRole) {
+      createdRole.applyRemovalPolicy(removalPolicy);
+      const defaultPolicy = createdRole.node.tryFindChild('DefaultPolicy') as iam.Policy | undefined;
+      (defaultPolicy?.node.defaultChild as CfnResource | undefined)?.applyRemovalPolicy(removalPolicy);
+    }
 
     // Use `ref` (rather than the `FileSystemArn` attribute) for the ARN. `ref`
     // resolves to the file system ARN (its primary identifier) and matches the
@@ -774,15 +822,13 @@ export class FileSystem extends FileSystemBase {
       this._mountTargetAzs.add(az);
     }
 
-    const mountTarget = new MountTarget(this, id, {
+    // Concrete groups, not a deferred list: `lambda.FileSystem.fromS3FilesAccessPoint`
+    // resolves the mount target's security groups by matching these entries
+    // against each CfnSecurityGroup's `attrGroupId`, and silently attaches no
+    // NFS ingress when it can't find a match. A deferred value never matches.
+    const mountTarget = super.addMountTarget(id, {
       ...options,
-      fileSystem: this,
       ipAddressType: options.ipAddressType ?? this._defaultIpAddressType,
-      // Concrete groups, not a deferred list: `lambda.FileSystem.fromS3FilesAccessPoint`
-      // resolves the mount target's security groups by matching these entries
-      // against each CfnSecurityGroup's `attrGroupId`, and silently attaches no
-      // NFS ingress when it can't find a match. A deferred value never matches.
-      securityGroups: options.securityGroups ?? this.connections.securityGroups,
     });
     // Only track mount targets that follow the file system's groups;
     // `addSecurityGroup` must leave deliberately scoped ones alone.
@@ -868,6 +914,34 @@ export class FileSystem extends FileSystemBase {
     }
   }
 
+  /**
+   * S3 Files requires a versioned bucket and rejects the file system at deploy
+   * otherwise. Only buckets this app defines can be checked: an imported
+   * bucket's versioning is unknown, and a token could resolve either way.
+   */
+  private validateBucketVersioning(bucket: s3.IBucket): void {
+    const cfnBucket = bucket.node.defaultChild;
+    if (!(cfnBucket instanceof s3.CfnBucket)) return;
+
+    const versioning = cfnBucket.versioningConfiguration;
+    if (versioning === undefined) {
+      throw new ValidationError(
+        lit`BucketVersioningRequired`,
+        'S3 Files requires a versioned bucket. Create it with `new s3.Bucket(this, \'Bucket\', { versioned: true })`.',
+        this);
+    }
+
+    if (Token.isUnresolved(versioning)) return;
+    const status = (versioning as s3.CfnBucket.VersioningConfigurationProperty).status;
+    if (Token.isUnresolved(status)) return;
+    if (status !== 'Enabled') {
+      throw new ValidationError(
+        lit`BucketVersioningRequired`,
+        `S3 Files requires a versioned bucket, but the bucket's versioning status is '${status}'.`,
+        this);
+    }
+  }
+
   private renderSyncConfig(config: SynchronizationConfiguration): CfnFileSystem.SynchronizationConfigurationProperty {
     return {
       importDataRules: config.importDataRules.map(rule => ({
@@ -909,7 +983,7 @@ export class FileSystem extends FileSystemBase {
     });
   }
 
-  private createServiceRole(props: FileSystemProps): iam.IRole {
+  private createServiceRole(props: FileSystemProps): iam.Role {
     const role = new iam.Role(this, 'ServiceRole', {
       assumedBy: new iam.ServicePrincipal('elasticfilesystem.amazonaws.com', {
         conditions: {
@@ -1044,6 +1118,8 @@ export class FileSystem extends FileSystemBase {
   }
 
   private validateProps(props: FileSystemProps): void {
+    this.validateBucketVersioning(props.bucket);
+
     // The file system prefix must end with '/' (or be empty) to denote a
     // directory. Skip validation for unresolved tokens.
     if (props.prefix !== undefined && !Token.isUnresolved(props.prefix)

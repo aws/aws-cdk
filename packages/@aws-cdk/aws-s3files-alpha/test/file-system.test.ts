@@ -1,4 +1,4 @@
-import { App, CfnResource, Duration, Fn, Lazy, Size, Stack } from 'aws-cdk-lib';
+import { App, CfnResource, Duration, Fn, Lazy, RemovalPolicy, Size, Stack } from 'aws-cdk-lib';
 import { Annotations, Match, Template } from 'aws-cdk-lib/assertions';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as iam from 'aws-cdk-lib/aws-iam';
@@ -1698,6 +1698,84 @@ describe('FileSystem', () => {
 
     Template.fromStack(stack).resourceCountIs('AWS::IAM::Policy', 0);
     Template.fromStack(stack).resourceCountIs('AWS::S3Files::FileSystemPolicy', 0);
+  });
+
+  test.each([
+    ['versioning is not configured', {}],
+    ['versioning is suspended', { versioned: false }],
+  ])('fails when the bucket in this app has no versioning: %s', (_name, bucketProps) => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', bucketProps);
+
+    expect(() => new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+    })).toThrow(/requires a versioned bucket/);
+  });
+
+  test('does not check versioning on an imported bucket', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+
+    new FileSystem(stack, 'FileSystem', {
+      bucket: s3.Bucket.fromBucketName(stack, 'Imported', 'my-bucket'),
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+    });
+
+    Template.fromStack(stack).resourceCountIs('AWS::S3Files::FileSystem', 1);
+  });
+
+  test.each([
+    ['retains', undefined, 'Retain'],
+    ['destroys', RemovalPolicy.DESTROY, 'Delete'],
+  ])('the created role %s with the file system', (_name, removalPolicy, expected) => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+
+    new FileSystem(stack, 'FileSystem', {
+      bucket,
+      removalPolicy,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+    });
+
+    const template = Template.fromStack(stack);
+    template.hasResource('AWS::S3Files::FileSystem', { DeletionPolicy: expected });
+    template.hasResource('AWS::IAM::Role', { DeletionPolicy: expected });
+    template.hasResource('AWS::IAM::Policy', { DeletionPolicy: expected });
+  });
+
+  test('addMountTarget works on a file system imported with a security group', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const sg = new ec2.SecurityGroup(stack, 'Sg', { vpc });
+
+    const fs = FileSystem.fromFileSystemAttributes(stack, 'Imported', {
+      fileSystemId: 'fs-12345678',
+      securityGroup: sg,
+    });
+    fs.addMountTarget('Mt', { subnet: vpc.privateSubnets[0] });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::S3Files::MountTarget', {
+      SecurityGroups: [{ 'Fn::GetAtt': [Match.stringLikeRegexp('Sg.*'), 'GroupId'] }],
+    });
+  });
+
+  test('addMountTarget on a file system imported without a security group requires groups', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+
+    const fs = FileSystem.fromFileSystemArn(stack, 'Imported',
+      'arn:aws:s3files:us-east-1:123456789012:file-system/fs-1234567890abcdef0');
+
+    expect(() => fs.addMountTarget('Mt', { subnet: vpc.privateSubnets[0] }))
+      .toThrow(/securityGroups is required/);
+
+    const sg = new ec2.SecurityGroup(stack, 'Sg', { vpc });
+    fs.addMountTarget('Mt2', { subnet: vpc.privateSubnets[0], securityGroups: [sg] });
+
+    Template.fromStack(stack).resourceCountIs('AWS::S3Files::MountTarget', 1);
   });
 
   test('a caller-supplied role gates the file system on its policy, not just the role', () => {
