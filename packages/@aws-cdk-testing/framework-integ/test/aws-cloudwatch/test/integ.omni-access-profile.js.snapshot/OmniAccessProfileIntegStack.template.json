@@ -1,0 +1,245 @@
+{
+ "Resources": {
+  "Domain66AC69E0": {
+   "Type": "AWS::CloudWatch::Domain",
+   "Properties": {
+    "IdentityProviders": [
+     "IAM"
+    ],
+    "Name": "cdk-integ-omni-access-profile"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "SpaceDataAccessRole0D7F6100": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "sts:AssumeRole",
+        "sts:SetContext",
+        "sts:SetSourceIdentity",
+        "sts:TagSession"
+       ],
+       "Condition": {
+        "StringEquals": {
+         "aws:SourceAccount": {
+          "Ref": "AWS::AccountId"
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "cloudwatch.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/CloudWatchOmniSpaceAccessPolicy"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "SpaceA1081218": {
+   "Type": "AWS::CloudWatch::Space",
+   "Properties": {
+    "DataAccessRoleArn": {
+     "Fn::GetAtt": [
+      "SpaceDataAccessRole0D7F6100",
+      "Arn"
+     ]
+    },
+    "DomainId": {
+     "Fn::GetAtt": [
+      "Domain66AC69E0",
+      "DomainId"
+     ]
+    },
+    "EncryptionConfiguration": {
+     "EncryptionStrategy": "AWS_OWNED"
+    },
+    "Name": "cdk-integ-omni-access-profile"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AlertsProfile2F5202EA": {
+   "Type": "AWS::CloudWatch::AccessProfile",
+   "Properties": {
+    "Description": "Runs the alerts of the integration test.",
+    "Name": "cdk integ alerts",
+    "SpaceId": {
+     "Fn::GetAtt": [
+      "SpaceA1081218",
+      "SpaceId"
+     ]
+    },
+    "Tags": [
+     {
+      "Key": "Purpose",
+      "Value": "integ-test"
+     }
+    ]
+   }
+  },
+  "AlertsProfileRead3A2BE124": {
+   "Type": "AWS::CloudWatch::AccessGrant",
+   "Properties": {
+    "DomainId": {
+     "Fn::GetAtt": [
+      "Domain66AC69E0",
+      "DomainId"
+     ]
+    },
+    "Name": "OmniAccessProfileIntegStack-AlertsProfile-Read-A31B70DA",
+    "Permission": "READ",
+    "Principal": {
+     "PrincipalId": {
+      "Fn::GetAtt": [
+       "AlertsProfile2F5202EA",
+       "ProfileId"
+      ]
+     },
+     "PrincipalType": "ACCESS_PROFILE"
+    },
+    "SpaceId": {
+     "Fn::GetAtt": [
+      "SpaceA1081218",
+      "SpaceId"
+     ]
+    }
+   }
+  },
+  "AlertsProfileDatasetRecords1B0654DD": {
+   "Type": "AWS::CloudWatch::AccessGrant",
+   "Properties": {
+    "DomainId": {
+     "Fn::GetAtt": [
+      "Domain66AC69E0",
+      "DomainId"
+     ]
+    },
+    "Name": "cdk-integ-profile-records",
+    "Permission": "CUSTOM",
+    "Principal": {
+     "PrincipalId": {
+      "Fn::GetAtt": [
+       "AlertsProfile2F5202EA",
+       "ProfileId"
+      ]
+     },
+     "PrincipalType": "ACCESS_PROFILE"
+    },
+    "ScopedActions": [
+     {
+      "Actions": [
+       "cloudwatch:GetRecords"
+      ],
+      "Resources": [
+       {
+        "ResourceType": "DataSet"
+       }
+      ]
+     }
+    ],
+    "SpaceId": {
+     "Fn::GetAtt": [
+      "SpaceA1081218",
+      "SpaceId"
+     ]
+    }
+   }
+  },
+  "AlertsAssumeProfile80B1E956": {
+   "Type": "AWS::CloudWatch::AccessGrant",
+   "Properties": {
+    "DomainId": {
+     "Fn::GetAtt": [
+      "Domain66AC69E0",
+      "DomainId"
+     ]
+    },
+    "Name": "OmniAccessProfileIntegStack-AlertsAssumeProfile-DE8739CB",
+    "Permission": "CUSTOM",
+    "Principal": {
+     "PrincipalId": "ALL",
+     "PrincipalType": "ALERT"
+    },
+    "ScopedActions": [
+     {
+      "Actions": [
+       "cloudwatch:AssumeAccessProfile"
+      ],
+      "Resources": [
+       {
+        "ResourceArns": [
+         {
+          "Fn::GetAtt": [
+           "AlertsProfile2F5202EA",
+           "Arn"
+          ]
+         }
+        ],
+        "ResourceType": "AccessProfile"
+       }
+      ]
+     }
+    ],
+    "SpaceId": {
+     "Fn::GetAtt": [
+      "SpaceA1081218",
+      "SpaceId"
+     ]
+    }
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
