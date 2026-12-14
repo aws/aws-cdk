@@ -227,6 +227,10 @@ export class StackSetSynthesizer extends StackSynthesizer {
     }
     this.checkBucketRegion(region, bucket);
     this.bucketsByRegion.set(region, { region, bucket, bucketName: this.bucketNameOf(region, bucket, this.host.stack) });
+    if (!Resource.isOwnedResource(bucket)) {
+      Annotations.of(this.boundStack).addWarningV2('@aws-cdk/aws-cloudformation:stackSetAssetBucketOwnerUnknown',
+        `the asset bucket for region ${JSON.stringify(region)} is referenced, so CDK can't check that it exists or which account owns it, make sure that it exists and is owned by the expected account before you deploy, and in the target accounts deny the execution roles access to that bucket unless 's3:ResourceAccount' is the expected account`);
+    }
   }
 
   /**

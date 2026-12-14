@@ -544,6 +544,61 @@ test('stackset without target then addTarget', () => {
   });
 });
 
+describe('account filters with automatic deployments', () => {
+  const warningId = '@aws-cdk/aws-cloudformation:stackSetAccountFilterIgnoredByAutoDeployment';
+  const message = 'automatic deployments don\'t apply \'accountFilter\', so accounts that join the organizational units later get the stack, '
+    + 'set \'autoDeployment: StackSetAutoDeployment.disabled()\' to deploy only to the accounts the filter selects'
+    + ` [ack: ${warningId}]`;
+
+  function warningsOf(accountFilter: StackSetAccountFilter | undefined, autoDeployment: StackSetAutoDeployment | undefined, viaAddTarget: boolean) {
+    const app = new App();
+    const stack = new Stack(app, 'Admin');
+    const target = StackSetTarget.fromOrganizationalUnits({
+      regions: ['us-east-1'],
+      organizationalUnits: ['ou-1111111'],
+      accountFilter,
+    });
+    const stackSet = new StackSet(stack, 'StackSet', {
+      targets: viaAddTarget ? undefined : [target],
+      deploymentType: DeploymentType.serviceManaged({ autoDeployment }),
+    });
+    if (viaAddTarget) {
+      stackSet.addTarget(target);
+    }
+    return Annotations.fromStack(stack).findWarning('/Admin/StackSet', message);
+  }
+
+  describe.each([
+    ['the targets prop', false],
+    ['addTarget()', true],
+  ])('with %s', (_name, viaAddTarget) => {
+    test.each([
+      ['intersection', StackSetAccountFilter.intersection(['222222222222'])],
+      ['difference', StackSetAccountFilter.difference(['222222222222'])],
+    ])('warns for an %s filter with the default automatic deployments', (_filter, accountFilter) => {
+      expect(warningsOf(accountFilter, undefined, viaAddTarget)).toHaveLength(1);
+    });
+
+    test.each([
+      ['intersection', StackSetAccountFilter.intersection(['222222222222'])],
+      ['difference', StackSetAccountFilter.difference(['222222222222'])],
+    ])('warns for an %s filter with automatic deployments enabled explicitly', (_filter, accountFilter) => {
+      expect(warningsOf(accountFilter, StackSetAutoDeployment.enabled({ retainStacksOnAccountRemoval: false }), viaAddTarget)).toHaveLength(1);
+    });
+
+    test.each([
+      ['intersection', StackSetAccountFilter.intersection(['222222222222'])],
+      ['difference', StackSetAccountFilter.difference(['222222222222'])],
+    ])('does not warn for an %s filter with automatic deployments disabled', (_filter, accountFilter) => {
+      expect(warningsOf(accountFilter, StackSetAutoDeployment.disabled(), viaAddTarget)).toHaveLength(0);
+    });
+
+    test('does not warn without an account filter', () => {
+      expect(warningsOf(undefined, undefined, viaAddTarget)).toHaveLength(0);
+    });
+  });
+});
+
 describe('generated StackSet name', () => {
   function generatedNameOf(scopeOf: (stack: Stack) => Construct) {
     const app = new App();
