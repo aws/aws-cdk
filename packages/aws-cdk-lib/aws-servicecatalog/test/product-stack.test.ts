@@ -706,9 +706,9 @@ describe('ProductStack references and dependencies', () => {
     expect(() => app.synth()).not.toThrow();
   });
 
-  test('a ProductStack resource can import a value from a stack in a different region than its parent', () => {
+  test('a weak reference from a ProductStack to a stack in a different region than its parent reads the output from that region', () => {
     // GIVEN
-    const crApp = new cdk.App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'strong' } });
+    const crApp = new cdk.App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' } });
     const crParent = new cdk.Stack(crApp, 'ParentStack', { env: { account: '111111111111', region: 'us-east-1' } });
     const crProduct = new servicecatalog.ProductStack(crParent, 'ProductStack');
     const otherStack = new cdk.Stack(crApp, 'OtherStack', { env: { account: '111111111111', region: 'us-west-2' } });
@@ -720,9 +720,16 @@ describe('ProductStack references and dependencies', () => {
       properties: { Value: otherResource.getAtt('Value') },
     });
 
-    // THEN
+    // THEN - readable from any region in the producer's account, so no role is needed
     Template.fromJSON(productStackTemplate(crProduct)).hasResourceProperties('Test::Consumer', {
-      Value: { 'Fn::ImportValue': Match.stringLikeRegexp('OtherStack') },
+      Value: {
+        'Fn::GetStackOutput': {
+          StackName: 'OtherStack',
+          Region: 'us-west-2',
+          OutputName: Match.stringLikeRegexp('^PublishOutput'),
+          RoleArn: Match.absent(),
+        },
+      },
     });
     Template.fromStack(crParent).resourceCountIs('Custom::CrossRegionExportReader', 0);
     expect(crParent.dependencies).toEqual([]);
