@@ -17,6 +17,7 @@ import {
   StackSetTarget,
   StackSetTemplate,
 } from 'aws-cdk-lib/aws-cloudformation';
+import * as cloudtrail from 'aws-cdk-lib/aws-cloudtrail';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as organizations from 'aws-cdk-lib/aws-organizations';
 import * as lambda from 'aws-cdk-lib/aws-lambda';

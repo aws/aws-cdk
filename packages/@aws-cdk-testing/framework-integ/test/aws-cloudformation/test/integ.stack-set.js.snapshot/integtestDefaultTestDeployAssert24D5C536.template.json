@@ -16,7 +16,7 @@
      "StackSetName": "\"integ-stackset-test\""
     },
     "flattenResponse": "false",
-    "salt": "1796044809380"
+    "salt": "1796916572642"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -88,7 +88,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "801efa9ceb5e547293abc67fc79a362ee8af3abde1e07ee57baa142dc79a90df.zip"
+     "S3Key": "d7e16f6be59f955b4c4bc2ffe83da1801cd89cb979e5b03f5b0a7176b3ab065f.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -122,7 +122,7 @@
      "StackInstanceRegion": "\"us-east-1\""
     },
     "flattenResponse": "false",
-    "salt": "1796044809383"
+    "salt": "1796916572644"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -145,7 +145,7 @@
      "StackInstanceRegion": "\"us-west-2\""
     },
     "flattenResponse": "false",
-    "salt": "1796044809383"
+    "salt": "1796916572645"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
