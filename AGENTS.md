@@ -31,7 +31,8 @@ Principles:
 | Test one module | `yarn test aws-lambda` | `packages/aws-cdk-lib` |
 | Test one file | `npx jest aws-lambda/test/function.test.ts` | `packages/aws-cdk-lib` |
 | Lint | `npx lerna run lint` | repo root |
-| Lint with auto-fix | `yarn lint --fix` | repo root |
+| Lint one package | `yarn lint` | `packages/aws-cdk-lib` (or any package root) |
+| Lint with auto-fix | `yarn lint --fix` | `packages/aws-cdk-lib` (or any package root) |
 | Check skills | `node scripts/check-skills.js` | repo root |
 | Rosetta (README compile check) | `/bin/bash ./scripts/run-rosetta.sh` | repo root |
 | Run all integ snapshots | `yarn integ` | `packages/@aws-cdk-testing/framework-integ` |
@@ -39,6 +40,8 @@ Principles:
 | Run integ with deploy | `yarn integ test/aws-lambda/test/integ.lambda.js --update-on-failed` | `packages/@aws-cdk-testing/framework-integ` |
 
 > **Note:** All test, lint, integ, and rosetta commands require the project to be compiled first. Run the build command above before any of these.
+>
+> **Note:** `yarn build` does not run the linters (eslint, pkglint, markdownlint, awslint). Run `yarn lint` separately before submitting; PR builds run it.
 
 ## Codebase — Non-Obvious Locations
 
