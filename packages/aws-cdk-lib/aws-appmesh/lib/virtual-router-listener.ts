@@ -1,6 +1,6 @@
 import type { Construct } from 'constructs';
 import type { CfnVirtualRouter } from './appmesh.generated';
-import { Protocol } from './shared-interfaces';
+import { Protocol } from './private/protocol';
 
 /**
  * Properties for a VirtualRouter listener
