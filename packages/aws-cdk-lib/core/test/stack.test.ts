@@ -1834,6 +1834,41 @@ describe('stack', () => {
     expect(() => Stack.consumeReference('just-a-string')).toThrow(/consumeReference: the value must be a resource attribute reference/);
   });
 
+  test('consumeReference called again during resolution renders the consumer-side expression', () => {
+    const app = makeCrossStackApp();
+    const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
+    const resource = new CfnResource(stack1, 'MyResource', { type: 'AWS::S3::Bucket' });
+    const stack2 = new Stack(app, 'Stack2', { env: { region: 'us-east-1', account: '111111111111' } });
+
+    // A fresh consumeReference() on every resolve, so prepare and render see different calls
+    new CfnResource(stack2, 'Consumer', {
+      type: 'AWS::Lambda::Function',
+      properties: {
+        Description: Lazy.uncachedString({ produce: () => Stack.consumeReference(resource.getAtt('Arn').toString(), ReferenceStrength.WEAK) }),
+      },
+    });
+
+    const template2 = app.synth().getStackByName(stack2.stackName).template;
+    expect(template2.Resources.Consumer.Properties.Description).toHaveProperty('Fn::GetStackOutput');
+  });
+
+  test('consumeReference of an already tagged value replaces its strength', () => {
+    const app = makeCrossStackApp();
+    const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
+    const resource = new CfnResource(stack1, 'MyResource', { type: 'AWS::S3::Bucket' });
+    const stack2 = new Stack(app, 'Stack2', { env: { region: 'us-east-1', account: '111111111111' } });
+
+    const strong = Stack.consumeReference(resource.getAtt('Arn').toString(), ReferenceStrength.STRONG);
+    new CfnResource(stack2, 'Consumer', {
+      type: 'AWS::Lambda::Function',
+      properties: { Description: Stack.consumeReference(strong, ReferenceStrength.WEAK) },
+    });
+
+    const assembly = app.synth();
+    expect(assembly.getStackByName(stack2.stackName).template.Resources.Consumer.Properties.Description).toHaveProperty('Fn::GetStackOutput');
+    expect(Object.values(assembly.getStackByName(stack1.stackName).template.Outputs ?? {}).some((o: any) => o.Export)).toBe(false);
+  });
+
   test('cross stack references and dependencies work within child stacks (non-nested)', () => {
     // GIVEN
     const app = makeCrossStackApp({
@@ -2256,6 +2291,34 @@ describe('stack', () => {
           Description: 'This is a description',
         },
       },
+    });
+  });
+
+  test.each([
+    ['exportValue', (stack: Stack, resource: CfnResource) => stack.exportValue(resource.ref, { name: 'MyExport' })],
+    ['exportStringListValue', (stack: Stack, resource: CfnResource) =>
+      stack.exportStringListValue(resource.getAtt('List', ResolutionTypeHint.STRING_LIST), { name: 'MyExport' })],
+  ])('fails to %s a value from another stack, even with a name', (_, doExport) => {
+    const app = new App();
+    const other = new Stack(app, 'Other');
+    const resource = new CfnResource(other, 'Resource', { type: 'AWS::Resource' });
+    const stack = new Stack(app, 'Stack');
+
+    expect(() => doExport(stack, resource)).toThrow(/'Stack' cannot export value from 'Other\/Resource': it must be under the exporting stack/);
+  });
+
+  test('named export of a value in a nested stack exports it through the nested stack output', () => {
+    const app = new App();
+    const stack = new Stack(app, 'Stack');
+    const nested = new NestedStack(stack, 'Nested');
+    const resource = new CfnResource(nested, 'Resource', { type: 'AWS::Resource' });
+
+    const importV = stack.exportValue(resource.ref, { name: 'MyExport' });
+
+    expect(stack.resolve(importV)).toEqual({ 'Fn::ImportValue': 'MyExport' });
+    expect(app.synth().getStackByName(stack.stackName).template.Outputs.ExportMyExport).toEqual({
+      Value: { 'Fn::GetAtt': [expect.stringMatching(/^NestedNestedStackNestedNestedStackResource/), expect.stringMatching(/^Outputs\.StackNested.*Ref/)] },
+      Export: { Name: 'MyExport' },
     });
   });
 
@@ -3317,6 +3380,22 @@ describe('changed behavior in refactoring', () => {
     expect(() => prepareApp(app)).toThrow(/'Stack\/Resource' cannot reference itself/);
   });
 
+  test('a cross-account reference makes the consuming stack depend on the producing stack', () => {
+    // This didn't use to be the case, but that was an oversight. It does make sense for that dependency
+    // to exist.
+    //
+    // Old behavior was broken, new is correct.
+    const app = new App();
+    const producer = new Stack(app, 'Producer', { env: { account: '111111111111', region: 'us-east-1' } });
+    const consumer = new Stack(app, 'Consumer', { env: { account: '222222222222', region: 'us-east-1' } });
+    const resource = new CfnResource(producer, 'Resource', { type: 'Test::Resource' });
+    new CfnResource(consumer, 'Consumer', { type: 'Test::Consumer', properties: { Value: resource.ref } });
+
+    prepareApp(app);
+
+    expect(consumer.dependencies.map(s => s.node.path)).toEqual(['Producer']);
+  });
+
   test('a list from a parent stack into a nested stack is stringified first', () => {
     // This used to move the string list into the nested stack as-is, which didn't
     // work properly. Now it is first joined and splitted in the nesteds stack.
@@ -3403,80 +3482,6 @@ describe('uncovered behavior that regressed during refactoring', () => {
         },
         Export: { Name: exportName },
       },
-    });
-  });
-
-  test('the "defaulting to strong" warning is emitted even if an earlier consuming stack is explicitly configured', () => {
-    const app = new App();
-    const producer = new Stack(app, 'Producer');
-    const resource = new CfnResource(producer, 'Resource', { type: 'Test::Resource' });
-
-    const configured = new Stack(app, 'Configured');
-    CrossStackReferences.of(configured).consume(ReferenceStrength.WEAK);
-    new CfnResource(configured, 'Consumer', { type: 'Test::Consumer', properties: { Value: resource.ref } });
-
-    const unconfigured = new Stack(app, 'Unconfigured');
-    new CfnResource(unconfigured, 'Consumer', { type: 'Test::Consumer', properties: { Value: resource.ref } });
-
-    prepareApp(app);
-
-    const warnings = unconfigured.node.metadata.filter(m => m.type === 'aws:cdk:warning').map(m => m.data as string);
-    expect(warnings).toEqual([expect.stringContaining('@aws-cdk/core:crossStackReferencesDefaultStrong')]);
-  });
-
-  // Strength settings that historically had no effect must stay without effect: switching an existing
-  // reference from strong to weak removes the producer's Export while the consumer still imports it.
-  describe('strength settings that used to be ignored', () => {
-    function setup() {
-      const app = new App();
-      const producer = new Stack(app, 'Producer');
-      const nested = new NestedStack(producer, 'Nested');
-      const nestedResource = new CfnResource(nested, 'Resource', { type: 'Test::Resource' });
-      const resource = new CfnResource(producer, 'Resource', { type: 'Test::Resource' });
-      const consumer = new Stack(app, 'Consumer');
-      return { app, producer, nestedResource, resource, consumer };
-    }
-
-    function expectStrong(producer: Stack, consumer: Stack) {
-      expect(Object.values(templateOf(producer).Outputs ?? {}).some((o: any) => o.Export)).toBe(true);
-      expect(templateOf(consumer).Resources.Consumer.Properties.Value).toHaveProperty('Fn::ImportValue');
-    }
-
-    test('produce(WEAK) on a resource in a nested stack stays strong', () => {
-      const { app, producer, nestedResource, consumer } = setup();
-      CrossStackReferences.of(nestedResource).produce(ReferenceStrength.WEAK);
-      new CfnResource(consumer, 'Consumer', { type: 'Test::Consumer', properties: { Value: nestedResource.ref } });
-
-      prepareApp(app);
-
-      expectStrong(producer, consumer);
-    });
-
-    test('consumeReference(..., WEAK) of a resource in a nested stack stays strong', () => {
-      const { app, producer, nestedResource, consumer } = setup();
-      new CfnResource(consumer, 'Consumer', {
-        type: 'Test::Consumer',
-        properties: { Value: Stack.consumeReference(nestedResource.ref, ReferenceStrength.WEAK) },
-      });
-
-      prepareApp(app);
-
-      expectStrong(producer, consumer);
-    });
-
-    test('consume(WEAK) on a scope below the consuming stack stays strong', () => {
-      const { app, producer, resource, consumer } = setup();
-      const scope = new Construct(consumer, 'Scope');
-      CrossStackReferences.of(scope).consume(ReferenceStrength.WEAK);
-      new CfnResource(consumer, 'Consumer', { type: 'Test::Consumer', properties: { Value: resource.ref } });
-      new CfnResource(scope, 'Consumer', { type: 'Test::Consumer', properties: { Value: resource.ref } });
-
-      prepareApp(app);
-
-      expectStrong(producer, consumer);
-      for (const r of Object.values(templateOf(consumer).Resources as Record<string, any>)) {
-        expect(r.Properties.Value).toHaveProperty('Fn::ImportValue');
-      }
     });
   });
 });

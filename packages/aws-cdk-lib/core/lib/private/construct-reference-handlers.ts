@@ -157,10 +157,10 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       throw new AssumptionError(lit`NoTemplateProducer`, `templateProducerProxyResource: called on a non-template producer: ${self.constructor.name}`);
     },
     exposeInnerValue(_self: IConstruct, value: ReferenceValue): ReferenceValue {
-      return isCrossAccountValue(value) ? value : this.nope(value);
+      return this.nope(value);
     },
     consumeOuterValue(_self: IConstruct, value: ReferenceValue): ReferenceValue {
-      return isCrossAccountValue(value) ? value : this.nope(value);
+      return this.nope(value);
     },
   }),
 
@@ -196,17 +196,10 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       emitRefStrengthHint(self);
 
       // No translation necessary, but we do take a dependency on the producing stack
-      const { topLevelStack: producerStack, account: producerAccount } = constructEnv(value.target.construct);
+      const { topLevelStack: producerStack } = constructEnv(value.target.construct);
 
-      // Temporarily don't add stack dependencies for cross-account values. This is a bug, but
-      // it's a historical bug.
-      const isCrossAccountSkipDep = producerAccount !== constructEnv(self).account;
-
-      // A cross-account value may come from another Stage, where no dependency can be expressed
-      if (stageOf(self) === stageOf(producerStack) && !isCrossAccountSkipDep) {
-        (self as Stack).addStackDependency(producerStack,
-          `${value.source.construct.node.path} -> ${value.target.construct.node.path}.${value.originalRef.displayName}`);
-      }
+      (self as Stack).addStackDependency(producerStack,
+        `${value.source.construct.node.path} -> ${value.target.construct.node.path}.${value.originalRef.displayName}`);
 
       switch (value.expression.type) {
         case 'global-expression':
@@ -317,14 +310,6 @@ function subT<A, B extends A>(x: B): A {
 }
 
 /**
- * Whether this is a cross-account value, which is read without needing a dependency, so it may cross Stages
- */
-function isCrossAccountValue(value: ReferenceValue): boolean {
-  return value.expression.type === 'global-expression'
-    && constructEnv(value.source.construct).account !== constructEnv(value.target.construct).account;
-}
-
-/**
  * Return a string representation of the given assembler, for use in error messages
  */
 function describeStage(assembly: Stage | undefined): string {
@@ -398,19 +383,22 @@ function createNestedStackParameter(nested: NestedStack, value: string, referenc
 const WEAK_REFS_WARNING_EMITTED = new AssociatedData<boolean>('@aws-cdk/core.WeakRefsWarningEmitted');
 
 /**
- * Emit a once-per-app warning nudging users toward weak references
+ * Emit a once-per-app warning nudging users toward turning on the weak references feature flag.
+ *
+ * We check the state of the flag on the App root, but warnings on App are never shown to users
+ * so we attach the warning to the first Stack that we see.
  */
 function emitRefStrengthHint(consumer: IConstruct) {
   const appRoot = consumer.node.root;
   if (!WEAK_REFS_WARNING_EMITTED.get(appRoot)) {
-    switch (consumerStrength(consumer)) {
+    WEAK_REFS_WARNING_EMITTED.set(appRoot, true);
+    switch (consumerStrength(appRoot)) {
       case undefined:
         Annotations.of(consumer).addWarningV2(
           '@aws-cdk/core:crossStackReferencesDefaultStrong',
           `No cross-stack-reference strength configured, defaulting to "strong". We recommend you set feature flag "${cxapi.DEFAULT_CROSS_STACK_REFERENCES}" to "both", then deploy everywhere, then set it to "weak". Alternatively, set it to "strong" explicitly to lock in the current producer-protecting behavior. ` +
           '(See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength)',
         );
-        WEAK_REFS_WARNING_EMITTED.set(appRoot, true);
         break;
       case ReferenceStrength.BOTH:
         Annotations.of(consumer).addWarningV2(
@@ -418,7 +406,6 @@ function emitRefStrengthHint(consumer: IConstruct) {
           `Feature flag "${cxapi.DEFAULT_CROSS_STACK_REFERENCES}" currently set to "both". This is a transitory state. After you have finished deploying this application everywhere, set it to "weak". ` +
           '(See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength)',
         );
-        WEAK_REFS_WARNING_EMITTED.set(appRoot, true);
         break;
     }
   }
