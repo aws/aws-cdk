@@ -1,0 +1,361 @@
+{
+  "/aws-cdk-route53-health-check-source-all-props": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at Stack._silenceLiteralAzWarning (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:1524:49)",
+        "    at get availabilityZones (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:880:18)",
+        "    at new Vpc (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:829:83)",
+        "    at <anonymous> (/local/home/kafrica/github/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-route53/test/integ.health-check-source-all-props.js:57:13)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-route53-health-check-source-all-props.template.json"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "ipAddresses": "*",
+        "availabilityZones": "*",
+        "natGateways": "*",
+        "restrictDefaultSecurityGroup": false,
+        "subnetConfiguration": [
+          {
+            "name": "*",
+            "subnetType": "Isolated"
+          },
+          {
+            "name": "*",
+            "subnetType": "Isolated"
+          }
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/SourceSecurityGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "vpc": "*",
+        "allowAllOutbound": false
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEgressRule": [
+          {
+            "canInlineRule": true,
+            "connections": "*",
+            "uniqueId": "*"
+          },
+          {},
+          "*",
+          false
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/HealthCheckSource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Vpc8378EB38"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet3": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet3": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/SourceSecurityGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SourceSecurityGroup126E1018"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/HealthCheckSource/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HealthCheckSourceB257148B"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Exports/Output{\"Fn::GetAtt\":[\"HealthCheckSourceB257148B\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttHealthCheckSourceB257148BArnBD4C0C4B"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcappSubnet1SubnetAE489B2F"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcappSubnet1RouteTable072E8E09"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcappSubnet1RouteTableAssociation168BF781"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcappSubnet2Subnet2449FB56"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcappSubnet2RouteTableB76BFC59"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcappSubnet2RouteTableAssociation81E96A75"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet3/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcappSubnet3SubnetA33EA91E"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet3/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcappSubnet3RouteTable5EDE0086"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet3/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcappSubnet3RouteTableAssociation511D8C57"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcchecksSubnet1Subnet3523FC24"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcchecksSubnet1RouteTableF02F4428"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcchecksSubnet1RouteTableAssociation73C6CDA0"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcchecksSubnet2Subnet4B25833C"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcchecksSubnet2RouteTableBE7230A4"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcchecksSubnet2RouteTableAssociation84661C1F"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet3/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcchecksSubnet3Subnet10B216E8"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet3/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcchecksSubnet3RouteTable1617322A"
+    }
+  ],
+  "/aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet3/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcchecksSubnet3RouteTableAssociationE128FA38"
+    }
+  ]
+}
