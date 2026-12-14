@@ -590,8 +590,9 @@ Keep these points in mind:
   it. If the name isn't yours, for example because the bucket was deleted, the copy jobs write the
   assets to a bucket of another account, and every stack instance reads its code from it. So create
   the bucket in the account you expect before you deploy. In each target account, you can also deny
-  the execution role access to the bucket and its objects unless `s3:ResourceAccount` is that account.
-  The execution role is the role named `executionRoleName` for a self managed StackSet, and the
+  the execution role access to the bucket and its objects unless `s3:ResourceAccount` is the account
+  you created the bucket in. The execution role is the role named `executionRoleName`
+  (`AWSCloudFormationStackSetExecutionRole` by default) for a self managed StackSet, and the
   `stacksets-exec-*` role that StackSets creates for a service managed StackSet. `readAssets()`
   doesn't change referenced buckets, so allow the target accounts to read
   `cdk-stackset-assets/*` in their bucket policies. For a bucket in another account, also allow the
