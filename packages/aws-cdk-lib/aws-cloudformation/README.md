@@ -191,6 +191,13 @@ new MyStackSet(stack, 'MyStackSet', {
 });
 ```
 
+StackSet parameters are not secret. Anyone who can read the StackSet or its stack instances can see
+their values. The parameters that pass values from other stacks are never `NoEcho`, even when the
+value comes from a `NoEcho` parameter. So don't pass secrets as parameters. Instead, store the secret
+in each account and region that the StackSet deploys to (for example by replicating it to those
+regions), and read it in the template of the StackSet with a dynamic reference, such as
+`SecretValue.secretsManager('my-secret')`.
+
 ### Deploying a StackSet
 
 AWS CloudFormation StackSets enable you to create, update, or delete stacks across multiple accounts and AWS Regions
@@ -580,8 +587,15 @@ Keep these points in mind:
   (`s3.BucketEncryption.KMS_MANAGED`) can't be read from other accounts, so use SSE-S3
   (`s3.BucketEncryption.S3_MANAGED`) or a customer managed key.
 - **Existing buckets**: you can pass buckets you reference with `s3.Bucket.fromBucketName()` or
-  `s3.Bucket.fromBucketAttributes()`.
-  `readAssets()` doesn't change them and adds a warning, so allow the target accounts to read
+  `s3.Bucket.fromBucketAttributes()`. CDK can't check that such a bucket exists or which account owns
+  it. If the name isn't yours, for example because the bucket was deleted, the copy jobs write the
+  assets to a bucket of another account, and every stack instance reads its code from it. So create
+  the bucket in the account you expect before you deploy. In each target account, you can also deny
+  the execution role access to the bucket and its objects unless `s3:ResourceAccount` is the account
+  you created the bucket in. The execution role is the role named `executionRoleName`
+  (`AWSCloudFormationStackSetExecutionRole` by default) for a self managed StackSet, and the
+  `stacksets-exec-*` role that StackSets creates for a service managed StackSet. `readAssets()`
+  doesn't change referenced buckets, so allow the target accounts to read
   `cdk-stackset-assets/*` in their bucket policies. For a bucket in another account, also allow the
   copy job of the stack that contains the StackSet to write to it. For a bucket in another region than
   that stack, don't pass a key defined in the app as `encryptionKey`: pass an imported key
