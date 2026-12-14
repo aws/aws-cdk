@@ -133,22 +133,6 @@ function deploymentUnitPath(start: IConstruct): DeploymentUnitPath {
 }
 
 /**
- * The top-level Stack deployment unit that the given construct is deployed as part of
- *
- * This is the stack that CloudFormation deploys as a stack of its own, and so
- * determines both the deployment environment and the deployer's identity. This
- * differs from `topLevelStackOf()` for template producers that are deployed
- * independently of the Stack whose artifact they are part of (like ProductStack).
- */
-export function deploymentStackOf(construct: IConstruct): Stack {
-  const unit = deploymentUnitPath(construct).find(u => u.type === 'top-level-stack');
-  if (!unit) {
-    throw new AssumptionError(lit`NotInStack`, `'${construct.node.path}' is not in a Stack`);
-  }
-  return unit.construct as Stack;
-}
-
-/**
  * Paths to a source and target construct
  *
  * `source -> target` follows the dependency arrow. Other words to think

@@ -2,8 +2,8 @@ import type { IConstruct } from 'constructs';
 import * as cxapi from '../../../cx-api';
 import { AssumptionError, UnscopedValidationError } from '../errors';
 import type { Stage } from '../stage';
-import { deploymentStackOf, type DeploymentUnit } from './construct-references';
-import { templateStackOf, stageOf, topLevelStackOf } from './core-construct-finders';
+import type { DeploymentUnit } from './construct-references';
+import { templateStackOf, stageOf } from './core-construct-finders';
 import { lit } from './literal-string';
 import { Annotations } from '../annotations';
 import { CfnDynamicReference, CfnDynamicReferenceService } from '../cfn-dynamic-reference';
@@ -146,9 +146,9 @@ export interface ReferenceValue extends DependencyPair {
 export type ReferenceExpression =
   | { type: 'global-expression'; value: Intrinsic }
   | { type: 'element-ref'; value: Reference }
-  // parameterName is necessary to keep templates the same; historically the consuming template
-  // used the parameter name in its template.
-  | { type: 'custom-ssm'; value: Intrinsic; parameterName: string };
+  // A value readable in the scope of the top-level stack `producer`, on its way out of that stack.
+  // The consuming top-level stack decides how the value crosses over.
+  | { type: 'stack-scoped'; value: Reference; producer: Stack };
 
 export const CONSTRUCT_REFERENCE_HANDLER = new AssociatedData<IConstructReferenceHandler>('@aws-cdk/core.ConstructReferenceHandler');
 
@@ -202,47 +202,36 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       return { type: 'stack', stack: self as Stack };
     },
     exposeInnerValue(self: IConstruct, value: ReferenceValue): ReferenceValue {
-      const { account: producerAccount, region: producerRegion } = constructEnv(self);
-      const { account: consumerAccount, region: consumerRegion, deploymentStack: consumerStack } = constructEnv(value.source.construct);
+      assertElementReference(value.expression);
 
-      let expression;
-      if (producerAccount !== consumerAccount) {
-        expression = createCrossAccountExpression(consumerStack, value, value.originalRef);
-      } else if (producerRegion !== consumerRegion) {
-        expression = createCrossRegionExpression(consumerStack, value, value.originalRef);
-      } else {
-        expression = createSameEnvironmentExpression(self as Stack, value);
-      }
-
+      // Only the consumer knows enough to decide how the value crosses over (see consumeOuterValue)
       return {
         ...value,
-        expression,
+        expression: { type: 'stack-scoped', value: value.expression.value, producer: self as Stack },
       };
     },
     consumeOuterValue(self: IConstruct, value: ReferenceValue): ReferenceValue {
+      const consumerStack = self as Stack;
+      const { producer: producerStack, value: ref } = assertStackScoped(value.expression);
+
       emitRefStrengthHint(self);
 
-      // No translation necessary, but we do take a dependency on the producing stack
-      const { deploymentStack: producerStack } = constructEnv(value.target.construct);
-
-      (self as Stack).addStackDependency(producerStack,
+      consumerStack.addStackDependency(producerStack,
         `${value.source.construct.node.path} -> ${value.target.construct.node.path}.${value.originalRef.displayName}`);
 
-      switch (value.expression.type) {
-        case 'global-expression':
-          // Nothing to do for global expressions
-          break;
-        case 'custom-ssm':
-          value = {
-            ...value,
-            expression: createCustomResourceImport(value.expression, self as Stack),
-          };
-          break;
-        case 'element-ref':
-          throw new AssumptionError(lit`InvalidCrossStackValue`, `consumeOuterValue: stacks expecting values with global visibility, but got ${value.expression.type}`);
+      const producer = stackEnv(producerStack);
+      const consumer = stackEnv(consumerStack);
+
+      let expression: ReferenceExpression;
+      if (producer.account !== consumer.account) {
+        expression = createCrossAccountExpression(producerStack, consumerStack, ref, value.crossStackStrength);
+      } else if (producer.region !== consumer.region) {
+        expression = createCrossRegionExpression(producerStack, consumerStack, ref, value.crossStackStrength);
+      } else {
+        expression = createSameEnvironmentExpression(producerStack, ref, value.crossStackStrength);
       }
 
-      return value;
+      return { ...value, expression };
     },
   },
 
@@ -261,6 +250,9 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       return value;
     },
     consumeOuterValue(_self: IConstruct, value: ReferenceValue): ReferenceValue {
+      if (value.expression.type === 'stack-scoped') {
+        throw new AssumptionError(lit`InvalidCrossStackValue`, `consumeOuterValue: a stack-scoped value must be consumed by a top-level stack first, at ${value.source.construct.node.path}`);
+      }
       return value;
     },
   },
@@ -441,11 +433,11 @@ function emitRefStrengthHint(consumer: IConstruct) {
   }
 }
 
-function createCrossAccountExpression(consumerStack: Stack, v: ReferenceValue, originalRef: Reference): ReferenceExpression {
-  const { account: producerAccount, region: producerRegion, deploymentStack: producerStack } = constructEnv(v.target.construct);
-  const { region: consumerRegion } = constructEnv(consumerStack);
+function createCrossAccountExpression(producerStack: Stack, consumerStack: Stack, ref: Reference, strength: ReferenceStrength): ReferenceExpression {
+  const { account: producerAccount, region: producerRegion } = stackEnv(producerStack);
+  const { region: consumerRegion } = stackEnv(consumerStack);
 
-  if (v.crossStackStrength === ReferenceStrength.STRONG) {
+  if (strength === ReferenceStrength.STRONG) {
     Annotations.of(consumerStack).addWarningV2(
       '@aws-cdk/core:crossAccountRefsAreAlwaysWeak',
       'Strong references requested, but cross-account references can only be weak. ' +
@@ -456,7 +448,7 @@ function createCrossAccountExpression(consumerStack: Stack, v: ReferenceValue, o
 
   if (consumerStack.synthesizer.cloudFormationExecutionRole == null) {
     throw new UnscopedValidationError(lit`NoCfnExecutionRoleForCrossAccountRefs`,
-      `Stack "${consumerStack.node.path}" cannot reference ${renderReference(originalRef)} in stack "${producerStack.node.path}". ` +
+      `Stack "${consumerStack.node.path}" cannot reference ${renderReference(ref)} in stack "${producerStack.node.path}". ` +
       'Could not find a CloudFormation execution role for the consumer stack. Use a stack synthesizer that provides a ' +
       'CloudFormation execution role, such as DefaultStackSynthesizer (that uses the role from the bootstrap stack), ' +
       'or one that you can customize, such as BootstraplessSynthesizer.',
@@ -465,54 +457,57 @@ function createCrossAccountExpression(consumerStack: Stack, v: ReferenceValue, o
 
   if (producerRegion === cxapi.UNKNOWN_REGION || consumerRegion === cxapi.UNKNOWN_REGION) {
     throw new UnscopedValidationError(lit`CrossRegionReferencesRequireExplicitRegion`,
-      `Stack "${consumerStack.node.path}" cannot reference ${renderReference(originalRef)} in stack "${producerStack.node.path}". ` +
+      `Stack "${consumerStack.node.path}" cannot reference ${renderReference(ref)} in stack "${producerStack.node.path}". ` +
       'Cross stack/region references are only supported for stacks with an explicit region defined. ');
   }
 
-  assertElementReference(v.expression);
-
   return {
     type: 'global-expression',
-    value: createGetStackOutput(producerStack, produceExportableString(v.expression.value), v.expression.value, {
+    value: createGetStackOutput(producerStack, produceExportableString(ref), ref, {
       consumerRoleArn: consumerStack.synthesizer.cloudFormationExecutionRole,
       producerAccount,
     }),
   };
 }
 
-function createCrossRegionExpression(consumerStack: Stack, v: ReferenceValue, originalRef: Reference): ReferenceExpression {
-  assertElementReference(v.expression);
-
-  const { region: producerRegion, deploymentStack: producerStack } = constructEnv(v.target.construct);
-  const { region: consumerRegion } = constructEnv(consumerStack);
+function createCrossRegionExpression(producerStack: Stack, consumerStack: Stack, ref: Reference, strength: ReferenceStrength): ReferenceExpression {
+  const { region: producerRegion } = stackEnv(producerStack);
+  const { region: consumerRegion } = stackEnv(consumerStack);
 
   if (producerRegion === cxapi.UNKNOWN_REGION || consumerRegion === cxapi.UNKNOWN_REGION) {
     throw new UnscopedValidationError(lit`CrossRegionReferencesRequireExplicitRegion`,
-      `Stack "${consumerStack.node.path}" cannot reference ${renderReference(originalRef)} in stack "${producerStack.node.path}". ` +
+      `Stack "${consumerStack.node.path}" cannot reference ${renderReference(ref)} in stack "${producerStack.node.path}". ` +
       'Cross stack/region references are only supported for stacks with an explicit region defined. ');
   }
 
-  const elRef = v.expression.value;
-
-  return weakOrStrong(v.crossStackStrength, {
-    strong: () => createCustomResourceExport(elRef, consumerStack),
-    weak: () => ({
-      type: 'global-expression',
-      value: createGetStackOutput(producerStack, produceExportableString(elRef), elRef),
-    }),
+  const weak = (): ReferenceExpression => ({
+    type: 'global-expression',
+    value: createGetStackOutput(producerStack, produceExportableString(ref), ref),
   });
+
+  switch (strength) {
+    case ReferenceStrength.STRONG:
+      return createCustomResourceImport(createCustomResourceExport(ref, producerStack, consumerStack), consumerStack);
+    case ReferenceStrength.BOTH:
+      // Keep the SSM parameter alive for consumers still reading it, but read the weak value here
+      createCustomResourceExport(ref, producerStack, consumerStack);
+      return weak();
+    case ReferenceStrength.WEAK:
+      return weak();
+  }
 }
 
-function createSameEnvironmentExpression(producerStack: Stack, v: ReferenceValue): ReferenceExpression {
-  assertElementReference(v.expression);
-  const elRef = v.expression.value;
+/**
+ * Create an expression to read `ref` from `producerStack` in another stack in the same environment
+ */
+export function createSameEnvironmentExpression(producerStack: Stack, ref: Reference, strength: ReferenceStrength): ReferenceExpression {
   return {
     type: 'global-expression',
-    value: weakOrStrong(v.crossStackStrength, {
-      strong: () => v.expression.value.typeHint === ResolutionTypeHint.STRING_LIST
-        ? producerStack._createStackExport(produceExportableString(elRef), elRef)
-        : producerStack._createStackExport(elRef, elRef),
-      weak: () => createGetStackOutput(producerStack, produceExportableString(elRef), elRef),
+    value: weakOrStrong(strength, {
+      strong: () => ref.typeHint === ResolutionTypeHint.STRING_LIST
+        ? producerStack._createStackExport(produceExportableString(ref), ref)
+        : producerStack._createStackExport(ref, ref),
+      weak: () => createGetStackOutput(producerStack, produceExportableString(ref), ref),
     }),
   };
 }
@@ -535,16 +530,14 @@ export function consumerStrength(scope: IConstruct): ReferenceStrength | undefin
 }
 
 /**
- * Return and normalize information about the deployment environment for the given construct
+ * Return the deployment environment of the given stack
  *
  * Normalizes account and region to specific "UNKNOWN" values.
  */
-export function constructEnv(construct: IConstruct) {
-  const templateStack = templateStackOf(construct);
-  const deploymentStack = deploymentStackOf(construct);
-  const account = !Token.isUnresolved(deploymentStack.account) ? deploymentStack.account : cxapi.UNKNOWN_ACCOUNT;
-  const region = !Token.isUnresolved(deploymentStack.region) ? deploymentStack.region : cxapi.UNKNOWN_REGION;
-  return { templateStack, deploymentStack, account, region };
+function stackEnv(stack: Stack) {
+  const account = !Token.isUnresolved(stack.account) ? stack.account : cxapi.UNKNOWN_ACCOUNT;
+  const region = !Token.isUnresolved(stack.region) ? stack.region : cxapi.UNKNOWN_REGION;
+  return { account, region };
 }
 
 /**
@@ -555,37 +548,32 @@ function renderReference(ref: Reference) {
 }
 
 /**
- * Imports a value from another stack in a different region using ExportWriter/ExportReader.
+ * Writes the value to an SSM parameter in the importing stack's region using an ExportWriter in the exporting stack
+ *
+ * Returns the name of the SSM parameter.
  */
-function createCustomResourceExport(reference: Reference, importStack: Stack): ReferenceExpression {
-  const { exportWriter, exportName } = getOrCreateExportWriter(reference, importStack);
+function createCustomResourceExport(reference: Reference, exportingStack: Stack, importStack: Stack): string {
+  const { exportWriter, exportName } = getOrCreateExportWriter(reference, exportingStack, importStack);
 
-  const parameterName = exportWriter._createSsmParameter(exportName, produceExportableString(reference), importStack);
-
-  return {
-    type: 'custom-ssm',
-    value: new CfnDynamicReference(CfnDynamicReferenceService.SSM, parameterName),
-    parameterName,
-  };
+  return exportWriter._createSsmParameter(exportName, produceExportableString(reference), importStack);
 }
 
 /**
- * Add the export to the export reader which is created in the importing stack
+ * Reads the SSM parameter with the given name using an ExportReader in the importing stack
  */
-function createCustomResourceImport(ref: Extract<ReferenceExpression, { type: 'custom-ssm' }>, importStack: Stack): ReferenceExpression {
+function createCustomResourceImport(parameterName: string, importStack: Stack): ReferenceExpression {
   const readerConstructName = makeUniqueId(['ExportsReader']);
   const exportReader = ExportReader.getOrCreate(importStack, readerConstructName);
 
   return {
     type: 'element-ref',
-    value: exportReader.importValue(ref.parameterName, ref.value),
+    value: exportReader.importValue(parameterName, new CfnDynamicReference(CfnDynamicReferenceService.SSM, parameterName)),
   };
 }
 
-function getOrCreateExportWriter(reference: Reference, importStack: Stack): { exportWriter: ExportWriter; exportName: string } {
-  const referenceStack = topLevelStackOf(reference.target);
-  const exportingStack = referenceStack;
-
+function getOrCreateExportWriter(
+  reference: Reference, exportingStack: Stack, importStack: Stack,
+): { exportWriter: ExportWriter; exportName: string } {
   const writerConstructName = makeUniqueId(['ExportsWriter', importStack.region]);
   const exportWriter = ExportWriter.getOrCreate(exportingStack, writerConstructName, {
     region: importStack.region,
@@ -624,6 +612,16 @@ function assertElementReference(x: ReferenceExpression): asserts x is Extract<Re
   if (x.type !== 'element-ref') {
     throw new AssumptionError(lit`NotElementRef`, `Expecting to only see Element Reference here: ${x.type}`);
   }
+}
+
+/**
+ * Assert that the given expression is a stack-scoped value, which is what top-level stack consumers receive
+ */
+export function assertStackScoped(x: ReferenceExpression): Extract<ReferenceExpression, { type: 'stack-scoped' }> {
+  if (x.type !== 'stack-scoped') {
+    throw new AssumptionError(lit`NotStackScoped`, `Expecting to only see a stack-scoped value here: ${x.type}`);
+  }
+  return x;
 }
 
 /**

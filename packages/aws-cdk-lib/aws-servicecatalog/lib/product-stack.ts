@@ -13,7 +13,7 @@ import type { IBox } from '../../core/lib/helpers-internal';
 import { Box } from '../../core/lib/helpers-internal';
 import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
 import type { IConstructReferenceHandler, DependencyPair, ReferenceValue } from '../../core/lib/private/construct-reference-handlers';
-import { CONSTRUCT_REFERENCE_HANDLER } from '../../core/lib/private/construct-reference-handlers';
+import { assertStackScoped, CONSTRUCT_REFERENCE_HANDLER, createSameEnvironmentExpression } from '../../core/lib/private/construct-reference-handlers';
 import { SERVICE_SPECIFIC_TEMPLATE_PRODUCER } from '../../core/lib/private/core-construct-finders';
 import { lit } from '../../core/lib/private/literal-string';
 
@@ -210,16 +210,16 @@ const PRODUCT_STACK_REFERENCE_HANDLER: IConstructReferenceHandler = {
     throw new UnscopedValidationError(lit`ReferenceNotAllowed`, `You cannot reference a value from '${value.source.construct.node.path}' at '${value.target.construct.node.path}' (inside a ProductStack): the ProductStack may be deployed any time, or never at all`);
   },
 
-  consumeOuterValue: function (_self: IConstruct, value: ReferenceValue): ReferenceValue {
-    switch (value.expression.type) {
-      case 'global-expression':
-        return value;
-      case 'custom-ssm':
-        // Would need an ExportReader custom resource inside the product template
-        throw new UnscopedValidationError(lit`ReferenceNotAllowed`, `You cannot make a strong cross-region reference from '${value.source.construct.node.path}' (inside a ProductStack) to '${value.target.construct.node.path}': use a weak reference instead (see ReferenceStrength)`);
-      case 'element-ref':
-        throw new cdk.AssumptionError(lit`InvalidCrossStackValue`, 'ProductStack: only strong in-environment references, or weak references, are allowed in a ProductStack');
-    }
+  consumeOuterValue: function (self: IConstruct, value: ReferenceValue): ReferenceValue {
+    const { producer: producerStack, value: ref } = assertStackScoped(value.expression);
+
+    // A ProductStack has no environment of its own: it can be provisioned anywhere. Importing a value
+    // constrains it to be provisioned in the same environment as the producer, so we can always use a
+    // same-environment expression. No stack dependency: the product is not deployed as part of this app.
+    cdk.Annotations.of(self).addWarningV2('@aws-cdk/aws-servicecatalog:productStackImportPinsEnvironment',
+      `ProductStack consumes values from stack '${producerStack.node.path}': it can only be provisioned in the same account (and region, for strong references) as that stack`);
+
+    return { ...value, expression: createSameEnvironmentExpression(producerStack, ref, value.crossStackStrength) };
   },
 };
 

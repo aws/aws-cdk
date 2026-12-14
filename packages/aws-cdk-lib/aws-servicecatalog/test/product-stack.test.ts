@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Construct } from 'constructs';
-import { Match, Template } from '../../assertions';
+import { Annotations, Match, Template } from '../../assertions';
 import * as kms from '../../aws-kms';
 import * as lambda from '../../aws-lambda';
 import * as s3 from '../../aws-s3';
@@ -706,7 +706,7 @@ describe('ProductStack references and dependencies', () => {
     expect(() => app.synth()).not.toThrow();
   });
 
-  test('fails with a user error when a ProductStack resource makes a strong cross-region reference', () => {
+  test('a ProductStack resource can import a value from a stack in a different region than its parent', () => {
     // GIVEN
     const crApp = new cdk.App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'strong' } });
     const crParent = new cdk.Stack(crApp, 'ParentStack', { env: { account: '111111111111', region: 'us-east-1' } });
@@ -721,7 +721,26 @@ describe('ProductStack references and dependencies', () => {
     });
 
     // THEN
-    expectUserError(() => crApp.synth(), /ProductStack.*weak reference/);
+    Template.fromJSON(productStackTemplate(crProduct)).hasResourceProperties('Test::Consumer', {
+      Value: { 'Fn::ImportValue': Match.stringLikeRegexp('OtherStack') },
+    });
+    Template.fromStack(crParent).resourceCountIs('Custom::CrossRegionExportReader', 0);
+    expect(crParent.dependencies).toEqual([]);
+  });
+
+  test('a ProductStack that imports a value warns that it can only be provisioned in the producer environment', () => {
+    // GIVEN
+    const parentTopic = new sns.Topic(parentStack, 'ParentTopic');
+
+    // WHEN
+    new cdk.CfnResource(productStack, 'Consumer', {
+      type: 'Test::Consumer',
+      properties: { TopicArn: parentTopic.topicArn },
+    });
+
+    // THEN
+    Annotations.fromStack(parentStack).hasWarning('/ParentStack/ProductStack',
+      Match.stringLikeRegexp("consumes values from stack 'ParentStack': it can only be provisioned in the same account"));
   });
 
   test('fails with a user error when a parent stack resource references a value inside the ProductStack', () => {
