@@ -116,6 +116,9 @@
     "Admins8B360DEA"
    ]
   },
+  "Operator41AE602D": {
+   "Type": "AWS::IAM::User"
+  },
   "Admins8B360DEA": {
    "Type": "AWS::IAM::Role",
    "Properties": {
@@ -126,19 +129,9 @@
        "Effect": "Allow",
        "Principal": {
         "AWS": {
-         "Fn::Join": [
-          "",
-          [
-           "arn:",
-           {
-            "Ref": "AWS::Partition"
-           },
-           ":iam::",
-           {
-            "Ref": "AWS::AccountId"
-           },
-           ":root"
-          ]
+         "Fn::GetAtt": [
+          "Operator41AE602D",
+          "Arn"
          ]
         }
        }

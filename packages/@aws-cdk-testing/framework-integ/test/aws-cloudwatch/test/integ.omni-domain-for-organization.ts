@@ -18,8 +18,9 @@ const orgDomain = new DomainForOrganization(stack, 'OrgDomain', {
   tags: { Purpose: 'integ-test' },
 });
 
+const operator = new iam.User(stack, 'Operator');
 const admins = new iam.Role(stack, 'Admins', {
-  assumedBy: new iam.AccountRootPrincipal(),
+  assumedBy: new iam.ArnPrincipal(operator.userArn),
 });
 orgDomain.addAccessGrant('AdminsGrant', {
   principal: DomainAccessGrantForOrganizationPrincipal.iamRole(admins),

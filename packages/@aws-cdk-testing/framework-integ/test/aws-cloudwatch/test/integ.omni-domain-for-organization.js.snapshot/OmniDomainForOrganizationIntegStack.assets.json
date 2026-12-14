@@ -1,16 +1,16 @@
 {
   "version": "55.0.0",
   "files": {
-    "2f3a65de3d2a7dc53e7774048cc0ced4989c12cf1a0fce684fd28eabdbd56a2f": {
+    "faa5e9b38bedbffb919c8581c3e70cabf69eff6988c21dd68411e4e6ccb81d17": {
       "displayName": "OmniDomainForOrganizationIntegStack Template",
       "source": {
         "path": "OmniDomainForOrganizationIntegStack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-f7eb93a0": {
+        "current_account-current_region-5ed1edff": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "2f3a65de3d2a7dc53e7774048cc0ced4989c12cf1a0fce684fd28eabdbd56a2f.json",
+          "objectKey": "faa5e9b38bedbffb919c8581c3e70cabf69eff6988c21dd68411e4e6ccb81d17.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
