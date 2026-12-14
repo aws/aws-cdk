@@ -518,7 +518,7 @@ export class StateMachine extends StateMachineBase {
             'kms:EncryptionContext:aws:states:stateMachineArn': Stack.of(this).formatArn({
               service: 'states',
               resource: 'stateMachine',
-              sep: ':',
+              arnFormat: ArnFormat.COLON_RESOURCE_NAME,
               resourceName: this.physicalName,
             }),
           },
@@ -537,7 +537,6 @@ export class StateMachine extends StateMachineBase {
               'kms:EncryptionContext:SourceArn': Stack.of(this).formatArn({
                 service: 'logs',
                 resource: '*',
-                sep: ':',
               }),
             },
           },
