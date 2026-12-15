@@ -1,12 +1,16 @@
 import type { Construct } from 'constructs';
+import type { AccessGrantOptions } from './access-grant';
+import { AccessGrant } from './access-grant';
 import type { ISpaceRef, SpaceReference } from './cloudwatch.generated';
 import { CfnSpace } from './cloudwatch.generated';
 import type { DomainIdentifier } from './domain-identifier';
+import type { OmniDashboardOptions } from './omni-dashboard';
+import { OmniDashboard } from './omni-dashboard';
 import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import * as cdk from '../../core';
 import { lit } from '../../core/lib/helpers-internal';
-import { addConstructMetadata } from '../../core/lib/metadata-resource';
+import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 
 /**
@@ -88,6 +92,52 @@ export interface ISpace extends cdk.IResource, ISpaceRef {
    * Undefined for a referenced space.
    */
   readonly dataAccessRole?: iam.IRole;
+
+  /**
+   * Gives a principal a permission in this space, with an access grant defined as a child of the space.
+   *
+   * Throws when the domain ID of the space is not known, as for a space referenced with `Space.fromSpaceArn()`,
+   * unless `options.domain` gives it.
+   *
+   * @param id The construct ID of the access grant
+   * @param options The principal, permission and other properties of the access grant
+   */
+  addAccessGrant(id: string, options: AccessGrantOptions): AccessGrant;
+
+  /**
+   * Add a dashboard to this space.
+   *
+   * @param id The construct ID of the dashboard
+   * @param options The dashboard options
+   */
+  addOmniDashboard(id: string, options: OmniDashboardOptions): OmniDashboard;
+}
+
+/**
+ * The implementation of `ISpace` shared by a space defined in the app and a referenced space.
+ */
+abstract class SpaceBase extends cdk.Resource implements ISpace {
+  public abstract readonly spaceArn: string;
+  public abstract readonly spaceId: string;
+  public abstract readonly spaceOwnerAccountId: string;
+  public abstract readonly spaceRegion: string;
+  public abstract readonly spaceStatus: string;
+  public abstract readonly spaceCreatedAt: string;
+  public abstract readonly spaceUpdatedAt: string;
+  public abstract readonly domainId?: string;
+  public abstract readonly encryptionKey?: kms.IKeyRef;
+  public abstract readonly dataAccessRole?: iam.IRole;
+  public abstract readonly spaceRef: SpaceReference;
+
+  @MethodMetadata()
+  public addAccessGrant(id: string, options: AccessGrantOptions): AccessGrant {
+    return new AccessGrant(this, id, { ...options, space: this });
+  }
+
+  @MethodMetadata()
+  public addOmniDashboard(id: string, options: OmniDashboardOptions): OmniDashboard {
+    return new OmniDashboard(this, id, { ...options, space: this });
+  }
 }
 
 /**
@@ -195,7 +245,7 @@ export interface SpaceAttributes {
  * @resource AWS::CloudWatch::Space
  */
 @propertyInjectable
-export class Space extends cdk.Resource implements ISpace {
+export class Space extends SpaceBase {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-cloudwatch.Space';
 
@@ -222,7 +272,7 @@ export class Space extends cdk.Resource implements ISpace {
   public static fromSpaceAttributes(scope: Construct, id: string, attrs: SpaceAttributes): ISpace {
     const spaceId = parseSpaceId(scope, attrs.spaceArn);
     const arn = cdk.Arn.split(attrs.spaceArn, cdk.ArnFormat.SLASH_RESOURCE_NAME);
-    class Import extends cdk.Resource implements ISpace {
+    class Import extends SpaceBase {
       public readonly spaceArn = attrs.spaceArn;
       public readonly spaceId = spaceId;
       public readonly spaceOwnerAccountId = arn.account!;
@@ -242,6 +292,7 @@ export class Space extends cdk.Resource implements ISpace {
 
       public readonly domainId = attrs.domainId;
       public readonly encryptionKey = attrs.encryptionKey;
+      public readonly dataAccessRole = undefined;
       public readonly spaceRef = { spaceArn: attrs.spaceArn };
     }
     return new Import(scope, id, { environmentFromArn: attrs.spaceArn });

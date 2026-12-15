@@ -129,25 +129,18 @@ export class ExportWriter extends Construct {
    * @returns a reference to the reader custom resource
    */
   public exportValue(exportName: string, reference: Reference, importStack: Stack): Intrinsic {
-    const parameterName = this.registerExport(exportName, reference, importStack);
+    const parameterName = this._createSsmParameter(exportName, reference, importStack);
 
     const ref = new CfnDynamicReference(CfnDynamicReferenceService.SSM, parameterName);
     return this.addToExportReader(parameterName, ref, importStack);
   }
 
   /**
-   * Register a reference with the writer without creating an ExportReader in the consumer stack.
-   * Used during the "both" transitional state where the producer still writes to SSM
-   * but the consumer reads via Fn::GetStackOutput instead of the ExportReader.
+   * Create an SSM parameter name for the export and register it with the writer.
    */
-  public exportValueWriteOnly(exportName: string, reference: Reference, importStack: Stack): void {
-    this.registerExport(exportName, reference, importStack);
-  }
-
-  private registerExport(exportName: string, reference: Reference, importStack: Stack): string {
-    const stack = templateStackOf(this);
+  public _createSsmParameter(exportName: string, value: any, importStack: Stack): string {
     const parameterName = `/${SSM_EXPORT_PATH_PREFIX}${exportName}`;
-    this._references.put(parameterName, stack.resolve(reference.toString()));
+    this._references.put(parameterName, value);
     this.addRegionToPolicy(importStack.region);
     return parameterName;
   }
