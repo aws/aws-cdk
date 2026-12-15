@@ -3,12 +3,11 @@
 //
 //   cli.js group <id> <expected seconds> <test file...>   Run one group of tests
 //   cli.js finish                                         Finish up after all groups have run
-//   cli.js profile                                        Write test-profile.json from the last run
 const child_process = require('child_process');
 const fs = require('fs');
 const { createRequire } = require('module');
 const path = require('path');
-const { GROUP_SECONDS, PROFILE_FILE, testGroups } = require('./plugin');
+const { COLLECT_PROFILE_ENV, GROUP_SECONDS, PROFILE_FILE, testGroups } = require('./plugin');
 
 // A file ends up in the profile if it takes more than this many times the median
 const SLOW_FACTOR = 3;
@@ -88,7 +87,11 @@ function finish() {
 
   checkAllTestsRan(groups);
   combineCoverage(ids);
-  warnAboutSlowGroups(groups);
+  if (process.env[COLLECT_PROFILE_ENV]) {
+    writeProfile(ids);
+  } else {
+    warnAboutSlowGroups(groups);
+  }
 }
 
 /**
@@ -160,14 +163,17 @@ function warnAboutSlowGroups(groups) {
     && g.expectedSeconds > GROUP_SECONDS / 2);
   if (slow.length > 0) {
     const message = `${slow.length} test group(s) of ${path.basename(process.cwd())} took over ${OVERSHOOT_FACTOR}x longer than expected.`
-      + ` Run 'node ${path.relative(process.cwd(), __filename)} profile' in this package and commit ${PROFILE_FILE}.`;
+      + ` Run the tests with ${COLLECT_PROFILE_ENV}=1 and commit ${PROFILE_FILE}.`;
     console.warn(process.env.GITHUB_ACTIONS ? `::warning::${message}` : `WARNING: ${message}`);
   }
 }
 
-function profile() {
+/**
+ * Write down how long the test files took in this run, to make the groups from next time
+ */
+function writeProfile(ids) {
   const cwd = fs.realpathSync(process.cwd());
-  const seconds = Object.fromEntries(currentGroupIds()
+  const seconds = Object.fromEntries(ids
     .flatMap((id) => readJson(path.join(groupDir(id), 'results.json')).testResults)
     .map((t) => [path.relative(cwd, t.name), (t.endTime - t.startTime) / 1000]));
 
@@ -181,7 +187,7 @@ function profile() {
 }
 
 const [command, ...args] = process.argv.slice(2);
-const commands = { group, finish, profile };
+const commands = { group, finish };
 if (!commands[command]) {
   console.error(`Usage: ${path.basename(__filename)} ${Object.keys(commands).join('|')}`);
   process.exit(1);

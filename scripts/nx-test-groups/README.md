@@ -27,13 +27,11 @@ more than 3 times as long. Any file not in the profile is assumed to take the me
 so the profile doesn't have to be kept up to date with every change. Without a profile,
 every file is assumed to take 3 seconds.
 
-To write the profile, run the tests with Nx and then the `profile` command, without
-changing the profile in between:
+To write the profile, run the tests through Nx with `CDK_COLLECT_TEST_PROFILE=1`, and
+commit the `test-profile.json` files that changed:
 
 ```console
-$ npx lerna run nxtest --scope aws-cdk-lib
-$ cd packages/aws-cdk-lib
-$ node ../../scripts/nx-test-groups/cli.js profile
+$ CDK_COLLECT_TEST_PROFILE=1 npx lerna run nxtest --scope aws-cdk-lib
 ```
 
 After a run, `nxtest` warns if a group took more than twice as long as expected, compared

@@ -19,6 +19,9 @@ const GROUP_SECONDS = 60;
 const DEFAULT_MEDIAN_SECONDS = 3;
 
 const PROFILE_FILE = 'test-profile.json';
+
+/** Run 'nxtest' with this set to write the profile of a package from that run */
+const COLLECT_PROFILE_ENV = 'CDK_COLLECT_TEST_PROFILE';
 const CLI = path.join(__dirname, 'cli.js');
 
 /**
@@ -50,7 +53,7 @@ function findTestFiles(packageDir) {
 }
 
 /**
- * Read the timing profile of a package, written by `cli.js profile`
+ * Read the timing profile of a package, written by 'nxtest' when run with CDK_COLLECT_TEST_PROFILE=1
  *
  * It holds the median run time of a test file, and the run time of every file that takes a
  * lot longer than that. Any file not in there is assumed to take the median.
@@ -137,6 +140,8 @@ function createTargets(packageJsonFile, workspaceRoot) {
   // After all groups: the things that need all of them (coverage), and everything the 'test' script does besides jest
   targets.nxtest = {
     ...cached,
+    // Writes the profile if asked to, so don't use the result of a run that wasn't asked
+    inputs: [...cached.inputs, { env: COLLECT_PROFILE_ENV }],
     command: script === 'cdk-test' ? `cdk-test --skip-jest && ${cli} finish` : `${cli} finish`,
     // No environment here: cdk-test sets its own, and a different one for the snapshot tests than for jest
     options: { cwd: root },
@@ -150,6 +155,7 @@ function createTargets(packageJsonFile, workspaceRoot) {
 const workspaces = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf-8')).workspaces.packages;
 
 module.exports = {
+  COLLECT_PROFILE_ENV,
   GROUP_SECONDS,
   PROFILE_FILE,
   groupTests,
