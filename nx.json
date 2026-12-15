@@ -66,14 +66,16 @@
     "test": {
       "cache": true,
       "dependsOn": [
-        "build"
+        "build",
+        "test--*"
       ],
       "inputs": [
         "default",
         "^default"
       ],
       "outputs": [
-        "{projectRoot}/coverage/**/*"
+        "{projectRoot}/coverage/**/*",
+        "!{projectRoot}/coverage/groups/**/*"
       ]
     }
   },
@@ -85,5 +87,8 @@
       "analyzeSourceFiles": false
     }
   },
-  "analytics": false
+  "analytics": false,
+  "plugins": [
+    "./scripts/nx-test-groups/plugin.js"
+  ]
 }

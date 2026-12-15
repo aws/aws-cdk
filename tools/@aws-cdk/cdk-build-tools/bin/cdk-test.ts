@@ -1,3 +1,4 @@
+import * as path from 'path';
 import * as yargs from 'yargs';
 import { shell } from '../lib/os';
 import { cdkBuildOptions, unitTestFiles, hasIntegTests } from '../lib/package-info';
@@ -47,7 +48,9 @@ async function main() {
 
   const testFiles = await unitTestFiles();
   if (testFiles.length > 0) {
-    await shell([args.jest], unitTestOptions);
+    // When run by Nx, the tests have already run as separate targets (see scripts/nx-test-groups)
+    const nxTestGroups = path.join(__dirname, '..', '..', '..', '..', 'scripts', 'nx-test-groups', 'cli.js');
+    await shell(process.env.NX_TASK_TARGET_PROJECT ? [process.execPath, nxTestGroups, 'test'] : [args.jest], unitTestOptions);
   }
 
   // Run integration test if the package has integ test files

@@ -14,7 +14,7 @@
     "gen": "gen-cdk --orgs AWS,Alexa",
     "build": "env NODE_OPTIONS=\"--max-old-space-size=8192\" cdk-build",
     "lint": "env NODE_OPTIONS=\"--max-old-space-size=8192\" cdk-lint",
-    "test": "jest",
+    "test": "node ../../scripts/nx-test-groups/cli.js test",
     "package": "cdk-package",
     "pkglint": "pkglint -f",
     "build+test": "yarn build && yarn test",

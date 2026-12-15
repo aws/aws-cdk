@@ -58,7 +58,9 @@ module.exports = {
   // Not supported via config file :(
   // runInBand: isVsCodeDebugTerminal ? true : undefined,
 
-  coverageReporters: [
+  // A test group (see scripts/nx-test-groups) only saves its coverage, the reports are made from all groups together.
+  // The file is chosen here and not with --coverageDirectory, because every directory would get its own transform cache.
+  coverageReporters: process.env.CDK_TEST_GROUP_COVERAGE_FILE ? [['json', { file: process.env.CDK_TEST_GROUP_COVERAGE_FILE }]] : [
     'text-summary', // for console summary
     'cobertura', // for codecov. see https://docs.codecov.com/docs/code-coverage-with-javascript
     'html' // for local deep dive
