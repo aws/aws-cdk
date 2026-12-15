@@ -101,12 +101,6 @@ export class VpcEndpointService extends Resource implements IVpcEndpointService 
 
   /**
    * One or more Principal ARNs to allow inbound connections to.
-   * @deprecated use `allowedPrincipals`
-   */
-  public readonly whitelistedPrincipals: ArnPrincipal[];
-
-  /**
-   * One or more Principal ARNs to allow inbound connections to.
    *
    */
   public readonly allowedPrincipals: ArnPrincipal[];
@@ -152,11 +146,7 @@ export class VpcEndpointService extends Resource implements IVpcEndpointService 
     this.supportedIpAddressTypes = props.supportedIpAddressTypes;
     this.allowedRegions = props.allowedRegions;
 
-    if (props.allowedPrincipals && props.whitelistedPrincipals) {
-      throw new ValidationError(lit`DeprecatedPleaseInstead`, '`whitelistedPrincipals` is deprecated; please use `allowedPrincipals` instead', this);
-    }
-    this.allowedPrincipals = props.allowedPrincipals ?? props.whitelistedPrincipals ?? [];
-    this.whitelistedPrincipals = this.allowedPrincipals;
+    this.allowedPrincipals = props.allowedPrincipals ?? [];
 
     this.endpointService = new CfnVPCEndpointService(this, id, {
       networkLoadBalancerArns: this.vpcEndpointServiceLoadBalancers.map(lb => lb.loadBalancerArn),
@@ -194,13 +184,6 @@ export class VpcEndpointService extends Resource implements IVpcEndpointService 
 export interface VpcEndpointServiceProps {
 
   /**
-   * Name of the Vpc Endpoint Service
-   * @deprecated This property is not used
-   * @default - CDK generated name
-   */
-  readonly vpcEndpointServiceName?: string;
-
-  /**
    * One or more load balancers to host the VPC Endpoint Service.
    *
    */
@@ -220,15 +203,6 @@ export interface VpcEndpointServiceProps {
    *
    */
   readonly contributorInsights?: boolean;
-
-  /**
-   * IAM users, IAM roles, or AWS accounts to allow inbound connections from.
-   * These principals can connect to your service using VPC endpoints. Takes a
-   * list of one or more ArnPrincipal.
-   * @default - no principals
-   * @deprecated use `allowedPrincipals`
-   */
-  readonly whitelistedPrincipals?: ArnPrincipal[];
 
   /**
    * IAM users, IAM roles, or AWS accounts to allow inbound connections from.
