@@ -62,7 +62,7 @@ export function templateStackOf(construct: IConstruct): Stack {
  */
 export function topLevelStackOf(construct: IConstruct): Stack {
   let stack = templateStackOf(construct);
-  while (!stack._isTopLevelStack) {
+  while (!stack._producesArtifact) {
     stack = templateStackOf(stack.node.scope!);
   }
   return stack;

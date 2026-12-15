@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Construct } from 'constructs';
-import { Match, Template } from '../../assertions';
+import { Annotations, Match, Template } from '../../assertions';
 import * as kms from '../../aws-kms';
 import * as lambda from '../../aws-lambda';
 import * as s3 from '../../aws-s3';
@@ -604,8 +604,7 @@ class ProductWithAnAsset extends servicecatalog.ProductStack {
   }
 }
 
-describe('undesirable but backwards compatible ProductStack behavior', () => {
-  // These test describe behavior that we don't want, but that ProductStack historically adheres to
+describe('ProductStack references and dependencies', () => {
   let app: cdk.App;
   let parentStack: cdk.Stack;
   let productStack: servicecatalog.ProductStack;
@@ -630,9 +629,49 @@ describe('undesirable but backwards compatible ProductStack behavior', () => {
     Template.fromStack(parentStack).hasOutput('*', {
       Export: { Name: Match.stringLikeRegexp('ParentStack') },
     });
-    Template.fromJSON(JSON.parse(productStackTemplate(productStack))).hasResourceProperties('Test::Consumer', {
+    Template.fromJSON(productStackTemplate(productStack)).hasResourceProperties('Test::Consumer', {
       TopicArn: { 'Fn::ImportValue': Match.stringLikeRegexp('ParentStack') },
     });
+  });
+
+  test('a ProductStack resource can reference a value in its parent stack when the parent has an explicit environment', () => {
+    // GIVEN
+    const envApp = new cdk.App();
+    const envParent = new cdk.Stack(envApp, 'ParentStack', { env: { account: '111111111111', region: 'us-east-1' } });
+    const envProduct = new servicecatalog.ProductStack(envParent, 'ProductStack');
+    // L1 on purpose: L2 physical-name checks treat the env-agnostic ProductStack as a different environment
+    const producer = new cdk.CfnResource(envParent, 'Producer', { type: 'Test::Producer' });
+
+    // WHEN
+    new cdk.CfnResource(envProduct, 'Consumer', {
+      type: 'Test::Consumer',
+      properties: { Value: producer.getAtt('Value') },
+    });
+
+    // THEN
+    Template.fromJSON(productStackTemplate(envProduct)).hasResourceProperties('Test::Consumer', {
+      Value: { 'Fn::ImportValue': Match.stringLikeRegexp('ParentStack') },
+    });
+  });
+
+  test('a weak reference from a ProductStack to its parent stack uses Fn::GetStackOutput', () => {
+    // GIVEN
+    const weakApp = new cdk.App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' } });
+    const weakParent = new cdk.Stack(weakApp, 'ParentStack');
+    const weakProduct = new servicecatalog.ProductStack(weakParent, 'ProductStack');
+    const parentTopic = new sns.Topic(weakParent, 'ParentTopic');
+
+    // WHEN
+    new cdk.CfnResource(weakProduct, 'Consumer', {
+      type: 'Test::Consumer',
+      properties: { TopicArn: parentTopic.topicArn },
+    });
+
+    // THEN
+    Template.fromJSON(productStackTemplate(weakProduct)).hasResourceProperties('Test::Consumer', {
+      TopicArn: { 'Fn::GetStackOutput': Match.objectLike({ StackName: 'ParentStack' }) },
+    });
+    Template.fromStack(weakParent).hasOutput('*', { Export: Match.absent() });
   });
 
   test('a ProductStack reference to another top-level stack does not add a dependency to the parent stack', () => {
@@ -667,7 +706,77 @@ describe('undesirable but backwards compatible ProductStack behavior', () => {
     expect(() => app.synth()).not.toThrow();
   });
 
-  test('productStack.node.addDependency on a sibling construct in the parent stack', () => {
+  test('a weak reference from a ProductStack to a stack in a different region than its parent reads the output from that region', () => {
+    // GIVEN
+    const crApp = new cdk.App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' } });
+    const crParent = new cdk.Stack(crApp, 'ParentStack', { env: { account: '111111111111', region: 'us-east-1' } });
+    const crProduct = new servicecatalog.ProductStack(crParent, 'ProductStack');
+    const otherStack = new cdk.Stack(crApp, 'OtherStack', { env: { account: '111111111111', region: 'us-west-2' } });
+    const otherResource = new cdk.CfnResource(otherStack, 'OtherResource', { type: 'Test::Producer' });
+
+    // WHEN
+    new cdk.CfnResource(crProduct, 'Consumer', {
+      type: 'Test::Consumer',
+      properties: { Value: otherResource.getAtt('Value') },
+    });
+
+    // THEN - readable from any region in the producer's account, so no role is needed
+    Template.fromJSON(productStackTemplate(crProduct)).hasResourceProperties('Test::Consumer', {
+      Value: {
+        'Fn::GetStackOutput': {
+          StackName: 'OtherStack',
+          Region: 'us-west-2',
+          OutputName: Match.stringLikeRegexp('^PublishOutput'),
+          RoleArn: Match.absent(),
+        },
+      },
+    });
+    Template.fromStack(crParent).resourceCountIs('Custom::CrossRegionExportReader', 0);
+    expect(crParent.dependencies).toEqual([]);
+  });
+
+  test('a ProductStack that imports a value warns that it can only be provisioned in the producer environment', () => {
+    // GIVEN
+    const parentTopic = new sns.Topic(parentStack, 'ParentTopic');
+
+    // WHEN
+    new cdk.CfnResource(productStack, 'Consumer', {
+      type: 'Test::Consumer',
+      properties: { TopicArn: parentTopic.topicArn },
+    });
+
+    // THEN
+    Annotations.fromStack(parentStack).hasWarning('/ParentStack/ProductStack',
+      Match.stringLikeRegexp("consumes values from stack 'ParentStack': it can only be provisioned in the same account"));
+  });
+
+  test('fails with a user error when a parent stack resource references a value inside the ProductStack', () => {
+    // GIVEN
+    const productTopic = new sns.Topic(productStack, 'ProductTopic');
+
+    // WHEN
+    new cdk.CfnResource(parentStack, 'Consumer', {
+      type: 'Test::Consumer',
+      properties: { TopicArn: productTopic.topicArn },
+    });
+
+    // THEN
+    expectUserError(() => app.synth(), /cannot reference a value .* \(inside a ProductStack\)/);
+  });
+
+  test('fails with a user error when a ProductStack resource depends on a parent stack resource', () => {
+    // GIVEN
+    const sibling = new sns.Topic(parentStack, 'Sibling');
+    const consumer = new sns.Topic(productStack, 'Consumer');
+
+    // WHEN
+    consumer.node.addDependency(sibling);
+
+    // THEN
+    expectUserError(() => app.synth(), /\(inside a ProductStack\)/);
+  });
+
+  test('fails with a user error when productStack depends on a sibling construct in the parent stack', () => {
     // GIVEN
     const sibling = new sns.Topic(parentStack, 'Sibling');
 
@@ -675,10 +784,10 @@ describe('undesirable but backwards compatible ProductStack behavior', () => {
     productStack.node.addDependency(sibling);
 
     // THEN
-    expect(() => app.synth()).not.toThrow();
+    expectUserError(() => app.synth(), /can ?not add a dependency on a ProductStack/i);
   });
 
-  test('fails with a user error, not an AssumptionError, when a sibling construct in the parent stack depends on productStack', () => {
+  test('fails with a user error when a sibling construct in the parent stack depends on productStack', () => {
     // GIVEN
     const sibling = new sns.Topic(parentStack, 'Sibling');
 
@@ -686,18 +795,23 @@ describe('undesirable but backwards compatible ProductStack behavior', () => {
     sibling.node.addDependency(productStack);
 
     // THEN
-    let error: unknown;
-    try {
-      app.synth();
-    } catch (e) {
-      error = e;
-    }
-    expect(error).toBeDefined();
-    expect(cdk.Errors.isAssumptionError(error)).toBe(false);
+    expectUserError(() => app.synth(), /can ?not add a dependency on a ProductStack/i);
   });
 });
 
-function productStackTemplate(productStack: servicecatalog.ProductStack): string {
+function productStackTemplate(productStack: servicecatalog.ProductStack): any {
   const assembly = cdk.App.of(productStack)!.synth();
-  return fs.readFileSync(path.join(assembly.directory, productStack.templateFile), 'utf-8');
+  return JSON.parse(fs.readFileSync(path.join(assembly.directory, productStack.templateFile), 'utf-8'));
+}
+
+function expectUserError(block: () => void, message: RegExp) {
+  let error: unknown;
+  try {
+    block();
+  } catch (e) {
+    error = e;
+  }
+  expect(error).toBeDefined();
+  expect(cdk.Errors.isValidationError(error)).toBe(true);
+  expect((error as Error).message).toMatch(message);
 }

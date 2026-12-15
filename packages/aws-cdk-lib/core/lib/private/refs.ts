@@ -16,7 +16,7 @@ import { ResolutionTypeHint } from '../type-hints';
 import { FnSplit } from './cfn-intrinsics';
 import { iterateDfsPreorderStopAtStage } from './construct-iteration';
 import { consumerStrength, type ReferenceValue } from './construct-reference-handlers';
-import { SourceTargetPaths } from './construct-references';
+import { describeUnitType, SourceTargetPaths } from './construct-references';
 import { templateStackOf } from './core-construct-finders';
 import type { Intrinsic } from './intrinsic';
 import { lit } from './literal-string';
@@ -239,6 +239,6 @@ function ensurePathValid(pair: SourceTargetPaths, source: 'scope-source' | 'stri
     throw new UnscopedValidationError(lit`CannotReferenceSelf`, `'${pair.source.construct.node.path}' cannot reference itself`);
   }
   if (pair.isSourcePathEmpty) {
-    throw new UnscopedValidationError(lit`CannotReferenceChild`, `'${pair.sharedParent.construct.node.path}' cannot reference child resource ${pair.target.type} '${pair.target.construct.node.path}'`);
+    throw new UnscopedValidationError(lit`CannotReferenceChild`, `'${pair.sharedParent.construct.node.path}' cannot reference child resource ${describeUnitType(pair.target)} '${pair.target.construct.node.path}'`);
   }
 }

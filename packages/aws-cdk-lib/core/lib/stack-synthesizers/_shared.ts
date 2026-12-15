@@ -106,7 +106,7 @@ function collectStackMetadata(stack: Stack) {
   while (next = queue.shift()) {
     // break off if we reached a Stack construct that is going to have its own artifact with its own metadata. Otherwise recurse.
     // (always do the requested Stack)
-    if (STACK_TYPE.isMarked(next) && next._isTopLevelStack && next !== stack) {
+    if (STACK_TYPE.isMarked(next) && next._producesArtifact && next !== stack) {
       continue;
     }
 
