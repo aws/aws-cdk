@@ -93,7 +93,8 @@ export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ 
 
   return defineConfig(
     // Ignores must be an object by itself and apply to all rules, otherwise it won't work.
-    { ignores: ['**/*.js'] },
+    // Anything git ignores is generated, such as the directories that tests write while they run.
+    { ignores: [...gitIgnores(tsconfigRootDir), '**/*.js'] },
     { ...prodConfig, rules },
     // Apply some more rules to test files (used to switch some rules off again)
     isConstructLibrary ? { ...testConfig, rules: testRules } : {},
@@ -111,6 +112,42 @@ export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ 
       rules: makeIntegTestRules(testRules),
     } : {},
   );
+}
+
+/**
+ * The patterns of the .gitignore files that apply to a directory, as ESLint ignore patterns
+ */
+function gitIgnores(/** @type{string} */ dir) {
+  /** @type{string[]} */
+  const ret = [];
+  for (let current = dir; ; current = path.dirname(current)) {
+    const file = path.join(current, '.gitignore');
+    if (fs.existsSync(file)) {
+      const patterns = fs.readFileSync(file, 'utf-8').split('\n').map((line) => line.trim()).filter((line) => line && !line.startsWith('#'));
+      // In front: git reads the .gitignore of a parent directory before that of the directory itself
+      ret.unshift(...patterns.flatMap((pattern) => gitIgnoreToEslint(pattern, current === dir)));
+    }
+    if (fs.existsSync(path.join(current, '.git')) || path.dirname(current) === current) {
+      return ret;
+    }
+  }
+}
+
+function gitIgnoreToEslint(/** @type{string} */ pattern, /** @type{boolean} */ isOwnDirectory) {
+  const negation = pattern.startsWith('!') ? '!' : '';
+  const glob = pattern.slice(negation.length);
+
+  // Without a slash (other than at the end), a pattern matches at any depth
+  const slash = glob.indexOf('/');
+  if (slash < 0 || slash === glob.length - 1) {
+    return [`${negation}**/${glob}`];
+  }
+  if (glob.startsWith('**/')) {
+    return [`${negation}${glob}`];
+  }
+  // Otherwise it is relative to the directory of the .gitignore, and ours are relative to the directory we lint.
+  // shortcut: such patterns from parent directories are skipped, rewrite them once one of them matters for linting
+  return isOwnDirectory ? [`${negation}${glob.replace(/^\//, '')}`] : [];
 }
 
 /**
