@@ -76,7 +76,9 @@ export interface IAccessGrant extends cdk.IResource, IAccessGrantRef {
 }
 
 /**
- * The properties of a CloudWatch Omni access grant other than its space and principal.
+ * Access grant properties other than the space and principal.
+ *
+ * Has no `principal` because `AccessProfile.addAccessGrant()` sets the profile as the principal.
  */
 export interface AccessGrantCommonOptions {
   /**
@@ -116,7 +118,7 @@ export interface AccessGrantCommonOptions {
 }
 
 /**
- * The properties of a CloudWatch Omni access grant other than its space, for `Space.addAccessGrant()`.
+ * Options for `Space.addAccessGrant()`: the common options plus the principal.
  */
 export interface AccessGrantOptions extends AccessGrantCommonOptions {
   /**
