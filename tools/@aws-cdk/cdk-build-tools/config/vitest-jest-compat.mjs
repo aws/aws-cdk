@@ -51,6 +51,15 @@ export function jestCompat() {
     // Our code is CommonJS, so packages need to be resolved the way `require()` does it. That makes a
     // difference for packages that ship both ES modules and CommonJS: Vite would pick the former.
     resolveId(source, importer) {
+      // A relative import that explicitly asks for the compiled JavaScript of a TypeScript file gets the TypeScript
+      // file, otherwise we end up with 2 copies of the module (and mocks only apply to one of them).
+      if (source.startsWith('.') && source.endsWith('.js') && importer && !importer.includes('/node_modules/')) {
+        const typescriptFile = path.resolve(path.dirname(importer.split('?')[0]), source.replace(/\.js$/, '.ts'));
+        if (fs.existsSync(typescriptFile)) {
+          return typescriptFile;
+        }
+      }
+
       if (/^[@\w]/.test(source) && !isBuiltin(source) && !/(^@?|\/)vitest(\/|$)/.test(source) && !importer?.includes('/node_modules/')) {
         try {
           return createRequire(importer ?? `${root}/`).resolve(source);
