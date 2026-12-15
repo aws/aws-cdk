@@ -104,16 +104,18 @@ if [ "$run_tests" == "true" ]; then
 fi
 
 if [[ "$concurrency" == "" ]]; then
+    # Run as many tasks at a time as we have memory for: total memory / 4GB
+    # (N.B: constant here may need to be tweaked, configurable with $CDKBUILD_MEM_PER_PROCESS)
+    mem_per_process=${CDKBUILD_MEM_PER_PROCESS:-4_000_000_000}
+    memory_bound="Math.round(require('os').totalmem() / $mem_per_process)"
+
+    # ...but not more than we have cores for. A developer machine is also used for other things.
     if [ "$ci" == "true" ]; then
-        # On a build server, use what the machine has:
-        # - available CPUs - 1 to limit CPU load
-        # - total memory / 4GB  (N.B: constant here may need to be tweaked, configurable with $CDKBUILD_MEM_PER_PROCESS)
-        mem_per_process=${CDKBUILD_MEM_PER_PROCESS:-4_000_000_000}
-        concurrency=$(node -p "Math.max(1, Math.min(require('os').cpus().length - 1, Math.round(require('os').totalmem() / $mem_per_process)))")
+        core_bound="require('os').cpus().length - 1"
     else
-        # On a developer machine, leave half the cores for other things
-        concurrency=$(node -p "Math.max(1, Math.floor(require('os').cpus().length / 2))")
+        core_bound="Math.floor(require('os').cpus().length / 2)"
     fi
+    concurrency=$(node -p "Math.max(1, Math.min($memory_bound, $core_bound))")
     echo "Concurrency: $concurrency"
 fi
 
