@@ -147,11 +147,15 @@ For example, you might keep a "production" endpoint on a stable version while te
 through a "staging" endpoint. This separation allows you to test changes thoroughly before promoting them
 to production by simply updating the endpoint to point to the newer version.
 
-> **Note:** With platform version V2, deploying a runtime and its endpoint
+> **Note:** With platform version `V2`, deploying or updating a runtime and its endpoint
 > in the same stack can fail with `must be in READY status`, because
 > CloudFormation may start creating the endpoint before the runtime is ready.
 > To avoid this, create the endpoint in a separate stack that depends on the
-> runtime stack. See [#39773](https://github.com/aws/aws-cdk/issues/39773).
+> runtime stack, and pass `runtime.agentRuntimeId` between the stacks. Avoid
+> passing `runtime.agentRuntimeVersion` across stacks: it changes on every runtime
+> update, and CloudFormation does not allow updating an export that another
+> stack imports. If you only need the latest version, the service-managed
+> `DEFAULT` endpoint may be enough. See [#39773](https://github.com/aws/aws-cdk/issues/39773).
 
 ### AgentCore Runtime Properties
 
