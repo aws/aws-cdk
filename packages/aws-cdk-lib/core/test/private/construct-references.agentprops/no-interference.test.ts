@@ -5,9 +5,12 @@
  * One of them has its strength changed locally. Each location must then render
  * exactly like a lone consumption with that location's strength would.
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { Construct } from 'constructs';
+import { ProductStack } from '../../../../aws-servicecatalog';
 import * as cxapi from '../../../../cx-api';
-import { App, CfnResource, CrossStackReferences, NestedStack, ReferenceStrength, Stack } from '../../../lib';
+import { App, CfnResource, CrossStackReferences, NestedStack, ReferenceStrength, Stack, Stage } from '../../../lib';
 
 const { STRONG, WEAK, BOTH } = ReferenceStrength;
 
@@ -30,6 +33,10 @@ const TOPOLOGIES = {
     producerScope: new Stack(app, 'P'),
     consumerScope: new NestedStack(new Stack(app, 'C'), 'Nested'),
   }),
+  'consuming stack is a ProductStack': (app) => {
+    const parent = new Stack(app, 'P');
+    return { producerScope: parent, consumerScope: new ProductStack(parent, 'Product') };
+  },
 } satisfies Record<string, Topology>;
 
 type Kind = 'ref' | 'getAtt';
@@ -66,11 +73,16 @@ function setup(topology: Topology, kind: Kind, defaultStrength: ReferenceStrengt
   return { app, consumerScope, value };
 }
 
-/** The synthesized properties of a consuming resource */
+/**
+ * The synthesized properties of a consuming resource, as they appear in the template file
+ *
+ * Not `stack.resolve()`: that resolves in the scope of the stack, which cannot tell two consumers apart.
+ */
 function rendered(app: App, resource: CfnResource): any {
   app.synth();
   const stack = Stack.of(resource);
-  return stack.resolve(resource._toCloudFormation()).Resources[stack.resolve(resource.logicalId)].Properties;
+  const template = JSON.parse(fs.readFileSync(path.join(Stage.of(stack)!.outdir, stack.templateFile), 'utf-8'));
+  return template.Resources[stack.resolve(resource.logicalId)].Properties;
 }
 
 /** Oracle: how a lone consumption renders when the entire app uses the given strength. */
@@ -88,6 +100,8 @@ describe.each([
   ['cross-region', 'getAtt', WEAK, STRONG],
   ['consuming stack is a nested stack', 'getAtt', STRONG, WEAK],
   ['consuming stack is a nested stack', 'ref', WEAK, STRONG],
+  ['consuming stack is a ProductStack', 'getAtt', STRONG, WEAK],
+  ['consuming stack is a ProductStack', 'ref', WEAK, STRONG],
 ] as const)('%s, %s, stack default %s, one location changed to %s', (topologyName, kind, defaultStrength, localStrength) => {
   const topology = TOPOLOGIES[topologyName];
 

@@ -17,11 +17,15 @@
  * invalid intrinsics. (The self-tests of the checker do the latter, on purpose.)
  */
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import type { Construct } from 'constructs';
+import * as s3 from '../../../../aws-s3';
+import { ProductStack } from '../../../../aws-servicecatalog';
+import { CfnInclude } from '../../../../cloudformation-include';
 import * as cxapi from '../../../../cx-api';
 import {
-  App, CfnCondition, CfnInclude, CfnOutput, CfnParameter, CfnResource, Fn, Lazy, NestedStack, ReferenceStrength, ResolutionTypeHint,
+  App, CfnCondition, CfnOutput, CfnParameter, CfnResource, Fn, Lazy, NestedStack, ReferenceStrength, ResolutionTypeHint,
   ScopedAws, Stack, Stage, Tags, Token, Validations,
 } from '../../../lib';
 
@@ -354,15 +358,50 @@ const SCENARIOS: Record<string, (app: App) => void> = {
   },
 
   'reference in a condition': (app) => {
+    // CloudFormation validation rejects an import inside Fn::Equals; that is not what this property is about
+    Validations.of(app).acknowledge({ id: 'CloudFormation-Validate::E8003', reason: 'Only the references are checked here' });
     const p = resource(new NestedStack(new Stack(app, 'P'), 'Nested'), 'Producer');
     new CfnCondition(new NestedStack(new Stack(app, 'C'), 'Nested'), 'Condition', { expression: Fn.conditionEquals(p.ref, 'value') });
   },
 
-  'reference inside a template fragment included with CfnInclude': (app) => {
+  'reference added to a resource of an included template': (app) => {
     const p = resource(new Stack(app, 'P'), 'Producer');
-    new CfnInclude(new Stack(app, 'C'), 'Include', {
-      template: { Resources: { Included: { Type: 'Test::Resource', Properties: { Value: p.ref } } } },
-    });
+    const templateFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'closed-templates-')), 'template.json');
+    fs.writeFileSync(templateFile, JSON.stringify({ Resources: { Included: { Type: 'Test::Resource' } } }));
+    new CfnInclude(new Stack(app, 'C'), 'Include', { templateFile }).getResource('Included').addPropertyOverride('Value', p.ref);
+  },
+
+  'ProductStack consuming from its parent stack': (app) => {
+    const parent = new Stack(app, 'P');
+    const p = resource(parent, 'Producer');
+    resource(new ProductStack(parent, 'Product'), 'Consumer', { Value: p.ref, List: listAttr(p) });
+  },
+
+  'ProductStack consuming from a nested stack of its parent': (app) => {
+    const parent = new Stack(app, 'P');
+    const p = resource(new NestedStack(parent, 'Nested'), 'Producer');
+    resource(new ProductStack(parent, 'Product'), 'Consumer', { Value: p.ref });
+  },
+
+  'ProductStack consuming from a stack in another region than its parent': (app) => {
+    const p = resource(new Stack(app, 'P', { env: ENV_OTHER_REGION }), 'Producer');
+    resource(new ProductStack(new Stack(app, 'Parent', { env: ENV_A }), 'Product'), 'Consumer', { Value: p.getAtt('Arn') });
+  },
+
+  'nested stack inside a ProductStack consuming from the parent of the ProductStack': (app) => {
+    const parent = new Stack(app, 'P');
+    const p = resource(parent, 'Producer');
+    // The nested stack template is an asset of the ProductStack
+    const assetBucket = s3.Bucket.fromBucketName(parent, 'AssetBucket', 'asset-bucket');
+    resource(new NestedStack(new ProductStack(parent, 'Product', { assetBucket }), 'Nested'), 'Consumer', { Value: p.ref });
+  },
+
+  'same value consumed by two ProductStacks and a regular stack': (app) => {
+    const parent = new Stack(app, 'P');
+    const p = resource(parent, 'Producer');
+    resource(new ProductStack(parent, 'Product1'), 'Consumer', { Value: p.ref });
+    resource(new ProductStack(parent, 'Product2'), 'Consumer', { Value: Stack.consumeReference(p.ref, WEAK) });
+    resource(new Stack(app, 'C'), 'Consumer', { Value: p.ref });
   },
 };
 

@@ -19,6 +19,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { Construct } from 'constructs';
+import { ProductStack } from '../../../../aws-servicecatalog';
 import * as cxapi from '../../../../cx-api';
 import {
   App, CfnResource, CrossStackReferences, NestedStack, ReferenceStrength, ResolutionTypeHint, Stack, Stage, Token,
@@ -83,6 +84,11 @@ function stack(id: string, env?: { account: string; region: string }, strength?:
 /** A nested stack, created on first use (which creates its parent first if necessary) */
 function nested(parent: (w: World) => Stack, id: string) {
   return (w: World) => w.once(`${parent(w).node.path}/${id}`, () => new NestedStack(parent(w), id));
+}
+
+/** A ProductStack, created on first use (which creates its parent first if necessary) */
+function product(parent: (w: World) => Stack, id: string) {
+  return (w: World) => w.once(`${parent(w).node.path}/${id}`, () => new ProductStack(parent(w), id));
 }
 
 /** A producing resource, created on first use */
@@ -209,6 +215,15 @@ const SCENARIOS: Record<string, Scenario> = (() => {
         consume(nested(nested(P, 'A1'), 'A2'), 'Consumer', (w) => producer(P)(w).ref),
         consume(nested(nested(P, 'B1'), 'B2'), 'Consumer', (w) => producer(P)(w).ref),
         (w) => { producer(P)(w); },
+      ],
+    },
+
+    'two ProductStacks and a regular stack consuming from the parent and from a nested stack of it': {
+      steps: [
+        consume(product(PA, 'Product1'), 'Consumer', (w) => producer(PA)(w).ref),
+        consume(product(PA, 'Product2'), 'Consumer', (w) => Stack.consumeReference(producer(nested(PA, 'Nested'))(w).ref, WEAK)),
+        consume(stack('C', ENV_A), 'Consumer', (w) => producer(PA)(w).ref),
+        consume(product(PA, 'Product1'), 'Consumer2', (w) => producer(stack('Other', ENV_OTHER_REGION))(w).ref),
       ],
     },
   };

@@ -13,6 +13,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Construct } from 'constructs';
+import * as s3 from '../../../../aws-s3';
 import { ProductStack } from '../../../../aws-servicecatalog';
 import {
   App, CfnOutput, CfnResource, CrossStackReferences, Lazy, LegacyStackSynthesizer, NestedStack, ReferenceStrength, ResolutionTypeHint,
@@ -238,18 +239,43 @@ const SCENARIOS: Record<string, (h: Harness) => void> = {
     const p = h.producer(new Stack(h.app, 'P'));
     h.use(h.consumer(new Stack(h.app, 'C')), Token.asString({ resolve: () => h.ref(p) }));
   },
-};
 
-/**
- * Scenarios that are expected to be rejected, whichever way the reference is weakened
- */
-const REJECTED_SCENARIOS: Record<string, (h: Harness) => void> = {
   'consumer inside a ProductStack': (h) => {
     const parent = new Stack(h.app, 'P');
     const p = h.producer(parent);
     h.use(h.consumer(new ProductStack(parent, 'Product')), h.ref(p));
   },
 
+  'consumer inside a ProductStack, producer in another top-level stack in another region': (h) => {
+    const p = h.producer(new Stack(h.app, 'P', { env: ENV_OTHER_REGION }));
+    h.use(h.consumer(new ProductStack(new Stack(h.app, 'Parent', { env: ENV_A }), 'Product')), h.ref(p));
+  },
+
+  'consumer inside a ProductStack, producer in a nested stack of its parent': (h) => {
+    const parent = new Stack(h.app, 'P');
+    const p = h.producer(new NestedStack(parent, 'Nested'));
+    h.use(h.consumer(new ProductStack(parent, 'Product')), h.ref(p));
+  },
+
+  'consumer in a nested stack inside a ProductStack': (h) => {
+    const parent = new Stack(h.app, 'P');
+    const p = h.producer(parent);
+    // The nested stack template is an asset of the ProductStack
+    const assetBucket = s3.Bucket.fromBucketName(parent, 'AssetBucket', 'asset-bucket');
+    h.use(new NestedStack(h.consumer(new ProductStack(parent, 'Product', { assetBucket })), 'Nested'), h.ref(p));
+  },
+
+  'string list reference, consumer inside a ProductStack': (h) => {
+    const parent = new Stack(h.app, 'P');
+    const p = h.producer(parent);
+    h.use(h.consumer(new ProductStack(parent, 'Product')), h.listRef(p));
+  },
+};
+
+/**
+ * Scenarios that are expected to be rejected, whichever way the reference is weakened
+ */
+const REJECTED_SCENARIOS: Record<string, (h: Harness) => void> = {
   'producer inside a ProductStack': (h) => {
     const parent = h.consumer(new Stack(h.app, 'C'));
     const p = h.producer(new ProductStack(parent, 'Product'));
