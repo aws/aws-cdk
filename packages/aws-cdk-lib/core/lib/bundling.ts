@@ -5,7 +5,6 @@ import { ExecutionError, UnscopedValidationError } from './errors';
 import { FileSystem } from './fs';
 import { dockerExec } from './private/asset-staging';
 import { dockerImageExists, dockerImageIsMissing, isBuiltInCurrentApp, isKnownDockerImage, markBuiltInCurrentApp, rememberDockerImage } from './private/bundling';
-import { quiet, reset } from './private/jsii-deprecated';
 import { lit } from './private/literal-string';
 import { profileFn, profileSpan } from './private/perf';
 
@@ -216,139 +215,9 @@ export enum BundlingFileAccess {
 }
 
 /**
- * A Docker image used for asset bundling
- *
- * @deprecated use DockerImage
- */
-export class BundlingDockerImage {
-  /**
-   * Reference an image on DockerHub or another online registry.
-   *
-   * @param image the image name
-   */
-  public static fromRegistry(image: string) {
-    return new DockerImage(image);
-  }
-
-  /**
-   * Reference an image that's built directly from sources on disk.
-   *
-   * @param path The path to the directory containing the Docker file
-   * @param options Docker build options
-   *
-   * @deprecated use DockerImage.fromBuild()
-   */
-  public static fromAsset(path: string, options: DockerBuildOptions = {}): BundlingDockerImage {
-    return DockerImage.fromBuild(path, options);
-  }
-
-  /** @param image The Docker image */
-  protected constructor(public readonly image: string, private readonly _imageHash?: string) { }
-
-  /**
-   * Provides a stable representation of this image for JSON serialization.
-   *
-   * @return The overridden image name if set or image hash name in that order
-   */
-  public toJSON() {
-    return this._imageHash ?? this.image;
-  }
-
-  /**
-   * Build the image, if it is built from a Docker file and hasn't been built yet
-   *
-   * Does nothing for other images, such as images from a registry. Running the
-   * image or copying files out of it calls this automatically. Call it yourself
-   * before you pass `image` to your own `docker` commands.
-   */
-  public buildImage(): void {
-    // Only images from `DockerImage.fromBuildV2()` are built, see `DockerImage.buildImage()`
-  }
-
-  /**
-   * Runs a Docker image
-   */
-  @profileFn('BundlingDockerImage.run', { telemetry: true })
-  public run(options: DockerRunOptions = {}) {
-    const volumes = options.volumes || [];
-    const environment = options.environment || {};
-    const entrypoint = options.entrypoint?.[0] || null;
-    const command = [
-      ...options.entrypoint?.[1]
-        ? [...options.entrypoint.slice(1)]
-        : [],
-      ...options.command
-        ? [...options.command]
-        : [],
-    ];
-
-    const dockerArgs: string[] = [
-      'run', '--rm',
-      ...options.securityOpt
-        ? ['--security-opt', options.securityOpt]
-        : [],
-      ...options.network
-        ? ['--network', options.network]
-        : [],
-      ...options.platform
-        ? ['--platform', options.platform]
-        : [],
-      ...options.user
-        ? ['-u', options.user]
-        : [],
-      ...options.volumesFrom
-        ? flatten(options.volumesFrom.map(v => ['--volumes-from', v]))
-        : [],
-      ...flatten(volumes.map(v => ['-v', `${v.hostPath}:${v.containerPath}:${isSeLinux() ? 'z,' : ''}${v.consistency ?? DockerVolumeConsistency.DELEGATED}`])),
-      ...flatten(Object.entries(environment).map(([k, v]) => ['--env', `${k}=${v}`])),
-      ...options.workingDirectory
-        ? ['-w', options.workingDirectory]
-        : [],
-      ...entrypoint
-        ? ['--entrypoint', entrypoint]
-        : [],
-      this.image,
-      ...command,
-    ];
-
-    dockerExec(dockerArgs, undefined, (status) => missingImageHint(this, status));
-  }
-
-  /**
-   * Copies a file or directory out of the Docker image to the local filesystem.
-   *
-   * If `outputPath` is omitted the destination path is a temporary directory.
-   *
-   * @param imagePath the path in the Docker image
-   * @param outputPath the destination path for the copy operation
-   * @returns the destination path
-   */
-  @profileFn('BundlingDockerImage.cp', { telemetry: true })
-  public cp(imagePath: string, outputPath?: string): string {
-    const { stdout } = dockerExec(['create', this.image], {}, (status) => missingImageHint(this, status)); // Empty options to avoid stdout redirect here
-    const match = stdout.toString().match(/([0-9a-f]{16,})/);
-    if (!match) {
-      throw new ExecutionError(lit`FailedToFailedExtractContainer`, 'Failed to extract container ID from Docker create output');
-    }
-
-    const containerId = match[1];
-    const containerPath = `${containerId}:${imagePath}`;
-    const destPath = outputPath ?? FileSystem.mkdtemp('cdk-docker-cp-');
-    try {
-      dockerExec(['cp', containerPath, destPath]);
-      return destPath;
-    } catch (err) {
-      throw new ExecutionError(lit`FailedToFailedCopyFiles`, `Failed to copy files from ${containerPath} to ${destPath}: ${err}`);
-    } finally {
-      dockerExec(['rm', '-v', containerId]);
-    }
-  }
-}
-
-/**
  * A Docker image
  */
-export class DockerImage extends BundlingDockerImage {
+export class DockerImage {
   /**
    * Builds a Docker image
    *
@@ -411,7 +280,7 @@ export class DockerImage extends BundlingDockerImage {
    *
    * @param image the image name
    */
-  public static override fromRegistry(image: string) {
+  public static fromRegistry(image: string) {
     return new DockerImage(image);
   }
 
@@ -507,20 +376,8 @@ export class DockerImage extends BundlingDockerImage {
     return flag;
   }
 
-  /** The Docker image */
-  public readonly image: string;
-
-  constructor(image: string, _imageHash?: string) {
-    // It is preferable for the deprecated class to inherit a non-deprecated class.
-    // However, in this case, the opposite has occurred which is incompatible with
-    // a deprecation feature. See https://github.com/aws/jsii/issues/3102.
-    const deprecated = quiet();
-
-    super(image, _imageHash);
-
-    reset(deprecated);
-    this.image = image;
-  }
+  /** @param image The Docker image */
+  constructor(public readonly image: string, private readonly _imageHash?: string) { }
 
   /**
    * Provides a stable representation of this image for JSON serialization.
@@ -528,18 +385,17 @@ export class DockerImage extends BundlingDockerImage {
    * @return The overridden image name if set or image hash name in that order
    */
   public toJSON() {
-    // It is preferable for the deprecated class to inherit a non-deprecated class.
-    // However, in this case, the opposite has occurred which is incompatible with
-    // a deprecation feature. See https://github.com/aws/jsii/issues/3102.
-    const deprecated = quiet();
-
-    const json = super.toJSON();
-
-    reset(deprecated);
-    return json;
+    return this._imageHash ?? this.image;
   }
 
-  public override buildImage(): void {
+  /**
+   * Build the image, if it is built from a Docker file and hasn't been built yet
+   *
+   * Does nothing for other images, such as images from a registry. Running the
+   * image or copying files out of it calls this automatically. Call it yourself
+   * before you pass `image` to your own `docker` commands.
+   */
+  public buildImage(): void {
     DockerImage.buildOnce(this);
   }
 
@@ -548,18 +404,53 @@ export class DockerImage extends BundlingDockerImage {
    *
    * Builds the image first if it is built on demand and hasn't been built yet.
    */
+  @profileFn('BundlingDockerImage.run', { telemetry: true })
   public run(options: DockerRunOptions = {}) {
+    // The span name predates merging BundlingDockerImage into this class, kept for telemetry continuity
     this.buildImage();
 
-    // It is preferable for the deprecated class to inherit a non-deprecated class.
-    // However, in this case, the opposite has occurred which is incompatible with
-    // a deprecation feature. See https://github.com/aws/jsii/issues/3102.
-    const deprecated = quiet();
+    const volumes = options.volumes || [];
+    const environment = options.environment || {};
+    const entrypoint = options.entrypoint?.[0] || null;
+    const command = [
+      ...options.entrypoint?.[1]
+        ? [...options.entrypoint.slice(1)]
+        : [],
+      ...options.command
+        ? [...options.command]
+        : [],
+    ];
 
-    const result = super.run(options);
+    const dockerArgs: string[] = [
+      'run', '--rm',
+      ...options.securityOpt
+        ? ['--security-opt', options.securityOpt]
+        : [],
+      ...options.network
+        ? ['--network', options.network]
+        : [],
+      ...options.platform
+        ? ['--platform', options.platform]
+        : [],
+      ...options.user
+        ? ['-u', options.user]
+        : [],
+      ...options.volumesFrom
+        ? flatten(options.volumesFrom.map(v => ['--volumes-from', v]))
+        : [],
+      ...flatten(volumes.map(v => ['-v', `${v.hostPath}:${v.containerPath}:${isSeLinux() ? 'z,' : ''}${v.consistency ?? DockerVolumeConsistency.DELEGATED}`])),
+      ...flatten(Object.entries(environment).map(([k, v]) => ['--env', `${k}=${v}`])),
+      ...options.workingDirectory
+        ? ['-w', options.workingDirectory]
+        : [],
+      ...entrypoint
+        ? ['--entrypoint', entrypoint]
+        : [],
+      this.image,
+      ...command,
+    ];
 
-    reset(deprecated);
-    return result;
+    dockerExec(dockerArgs, undefined, (status) => missingImageHint(this, status));
   }
 
   /**
@@ -573,18 +464,27 @@ export class DockerImage extends BundlingDockerImage {
    * @param outputPath the destination path for the copy operation
    * @returns the destination path
    */
+  @profileFn('BundlingDockerImage.cp', { telemetry: true })
   public cp(imagePath: string, outputPath?: string): string {
     this.buildImage();
 
-    // It is preferable for the deprecated class to inherit a non-deprecated class.
-    // However, in this case, the opposite has occurred which is incompatible with
-    // a deprecation feature. See https://github.com/aws/jsii/issues/3102.
-    const deprecated = quiet();
+    const { stdout } = dockerExec(['create', this.image], {}, (status) => missingImageHint(this, status)); // Empty options to avoid stdout redirect here
+    const match = stdout.toString().match(/([0-9a-f]{16,})/);
+    if (!match) {
+      throw new ExecutionError(lit`FailedToFailedExtractContainer`, 'Failed to extract container ID from Docker create output');
+    }
 
-    const result = super.cp(imagePath, outputPath);
-
-    reset(deprecated);
-    return result;
+    const containerId = match[1];
+    const containerPath = `${containerId}:${imagePath}`;
+    const destPath = outputPath ?? FileSystem.mkdtemp('cdk-docker-cp-');
+    try {
+      dockerExec(['cp', containerPath, destPath]);
+      return destPath;
+    } catch (err) {
+      throw new ExecutionError(lit`FailedToFailedCopyFiles`, `Failed to copy files from ${containerPath} to ${destPath}: ${err}`);
+    } finally {
+      dockerExec(['rm', '-v', containerId]);
+    }
   }
 }
 
@@ -860,7 +760,7 @@ function knownArchitecture(arch: string | undefined): string {
 /**
  * The `docker build` commands of images from `DockerImage.fromBuildV2()`
  */
-const onDemandBuilds = new WeakMap<BundlingDockerImage, DockerBuild>();
+const onDemandBuilds = new WeakMap<DockerImage, DockerBuild>();
 
 /**
  * The exit code of `docker run` and `docker create` when Docker itself fails to create
@@ -877,7 +777,7 @@ const DOCKER_DAEMON_ERROR_STATUS = 125;
  * The hint is only added when Docker failed to create the container and the
  * Docker daemon confirms that the image is missing.
  */
-function missingImageHint(image: BundlingDockerImage, status: number | null): string | undefined {
+function missingImageHint(image: DockerImage, status: number | null): string | undefined {
   if (status !== DOCKER_DAEMON_ERROR_STATUS || !isBuiltInCurrentApp(image) || !dockerImageIsMissing(image.image)) {
     return undefined;
   }

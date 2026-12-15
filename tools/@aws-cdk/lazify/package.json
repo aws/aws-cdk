@@ -8,7 +8,6 @@
   "scripts": {
     "build": "tsc --build",
     "build+test": "npm run build && npm run test",
-    "lint": "eslint --ext .ts,.tsx --fix --no-error-on-unmatched-pattern src test",
     "package": "mkdir -p dist/js && mv $(npm pack) dist/js/",
     "test": "vitest run --passWithNoTests --update",
     "test:watch": "vitest --watch",

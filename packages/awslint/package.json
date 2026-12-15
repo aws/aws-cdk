@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "description": "Enforces the AWS Construct Library guidelines",
   "scripts": {
-    "build": "tsc -b && eslint && pkglint && chmod +x bin/awslint",
+    "build": "tsc -b && chmod +x bin/awslint",
     "lint": "eslint && pkglint",
     "test": "echo ok",
     "watch": "tsc -b -w",

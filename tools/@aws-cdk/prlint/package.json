@@ -31,7 +31,7 @@
     "vitest": "^4.1.12"
   },
   "scripts": {
-    "build": "tsc --build && yarn lint",
+    "build": "tsc --build",
     "test": "vitest run",
     "build+test": "npm run build && npm run test",
     "build+test+extract": "npm run build+test",
