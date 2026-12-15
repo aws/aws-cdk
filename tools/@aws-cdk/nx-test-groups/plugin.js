@@ -154,7 +154,15 @@ function createTargets(packageJsonFile, workspaceRoot) {
     // Nothing to split: the 'test' script, under another name.
     // Jest still uses a single thread, the jest config of cdk-build-tools looks at the name of the target.
     return {
-      nxtest: { ...cached, executor: 'nx:run-script', options: { script: 'test' }, dependsOn: ['build'], outputs: ['{projectRoot}/coverage/**/*'] },
+      nxtest: {
+        ...cached,
+        // Not 'nx:run-script': that passes leftover arguments of the nx command line on to the script,
+        // and `jest run-many` finds no tests
+        command: 'yarn test',
+        options: { cwd: root, forwardAllArgs: false },
+        dependsOn: ['build'],
+        outputs: ['{projectRoot}/coverage/**/*'],
+      },
     };
   }
 
