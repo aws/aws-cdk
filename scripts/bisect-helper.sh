@@ -58,8 +58,6 @@ done
 #-------------------------------------------------------------------------------------
 # Do the actual test
 
-export CDK_BUILD_SKIP_LINT=true
-
 exitcode=0
 eval "$@" || {
   exitcode=$?

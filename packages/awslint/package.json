@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "description": "Enforces the AWS Construct Library guidelines",
   "scripts": {
-    "build": "tsc -b && eslint && pkglint && chmod +x bin/awslint",
+    "build": "tsc -b && chmod +x bin/awslint",
     "lint": "eslint && pkglint",
     "test": "echo ok",
     "watch": "tsc -b -w",
@@ -18,10 +18,10 @@
     "awslint": "bin/awslint"
   },
   "dependencies": {
-    "@jsii/spec": "1.142.0",
+    "@jsii/spec": "1.143.0",
     "chalk": "^4",
     "fs-extra": "^9.1.0",
-    "jsii-reflect": "1.142.0",
+    "jsii-reflect": "1.143.0",
     "change-case": "^4.1.2",
     "yargs": "^16.2.2"
   },

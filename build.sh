@@ -2,7 +2,7 @@
 set -euo pipefail
 
 bail="--bail"
-runtarget="build"
+runtarget="build,lint"
 run_tests="true"
 check_prereqs="true"
 check_compat="true"
@@ -114,7 +114,7 @@ fi
 
 flags=""
 if [ "$ci" == "true" ]; then
-  flags="--stream --no-progress --skip-nx-cache"
+  flags="--no-progress --skip-nx-cache"
   export FORCE_COLOR=false
 fi
 

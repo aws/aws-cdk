@@ -11,7 +11,7 @@ import { makeUniqueId } from './uniqueid';
 import { UnscopedValidationError } from '../errors';
 import { lit } from './literal-string';
 import { Box } from '../helpers-internal';
-import { stackOf } from './core-construct-finders';
+import { templateStackOf } from './core-construct-finders';
 
 /**
  * Routines that know how to do operations at the CloudFormation document language level
@@ -258,7 +258,7 @@ function tokenAwareStringify(root: any, space: number, ctx: IResolveContext) {
         //
         // Therefore, if we encounter lists we need to defer to a custom resource to handle
         // them properly at deploy time.
-        const stack = stackOf(ctx.scope);
+        const stack = templateStackOf(ctx.scope);
 
         // Because this will be called twice (once during `prepare`, once during `resolve`),
         // we need to make sure to be idempotent, so use a cache.
