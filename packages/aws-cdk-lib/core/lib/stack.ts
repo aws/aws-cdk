@@ -963,6 +963,9 @@ export class Stack extends Construct implements ITaggable {
     if (!reason.reason) {
       throw new ValidationError(lit`MissingDependencyReason`, 'A stack dependency reason must be provided', this);
     }
+    if (!this._producesArtifact || !target._producesArtifact) {
+      throw new ValidationError(lit`InvalidStack`, 'Can only add stack dependencies between Stack instances that represent standalone CloudFormation stacks', this);
+    }
 
     const cycle = target.stackDependencyReasons(this);
     if (cycle !== undefined) {
@@ -1291,7 +1294,7 @@ export class Stack extends Construct implements ITaggable {
    *
    * @internal
    */
-  public get _isTopLevelStack(): boolean {
+  public get _producesArtifact(): boolean {
     return true;
   }
 
