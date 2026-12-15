@@ -20,13 +20,21 @@ config from `cdk-build-tools`. For any other package, `nxtest` runs the `test` s
 
 ## Groups and the profile
 
-Starting jest takes a few seconds, so a group holds about a minute of tests rather
-than one file. To know how long a file takes, a package can have a profile in
+Starting jest takes a few seconds, so a group holds 20 test files on average rather
+than one. The number of groups of a package only depends on how many test files it has.
+
+Which files go into which group is decided when the groups run, so that all groups take
+about equally long. To know how long a file takes, a package can have a profile in
 `scripts/test-profiles`, named after the package (`@aws-cdk/foo` is `aws-cdk-foo.json`),
 with the median run time of its test files, and the run time of the files that take
 more than 3 times as long. Any file not in the profile is assumed to take the median,
 so the profile doesn't have to be kept up to date with every change. Without a profile,
-every file is assumed to take 3 seconds.
+all files are assumed to take equally long.
+
+A new profile does not make Nx build or test anything again: the profile is not an
+input of any target, and it doesn't change the targets. If Nx has results of some
+groups from before the profile changed and has to run others again, the groups no
+longer add up to all tests. `nxtest` notices and fails; run again with `--skip-nx-cache`.
 
 To write the profile, run the tests through Nx with `CDK_COLLECT_TEST_PROFILE=1`, and
 commit the files in `scripts/test-profiles` that changed:

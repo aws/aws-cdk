@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // The commands behind the Nx targets that plugin.js creates. Run from a package directory.
 //
-//   cli.js group <id> <expected seconds> <test file...>   Run one group of tests
+//   cli.js group <id>                                     Run one group of tests
 //   cli.js finish                                         Finish up after all groups have run
 const child_process = require('child_process');
 const fs = require('fs');
 const { createRequire } = require('module');
 const path = require('path');
-const { COLLECT_PROFILE_ENV, GROUP_SECONDS, REPO_ROOT, profileFile, testGroups } = require('./plugin');
+const { COLLECT_PROFILE_ENV, REPO_ROOT, profileFile, testGroups } = require('./plugin');
 
 // A file ends up in the profile if it takes more than this many times the median
 const SLOW_FACTOR = 3;
@@ -44,11 +44,12 @@ function cdkTestWouldSkipJest() {
     && !(fs.existsSync('test') && fs.readdirSync('test', { recursive: true }).some((f) => f.endsWith('.test.js')));
 }
 
-function group([id, expectedSeconds, ...files]) {
+function group([id]) {
   if (cdkTestWouldSkipJest()) {
     console.log('Not running jest: this package has no compiled tests');
     return;
   }
+  const { files, seconds: expectedSeconds } = testGroups(process.cwd())[id - 1];
 
   const dir = groupDir(id);
   fs.rmSync(dir, { recursive: true, force: true });
@@ -72,7 +73,7 @@ function group([id, expectedSeconds, ...files]) {
   });
   fs.writeFileSync(path.join(dir, 'group.json'), JSON.stringify({
     files,
-    expectedSeconds: Number(expectedSeconds),
+    expectedSeconds,
     actualSeconds: (Date.now() - start) / 1000,
   }));
   process.exitCode = result.status ?? 1;
@@ -111,7 +112,8 @@ function checkAllTestsRan(groups) {
       'The test groups do not contain the same tests as jest would run by itself.',
       ...missed.map((f) => `  not in any group: ${f}`),
       ...extra.map((f) => `  not a jest test: ${f}`),
-      'Fix findTestFiles() in tools/@aws-cdk/nx-test-groups/plugin.js, or the testMatch of this package.',
+      'If the profile of this package changed, Nx may have reused results of groups from before: run again with --skip-nx-cache.',
+      'Otherwise, fix findTestFiles() in tools/@aws-cdk/nx-test-groups/plugin.js, or the testMatch of this package.',
     ].join('\n'));
   }
 }
@@ -160,7 +162,7 @@ function warnAboutSlowGroups(groups) {
   const typical = median(groups.map(overshoot));
   const slow = groups.filter((g) => g.files.length > 1 && overshoot(g) > OVERSHOOT_FACTOR * typical
     // Small groups are mostly jest starting up
-    && g.expectedSeconds > GROUP_SECONDS / 2);
+    && g.expectedSeconds > 10);
   if (slow.length > 0) {
     const message = `${slow.length} test group(s) of ${path.basename(process.cwd())} took over ${OVERSHOOT_FACTOR}x longer than expected.`
       + ` Run the tests with ${COLLECT_PROFILE_ENV}=1 and commit ${profileFile(process.cwd())}.`;

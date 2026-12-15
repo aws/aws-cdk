@@ -2,7 +2,7 @@
 //
 // When Nx runs many tasks at a time, we don't want jest to start workers of its own on top
 // of that. Instead every group is one single-threaded jest process, and Nx schedules them.
-// A group holds about a minute of tests, so that the cost of starting jest (a few seconds)
+// A group holds 20 test files on average, so that the cost of starting jest (a few seconds)
 // is spread over many test files.
 //
 // All of this is behind the `nxtest` target, which `build.sh` runs. The `test` script of a
@@ -12,8 +12,13 @@
 const fs = require('fs');
 const path = require('path');
 
-/** How many seconds of tests we aim to put in a group */
-const GROUP_SECONDS = 60;
+/**
+ * How many test files go into a group, on average
+ *
+ * The number of groups only depends on the number of test files, not on how long they take.
+ * Nx would otherwise rebuild a package whenever its profile changes, since that changes its targets.
+ */
+const FILES_PER_GROUP = 20;
 
 /** What we assume a test file takes in a package that has no profile yet */
 const DEFAULT_MEDIAN_SECONDS = 3;
@@ -76,20 +81,16 @@ function readProfile(packageDir) {
 }
 
 /**
- * Divide test files into groups of about GROUP_SECONDS each
+ * Divide test files over a number of groups that take about equally long
  *
- * Longest file first, each into the first group that still has room for it. A file that
- * takes longer than GROUP_SECONDS gets a group to itself.
+ * Longest file first, each into the group that has the least to do so far. A file that
+ * takes very long ends up in a group (nearly) by itself.
  */
-function groupTests(files, profile) {
+function groupTests(files, profile, count) {
   const seconds = (file) => profile.slowFiles[file] ?? profile.medianSeconds;
-  const groups = [];
+  const groups = Array.from({ length: count }, () => ({ files: [], seconds: 0 }));
   for (const file of [...files].sort((a, b) => seconds(b) - seconds(a) || a.localeCompare(b))) {
-    let group = groups.find((g) => g.seconds + seconds(file) <= GROUP_SECONDS);
-    if (!group) {
-      group = { files: [], seconds: 0 };
-      groups.push(group);
-    }
+    const group = groups.reduce((least, g) => (g.seconds < least.seconds ? g : least));
     group.files.push(file);
     group.seconds += seconds(file);
   }
@@ -97,9 +98,9 @@ function groupTests(files, profile) {
 }
 
 /**
- * The test groups of a package, empty if we don't split its tests
+ * The test files of a package that we run in groups, empty if we don't split its tests
  */
-function testGroups(packageDir) {
+function groupedTestFiles(packageDir) {
   // We need to know what the 'test' script does, to be able to do the same thing in pieces
   const script = JSON.parse(fs.readFileSync(path.join(packageDir, 'package.json'), 'utf-8')).scripts?.test;
   if (script !== 'jest' && script !== 'cdk-test') {
@@ -110,7 +111,18 @@ function testGroups(packageDir) {
   if (!fs.existsSync(jestConfig) || !fs.readFileSync(jestConfig, 'utf-8').includes('cdk-build-tools/config/jest.config')) {
     return [];
   }
-  return groupTests(findTestFiles(packageDir), readProfile(packageDir));
+  return findTestFiles(packageDir);
+}
+
+/**
+ * The test groups of a package as they are right now, empty if we don't split its tests
+ *
+ * Which files are in which group depends on the profile. That is decided when a group runs, and
+ * not written into the Nx targets, so that a new profile doesn't change them.
+ */
+function testGroups(packageDir) {
+  const files = groupedTestFiles(packageDir);
+  return groupTests(files, readProfile(packageDir), Math.ceil(files.length / FILES_PER_GROUP));
 }
 
 /**
@@ -126,12 +138,9 @@ function createTargets(packageJsonFile, workspaceRoot) {
     return {};
   }
 
-  const cached = {
-    cache: true,
-    inputs: ['default', '^default', '{workspaceRoot}/tools/@aws-cdk/nx-test-groups/*.js', `{workspaceRoot}/${profileFile(packageDir)}`],
-  };
-  const groups = testGroups(packageDir);
-  if (groups.length === 0) {
+  const cached = { cache: true, inputs: ['default', '^default', '{workspaceRoot}/tools/@aws-cdk/nx-test-groups/*.js'] };
+  const groupCount = Math.ceil(groupedTestFiles(packageDir).length / FILES_PER_GROUP);
+  if (groupCount === 0) {
     // Nothing to split: the 'test' script, under another name
     return {
       nxtest: { ...cached, executor: 'nx:run-script', options: { script: 'test' }, dependsOn: ['build'], outputs: ['{projectRoot}/coverage/**/*'] },
@@ -140,15 +149,15 @@ function createTargets(packageJsonFile, workspaceRoot) {
 
   const cli = `node ${path.relative(packageDir, CLI)}`;
   const targets = {};
-  groups.forEach((group, i) => {
-    targets[`nxtest--${i + 1}`] = {
+  for (let id = 1; id <= groupCount; id++) {
+    targets[`nxtest--${id}`] = {
       ...cached,
-      command: `${cli} group ${i + 1} ${group.seconds.toFixed(1)} ${group.files.join(' ')}`,
+      command: `${cli} group ${id}`,
       options: { cwd: root, env: script === 'cdk-test' ? CDK_TEST_ENV : {} },
       dependsOn: ['build'],
-      outputs: [`{projectRoot}/coverage/groups/${i + 1}`],
+      outputs: [`{projectRoot}/coverage/groups/${id}`],
     };
-  });
+  }
 
   // After all groups: the things that need all of them (coverage), and everything the 'test' script does besides jest
   targets.nxtest = {
@@ -169,7 +178,6 @@ const workspaces = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json
 
 module.exports = {
   COLLECT_PROFILE_ENV,
-  GROUP_SECONDS,
   REPO_ROOT,
   profileFile,
   groupTests,
