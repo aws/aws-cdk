@@ -7,7 +7,7 @@ const child_process = require('child_process');
 const fs = require('fs');
 const { createRequire } = require('module');
 const path = require('path');
-const { COLLECT_PROFILE_ENV, GROUP_SECONDS, PROFILE_FILE, testGroups } = require('./plugin');
+const { COLLECT_PROFILE_ENV, GROUP_SECONDS, REPO_ROOT, profileFile, testGroups } = require('./plugin');
 
 // A file ends up in the profile if it takes more than this many times the median
 const SLOW_FACTOR = 3;
@@ -163,7 +163,7 @@ function warnAboutSlowGroups(groups) {
     && g.expectedSeconds > GROUP_SECONDS / 2);
   if (slow.length > 0) {
     const message = `${slow.length} test group(s) of ${path.basename(process.cwd())} took over ${OVERSHOOT_FACTOR}x longer than expected.`
-      + ` Run the tests with ${COLLECT_PROFILE_ENV}=1 and commit ${PROFILE_FILE}.`;
+      + ` Run the tests with ${COLLECT_PROFILE_ENV}=1 and commit ${profileFile(process.cwd())}.`;
     console.warn(process.env.GITHUB_ACTIONS ? `::warning::${message}` : `WARNING: ${message}`);
   }
 }
@@ -182,8 +182,10 @@ function writeProfile(ids) {
     .filter(([_, s]) => s > SLOW_FACTOR * medianSeconds)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([file, s]) => [file, Math.round(s)]));
-  fs.writeFileSync(PROFILE_FILE, JSON.stringify({ medianSeconds, slowFiles }, undefined, 2) + '\n');
-  console.log(`${PROFILE_FILE}: median ${medianSeconds}s, ${Object.keys(slowFiles).length} slow files out of ${Object.keys(seconds).length}`);
+  const file = profileFile(process.cwd());
+  fs.mkdirSync(path.dirname(path.join(REPO_ROOT, file)), { recursive: true });
+  fs.writeFileSync(path.join(REPO_ROOT, file), JSON.stringify({ medianSeconds, slowFiles }, undefined, 2) + '\n');
+  console.log(`${file}: median ${medianSeconds}s, ${Object.keys(slowFiles).length} slow files out of ${Object.keys(seconds).length}`);
 }
 
 const [command, ...args] = process.argv.slice(2);

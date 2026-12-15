@@ -21,14 +21,15 @@ config from `cdk-build-tools`. For any other package, `nxtest` runs the `test` s
 ## Groups and the profile
 
 Starting jest takes a few seconds, so a group holds about a minute of tests rather
-than one file. To know how long a file takes, a package can have a `test-profile.json`
+than one file. To know how long a file takes, a package can have a profile in
+`scripts/test-profiles`, named after the package (`@aws-cdk/foo` is `aws-cdk-foo.json`),
 with the median run time of its test files, and the run time of the files that take
 more than 3 times as long. Any file not in the profile is assumed to take the median,
 so the profile doesn't have to be kept up to date with every change. Without a profile,
 every file is assumed to take 3 seconds.
 
 To write the profile, run the tests through Nx with `CDK_COLLECT_TEST_PROFILE=1`, and
-commit the `test-profile.json` files that changed:
+commit the files in `scripts/test-profiles` that changed:
 
 ```console
 $ CDK_COLLECT_TEST_PROFILE=1 npx lerna run nxtest --scope aws-cdk-lib

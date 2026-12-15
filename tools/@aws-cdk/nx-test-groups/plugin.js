@@ -18,11 +18,13 @@ const GROUP_SECONDS = 60;
 /** What we assume a test file takes in a package that has no profile yet */
 const DEFAULT_MEDIAN_SECONDS = 3;
 
-const PROFILE_FILE = 'test-profile.json';
+/** Where the profiles are, relative to the root of the repository. Not in the packages: they are not part of them. */
+const PROFILE_DIR = 'scripts/test-profiles';
 
 /** Run 'nxtest' with this set to write the profile of a package from that run */
 const COLLECT_PROFILE_ENV = 'CDK_COLLECT_TEST_PROFILE';
 const CLI = path.join(__dirname, 'cli.js');
+const REPO_ROOT = path.join(__dirname, '..', '..', '..');
 
 /**
  * Environment that `cdk-test` runs jest with, and only jest (see cdk-test.ts in cdk-build-tools)
@@ -53,13 +55,21 @@ function findTestFiles(packageDir) {
 }
 
 /**
+ * The profile of a package, relative to the root of the repository: named after the package, `@aws-cdk/foo` is `aws-cdk-foo.json`
+ */
+function profileFile(packageDir) {
+  const name = JSON.parse(fs.readFileSync(path.join(packageDir, 'package.json'), 'utf-8')).name;
+  return path.posix.join(PROFILE_DIR, `${name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}.json`);
+}
+
+/**
  * Read the timing profile of a package, written by 'nxtest' when run with CDK_COLLECT_TEST_PROFILE=1
  *
  * It holds the median run time of a test file, and the run time of every file that takes a
  * lot longer than that. Any file not in there is assumed to take the median.
  */
 function readProfile(packageDir) {
-  const file = path.join(packageDir, PROFILE_FILE);
+  const file = path.join(REPO_ROOT, profileFile(packageDir));
   return fs.existsSync(file)
     ? JSON.parse(fs.readFileSync(file, 'utf-8'))
     : { medianSeconds: DEFAULT_MEDIAN_SECONDS, slowFiles: {} };
@@ -116,7 +126,10 @@ function createTargets(packageJsonFile, workspaceRoot) {
     return {};
   }
 
-  const cached = { cache: true, inputs: ['default', '^default', '{workspaceRoot}/tools/@aws-cdk/nx-test-groups/*.js'] };
+  const cached = {
+    cache: true,
+    inputs: ['default', '^default', '{workspaceRoot}/tools/@aws-cdk/nx-test-groups/*.js', `{workspaceRoot}/${profileFile(packageDir)}`],
+  };
   const groups = testGroups(packageDir);
   if (groups.length === 0) {
     // Nothing to split: the 'test' script, under another name
@@ -152,12 +165,13 @@ function createTargets(packageJsonFile, workspaceRoot) {
 }
 
 // Only look at the packages of the yarn workspace, not at every package.json in the repository
-const workspaces = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'package.json'), 'utf-8')).workspaces.packages;
+const workspaces = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf-8')).workspaces.packages;
 
 module.exports = {
   COLLECT_PROFILE_ENV,
   GROUP_SECONDS,
-  PROFILE_FILE,
+  REPO_ROOT,
+  profileFile,
   groupTests,
   testGroups,
   createNodesV2: [`{${workspaces.join(',')}}/package.json`, (packageJsonFiles, _options, context) => packageJsonFiles
