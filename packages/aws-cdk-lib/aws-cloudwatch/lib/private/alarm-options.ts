@@ -1,5 +1,4 @@
 import type { Construct } from 'constructs';
-import type * as cdk from '../../../core';
 import { Token, ValidationError } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
 import type { TreatMissingData } from '../alarm';
@@ -13,35 +12,6 @@ import type { EvaluationWindow } from '../evaluation-window';
  * @internal
  */
 export interface CreateAlarmOptionsBase {
-  /**
-   * The period over which the specified statistic is applied.
-   *
-   * Cannot be used with `MathExpression` objects.
-   *
-   * @default - The period from the metric
-   * @deprecated Use `metric.with({ period: ... })` to encode the period into the Metric object
-   */
-  readonly period?: cdk.Duration;
-
-  /**
-   * What function to use for aggregating.
-   *
-   * Can be one of the following:
-   *
-   * - "Minimum" | "min"
-   * - "Maximum" | "max"
-   * - "Average" | "avg"
-   * - "Sum" | "sum"
-   * - "SampleCount | "n"
-   * - "pNN.NN"
-   *
-   * Cannot be used with `MathExpression` objects.
-   *
-   * @default - The statistic from the metric
-   * @deprecated Use `metric.with({ statistic: ... })` to encode the period into the Metric object
-   */
-  readonly statistic?: string;
-
   /**
    * Name of the alarm
    *

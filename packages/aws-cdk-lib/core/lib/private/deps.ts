@@ -1,7 +1,7 @@
 import { Dependable, type IConstruct } from 'constructs';
-import { iterateDfsPreorderStopAtStage, iterateTemplateCfnResources } from './construct-iteration';
+import { iterateDfsPreorderStopAtStage } from './construct-iteration';
 import type { DeploymentUnit } from './construct-references';
-import { SourceTargetPaths } from './construct-references';
+import { describeUnitType, SourceTargetPaths } from './construct-references';
 import { UnscopedValidationError } from '../errors';
 import { lit } from './literal-string';
 
@@ -15,7 +15,7 @@ import { lit } from './literal-string';
  *
  * These will either turn into:
  *
- * - `stack.addStackDependency()` calls
+ * - `stack._addStackDependency()` calls
  * - `resource.addResourceDependency()` calls
  *
  * As is appropriate for the constructs involved.
@@ -63,19 +63,21 @@ export function dispatchDependencyOperation(op: DependencyOperation) {
 }
 
 function doDispatch(source: DeploymentUnit, target: DeploymentUnit, op: DependencyOperation) {
-  if (source.type === 'stack' && target.type === 'stack') {
+  const sourceProxy = source.references.dependencyProxy(source.construct);
+  const targetProxy = target.references.dependencyProxy(target.construct);
+
+  if (sourceProxy.type === 'stack' && targetProxy.type === 'stack') {
     if (op.kind === 'add') {
-      source.construct._addStackDependency(target.construct, op);
+      sourceProxy.stack._addStackDependency(targetProxy.stack, op);
     } else {
-      source.construct._removeStackDependency(target.construct, op);
+      sourceProxy.stack._removeStackDependency(targetProxy.stack, op);
     }
     return;
   }
 
-  const resourceTypes: DeploymentUnit['type'][] = ['construct', 'template-producer'];
-  if (resourceTypes.includes(source.type) && resourceTypes.includes(target.type)) {
-    for (const sourceResource of dependingResourcesFor(source)) {
-      for (const targetResource of dependingResourcesFor(target)) {
+  if (sourceProxy.type === 'resources' && targetProxy.type === 'resources') {
+    for (const sourceResource of sourceProxy.resources()) {
+      for (const targetResource of targetProxy.resources()) {
         if (sourceResource === targetResource) {
           continue;
         }
@@ -88,15 +90,6 @@ function doDispatch(source: DeploymentUnit, target: DeploymentUnit, op: Dependen
       }
     }
     return;
-  }
-}
-
-function* dependingResourcesFor(unit: DeploymentUnit) {
-  if (unit.type === 'template-producer') {
-    yield unit.references.templateProducerProxyResource(unit.construct);
-  }
-  if (unit.type === 'construct') {
-    yield* iterateTemplateCfnResources(unit.construct);
   }
 }
 
@@ -141,7 +134,7 @@ export type DependencyOperation =
 function isValidNoParentChildDependency(pair: SourceTargetPaths): boolean {
   if (pair.targetPath.length === 0) {
     const source = pair.source;
-    throw new UnscopedValidationError(lit`CannotDependOnParent`, `'${source.construct.node.path}' cannot depend on parent ${pair.sharedParent.type} '${pair.sharedParent.construct.node.path}'`);
+    throw new UnscopedValidationError(lit`CannotDependOnParent`, `'${source.construct.node.path}' cannot depend on parent ${describeUnitType(pair.sharedParent)} '${pair.sharedParent.construct.node.path}'`);
   }
 
   // The below should be equally illegal because it is as nonsensical as the

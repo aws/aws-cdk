@@ -289,7 +289,7 @@ export class NestedStack extends Stack {
    *
    * @internal
    */
-  public get _isTopLevelStack(): boolean {
+  public get _producesArtifact(): boolean {
     return false;
   }
 }
