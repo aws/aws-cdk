@@ -162,9 +162,9 @@ export class Activity extends Resource implements IActivity {
     return new cloudwatch.Metric({
       namespace: 'AWS/States',
       metricName,
-      dimensions: { ActivityArn: this.activityArn },
       statistic: 'sum',
       ...props,
+      dimensionsMap: props?.dimensionsMap ?? { ActivityArn: this.activityArn },
     }).attachTo(this);
   }
 

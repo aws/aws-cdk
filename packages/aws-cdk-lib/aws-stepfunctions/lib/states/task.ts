@@ -187,9 +187,9 @@ export class Task extends State implements INextable {
     return new cloudwatch.Metric({
       namespace: 'AWS/States',
       metricName,
-      dimensions: this.taskProps.metricDimensions,
       statistic: 'sum',
       ...props,
+      dimensionsMap: props?.dimensionsMap ?? this.taskProps.metricDimensions,
     }).attachTo(this);
   }
 

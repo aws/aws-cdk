@@ -935,10 +935,6 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    * You can customize this by using the `statistic` and `period` properties.
    */
   public metricUserErrors(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
-    if (props?.dimensions) {
-      throw new ValidationError(lit`DimensionsNotSupported`, "'dimensions' is not supported for the 'UserErrors' metric", this);
-    }
-
     // overriding 'dimensions' here because this metric is an account metric.
     // see 'UserErrors' in https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/metrics-dimensions.html
     return this.metric('UserErrors', { statistic: 'sum', ...props, dimensionsMap: {} });
@@ -972,13 +968,13 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    * You can customize this by using the `statistic` and `period` properties.
    */
   public metricSuccessfulRequestLatency(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
-    if (!props?.dimensions?.Operation && !props?.dimensionsMap?.Operation) {
+    if (!props?.dimensionsMap?.Operation) {
       throw new ValidationError(lit`OperationDimensionRequired`, "'Operation' dimension must be passed for the 'SuccessfulRequestLatency' metric.", this);
     }
 
     const dimensionsMap = {
       TableName: this.tableName,
-      Operation: props.dimensionsMap?.Operation ?? props.dimensions?.Operation,
+      Operation: props.dimensionsMap.Operation,
     };
 
     return new cloudwatch.Metric({
@@ -1017,15 +1013,14 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    * @deprecated use `metricSystemErrorsForOperations`.
    */
   public metricSystemErrors(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
-    if (!props?.dimensions?.Operation && !props?.dimensionsMap?.Operation) {
+    if (!props?.dimensionsMap?.Operation) {
       // 'Operation' must be passed because its an operational metric.
       throw new ValidationError(lit`OperationDimensionRequired`, "'Operation' dimension must be passed for the 'SystemErrors' metric.", this);
     }
 
     const dimensionsMap = {
       TableName: this.tableName,
-      ...props?.dimensions ?? {},
-      ...props?.dimensionsMap ?? {},
+      ...props.dimensionsMap,
     };
 
     return this.metric('SystemErrors', { statistic: 'sum', ...props, dimensionsMap });
@@ -1050,10 +1045,6 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    * @param props operation list
    */
   private sumMetricsForOperations(metricName: string, expressionLabel: string, props?: OperationsMetricOptions): cloudwatch.IMetric {
-    if (props?.dimensions?.Operation) {
-      throw new ValidationError(lit`OperationDimensionNotSupported`, "The Operation dimension is not supported. Use the 'operations' property.", this);
-    }
-
     const operations = props?.operations ?? Object.values(Operation);
 
     const values = this.createMetricsForOperations(metricName, operations, { statistic: 'sum', ...props });
@@ -1086,17 +1077,12 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
 
     const mapper = metricNameMapper ?? (op => op.toLowerCase());
 
-    if (props?.dimensions?.Operation) {
-      throw new ValidationError(lit`InvalidOperationProperties`, 'Invalid properties. Operation dimension is not supported when calculating operational metrics', this);
-    }
-
     for (const operation of operations) {
       const metric = this.metric(metricName, {
         ...props,
         dimensionsMap: {
           TableName: this.tableName,
           Operation: operation,
-          ...props?.dimensions,
         },
       });
 

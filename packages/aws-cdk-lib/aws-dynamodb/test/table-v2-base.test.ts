@@ -1953,7 +1953,7 @@ describe('metrics', () => {
     });
 
     // WHEN / THEN
-    expect(table.metricSystemErrors({ dimensions: { Operation: 'GetItem' } }).dimensions).toEqual({
+    expect(table.metricSystemErrors({ dimensionsMap: { Operation: 'GetItem' } }).dimensions).toEqual({
       TableName: table.tableName,
       Operation: 'GetItem',
     });
@@ -1981,19 +1981,6 @@ describe('metrics', () => {
     });
   });
 
-  test('throws when using metricUserErrors with dimensions', () => {
-    // GIVEN
-    const stack = new Stack(undefined, 'Stack');
-    const table = new TableV2(stack, 'Table', {
-      partitionKey: { name: 'pk', type: AttributeType.STRING },
-    });
-
-    // WHEN / THEN
-    expect(() => {
-      table.metricUserErrors({ dimensions: { TableName: table.tableName } });
-    }).toThrow('`dimensions` is not supported for the `UserErrors` metric');
-  });
-
   test('throws when using metricSuccessfulRequestLatency without Operation dimension', () => {
     // GIVEN
     const stack = new Stack(undefined, 'Stack');
@@ -2016,7 +2003,7 @@ describe('metrics', () => {
 
     // WHEN / THEN
     expect(() => {
-      table.metricSystemErrors({ dimensions: { TableName: table.tableName } });
+      table.metricSystemErrors({ dimensionsMap: { TableName: table.tableName } });
     }).toThrow("'Operation' dimension must be passed for the 'SystemErrors' metric.");
   });
 });

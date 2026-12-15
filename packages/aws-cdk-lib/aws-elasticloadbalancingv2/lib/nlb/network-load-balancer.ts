@@ -413,8 +413,8 @@ export class NetworkLoadBalancer extends BaseLoadBalancer implements INetworkLoa
     return new cloudwatch.Metric({
       namespace: 'AWS/NetworkELB',
       metricName,
-      dimensions: { LoadBalancer: this.loadBalancerFullName },
       ...props,
+      dimensionsMap: props?.dimensionsMap ?? { LoadBalancer: this.loadBalancerFullName },
     }).attachTo(this);
   }
 

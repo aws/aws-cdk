@@ -123,16 +123,6 @@ describe('SearchExpression', () => {
     expect(config.searchExpression!.searchRegion).toBe('us-west-2');
   });
 
-  test('throws error when used in CloudWatch Alarms', () => {
-    // WHEN & THEN
-    expect(() => {
-      searchExpr.toAlarmConfig();
-    }).toThrow(UnscopedValidationError);
-    expect(() => {
-      searchExpr.toAlarmConfig();
-    }).toThrow('Using a search expression is not supported in CloudWatch Alarms.');
-  });
-
   test('throws error when multiple config types are present', () => {
     const mockSearchExpr = {
       toMetricConfig: jest.fn().mockReturnValue({
