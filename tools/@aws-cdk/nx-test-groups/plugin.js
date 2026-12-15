@@ -45,7 +45,17 @@ const CDK_TEST_ENV = { CDK_DISABLE_STACK_TRACE: '1', JSII_DEPRECATED: 'fail' };
 function findTestFiles(packageDir) {
   const ret = [];
   (function recurse(dir) {
-    for (const entry of fs.readdirSync(path.join(packageDir, dir), { withFileTypes: true })) {
+    let entries;
+    try {
+      entries = fs.readdirSync(path.join(packageDir, dir), { withFileTypes: true });
+    } catch (e) {
+      // Groups look for the test files while other groups are running tests, which make and remove directories
+      if (e.code === 'ENOENT') {
+        return;
+      }
+      throw e;
+    }
+    for (const entry of entries) {
       const rel = path.posix.join(dir, entry.name);
       if (entry.isDirectory()) {
         if (entry.name !== 'node_modules' && entry.name !== 'cdk.out' && !entry.name.endsWith('.snapshot')) {
