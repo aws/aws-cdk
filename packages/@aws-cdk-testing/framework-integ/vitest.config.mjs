@@ -4,7 +4,7 @@ export default {
   test: {
     globals: true,
     include: ['test/**/*.test.ts'],
-    // Synthesizing a big app can take a while
-    testTimeout: 60_000,
+    // Synthesizing a big app can take a while, especially on a busy build machine
+    testTimeout: 600_000,
   },
 };

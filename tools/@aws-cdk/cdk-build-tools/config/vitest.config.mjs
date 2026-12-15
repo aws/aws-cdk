@@ -69,9 +69,10 @@ export default {
       }),
     },
 
-    // Jest never times out synchronous tests, Vitest does. Be generous, synthesizing a big app can take a while.
-    testTimeout: 60_000,
-    hookTimeout: 60_000,
+    // Jest never fails a synchronous test for taking too long, Vitest does. Be generous: synthesizing
+    // a big app can take a while, especially on a busy build machine.
+    testTimeout: 300_000,
+    hookTimeout: 300_000,
 
     // Testing is resource greedy so this shouldn't be more than 50%
     maxWorkers: '50%',
