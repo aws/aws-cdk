@@ -1941,6 +1941,240 @@ describe('StackSet template asset', () => {
   });
 });
 
+describe('StackSet migration from cdk-stacksets with the useStackSetLegacyCompatibleIds feature flag', () => {
+  const targets = [StackSetTarget.fromAccounts({ regions: ['us-east-1'], accounts: ['111111111111'] })];
+  const LEGACY_IDS = { [cxapi.USE_STACKSET_LEGACY_COMPATIBLE_IDS]: true };
+
+  function stackSetResourcesOf(stack: Stack): { [logicalId: string]: string } {
+    const stackSets = Template.fromStack(stack).findResources('AWS::CloudFormation::StackSet');
+    return Object.fromEntries(Object.entries(stackSets).map(([logicalId, r]) => [logicalId, r.Properties.StackSetName]));
+  }
+
+  test.each([
+    ['a stack', 'Stack', undefined, (stack: Stack) => stack, 'StackSet', 'StackSet6E6355CF', 'StackStackSetCE0E9C29'],
+    ['a stack with a stack name', 'Stack', 'my-host', (stack: Stack) => stack, 'MyStackSet', 'MyStackSet571BF162', 'myhostMyStackSet6E14A0AB'],
+    ['a construct', 'Stack', undefined, (stack: Stack) => new Construct(stack, 'Group'), 'StackSet', 'GroupStackSet0F53ED81', 'StackGroupStackSet98887A74'],
+    ['nested constructs', 'Stack', undefined, (stack: Stack) => new Construct(new Construct(stack, 'A'), 'B'), 'StackSet', 'ABStackSetB719325A', 'StackABStackSet15C7D7A6'],
+    ['a construct with the ID Default', 'Stack', undefined, (stack: Stack) => new Construct(stack, 'Default'), 'StackSet', 'StackSet6E6355CF', 'StackStackSetCE0E9C29'],
+    ['a construct, with the ID Default', 'Stack', undefined, (stack: Stack) => new Construct(stack, 'Group'), 'Default', 'GroupC77FDACD', 'StackGroupCABF5A83'],
+  ])('keeps the logical ID and the default name of the StackSet resource in %s', (_name, stackId, stackName, scopeOf, id, logicalId, stackSetName) => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, stackId, { stackName });
+    new StackSet(scopeOf(stack), id, { targets });
+
+    expect(stackSetResourcesOf(stack)).toEqual({ [logicalId]: stackSetName });
+  });
+
+  test('keeps the logical ID and the default name of the StackSet resource in a NestedStack', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    const nested = new NestedStack(stack, 'Nested');
+    new StackSet(nested, 'StackSet', { targets });
+
+    expect(stackSetResourcesOf(nested)).toEqual({ StackSet6E6355CF: 'StackNestedStackSetBD774A91' });
+  });
+
+  test('keeps the logical ID and the default name of the StackSet resource in a NestedStack in a Stage', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(new Stage(app, 'A'), 'Stack');
+    const nested = new NestedStack(stack, 'N');
+    new StackSet(new Construct(nested, 'G'), 'StackSet', { targets });
+
+    expect(stackSetResourcesOf(nested)).toEqual({ GStackSet1482C65F: 'AStackNGStackSetCECB662A' });
+  });
+
+  test('keeps the default name of the StackSet resource in a stack with a stack name in a Stage', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(new Stage(app, 'A'), 'Stack', { stackName: 'explicit' });
+    new StackSet(stack, 'StackSet', { targets });
+
+    expect(Object.values(stackSetResourcesOf(stack))).toEqual(['explicitStackSet2927EC78']);
+  });
+
+  test('keeps the logical ID of a StackSet in a StackSet, but not its default name', () => {
+    // cdk-stacksets defines the inner StackSet in a StackSetStack with an ID of its own, which is part of
+    // the default name. A migrated inner StackSet sets `stackSetName` to the name it is deployed with.
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    const outer = new StackSet(stack, 'Outer', {
+      targets,
+      // the template of the inner StackSet is a file asset of the outer StackSet
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': s3.Bucket.fromBucketName(stack, 'AssetBucket', 'prefix-us-east-1') }),
+    });
+    new StackSet(outer, 'Inner', { targets });
+
+    const stackSets = Template.fromStack(outer).findResources('AWS::CloudFormation::StackSet');
+    expect(Object.keys(stackSets)).toEqual(['Inner09E1DD49']);
+    expect(stackSets.Inner09E1DD49.Properties.StackSetName).toEqual('StackOuterEF4A3262Inner89AE54F9');
+  });
+
+  test('keeps the logical ID and the default name of the StackSet resource in a stack in a Stage', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(new Stage(app, 'Prod'), 'Stack');
+    new StackSet(stack, 'StackSet', { targets });
+
+    expect(stackSetResourcesOf(stack)).toEqual({ StackSet6E6355CF: 'ProdStackStackSet0BFB1056' });
+  });
+
+  test('keeps the logical IDs and default names of two StackSets in one stack', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    new StackSet(stack, 'First', { targets });
+    new StackSet(stack, 'Second', {
+      targets: [StackSetTarget.fromOrganizationalUnits({ regions: ['us-east-1'], organizationalUnits: ['ou-abcd-12345678'] })],
+      deploymentType: DeploymentType.serviceManaged(),
+    });
+
+    expect(stackSetResourcesOf(stack)).toEqual({
+      First8D4707F1: 'StackFirst97C57B44',
+      Second394350F9: 'StackSecond4D9FD3F5',
+    });
+  });
+
+  test('a default name longer than 128 characters is trimmed to the StackSetName limit', () => {
+    // cdk-stacksets doesn't trim the name, but CloudFormation rejects a StackSetName longer than 128
+    // characters, so no StackSet with such a name was deployed
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    new StackSet(stack, 'X'.repeat(140), { targets });
+
+    const [stackSetName] = Object.values(stackSetResourcesOf(stack));
+    expect(stackSetName).toHaveLength(128);
+    expect(stackSetName).toMatch(/^StackX+[0-9A-F]{8}$/);
+  });
+
+  test('references to the StackSet resource use its logical ID', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    const stackSet = new StackSet(stack, 'StackSet', { targets });
+    new CfnOutput(stack, 'StackSetId', { value: stackSet.stackSetId });
+    new sns.Topic(stack, 'Topic').node.addDependency(stackSet);
+
+    const template = Template.fromStack(stack);
+    template.hasOutput('StackSetId', { Value: { 'Fn::GetAtt': ['StackSet6E6355CF', 'StackSetId'] } });
+    template.hasResource('AWS::SNS::Topic', { DependsOn: Match.arrayWith(['StackSet6E6355CF']) });
+  });
+
+  test('the logical ID of the StackSet resource can still be overridden', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    const stackSet = new StackSet(stack, 'StackSet', { targets });
+    (stackSet.node.defaultChild as core.CfnResource).overrideLogicalId('MyStackSet');
+
+    expect(Object.keys(stackSetResourcesOf(stack))).toEqual(['MyStackSet']);
+  });
+
+  test('the admin role the StackSet creates and its default policy keep the logical IDs of cdk-stacksets', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    new StackSet(stack, 'StackSet', { targets });
+
+    const template = Template.fromStack(stack);
+    expect(Object.keys(template.findResources('AWS::IAM::Role'))).toEqual(['AdminRole38563C57']);
+    expect(Object.keys(template.findResources('AWS::IAM::Policy'))).toEqual(['AdminRoleDefaultPolicy1C2AB961']);
+    template.hasResourceProperties('AWS::IAM::Policy', { PolicyName: 'AdminRoleDefaultPolicy1C2AB961' });
+    template.hasResourceProperties('AWS::CloudFormation::StackSet', {
+      AdministrationRoleARN: { 'Fn::GetAtt': ['AdminRole38563C57', 'Arn'] },
+    });
+  });
+
+  test('the admin role in a construct keeps the logical ID of cdk-stacksets', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    new StackSet(new Construct(stack, 'Group'), 'StackSet', { targets });
+
+    expect(Object.keys(Template.fromStack(stack).findResources('AWS::IAM::Role'))).toEqual(['GroupAdminRole2F44E251']);
+  });
+
+  test('an admin role that is passed in keeps its own logical ID', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    const adminRole = new iam.Role(stack, 'MyAdminRole', { assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com') });
+    new StackSet(stack, 'StackSet', { targets, deploymentType: DeploymentType.selfManaged({ adminRole }) });
+
+    expect(Object.keys(Template.fromStack(stack).findResources('AWS::IAM::Role'))).toEqual([expect.stringMatching(/^MyAdminRole/)]);
+  });
+
+  test('fails for two StackSets that create admin roles in the same scope, as in cdk-stacksets', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    new StackSet(stack, 'First', { targets });
+
+    expect(() => new StackSet(stack, 'Second', { targets })).toThrow(/There is already a Construct with name 'AdminRole'/);
+  });
+
+  test('fails for a StackSet that creates an admin role next to a construct with the ID AdminRole, as in cdk-stacksets', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    new iam.Role(stack, 'AdminRole', { assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com') });
+
+    expect(() => new StackSet(stack, 'StackSet', { targets })).toThrow(/There is already a Construct with name 'AdminRole'/);
+  });
+
+  test('two StackSets in one scope that share a passed-in admin role keep their logical IDs', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    const adminRole = new iam.Role(stack, 'SharedAdminRole', { assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com') });
+    new StackSet(stack, 'First', { targets, deploymentType: DeploymentType.selfManaged({ adminRole }) });
+    new StackSet(stack, 'Second', { targets, deploymentType: DeploymentType.selfManaged({ adminRole }) });
+
+    const template = Template.fromStack(stack);
+    expect(Object.keys(template.findResources('AWS::CloudFormation::StackSet')).sort()).toEqual(['First8D4707F1', 'Second394350F9']);
+    expect(Object.keys(template.findResources('AWS::IAM::Role'))).toEqual([expect.stringMatching(/^SharedAdminRole/)]);
+  });
+
+  test('a StackSet with a passed-in admin role next to one that creates its admin role keeps the logical IDs', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    const adminRole = new iam.Role(stack, 'MyAdminRole', { assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com') });
+    new StackSet(stack, 'First', { targets });
+    new StackSet(stack, 'Second', { targets, deploymentType: DeploymentType.selfManaged({ adminRole }) });
+
+    const template = Template.fromStack(stack);
+    expect(Object.keys(template.findResources('AWS::CloudFormation::StackSet')).sort()).toEqual(['First8D4707F1', 'Second394350F9']);
+    expect(Object.keys(template.findResources('AWS::IAM::Role')).sort()).toEqual(['AdminRole38563C57', expect.stringMatching(/^MyAdminRole/)]);
+  });
+
+  test('the admin role of a StackSet in a StackSet keeps the logical ID of cdk-stacksets', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    const outer = new StackSet(stack, 'Outer', {
+      targets,
+      assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': s3.Bucket.fromBucketName(stack, 'AssetBucket', 'prefix-us-east-1') }),
+    });
+    new StackSet(outer, 'Inner', { targets });
+
+    expect(Object.keys(Template.fromStack(outer).findResources('AWS::IAM::Role'))).toEqual(['AdminRole38563C57']);
+  });
+
+  test('two StackSets that create admin roles in different scopes keep their logical IDs', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    new StackSet(new Construct(stack, 'One'), 'StackSet', { targets });
+    new StackSet(new Construct(stack, 'Two'), 'StackSet', { targets });
+
+    expect(Object.keys(Template.fromStack(stack).findResources('AWS::IAM::Role')).sort()).toEqual(['OneAdminRoleD8ED2FE6', 'TwoAdminRoleABB2B879']);
+  });
+
+  test('without the flag, the StackSet gets the logical IDs and the default name of aws-cdk-lib', () => {
+    const app = new App();
+    const stack = new Stack(new Stage(app, 'Prod'), 'Stack');
+    new StackSet(stack, 'StackSet', { targets });
+
+    const template = Template.fromStack(stack);
+    expect(stackSetResourcesOf(stack)).toEqual({ StackSetResource: 'ProdStackStackSetCE0E9C29' });
+    expect(Object.keys(template.findResources('AWS::IAM::Role'))).toEqual(['StackSetAdminRole60BC89F6']);
+  });
+
+  test('an explicit stackSetName is kept as is', () => {
+    const app = new App({ context: LEGACY_IDS });
+    const stack = new Stack(app, 'Stack');
+    new StackSet(stack, 'StackSet', { targets, stackSetName: 'my-stack-set' });
+
+    expect(stackSetResourcesOf(stack)).toEqual({ StackSet6E6355CF: 'my-stack-set' });
+  });
+});
+
 describe('StackSet environment', () => {
   test('the template is environment agnostic even when its stage has an environment', () => {
     const app = new App();

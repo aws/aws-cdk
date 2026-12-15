@@ -17,6 +17,7 @@ import {
   Aws,
   CfnCapabilities,
   CfnResource,
+  FeatureFlags,
   FileAssetPackaging,
   Names,
   Resource,
@@ -34,8 +35,11 @@ import type { DependencyPair, DependencyProxy, IConstructReferenceHandler, Refer
 import { CONSTRUCT_REFERENCE_HANDLER, createDeployedTemplateParameter, produceExportableString, renderReference } from '../../core/lib/private/construct-reference-handlers';
 import { templateStackOf } from '../../core/lib/private/core-construct-finders';
 import { lit } from '../../core/lib/private/literal-string';
+import { makeUniqueResourceName } from '../../core/lib/private/unique-resource-name';
+import { makeUniqueId } from '../../core/lib/private/uniqueid';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import { undefinedIfAllValuesAreEmpty } from '../../core/lib/util';
+import * as cxapi from '../../cx-api';
 import type { IStackSetRef, StackSetReference } from '../../interfaces/generated/aws-cloudformation-interfaces.generated';
 import { RegionInfo } from '../../region-info';
 
@@ -616,7 +620,7 @@ export interface StackSetProps {
    *
    * Changing this value replaces the StackSet. See the README for how to rename a StackSet safely.
    *
-   * @default - a name generated from the construct path
+   * @default - a generated name
    */
   readonly stackSetName?: string;
 
@@ -1099,11 +1103,17 @@ export class StackSet extends Stack implements IStackSet {
       throw new ValidationError(lit`StackSetDescriptionLength`, `a StackSet description must be 1 to 1024 characters long, got ${props.description.length} characters, change 'description' or omit it`, this);
     }
 
+    // With the flag, the StackSet gets the logical IDs and the default name that cdklabs/cdk-stacksets gives it
+    const isLegacyCompatibleIds = FeatureFlags.of(this).isEnabled(cxapi.USE_STACKSET_LEGACY_COMPATIBLE_IDS);
+
     // The trust of the admin role needs the name of the StackSet, so it is declared before the role is created
-    this.stackSetName = props.stackSetName ?? Names.uniqueResourceName(this, { maxLength: 128 });
+    this.stackSetName = props.stackSetName ?? (isLegacyCompatibleIds
+      ? legacyStackSetName(scope, id)
+      : Names.uniqueResourceName(this, { maxLength: 128 }));
 
     if (deploymentTypeConfig.permissionsModel === PermissionModel.SELF_MANAGED) {
-      this.adminRole = deploymentTypeConfig.adminRole ?? new iam.Role(scope, `${id}.AdminRole`, {
+      // cdklabs/cdk-stacksets defines the admin role as `AdminRole` in the scope of the StackSet
+      this.adminRole = deploymentTypeConfig.adminRole ?? new iam.Role(scope, isLegacyCompatibleIds ? 'AdminRole' : `${id}.AdminRole`, {
         assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com', {
           conditions: this.adminRoleTrustConditions(),
         }),
@@ -1167,6 +1177,10 @@ export class StackSet extends Stack implements IStackSet {
       stackInstancesGroup: Token.asAny(this.stackInstances),
       parameters: Token.asAny(this.templateParameters.derive((templateParameters) => this.renderStackSetParameters(templateParameters))),
     });
+    // cdklabs/cdk-stacksets defines the resource at `<id>/Resource`
+    if (isLegacyCompatibleIds) {
+      stackSet.overrideLogicalId(makeUniqueId([...pathWithinHostStack(scope, hostStack), id, 'Resource']));
+    }
     this.resource = stackSet;
     this.stackSetId = stackSet.attrStackSetId;
     this.node.defaultChild = stackSet;
@@ -1438,6 +1452,27 @@ function findHostStack(scope: Construct): Stack {
     throw new ValidationError(lit`StackSetMustBeDefinedWithinStack`, 'a StackSet must be defined within the scope of a Stack', scope);
   }
   return hostStack as Stack;
+}
+
+/**
+ * The IDs of the constructs between the host stack and the scope of a StackSet, including the scope
+ */
+function pathWithinHostStack(scope: Construct, hostStack: Stack): string[] {
+  const scopes = Node.of(scope).scopes;
+  return scopes.slice(scopes.indexOf(hostStack) + 1).map(s => Node.of(s).id);
+}
+
+function legacyStackSetName(scope: Construct, id: string): string {
+  const scopes = Node.of(scope).scopes;
+  const isTopLevelStack = (s: Construct) => Stack.isStack(s) && !Token.isUnresolved(s.stackName);
+  let lastStackIndex = 0;
+  scopes.forEach((s, index) => {
+    if (isTopLevelStack(s)) {
+      lastStackIndex = index;
+    }
+  });
+  const components = scopes.slice(lastStackIndex).map(s => isTopLevelStack(s) ? (s as Stack).stackName : Node.of(s).id);
+  return makeUniqueResourceName([...components, id], { maxLength: 128 });
 }
 
 /**

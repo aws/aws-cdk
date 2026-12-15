@@ -5,8 +5,8 @@
       "stacks": [
         "integ-stack-set-service-managed"
       ],
-      "assertionStack": "integ-stack-set-service-managed-test/DefaultTest/DeployAssert",
-      "assertionStackName": "integstacksetservicemanagedtestDefaultTestDeployAssert6C08A8B5"
+      "assertionStack": "integ-stack-set-service-managed-assertions",
+      "assertionStackName": "integ-stack-set-service-managed-assertions"
     }
   },
   "enableLookups": true,

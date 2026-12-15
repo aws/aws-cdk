@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
+export const USE_STACKSET_LEGACY_COMPATIBLE_IDS = '@aws-cdk/aws-cloudformation:useStackSetLegacyCompatibleIds';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2113,6 +2114,31 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [USE_STACKSET_LEGACY_COMPATIBLE_IDS]: {
+    type: FlagType.ApiDefault,
+    summary: 'When enabled, a StackSet gets the legacy cdklabs/cdk-stacksets compatible IDs and names',
+    detailsMd: `
+      When this feature flag is enabled, a \`StackSet\` of \`aws-cdk-lib/aws-cloudformation\` gets the same
+      logical IDs and default \`StackSetName\` as a StackSet with the same ID in the same scope that was defined
+      with the \`StackSet\` construct of the legacy \`cdklabs/cdk-stacksets\`:
+
+      - the \`AWS::CloudFormation::StackSet\` resource gets the logical ID of a resource at \`<id>/Resource\`,
+      - the admin role that a self managed StackSet creates, and its default policy, get the logical IDs of
+        \`AdminRole\` and \`AdminRole/DefaultPolicy\` in the scope of the StackSet,
+      - the default \`StackSetName\` is generated from the name of the stack that contains the StackSet and
+        the construct path of the StackSet, instead of from the name of the StackSet's own stack.
+
+      CloudFormation replaces a StackSet whose logical ID or name changes, which deletes its stack instances.
+      Enable this flag in an app that moves StackSets from \`cdk-stacksets\` to \`aws-cdk\`, so that
+      CloudFormation updates them instead.
+    `,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: false,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Disable the feature flag to use the logical IDs and default names of StackSet in aws-cdk, i.e. for StackSets that were not defined with cdk-stacksets.',
   },
 };
 

@@ -1,6 +1,41 @@
 {
   "version": "55.0.0",
   "artifacts": {
+    "integ-stack-set-service-managed-bucket.assets": {
+      "type": "cdk:asset-manifest",
+      "properties": {
+        "file": "integ-stack-set-service-managed-bucket.assets.json",
+        "requiresBootstrapStackVersion": 6,
+        "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
+      }
+    },
+    "integ-stack-set-service-managed-bucket": {
+      "type": "aws:cloudformation:stack",
+      "environment": "aws://12345678/us-east-1",
+      "properties": {
+        "templateFile": "integ-stack-set-service-managed-bucket.template.json",
+        "terminationProtection": false,
+        "validateOnSynth": false,
+        "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-deploy-role-12345678-us-east-1",
+        "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-cfn-exec-role-12345678-us-east-1",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-12345678-us-east-1/2c7e20fb082c829734915c84f3eefd13b13d0a4fcd1677174c4cc8eac356640a.json",
+        "requiresBootstrapStackVersion": 6,
+        "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
+        "additionalDependencies": [
+          "integ-stack-set-service-managed-bucket.assets"
+        ],
+        "lookupRole": {
+          "arn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-lookup-role-12345678-us-east-1",
+          "requiresBootstrapStackVersion": 8,
+          "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
+        }
+      },
+      "dependencies": [
+        "integ-stack-set-service-managed-bucket.assets"
+      ],
+      "additionalMetadataFile": "integ-stack-set-service-managed-bucket.metadata.json",
+      "displayName": "integ-stack-set-service-managed-bucket"
+    },
     "integ-stack-set-service-managed.assets": {
       "type": "cdk:asset-manifest",
       "properties": {
@@ -11,65 +46,67 @@
     },
     "integ-stack-set-service-managed": {
       "type": "aws:cloudformation:stack",
-      "environment": "aws://unknown-account/unknown-region",
+      "environment": "aws://12345678/test-region",
       "properties": {
         "templateFile": "integ-stack-set-service-managed.template.json",
         "terminationProtection": false,
         "validateOnSynth": false,
-        "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
-        "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/f75d933d0b5867b4e5b7f6e546dd444c99e3d8300c17278054056dc039e3a8f7.json",
+        "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-deploy-role-12345678-test-region",
+        "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-cfn-exec-role-12345678-test-region",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-12345678-test-region/eeba20f88a85959caf296a0fa0d7038f30cd44c4dc8c068e33aa307cec80a2e7.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
           "integ-stack-set-service-managed.assets"
         ],
         "lookupRole": {
-          "arn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-lookup-role-${AWS::AccountId}-${AWS::Region}",
+          "arn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-lookup-role-12345678-test-region",
           "requiresBootstrapStackVersion": 8,
           "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
         }
       },
       "dependencies": [
+        "integ-stack-set-service-managed-bucket",
         "integ-stack-set-service-managed.assets"
       ],
       "additionalMetadataFile": "integ-stack-set-service-managed.metadata.json",
       "displayName": "integ-stack-set-service-managed"
     },
-    "integstacksetservicemanagedtestDefaultTestDeployAssert6C08A8B5.assets": {
+    "integ-stack-set-service-managed-assertions.assets": {
       "type": "cdk:asset-manifest",
       "properties": {
-        "file": "integstacksetservicemanagedtestDefaultTestDeployAssert6C08A8B5.assets.json",
+        "file": "integ-stack-set-service-managed-assertions.assets.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
       }
     },
-    "integstacksetservicemanagedtestDefaultTestDeployAssert6C08A8B5": {
+    "integ-stack-set-service-managed-assertions": {
       "type": "aws:cloudformation:stack",
-      "environment": "aws://unknown-account/unknown-region",
+      "environment": "aws://111111111111/us-east-1",
       "properties": {
-        "templateFile": "integstacksetservicemanagedtestDefaultTestDeployAssert6C08A8B5.template.json",
+        "templateFile": "integ-stack-set-service-managed-assertions.template.json",
         "terminationProtection": false,
         "validateOnSynth": false,
-        "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
-        "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/21fbb51d7b23f6a6c262b46a9caee79d744a3ac019fd45422d988b96d44b2a22.json",
+        "assumeRoleArn": "arn:${AWS::Partition}:iam::111111111111:role/cdk-hnb659fds-deploy-role-111111111111-us-east-1",
+        "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::111111111111:role/cdk-hnb659fds-cfn-exec-role-111111111111-us-east-1",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-111111111111-us-east-1/ad0f9efeb7d42255800d757a5dabc882a6f87edb926a3426d254d378d5b02b23.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
-          "integstacksetservicemanagedtestDefaultTestDeployAssert6C08A8B5.assets"
+          "integ-stack-set-service-managed-assertions.assets"
         ],
         "lookupRole": {
-          "arn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-lookup-role-${AWS::AccountId}-${AWS::Region}",
+          "arn": "arn:${AWS::Partition}:iam::111111111111:role/cdk-hnb659fds-lookup-role-111111111111-us-east-1",
           "requiresBootstrapStackVersion": 8,
           "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
         }
       },
       "dependencies": [
-        "integstacksetservicemanagedtestDefaultTestDeployAssert6C08A8B5.assets"
+        "integ-stack-set-service-managed",
+        "integ-stack-set-service-managed-assertions.assets"
       ],
-      "additionalMetadataFile": "integstacksetservicemanagedtestDefaultTestDeployAssert6C08A8B5.metadata.json",
-      "displayName": "integ-stack-set-service-managed-test/DefaultTest/DeployAssert"
+      "additionalMetadataFile": "integ-stack-set-service-managed-assertions.metadata.json",
+      "displayName": "integ-stack-set-service-managed-assertions"
     },
     "Tree": {
       "type": "cdk:tree",
@@ -623,6 +660,10 @@
           "@aws-cdk/aws-apigateway:logGroupDestinationArnWithoutWildcard": {
             "recommendedValue": true,
             "explanation": "Render the API Gateway access log destination ARN without the trailing `:*`"
+          },
+          "@aws-cdk/aws-cloudformation:useStackSetLegacyCompatibleIds": {
+            "recommendedValue": false,
+            "explanation": "When enabled, a StackSet gets the legacy cdklabs/cdk-stacksets compatible IDs and names"
           }
         }
       }
