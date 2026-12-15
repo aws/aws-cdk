@@ -842,6 +842,23 @@ describe('EC2Launch v2 user data', () => {
       .toThrow('device "xvdf" has already been added to initializeVolume, add each device only once');
   });
 
+  test('does not check tokenized device names for duplicates in initializeVolume', () => {
+    // GIVEN
+    const stack = new Stack();
+    const userData = ec2.UserData.forWindowsEc2LaunchV2();
+    const device = Lazy.string({ produce: () => 'xvdf' });
+    userData.addTask(ec2.Ec2LaunchV2Task.initializeVolume({ devices: [{ device, letter: 'D' }] }));
+
+    // WHEN
+    userData.addTask(ec2.Ec2LaunchV2Task.initializeVolume({ devices: [{ device, letter: 'E' }] }));
+
+    // THEN
+    expect(YAML.parse(stack.resolve(userData.render()), { version: '1.1' }).tasks[0].inputs.devices).toEqual([
+      { device: 'xvdf', letter: 'D' },
+      { device: 'xvdf', letter: 'E' },
+    ]);
+  });
+
   test('fails to initialize an empty list of devices', () => {
     expect(() => ec2.Ec2LaunchV2Task.initializeVolume({ devices: [] }))
       .toThrow(/devices must not be empty/);
