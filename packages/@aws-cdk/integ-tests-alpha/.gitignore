@@ -15,5 +15,5 @@ nyc.config.js
 !eslint.config.mjs
 
 junit.xml
-!jest.config.js
+!vitest.config.mjs
 

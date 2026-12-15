@@ -21,7 +21,7 @@ nyc.config.js
 
 **/*.ts.snapshot
 
-!jest.config.js
+!vitest.config.mjs
 
 # deployment asset cache
 **/.cache/**

@@ -7,11 +7,11 @@ async function main() {
   const args = yargs
     .env('CDK_TEST')
     .usage('Usage: cdk-test')
-    .option('jest', {
+    .option('vitest', {
       type: 'string',
-      desc: 'Specify a different jest executable',
-      default: require.resolve('jest/bin/jest'),
-      defaultDescription: 'jest provided by node dependencies',
+      desc: 'Specify a different vitest executable',
+      default: require.resolve('vitest/vitest.mjs'),
+      defaultDescription: 'vitest provided by node dependencies',
     })
     .option('nyc', {
       type: 'string',
@@ -47,7 +47,7 @@ async function main() {
 
   const testFiles = await unitTestFiles();
   if (testFiles.length > 0) {
-    await shell([args.jest], unitTestOptions);
+    await shell([args.vitest, 'run'], unitTestOptions);
   }
 
   // Run integration test if the package has integ test files

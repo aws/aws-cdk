@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`api-destination should grant pipe role invoke access 1`] = `
+exports[`api-destination > should grant pipe role invoke access 1`] = `
 {
   "MyPipeRoleCBC8E9AB": {
     "Properties": {
@@ -55,7 +55,7 @@ exports[`api-destination should grant pipe role invoke access 1`] = `
 }
 `;
 
-exports[`api-destination should grant pipe role invoke access 2`] = `
+exports[`api-destination > should grant pipe role invoke access 2`] = `
 {
   "MyPipeRoleDefaultPolicy31387C20": {
     "Properties": {

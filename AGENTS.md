@@ -29,7 +29,7 @@ Principles:
 | Build stable module integ tests | `npx lerna run build --scope=@aws-cdk-testing/framework-integ --stream` | repo root |
 | Test all in package | `yarn test` | `packages/aws-cdk-lib` |
 | Test one module | `yarn test aws-lambda` | `packages/aws-cdk-lib` |
-| Test one file | `npx jest aws-lambda/test/function.test.ts` | `packages/aws-cdk-lib` |
+| Test one file | `npx vitest run aws-lambda/test/function.test.ts` | `packages/aws-cdk-lib` |
 | Lint | `npx lerna run lint` | repo root |
 | Lint with auto-fix | `yarn lint --fix` | repo root |
 | Check skills | `node scripts/check-skills.js` | repo root |

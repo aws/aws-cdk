@@ -11,7 +11,7 @@ import * as cpactions from '../../lib';
 
 describe('Pipeline Actions', () => {
   describe('CreateReplaceChangeSet', () => {
-    test('works', (done) => {
+    test('works', () => {
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'Stack');
       const pipelineRole = new RoleDouble(stack, 'PipelineRole');
@@ -30,25 +30,23 @@ describe('Pipeline Actions', () => {
 
       app.synth();
 
-      _assertPermissionGranted(done, stack, pipelineRole.statements, 'iam:PassRole', action.deploymentRole.roleArn);
+      _assertPermissionGranted(stack, pipelineRole.statements, 'iam:PassRole', action.deploymentRole.roleArn);
 
       const stackArn = _stackArn('MyStack', stack);
       const changeSetCondition = { StringEqualsIfExists: { 'cloudformation:ChangeSetName': 'MyChangeSet' } };
-      _assertPermissionGranted(done, stack, pipelineRole.statements, 'cloudformation:DescribeStacks', stackArn, changeSetCondition);
-      _assertPermissionGranted(done, stack, pipelineRole.statements, 'cloudformation:DescribeChangeSet', stackArn, changeSetCondition);
-      _assertPermissionGranted(done, stack, pipelineRole.statements, 'cloudformation:CreateChangeSet', stackArn, changeSetCondition);
-      _assertPermissionGranted(done, stack, pipelineRole.statements, 'cloudformation:DeleteChangeSet', stackArn, changeSetCondition);
+      _assertPermissionGranted(stack, pipelineRole.statements, 'cloudformation:DescribeStacks', stackArn, changeSetCondition);
+      _assertPermissionGranted(stack, pipelineRole.statements, 'cloudformation:DescribeChangeSet', stackArn, changeSetCondition);
+      _assertPermissionGranted(stack, pipelineRole.statements, 'cloudformation:CreateChangeSet', stackArn, changeSetCondition);
+      _assertPermissionGranted(stack, pipelineRole.statements, 'cloudformation:DeleteChangeSet', stackArn, changeSetCondition);
 
       // TODO: revert "as any" once we move all actions into a single package.
       expect(stage.fullActions[0].actionProperties.inputs).toEqual([artifact]);
 
-      _assertActionMatches(done, stack, stage.fullActions, 'CloudFormation', 'Deploy', {
+      _assertActionMatches(stack, stage.fullActions, 'CloudFormation', 'Deploy', {
         ActionMode: 'CHANGE_SET_CREATE_REPLACE',
         StackName: 'MyStack',
         ChangeSetName: 'MyChangeSet',
       });
-
-      done();
     });
 
     test('uses a single permission statement if the same ChangeSet name is used', () => {
@@ -109,7 +107,7 @@ describe('Pipeline Actions', () => {
   });
 
   describe('ExecuteChangeSet', () => {
-    test('works', (done) => {
+    test('works', () => {
       const stack = new cdk.Stack();
       const pipelineRole = new RoleDouble(stack, 'PipelineRole');
       const stage = new StageDouble({
@@ -124,16 +122,14 @@ describe('Pipeline Actions', () => {
       });
 
       const stackArn = _stackArn('MyStack', stack);
-      _assertPermissionGranted(done, stack, pipelineRole.statements, 'cloudformation:ExecuteChangeSet', stackArn,
+      _assertPermissionGranted(stack, pipelineRole.statements, 'cloudformation:ExecuteChangeSet', stackArn,
         { StringEqualsIfExists: { 'cloudformation:ChangeSetName': 'MyChangeSet' } });
 
-      _assertActionMatches(done, stack, stage.fullActions, 'CloudFormation', 'Deploy', {
+      _assertActionMatches(stack, stage.fullActions, 'CloudFormation', 'Deploy', {
         ActionMode: 'CHANGE_SET_EXECUTE',
         StackName: 'MyStack',
         ChangeSetName: 'MyChangeSet',
       });
-
-      done();
     });
 
     test('uses a single permission statement if the same ChangeSet name is used', () => {
@@ -180,7 +176,7 @@ describe('Pipeline Actions', () => {
     });
   });
 
-  test('the CreateUpdateStack Action sets the DescribeStack*, Create/Update/DeleteStack & PassRole permissions', (done) => {
+  test('the CreateUpdateStack Action sets the DescribeStack*, Create/Update/DeleteStack & PassRole permissions', () => {
     const stack = new cdk.Stack();
     const pipelineRole = new RoleDouble(stack, 'PipelineRole');
     const action = new cpactions.CloudFormationCreateUpdateStackAction({
@@ -196,17 +192,15 @@ describe('Pipeline Actions', () => {
     });
     const stackArn = _stackArn('MyStack', stack);
 
-    _assertPermissionGranted(done, stack, pipelineRole.statements, 'cloudformation:DescribeStack*', stackArn);
-    _assertPermissionGranted(done, stack, pipelineRole.statements, 'cloudformation:CreateStack', stackArn);
-    _assertPermissionGranted(done, stack, pipelineRole.statements, 'cloudformation:UpdateStack', stackArn);
-    _assertPermissionGranted(done, stack, pipelineRole.statements, 'cloudformation:DeleteStack', stackArn);
+    _assertPermissionGranted(stack, pipelineRole.statements, 'cloudformation:DescribeStack*', stackArn);
+    _assertPermissionGranted(stack, pipelineRole.statements, 'cloudformation:CreateStack', stackArn);
+    _assertPermissionGranted(stack, pipelineRole.statements, 'cloudformation:UpdateStack', stackArn);
+    _assertPermissionGranted(stack, pipelineRole.statements, 'cloudformation:DeleteStack', stackArn);
 
-    _assertPermissionGranted(done, stack, pipelineRole.statements, 'iam:PassRole', action.deploymentRole.roleArn);
-
-    done();
+    _assertPermissionGranted(stack, pipelineRole.statements, 'iam:PassRole', action.deploymentRole.roleArn);
   });
 
-  test('the DeleteStack Action sets the DescribeStack*, DeleteStack & PassRole permissions', (done) => {
+  test('the DeleteStack Action sets the DescribeStack*, DeleteStack & PassRole permissions', () => {
     const stack = new cdk.Stack();
     const pipelineRole = new RoleDouble(stack, 'PipelineRole');
     const action = new cpactions.CloudFormationDeleteStackAction({
@@ -220,12 +214,10 @@ describe('Pipeline Actions', () => {
     });
     const stackArn = _stackArn('MyStack', stack);
 
-    _assertPermissionGranted(done, stack, pipelineRole.statements, 'cloudformation:DescribeStack*', stackArn);
-    _assertPermissionGranted(done, stack, pipelineRole.statements, 'cloudformation:DeleteStack', stackArn);
+    _assertPermissionGranted(stack, pipelineRole.statements, 'cloudformation:DescribeStack*', stackArn);
+    _assertPermissionGranted(stack, pipelineRole.statements, 'cloudformation:DeleteStack', stackArn);
 
-    _assertPermissionGranted(done, stack, pipelineRole.statements, 'iam:PassRole', action.deploymentRole.roleArn);
-
-    done();
+    _assertPermissionGranted(stack, pipelineRole.statements, 'iam:PassRole', action.deploymentRole.roleArn);
   });
 });
 
@@ -237,7 +229,6 @@ interface PolicyStatementJson {
 }
 
 function _assertActionMatches(
-  done: jest.DoneCallback,
   stack: cdk.Stack,
   actions: FullAction[],
   provider: string,
@@ -255,7 +246,7 @@ function _assertActionMatches(
     }),
   ), null, 2);
   if (!_hasAction(stack, actions, provider, category, configuration)) {
-    done.fail(`Expected to find an action with provider ${provider}, category ${category}${configurationStr}, but found ${actionsStr}`);
+    throw new Error(`Expected to find an action with provider ${provider}, category ${category}${configurationStr}, but found ${actionsStr}`);
   }
 }
 
@@ -279,7 +270,6 @@ function _hasAction(
 }
 
 function _assertPermissionGranted(
-  done: jest.DoneCallback,
   stack: cdk.Stack,
   statements: iam.PolicyStatement[],
   action: string,
@@ -291,7 +281,7 @@ function _assertPermissionGranted(
   const resolvedStatements = stack.resolve(statements.map(s => s.toStatementJson()));
   const statementsStr = JSON.stringify(resolvedStatements, null, 2);
   if (!_grantsPermission(stack, resolvedStatements, action, resource, conditions)) {
-    done.fail(`Expected to find a statement granting ${action} on ${JSON.stringify(stack.resolve(resource))}${conditionStr}, found:\n${statementsStr}`);
+    throw new Error(`Expected to find a statement granting ${action} on ${JSON.stringify(stack.resolve(resource))}${conditionStr}, found:\n${statementsStr}`);
   }
 }
 

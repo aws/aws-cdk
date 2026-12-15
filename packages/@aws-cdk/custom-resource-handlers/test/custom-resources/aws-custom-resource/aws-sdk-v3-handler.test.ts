@@ -1,5 +1,6 @@
 process.env.AWS_REGION = 'us-east-1';
 
+import https from 'https';
 import { CloudWatchClient, GetMetricDataCommand } from '@aws-sdk/client-cloudwatch';
 import { EncryptCommand, KMSClient } from '@aws-sdk/client-kms';
 import * as S3 from '@aws-sdk/client-s3';
@@ -63,18 +64,17 @@ jest.mock('@aws-sdk/credential-providers', () => {
   };
 });
 
-jest.mock('https', () => {
+// Requests that nock does not intercept should not go anywhere.
+// nock has to wrap this replacement instead of the other way around, so it must be reactivated.
+nock.restore();
+jest.spyOn(https, 'request').mockImplementation(((_: any, callback: () => void) => {
   return {
-    ...jest.requireActual('https'),
-    request: (_: any, callback: () => void) => {
-      return {
-        on: () => undefined,
-        write: () => true,
-        end: callback,
-      };
-    },
+    on: () => undefined,
+    write: () => true,
+    end: callback,
   };
-});
+}) as any);
+nock.activate();
 
 afterEach(() => {
   jest.clearAllMocks();

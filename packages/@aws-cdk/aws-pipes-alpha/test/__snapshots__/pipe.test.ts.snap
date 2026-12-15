@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Pipe is present with props 1`] = `
+exports[`Pipe > is present with props 1`] = `
 {
   "Parameters": {
     "BootstrapVersion": {

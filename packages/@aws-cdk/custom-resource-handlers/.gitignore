@@ -20,7 +20,7 @@ nyc.config.js
 assets.json
 npm-shrinkwrap.json
 !eslint.config.mjs
-!jest.config.js
+!vitest.config.mjs
 
 junit.xml
 

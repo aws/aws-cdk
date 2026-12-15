@@ -12,4 +12,4 @@ nyc.config.js
 
 junit.xml
 
-!jest.config.js
+!vitest.config.mjs

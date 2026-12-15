@@ -10,7 +10,7 @@
     "package": "cdk-package",
     "awslint": "cdk-awslint",
     "pkglint": "pkglint -f",
-    "test": "jest",
+    "test": "vitest run",
     "watch": "cdk-watch",
     "build+test": "yarn build && yarn test",
     "build+test+package": "yarn build+test && yarn package",
@@ -53,9 +53,9 @@
     "aws-sdk-client-mock-jest": "4.1.0",
     "esbuild": "^0.28.2",
     "fs-extra": "^11.4.1",
-    "jest": "^29.7.0",
     "nock": "^13.5.6",
     "sinon": "^9.2.4",
+    "vitest": "^4.1.12",
     "yaml": "1.10.3"
   },
   "dependencies": {

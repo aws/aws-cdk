@@ -15,4 +15,4 @@ junit.xml
 
 # Keep configs
 !eslint.config.mjs
-!jest.config.js
+!vitest.config.mjs

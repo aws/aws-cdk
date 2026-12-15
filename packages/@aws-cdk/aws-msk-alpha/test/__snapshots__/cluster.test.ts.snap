@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`MSK Cluster Snapshot test with all values set 1`] = `
+exports[`MSK Cluster > Snapshot test with all values set 1`] = `
 {
   "Resources": {
     "Vpc8378EB38": {
@@ -493,7 +493,7 @@ exports[`MSK Cluster Snapshot test with all values set 1`] = `
 }
 `;
 
-exports[`MSK Cluster created with authentication enabled with combinations of sasl/scram, iam, and tls Snapshot test with all values set (iam/scram/tls) 1`] = `
+exports[`MSK Cluster > created with authentication enabled > with combinations of sasl/scram, iam, and tls > Snapshot test with all values set (iam/scram/tls) 1`] = `
 {
   "Resources": {
     "Vpc8378EB38": {

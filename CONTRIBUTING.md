@@ -597,7 +597,7 @@ Or run a specific unit test
 
 ```console
 $ cd packages/aws-cdk-lib
-$ npx jest aws-eks/test/name.test.js
+$ npx vitest run aws-eks/test/name.test.ts
 ```
 
 Run all integ tests for a specific module(e.g. aws-eks):
@@ -1563,7 +1563,7 @@ itself, do the following:
 $ node --inspect-brk /path/to/aws-cdk/node_modules/.bin/nodeunit -t 'TESTNAME'
 
 # (For tests names xxxx.test.ts)
-$ node --inspect-brk /path/to/aws-cdk/node_modules/.bin/jest -i -t 'TESTNAME'
+$ npx vitest run --inspect-brk --no-file-parallelism -t 'TESTNAME'
 ```
 
 3. On the `Run` pane of VSCode, select the run configuration **Attach to NodeJS** and click the button.

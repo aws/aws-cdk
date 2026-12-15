@@ -19,7 +19,7 @@ dist
 
 tsconfig.json
 .eslintrc.js
-jest.config.js
+vitest.config.mjs
 
 # exclude cdk artifacts
 **/cdk.out

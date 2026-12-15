@@ -73,6 +73,8 @@ export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ 
       importPlugin.flatConfigs.typescript,
     ],
     settings: {
+      // Tests run on Vitest, but are written against (and linted as) the Jest 29 API
+      'jest': { version: 29 },
       'import/parsers': {
         '@typescript-eslint/parser': ['.ts', '.tsx'],
       },
