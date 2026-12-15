@@ -1,3 +1,4 @@
+import * as path from 'path';
 import * as yargs from 'yargs';
 import { shell } from '../lib/os';
 import { cdkBuildOptions, unitTestFiles, hasIntegTests } from '../lib/package-info';
@@ -10,7 +11,8 @@ async function main() {
     .option('vitest', {
       type: 'string',
       desc: 'Specify a different vitest executable',
-      default: require.resolve('vitest/vitest.mjs'),
+      // The executable itself is not exported by the package
+      default: path.join(path.dirname(require.resolve('vitest/package.json')), 'vitest.mjs'),
       defaultDescription: 'vitest provided by node dependencies',
     })
     .option('nyc', {

@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`generates V2/V3 methods for previousStatistics, keeping the original name deprecated 1`] = `
 "/* eslint-disable prettier/prettier, @stylistic/max-len */
