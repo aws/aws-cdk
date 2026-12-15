@@ -116,7 +116,7 @@ function createTargets(packageJsonFile, workspaceRoot) {
     return {};
   }
 
-  const cached = { cache: true, inputs: ['default', '^default', '{workspaceRoot}/scripts/nx-test-groups/*.js'] };
+  const cached = { cache: true, inputs: ['default', '^default', '{workspaceRoot}/tools/@aws-cdk/nx-test-groups/*.js'] };
   const groups = testGroups(packageDir);
   if (groups.length === 0) {
     // Nothing to split: the 'test' script, under another name
@@ -152,7 +152,7 @@ function createTargets(packageJsonFile, workspaceRoot) {
 }
 
 // Only look at the packages of the yarn workspace, not at every package.json in the repository
-const workspaces = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf-8')).workspaces.packages;
+const workspaces = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'package.json'), 'utf-8')).workspaces.packages;
 
 module.exports = {
   COLLECT_PROFILE_ENV,

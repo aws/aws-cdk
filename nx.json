@@ -87,6 +87,6 @@
   },
   "analytics": false,
   "plugins": [
-    "./scripts/nx-test-groups/plugin.js"
+    "./tools/@aws-cdk/nx-test-groups/plugin.js"
   ]
 }

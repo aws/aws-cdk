@@ -1,4 +1,4 @@
-const { groupTests } = require('../../nx-test-groups/plugin');
+const { groupTests } = require('../plugin');
 
 const profile = { medianSeconds: 20, slowFiles: { 'slow.test.ts': 50, 'huge.test.ts': 200 } };
 

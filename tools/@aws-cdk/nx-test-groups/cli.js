@@ -111,7 +111,7 @@ function checkAllTestsRan(groups) {
       'The test groups do not contain the same tests as jest would run by itself.',
       ...missed.map((f) => `  not in any group: ${f}`),
       ...extra.map((f) => `  not a jest test: ${f}`),
-      'Fix findTestFiles() in scripts/nx-test-groups/plugin.js, or the testMatch of this package.',
+      'Fix findTestFiles() in tools/@aws-cdk/nx-test-groups/plugin.js, or the testMatch of this package.',
     ].join('\n'));
   }
 }
@@ -139,7 +139,7 @@ function combineCoverage(ids) {
 
   const { global: thresholds, ...others } = config.coverageThreshold ?? {};
   if (Object.keys(others).length > 0 || Object.values(thresholds ?? {}).some((t) => t < 0)) {
-    throw new Error('Only positive global coverage thresholds are supported with test groups, add the others to scripts/nx-test-groups/cli.js');
+    throw new Error('Only positive global coverage thresholds are supported with test groups, add the others to tools/@aws-cdk/nx-test-groups/cli.js');
   }
   const summary = coverageMap.getCoverageSummary();
   const failures = Object.entries(thresholds ?? {})

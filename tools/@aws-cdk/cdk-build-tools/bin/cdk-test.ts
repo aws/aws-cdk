@@ -21,7 +21,7 @@ async function main() {
     })
     .option('skip-jest', {
       type: 'boolean',
-      desc: 'Do everything except running jest, for when the unit tests run in another way (see scripts/nx-test-groups)',
+      desc: 'Do everything except running jest, for when the unit tests run in another way (see tools/@aws-cdk/nx-test-groups)',
       default: false,
     })
     .argv;
