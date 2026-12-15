@@ -25,17 +25,6 @@ export interface BlockDevice {
    * Supply a value like `BlockDeviceVolume.ebs(15)`, `BlockDeviceVolume.ephemeral(0)`.
    */
   readonly volume: BlockDeviceVolume;
-
-  /**
-   * If false, the device mapping will be suppressed.
-   * If set to false for the root device, the instance might fail the Amazon EC2 health check.
-   * Amazon EC2 Auto Scaling launches a replacement instance if the instance fails the health check.
-   *
-   * @default true - device mapping is left untouched
-   * @deprecated use `BlockDeviceVolume.noDevice()` as the volume to suppress a mapping.
-   *
-   */
-  readonly mappingEnabled?: boolean;
 }
 
 /**
