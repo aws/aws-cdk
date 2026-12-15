@@ -3,6 +3,7 @@ import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as cdk from 'aws-cdk-lib';
 import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+import * as targets from 'aws-cdk-lib/aws-elasticloadbalancingv2-targets';
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
 import { EC2_RESTRICT_DEFAULT_SECURITY_GROUP } from 'aws-cdk-lib/cx-api';
 import type { Construct } from 'constructs';
@@ -50,7 +51,7 @@ const listener = lb.addListener('Listener', {
 
 const group1 = listener.addTargets('Target', {
   port: 80,
-  targets: [new elbv2.IpTarget('10.0.128.6')],
+  targets: [new targets.IpTarget('10.0.128.6')],
   stickinessCookieDuration: cdk.Duration.minutes(5),
 });
 

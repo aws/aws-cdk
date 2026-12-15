@@ -1,5 +1,5 @@
 {
-  "version": "39.0.0",
+  "version": "55.0.0",
   "testCases": {
     "AlbDualstackWithoutPublicIpv4/DefaultTest": {
       "stacks": [
@@ -8,5 +8,7 @@
       "assertionStack": "AlbDualstackWithoutPublicIpv4/DefaultTest/DeployAssert",
       "assertionStackName": "AlbDualstackWithoutPublicIpv4DefaultTestDeployAssertFA6F90DD"
     }
-  }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
 }
