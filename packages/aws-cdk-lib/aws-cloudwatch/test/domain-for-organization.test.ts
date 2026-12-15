@@ -127,6 +127,26 @@ describe('DomainForOrganization', () => {
     });
 
     expect(domain.domainAccessRole === role).toBe(true);
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::DomainForOrganization', {
+      DomainAccessRoleArn: { 'Fn::GetAtt': [stack.getLogicalId(role.node.defaultChild as cdk.CfnElement), 'Arn'] },
+    });
+  });
+
+  test('a supplied role of the app keeps its own removal policy', () => {
+    const role = new iam.Role(stack, 'Role', { assumedBy: new iam.ServicePrincipal('cloudwatch.amazonaws.com') });
+
+    new cloudwatch.DomainForOrganization(stack, 'OrgDomain', {
+      domainName: 'org-observability',
+      identityProviders: [cloudwatch.IdentityProvider.IAM],
+      domainAccessRole: role,
+    });
+
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('AWS::IAM::Role', 1);
+    template.hasResource('AWS::IAM::Role', {
+      DeletionPolicy: Match.absent(),
+      UpdateReplacePolicy: Match.absent(),
+    });
   });
 
   test('a supplied L1 role is exposed as an immutable role reference', () => {
@@ -411,6 +431,73 @@ describe('DomainAccessGrantForOrganization', () => {
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::DomainAccessGrantForOrganization', {
       Principal: Match.objectEquals({ PrincipalType: 'IDC_USER', PrincipalId: '90676e4a-0a1b-2c3d-4e5f-6a7b8c9d0e1f' }),
       Tags: [{ Key: 'Team', Value: 'platform' }],
+    });
+  });
+
+  test('an Identity Center user by ID and attributes', () => {
+    domain.addAccessGrant('Jane', {
+      principal: cloudwatch.DomainAccessGrantForOrganizationPrincipal.identityCenterUser({
+        userId: '90676e4a-0a1b-2c3d-4e5f-6a7b8c9d0e1f',
+        attributes: { active: 'true' },
+      }),
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::DomainAccessGrantForOrganization', {
+      Principal: Match.objectEquals({
+        PrincipalType: 'IDC_USER',
+        PrincipalId: '90676e4a-0a1b-2c3d-4e5f-6a7b8c9d0e1f',
+        PrincipalAttributes: [{ Key: 'active', Value: 'true' }],
+      }),
+    });
+  });
+
+  test('exposes the principal it was created with', () => {
+    const principal = cloudwatch.DomainAccessGrantForOrganizationPrincipal.identityCenterUser({
+      attributes: { email: 'jane@example.com' },
+    });
+
+    const grant = domain.addAccessGrant('Jane', { principal });
+
+    expect(grant.principal).toBe(principal);
+    expect(grant.domain).toBe(domain);
+    expect(principal.principalType).toEqual('IDC_USER');
+    expect(principal.principalId).toBeUndefined();
+    expect(principal.principalAttributes).toEqual({ email: 'jane@example.com' });
+  });
+
+  test('addAccessGrant defines the grant as a child of the domain', () => {
+    const grant = domain.addAccessGrant('Admins', {
+      principal: cloudwatch.DomainAccessGrantForOrganizationPrincipal.accountRoot(),
+    });
+
+    expect(grant.node.scope).toBe(domain);
+  });
+
+  test('tags added with Tags.of() reach the domain and the grant', () => {
+    domain.addAccessGrant('Admins', {
+      principal: cloudwatch.DomainAccessGrantForOrganizationPrincipal.accountRoot(),
+    });
+
+    cdk.Tags.of(stack).add('CostCenter', '1234');
+
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::CloudWatch::DomainForOrganization', {
+      Tags: [{ Key: 'CostCenter', Value: '1234' }],
+    });
+    template.hasResourceProperties('AWS::CloudWatch::DomainAccessGrantForOrganization', {
+      Tags: [{ Key: 'CostCenter', Value: '1234' }],
+    });
+  });
+
+  test('grants on a domain referenced by ARN use the ID from the ARN', () => {
+    const imported = cloudwatch.DomainForOrganization.fromDomainForOrganizationArn(stack, 'Imported', DOMAIN_ARN);
+
+    imported.addAccessGrant('Admins', {
+      principal: cloudwatch.DomainAccessGrantForOrganizationPrincipal.accountRoot(),
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::DomainAccessGrantForOrganization', {
+      DomainId: 'd-abc456',
     });
   });
 
