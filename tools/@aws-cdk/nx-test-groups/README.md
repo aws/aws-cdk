@@ -15,8 +15,9 @@ tests of a package:
   script does besides jest, such as the snapshot tests of `cdk-test`.
 
 `nxtest` only exists in Nx, the plugin in this directory creates it. A package gets
-groups if its `test` script is `jest` or `cdk-test` and its `jest.config.js` uses the
-config from `cdk-build-tools`. For any other package, `nxtest` runs the `test` script.
+groups if its `test` script is `jest` or `cdk-test`, its `jest.config.js` uses the
+config from `cdk-build-tools`, and it has more than 20 test files. For any other
+package, `nxtest` runs the `test` script.
 
 ## Groups and the profile
 

@@ -140,8 +140,9 @@ function createTargets(packageJsonFile, workspaceRoot) {
 
   const cached = { cache: true, inputs: ['default', '^default', '{workspaceRoot}/tools/@aws-cdk/nx-test-groups/*.js'] };
   const groupCount = Math.ceil(groupedTestFiles(packageDir).length / FILES_PER_GROUP);
-  if (groupCount === 0) {
-    // Nothing to split: the 'test' script, under another name
+  if (groupCount <= 1) {
+    // Nothing to split: the 'test' script, under another name.
+    // Jest still uses a single thread, the jest config of cdk-build-tools looks at the name of the target.
     return {
       nxtest: { ...cached, executor: 'nx:run-script', options: { script: 'test' }, dependsOn: ['build'], outputs: ['{projectRoot}/coverage/**/*'] },
     };
