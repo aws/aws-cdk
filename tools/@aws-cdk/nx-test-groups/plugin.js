@@ -16,7 +16,7 @@ const path = require('path');
  * How many test files go into a group, on average. For aws-cdk-lib that makes groups of about 30 seconds.
  *
  * The number of groups only depends on the number of test files, not on how long they take.
- * Nx would otherwise rebuild a package whenever its profile changes, since that changes its targets.
+ * Nx would otherwise build a package again whenever its profile changes, since that changes its targets.
  */
 const FILES_PER_GROUP = 12;
 
@@ -118,7 +118,7 @@ function groupedTestFiles(packageDir) {
  * The test groups of a package as they are right now, empty if we don't split its tests
  *
  * Which files are in which group depends on the profile. That is decided when a group runs, and
- * not written into the Nx targets, so that a new profile doesn't change them.
+ * not written into the Nx targets: Nx would build the package again whenever its targets change.
  */
 function testGroups(packageDir) {
   const files = groupedTestFiles(packageDir);
@@ -147,6 +147,10 @@ function createTargets(packageJsonFile, workspaceRoot) {
       nxtest: { ...cached, executor: 'nx:run-script', options: { script: 'test' }, dependsOn: ['build'], outputs: ['{projectRoot}/coverage/**/*'] },
     };
   }
+
+  // The profile decides which files are in which group, so results from before a new profile can't be combined with
+  // results from after. It is an input of the test targets only: the build of the package doesn't depend on it.
+  cached.inputs.push(`{workspaceRoot}/${profileFile(packageDir)}`);
 
   const cli = `node ${path.relative(packageDir, CLI)}`;
   const targets = {};

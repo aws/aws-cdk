@@ -112,8 +112,7 @@ function checkAllTestsRan(groups) {
       'The test groups do not contain the same tests as jest would run by itself.',
       ...missed.map((f) => `  not in any group: ${f}`),
       ...extra.map((f) => `  not a jest test: ${f}`),
-      'If the profile of this package changed, Nx may have reused results of groups from before: run again with --skip-nx-cache.',
-      'Otherwise, fix findTestFiles() in tools/@aws-cdk/nx-test-groups/plugin.js, or the testMatch of this package.',
+      'Fix findTestFiles() in tools/@aws-cdk/nx-test-groups/plugin.js, or the testMatch of this package.',
     ].join('\n'));
   }
 }

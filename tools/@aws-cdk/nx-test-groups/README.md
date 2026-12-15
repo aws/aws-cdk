@@ -32,10 +32,8 @@ more than 3 times as long. Any file not in the profile is assumed to take the me
 so the profile doesn't have to be kept up to date with every change. Without a profile,
 all files are assumed to take equally long.
 
-A new profile does not make Nx build or test anything again: the profile is not an
-input of any target, and it doesn't change the targets. If Nx has results of some
-groups from before the profile changed and has to run others again, the groups no
-longer add up to all tests. `nxtest` notices and fails; run again with `--skip-nx-cache`.
+A new profile makes Nx run the tests of that package again, since the groups are
+different, but not build it again.
 
 To write the profile, run the tests through Nx with `CDK_COLLECT_TEST_PROFILE=1`, and
 commit the files in `scripts/test-profiles` that changed:
