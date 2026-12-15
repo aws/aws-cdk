@@ -74,7 +74,7 @@ describe('When fetching production variants from an Endpoint', () => {
   });
 });
 
-describe('When importing an endpoint by ARN, the name is determined correctly', () => {
+test('When importing an endpoint by ARN, the name is determined correctly', () => {
   // GIVEN
   const stack = new cdk.Stack();
 
@@ -85,7 +85,7 @@ describe('When importing an endpoint by ARN, the name is determined correctly', 
   expect(endpoint.endpointName).toEqual('my-name');
 });
 
-describe('When importing an endpoint by name, the ARN is constructed correctly', () => {
+test('When importing an endpoint by name, the ARN is constructed correctly', () => {
   // GIVEN
   const stack = new cdk.Stack(undefined, undefined, {
     env:

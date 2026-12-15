@@ -8,7 +8,7 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-describe('callsites', () => {
+test('callsites', () => {
   expect(callsites()[0].getFileName()).toMatch(/\/test\/util.test.ts$/);
 });
 
