@@ -80,11 +80,11 @@ globalThis.__cdkJestCompat = {
         return globalThis.__cdkJestCompat.interop(mockFactory());
       }
 
-      // A TypeScript file in this repository must not be loaded by Node: that would create a second copy
-      // of the module (and everything it depends on) from the compiled JavaScript.
-      const typescriptFile = findTypeScriptFile(nodeRequire, fileName, specifier);
-      if (typescriptFile) {
-        return (loadedModules.get(withoutExtension(typescriptFile)) ?? loadTypeScriptFile(typescriptFile)).exports;
+      // A file in this repository must not be loaded by Node: that would create a second copy
+      // of the module (and everything it depends on), next to the one Vitest loads.
+      const sourceFile = findSourceFile(nodeRequire, fileName, specifier);
+      if (sourceFile) {
+        return (loadedModules.get(withoutExtension(sourceFile)) ?? loadSourceFile(sourceFile)).exports;
       }
 
       return nodeRequire(specifier);
@@ -94,32 +94,41 @@ globalThis.__cdkJestCompat = {
 };
 
 /**
- * Find the TypeScript source file that a `require()` call refers to, if any
+ * Find the file in this repository that a `require()` call refers to, if any
+ *
+ * This resolves like the plugin does for imports: the TypeScript source if there is one, except
+ * for the entry point of a package, where we use the compiled JavaScript it points to. That matters
+ * for `aws-cdk-lib`: its `index.js` loads submodules when they are first used, `index.ts` loads them all.
  */
-function findTypeScriptFile(nodeRequire, fileName, specifier) {
+function findSourceFile(nodeRequire, fileName, specifier) {
+  const isRelative = specifier.startsWith('.');
   let candidates = [];
   try {
     candidates = [nodeRequire.resolve(specifier)];
   } catch {
     // Not compiled
-    if (specifier.startsWith('.')) {
+    if (isRelative) {
       const target = path.resolve(path.dirname(fileName), specifier);
       candidates = [target, path.join(target, 'index')];
     }
   }
-  return candidates
-    .filter((candidate) => !candidate.includes('/node_modules/'))
-    .map((candidate) => `${withoutExtension(candidate)}.ts`)
-    .find((candidate) => fs.existsSync(candidate));
+  candidates = candidates.filter((candidate) => !candidate.includes('/node_modules/'));
+
+  const typescriptFile = candidates.map((candidate) => `${withoutExtension(candidate)}.ts`).find((candidate) => fs.existsSync(candidate));
+  if (typescriptFile && !isRelative && candidates[0]?.endsWith('.js')) {
+    return candidates[0];
+  }
+  return typescriptFile;
 }
 
 /**
- * Synchronously load a TypeScript file that Vitest has not loaded, as CommonJS
+ * Synchronously load a file that Vitest has not loaded, as CommonJS
  */
-function loadTypeScriptFile(fileName) {
+function loadSourceFile(fileName) {
   const module = { exports: {} };
   const require = globalThis.__cdkJestCompat.require(fileName, module);
-  const evaluate = vm.compileFunction(transpile(fileName), ['exports', 'require', 'module', '__filename', '__dirname'], { filename: fileName });
+  const javascript = fileName.endsWith('.ts') ? transpile(fileName) : fs.readFileSync(fileName, 'utf-8');
+  const evaluate = vm.compileFunction(javascript, ['exports', 'require', 'module', '__filename', '__dirname'], { filename: fileName });
   evaluate.call(module.exports, module.exports, require, module, fileName, path.dirname(fileName));
   return module;
 }
