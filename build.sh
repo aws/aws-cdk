@@ -100,7 +100,8 @@ BUILD_INDICATOR=".BUILD_COMPLETED"
 rm -rf $BUILD_INDICATOR
 
 if [ "$run_tests" == "true" ]; then
-    runtarget="$runtarget,test"
+    # 'nxtest' is the 'test' script of every package, in a way that works well with many tasks at a time (see scripts/nx-test-groups)
+    runtarget="$runtarget,nxtest"
 fi
 
 if [[ "$concurrency" == "" ]]; then

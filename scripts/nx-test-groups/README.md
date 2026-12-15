@@ -1,19 +1,22 @@
 # Test groups
 
 `build.sh` runs many Nx tasks at a time. If every jest run then also starts workers of
-its own, there are far more threads than cores. So the unit tests run differently
-depending on who starts them:
+its own, there are far more threads than cores. So there are two ways to run the unit
+tests of a package:
 
-- **By hand** (`yarn test`, `npx jest`): plain jest, with its own workers.
-- **By Nx** (`lerna run test`, `build.sh`): the test files of a package are divided over
-  groups. Every group is an Nx target (`test--1`, `test--2`, ...) that runs its files in
-  a single jest process. The `test` target depends on all groups and finishes up after
-  them: it writes the coverage reports, checks the coverage thresholds, and checks that
-  the groups ran the same files jest would have.
+- **The `test` script** (`yarn test`, `npx jest`, `nx run <package>:test`): plain jest,
+  with its own workers. This is for working on one package.
+- **The `nxtest` target** (`build.sh`, `lerna run nxtest`): for running the tests of many
+  packages at a time. The test files of a package are divided over groups. Every group
+  is an Nx target (`nxtest--1`, `nxtest--2`, ...) that runs its files in a single jest
+  process. The `nxtest` target depends on all groups and finishes up after them: it
+  writes the coverage reports, checks the coverage thresholds, and checks that the
+  groups ran the same files jest would have. It also does whatever else the `test`
+  script does besides jest, such as the snapshot tests of `cdk-test`.
 
-A package gets groups if its `test` script is `cdk-test`, or
-`node <path to>/nx-test-groups/cli.js test`, and its `jest.config.js` uses the config
-from `cdk-build-tools`.
+`nxtest` only exists in Nx, the plugin in this directory creates it. A package gets
+groups if its `test` script is `jest` or `cdk-test` and its `jest.config.js` uses the
+config from `cdk-build-tools`. For any other package, `nxtest` runs the `test` script.
 
 ## Groups and the profile
 
@@ -28,12 +31,12 @@ To write the profile, run the tests with Nx and then the `profile` command, with
 changing the profile in between:
 
 ```console
-$ npx lerna run test --scope aws-cdk-lib
+$ npx lerna run nxtest --scope aws-cdk-lib
 $ cd packages/aws-cdk-lib
 $ node ../../scripts/nx-test-groups/cli.js profile
 ```
 
-After a run, `test` warns if a group took more than twice as long as expected, compared
+After a run, `nxtest` warns if a group took more than twice as long as expected, compared
 to the other groups of that run. That is a sign of a slow test file that isn't in the
 profile yet.
 
@@ -41,4 +44,4 @@ profile yet.
 
 - `plugin.js`: the Nx plugin (see `plugins` in `nx.json`) that finds the test files and
   creates the group targets.
-- `cli.js`: what those targets, and the `test` script, run.
+- `cli.js`: what those targets run.

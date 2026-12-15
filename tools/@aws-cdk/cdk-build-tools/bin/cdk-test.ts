@@ -1,4 +1,3 @@
-import * as path from 'path';
 import * as yargs from 'yargs';
 import { shell } from '../lib/os';
 import { cdkBuildOptions, unitTestFiles, hasIntegTests } from '../lib/package-info';
@@ -19,6 +18,11 @@ async function main() {
       desc: 'Specify a different nyc executable',
       default: require.resolve('nyc/bin/nyc'),
       defaultDescription: 'nyc provided by node dependencies',
+    })
+    .option('skip-jest', {
+      type: 'boolean',
+      desc: 'Do everything except running jest, for when the unit tests run in another way (see scripts/nx-test-groups)',
+      default: false,
     })
     .argv;
 
@@ -47,10 +51,8 @@ async function main() {
   }
 
   const testFiles = await unitTestFiles();
-  if (testFiles.length > 0) {
-    // When run by Nx, the tests have already run as separate targets (see scripts/nx-test-groups)
-    const nxTestGroups = path.join(__dirname, '..', '..', '..', '..', 'scripts', 'nx-test-groups', 'cli.js');
-    await shell(process.env.NX_TASK_TARGET_PROJECT ? [process.execPath, nxTestGroups, 'test'] : [args.jest], unitTestOptions);
+  if (testFiles.length > 0 && !args['skip-jest']) {
+    await shell([args.jest], unitTestOptions);
   }
 
   // Run integration test if the package has integ test files

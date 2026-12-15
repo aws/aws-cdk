@@ -66,16 +66,14 @@
     "test": {
       "cache": true,
       "dependsOn": [
-        "build",
-        "test--*"
+        "build"
       ],
       "inputs": [
         "default",
         "^default"
       ],
       "outputs": [
-        "{projectRoot}/coverage/**/*",
-        "!{projectRoot}/coverage/groups/**/*"
+        "{projectRoot}/coverage/**/*"
       ]
     }
   },

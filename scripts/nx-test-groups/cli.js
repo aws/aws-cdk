@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The commands behind the Nx targets that plugin.js creates. Run from a package directory.
 //
-//   cli.js test [jest args...]                            What a 'test' script runs instead of jest
 //   cli.js group <id> <expected seconds> <test file...>   Run one group of tests
+//   cli.js finish                                         Finish up after all groups have run
 //   cli.js profile                                        Write test-profile.json from the last run
 const child_process = require('child_process');
 const fs = require('fs');
@@ -35,11 +35,18 @@ function median(xs) {
   return sorted[Math.floor(sorted.length / 2)];
 }
 
+/**
+ * cdk-test only runs jest if the package compiles its tests, and some packages have tests that don't even compile
+ *
+ * We can't know that when the groups are made, which is before the build.
+ */
+function cdkTestWouldSkipJest() {
+  return readJson('package.json').scripts.test === 'cdk-test'
+    && !(fs.existsSync('test') && fs.readdirSync('test', { recursive: true }).some((f) => f.endsWith('.test.js')));
+}
+
 function group([id, expectedSeconds, ...files]) {
-  // cdk-test only runs jest if the package compiles its tests, and some packages have tests that don't even compile.
-  // We can't know that when the groups are made, which is before the build.
-  if (readJson('package.json').scripts.test === 'cdk-test'
-    && !(fs.existsSync('test') && fs.readdirSync('test', { recursive: true }).some((f) => f.endsWith('.test.js')))) {
+  if (cdkTestWouldSkipJest()) {
     console.log('Not running jest: this package has no compiled tests');
     return;
   }
@@ -72,18 +79,11 @@ function group([id, expectedSeconds, ...files]) {
   process.exitCode = result.status ?? 1;
 }
 
-/**
- * Run the tests of this package
- *
- * By hand that is plain jest, with its own workers. When Nx runs the 'test' target it has already
- * run the test groups, as separate targets, and what is left is finishing up after them.
- */
-function test(jestArgs) {
-  const ids = process.env.NX_TASK_TARGET_PROJECT ? currentGroupIds() : [];
-  if (ids.length === 0) {
-    process.exitCode = jest(jestArgs, { stdio: 'inherit' }).status ?? 1;
+function finish() {
+  if (cdkTestWouldSkipJest()) {
     return;
   }
+  const ids = currentGroupIds();
   const groups = ids.map((id) => readJson(path.join(groupDir(id), 'group.json')));
 
   checkAllTestsRan(groups);
@@ -181,7 +181,7 @@ function profile() {
 }
 
 const [command, ...args] = process.argv.slice(2);
-const commands = { test, group, profile };
+const commands = { group, finish, profile };
 if (!commands[command]) {
   console.error(`Usage: ${path.basename(__filename)} ${Object.keys(commands).join('|')}`);
   process.exit(1);

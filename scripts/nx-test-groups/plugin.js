@@ -5,7 +5,8 @@
 // A group holds about a minute of tests, so that the cost of starting jest (a few seconds)
 // is spread over many test files.
 //
-// Running `yarn test` or `jest` by hand does not involve Nx, and uses jest's own workers.
+// All of this is behind the `nxtest` target, which `build.sh` runs. The `test` script of a
+// package is not involved: it runs all tests itself, with jest's own workers.
 //
 // See README.md in this directory.
 const fs = require('fs');
@@ -86,10 +87,9 @@ function groupTests(files, profile) {
  * The test groups of a package, empty if we don't split its tests
  */
 function testGroups(packageDir) {
-  // We need to know what the 'test' script does, to be able to do the same thing in pieces.
-  // Both of these run 'cli.js test', which finishes up after the groups instead of running jest again.
-  const script = JSON.parse(fs.readFileSync(path.join(packageDir, 'package.json'), 'utf-8')).scripts?.test ?? '';
-  if (!(script === 'cdk-test' || script.endsWith('nx-test-groups/cli.js test'))) {
+  // We need to know what the 'test' script does, to be able to do the same thing in pieces
+  const script = JSON.parse(fs.readFileSync(path.join(packageDir, 'package.json'), 'utf-8')).scripts?.test;
+  if (script !== 'jest' && script !== 'cdk-test') {
     return [];
   }
   // The groups rely on the jest config of cdk-build-tools to save their coverage
@@ -100,22 +100,49 @@ function testGroups(packageDir) {
   return groupTests(findTestFiles(packageDir), readProfile(packageDir));
 }
 
+/**
+ * The 'nxtest' target of a package: its tests, the way Nx should run them
+ *
+ * `build.sh` runs this instead of 'test'. The 'test' script is untouched, and always runs all tests itself.
+ */
 function createTargets(packageJsonFile, workspaceRoot) {
   const root = path.dirname(packageJsonFile);
+  const packageDir = path.join(workspaceRoot, root);
   const script = JSON.parse(fs.readFileSync(path.join(workspaceRoot, packageJsonFile), 'utf-8')).scripts?.test;
+  if (!script) {
+    return {};
+  }
 
-  // The 'test' target of the package depends on all of these, see targetDefaults in nx.json
+  const cached = { cache: true, inputs: ['default', '^default', '{workspaceRoot}/scripts/nx-test-groups/*.js'] };
+  const groups = testGroups(packageDir);
+  if (groups.length === 0) {
+    // Nothing to split: the 'test' script, under another name
+    return {
+      nxtest: { ...cached, executor: 'nx:run-script', options: { script: 'test' }, dependsOn: ['build'], outputs: ['{projectRoot}/coverage/**/*'] },
+    };
+  }
+
+  const cli = `node ${path.relative(packageDir, CLI)}`;
+  const options = { cwd: root, env: script === 'cdk-test' ? CDK_TEST_ENV : {} };
   const targets = {};
-  testGroups(path.join(workspaceRoot, root)).forEach((group, i) => {
-    targets[`test--${i + 1}`] = {
-      command: `node ${CLI} group ${i + 1} ${group.seconds.toFixed(1)} ${group.files.join(' ')}`,
-      options: { cwd: root, env: script === 'cdk-test' ? CDK_TEST_ENV : {} },
-      cache: true,
+  groups.forEach((group, i) => {
+    targets[`nxtest--${i + 1}`] = {
+      ...cached,
+      command: `${cli} group ${i + 1} ${group.seconds.toFixed(1)} ${group.files.join(' ')}`,
+      options,
       dependsOn: ['build'],
-      inputs: ['default', '^default', '{workspaceRoot}/scripts/nx-test-groups/*.js'],
       outputs: [`{projectRoot}/coverage/groups/${i + 1}`],
     };
   });
+
+  // After all groups: the things that need all of them (coverage), and everything the 'test' script does besides jest
+  targets.nxtest = {
+    ...cached,
+    command: script === 'cdk-test' ? `cdk-test --skip-jest && ${cli} finish` : `${cli} finish`,
+    options,
+    dependsOn: ['build', 'nxtest--*'],
+    outputs: ['{projectRoot}/coverage/**/*', '!{projectRoot}/coverage/groups/**/*'],
+  };
   return targets;
 }
 
