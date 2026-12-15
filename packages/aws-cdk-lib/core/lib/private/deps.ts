@@ -1,7 +1,7 @@
 import { Dependable, type IConstruct } from 'constructs';
 import { iterateDfsPreorderStopAtStage } from './construct-iteration';
 import type { DeploymentUnit } from './construct-references';
-import { SourceTargetPaths } from './construct-references';
+import { describeUnitType, SourceTargetPaths } from './construct-references';
 import { UnscopedValidationError } from '../errors';
 import { lit } from './literal-string';
 
@@ -134,7 +134,7 @@ export type DependencyOperation =
 function isValidNoParentChildDependency(pair: SourceTargetPaths): boolean {
   if (pair.targetPath.length === 0) {
     const source = pair.source;
-    throw new UnscopedValidationError(lit`CannotDependOnParent`, `'${source.construct.node.path}' cannot depend on parent ${pair.sharedParent.type} '${pair.sharedParent.construct.node.path}'`);
+    throw new UnscopedValidationError(lit`CannotDependOnParent`, `'${source.construct.node.path}' cannot depend on parent ${describeUnitType(pair.sharedParent)} '${pair.sharedParent.construct.node.path}'`);
   }
 
   // The below should be equally illegal because it is as nonsensical as the

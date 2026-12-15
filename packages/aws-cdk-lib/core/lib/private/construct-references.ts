@@ -28,6 +28,19 @@ export type DeploymentUnit =
   ;
 
 /**
+ * A human-readable description of the kind of deployment unit, for use in error messages
+ */
+export function describeUnitType(unit: DeploymentUnit): string {
+  switch (unit.type) {
+    case 'stage': return 'stage';
+    case 'top-level-stack': return 'stack';
+    case 'nested-stack': return 'nested stack';
+    case 'nested-other': return 'nested template';
+    case 'construct': return 'construct';
+  }
+}
+
+/**
  * A DeploymentUnitPath represents a sequence of DeploymentUnits, describing the path from the root to a specific deployment unit.
  *
  * By virtue of `App` (the root construct) being a `Stage` itself we can guarantee that every construct
