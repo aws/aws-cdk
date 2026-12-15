@@ -22,7 +22,7 @@ const PROFILE_FILE = 'test-profile.json';
 const CLI = path.join(__dirname, 'cli.js');
 
 /**
- * Environment that `cdk-test` runs jest with (see cdk-test.ts in cdk-build-tools)
+ * Environment that `cdk-test` runs jest with, and only jest (see cdk-test.ts in cdk-build-tools)
  */
 const CDK_TEST_ENV = { CDK_DISABLE_STACK_TRACE: '1', JSII_DEPRECATED: 'fail' };
 
@@ -123,13 +123,12 @@ function createTargets(packageJsonFile, workspaceRoot) {
   }
 
   const cli = `node ${path.relative(packageDir, CLI)}`;
-  const options = { cwd: root, env: script === 'cdk-test' ? CDK_TEST_ENV : {} };
   const targets = {};
   groups.forEach((group, i) => {
     targets[`nxtest--${i + 1}`] = {
       ...cached,
       command: `${cli} group ${i + 1} ${group.seconds.toFixed(1)} ${group.files.join(' ')}`,
-      options,
+      options: { cwd: root, env: script === 'cdk-test' ? CDK_TEST_ENV : {} },
       dependsOn: ['build'],
       outputs: [`{projectRoot}/coverage/groups/${i + 1}`],
     };
@@ -139,7 +138,8 @@ function createTargets(packageJsonFile, workspaceRoot) {
   targets.nxtest = {
     ...cached,
     command: script === 'cdk-test' ? `cdk-test --skip-jest && ${cli} finish` : `${cli} finish`,
-    options,
+    // No environment here: cdk-test sets its own, and a different one for the snapshot tests than for jest
+    options: { cwd: root },
     dependsOn: ['build', 'nxtest--*'],
     outputs: ['{projectRoot}/coverage/**/*', '!{projectRoot}/coverage/groups/**/*'],
   };
