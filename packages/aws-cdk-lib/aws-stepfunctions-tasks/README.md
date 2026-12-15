@@ -2026,7 +2026,7 @@ const topic = new sns.Topic(this, 'Topic');
 const task1 = new tasks.SnsPublish(this, 'Publish1', {
   topic,
   integrationPattern: sfn.IntegrationPattern.REQUEST_RESPONSE,
-  message: sfn.TaskInput.fromDataAt('$.state.message'),
+  message: sfn.TaskInput.fromJsonPathAt('$.state.message'),
   messageAttributes: {
     place: {
       value: sfn.JsonPath.stringAt('$.place'),

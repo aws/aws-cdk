@@ -36,32 +36,6 @@ export class TaskInput {
   }
 
   /**
-   * Use a part of the execution data as task input
-   *
-   * Use this when you want to use a subobject or string from
-   * the current state machine execution as complete payload
-   * to a task.
-   *
-   * @deprecated Use `fromJsonPathAt`.
-   */
-  public static fromDataAt(path: string) {
-    return new TaskInput(InputType.TEXT, JsonPath.stringAt(path));
-  }
-
-  /**
-   * Use a part of the task context as task input
-   *
-   * Use this when you want to use a subobject or string from
-   * the current task context as complete payload
-   * to a task.
-   *
-   * @deprecated Use `fromJsonPathAt`.
-   */
-  public static fromContextAt(path: string) {
-    return new TaskInput(InputType.TEXT, JsonPath.stringAt(path));
-  }
-
-  /**
    *
    * @param type type of task input
    * @param value payload for the corresponding input type.
