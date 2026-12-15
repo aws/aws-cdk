@@ -17,7 +17,7 @@ from `cdk-build-tools`.
 
 ## Groups and the profile
 
-Starting jest takes a few seconds, so a group holds about 30 seconds of tests rather
+Starting jest takes a few seconds, so a group holds about a minute of tests rather
 than one file. To know how long a file takes, a package can have a `test-profile.json`
 with the median run time of its test files, and the run time of the files that take
 more than 3 times as long. Any file not in the profile is assumed to take the median,

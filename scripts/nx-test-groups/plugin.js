@@ -2,7 +2,7 @@
 //
 // When Nx runs many tasks at a time, we don't want jest to start workers of its own on top
 // of that. Instead every group is one single-threaded jest process, and Nx schedules them.
-// A group holds about 30 seconds of tests, so that the cost of starting jest (a few seconds)
+// A group holds about a minute of tests, so that the cost of starting jest (a few seconds)
 // is spread over many test files.
 //
 // Running `yarn test` or `jest` by hand does not involve Nx, and uses jest's own workers.
@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 
 /** How many seconds of tests we aim to put in a group */
-const GROUP_SECONDS = 30;
+const GROUP_SECONDS = 60;
 
 /** What we assume a test file takes in a package that has no profile yet */
 const DEFAULT_MEDIAN_SECONDS = 3;
