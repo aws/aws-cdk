@@ -1,0 +1,17 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "OmniAccessGrantInteg/DefaultTest": {
+      "stacks": [
+        "OmniAccessGrantIntegStack"
+      ],
+      "regions": [
+        "us-east-1"
+      ],
+      "assertionStack": "OmniAccessGrantInteg/DefaultTest/DeployAssert",
+      "assertionStackName": "OmniAccessGrantIntegDefaultTestDeployAssertEE63DCB7"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}
