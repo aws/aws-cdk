@@ -2,7 +2,7 @@
 //
 // When Nx runs many tasks at a time, we don't want jest to start workers of its own on top
 // of that. Instead every group is one single-threaded jest process, and Nx schedules them.
-// A group holds 20 test files on average, so that the cost of starting jest (a few seconds)
+// A group holds 12 test files on average, so that the cost of starting jest (a few seconds)
 // is spread over many test files.
 //
 // All of this is behind the `nxtest` target, which `build.sh` runs. The `test` script of a
@@ -13,12 +13,12 @@ const fs = require('fs');
 const path = require('path');
 
 /**
- * How many test files go into a group, on average
+ * How many test files go into a group, on average. For aws-cdk-lib that makes groups of about 30 seconds.
  *
  * The number of groups only depends on the number of test files, not on how long they take.
  * Nx would otherwise rebuild a package whenever its profile changes, since that changes its targets.
  */
-const FILES_PER_GROUP = 20;
+const FILES_PER_GROUP = 12;
 
 /** What we assume a test file takes in a package that has no profile yet */
 const DEFAULT_MEDIAN_SECONDS = 3;

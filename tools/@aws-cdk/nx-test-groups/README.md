@@ -16,13 +16,13 @@ tests of a package:
 
 `nxtest` only exists in Nx, the plugin in this directory creates it. A package gets
 groups if its `test` script is `jest` or `cdk-test`, its `jest.config.js` uses the
-config from `cdk-build-tools`, and it has more than 20 test files. For any other
+config from `cdk-build-tools`, and it has more than 12 test files. For any other
 package, `nxtest` runs the `test` script.
 
 ## Groups and the profile
 
-Starting jest takes a few seconds, so a group holds 20 test files on average rather
-than one. The number of groups of a package only depends on how many test files it has.
+Starting jest takes a few seconds, so a group holds 12 test files on average rather
+than one (about 30 seconds of tests in `aws-cdk-lib`). The number of groups of a package only depends on how many test files it has.
 
 Which files go into which group is decided when the groups run, so that all groups take
 about equally long. To know how long a file takes, a package can have a profile in
