@@ -118,32 +118,6 @@ export enum SynthesisMessageLevel {
 }
 
 /**
- * Properties to `stack.reportMissingContext().
- *
- * @deprecated Use `stack.reportMissingContextKey()` instead
- */
-export interface MissingContext {
-  /**
-   * The missing context key.
-   */
-  readonly key: string;
-  /**
-   * The provider from which we expect this context key to be obtained.
-   *
-   * (This is the old untyped definition, which is necessary for backwards compatibility.
-   * See cxschema for a type definition.)
-   */
-  readonly provider: string;
-  /**
-   * A set of provider-specific options.
-   *
-   * (This is the old untyped definition, which is necessary for backwards compatibility.
-   * See cxschema for a type definition.)
-   */
-  readonly props: Record<string, any>;
-}
-
-/**
  * Represents a deployable cloud application.
  */
 export declare class CloudAssembly implements cxschema.ICloudAssembly {
@@ -237,11 +211,6 @@ export declare class CloudAssembly implements cxschema.ICloudAssembly {
    * @returns a `CloudFormationStackArtifact` object.
    */
   getStackByName(stackName: string): CloudFormationStackArtifact;
-  /**
-   * Returns a CloudFormation stack artifact by name from this assembly.
-   * @deprecated renamed to `getStackByName` (or `getStackArtifact(id)`)
-   */
-  getStack(stackName: string): CloudFormationStackArtifact;
   /**
    * Returns a CloudFormation stack artifact from this assembly.
    *
@@ -396,11 +365,6 @@ export declare class CloudFormationStackArtifact extends CloudArtifact {
    * it will return something like "<hierarchicalId> (<stackName>)"
    */
   readonly displayName: string;
-  /**
-   * The physical name of this stack.
-   * @deprecated renamed to `stackName`
-   */
-  readonly name: string;
   /**
    * The environment into which to deploy this artifact.
    */
@@ -706,24 +670,6 @@ export interface CloudAssemblyBuilderProps {
 }
 
 export interface AssemblyBuildOptions {
-  /**
-   * Include the specified runtime information (module versions) in manifest.
-   * @default - if this option is not specified, runtime info will not be included
-   * @deprecated All template modifications that should result from this should
-   * have already been inserted into the template.
-   */
-  readonly runtimeInfo?: RuntimeInfo;
-}
-
-/**
- * Backwards compatibility for when `RuntimeInfo`
- * was defined here. This is necessary because its used as an input in the stable
- * @aws-cdk/core library.
- *
- * @deprecated moved to package 'cloud-assembly-schema'
- * @see core.ConstructNode.synth
- */
-export interface RuntimeInfo extends cxschema.RuntimeInfo {
 }
 
 /**
@@ -1096,17 +1042,6 @@ export interface EndpointServiceAvailabilityZonesContextQuery {
    * Query service name
    */
   readonly serviceName?: string;
-}
-
-/**
- * Backwards compatibility for when `MetadataEntry`
- * was defined here. This is necessary because its used as an input in the stable
- * @aws-cdk/core library.
- *
- * @deprecated The definition of this type has moved to `@aws-cdk/cloud-assembly-api`.
- * @see core.ConstructNode.metadata
- */
-export interface MetadataEntry extends cxschema.MetadataEntry {
 }
 
 /**
