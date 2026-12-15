@@ -2774,8 +2774,10 @@ Earlier launch agents (EC2Launch v1 and EC2Config) do not understand this format
   local administrator instead.
 * Commands added with `addOnExitCommands()`, including the signal added with `addSignalOnExitCommand()`, run when the
   commands complete or throw an error, but not when the script calls `exit`. After `exit 3010`, which EC2Launch v2 uses
-  to reboot the instance and run the script again, they run at the end of the run after the reboot. After any other
-  `exit`, no signal is sent, as with `UserData.forWindows()`.
+  to reboot the instance and run the script again, they run at the end of the run after the reboot. This does not
+  apply when `detach: true` is passed to `UserData.forWindowsEc2LaunchV2()`: EC2Launch v2 then ignores the script's
+  exit code, so `exit 3010` does not reboot the instance and no signal is sent. After any other `exit`, no signal is
+  sent, as with `UserData.forWindows()`.
 * Switching an existing instance to the new format is a user data change like any other: the instance is
   replaced if `userDataCausesReplacement` is `true`, which is the default when `initOptions` is passed to the
   `Instance`. Otherwise CloudFormation updates the user data and restarts the instance (an instance with an
