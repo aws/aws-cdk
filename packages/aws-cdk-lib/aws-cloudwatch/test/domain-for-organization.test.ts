@@ -1,3 +1,4 @@
+import { Construct } from 'constructs';
 import { Match, Template } from '../../assertions';
 import * as iam from '../../aws-iam';
 import * as sso from '../../aws-sso';
@@ -315,6 +316,17 @@ describe('DomainAccessGrantForOrganization', () => {
     });
   });
 
+  test('a generated name from a deep construct path is at most 64 characters', () => {
+    const parent = new Construct(new Construct(stack, 'VeryLongParentConstructNameNumberOne'), 'VeryLongParentConstructNameNumberTwo');
+    new cloudwatch.DomainAccessGrantForOrganization(parent, 'AdminsWithAVeryLongConstructId', {
+      domain,
+      principal: cloudwatch.DomainAccessGrantForOrganizationPrincipal.accountRoot(),
+    });
+
+    const grants = Template.fromStack(stack).findResources('AWS::CloudWatch::DomainAccessGrantForOrganization');
+    expect(Object.values(grants)[0].Properties.Name).toMatch(/^[A-Za-z0-9_-]{1,64}$/);
+  });
+
   test('an IAM role principal sends the role ARN and the grant depends on the role', () => {
     const role = new iam.Role(stack, 'Admins', { assumedBy: new iam.AccountRootPrincipal() });
 
@@ -330,8 +342,24 @@ describe('DomainAccessGrantForOrganization', () => {
     });
   });
 
+  test('an IAM user principal sends the user ARN and the grant depends on the user', () => {
+    const user = new iam.User(stack, 'Jane');
+
+    domain.addAccessGrant('UserAdmins', {
+      principal: cloudwatch.DomainAccessGrantForOrganizationPrincipal.iamUser(user),
+    });
+
+    const userLogicalId = stack.getLogicalId(user.node.defaultChild as cdk.CfnElement);
+    Template.fromStack(stack).hasResource('AWS::CloudWatch::DomainAccessGrantForOrganization', {
+      Properties: {
+        Principal: { PrincipalType: 'IAM_USER', PrincipalId: { 'Fn::GetAtt': [userLogicalId, 'Arn'] } },
+      },
+      DependsOn: [userLogicalId],
+    });
+  });
+
   test.each([
-    ['iamUser', 'IAM_USER', (s: cdk.Stack) => cloudwatch.DomainAccessGrantForOrganizationPrincipal.iamUser(
+    ['imported iamUser', 'IAM_USER', (s: cdk.Stack) => cloudwatch.DomainAccessGrantForOrganizationPrincipal.iamUser(
       iam.User.fromUserArn(s, 'User', 'arn:aws:iam::123456789012:user/jane')), 'arn:aws:iam::123456789012:user/jane'],
     ['of', 'IAM_ROLE', () => cloudwatch.DomainAccessGrantForOrganizationPrincipal.of('IAM_ROLE', 'arn:aws:iam::123456789012:role/Admin'),
       'arn:aws:iam::123456789012:role/Admin'],
@@ -450,9 +478,12 @@ describe('DomainAccessGrantForOrganization', () => {
       });
     });
 
-    test('fails for an access grant ARN', () => {
-      expect(() => cloudwatch.DomainAccessGrantForOrganization.fromDomainAccessGrantForOrganizationArn(stack, 'Imported',
-        'arn:aws:cloudwatch:us-east-1:123456789012:access-grant/0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d'))
+    test.each([
+      'arn:aws:cloudwatch:us-east-1:123456789012:access-grant/0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d',
+      'arn:aws:logs:us-east-1:123456789012:organization-access-grant/0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d',
+      'arn:aws:cloudwatch:us-east-1:123456789012:organization-access-grant/',
+    ])('fails for %s', (arn) => {
+      expect(() => cloudwatch.DomainAccessGrantForOrganization.fromDomainAccessGrantForOrganizationArn(stack, 'Imported', arn))
         .toThrow(/expected an organization access grant ARN in the format/);
     });
 
