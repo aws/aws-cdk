@@ -41,13 +41,6 @@ export interface ClientVpnAuthorizationRuleProps extends ClientVpnAuthorizationR
    * @default clientVpnEndpoint is required
    */
   readonly clientVpnEndpoint?: IClientVpnEndpointRef;
-
-  /**
-   * The client VPN endpoint to which to add the rule.
-   * @deprecated Use `clientVpnEndpoint` instead
-   * @default clientVpnEndpoint is required
-   */
-  readonly clientVpnEndoint?: IClientVpnEndpointRef;
 }
 
 /**
@@ -59,27 +52,15 @@ export class ClientVpnAuthorizationRule extends Resource {
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-ec2.ClientVpnAuthorizationRule';
 
   constructor(scope: Construct, id: string, props: ClientVpnAuthorizationRuleProps) {
-    if (!props.clientVpnEndoint && !props.clientVpnEndpoint) {
-      throw new ValidationError(
-        lit`ClientVpnEndpointRequired`,
-        'ClientVpnAuthorizationRule: either clientVpnEndpoint or clientVpnEndoint (deprecated) must be specified',
-        scope,
-      );
+    if (!props.clientVpnEndpoint) {
+      throw new ValidationError(lit`ClientVpnEndpointRequired`, 'ClientVpnAuthorizationRule: clientVpnEndpoint must be specified', scope);
     }
-    if (props.clientVpnEndoint && props.clientVpnEndpoint) {
-      throw new ValidationError(
-        lit`ClientVpnEndpointMutuallyExclusive`,
-        'ClientVpnAuthorizationRule: either clientVpnEndpoint or clientVpnEndoint (deprecated) must be specified' +
-          ', but not both',
-        scope,
-      );
-    }
-    const clientVpnEndpoint = props.clientVpnEndoint || props.clientVpnEndpoint;
+    const clientVpnEndpoint = props.clientVpnEndpoint;
     super(scope, id);
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
     new CfnClientVpnAuthorizationRule(this, 'Resource', {
-      clientVpnEndpointId: clientVpnEndpoint!.clientVpnEndpointRef.clientVpnEndpointId,
+      clientVpnEndpointId: clientVpnEndpoint.clientVpnEndpointRef.clientVpnEndpointId,
       targetNetworkCidr: props.cidr,
       accessGroupId: props.groupId,
       authorizeAllGroups: !props.groupId,

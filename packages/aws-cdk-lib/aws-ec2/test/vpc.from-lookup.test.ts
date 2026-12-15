@@ -26,7 +26,7 @@ describe('vpc from lookup', () => {
       });
 
       // WHEN
-      vpc.selectSubnets({ subnetName: 'Bleep' });
+      vpc.selectSubnets({ subnetGroupName: 'Bleep' });
 
       // THEN: no exception
     });

@@ -443,7 +443,7 @@ describe('serverless cluster', () => {
       engine: DatabaseClusterEngine.AURORA_MYSQL,
       vpc,
       vpcSubnets: {
-        subnetName: 'DefinitelyDoesNotExist',
+        subnetGroupName: 'DefinitelyDoesNotExist',
       },
     });
 
@@ -858,7 +858,7 @@ describe('serverless cluster', () => {
 
     // WHEN
     const vpcSubnets = {
-      subnetName: 'AVpcSubnet',
+      subnetGroupName: 'AVpcSubnet',
     };
 
     // THEN

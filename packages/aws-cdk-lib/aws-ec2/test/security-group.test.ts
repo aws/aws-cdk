@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Match, Template } from '../../assertions';
 import { App, Intrinsic, Lazy, Stack, Token } from '../../core';
 import type { EgressRuleConfig, IngressRuleConfig, SecurityGroupProps } from '../lib';
@@ -515,21 +514,6 @@ describe('security group', () => {
 });
 
 describe('security group lookup', () => {
-  testDeprecated('can look up a security group', () => {
-    const app = new App();
-    const stack = new Stack(app, 'stack', {
-      env: {
-        account: '1234',
-        region: 'us-east-1',
-      },
-    });
-
-    const securityGroup = SecurityGroup.fromLookup(stack, 'stack', 'sg-1234');
-
-    expect(securityGroup.securityGroupId).toEqual('sg-12345678');
-    expect(securityGroup.allowAllOutbound).toEqual(true);
-  });
-
   test('can look up a security group by id', () => {
     // GIVEN
     const app = new App();
