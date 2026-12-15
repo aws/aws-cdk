@@ -19,6 +19,8 @@ process.env.CDK_CONTEXT_JSON = JSON.stringify({
 // so we can more easily attach the debugger to the subprocesses.
 const isVsCodeDebugTerminal = process.env.NODE_OPTIONS?.includes('ms-vscode.js-debug') ?? false;
 
+const runByNx = !!process.env.NX_TASK_TARGET_PROJECT;
+
 const jestJunitReporter = ['jest-junit', { suiteName: 'jest tests', outputDirectory: 'coverage', suiteNameTemplate: '{filepath}', classNameTemplate: '{classname}', titleTemplate: '{title}' }];
 
 /** @type {import('ts-jest').JestConfigWithTsJest} */
@@ -38,10 +40,12 @@ module.exports = {
       'ts-jest'
     ],
   },
-  // Jest is resource greedy so this shouldn't be more than 50%
-  maxWorkers: '50%',
-  // Restart workers that grow past this between test files; V8 doesn't return the memory otherwise
-  workerIdleMemoryLimit: '1GB',
+  // Jest is resource greedy so this shouldn't be more than 50%.
+  // Nx already runs many tasks at a time, so under Nx every jest uses a single thread.
+  maxWorkers: runByNx ? 1 : '50%',
+  // Restart workers that grow past this between test files; V8 doesn't return the memory otherwise.
+  // Not under Nx: this setting makes jest start a worker even if it only needs one.
+  workerIdleMemoryLimit: runByNx ? undefined : '1GB',
   testEnvironment: 'node',
   coverageThreshold: {
     global: {
