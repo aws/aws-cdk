@@ -2483,27 +2483,6 @@
     json5 "^2.2.3"
     semver "^6.3.1"
 
-"@babel/core@^7.29.0":
-  version "7.29.19"
-  resolved "https://registry.npmjs.org/@babel/core/-/core-7.29.19.tgz#5ec1ae82916043d597ef66010c91f19fa4e27ab7"
-  integrity sha512-NX8UhmsppfWGTOgqJBs5XF4NopcF8/7kKvFm+1DieVDt+58Jg/rzHkERYvnipkQ/CaYuDlMOY0XpHLQuiAIRPw==
-  dependencies:
-    "@babel/code-frame" "^7.29.17"
-    "@babel/generator" "^7.29.19"
-    "@babel/helper-compilation-targets" "^7.29.17"
-    "@babel/helper-module-transforms" "^7.29.17"
-    "@babel/helpers" "^7.29.19"
-    "@babel/parser" "^7.29.19"
-    "@babel/template" "^7.29.17"
-    "@babel/traverse" "^7.29.18"
-    "@babel/types" "^7.29.18"
-    "@jridgewell/remapping" "^2.3.5"
-    convert-source-map "^2.0.0"
-    debug "^4.1.0"
-    gensync "^1.0.0-beta.2"
-    json5 "^2.2.3"
-    semver "^6.3.1"
-
 "@babel/generator@^7.29.17":
   version "7.29.17"
   resolved "https://registry.npmjs.org/@babel/generator/-/generator-7.29.17.tgz#8eadeacf2f1225c736a1da261bcb8d627ddbe7d7"
@@ -2511,17 +2490,6 @@
   dependencies:
     "@babel/parser" "^7.29.17"
     "@babel/types" "^7.29.17"
-    "@jridgewell/gen-mapping" "^0.3.12"
-    "@jridgewell/trace-mapping" "^0.3.28"
-    jsesc "^3.0.2"
-
-"@babel/generator@^7.29.19":
-  version "7.29.19"
-  resolved "https://registry.npmjs.org/@babel/generator/-/generator-7.29.19.tgz#baca2dc548342dede0e61841194adb2af3c7fb37"
-  integrity sha512-P2hbWVD3zUH/mqEj1AfNmyVcyWsSlTP1UyEIY9rd1fGjtapJR07DHIOvAGvDsgownmx/TUGK47MB1hbl3hIf7g==
-  dependencies:
-    "@babel/parser" "^7.29.19"
-    "@babel/types" "^7.29.18"
     "@jridgewell/gen-mapping" "^0.3.12"
     "@jridgewell/trace-mapping" "^0.3.28"
     jsesc "^3.0.2"
@@ -2640,14 +2608,6 @@
     "@babel/template" "^7.29.17"
     "@babel/types" "^7.29.17"
 
-"@babel/helpers@^7.29.19":
-  version "7.29.19"
-  resolved "https://registry.npmjs.org/@babel/helpers/-/helpers-7.29.19.tgz#b60196afb14676f24fb6a3879dc7840333894cd7"
-  integrity sha512-osRuTm8SyA/jYg/+FlamAvYnCxFI89Br9nFOzDCCQrhS7pa/Z017V4E539cQux5AWtbFm4Od2SAqBAbbX2dA4w==
-  dependencies:
-    "@babel/template" "^7.29.17"
-    "@babel/types" "^7.29.18"
-
 "@babel/parser@^7.0.0", "@babel/parser@^7.24.7", "@babel/parser@^7.29.17", "@babel/parser@^7.29.18":
   version "7.29.18"
   resolved "https://registry.npmjs.org/@babel/parser/-/parser-7.29.18.tgz#206f34b823f2fe4f4d4b14bd4e65690bf76e44fb"
@@ -2655,7 +2615,7 @@
   dependencies:
     "@babel/types" "^7.29.18"
 
-"@babel/parser@^7.29.19", "@babel/parser@^7.29.7":
+"@babel/parser@^7.29.7":
   version "7.29.19"
   resolved "https://registry.npmjs.org/@babel/parser/-/parser-7.29.19.tgz#f30ac9cadcf53d9162953adebd75fe758b7cbdde"
   integrity sha512-zLFoY8ICIT25yZLAN+y6TwE6B2tCqS0N68EKlsIIaF+7l2uYt10aytozcrz8rd3NIyYSJmDPw1cGmsHj0ePprg==
@@ -2806,6 +2766,11 @@
   version "1.0.2"
   resolved "https://registry.npmjs.org/@balena/dockerignore/-/dockerignore-1.0.2.tgz#9ffe4726915251e8eb69f44ef3547e0da2c03e0d"
   integrity sha512-wMue2Sy4GAVTk6Ic4tJVcnfdau+gx2EnG7S+uAEe+TWJFqE4YoWN4/H8MSLj4eYJKxGg26lZwboEniNiNwZQ6Q==
+
+"@bcoe/v8-coverage@^1.0.2":
+  version "1.0.2"
+  resolved "https://registry.npmjs.org/@bcoe/v8-coverage/-/v8-coverage-1.0.2.tgz#bbe12dca5b4ef983a0d0af4b07b9bc90ea0ababa"
+  integrity sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==
 
 "@cdklabs/cdk-atmosphere-client@^0.0.131":
   version "0.0.131"
@@ -3218,7 +3183,7 @@
     js-yaml "^3.13.1"
     resolve-from "^5.0.0"
 
-"@istanbuljs/schema@^0.1.2", "@istanbuljs/schema@^0.1.3":
+"@istanbuljs/schema@^0.1.2":
   version "0.1.6"
   resolved "https://registry.npmjs.org/@istanbuljs/schema/-/schema-0.1.6.tgz#8dc9afa2ac1506cb1a58f89940f1c124446c8df3"
   integrity sha512-+Sg6GCR/wy1oSmQDFq4LQDAhm3ETKnorxN+y5nbLULOR3P0c14f2Wurzj3/xqPXtasLFfHd5iRFQ7AJt4KH2cw==
@@ -3309,7 +3274,7 @@
     "@types/yargs" "^17.0.8"
     chalk "^4.0.0"
 
-"@jridgewell/gen-mapping@^0.3.12", "@jridgewell/gen-mapping@^0.3.13", "@jridgewell/gen-mapping@^0.3.5":
+"@jridgewell/gen-mapping@^0.3.12", "@jridgewell/gen-mapping@^0.3.5":
   version "0.3.13"
   resolved "https://registry.npmjs.org/@jridgewell/gen-mapping/-/gen-mapping-0.3.13.tgz#6342a19f44347518c93e43b1ac69deb3c4656a1f"
   integrity sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==
@@ -3335,14 +3300,6 @@
   resolved "https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz#f4c663e862f06dc98ca4d453862c46902789a18d"
   integrity sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==
 
-"@jridgewell/trace-mapping@0.3.31", "@jridgewell/trace-mapping@^0.3.24", "@jridgewell/trace-mapping@^0.3.28":
-  version "0.3.31"
-  resolved "https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz#db15d6781c931f3a251a3dac39501c98a6082fd0"
-  integrity sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==
-  dependencies:
-    "@jridgewell/resolve-uri" "^3.1.0"
-    "@jridgewell/sourcemap-codec" "^1.4.14"
-
 "@jridgewell/trace-mapping@0.3.9":
   version "0.3.9"
   resolved "https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.9.tgz#6534fd5933a53ba7cbf3a17615e273a0d1273ff9"
@@ -3350,6 +3307,14 @@
   dependencies:
     "@jridgewell/resolve-uri" "^3.0.3"
     "@jridgewell/sourcemap-codec" "^1.4.10"
+
+"@jridgewell/trace-mapping@^0.3.24", "@jridgewell/trace-mapping@^0.3.28", "@jridgewell/trace-mapping@^0.3.31":
+  version "0.3.31"
+  resolved "https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz#db15d6781c931f3a251a3dac39501c98a6082fd0"
+  integrity sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==
+  dependencies:
+    "@jridgewell/resolve-uri" "^3.1.0"
+    "@jridgewell/sourcemap-codec" "^1.4.14"
 
 "@jsii/check-node@1.143.0", "@jsii/check-node@^1.143.0":
   version "1.143.0"
@@ -5255,20 +5220,20 @@
     "@typescript-eslint/types" "8.75.0"
     eslint-visitor-keys "^5.0.0"
 
-"@vitest/coverage-istanbul@^4.1.12":
+"@vitest/coverage-v8@^4.1.12":
   version "4.1.12"
-  resolved "https://registry.npmjs.org/@vitest/coverage-istanbul/-/coverage-istanbul-4.1.12.tgz#bf10e17e61fae7881fef271de6b79080f8e11169"
-  integrity sha512-f98TiCqF7IriBQEpm6usi56wyD4G1cRYabI15f3Jm7R355q9tlwqJ0j1oPf+tWZ7D0LPnCh3dU70duRt10erHg==
+  resolved "https://registry.npmjs.org/@vitest/coverage-v8/-/coverage-v8-4.1.12.tgz#d4633b3cb3fddad0f671689883cd5f8dcdc83e91"
+  integrity sha512-6S7/iVknKglLAxMFxQGNppBI0iqJS2NgM6FBxavitj7KaDq/vywOWGf6dGu7F2L1Qy0G6S3uTp7aGshHrzK8JA==
   dependencies:
-    "@babel/core" "^7.29.0"
-    "@istanbuljs/schema" "^0.1.3"
-    "@jridgewell/gen-mapping" "^0.3.13"
-    "@jridgewell/trace-mapping" "0.3.31"
+    "@bcoe/v8-coverage" "^1.0.2"
+    "@vitest/utils" "4.1.12"
+    ast-v8-to-istanbul "^1.0.0"
     istanbul-lib-coverage "^3.2.2"
     istanbul-lib-report "^3.0.1"
     istanbul-reports "^3.2.0"
     magicast "^0.5.2"
     obug "^2.1.1"
+    std-env "^4.0.0-rc.1"
     tinyrainbow "^3.1.0"
 
 "@vitest/expect@4.1.12":
@@ -5693,6 +5658,15 @@ ast-types@^0.16.1:
   integrity sha512-FvWoWYfSCM6kRxCSH+MGLHIKKGRL6A6AW7Zek2O32REPQRdg131428uRTKMBYAeRd3XXAaHDS60Wpri7CdKDrA==
   dependencies:
     tslib "^2.0.1"
+
+ast-v8-to-istanbul@^1.0.0:
+  version "1.1.1"
+  resolved "https://registry.npmjs.org/ast-v8-to-istanbul/-/ast-v8-to-istanbul-1.1.1.tgz#9e02bc8ab353ee8998369714e061629643275204"
+  integrity sha512-QmzOa8xpnVjk2botMMjRTxzL7EpsIvZ7sViopWNNJRDrBD5M+ayjPn7zkqwlY5YF7Wrn1nBHZIhZh2AaeEPeXg==
+  dependencies:
+    "@jridgewell/trace-mapping" "^0.3.31"
+    estree-walker "^3.0.3"
+    js-tokens "^10.0.2"
 
 async-function@^1.0.0:
   version "1.0.0"
@@ -9271,6 +9245,11 @@ jest-util@^29.7.0:
     ci-info "^3.2.0"
     graceful-fs "^4.2.9"
     picomatch "^2.2.3"
+
+js-tokens@^10.0.2:
+  version "10.0.3"
+  resolved "https://registry.npmjs.org/js-tokens/-/js-tokens-10.0.3.tgz#4022d78451baf5d435dc3005b7ae233950003d6d"
+  integrity sha512-hnxC4JqFGFv1VxK/R5b7j+0IrrwQlaGkMk/QDe6Ft3J58/5EPrsIMuvjwoxGwtemG98IKH0XtgE1nBOxfImggA==
 
 js-tokens@^4.0.0:
   version "4.0.0"

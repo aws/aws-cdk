@@ -46,7 +46,7 @@
   "main": "lib/index.js",
   "dependencies": {
     "@aws-cdk/eslint-config": "0.0.0",
-    "@vitest/coverage-istanbul": "^4.1.12",
+    "@vitest/coverage-v8": "^4.1.12",
     "awslint": "0.0.0",
     "chalk": "^4",
     "fs-extra": "^9.1.0",

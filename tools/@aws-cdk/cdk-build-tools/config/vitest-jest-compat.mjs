@@ -26,6 +26,7 @@
 import * as fs from 'node:fs';
 import { createRequire, isBuiltin } from 'node:module';
 import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const ts = createRequire(import.meta.url)('typescript');
 const f = ts.factory;
@@ -46,6 +47,12 @@ export function jestCompat() {
     configResolved(config) {
       root = config.root;
       compilerOptions = loadCompilerOptions(root);
+    },
+
+    // Transformed files are cached on disk (`experimental.fsModuleCache`): what we produce depends on more than the source file
+    configureVitest({ experimental_defineCacheKeyGenerator }) {
+      const thisPlugin = fs.readFileSync(fileURLToPath(import.meta.url), 'utf-8');
+      experimental_defineCacheKeyGenerator(() => thisPlugin + ts.version + JSON.stringify(compilerOptions));
     },
 
     // Our code is CommonJS, so packages need to be resolved the way `require()` does it. That makes a

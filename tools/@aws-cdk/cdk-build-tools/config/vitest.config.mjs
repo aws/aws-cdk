@@ -80,9 +80,12 @@ export default {
     // Run 'afterEach' hooks in the order they were defined, like Jest does
     sequence: { hooks: 'list' },
 
+    // Keep transformed files on disk between runs, in `node_modules/.experimental-vitest-cache` at the root of the repository
+    experimental: { fsModuleCache: true },
+
     coverage: {
       enabled: !isVsCodeDebugTerminal,
-      provider: 'istanbul',
+      provider: 'v8',
       // Like Jest did, and codecov wants to know
       reportOnFailure: true,
       thresholds: {

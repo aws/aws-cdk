@@ -5,9 +5,9 @@ export default {
     include: ['test/**/*.test.ts'],
     coverage: {
       enabled: true,
-      provider: 'istanbul',
+      provider: 'v8',
       thresholds: {
-        branches: 8,
+        branches: 5,
         statements: 10,
       },
       reporter: [
