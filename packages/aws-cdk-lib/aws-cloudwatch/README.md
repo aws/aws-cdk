@@ -1761,7 +1761,7 @@ alert in the space and accepts only this permission:
 
 ```ts
 declare const space: cloudwatch.Space;
-declare const profile: cloudwatch.CfnAccessProfile;
+declare const profile: cloudwatch.AccessProfile;
 
 new cloudwatch.AccessGrant(this, 'AlertsAssumeProfile', {
   space,
@@ -1806,6 +1806,60 @@ To reference an existing access grant, use `AccessGrant.fromAccessGrantArn()`:
 ```ts
 const grant = cloudwatch.AccessGrant.fromAccessGrantArn(this, 'Grant',
   'arn:aws:cloudwatch:us-east-1:123456789012:access-grant/0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d');
+```
+
+### Access profiles
+
+An access profile is an identity in a space for work that runs when no one is signed in, such as an alert that evaluates
+its query on a schedule. A profile has no access of its own: access grants whose principal is the profile decide what it
+can read, and grants with `AccessGrantPermission.assumeAccessProfile()` decide who can run as it. `space` takes any
+`ISpaceRef`, so a `Space`, a `CfnSpace` or a referenced space works.
+
+```ts
+declare const space: cloudwatch.Space;
+
+const profile = new cloudwatch.AccessProfile(this, 'ReadersProfile', {
+  space,
+  accessProfileName: 'readers',
+  description: 'Read-only access profile for the service space.',
+});
+```
+
+`accessProfileName`, `description` and `tags` update in place, and a change to `space` replaces the profile. Removing
+`description` leaves the previous description on the profile. An update to the profile also replaces every access grant
+in the stack that refers to it, both the grants to the profile and the `assumeAccessProfile()` grants, because every
+property of an access grant is create-only. A replaced grant is deleted before its replacement is created, so the
+access it gives stops until the new grant exists.
+
+`profile.addAccessGrant()` defines an access grant in the profile's space whose principal is the profile, as a child of
+the profile. It takes the same options as `space.addAccessGrant()` without `principal`, and the service rejects
+`AccessGrantPermission.SPACE_ADMIN` for a profile. The two grants below give the profile the same permission; they differ
+only in their construct path, and so in their generated `accessGrantName`:
+
+```ts
+declare const profile: cloudwatch.AccessProfile;
+
+profile.addAccessGrant('View', { permission: cloudwatch.AccessGrantPermission.READ });
+
+new cloudwatch.AccessGrant(this, 'ProfileView', {
+  space: profile.space,
+  principal: cloudwatch.AccessGrantPrincipal.accessProfile(profile),
+  permission: cloudwatch.AccessGrantPermission.READ,
+});
+```
+
+To reference an existing access profile, use `AccessProfile.fromAccessProfileAttributes()` with its space and ID. The
+profile's ARN does not carry the ID of its space, so there is no method that takes only the ARN. A referenced profile
+also has `addAccessGrant()`:
+
+```ts
+declare const space: cloudwatch.ISpace;
+
+const profile = cloudwatch.AccessProfile.fromAccessProfileAttributes(this, 'Profile', {
+  space,
+  accessProfileId: 'cw-ap-123456789012-use1-readers-a1b2c3d4',
+});
+profile.addAccessGrant('View', { permission: cloudwatch.AccessGrantPermission.READ });
 ```
 
 ### Organization domains

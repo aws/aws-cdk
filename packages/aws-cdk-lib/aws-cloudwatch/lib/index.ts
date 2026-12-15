@@ -25,6 +25,7 @@ export * from './access-grant';
 export * from './access-grant-principal';
 export * from './access-grant-permission';
 export * from './access-grant-scoped-action';
+export * from './access-profile';
 export * from './omni-dashboard';
 export * from './omni-dashboard-body';
 export * from './domain-for-organization';
