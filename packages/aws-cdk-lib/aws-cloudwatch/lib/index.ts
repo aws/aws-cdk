@@ -4,6 +4,7 @@ export * from './alarm-action';
 export * from './alarm-base';
 export * from './alarm-mute-rule';
 export * from './alarm-rule';
+export * from './evaluation-window';
 export * from './composite-alarm';
 export * from './dashboard';
 export * from './graph';
@@ -18,6 +19,14 @@ export * from './stats';
 export * from './variable';
 export * from './identity-provider';
 export * from './domain';
+export * from './domain-identifier';
+export * from './space';
+export * from './access-grant';
+export * from './access-grant-principal';
+export * from './access-grant-permission';
+export * from './access-grant-scoped-action';
+export * from './omni-dashboard';
+export * from './omni-dashboard-body';
 
 // AWS::CloudWatch CloudFormation Resources:
 export * from './cloudwatch.generated';

@@ -9,7 +9,7 @@
     "clean": "tsc --build --clean",
     "build": "tsc --build",
     "build+test": "npm run build && npm run test",
-    "lint": "eslint --ext .ts,.tsx --fix --no-error-on-unmatched-pattern lib bin test",
+    "lint": "eslint",
     "package": "mkdir -p dist/js && mv $(npm pack) dist/js/",
     "test": "jest --passWithNoTests --updateSnapshot --coverage=false",
     "test:watch": "jest --watch",
@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-sts": "3.632.0",
-    "@cdklabs/cdk-atmosphere-client": "^0.0.130"
+    "@cdklabs/cdk-atmosphere-client": "^0.0.131"
   },
   "devDependencies": {
     "@aws-cdk/cdk-build-tools": "0.0.0",

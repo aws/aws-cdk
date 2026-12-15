@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "aws-api-shared-function-integ/DefaultTest": {
+      "stacks": [
+        "aws-cdk-aws-api-shared-function-integ"
+      ],
+      "assertionStack": "aws-api-shared-function-integ/DefaultTest/DeployAssert",
+      "assertionStackName": "awsapisharedfunctionintegDefaultTestDeployAssert12CB1BAB"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1145.0"
+}
