@@ -8,6 +8,7 @@ import { Token } from '../token';
 import type { ResolutionTypeHint } from '../type-hints';
 import type { ReferenceStrength } from '../cross-stack-reference-strength';
 import type { Stack } from '../stack';
+import { AssociatedData } from './associated-data';
 
 const CFN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.CfnReference');
 
@@ -159,6 +160,8 @@ interface IReferenceWithMemory {
 
 const OVERRIDDEN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.StrengthTaggedReference');
 
+const STRENGTH_TAGGED_REFERENCE_CACHE = new AssociatedData<Map<ReferenceStrength, StrengthTaggedReference>>('@aws-cdk/core.StrengthTaggedReferenceCache');
+
 /**
  * A token wrapper that carries a per-usage reference strength override.
  *
@@ -171,12 +174,30 @@ export class StrengthTaggedReference extends Intrinsic implements IReferenceWith
     return OVERRIDDEN_REFERENCE_SYMBOL in x;
   }
 
+  /**
+   * Obtain a StrengthTaggedReference for the given CfnReference and strength.
+   *
+   * This caches previously created instances for the same CfnReference and
+   * strength combination, which is necessary to consistently evaluate the
+   * template if `StrengthTaggedReference` instances are being created *during*
+   * token resolution. Extremely edge-casey.
+   */
+  public static obtain(wrapped: CfnReference, strength: ReferenceStrength): StrengthTaggedReference {
+    const cache = STRENGTH_TAGGED_REFERENCE_CACHE.getOrCreate(wrapped, () => new Map());
+    let ret = cache.get(strength);
+    if (!ret) {
+      ret = new StrengthTaggedReference(wrapped, strength);
+      cache.set(strength, ret);
+    }
+    return ret;
+  }
+
   public readonly wrapped: CfnReference;
   public readonly strength: ReferenceStrength;
 
   private memory?: Map<IConstruct, any>;
 
-  constructor(wrapped: CfnReference, strength: ReferenceStrength) {
+  private constructor(wrapped: CfnReference, strength: ReferenceStrength) {
     super(wrapped, { typeHint: wrapped.typeHint });
     this.wrapped = wrapped;
     this.strength = strength;

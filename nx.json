@@ -63,6 +63,16 @@
         "!{projectRoot}/**/*.snapshot/**/*"
       ]
     },
+    "lint": {
+      "cache": true,
+      "dependsOn": [
+        "build"
+      ],
+      "inputs": [
+        "default",
+        "^default"
+      ]
+    },
     "test": {
       "cache": true,
       "dependsOn": [

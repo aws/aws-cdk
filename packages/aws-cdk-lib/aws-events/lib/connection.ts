@@ -1,7 +1,7 @@
 import type { Construct } from 'constructs';
 import { CfnConnection } from './events.generated';
 import type { IResource, SecretValue } from '../../core';
-import { Resource, Stack, UnscopedValidationError } from '../../core';
+import { ArnFormat, Resource, Stack, UnscopedValidationError } from '../../core';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
@@ -310,7 +310,7 @@ export class Connection extends Resource implements IConnection {
    * @param connectionArn ARN of imported connection
    */
   public static fromEventBusArn(scope: Construct, id: string, connectionArn: string, connectionSecretArn: string): IConnection {
-    const parts = Stack.of(scope).parseArn(connectionArn);
+    const parts = Stack.of(scope).splitArn(connectionArn, ArnFormat.SLASH_RESOURCE_NAME);
 
     return new ImportedConnection(scope, id, {
       connectionArn: connectionArn,
@@ -411,7 +411,7 @@ class ImportedConnection extends Resource {
   }
 
   constructor(scope: Construct, id: string, attrs: ConnectionAttributes) {
-    const arnParts = Stack.of(scope).parseArn(attrs.connectionArn);
+    const arnParts = Stack.of(scope).splitArn(attrs.connectionArn, ArnFormat.SLASH_RESOURCE_NAME);
     super(scope, id, {
       account: arnParts.account,
       region: arnParts.region,
