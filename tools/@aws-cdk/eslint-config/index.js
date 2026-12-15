@@ -109,7 +109,8 @@ export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ 
 
   return defineConfig(
     // Ignores must be an object by itself and apply to all rules, otherwise it won't work.
-    { ignores: ['**/*.js'] },
+    // Also ignore the directories that tests write while they run: a concurrent lint can pick up (or lose) files in them.
+    { ignores: ['**/*.js', '**/cdk.out/', '**/cdk-integ.out.*/', '**/.cdk.staging/', '**/*.ts.snapshot/'] },
     { ...prodConfig, rules },
     // Apply some more rules to test files (used to switch some rules off again)
     isConstructLibrary ? { ...testConfig, rules: testRules } : {},

@@ -21,12 +21,14 @@ import type * as elb from '../../aws-elasticloadbalancing';
 import * as elbv2 from '../../aws-elasticloadbalancingv2';
 import * as iam from '../../aws-iam';
 import type * as sns from '../../aws-sns';
-import type { CfnAutoScalingInstanceRefreshPreferences, CfnAutoScalingRollingUpdate, CfnCreationPolicy, CfnUpdatePolicy, IResource } from '../../core';
+import type {
+  CfnAutoScalingInstanceRefreshPreferences, CfnCreationPolicy, CfnUpdatePolicy, IResource,
+  Duration,
+} from '../../core';
 import {
   Annotations,
   Aspects,
   Aws,
-  Duration,
   FeatureFlags,
   Fn,
   Lazy,
@@ -158,14 +160,6 @@ export interface CommonAutoScalingGroupProps {
   readonly vpcSubnets?: ec2.SubnetSelection;
 
   /**
-   * SNS topic to send notifications about fleet changes
-   *
-   * @default - No fleet change notifications will be sent.
-   * @deprecated use `notifications`
-   */
-  readonly notificationsTopic?: sns.ITopic;
-
-  /**
    * Configure autoscaling group to send notifications about fleet changes to an SNS topic(s)
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-as-group.html#cfn-as-group-notificationconfigurations
    * @default - No fleet change notifications will be sent.
@@ -180,41 +174,6 @@ export interface CommonAutoScalingGroupProps {
   readonly allowAllOutbound?: boolean;
 
   /**
-   * What to do when an AutoScalingGroup's instance configuration is changed
-   *
-   * This is applied when any of the settings on the ASG are changed that
-   * affect how the instances should be created (VPC, instance type, startup
-   * scripts, etc.). It indicates how the existing instances should be
-   * replaced with new instances matching the new config. By default,
-   * `updatePolicy` takes precedence over `updateType`.
-   *
-   * @default UpdateType.REPLACING_UPDATE, unless updatePolicy has been set
-   * @deprecated Use `updatePolicy` instead
-   */
-  readonly updateType?: UpdateType;
-
-  /**
-   * Configuration for rolling updates
-   *
-   * Only used if updateType == UpdateType.RollingUpdate.
-   *
-   * @default - RollingUpdateConfiguration with defaults.
-   * @deprecated Use `updatePolicy` instead
-   */
-  readonly rollingUpdateConfiguration?: RollingUpdateConfiguration;
-
-  /**
-   * Configuration for replacing updates.
-   *
-   * Only used if updateType == UpdateType.ReplacingUpdate. Specifies how
-   * many instances must signal success for the update to succeed.
-   *
-   * @default minSuccessfulInstancesPercent
-   * @deprecated Use `signals` instead
-   */
-  readonly replacingUpdateMinSuccessfulInstancesPercent?: number;
-
-  /**
    * If the ASG has scheduled actions, don't reset unchanged group sizes
    *
    * Only used if the ASG has scheduled actions (which may scale your ASG up
@@ -226,24 +185,6 @@ export interface CommonAutoScalingGroupProps {
    * @default true
    */
   readonly ignoreUnmodifiedSizeProperties?: boolean;
-
-  /**
-   * How many ResourceSignal calls CloudFormation expects before the resource is considered created
-   *
-   * @default 1 if resourceSignalTimeout is set, 0 otherwise
-   * @deprecated Use `signals` instead.
-   */
-  readonly resourceSignalCount?: number;
-
-  /**
-   * The length of time to wait for the resourceSignalCount
-   *
-   * The maximum value is 43200 (12 hours).
-   *
-   * @default Duration.minutes(5) if resourceSignalCount is set, N/A otherwise
-   * @deprecated Use `signals` instead.
-   */
-  readonly resourceSignalTimeout?: Duration;
 
   /**
    * Default scaling cooldown for this AutoScalingGroup
@@ -1523,19 +1464,10 @@ abstract class AutoScalingGroupBase extends Resource implements IAutoScalingGrou
 
     const resourceLabel = `${this.albTargetGroup.firstLoadBalancerFullName}/${this.albTargetGroup.targetGroupFullName}`;
 
-    if ((props.targetRequestsPerMinute === undefined) === (props.targetRequestsPerSecond === undefined)) {
-      throw new ValidationError(lit`SpecifyExactlyOneTargetRequests`, 'Specify exactly one of \'targetRequestsPerMinute\' or \'targetRequestsPerSecond\'', this);
+    if (props.targetRequestsPerMinute === undefined) {
+      throw new ValidationError(lit`TargetRequestsPerMinuteRequired`, '\'targetRequestsPerMinute\' is required', this);
     }
-
-    let rpm: number;
-    if (props.targetRequestsPerSecond !== undefined) {
-      if (Token.isUnresolved(props.targetRequestsPerSecond)) {
-        throw new ValidationError(lit`TargetRequestsPerSecondCannot`, '\'targetRequestsPerSecond\' cannot be an unresolved value; use \'targetRequestsPerMinute\' instead.', this);
-      }
-      rpm = props.targetRequestsPerSecond * 60;
-    } else {
-      rpm = props.targetRequestsPerMinute!;
-    }
+    const rpm = props.targetRequestsPerMinute;
 
     const policy = new TargetTrackingScalingPolicy(this, `ScalingPolicy${id}`, {
       autoScalingGroup: this,
@@ -1855,16 +1787,6 @@ export class AutoScalingGroup extends AutoScalingGroupBase implements
       throw new ValidationError(lit`MaxInstanceLifetimeDaysInclusive`, 'maxInstanceLifetime must be between 1 and 365 days (inclusive)', this);
     }
 
-    if (props.notificationsTopic && props.notifications) {
-      throw new ValidationError(lit`CannotSetNotificationsTopicNotifications`, 'Cannot set \'notificationsTopic\' and \'notifications\', \'notificationsTopic\' is deprecated use \'notifications\' instead', this);
-    }
-
-    if (props.notificationsTopic) {
-      this.notifications = [{
-        topic: props.notificationsTopic,
-      }];
-    }
-
     if (props.notifications) {
       this.notifications = props.notifications.map(nc => ({
         topic: nc.topic,
@@ -2147,20 +2069,6 @@ export class AutoScalingGroup extends AutoScalingGroupBase implements
    * Apply CloudFormation update policies for the AutoScalingGroup
    */
   private applyUpdatePolicies(props: AutoScalingGroupProps, signalOptions: RenderSignalsOptions) {
-    // Make sure people are not using the old and new properties together
-    const oldProps: Array<keyof AutoScalingGroupProps> = [
-      'updateType',
-      'rollingUpdateConfiguration',
-      'resourceSignalCount',
-      'resourceSignalTimeout',
-      'replacingUpdateMinSuccessfulInstancesPercent',
-    ];
-    for (const prop of oldProps) {
-      if ((props.signals || props.updatePolicy) && props[prop] !== undefined) {
-        throw new ValidationError(lit`CannotSetSignalsUpdatePolicy`, `Cannot set 'signals'/'updatePolicy' and '${prop}' together. Prefer 'signals'/'updatePolicy'`, this);
-      }
-    }
-
     // Reify updatePolicy to `rollingUpdate` default in case it is combined with `init`
     props = {
       ...props,
@@ -2169,8 +2077,6 @@ export class AutoScalingGroup extends AutoScalingGroupBase implements
 
     if (props.signals || props.updatePolicy) {
       this.applyNewSignalUpdatePolicies(props, signalOptions);
-    } else {
-      this.applyLegacySignalUpdatePolicies(props);
     }
 
     // The following is technically part of the "update policy" but it's also a completely
@@ -2225,46 +2131,6 @@ export class AutoScalingGroup extends AutoScalingGroupBase implements
         'Instance refresh doesn\'t support the cfn-signal helper script. For information about how to verify instance readiness during an instance refresh, see Verify instance readiness during an instance refresh. ' +
         'https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-updatepolicy.html#cfn-attributes-updatepolicy-instancerefresh-readiness',
       );
-    }
-  }
-
-  private applyLegacySignalUpdatePolicies(props: AutoScalingGroupProps) {
-    if (props.updateType === UpdateType.REPLACING_UPDATE) {
-      this.autoScalingGroup.cfnOptions.updatePolicy = {
-        ...this.autoScalingGroup.cfnOptions.updatePolicy,
-        autoScalingReplacingUpdate: {
-          willReplace: true,
-        },
-      };
-
-      if (props.replacingUpdateMinSuccessfulInstancesPercent !== undefined) {
-        // Yes, this goes on CreationPolicy, not as a process parameter to ReplacingUpdate.
-        // It's a little confusing, but the docs seem to explicitly state it will only be used
-        // during the update?
-        //
-        // https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-creationpolicy.html
-        this.autoScalingGroup.cfnOptions.creationPolicy = {
-          ...this.autoScalingGroup.cfnOptions.creationPolicy,
-          autoScalingCreationPolicy: {
-            minSuccessfulInstancesPercent: validatePercentage(props.replacingUpdateMinSuccessfulInstancesPercent),
-          },
-        };
-      }
-    } else if (props.updateType === UpdateType.ROLLING_UPDATE) {
-      this.autoScalingGroup.cfnOptions.updatePolicy = {
-        ...this.autoScalingGroup.cfnOptions.updatePolicy,
-        autoScalingRollingUpdate: renderRollingUpdateConfig(props.rollingUpdateConfiguration),
-      };
-    }
-
-    if (props.resourceSignalCount !== undefined || props.resourceSignalTimeout !== undefined) {
-      this.autoScalingGroup.cfnOptions.creationPolicy = {
-        ...this.autoScalingGroup.cfnOptions.creationPolicy,
-        resourceSignal: {
-          count: props.resourceSignalCount,
-          timeout: props.resourceSignalTimeout && props.resourceSignalTimeout.toIsoString(),
-        },
-      };
     }
   }
 
@@ -2424,30 +2290,6 @@ export class AutoScalingGroup extends AutoScalingGroupBase implements
 }
 
 /**
- * The type of update to perform on instances in this AutoScalingGroup
- *
- * @deprecated Use UpdatePolicy instead
- */
-export enum UpdateType {
-  /**
-   * Don't do anything
-   */
-  NONE = 'None',
-
-  /**
-   * Replace the entire AutoScalingGroup
-   *
-   * Builds a new AutoScalingGroup first, then delete the old one.
-   */
-  REPLACING_UPDATE = 'Replace',
-
-  /**
-   * Replace the instances in the AutoScalingGroup.
-   */
-  ROLLING_UPDATE = 'RollingUpdate',
-}
-
-/**
  * AutoScalingGroup fleet change notifications configurations.
  * You can configure AutoScaling to send an SNS notification whenever your Auto Scaling group scales.
  */
@@ -2492,82 +2334,6 @@ export enum ScalingEvent {
    * Send a test notification to the topic
    */
   TEST_NOTIFICATION = 'autoscaling:TEST_NOTIFICATION',
-}
-
-/**
- * Additional settings when a rolling update is selected
- * @deprecated use `UpdatePolicy.rollingUpdate()`
- */
-export interface RollingUpdateConfiguration {
-  /**
-   * The maximum number of instances that AWS CloudFormation updates at once.
-   *
-   * @default 1
-   */
-  readonly maxBatchSize?: number;
-
-  /**
-   * The minimum number of instances that must be in service before more instances are replaced.
-   *
-   * This number affects the speed of the replacement.
-   *
-   * @default 0
-   */
-  readonly minInstancesInService?: number;
-
-  /**
-   * The percentage of instances that must signal success for an update to succeed.
-   *
-   * If an instance doesn't send a signal within the time specified in the
-   * pauseTime property, AWS CloudFormation assumes that the instance wasn't
-   * updated.
-   *
-   * This number affects the success of the replacement.
-   *
-   * If you specify this property, you must also enable the
-   * waitOnResourceSignals and pauseTime properties.
-   *
-   * @default 100
-   */
-  readonly minSuccessfulInstancesPercent?: number;
-
-  /**
-   * The pause time after making a change to a batch of instances.
-   *
-   * This is intended to give those instances time to start software applications.
-   *
-   * Specify PauseTime in the ISO8601 duration format (in the format
-   * PT#H#M#S, where each # is the number of hours, minutes, and seconds,
-   * respectively). The maximum PauseTime is one hour (PT1H).
-   *
-   * @default Duration.minutes(5) if the waitOnResourceSignals property is true, otherwise 0
-   */
-  readonly pauseTime?: Duration;
-
-  /**
-   * Specifies whether the Auto Scaling group waits on signals from new instances during an update.
-   *
-   * AWS CloudFormation must receive a signal from each new instance within
-   * the specified PauseTime before continuing the update.
-   *
-   * To have instances wait for an Elastic Load Balancing health check before
-   * they signal success, add a health-check verification by using the
-   * cfn-init helper script. For an example, see the verify_instance_health
-   * command in the Auto Scaling rolling updates sample template.
-   *
-   * @default true if you specified the minSuccessfulInstancesPercent property, false otherwise
-   */
-  readonly waitOnResourceSignals?: boolean;
-
-  /**
-   * Specifies the Auto Scaling processes to suspend during a stack update.
-   *
-   * Suspending processes prevents Auto Scaling from interfering with a stack
-   * update.
-   *
-   * @default HealthCheck, ReplaceUnhealthy, AZRebalance, AlarmNotification, ScheduledActions.
-   */
-  readonly suspendProcesses?: ScalingProcess[];
 }
 
 /**
@@ -2769,23 +2535,6 @@ export enum AdditionalHealthCheckType {
   VPC_LATTICE = 'VPC_LATTICE',
 }
 
-/**
- * Render the rolling update configuration into the appropriate object
- */
-function renderRollingUpdateConfig(config: RollingUpdateConfiguration = {}): CfnAutoScalingRollingUpdate {
-  const waitOnResourceSignals = config.minSuccessfulInstancesPercent !== undefined;
-  const pauseTime = config.pauseTime || (waitOnResourceSignals ? Duration.minutes(5) : Duration.seconds(0));
-
-  return {
-    maxBatchSize: config.maxBatchSize,
-    minInstancesInService: config.minInstancesInService,
-    minSuccessfulInstancesPercent: validatePercentage(config.minSuccessfulInstancesPercent),
-    waitOnResourceSignals,
-    pauseTime: pauseTime && pauseTime.toIsoString(),
-    suspendProcesses: config.suspendProcesses ?? DEFAULT_SUSPEND_PROCESSES,
-  };
-}
-
 function validatePercentage(x?: number): number | undefined {
   if (x === undefined || (0 <= x && x <= 100)) { return x; }
   throw new UnscopedValidationError(lit`ExpectedPercentage`, `Expected: a percentage 0..100, got: ${x}`);
@@ -2948,16 +2697,8 @@ export interface NetworkUtilizationScalingProps extends BaseTargetTrackingProps 
  */
 export interface RequestCountScalingProps extends BaseTargetTrackingProps {
   /**
-   * Target average requests/seconds on each instance
-   *
-   * @deprecated Use 'targetRequestsPerMinute' instead
-   * @default - Specify exactly one of 'targetRequestsPerMinute' and 'targetRequestsPerSecond'
-   */
-  readonly targetRequestsPerSecond?: number;
-
-  /**
    * Target average requests/minute on each instance
-   * @default - Specify exactly one of 'targetRequestsPerMinute' and 'targetRequestsPerSecond'
+   * @default - this property is required
    */
   readonly targetRequestsPerMinute?: number;
 }
@@ -2988,10 +2729,10 @@ export interface MetricTargetTrackingProps extends BaseTargetTrackingProps {
  * @param blockDevices list of block devices
  */
 function synthesizeBlockDeviceMappings(construct: Construct, blockDevices: BlockDevice[]): CfnLaunchConfiguration.BlockDeviceMappingProperty[] {
-  return blockDevices.map<CfnLaunchConfiguration.BlockDeviceMappingProperty>(({ deviceName, volume, mappingEnabled }) => {
+  return blockDevices.map<CfnLaunchConfiguration.BlockDeviceMappingProperty>(({ deviceName, volume }) => {
     const { virtualName, ebsDevice: ebs } = volume;
 
-    if (volume === BlockDeviceVolume._NO_DEVICE || mappingEnabled === false) {
+    if (volume === BlockDeviceVolume._NO_DEVICE) {
       return {
         deviceName,
         noDevice: true,
