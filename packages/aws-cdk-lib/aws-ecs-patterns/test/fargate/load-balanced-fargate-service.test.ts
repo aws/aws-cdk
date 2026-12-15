@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Match, Template } from '../../../assertions';
 import { AutoScalingGroup } from '../../../aws-autoscaling';
 import { Certificate, CertificateValidation } from '../../../aws-certificatemanager';
@@ -1842,7 +1841,7 @@ describe('ApplicationLoadBalancedFargateService', () => {
     });
   });
 
-  testDeprecated('exposes a desiredCount of 0 on the service', () => {
+  test('exposes a desiredCount of 0 on the service', () => {
     // GIVEN
     const stack = new cdk.Stack();
     acknowledgeTestValidationRules(stack);
@@ -1856,7 +1855,6 @@ describe('ApplicationLoadBalancedFargateService', () => {
     });
 
     // THEN
-    expect(service.desiredCount).toEqual(0);
     expect(service.internalDesiredCount).toEqual(0);
   });
 

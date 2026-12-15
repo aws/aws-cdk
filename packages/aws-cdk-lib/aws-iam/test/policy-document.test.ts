@@ -2,7 +2,7 @@ import { Template } from '../../assertions';
 import { Lazy, Stack, Token } from '../../core';
 import type { IPrincipal } from '../lib';
 import {
-  AccountPrincipal, Anyone, AnyPrincipal, ArnPrincipal, CanonicalUserPrincipal, CompositePrincipal,
+  AccountPrincipal, AnyPrincipal, ArnPrincipal, CanonicalUserPrincipal, CompositePrincipal,
   Effect, FederatedPrincipal, PolicyDocument, PolicyStatement, PrincipalPolicyFragment, ServicePrincipal, Role,
 } from '../lib';
 
@@ -299,20 +299,6 @@ describe('IAM policy document', () => {
   });
 
   describe('{ AWS: "*" } principal', () => {
-    test('is represented as `Anyone`', () => {
-      const stack = new Stack();
-      const p = new PolicyDocument();
-
-      p.addStatements(new PolicyStatement({ principals: [new Anyone()] }));
-
-      expect(stack.resolve(p)).toEqual({
-        Statement: [
-          { Effect: 'Allow', Principal: { AWS: '*' } },
-        ],
-        Version: '2012-10-17',
-      });
-    });
-
     test('is represented as `AnyPrincipal`', () => {
       const stack = new Stack();
       const p = new PolicyDocument();
@@ -420,7 +406,6 @@ describe('IAM policy document', () => {
       get grantPrincipal() { return this; },
       assumeRoleAction: 'sts:AssumeRole',
       policyFragment: new PrincipalPolicyFragment({ AWS: ['foo', 'bar'] }),
-      addToPolicy() { return false; },
       addToPrincipalPolicy() { return { statementAdded: false }; },
     };
     const s = new PolicyStatement();
@@ -541,7 +526,7 @@ describe('IAM policy document', () => {
 
       // add via `addPrincipals` (with condition)
       p.addPrincipals(
-        new Anyone(),
+        new AnyPrincipal(),
         new ServicePrincipal('another.service'),
       );
 

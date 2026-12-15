@@ -2,9 +2,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { testDeprecated, describeDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Template } from '../../assertions';
-import { App, CfnResource, Stack } from '../../core';
+import { App, CfnResource, NestedStack, Stack } from '../../core';
 import * as cxapi from '../../cx-api';
-import { NestedStack } from '../lib';
 
 describe('resource dependencies', () => {
   test('between two resources in a top-level stack', () => {
@@ -190,9 +189,9 @@ describe('stack dependencies', () => {
     const nested2 = new NestedStack(nested1, 'Nested2');
 
     // THEN
-    expect(() => nested1.addStackDependency(root)).toThrow(/Nested stack 'Default\/Nested1' cannot depend on a parent stack 'Default'/);
-    expect(() => nested2.addStackDependency(nested1)).toThrow(/Nested stack 'Default\/Nested1\/Nested2' cannot depend on a parent stack 'Default\/Nested1'/);
-    expect(() => nested2.addStackDependency(root)).toThrow(/Nested stack 'Default\/Nested1\/Nested2' cannot depend on a parent stack 'Default'/);
+    expect(() => nested1.addStackDependency(root)).toThrow(/'Default\/Nested1' cannot depend on parent stack 'Default'/);
+    expect(() => nested2.addStackDependency(nested1)).toThrow(/'Default\/Nested1\/Nested2' cannot depend on parent template-producer 'Default\/Nested1'/);
+    expect(() => nested2.addStackDependency(root)).toThrow(/'Default\/Nested1\/Nested2' cannot depend on parent stack 'Default'/);
   });
 
   testDeprecated('any parent stack is by definition dependent on the nested stack so dependency is ignored', () => {

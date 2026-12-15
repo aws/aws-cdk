@@ -379,6 +379,15 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "AC-3",
     "EC-3"
   ],
+  "AudioCodecType": [
+    "AAC",
+    "AC3",
+    "EAC3",
+    "EAC3_ATMOS",
+    "MP2",
+    "WAV",
+    "PASSTHROUGH"
+  ],
   "AuditCheck": [
     "AUTHENTICATED_COGNITO_ROLE_OVERLY_PERMISSIVE_CHECK",
     "CA_CERTIFICATE_EXPIRING_CHECK",
@@ -656,6 +665,23 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "CAPABILITY_NAMED_IAM",
     "CAPABILITY_AUTO_EXPAND"
   ],
+  "CfnContextMutability": [
+    "must-never-change",
+    "change-with-constraints",
+    "review-required",
+    "free-to-tune"
+  ],
+  "CfnContextTrustConfidence": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "CfnContextTrustSource": [
+    "authored",
+    "comment",
+    "commit",
+    "infer"
+  ],
   "CfnDeletionPolicy": [
     "Delete",
     "Retain",
@@ -749,9 +775,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "emailHeader",
     "linkTag",
     "messageTag"
-  ],
-  "CloudWatchEncryptionMode": [
-    "SSE-KMS"
   ],
   "ClusterLoggingTypes": [
     "api",
@@ -982,6 +1005,10 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
   "ConnectionType": [
     "INTERNET",
     "VPC_LINK"
+  ],
+  "ConsumableResourceType": [
+    "REPLENISHABLE",
+    "NON_REPLENISHABLE"
   ],
   "ContainerDependencyCondition": [
     "START",
@@ -1285,10 +1312,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "Pipfile.lock",
     "uv.lock",
     ""
-  ],
-  "DependencyOperation": [
-    0,
-    1
   ],
   "DeploymentControllerType": [
     "ECS",
@@ -1788,7 +1811,8 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "3.0",
     "4.0",
     "5.0",
-    "5.1"
+    "5.1",
+    "6.0"
   ],
   "GraphWidgetView": [
     "timeSeries",
@@ -1847,6 +1871,11 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "HTTP",
     "HTTPS",
     "TCP"
+  ],
+  "HostKernel": [
+    "LINUX_KERNEL_4",
+    "LINUX_KERNEL_6",
+    "LINUX_KERNEL_LATEST"
   ],
   "HttpAuthorizerType": [
     "AWS_IAM",
@@ -2185,6 +2214,8 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "c7g",
     "compute8-graviton4",
     "c8g",
+    "compute9-graviton",
+    "c9g",
     "compute6-graviton2-nvme-drive",
     "c6gd",
     "compute7-graviton3-nvme-drive",
@@ -2538,9 +2569,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "FULL",
     "NONE"
   ],
-  "JobBookmarksEncryptionMode": [
-    "CSE-KMS"
-  ],
   "JobLanguage": [
     "scala",
     "python"
@@ -2569,8 +2597,7 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
   "JobType": [
     "glueetl",
     "gluestreaming",
-    "pythonshell",
-    "glueray"
+    "pythonshell"
   ],
   "JsonMutatorType": [
     0,
@@ -2693,6 +2720,10 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "TRACE",
     "OFF"
   ],
+  "LibrarySet": [
+    "analytics",
+    "none"
+  ],
   "LicenseModel": [
     "license-included",
     "bring-your-own-license",
@@ -2730,6 +2761,10 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "autoscaling:EC2_INSTANCE_LAUNCHING",
     "autoscaling:EC2_INSTANCE_TERMINATING"
   ],
+  "LinkedChannelType": [
+    "PRIMARY_CHANNEL",
+    "FOLLOWING_CHANNEL"
+  ],
   "LoadBalancerGeneration": [
     0,
     1
@@ -2766,13 +2801,23 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "bun.lock",
     "pnpm-lock.yaml"
   ],
+  "LogDestinationType": [
+    "s3",
+    "cloudwatch"
+  ],
+  "LogExport": [
+    "connectionlog",
+    "useractivitylog",
+    "userlog"
+  ],
   "LogFormat": [
     "Text",
     "JSON"
   ],
   "LogGroupClass": [
     "STANDARD",
-    "INFREQUENT_ACCESS"
+    "INFREQUENT_ACCESS",
+    "DELIVERY"
   ],
   "LogLevel": [
     "OFF",
@@ -2867,6 +2912,12 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
   "ManagementEventSources": [
     "kms.amazonaws.com",
     "rdsdata.amazonaws.com"
+  ],
+  "MarkerEncoding": [
+    "LITERAL",
+    "UNQUOTED_JSON_VALUE",
+    "JSON_VALUE",
+    "YAML_STRING"
   ],
   "MaxCapacity": [
     0.0625,
@@ -3016,6 +3067,14 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "OUTBOUND_ONLY",
     "INBOUND_AND_OUTBOUND",
     "NONE"
+  ],
+  "NetworkConnectorComputeType": [
+    "WebFunction",
+    "MicroVm"
+  ],
+  "NetworkConnectorProtocol": [
+    "IPv4",
+    "DualStack"
   ],
   "NetworkLoadBalancedServiceRecordType": [
     0,
@@ -3228,6 +3287,10 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
   "OutputFormat": [
     "cjs",
     "esm"
+  ],
+  "OutputLockingMode": [
+    "PIPELINE_LOCKING",
+    "EPOCH_LOCKING"
   ],
   "OutputType": [
     "JSON",
@@ -3745,6 +3808,11 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "RETRY",
     "SKIP"
   ],
+  "Retention": [
+    0,
+    1,
+    2
+  ],
   "RetentionDays": [
     1,
     3,
@@ -3836,6 +3904,10 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "V1",
     "V2"
   ],
+  "S3ObjectStorageMode": [
+    "COPY",
+    "REFERENCE"
+  ],
   "S3OutputFormat": [
     "plain",
     "json",
@@ -3924,8 +3996,17 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "TLSv1.2_2025",
     "TLSv1.3_2025"
   ],
+  "SegmentLengthUnits": [
+    "MILLISECONDS",
+    "SECONDS"
+  ],
   "SegmentTemplateFormat": [
     "NUMBER_WITH_TIMELINE"
+  ],
+  "SelectionKind": [
+    "ALL",
+    "LOG_GROUPS",
+    "NAME_PREFIXES"
   ],
   "ServerSideEncryption": [
     "AES256",
@@ -3987,11 +4068,13 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
   ],
   "SigningBehavior": [
     "always",
+    "always-amz-auth",
     "never",
     "no-override"
   ],
   "SigningProtocol": [
-    "sigv4"
+    "sigv4",
+    "sigv4a"
   ],
   "SizeRoundingBehavior": [
     0,
@@ -4078,6 +4161,13 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "ELBSecurityPolicy-TLS13-1-2-Ext1-FIPS-PQ-2025-09",
     "ELBSecurityPolicy-TLS13-1-2-Ext2-FIPS-PQ-2025-09",
     "ELBSecurityPolicy-TLS13-1-0-FIPS-PQ-2025-09",
+    "ELBSecurityPolicy-TLS13-1-3-RFC9151-FIPS-2023-07",
+    "ELBSecurityPolicy-TLS13-1-2-RFC9151-FIPS-2023-07",
+    "ELBSecurityPolicy-TLS13-1-2-Ext0-RFC9151-FIPS-2023-07",
+    "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP1-FIPS-2023-07",
+    "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP2-FIPS-2023-07",
+    "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP3-FIPS-2023-07",
+    "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP4-FIPS-2023-07",
     "ELBSecurityPolicy-FS-1-2-Res-2020-10",
     "ELBSecurityPolicy-FS-1-2-Res-2019-08",
     "ELBSecurityPolicy-FS-1-2-2019-08",
@@ -4674,6 +4764,12 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "H265",
     "AV1"
   ],
+  "VideoCodecType": [
+    "H264",
+    "H265",
+    "AV1",
+    "FRAME_CAPTURE"
+  ],
   "VideoDynamicRange": [
     "dv",
     "hdr10",
@@ -4723,6 +4819,15 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
   "VpnPort": [
     443,
     1194
+  ],
+  "WebFunctionAuthType": [
+    "ApplicationManaged",
+    "IamAuth"
+  ],
+  "WebFunctionEndpointType": [
+    "HomeRegion",
+    "MultiRegion",
+    "PerRegion"
   ],
   "WebSocketAuthorizerType": [
     "REQUEST",

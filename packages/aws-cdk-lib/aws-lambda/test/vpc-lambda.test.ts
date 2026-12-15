@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Template } from '../../assertions';
 import * as ec2 from '../../aws-ec2';
 import * as cdk from '../../core';
@@ -42,29 +41,6 @@ describe('lambda + vpc', () => {
       });
     });
 
-    testDeprecated('has securitygroup that is passed in props', () => {
-      // WHEN
-      new lambda.Function(stack, 'LambdaWithCustomSG', {
-        code: new lambda.InlineCode('foo'),
-        handler: 'index.handler',
-        runtime: lambda.Runtime.NODEJS_LATEST,
-        vpc,
-        securityGroup: new ec2.SecurityGroup(stack, 'CustomSecurityGroupX', { vpc }),
-      });
-      // THEN
-      Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
-        VpcConfig: {
-          SecurityGroupIds: [
-            { 'Fn::GetAtt': ['CustomSecurityGroupX6C7F3A78', 'GroupId'] },
-          ],
-          SubnetIds: [
-            { Ref: 'VPCPrivateSubnet1Subnet8BCA10E0' },
-            { Ref: 'VPCPrivateSubnet2SubnetCFCDAA7A' },
-          ],
-        },
-      });
-    });
-
     test('has all the securitygroups that are passed as a list of SG in props', () => {
       // WHEN
       new lambda.Function(stack, 'LambdaWithCustomSGList', {
@@ -90,23 +66,6 @@ describe('lambda + vpc', () => {
           ],
         },
       });
-    });
-
-    testDeprecated('fails if both of securityGroup and securityGroups are passed in props at once', () => {
-      // THEN
-      expect(() => {
-        new lambda.Function(stack, 'LambdaWithWrongProps', {
-          code: new lambda.InlineCode('foo'),
-          handler: 'index.handler',
-          runtime: lambda.Runtime.NODEJS_LATEST,
-          vpc,
-          securityGroup: new ec2.SecurityGroup(stack, 'CustomSecurityGroupB', { vpc }),
-          securityGroups: [
-            new ec2.SecurityGroup(stack, 'CustomSecurityGroupC', { vpc }),
-            new ec2.SecurityGroup(stack, 'CustomSecurityGroupD', { vpc }),
-          ],
-        });
-      }).toThrow(/Only one of the function props, securityGroup or securityGroups, is allowed/);
     });
 
     test('participates in Connections objects', () => {

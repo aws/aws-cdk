@@ -10,6 +10,7 @@ import * as s3_assets from '../../aws-s3-assets';
 import { ServerSideEncryption } from '../../aws-s3-deployment';
 import * as sns from '../../aws-sns';
 import * as cdk from '../../core';
+import * as cxapi from '../../cx-api';
 import * as servicecatalog from '../lib';
 
 /* eslint-disable @stylistic/quote-props */
@@ -235,7 +236,29 @@ describe('ProductStack', () => {
       new s3_assets.Asset(productStack, 'testAsset', {
         path: path.join(__dirname, 'assets'),
       });
-    }).toThrow('A bucketName must be provided to use Assets');
+    }).toThrow('A ProductStack\'s assetBucket must have a physical name');
+  });
+
+  // The synthesizer resolves the L1 `bucketName` of an owned asset bucket. If that name
+  // contains a token (e.g. account/region to make it unique), resolve() returns a
+  // CloudFormation intrinsic object ({ 'Fn::Join.. }) instead of a string.
+  test('addFileAsset requires the asset bucket name to not contain tokens', () => {
+    // GIVEN
+    const app = new cdk.App();
+    const mainStack = new cdk.Stack(app, 'MyStack');
+    const testAssetBucket = new s3.Bucket(mainStack, 'TestAssetBucket', {
+      bucketName: `test-asset-bucket-${cdk.Aws.ACCOUNT_ID}-${cdk.Aws.REGION}`,
+    });
+    const productStack = new servicecatalog.ProductStack(mainStack, 'MyProductStack', {
+      assetBucket: testAssetBucket,
+    });
+
+    // THEN
+    expect(() => {
+      new s3_assets.Asset(productStack, 'testAsset', {
+        path: path.join(__dirname, 'assets'),
+      });
+    }).toThrow('may not have Tokens in its physical name');
   });
 
   test('fails if Asset bucket is not defined in product stack with assets', () => {
@@ -294,6 +317,21 @@ describe('ProductStack', () => {
 
     // THEN
     expect(assembly.artifacts.length).toEqual(3);
+  });
+
+  test('product stack records its template file in metadata', () => {
+    // GIVEN
+    const app = new cdk.App();
+    const parent = new cdk.Stack(app, 'ParentStack');
+    const productStack = new servicecatalog.ProductStack(parent, 'ProductStack');
+
+    // WHEN
+    const assembly = app.synth();
+
+    // THEN
+    expect(assembly.getStackArtifact(parent.artifactId).findMetadataByType(cxapi.CDK_TEMPLATE_FILE_KEY)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ path: `/${productStack.node.path}`, data: productStack.templateFile }),
+    ]));
   });
 
   test('the template of the product stack is synthesized into the cloud assembly', () => {
@@ -506,6 +544,51 @@ describe('ProductStack', () => {
       ],
     });
   });
+
+  test('product stack adds template-producer metadata to the cloud assembly', () => {
+    // GIVEN
+    const app = new cdk.App({ stackTraces: false });
+    const parentStack = new cdk.Stack(app, 'ParentStack');
+    const productStack = new servicecatalog.ProductStack(parentStack, 'ProductStack');
+    new cdk.CfnResource(productStack, 'Resource', { type: 'AWS::Test::Resource' });
+
+    // WHEN
+    const assembly = app.synth();
+
+    // THEN — product stack metadata is collected in the parent stack artifact
+    const parentArtifact = assembly.getStackArtifact(parentStack.artifactId);
+    const entries = parentArtifact.findMetadataByType(cxapi.CDK_TEMPLATE_FILE_KEY);
+    const productEntry = entries.find(e => e.path.includes('ProductStack'));
+    expect(productEntry).toEqual({
+      path: '/' + productStack.node.path,
+      type: cxapi.CDK_TEMPLATE_FILE_KEY,
+      data: productStack.templateFile,
+    });
+  });
+
+  test('product stack template is passed to validation plugins', () => {
+    // GIVEN
+    const app = new cdk.App({ stackTraces: false });
+    const parentStack = new cdk.Stack(app, 'ParentStack');
+    const productStack = new servicecatalog.ProductStack(parentStack, 'ProductStack');
+    new cdk.CfnResource(productStack, 'Resource', { type: 'AWS::SQS::Queue' });
+
+    const received: cdk.PolicyValidationStack[] = [];
+    cdk.Validations.of(app).addPlugins({
+      name: 'capturing-plugin',
+      validate(context: cdk.IPolicyValidationContext) {
+        received.push(...context.stackTemplates);
+        return { success: true, violations: [] };
+      },
+    });
+
+    // WHEN
+    app.synth();
+
+    // THEN
+    const product = received.find(s => s.stackConstructPath === productStack.node.path);
+    expect(product?.templatePath).toEqual(path.join(app.outdir, productStack.templateFile));
+  });
 });
 
 class ProductWithAnAsset extends servicecatalog.ProductStack {
@@ -519,4 +602,102 @@ class ProductWithAnAsset extends servicecatalog.ProductStack {
       handler: 'index.handler',
     });
   }
+}
+
+describe('undesirable but backwards compatible ProductStack behavior', () => {
+  // These test describe behavior that we don't want, but that ProductStack historically adheres to
+  let app: cdk.App;
+  let parentStack: cdk.Stack;
+  let productStack: servicecatalog.ProductStack;
+
+  beforeEach(() => {
+    app = new cdk.App();
+    parentStack = new cdk.Stack(app, 'ParentStack');
+    productStack = new servicecatalog.ProductStack(parentStack, 'ProductStack');
+  });
+
+  test('a ProductStack resource can reference a value in its parent stack', () => {
+    // GIVEN
+    const parentTopic = new sns.Topic(parentStack, 'ParentTopic');
+
+    // WHEN
+    new cdk.CfnResource(productStack, 'Consumer', {
+      type: 'Test::Consumer',
+      properties: { TopicArn: parentTopic.topicArn },
+    });
+
+    // THEN
+    Template.fromStack(parentStack).hasOutput('*', {
+      Export: { Name: Match.stringLikeRegexp('ParentStack') },
+    });
+    Template.fromJSON(JSON.parse(productStackTemplate(productStack))).hasResourceProperties('Test::Consumer', {
+      TopicArn: { 'Fn::ImportValue': Match.stringLikeRegexp('ParentStack') },
+    });
+  });
+
+  test('a ProductStack reference to another top-level stack does not add a dependency to the parent stack', () => {
+    // GIVEN
+    const otherStack = new cdk.Stack(app, 'OtherStack');
+    const otherTopic = new sns.Topic(otherStack, 'OtherTopic');
+
+    // WHEN
+    new cdk.CfnResource(productStack, 'Consumer', {
+      type: 'Test::Consumer',
+      properties: { TopicArn: otherTopic.topicArn },
+    });
+    app.synth();
+
+    // THEN
+    expect(parentStack.dependencies.map((s) => s.node.path)).toEqual([]);
+  });
+
+  test('a ProductStack reference to another top-level stack does not create a dependency cycle', () => {
+    // GIVEN
+    const otherStack = new cdk.Stack(app, 'OtherStack');
+    const otherTopic = new sns.Topic(otherStack, 'OtherTopic');
+    otherStack.addStackDependency(parentStack);
+
+    // WHEN
+    new cdk.CfnResource(productStack, 'Consumer', {
+      type: 'Test::Consumer',
+      properties: { TopicArn: otherTopic.topicArn },
+    });
+
+    // THEN
+    expect(() => app.synth()).not.toThrow();
+  });
+
+  test('productStack.node.addDependency on a sibling construct in the parent stack', () => {
+    // GIVEN
+    const sibling = new sns.Topic(parentStack, 'Sibling');
+
+    // WHEN
+    productStack.node.addDependency(sibling);
+
+    // THEN
+    expect(() => app.synth()).not.toThrow();
+  });
+
+  test('fails with a user error, not an AssumptionError, when a sibling construct in the parent stack depends on productStack', () => {
+    // GIVEN
+    const sibling = new sns.Topic(parentStack, 'Sibling');
+
+    // WHEN
+    sibling.node.addDependency(productStack);
+
+    // THEN
+    let error: unknown;
+    try {
+      app.synth();
+    } catch (e) {
+      error = e;
+    }
+    expect(error).toBeDefined();
+    expect(cdk.Errors.isAssumptionError(error)).toBe(false);
+  });
+});
+
+function productStackTemplate(productStack: servicecatalog.ProductStack): string {
+  const assembly = cdk.App.of(productStack)!.synth();
+  return fs.readFileSync(path.join(assembly.directory, productStack.templateFile), 'utf-8');
 }

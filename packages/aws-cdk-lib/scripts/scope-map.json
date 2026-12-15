@@ -21,10 +21,24 @@
       }
     ]
   },
+  "aws-accountaccess": {
+    "scopes": [
+      {
+        "namespace": "AWS::AccountAccess"
+      }
+    ]
+  },
   "aws-acmpca": {
     "scopes": [
       {
         "namespace": "AWS::ACMPCA"
+      }
+    ]
+  },
+  "aws-agentregistry": {
+    "scopes": [
+      {
+        "namespace": "AWS::AgentRegistry"
       }
     ]
   },
@@ -46,6 +60,13 @@
     "scopes": [
       {
         "namespace": "AWS::Amplify"
+      }
+    ]
+  },
+  "aws-amplifygen3": {
+    "scopes": [
+      {
+        "namespace": "AWS::AmplifyGen3"
       }
     ]
   },
@@ -80,10 +101,24 @@
       }
     }
   },
+  "aws-apiportal": {
+    "scopes": [
+      {
+        "namespace": "AWS::APIPortal"
+      }
+    ]
+  },
   "aws-appconfig": {
     "scopes": [
       {
         "namespace": "AWS::AppConfig"
+      }
+    ]
+  },
+  "aws-appfabric": {
+    "scopes": [
+      {
+        "namespace": "AWS::AppFabric"
       }
     ]
   },
@@ -178,10 +213,10 @@
       }
     ]
   },
-  "aws-artifact": {
+  "aws-assurance": {
     "scopes": [
       {
-        "namespace": "AWS::Artifact"
+        "namespace": "AWS::Assurance"
       }
     ]
   },
@@ -238,13 +273,6 @@
     "scopes": [
       {
         "namespace": "AWS::BackupGateway"
-      }
-    ]
-  },
-  "aws-backupsearch": {
-    "scopes": [
-      {
-        "namespace": "AWS::BackupSearch"
       }
     ]
   },
@@ -388,6 +416,13 @@
       }
     ]
   },
+  "aws-cloudextensions": {
+    "scopes": [
+      {
+        "namespace": "AWS::CloudExtensions"
+      }
+    ]
+  },
   "aws-cloudformation": {
     "scopes": [
       {
@@ -399,6 +434,13 @@
     "scopes": [
       {
         "namespace": "AWS::CloudFront"
+      }
+    ]
+  },
+  "aws-cloudhsm": {
+    "scopes": [
+      {
+        "namespace": "AWS::CloudHSM"
       }
     ]
   },
@@ -505,13 +547,6 @@
       }
     ]
   },
-  "aws-cognitosync": {
-    "scopes": [
-      {
-        "namespace": "AWS::CognitoSync"
-      }
-    ]
-  },
   "aws-comprehend": {
     "scopes": [
       {
@@ -554,17 +589,17 @@
       }
     ]
   },
-  "aws-controlcatalog": {
-    "scopes": [
-      {
-        "namespace": "AWS::ControlCatalog"
-      }
-    ]
-  },
   "aws-controltower": {
     "scopes": [
       {
         "namespace": "AWS::ControlTower"
+      }
+    ]
+  },
+  "aws-credentialbroker": {
+    "scopes": [
+      {
+        "namespace": "AWS::CredentialBroker"
       }
     ]
   },
@@ -586,6 +621,13 @@
     "scopes": [
       {
         "namespace": "AWS::DataBrew"
+      }
+    ]
+  },
+  "aws-dataexchange": {
+    "scopes": [
+      {
+        "namespace": "AWS::DataExchange"
       }
     ]
   },
@@ -694,6 +736,13 @@
       }
     ]
   },
+  "aws-drs": {
+    "scopes": [
+      {
+        "namespace": "AWS::DRS"
+      }
+    ]
+  },
   "aws-dsql": {
     "scopes": [
       {
@@ -743,6 +792,24 @@
       }
     ]
   },
+  "aws-eks-v2": {
+    "scopes": [
+      {
+        "namespace": "AWS::EKS"
+      }
+    ],
+    "targets": {
+      "java": {
+        "package": "software.amazon.awscdk.services.eks_v2"
+      },
+      "dotnet": {
+        "namespace": "Amazon.CDK.AWS.EKSv2"
+      },
+      "python": {
+        "module": "aws_cdk.aws_eks_v2"
+      }
+    }
+  },
   "aws-elasticache": {
     "scopes": [
       {
@@ -761,6 +828,13 @@
     "scopes": [
       {
         "namespace": "AWS::ElasticLoadBalancing"
+      }
+    ]
+  },
+  "aws-elasticloadbalancingproxy": {
+    "scopes": [
+      {
+        "namespace": "AWS::ElasticLoadBalancingProxy"
       }
     ]
   },
@@ -824,6 +898,13 @@
     "scopes": [
       {
         "namespace": "AWS::EventSchemas"
+      }
+    ]
+  },
+  "aws-eventsv2": {
+    "scopes": [
+      {
+        "namespace": "AWS::EventsV2"
       }
     ]
   },
@@ -946,6 +1027,13 @@
       }
     ]
   },
+  "aws-healthagent": {
+    "scopes": [
+      {
+        "namespace": "AWS::HealthAgent"
+      }
+    ]
+  },
   "aws-healthimaging": {
     "scopes": [
       {
@@ -1055,6 +1143,13 @@
     "scopes": [
       {
         "namespace": "AWS::IoTFleetWise"
+      }
+    ]
+  },
+  "aws-iotsecuretunneling": {
+    "scopes": [
+      {
+        "namespace": "AWS::IoTSecureTunneling"
       }
     ]
   },
@@ -1208,6 +1303,20 @@
       }
     ]
   },
+  "aws-licensemanagerlinuxsubscriptions": {
+    "scopes": [
+      {
+        "namespace": "AWS::LicenseManagerLinuxSubscriptions"
+      }
+    ]
+  },
+  "aws-licensemanagerusersubscriptions": {
+    "scopes": [
+      {
+        "namespace": "AWS::LicenseManagerUserSubscriptions"
+      }
+    ]
+  },
   "aws-lightsail": {
     "scopes": [
       {
@@ -1327,6 +1436,13 @@
       }
     ]
   },
+  "aws-mgn": {
+    "scopes": [
+      {
+        "namespace": "AWS::MGN"
+      }
+    ]
+  },
   "aws-mpa": {
     "scopes": [
       {
@@ -1390,6 +1506,20 @@
       }
     ]
   },
+  "aws-networkmonitor": {
+    "scopes": [
+      {
+        "namespace": "AWS::NetworkMonitor"
+      }
+    ]
+  },
+  "aws-networksecuritymanager": {
+    "scopes": [
+      {
+        "namespace": "AWS::NetworkSecurityManager"
+      }
+    ]
+  },
   "aws-nimblestudio": {
     "scopes": [
       {
@@ -1443,6 +1573,20 @@
     "scopes": [
       {
         "namespace": "AWS::Omics"
+      }
+    ]
+  },
+  "aws-opensearch": {
+    "scopes": [
+      {
+        "namespace": "AWS::OpenSearch"
+      }
+    ]
+  },
+  "aws-opensearchmemory": {
+    "scopes": [
+      {
+        "namespace": "AWS::OpenSearchMemory"
       }
     ]
   },
@@ -1537,6 +1681,13 @@
       }
     ]
   },
+  "aws-pi": {
+    "scopes": [
+      {
+        "namespace": "AWS::PI"
+      }
+    ]
+  },
   "aws-pinpoint": {
     "scopes": [
       {
@@ -1555,6 +1706,20 @@
     "scopes": [
       {
         "namespace": "AWS::Pipes"
+      }
+    ]
+  },
+  "aws-polly": {
+    "scopes": [
+      {
+        "namespace": "AWS::Polly"
+      }
+    ]
+  },
+  "aws-pricingplanmanager": {
+    "scopes": [
+      {
+        "namespace": "AWS::PricingPlanManager"
       }
     ]
   },
@@ -1850,6 +2015,13 @@
       }
     ]
   },
+  "aws-serverlessrepo": {
+    "scopes": [
+      {
+        "namespace": "AWS::ServerlessRepo"
+      }
+    ]
+  },
   "aws-servicecatalog": {
     "scopes": [
       {
@@ -1972,13 +2144,6 @@
       }
     ]
   },
-  "aws-states": {
-    "scopes": [
-      {
-        "namespace": "AWS::States"
-      }
-    ]
-  },
   "aws-stepfunctions": {
     "scopes": [
       {
@@ -2000,6 +2165,13 @@
       }
     ]
   },
+  "aws-supportauthz": {
+    "scopes": [
+      {
+        "namespace": "AWS::SupportAuthZ"
+      }
+    ]
+  },
   "aws-synthetics": {
     "scopes": [
       {
@@ -2014,10 +2186,10 @@
       }
     ]
   },
-  "aws-thinclient": {
+  "aws-textract": {
     "scopes": [
       {
-        "namespace": "AWS::ThinClient"
+        "namespace": "AWS::Textract"
       }
     ]
   },
@@ -2042,10 +2214,10 @@
       }
     ]
   },
-  "aws-usernotifications": {
+  "aws-translate": {
     "scopes": [
       {
-        "namespace": "AWS::UserNotifications"
+        "namespace": "AWS::Translate"
       }
     ]
   },
@@ -2107,6 +2279,13 @@
     "scopes": [
       {
         "namespace": "AWS::WellArchitected"
+      }
+    ]
+  },
+  "aws-wickr": {
+    "scopes": [
+      {
+        "namespace": "AWS::Wickr"
       }
     ]
   },

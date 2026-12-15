@@ -279,7 +279,7 @@ const queueProcessingEc2Service = new ecsPatterns.QueueProcessingEc2Service(this
   image: ecs.ContainerImage.fromRegistry('test'),
   command: ["-c", "4", "amazon.com"],
   enableLogging: false,
-  desiredTaskCount: 2,
+  minScalingCapacity: 2,
   environment: {
     TEST_ENVIRONMENT_VARIABLE1: "test environment variable 1 value",
     TEST_ENVIRONMENT_VARIABLE2: "test environment variable 2 value",
@@ -300,7 +300,7 @@ const queueProcessingFargateService = new ecsPatterns.QueueProcessingFargateServ
   image: ecs.ContainerImage.fromRegistry('test'),
   command: ["-c", "4", "amazon.com"],
   enableLogging: false,
-  desiredTaskCount: 2,
+  minScalingCapacity: 2,
   environment: {
     TEST_ENVIRONMENT_VARIABLE1: "test environment variable 1 value",
     TEST_ENVIRONMENT_VARIABLE2: "test environment variable 2 value",
@@ -323,7 +323,7 @@ const queueProcessingFargateService = new ecsPatterns.QueueProcessingFargateServ
   image: ecs.ContainerImage.fromRegistry('test'),
   command: ["-c", "4", "amazon.com"],
   enableLogging: false,
-  desiredTaskCount: 2,
+  minScalingCapacity: 2,
   environment: {
     TEST_ENVIRONMENT_VARIABLE1: "test environment variable 1 value",
     TEST_ENVIRONMENT_VARIABLE2: "test environment variable 2 value",
@@ -345,7 +345,7 @@ const queueProcessingFargateService = new ecsPatterns.QueueProcessingFargateServ
   image: ecs.ContainerImage.fromRegistry('test'),
   command: ["-c", "4", "amazon.com"],
   enableLogging: false,
-  desiredTaskCount: 2,
+  minScalingCapacity: 2,
   environment: {},
   maxScalingCapacity: 5,
   containerName: 'test',
@@ -560,7 +560,7 @@ const queueProcessingFargateService = new ecsPatterns.QueueProcessingFargateServ
   image: ecs.ContainerImage.fromRegistry('test'),
   command: ["-c", "4", "amazon.com"],
   enableLogging: false,
-  desiredTaskCount: 2,
+  minScalingCapacity: 2,
   environment: {},
   maxScalingCapacity: 5,
   maxHealthyPercent: 200,
@@ -937,6 +937,28 @@ const scheduledFargateTask = new ecsPatterns.ScheduledFargateTask(this, 'Schedul
   platformVersion: ecs.FargatePlatformVersion.LATEST,
 });
 ```
+
+### Set a custom IAM role for ScheduledFargateTask
+
+The role is the IAM role that EventBridge assumes to run the task. It is not the task role or the task execution role. The construct adds the `ecs:RunTask`, `ecs:TagResource` and `iam:PassRole` permissions it needs to this role. If the role is imported as immutable (for example with `Role.fromRoleArn(..., { mutable: false })`), these permissions are not added and the role must already grant them.
+
+```ts
+declare const cluster: ecs.Cluster;
+const role = new iam.Role(this, 'EventsRole', {
+  assumedBy: new iam.ServicePrincipal('events.amazonaws.com'),
+});
+const scheduledFargateTask = new ecsPatterns.ScheduledFargateTask(this, 'ScheduledFargateTask', {
+  cluster,
+  scheduledFargateTaskImageOptions: {
+    image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
+    memoryLimitMiB: 512,
+  },
+  schedule: appscaling.Schedule.expression('rate(1 minute)'),
+  role,
+});
+```
+
+The same `role` property is also available on `ScheduledEc2Task`.
 
 ### Customize Container Name for ScheduledEc2Task
 

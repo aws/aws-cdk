@@ -31,8 +31,6 @@ Any code that you submit will be released under that license.
     - [Building aws-cdk-lib](#building-aws-cdk-lib)
     - [Pack](#pack)
     - [Dev Container](#dev-container)
-    - [Gitpod](#gitpod)
-    - [Amazon CodeCatalyst Dev Environments](#amazon-codecatalyst-dev-environments)
   - [Pull Requests](#pull-requests)
     - [Step 1: Find something to work on](#step-1-find-something-to-work-on)
     - [Step 2: Design](#step-2-design)
@@ -238,8 +236,7 @@ Congratulations! Create pull request for review.
 ## Getting Started
 
 The following steps describe how to set up the AWS CDK repository on your local machine.
-The alternative is to use [Gitpod](https://www.gitpod.io/), a Cloud IDE for your development.
-See [Gitpod section](#gitpod) on how to set up the CDK repo on Gitpod.
+The alternative is to use the [Dev Container](#dev-container), which has all dependencies pre-installed.
 
 ### Setup
 
@@ -270,7 +267,7 @@ We recommend that you use [Visual Studio Code](https://code.visualstudio.com/) t
 We use `ESLint` to keep our code consistent in terms of style and reducing defects. We recommend installing
 the [ESLint extension](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) as well.
 
-Windows, as a development environment, has known performance and compatibility issues. To help in this case, consider using [Gitpod](#gitpod) or [Amazon CodeCatalyst DevEnv](https://docs.aws.amazon.com/toolkit-for-vscode/latest/userguide/codecatalyst-service.html) instead.
+Windows, as a development environment, has known performance and compatibility issues.
 
 ### Repo Layout
 
@@ -359,67 +356,6 @@ Please follow the [setup instructions](https://code.visualstudio.com/docs/remote
 
 With VS Code setup, you will be prompted to open the `aws-cdk` repo in a Dev Container, or you can choose "Dev Containers: Reopen in Container" from the VS Code command palette.
 
-### Gitpod
-
-You may also set up your local development environment using [Gitpod](http://gitpod.io) -
-a service that allows you to spin up an in-browser Visual Studio Code-compatible editor,
-with everything set up and ready to go for CDK development.
-Just click the button below to create your private workspace:
-
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/aws/aws-cdk)
-
-This will start a new Gitpod workspace, with the CDK repository [pre-built](https://www.gitpod.io/docs/prebuilds/).
-You can now work on your CDK repository, as described in the [Getting Started](#getting-started) section.
-
-Gitpod is free for 50 hours per month - make sure to stop your workspace when you're done
-(you can always resume it later, and it won't need to run the build again).
-
-For Gitpod users only! The best way to authenticate AWS in Gitpod is to use AWS IAM Identity Center(successor to AWS Single Sign-On). [Install AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html#getting-started-install-instructions) and configure it as follows:
-
-```shell
-# make sure AWS CLI v2 is in your $PATH
-$ aws --version
-# configure the AWS profile with SSO
-$ aws configure sso
-# login and authenticate
-$ aws sso login
-# verify your current identity
-$ aws sts get-caller-identity
-```
-
-Check out [this document](https://docs.aws.amazon.com/cli/latest/userguide/sso-configure-profile-token.html) for the details.
-
-Alternatively, supply CDK with your AWS credentials as
-[persisting environment variables](https://www.gitpod.io/docs/environment-variables).
-Adding them works as follows via terminal:
-
-```shell
-eval $(gp env -e AWS_ACCESS_KEY_ID=XXXXXXXXX)
-eval $(gp env -e AWS_SECRET_ACCESS_KEY=YYYYYYY)
-eval $(gp env -e AWS_DEFAULT_REGION=ZZZZZZZZ)
-eval $(gp env -e)
-```
-
-### Amazon CodeCatalyst Dev Environments
-
-Dev Environments are cloud-based development environments.
-[Amazon CodeCatalyst](https://aws.amazon.com/codecatalyst/) allows you to checkout your linked GitHub
-repositories in your Dev Environments with your favorite local IDEs such as VSCode or JetBrains.
-
-Build up `aws-cdk-lib` as well as `framework-integ` when you enter your Dev Env:
-
-```shell
-$ yarn install
-$ NODE_OPTIONS=--max-old-space-size=8192 npx lerna run build --scope=aws-cdk-lib --scope=@aws-cdk-testing/framework-integ
-```
-
-You may [configure your Dev Env](https://docs.aws.amazon.com/codecatalyst/latest/userguide/devenvironment-devfile.html) with the `devfile.yaml` to further customize your Dev Env for CDK development.
-
-Read the links below for more details:
-- [Dev Environments in CodeCatalyst](https://docs.aws.amazon.com/codecatalyst/latest/userguide/devenvironment.html)
-- [Using GitHub repositories in CodeCatalyst](https://docs.aws.amazon.com/codecatalyst/latest/userguide/extensions-github.html)
-- [Setting up to use the AWS CLI with CodeCatalyst](https://docs.aws.amazon.com/codecatalyst/latest/userguide/set-up-cli.html)
-
 ## Pull Requests
 
 Below is a flow chart that describes how your PR may be treated by repository maintainers:
@@ -491,7 +427,8 @@ Work your magic. Here are some guidelines:
     construct libraries.
     We also have an [example construct library](packages/@aws-cdk/example-construct-library) that showcases a simple
     construct library with a single construct.
-  * We have a number of linters that run during standard build that will enforce coding consistency and correctness.
+  * We have a number of linters that enforce coding consistency and correctness. They run as a separate lint step
+    (`yarn lint` in a package, and in PR builds), not as part of `yarn build`.
     Watch out for their error messages and adjust your code accordingly.
 * For new features, prefer implementing as a [Mixin, Facade, or Trait](./docs/DESIGN_GUIDELINES.md#mixins-facades-and-traits)
   over adding properties or methods directly to L2 constructs. This makes the feature available to both L1 and L2 users.
@@ -638,8 +575,8 @@ const vpc = ec2.Vpc.fromLookup(stack, 'Vpc', { isDefault: true });
 
 As this is for testing only, do not commit `sample.ts` and `sample.js` to your PR branch.
 
-Alternatively, you can write this test as a new integration test like `integ.my-test.ts` and deploy it
-using `yarn integ --no-clean`. This may be useful when you need to publish a new
+Alternatively, you can write this test as a new integration test like `integ.my-test.ts`, ending with
+`app.synth()`, and deploy it using `yarn integ --no-clean`. This may be useful when you need to publish a new
 integration test:
 
 ```console
@@ -1193,9 +1130,8 @@ Consequently, there are two useful scripts that are built on top of `foreach.sh`
 
 ### Linters
 
-All linters are executed automatically as part of the build script, `yarn build`.
-
-They can also be executed independently of the build script. From the root of a specific package (e.g.
+The linters are not part of `yarn build`, so that building stays fast. The full build (`build.sh`, also used
+for PR builds) runs them as a separate `lint` step. From the root of a specific package (e.g.
 `packages/aws-cdk-lib`), run the following command to execute all the linters on that package -
 
 ```bash
@@ -1235,15 +1171,15 @@ $ lr pkglint
 
 #### awslint
 
-**awslint** is a linter for the AWS Construct Library APIs. It is executed as a
-part of the build of all AWS modules in the project and enforces the [AWS
+**awslint** is a linter for the AWS Construct Library APIs. It is run as
+part of the lint step of all AWS modules in the project and enforces the [AWS
 Construct Library Design Guidelines](./docs/DESIGN_GUIDELINES.md).
 
 For more information about this tool, see the [awslint
 README](./packages/awslint/README.md).
 
-Generally speaking, if you make any changes which violate an awslint rule, build
-will fail with appropriate messages. All rules are documented and explained in
+Generally speaking, if you make any changes which violate an awslint rule, `yarn lint`
+(and the PR build) will fail with appropriate messages. All rules are documented and explained in
 the [guidelines](./docs/DESIGN_GUIDELINES.md).
 
 Here are a few useful commands:
@@ -1396,6 +1332,77 @@ Adding a new flag looks as follows:
     `fix(core): impossible to use the same physical stack name for two stacks (under feature flag)`
 
 [jest helper methods]: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/core/lib/feature-flags.ts
+
+## Default validation rules
+
+Every synthesized template is validated by the `CloudFormationValidatePlugin`
+(see the [Template and Policy Validation](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib-readme.html#template-and-policy-validation)
+section of the `aws-cdk-lib` README for the user-facing behavior). On top of
+the validation engine's built-in rule set, the CDK ships its own default rules,
+written in [Rego](https://www.openpolicyagent.org/docs/latest/policy-language/)
+and loaded from `packages/aws-cdk-lib/core/lib/validation/rules/`.
+
+### When to add a default rule
+
+Default rules exist to check invariants that a single construct's own
+validation cannot. Prefer construct-level (L2) validation whenever the check
+can be expressed on the construct's own props. A default rule is the right tool
+when at least one of the following holds:
+
+- **The CloudFormation resource schema cannot express the check.** Schema
+  limits (lengths, item counts, per-field ranges, patterns) are already covered
+  by the engine's built-in rules — do not duplicate them. Default rules are for
+  *cross-field* invariants (one field constrains another) that the schema
+  cannot state.
+- **The mistake must be caught even when L2 validation is bypassed.** Because
+  the rules run on the synthesized template, they also cover resources defined
+  through L1 constructs, escape hatches, and `CfnInclude`, which L2 validation
+  never sees. Token-valued properties are already resolved at this point.
+- **The invariant spans multiple resources.** A rule can follow the template's
+  `Ref` graph to relate resources — something no single construct can validate
+  in isolation.
+
+Each rule should catch one of two failure modes: (1) configuration that is
+schema-valid but that the service API rejects at deploy time (surfacing as a
+mid-deployment CloudFormation rollback), or (2) contradictory configuration
+that the service accepts but partially ignores. Verify the behavior against the
+real service before adding a rule — probe the API directly and/or deploy a CDK
+app with the misconfiguration, and record what you observed in the PR.
+
+### Placement policy: CDK vs. the validation engine
+
+All of these rules are plain Rego over the engine's template model, so any of
+them *could* eventually be contributed upstream to the engine's built-in rule
+set. CDK-authored default rules are the fast-iteration tier: they ship and are
+fixed on every `aws-cdk-lib` release. Rules that prove generically useful can
+be upstreamed to the validation engine later.
+
+### Current rules
+
+The current rules cover Amazon GameLift resources
+(`packages/aws-cdk-lib/core/lib/validation/rules/gamelift-fleet.rego`):
+
+| Rule ID | Checks |
+|---------|--------|
+| `CDK-GameLift-001` | A fleet ingress rule's port range is not inverted (`FromPort` &le; `ToPort`) |
+| `CDK-GameLift-002` | A fleet location's capacity satisfies `MinSize` &le; `MaxSize` |
+| `CDK-GameLift-003` | A fleet location's `DesiredEC2Instances` lies within `[MinSize, MaxSize]` |
+| `CDK-GameLift-004` | An alias with `SIMPLE` routing does not carry a terminal `Message` |
+| `CDK-GameLift-005` | An alias with `TERMINAL` routing does not reference a fleet |
+| `CDK-GameLift-006` | A fleet referencing a Windows build launches server processes from `C:\game` |
+| `CDK-GameLift-007` | A fleet referencing a Linux build launches server processes from `/local/game` |
+
+The fleet rules (001–003) catch deployment failures: the GameLift API rejects
+these values, rolling back the stack mid-deployment. The alias rules (004–005)
+catch contradictory routing configuration that deploys successfully but leaves
+one of the two fields silently unused. The launch-path rules (006–007) are
+cross-resource: they join a fleet to the `AWS::GameLift::Build` it references
+and check that every server-process launch path lives under the install root
+dictated by the build's operating system. A mismatch deploys, but the fleet
+then activates into `ERROR` state because no server process can start. These
+rules only fire when the build is defined in the same template; a fleet
+referencing an imported build (a literal build ID) is not checked, since the
+build's operating system is not knowable from the template.
 
 ## Versioning and Release
 
