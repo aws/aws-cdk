@@ -802,8 +802,6 @@ The construct does not grant it.
 Grant it to the scheduled query role yourself:
 
 ```ts
-import * as kms from 'aws-cdk-lib/aws-kms';
-
 declare const logGroupKey: kms.IKey;
 declare const logAlarm: cloudwatch.LogAlarm;
 
