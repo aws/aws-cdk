@@ -1,4 +1,4 @@
-import { Match, Template } from '../../../../assertions';
+import { Annotations, Match, Template } from '../../../../assertions';
 import * as iam from '../../../../aws-iam';
 import * as cdk from '../../../../core';
 import type { OAuth2AuthorizationServerMetadata } from '../../../lib';
@@ -150,6 +150,469 @@ describe('ApiKeyCredentialProvider', () => {
     });
 
     expect(() => imported.bindForGatewayApiKeyTarget()).toThrow(/apiKeySecretArn/);
+  });
+});
+
+describe('credential secret grants are scoped to the provider', () => {
+  test('grantUse scopes the Secrets Manager read to this provider secret, not all AgentCore secrets', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    const provider = new ApiKeyCredentialProvider(stack, 'Provider', {
+      apiKeyCredentialProviderName: 'keyprov',
+      apiKey: cdk.SecretValue.unsafePlainText('k'),
+    });
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    provider.grantUse(role);
+
+    const template = Template.fromStack(stack);
+    // The secret read is scoped to exactly this provider's service-managed secret.
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(['secretsmanager:GetSecretValue']),
+            Resource: {
+              'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:us-east-1:123456789012:secret:bedrock-agentcore-identity!default/apikey/keyprov-*']],
+            },
+          }),
+        ]),
+      },
+    });
+    // The account/Region-wide AgentCore secret wildcard is never granted.
+    expect(JSON.stringify(template.findResources('AWS::IAM::Policy'))).not.toContain('bedrock-agentcore-identity!*');
+  });
+
+  test('grantAdmin scopes the Secrets Manager write (PutSecretValue) to this provider secret', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    const provider = new ApiKeyCredentialProvider(stack, 'Provider', {
+      apiKeyCredentialProviderName: 'keyprov',
+      apiKey: cdk.SecretValue.unsafePlainText('k'),
+    });
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    provider.grantAdmin(role);
+
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: 'secretsmanager:PutSecretValue',
+            Resource: {
+              'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:us-east-1:123456789012:secret:bedrock-agentcore-identity!default/apikey/keyprov-*']],
+            },
+          }),
+        ]),
+      },
+    });
+  });
+
+  test('a grant on one provider does not cover a provider whose name does not share its prefix', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    const allowed = new ApiKeyCredentialProvider(stack, 'Allowed', {
+      apiKeyCredentialProviderName: 'allowed-prov',
+      apiKey: cdk.SecretValue.unsafePlainText('k1'),
+    });
+    new ApiKeyCredentialProvider(stack, 'Victim', {
+      apiKeyCredentialProviderName: 'victim-prov',
+      apiKey: cdk.SecretValue.unsafePlainText('k2'),
+    });
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    allowed.grantUse(role);
+
+    const template = Template.fromStack(stack);
+    // Grant is scoped to the allowed provider only.
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(['secretsmanager:GetSecretValue']),
+            Resource: {
+              'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:us-east-1:123456789012:secret:bedrock-agentcore-identity!default/apikey/allowed-prov-*']],
+            },
+          }),
+        ]),
+      },
+    });
+    // Neither the victim provider nor the account-wide wildcard is reachable.
+    const policies = JSON.stringify(template.findResources('AWS::IAM::Policy'));
+    expect(policies).not.toContain('victim-prov');
+    expect(policies).not.toContain('bedrock-agentcore-identity!*');
+  });
+
+  test('a grant on provider prov uses prov-*, which also matches the secret of a provider named prov-x', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    const prov = new ApiKeyCredentialProvider(stack, 'Prov', {
+      apiKeyCredentialProviderName: 'prov',
+      apiKey: cdk.SecretValue.unsafePlainText('k1'),
+    });
+    new ApiKeyCredentialProvider(stack, 'ProvX', {
+      apiKeyCredentialProviderName: 'prov-x',
+      apiKey: cdk.SecretValue.unsafePlainText('k2'),
+    });
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    prov.grantUse(role);
+
+    // The resource is the pattern the AgentCore docs give for this provider's secret.
+    // prov-x's secret (bedrock-agentcore-identity!default/apikey/prov-x-<8>-<6>) also matches prov-*.
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(['secretsmanager:GetSecretValue']),
+            Resource: {
+              'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:us-east-1:123456789012:secret:bedrock-agentcore-identity!default/apikey/prov-*']],
+            },
+          }),
+        ]),
+      },
+    });
+  });
+
+  test('imported provider with a token provider ARN and a token secret ARN reads the provider name at deploy time', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    const imported = ApiKeyCredentialProvider.fromApiKeyCredentialProviderAttributes(stack, 'Imp', {
+      credentialProviderArn: cdk.Fn.importValue('ProviderArn'),
+      apiKeySecretArn: cdk.Fn.importValue('SecretArn'),
+    });
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    imported.grantUse(role);
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(['secretsmanager:GetSecretValue']),
+            Resource: {
+              'Fn::Join': ['', [
+                'arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:us-east-1:123456789012:secret:bedrock-agentcore-identity!default/apikey/',
+                { 'Fn::Select': [3, { 'Fn::Split': ['/', { 'Fn::Select': [5, { 'Fn::Split': [':', { 'Fn::ImportValue': 'ProviderArn' }] }] }] }] },
+                '-*',
+              ]],
+            },
+          }),
+        ]),
+      },
+    });
+    Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('wildcardSecretArnGrant'));
+  });
+
+  test('imported OAuth2 provider with a token secret ARN scopes from the provider ARN name', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    const imported = OAuth2CredentialProvider.fromOAuth2CredentialProviderAttributes(stack, 'Imp', {
+      credentialProviderArn: 'arn:aws:bedrock-agentcore:us-east-1:123456789012:token-vault/default/oauth2credentialprovider/existing',
+      credentialProviderVendor: 'GithubOauth2',
+      clientSecretArn: cdk.Fn.importValue('SecretArn'),
+    });
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    imported.grantUse(role);
+
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(['secretsmanager:GetSecretValue']),
+            Resource: {
+              'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:us-east-1:123456789012:secret:bedrock-agentcore-identity!default/oauth2/existing-*']],
+            },
+          }),
+        ]),
+      },
+    });
+    expect(JSON.stringify(template.findResources('AWS::IAM::Policy'))).not.toContain('bedrock-agentcore-identity!*');
+  });
+
+  test('grantUse on a provider created without a name scopes to the generated name', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    const provider = new ApiKeyCredentialProvider(stack, 'Provider', {
+      apiKey: cdk.SecretValue.unsafePlainText('k'),
+    });
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    provider.grantUse(role);
+
+    const generatedName = stack.resolve(provider.apiKeyCredentialProviderName);
+    const template = Template.fromStack(stack);
+    // The CFN Name and the grant use the same generated name.
+    template.hasResourceProperties('AWS::BedrockAgentCore::ApiKeyCredentialProvider', { Name: generatedName });
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(['secretsmanager:GetSecretValue']),
+            Resource: {
+              'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:us-east-1:123456789012:secret:bedrock-agentcore-identity!default/apikey/' + generatedName + '-*']],
+            },
+          }),
+        ]),
+      },
+    });
+    expect(JSON.stringify(template.findResources('AWS::IAM::Policy'))).not.toContain('bedrock-agentcore-identity!*');
+  });
+
+  test('OAuth2 grantUse on a provider created without a name scopes to the generated name', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    const provider = OAuth2CredentialProvider.usingCustom(stack, 'Provider', {
+      clientId: 'cid',
+      clientSecret: cdk.SecretValue.unsafePlainText('csec'),
+      discoveryUrl: 'https://example.com/.well-known/openid-configuration',
+    });
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    provider.grantUse(role);
+
+    const generatedName = stack.resolve(provider.oAuth2CredentialProviderName);
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::BedrockAgentCore::OAuth2CredentialProvider', { Name: generatedName });
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(['secretsmanager:GetSecretValue']),
+            Resource: {
+              'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:us-east-1:123456789012:secret:bedrock-agentcore-identity!default/oauth2/' + generatedName + '-*']],
+            },
+          }),
+        ]),
+      },
+    });
+    expect(JSON.stringify(template.findResources('AWS::IAM::Policy'))).not.toContain('bedrock-agentcore-identity!*');
+  });
+
+  test('imported provider with a literal secret ARN stays tightly scoped', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    const imported = ApiKeyCredentialProvider.fromApiKeyCredentialProviderAttributes(stack, 'Imp', {
+      credentialProviderArn: 'arn:aws:bedrock-agentcore:us-east-1:123456789012:token-vault/default/apikeycredentialprovider/existing',
+      apiKeySecretArn: 'arn:aws:secretsmanager:us-east-1:123456789012:secret:my-literal-secret-abc123',
+    });
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    imported.grantUse(role);
+
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(['secretsmanager:GetSecretValue']),
+            Resource: 'arn:aws:secretsmanager:us-east-1:123456789012:secret:my-literal-secret-abc123',
+          }),
+        ]),
+      },
+    });
+  });
+
+  test('imported provider with a token secret ARN scopes from the provider ARN name', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    const imported = ApiKeyCredentialProvider.fromApiKeyCredentialProviderAttributes(stack, 'Imp', {
+      credentialProviderArn: 'arn:aws:bedrock-agentcore:us-east-1:123456789012:token-vault/default/apikeycredentialprovider/existing',
+      apiKeySecretArn: cdk.Fn.importValue('SecretArn'),
+    });
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    imported.grantUse(role);
+
+    const template = Template.fromStack(stack);
+    // The secret ARN is an unresolved token, but the provider name ("existing") is
+    // read from the last segment of the literal provider ARN, so the grant is
+    // scoped to that provider's secret rather than the account-wide wildcard.
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(['secretsmanager:GetSecretValue']),
+            Resource: {
+              'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:us-east-1:123456789012:secret:bedrock-agentcore-identity!default/apikey/existing-*']],
+            },
+          }),
+        ]),
+      },
+    });
+    expect(JSON.stringify(template.findResources('AWS::IAM::Policy'))).not.toContain('bedrock-agentcore-identity!*');
+  });
+
+  test('OAuth2 grantUse scopes the Secrets Manager read to this provider secret', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    const provider = OAuth2CredentialProvider.usingCustom(stack, 'Provider', {
+      oAuth2CredentialProviderName: 'oauthprov',
+      clientId: 'cid',
+      clientSecret: cdk.SecretValue.unsafePlainText('csec'),
+      discoveryUrl: 'https://example.com/.well-known/openid-configuration',
+    });
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    provider.grantUse(role);
+
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(['secretsmanager:GetSecretValue']),
+            Resource: {
+              'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:us-east-1:123456789012:secret:bedrock-agentcore-identity!default/oauth2/oauthprov-*']],
+            },
+          }),
+        ]),
+      },
+    });
+  });
+
+  test('API key grantFullAccess scopes read and write to this provider secret', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    const provider = new ApiKeyCredentialProvider(stack, 'Provider', {
+      apiKeyCredentialProviderName: 'keyprov',
+      apiKey: cdk.SecretValue.unsafePlainText('k'),
+    });
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    provider.grantFullAccess(role);
+
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(['secretsmanager:GetSecretValue', 'secretsmanager:PutSecretValue']),
+            Resource: {
+              'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:us-east-1:123456789012:secret:bedrock-agentcore-identity!default/apikey/keyprov-*']],
+            },
+          }),
+        ]),
+      },
+    });
+    expect(JSON.stringify(template.findResources('AWS::IAM::Policy'))).not.toContain('bedrock-agentcore-identity!*');
+  });
+
+  test('OAuth2 grantAdmin scopes the Secrets Manager write (PutSecretValue) to this provider secret', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    const provider = OAuth2CredentialProvider.usingCustom(stack, 'Provider', {
+      oAuth2CredentialProviderName: 'oauthprov',
+      clientId: 'cid',
+      clientSecret: cdk.SecretValue.unsafePlainText('csec'),
+      discoveryUrl: 'https://example.com/.well-known/openid-configuration',
+    });
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    provider.grantAdmin(role);
+
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: 'secretsmanager:PutSecretValue',
+            Resource: {
+              'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:us-east-1:123456789012:secret:bedrock-agentcore-identity!default/oauth2/oauthprov-*']],
+            },
+          }),
+        ]),
+      },
+    });
+    expect(JSON.stringify(template.findResources('AWS::IAM::Policy'))).not.toContain('bedrock-agentcore-identity!*');
+  });
+
+  test('OAuth2 grantFullAccess scopes read and write to this provider secret', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    const provider = OAuth2CredentialProvider.usingCustom(stack, 'Provider', {
+      oAuth2CredentialProviderName: 'oauthprov',
+      clientId: 'cid',
+      clientSecret: cdk.SecretValue.unsafePlainText('csec'),
+      discoveryUrl: 'https://example.com/.well-known/openid-configuration',
+    });
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    provider.grantFullAccess(role);
+
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(['secretsmanager:GetSecretValue', 'secretsmanager:PutSecretValue']),
+            Resource: {
+              'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:us-east-1:123456789012:secret:bedrock-agentcore-identity!default/oauth2/oauthprov-*']],
+            },
+          }),
+        ]),
+      },
+    });
+    expect(JSON.stringify(template.findResources('AWS::IAM::Policy'))).not.toContain('bedrock-agentcore-identity!*');
   });
 });
 

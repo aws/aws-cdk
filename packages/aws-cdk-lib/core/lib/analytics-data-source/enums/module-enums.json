@@ -1174,7 +1174,11 @@
       "ra3.large",
       "ra3.xlplus",
       "ra3.4xlarge",
-      "ra3.16xlarge"
+      "ra3.16xlarge",
+      "rg.large",
+      "rg.xlarge",
+      "rg.4xlarge",
+      "rg.12xlarge"
     ],
     "ClusterType": [
       "single-node",
@@ -3308,6 +3312,8 @@
       "c7g",
       "compute8-graviton4",
       "c8g",
+      "compute9-graviton",
+      "c9g",
       "compute6-graviton2-nvme-drive",
       "c6gd",
       "compute7-graviton3-nvme-drive",
@@ -5041,6 +5047,13 @@
       "ELBSecurityPolicy-TLS13-1-2-Ext1-FIPS-PQ-2025-09",
       "ELBSecurityPolicy-TLS13-1-2-Ext2-FIPS-PQ-2025-09",
       "ELBSecurityPolicy-TLS13-1-0-FIPS-PQ-2025-09",
+      "ELBSecurityPolicy-TLS13-1-3-RFC9151-FIPS-2023-07",
+      "ELBSecurityPolicy-TLS13-1-2-RFC9151-FIPS-2023-07",
+      "ELBSecurityPolicy-TLS13-1-2-Ext0-RFC9151-FIPS-2023-07",
+      "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP1-FIPS-2023-07",
+      "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP2-FIPS-2023-07",
+      "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP3-FIPS-2023-07",
+      "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP4-FIPS-2023-07",
       "ELBSecurityPolicy-FS-1-2-Res-2020-10",
       "ELBSecurityPolicy-FS-1-2-Res-2019-08",
       "ELBSecurityPolicy-FS-1-2-2019-08",
@@ -5604,6 +5617,16 @@
       "Terminate"
     ]
   },
+  "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/network-connector.ts": {
+    "NetworkConnectorComputeType": [
+      "WebFunction",
+      "MicroVm"
+    ],
+    "NetworkConnectorProtocol": [
+      "IPv4",
+      "DualStack"
+    ]
+  },
   "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/params-and-secrets-layers.ts": {
     "ParamsAndSecretsVersions": [
       "1.0.103"
@@ -5625,6 +5648,24 @@
       4,
       5,
       6
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/webfunction-code.ts": {
+    "Retention": [
+      0,
+      1,
+      2
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/webfunction-endpoint.ts": {
+    "WebFunctionEndpointType": [
+      "HomeRegion",
+      "MultiRegion",
+      "PerRegion"
+    ],
+    "WebFunctionAuthType": [
+      "ApplicationManaged",
+      "IamAuth"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-logs/lib/log-group.ts": {
@@ -5738,6 +5779,13 @@
     "DataConverterType": [
       0,
       1
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-observabilityadmin/lib/log-group-selection.ts": {
+    "SelectionKind": [
+      "ALL",
+      "LOG_GROUPS",
+      "NAME_PREFIXES"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-opensearchservice/lib/domain.ts": {
@@ -5952,6 +6000,14 @@
       "INTELLIGENT_TIERING",
       "GLACIER",
       "DEEP_ARCHIVE"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-s3-deployment/lib/marker-encoding.ts": {
+    "MarkerEncoding": [
+      "LITERAL",
+      "UNQUOTED_JSON_VALUE",
+      "JSON_VALUE",
+      "YAML_STRING"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-s3/lib/bucket.ts": {
@@ -6720,6 +6776,25 @@
     "CfnParsingContext": [
       0,
       1
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/core/lib/metadata-context.ts": {
+    "CfnContextMutability": [
+      "must-never-change",
+      "change-with-constraints",
+      "review-required",
+      "free-to-tune"
+    ],
+    "CfnContextTrustSource": [
+      "authored",
+      "comment",
+      "commit",
+      "infer"
+    ],
+    "CfnContextTrustConfidence": [
+      "high",
+      "medium",
+      "low"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/core/lib/metadata-type.ts": {
