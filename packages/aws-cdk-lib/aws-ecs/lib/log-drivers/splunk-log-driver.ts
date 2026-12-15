@@ -3,7 +3,6 @@ import type { BaseLogDriverProps } from './base-log-driver';
 import type { LogDriverConfig } from './log-driver';
 import { LogDriver } from './log-driver';
 import { ensureInRange, renderCommonLogDriverOptions, renderLogDriverSecretOptions, stringifyOptions } from './utils';
-import type { SecretValue } from '../../../core';
 import { UnscopedValidationError } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
 import type { ContainerDefinition, Secret } from '../container-definition';
@@ -23,18 +22,6 @@ export enum SplunkLogFormat {
  * [Source](https://docs.docker.com/config/containers/logging/splunk/)
  */
 export interface SplunkLogDriverProps extends BaseLogDriverProps {
-  /**
-   * Splunk HTTP Event Collector token.
-   *
-   * The splunk-token is added to the Options property of the Log Driver Configuration. So the secret value will be resolved and
-   * viewable in plain text in the console.
-   *
-   * Please provide at least one of `token` or `secretToken`.
-   * @deprecated Use `SplunkLogDriverProps.secretToken` instead.
-   * @default - token not provided.
-   */
-  readonly token?: SecretValue;
-
   /**
    * Splunk HTTP Event Collector token (Secret).
    *
@@ -136,8 +123,8 @@ export class SplunkLogDriver extends LogDriver {
   constructor(private readonly props: SplunkLogDriverProps) {
     super();
 
-    if (!props.token && !props.secretToken) {
-      throw new UnscopedValidationError(lit`ProvideTokenSecretToken`, 'Please provide either token or secretToken.');
+    if (!props.secretToken) {
+      throw new UnscopedValidationError(lit`ProvideTokenSecretToken`, 'Please provide secretToken.');
     }
     if (props.gzipLevel) {
       ensureInRange(props.gzipLevel, -1, 9);
@@ -149,7 +136,6 @@ export class SplunkLogDriver extends LogDriver {
    */
   public bind(_scope: Construct, _containerDefinition: ContainerDefinition): LogDriverConfig {
     const options = stringifyOptions({
-      'splunk-token': this.props.token?.unsafeUnwrap(), // Safe usage
       'splunk-url': this.props.url,
       'splunk-source': this.props.source,
       'splunk-sourcetype': this.props.sourceType,
