@@ -85,7 +85,7 @@ export class AccessGrantPrincipal {
    * @param profile the access profile
    */
   public static accessProfile(profile: IAccessProfileRef): AccessGrantPrincipal {
-    return new AccessGrantPrincipal('ACCESS_PROFILE', profile.accessProfileRef.profileId, undefined, profile);
+    return new AccessGrantPrincipal('ACCESS_PROFILE', profile.accessProfileRef.profileId);
   }
 
   /**
