@@ -504,6 +504,20 @@ describe('EC2Launch v2 user data', () => {
     }]);
   });
 
+  test('fails to write a file under C:\\Windows when a token follows the prefix', () => {
+    const destination = `C:\\Windows\\Temp\\${Aws.STACK_NAME}.txt`;
+    expect(() => ec2.Ec2LaunchV2Task.writeFile({ destination, content: 'a' }))
+      .toThrow(`destination must not be under C:\\Windows, EC2Launch v2 (tested with version 2.5.2) does not load user data that writes there, use Ec2LaunchV2Task.custom('writeFile', [...]) to bypass this check, got ${JSON.stringify(destination)}`);
+  });
+
+  test.each([
+    ['a token after another prefix', `C:\\WindowsApps\\${Aws.STACK_NAME}.txt`],
+    ['a token directly after C:\\Windows', `C:\\Windows${Aws.STACK_NAME}\\a.txt`],
+    ['a token at the start', `${Aws.STACK_NAME}\\Windows\\a.txt`],
+  ])('accepts a writeFile destination with %s', (_, destination) => {
+    expect(() => ec2.Ec2LaunchV2Task.writeFile({ destination, content: 'a' })).not.toThrow();
+  });
+
   test('accepts a tokenized writeFile destination', () => {
     // GIVEN
     const stack = new Stack();

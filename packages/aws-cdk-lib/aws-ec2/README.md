@@ -2733,7 +2733,9 @@ volumes has no effect; adding the same device twice, or both all volumes and spe
 other task with inputs twice is an error.
 
 EC2Launch v2 (tested with version 2.5.2) does not load user data with a `writeFile` task whose destination is under
-`C:\Windows`, so `Ec2LaunchV2Task.writeFile()` rejects such destinations. Write those files with a command instead.
+`C:\Windows`, so `Ec2LaunchV2Task.writeFile()` rejects such destinations. Only the part of the destination before the
+first token is checked, so `C:\Windows\Temp\` followed by a token is rejected, but a destination that starts with a
+token is not. Write those files with a command instead.
 
 Values that CloudFormation substitutes into the document at deploy time, such as parameters or resource attributes,
 are inserted as they are. Strings that contain them are written as YAML literal blocks, so the values need no escaping,
