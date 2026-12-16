@@ -192,20 +192,6 @@ export class SecretRotationApplication {
   });
 
   /**
-   * The application identifier of the rotation application
-   *
-   * @deprecated only valid when deploying to the 'aws' partition. Use `applicationArnForPartition` instead.
-   */
-  public readonly applicationId: string;
-
-  /**
-   * The semantic version of the rotation application
-   *
-   * @deprecated only valid when deploying to the 'aws' partition. Use `semanticVersionForPartition` instead.
-   */
-  public readonly semanticVersion: string;
-
-  /**
    * Whether the rotation application uses the multi user scheme
    */
   public readonly isMultiUser?: boolean;
@@ -233,10 +219,6 @@ export class SecretRotationApplication {
       aws: awsSemanticVersion,
       ...(options?.additionalSemanticVersions ?? {}),
     };
-
-    // Constants that are stored for backwards compatibility
-    this.semanticVersion = this.semanticVersionForPartition('aws');
-    this.applicationId = this.applicationArnForPartition('aws');
   }
 
   /**

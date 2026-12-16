@@ -1,0 +1,17 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "OmniDashboardInteg/DefaultTest": {
+      "stacks": [
+        "OmniDashboardIntegStack"
+      ],
+      "regions": [
+        "us-east-1"
+      ],
+      "assertionStack": "OmniDashboardInteg/DefaultTest/DeployAssert",
+      "assertionStackName": "OmniDashboardIntegDefaultTestDeployAssertC880D505"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

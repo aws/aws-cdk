@@ -1,4 +1,10 @@
 {
+  "/aws-cdk-aws-apigateway-stepfunctions-startexecution": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-aws-apigateway-stepfunctions-startexecution.template.json"
+    }
+  ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -73,10 +79,22 @@
       "data": "StateMachine2E01A3A5"
     }
   ],
+  "/aws-cdk-aws-apigateway-stepfunctions-startexecution/Exports/Output{\"Ref\":\"myrestapiBAC2BF45\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefmyrestapiBAC2BF454376510F"
+    }
+  ],
+  "/aws-cdk-aws-apigateway-stepfunctions-startexecution/Exports/Output{\"Ref\":\"myrestapiDeploymentStageprod3140E1BE\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefmyrestapiDeploymentStageprod3140E1BE2BD27DD5"
+    }
+  ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/Deployment/Resource": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "myrestapiDeployment010A9D4F8d8391dd5e41be487121f43257df00d7"
+      "data": "myrestapiDeployment010A9D4F2d4fc5d31a01d840dc5b423edc9f34cd"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/DeploymentStage.prod/Resource": [
@@ -102,23 +120,22 @@
       "type": "aws:cdk:warning",
       "data": "addMethodResponse called multiple times with statusCode=200, deployment will be nondeterministic. Use a single addMethodResponse call to configure the entire response. [ack: @aws-cdk/aws-apigateway:duplicateStatusCodes]",
       "trace": [
-        "Annotations.addMessage (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:234:29)",
-        "Annotations.addWarningV2 (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:103:18)",
-        "PropertyInjectable.addMethodResponse (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:265:45)",
-        "PropertyInjectable.<anonymous> (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
-        "StepFunctionsExecutionIntegration.bind (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/integrations/stepfunctions.js:115:24)",
-        "new Method (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:194:44)",
-        "new Method (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
-        "new Method (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
-        "RootResource.addMethod (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/resource.js:56:16)",
-        "Object.<anonymous> (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.stepfunctions-startexecution.js:71:10)",
-        "Module._compile (node:internal/modules/cjs/loader:1562:14)",
-        "Object..js (node:internal/modules/cjs/loader:1699:10)",
-        "Module.load (node:internal/modules/cjs/loader:1313:32)",
-        "Function._load (node:internal/modules/cjs/loader:1123:12)",
-        "TracingChannel.traceSync (node:diagnostics_channel:322:14)",
-        "wrapModuleLoad (node:internal/modules/cjs/loader:217:24)",
-        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:170:5)",
+        "Annotations.addMessage (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:259:29)",
+        "Annotations.addWarningV2 (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:125:18)",
+        "PropertyInjectable.addMethodResponse (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:265:45)",
+        "PropertyInjectable.<anonymous> (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "StepFunctionsExecutionIntegration.bind (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/integrations/stepfunctions.js:115:24)",
+        "new Method (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:194:44)",
+        "new Method (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
+        "new Method (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
+        "RootResource.addMethod (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/resource.js:57:16)",
+        "Object.<anonymous> (/workplace/kumvprat/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.stepfunctions-startexecution.js:71:10)",
+        "Module._compile (node:internal/modules/cjs/loader:1781:14)",
+        "Object..js (node:internal/modules/cjs/loader:1913:10)",
+        "Module.load (node:internal/modules/cjs/loader:1505:32)",
+        "Function._load (node:internal/modules/cjs/loader:1309:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
         "node:internal/main/run_main_module:36:49"
       ]
     },
@@ -148,23 +165,22 @@
       "type": "aws:cdk:warning",
       "data": "addMethodResponse called multiple times with statusCode=200, deployment will be nondeterministic. Use a single addMethodResponse call to configure the entire response. [ack: @aws-cdk/aws-apigateway:duplicateStatusCodes]",
       "trace": [
-        "Annotations.addMessage (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:234:29)",
-        "Annotations.addWarningV2 (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:103:18)",
-        "PropertyInjectable.addMethodResponse (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:265:45)",
-        "PropertyInjectable.<anonymous> (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
-        "StepFunctionsExecutionIntegration.bind (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/integrations/stepfunctions.js:115:24)",
-        "new Method (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:194:44)",
-        "new Method (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
-        "new Method (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
-        "RootResource.addMethod (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/resource.js:56:16)",
-        "Object.<anonymous> (/Users/naveenkumar/Documents/Learning/Code/OpenSourceContributions/aws-cdk-naveen/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.stepfunctions-startexecution.js:72:10)",
-        "Module._compile (node:internal/modules/cjs/loader:1562:14)",
-        "Object..js (node:internal/modules/cjs/loader:1699:10)",
-        "Module.load (node:internal/modules/cjs/loader:1313:32)",
-        "Function._load (node:internal/modules/cjs/loader:1123:12)",
-        "TracingChannel.traceSync (node:diagnostics_channel:322:14)",
-        "wrapModuleLoad (node:internal/modules/cjs/loader:217:24)",
-        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:170:5)",
+        "Annotations.addMessage (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:259:29)",
+        "Annotations.addWarningV2 (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:125:18)",
+        "PropertyInjectable.addMethodResponse (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:265:45)",
+        "PropertyInjectable.<anonymous> (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "StepFunctionsExecutionIntegration.bind (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/integrations/stepfunctions.js:115:24)",
+        "new Method (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:194:44)",
+        "new Method (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
+        "new Method (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
+        "RootResource.addMethod (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/resource.js:57:16)",
+        "Object.<anonymous> (/workplace/kumvprat/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.stepfunctions-startexecution.js:72:10)",
+        "Module._compile (node:internal/modules/cjs/loader:1781:14)",
+        "Object..js (node:internal/modules/cjs/loader:1913:10)",
+        "Module.load (node:internal/modules/cjs/loader:1505:32)",
+        "Function._load (node:internal/modules/cjs/loader:1309:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
         "node:internal/main/run_main_module:36:49"
       ]
     },
