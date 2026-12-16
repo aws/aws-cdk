@@ -1,3 +1,4 @@
+import * as os from 'os';
 import * as yargs from 'yargs';
 import { shell } from '../lib/os';
 import { cdkBuildOptions, unitTestFiles, hasIntegTests } from '../lib/package-info';
@@ -52,7 +53,9 @@ async function main() {
 
   // Run integration test if the package has integ test files
   if (await hasIntegTests()) {
-    await shell(['integ-runner'], defaultShellOptions);
+    // integ-runner uses 16 workers unless told otherwise, which leaves most of a big build machine idle
+    const maxWorkers = Math.max(16, Math.floor(os.cpus().length / 2));
+    await shell(['integ-runner', '--max-workers', `${maxWorkers}`], defaultShellOptions);
   }
 }
 
