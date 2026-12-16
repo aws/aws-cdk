@@ -8,25 +8,17 @@
   "/OmniAlertIntegStack/Domain": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "domainName": "*",
-        "identityProviders": "*",
-        "removalPolicy": "destroy"
-      }
+      "data": "*"
     }
   ],
   "/OmniAlertIntegStack/Space": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "domain": "*",
-        "spaceName": "*",
-        "removalPolicy": "destroy"
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {}
+      "data": "*"
     }
   ],
   "/OmniAlertIntegStack/AlertsProfile": [
@@ -42,18 +34,13 @@
   "/OmniAlertIntegStack/AlertTopicKey": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "removalPolicy": "destroy",
-        "pendingWindow": "*"
-      }
+      "data": "*"
     }
   ],
   "/OmniAlertIntegStack/AlertTopic": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "masterKey": "*"
-      }
+      "data": "*"
     }
   ],
   "/OmniAlertIntegStack/TargetsDown": [
@@ -70,6 +57,26 @@
     {
       "type": "aws:cdk:analytics:construct",
       "data": "*"
+    }
+  ],
+  "/OmniAlertIntegStack/AWS679f53fac002430cb0da5b7982bd2287": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-singleton",
+      "data": true
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-runtime-family",
+      "data": 0
+    }
+  ],
+  "/OmniAlertIntegStack/TargetsDownNotifications": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TargetsDownNotifications"
     }
   ],
   "/OmniAlertIntegStack/BootstrapVersion": [
@@ -93,17 +100,7 @@
   "/OmniAlertIntegStack/Space/DataAccessRole": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "assumedBy": {
-          "principalAccount": "*",
-          "assumeRoleAction": "*"
-        },
-        "managedPolicies": [
-          {
-            "managedPolicyArn": "*"
-          }
-        ]
-      }
+      "data": "*"
     }
   ],
   "/OmniAlertIntegStack/Space/Resource": [
@@ -145,11 +142,7 @@
   "/OmniAlertIntegStack/AlertTopic/Policy": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "topics": [
-          "*"
-        ]
-      }
+      "data": "*"
     }
   ],
   "/OmniAlertIntegStack/TargetsDown/Resource": [
@@ -162,6 +155,106 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "AlertsAssumeProfile80B1E956"
+    }
+  ],
+  "/OmniAlertIntegStack/GetTargetsDown/Provider": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/OmniAlertIntegStack/GetTargetsDown/Resource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/OmniAlertIntegStack/GetTargetsDown/CustomResourcePolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/OmniAlertIntegStack/AWS679f53fac002430cb0da5b7982bd2287/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/OmniAlertIntegStack/AWS679f53fac002430cb0da5b7982bd2287/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWS679f53fac002430cb0da5b7982bd22872D164C4C"
+    }
+  ],
+  "/OmniAlertIntegStack/AWS679f53fac002430cb0da5b7982bd2287/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
     }
   ],
   "/OmniAlertIntegStack/Exports/Output{\"Ref\":\"AlertTopic2720D535\"}": [
@@ -192,6 +285,36 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "AlertTopicPolicy3376BC02"
+    }
+  ],
+  "/OmniAlertIntegStack/GetTargetsDown/Resource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetTargetsDown904794BB"
+    }
+  ],
+  "/OmniAlertIntegStack/GetTargetsDown/CustomResourcePolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetTargetsDownCustomResourcePolicy614256A5"
+    }
+  ],
+  "/OmniAlertIntegStack/AWS679f53fac002430cb0da5b7982bd2287/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWS679f53fac002430cb0da5b7982bd2287ServiceRoleC1EA0FF2"
+    }
+  ],
+  "/OmniAlertIntegStack/AWS679f53fac002430cb0da5b7982bd2287/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAlertIntegStack/AWS679f53fac002430cb0da5b7982bd2287/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWS679f53fac002430cb0da5b7982bd2287LogGroup449FB7C2"
     }
   ]
 }

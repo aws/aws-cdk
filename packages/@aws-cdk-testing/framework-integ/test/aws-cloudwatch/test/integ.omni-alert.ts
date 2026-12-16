@@ -1,12 +1,14 @@
-import { App, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
+import { App, CfnOutput, Duration, Fn, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import { ExpectedResult, IntegTest, Match } from '@aws-cdk/integ-tests-alpha';
 import {
   AccessGrant, AccessGrantPermission, AccessGrantPrincipal, AccessProfile, Alert, AlertComparator, AlertCondition,
   AlertRule, AlertState, Domain, DomainIdentifier, IdentityProvider, AlertQueryLanguage, Space,
 } from 'aws-cdk-lib/aws-cloudwatch';
 import { SnsAlertTarget } from 'aws-cdk-lib/aws-cloudwatch-actions';
+import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { Topic } from 'aws-cdk-lib/aws-sns';
 import { Key } from 'aws-cdk-lib/aws-kms';
+import { AwsCustomResource, AwsCustomResourcePolicy, PhysicalResourceId } from 'aws-cdk-lib/custom-resources';
 
 const app = new App();
 const stack = new Stack(app, 'OmniAlertIntegStack');
@@ -51,7 +53,7 @@ const targetsDown = new Alert(stack, 'TargetsDown', {
     recoveryDuration: Duration.seconds(0),
     treatNoDataAs: AlertState.OK,
   }),
-  notificationsEnabled: false,
+  notificationsEnabled: true,
   tags: { Purpose: 'integ-test' },
 });
 
@@ -87,6 +89,42 @@ const integ = new IntegTest(app, 'OmniAlertInteg', {
 integ.assertions.awsApiCall('SNS', 'getTopicAttributes', { TopicArn: topic.topicArn })
   .expect(ExpectedResult.objectLike({
     Attributes: { Policy: Match.stringLikeRegexp('cloudwatch\\.amazonaws\\.com') },
+  }));
+
+// The assertion Lambda's bundled SDK has no CloudWatch Omni client, so the alert is read back with
+// an AwsCustomResource that installs the latest SDK.
+const readBack = new AwsCustomResource(stack, 'GetTargetsDown', {
+  onUpdate: {
+    service: 'CloudWatchOmni',
+    action: 'getAlert',
+    parameters: { spaceId: targetsDown.alertRef.spaceId, alertId: targetsDown.alertId },
+    physicalResourceId: PhysicalResourceId.of(targetsDown.alertId),
+  },
+  policy: AwsCustomResourcePolicy.fromStatements([
+    new PolicyStatement({ actions: ['cloudwatch:GetAlert'], resources: [targetsDown.alertArn] }),
+  ]),
+  installLatestAwsSdk: true,
+});
+
+// The deployed alert's notification settings, read back above, as one output the assertion below checks.
+new CfnOutput(stack, 'TargetsDownNotifications', {
+  value: Fn.join('|', [
+    'alert.notificationStatus',
+    'alert.notificationRules.0.target.type',
+    'alert.notificationRules.0.target.arn',
+    'alert.notificationRules.0.trigger.stateValues.0',
+    'alert.notificationRules.0.trigger.stateValues.1',
+  ].map(field => readBack.getResponseField(field))),
+});
+
+integ.assertions.awsApiCall('CloudFormation', 'describeStacks', { StackName: stack.stackName })
+  .expect(ExpectedResult.objectLike({
+    Stacks: [{
+      Outputs: Match.arrayWith([{
+        OutputKey: 'TargetsDownNotifications',
+        OutputValue: Fn.join('|', ['ENABLED', 'sns', topic.topicArn, 'CRITICAL', 'OK']),
+      }]),
+    }],
   }));
 
 app.synth();

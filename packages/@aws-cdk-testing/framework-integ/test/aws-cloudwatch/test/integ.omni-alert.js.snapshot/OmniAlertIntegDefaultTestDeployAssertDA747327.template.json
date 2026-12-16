@@ -27,7 +27,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1797380174560"
+    "salt": "1797456098032"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -66,6 +66,15 @@
          "Resource": [
           "*"
          ]
+        },
+        {
+         "Action": [
+          "cloudformation:DescribeStacks"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
         }
        ]
       }
@@ -96,6 +105,47 @@
      "ApplicationLogLevel": "FATAL"
     }
    }
+  },
+  "AwsApiCallCloudFormationdescribeStacks00241a64f186b931efcc2669ea2f8068": {
+   "Type": "Custom::DeployAssert@SdkCallCloudFormationdescribeStacks",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "CloudFormation",
+    "api": "describeStacks",
+    "expected": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"$ObjectLike\":{\"Stacks\":[{\"Outputs\":{\"$ArrayWith\":[{\"OutputKey\":\"TargetsDownNotifications\",\"OutputValue\":\"",
+       {
+        "Fn::Join": [
+         "|",
+         [
+          "ENABLED|sns",
+          {
+           "Fn::ImportValue": "OmniAlertIntegStack:ExportsOutputRefAlertTopic2720D5359ADB6D3E"
+          },
+          "CRITICAL|OK"
+         ]
+        ]
+       },
+       "\"}]}}]}}"
+      ]
+     ]
+    },
+    "parameters": {
+     "StackName": "\"OmniAlertIntegStack\""
+    },
+    "flattenResponse": "false",
+    "salt": "1797456098040"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
   }
  },
  "Outputs": {
@@ -103,6 +153,14 @@
    "Value": {
     "Fn::GetAtt": [
      "AwsApiCallSNSgetTopicAttributes92e69e44f4ef9a3d7b059aaf156b1126",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallCloudFormationdescribeStacks00241a64f186b931efcc2669ea2f8068": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallCloudFormationdescribeStacks00241a64f186b931efcc2669ea2f8068",
      "assertion"
     ]
    }
