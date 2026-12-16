@@ -66,7 +66,7 @@ If the state-level `QueryLanguage` is set to `JSONata`, then any individual stat
 
 ```ts
 const jsonata = sfn.Pass.jsonata(this, 'JSONata');
-const jsonPath = sfn.Pass.jsonPath(this, 'JSONPath');
+const jsonPath = sfn.Pass.jsonPath(this, 'JSONPath', { outputPath: '$.status' });
 const definition = jsonata.next(jsonPath);
 
 new sfn.StateMachine(this, 'MixedStateMachine', {
@@ -74,12 +74,18 @@ new sfn.StateMachine(this, 'MixedStateMachine', {
   definitionBody: sfn.DefinitionBody.fromChainable(definition),
 });
 
-// This throws an error. If JSONata is specified at the top level, JSONPath cannot be used in the state machine definition.
+// This throws an error, because 'outputPath' is only supported for JSONPath.
+// If JSONata is specified at the top level, JSONPath cannot be used in the state machine definition.
 new sfn.StateMachine(this, 'JSONataOnlyStateMachine', {
   queryLanguage: sfn.QueryLanguage.JSONATA,
   definitionBody: sfn.DefinitionBody.fromChainable(definition),
 });
 ```
+
+If the state machine uses `JSONata` and you use a path such as `sfn.JsonPath.stringAt('$.foo')` in the
+arguments of a task, in `outputs` or in `assign`, Step Functions does not evaluate it but uses it as a
+literal string. The CDK adds a warning in this case. Use an expression such as
+`{% $states.input.foo %}` instead.
 
 The AWS CDK defines state constructs, and there are 3 ways to initialize them.
 
