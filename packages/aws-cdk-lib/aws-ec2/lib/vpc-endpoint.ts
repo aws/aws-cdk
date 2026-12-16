@@ -1069,15 +1069,11 @@ export class InterfaceVpcEndpoint extends VpcEndpoint implements IInterfaceVpcEn
    * Imports an existing interface VPC endpoint.
    */
   public static fromInterfaceVpcEndpointAttributes(scope: Construct, id: string, attrs: InterfaceVpcEndpointAttributes): IInterfaceVpcEndpoint {
-    const securityGroups = attrs.securityGroupId
-      ? [SecurityGroup.fromSecurityGroupId(scope, 'SecurityGroup', attrs.securityGroupId)]
-      : attrs.securityGroups;
-
     class Import extends Resource implements IInterfaceVpcEndpoint {
       public readonly vpcEndpointId = attrs.vpcEndpointId;
       public readonly connections = new Connections({
         defaultPort: Port.tcp(attrs.port),
-        securityGroups,
+        securityGroups: attrs.securityGroups,
       });
       public get vpcEndpointRef(): VPCEndpointReference {
         return {
@@ -1125,14 +1121,6 @@ export class InterfaceVpcEndpoint extends VpcEndpoint implements IInterfaceVpcEn
   public readonly vpcEndpointNetworkInterfaceIds: string[];
 
   /**
-   * The identifier of the first security group associated with this interface
-   * VPC endpoint.
-   *
-   * @deprecated use the `connections` object
-   */
-  public readonly securityGroupId: string;
-
-  /**
    * Access to network connections.
    */
   public readonly connections: Connections;
@@ -1146,7 +1134,6 @@ export class InterfaceVpcEndpoint extends VpcEndpoint implements IInterfaceVpcEn
       vpc: props.vpc,
     })];
 
-    this.securityGroupId = securityGroups[0].securityGroupId;
     this.connections = new Connections({
       defaultPort: Port.tcp(props.service.port),
       securityGroups,
@@ -1283,13 +1270,6 @@ export interface InterfaceVpcEndpointAttributes {
    * The interface VPC endpoint identifier.
    */
   readonly vpcEndpointId: string;
-
-  /**
-   * The identifier of the security group associated with the interface VPC endpoint.
-   *
-   * @deprecated use `securityGroups` instead
-   */
-  readonly securityGroupId?: string;
 
   /**
    * The security groups associated with the interface VPC endpoint.
