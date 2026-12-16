@@ -84,13 +84,27 @@ jobs:
           node ./scripts/nx-profile-to-svg.js nx-build-profile.json nx-build-gantt.svg nx-task-graph.json
 
       - name: Upload build Gantt chart
+        id: gantt
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: nx-build-gantt
-          path: |
-            nx-build-gantt.svg
-            nx-build-profile.json
+          path: nx-build-gantt.svg
+          # Unzipped, so the summary link below opens the SVG directly
+          archive: false
+          if-no-files-found: ignore
+
+      - name: Link build Gantt chart in summary
+        if: always() && steps.gantt.outputs.artifact-url != ''
+        env:
+          GANTT_URL: ${{ steps.gantt.outputs.artifact-url }}
+        run: echo "[Build Gantt chart (SVG)]($GANTT_URL)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload build profile
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nx-build-profile
+          path: nx-build-profile.json
           if-no-files-found: ignore
 
       - name: Run Rosetta
