@@ -50,6 +50,7 @@ module.exports = {
     },
   },
   collectCoverage: !isVsCodeDebugTerminal,
+  coverageProvider: 'v8',
 
   // Not supported via config file :(
   // runInBand: isVsCodeDebugTerminal ? true : undefined,

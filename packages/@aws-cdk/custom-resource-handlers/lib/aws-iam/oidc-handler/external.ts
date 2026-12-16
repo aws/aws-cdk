@@ -1,4 +1,4 @@
-/* istanbul ignore file */
+/* c8 ignore start */ // exclude whole file from V8 coverage
 import type { X509Certificate } from 'node:crypto';
 import * as tls from 'tls';
 import * as url from 'url';
