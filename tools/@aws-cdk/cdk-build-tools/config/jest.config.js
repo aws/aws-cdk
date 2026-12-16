@@ -19,6 +19,9 @@ process.env.CDK_CONTEXT_JSON = JSON.stringify({
 // so we can more easily attach the debugger to the subprocesses.
 const isVsCodeDebugTerminal = process.env.NODE_OPTIONS?.includes('ms-vscode.js-debug') ?? false;
 
+// Whether Nx is running the 'nxtest' target or one of its test groups (see tools/@aws-cdk/nx-test-groups)
+const runByNxTest = (process.env.NX_TASK_TARGET_TARGET ?? '').startsWith('nxtest');
+
 const jestJunitReporter = ['jest-junit', { suiteName: 'jest tests', outputDirectory: 'coverage', suiteNameTemplate: '{filepath}', classNameTemplate: '{classname}', titleTemplate: '{title}' }];
 
 /** @type {import('ts-jest').JestConfigWithTsJest} */
@@ -38,10 +41,12 @@ module.exports = {
       'ts-jest'
     ],
   },
-  // Jest is resource greedy so this shouldn't be more than 50%
-  maxWorkers: '50%',
-  // Restart workers that grow past this between test files; V8 doesn't return the memory otherwise
-  workerIdleMemoryLimit: '1GB',
+  // Jest is resource greedy so this shouldn't be more than 50%.
+  // With 'nxtest', Nx already runs many tasks at a time, so every jest uses a single thread.
+  maxWorkers: runByNxTest ? 1 : '50%',
+  // Restart workers that grow past this between test files; V8 doesn't return the memory otherwise.
+  // Not with a single thread: this setting makes jest start a worker even then.
+  workerIdleMemoryLimit: runByNxTest ? undefined : '1GB',
   testEnvironment: 'node',
   coverageThreshold: {
     global: {
@@ -55,7 +60,9 @@ module.exports = {
   // Not supported via config file :(
   // runInBand: isVsCodeDebugTerminal ? true : undefined,
 
-  coverageReporters: [
+  // A test group (see tools/@aws-cdk/nx-test-groups) only saves its coverage, the reports are made from all groups together.
+  // The file is chosen here and not with --coverageDirectory, because every directory would get its own transform cache.
+  coverageReporters: process.env.CDK_TEST_GROUP_COVERAGE_FILE ? [['json', { file: process.env.CDK_TEST_GROUP_COVERAGE_FILE }]] : [
     'text-summary', // for console summary
     'cobertura', // for codecov. see https://docs.codecov.com/docs/code-coverage-with-javascript
     'html' // for local deep dive
