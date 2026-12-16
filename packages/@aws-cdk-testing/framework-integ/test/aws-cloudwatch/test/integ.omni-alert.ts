@@ -15,6 +15,12 @@ const stack = new Stack(app, 'OmniAlertIntegStack');
 
 // An account has at most one CloudWatch Omni domain across all Regions. Deploy this test into an
 // account without a domain, and not at the same time as another CloudWatch Omni integration test.
+//
+// This test does not deploy in one step. The alerts depend on the access grants, so CloudFormation
+// creates the grants first, but the service caches grant lists and authorization decisions for a
+// few minutes, so CreateAlert seconds after the grants rejects the alert with "The alert cannot
+// assume access profile". To update the snapshot, deploy this stack without the two alerts, wait
+// about seven minutes, then run `yarn integ` on this file.
 const domain = new Domain(stack, 'Domain', {
   domainName: 'cdk-integ-omni-alert',
   identityProviders: [IdentityProvider.IAM],

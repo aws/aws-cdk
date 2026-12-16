@@ -1917,9 +1917,12 @@ alert otherwise. It does not check that the profile can read the data the query 
 alert is created, then fails or reports `NODATA` when it is evaluated. The alert depends on the
 profile and on every access grant in its stack that names the profile, as its principal or through
 `assumeAccessProfile()`, so CloudFormation creates those grants before the alert without an explicit `addDependency()`.
+A grant whose scoped actions name the alert itself is the exception: it references the alert, so the alert does not
+depend on it.
 CDK cannot see grants that are defined as `CfnAccessGrant` or outside the app; add a dependency on them with
 `alert.node.addDependency(...)`. A grant in another stack is not a dependency of the alert either. When the profile is
-outside the alert's stack, add a dependency between the grant's stack and the alert's stack. When the profile is in the
+outside the alert's stack, make the alert's stack depend on the grant's stack, for example
+`alertStack.addDependency(grantStack)`. When the profile is in the
 alert's stack, define its grants in that stack too: the grant's stack already depends on the alert's stack through the
 profile, so a dependency the other way would be a cycle. A deploy role with least privilege also needs
 `cloudwatch:AssumeAccessProfile` on the profile.
@@ -1962,11 +1965,12 @@ new cloudwatch.Alert(this, 'TargetsDown', {
 `evaluationInterval` is 30 seconds, 1, 2, 5, 10, 15 or 30 minutes, or 1 hour. `pendingDuration` sets how long results
 must stay past a threshold before the alert changes state, and `recoveryDuration` how long they must stay clear before
 it returns to `OK`; each is a whole multiple of `evaluationInterval`, and zero changes the state at once. The construct
-rejects a duration that is not a whole number of seconds. `treatNoDataAs` sets the state the alert reports when the query
+rejects another interval and a duration that is not a whole multiple of the interval. `treatNoDataAs` sets the state the alert reports when the query
 returns nothing to evaluate, `NODATA` by default.
 
-To reference an existing alert, use `Alert.fromAlertAttributes()` with its space and ID. The alert's ARN does not carry
-the ID of its space, so there is no method that takes only the ARN:
+To reference an existing alert, use `Alert.fromAlertAttributes()` with its space and ID, or `Alert.fromAlertArn()` with
+its ARN. The ARN does not carry the ID of the alert's space, so an alert referenced by ARN has no `space`, and reading its
+`alertRef` throws:
 
 ```ts
 declare const space: cloudwatch.ISpace;
@@ -1975,6 +1979,8 @@ const alert = cloudwatch.Alert.fromAlertAttributes(this, 'Alert', {
   space,
   alertId: '0123456789abcdef0123456789abcdef',
 });
+const byArn = cloudwatch.Alert.fromAlertArn(this, 'AlertByArn',
+  'arn:aws:cloudwatch:us-east-1:123456789012:alert/0123456789abcdef0123456789abcdef');
 ```
 
 #### Alert notifications
@@ -2007,10 +2013,24 @@ alert.addNotification({ target: new cw_actions.SnsAlertTarget(auditTopic) }); //
 
 Slack, PagerDuty and other integrations are connected in the CloudWatch console, because connecting one needs an
 authorization step in the vendor's application; an alert takes an integration by its ARN, from the console or
-`aws cloudwatch-omni list-integrations`. `AlertTarget.slack()` takes the channel to post to, and the alert's access profile needs
-`cloudwatch:InvokeIntegration` on the integration for that channel. `AlertTarget.of()` takes any target type and ARN,
-for example `AlertTargetType.INVESTIGATION` with the ARN of an external agent integration; a rule with that target must
-list one or more of `WARNING`, `CRITICAL` and `NODATA`.
+`aws cloudwatch-omni list-integrations`. `AlertTarget.slack()` takes the channel to post to. For a Slack or PagerDuty
+target, the alert's access profile needs `cloudwatch:InvokeIntegration` on the integration, and the service rejects the
+alert without it. A grant on the profile can name the channels and services the alert may use:
+
+```ts
+declare const space: cloudwatch.Space;
+declare const profile: cloudwatch.AccessProfile;
+
+profile.addAccessGrant('NotifyIntegrations', {
+  permission: cloudwatch.AccessGrantPermission.custom([
+    { actions: ['cloudwatch:InvokeIntegration'], contextConditions: { channelNames: ['checkout-alerts'] } },
+    { actions: ['cloudwatch:InvokeIntegration'], contextConditions: { serviceIds: ['PABC123'] } },
+  ]),
+});
+```
+
+`AlertTarget.of()` takes any target type and ARN, for example `AlertTargetType.INVESTIGATION` with the ARN of an
+external agent integration; a rule with that target must list one or more of `WARNING`, `CRITICAL` and `NODATA`.
 
 `SnsAlertTarget` from `aws-cdk-lib/aws-cloudwatch-actions` lets `cloudwatch.amazonaws.com` publish to the topic for alerts
 in the alert's account and Region, through the topic policy and, for a topic encrypted with a customer managed key, the key

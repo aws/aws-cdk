@@ -91,7 +91,7 @@ export interface IAlertTarget {
   /**
    * Returns the target of a notification rule. Called once for each notification rule that uses the target.
    *
-   * @param scope the alert's scope, for any construct the target creates
+   * @param scope the alert itself; a construct the target creates under it is a child of the alert
    * @param alert the alert that sends to the target
    */
   bind(scope: Construct, alert: IAlertRef): AlertTargetConfig;
@@ -130,6 +130,8 @@ export class AlertTarget implements IAlertTarget {
 
   /**
    * A PagerDuty integration, by ARN.
+   *
+   * The alert's access profile needs `cloudwatch:InvokeIntegration` on the integration.
    *
    * @param integrationArn the ARN of the integration
    * @param options the target metadata
