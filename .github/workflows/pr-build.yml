@@ -74,7 +74,7 @@ jobs:
         env:
           # Nx writes a trace of task timings here, rendered to a Gantt chart below
           NX_PROFILE: nx-build-profile.json
-        run: /bin/bash ./build.sh --ci --concurrency 10
+        run: /bin/bash ./build.sh --ci
 
       - name: Render build Gantt chart
         if: always() && hashFiles('nx-build-profile.json') != ''
