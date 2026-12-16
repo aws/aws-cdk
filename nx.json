@@ -95,5 +95,8 @@
       "analyzeSourceFiles": false
     }
   },
-  "analytics": false
+  "analytics": false,
+  "plugins": [
+    "./tools/@aws-cdk/nx-test-groups/plugin.js"
+  ]
 }
