@@ -12,7 +12,10 @@ tests of a package:
   process. The `nxtest` target depends on all groups and finishes up after them: it
   writes the coverage reports, checks the coverage thresholds, and checks that the
   groups ran the same files jest would have. It also does whatever else the `test`
-  script does besides jest, such as the snapshot tests of `cdk-test`.
+  script does besides jest.
+
+The snapshot tests of a `cdk-test` package (its `integ.*.ts` files) are a task of their
+own, `nxtest--integ`, so that they run at the same time as jest. `nxtest` depends on it.
 
 `nxtest` only exists in Nx, the plugin in this directory creates it. A package gets
 groups if its `test` script is `jest` or `cdk-test`, its `jest.config.js` uses the
