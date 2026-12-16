@@ -1,0 +1,93 @@
+{
+  "/DeletionProtectionTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "resolveValue (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/private/refs.js:215:54)",
+        "resolveReferencesInElements (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/private/refs.js:139:30)",
+        "resolveReferences (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/private/refs.js:124:5)",
+        "prepareApp (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/@aws-cdk-testing/framework-integ/test/aws-autoscaling/test/integ.asg-deletion-protection.js:73:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1871:14)",
+        "Object..js (node:internal/modules/cjs/loader:2002:10)",
+        "Module.load (node:internal/modules/cjs/loader:1594:32)",
+        "Module._load (node:internal/modules/cjs/loader:1396:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:255:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "DeletionProtectionTestDefaultTestDeployAssert40122E2E.template.json"
+    }
+  ],
+  "/DeletionProtectionTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/DeletionProtectionTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/DeletionProtectionTest/DefaultTest/DeployAssert/AwsApiCallAutoScalingdescribeAutoScalingGroupsd77f5cbb134171bafb960db7285c6b05/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/DeletionProtectionTest/DefaultTest/DeployAssert/AwsApiCallAutoScalingdescribeAutoScalingGroupsd77f5cbb134171bafb960db7285c6b05/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallAutoScalingdescribeAutoScalingGroupsd77f5cbb134171bafb960db7285c6b05"
+    }
+  ],
+  "/DeletionProtectionTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/DeletionProtectionTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/DeletionProtectionTest/DefaultTest/DeployAssert/AwsApiCallAutoScalingupdateAutoScalingGroupb32cd24174d165520448416df5e44dd1/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/DeletionProtectionTest/DefaultTest/DeployAssert/AwsApiCallAutoScalingdescribeAutoScalingGroupsd77f5cbb134171bafb960db7285c6b05/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallAutoScalingdescribeAutoScalingGroupsd77f5cbb134171bafb960db7285c6b05"
+    }
+  ],
+  "/DeletionProtectionTest/DefaultTest/DeployAssert/AwsApiCallAutoScalingupdateAutoScalingGroupb32cd24174d165520448416df5e44dd1/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallAutoScalingupdateAutoScalingGroupb32cd24174d165520448416df5e44dd1"
+    }
+  ]
+}

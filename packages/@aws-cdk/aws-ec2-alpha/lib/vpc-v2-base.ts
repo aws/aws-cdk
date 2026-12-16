@@ -634,13 +634,13 @@ export abstract class VpcV2Base extends Resource implements IVpcV2 {
       description: 'Restrictive role for VPC peering',
     });
 
-    peeringRole.addToPolicy(new PolicyStatement({
+    peeringRole.addToPrincipalPolicy(new PolicyStatement({
       effect: Effect.ALLOW,
       actions: ['ec2:AcceptVpcPeeringConnection'],
       resources: [`arn:${Aws.PARTITION}:ec2:${this.region}:${this.ownerAccountId}:vpc/${this.vpcId}`],
     }));
 
-    peeringRole.addToPolicy(new PolicyStatement({
+    peeringRole.addToPrincipalPolicy(new PolicyStatement({
       actions: ['ec2:AcceptVpcPeeringConnection'],
       effect: Effect.ALLOW,
       resources: [`arn:${Aws.PARTITION}:ec2:${this.region}:${this.ownerAccountId}:vpc-peering-connection/*`],

@@ -74,16 +74,6 @@ export class Size {
    * Create a Storage representing an amount pebibytes.
    * 1 PiB = 1024 TiB
    *
-   * @deprecated use `pebibytes` instead
-   */
-  public static pebibyte(amount: number): Size {
-    return Size.pebibytes(amount);
-  }
-
-  /**
-   * Create a Storage representing an amount pebibytes.
-   * 1 PiB = 1024 TiB
-   *
    * @param amount the amount of pebibytes to be represented
    *
    * @returns a new `Size` instance
@@ -258,7 +248,9 @@ class StorageUnit {
 
 function convert(amount: number, fromUnit: StorageUnit, toUnit: StorageUnit, options: SizeConversionOptions = {}) {
   const rounding = options.rounding ?? SizeRoundingBehavior.FAIL;
-  if (fromUnit.inBytes === toUnit.inBytes) { return amount; }
+  if (fromUnit.inBytes === toUnit.inBytes && (options.rounding === undefined || rounding === SizeRoundingBehavior.NONE)) {
+    return amount;
+  }
   if (Token.isUnresolved(amount)) {
     throw new UnscopedValidationError(lit`MustBeSizeSpecifiedSize`, `Size must be specified as 'Size.${toUnit}()' here since its value comes from a token and cannot be converted (got Size.${fromUnit})`);
   }
