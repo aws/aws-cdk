@@ -1,15 +1,17 @@
 #!/usr/bin/env node
-// Render an Nx task profile (written when NX_PROFILE is set) as an SVG Gantt chart.
+// Render an Nx task profile (written when NX_PROFILE is set) as an SVG Gantt chart,
+// with the critical path highlighted.
 //
-// If a task graph is given (from `nx run-many -t ... --graph=<file>.json`), the
-// critical path is highlighted.
+// The task graph for the critical path is computed by asking Nx for the graph of the
+// targets found in the profile, so it always matches what was actually run.
 //
-// Usage: node scripts/nx-profile-to-svg.js <profile.json> <output.svg> [task-graph.json]
+// Usage: node scripts/nx-profile-to-svg.js <profile.json> <output.svg>
 const fs = require('fs');
+const { execFileSync } = require('child_process');
 
-const [input, output, taskGraphFile] = process.argv.slice(2);
+const [input, output] = process.argv.slice(2);
 if (!input || !output) {
-  console.error('Usage: nx-profile-to-svg.js <profile.json> <output.svg> [task-graph.json]');
+  console.error('Usage: nx-profile-to-svg.js <profile.json> <output.svg>');
   process.exit(1);
 }
 
@@ -21,7 +23,7 @@ if (tasks.length === 0) {
   process.exit(1);
 }
 
-const critical = taskGraphFile ? criticalPath(tasks, JSON.parse(fs.readFileSync(taskGraphFile, 'utf-8'))) : new Set();
+const critical = criticalPath(tasks, taskGraphFor(tasks));
 
 const start = tasks[0].ts;
 const totalSec = Math.max(...tasks.map((t) => t.ts + t.dur)) / 1e6 - start / 1e6;
@@ -80,6 +82,19 @@ tasks.forEach((t, i) => {
 out.push('</svg>');
 fs.writeFileSync(output, out.join('\n'));
 console.log(`Wrote ${output} (${tasks.length} tasks, ${critical.size} on critical path, ${fmt(totalSec)})`);
+
+/**
+ * Ask Nx for the task graph of the targets that appear in the profile (graph only, nothing is run)
+ */
+function taskGraphFor(profileTasks) {
+  const targets = [...new Set(profileTasks.map((t) => t.args?.target?.target).filter(Boolean))];
+  const json = execFileSync('npx', ['nx', 'run-many', '-t', targets.join(','), '--graph=stdout'], {
+    encoding: 'utf-8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+    maxBuffer: 1024 * 1024 * 1024,
+  });
+  return JSON.parse(json);
+}
 
 /**
  * Walk back from the last task to finish, each time stepping to the dependency
