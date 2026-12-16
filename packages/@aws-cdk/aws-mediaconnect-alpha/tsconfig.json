@@ -49,6 +49,9 @@
     },
     {
       "path": "../../../tools/@aws-cdk/pkglint"
+    },
+    {
+      "path": "../integ-tests-alpha"
     }
   ]
 }

@@ -48,6 +48,15 @@
     },
     {
       "path": "../../../tools/@aws-cdk/pkglint"
+    },
+    {
+      "path": "../custom-resource-handlers"
+    },
+    {
+      "path": "../integ-tests-alpha"
+    },
+    {
+      "path": "../../../tools/@aws-cdk/spec2cdk"
     }
   ]
 }
