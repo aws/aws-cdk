@@ -1,0 +1,98 @@
+#!/usr/bin/env node
+// Render an Nx task profile (written when NX_PROFILE is set) as an SVG Gantt chart.
+//
+// If a task graph is given (from `nx run-many -t ... --graph=<file>.json`), the
+// critical path is highlighted.
+//
+// Usage: node scripts/nx-profile-to-svg.js <profile.json> <output.svg> [task-graph.json]
+const fs = require('fs');
+
+const [input, output, taskGraphFile] = process.argv.slice(2);
+if (!input || !output) {
+  console.error('Usage: nx-profile-to-svg.js <profile.json> <output.svg> [task-graph.json]');
+  process.exit(1);
+}
+
+const tasks = JSON.parse(fs.readFileSync(input, 'utf-8'))
+  .filter((e) => e.ph === 'X')
+  .sort((a, b) => a.ts - b.ts);
+if (tasks.length === 0) {
+  console.error(`No tasks found in ${input}`);
+  process.exit(1);
+}
+
+const critical = taskGraphFile ? criticalPath(tasks, JSON.parse(fs.readFileSync(taskGraphFile, 'utf-8'))) : new Set();
+
+const start = tasks[0].ts;
+const totalSec = Math.max(...tasks.map((t) => t.ts + t.dur)) / 1e6 - start / 1e6;
+
+const ROW = 14;
+const LABEL_W = 420;
+const CHART_W = 1600;
+const HEADER = 45;
+const pxPerSec = CHART_W / totalSec;
+const width = LABEL_W + CHART_W + 20;
+const height = HEADER + tasks.length * ROW + 10;
+
+const COLORS = { build: '#4e79a7', lint: '#f28e2b', test: '#59a14f' };
+const CRITICAL = '#8e44ad';
+const FAILED = '#e15759';
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fmt = (sec) => (sec >= 60 ? `${Math.floor(sec / 60)}m${Math.round(sec % 60)}s` : `${sec.toFixed(1)}s`);
+
+const out = [];
+out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" font-family="monospace" font-size="11">`);
+out.push(`<rect width="100%" height="100%" fill="white"/>`);
+
+// Gridline + label every minute (or every 10 minutes for long builds)
+const step = totalSec > 1800 ? 600 : 60;
+for (let s = 0; s <= totalSec; s += step) {
+  const x = LABEL_W + s * pxPerSec;
+  out.push(`<line x1="${x}" y1="${HEADER - 5}" x2="${x}" y2="${height}" stroke="#ddd"/>`);
+  out.push(`<text x="${x + 2}" y="${HEADER - 10}" fill="#666">${fmt(s)}</text>`);
+}
+
+tasks.forEach((t, i) => {
+  const y = HEADER + i * ROW;
+  const x = LABEL_W + ((t.ts - start) / 1e6) * pxPerSec;
+  const w = Math.max(1, (t.dur / 1e6) * pxPerSec);
+  const target = t.args?.target?.target;
+  const failed = t.args?.status === 'failure';
+  const isCritical = critical.has(t.name);
+  const fill = failed ? FAILED : isCritical ? CRITICAL : (COLORS[target] ?? '#999');
+  const title = `${t.name} (${fmt(t.dur / 1e6)}, ${t.args?.status}${isCritical ? ', critical path' : ''})`;
+  const weight = isCritical ? ' font-weight="bold"' : '';
+  out.push(`<text x="${LABEL_W - 5}" y="${y + ROW - 3}" text-anchor="end"${weight}>${esc(t.name)}</text>`);
+  out.push(`<rect x="${x}" y="${y + 1}" width="${w}" height="${ROW - 2}" fill="${fill}"><title>${esc(title)}</title></rect>`);
+});
+
+// Legend
+[...Object.entries(COLORS), ['critical path', CRITICAL], ['failed', FAILED]].forEach(([name, color], i) => {
+  const x = 10 + i * 130;
+  out.push(`<rect x="${x}" y="6" width="10" height="10" fill="${color}"/><text x="${x + 14}" y="15">${name}</text>`);
+});
+
+out.push('</svg>');
+fs.writeFileSync(output, out.join('\n'));
+console.log(`Wrote ${output} (${tasks.length} tasks, ${critical.size} on critical path, ${fmt(totalSec)})`);
+
+/**
+ * Walk back from the last task to finish, each time stepping to the dependency
+ * that finished latest (the one that actually gated the task's start).
+ */
+function criticalPath(profileTasks, taskGraph) {
+  const byId = new Map(profileTasks.map((t) => [t.name, t]));
+  const end = (t) => t.ts + t.dur;
+  // Dependencies are `{ id }` objects in newer Nx versions, plain strings in older ones
+  const depsOf = (id) => (taskGraph.tasks.dependencies[id] ?? [])
+    .map((d) => byId.get(typeof d === 'string' ? d : d.id))
+    .filter(Boolean);
+
+  const path = new Set();
+  let current = profileTasks.reduce((a, b) => (end(b) > end(a) ? b : a));
+  while (current) {
+    path.add(current.name);
+    current = depsOf(current.name).reduce((a, b) => (!a || end(b) > end(a) ? b : a), undefined);
+  }
+  return path;
+}

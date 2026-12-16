@@ -71,7 +71,27 @@ jobs:
           sudo sysctl -w vm.max_map_count=2251954
 
       - name: Build
+        env:
+          # Nx writes a trace of task timings here, rendered to a Gantt chart below
+          NX_PROFILE: nx-build-profile.json
         run: /bin/bash ./build.sh --ci --concurrency 10
+
+      - name: Render build Gantt chart
+        if: always() && hashFiles('nx-build-profile.json') != ''
+        run: |
+          # Same targets as build.sh, so the task graph matches what was run
+          npx nx run-many -t build,lint,test --graph=nx-task-graph.json
+          node ./scripts/nx-profile-to-svg.js nx-build-profile.json nx-build-gantt.svg nx-task-graph.json
+
+      - name: Upload build Gantt chart
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nx-build-gantt
+          path: |
+            nx-build-gantt.svg
+            nx-build-profile.json
+          if-no-files-found: ignore
 
       - name: Run Rosetta
         run: /bin/bash ./scripts/run-rosetta.sh
