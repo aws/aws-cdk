@@ -387,10 +387,10 @@
     "@smithy/util-utf8" "^3.0.0"
     tslib "^2.6.2"
 
-"@aws-sdk/client-bedrock-agentcore@3.1166.0":
+"@aws-sdk/client-bedrock-agentcore-control@3.1166.0":
   version "3.1166.0"
-  resolved "https://registry.npmjs.org/@aws-sdk/client-bedrock-agentcore/-/client-bedrock-agentcore-3.1166.0.tgz#4060876c096dfcb40d663969e324941246caca11"
-  integrity sha512-ewaYuZDZgyokFKM430zDh/1W7QjaZOu6IQSlGhY6+8iYXbHIqQTjQcSJdEvkwTGOFdlf1VDm33vsTO6gtAItXQ==
+  resolved "https://registry.npmjs.org/@aws-sdk/client-bedrock-agentcore-control/-/client-bedrock-agentcore-control-3.1166.0.tgz#58f03f6996487bfab19868e247c19838f72a65a7"
+  integrity sha512-j+x61TizNJit8d569N+MX7H5MhEGvt7THnqSaodIu9DzarirXyXH6+MbKwgOkDd/jte4CBMfr68Rl5B6Yp0BHg==
   dependencies:
     "@aws-sdk/core" "^3.981.0"
     "@aws-sdk/credential-provider-node" "^3.972.96"
@@ -401,10 +401,10 @@
     "@smithy/types" "^4.20.0"
     tslib "^2.6.2"
 
-"@aws-sdk/client-bedrock-agentcore-control@3.1166.0":
+"@aws-sdk/client-bedrock-agentcore@3.1166.0":
   version "3.1166.0"
-  resolved "https://registry.npmjs.org/@aws-sdk/client-bedrock-agentcore-control/-/client-bedrock-agentcore-control-3.1166.0.tgz#58f03f6996487bfab19868e247c19838f72a65a7"
-  integrity sha512-j+x61TizNJit8d569N+MX7H5MhEGvt7THnqSaodIu9DzarirXyXH6+MbKwgOkDd/jte4CBMfr68Rl5B6Yp0BHg==
+  resolved "https://registry.npmjs.org/@aws-sdk/client-bedrock-agentcore/-/client-bedrock-agentcore-3.1166.0.tgz#4060876c096dfcb40d663969e324941246caca11"
+  integrity sha512-ewaYuZDZgyokFKM430zDh/1W7QjaZOu6IQSlGhY6+8iYXbHIqQTjQcSJdEvkwTGOFdlf1VDm33vsTO6gtAItXQ==
   dependencies:
     "@aws-sdk/core" "^3.981.0"
     "@aws-sdk/credential-provider-node" "^3.972.96"
@@ -10012,10 +10012,28 @@ jsii@~5.9.1:
     typescript "~5.9"
     yargs "^17.7.3"
 
-jsii@~6.0.0, jsii@~6.0.26:
+jsii@~6.0.0:
   version "6.0.26"
   resolved "https://registry.npmjs.org/jsii/-/jsii-6.0.26.tgz#807f1749548c301a0fb92babdd90dedd525383af"
   integrity sha512-BLRCNsHH0ndmOVbGXkgH/ps1j5tb8DVtFCYU8PCihPul5JRh9PZqylADZfiDqdD0ncIwq0lPtg/EzwdZf7wjHg==
+  dependencies:
+    "@jsii/check-node" "1.143.0"
+    "@jsii/spec" "1.143.0"
+    case "^1.6.3"
+    chalk "^4"
+    fast-deep-equal "^3.1.3"
+    log4js "^6.9.1"
+    semver "^7.8.6"
+    semver-intersect "^1.5.0"
+    sort-json "^2.0.1"
+    spdx-license-list "^6.12.0"
+    typescript "~6.0"
+    yargs "^17.7.3"
+
+jsii@~6.0.28:
+  version "6.0.28"
+  resolved "https://registry.npmjs.org/jsii/-/jsii-6.0.28.tgz#ac4d8e120811291382b698e1a76de08a2f899d6d"
+  integrity sha512-KiwB53PSEpwuWRw8WODkwHQi5NST1xnStUbTqmPRZcZDl0H7avonk+8WEnxtRXU/UMt7djXX2W037J6jkCqBcQ==
   dependencies:
     "@jsii/check-node" "1.143.0"
     "@jsii/spec" "1.143.0"
@@ -13418,7 +13436,7 @@ tar-stream@2.2.0, tar-stream@~2.2.0:
     inherits "^2.0.3"
     readable-stream "^3.1.1"
 
-tar@6.2.1, tar@^6.1.11, tar@^6.2.1, tar@^8.0.2, tar@^8.1.5:
+tar@6.2.1, tar@^6.1.11, tar@^6.2.1, tar@^8.0.2:
   version "8.1.5"
   resolved "https://registry.npmjs.org/tar/-/tar-8.1.5.tgz#3b5e67e1ba9648713ae391c03377936798958fee"
   integrity sha512-59kJNNa8gqGzB/R+qFijxZx6HY0ItDoEutkEG9BY00b4vbJ9F3QdP4jLg9LkP6sG0fPSBL9wVSCrEhFRHEbjaA==
