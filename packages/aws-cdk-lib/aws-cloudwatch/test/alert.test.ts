@@ -279,6 +279,25 @@ describe('Alert', () => {
       expect(dependsOn).toHaveLength(4);
     });
 
+    test('does not depend on a grant of the profile that is scoped to the alert itself', () => {
+      const read = profile.addAccessGrant('Read', { permission: cloudwatch.AccessGrantPermission.READ });
+      const alert = newAlert();
+      const scoped = new cloudwatch.AccessGrant(stack, 'ReadOwnAlert', {
+        space,
+        principal: cloudwatch.AccessGrantPrincipal.accessProfile(profile),
+        permission: cloudwatch.AccessGrantPermission.custom([{
+          actions: ['cloudwatch:GetAlert'],
+          resources: [{ resourceType: cloudwatch.ScopedResourceType.of('Alert'), resourceArns: [alert.alertArn] }],
+        }]),
+      });
+
+      const template = Template.fromStack(stack);
+      expect(template.findResources('AWS::CloudWatch::Alert')[logicalId(alert)].DependsOn)
+        .toEqual(expect.arrayContaining([logicalId(profile), logicalId(read)]));
+      expect(template.findResources('AWS::CloudWatch::Alert')[logicalId(alert)].DependsOn).not.toContain(logicalId(scoped));
+      expect(template.findResources('AWS::CloudWatch::AccessGrant')[logicalId(scoped)].DependsOn).toBeUndefined();
+    });
+
     test('does not depend on grants that do not name the profile', () => {
       const other = new cloudwatch.AccessProfile(stack, 'Other', { space, accessProfileName: 'other' });
       other.addAccessGrant('Read', { permission: cloudwatch.AccessGrantPermission.READ });
@@ -458,6 +477,48 @@ describe('Alert', () => {
       const alert = cloudwatch.Alert.fromAlertAttributes(stack, 'Imported', { space, alertId: ALERT_ID });
 
       expect(() => alert[attribute]).toThrow(`${attribute} is not known for a referenced alert`);
+    });
+  });
+
+  describe('fromAlertArn', () => {
+    const ALERT_ARN = `arn:aws:cloudwatch:eu-west-1:234567890123:alert/${ALERT_ID}`;
+
+    test('takes the ID, account and environment from the ARN', () => {
+      const alert = cloudwatch.Alert.fromAlertArn(stack, 'Imported', ALERT_ARN);
+
+      expect(alert.alertArn).toEqual(ALERT_ARN);
+      expect(alert.alertId).toEqual(ALERT_ID);
+      expect(alert.alertAccountId).toEqual('234567890123');
+      expect(alert.space).toBeUndefined();
+      expect(alert.env).toEqual({ account: '234567890123', region: 'eu-west-1' });
+    });
+
+    test('fails to read alertRef, because the space is not known', () => {
+      const alert = cloudwatch.Alert.fromAlertArn(stack, 'Imported', ALERT_ARN);
+
+      expect(() => alert.alertRef).toThrow(/the space of alert .* is not known; reference it with Alert.fromAlertAttributes\(\) instead/);
+    });
+
+    test.each(['alertCreatedAt', 'alertUpdatedAt'] as const)('fails to read %s', (attribute) => {
+      const alert = cloudwatch.Alert.fromAlertArn(stack, 'Imported', ALERT_ARN);
+
+      expect(() => alert[attribute]).toThrow(`${attribute} is not known for a referenced alert`);
+    });
+
+    test.each([
+      `arn:aws:cloudwatch:eu-west-1:234567890123:omni-dashboard/${ALERT_ID}`,
+      `arn:aws:sns:eu-west-1:234567890123:alert/${ALERT_ID}`,
+      'arn:aws:cloudwatch:eu-west-1:234567890123:alert/',
+    ])('fails for an ARN that is not an alert ARN: %s', (arn) => {
+      expect(() => cloudwatch.Alert.fromAlertArn(stack, 'Imported', arn)).toThrow(/expected an alert ARN/);
+    });
+
+    test('accepts a token ARN', () => {
+      const arn = new cdk.CfnParameter(stack, 'AlertArn').valueAsString;
+      const alert = cloudwatch.Alert.fromAlertArn(stack, 'Imported', arn);
+
+      expect(alert.alertArn).toEqual(arn);
+      expect(stack.resolve(alert.alertId)).toEqual({ 'Fn::Select': [1, { 'Fn::Split': ['/', { 'Fn::Select': [5, { 'Fn::Split': [':', { Ref: 'AlertArn' }] }] }] }] });
     });
   });
 });

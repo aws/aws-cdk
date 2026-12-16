@@ -56,8 +56,10 @@ export interface IAlert extends cdk.IResource, IAlertRef {
 
   /**
    * The space that the alert belongs to.
+   *
+   * Undefined for an alert referenced by ARN.
    */
-  readonly space: ISpaceRef;
+  readonly space?: ISpaceRef;
 }
 
 /**
@@ -164,9 +166,49 @@ export class Alert extends cdk.Resource implements IAlert {
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-cloudwatch.Alert';
 
   /**
-   * Reference an existing alert by its space and ID.
+   * Reference an existing alert by its ARN.
    *
-   * The alert's ARN does not carry the ID of its space, so there is no method that takes only the ARN.
+   * The ARN does not carry the ID of the alert's space, so the space of an alert referenced this
+   * way is not known, and reading its `alertRef` throws.
+   *
+   * @param scope The parent creating construct (usually `this`)
+   * @param id The construct's name
+   * @param alertArn The ARN of the alert
+   */
+  public static fromAlertArn(scope: Construct, id: string, alertArn: string): IAlert {
+    const arn = cdk.Arn.split(alertArn, cdk.ArnFormat.SLASH_RESOURCE_NAME);
+    if (!cdk.Token.isUnresolved(alertArn) && (arn.service !== 'cloudwatch' || arn.resource !== 'alert' || !arn.resourceName)) {
+      throw new cdk.ValidationError(
+        lit`InvalidAlertArn`,
+        `expected an alert ARN in the format "arn:<partition>:cloudwatch:<region>:<account>:alert/<alert-id>", got ${JSON.stringify(alertArn)}`,
+        scope,
+      );
+    }
+    class Import extends cdk.Resource implements IAlert {
+      public readonly alertArn = alertArn;
+      public readonly alertId = arn.resourceName!;
+      public readonly alertAccountId = arn.account!;
+      public readonly space = undefined;
+
+      public get alertRef(): AlertReference {
+        throw new cdk.ValidationError(lit`AlertSpaceUnknown`,
+          `the space of alert ${JSON.stringify(alertArn)} is not known; reference it with Alert.fromAlertAttributes() instead`,
+          this);
+      }
+
+      public get alertCreatedAt(): string {
+        return unknownAttribute(this, 'alertCreatedAt');
+      }
+
+      public get alertUpdatedAt(): string {
+        return unknownAttribute(this, 'alertUpdatedAt');
+      }
+    }
+    return new Import(scope, id, { environmentFromArn: alertArn });
+  }
+
+  /**
+   * Reference an existing alert by its space and ID.
    *
    * @param scope The parent creating construct (usually `this`)
    * @param id The construct's name
@@ -241,8 +283,10 @@ export class Alert extends cdk.Resource implements IAlert {
 
   /**
    * The space that the alert belongs to.
+   *
+   * Always set on an alert defined in the app.
    */
-  public readonly space: ISpaceRef;
+  public readonly space?: ISpaceRef;
 
   /**
    * The access profile that the alert runs as.
@@ -279,7 +323,7 @@ export class Alert extends cdk.Resource implements IAlert {
     if (Construct.isConstruct(props.profile)) {
       this.node.addDependency(props.profile);
     }
-    this.node.addDependency(accessProfileGrantsDependable(props.profile, this));
+    this.node.addDependency(accessProfileGrantsDependable(props.profile, this, this.resource.attrArn));
 
     this.alertArn = this.resource.attrArn;
     this.alertId = this.resource.attrAlertId;
