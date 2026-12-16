@@ -1989,7 +1989,7 @@ declare const teamSlackArn: string;
 declare const pagerDutyArn: string;
 
 alert.addNotification(
-  cloudwatch.AlertTarget.slack(teamSlackArn, { metadata: { channel: 'checkout-alerts' } }),
+  cloudwatch.AlertTarget.slack(teamSlackArn, 'checkout-alerts'),
   cloudwatch.AlertState.WARNING, cloudwatch.AlertState.OK,
 );
 alert.addNotification(cloudwatch.AlertTarget.pagerDuty(pagerDutyArn), cloudwatch.AlertState.CRITICAL, cloudwatch.AlertState.OK);
@@ -2000,7 +2000,7 @@ alert.addNotification(cloudwatch.AlertTarget.sns(auditTopic)); // every state
 
 Slack, PagerDuty and other integrations are connected in the CloudWatch console, because connecting one needs an
 authorization step in the vendor's application; an alert takes an integration by its ARN, from the console or
-`aws cloudwatch-omni list-integrations`. A Slack target needs the `channel` metadata, and the alert's access profile needs
+`aws cloudwatch-omni list-integrations`. `AlertTarget.slack()` takes the channel to post to, and the alert's access profile needs
 `cloudwatch:InvokeIntegration` on the integration for that channel. `AlertTarget.of()` takes any target type and ARN,
 for example `AlertTargetType.INVESTIGATION` with the ARN of an external agent integration; a rule with that target must
 list one or more of `WARNING`, `CRITICAL` and `NODATA`.

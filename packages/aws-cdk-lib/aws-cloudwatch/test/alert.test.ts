@@ -363,7 +363,7 @@ describe('Alert', () => {
     test('notificationRules prop and addNotification, in order', () => {
       const alert = newAlert({
         notificationRules: [{
-          target: cloudwatch.AlertTarget.slack(SLACK_ARN, { metadata: { channel: 'team-alerts' } }),
+          target: cloudwatch.AlertTarget.slack(SLACK_ARN, 'team-alerts'),
           states: [cloudwatch.AlertState.WARNING, cloudwatch.AlertState.CRITICAL, cloudwatch.AlertState.OK],
         }],
       });
@@ -387,6 +387,20 @@ describe('Alert', () => {
             Target: { Type: 'sns', Arn: 'arn:aws:sns:us-east-1:123456789012:audit', Metadata: { source: 'cdk' } },
           },
         ],
+      });
+    });
+
+    test('slack renders the channel with other metadata, and the channel argument wins', () => {
+      newAlert({
+        notificationRules: [{
+          target: cloudwatch.AlertTarget.slack(SLACK_ARN, 'team-alerts', { metadata: { channel: 'other', mention: '@here' } }),
+        }],
+      });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alert', {
+        NotificationRules: [{
+          Target: { Type: 'slack', Arn: SLACK_ARN, Metadata: Match.objectEquals({ channel: 'team-alerts', mention: '@here' }) },
+        }],
       });
     });
 

@@ -108,8 +108,6 @@ export interface AlertTargetOptions {
   /**
    * Up to 20 target-specific values, each up to 1,024 characters.
    *
-   * A Slack target needs `channel`, the name of the channel to post to.
-   *
    * @default - none
    */
   readonly metadata?: { [key: string]: string };
@@ -124,14 +122,14 @@ export class AlertTarget implements IAlertTarget {
   /**
    * A Slack integration, by ARN.
    *
-   * The alert's access profile needs `cloudwatch:InvokeIntegration` on the integration for the channel,
-   * and `options.metadata` needs `channel`.
+   * The alert's access profile needs `cloudwatch:InvokeIntegration` on the integration for the channel.
    *
    * @param integrationArn the ARN of the integration
-   * @param options the target metadata
+   * @param channel the name of the Slack channel to post to, rendered as the `channel` metadata value
+   * @param options other target metadata; a `channel` key in it is replaced by `channel`
    */
-  public static slack(integrationArn: string, options: AlertTargetOptions = {}): AlertTarget {
-    return new AlertTarget(AlertTargetType.SLACK, integrationArn, options.metadata);
+  public static slack(integrationArn: string, channel: string, options: AlertTargetOptions = {}): AlertTarget {
+    return new AlertTarget(AlertTargetType.SLACK, integrationArn, { ...options.metadata, channel });
   }
 
   /**
