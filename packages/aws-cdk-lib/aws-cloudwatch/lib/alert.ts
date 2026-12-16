@@ -1,8 +1,8 @@
 import { Construct } from 'constructs';
-import type { AlertNotificationRule, IAlertTarget } from './alert-target';
+import type { AlertNotificationRule } from './alert-target';
 import type { AlertReference, IAccessProfileRef, IAlertRef, ISpaceRef } from './cloudwatch.generated';
 import { CfnAlert } from './cloudwatch.generated';
-import type { AlertRule, AlertState } from './omni-alert-rule';
+import type { AlertRule } from './omni-alert-rule';
 import { accessProfileGrantsDependable } from './private/access-profile-dependencies';
 import { spaceIdFromRef } from './private/omni-ids';
 import * as cdk from '../../core';
@@ -271,7 +271,7 @@ export class Alert extends cdk.Resource implements IAlert {
     });
 
     for (const rule of props.notificationRules ?? []) {
-      this.addNotification(rule.target, ...(rule.states ?? []));
+      this.addNotification(rule);
     }
 
     if (Construct.isConstruct(props.profile)) {
@@ -295,16 +295,16 @@ export class Alert extends cdk.Resource implements IAlert {
   }
 
   /**
-   * Send a notification to `target` when the alert is in any of `states`.
+   * Add a notification rule.
    *
    * An alert has at most 5 notification rules in total, with those in `notificationRules`.
    *
-   * @param target where the notification goes
-   * @param states up to 4 states that trigger the notification; none for every state
+   * @param rule when and where the notification goes
    */
   @MethodMetadata()
-  public addNotification(target: IAlertTarget, ...states: AlertState[]): void {
-    const config = target.bind(this, this);
+  public addNotification(rule: AlertNotificationRule): void {
+    const config = rule.target.bind(this, this);
+    const states = rule.states ?? [];
     this.notificationRules.push({
       trigger: { stateValues: states.length > 0 ? states.map(state => state.value) : undefined },
       target: { type: config.type.value, arn: config.arn, metadata: config.metadata },

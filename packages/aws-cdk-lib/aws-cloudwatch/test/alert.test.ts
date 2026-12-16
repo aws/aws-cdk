@@ -367,10 +367,12 @@ describe('Alert', () => {
           states: [cloudwatch.AlertState.WARNING, cloudwatch.AlertState.CRITICAL, cloudwatch.AlertState.OK],
         }],
       });
-      alert.addNotification(cloudwatch.AlertTarget.pagerDuty(PAGERDUTY_ARN), cloudwatch.AlertState.CRITICAL);
-      alert.addNotification(cloudwatch.AlertTarget.of(cloudwatch.AlertTargetType.SNS, 'arn:aws:sns:us-east-1:123456789012:audit', {
-        metadata: { source: 'cdk' },
-      }));
+      alert.addNotification({ target: cloudwatch.AlertTarget.pagerDuty(PAGERDUTY_ARN), states: [cloudwatch.AlertState.CRITICAL] });
+      alert.addNotification({
+        target: cloudwatch.AlertTarget.of(cloudwatch.AlertTargetType.SNS, 'arn:aws:sns:us-east-1:123456789012:audit', {
+          metadata: { source: 'cdk' },
+        }),
+      });
 
       Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alert', {
         NotificationRules: [
@@ -425,7 +427,7 @@ describe('Alert', () => {
     test('custom targets are bound with the alert', () => {
       const bind = jest.fn().mockReturnValue({ type: cloudwatch.AlertTargetType.SNS, arn: 'arn:aws:sns:us-east-1:123456789012:t' });
       const alert = newAlert();
-      alert.addNotification({ bind });
+      alert.addNotification({ target: { bind } });
 
       expect(bind).toHaveBeenCalledWith(alert, alert);
     });
@@ -547,7 +549,7 @@ describe('Alert', () => {
           rule: telemetryRule(),
         });
         const topic = new sns.Topic(agnostic, 'Topic');
-        alert.addNotification(cloudwatch.AlertTarget.sns(topic));
+        alert.addNotification({ target: cloudwatch.AlertTarget.sns(topic) });
 
         Template.fromStack(agnostic).hasResourceProperties('AWS::SNS::TopicPolicy', {
           PolicyDocument: {

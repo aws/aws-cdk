@@ -54,7 +54,7 @@ const targetsDown = new Alert(stack, 'TargetsDown', {
   tags: { Purpose: 'integ-test' },
 });
 
-targetsDown.addNotification(AlertTarget.sns(topic), AlertState.CRITICAL, AlertState.OK);
+targetsDown.addNotification({ target: AlertTarget.sns(topic), states: [AlertState.CRITICAL, AlertState.OK] });
 
 space.addAlert('MinimalAlert', {
   profile,

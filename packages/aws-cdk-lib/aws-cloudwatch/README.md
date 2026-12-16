@@ -1988,14 +1988,17 @@ declare const alert: cloudwatch.Alert;
 declare const teamSlackArn: string;
 declare const pagerDutyArn: string;
 
-alert.addNotification(
-  cloudwatch.AlertTarget.slack(teamSlackArn, 'checkout-alerts'),
-  cloudwatch.AlertState.WARNING, cloudwatch.AlertState.OK,
-);
-alert.addNotification(cloudwatch.AlertTarget.pagerDuty(pagerDutyArn), cloudwatch.AlertState.CRITICAL, cloudwatch.AlertState.OK);
+alert.addNotification({
+  target: cloudwatch.AlertTarget.slack(teamSlackArn, 'checkout-alerts'),
+  states: [cloudwatch.AlertState.WARNING, cloudwatch.AlertState.OK],
+});
+alert.addNotification({
+  target: cloudwatch.AlertTarget.pagerDuty(pagerDutyArn),
+  states: [cloudwatch.AlertState.CRITICAL, cloudwatch.AlertState.OK],
+});
 
 const auditTopic = new sns.Topic(this, 'AlertAudit');
-alert.addNotification(cloudwatch.AlertTarget.sns(auditTopic)); // every state
+alert.addNotification({ target: cloudwatch.AlertTarget.sns(auditTopic) }); // every state
 ```
 
 Slack, PagerDuty and other integrations are connected in the CloudWatch console, because connecting one needs an
