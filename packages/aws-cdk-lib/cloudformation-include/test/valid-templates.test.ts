@@ -279,6 +279,14 @@ describe('CDK Include', () => {
     );
   });
 
+  test('can ingest a template with Fn::GetStackOutput, and output it unchanged', () => {
+    includeTestTemplate(stack, 'fn-get-stack-output.json');
+
+    Template.fromStack(stack).templateMatches(
+      loadTestFileToJsObject('fn-get-stack-output.json'),
+    );
+  });
+
   test('can ingest a template with Lambda Layers defined with Fn::If condition', () => {
     includeTestTemplate(stack, 'lambda-layers-with-condition.json');
 
@@ -1157,6 +1165,28 @@ describe('CDK Include', () => {
             },
           },
         },
+      },
+    });
+  });
+
+  test('replaces parameters in Fn::GetStackOutput expressions', () => {
+    includeTestTemplate(stack, 'fn-get-stack-output.json', {
+      parameters: {
+        'ProducerStackName': 'MyProducerStack',
+      },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::S3::Bucket', {
+      "BucketName": {
+        "Fn::Join": ["-", [
+          {
+            "Fn::GetStackOutput": {
+              "StackName": "MyProducerStack",
+              "OutputName": "BucketPrefix",
+            },
+          },
+          "bucket",
+        ]],
       },
     });
   });
