@@ -263,9 +263,10 @@ For detailed implementation guidelines, see the
 
 Facades are **resource-specific simplified interfaces that provide
 integrations** for a resource with external consumers. They are standalone
-classes with a static factory method (e.g., `fromBucket()` or `of()`) that
-accepts a resource reference interface. Facades are exposed as properties on the
-construct interface.
+classes with a static factory method that accepts a resource reference
+interface: `from<Resource>()` (e.g., `BucketGrants.fromBucket()`), or `of()`
+for Reflections (e.g., `BucketReflection.of()`). Facades are exposed as
+properties on the construct interface.
 
 The defining characteristic of a Facade is directionality: a Facade serves an
 *external consumer*, not the target resource. For example, `BucketGrants`
@@ -457,7 +458,7 @@ const IS_FOO = Symbol.for('@aws-cdk/aws-foo.Foo');
 
 export class Foo {
   public static isFoo(x: any): x is Foo {
-    return IS_FOO in x;
+    return x !== null && typeof x === 'object' && IS_FOO in x;
   }
 
   constructor(scope: Construct, id: string, props: FooProps) {
@@ -557,7 +558,7 @@ interface IBucket extends IResource, IBucketRef {
   /**
    * Grant permissions on this bucket
    */
-  readonly grant: BucketGrants;
+  readonly grants: BucketGrants;
 
   /**
    * Returns an ARN that represents an object in the bucket
@@ -578,7 +579,7 @@ Here is a (non-exhaustive) set:
 - Functions to calculate something (ex: `arnForObjects`)
 - Functions to create new constructs that relate to the given resource
   (ex: `addEventNotification`)
-- Functions to grant permissions to perform actions on the given resource (ex: `grantRead` or `grant.read`).
+- Functions to grant permissions to perform actions on the given resource (ex: `grantRead` or `grants.read`).
 - Functions to build metric objects based on metrics of the given resource (ex: `metricBucketSize` or `metrics.bucketSize`).
 
 Traditionally, we used to put all of these features directly on the L2 resource
@@ -629,7 +630,7 @@ export interface IBucket extends IResource, IBucketRef {
 
 // This class is handwritten.
 export class BucketHelpers {
-  public static of(bucket: IBucketRef) { /* ... */ }
+  public static fromBucket(bucket: IBucketRef) { /* ... */ }
 
   /**
    * Returns an ARN that represents an object in the bucket
@@ -640,13 +641,13 @@ export class BucketHelpers {
 // This class can be handwritten or generated (planned).
 // Generation should be preferred for simple resources.
 export class BucketCreateHelpers {
-  public static of(bucket: IBucketRef) { /* ... */ }
+  public static fromBucket(bucket: IBucketRef) { /* ... */ }
 }
 
 // This class can be handwritten or generated.
 // Generation should be preferred for simple resources.
 export class BucketGrants {
-  public static of(bucket: IBucketRef) { /* ... */ }
+  public static fromBucket(bucket: IBucketRef) { /* ... */ }
 
   /**
    * Grant read permissions for this bucket and it's contents to an IAM
@@ -657,7 +658,7 @@ export class BucketGrants {
 
 // This class is generated.
 export class BucketMetrics {
-  public static of(bucket: IBucketRef) { /* ... */ }
+  public static fromBucket(bucket: IBucketRef) { /* ... */ }
 
   /**
    * The size of this bucket
@@ -755,7 +756,7 @@ bucket.arnForObjects('file.zip')
 // ✅ Free helper function, just accessible to you, the construct author
 arnForObjects(bucketRef, 'file.zip')
 // ✅ Even better, a collection of helper functions to you and library customers
-BucketHelpers.for(bucketRef).arnForObjects('file.zip')
+BucketHelpers.fromBucket(bucketRef).arnForObjects('file.zip')
 ```
 
 **If the feature needs the object's cooperation**: if you want to layer on
@@ -2204,8 +2205,9 @@ Use the following JSDoc tags: **@param**, **@returns**, **@default**, **@see**,
 
 ### Integration tests
 
-* Integration tests should be under `test/integ.xxx.ts` and should basically
-  just be CDK apps that can be deployed using “cdk deploy” (in the meantime).
+* Integration tests are `integ.*.ts` CDK apps, and new ones use the `IntegTest`
+  construct. [INTEGRATION_TESTS.md](../INTEGRATION_TESTS.md) says where they live
+  and how to run and deploy them.
 
 ### Versioning
 

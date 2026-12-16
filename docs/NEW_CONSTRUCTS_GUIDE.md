@@ -4,7 +4,7 @@ By design and convention, `aws-cdk-lib` contains [different "levels" of construc
 
 Depending on demand from the community, developers at aws from the aws-cdk team or any other team may contribute L2 constructs that were previously not defined. Additionally, a lot of times users of the aws-cdk from outside of AWS are using a service that currently has no L2 constructs and may wish to create these constructs for themselves and others to use.
 
-If you wish to create new L2 (or potentially L3) constructs, this guide can help you get started.
+If you wish to create new L2 constructs, this guide can help you get started.
 
 ## Consider Mixins First
 
