@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`lambda-function should grant lambda function invoke 1`] = `
+exports[`lambda-function > should grant lambda function invoke 1`] = `
 {
   "MyLambdaPipeRoleEF32F0E5": {
     "Properties": {

@@ -1,5 +1,5 @@
 # Builds and unit-tests the Security Guardian tool when a pull request changes it
-# or the root dependencies, which pin the tool's jest and ts-jest.
+# or the root dependencies, which pin the tool's vitest.
 # security-guardian.yml checks out the base branch; this workflow uses the default
 # checkout (the pull request merge commit), so it tests the pull request's own code.
 name: Security Guardian Tests
@@ -49,4 +49,4 @@ jobs:
         run: |
           cfn-guard --version
           cd tools/@aws-cdk/security-guardian
-          yarn test --ci
+          yarn test

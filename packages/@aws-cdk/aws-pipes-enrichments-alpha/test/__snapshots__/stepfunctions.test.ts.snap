@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`stepfunctions should grant pipe role invoke access 1`] = `
+exports[`stepfunctions > should grant pipe role invoke access 1`] = `
 {
   "EnrichmentStateMachineRoleDE810FCA": {
     "Properties": {
@@ -63,7 +63,7 @@ exports[`stepfunctions should grant pipe role invoke access 1`] = `
 }
 `;
 
-exports[`stepfunctions should grant pipe role invoke access 2`] = `
+exports[`stepfunctions > should grant pipe role invoke access 2`] = `
 {
   "MyPipeRoleDefaultPolicy31387C20": {
     "Properties": {

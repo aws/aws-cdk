@@ -12,7 +12,7 @@ dist
 
 *.snk
 !eslint.config.mjs
-!jest.config.js
+!vitest.config.mjs
 
 junit.xml
 !**/*.snapshot/**/asset.*/*.js

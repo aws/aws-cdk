@@ -14,7 +14,7 @@ nyc.config.js
 *.snk
 
 !eslint.config.mjs
-!jest.config.js
+!vitest.config.mjs
 
 junit.xml
 !test/lambda-handler*/requirements.txt

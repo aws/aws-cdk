@@ -1,27 +1,28 @@
 # Test groups
 
-`build.sh` runs many Nx tasks at a time. If every jest run then also starts workers of
+`build.sh` runs many Nx tasks at a time. If every vitest run then also starts workers of
 its own, there are far more threads than cores. So there are two ways to run the unit
 tests of a package:
 
-- **The `test` script** (`yarn test`, `npx jest`, `nx run <package>:test`): plain jest,
+- **The `test` script** (`yarn test`, `npx vitest`, `nx run <package>:test`): plain vitest,
   with its own workers. This is for working on one package.
 - **The `nxtest` target** (`build.sh`, `lerna run nxtest`): for running the tests of many
   packages at a time. The test files of a package are divided over groups. Every group
-  is an Nx target (`nxtest--1`, `nxtest--2`, ...) that runs its files in a single jest
-  process. The `nxtest` target depends on all groups and finishes up after them: it
-  writes the coverage reports, checks the coverage thresholds, and checks that the
-  groups ran the same files jest would have. It also does whatever else the `test`
-  script does besides jest, such as the snapshot tests of `cdk-test`.
+  is an Nx target (`nxtest--1`, `nxtest--2`, ...) that runs its files in a vitest
+  process with a single worker. The `nxtest` target depends on all groups and finishes
+  up after them: it merges the blob reports of the groups (`vitest --merge-reports`) to
+  write the coverage reports and check the coverage thresholds, and checks that the
+  groups ran the same files vitest would have. It also does whatever else the `test`
+  script does besides vitest, such as the snapshot tests of `cdk-test`.
 
 `nxtest` only exists in Nx, the plugin in this directory creates it. A package gets
-groups if its `test` script is `jest` or `cdk-test`, its `jest.config.js` uses the
+groups if its `test` script is `vitest run` or `cdk-test`, its `vitest.config.mjs` uses the
 config from `cdk-build-tools`, and it has more than 12 test files. For any other
 package, `nxtest` runs the `test` script.
 
 ## Groups and the profile
 
-Starting jest takes a few seconds, so a group holds 12 test files on average rather
+Starting vitest takes a few seconds, so a group holds 12 test files on average rather
 than one (about 30 seconds of tests in `aws-cdk-lib`). The number of groups of a package only depends on how many test files it has.
 
 Which files go into which group is decided when the groups run, so that all groups take

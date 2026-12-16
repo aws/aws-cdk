@@ -85,8 +85,7 @@
     "@types/aws-lambda": "^8.10.164",
     "@types/jest": "^29.5.14",
     "aws-cdk-lib": "0.0.0",
-    "constructs": "^10.5.0",
-    "jest": "^29.7.0"
+    "constructs": "^10.5.0"
   },
   "dependencies": {
     "yaml": "1.10.3"

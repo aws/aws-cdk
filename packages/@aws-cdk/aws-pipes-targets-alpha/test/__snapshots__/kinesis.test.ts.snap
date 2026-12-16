@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Kinesis should grant pipe role push access 1`] = `
+exports[`Kinesis > should grant pipe role push access 1`] = `
 {
   "MyPipeRoleCBC8E9AB": {
     "Properties": {
@@ -22,7 +22,7 @@ exports[`Kinesis should grant pipe role push access 1`] = `
 }
 `;
 
-exports[`Kinesis should grant pipe role push access 2`] = `
+exports[`Kinesis > should grant pipe role push access 2`] = `
 {
   "MyPipeRoleDefaultPolicy31387C20": {
     "Properties": {

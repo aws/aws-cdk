@@ -1,4 +1,5 @@
 import * as os from 'os';
+import * as path from 'path';
 import * as yargs from 'yargs';
 import { shell } from '../lib/os';
 import { cdkBuildOptions, unitTestFiles, hasIntegTests } from '../lib/package-info';
@@ -8,11 +9,12 @@ async function main() {
   const args = yargs
     .env('CDK_TEST')
     .usage('Usage: cdk-test')
-    .option('jest', {
+    .option('vitest', {
       type: 'string',
-      desc: 'Specify a different jest executable',
-      default: require.resolve('jest/bin/jest'),
-      defaultDescription: 'jest provided by node dependencies',
+      desc: 'Specify a different vitest executable',
+      // The executable itself is not exported by the package
+      default: path.join(path.dirname(require.resolve('vitest/package.json')), 'vitest.mjs'),
+      defaultDescription: 'vitest provided by node dependencies',
     })
     .option('nyc', {
       type: 'string',
@@ -20,9 +22,9 @@ async function main() {
       default: require.resolve('nyc/bin/nyc'),
       defaultDescription: 'nyc provided by node dependencies',
     })
-    .option('skip-jest', {
+    .option('skip-vitest', {
       type: 'boolean',
-      desc: 'Do everything except running jest, for when the unit tests run in another way (see tools/@aws-cdk/nx-test-groups)',
+      desc: 'Do everything except running vitest, for when the unit tests run in another way (see tools/@aws-cdk/nx-test-groups)',
       default: false,
     })
     .argv;
@@ -52,8 +54,8 @@ async function main() {
   }
 
   const testFiles = await unitTestFiles();
-  if (testFiles.length > 0 && !args['skip-jest']) {
-    await shell([args.jest], unitTestOptions);
+  if (testFiles.length > 0 && !args['skip-vitest']) {
+    await shell([args.vitest, 'run'], unitTestOptions);
   }
 
   // Run integration test if the package has integ test files

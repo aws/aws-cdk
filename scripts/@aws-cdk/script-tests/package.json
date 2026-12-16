@@ -5,23 +5,14 @@
   "description": "various tests for development and build scripts",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "jest",
+    "test": "vitest run",
     "build+test": "npm run build && npm test",
     "build+test+package": "npm run build+test",
     "build+test+extract": "npm run build+test",
     "build+extract": "npm run build"
   },
   "devDependencies": {
-    "jest": "^29.7.0",
-    "ts-jest": "^29.4.15",
-    "@types/jest": "^29.5.14"
-  },
-  "jest": {
-    "transform": {
-      "^.+\\.tsx?$": [
-        "ts-jest",
-        { "tsconfig": "tsconfig.json" }
-      ]
-    }
+    "@types/jest": "^29.5.14",
+    "vitest": "^4.1.12"
   }
 }

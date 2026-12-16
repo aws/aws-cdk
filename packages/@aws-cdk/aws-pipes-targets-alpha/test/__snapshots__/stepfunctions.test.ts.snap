@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`step-function should grant pipe role push access (StartAsyncExecution) with default invocation type (FIRE_AND_FORGET) 1`] = `
+exports[`step-function > should grant pipe role push access (StartAsyncExecution) with default invocation type (FIRE_AND_FORGET) 1`] = `
 {
   "MySfnPipeRoleF1D0F697": {
     "Properties": {
@@ -63,7 +63,7 @@ exports[`step-function should grant pipe role push access (StartAsyncExecution) 
 }
 `;
 
-exports[`step-function should grant pipe role push access (StartAsyncExecution) with invocation type FIRE_AND_FORGET 1`] = `
+exports[`step-function > should grant pipe role push access (StartAsyncExecution) with invocation type FIRE_AND_FORGET 1`] = `
 {
   "MySfnPipeRoleF1D0F697": {
     "Properties": {
@@ -126,7 +126,7 @@ exports[`step-function should grant pipe role push access (StartAsyncExecution) 
 }
 `;
 
-exports[`step-function should grant pipe role push access (StartSyncExecution) with invocation type REQUEST-RESPONSE 1`] = `
+exports[`step-function > should grant pipe role push access (StartSyncExecution) with invocation type REQUEST-RESPONSE 1`] = `
 {
   "MySfnPipeRoleF1D0F697": {
     "Properties": {

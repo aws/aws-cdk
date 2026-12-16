@@ -6,7 +6,7 @@
   "description": "Nx plugin that splits the unit tests of a package into groups that Nx schedules",
   "scripts": {
     "build": "true",
-    "test": "jest"
+    "test": "vitest run"
   },
   "repository": {
     "type": "git",
@@ -21,6 +21,6 @@
   },
   "license": "Apache-2.0",
   "devDependencies": {
-    "jest": "^29.7.0"
+    "vitest": "^4.1.12"
   }
 }

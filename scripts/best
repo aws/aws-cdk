@@ -1,4 +1,4 @@
 #!/bin/bash
-# Run jest with the fail-fast plugin
+# Run vitest, stopping at the first failing test
 scriptdir=$(cd $(dirname $0) && pwd)
-exec $scriptdir/../tools/@aws-cdk/cdk-build-tools/node_modules/.bin/jest --setupFilesAfterEnv $scriptdir/jest-fail-fast-setup.js -- "$@"
+exec $scriptdir/../node_modules/.bin/vitest run --bail 1 "$@"

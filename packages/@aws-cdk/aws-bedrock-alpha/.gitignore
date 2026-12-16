@@ -1,5 +1,5 @@
 *.js
-!jest.config.js
+!vitest.config.mjs
 *.d.ts
 node_modules
 dist
