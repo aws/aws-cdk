@@ -14,16 +14,16 @@
         }
       }
     },
-    "a776814988a461e520e1789399d7e6aeee23ec1febc85ddbba15da9adb6348ef": {
+    "bc48375e5f633c6588f792519964a4d3595490ba4b73d874d22e5b7a100e6c36": {
       "displayName": "S3FilesMountIntegTestDefaultTestDeployAssert699B1A40 Template",
       "source": {
         "path": "S3FilesMountIntegTestDefaultTestDeployAssert699B1A40.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-36422108": {
+        "current_account-current_region-af398c22": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "a776814988a461e520e1789399d7e6aeee23ec1febc85ddbba15da9adb6348ef.json",
+          "objectKey": "bc48375e5f633c6588f792519964a4d3595490ba4b73d874d22e5b7a100e6c36.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

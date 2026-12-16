@@ -14,13 +14,13 @@ import * as s3files from '../../lib';
  * reflection attaches no ingress when it cannot resolve the security groups in
  * the construct tree, and no other test here deploys that path.
  *
- * The handler is deliberately not invoked. Invoking it fails with "The function
- * could not mount the Amazon S3 Files file system ... due to mount time out",
- * reproducibly in us-east-1 and us-west-2, with the file system reporting
- * `available`, the port 2049 ingress present in the deployed template and the
- * handler never producing a log line. `aws-lambda`'s own
- * integ.lambda.s3files-filesystem.ts likewise only deploys and never invokes,
- * so the data path is unverified across the repository.
+ * The handler writes and reads back a file, so the mount itself is exercised.
+ * The first invocation after a deployment can fail with
+ * `S3FilesMountTimeoutException`: the function reaches the access point but the
+ * mount does not complete in time, which AWS documents as transient and tells
+ * you to retry
+ * (https://docs.aws.amazon.com/lambda/latest/dg/troubleshooting-invocation.html).
+ * The assertion therefore retries rather than asserting on the first call.
  */
 class FileSystemMountStack extends core.Stack {
   public readonly handler: lambda.Function;
@@ -90,5 +90,15 @@ const describeFs = integ.assertions.awsApiCall('@aws-sdk/client-s3files', 'GetFi
 });
 
 describeFs.expect(ExpectedResult.objectLike({ status: 'available' }));
+
+describeFs.next(
+  integ.assertions
+    .invokeFunction({ functionName: stack.handler.functionName })
+    .expect(ExpectedResult.objectLike({ Payload: '"ok"' }))
+    .waitForAssertions({
+      totalTimeout: core.Duration.minutes(10),
+      interval: core.Duration.seconds(30),
+    }),
+);
 
 app.synth();

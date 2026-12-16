@@ -55,10 +55,10 @@ The construct automatically:
   EventBridge permissions for the S3 Files service
 * Sets `AcceptBucketWarning: true` on the CFN resource by default
 * Retains the file system when it is removed from the stack (`removalPolicy`
-  defaults to `RemovalPolicy.RETAIN`). The auto-created service role is deleted
-  with the stack, and S3 Files cannot sync a file system with its bucket once
-  that role is gone. Set `removalPolicy: RemovalPolicy.DESTROY` to delete the
-  file system alongside the stack, or pass a `role` you manage yourself
+  defaults to `RemovalPolicy.RETAIN`). The service role it creates, and that
+  role's policy, follow the same policy, so a retained file system keeps the
+  role S3 Files needs to go on syncing it with the bucket. Set
+  `removalPolicy: RemovalPolicy.DESTROY` to delete all three with the stack
 
 Allow your clients to reach the mount targets:
 
@@ -74,13 +74,14 @@ EC2, ECS, EKS — needs the rule above.
 
 > **Note:** By default this construct sets `AcceptBucketWarning: true`, which
 > accepts the warnings S3 Files raises about the bucket's configuration on your
-> behalf — the `CreateFileSystem` API accepts any such warning, not only the one
-> about cost and duration. For buckets
-> with a very large number of objects, enabling S3 Files triggers a one-time
-> import that can take a long time and incur request costs. Make sure you
-> understand the implications before pointing S3 Files at a large bucket. Set
-> `acceptBucketWarning: false` to leave the warning unacknowledged. Changing
-> this value replaces the file system.
+> behalf — the `CreateFileSystem` API accepts any such warning, not only the
+> documented one. That one is raised when the file system is scoped to a prefix
+> holding so many objects (around 12 million) that renaming or moving a
+> directory under it can take up to 4 hours, because S3 has no atomic rename and
+> S3 Files writes and deletes one object per file. Data is imported on first
+> access rather than up front, so this is about later rename and move costs, not
+> a one-time import. Set `acceptBucketWarning: false` to leave the warning
+> unacknowledged. Changing this value replaces the file system.
 
 ## Mounting from a Lambda function
 
@@ -92,8 +93,8 @@ function wait for the mount targets, so neither needs wiring by hand:
 > matches each mount target group against a `CfnSecurityGroup` in the tree and
 > silently skips any it cannot find, so a group from
 > `ec2.SecurityGroup.fromSecurityGroupId()` gets no ingress rule. Synth and
-> deploy still succeed and the mount then times out, so open port 2049 yourself
-> for imported groups.
+> deploy still succeed, and the function then fails to reach the mount target,
+> so open port 2049 yourself for imported groups.
 
 ```ts
 declare const vpc: ec2.Vpc;

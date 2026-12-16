@@ -179,10 +179,11 @@ export interface FileSystemProps {
    * Whether to accept the warnings S3 Files raises about the bucket's
    * configuration, on your behalf.
    *
-   * The CreateFileSystem API accepts any such warning, not only the one about
-   * cost and duration. Enabling S3 Files on a bucket with a very large number of
-   * objects triggers a one-time import that can take a long time and incur
-   * request costs.
+   * The CreateFileSystem API accepts any such warning. The documented one is
+   * raised when the file system is scoped to a prefix holding so many objects
+   * (around 12 million) that renaming or moving a directory under it can take
+   * up to 4 hours: S3 has no atomic rename, so S3 Files writes and deletes one
+   * object per file. Data itself is imported on first access, not up front.
    *
    * Changing this value replaces the file system.
    *
@@ -241,6 +242,11 @@ export interface FileSystemProps {
 
   /**
    * The removal policy to apply to the file system.
+   *
+   * The service role this construct creates, and that role's policy, get the
+   * same removal policy: S3 Files uses the role to go on syncing the file
+   * system with its bucket, so a retained file system keeps its role. A role
+   * passed in through `role` is left alone.
    *
    * @default RemovalPolicy.RETAIN
    */
@@ -770,12 +776,12 @@ export class FileSystem extends FileSystemBase {
       this.addMountTarget(`MountTarget-${subnetUniqueId}`, { subnet });
     });
 
-    // File system policy
+    // File system policy. Create the resource whenever a document is passed,
+    // even an empty one: the document is read again at resolve time, so the
+    // caller may still add statements to it. Deciding here would drop those
+    // silently. An empty document at synth is reported by the validation below.
     this._basePolicy = props.fileSystemPolicy;
-    // An empty document would render an AWS::S3Files::FileSystemPolicy whose
-    // required Policy property is omitted, which only fails at deploy. A later
-    // addToResourcePolicy call creates the resource when it has something to say.
-    if (props.fileSystemPolicy && !props.fileSystemPolicy.isEmpty) {
+    if (props.fileSystemPolicy) {
       this.createResourcePolicy();
     }
 
@@ -789,6 +795,11 @@ export class FileSystem extends FileSystemBase {
       validate: () => {
         this.warnOnPublicAccess();
         return [
+          // `Policy` is required on the L1, so an empty document renders a
+          // resource CloudFormation rejects at deploy. Say so at synth.
+          ...(this._resourcePolicy && this.isResourcePolicyEmpty()
+            ? ['fileSystemPolicy is empty. Add a statement to it, or to addToResourcePolicy(), or omit the property.']
+            : []),
           ...(this._basePolicy?.validateForResourcePolicy(policyValidation) ?? []),
           ...new iam.PolicyDocument({
             statements: [...this._addedStatements],
@@ -871,6 +882,10 @@ export class FileSystem extends FileSystemBase {
       this.createResourcePolicy();
     }
     return { statementAdded: true, policyDependable: this._resourcePolicy };
+  }
+
+  private isResourcePolicyEmpty(): boolean {
+    return (this._basePolicy === undefined || this._basePolicy.isEmpty) && this._addedStatements.length === 0;
   }
 
   /**

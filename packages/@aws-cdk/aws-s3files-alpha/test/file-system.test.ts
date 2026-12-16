@@ -1460,7 +1460,7 @@ describe('FileSystem', () => {
     );
   });
 
-  test('an empty fileSystemPolicy creates no policy resource', () => {
+  test('a fileSystemPolicy left empty fails at synth', () => {
     const stack = new Stack();
     const vpc = new ec2.Vpc(stack, 'Vpc');
     const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
@@ -1471,7 +1471,32 @@ describe('FileSystem', () => {
       fileSystemPolicy: new iam.PolicyDocument(),
     });
 
-    Template.fromStack(stack).resourceCountIs('AWS::S3Files::FileSystemPolicy', 0);
+    expect(() => Template.fromStack(stack)).toThrow(/fileSystemPolicy is empty/);
+  });
+
+  test('statements added to the caller\'s document after construction are rendered', () => {
+    const stack = new Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const bucket = new s3.Bucket(stack, 'Bucket', { versioned: true });
+    const policy = new iam.PolicyDocument();
+
+    new FileSystem(stack, 'FileSystem', {
+      bucket,
+      vpcConfiguration: { vpc, vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS } },
+      fileSystemPolicy: policy,
+    });
+    // Added to the caller's own document, not through addToResourcePolicy.
+    policy.addStatements(new iam.PolicyStatement({
+      effect: iam.Effect.DENY,
+      actions: ['s3files:ClientMount'],
+      principals: [new iam.ArnPrincipal('arn:aws:iam::123456789012:role/Blocked')],
+    }));
+
+    Template.fromStack(stack).hasResourceProperties('AWS::S3Files::FileSystemPolicy', {
+      Policy: {
+        Statement: [Match.objectLike({ Effect: 'Deny', Action: 's3files:ClientMount' })],
+      },
+    });
   });
 
   test('addToResourcePolicy after an empty fileSystemPolicy creates exactly one policy resource', () => {

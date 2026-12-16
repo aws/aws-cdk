@@ -310,6 +310,12 @@
       "data": "ExportsOutputFnGetAttFileSystem8A8E25C0FileSystemId8EC1E37B"
     }
   ],
+  "/S3FilesMountStack/Exports/Output{\"Ref\":\"Handler886CB40B\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefHandler886CB40BD176DC16"
+    }
+  ],
   "/S3FilesMountStack/Vpc/PublicSubnet1/Subnet": [
     {
       "type": "aws:cdk:logicalId",

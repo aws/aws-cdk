@@ -1003,6 +1003,14 @@
    "Export": {
     "Name": "S3FilesMountStack:ExportsOutputFnGetAttFileSystem8A8E25C0FileSystemId8EC1E37B"
    }
+  },
+  "ExportsOutputRefHandler886CB40BD176DC16": {
+   "Value": {
+    "Ref": "Handler886CB40B"
+   },
+   "Export": {
+    "Name": "S3FilesMountStack:ExportsOutputRefHandler886CB40BD176DC16"
+   }
   }
  },
  "Parameters": {

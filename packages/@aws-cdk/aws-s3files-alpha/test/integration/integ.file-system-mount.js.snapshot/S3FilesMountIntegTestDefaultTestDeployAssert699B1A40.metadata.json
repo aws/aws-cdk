@@ -13,7 +13,7 @@
         "synthesize (/local/home/caradoni/workspaces/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:64:34)",
         "App.synth (/local/home/caradoni/workspaces/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:192:92)",
         "App.synth (/local/home/caradoni/workspaces/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:205:27)",
-        "Object.<anonymous> (/local/home/caradoni/workspaces/aws-cdk/packages/@aws-cdk/aws-s3files-alpha/test/integration/integ.file-system-mount.js:116:5)",
+        "Object.<anonymous> (/local/home/caradoni/workspaces/aws-cdk/packages/@aws-cdk/aws-s3files-alpha/test/integration/integ.file-system-mount.js:123:5)",
         "Module._compile (node:internal/modules/cjs/loader:1760:14)",
         "Object..js (node:internal/modules/cjs/loader:1892:10)",
         "Module.load (node:internal/modules/cjs/loader:1480:32)",
@@ -73,10 +73,90 @@
       "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
     }
   ],
+  "/S3FilesMountIntegTest/DefaultTest/DeployAssert/LambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/S3FilesMountIntegTest/DefaultTest/DeployAssert/LambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5Invoke30065BC0"
+    }
+  ],
+  "/S3FilesMountIntegTest/DefaultTest/DeployAssert/LambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5"
+    }
+  ],
+  "/S3FilesMountIntegTest/DefaultTest/DeployAssert/SingletonFunction76b3e830a873425f8453eddd85c86925/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction76b3e830a873425f8453eddd85c86925Role918961BB"
+    }
+  ],
+  "/S3FilesMountIntegTest/DefaultTest/DeployAssert/SingletonFunction76b3e830a873425f8453eddd85c86925/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction76b3e830a873425f8453eddd85c86925Handler81461ECE"
+    }
+  ],
+  "/S3FilesMountIntegTest/DefaultTest/DeployAssert/SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aRoleB84BD8CE"
+    }
+  ],
+  "/S3FilesMountIntegTest/DefaultTest/DeployAssert/SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aHandlerADF3E6EA"
+    }
+  ],
   "/S3FilesMountIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3filesGetFileSystemCommand1d2fd830daca9400e914351c11584999/Default/Default": [
     {
       "type": "aws:cdk:logicalId",
       "data": "AwsApiCallawssdkclients3filesGetFileSystemCommand1d2fd830daca9400e914351c11584999"
+    }
+  ],
+  "/S3FilesMountIntegTest/DefaultTest/DeployAssert/LambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5"
+    }
+  ],
+  "/S3FilesMountIntegTest/DefaultTest/DeployAssert/LambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5/WaitFor/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5WaitForRoleD797A2AE"
+    }
+  ],
+  "/S3FilesMountIntegTest/DefaultTest/DeployAssert/LambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5/WaitFor/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5WaitFor24788659"
+    }
+  ],
+  "/S3FilesMountIntegTest/DefaultTest/DeployAssert/LambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5/WaitFor/IsCompleteProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5WaitForIsCompleteProviderInvokeDCEA5C5C"
+    }
+  ],
+  "/S3FilesMountIntegTest/DefaultTest/DeployAssert/LambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5/WaitFor/TimeoutProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke35ae3a38b93bc81e7b95e90f43eeaec5WaitForTimeoutProviderInvoke1137BBE9"
     }
   ]
 }
