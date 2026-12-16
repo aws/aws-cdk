@@ -1238,6 +1238,20 @@ describe('method', () => {
       // THEN
       Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('.*authorizationType could not be determined.*'));
     });
+
+    test('warns when a typeless authorizer is inherited from defaultMethodOptions', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const api = new apigw.RestApi(stack, 'api', {
+        defaultMethodOptions: { authorizer: { authorizerId: 'dummyauthorizer' } },
+      });
+
+      // WHEN
+      api.root.addMethod('GET');
+
+      // THEN
+      Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp('.*authorizationType could not be determined.*'));
+    });
   });
 
 });
