@@ -203,7 +203,7 @@ export class CodeBuildAction extends Action {
     }
 
     // grant the Pipeline role the required permissions to this Project
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       resources: [this.props.project.projectArn],
       actions: [
         `codebuild:${this.props.executeBatchBuild ? 'BatchGetBuildBatches' : 'BatchGetBuilds'}`,

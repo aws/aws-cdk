@@ -1,6 +1,7 @@
 import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Template } from '../../../assertions';
 import * as ec2 from '../../../aws-ec2';
+import * as targets from '../../../aws-elasticloadbalancingv2-targets';
 import * as cdk from '../../../core';
 import { UnscopedValidationError } from '../../../core/lib/errors';
 import { lit } from '../../../core/lib/private/literal-string';
@@ -189,7 +190,7 @@ describe('tests', () => {
   testDeprecated('default port peering works on constructed listener', () => {
     // GIVEN
     const fixture = new TestFixture();
-    fixture.listener.addTargets('Default', { port: 8080, targets: [new elbv2.InstanceTarget('i-12345')] });
+    fixture.listener.addTargets('Default', { port: 8080, targets: [new targets.InstanceIdTarget('i-12345')] });
 
     // WHEN
     fixture.listener.connections.allowDefaultPortFromAnyIpv4('Open to the world');

@@ -1903,16 +1903,22 @@ export const FLAGS: Record<string, FlagInfo> = {
 
       The flag is read from the **consumer** stack's context, not the producer's.
 
-      - \`"strong"\` (default): Uses ExportWriter/ExportReader custom resources that
-        write values to SSM Parameters in the consuming region. This prevents the
-        producing stack from being deleted while consumers exist.
-      - \`"weak"\`: Uses Fn::GetStackOutput to read an output directly from the
-        producing stack. Simpler (no extra infrastructure), but the producing stack
-        can be deleted independently of consumers.
+      - \`"strong"\` (the behavior when the flag is unset): The producer exports the
+        value and the consumer imports it. Same-region references use a CloudFormation
+        export and \`Fn::ImportValue\`, which prevents the producing stack from being
+        deleted, or the exported value from being changed, while consumers import it.
+        Cross-region references use ExportWriter/ExportReader custom resources that
+        write the value to an SSM Parameter in the consuming region.
+      - \`"weak"\`: The producer adds a plain \`Output\` and the consumer reads it with
+        \`Fn::GetStackOutput\`. Simpler (no export to keep in sync), but the producing
+        stack can be deleted, or the value changed, independently of consumers.
       - \`"both"\`: A transitional state for migrating from strong to weak. The producer
-        keeps the ExportWriter (continues writing to SSM) and also adds an Output. The
-        consumer switches to Fn::GetStackOutput. This allows removing the ExportReader
-        without breaking anything.
+        keeps the strong export (the CloudFormation export or the ExportWriter) and
+        also adds the \`Output\`, while the consumer switches to \`Fn::GetStackOutput\`.
+        This allows removing the import side without breaking anything.
+
+      Cross-account references are always weak, regardless of this flag. Requesting
+      \`"strong"\` for one emits a warning and falls back to a weak reference.
 
       **Migration from strong to weak**: set to \`"both"\` and deploy, then set to
       \`"weak"\` and deploy again.
@@ -2016,7 +2022,7 @@ export const FLAGS: Record<string, FlagInfo> = {
       in practice, the old implementation will be removed and all users will be automatically
       switched over to the new implementation.
     `,
-    introducedIn: { v2: 'V2NEXT' },
+    introducedIn: { v2: '2.279.0' },
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: false },
     compatibilityWithOldBehaviorMd: 'Disable this flag to use the legacy bucket deployment resource.',
@@ -2076,7 +2082,7 @@ export const FLAGS: Record<string, FlagInfo> = {
 
       Enabling this flag replaces the shared function with one function and one role per task on the next
       deployment, so let running executions finish first.`,
-    introducedIn: { v2: 'V2NEXT' },
+    introducedIn: { v2: '2.279.0' },
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.',
@@ -2103,7 +2109,7 @@ export const FLAGS: Record<string, FlagInfo> = {
       permission is created, are not delivered. Each target adds a Lambda function, an execution role and a policy
       to the stack, which count toward the CloudFormation limit of 500 resources per stack. Set the flag to
       \`false\` to keep the shared function.`,
-    introducedIn: { v2: 'V2NEXT' },
+    introducedIn: { v2: '2.279.0' },
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',

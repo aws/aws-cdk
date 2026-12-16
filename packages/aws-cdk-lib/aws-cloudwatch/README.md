@@ -1335,8 +1335,8 @@ dashboard.addWidgets(new cloudwatch.LogQueryWidget({
 
 [CloudWatch Omni](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch-omni.html) is an observability
 experience for applications and AI agents that users reach through a sign-in URL, with identities they already have in IAM
-or IAM Identity Center. Its resources form a tree: a domain configures sign-in, and the spaces under a domain give access to
-the telemetry of one account and Region.
+or IAM Identity Center. Its resources form a tree: a domain configures sign-in, the spaces under a domain give access to
+the telemetry of one account and Region, and a space holds content such as dashboards.
 
 ### Domains
 
@@ -1498,4 +1498,365 @@ const withDomain = cloudwatch.Space.fromSpaceAttributes(this, 'WithDomain', {
   spaceArn: 'arn:aws:cloudwatch:us-east-1:123456789012:space/abcd1234-5678-90ab-cdef-1234567890ab',
   domainId: 'd-abc456',
 });
+```
+
+### Omni dashboards
+
+A CloudWatch Omni dashboard is a saved arrangement of panels in a space. Its body is one JSON document in the format that
+CloudWatch Omni defines. `OmniDashboardBody` produces the body from an object, a string or a file:
+
+```ts
+declare const space: cloudwatch.Space;
+
+new cloudwatch.OmniDashboard(this, 'ServiceHealth', {
+  space,
+  omniDashboardName: 'service-health',
+  description: 'Service health for OrderProcessor',
+  body: cloudwatch.OmniDashboardBody.fromObject({
+    panels: [
+      {
+        type: 'markdown',
+        title: 'Overview',
+        layout: { x: 0, y: 0, w: 60, h: 120 },
+        config: { content: 'Service health for OrderProcessor.' },
+      },
+      {
+        type: 'explore',
+        title: 'Lambda errors',
+        layout: { x: 0, y: 120, w: 60, h: 400 },
+        config: {
+          queries: [{
+            queryId: 'A',
+            queryLanguage: 'promql',
+            queryString: 'sum(rate(aws_lambda_errors_sum{function_name="OrderProcessor"}[5m]))',
+          }],
+          visualization: 'line',
+        },
+      },
+    ],
+  }),
+});
+```
+
+`OmniDashboardBody.fromString()` takes the JSON as a string. `OmniDashboardBody.fromFile()` reads it from a file when the
+dashboard is defined; build the path from `__dirname` so that it does not depend on the directory the app runs in:
+
+```ts
+declare const space: cloudwatch.Space;
+
+new cloudwatch.OmniDashboard(this, 'FromFile', {
+  space,
+  omniDashboardName: 'from-file',
+  body: cloudwatch.OmniDashboardBody.fromFile(path.join(__dirname, 'dashboard.json')),
+});
+```
+
+The construct passes the body through without checking it: CloudFormation and the service reject a body they cannot read
+when the stack is deployed.
+
+A space, including one referenced with `Space.fromSpaceArn()` or `Space.fromSpaceAttributes()`, can also add the
+dashboard itself, with `addOmniDashboard()`:
+
+```ts
+declare const space: cloudwatch.ISpace;
+
+space.addOmniDashboard('Overview', {
+  omniDashboardName: 'overview',
+  body: cloudwatch.OmniDashboardBody.fromString('{"panels":[]}'),
+});
+```
+
+The dashboard's `space` is create-only, so moving a dashboard to another space replaces it. Its name, body, description
+and tags update in place. Removing `description` leaves the previous description on the dashboard. Who can see and edit a
+dashboard is set by the space's access grants, in addition to the IAM permissions that let a principal reach CloudWatch
+Omni.
+
+To reference an existing dashboard, use `OmniDashboard.fromOmniDashboardAttributes()` with its space and ID. A dashboard
+referenced with `OmniDashboard.fromOmniDashboardArn()` has no known space, because the ARN does not carry it, so reading its
+`omniDashboardRef` throws.
+
+```ts
+declare const space: cloudwatch.ISpace;
+
+const dashboard = cloudwatch.OmniDashboard.fromOmniDashboardAttributes(this, 'Existing', {
+  space,
+  omniDashboardId: 'c3d4e5f6-7a8b-4c9d-8e0f-1a2b3c4d5e6f',
+});
+```
+
+`OmniDashboard` and the [`Dashboard`](#dashboards) construct are separate resources. `Dashboard` creates a classic
+CloudWatch dashboard (`AWS::CloudWatch::Dashboard`) from widgets and metrics, and `OmniDashboard` creates a CloudWatch Omni
+dashboard (`AWS::CloudWatch::OmniDashboard`) in a space. They share no widget or metric classes.
+
+### Access grants
+
+An access grant gives a principal a permission in a space. The principal is who gets access, such as an IAM role or an
+IAM Identity Center group, and the permission is either a built-in level that covers the whole space or a list of
+specific actions (see [Scoped actions and custom permissions](#scoped-actions-and-custom-permissions)). The built-in
+levels are:
+
+- `AccessGrantPermission.READ` (Viewer): read-only access to the whole space, including queries and the Omni agent.
+- `AccessGrantPermission.READ_WRITE_DELETE` (Editor): everything a Viewer can do, plus creating, changing and deleting
+  resources other than integrations, and managing datasets.
+- `AccessGrantPermission.SPACE_ADMIN` (Space Admin): full access, including managing members and their permissions, and
+  connecting, changing and removing integrations.
+
+```ts
+declare const space: cloudwatch.Space;
+declare const operators: iam.IRole;
+
+new cloudwatch.AccessGrant(this, 'OperatorsView', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.iamRole(operators),
+  permission: cloudwatch.AccessGrantPermission.READ,
+});
+new cloudwatch.AccessGrant(this, 'SreEditors', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.identityCenterGroup('a1b2c3d4-e5f6-7a8b-9c0d-e1f2a3b4c5d6'),
+  permission: cloudwatch.AccessGrantPermission.READ_WRITE_DELETE,
+});
+```
+
+`space.addAccessGrant()` defines the grant as a child of the space, with the space filled in:
+
+```ts
+declare const space: cloudwatch.Space;
+declare const operators: iam.IRole;
+
+space.addAccessGrant('OperatorsAdmin', {
+  principal: cloudwatch.AccessGrantPrincipal.iamRole(operators),
+  permission: cloudwatch.AccessGrantPermission.SPACE_ADMIN,
+});
+```
+
+`AccessGrantPrincipal` sends the identifier that the service expects:
+
+| Factory | Principal type | Principal ID |
+| --- | --- | --- |
+| `iamRole(role)` | `IAM_ROLE` | The role ARN |
+| `iamUser(user)` | `IAM_USER` | The user ARN |
+| `accountRoot()` | `IAM_ROOT` | `arn:<partition>:iam::<account>:root` of the account the grant is deployed in |
+| `identityCenterUser(options)` | `IDC_USER` | The Identity Store user ID, and optionally user attributes |
+| `identityCenterGroup(groupId)` | `IDC_GROUP` | The Identity Store group ID |
+| `accessProfile(profile)` | `ACCESS_PROFILE` | The access profile ID |
+| `allAlerts()` | `ALERT` | `ALL`, every alert in the space |
+| `of(principalType, principalId)` | as given | as given |
+
+An IAM principal must be in the space's account. An
+access profile cannot get `SPACE_ADMIN`.
+
+An Identity Center user is selected by user ID, by user attributes, or both. With attributes and no user ID, the grant
+applies to every Identity Center user who matches all the attributes, including users added later. With both, it applies
+to that user while the user matches the attributes. The attribute keys are `userName`, `active`, `userStatus`,
+`displayName`, `email`, `name.givenName`, `name.familyName`, `enterprise.department`, `enterprise.division`,
+`enterprise.organization`, `enterprise.costCenter` and `enterprise.employeeNumber`, and the value of `active` is `true` or
+`false`.
+
+```ts
+declare const space: cloudwatch.Space;
+
+// Every active Identity Center user in the SRE department gets Viewer access
+new cloudwatch.AccessGrant(this, 'SreDepartmentView', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.identityCenterUser({
+    attributes: { 'enterprise.department': 'sre', 'active': 'true' },
+  }),
+  permission: cloudwatch.AccessGrantPermission.READ,
+});
+```
+
+#### Scoped actions and custom permissions
+
+`AccessGrantPermission.custom()` gives exactly the listed actions, optionally limited to resources, and nothing else. Each
+`ScopedAction` lists actions in `service:Action` form, and each `ResourceScope` limits them to one `ScopedResourceType`, to
+specific resource ARNs, or to resources with given tags. A grant has at most 20 scoped actions. See
+[Custom grant actions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-custom-grant-actions.html) for
+the actions and what each one needs; for example, viewing a dashboard also needs the query actions.
+
+```ts
+declare const space: cloudwatch.Space;
+declare const sre: iam.IRole;
+
+// Lists and opens only the dashboards tagged Team=sre
+new cloudwatch.AccessGrant(this, 'SreDashboards', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.iamRole(sre),
+  permission: cloudwatch.AccessGrantPermission.custom([{
+    actions: ['cloudwatch:ListOmniDashboards', 'cloudwatch:GetOmniDashboard'],
+    resources: [{ resourceType: cloudwatch.ScopedResourceType.OMNI_DASHBOARD, tags: { Team: 'sre' } }],
+  }]),
+});
+```
+
+`contextConditions` limits which integration target a `cloudwatch:InvokeIntegration` request can name: `channelNames`
+for Slack channels and `serviceIds` for PagerDuty services. Use one key per scoped action, and put Slack and PagerDuty in
+separate scoped actions.
+
+```ts
+declare const space: cloudwatch.Space;
+declare const responders: iam.IRole;
+
+// Posts only to the Slack channels oncall-alerts and sre
+new cloudwatch.AccessGrant(this, 'SlackResponders', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.iamRole(responders),
+  permission: cloudwatch.AccessGrantPermission.custom([{
+    actions: ['cloudwatch:InvokeIntegration'],
+    contextConditions: { channelNames: ['oncall-alerts', 'sre'] },
+  }]),
+});
+```
+
+`withActionScopes()` narrows a built-in level: each scoped action limits only the actions it names, which must belong to
+the level, and the principal keeps the rest of the level. To allow only the listed actions, use `custom()`, which lists
+every scoped action of a custom permission; `withActionScopes()` throws on a custom permission.
+
+On `ScopedResourceType.DATASET`, a `dataScope` limits which rows of telemetry the principal can read. A row matches when
+it matches every condition of any one `RowScopeGroup`, and a condition matches when the field equals one of its values.
+The conditions filter only the signal types in `signalTypes`: the principal reads every row of a signal type the list
+does not name. Dataset scopes allow the actions `GetRecords`, `GetMetricData` and `ListMetrics`.
+
+A data scope filters log and trace rows at read time; it is not a containment boundary. It does not filter metrics, and it
+does not apply to dataset creation and export, AI-assisted summaries or prompt playground runs, so a principal that can
+build a dataset can still reach the filtered rows. Scope or leave out those actions as well. See
+[Control access to your space](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-control-access-to-your-space.html).
+
+```ts
+declare const space: cloudwatch.Space;
+declare const checkoutTeam: iam.IRole;
+
+// Viewer access, with log and trace queries filtered to rows where
+// (service.name = checkout AND environment = prod) OR (service.name = payments)
+new cloudwatch.AccessGrant(this, 'CheckoutView', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.iamRole(checkoutTeam),
+  permission: cloudwatch.AccessGrantPermission.READ.withActionScopes([{
+    actions: ['cloudwatch:GetRecords', 'cloudwatch:GetMetricData', 'cloudwatch:ListMetrics'],
+    resources: [{
+      resourceType: cloudwatch.ScopedResourceType.DATASET,
+      dataScope: {
+        signalTypes: [cloudwatch.SignalType.LOGS, cloudwatch.SignalType.TRACES],
+        rowScopeGroups: [
+          {
+            conditions: [
+              { field: "resource['attributes']['service.name']", values: ['checkout'] },
+              { field: "resource['attributes']['deployment.environment.name']", values: ['prod'] },
+            ],
+          },
+          { conditions: [{ field: "resource['attributes']['service.name']", values: ['payments'] }] },
+        ],
+      },
+    }],
+  }]),
+});
+```
+
+A principal with several grants gets the union of what they allow, so a grant without a row scope gives the full view
+whatever the others limit.
+
+`AccessGrantPermission.assumeAccessProfile()` lets a principal run as an access profile. It renders a custom permission
+with the action `cloudwatch:AssumeAccessProfile` on the profile's ARN. `AccessGrantPrincipal.allAlerts()` names every
+alert in the space and accepts only this permission:
+
+```ts
+declare const space: cloudwatch.Space;
+declare const profile: cloudwatch.AccessProfile;
+
+new cloudwatch.AccessGrant(this, 'AlertsAssumeProfile', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.allAlerts(),
+  permission: cloudwatch.AccessGrantPermission.assumeAccessProfile(profile),
+});
+```
+
+`ScopedResourceType.of()` and `SignalType.of()` name values that have no static member yet.
+
+#### Domain ID and replacement
+
+An access grant needs the ID of its space's domain. A `Space` or `CfnSpace` of the app carries it, and so does a space
+referenced with `Space.fromSpaceAttributes({ spaceArn, domainId })`. For a space that does not carry it, such as one
+referenced with `Space.fromSpaceArn()`, pass `domain`; without it, the grant throws at synthesis. When the space carries
+a domain ID, `domain` is not used.
+
+```ts
+declare const sre: iam.IRole;
+
+const space = cloudwatch.Space.fromSpaceArn(this, 'Space', 'arn:aws:cloudwatch:us-east-1:123456789012:space/abcd1234-5678-90ab-cdef-1234567890ab');
+space.addAccessGrant('SreView', {
+  domain: cloudwatch.DomainIdentifier.fromDomainId('d-abc456'),
+  principal: cloudwatch.AccessGrantPrincipal.iamRole(sre),
+  permission: cloudwatch.AccessGrantPermission.READ,
+});
+```
+
+Every property of an access grant is create-only, so any change to a grant replaces it. Unlike the CloudFormation default,
+the `AWS::CloudWatch::AccessGrant` resource type declares the replacement strategy `delete_then_create`: CloudFormation
+deletes the old grant before it creates the new one, and the principal has no access in between. This includes tags, and
+tags added with `Tags.of()` to a scope that contains the grant, so a tag change on a stack replaces every grant in it. When
+`accessGrantName` is omitted, the construct generates a name from the construct path.
+
+The service does not delete the last grant that gives Space Admin access in a space, so replacing or removing that grant
+fails. Before you change or remove it, add another Space Admin grant. The identity that creates a space gets a
+service-managed Space Admin grant, so a grant defined in the app is usually not the last one. See
+[Manage space members and permissions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-manage-space-members-and-permissions.html).
+
+To reference an existing access grant, use `AccessGrant.fromAccessGrantArn()`:
+
+```ts
+const grant = cloudwatch.AccessGrant.fromAccessGrantArn(this, 'Grant',
+  'arn:aws:cloudwatch:us-east-1:123456789012:access-grant/0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d');
+```
+
+### Access profiles
+
+An access profile is an identity in a space for work that runs when no one is signed in, such as an alert that evaluates
+its query on a schedule. A profile has no access of its own: access grants whose principal is the profile decide what it
+can read, and grants with `AccessGrantPermission.assumeAccessProfile()` decide who can run as it. `space` takes any
+`ISpaceRef`, so a `Space`, a `CfnSpace` or a referenced space works.
+
+```ts
+declare const space: cloudwatch.Space;
+
+const profile = new cloudwatch.AccessProfile(this, 'ReadersProfile', {
+  space,
+  accessProfileName: 'readers',
+  description: 'Read-only access profile for the service space.',
+});
+```
+
+`accessProfileName`, `description` and `tags` update in place, and a change to `space` replaces the profile. Removing
+`description` leaves the previous description on the profile. An update to the profile also replaces every access grant
+in the stack that refers to it, both the grants to the profile and the `assumeAccessProfile()` grants, because every
+property of an access grant is create-only. A replaced grant is deleted before its replacement is created, so the
+access it gives stops until the new grant exists.
+
+`profile.addAccessGrant()` defines an access grant in the profile's space whose principal is the profile, as a child of
+the profile. It takes the same options as `space.addAccessGrant()` without `principal`, and the service rejects
+`AccessGrantPermission.SPACE_ADMIN` for a profile. The two grants below give the profile the same permission; they differ
+only in their construct path, and so in their generated `accessGrantName`:
+
+```ts
+declare const profile: cloudwatch.AccessProfile;
+
+profile.addAccessGrant('View', { permission: cloudwatch.AccessGrantPermission.READ });
+
+new cloudwatch.AccessGrant(this, 'ProfileView', {
+  space: profile.space,
+  principal: cloudwatch.AccessGrantPrincipal.accessProfile(profile),
+  permission: cloudwatch.AccessGrantPermission.READ,
+});
+```
+
+To reference an existing access profile, use `AccessProfile.fromAccessProfileAttributes()` with its space and ID. The
+profile's ARN does not carry the ID of its space, so there is no method that takes only the ARN. A referenced profile
+also has `addAccessGrant()`:
+
+```ts
+declare const space: cloudwatch.ISpace;
+
+const profile = cloudwatch.AccessProfile.fromAccessProfileAttributes(this, 'Profile', {
+  space,
+  accessProfileId: 'cw-ap-123456789012-use1-readers-a1b2c3d4',
+});
+profile.addAccessGrant('View', { permission: cloudwatch.AccessGrantPermission.READ });
 ```
