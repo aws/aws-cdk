@@ -1,4 +1,4 @@
-import { Match, Template } from '../../assertions';
+import { Annotations, Match, Template } from '../../assertions';
 import * as iam from '../../aws-iam';
 import * as lambda from '../../aws-lambda';
 import * as cdk from '../../core';
@@ -1208,4 +1208,36 @@ describe('method', () => {
       });
     });
   });
+
+  describe('authorizer without authorizationType', () => {
+    test('warns when an authorizer is supplied but authorizationType cannot be determined', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const api = new apigw.RestApi(stack, 'api');
+
+      // WHEN
+      api.root.addMethod('GET', undefined, {
+        authorizer: { authorizerId: 'dummyauthorizer' },
+      });
+
+      // THEN
+      Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp('.*authorizationType could not be determined.*'));
+    });
+
+    test('does not warn when authorizationType is set explicitly', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const api = new apigw.RestApi(stack, 'api');
+
+      // WHEN
+      api.root.addMethod('GET', undefined, {
+        authorizer: { authorizerId: 'dummyauthorizer' },
+        authorizationType: apigw.AuthorizationType.CUSTOM,
+      });
+
+      // THEN
+      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('.*authorizationType could not be determined.*'));
+    });
+  });
+
 });
