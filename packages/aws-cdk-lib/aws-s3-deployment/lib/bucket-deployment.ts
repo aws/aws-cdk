@@ -1016,44 +1016,6 @@ export enum StorageClass {
 }
 
 /**
- * Used for HTTP expires header, which influences downstream caches. Does NOT influence deletion of the object.
- * @see https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingMetadata.html#SysMetadata
- *
- * @deprecated use core.Expiration
- */
-export class Expires {
-  /**
-   * Expire at the specified date
-   * @param d date to expire at
-   */
-  public static atDate(d: Date) { return new Expires(d.toUTCString()); }
-
-  /**
-   * Expire at the specified timestamp
-   * @param t timestamp in unix milliseconds
-   */
-  public static atTimestamp(t: number) { return Expires.atDate(new Date(t)); }
-
-  /**
-   * Expire once the specified duration has passed since deployment time
-   * @param t the duration to wait before expiring
-   */
-  public static after(t: cdk.Duration) { return Expires.atDate(new Date(Date.now() + t.toMilliseconds())); }
-
-  /**
-   * Create an expiration date from a raw date string.
-   */
-  public static fromString(s: string) { return new Expires(s); }
-
-  private constructor(
-    /**
-     * The raw expiration date expression.
-     */
-    public readonly value: any,
-  ) { }
-}
-
-/**
  * Custom user defined metadata.
  *
  * @deprecated Use raw property bags instead (object literals, `Map<String,Object>`, etc... )

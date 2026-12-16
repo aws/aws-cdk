@@ -42,7 +42,7 @@ class ElbV2AsgStack extends cdk.Stack {
     listener.connections.allowDefaultPortFromAnyIpv4('Open to the world');
 
     asg.scaleOnRequestCount('AModestLoad', {
-      targetRequestsPerSecond: 1,
+      targetRequestsPerMinute: 60,
     });
   }
 }
