@@ -1,0 +1,26 @@
+{
+  "name": "@aws-cdk/nx-test-groups",
+  "version": "0.0.0",
+  "private": true,
+  "main": "plugin.js",
+  "description": "Nx plugin that splits the unit tests of a package into groups that Nx schedules",
+  "scripts": {
+    "build": "true",
+    "test": "jest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git://github.com/aws/aws-cdk"
+  },
+  "pkglint": {
+    "ignore": true
+  },
+  "author": {
+    "name": "Amazon Web Services",
+    "url": "https://aws.amazon.com"
+  },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
