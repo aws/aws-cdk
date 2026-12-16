@@ -51,7 +51,7 @@
     "chalk": "^4",
     "fs-extra": "^9.1.0",
     "glob": "^7.2.3",
-    "jsii": "~6.0.26",
+    "jsii": "~6.0.28",
     "jsii-rosetta": "~5.9.79",
     "jsii-pacmak": "1.143.0",
     "jsii-reflect": "1.143.0",
