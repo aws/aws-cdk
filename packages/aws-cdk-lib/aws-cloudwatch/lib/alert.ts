@@ -74,8 +74,9 @@ export interface AlertOptions {
   /**
    * The access profile that the alert runs as, in the same space.
    *
-   * Alerts and the identity that deploys the alert must be allowed to assume the profile, and the
-   * profile must be able to read the data that the query references. The alert depends on the
+   * Alerts and the identity that deploys the alert must be allowed to assume the profile. The
+   * profile needs read access to the data that the query references when the alert is evaluated;
+   * the service does not check this when it creates or updates the alert. The alert depends on the
    * profile and on the access grants in its stack that name the profile.
    *
    * Updatable in place.
@@ -147,10 +148,11 @@ export interface AlertAttributes {
  * A CloudWatch Omni alert: a query that a space evaluates on a schedule, as an access profile.
  *
  * When it creates or updates an alert, the service checks that alerts can assume the profile, that
- * the identity deploying the alert can assume the profile, and that the profile can read the data
- * that the query references. The alert therefore depends on the profile and on every access grant in
- * its stack that names the profile, as its principal or through
- * `AccessGrantPermission.assumeAccessProfile()`.
+ * the identity deploying the alert can assume the profile, and that the profile can invoke the
+ * integrations the alert notifies. It does not check that the profile can read the data that the
+ * query references: without that access the alert is created, then fails or reports `NODATA` when it
+ * is evaluated. The alert depends on the profile and on every access grant in its stack that names
+ * the profile, as its principal or through `AccessGrantPermission.assumeAccessProfile()`.
  *
  * @resource AWS::CloudWatch::Alert
  * @stateless

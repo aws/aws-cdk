@@ -1870,7 +1870,7 @@ access profile, so the profile, and not the identity that deploys the alert, dec
 #### Defining an alert
 
 Every alert needs an access profile, a grant that lets alerts run as the profile, and a grant that lets the profile read
-the data the query references:
+the data the query references when the alert is evaluated:
 
 ```ts
 declare const space: cloudwatch.Space;
@@ -1912,7 +1912,9 @@ new cloudwatch.Alert(this, 'CheckoutServerErrors', {
 ```
 
 When it creates or updates an alert, the service checks that alerts can assume the profile, that the identity deploying
-the alert can assume the profile, and that the profile can read the data the query references. The alert depends on the
+the alert can assume the profile, and that the profile can invoke the integrations the alert notifies, and rejects the
+alert otherwise. It does not check that the profile can read the data the query references: without that access the
+alert is created, then fails or reports `NODATA` when it is evaluated. The alert depends on the
 profile and on every access grant in its stack that names the profile, as its principal or through
 `assumeAccessProfile()`, so CloudFormation creates those grants before the alert without an explicit `addDependency()`.
 CDK cannot see grants that are defined as `CfnAccessGrant` or outside the app; add a dependency on them with
