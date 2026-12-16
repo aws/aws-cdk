@@ -62,6 +62,8 @@ module.exports = {
   ],
   coveragePathIgnorePatterns: ['\\.generated\\.[jt]s$', '<rootDir>/test/', '.warnings.jsii.js$', '/node_modules/', '/analytics-data-source/'],
   reporters: [
+    // Must come before Jest's own CoverageReporter, which is added after all custom reporters
+    require.resolve('./v8-coverage-compactor'),
     'default',
     // Failure annotations on the PR. Not grouped per test file, because nx
     // already groups each package's output and GitHub can't nest groups.
