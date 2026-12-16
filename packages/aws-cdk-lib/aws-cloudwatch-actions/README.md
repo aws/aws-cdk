@@ -3,7 +3,7 @@
 
 This library contains a set of classes which can be used as CloudWatch Alarm actions.
 
-The currently implemented actions are: EC2 Actions, SNS Actions, SSM OpsCenter Actions, Autoscaling Actions and Application Autoscaling Actions
+The currently implemented actions are: EC2 Actions, SNS Actions, SSM OpsCenter Actions, Autoscaling Actions and Application Autoscaling Actions. It also contains an SNS target for CloudWatch Omni alert notifications.
 
 
 ## EC2 Action Example
@@ -64,6 +64,20 @@ alarm.addAlarmAction(
   new actions.LambdaAction(version)
 );
 
+```
+
+## CloudWatch Omni alert targets
+
+`SnsAlertTarget` sends the notifications of a CloudWatch Omni alert to an SNS topic, and lets
+`cloudwatch.amazonaws.com` publish to the topic for alerts in the alert's account and Region, through the topic policy
+and, for a topic encrypted with a customer managed key, the key policy:
+
+```ts
+import * as sns from 'aws-cdk-lib/aws-sns';
+declare const alert: cloudwatch.Alert;
+
+const topic = new sns.Topic(this, 'AlertTopic');
+alert.addNotification({ target: new actions.SnsAlertTarget(topic), states: [cloudwatch.AlertState.CRITICAL] });
 ```
 
 See `aws-cdk-lib/aws-cloudwatch` for more information.

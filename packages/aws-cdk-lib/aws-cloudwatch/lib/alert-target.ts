@@ -1,10 +1,6 @@
 import type { Construct } from 'constructs';
 import type { IAlertRef } from './cloudwatch.generated';
 import type { AlertState } from './omni-alert-rule';
-import * as iam from '../../aws-iam';
-import { TopicGrants } from '../../aws-sns/lib/sns-grants.generated';
-import * as cdk from '../../core';
-import type { aws_sns as snsRefs } from '../../interfaces';
 
 /**
  * When and where a CloudWatch Omni alert sends a notification.
@@ -143,21 +139,9 @@ export class AlertTarget implements IAlertTarget {
   }
 
   /**
-   * An Amazon SNS topic.
-   *
-   * Lets `cloudwatch.amazonaws.com` publish to the topic for the alerts of the alert's account and
-   * Region, through the topic policy and, for a topic encrypted with a customer managed key, the key
-   * policy. A referenced topic has no policy in the app, so its policy must allow this already;
-   * the service does not check it and drops notifications it cannot publish.
-   *
-   * @param topic the topic
-   */
-  public static sns(topic: snsRefs.ITopicRef): AlertTarget {
-    return new AlertTarget(AlertTargetType.SNS, topic.topicRef.topicArn, undefined, topic);
-  }
-
-  /**
    * Any target type and ARN, for types without a factory.
+   *
+   * For an SNS topic, `SnsAlertTarget` in `aws-cdk-lib/aws-cloudwatch-actions` also lets the alert publish to the topic.
    *
    * @param type the kind of target
    * @param arn the ARN of the target
@@ -171,26 +155,9 @@ export class AlertTarget implements IAlertTarget {
     private readonly type: AlertTargetType,
     private readonly arn: string,
     private readonly metadata?: { [key: string]: string },
-    private readonly topic?: snsRefs.ITopicRef,
   ) {}
 
-  public bind(_scope: Construct, alert: IAlertRef): AlertTargetConfig {
-    if (this.topic) {
-      const stack = cdk.Stack.of(alert);
-      const account = alert.env.account;
-      const alertArns = cdk.Arn.format({
-        service: 'cloudwatch',
-        account,
-        region: alert.env.region,
-        resource: 'alert',
-        resourceName: '*',
-        arnFormat: cdk.ArnFormat.SLASH_RESOURCE_NAME,
-      }, stack);
-      TopicGrants.fromTopic(this.topic).publish(new iam.ServicePrincipal('cloudwatch.amazonaws.com').withConditions({
-        StringEquals: { 'aws:SourceAccount': account },
-        ArnLike: { 'aws:SourceArn': alertArns },
-      }));
-    }
+  public bind(_scope: Construct, _alert: IAlertRef): AlertTargetConfig {
     return { type: this.type, arn: this.arn, metadata: this.metadata };
   }
 }
