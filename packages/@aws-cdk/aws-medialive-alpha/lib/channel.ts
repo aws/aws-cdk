@@ -680,7 +680,12 @@ export interface PipelineOutputLockingProps {
  * @see https://docs.aws.amazon.com/medialive/latest/ug/pipeline-lock.html
  */
 export abstract class OutputLocking {
-  /** Disable output locking (optionally with a custom epoch). */
+  /**
+   * Disable output locking (optionally with a custom epoch). MediaLive will not attempt to
+   * synchronise the output of pipelines.
+   *
+   * AWS advise against disabling output locking, as it has negative side effects in most workflows.
+   */
   public static disabled(customEpoch?: string): OutputLocking {
     return new DisabledOutputLocking(customEpoch);
   }
