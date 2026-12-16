@@ -80,7 +80,7 @@ jobs:
         if: always() && hashFiles('nx-build-profile.json') != ''
         run: |
           # Same targets as build.sh, so the task graph matches what was run
-          npx nx run-many -t build,lint,test --graph=nx-task-graph.json
+          npx nx run-many -t build,lint,nxtest --graph=nx-task-graph.json
           node ./scripts/nx-profile-to-svg.js nx-build-profile.json nx-build-gantt.svg nx-task-graph.json
 
       - name: Upload build Gantt chart

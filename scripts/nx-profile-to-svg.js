@@ -34,7 +34,12 @@ const pxPerSec = CHART_W / totalSec;
 const width = LABEL_W + CHART_W + 20;
 const height = HEADER + tasks.length * ROW + 10;
 
-const COLORS = { build: '#4e79a7', lint: '#f28e2b', test: '#59a14f' };
+// Color by target, with `nxtest--1`, `nxtest--2`, ... grouped under `nxtest`. Colors are
+// handed out alphabetically, so the same targets get the same colors in every run.
+const PALETTE = ['#4e79a7', '#f28e2b', '#59a14f', '#edc948', '#76b7b2', '#ff9da7', '#9c755f', '#bab0ac'];
+const targetGroup = (t) => (t.args?.target?.target ?? '').split('--')[0];
+const COLORS = Object.fromEntries([...new Set(tasks.map(targetGroup))].sort()
+  .map((g, i) => [g, PALETTE[i % PALETTE.length]]));
 const CRITICAL = '#8e44ad';
 const FAILED = '#e15759';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -56,7 +61,7 @@ tasks.forEach((t, i) => {
   const y = HEADER + i * ROW;
   const x = LABEL_W + ((t.ts - start) / 1e6) * pxPerSec;
   const w = Math.max(1, (t.dur / 1e6) * pxPerSec);
-  const target = t.args?.target?.target;
+  const target = targetGroup(t);
   const failed = t.args?.status === 'failure';
   const isCritical = critical.has(t.name);
   const fill = failed ? FAILED : isCritical ? CRITICAL : (COLORS[target] ?? '#999');
