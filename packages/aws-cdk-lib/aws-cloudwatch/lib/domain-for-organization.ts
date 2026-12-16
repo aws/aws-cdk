@@ -136,6 +136,9 @@ export interface DomainForOrganizationProps {
   /**
    * The name of the organization domain, 3 to 63 lowercase letters, digits and single hyphens.
    *
+   * The name must be unique across all CloudWatch domains. Names that start with `aws-`, `amazon-`,
+   * `cloudwatch-` or `omni-` are reserved.
+   *
    * Users can also reach the domain at `https://<domain-name>.cloudwatch-omni.global.app.aws`.
    * Updatable in place.
    */

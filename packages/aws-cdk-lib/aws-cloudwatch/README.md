@@ -1904,6 +1904,12 @@ new cloudwatch.Space(this, 'Space', {
 
 An organization domain referenced by ID has no known ARN, and reading its `domainForOrganizationArn` throws.
 
+Creating an organization access grant requires a domain admin: a principal with an `ADMIN` organization access grant on
+the domain. When the stack creates the organization domain, the service gives the deployment role that grant. For a
+referenced organization domain that was created elsewhere, such as on the CloudWatch Omni setup page, a domain admin in
+the management account must first add an `ADMIN` organization access grant for the stack's CloudFormation execution role
+before `addAccessGrant()` or `DomainAccessGrantForOrganization` can deploy.
+
 #### Organization domain rules
 
 - An organization has at most one organization domain. It is created, updated and deleted from the management account.
