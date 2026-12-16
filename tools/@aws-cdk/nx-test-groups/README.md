@@ -46,8 +46,23 @@ After a run, `nxtest` warns if a group took more than twice as long as expected,
 to the other groups of that run. That is a sign of a slow test file that isn't in the
 profile yet.
 
+## Lint groups
+
+eslint works the same way, behind the `nxlint` target (`build.sh`, `lerna run nxlint`).
+The `lint` script (`yarn lint`) is untouched.
+
+A package gets lint groups if its `lint` script is `cdk-lint`, eslint is not disabled
+in its `cdk-build` options, and it has more than 500 files to lint. Every group
+(`nxlint--1`, `nxlint--2`, ...) runs eslint on a range of neighbouring files. Starting
+eslint with type information costs ~10 seconds and ~3GB, which is why the groups are
+this big. Next to the groups, `nxlint--others` runs the rest of the `lint` script
+(`cdk-lint --skip-eslint`: pkglint, markdownlint, awslint). `nxlint` itself does nothing
+but depend on all of them. For any other package, `nxlint` runs the `lint` script.
+
+There is no profile: lint time per file is about the same everywhere.
+
 ## Files
 
 - `plugin.js`: the Nx plugin (see `plugins` in `nx.json`) that finds the test files and
-  creates the group targets.
+  creates the test and lint group targets.
 - `cli.js`: what those targets run.

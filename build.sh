@@ -2,7 +2,8 @@
 set -euo pipefail
 
 bail="--bail"
-runtarget="build,lint"
+# 'nxlint' is the 'lint' script of every package, in a way that works well with many tasks at a time (see tools/@aws-cdk/nx-test-groups)
+runtarget="build,nxlint"
 run_tests="true"
 check_prereqs="true"
 check_compat="true"

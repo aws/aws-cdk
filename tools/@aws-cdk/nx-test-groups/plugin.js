@@ -8,6 +8,9 @@
 // All of this is behind the `nxtest` target, which `build.sh` runs. The `test` script of a
 // package is not involved: it runs all tests itself, with jest's own workers.
 //
+// The same goes for eslint and the `nxlint` target: big packages get their files linted in
+// groups, and the rest of the `lint` script (pkglint, awslint, ...) runs next to them.
+//
 // See README.md in this directory.
 const fs = require('fs');
 const path = require('path');
@@ -19,6 +22,14 @@ const path = require('path');
  * Nx would otherwise build a package again whenever its profile changes, since that changes its targets.
  */
 const FILES_PER_GROUP = 12;
+
+/**
+ * How many files go into a lint group.
+ *
+ * eslint with type information takes ~10s and ~3GB to start, after that a file takes ~25ms.
+ * For aws-cdk-lib this makes groups of about 20 seconds.
+ */
+const FILES_PER_LINT_GROUP = 500;
 
 /** What we assume a test file takes in a package that has no profile yet */
 const DEFAULT_MEDIAN_SECONDS = 3;
@@ -43,6 +54,20 @@ const CDK_TEST_ENV = { CDK_DISABLE_STACK_TRACE: '1', JSII_DEPRECATED: 'fail' };
  * between this and a package's `testMatch` fails the build instead of skipping tests.
  */
 function findTestFiles(packageDir) {
+  return findFiles(packageDir, (rel) => /(^|\/)test\/.*\.test\.ts$/.test(rel) && !rel.endsWith('.d.ts'));
+}
+
+/**
+ * Find the files of a package that eslint lints, as paths relative to the package directory
+ *
+ * The ones that the eslint config ignores are skipped by eslint itself. `.js` files are not
+ * here: our eslint config ignores them all, and there are many of them.
+ */
+function findLintFiles(packageDir) {
+  return findFiles(packageDir, (rel) => /\.([mc]?ts|tsx|[mc]js)$/.test(rel) && !/\.d\.[mc]?ts$/.test(rel));
+}
+
+function findFiles(packageDir, include) {
   const ret = [];
   (function recurse(dir) {
     let entries;
@@ -61,7 +86,7 @@ function findTestFiles(packageDir) {
         if (entry.name !== 'node_modules' && entry.name !== 'cdk.out' && !entry.name.endsWith('.snapshot')) {
           recurse(rel);
         }
-      } else if (/(^|\/)test\/.*\.test\.ts$/.test(rel) && !rel.endsWith('.d.ts')) {
+      } else if (include(rel)) {
         ret.push(rel);
       }
     }
@@ -196,6 +221,54 @@ function createTargets(packageJsonFile, workspaceRoot) {
   return targets;
 }
 
+/**
+ * The lint groups of a package as they are right now, empty if we don't split its linting
+ *
+ * Neighbouring files go together: they share most of their types, which eslint then only has to check once.
+ */
+function lintGroups(packageDir) {
+  const packageJson = JSON.parse(fs.readFileSync(path.join(packageDir, 'package.json'), 'utf-8'));
+  // We need to know what the 'lint' script does, to be able to do the same thing in pieces
+  if (!/(^|\s)cdk-lint$/.test(packageJson.scripts?.lint ?? '') || packageJson['cdk-build']?.eslint?.disable) {
+    return [];
+  }
+  const files = findLintFiles(packageDir);
+  const count = Math.ceil(files.length / FILES_PER_LINT_GROUP);
+  return Array.from({ length: count }, (_, i) => files.slice(Math.floor(i * files.length / count), Math.floor((i + 1) * files.length / count)));
+}
+
+/**
+ * The 'nxlint' target of a package: its 'lint' script, the way Nx should run it
+ *
+ * `build.sh` runs this instead of 'lint'. The 'lint' script is untouched, and always does everything itself.
+ */
+function createLintTargets(packageJsonFile, workspaceRoot) {
+  const root = path.dirname(packageJsonFile);
+  const packageDir = path.join(workspaceRoot, root);
+  if (!JSON.parse(fs.readFileSync(path.join(workspaceRoot, packageJsonFile), 'utf-8')).scripts?.lint) {
+    return {};
+  }
+
+  const cached = { cache: true, inputs: ['default', '^default', '{workspaceRoot}/tools/@aws-cdk/nx-test-groups/*.js'], dependsOn: ['build'] };
+  // Not 'nx:run-script', see the 'nxtest' target above
+  const lintScript = (args) => ({ ...cached, command: `yarn lint${args}`, options: { cwd: root, forwardAllArgs: false } });
+
+  const groupCount = lintGroups(packageDir).length;
+  if (groupCount <= 1) {
+    return { nxlint: lintScript('') };
+  }
+
+  const cli = `node ${path.relative(packageDir, CLI)}`;
+  const targets = {};
+  for (let id = 1; id <= groupCount; id++) {
+    targets[`nxlint--${id}`] = { ...cached, command: `${cli} lint-group ${id}`, options: { cwd: root } };
+  }
+  // Everything the 'lint' script does besides eslint, at the same time as the groups
+  targets['nxlint--others'] = lintScript(' --skip-eslint');
+  targets.nxlint = { executor: 'nx:noop', dependsOn: ['nxlint--*'] };
+  return targets;
+}
+
 // Only look at the packages of the yarn workspace, not at every package.json in the repository
 const workspaces = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf-8')).workspaces.packages;
 
@@ -205,6 +278,10 @@ module.exports = {
   profileFile,
   groupTests,
   testGroups,
+  lintGroups,
   createNodesV2: [`{${workspaces.join(',')}}/package.json`, (packageJsonFiles, _options, context) => packageJsonFiles
-    .map((file) => [file, { projects: { [path.dirname(file)]: { targets: createTargets(file, context.workspaceRoot) } } }])],
+    .map((file) => [file, { projects: { [path.dirname(file)]: { targets: {
+      ...createTargets(file, context.workspaceRoot),
+      ...createLintTargets(file, context.workspaceRoot),
+    } } } }])],
 };

@@ -3,11 +3,12 @@
 //
 //   cli.js group <id>                                     Run one group of tests
 //   cli.js finish                                         Finish up after all groups have run
+//   cli.js lint-group <id>                                Lint one group of files
 const child_process = require('child_process');
 const fs = require('fs');
 const { createRequire } = require('module');
 const path = require('path');
-const { COLLECT_PROFILE_ENV, REPO_ROOT, profileFile, testGroups } = require('./plugin');
+const { COLLECT_PROFILE_ENV, REPO_ROOT, profileFile, testGroups, lintGroups } = require('./plugin');
 
 // A file ends up in the profile if it takes more than this many times the median
 const SLOW_FACTOR = 3;
@@ -189,8 +190,20 @@ function writeProfile(ids) {
   console.log(`${file}: median ${medianSeconds}s, ${Object.keys(slowFiles).length} slow files out of ${Object.keys(seconds).length}`);
 }
 
+function lintGroup([id]) {
+  const files = lintGroups(process.cwd())[id - 1];
+  const eslintPj = packageRequire.resolve('eslint/package.json');
+  const eslint = path.resolve(path.dirname(eslintPj), readJson(eslintPj).bin.eslint);
+  const result = child_process.spawnSync(process.execPath, [eslint, '--no-warn-ignored', '--', ...files], {
+    stdio: 'inherit',
+    // What cdk-lint runs eslint with
+    env: { ...process.env, ...readJson('package.json')['cdk-build']?.env },
+  });
+  process.exitCode = result.status ?? 1;
+}
+
 const [command, ...args] = process.argv.slice(2);
-const commands = { group, finish };
+const commands = { group, finish, 'lint-group': lintGroup };
 if (!commands[command]) {
   console.error(`Usage: ${path.basename(__filename)} ${Object.keys(commands).join('|')}`);
   process.exit(1);
