@@ -676,6 +676,10 @@ export class CfnParser {
         const value = this.parseValue(object[key]);
         return Fn.importValue(value);
       }
+      case 'Fn::GetStackOutput': {
+        const value = this.parseValue(object[key]);
+        return Fn.getStackOutput(value.StackName, value.OutputName, value.Region, value.RoleArn);
+      }
       case 'Fn::Split': {
         const value = this.parseValue(object[key]);
         return Fn.split(value[0], value[1]);
