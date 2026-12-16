@@ -5,7 +5,7 @@ import * as kms from '../../../aws-kms';
 import * as lambda from '../../../aws-lambda';
 import * as logs from '../../../aws-logs';
 import { LogLevel } from '../../../aws-stepfunctions';
-import { App, Duration, Stack } from '../../../core';
+import { App, Duration, Stack, Validations } from '../../../core';
 import * as cxapi from '../../../cx-api';
 import * as cr from '../../lib';
 import * as util from '../../lib/provider-framework/util';
@@ -394,6 +394,79 @@ test('uses loggingFormat instead of deprecated logFormat', () => {
     // Clean up
     warnSpy.mockRestore();
   }
+});
+
+describe('frameworkLambdaTimeout', () => {
+  function frameworkTimeouts(stack: Stack): Record<string, number> {
+    const functions = Template.fromStack(stack).findResources('AWS::Lambda::Function');
+    return Object.fromEntries(Object.values(functions)
+      .filter(resource => resource.Properties.Handler.startsWith('framework.'))
+      .map(resource => [resource.Properties.Handler, resource.Properties.Timeout]));
+  }
+
+  function handler(stack: Stack, id: string) {
+    return new lambda.Function(stack, id, {
+      code: lambda.Code.fromInline('foo'),
+      handler: 'index.handler',
+      runtime: lambda.Runtime.NODEJS_LATEST,
+    });
+  }
+
+  test('defaults to 15 minutes', () => {
+    // GIVEN
+    const stack = new Stack();
+
+    // WHEN
+    new cr.Provider(stack, 'MyProvider', {
+      onEventHandler: handler(stack, 'OnEvent'),
+      isCompleteHandler: handler(stack, 'IsComplete'),
+    });
+
+    // THEN
+    expect(frameworkTimeouts(stack)).toEqual({
+      'framework.onEvent': 900,
+      'framework.isComplete': 900,
+      'framework.onTimeout': 900,
+    });
+  });
+
+  test('is applied to all framework functions', () => {
+    // GIVEN
+    const stack = new Stack();
+    // The bundled CloudFormation schema still caps Timeout at 900 seconds
+    // although AWS Lambda now accepts up to 1,800 seconds.
+    Validations.of(stack).acknowledge(
+      { id: 'CloudFormation-Validate::E3717', reason: 'AWS Lambda supports a timeout of up to 30 minutes' },
+    );
+
+    // WHEN
+    new cr.Provider(stack, 'MyProvider', {
+      onEventHandler: handler(stack, 'OnEvent'),
+      isCompleteHandler: handler(stack, 'IsComplete'),
+      frameworkLambdaTimeout: Duration.minutes(30),
+    });
+
+    // THEN
+    expect(frameworkTimeouts(stack)).toEqual({
+      'framework.onEvent': 1800,
+      'framework.isComplete': 1800,
+      'framework.onTimeout': 1800,
+    });
+  });
+
+  test('is applied to the onEvent framework function of a synchronous provider', () => {
+    // GIVEN
+    const stack = new Stack();
+
+    // WHEN
+    new cr.Provider(stack, 'MyProvider', {
+      onEventHandler: handler(stack, 'OnEvent'),
+      frameworkLambdaTimeout: Duration.minutes(5),
+    });
+
+    // THEN
+    expect(frameworkTimeouts(stack)).toEqual({ 'framework.onEvent': 300 });
+  });
 });
 
 describe('retry policy', () => {
