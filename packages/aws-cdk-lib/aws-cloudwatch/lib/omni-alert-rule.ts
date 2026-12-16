@@ -3,6 +3,8 @@ import type { CfnAlert } from './cloudwatch.generated';
 import * as cdk from '../../core';
 import { lit } from '../../core/lib/helpers-internal';
 
+const ALLOWED_INTERVAL_SECONDS = [30, 60, 120, 300, 600, 900, 1800, 3600];
+
 /**
  * The language of a CloudWatch Omni alert query.
  */
@@ -208,8 +210,6 @@ export interface TelemetryRuleOptions {
 
   /**
    * How often the query runs: 30 seconds, 1, 2, 5, 10, 15 or 30 minutes, or 1 hour.
-   *
-   * Whole seconds only.
    */
   readonly evaluationInterval: cdk.Duration;
 
@@ -249,21 +249,30 @@ export class AlertRule {
    * @param options the query, the condition and the evaluation schedule
    */
   public static telemetry(options: TelemetryRuleOptions): AlertRule {
-    return new AlertRule(scope => ({
-      telemetryRule: {
-        query: {
-          expression: options.query,
-          language: options.language.value,
+    return new AlertRule(scope => {
+      const interval = wholeSeconds(scope, 'evaluationInterval', options.evaluationInterval);
+      if (!cdk.Token.isUnresolved(interval) && !ALLOWED_INTERVAL_SECONDS.includes(interval)) {
+        throw new cdk.ValidationError(lit`AlertEvaluationIntervalInvalid`,
+          `evaluationInterval must be one of ${ALLOWED_INTERVAL_SECONDS.join(', ')} seconds, got ${interval} seconds`, scope);
+      }
+      return {
+        telemetryRule: {
+          query: {
+            expression: options.query,
+            language: options.language.value,
+          },
+          condition: options.condition._condition,
+          evaluation: {
+            intervalSeconds: interval,
+            pendingDurationSeconds: options.pendingDuration
+              && multipleOfInterval(scope, 'pendingDuration', options.pendingDuration, interval),
+            recoveryDurationSeconds: options.recoveryDuration
+              && multipleOfInterval(scope, 'recoveryDuration', options.recoveryDuration, interval),
+          },
+          noData: options.treatNoDataAs ? { treatAs: options.treatNoDataAs.value } : undefined,
         },
-        condition: options.condition._condition,
-        evaluation: {
-          intervalSeconds: wholeSeconds(scope, 'evaluationInterval', options.evaluationInterval),
-          pendingDurationSeconds: options.pendingDuration && wholeSeconds(scope, 'pendingDuration', options.pendingDuration),
-          recoveryDurationSeconds: options.recoveryDuration && wholeSeconds(scope, 'recoveryDuration', options.recoveryDuration),
-        },
-        noData: options.treatNoDataAs ? { treatAs: options.treatNoDataAs.value } : undefined,
-      },
-    }));
+      };
+    });
   }
 
   private constructor(private readonly render: (scope: IConstruct) => CfnAlert.RuleProperty) {}
@@ -292,6 +301,15 @@ function wholeSeconds(scope: IConstruct, prop: string, duration: cdk.Duration): 
   if (!cdk.Token.isUnresolved(seconds) && !Number.isInteger(seconds)) {
     throw new cdk.ValidationError(lit`AlertDurationNotWholeSeconds`,
       `${prop} must be a whole number of seconds, got ${duration.toHumanString()}`, scope);
+  }
+  return seconds;
+}
+
+function multipleOfInterval(scope: IConstruct, prop: string, duration: cdk.Duration, interval: number): number {
+  const seconds = wholeSeconds(scope, prop, duration);
+  if (!cdk.Token.isUnresolved(seconds) && !cdk.Token.isUnresolved(interval) && seconds % interval !== 0) {
+    throw new cdk.ValidationError(lit`AlertDurationNotMultipleOfInterval`,
+      `${prop} must be a whole multiple of evaluationInterval (${interval} seconds), got ${seconds} seconds`, scope);
   }
   return seconds;
 }

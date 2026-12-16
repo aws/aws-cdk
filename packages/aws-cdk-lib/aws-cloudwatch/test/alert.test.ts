@@ -255,6 +255,38 @@ describe('Alert', () => {
       expect(() => newAlert({ rule: telemetryRule(options) }))
         .toThrow(`${prop} must be a whole number of seconds`);
     });
+
+    test.each([30, 60, 120, 300, 600, 900, 1800, 3600])('accepts an evaluation interval of %d seconds', (seconds) => {
+      expect(telemetryRule({ evaluationInterval: cdk.Duration.seconds(seconds) })._render(stack).telemetryRule)
+        .toMatchObject({ evaluation: { intervalSeconds: seconds } });
+    });
+
+    test.each([1, 45, 180, 7200])('fails for an evaluation interval of %d seconds', (seconds) => {
+      expect(() => newAlert({ rule: telemetryRule({ evaluationInterval: cdk.Duration.seconds(seconds) }) }))
+        .toThrow(`evaluationInterval must be one of 30, 60, 120, 300, 600, 900, 1800, 3600 seconds, got ${seconds} seconds`);
+    });
+
+    test.each([
+      ['pendingDuration', { pendingDuration: cdk.Duration.seconds(90) }],
+      ['recoveryDuration', { recoveryDuration: cdk.Duration.seconds(30) }],
+    ])('fails when %s is not a whole multiple of the interval', (prop, options) => {
+      expect(() => newAlert({ rule: telemetryRule(options) }))
+        .toThrow(`${prop} must be a whole multiple of evaluationInterval (60 seconds), got`);
+    });
+
+    test('accepts durations that are whole multiples of the interval, including zero', () => {
+      expect(telemetryRule({ pendingDuration: cdk.Duration.minutes(3), recoveryDuration: cdk.Duration.seconds(0) })
+        ._render(stack).telemetryRule).toMatchObject({ evaluation: { pendingDurationSeconds: 180, recoveryDurationSeconds: 0 } });
+    });
+
+    test('skips the multiple check when the interval is a token', () => {
+      const interval = new cdk.CfnParameter(stack, 'Interval', { type: 'Number' });
+
+      expect(() => telemetryRule({
+        evaluationInterval: cdk.Duration.seconds(interval.valueAsNumber),
+        pendingDuration: cdk.Duration.seconds(90),
+      })._render(stack)).not.toThrow();
+    });
   });
 
   describe('access profile ordering', () => {
