@@ -747,6 +747,83 @@ describe('capacity provider', () => {
     });
   });
 
+  describe('addFunction on an imported capacity provider', () => {
+    let func: lambda.Function;
+
+    beforeEach(() => {
+      func = new lambda.Function(stack, 'MyFunction', {
+        runtime: lambda.Runtime.NODEJS_22_X,
+        handler: 'index.handler',
+        code: lambda.Code.fromInline('exports.handler = async () => {}'),
+      });
+    });
+
+    test('configures function with a capacity provider imported by ARN', () => {
+      // GIVEN
+      const arn = 'arn:aws:lambda:us-east-1:123456789012:capacity-provider:my-cp';
+      const imported = lambda.CapacityProvider.fromCapacityProviderArn(stack, 'ImportedCP', arn);
+
+      // WHEN
+      imported.addFunction(func, {
+        perExecutionEnvironmentMaxConcurrency: 10,
+        latestPublishedScalingConfig: {
+          minExecutionEnvironments: 1,
+          maxExecutionEnvironments: 5,
+        },
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
+        CapacityProviderConfig: {
+          LambdaManagedInstancesCapacityProviderConfig: {
+            CapacityProviderArn: arn,
+            PerExecutionEnvironmentMaxConcurrency: 10,
+          },
+        },
+        FunctionScalingConfig: {
+          MinExecutionEnvironments: 1,
+          MaxExecutionEnvironments: 5,
+        },
+      });
+    });
+
+    test('configures function with a capacity provider imported by name', () => {
+      // GIVEN
+      const imported = lambda.CapacityProvider.fromCapacityProviderName(stack, 'ImportedCP', 'my-existing-cp');
+
+      // WHEN
+      imported.addFunction(func);
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
+        CapacityProviderConfig: {
+          LambdaManagedInstancesCapacityProviderConfig: {
+            CapacityProviderArn: stack.resolve(imported.capacityProviderArn),
+          },
+        },
+      });
+    });
+
+    test('fails when scaling config is invalid', () => {
+      // GIVEN
+      const imported = lambda.CapacityProvider.fromCapacityProviderArn(
+        stack,
+        'ImportedCP',
+        'arn:aws:lambda:us-east-1:123456789012:capacity-provider:my-cp',
+      );
+
+      // THEN
+      expect(() => {
+        imported.addFunction(func, {
+          latestPublishedScalingConfig: {
+            minExecutionEnvironments: 5,
+            maxExecutionEnvironments: 1,
+          },
+        });
+      }).toThrow('minExecutionEnvironments must be less than or equal to maxExecutionEnvironments.');
+    });
+  });
+
   describe('propagateTags', () => {
     test('renders PropagateTags with Mode Explicit when PropagateTags.explicit() used', () => {
       // WHEN
