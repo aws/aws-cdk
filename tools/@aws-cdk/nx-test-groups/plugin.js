@@ -70,6 +70,26 @@ function findTestFiles(packageDir) {
 }
 
 /**
+ * Whether `cdk-test` would run snapshot tests in this package, from the sources: this runs before the build
+ */
+function hasIntegTests(packageDir) {
+  return (function recurse(dir) {
+    let entries;
+    try {
+      entries = fs.readdirSync(path.join(packageDir, dir), { withFileTypes: true });
+    } catch (e) {
+      if (e.code === 'ENOENT') {
+        return false;
+      }
+      throw e;
+    }
+    return entries.some((entry) => entry.isDirectory()
+      ? entry.name !== 'node_modules' && entry.name !== 'cdk.out' && !entry.name.endsWith('.snapshot') && recurse(path.join(dir, entry.name))
+      : /^integ\..*\.ts$/.test(entry.name) && !entry.name.endsWith('.d.ts'));
+  })('test');
+}
+
+/**
  * The profile of a package, relative to the root of the repository: named after the package, `@aws-cdk/foo` is `aws-cdk-foo.json`
  */
 function profileFile(packageDir) {
@@ -150,17 +170,29 @@ function createTargets(packageJsonFile, workspaceRoot) {
 
   const cached = { cache: true, inputs: ['default', '^default', '{workspaceRoot}/tools/@aws-cdk/nx-test-groups/*.js'] };
   const groupCount = Math.ceil(groupedTestFiles(packageDir).length / FILES_PER_GROUP);
+
+  // The snapshot tests of cdk-test get a task of their own, so that they run at the same time as jest
+  const integTargets = script === 'cdk-test' && hasIntegTests(packageDir) ? {
+    'nxtest--integ': {
+      ...cached,
+      command: 'cdk-test --skip-jest',
+      options: { cwd: root },
+      dependsOn: ['build'],
+    },
+  } : undefined;
+
   if (groupCount <= 1) {
     // Nothing to split: the 'test' script, under another name.
     // Jest still uses a single thread, the jest config of cdk-build-tools looks at the name of the target.
     return {
+      ...integTargets,
       nxtest: {
         ...cached,
         // Not 'nx:run-script': that passes leftover arguments of the nx command line on to the script,
         // and `jest run-many` finds no tests
-        command: 'yarn test',
+        command: integTargets ? 'yarn test --skip-integ' : 'yarn test',
         options: { cwd: root, forwardAllArgs: false },
-        dependsOn: ['build'],
+        dependsOn: integTargets ? ['build', 'nxtest--integ'] : ['build'],
         outputs: ['{projectRoot}/coverage/**/*'],
       },
     };
@@ -171,7 +203,7 @@ function createTargets(packageJsonFile, workspaceRoot) {
   cached.inputs.push(`{workspaceRoot}/${profileFile(packageDir)}`);
 
   const cli = `node ${path.relative(packageDir, CLI)}`;
-  const targets = {};
+  const targets = { ...integTargets };
   for (let id = 1; id <= groupCount; id++) {
     targets[`nxtest--${id}`] = {
       ...cached,
@@ -187,7 +219,7 @@ function createTargets(packageJsonFile, workspaceRoot) {
     ...cached,
     // Writes the profile if asked to, so don't use the result of a run that wasn't asked
     inputs: [...cached.inputs, { env: COLLECT_PROFILE_ENV }],
-    command: script === 'cdk-test' ? `cdk-test --skip-jest && ${cli} finish` : `${cli} finish`,
+    command: script === 'cdk-test' && !integTargets ? `cdk-test --skip-jest && ${cli} finish` : `${cli} finish`,
     // No environment here: cdk-test sets its own, and a different one for the snapshot tests than for jest
     options: { cwd: root },
     dependsOn: ['build', 'nxtest--*'],
