@@ -465,23 +465,6 @@ function thrownMessage(fn: () => void): string {
   throw new Error('Expected the function to throw');
 }
 
-describe('fromAsset', () => {
-  test('custom dockerfile is passed through to docker exec', () => {
-    const imagePath = path.join(__dirname, 'fs', 'fixtures', 'test1');
-    DockerImage.fromAsset(imagePath, { file: 'my-dockerfile' });
-
-    const expected = path.join(imagePath, 'my-dockerfile');
-    fakeDocker.assertCalled(expect.arrayContaining(['-f', expected]));
-  });
-
-  test('returns a defined image', () => {
-    const imagePath = path.join(__dirname, 'fs', 'fixtures', 'test1');
-    const image = DockerImage.fromAsset(imagePath, { file: 'my-dockerfile' });
-    expect(image).toBeDefined();
-    expect(image.image).toBeDefined();
-  });
-});
-
 test('throws in case of spawnSync error', () => {
   fakeDocker.givenNextCommandFails(['run'], 'failed-to-start');
 

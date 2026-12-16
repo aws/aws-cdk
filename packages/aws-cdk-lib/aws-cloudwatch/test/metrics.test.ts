@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Template } from '../../assertions';
 import * as iam from '../../aws-iam';
 import * as cdk from '../../core';
@@ -48,46 +47,30 @@ describe('Metrics', () => {
     expect(m.with({ period: cdk.Duration.minutes(5) })).not.toEqual(m);
   });
 
-  testDeprecated('cannot use null dimension value', () => {
+  test('cannot use null dimension value', () => {
     expect(() => {
       new Metric({
         namespace: 'Test',
         metricName: 'ACount',
         period: cdk.Duration.minutes(10),
-        dimensions: {
-          DimensionWithNull: null,
+        dimensionsMap: {
+          DimensionWithNull: null as any,
         },
       });
     }).toThrow(/Dimension value of 'null' is invalid/);
   });
 
-  testDeprecated('cannot use undefined dimension value', () => {
+  test('cannot use undefined dimension value', () => {
     expect(() => {
       new Metric({
         namespace: 'Test',
         metricName: 'ACount',
         period: cdk.Duration.minutes(10),
-        dimensions: {
-          DimensionWithUndefined: undefined,
+        dimensionsMap: {
+          DimensionWithUndefined: undefined as any,
         },
       });
     }).toThrow(/Dimension value of 'undefined' is invalid/);
-  });
-
-  testDeprecated('cannot use long dimension values', () => {
-    const arr = new Array(256);
-    const invalidDimensionValue = arr.fill('A', 0).join('');
-
-    expect(() => {
-      new Metric({
-        namespace: 'Test',
-        metricName: 'ACount',
-        period: cdk.Duration.minutes(10),
-        dimensions: {
-          DimensionWithLongValue: invalidDimensionValue,
-        },
-      });
-    }).toThrow(`Dimension value must be at least 1 and no more than 255 characters; received ${invalidDimensionValue}`);
   });
 
   test('cannot use long dimension values in dimensionsMap', () => {
@@ -104,49 +87,6 @@ describe('Metrics', () => {
         },
       });
     }).toThrow(`Dimension value must be at least 1 and no more than 255 characters; received ${invalidDimensionValue}`);
-  });
-
-  testDeprecated('throws error when there are more than 30 dimensions', () => {
-    expect(() => {
-      new Metric({
-        namespace: 'Test',
-        metricName: 'ACount',
-        period: cdk.Duration.minutes(10),
-        dimensions: {
-          dimensionA: 'value1',
-          dimensionB: 'value2',
-          dimensionC: 'value3',
-          dimensionD: 'value4',
-          dimensionE: 'value5',
-          dimensionF: 'value6',
-          dimensionG: 'value7',
-          dimensionH: 'value8',
-          dimensionI: 'value9',
-          dimensionJ: 'value10',
-          dimensionK: 'value11',
-          dimensionL: 'value12',
-          dimensionM: 'value13',
-          dimensionN: 'value14',
-          dimensionO: 'value15',
-          dimensionP: 'value16',
-          dimensionQ: 'value17',
-          dimensionR: 'value18',
-          dimensionS: 'value19',
-          dimensionT: 'value20',
-          dimensionU: 'value21',
-          dimensionV: 'value22',
-          dimensionW: 'value23',
-          dimensionX: 'value24',
-          dimensionY: 'value25',
-          dimensionZ: 'value26',
-          dimensionAA: 'value27',
-          dimensionAB: 'value28',
-          dimensionAC: 'value29',
-          dimensionAD: 'value30',
-          dimensionAE: 'value31',
-        },
-      } );
-    }).toThrow(/The maximum number of dimensions is 30, received 31/);
   });
 
   test('throws error when there are more than 30 dimensions in dimensionsMap', () => {
