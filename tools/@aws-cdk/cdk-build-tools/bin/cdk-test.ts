@@ -20,6 +20,11 @@ async function main() {
       default: require.resolve('nyc/bin/nyc'),
       defaultDescription: 'nyc provided by node dependencies',
     })
+    .option('skip-jest', {
+      type: 'boolean',
+      desc: 'Do everything except running jest, for when the unit tests run in another way (see tools/@aws-cdk/nx-test-groups)',
+      default: false,
+    })
     .argv;
 
   const options = cdkBuildOptions();
@@ -47,7 +52,7 @@ async function main() {
   }
 
   const testFiles = await unitTestFiles();
-  if (testFiles.length > 0) {
+  if (testFiles.length > 0 && !args['skip-jest']) {
     await shell([args.jest], unitTestOptions);
   }
 
