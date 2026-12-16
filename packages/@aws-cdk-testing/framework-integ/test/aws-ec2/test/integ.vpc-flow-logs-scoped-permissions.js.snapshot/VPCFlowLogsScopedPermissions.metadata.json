@@ -10,7 +10,7 @@
         "    at Stack._silenceLiteralAzWarning (/Users/yamahar/personal/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:1524:49)",
         "    at get availabilityZones (/Users/yamahar/personal/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:870:18)",
         "    at new Vpc (/Users/yamahar/personal/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:839:48)",
-        "    at <anonymous> (/Users/yamahar/personal/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-flow-logs-scoped-permissions.js:10:13)",
+        "    at <anonymous> (/Users/yamahar/personal/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-flow-logs-scoped-permissions.js:8:13)",
         "    ...node internals..."
       ]
     },
@@ -211,7 +211,7 @@
         "    at Validations.acknowledge (/Users/yamahar/personal/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
         "    at new FlowLog (/Users/yamahar/personal/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc-flow-logs.js:877:43)",
         "    at PropertyInjectable.addFlowLog (/Users/yamahar/personal/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:344:16)",
-        "    at <anonymous> (/Users/yamahar/personal/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-flow-logs-scoped-permissions.js:13:21)",
+        "    at <anonymous> (/Users/yamahar/personal/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-flow-logs-scoped-permissions.js:11:21)",
         "    ...node internals..."
       ]
     },
@@ -224,7 +224,7 @@
         "    at Validations.acknowledge (/Users/yamahar/personal/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
         "    at new FlowLog (/Users/yamahar/personal/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc-flow-logs.js:881:43)",
         "    at PropertyInjectable.addFlowLog (/Users/yamahar/personal/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:344:16)",
-        "    at <anonymous> (/Users/yamahar/personal/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-flow-logs-scoped-permissions.js:13:21)",
+        "    at <anonymous> (/Users/yamahar/personal/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-flow-logs-scoped-permissions.js:11:21)",
         "    ...node internals..."
       ]
     }

@@ -632,10 +632,6 @@
               "v2": true
             }
           },
-          "@aws-cdk/aws-ec2:flowLogsCloudWatchLogsPermissionsScoped": {
-            "recommendedValue": true,
-            "explanation": "Scope VPC Flow Logs CloudWatch Logs permissions to the required resource types"
-          },
           "@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName": {
             "recommendedValue": true,
             "explanation": "When enabled, the default policy of an imported user or group gets a name that includes the stack name"
