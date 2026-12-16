@@ -2,7 +2,7 @@
 set -euo pipefail
 
 bail="--bail"
-runtarget="build,lint"
+runtarget="build,lint,verify"
 run_tests="true"
 check_prereqs="true"
 check_compat="true"
