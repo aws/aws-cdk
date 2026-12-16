@@ -1221,7 +1221,7 @@ describe('method', () => {
       });
 
       // THEN
-      Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp('.*authorizationType could not be determined.*'));
+      Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp('\\[ack: @aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType\\]'));
     });
 
     test('does not warn when authorizationType is set explicitly', () => {
@@ -1236,7 +1236,7 @@ describe('method', () => {
       });
 
       // THEN
-      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('.*authorizationType could not be determined.*'));
+      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('\\[ack: @aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType\\]'));
     });
 
     test('warns when a typeless authorizer is inherited from defaultMethodOptions', () => {
@@ -1250,7 +1250,7 @@ describe('method', () => {
       api.root.addMethod('GET');
 
       // THEN
-      Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp('.*authorizationType could not be determined.*'));
+      Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp('\\[ack: @aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType\\]'));
     });
   });
 
