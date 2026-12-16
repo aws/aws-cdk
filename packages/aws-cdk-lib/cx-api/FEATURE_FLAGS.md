@@ -123,6 +123,9 @@ Flags come in three types:
 | [@aws-cdk/aws-apigateway:logGroupDestinationArnWithoutWildcard](#aws-cdkaws-apigatewayloggroupdestinationarnwithoutwildcard) | Render the API Gateway access log destination ARN without the trailing `:*` | 2.274.0 | fix |
 | [@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction](#aws-cdkaws-stepfunctions-tasksevaluateexpressiondedicatedfunction) | When enabled, each EvaluateExpression task gets its own Lambda function | 2.275.0 | fix |
 | [@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName](#aws-cdkaws-iamimporteduserandgroupstacksafedefaultpolicyname) | When enabled, the default policy of an imported user or group gets a name that includes the stack name | 2.278.0 | fix |
+| [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
+| [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
+| [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
 
 <!-- END table -->
 
@@ -198,6 +201,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-route53-patterns:useDistribution": true,
     "@aws-cdk/aws-route53-patters:useCertificate": true,
     "@aws-cdk/aws-route53-targets:userPoolDomainNameMethodWithoutCustomResource": true,
+    "@aws-cdk/aws-s3-deployment:modernResource": true,
     "@aws-cdk/aws-s3:createDefaultLoggingPolicy": true,
     "@aws-cdk/aws-s3:keepNotificationInImportedBucket": false,
     "@aws-cdk/aws-s3:publicAccessBlockedByDefault": true,
@@ -278,6 +282,8 @@ are migrating a v1 CDK project to v2, explicitly set any of these flags which do
 | [@aws-cdk/core:automaticL1Traits](#aws-cdkcoreautomaticl1traits) | Automatically use the default L1 traits for L1 constructs` | new default |  | `false` | `true` |
 | [@aws-cdk/core:defaultCrossStackReferences](#aws-cdkcoredefaultcrossstackreferences) | Controls whether cross-stack references are strong, weak, or both | config |  | `false` | `"strong"` |
 | [@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction](#aws-cdkaws-stepfunctions-tasksevaluateexpressiondedicatedfunction) | When enabled, each EvaluateExpression task gets its own Lambda function | fix |  | `false` | `true` |
+| [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | fix |  | `false` | `true` |
+| [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | fix |  | `false` | `true` |
 
 <!-- END diff -->
 
@@ -2490,16 +2496,22 @@ Controls the default type of cross-stack references. Accepted values are
 
 The flag is read from the **consumer** stack's context, not the producer's.
 
-- `"strong"` (default): Uses ExportWriter/ExportReader custom resources that
-  write values to SSM Parameters in the consuming region. This prevents the
-  producing stack from being deleted while consumers exist.
-- `"weak"`: Uses Fn::GetStackOutput to read an output directly from the
-  producing stack. Simpler (no extra infrastructure), but the producing stack
-  can be deleted independently of consumers.
+- `"strong"` (the behavior when the flag is unset): The producer exports the
+  value and the consumer imports it. Same-region references use a CloudFormation
+  export and `Fn::ImportValue`, which prevents the producing stack from being
+  deleted, or the exported value from being changed, while consumers import it.
+  Cross-region references use ExportWriter/ExportReader custom resources that
+  write the value to an SSM Parameter in the consuming region.
+- `"weak"`: The producer adds a plain `Output` and the consumer reads it with
+  `Fn::GetStackOutput`. Simpler (no export to keep in sync), but the producing
+  stack can be deleted, or the value changed, independently of consumers.
 - `"both"`: A transitional state for migrating from strong to weak. The producer
-  keeps the ExportWriter (continues writing to SSM) and also adds an Output. The
-  consumer switches to Fn::GetStackOutput. This allows removing the ExportReader
-  without breaking anything.
+  keeps the strong export (the CloudFormation export or the ExportWriter) and
+  also adds the `Output`, while the consumer switches to `Fn::GetStackOutput`.
+  This allows removing the import side without breaking anything.
+
+Cross-account references are always weak, regardless of this flag. Requesting
+`"strong"` for one emits a warning and falls back to a weak reference.
 
 **Migration from strong to weak**: set to `"both"` and deploy, then set to
 `"weak"` and deploy again.
@@ -2688,6 +2700,86 @@ that stack is deployed too.
 | ----- | ----- | ----- |
 | (not in v1) |  |  |
 | 2.278.0 | `false` | `true` |
+
+
+### @aws-cdk/aws-events-targets:awsApiDedicatedFunction
+
+*When enabled, each AwsApi event rule target gets its own Lambda function and execution role*
+
+Flag type: Backwards incompatible bugfix
+
+When this feature flag is enabled, each `AwsApi` event rule target creates its own Lambda function and
+execution role, so the role only holds that target's permission and only that target's rule can invoke the
+function. The function also rejects a call to any other service or action than the one the target defines. A
+service or action that is a token isn't checked, but a literal one still is. The call's parameters aren't
+checked. The default permission applies to all resources, so pass a `policyStatement` to limit the target to
+the resources it needs.
+
+When this feature flag is disabled, all `AwsApi` targets in a stack share one Lambda function and one
+execution role. The role holds the permissions of every target, and every rule with such a target can invoke
+the function.
+
+Enabling this flag replaces the shared function with one function and role per target on the next deployment.
+Events that arrive during that deployment, after the rule points at the new function but before its invoke
+permission is created, are not delivered. Each target adds a Lambda function, an execution role and a policy
+to the stack, which count toward the CloudFormation limit of 500 resources per stack. Set the flag to
+`false` to keep the shared function.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| 2.279.0 | `true` | `true` |
+
+**Compatibility with old behavior:** Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.
+
+
+### @aws-cdk/aws-s3-deployment:modernResource
+
+*Use the new BucketDeployment resource*
+
+Flag type: Temporary flag
+
+When this flag is enabled, bucket deployments use the modern resource implementation.
+
+The modern resource implementation is smaller and faster. Once it has been proven
+in practice, the old implementation will be removed and all users will be automatically
+switched over to the new implementation.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| 2.279.0 | `false` | `true` |
+
+**Compatibility with old behavior:** Disable this flag to use the legacy bucket deployment resource.
+
+
+### @aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction
+
+*When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role*
+
+Flag type: Backwards incompatible bugfix
+
+When this feature flag is enabled, each `CallAwsServiceCrossRegion` task creates its own Lambda function
+with its own execution role. The role holds only the permissions of that task, and only the state machine
+that contains the task can invoke the function. The function also rejects calls to a service or action
+other than the one the task defines.
+
+When this feature flag is disabled, all `CallAwsServiceCrossRegion` tasks in a stack share one Lambda
+function, even across state machines. Its execution role holds the permissions of every task, and every
+state machine with such a task can invoke it.
+
+Enabling this flag replaces the shared function with one function and one role per task on the next
+deployment, so let running executions finish first.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| 2.279.0 | `true` | `true` |
+
+**Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
 
 
 <!-- END details -->

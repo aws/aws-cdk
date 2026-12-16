@@ -100,7 +100,7 @@ const cfnBucket = cfnTemplate.getResource('Bucket') as s3.CfnBucket;
 const role = new iam.Role(this, 'Role', {
   assumedBy: new iam.AnyPrincipal(),
 });
-role.addToPolicy(new iam.PolicyStatement({
+role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: ['s3:*'],
   resources: [cfnBucket.attrArn],
 }));
@@ -416,7 +416,7 @@ const role = new iam.Role(this, 'MyRole', {
   assumedBy: new iam.AccountRootPrincipal(),
 });
 
-role.addToPolicy(new iam.PolicyStatement({
+role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: [
     's3:GetObject*',
     's3:GetBucket*',

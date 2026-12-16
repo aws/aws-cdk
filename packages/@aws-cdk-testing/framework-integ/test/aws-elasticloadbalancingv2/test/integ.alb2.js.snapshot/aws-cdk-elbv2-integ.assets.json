@@ -1,16 +1,16 @@
 {
-  "version": "48.0.0",
+  "version": "55.0.0",
   "files": {
-    "dafd4298a2edef13bbde96447519aafbf1ff25723b5d8867f64a24b199e34bff": {
+    "3204dd189115e24f2555908e8c44d090994c463bdf07f50efa9081b6c7aca13e": {
       "displayName": "aws-cdk-elbv2-integ Template",
       "source": {
         "path": "aws-cdk-elbv2-integ.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-057ec968": {
+        "current_account-current_region-f60a55a7": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "dafd4298a2edef13bbde96447519aafbf1ff25723b5d8867f64a24b199e34bff.json",
+          "objectKey": "3204dd189115e24f2555908e8c44d090994c463bdf07f50efa9081b6c7aca13e.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
