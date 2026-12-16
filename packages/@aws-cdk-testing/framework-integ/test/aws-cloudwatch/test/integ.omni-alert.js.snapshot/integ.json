@@ -1,0 +1,17 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "OmniAlertInteg/DefaultTest": {
+      "stacks": [
+        "OmniAlertIntegStack"
+      ],
+      "regions": [
+        "us-east-1"
+      ],
+      "assertionStack": "OmniAlertInteg/DefaultTest/DeployAssert",
+      "assertionStackName": "OmniAlertIntegDefaultTestDeployAssertDA747327"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

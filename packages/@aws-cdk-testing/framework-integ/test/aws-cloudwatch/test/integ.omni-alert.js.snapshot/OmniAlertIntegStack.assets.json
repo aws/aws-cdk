@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "580dbbd8fc1b89204ccb77051e66f473318b78f3e507acedf1d4c64f00cb8e6f": {
+      "displayName": "OmniAlertIntegStack Template",
+      "source": {
+        "path": "OmniAlertIntegStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-78636b3d": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "580dbbd8fc1b89204ccb77051e66f473318b78f3e507acedf1d4c64f00cb8e6f.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

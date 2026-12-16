@@ -1,0 +1,197 @@
+{
+  "/OmniAlertIntegStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "OmniAlertIntegStack.template.json"
+    }
+  ],
+  "/OmniAlertIntegStack/Domain": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "domainName": "*",
+        "identityProviders": "*",
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/OmniAlertIntegStack/Space": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "domain": "*",
+        "spaceName": "*",
+        "removalPolicy": "destroy"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/OmniAlertIntegStack/AlertsProfile": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/OmniAlertIntegStack/AlertTopicKey": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy",
+        "pendingWindow": "*"
+      }
+    }
+  ],
+  "/OmniAlertIntegStack/AlertTopic": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "masterKey": "*"
+      }
+    }
+  ],
+  "/OmniAlertIntegStack/TargetsDown": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/OmniAlertIntegStack/AlertsAssumeProfile": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAlertIntegStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/OmniAlertIntegStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/OmniAlertIntegStack/Domain/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Domain66AC69E0"
+    }
+  ],
+  "/OmniAlertIntegStack/Space/DataAccessRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/OmniAlertIntegStack/Space/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceA1081218"
+    }
+  ],
+  "/OmniAlertIntegStack/Space/MinimalAlert": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAlertIntegStack/AlertsProfile/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlertsProfile2F5202EA"
+    }
+  ],
+  "/OmniAlertIntegStack/AlertsProfile/Read": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAlertIntegStack/AlertTopicKey/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlertTopicKey6D3B1DB0"
+    }
+  ],
+  "/OmniAlertIntegStack/AlertTopic/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlertTopic2720D535"
+    }
+  ],
+  "/OmniAlertIntegStack/AlertTopic/Policy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "topics": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/OmniAlertIntegStack/TargetsDown/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TargetsDownE97DE5B8"
+    }
+  ],
+  "/OmniAlertIntegStack/AlertsAssumeProfile/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlertsAssumeProfile80B1E956"
+    }
+  ],
+  "/OmniAlertIntegStack/Exports/Output{\"Ref\":\"AlertTopic2720D535\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefAlertTopic2720D5359ADB6D3E"
+    }
+  ],
+  "/OmniAlertIntegStack/Space/DataAccessRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceDataAccessRole0D7F6100"
+    }
+  ],
+  "/OmniAlertIntegStack/Space/MinimalAlert/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceMinimalAlert3A3561E8"
+    }
+  ],
+  "/OmniAlertIntegStack/AlertsProfile/Read/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlertsProfileRead3A2BE124"
+    }
+  ],
+  "/OmniAlertIntegStack/AlertTopic/Policy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlertTopicPolicy3376BC02"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import type { ResourceScope, ScopedAction } from './access-grant-scoped-action';
 import type { AccessGrantReference, IAccessGrantRef, ISpaceRef } from './cloudwatch.generated';
 import { CfnAccessGrant } from './cloudwatch.generated';
 import type { DomainIdentifier } from './domain-identifier';
+import { recordAccessProfileGrant } from './private/access-profile-dependencies';
 import { domainIdOfSpace, spaceIdFromRef } from './private/omni-ids';
 import { renderOmniPrincipal } from './private/omni-principal';
 import * as cdk from '../../core';
@@ -293,6 +294,11 @@ export class AccessGrant extends cdk.Resource implements IAccessGrant {
     });
     if (principal._dependable) {
       this.resource.node.addDependency(principal._dependable);
+    }
+    for (const profile of [principal._accessProfile, props.permission._accessProfile]) {
+      if (profile) {
+        recordAccessProfileGrant(profile, this);
+      }
     }
 
     this.accessGrantArn = this.resource.attrArn;

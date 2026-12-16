@@ -28,6 +28,9 @@ export * from './access-grant-scoped-action';
 export * from './access-profile';
 export * from './omni-dashboard';
 export * from './omni-dashboard-body';
+export * from './alert';
+export * from './alert-target';
+export * from './omni-alert-rule';
 
 // AWS::CloudWatch CloudFormation Resources:
 export * from './cloudwatch.generated';

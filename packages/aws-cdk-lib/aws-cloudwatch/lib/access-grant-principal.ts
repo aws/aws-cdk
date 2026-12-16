@@ -85,7 +85,7 @@ export class AccessGrantPrincipal {
    * @param profile the access profile
    */
   public static accessProfile(profile: IAccessProfileRef): AccessGrantPrincipal {
-    return new AccessGrantPrincipal('ACCESS_PROFILE', profile.accessProfileRef.profileId);
+    return new AccessGrantPrincipal('ACCESS_PROFILE', profile.accessProfileRef.profileId, undefined, undefined, profile);
   }
 
   /**
@@ -116,6 +116,13 @@ export class AccessGrantPrincipal {
    */
   public readonly _dependable?: IConstruct;
 
+  /**
+   * The access profile that the principal is.
+   *
+   * @internal
+   */
+  public readonly _accessProfile?: IAccessProfileRef;
+
   private constructor(
     /**
      * The CloudFormation `PrincipalType` value.
@@ -134,7 +141,9 @@ export class AccessGrantPrincipal {
      */
     public readonly principalAttributes?: { [key: string]: string },
     dependable?: IConstruct,
+    accessProfile?: IAccessProfileRef,
   ) {
     this._dependable = dependable;
+    this._accessProfile = accessProfile;
   }
 }

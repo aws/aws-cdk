@@ -1,0 +1,91 @@
+import { App, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
+import { ExpectedResult, IntegTest, Match } from '@aws-cdk/integ-tests-alpha';
+import {
+  AccessGrant, AccessGrantPermission, AccessGrantPrincipal, AccessProfile, Alert, AlertComparator, AlertCondition,
+  AlertRule, AlertState, AlertTarget, Domain, DomainIdentifier, IdentityProvider, AlertQueryLanguage, Space,
+} from 'aws-cdk-lib/aws-cloudwatch';
+import { Topic } from 'aws-cdk-lib/aws-sns';
+import { Key } from 'aws-cdk-lib/aws-kms';
+
+const app = new App();
+const stack = new Stack(app, 'OmniAlertIntegStack');
+
+// An account has at most one CloudWatch Omni domain across all Regions. Deploy this test into an
+// account without a domain, and not at the same time as another CloudWatch Omni integration test.
+const domain = new Domain(stack, 'Domain', {
+  domainName: 'cdk-integ-omni-alert',
+  identityProviders: [IdentityProvider.IAM],
+  removalPolicy: RemovalPolicy.DESTROY,
+});
+
+const space = new Space(stack, 'Space', {
+  domain: DomainIdentifier.fromDomain(domain),
+  spaceName: 'cdk-integ-omni-alert',
+  removalPolicy: RemovalPolicy.DESTROY,
+});
+
+const profile = new AccessProfile(stack, 'AlertsProfile', {
+  space,
+  accessProfileName: 'cdk integ alerts',
+});
+
+const key = new Key(stack, 'AlertTopicKey', { removalPolicy: RemovalPolicy.DESTROY, pendingWindow: Duration.days(7) });
+const topic = new Topic(stack, 'AlertTopic', { masterKey: key });
+
+// Defined before the grants, so the alert's dependencies on them come from the profile, not the order.
+const targetsDown = new Alert(stack, 'TargetsDown', {
+  space,
+  profile,
+  alertName: 'cdk-integ-targets-down',
+  description: 'Scrape targets that report down.',
+  rule: AlertRule.telemetry({
+    query: 'up',
+    language: AlertQueryLanguage.PROMQL,
+    condition: AlertCondition.fieldValue('value', {
+      comparator: AlertComparator.LESS_THAN,
+      criticalThreshold: 1,
+    }),
+    evaluationInterval: Duration.minutes(1),
+    pendingDuration: Duration.minutes(2),
+    recoveryDuration: Duration.seconds(0),
+    treatNoDataAs: AlertState.OK,
+  }),
+  notificationsEnabled: false,
+  tags: { Purpose: 'integ-test' },
+});
+
+targetsDown.addNotification(AlertTarget.sns(topic), AlertState.CRITICAL, AlertState.OK);
+
+space.addAlert('MinimalAlert', {
+  profile,
+  alertName: 'cdk-integ-minimal',
+  rule: AlertRule.telemetry({
+    query: 'up',
+    language: AlertQueryLanguage.PROMQL,
+    condition: AlertCondition.rowCount({
+      comparator: AlertComparator.GREATER_THAN,
+      criticalThreshold: 1000,
+    }),
+    evaluationInterval: Duration.minutes(5),
+  }),
+});
+
+profile.addAccessGrant('Read', { permission: AccessGrantPermission.READ });
+
+new AccessGrant(stack, 'AlertsAssumeProfile', {
+  space,
+  principal: AccessGrantPrincipal.allAlerts(),
+  permission: AccessGrantPermission.assumeAccessProfile(profile),
+});
+
+const integ = new IntegTest(app, 'OmniAlertInteg', {
+  testCases: [stack],
+  regions: ['us-east-1'],
+});
+
+integ.assertions.awsApiCall('SNS', 'getTopicAttributes', { TopicArn: topic.topicArn })
+  .expect(ExpectedResult.objectLike({
+    Attributes: { Policy: Match.stringLikeRegexp('cloudwatch\\.amazonaws\\.com') },
+  }));
+
+app.synth();
