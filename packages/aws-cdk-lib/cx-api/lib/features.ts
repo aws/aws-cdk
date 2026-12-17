@@ -2079,6 +2079,8 @@ export const FLAGS: Record<string, FlagInfo> = {
       30 times, 10 seconds apart, and fails the user data script if every attempt fails or if
       any of the NAT setup commands after the install fails. When it is disabled, the default
       user data is \`NatInstanceProviderV2.DEFAULT_USER_DATA_COMMANDS\`, which does neither.
+      A failed user data script doesn't fail the CloudFormation deployment: cloud-init logs the
+      failure on the instance, in \`/var/log/cloud-init-output.log\`.
 
       Enabling this changes the UserData of existing NAT instances that do not pass their own
       \`userData\`. CloudFormation restarts those instances once, and because the provider does not

@@ -350,11 +350,12 @@ for (const gateway of provider.gatewayInstances) {
 `NatInstanceProviderV2.RETRYING_USER_DATA_COMMANDS` retries the `iptables-services` install, because
 other boot-time processes can run `dnf clean all` during the install, and stops the user data script
 with an error if the install or any of the NAT setup commands fails, so commands you add after them
-only run once NAT is set up. The provider uses these commands for its default user data when the
-`@aws-cdk/aws-ec2:natInstanceV2RetryIptablesInstall` feature flag is enabled.
-`NatInstanceProviderV2.DEFAULT_USER_DATA_COMMANDS` holds the commands without the retry and the
-failure checks. Switching existing NAT instances from one to the other changes their user data, which
-restarts them.
+only run once NAT is set up. A failed script doesn't fail the CloudFormation deployment: cloud-init
+logs the failure on the instance, in `/var/log/cloud-init-output.log`. The provider uses these
+commands for its default user data when the `@aws-cdk/aws-ec2:natInstanceV2RetryIptablesInstall`
+feature flag is enabled. `NatInstanceProviderV2.DEFAULT_USER_DATA_COMMANDS` holds the commands
+without the retry and the failure checks. Switching existing NAT instances from one to the other
+changes their user data, which restarts them.
 
 [using NAT instances](test/integ.nat-instances.lit.ts) [Deprecated]
 
