@@ -52,9 +52,10 @@ export interface HelmChartOptions {
   readonly namespace?: string;
 
   /**
-   * ```
    * The values to be used by the chart.
    * For nested values use a nested dictionary. For example:
+   *
+   * ```
    * values: {
    *  installationCRDs: true,
    *  webhook: { port: 9443 }

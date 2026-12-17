@@ -144,11 +144,12 @@ export interface BuildProps {
   readonly content: Content;
 
   /**
-   * ```
    * The IAM role assumed by GameLift to access server build in S3.
    * If providing a custom role, it needs to trust the GameLift service principal (gamelift.amazonaws.com) and be granted sufficient permissions
    * to have Read access to a specific key content into a specific S3 bucket.
    * Below an example of required permission:
+   *
+   * ```
    * {
    *  "Version": "2012-10-17",
    *  "Statement": [{
