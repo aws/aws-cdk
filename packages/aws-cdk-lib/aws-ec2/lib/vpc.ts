@@ -1273,7 +1273,7 @@ export class Vpc extends VpcBase {
   /**
    * The default CIDR range used when creating VPCs.
    * This can be overridden using VpcProps when creating a VPCNetwork resource.
-   * e.g. new VpcResource(this, { cidr: '192.168.0.0./16' })
+   * e.g. new VpcResource(this, `{ cidr: '192.168.0.0./16' }`)
    *
    * Note this is specific to the IPv4 CIDR.
    */

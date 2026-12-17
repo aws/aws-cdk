@@ -70,7 +70,7 @@ export class Endpoint {
    * representation is embedded in a string. This function returns the port either as an unresolved string token or
    * as a resolved string representation of the port value.
    *
-   * @returns {string} An (un)resolved string representation of the endpoint's port number
+   * @returns `{string}` An (un)resolved string representation of the endpoint's port number
    */
   public portAsString(): string {
     if (Token.isUnresolved(this.port)) {

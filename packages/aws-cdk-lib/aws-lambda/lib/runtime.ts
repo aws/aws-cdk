@@ -452,6 +452,7 @@ export class Runtime {
   /**
    * The bundling Docker image for this runtime.
    *
+   * ```
    * Unless the runtime was created with the `bundlingDockerImage` prop of
    * `LambdaRuntimeProps`, this is an
    * untagged AWS SAM build image. Its contents can change independently of the
@@ -463,6 +464,7 @@ export class Runtime {
    * pin the base image for them by creating a runtime with a pinned image, e.g.
    * `new Runtime('nodejs20.x', RuntimeFamily.NODEJS, { supportsInlineCode: true,
    * bundlingDockerImage: 'public.ecr.aws/sam/build-nodejs20.x:<tag>' })`. Copy
+   * ```
    * any other props the predefined runtime sets, such as `supportsSnapStart`,
    * so that the custom runtime stays equivalent to it.
    *

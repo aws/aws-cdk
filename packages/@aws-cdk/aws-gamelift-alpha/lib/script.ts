@@ -87,6 +87,7 @@ export interface ScriptProps {
   readonly content: Content;
 
   /**
+   * ```
    * The IAM role assumed by GameLift to access server script in S3.
    * If providing a custom role, it needs to trust the GameLift service principal (gamelift.amazonaws.com) and be granted sufficient permissions
    * to have Read access to a specific key content into a specific S3 bucket.
@@ -102,6 +103,7 @@ export interface ScriptProps {
    *        "Resource": "arn:aws:s3:::bucket-name/object-name"
    *  }]
    * }
+   * ```
    *
    * @see https://docs.aws.amazon.com/gamelift/latest/developerguide/security_iam_id-based-policy-examples.html#security_iam_id-based-policy-examples-access-storage-loc
    *

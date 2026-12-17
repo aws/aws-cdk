@@ -25,7 +25,7 @@ export class KafkaDlq implements IEventSourceDlq {
   /**
    * Creates a new Kafka DLQ destination.
    *
-   * @throws {TypeError} When the topic name is empty or contains invalid characters
+   * @throws `{TypeError}` When the topic name is empty or contains invalid characters
    */
   constructor(topicName: string) {
     if (!Token.isUnresolved(topicName)) {

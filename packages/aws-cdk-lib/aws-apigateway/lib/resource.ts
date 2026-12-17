@@ -88,7 +88,7 @@ export interface IResource extends IResourceBase, IResourceRef {
   getResource(pathPart: string): IResource | undefined;
 
   /**
-   * Adds a greedy proxy resource ("{proxy+}") and an ANY method to this route.
+   * Adds a greedy proxy resource `("{proxy+}")` and an ANY method to this route.
    * @param options Default integration and method options.
    */
   addProxy(options?: ProxyResourceOptions): ProxyResource;
@@ -560,7 +560,7 @@ class AutoProxyIntegration extends Integration {
 }
 
 /**
- * Defines a {proxy+} greedy resource and an ANY method on a route.
+ * Defines a `{proxy+}` greedy resource and an ANY method on a route.
  * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-set-up-simple-proxy.html
  */
 @propertyInjectable

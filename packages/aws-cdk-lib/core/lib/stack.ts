@@ -133,7 +133,7 @@ export interface StackProps {
    * resources from tagging (using the `excludeResourceTypes` property of
    * `Tags.of(...).add()`) for tags applied in this way.
    *
-   * @default {}
+   * @default `{}`
    */
   readonly tags?: { [key: string]: string };
 
@@ -576,15 +576,19 @@ export class Stack extends Construct implements ITaggable {
    *
    * For example:
    *
+   * ```
    * const stage = new Stage(app, 'stage', {
    *   permissionsBoundary: PermissionsBoundary.fromName('stage-pb'),
    * });
+   * ```
    *
+   * ```
    * const stack = new Stack(stage, 'Stack', {
    *   permissionsBoundary: PermissionsBoundary.fromName('some-other-pb'),
    * });
+   * ```
    *
-   *  Stack.permissionsBoundaryArn === 'arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/some-other-pb';
+   *  Stack.permissionsBoundaryArn === `'arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/some-other-pb'`;
    *
    * @param scope the construct scope to retrieve the permissions boundary name from
    * @returns the name of the permissions boundary or undefined if not set
@@ -849,7 +853,7 @@ export class Stack extends Construct implements ITaggable {
    *
    * The ARN will be formatted as follows:
    *
-   *   arn:{partition}:{service}:{region}:{account}:{resource}{sep}{resource-name}
+   *   `arn:{partition}:{service}:{region}:{account}:{resource}{sep}{resource-name}`
    *
    * The required ARN pieces that are omitted will be taken from the stack that
    * the 'scope' is attached to. If all ARN pieces are supplied, the supplied scope

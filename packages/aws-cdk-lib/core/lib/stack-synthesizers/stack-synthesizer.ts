@@ -367,12 +367,12 @@ function range(startIncl: number, endExcl: number) {
  * Return the stack locations if they're concrete, or the original CFN intrisics otherwise
  *
  * We need to return these instead of the tokenized versions of the strings,
- * since we must accept those same ${AWS::AccountId}/${AWS::Region} placeholders
+ * since we must accept those same `${AWS::AccountId}/${AWS::Region}` placeholders
  * in bucket names and role names (in order to allow environment-agnostic stacks).
  *
- * We'll wrap a single {Fn::Sub} around the final string in order to replace everything,
- * but we can't have the token system render part of the string to {Fn::Join} because
- * the CFN specification doesn't allow the {Fn::Sub} template string to be an arbitrary
+ * We'll wrap a single `{Fn::Sub}` around the final string in order to replace everything,
+ * but we can't have the token system render part of the string to `{Fn::Join}` because
+ * the CFN specification doesn't allow the `{Fn::Sub}` template string to be an arbitrary
  * expression--it must be a string literal.
  */
 function stackLocationOrInstrinsics(stack: Stack) {

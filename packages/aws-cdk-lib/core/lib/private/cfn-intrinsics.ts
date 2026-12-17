@@ -190,7 +190,7 @@ export class FnSub extends FnBase {
   /**
    * Creates an `Fn::Sub` function.
    * @param body A string with variables that AWS CloudFormation substitutes with their
-   *       associated values at runtime. Write variables as ${MyVarName}. Variables
+   *       associated values at runtime. Write variables as `${MyVarName}`. Variables
    *       can be template parameter names, resource logical IDs, resource attributes,
    *       or a variable in a key-value map. If you specify only template parameter names,
    *       resource logical IDs, and resource attributes, don't specify a key-value map.

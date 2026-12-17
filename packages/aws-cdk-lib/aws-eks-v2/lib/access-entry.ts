@@ -17,9 +17,9 @@ import type { AccessEntryReference, IAccessEntryRef } from '../../interfaces/gen
  * An access entry defines the permissions and scope for a user or role to access an Amazon EKS cluster.
  *
  * @interface IAccessEntry
- * @extends {IResource}
- * @property {string} accessEntryName - The name of the access entry.
- * @property {string} accessEntryArn - The Amazon Resource Name (ARN) of the access entry.
+ * @extends `{IResource}`
+ * @property `{string}` accessEntryName - The name of the access entry.
+ * @property `{string}` accessEntryArn - The Amazon Resource Name (ARN) of the access entry.
  */
 export interface IAccessEntry extends IResource, IAccessEntryRef {
   /**
@@ -54,7 +54,7 @@ export interface AccessEntryAttributes {
  * The scope type determines the level of access granted by the policy.
  *
  * @export
- * @enum {string}
+ * @enum `{string}`
  */
 export enum AccessScopeType {
   /**
@@ -73,8 +73,8 @@ export enum AccessScopeType {
  * The scope defines the namespaces or cluster-level access granted by the policy.
  *
  * @interface AccessScope
- * @property {string[]} [namespaces] - The namespaces to which the policy applies, if the scope type is 'namespace'.
- * @property {AccessScopeType} type - The scope type of the policy, either 'namespace' or 'cluster'.
+ * @property `{string[]}` [namespaces] - The namespaces to which the policy applies, if the scope type is 'namespace'.
+ * @property `{AccessScopeType}` type - The scope type of the policy, either 'namespace' or 'cluster'.
  */
 export interface AccessScope {
   /**
@@ -199,7 +199,7 @@ export interface AccessPolicyNameOptions {
 /**
  * Represents an Amazon EKS Access Policy that implements the IAccessPolicy interface.
  *
- * @implements {IAccessPolicy}
+ * @implements `{IAccessPolicy}`
  */
 export class AccessPolicy implements IAccessPolicy {
   /**
@@ -239,7 +239,7 @@ export class AccessPolicy implements IAccessPolicy {
 /**
  * Represents the different types of access entries that can be used in an Amazon EKS cluster.
  *
- * @enum {string}
+ * @enum `{string}`
  */
 export enum AccessEntryType {
   /**
@@ -343,7 +343,7 @@ export interface AccessEntryProps {
  *
  * An access entry defines the permissions and scope for a user or role to access an Amazon EKS cluster.
  *
- * @implements {IAccessEntry}
+ * @implements `{IAccessEntry}`
  * @resource AWS::EKS::AccessEntry
  */
 @propertyInjectable
@@ -453,7 +453,7 @@ export class AccessEntry extends Resource implements IAccessEntry {
    *
    * @param accessPolicies - The access policies to validate
    * @param accessEntryType - The access entry type to check
-   * @throws {ValidationError} If a restricted access entry type has access policies
+   * @throws `{ValidationError}` If a restricted access entry type has access policies
    * @private
    */
   private validateAccessPoliciesForRestrictedTypes(accessPolicies: IAccessPolicy[], accessEntryType?: AccessEntryType): void {

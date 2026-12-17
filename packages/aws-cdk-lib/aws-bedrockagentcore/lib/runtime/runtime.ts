@@ -58,7 +58,7 @@ export interface RuntimeProps {
    * The name of the agent runtime
    * Valid characters are a-z, A-Z, 0-9, _ (underscore)
    * Must start with a letter and can be up to 48 characters long
-   * Pattern: ^[a-zA-Z][a-zA-Z0-9_]{0,47}$
+   * Pattern: `^[a-zA-Z][a-zA-Z0-9_]{0,47}$`
    * @default - auto generate
    */
   readonly runtimeName?: string;
@@ -124,7 +124,7 @@ export interface RuntimeProps {
   /**
    * Tags for the agent runtime
    * A list of key:value pairs of tags to apply to this Runtime resource
-   * @default {} - no tags
+   * @default `{}` - no tags
    */
   readonly tags?: { [key: string]: string };
 
@@ -661,7 +661,7 @@ export class Runtime extends RuntimeBase {
 
   /**
    * Validates the runtime name format
-   * Pattern: ^[a-zA-Z][a-zA-Z0-9_]{0,47}$
+   * Pattern: `^[a-zA-Z][a-zA-Z0-9_]{0,47}$`
    * @throws Error if validation fails
    */
   private validateRuntimeName(): void {

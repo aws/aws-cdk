@@ -194,7 +194,7 @@ export abstract class JobBase extends cdk.Resource implements IJob {
    * Create a CloudWatch Event Rule matching JobState.SUCCEEDED.
    *
    * @param id construct id.
-   * @param options optional event options. default is {}.
+   * @param options optional event options. default is `{}`.
    */
   public onSuccess(id: string, options: events.OnEventOptions = {}): events.Rule {
     return this.onStateChange(id, JobState.SUCCEEDED, options);
@@ -204,7 +204,7 @@ export abstract class JobBase extends cdk.Resource implements IJob {
    * Return a CloudWatch Event Rule matching FAILED state.
    *
    * @param id construct id.
-   * @param options optional event options. default is {}.
+   * @param options optional event options. default is `{}`.
    */
   public onFailure(id: string, options: events.OnEventOptions = {}): events.Rule {
     return this.onStateChange(id, JobState.FAILED, options);
@@ -214,7 +214,7 @@ export abstract class JobBase extends cdk.Resource implements IJob {
    * Return a CloudWatch Event Rule matching TIMEOUT state.
    *
    * @param id construct id.
-   * @param options optional event options. default is {}.
+   * @param options optional event options. default is `{}`.
    */
   public onTimeout(id: string, options: events.OnEventOptions = {}): events.Rule {
     return this.onStateChange(id, JobState.TIMEOUT, options);
@@ -426,7 +426,7 @@ export interface JobProps {
    * Tags (optional)
    * A list of key:value pairs of tags to apply to this Glue job resources
    *
-   * @default {} - no tags
+   * @default `{}` - no tags
    */
   readonly tags?: { [key: string]: string };
 

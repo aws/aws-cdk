@@ -316,7 +316,7 @@ export interface IBucket extends IResource, IBucketRef {
    * to an IPv4 range like this:
    *
    *     const grant = bucket.grantPublicAccess();
-   *     grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   *     grant.resourceStatement!.addCondition(‘IpAddress’, `{ “aws:SourceIp”: “54.240.143.0/24” }`);
    *
    *
    * @param keyPrefix the prefix of S3 object keys (e.g. `home/*`). Default is "*".
@@ -594,11 +594,11 @@ export interface GrantReplicationPermissionProps {
  *
  * Buckets can be either defined within this stack:
  *
- *   new Bucket(this, 'MyBucket', { props });
+ *   new Bucket(this, 'MyBucket', `{ props }`);
  *
  * Or imported from an existing bucket:
  *
- *   Bucket.import(this, 'MyImportedBucket', { bucketArn: ... });
+ *   Bucket.import(this, 'MyImportedBucket', `{ bucketArn: ... }`);
  *
  * You can also export a bucket and import it into another stack:
  *
@@ -1021,7 +1021,7 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * to an IPv4 range like this:
    *
    *     const grant = bucket.grantPublicAccess();
-   *     grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   *     grant.resourceStatement!.addCondition(‘IpAddress’, `{ “aws:SourceIp”: “54.240.143.0/24” }`);
    *
    * Note that if this `IBucket` refers to an existing bucket, possibly not
    * managed by CloudFormation, this method will have no effect, since it's

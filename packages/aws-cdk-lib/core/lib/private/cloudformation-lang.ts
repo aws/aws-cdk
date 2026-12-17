@@ -100,12 +100,12 @@ function fnJoinConcat(parts: any[]) {
  *
  * The following structure:
  *
- *    { SomeAttr: resource.someAttr }
+ *    `{ SomeAttr: resource.someAttr }`
  *
  * Will JSONify to either:
  *
- *    '{ "SomeAttr": "' ++ { Fn::GetAtt: [Resource, SomeAttr] } ++ '" }'
- * or '{ "SomeAttr": ' ++ { Fn::GetAtt: [Resource, SomeAttr] } ++ ' }'
+ *    `'{ "SomeAttr": "' ++ { Fn::GetAtt: [Resource, SomeAttr] } ++ '" }'`
+ * or `'{ "SomeAttr": ' ++ { Fn::GetAtt: [Resource, SomeAttr] } ++ ' }'`
  *
  * Depending on whether `someAttr` is type-hinted to be a string or not.
  *
@@ -120,8 +120,8 @@ function fnJoinConcat(parts: any[]) {
  *   deploy time, and from the value alone there's no way to know which. We need
  *   to know the type to know whether to JSONify this reference to:
  *
- *      '{ "referencedValue": "' ++ { Ref: XYZ } ++ '"}'
- *   or '{ "referencedValue": ' ++ { Ref: XYZ } ++ '}'
+ *      `'{ "referencedValue": "' ++ { Ref: XYZ } ++ '"}'`
+ *   or `'{ "referencedValue": ' ++ { Ref: XYZ } ++ '}'`
  *
  *   I.e., whether or not we need to enclose the reference in quotes or not.
  *
@@ -156,13 +156,13 @@ function fnJoinConcat(parts: any[]) {
  *   And example will quickly show the point:
  *
  *    User writes:
- *       { [resource.resourceName]: 'SomeValue' }
+ *       `{ [resource.resourceName]: 'SomeValue' }`
  *    ------ string actually looks like `------>`
- *       { '${Token[1234]}': 'SomeValue' }
+ *       `{ '${Token[1234]}': 'SomeValue' }`
  *    ------ resolve `------->`
- *       { '$IntrinsicKey$0': [ {Ref: Resource}, 'SomeValue' ] }
+ *       `{ '$IntrinsicKey$0': [ {Ref: Resource}, 'SomeValue' ] }`
  *    ------ tokenAwareStringify `------->`
- *       '{ "' ++ { Ref: Resource } ++ '": "SomeValue" }'
+ *       `'{ "' ++ { Ref: Resource } ++ '": "SomeValue" }'`
  */
 function tokenAwareStringify(root: any, space: number, ctx: IResolveContext) {
   let indent = 0;

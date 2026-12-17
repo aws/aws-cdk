@@ -90,22 +90,22 @@ class Trie extends Map<string, Trie> { }
  * The constructinfo section is a list of construct fully-qualified names (FQNs)
  * and versions into a (possibly compressed) prefix-encoded string.
  *
- * The list of ConstructInfos is logically formatted into: ${version}!${fqn}
+ * The list of ConstructInfos is logically formatted into: `${version}!${fqn}`
  * (e.g., "1.90.0!aws-cdk-lib.Stack") and then all of the construct-versions are
- * grouped with common prefixes together, grouping common parts in '{}' and
+ * grouped with common prefixes together, grouping common parts in `'{}'` and
  * separating items with ','.
  *
  * Example:
  * [1.90.0!aws-cdk-lib.Stack, 1.90.0!aws-cdk-lib.Construct, 1.90.0!aws-cdk-lib.service.Resource, 0.42.1!aws-cdk-lib-experiments.NewStuff]
  * Becomes:
- * 1.90.0!aws-cdk-lib.{Stack,Construct,service.Resource},0.42.1!aws-cdk-lib-experiments.NewStuff
+ * `1.90.0!aws-cdk-lib.{Stack,Construct,service.Resource},0.42.1!aws-cdk-lib-experiments.NewStuff`
  *
  * The whole thing is then compressed and base64-encoded, and then formatted as:
- * v2:deflate64:{prefixEncodedListCompressedAndEncoded}
+ * `v2:deflate64:{prefixEncodedListCompressedAndEncoded}`
  *
  * The appinfo section is optional, and currently only added if the app was generated using `cdk migrate`
  * It is also compressed and base64-encoded. In this case, the string will be formatted as:
- * v2:deflate64:{prefixEncodedListCompressedAndEncoded}:{'cdk-migrate'CompressedAndEncoded}
+ * `v2:deflate64:{prefixEncodedListCompressedAndEncoded}:{'cdk-migrate'CompressedAndEncoded}`
  *
  * Exported/visible for ease of testing.
  */
@@ -189,7 +189,7 @@ function insertFqnInTrie(fqn: string, trie: Trie, metadata?: unknown[]) {
 }
 
 /**
- * Prefix-encodes a "trie-ish" structure, using '{}' to group and ',' to separate siblings.
+ * Prefix-encodes a "trie-ish" structure, using `'{}'` to group and ',' to separate siblings.
  *
  * Example input:
  * ABC,ABD,AEF
@@ -202,7 +202,7 @@ function insertFqnInTrie(fqn: string, trie: Trie, metadata?: unknown[]) {
  * ```
  *
  * Becomes:
- * A{B{C,D},EF}
+ * `A{B{C,D},EF}`
  */
 function prefixEncodeTrie(trie: Trie) {
   let prefixEncoded = '';
@@ -229,7 +229,7 @@ function prefixEncodeTrie(trie: Trie) {
  * This is the inverse of `prefixEncodeTrie`.
  *
  * Example input:
- * A{B{C,D},EF}
+ * `A{B{C,D},EF}`
  *
  * Becomes:
  * ABC,ABD,AEF

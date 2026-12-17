@@ -91,7 +91,7 @@ export class Rule {
   /**
    * Creates a new Rule instance.
    * @param props - Configuration properties for the rule
-   * @throws {Error} If the rule name is invalid
+   * @throws `{Error}` If the rule name is invalid
    */
   constructor(props: RuleProps) {
     this.ruleName = props.name;
@@ -103,7 +103,7 @@ export class Rule {
   /**
    * Validates the rule configuration
    * @private
-   * @throws {Error} If validation fails
+   * @throws `{Error}` If validation fails
    */
   private validate() {
     validateRuleName(this.ruleName);
@@ -111,7 +111,7 @@ export class Rule {
 
   /**
    * Returns a reference to the rule that can be used in pipeline stage conditions
-   * @returns A string in the format "#{rule.ruleName}" that can be used to reference this rule
+   * @returns A string in the format `"#{rule.ruleName}"` that can be used to reference this rule
    */
   public reference(): string {
     return `#{rule.${this.ruleName}}`;

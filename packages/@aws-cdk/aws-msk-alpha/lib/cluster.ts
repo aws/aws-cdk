@@ -404,7 +404,7 @@ export interface SaslAuthProps {
    * You must use a customer master key (CMK) when creating users in secrets manager.
    * You cannot use a Secret with Amazon MSK that uses the default Secrets Manager encryption key.
    *
-   * @default - CMK will be created with alias msk/{clusterName}/sasl/scram
+   * @default - CMK will be created with alias `msk/{clusterName}/sasl/scram`
    */
   readonly key?: kms.IKeyRef;
 }
@@ -904,7 +904,7 @@ export class Cluster extends ClusterBase {
 
   /**
    * A list of usersnames to register with the cluster. The password will automatically be generated using Secrets
-   * Manager and the { username, password } JSON object stored in Secrets Manager as `AmazonMSK_username`.
+   * Manager and the `{ username, password }` JSON object stored in Secrets Manager as `AmazonMSK_username`.
    *
    * Must be using the SASL/SCRAM authentication mechanism.
    *

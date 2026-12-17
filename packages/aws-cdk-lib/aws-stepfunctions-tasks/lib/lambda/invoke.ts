@@ -16,7 +16,7 @@ interface LambdaInvokeBaseProps {
   /**
    * The JSON that will be supplied as input to the Lambda function
    *
-   * @default - The state input (JSONata: '{% $states.input %}', JSONPath: '$')
+   * @default - The state input (JSONata: `'{% $states.input %}'`, JSONPath: '$')
    */
   readonly payload?: sfn.TaskInput;
 

@@ -49,7 +49,7 @@ export class NetworkUtils {
    * (fourth octet)
    *
    * @param ipAddress the IP address (e.g. 174.66.173.168)
-   * @returns {number} the integer value of the IP address (e.g 2923605416)
+   * @returns `{number}` the integer value of the IP address (e.g 2923605416)
    * @internal
    */
   public static ipToNum(ipAddress: string): number {
@@ -72,7 +72,7 @@ export class NetworkUtils {
    * currently only supports IPv4
    *
    * @param ipNum the integer value of the IP address (e.g 2923605416)
-   * @returns {string} the IPv4 address (e.g. 174.66.173.168)
+   * @returns `{string}` the IPv4 address (e.g. 174.66.173.168)
    * @internal
    */
   public static numToIp(ipNum: number): string {
@@ -193,7 +193,7 @@ export class NetworkBuilder {
   }
 
   /**
-   * Add {count} number of subnets to the network and update the maxIpConsumed
+   * Add `{count}` number of subnets to the network and update the maxIpConsumed
    * @internal
    */
   public addSubnets(mask: number, count: number = 1): string[] {

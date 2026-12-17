@@ -1199,7 +1199,7 @@ export class Cluster extends ClusterBase {
   /**
    * Manages connection rules (Security Group Rules) for the cluster
    *
-   * @type {ec2.Connections}
+   * @type `{ec2.Connections}`
    * @memberof Cluster
    */
   public readonly connections: ec2.Connections;
@@ -2005,9 +2005,9 @@ export class Cluster extends ClusterBase {
    *
    * @param props - Options for adding the access entry.
    *
-   * @throws {Error} If the uniqueName generated for the new access entry is not unique.
+   * @throws `{Error}` If the uniqueName generated for the new access entry is not unique.
    *
-   * @returns {void}
+   * @returns `{void}`
    */
   private addToAccessEntry(props: AddAccessEntryOptions) {
     const entry = this.accessEntries.get(props.principal);

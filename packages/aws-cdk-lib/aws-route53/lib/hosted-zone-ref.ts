@@ -23,7 +23,7 @@ export interface IHostedZone extends IResource, INamedHostedZoneRef {
   readonly zoneName: string;
 
   /**
-   * ARN of this hosted zone, such as arn:${Partition}:route53:::hostedzone/${Id}
+   * ARN of this hosted zone, such as `arn:${Partition}:route53:::hostedzone/${Id}`
    *
    * @attribute
    */

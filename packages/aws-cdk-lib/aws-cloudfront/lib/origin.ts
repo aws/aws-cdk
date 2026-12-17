@@ -118,7 +118,7 @@ export interface OriginOptions {
   /**
    * A list of HTTP header names and values that CloudFront adds to requests it sends to the origin.
    *
-   * @default {}
+   * @default `{}`
    */
   readonly customHeaders?: Record<string, string>;
 

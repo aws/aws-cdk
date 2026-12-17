@@ -61,7 +61,7 @@ export interface IParameter extends IResource, IParameterRef {
  */
 export interface IStringParameter extends IParameter {
   /**
-   * The parameter value. Value must not nest another parameter. Do not use {{}} in the value.
+   * The parameter value. Value must not nest another parameter. Do not use `{{}}` in the value.
    *
    * @attribute Value
    */
@@ -73,7 +73,7 @@ export interface IStringParameter extends IParameter {
  */
 export interface IStringListParameter extends IParameter {
   /**
-   * The parameter value. Value must not nest another parameter. Do not use {{}} in the value. Values in the array
+   * The parameter value. Value must not nest another parameter. Do not use `{{}}` in the value. Values in the array
    * cannot contain commas (`,`).
    *
    * @attribute Value
