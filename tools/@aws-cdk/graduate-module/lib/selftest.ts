@@ -23,12 +23,12 @@ export function selfTest(ctx: GraduationContext, report: GraduationReport): bool
   }
 
   const checks: Check[] = [
-    { name: 'build aws-cdk-lib', command: 'npx', args: ['lerna', 'run', 'build', '--scope=aws-cdk-lib', '--stream'], cwd: ctx.repoRoot },
+    { name: 'build aws-cdk-lib', command: 'npx', args: ['nx', 'run', 'aws-cdk-lib:build', '--outputStyle=stream'], cwd: ctx.repoRoot },
     { name: 'unit tests', command: 'yarn', args: ['test', ctx.service], cwd: ctx.libDir },
     { name: 'awslint', command: 'yarn', args: ['awslint'], cwd: ctx.libDir },
     { name: 'rosetta README', command: '/bin/bash', args: ['./scripts/run-rosetta.sh'], cwd: ctx.repoRoot },
-    { name: 'build framework-integ', command: 'npx', args: ['lerna', 'run', 'build', '--scope=@aws-cdk-testing/framework-integ', '--stream'], cwd: ctx.repoRoot },
-    { name: 'lint', command: 'npx', args: ['lerna', 'run', 'lint', '--scope=aws-cdk-lib'], cwd: ctx.repoRoot },
+    { name: 'build framework-integ', command: 'npx', args: ['nx', 'run', '@aws-cdk-testing/framework-integ:build', '--outputStyle=stream'], cwd: ctx.repoRoot },
+    { name: 'lint', command: 'npx', args: ['nx', 'run', 'aws-cdk-lib:lint'], cwd: ctx.repoRoot },
   ];
 
   let allPassed = true;
