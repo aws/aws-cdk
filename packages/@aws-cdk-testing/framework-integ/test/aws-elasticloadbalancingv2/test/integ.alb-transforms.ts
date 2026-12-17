@@ -67,3 +67,5 @@ const stack = new TestStack(app, 'AlbTransformsStack');
 new IntegTest(app, 'AlbTransformsInteg', {
   testCases: [stack],
 });
+
+app.synth();
