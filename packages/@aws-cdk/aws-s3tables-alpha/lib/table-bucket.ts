@@ -334,7 +334,7 @@ abstract class TableBucketBase extends Resource implements ITableBucket {
 export interface TableBucketProps {
   /**
    * Name of the S3 TableBucket.
-   * @link https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-buckets-naming.html#table-buckets-naming-rules
+   * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-buckets-naming.html#table-buckets-naming-rules
    *
    * When omitted, the auto-generated name is derived from the construct path and is
    * therefore not stable across stack or construct renames — pass an explicit name
@@ -346,7 +346,7 @@ export interface TableBucketProps {
 
   /**
    * Unreferenced file removal settings for the S3 TableBucket.
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-s3tables-tablebucket-unreferencedfileremoval.html
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-s3tables-tablebucket-unreferencedfileremoval.html
    * @default Enabled with default values
    * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-table-buckets-maintenance.html
    */
