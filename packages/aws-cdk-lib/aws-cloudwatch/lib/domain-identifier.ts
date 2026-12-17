@@ -15,7 +15,7 @@ export class DomainIdentifier {
   }
 
   /**
-   * An organization domain: a `CfnDomainForOrganization` or another organization domain reference.
+   * An organization domain: a `DomainForOrganization`, a `CfnDomainForOrganization`, or a referenced organization domain.
    *
    * @param domain the organization domain
    */
