@@ -56,7 +56,7 @@ export class Endpoint {
   }
 
   /**
-   * The combination of ``HOSTNAME:PORT`` for this endpoint.
+   * The combination of `HOSTNAME:PORT` for this endpoint.
    */
   public get socketAddress(): string {
     const portDesc = Token.isUnresolved(this.port) ? Token.asString(this.port) : this.port;

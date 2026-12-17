@@ -56,7 +56,7 @@ export interface InstanceProps {
   /**
    * Whether to enable Performance Insights for the DB instance.
    *
-   * @default - false, unless ``performanceInsightRetention`` or ``performanceInsightEncryptionKey`` is set.
+   * @default - false, unless `performanceInsightRetention` or `performanceInsightEncryptionKey` is set.
    */
   readonly enablePerformanceInsights?: boolean;
 
@@ -231,9 +231,9 @@ export abstract class Credentials {
   }
 
   /**
-   * Creates Credentials from an existing Secrets Manager ``Secret`` (or ``DatabaseSecret``)
+   * Creates Credentials from an existing Secrets Manager `Secret` (or `DatabaseSecret`)
    *
-   * The Secret must be a JSON string with a ``username`` and ``password`` field:
+   * The Secret must be a JSON string with a `username` and `password` field:
    * ```
    * {
    *   ...
@@ -344,7 +344,7 @@ export interface SnapshotCredentialsFromGeneratedPasswordOptions {
 }
 
 /**
- * Credentials to update the password for a ``DatabaseInstanceFromSnapshot``.
+ * Credentials to update the password for a `DatabaseInstanceFromSnapshot`.
  */
 export abstract class SnapshotCredentials {
   /**
@@ -389,7 +389,7 @@ export abstract class SnapshotCredentials {
   /**
    * Update the snapshot login with an existing password from a Secret.
    *
-   * The Secret must be a JSON string with a ``password`` field:
+   * The Secret must be a JSON string with a `password` field:
    * ```
    * {
    *   ...

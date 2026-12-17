@@ -539,7 +539,7 @@ export interface VolumeAttributes {
 }
 
 /**
- * Common behavior of Volumes. Users should not use this class directly, and instead use ``Volume``.
+ * Common behavior of Volumes. Users should not use this class directly, and instead use `Volume`.
  */
 abstract class VolumeBase extends Resource implements IVolume {
   public abstract readonly volumeId: string;

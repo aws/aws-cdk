@@ -139,7 +139,7 @@ export interface SecretProps {
    * Only one of `secretString` and `generateSecretString` can be provided.
    *
    * @default - 32 characters with upper-case letters, lower-case letters, punctuation and numbers (at least one from each
-   * category), per the default values of ``SecretStringGenerator``.
+   * category), per the default values of `SecretStringGenerator`.
    */
   readonly generateSecretString?: SecretStringGenerator;
 
@@ -341,7 +341,7 @@ export interface SecretAttributes {
 }
 
 /**
- * The common behavior of Secrets. Users should not use this class directly, and instead use ``Secret``.
+ * The common behavior of Secrets. Users should not use this class directly, and instead use `Secret`.
  */
 abstract class SecretBase extends Resource implements ISecret {
   public abstract readonly encryptionKey?: kms.IKey;
@@ -916,7 +916,7 @@ export interface SecretStringGenerator {
 
   /**
    * A string that includes characters that shouldn't be included in the generated password. The string can be a minimum
-   * of ``0`` and a maximum of ``4096`` characters long.
+   * of `0` and a maximum of `4096` characters long.
    *
    * @default no exclusions
    */
@@ -951,16 +951,16 @@ export interface SecretStringGenerator {
   readonly excludeNumbers?: boolean;
 
   /**
-   * A properly structured JSON string that the generated password can be added to. The ``generateStringKey`` is
+   * A properly structured JSON string that the generated password can be added to. The `generateStringKey` is
    * combined with the generated random string and inserted into the JSON structure that's specified by this parameter.
-   * The merged JSON string is returned as the completed SecretString of the secret. If you specify ``secretStringTemplate``
-   * then ``generateStringKey`` must be also be specified.
+   * The merged JSON string is returned as the completed SecretString of the secret. If you specify `secretStringTemplate`
+   * then `generateStringKey` must be also be specified.
    */
   readonly secretStringTemplate?: string;
 
   /**
    * The JSON key name that's used to add the generated password to the JSON structure specified by the
-   * ``secretStringTemplate`` parameter. If you specify ``generateStringKey`` then ``secretStringTemplate``
+   * `secretStringTemplate` parameter. If you specify `generateStringKey` then `secretStringTemplate`
    * must be also be specified.
    */
   readonly generateStringKey?: string;

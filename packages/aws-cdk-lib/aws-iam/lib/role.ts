@@ -91,7 +91,7 @@ export interface RoleProps {
 
   /**
    * A list of named policies to inline into this role. These policies will be
-   * created with the role, whereas those added by ``addToPolicy`` are added
+   * created with the role, whereas those added by `addToPolicy` are added
    * using a separate CloudFormation resource (allowing a way around circular
    * dependencies that could otherwise be introduced).
    *

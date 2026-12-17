@@ -45,7 +45,7 @@ export interface CertificateProps {
   /**
    * Fully-qualified domain name to request a certificate for.
    *
-   * May contain wildcards, such as ``*.domain.com``.
+   * May contain wildcards, such as `*.domain.com`.
    */
   readonly domainName: string;
 

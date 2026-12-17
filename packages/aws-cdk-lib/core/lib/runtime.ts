@@ -351,9 +351,9 @@ export function requiredValidator(x: any) {
  * @param name   the name of the required property.
  * @param typeName the name of the construct type that requires the property
  *
- * @returns the value of ``props[name]``
+ * @returns the value of `props[name]`
  *
- * @throws if the property ``name`` is not present in ``props``.
+ * @throws if the property `name` is not present in `props`.
  */
 export function requireProperty(props: { [name: string]: any }, name: string, context: Construct): any {
   const value = props[name];
