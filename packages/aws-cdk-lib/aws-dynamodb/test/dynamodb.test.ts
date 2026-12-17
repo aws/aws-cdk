@@ -41,15 +41,10 @@ import {
 } from '../lib';
 import { ReplicaProvider } from '../lib/replica-provider';
 
-jest.mock('../../custom-resources', () => {
-  const autoMock = jest.createMockFromModule('../../custom-resources');
-  const { builtInCustomResourceNodeRuntime } = jest.requireActual('../../custom-resources');
-  return {
-    // @ts-ignore
-    ...autoMock,
-    builtInCustomResourceNodeRuntime,
-  };
-});
+jest.mock('../../custom-resources', () => ({
+  ...jest.requireActual('../../custom-resources'),
+  Provider: jest.fn(),
+}));
 
 const tableStreamArn = 'arn:aws:dynamodb:us-east-1:111111111111:table/TableName/stream/StreamLabel';
 

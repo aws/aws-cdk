@@ -33,8 +33,7 @@
     "@types/changelog-parser": "^2.8.4",
     "@types/fs-extra": "^9.0.13",
     "@types/jest": "^29.5.14",
-    "@types/yargs": "^15.0.20",
-    "jest": "^29.7.0"
+    "@types/yargs": "^15.0.20"
   },
   "dependencies": {
     "@lerna/project": "^4.0.0",

@@ -9,8 +9,8 @@
     "build": "tsc --build && chmod +x bin/check-peer-dependencies",
     "build+test": "npm run build && npm run test",
     "package": "mkdir -p dist/js && mv $(npm pack) dist/js/",
-    "test": "jest --passWithNoTests",
-    "test:watch": "jest --watch",
+    "test": "vitest run --passWithNoTests",
+    "test:watch": "vitest --watch",
     "watch": "tsc --build -w"
   },
   "devDependencies": {
@@ -18,9 +18,8 @@
     "@types/node": "^20",
     "@types/semver": "^7.8.0",
     "@aws-cdk/cdk-build-tools": "0.0.0",
-    "jest": "^29",
-    "ts-jest": "^29",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
   },
   "dependencies": {
     "semver": "^7.8.6"

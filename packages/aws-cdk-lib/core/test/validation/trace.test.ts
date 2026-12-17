@@ -34,7 +34,7 @@ describe('ReportTrace', () => {
         id: 'MyStack',
         construct: expect.stringMatching(/.*(Stack|Construct)/),
         libraryVersion: expect.any(String),
-        location: expect.stringMatching(/<anonymous> \(.*\/trace.test.ts:[0-9]+:[0-9]+\)/),
+        location: expect.stringMatching(/\/trace.test.ts:[0-9]+:/),
         path: 'MyStack',
         child: {
           id: 'MyConstruct',

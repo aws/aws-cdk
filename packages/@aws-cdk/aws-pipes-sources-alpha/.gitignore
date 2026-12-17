@@ -14,7 +14,7 @@ nyc.config.js
 coverage
 dist
 !eslint.config.mjs
-!jest.config.js
+!vitest.config.mjs
 
 junit.xml
 !**/*.snapshot/**/asset.*/*.js

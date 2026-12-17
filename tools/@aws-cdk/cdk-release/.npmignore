@@ -13,4 +13,4 @@ eslint.config.mjs
 **/cdk.out
 junit.xml
 
-jest.config.js
+vitest.config.mjs

@@ -61,9 +61,11 @@ describe('ValidationError', () => {
       expect(anonymizeBetweenParens(errorString)).toMatchInlineSnapshot(`
 "«ErrorCode» There is an error here
     at <anonymous> (...)
-    ...Promise.then.completed in jest-circus...
+    ...@vitest/runner...
     at new Promise (...)
-    ...jest-circus, jest-runner...
+    ...@vitest/runner...
+    at new Promise (...)
+    ...@vitest/runner...
 Relates to construct:
     <.> (...)
      └─ SomeStack (...)
@@ -81,9 +83,11 @@ Relates to construct:
       expect(anonymizeBetweenParens(errorString)).toMatchInlineSnapshot(`
 "«ErrorCode» There is an error here
     at <anonymous> (...)
-    ...Promise.then.completed in jest-circus...
+    ...@vitest/runner...
     at new Promise (...)
-    ...jest-circus, jest-runner..."
+    ...@vitest/runner...
+    at new Promise (...)
+    ...@vitest/runner..."
 `);
     }
   });
@@ -141,6 +145,8 @@ Relates to construct:
 function anonymizeBetweenParens(x: string): string {
   return x.split('\n')
     .map(s => s.replace(/\([^)]*\)/, '(...)'))
+    // A frame without a function name
+    .map(s => s.replace(/at \S+:\d+: \(/, 'at <anonymous> ('))
     .map(normalizeSkippedFrames)
     .join('\n');
 }
@@ -149,15 +155,15 @@ function anonymizeBetweenParens(x: string): string {
  * Normalize the collapsed "...category, category..." lines.
  *
  * Which internal frames appear is Node-version dependent: some versions emit
- * `node:internal/...` frames inside jest's async machinery and some don't. That adds
- * a "node internals" entry and splits an otherwise-contiguous "jest-circus" group in
- * two. Drop "node internals" and collapse consecutive duplicates so the snapshot is
- * stable across Node versions.
+ * `node:internal/...` frames inside the test runner's async machinery and some don't. That adds
+ * a "node internals" entry and splits an otherwise-contiguous "@vitest/runner" group in
+ * two. Drop "node internals", the function name that was called, and collapse consecutive
+ * duplicates so the snapshot is stable across Node versions.
  */
 function normalizeSkippedFrames(line: string): string {
   const m = line.match(/^(\s*)\.\.\.(.+)\.\.\.$/);
   if (!m) return line;
-  const cats = m[2].split(', ').filter(c => c !== 'node internals');
+  const cats = m[2].split(', ').map(c => c.replace(/^.* in /, '')).filter(c => c !== 'node internals');
   const deduped = cats.filter((c, i) => c !== cats[i - 1]);
   return `${m[1]}...${deduped.join(', ')}...`;
 }

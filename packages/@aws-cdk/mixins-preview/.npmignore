@@ -22,7 +22,7 @@ dist
 
 tsconfig.json
 eslint.config.mjs
-jest.config.js
+vitest.config.mjs
 
 # exclude cdk artifacts
 **/cdk.out

@@ -14,7 +14,7 @@ nyc.config.js
 coverage
 dist
 !eslint.config.mjs
-!jest.config.js
+!vitest.config.mjs
 cloudformation-include/cfn-types-2-classes.json
 !aws-synthetics/test/canaries/**/*
 

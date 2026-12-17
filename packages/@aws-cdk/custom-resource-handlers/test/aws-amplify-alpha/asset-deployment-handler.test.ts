@@ -628,7 +628,7 @@ describe('handler', () => {
     // GIVEN
 
     // WHEN
-    expect(() => onEvent({
+    await expect(onEvent({
       ServiceToken: 'serviceTokenValue',
       RequestType: 'Delete',
       ResourceType: 'Custom::AmplifyAssetDeployment',
@@ -644,7 +644,7 @@ describe('handler', () => {
       RequestId: 'requestIdValue',
       LogicalResourceId: 'logicalResourceIdValue',
       PhysicalResourceId: 'physicalResourceIdValue',
-    })).resolves;
+    })).resolves.not.toThrow();
   });
 
   it('isComplete DELETE success', async () => {

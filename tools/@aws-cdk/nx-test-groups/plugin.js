@@ -1,12 +1,12 @@
-// An Nx plugin that splits the jest tests of a package into groups, each its own Nx task.
+// An Nx plugin that splits the vitest tests of a package into groups, each its own Nx task.
 //
-// When Nx runs many tasks at a time, we don't want jest to start workers of its own on top
-// of that. Instead every group is one single-threaded jest process, and Nx schedules them.
-// A group holds 12 test files on average, so that the cost of starting jest (a few seconds)
+// When Nx runs many tasks at a time, we don't want vitest to start workers of its own on top
+// of that. Instead every group is one single-threaded vitest process, and Nx schedules them.
+// A group holds 12 test files on average, so that the cost of starting vitest (a few seconds)
 // is spread over many test files.
 //
 // All of this is behind the `nxtest` target, which `build.sh` runs. The `test` script of a
-// package is not involved: it runs all tests itself, with jest's own workers.
+// package is not involved: it runs all tests itself, with vitest's own workers.
 //
 // The same goes for eslint and the `nxlint` target: big packages get their files linted in
 // groups, and the rest of the `lint` script (pkglint, awslint, ...) runs next to them.
@@ -43,14 +43,14 @@ const CLI = path.join(__dirname, 'cli.js');
 const REPO_ROOT = path.join(__dirname, '..', '..', '..');
 
 /**
- * Environment that `cdk-test` runs jest with, and only jest (see cdk-test.ts in cdk-build-tools)
+ * Environment that `cdk-test` runs vitest with, and only vitest (see cdk-test.ts in cdk-build-tools)
  */
 const CDK_TEST_ENV = { CDK_DISABLE_STACK_TRACE: '1', JSII_DEPRECATED: 'fail' };
 
 /**
  * Find the unit test files of a package, as paths relative to the package directory
  *
- * `cli.js finish` checks this against what jest itself would run, so that a difference
+ * `cli.js finish` checks this against what vitest itself would run, so that a difference
  * between this and a package's `testMatch` fails the build instead of skipping tests.
  */
 function findTestFiles(packageDir) {
@@ -158,12 +158,12 @@ function groupTests(files, profile, count) {
 function groupedTestFiles(packageDir) {
   // We need to know what the 'test' script does, to be able to do the same thing in pieces
   const script = JSON.parse(fs.readFileSync(path.join(packageDir, 'package.json'), 'utf-8')).scripts?.test;
-  if (script !== 'jest' && script !== 'cdk-test') {
+  if (script !== 'vitest run' && script !== 'cdk-test') {
     return [];
   }
-  // The groups rely on the jest config of cdk-build-tools to save their coverage
-  const jestConfig = path.join(packageDir, 'jest.config.js');
-  if (!fs.existsSync(jestConfig) || !fs.readFileSync(jestConfig, 'utf-8').includes('cdk-build-tools/config/jest.config')) {
+  // The groups rely on the test file patterns of the vitest config of cdk-build-tools
+  const vitestConfig = path.join(packageDir, 'vitest.config.mjs');
+  if (!fs.existsSync(vitestConfig) || !fs.readFileSync(vitestConfig, 'utf-8').includes('cdk-build-tools/config/vitest.config')) {
     return [];
   }
   return findTestFiles(packageDir);
@@ -196,11 +196,11 @@ function createTargets(packageJsonFile, workspaceRoot) {
   const cached = { cache: true, inputs: ['default', '^default', '{workspaceRoot}/tools/@aws-cdk/nx-test-groups/*.js'] };
   const groupCount = Math.ceil(groupedTestFiles(packageDir).length / FILES_PER_GROUP);
 
-  // The snapshot tests of cdk-test get a task of their own, so that they run at the same time as jest
+  // The snapshot tests of cdk-test get a task of their own, so that they run at the same time as vitest
   const integTargets = script === 'cdk-test' && hasIntegTests(packageDir) ? {
     'nxtest--integ': {
       ...cached,
-      command: 'cdk-test --skip-jest',
+      command: 'cdk-test --skip-vitest',
       options: { cwd: root },
       dependsOn: ['build'],
     },
@@ -208,11 +208,11 @@ function createTargets(packageJsonFile, workspaceRoot) {
 
   if (groupCount <= 1) {
     // Nothing to split: the 'test' script, under another name.
-    // Jest still uses a single thread, the jest config of cdk-build-tools looks at the name of the target.
+    // Vitest still uses a single thread, the vitest config of cdk-build-tools looks at the name of the target.
     const unitTests = {
       ...cached,
       // Not 'nx:run-script': that passes leftover arguments of the nx command line on to the script,
-      // and `jest run-many` finds no tests
+      // and `vitest run run-many` finds no tests
       command: integTargets ? 'yarn test --skip-integ' : 'yarn test',
       options: { cwd: root, forwardAllArgs: false },
       dependsOn: ['build'],
@@ -245,13 +245,13 @@ function createTargets(packageJsonFile, workspaceRoot) {
     };
   }
 
-  // After all groups: the things that need all of them (coverage), and everything the 'test' script does besides jest
+  // After all groups: the things that need all of them (coverage), and everything the 'test' script does besides vitest
   targets.nxtest = {
     ...cached,
     // Writes the profile if asked to, so don't use the result of a run that wasn't asked
     inputs: [...cached.inputs, { env: COLLECT_PROFILE_ENV }],
-    command: script === 'cdk-test' && !integTargets ? `cdk-test --skip-jest && ${cli} finish` : `${cli} finish`,
-    // No environment here: cdk-test sets its own, and a different one for the snapshot tests than for jest
+    command: script === 'cdk-test' && !integTargets ? `cdk-test --skip-vitest && ${cli} finish` : `${cli} finish`,
+    // No environment here: cdk-test sets its own, and a different one for the snapshot tests than for vitest
     options: { cwd: root },
     dependsOn: ['build', 'nxtest--*'],
     outputs: ['{projectRoot}/coverage/**/*', '!{projectRoot}/coverage/groups/**/*'],

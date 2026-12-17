@@ -10,7 +10,7 @@
     "build": "tsc --build",
     "build+test": "npm run build && npm run test",
     "lint": "eslint --no-error-on-unmatched-pattern lib test",
-    "test": "jest --passWithNoTests --coverage=false",
+    "test": "vitest run --passWithNoTests --coverage.enabled=false",
     "watch": "tsc --build -w tsconfig.json"
   },
   "dependencies": {
@@ -21,9 +21,8 @@
     "@aws-cdk/eslint-config": "0.0.0",
     "@types/jest": "^29.5.14",
     "@types/node": "^20",
-    "jest": "^29",
-    "ts-jest": "^29",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12"
   },
   "main": "lib/index.js",
   "license": "Apache-2.0",

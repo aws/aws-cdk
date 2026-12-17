@@ -3,5 +3,5 @@
 *.d.ts
 dist
 lib/generated/resources.ts
-!jest.config.js
+!vitest.config.mjs
 !eslint.config.mjs

@@ -1,6 +1,7 @@
 // Registers a global App init hook that acknowledges common validation warnings for unit tests.
-// Used via Jest's `setupFilesAfterEnv` in both aws-cdk-lib and alpha module test suites.
+// Used via Vitest's `setupFiles` in both aws-cdk-lib and alpha module test suites.
 
+import { Construct } from 'constructs';
 import * as cdk from '../core';
 import { getTemporarySchemasDirectory, hasTemporarySchemas } from './temporary-schema-validation';
 
@@ -17,6 +18,12 @@ if (hasTemporarySchemas()) {
 afterAll(() => {
   cdk.CloudFormationValidatePlugin._disposeSingleton();
 });
+
+// To render a value in a failure message, the assertion library calls its `inspect()` method if it has one.
+// That is not what `CfnResource.inspect()` is for, so tell it how to render constructs instead.
+(Construct.prototype as any)[Symbol.for('chai/inspect')] = function (this: Construct) {
+  return `${this.constructor.name}<${this.node.path}>`;
+};
 
 const APP_INIT_HOOK_SYMBOL = Symbol.for('@aws-cdk/core.App#initHook');
 (globalThis as any)[APP_INIT_HOOK_SYMBOL] = (app: cdk.App) => {

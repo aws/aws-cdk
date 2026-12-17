@@ -5,6 +5,9 @@ import { PullRequestLinter } from '../lint';
 import type { OctoMock } from './octomock';
 import { createOctomock } from './octomock';
 
+// Makes '../lint' executable from the command line by inspecting `module.parent`, which only exists under `require()`
+jest.mock('make-runnable/custom', () => () => {});
+
 type GitHubFileName = Omit<GitHubFile, 'deletions' | 'additions'>;
 
 let mockRemoveLabel = jest.fn();

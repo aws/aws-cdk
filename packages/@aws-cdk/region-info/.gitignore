@@ -3,7 +3,7 @@
 *
 !package.json
 !.npmignore
-!jest.config.js
+!vitest.config.mjs
 !LICENSE
 !NOTICE
 !CONTRIBUTING.md

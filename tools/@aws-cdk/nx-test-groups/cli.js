@@ -6,6 +6,7 @@
 //   cli.js lint-group <id>                                Lint one group of files
 const child_process = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const { createRequire } = require('module');
 const path = require('path');
 const { COLLECT_PROFILE_ENV, REPO_ROOT, profileFile, testGroups, lintGroups } = require('./plugin');
@@ -16,9 +17,10 @@ const SLOW_FACTOR = 3;
 // A group that takes this many times longer than expected, compared to the other groups, has a slow file we don't know about
 const OVERSHOOT_FACTOR = 2;
 
-// Resolve jest and friends as the package would, not as this script would
+// Resolve vitest as the package would, not as this script would
 const packageRequire = createRequire(path.join(process.cwd(), 'package.json'));
 const groupDir = (id) => path.join('coverage', 'groups', `${id}`);
+const TIMINGS_REPORTER = path.join(__dirname, 'timings-reporter.mjs');
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf-8'));
 
 // Not the directories that are there: a previous run may have had more groups
@@ -26,8 +28,10 @@ function currentGroupIds() {
   return testGroups(process.cwd()).map((_, i) => i + 1);
 }
 
-function jest(args, options) {
-  return child_process.spawnSync(process.execPath, [packageRequire.resolve('jest/bin/jest'), ...args], options);
+function vitest(args, options) {
+  // The executable itself is not exported by the package
+  const bin = path.join(path.dirname(packageRequire.resolve('vitest/package.json')), 'vitest.mjs');
+  return child_process.spawnSync(process.execPath, [bin, ...args], options);
 }
 
 function median(xs) {
@@ -36,18 +40,18 @@ function median(xs) {
 }
 
 /**
- * cdk-test only runs jest if the package compiles its tests, and some packages have tests that don't even compile
+ * cdk-test only runs vitest if the package compiles its tests, and some packages have tests that don't even compile
  *
  * We can't know that when the groups are made, which is before the build.
  */
-function cdkTestWouldSkipJest() {
+function cdkTestWouldSkipVitest() {
   return readJson('package.json').scripts.test === 'cdk-test'
     && !(fs.existsSync('test') && fs.readdirSync('test', { recursive: true }).some((f) => f.endsWith('.test.js')));
 }
 
 function group([id]) {
-  if (cdkTestWouldSkipJest()) {
-    console.log('Not running jest: this package has no compiled tests');
+  if (cdkTestWouldSkipVitest()) {
+    console.log('Not running vitest: this package has no compiled tests');
     return;
   }
   const { files, seconds: expectedSeconds } = testGroups(process.cwd())[id - 1];
@@ -57,20 +61,23 @@ function group([id]) {
   fs.mkdirSync(dir, { recursive: true });
 
   const start = Date.now();
-  const result = jest([
-    '--runInBand',
-    // The coverage of all groups is combined and held against the thresholds afterwards; one group never meets them
-    '--coverageThreshold', '{}',
-    '--json', '--outputFile', path.join(dir, 'results.json'),
-    '--runTestsByPath', ...files,
+  const result = vitest([
+    'run',
+    '--maxWorkers=1',
+    // The blob holds the results and coverage of this group, 'finish' combines them into the reports of the package
+    '--reporter=default', '--reporter=blob', `--outputFile.blob=${path.join(dir, 'blob.json')}`,
+    '--reporter=junit', `--outputFile.junit=${path.join(dir, 'junit.xml')}`,
+    `--reporter=${TIMINGS_REPORTER}`,
+    ...(process.env.GITHUB_ACTIONS ? ['--reporter=github-actions'] : []),
+    // Not in the coverage directory of the package: every group would remove that at the start.
+    // The coverage of all groups is combined and held against the thresholds afterwards; one group never meets them.
+    `--coverage.reportsDirectory=${path.join(dir, 'coverage')}`, '--coverage.reporter=json',
+    ...['statements', 'branches', 'functions', 'lines'].map((key) => `--coverage.thresholds.${key}=0`),
+    // Absolute paths: vitest takes any other path as a part of a file name, which other files can contain too
+    ...files.map((f) => path.resolve(f)),
   ], {
     stdio: 'inherit',
-    env: {
-      ...process.env,
-      JEST_JUNIT_OUTPUT_DIR: dir,
-      // Picked up by the jest config of cdk-build-tools, relative to the coverage directory
-      CDK_TEST_GROUP_COVERAGE_FILE: path.join('groups', `${id}`, 'coverage-final.json'),
-    },
+    env: { ...process.env, CDK_TEST_GROUP_TIMINGS_FILE: path.join(dir, 'timings.json') },
   });
   fs.writeFileSync(path.join(dir, 'group.json'), JSON.stringify({
     files,
@@ -81,14 +88,14 @@ function group([id]) {
 }
 
 function finish() {
-  if (cdkTestWouldSkipJest()) {
+  if (cdkTestWouldSkipVitest()) {
     return;
   }
   const ids = currentGroupIds();
   const groups = ids.map((id) => readJson(path.join(groupDir(id), 'group.json')));
 
   checkAllTestsRan(groups);
-  combineCoverage(ids);
+  mergeReports(ids);
   if (process.env[COLLECT_PROFILE_ENV]) {
     writeProfile(ids);
   } else {
@@ -97,58 +104,47 @@ function finish() {
 }
 
 /**
- * The plugin finds test files by itself. Make sure it found the same ones jest would have.
+ * The plugin finds test files by itself. Make sure it found the same ones vitest would have.
  */
 function checkAllTestsRan(groups) {
-  const listed = jest(['--listTests', '--json'], { encoding: 'utf-8' });
+  const listFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'nx-test-groups-')), 'list.json');
+  const listed = vitest(['list', '--filesOnly', `--json=${listFile}`], { encoding: 'utf-8' });
   if (listed.status !== 0) {
-    throw new Error(`jest --listTests failed: ${listed.stderr}`);
+    throw new Error(`vitest list failed: ${listed.stderr}`);
   }
-  const expected = new Set(JSON.parse(listed.stdout).map((f) => path.relative(fs.realpathSync(process.cwd()), f)));
+  const expected = new Set(readJson(listFile).map((f) => path.relative(fs.realpathSync(process.cwd()), f.file)));
   const ran = new Set(groups.flatMap((g) => g.files));
   const missed = [...expected].filter((f) => !ran.has(f));
   const extra = [...ran].filter((f) => !expected.has(f));
   if (missed.length > 0 || extra.length > 0) {
     throw new Error([
-      'The test groups do not contain the same tests as jest would run by itself.',
+      'The test groups do not contain the same tests as vitest would run by itself.',
       ...missed.map((f) => `  not in any group: ${f}`),
-      ...extra.map((f) => `  not a jest test: ${f}`),
-      'Fix findTestFiles() in tools/@aws-cdk/nx-test-groups/plugin.js, or the testMatch of this package.',
+      ...extra.map((f) => `  not a vitest test: ${f}`),
+      'Fix findTestFiles() in tools/@aws-cdk/nx-test-groups/plugin.js, or the test.include of this package.',
     ].join('\n'));
   }
 }
 
 /**
- * Do with the coverage of all groups what jest does at the end of a normal run: write the reports, check the thresholds
+ * Do with the results of all groups what vitest does at the end of a normal run: write the reports, check the thresholds
  */
-function combineCoverage(ids) {
-  const coverageFiles = ids.map((id) => path.join(groupDir(id), 'coverage-final.json')).filter((f) => fs.existsSync(f));
-  if (coverageFiles.length === 0) {
-    return; // This package doesn't collect coverage
+function mergeReports(ids) {
+  // vitest reads all files in one directory
+  const blobDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nx-test-groups-'));
+  for (const id of ids) {
+    fs.copyFileSync(path.join(groupDir(id), 'blob.json'), path.join(blobDir, `blob-${id}.json`));
   }
-  const jestRequire = createRequire(packageRequire.resolve('@jest/reporters'));
-  const coverageMap = jestRequire('istanbul-lib-coverage').createCoverageMap({});
-  for (const file of coverageFiles) {
-    coverageMap.merge(readJson(file));
-  }
-
-  const config = JSON.parse(jest(['--showConfig'], { encoding: 'utf-8' }).stdout).globalConfig;
-  const context = jestRequire('istanbul-lib-report').createContext({ dir: config.coverageDirectory, coverageMap });
-  for (const reporter of config.coverageReporters) {
-    const [name, options] = Array.isArray(reporter) ? reporter : [reporter, {}];
-    jestRequire('istanbul-reports').create(name, options).execute(context);
-  }
-
-  const { global: thresholds, ...others } = config.coverageThreshold ?? {};
-  if (Object.keys(others).length > 0 || Object.values(thresholds ?? {}).some((t) => t < 0)) {
-    throw new Error('Only positive global coverage thresholds are supported with test groups, add the others to tools/@aws-cdk/nx-test-groups/cli.js');
-  }
-  const summary = coverageMap.getCoverageSummary();
-  const failures = Object.entries(thresholds ?? {})
-    .filter(([key, threshold]) => summary[key].pct < threshold)
-    .map(([key, threshold]) => `Jest: "global" coverage threshold for ${key} (${threshold}%) not met: ${summary[key].pct}%`);
-  if (failures.length > 0) {
-    throw new Error(failures.join('\n'));
+  const result = vitest([
+    `--merge-reports=${blobDir}`,
+    // The groups have shown the results and written junit.xml already
+    '--reporter=dot',
+    // Don't remove the coverage directory: the groups are in there
+    '--coverage.clean=false',
+  ], { stdio: 'inherit' });
+  fs.rmSync(blobDir, { recursive: true, force: true });
+  if (result.status !== 0) {
+    throw new Error('vitest --merge-reports failed');
   }
 }
 
@@ -161,7 +157,7 @@ function warnAboutSlowGroups(groups) {
   const overshoot = (g) => g.actualSeconds / g.expectedSeconds;
   const typical = median(groups.map(overshoot));
   const slow = groups.filter((g) => g.files.length > 1 && overshoot(g) > OVERSHOOT_FACTOR * typical
-    // Small groups are mostly jest starting up
+    // Small groups are mostly vitest starting up
     && g.expectedSeconds > 10);
   if (slow.length > 0) {
     const message = `${slow.length} test group(s) of ${path.basename(process.cwd())} took over ${OVERSHOOT_FACTOR}x longer than expected.`
@@ -176,8 +172,8 @@ function warnAboutSlowGroups(groups) {
 function writeProfile(ids) {
   const cwd = fs.realpathSync(process.cwd());
   const seconds = Object.fromEntries(ids
-    .flatMap((id) => readJson(path.join(groupDir(id), 'results.json')).testResults)
-    .map((t) => [path.relative(cwd, t.name), (t.endTime - t.startTime) / 1000]));
+    .flatMap((id) => Object.entries(readJson(path.join(groupDir(id), 'timings.json'))))
+    .map(([file, s]) => [path.relative(cwd, file), s]));
 
   const medianSeconds = Number(median(Object.values(seconds)).toFixed(1));
   const slowFiles = Object.fromEntries(Object.entries(seconds)
