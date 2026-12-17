@@ -6,7 +6,7 @@ tests of a package:
 
 - **The `test` script** (`yarn test`, `npx jest`, `nx run <package>:test`): plain jest,
   with its own workers. This is for working on one package.
-- **The `nxtest` target** (`build.sh`, `lerna run nxtest`): for running the tests of many
+- **The `nxtest` target** (`build.sh`, `nx run-many -t nxtest`): for running the tests of many
   packages at a time. The test files of a package are divided over groups. Every group
   is an Nx target (`nxtest--1`, `nxtest--2`, ...) that runs its files in a single jest
   process. The `nxtest` target depends on all groups and finishes up after them: it
@@ -45,7 +45,7 @@ To write the profile, run the tests through Nx with `CDK_COLLECT_TEST_PROFILE=1`
 commit the files in `scripts/test-profiles` that changed:
 
 ```console
-$ CDK_COLLECT_TEST_PROFILE=1 npx lerna run nxtest --scope aws-cdk-lib
+$ CDK_COLLECT_TEST_PROFILE=1 npx nx run aws-cdk-lib:nxtest
 ```
 
 After a run, `nxtest` warns if a group took more than twice as long as expected, compared
@@ -54,7 +54,7 @@ profile yet.
 
 ## Lint groups
 
-eslint works the same way, behind the `nxlint` target (`build.sh`, `lerna run nxlint`).
+eslint works the same way, behind the `nxlint` target (`build.sh`, `nx run-many -t nxlint`).
 The `lint` script (`yarn lint`) is untouched.
 
 A package gets lint groups if its `lint` script is `cdk-lint`, eslint is not disabled
