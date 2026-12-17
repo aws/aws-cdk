@@ -1259,6 +1259,27 @@ describe('SpecRestApi', () => {
       })).toThrow(/is not supported for edge-optimized endpoints/);
     });
 
+    test('fails for a security policy the endpoint configuration does not support', () => {
+      expect(() => new apigw.SpecRestApi(stack, 'api', {
+        apiDefinition,
+        endpointConfiguration: { types: [apigw.EndpointType.REGIONAL] },
+        securityPolicy: apigw.SecurityPolicy.TLS13_2025_EDGE,
+        endpointAccessMode: apigw.EndpointAccessMode.STRICT,
+      })).toThrow(/is only supported for edge-optimized endpoints/);
+    });
+
+    test.each([
+      ['RestApi', (props: apigw.RestApiProps) => new apigw.RestApi(new Stack(), 'api', props)],
+      ['SpecRestApi', (props: apigw.RestApiProps) => new apigw.SpecRestApi(new Stack(), 'api', { apiDefinition, ...props })],
+    ])('%s reports conflicting endpoint props before the security policy', (_, create) => {
+      expect(() => create({
+        endpointTypes: [apigw.EndpointType.EDGE],
+        endpointConfiguration: { types: [apigw.EndpointType.REGIONAL] },
+        securityPolicy: apigw.SecurityPolicy.TLS13_1_3_2025_09,
+        endpointAccessMode: apigw.EndpointAccessMode.STRICT,
+      })).toThrow(/Only one of the RestApi props, endpointTypes or endpointConfiguration, is allowed/);
+    });
+
     test('accepts a regional or private security policy when the endpoint type is set through import parameters', () => {
       new apigw.SpecRestApi(stack, 'api', {
         apiDefinition,

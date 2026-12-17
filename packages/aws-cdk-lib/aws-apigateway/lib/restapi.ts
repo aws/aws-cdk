@@ -840,8 +840,8 @@ export class SpecRestApi extends RestApiBase {
 
     // The endpoint type can also be set through the `endpointConfigurationTypes` import parameter,
     // so the security policy is checked against the endpoint types only when the props pass them.
-    validateRestApiSecurityPolicy(this, props.securityPolicy, props.endpointAccessMode,
-      props.endpointTypes ?? props.endpointConfiguration?.types);
+    const endpointConfiguration = this._configureEndpoints(props);
+    validateRestApiSecurityPolicy(this, props.securityPolicy, props.endpointAccessMode, endpointConfiguration?.types);
 
     this._setResourcePolicy(props.policy);
     const resource = new CfnRestApi(this, 'Resource', {
@@ -852,7 +852,7 @@ export class SpecRestApi extends RestApiBase {
       binaryMediaTypes: props.binaryMediaTypes,
       body: apiDefConfig.inlineDefinition ?? undefined,
       bodyS3Location: apiDefConfig.inlineDefinition ? undefined : apiDefConfig.s3Location,
-      endpointConfiguration: this._configureEndpoints(props),
+      endpointConfiguration,
       parameters: props.parameters,
       disableExecuteApiEndpoint: props.disableExecuteApiEndpoint,
       mode: props.mode,
@@ -1006,8 +1006,9 @@ export class RestApi extends RestApiBase {
       throw new ValidationError(lit`PropertiesMinCompressionSizeMinimum`, 'both properties minCompressionSize and minimumCompressionSize cannot be set at once.', scope);
     }
 
+    const endpointConfiguration = this._configureEndpoints(props);
     validateRestApiSecurityPolicy(this, props.securityPolicy, props.endpointAccessMode,
-      props.endpointTypes ?? props.endpointConfiguration?.types ?? [EndpointType.EDGE]);
+      endpointConfiguration?.types ?? [EndpointType.EDGE]);
 
     this._setResourcePolicy(props.policy);
 
@@ -1018,7 +1019,7 @@ export class RestApi extends RestApiBase {
       failOnWarnings: props.failOnWarnings,
       minimumCompressionSize: props.minCompressionSize?.toBytes() ?? props.minimumCompressionSize,
       binaryMediaTypes: props.binaryMediaTypes,
-      endpointConfiguration: this._configureEndpoints(props),
+      endpointConfiguration,
       apiKeySourceType: props.apiKeySourceType,
       cloneFrom: props.cloneFrom?.restApiId,
       parameters: props.parameters,

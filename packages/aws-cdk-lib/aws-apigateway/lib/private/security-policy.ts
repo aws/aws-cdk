@@ -7,7 +7,7 @@ import { SecurityPolicy } from '../domain-name';
 import { EndpointType } from '../restapi';
 
 export function isEnhancedSecurityPolicy(policy?: SecurityPolicy): boolean {
-  return policy !== undefined && !Token.isUnresolved(policy) && policy.startsWith('SecurityPolicy_');
+  return !!policy && !Token.isUnresolved(policy) && policy.startsWith('SecurityPolicy_');
 }
 
 export function validateSecurityPolicyEndpointAccessMode(scope: Construct, policy?: SecurityPolicy, endpointAccessMode?: EndpointAccessMode): void {
