@@ -2,7 +2,7 @@ import type { Construct } from 'constructs';
 import { CustomResourceProviderBase } from './custom-resource-provider-base';
 import type { CustomResourceProviderOptions } from './shared';
 import { FactName } from '../../../region-info';
-import { stackOf } from '../private/core-construct-finders';
+import { templateStackOf } from '../private/core-construct-finders';
 
 /**
  * Initialization properties for `CustomResourceProvider`.
@@ -31,12 +31,6 @@ export enum CustomResourceProviderRuntime {
    * @deprecated Use latest version
    */
   NODEJS_12_X = 'nodejs12.x',
-
-  /**
-   * Node.js 12.x
-   * @deprecated Use latest version
-   */
-  NODEJS_12 = 'deprecated_nodejs12.x',
 
   /**
    * Node.js 14.x
@@ -125,7 +119,7 @@ export class CustomResourceProvider extends CustomResourceProviderBase {
    */
   public static getOrCreateProvider(scope: Construct, uniqueid: string, props: CustomResourceProviderProps) {
     const id = `${uniqueid}CustomResourceProvider`;
-    const stack = stackOf(scope);
+    const stack = templateStackOf(scope);
     const provider = stack.node.tryFindChild(id) as CustomResourceProvider
       ?? new CustomResourceProvider(stack, id, props);
     return provider;
@@ -141,7 +135,6 @@ export class CustomResourceProvider extends CustomResourceProviderBase {
 
 function customResourceProviderRuntimeToString(x: CustomResourceProviderRuntime): string {
   switch (x) {
-    case CustomResourceProviderRuntime.NODEJS_12:
     case CustomResourceProviderRuntime.NODEJS_12_X:
       return 'nodejs12.x';
     case CustomResourceProviderRuntime.NODEJS_14_X:
@@ -163,5 +156,5 @@ function customResourceProviderRuntimeToString(x: CustomResourceProviderRuntime)
  * The name of the latest Lambda node runtime available by AWS region.
  */
 export function determineLatestNodeRuntimeName(scope: Construct): string {
-  return stackOf(scope).regionalFact(FactName.LATEST_NODE_RUNTIME, 'nodejs24.x');
+  return templateStackOf(scope).regionalFact(FactName.LATEST_NODE_RUNTIME, 'nodejs24.x');
 }

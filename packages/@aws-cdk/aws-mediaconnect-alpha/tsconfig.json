@@ -27,7 +27,11 @@
     "composite": true,
     "tsBuildInfoFile": "tsconfig.tsbuildinfo",
     "esModuleInterop": true,
-    "isolatedModules": true
+    "isolatedModules": true,
+    "types": [
+      "jest",
+      "node"
+    ]
   },
   "include": [
     "**/*.ts"
@@ -45,6 +49,9 @@
     },
     {
       "path": "../../../tools/@aws-cdk/pkglint"
+    },
+    {
+      "path": "../integ-tests-alpha"
     }
   ]
 }

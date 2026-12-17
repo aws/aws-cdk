@@ -161,7 +161,7 @@ The construct sets up an API endpoint and maps the `ANY` HTTP method and any cal
 
 Invoking the endpoint with any HTTP method (`GET`, `POST`, `PUT`, `DELETE`, ...) in the example below will send the request to the state machine as a new execution. On success, an HTTP code `200` is returned with the execution output as the Response Body.
 
-If the execution fails, an HTTP `500` response is returned with the `error` and `cause` from the execution output as the Response Body. If the request is invalid (ex. bad execution input) HTTP code `400` is returned.
+If the execution fails, an HTTP `500` response is returned with the `error` and `cause` from the execution output as the Response Body. If `StartSyncExecution` returns a 4xx response, for example when the execution input is over the size limit, the integration returns HTTP code `400`.
 
 To disable default response models generation use the `useDefaultMethodResponses` property:
 
@@ -277,6 +277,12 @@ AWS Step Functions will receive the following execution input:
   "body": {}
 }
 ```
+
+> The request body, headers, query string, path, authorizer, and request context values
+> are escaped before they are placed into the execution input, so values that contain
+> quotes, backslashes, or newlines stay valid JSON strings. The body is forwarded as a parsed JSON value, so `$.body`
+> keeps its object shape.
+> For an `application/json` request, an empty body arrives as `{}`, and a body that is not valid JSON arrives as a JSON string.
 
 ## Integration Targets
 
@@ -781,6 +787,53 @@ const proxy = resource.addProxy({
   anyMethod: true // "true" is the default
 });
 ```
+
+### Automatic Path Parameter Configuration
+
+When creating proxy resources, you typically need to configure path parameters in two places:
+the method request and the integration request. The `autoConfigurePathParameter` option
+simplifies this by automatically configuring both:
+
+```ts
+declare const resource: apigateway.Resource;
+
+// Without auto-configuration (manual setup required)
+resource.addProxy({
+  defaultIntegration: new apigateway.HttpIntegration('http://example.com/api/{proxy}', {
+    options: {
+      requestParameters: {
+        'integration.request.path.proxy': 'method.request.path.proxy'
+      }
+    }
+  }),
+  defaultMethodOptions: {
+    requestParameters: {
+      'method.request.path.proxy': true
+    }
+  }
+});
+
+// With auto-configuration (simpler)
+resource.addProxy({
+  autoConfigurePathParameter: true,
+  defaultIntegration: new apigateway.HttpIntegration('http://example.com/api/{proxy}')
+});
+```
+
+When `autoConfigurePathParameter` is set to `true`, the proxy resource automatically:
+- Adds `method.request.path.proxy: true` to method request parameters
+- Adds `integration.request.path.proxy: 'method.request.path.proxy'` to integration request parameters
+
+This matches the behavior of the AWS Console when creating proxy resources and ensures
+that requests like `/api/foo/bar` are correctly forwarded to the backend with the full path.
+
+This option is meant for integrations whose URI uses `{proxy}`, such as HTTP integrations.
+Lambda proxy (`AWS_PROXY`) integrations do not need it, as Lambda already receives the full
+request path. The mapping is added even when the integration URI has no `{proxy}`.
+
+Mock integrations, such as the ones created for CORS preflight requests, are left unchanged.
+When the proxy is added to the root resource (`api.root.addProxy()`), the method that is also
+added to the root resource has no `{proxy}` path parameter, so it is not configured.
 
 ## Authorizers
 
@@ -1417,7 +1470,7 @@ new apigateway.RestApi(this, 'books', {
 
 You can use the `methodOptions` property to configure
 [default method throttling](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html#apigateway-api-level-throttling-in-usage-plan)
-for a stage. The following snippet configures the a stage that accepts
+for a stage. The following snippet configures a stage that accepts
 100 requests per minute, allowing burst up to 200 requests per minute.
 
 ```ts

@@ -1021,30 +1021,6 @@ describe('restapi', () => {
     });
   });
 
-  testDeprecated('"restApi" and "api" properties return the RestApi correctly', () => {
-    // WHEN
-    const api = new apigw.RestApi(stack, 'test-api');
-    const method = api.root.addResource('pets').addMethod('GET');
-
-    // THEN
-    expect(method.restApi).toBeDefined();
-    expect(method.api).toBeDefined();
-    expect(stack.resolve(method.api.restApiId)).toEqual(stack.resolve(method.restApi.restApiId));
-  });
-
-  testDeprecated('"restApi" throws an error on imported while "api" returns correctly', () => {
-    // WHEN
-    const api = apigw.RestApi.fromRestApiAttributes(stack, 'test-api', {
-      restApiId: 'test-rest-api-id',
-      rootResourceId: 'test-root-resource-id',
-    });
-    const method = api.root.addResource('pets').addMethod('GET');
-
-    // THEN
-    expect(() => method.restApi).toThrow(/not available on Resource not connected to an instance of RestApi/);
-    expect(method.api).toBeDefined();
-  });
-
   test('RestApi minCompressionSize', () => {
     // GIVEN
     const app = new App({
@@ -1771,7 +1747,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
       });
 
@@ -1814,7 +1789,6 @@ describe('SpecRestApi', () => {
               resources: [Stack.of(stack).formatArn({
                 service: 'execute-api',
                 resource: '*',
-                sep: '/',
               })],
             }),
           ],
@@ -1827,7 +1801,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
         effect: iam.Effect.DENY,
         principals: [new iam.AnyPrincipal()],
@@ -1903,7 +1876,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
       });
 
@@ -1947,7 +1919,6 @@ describe('SpecRestApi', () => {
               resources: [Stack.of(stack).formatArn({
                 service: 'execute-api',
                 resource: '*',
-                sep: '/',
               })],
             }),
           ],
@@ -1960,7 +1931,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
         effect: iam.Effect.DENY,
         principals: [new iam.AnyPrincipal()],
@@ -2035,7 +2005,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
       }));
 
@@ -2055,7 +2024,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
       }));
 

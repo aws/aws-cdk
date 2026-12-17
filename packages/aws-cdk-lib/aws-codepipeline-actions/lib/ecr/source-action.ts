@@ -87,7 +87,7 @@ export class EcrSourceAction extends Action {
 
   protected bound(scope: Construct, stage: codepipeline.IStage, options: codepipeline.ActionBindOptions):
   codepipeline.ActionConfig {
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       actions: ['ecr:DescribeImages'],
       resources: [this.props.repository.repositoryRef.repositoryArn],
     }));
@@ -102,7 +102,7 @@ export class EcrSourceAction extends Action {
         detail: {
           'result': ['SUCCESS'],
           'repository-name': [this.props.repository.repositoryRef.repositoryName],
-          'image-tag': [this.props.imageTag === '' ? undefined : (this.props.imageTag ?? 'latest')],
+          'image-tag': this.props.imageTag === '' ? undefined : [this.props.imageTag ?? 'latest'],
           'action-type': ['PUSH'],
         },
       },
