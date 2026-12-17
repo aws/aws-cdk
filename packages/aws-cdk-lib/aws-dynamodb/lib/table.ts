@@ -449,7 +449,7 @@ export interface TableOptions extends SchemaOptions {
 
   /**
    * Whether CloudWatch contributor insights is enabled.
-   * @deprecated use `contributorInsightsSpecification instead
+   * @deprecated use `contributorInsightsSpecification` instead
    * @default false
    */
   readonly contributorInsightsEnabled?: boolean;

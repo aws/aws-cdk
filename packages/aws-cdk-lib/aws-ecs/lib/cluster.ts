@@ -408,15 +408,15 @@ export class Cluster extends Resource implements ICluster {
    * @param defaultCapacityProviderStrategy cluster default capacity provider strategy. This takes the form of a list of CapacityProviderStrategy objects.
    *
    * For example
-   * [
    * ```
+   * [
    *   {
    *     capacityProvider: 'FARGATE',
    *     base: 10,
    *     weight: 50
    *   }
-   * ```
    * ]
+   * ```
    */
   @MethodMetadata()
   public addDefaultCapacityProviderStrategy(defaultCapacityProviderStrategy: CapacityProviderStrategy[]) {

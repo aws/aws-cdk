@@ -1383,7 +1383,7 @@ export class Vpc extends VpcBase {
     return new LookedUpVpc(scope, id, attributes ?? DUMMY_VPC_PROPS, attributes === undefined);
 
     /**
-     * Prefixes all keys in the argument with `tag:`.`
+     * Prefixes all keys in the argument with `tag:`.
      */
     function makeTagFilter(tags: { [name: string]: string } | undefined): { [name: string]: string } {
       const result: { [name: string]: string } = {};

@@ -165,7 +165,7 @@ export interface CredentialsBaseOptions {
    * The characters to exclude from the generated password.
    * Has no effect if `password` has been provided.
    *
-   * @default - the DatabaseSecret default exclude character set (" %+~`#$&*()|[]{}:;<>?!'/@\"\\")
+   * @default - the DatabaseSecret default exclude character set (a space, a backtick and `%+~#$&*()|[]{}:;<>?!'/@"\`)
    */
   readonly excludeCharacters?: string;
 
@@ -305,7 +305,7 @@ export abstract class Credentials {
    * The characters to exclude from the generated password.
    * Only used if `password` has not been set.
    *
-   * @default - the DatabaseSecret default exclude character set (" %+~`#$&*()|[]{}:;<>?!'/@\"\\")
+   * @default - the DatabaseSecret default exclude character set (a space, a backtick and `%+~#$&*()|[]{}:;<>?!'/@"\`)
    */
   public abstract readonly excludeCharacters?: string;
 
@@ -331,7 +331,7 @@ export interface SnapshotCredentialsFromGeneratedPasswordOptions {
   /**
    * The characters to exclude from the generated password.
    *
-   * @default - the DatabaseSecret default exclude character set (" %+~`#$&*()|[]{}:;<>?!'/@\"\\")
+   * @default - the DatabaseSecret default exclude character set (a space, a backtick and `%+~#$&*()|[]{}:;<>?!'/@"\`)
    */
   readonly excludeCharacters?: string;
 
@@ -454,7 +454,7 @@ export abstract class SnapshotCredentials {
    * The characters to exclude from the generated password.
    * Only used if `generatePassword` if true.
    *
-   * @default - the DatabaseSecret default exclude character set (" %+~`#$&*()|[]{}:;<>?!'/@\"\\")
+   * @default - the DatabaseSecret default exclude character set (a space, a backtick and `%+~#$&*()|[]{}:;<>?!'/@"\`)
    */
   public abstract readonly excludeCharacters?: string;
 
@@ -481,7 +481,7 @@ export interface CommonRotationUserOptions {
   /**
    * Specifies characters to not include in generated passwords.
    *
-   * @default " %+~`#$&*()|[]{}:;<>?!'/@\"\\"
+   * @default a space, a backtick and `%+~#$&*()|[]{}:;<>?!'/@"\`
    */
   readonly excludeCharacters?: string;
 

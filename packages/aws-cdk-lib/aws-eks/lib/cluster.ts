@@ -213,8 +213,8 @@ export interface ICluster extends IResource, ec2.IConnectable, IClusterRef {
   /**
    * Indicates whether Kubernetes resources can be automatically pruned. When
    * this is enabled (default), prune labels will be allocated and injected to
-   * each resource. These labels will then be used when issuing the `kubectl
-   * apply` operation with the `--prune` switch.
+   * each resource. These labels will then be used when issuing the
+   * `kubectl apply` operation with the `--prune` switch.
    */
   readonly prune: boolean;
 
@@ -526,8 +526,8 @@ export interface CommonClusterOptions {
   readonly outputClusterName?: boolean;
 
   /**
-   * Determines whether a CloudFormation output with the `aws eks
-   * update-kubeconfig` command will be synthesized. This command will include
+   * Determines whether a CloudFormation output with the
+   * `aws eks update-kubeconfig` command will be synthesized. This command will include
    * the cluster name and the ARN of the masters IAM role.
    *
    * Note: If mastersRole is not specified, this property will be ignored and no config command will be emitted.

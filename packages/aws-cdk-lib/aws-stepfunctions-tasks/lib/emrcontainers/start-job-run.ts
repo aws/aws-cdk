@@ -637,7 +637,7 @@ export interface Monitoring {
    *
    * You can configure your jobs to send log information to CloudWatch Logs.
    *
-   * @default - if `logging` is manually set to `true` and a `logGroup` is not provided, a `logGroup` will be automatically generated`.
+   * @default - if `logging` is manually set to `true` and a `logGroup` is not provided, a `logGroup` will be automatically generated.
    */
   readonly logGroup?: logs.ILogGroup;
 
@@ -653,7 +653,7 @@ export interface Monitoring {
    *
    * You can configure your jobs to send log information to Amazon S3.
    *
-   * @default - if `logging` is manually set to `true` and a `logBucket` is not provided, a `logBucket` will be automatically generated`.
+   * @default - if `logging` is manually set to `true` and a `logBucket` is not provided, a `logBucket` will be automatically generated.
    */
   readonly logBucket?: s3.IBucket;
 

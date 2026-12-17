@@ -377,7 +377,6 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
    * Common metric names for log groups include:
    * - 'IncomingBytes': The volume of log data in bytes ingested into the log group.
    * - 'IncomingLogEvents': The number of log events ingested into the log group.
-   * ```
    */
   public metric(metricName: string, props?: cloudwatch.MetricOptions): cloudwatch.Metric {
     return new cloudwatch.Metric({
