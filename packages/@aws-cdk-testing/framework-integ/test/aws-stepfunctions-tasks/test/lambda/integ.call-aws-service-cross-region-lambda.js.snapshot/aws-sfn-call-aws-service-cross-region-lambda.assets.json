@@ -1,0 +1,36 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "c5c1f8c7c7a25df5d8292f47e0f9a93b1cd4115162e56d0710430b2bda983e24": {
+      "displayName": "CrossRegionLambdaInvoke/Handler/Code",
+      "source": {
+        "path": "asset.c5c1f8c7c7a25df5d8292f47e0f9a93b1cd4115162e56d0710430b2bda983e24",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-us-west-2-afbee30e": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-west-2",
+          "objectKey": "c5c1f8c7c7a25df5d8292f47e0f9a93b1cd4115162e56d0710430b2bda983e24.zip",
+          "region": "us-west-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-west-2"
+        }
+      }
+    },
+    "555bbba413ef3639b2e5fe0b2e9a49efb7c6be1f08153bfe956f52f1062d0aef": {
+      "displayName": "aws-sfn-call-aws-service-cross-region-lambda Template",
+      "source": {
+        "path": "aws-sfn-call-aws-service-cross-region-lambda.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-us-west-2-fb49378a": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-west-2",
+          "objectKey": "555bbba413ef3639b2e5fe0b2e9a49efb7c6be1f08153bfe956f52f1062d0aef.json",
+          "region": "us-west-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-west-2"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

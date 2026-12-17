@@ -1,4 +1,10 @@
 {
+  "/aws-cdk-eks-cluster-ipv6/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkeksclusteripv6DefaultTestDeployAssert2C014107.template.json"
+    }
+  ],
   "/aws-cdk-eks-cluster-ipv6/DefaultTest/DeployAssert/BootstrapVersion": [
     {
       "type": "aws:cdk:logicalId",

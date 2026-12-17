@@ -1,3 +1,4 @@
+import { acknowledgeTestValidationRules } from './util';
 import { Template } from '../../assertions';
 import * as ec2 from '../../aws-ec2';
 import * as iam from '../../aws-iam';
@@ -27,22 +28,6 @@ describe('instance engine', () => {
     const family = engine.parameterGroupFamily;
 
     expect(family).toEqual(undefined);
-  });
-
-  test("default parameterGroupFamily for versionless Oracle SE instance engine is 'oracle-se-11.2'", () => {
-    const engine = rds.DatabaseInstanceEngine.ORACLE_SE;
-
-    const family = engine.parameterGroupFamily;
-
-    expect(family).toEqual('oracle-se-11.2');
-  });
-
-  test("default parameterGroupFamily for versionless Oracle SE 1 instance engine is 'oracle-se1-11.2'", () => {
-    const engine = rds.DatabaseInstanceEngine.ORACLE_SE1;
-
-    const family = engine.parameterGroupFamily;
-
-    expect(family).toEqual('oracle-se1-11.2');
   });
 
   test('default parameterGroupFamily for versionless Oracle SE 2 instance engine is not defined', () => {
@@ -316,6 +301,7 @@ describe('instance engine', () => {
     ])('is passed correctly for %s', (engineVersion, version) => {
       // WHEN
       const stack = new cdk.Stack();
+      acknowledgeTestValidationRules(stack);
       const vpc = new ec2.Vpc(stack, 'VPC');
 
       new rds.DatabaseInstance(stack, 'Instance', {

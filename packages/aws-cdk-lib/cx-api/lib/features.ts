@@ -93,6 +93,7 @@ export const REDSHIFT_COLUMN_ID = '@aws-cdk/aws-redshift:columnId';
 export const ENABLE_EMR_SERVICE_POLICY_V2 = '@aws-cdk/aws-stepfunctions-tasks:enableEmrServicePolicyV2';
 export const EC2_RESTRICT_DEFAULT_SECURITY_GROUP = '@aws-cdk/aws-ec2:restrictDefaultSecurityGroup';
 export const APIGATEWAY_REQUEST_VALIDATOR_UNIQUE_ID = '@aws-cdk/aws-apigateway:requestValidatorUniqueId';
+export const APIGATEWAY_LOG_GROUP_DESTINATION_ARN_WITHOUT_WILDCARD = '@aws-cdk/aws-apigateway:logGroupDestinationArnWithoutWildcard';
 export const INCLUDE_PREFIX_IN_UNIQUE_NAME_GENERATION = '@aws-cdk/core:includePrefixInUniqueNameGeneration';
 export const KMS_ALIAS_NAME_REF = '@aws-cdk/aws-kms:aliasNameRef';
 export const KMS_APPLY_IMPORTED_ALIAS_PERMISSIONS_TO_PRINCIPAL = '@aws-cdk/aws-kms:applyImportedAliasPermissionsToPrincipal';
@@ -154,8 +155,17 @@ export const CLOUDFRONT_FUNCTION_DEFAULT_RUNTIME_V2_0 = '@aws-cdk/aws-cloudfront
 export const ELB_USE_POST_QUANTUM_TLS_POLICY = '@aws-cdk/aws-elasticloadbalancingv2:usePostQuantumTlsPolicy';
 export const AUTOMATIC_L1_TRAITS = '@aws-cdk/core:automaticL1Traits';
 export const BATCH_DEFAULT_AL2023 = '@aws-cdk/aws-batch:defaultToAL2023';
+export const EKS_DEFAULT_AL2023 = '@aws-cdk/aws-eks:defaultToAL2023';
 export const ANNOTATIONS_IN_VALIDATION_REPORT = '@aws-cdk/core:annotationsInValidationReport';
 export const DEFAULT_CROSS_STACK_REFERENCES = '@aws-cdk/core:defaultCrossStackReferences';
+export const VALIDATE_AGAINST_DEFAULT_RULES = '@aws-cdk/core:validateAgainstDefaultRules';
+export const ECS_REMOVE_EMPTY_LOAD_BALANCERS = '@aws-cdk/aws-ecs:removeEmptyLoadBalancers';
+export const CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS = '@aws-cdk/aws-cloudfront:defaultViewerProtocolPolicyRedirectToHttps';
+export const BUCKET_DEPLOYMENT_MODERN_RESOURCE = '@aws-cdk/aws-s3-deployment:modernResource';
+export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction';
+export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
+export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
+export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -1176,7 +1186,7 @@ export const FLAGS: Record<string, FlagInfo> = {
     type: FlagType.ApiDefault,
     summary: 'When enabled, the default volume type of the EBS volume will be GP3',
     detailsMd: `
-      When this featuer flag is enabled, the default volume type of the EBS volume will be \`EbsDeviceVolumeType.GENERAL_PURPOSE_SSD_GP3\`.
+      When this feature flag is enabled, the default volume type of the EBS volume will be \`EbsDeviceVolumeType.GENERAL_PURPOSE_SSD_GP3\`.
     `,
     introducedIn: { v2: '2.140.0' },
     recommendedValue: true,
@@ -1841,6 +1851,29 @@ export const FLAGS: Record<string, FlagInfo> = {
   },
 
   //////////////////////////////////////////////////////////////////////
+  [EKS_DEFAULT_AL2023]: {
+    type: FlagType.ApiDefault,
+    summary: 'Use AL2023 as the default AMI type for EKS managed node groups using non-GPU instance types instead of the deprecated AL2',
+    detailsMd: `
+      When enabled, EKS managed node groups that do not specify an \`amiType\` will default to
+      AL2023 AMI types (AL2023_x86_64_STANDARD, AL2023_ARM_64_STANDARD) instead of the deprecated
+      AL2 types (AL2_x86_64, AL2_ARM_64).
+
+      This only affects non-GPU instance types. GPU instances continue to default to AL2_x86_64_GPU
+      because AL2023 splits GPU support into separate NVIDIA and Neuron AMI variants.
+
+      Amazon Linux 2 reached end of support on November 26, 2025. AL2023 is the AWS-recommended default.
+
+      When disabled, the default AMI types remain AL2 for backward compatibility.`,
+    introducedIn: { v2: '2.259.0' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: `Explicitly set \`amiType\` to the desired AL2 type (e.g., \`NodegroupAmiType.AL2_X86_64\`) in your nodegroup configuration.
+
+**Warning**: Enabling this flag on existing stacks will cause node group replacement, which terminates running pods. To migrate safely, first pin existing node groups to their current amiType explicitly, then enable the flag for new node groups.`,
+  },
+
+  //////////////////////////////////////////////////////////////////////
   [ANNOTATIONS_IN_VALIDATION_REPORT]: {
     type: FlagType.VisibleContext,
     summary: 'Include construct annotations (warnings and errors) in the policy validation report',
@@ -1863,33 +1896,223 @@ export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
   [DEFAULT_CROSS_STACK_REFERENCES]: {
     type: FlagType.VisibleContext,
-    summary: 'Controls whether cross-region stack references are strong, weak, or both',
+    summary: 'Controls whether cross-stack references are strong, weak, or both',
     detailsMd: `
-      Controls the default type of cross-region stack references. Accepted values are
-      \`"strong"\`, \`"weak"\`, and \`"both"\`. This setting only affects same-account,
-      cross-region references. Cross-account references are always weak, and same-region
-      references are always strong (Fn::ImportValue).
+      Controls the default type of cross-stack references. Accepted values are
+      \`"strong"\`, \`"weak"\`, and \`"both"\`.
 
       The flag is read from the **consumer** stack's context, not the producer's.
 
-      - \`"strong"\` (default): Uses ExportWriter/ExportReader custom resources that
-        write values to SSM Parameters in the consuming region. This prevents the
-        producing stack from being deleted while consumers exist.
-      - \`"weak"\`: Uses Fn::GetStackOutput to read an output directly from the
-        producing stack. Simpler (no extra infrastructure), but the producing stack
-        can be deleted independently of consumers.
+      - \`"strong"\` (the behavior when the flag is unset): The producer exports the
+        value and the consumer imports it. Same-region references use a CloudFormation
+        export and \`Fn::ImportValue\`, which prevents the producing stack from being
+        deleted, or the exported value from being changed, while consumers import it.
+        Cross-region references use ExportWriter/ExportReader custom resources that
+        write the value to an SSM Parameter in the consuming region.
+      - \`"weak"\`: The producer adds a plain \`Output\` and the consumer reads it with
+        \`Fn::GetStackOutput\`. Simpler (no export to keep in sync), but the producing
+        stack can be deleted, or the value changed, independently of consumers.
       - \`"both"\`: A transitional state for migrating from strong to weak. The producer
-        keeps the ExportWriter (continues writing to SSM) and also adds an Output. The
-        consumer switches to Fn::GetStackOutput. This allows removing the ExportReader
-        without breaking anything.
+        keeps the strong export (the CloudFormation export or the ExportWriter) and
+        also adds the \`Output\`, while the consumer switches to \`Fn::GetStackOutput\`.
+        This allows removing the import side without breaking anything.
+
+      Cross-account references are always weak, regardless of this flag. Requesting
+      \`"strong"\` for one emits a warning and falls back to a weak reference.
 
       **Migration from strong to weak**: set to \`"both"\` and deploy, then set to
       \`"weak"\` and deploy again.
 
       **Migration from weak to strong**: set directly to \`"strong"\` (single deployment).`,
     introducedIn: { v2: '2.254.0' },
-    recommendedValue: 'strong',
+    recommendedValue: 'weak',
     unconfiguredBehavesLike: { v2: 'strong' },
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [VALIDATE_AGAINST_DEFAULT_RULES]: {
+    type: FlagType.VisibleContext,
+    summary: 'Treat CloudFormation Validate findings as errors',
+    detailsMd: `
+      The CDK always validates synthesized templates against a default set of CloudFormation
+      rules during synthesis. These rules include schema validation, best-practice linting,
+      and common misconfiguration detection.
+
+      When this flag is explicitly set to \`true\`, violations are treated as errors and will
+      fail synthesis. When unconfigured, violations are reported as warnings only.`,
+    introducedIn: { v2: '2.262.0' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [ECS_REMOVE_EMPTY_LOAD_BALANCERS]: {
+    type: FlagType.BugFix,
+    summary: 'Render an empty `LoadBalancers` array on an ECS service that has no target groups',
+    detailsMd: `
+      CloudFormation distinguishes between an absent \`LoadBalancers\` property, which leaves the live
+      service configuration untouched, and an empty array, which removes the existing load balancer
+      registrations. Without this flag the CDK omits the property when a service has no target groups,
+      so removing the last target group from a service never reaches the deployed service: it keeps
+      serving traffic from the target groups it was registered in, and a later deployment can fail with
+      \`The target group with targetGroupArn ... does not have an associated load balancer\`.
+
+      When this flag is enabled, a service with no target groups renders \`LoadBalancers: []\` and
+      CloudFormation removes the registrations.
+
+      Enabling this adds \`LoadBalancers: []\` to every ECS service that has no target groups, including
+      services that never had any. Amazon ECS starts a new deployment when a load balancer configuration
+      is added, updated or removed, so expect a one-time deployment of those services.`,
+    introducedIn: { v2: '2.269.0' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Set this flag to `false` to keep omitting the property, and remove the registrations with `aws ecs update-service --load-balancers \'[]\'` instead.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS]: {
+    type: FlagType.ApiDefault,
+    summary: 'Default Distribution cache behaviors to redirect HTTP viewer requests to HTTPS',
+    detailsMd: `
+      When enabled, cache behaviors on a \`Distribution\` that do not specify an explicit
+      \`viewerProtocolPolicy\` default to \`ViewerProtocolPolicy.REDIRECT_TO_HTTPS\` instead of
+      \`ViewerProtocolPolicy.ALLOW_ALL\`, so viewers are redirected from HTTP to HTTPS rather
+      than being served over plaintext HTTP.
+
+      This applies to the default behavior, to \`additionalBehaviors\`, and to behaviors added
+      later with \`addBehavior()\`. An explicitly specified \`viewerProtocolPolicy\` always wins,
+      regardless of this flag.
+
+      Note that \`REDIRECT_TO_HTTPS\` answers an HTTP request with an HTTP 301 redirect, which the
+      viewer then follows with a second request. That additional request is billable.`,
+    introducedIn: { v2: '2.273.0' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Set `viewerProtocolPolicy: ViewerProtocolPolicy.ALLOW_ALL` explicitly on each behavior to keep the old default.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [APIGATEWAY_LOG_GROUP_DESTINATION_ARN_WITHOUT_WILDCARD]: {
+    type: FlagType.BugFix,
+    summary: 'Render the API Gateway access log destination ARN without the trailing `:*`',
+    detailsMd: `
+      API Gateway stores the access log destination ARN without the trailing \`:*\` that
+      \`LogGroup.logGroupArn\` carries. When the CDK renders the log group \`Arn\` attribute,
+      CloudFormation drift detection reports the stage as \`MODIFIED\` on every run, even
+      though the access logging configuration has not changed.
+
+      When this flag is enabled, \`LogGroupLogDestination\` rebuilds the ARN from the log
+      group name, so the synthesized template matches the value stored by the service and
+      drift detection reports the stage as \`IN_SYNC\`.
+
+      When disabled, the destination ARN keeps using the log group \`Arn\` attribute.
+    `,
+    introducedIn: { v2: '2.274.0' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Disable this flag to keep using the log group `Arn` attribute as the destination ARN.',
+  },
+  [BUCKET_DEPLOYMENT_MODERN_RESOURCE]: {
+    type: FlagType.Temporary,
+    summary: 'Use the new BucketDeployment resource',
+    detailsMd: `
+      When this flag is enabled, bucket deployments use the modern resource implementation.
+
+      The modern resource implementation is smaller and faster. Once it has been proven
+      in practice, the old implementation will be removed and all users will be automatically
+      switched over to the new implementation.
+    `,
+    introducedIn: { v2: '2.279.0' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Disable this flag to use the legacy bucket deployment resource.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION]: {
+    type: FlagType.BugFix,
+    summary: 'When enabled, each EvaluateExpression task gets its own Lambda function',
+    detailsMd: `
+      When this feature flag is enabled, each \`EvaluateExpression\` task creates its own Lambda function.
+      When this feature flag is disabled, all \`EvaluateExpression\` tasks in a stack that use the same runtime and
+      architecture share one Lambda function, even across state machines.
+
+      Enabling this flag replaces the shared function with one function per task on the next deployment, so let
+      running executions finish first.`,
+    introducedIn: { v2: '2.275.0' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: true },
+    compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function between the EvaluateExpression tasks in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME]: {
+    type: FlagType.BugFix,
+    summary: 'When enabled, the default policy of an imported user or group gets a name that includes the stack name',
+    detailsMd: `
+      An imported user or group puts the permissions granted to it in a default inline policy. Without this flag, the
+      name of that policy only depends on the construct path inside the stack, so stacks that import the same user or
+      group under the same construct id use the same inline policy name on the same principal, and their deployments
+      conflict.
+
+      When this flag is enabled, the policy name also includes the stack name, so each stack gets an inline policy of
+      its own. The logical ID of the policy does not change, so CloudFormation renames the existing policy in place.
+
+      Deploy all stacks that import the same user or group after enabling this flag. The first of them to rename its
+      policy removes the inline policy under the old shared name, which may hold the permissions of another stack until
+      that stack is deployed too.`,
+    introducedIn: { v2: '2.278.0' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION]: {
+    type: FlagType.BugFix,
+    summary: 'When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role',
+    detailsMd: `
+      When this feature flag is enabled, each \`CallAwsServiceCrossRegion\` task creates its own Lambda function
+      with its own execution role. The role holds only the permissions of that task, and only the state machine
+      that contains the task can invoke the function. The function also rejects calls to a service or action
+      other than the one the task defines.
+
+      When this feature flag is disabled, all \`CallAwsServiceCrossRegion\` tasks in a stack share one Lambda
+      function, even across state machines. Its execution role holds the permissions of every task, and every
+      state machine with such a task can invoke it.
+
+      Enabling this flag replaces the shared function with one function and one role per task on the next
+      deployment, so let running executions finish first.`,
+    introducedIn: { v2: '2.279.0' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: true },
+    compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION]: {
+    type: FlagType.BugFix,
+    summary: 'When enabled, each AwsApi event rule target gets its own Lambda function and execution role',
+    detailsMd: `
+      When this feature flag is enabled, each \`AwsApi\` event rule target creates its own Lambda function and
+      execution role, so the role only holds that target's permission and only that target's rule can invoke the
+      function. The function also rejects a call to any other service or action than the one the target defines. A
+      service or action that is a token isn't checked, but a literal one still is. The call's parameters aren't
+      checked. The default permission applies to all resources, so pass a \`policyStatement\` to limit the target to
+      the resources it needs.
+
+      When this feature flag is disabled, all \`AwsApi\` targets in a stack share one Lambda function and one
+      execution role. The role holds the permissions of every target, and every rule with such a target can invoke
+      the function.
+
+      Enabling this flag replaces the shared function with one function and role per target on the next deployment.
+      Events that arrive during that deployment, after the rule points at the new function but before its invoke
+      permission is created, are not delivered. Each target adds a Lambda function, an execution role and a policy
+      to the stack, which count toward the CloudFormation limit of 500 resources per stack. Set the flag to
+      \`false\` to keep the shared function.`,
+    introducedIn: { v2: '2.279.0' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: true },
+    compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
   },
 };
 

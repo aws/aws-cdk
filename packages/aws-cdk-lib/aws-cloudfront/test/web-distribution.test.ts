@@ -41,11 +41,11 @@ describe('web distribution', () => {
     new CloudFrontWebDistribution(stack, 'AnAmazingWebsiteProbably', {
       originConfigs: [
         {
-          originHeaders: {
-            'X-Custom-Header': 'somevalue',
-          },
           customOriginSource: {
             domainName: 'myorigin.com',
+            originHeaders: {
+              'X-Custom-Header': 'somevalue',
+            },
           },
           originShieldRegion: 'us-east-1',
           behaviors: [
@@ -989,45 +989,6 @@ added the ellipsis so a user would know there was more to r...`,
     expect(distribution.node.defaultChild instanceof CfnDistribution).toEqual(true);
   });
 
-  testDeprecated('allows multiple aliasConfiguration CloudFrontWebDistribution per stack', () => {
-    const stack = new cdk.Stack();
-    const s3BucketSource = new s3.Bucket(stack, 'Bucket');
-
-    const originConfigs = [{
-      s3OriginSource: { s3BucketSource },
-      behaviors: [{ isDefaultBehavior: true }],
-    }];
-
-    new CloudFrontWebDistribution(stack, 'AnAmazingWebsiteProbably', {
-      originConfigs,
-      aliasConfiguration: { acmCertRef: 'acm_ref', names: ['www.example.com'] },
-    });
-    new CloudFrontWebDistribution(stack, 'AnotherAmazingWebsiteProbably', {
-      originConfigs,
-      aliasConfiguration: { acmCertRef: 'another_acm_ref', names: ['ftp.example.com'] },
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::CloudFront::Distribution', {
-      'DistributionConfig': {
-        'Aliases': ['www.example.com'],
-        'ViewerCertificate': {
-          'AcmCertificateArn': 'acm_ref',
-          'SslSupportMethod': 'sni-only',
-        },
-      },
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::CloudFront::Distribution', {
-      'DistributionConfig': {
-        'Aliases': ['ftp.example.com'],
-        'ViewerCertificate': {
-          'AcmCertificateArn': 'another_acm_ref',
-          'SslSupportMethod': 'sni-only',
-        },
-      },
-    });
-  });
-
   describe('viewerCertificate', () => {
     describe('acmCertificate', () => {
       test('base usage', () => {
@@ -1063,7 +1024,7 @@ added the ellipsis so a user would know there was more to r...`,
         const sourceBucket = new s3.Bucket(stack, 'Bucket');
 
         const certificate = certificatemanager.Certificate.fromCertificateArn(
-          stack, 'cert', 'arn:aws:acm:us-east-1:1111111:certificate/11-3336f1-44483d-adc7-9cd375c5169d',
+          stack, 'cert', 'arn:aws:acm:us-east-1:111111111111:certificate/11-3336f1-44483d-adc7-9cd375c5169d',
         );
 
         new CloudFrontWebDistribution(stack, 'AnAmazingWebsiteProbably', {
@@ -1078,7 +1039,7 @@ added the ellipsis so a user would know there was more to r...`,
           'DistributionConfig': {
             'Aliases': [],
             'ViewerCertificate': {
-              'AcmCertificateArn': 'arn:aws:acm:us-east-1:1111111:certificate/11-3336f1-44483d-adc7-9cd375c5169d',
+              'AcmCertificateArn': 'arn:aws:acm:us-east-1:111111111111:certificate/11-3336f1-44483d-adc7-9cd375c5169d',
               'SslSupportMethod': 'sni-only',
             },
           },
@@ -1214,21 +1175,6 @@ added the ellipsis so a user would know there was more to r...`,
       });
     });
     describe('errors', () => {
-      testDeprecated('throws if both deprecated aliasConfiguration and viewerCertificate', () => {
-        const stack = new cdk.Stack();
-        const sourceBucket = new s3.Bucket(stack, 'Bucket');
-
-        expect(() => {
-          new CloudFrontWebDistribution(stack, 'AnAmazingWebsiteProbably', {
-            originConfigs: [{
-              s3OriginSource: { s3BucketSource: sourceBucket },
-              behaviors: [{ isDefaultBehavior: true }],
-            }],
-            aliasConfiguration: { acmCertRef: 'test', names: ['ftp.example.com'] },
-            viewerCertificate: ViewerCertificate.fromCloudFrontDefaultCertificate('example.com', 'www.example.com'),
-          });
-        }).toThrow(/You cannot set both aliasConfiguration and viewerCertificate properties/);
-      });
       test('throws if invalid security policy for SSL method', () => {
         const stack = new cdk.Stack();
         const sourceBucket = new s3.Bucket(stack, 'Bucket');
@@ -1252,7 +1198,7 @@ added the ellipsis so a user would know there was more to r...`,
         const sourceBucket = new s3.Bucket(stack, 'Bucket');
 
         const certificate = certificatemanager.Certificate.fromCertificateArn(
-          stack, 'cert', 'arn:aws:acm:eu-west-3:1111111:certificate/11-3336f1-44483d-adc7-9cd375c5169d',
+          stack, 'cert', 'arn:aws:acm:eu-west-3:111111111111:certificate/11-3336f1-44483d-adc7-9cd375c5169d',
         );
 
         new CloudFrontWebDistribution(stack, 'AnAmazingWebsiteProbably', {
@@ -1267,7 +1213,7 @@ added the ellipsis so a user would know there was more to r...`,
           'DistributionConfig': {
             'Aliases': [],
             'ViewerCertificate': {
-              'AcmCertificateArn': 'arn:aws:acm:eu-west-3:1111111:certificate/11-3336f1-44483d-adc7-9cd375c5169d',
+              'AcmCertificateArn': 'arn:aws:acm:eu-west-3:111111111111:certificate/11-3336f1-44483d-adc7-9cd375c5169d',
               'SslSupportMethod': 'sni-only',
             },
           },
@@ -1371,7 +1317,7 @@ added the ellipsis so a user would know there was more to r...`,
             s3OriginSource: { s3BucketSource: sourceBucket },
             behaviors: [{ isDefaultBehavior: true }],
           }],
-          geoRestriction: GeoRestriction.allowlist('US', 'UK'),
+          geoRestriction: GeoRestriction.allowlist('US', 'GB'),
         });
 
         Template.fromStack(stack).templateMatches({
@@ -1426,7 +1372,7 @@ added the ellipsis so a user would know there was more to r...`,
                   'HttpVersion': 'http2',
                   'Restrictions': {
                     'GeoRestriction': {
-                      'Locations': ['US', 'UK'],
+                      'Locations': ['US', 'GB'],
                       'RestrictionType': 'whitelist',
                     },
                   },

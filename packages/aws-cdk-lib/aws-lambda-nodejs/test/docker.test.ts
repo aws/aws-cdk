@@ -3,7 +3,7 @@ import * as path from 'path';
 
 const docker = process.env.CDK_DOCKER ?? 'docker';
 beforeAll(() => {
-  const process = spawnSync(docker, ['build', '-t', 'esbuild', path.join(__dirname, '..', 'lib')], { stdio: 'inherit' });
+  const process = spawnSync(docker, ['build', '-t', 'esbuild', path.join(__dirname, '..', 'lib', 'docker')], { stdio: 'inherit' });
   expect(process.error).toBeUndefined();
   expect(process.status).toBe(0);
 });
@@ -14,6 +14,21 @@ test('esbuild is available', () => {
     'esbuild', '--version',
   ]);
   expect(proc.status).toEqual(0);
+});
+
+test('installs an esbuild version range that contains spaces', () => {
+  const build = spawnSync(docker, [
+    'build', '-t', 'esbuild-version-range',
+    '--build-arg', 'ESBUILD_VERSION=>=0.21.0 <0.22.0',
+    path.join(__dirname, '..', 'lib', 'docker'),
+  ], { stdio: 'inherit' });
+  expect(build.status).toBe(0);
+
+  const proc = spawnSync(docker, [
+    'run', '--rm', 'esbuild-version-range',
+    'esbuild', '--version',
+  ]);
+  expect(proc.stdout.toString().trim()).toMatch(/^0\.21\.\d+$/);
 });
 
 test('can npm install with non root user', () => {

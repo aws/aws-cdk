@@ -1,0 +1,20 @@
+{
+  "/aws-cdk-eks-custom-addons/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkekscustomaddonsDefaultTestDeployAssertE7D23767.template.json"
+    }
+  ],
+  "/aws-cdk-eks-custom-addons/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-eks-custom-addons/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

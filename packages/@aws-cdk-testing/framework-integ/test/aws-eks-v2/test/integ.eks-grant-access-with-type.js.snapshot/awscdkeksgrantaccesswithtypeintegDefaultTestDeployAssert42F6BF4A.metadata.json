@@ -1,0 +1,20 @@
+{
+  "/aws-cdk-eks-grant-access-with-type-integ/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkeksgrantaccesswithtypeintegDefaultTestDeployAssert42F6BF4A.template.json"
+    }
+  ],
+  "/aws-cdk-eks-grant-access-with-type-integ/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-eks-grant-access-with-type-integ/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

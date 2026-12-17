@@ -1,0 +1,41 @@
+{
+  "/EventBusPolicy-987654321-test-region-12345678": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W9009": "action is deprecated, but still in use for historical reasons"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at PropertyInjectable.ensureXEnvTargetEventBus (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/aws-events/lib/rule.js:434:66)",
+        "    at PropertyInjectable.addTarget (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/aws-events/lib/rule.js:249:26)",
+        "    at PropertyInjectable.<anonymous> (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "    at new Rule (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/aws-events/lib/rule.js:181:22)",
+        "    at <anonymous> (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/@aws-cdk-testing/framework-integ/test/aws-events/test/integ.cross-account-rule.js:52:1)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "EventBusPolicy-987654321-test-region-12345678.template.json"
+    }
+  ],
+  "/EventBusPolicy-987654321-test-region-12345678/GivePermToOtherAccount": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GivePermToOtherAccount"
+    }
+  ],
+  "/EventBusPolicy-987654321-test-region-12345678/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/EventBusPolicy-987654321-test-region-12345678/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

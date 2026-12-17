@@ -85,12 +85,6 @@ export interface TrailProps {
   readonly cloudWatchLogGroup?: logs.ILogGroupRef;
 
   /** The AWS Key Management Service (AWS KMS) key ID that you want to use to encrypt CloudTrail logs.
-   * @default - No encryption.
-   * @deprecated - use encryptionKey instead.
-   */
-  readonly kmsKey?: kms.IKeyRef;
-
-  /** The AWS Key Management Service (AWS KMS) key ID that you want to use to encrypt CloudTrail logs.
    *
    * @default - No encryption.
    */
@@ -354,10 +348,6 @@ export class Trail extends Resource {
     }
     this.node.addValidation({ validate: () => this.validateEventSelectors() });
 
-    if (props.kmsKey && props.encryptionKey) {
-      throw new ValidationError(lit`KmsKeyEncryptionKeySpecified`, 'Both kmsKey and encryptionKey must not be specified. Use only encryptionKey', this);
-    }
-
     if (props.insightTypes) {
       this.insightTypeValues = props.insightTypes.map(function(t) {
         return { insightType: t.value };
@@ -371,7 +361,7 @@ export class Trail extends Resource {
       isMultiRegionTrail: props.isMultiRegionTrail == null ? true : props.isMultiRegionTrail,
       includeGlobalServiceEvents: props.includeGlobalServiceEvents == null ? true : props.includeGlobalServiceEvents,
       trailName: this.physicalName,
-      kmsKeyId: props.encryptionKey?.keyArn ?? props.kmsKey?.keyRef.keyArn,
+      kmsKeyId: props.encryptionKey?.keyArn,
       s3BucketName: this.s3bucket.bucketName,
       s3KeyPrefix: props.s3KeyPrefix,
       cloudWatchLogsLogGroupArn: this._logGroup?.logGroupRef.logGroupArn,
@@ -492,21 +482,6 @@ export class Trail extends Resource {
   @MethodMetadata()
   public logAllS3DataEvents(options: AddEventSelectorOptions = {}) {
     return this.addEventSelector(DataResourceType.S3_OBJECT, [`arn:${this.stack.partition}:s3:::`], options);
-  }
-
-  /**
-   * Create an event rule for when an event is recorded by any Trail in the account.
-   *
-   * Note that the event doesn't necessarily have to come from this Trail, it can
-   * be captured from any one.
-   *
-   * Be sure to filter the event further down using an event pattern.
-   *
-   * @deprecated - use Trail.onEvent()
-   */
-  @MethodMetadata()
-  public onCloudTrailEvent(id: string, options: events.OnEventOptions = {}): events.Rule {
-    return Trail.onEvent(this, id, options);
   }
 
   private validateEventSelectors(): string[] {

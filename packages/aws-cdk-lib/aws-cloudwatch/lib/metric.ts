@@ -1,10 +1,10 @@
 import type { Construct, IConstruct } from 'constructs';
 import type { ComparisonOperator } from './alarm';
 import { Alarm } from './alarm';
-import type { Dimension, IMetric, MetricAlarmConfig, MetricConfig, MetricGraphConfig, Statistic, Unit } from './metric-types';
+import type { Dimension, IMetric, MetricConfig, Unit } from './metric-types';
 import type { CreateAlarmOptionsBase } from './private/alarm-options';
 import { dispatchMetric, metricKey } from './private/metric-util';
-import { normalizeStatistic, pairStatisticToString, parseStatistic, singleStatisticToString } from './private/statistic';
+import { normalizeStatistic, parseStatistic } from './private/statistic';
 import { Stats } from './stats';
 import * as iam from '../../aws-iam';
 import * as cdk from '../../core';
@@ -48,15 +48,6 @@ export interface CommonMetricOptions {
    * @default Average
    */
   readonly statistic?: string;
-
-  /**
-   * Dimensions of the metric
-   *
-   * @default - No dimensions.
-   *
-   * @deprecated Use 'dimensionsMap' instead.
-   */
-  readonly dimensions?: DimensionHash;
 
   /**
    * Dimensions of the metric
@@ -217,6 +208,16 @@ export interface MathExpressionOptions {
   readonly color?: string;
 
   /**
+   * Whether this metric should be visible in dashboard graphs.
+   *
+   * Setting this to false is useful when you want to hide raw metrics
+   * that are used in math expressions, and show only the expression results.
+   *
+   * @default true
+   */
+  readonly visible?: boolean;
+
+  /**
    * The period over which the math expression's statistics are applied.
    *
    * This period overrides all periods in the metrics used in this
@@ -339,6 +340,16 @@ export interface SearchExpressionOptions {
    * @default - Automatically assigned.
    */
   readonly color?: string;
+
+  /**
+   * Whether the time series produced by this search expression should be visible in dashboard graphs.
+   *
+   * Setting this to false keeps the time series on the widget without rendering
+   * them, so they can still be toggled on in the CloudWatch console.
+   *
+   * @default true
+   */
+  readonly visible?: boolean;
 
   /**
    * The period over which the search expression's statistics are applied.
@@ -488,17 +499,17 @@ export class Metric implements IMetric {
     }
 
     this.warnings = undefined;
-    this.dimensions = this.validateDimensions(props.dimensionsMap ?? props.dimensions);
+    this.dimensions = this.validateDimensions(props.dimensionsMap);
     this.namespace = props.namespace;
     this.metricName = props.metricName;
 
     const parsedStat = parseStatistic(props.statistic || Stats.AVERAGE);
-    if (parsedStat.type === 'generic') {
+    if (parsedStat.type === 'unparseable') {
       // Unrecognized statistic, do not throw, just warn
       // There may be a new statistic that this lib does not support yet
       const label = props.label ? `, label "${props.label}"` : '';
 
-      const warning = `Unrecognized statistic "${props.statistic}" for metric with namespace "${props.namespace}"${label} and metric name "${props.metricName}".` +
+      const warning = `Unrecognized statistic "${parsedStat.originalInput}" for metric with namespace "${props.namespace}"${label} and metric name "${props.metricName}".` +
         ' Preferably use the `aws_cloudwatch.Stats` helper class to specify a statistic.' +
         ' You can ignore this warning if your statistic is valid but not yet supported by the `aws_cloudwatch.Stats` helper class.';
       this.warningsV2 = {
@@ -544,14 +555,13 @@ export class Metric implements IMetric {
       && (props.stackRegion === undefined || props.stackRegion === this.#stackRegion)
       // For these we're not going to do deep equality, misses some opportunity for optimization
       // but that's okay.
-      && (props.dimensions === undefined)
       && (props.dimensionsMap === undefined)
       && (props.period === undefined || props.period.toSeconds() === this.period.toSeconds())) {
       return this;
     }
 
     return new Metric({
-      dimensionsMap: props.dimensionsMap ?? props.dimensions ?? this.dimensions,
+      dimensionsMap: props.dimensionsMap ?? this.dimensions,
       namespace: this.namespace,
       metricName: this.metricName,
       period: ifUndefined(props.period, this.period),
@@ -627,61 +637,6 @@ export class Metric implements IMetric {
     };
   }
 
-  /** @deprecated use toMetricConfig() */
-  public toAlarmConfig(): MetricAlarmConfig {
-    const metricConfig = this.toMetricConfig();
-    if (metricConfig.metricStat === undefined) {
-      throw new cdk.UnscopedValidationError(lit`MathExpressionNotSupportedInAlarm`, 'Using a math expression is not supported here. Pass a \'Metric\' object instead');
-    }
-
-    const parsed = parseStatistic(metricConfig.metricStat.statistic);
-
-    let extendedStatistic: string | undefined = undefined;
-    if (parsed.type === 'single') {
-      extendedStatistic = singleStatisticToString(parsed);
-    } else if (parsed.type === 'pair') {
-      extendedStatistic = pairStatisticToString(parsed);
-    }
-
-    return {
-      dimensions: metricConfig.metricStat.dimensions,
-      namespace: metricConfig.metricStat.namespace,
-      metricName: metricConfig.metricStat.metricName,
-      period: metricConfig.metricStat.period.toSeconds(),
-      statistic: parsed.type === 'simple' ? parsed.statistic as Statistic : undefined,
-      extendedStatistic,
-      unit: this.unit,
-    };
-  }
-
-  /**
-   * @deprecated use toMetricConfig()
-   */
-  public toGraphConfig(): MetricGraphConfig {
-    const metricConfig = this.toMetricConfig();
-    if (metricConfig.metricStat === undefined) {
-      throw new cdk.UnscopedValidationError(lit`MathExpressionNotSupportedInGraph`, 'Using a math expression is not supported here. Pass a \'Metric\' object instead');
-    }
-
-    return {
-      dimensions: metricConfig.metricStat.dimensions,
-      namespace: metricConfig.metricStat.namespace,
-      metricName: metricConfig.metricStat.metricName,
-      renderingProperties: {
-        period: metricConfig.metricStat.period.toSeconds(),
-        stat: metricConfig.metricStat.statistic,
-        color: asString(metricConfig.renderingProperties?.color),
-        label: asString(metricConfig.renderingProperties?.label),
-      },
-      // deprecated properties for backwards compatibility
-      period: metricConfig.metricStat.period.toSeconds(),
-      statistic: metricConfig.metricStat.statistic,
-      color: asString(metricConfig.renderingProperties?.color),
-      label: asString(metricConfig.renderingProperties?.label),
-      unit: this.unit,
-    };
-  }
-
   /**
    * Make a new Alarm for this metric
    *
@@ -690,10 +645,7 @@ export class Metric implements IMetric {
    */
   public createAlarm(scope: Construct, id: string, props: CreateAlarmOptions): Alarm {
     return new Alarm(scope, id, {
-      metric: this.with({
-        statistic: props.statistic,
-        period: props.period,
-      }),
+      metric: this,
       alarmName: props.alarmName,
       alarmDescription: props.alarmDescription,
       comparisonOperator: props.comparisonOperator,
@@ -702,6 +654,8 @@ export class Metric implements IMetric {
       evaluationPeriods: props.evaluationPeriods,
       evaluateLowSampleCountPercentile: props.evaluateLowSampleCountPercentile,
       treatMissingData: props.treatMissingData,
+      warmUpConfiguration: props.warmUpConfiguration,
+      evaluationWindow: props.evaluationWindow,
       actionsEnabled: props.actionsEnabled,
     });
   }
@@ -752,14 +706,6 @@ export class Metric implements IMetric {
   }
 }
 
-function asString(x?: unknown): string | undefined {
-  if (x === undefined) { return undefined; }
-  if (typeof x !== 'string') {
-    throw new cdk.UnscopedValidationError(lit`ExpectedStringType`, `Expected string, got ${x}`);
-  }
-  return x;
-}
-
 /**
  * A math expression built with metric(s) emitted by a service
  *
@@ -799,7 +745,18 @@ export class MathExpression implements IMetric {
   public readonly color?: string;
 
   /**
-   * Aggregation period of this metric
+   * Whether this metric should be visible in dashboard graphs.
+   */
+  public readonly visible?: boolean;
+
+  /**
+   * The period over which the math expression's statistics are applied.
+   *
+   * This period overrides the periods of all metrics in `usingMetrics`.
+   * When an input metric has a non-default period that differs from this one,
+   * a `CloudWatch:Math:MetricsPeriodsOverridden` warning is reported when the
+   * expression is used in an alarm or dashboard. Defaults to
+   * `Duration.minutes(5)` when no period was given in the props.
    */
   public readonly period: cdk.Duration;
 
@@ -829,6 +786,7 @@ export class MathExpression implements IMetric {
     this.expression = props.expression;
     this.label = props.label;
     this.color = props.color;
+    this.visible = props.visible;
     this.searchAccount = props.searchAccount;
     this.searchRegion = props.searchRegion;
 
@@ -881,6 +839,7 @@ export class MathExpression implements IMetric {
     // Short-circuit creating a new object if there would be no effective change
     if ((props.label === undefined || props.label === this.label)
       && (props.color === undefined || props.color === this.color)
+      && (props.visible === undefined || props.visible === this.visible)
       && (props.period === undefined || props.period.toSeconds() === this.period.toSeconds())
       && (props.searchAccount === undefined || props.searchAccount === this.searchAccount)
       && (props.searchRegion === undefined || props.searchRegion === this.searchRegion)) {
@@ -892,24 +851,11 @@ export class MathExpression implements IMetric {
       usingMetrics: this.usingMetrics,
       label: ifUndefined(props.label, this.label),
       color: ifUndefined(props.color, this.color),
+      visible: ifUndefined(props.visible, this.visible),
       period: ifUndefined(props.period, this.period),
       searchAccount: ifUndefined(props.searchAccount, this.searchAccount),
       searchRegion: ifUndefined(props.searchRegion, this.searchRegion),
     });
-  }
-
-  /**
-   * @deprecated use toMetricConfig()
-   */
-  public toAlarmConfig(): MetricAlarmConfig {
-    throw new cdk.UnscopedValidationError(lit`MathExpressionNotSupportedInAlarmConfig`, 'Using a math expression is not supported here. Pass a \'Metric\' object instead');
-  }
-
-  /**
-   * @deprecated use toMetricConfig()
-   */
-  public toGraphConfig(): MetricGraphConfig {
-    throw new cdk.UnscopedValidationError(lit`MathExpressionNotSupportedInGraphConfig`, 'Using a math expression is not supported here. Pass a \'Metric\' object instead');
   }
 
   public toMetricConfig(): MetricConfig {
@@ -924,6 +870,7 @@ export class MathExpression implements IMetric {
       renderingProperties: {
         label: this.label,
         color: this.color,
+        visible: this.visible,
       },
     };
   }
@@ -936,9 +883,7 @@ export class MathExpression implements IMetric {
    */
   public createAlarm(scope: Construct, id: string, props: CreateAlarmOptions): Alarm {
     return new Alarm(scope, id, {
-      metric: this.with({
-        period: props.period,
-      }),
+      metric: this,
       alarmName: props.alarmName,
       alarmDescription: props.alarmDescription,
       comparisonOperator: props.comparisonOperator,
@@ -947,6 +892,8 @@ export class MathExpression implements IMetric {
       evaluationPeriods: props.evaluationPeriods,
       evaluateLowSampleCountPercentile: props.evaluateLowSampleCountPercentile,
       treatMissingData: props.treatMissingData,
+      warmUpConfiguration: props.warmUpConfiguration,
+      evaluationWindow: props.evaluationWindow,
       actionsEnabled: props.actionsEnabled,
     });
   }
@@ -1022,6 +969,11 @@ export class SearchExpression implements IMetric {
   public readonly color?: string;
 
   /**
+   * Whether the time series produced by this search expression should be visible in dashboard graphs.
+   */
+  public readonly visible?: boolean;
+
+  /**
    * The aggregation period for the metrics produced by the Search Expression.
    */
   public readonly period: cdk.Duration;
@@ -1051,6 +1003,7 @@ export class SearchExpression implements IMetric {
     this.expression = props.expression;
     this.label = props.label;
     this.color = props.color;
+    this.visible = props.visible;
     this.period = props.period || cdk.Duration.minutes(5);
     this.searchAccount = props.searchAccount;
     this.searchRegion = props.searchRegion;
@@ -1073,6 +1026,7 @@ export class SearchExpression implements IMetric {
   public with(props: SearchExpressionOptions): SearchExpression {
     if ((props.label === undefined || props.label === this.label)
       && (props.color === undefined || props.color === this.color)
+      && (props.visible === undefined || props.visible === this.visible)
       && (props.period === undefined || props.period.toSeconds() === this.period.toSeconds())
       && (props.searchAccount === undefined || props.searchAccount === this.searchAccount)
       && (props.searchRegion === undefined || props.searchRegion === this.searchRegion)) {
@@ -1083,24 +1037,11 @@ export class SearchExpression implements IMetric {
       expression: this.expression,
       label: ifUndefined(props.label, this.label),
       color: ifUndefined(props.color, this.color),
+      visible: ifUndefined(props.visible, this.visible),
       period: ifUndefined(props.period, this.period),
       searchAccount: ifUndefined(props.searchAccount, this.searchAccount),
       searchRegion: ifUndefined(props.searchRegion, this.searchRegion),
     });
-  }
-
-  /**
-   * @deprecated use toMetricConfig()
-   */
-  public toAlarmConfig(): MetricAlarmConfig {
-    throw new cdk.UnscopedValidationError(lit`SearchExpressionNotSupportedInAlarms`, 'Using a search expression is not supported in CloudWatch Alarms.');
-  }
-
-  /**
-   * @deprecated use toMetricConfig()
-   */
-  public toGraphConfig(): MetricGraphConfig {
-    throw new cdk.UnscopedValidationError(lit`ToGraphConfigDeprecated`, '`toGraphConfig()` is deprecated, use `toMetricConfig()`');
   }
 
   public toMetricConfig(): MetricConfig {
@@ -1115,6 +1056,7 @@ export class SearchExpression implements IMetric {
       renderingProperties: {
         label: this.label,
         color: this.color,
+        visible: this.visible,
       },
     };
   }
@@ -1143,7 +1085,10 @@ function allIdentifiersInExpression(x: string) {
   // Remove CDK token patterns before extracting identifiers
   // Token format: ${Token[TOKEN.123]} or ${Token[TOKEN.456]}
   const withoutTokens = x.replace(/\$\{Token\[[^\]]+\]\}/g, '');
-  return Array.from(matchAll(withoutTokens, FIND_VARIABLE)).map(m => m[0]);
+  // Remove quoted strings (single and double) so we don't extract identifiers from string arguments
+  // CloudWatch math expressions use both quote styles: METRICS("errors"), DB_PERF_INSIGHTS('RDS', ...)
+  const withoutStrings = withoutTokens.replace(/"[^"]*"|'[^']*'/g, '');
+  return Array.from(matchAll(withoutStrings, FIND_VARIABLE)).map(m => m[0]);
 }
 
 /**

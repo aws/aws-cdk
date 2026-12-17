@@ -1,0 +1,20 @@
+{
+  "/appsync-domain-name/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "appsyncdomainnameDefaultTestDeployAssert6D41B82A.template.json"
+    }
+  ],
+  "/appsync-domain-name/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/appsync-domain-name/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

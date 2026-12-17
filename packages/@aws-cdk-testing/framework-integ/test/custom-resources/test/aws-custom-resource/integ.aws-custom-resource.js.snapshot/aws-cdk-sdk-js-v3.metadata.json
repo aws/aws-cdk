@@ -1,4 +1,10 @@
 {
+  "/aws-cdk-sdk-js-v3": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-sdk-js-v3.template.json"
+    }
+  ],
   "/aws-cdk-sdk-js-v3/Topic": [
     {
       "type": "aws:cdk:analytics:construct",

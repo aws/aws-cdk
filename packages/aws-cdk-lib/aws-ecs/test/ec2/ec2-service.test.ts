@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Annotations, Match, Template } from '../../../assertions';
 import * as autoscaling from '../../../aws-autoscaling';
 import * as cloudwatch from '../../../aws-cloudwatch';
@@ -18,10 +17,9 @@ import {
   AlarmBehavior,
   DeploymentControllerType,
   LaunchType,
-  PropagatedTagSource,
 } from '../../lib/base/base-service';
 import { PlacementConstraint, PlacementStrategy } from '../../lib/placement';
-import { addDefaultCapacityProvider } from '../util';
+import { acknowledgeTestValidationRules, addDefaultCapacityProvider } from '../util';
 
 describe('ec2 service', () => {
   describe('When creating an EC2 Service', () => {
@@ -1002,6 +1000,10 @@ describe('ec2 service', () => {
         vpc,
       });
 
+      cdk.Validations.of(stack).acknowledge(
+        { id: 'CloudFormation-Validate::F3034', reason: 'failureThreshold intentionally exceeds the CloudFormation maximum of 10; the test asserts it is passed through to HealthCheckCustomConfig unmodified' },
+      );
+
       new ecs.Ec2Service(stack, 'Ec2Service', {
         cluster,
         taskDefinition,
@@ -1070,6 +1072,10 @@ describe('ec2 service', () => {
       });
 
       // WHEN
+      cdk.Validations.of(stack).acknowledge(
+        { id: 'CloudFormation-Validate::F3034', reason: 'failureThreshold intentionally exceeds the CloudFormation maximum of 10; this test exercises every property, not valid value ranges' },
+      );
+
       const service = new ecs.Ec2Service(stack, 'Ec2Service', {
         cluster,
         taskDefinition,
@@ -1179,6 +1185,7 @@ describe('ec2 service', () => {
         instanceType: new ec2.InstanceType('bogus'),
         machineImage: ecs.EcsOptimizedImage.amazonLinux2(),
       });
+      acknowledgeTestValidationRules(stack);
 
       // WHEN
       const capacityProvider = new ecs.AsgCapacityProvider(stack, 'provider', {
@@ -1409,49 +1416,6 @@ describe('ec2 service', () => {
           'Ec2TaskDefTaskRole400FA349',
         ],
       });
-    });
-
-    testDeprecated('throws when both securityGroup and securityGroups are supplied', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
-      const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
-      addDefaultCapacityProvider(cluster, stack, vpc);
-      const taskDefinition = new ecs.Ec2TaskDefinition(stack, 'Ec2TaskDef', {
-        networkMode: ecs.NetworkMode.AWS_VPC,
-      });
-      taskDefinition.addContainer('web', {
-        image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
-        memoryLimitMiB: 512,
-      });
-      const securityGroup1 = new ec2.SecurityGroup(stack, 'SecurityGroup1', {
-        allowAllOutbound: true,
-        description: 'Example',
-        securityGroupName: 'Bingo',
-        vpc,
-      });
-      const securityGroup2 = new ec2.SecurityGroup(stack, 'SecurityGroup2', {
-        allowAllOutbound: false,
-        description: 'Example',
-        securityGroupName: 'Rolly',
-        vpc,
-      });
-
-      // THEN
-      expect(() => {
-        new ecs.Ec2Service(stack, 'Ec2Service', {
-          cluster,
-          taskDefinition,
-          desiredCount: 2,
-          assignPublicIp: true,
-          maxHealthyPercent: 150,
-          minHealthyPercent: 55,
-          securityGroup: securityGroup1,
-          securityGroups: [securityGroup2],
-          serviceName: 'bonjour',
-          vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
-        });
-      }).toThrow(/Only one of SecurityGroup or SecurityGroups can be populated./);
     });
 
     test('throws when task definition is not EC2 compatible', () => {
@@ -2363,29 +2327,6 @@ describe('ec2 service', () => {
       });
     });
 
-    testDeprecated('with both propagateTags and propagateTaskTagsFrom defined', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
-      const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
-      addDefaultCapacityProvider(cluster, stack, vpc);
-      const taskDefinition = new ecs.Ec2TaskDefinition(stack, 'Ec2TaskDef');
-
-      taskDefinition.addContainer('web', {
-        image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
-        memoryLimitMiB: 512,
-      });
-
-      expect(() => {
-        new ecs.Ec2Service(stack, 'Ec2Service', {
-          cluster,
-          taskDefinition,
-          propagateTags: PropagatedTagSource.SERVICE,
-          propagateTaskTagsFrom: PropagatedTagSource.SERVICE,
-        });
-      }).toThrow(/You can only specify either propagateTags or propagateTaskTagsFrom. Alternatively, you can leave both blank/);
-    });
-
     test('with no placement strategy if daemon specified', () => {
       // GIVEN
       const stack = new cdk.Stack();
@@ -2640,7 +2581,7 @@ describe('ec2 service', () => {
       });
 
       test('minimum configuration', () => {
-        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:1234567890:alarm:alarm1');
+        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:123456789012:alarm:alarm1');
 
         new ecs.Ec2Service(stack, 'Ec2Service', {
           cluster,
@@ -2662,7 +2603,7 @@ describe('ec2 service', () => {
       });
 
       test('and explicitly set behavior to ROLLBACK_ON_ALARM', () => {
-        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:1234567890:alarm:alarm1');
+        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:123456789012:alarm:alarm1');
 
         new ecs.Ec2Service(stack, 'Ec2Service', {
           cluster,
@@ -2685,7 +2626,7 @@ describe('ec2 service', () => {
       });
 
       test('and explicitly set behavior to FAIL_ON_ALARM', () => {
-        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:1234567890:alarm:alarm1');
+        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:123456789012:alarm:alarm1');
         new ecs.Ec2Service(stack, 'Ec2Service', {
           cluster,
           taskDefinition,
@@ -2707,7 +2648,7 @@ describe('ec2 service', () => {
       });
 
       test('use enableDeploymentAlarms()', () => {
-        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:1234567890:alarm:alarm1');
+        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:123456789012:alarm:alarm1');
 
         const service = new ecs.Ec2Service(stack, 'Ec2Service', {
           cluster,
@@ -2727,7 +2668,7 @@ describe('ec2 service', () => {
       });
 
       test('use enableDeploymentAlarms() and explicitly set behavior to ROLLBACK_ON_ALARM', () => {
-        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:1234567890:alarm:alarm1');
+        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:123456789012:alarm:alarm1');
 
         const service = new ecs.Ec2Service(stack, 'Ec2Service', {
           cluster,
@@ -2749,7 +2690,7 @@ describe('ec2 service', () => {
       });
 
       test('use enableDeploymentAlarms() and explicitly set behavior to FAIL_ON_ALARM', () => {
-        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:1234567890:alarm:alarm1');
+        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:123456789012:alarm:alarm1');
         const service = new ecs.Ec2Service(stack, 'Ec2Service', {
           cluster,
           taskDefinition,
@@ -2770,7 +2711,7 @@ describe('ec2 service', () => {
       });
 
       test('throw error if deploymentAlarms is specified with a non-ECS DeploymentControllerType', () => {
-        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:1234567890:alarm:alarm1');
+        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:123456789012:alarm:alarm1');
         expect(() => {
           new ecs.Ec2Service(stack, 'Ec2Service', {
             cluster,
@@ -2786,7 +2727,7 @@ describe('ec2 service', () => {
       });
 
       test('mixing alarm behaviors throws errors', () => {
-        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:1234567890:alarm:alarm1');
+        const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:123456789012:alarm:alarm1');
         const service = new ecs.Ec2Service(stack, 'Ec2Service', {
           cluster,
           taskDefinition,
@@ -2962,6 +2903,7 @@ describe('ec2 service', () => {
           service.enableDeploymentAlarms([alarm.alarmName]);
           Annotations.fromStack(stack).hasInfo(`/${service.node.path}`, Match.exact(infoMessage(JSON.stringify(stack.resolve(alarm.alarmName)), service.node.id)));
         });
+
         test ('alarm name references the service', () => {
           // This configuration will fail deployment
           const alarmName = `${service.serviceName}Alarm`;
@@ -2973,8 +2915,9 @@ describe('ec2 service', () => {
             threshold: 2,
           });
           service.enableDeploymentAlarms([alarmName]);
-          Annotations.fromStack(stack).hasInfo(`/${service.node.path}`, Match.exact(infoMessage(JSON.stringify(stack.resolve(alarmName)), service.node.id)));
+          expect(() => Annotations.fromStack(stack)).toThrow(/cannot reference itself/);
         });
+
         test ('alarm name references other resource and alarm metric references service', () => {
           // This will succeed deployment, but we still have an info message because we can't tell it apart from scenarios that will fail deployment
           const alarmName = `${cluster.clusterName}ServiceCpuAlarm`;
@@ -3266,6 +3209,7 @@ describe('ec2 service', () => {
         [ecs.NetworkMode.BRIDGE, ecs.NetworkMode.NAT].forEach((networkMode: ecs.NetworkMode) => {
           // GIVEN
           const stack = new cdk.Stack();
+          acknowledgeTestValidationRules(stack);
           const vpc = new ec2.Vpc(stack, 'MyVpc', {});
           const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
           addDefaultCapacityProvider(cluster, stack, vpc);

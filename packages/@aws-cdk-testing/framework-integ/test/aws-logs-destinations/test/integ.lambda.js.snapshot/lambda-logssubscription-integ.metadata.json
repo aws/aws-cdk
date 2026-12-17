@@ -1,4 +1,10 @@
 {
+  "/lambda-logssubscription-integ": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "lambda-logssubscription-integ.template.json"
+    }
+  ],
   "/lambda-logssubscription-integ/Queue": [
     {
       "type": "aws:cdk:analytics:construct",

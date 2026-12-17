@@ -16,7 +16,7 @@ export interface LambdaRestApiProps extends RestApiProps {
   /**
    * The default Lambda function that handles all requests from this API.
    *
-   * This handler will be used as a the default integration for all methods in
+   * This handler will be used as the default integration for all methods in
    * this API, unless specified otherwise in `addMethod`.
    */
   readonly handler: lambda.IFunction;
@@ -37,15 +37,6 @@ export interface LambdaRestApiProps extends RestApiProps {
    * @default true
    */
   readonly proxy?: boolean;
-
-  /**
-   * @deprecated the `LambdaRestApiProps` now extends `RestApiProps`, so all
-   * options are just available here. Note that the options specified in
-   * `options` will be overridden by any props specified at the root level.
-   *
-   * @default - no options.
-   */
-  readonly options?: RestApiProps;
 }
 
 /**
@@ -63,13 +54,12 @@ export class LambdaRestApi extends RestApi {
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-apigateway.LambdaRestApi';
 
   constructor(scope: Construct, id: string, props: LambdaRestApiProps) {
-    if (props.options?.defaultIntegration || props.defaultIntegration) {
+    if (props.defaultIntegration) {
       throw new ValidationError(lit`CannotSpecifyDefaultIntegrationSince`, 'Cannot specify "defaultIntegration" since Lambda integration is automatically defined', scope);
     }
 
     super(scope, id, {
       defaultIntegration: new LambdaIntegration(props.handler, props.integrationOptions),
-      ...props.options, // deprecated, but we still support
       ...props,
     });
     // Enhanced CDK Analytics Telemetry

@@ -1,0 +1,157 @@
+{
+  "/aws-cdk-cloudfront": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-cloudfront.template.json"
+    }
+  ],
+  "/aws-cdk-cloudfront/HostedZone": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "zoneName": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "zoneName": "*"
+      }
+    }
+  ],
+  "/aws-cdk-cloudfront/Bucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/aws-cdk-cloudfront/MyDistribution": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "originConfigs": [
+          {
+            "s3OriginSource": {
+              "s3BucketSource": "*"
+            },
+            "behaviors": [
+              {
+                "isDefaultBehavior": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-cloudfront/AWSCloudFrontPartitionHostedZoneIdMap": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWSCloudFrontPartitionHostedZoneIdMap"
+    }
+  ],
+  "/aws-cdk-cloudfront/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-cloudfront/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-cloudfront/HostedZone/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HostedZoneDB99F866"
+    }
+  ],
+  "/aws-cdk-cloudfront/HostedZone/Alias": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "zone": "*",
+        "recordName": "*",
+        "target": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "zone": "*",
+        "recordName": "*",
+        "target": "*"
+      }
+    }
+  ],
+  "/aws-cdk-cloudfront/HostedZone/AaaaAlias": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "zone": "*",
+        "recordName": "*",
+        "target": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "zone": "*",
+        "recordName": "*",
+        "target": "*"
+      }
+    }
+  ],
+  "/aws-cdk-cloudfront/HostedZone/HttpsAlias": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "zone": "*",
+        "recordName": "*",
+        "target": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "zone": "*",
+        "recordName": "*",
+        "target": "*"
+      }
+    }
+  ],
+  "/aws-cdk-cloudfront/Bucket/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Bucket83908E77"
+    }
+  ],
+  "/aws-cdk-cloudfront/MyDistribution/CFDistribution": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyDistributionCFDistributionDE147309"
+    }
+  ],
+  "/aws-cdk-cloudfront/HostedZone/Alias/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HostedZoneAlias40D2E006"
+    }
+  ],
+  "/aws-cdk-cloudfront/HostedZone/AaaaAlias/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HostedZoneAaaaAliasD8DDBA5A"
+    }
+  ],
+  "/aws-cdk-cloudfront/HostedZone/HttpsAlias/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HostedZoneHttpsAlias0D3AF83C"
+    }
+  ]
+}

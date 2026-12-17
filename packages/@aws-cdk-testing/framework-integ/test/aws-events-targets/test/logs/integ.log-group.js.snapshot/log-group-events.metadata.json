@@ -1,4 +1,10 @@
 {
+  "/log-group-events": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "log-group-events.template.json"
+    }
+  ],
   "/log-group-events/log-group": [
     {
       "type": "aws:cdk:analytics:construct",

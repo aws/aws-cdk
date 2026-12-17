@@ -1,12 +1,12 @@
 import { spawnSync } from 'child_process';
-import * as crypto from 'crypto';
 import { isAbsolute, join } from 'path';
 import type { DockerCacheOption } from './assets';
 import { ExecutionError, UnscopedValidationError } from './errors';
 import { FileSystem } from './fs';
 import { dockerExec } from './private/asset-staging';
-import { quiet, reset } from './private/jsii-deprecated';
+import { dockerImageExists, dockerImageIsMissing, isBuiltInCurrentApp, isKnownDockerImage, markBuiltInCurrentApp, rememberDockerImage } from './private/bundling';
 import { lit } from './private/literal-string';
+import { profileFn, profileSpan } from './private/perf';
 
 /**
  * Methods to build Docker CLI arguments for builds using secrets.
@@ -215,11 +215,66 @@ export enum BundlingFileAccess {
 }
 
 /**
- * A Docker image used for asset bundling
- *
- * @deprecated use DockerImage
+ * A Docker image
  */
-export class BundlingDockerImage {
+export class DockerImage {
+  /**
+   * Builds a Docker image
+   *
+   * The image is built right away, even if it is never used.
+   *
+   * Use `DockerImage.fromBuildV2()` instead. It builds the same image under the
+   * same tag, but only when the image is first needed, so assets whose bundled
+   * output already exists, or that skip bundling, never pay for the build. If
+   * you need the image right away, call `buildImage()` on it.
+   *
+   * @param path The path to the directory containing the Docker file
+   * @param options Docker build options
+   */
+  @profileFn('DockerImage.fromBuild', { telemetry: true })
+  public static fromBuild(path: string, options: DockerBuildOptions = {}) {
+    const { tag, hash } = DockerImage.tagAndHash(path, options);
+    DockerImage.buildIfMissing(tag, DockerImage.dockerBuild(path, tag, options));
+    return new DockerImage(tag, hash);
+  }
+
+  /**
+   * Reference a Docker image that is built from a Docker file when it is first needed
+   *
+   * The image is built when `buildImage()` is called, when it first runs, or when
+   * files are first copied out of it. Asset bundling builds the image right
+   * before it runs the bundling container, so assets whose bundled output
+   * already exists, or that skip bundling, never build it.
+   *
+   * Until the image is built, `image` names a tag that may not exist in the
+   * local Docker daemon yet. Call `buildImage()` before you pass the tag to
+   * your own `docker` commands. Errors in the Docker file are reported when the
+   * image is built, for example while an asset is bundled, not when this
+   * method is called.
+   *
+   * The tag and the `docker build` command are computed from the Docker file
+   * directory and the build options when this method is called, so later
+   * changes to the options have no effect. Don't change the Docker file
+   * directory afterwards, because the image would no longer match its tag.
+   *
+   * Images with the same tag are only built or checked once until the next
+   * `App` is created, unless they use `buildContexts`. After that, the local
+   * Docker daemon is checked again.
+   *
+   * The image has the same tag and hash as one built with `DockerImage.fromBuild()`
+   * from the same arguments, so switching between the two doesn't change asset hashes.
+   *
+   * @param path The path to the directory containing the Docker file
+   * @param options Docker build options
+   */
+  @profileFn('DockerImage.fromBuildV2', { telemetry: true })
+  public static fromBuildV2(path: string, options: DockerBuildOptions = {}) {
+    const { tag, hash } = DockerImage.tagAndHash(path, options);
+    const image = new DockerImage(tag, hash);
+    onDemandBuilds.set(image, DockerImage.dockerBuild(path, tag, options));
+    return image;
+  }
+
   /**
    * Reference an image on DockerHub or another online registry.
    *
@@ -230,19 +285,99 @@ export class BundlingDockerImage {
   }
 
   /**
-   * Reference an image that's built directly from sources on disk.
-   *
-   * @param path The path to the directory containing the Docker file
-   * @param options Docker build options
-   *
-   * @deprecated use DockerImage.fromBuild()
+   * The tag and hash of an image built from this directory with these options
    */
-  public static fromAsset(path: string, options: DockerBuildOptions = {}): BundlingDockerImage {
-    return DockerImage.fromBuild(path, options);
+  private static tagAndHash(path: string, options: DockerBuildOptions): { tag: string; hash: string } {
+    if (options.file && isAbsolute(options.file)) {
+      throw new UnscopedValidationError(lit`MustBeFileRelativeDocker`, `"file" must be relative to the docker build directory. Got ${options.file}`);
+    }
+
+    const hash = DockerImage.buildHash(path, options);
+    return { tag: `cdk-${hash}`, hash };
+  }
+
+  /**
+   * The content-addressed hash of an image built from this directory with these options
+   */
+  private static buildHash(path: string, options: DockerBuildOptions): string {
+    // Fingerprints the directory containing the Dockerfile we're building and
+    // differentiates the fingerprint based on build arguments. We do this so
+    // we can provide a stable image hash. Otherwise, the image ID will be
+    // different every time the Docker layer cache is cleared, due primarily to
+    // timestamps.
+    return FileSystem.fingerprint(path, { extraHash: JSON.stringify(options) });
+  }
+
+  /**
+   * Build an image if it is built on demand and hasn't been built in the current app yet
+   */
+  private static buildOnce(image: DockerImage) {
+    const dockerBuild = onDemandBuilds.get(image);
+    if (!dockerBuild || isBuiltInCurrentApp(image)) {
+      return;
+    }
+
+    if (!isKnownDockerImage(image.image)) {
+      DockerImage.buildIfMissing(image.image, dockerBuild);
+    }
+    markBuiltInCurrentApp(image);
+  }
+
+  /**
+   * The `docker build` command for an image built from this directory with these options
+   */
+  private static dockerBuild(path: string, tag: string, options: DockerBuildOptions): DockerBuild {
+    const buildArgs = options.buildArgs || {};
+
+    // NOTE: we don't support properly hashing all possible types of `--build-context`
+    // yet, so if we detect any of those we skip the cache check and hope the `docker
+    // build` itself is fairly quick in figuring out caching.
+    const usingBuildContexts = Object.keys(options.buildContexts ?? {}).length > 0;
+
+    const dockerArgs: string[] = [
+      'build', '-t', tag,
+      ...(options.file ? ['-f', join(path, options.file)] : []),
+      ...(options.platform ? ['--platform', options.platform] : []),
+      ...(options.network ? ['--network', options.network] : []),
+      ...(options.targetStage ? ['--target', options.targetStage] : []),
+      ...(options.cacheFrom ? [...options.cacheFrom.map(cacheFrom => ['--cache-from', this.cacheOptionToFlag(cacheFrom)]).flat()] : []),
+      ...(options.cacheTo ? ['--cache-to', this.cacheOptionToFlag(options.cacheTo)] : []),
+      ...(options.cacheDisabled ? ['--no-cache'] : []),
+      ...flatten(Object.entries(buildArgs).map(([k, v]) => ['--build-arg', `${k}=${v}`])),
+      ...flatten(Object.entries(options.buildContexts || {}).map(([k, v]) => ['--build-context', `${k}=${v}`])),
+      path,
+    ];
+
+    return { dockerArgs, usingBuildContexts, platform: options.platform };
+  }
+
+  /**
+   * Build the image, unless it exists already
+   */
+  @profileFn('DockerImage.buildIfMissing', { telemetry: true })
+  private static buildIfMissing(tag: string, dockerBuild: DockerBuild) {
+    // Skip the build if the image already exists in the local Docker daemon.
+    // The tag is content-addressed from the build context and all options,
+    // so an existing image with this tag is guaranteed to be up-to-date.
+    if (dockerBuild.usingBuildContexts || !dockerImageExists(tag)) {
+      using _span = profileSpan(dockerBuildCounter(dockerBuild.platform), { telemetry: true });
+      dockerExec([...dockerBuild.dockerArgs]);
+    }
+
+    if (!dockerBuild.usingBuildContexts) {
+      rememberDockerImage(tag);
+    }
+  }
+  private static cacheOptionToFlag(option: DockerCacheOption): string {
+    let flag = `type=${option.type}`;
+    if (option.params) {
+      flag += ',' + Object.entries(option.params).map(([k, v]) => `${k}=${v}`).join(',');
+    }
+    return flag;
   }
 
   /** @param image The Docker image */
-  protected constructor(public readonly image: string, private readonly _imageHash?: string) { }
+  constructor(public readonly image: string, private readonly _imageHash?: string) { }
 
   /**
    * Provides a stable representation of this image for JSON serialization.
@@ -254,9 +389,26 @@ export class BundlingDockerImage {
   }
 
   /**
-   * Runs a Docker image
+   * Build the image, if it is built from a Docker file and hasn't been built yet
+   *
+   * Does nothing for other images, such as images from a registry. Running the
+   * image or copying files out of it calls this automatically. Call it yourself
+   * before you pass `image` to your own `docker` commands.
    */
+  public buildImage(): void {
+    DockerImage.buildOnce(this);
+  }
+
+  /**
+   * Runs a Docker image
+   *
+   * Builds the image first if it is built on demand and hasn't been built yet.
+   */
+  @profileFn('BundlingDockerImage.run', { telemetry: true })
   public run(options: DockerRunOptions = {}) {
+    // The span name predates merging BundlingDockerImage into this class, kept for telemetry continuity
+    this.buildImage();
+
     const volumes = options.volumes || [];
     const environment = options.environment || {};
     const entrypoint = options.entrypoint?.[0] || null;
@@ -298,7 +450,7 @@ export class BundlingDockerImage {
       ...command,
     ];
 
-    dockerExec(dockerArgs);
+    dockerExec(dockerArgs, undefined, (status) => missingImageHint(this, status));
   }
 
   /**
@@ -306,12 +458,17 @@ export class BundlingDockerImage {
    *
    * If `outputPath` is omitted the destination path is a temporary directory.
    *
+   * Builds the image first if it is built on demand and hasn't been built yet.
+   *
    * @param imagePath the path in the Docker image
    * @param outputPath the destination path for the copy operation
    * @returns the destination path
    */
+  @profileFn('BundlingDockerImage.cp', { telemetry: true })
   public cp(imagePath: string, outputPath?: string): string {
-    const { stdout } = dockerExec(['create', this.image], {}); // Empty options to avoid stdout redirect here
+    this.buildImage();
+
+    const { stdout } = dockerExec(['create', this.image], {}, (status) => missingImageHint(this, status)); // Empty options to avoid stdout redirect here
     const match = stdout.toString().match(/([0-9a-f]{16,})/);
     if (!match) {
       throw new ExecutionError(lit`FailedToFailedExtractContainer`, 'Failed to extract container ID from Docker create output');
@@ -328,152 +485,6 @@ export class BundlingDockerImage {
     } finally {
       dockerExec(['rm', '-v', containerId]);
     }
-  }
-}
-
-/**
- * A Docker image
- */
-export class DockerImage extends BundlingDockerImage {
-  /**
-   * Builds a Docker image
-   *
-   * @param path The path to the directory containing the Docker file
-   * @param options Docker build options
-   */
-  public static fromBuild(path: string, options: DockerBuildOptions = {}) {
-    const buildArgs = options.buildArgs || {};
-
-    if (options.file && isAbsolute(options.file)) {
-      throw new UnscopedValidationError(lit`MustBeFileRelativeDocker`, `"file" must be relative to the docker build directory. Got ${options.file}`);
-    }
-
-    // Image tag derived from path and build options
-    const input = JSON.stringify({ path, ...options });
-    const tagHash = crypto.createHash('sha256').update(input).digest('hex');
-    const tag = `cdk-${tagHash}`;
-
-    // Skip the build if the image already exists in the local Docker daemon.
-    // The tag is deterministic (content-addressed from path + all options),
-    // so an existing image with this tag is guaranteed to be up-to-date.
-    if (!this.isImageCached(tag)) {
-      const dockerArgs: string[] = [
-        'build', '-t', tag,
-        ...(options.file ? ['-f', join(path, options.file)] : []),
-        ...(options.platform ? ['--platform', options.platform] : []),
-        ...(options.network ? ['--network', options.network] : []),
-        ...(options.targetStage ? ['--target', options.targetStage] : []),
-        ...(options.cacheFrom ? [...options.cacheFrom.map(cacheFrom => ['--cache-from', this.cacheOptionToFlag(cacheFrom)]).flat()] : []),
-        ...(options.cacheTo ? ['--cache-to', this.cacheOptionToFlag(options.cacheTo)] : []),
-        ...(options.cacheDisabled ? ['--no-cache'] : []),
-        ...flatten(Object.entries(buildArgs).map(([k, v]) => ['--build-arg', `${k}=${v}`])),
-        ...flatten(Object.entries(options.buildContexts || {}).map(([k, v]) => ['--build-context', `${k}=${v}`])),
-        path,
-      ];
-
-      dockerExec(dockerArgs);
-    }
-
-    // Fingerprints the directory containing the Dockerfile we're building and
-    // differentiates the fingerprint based on build arguments. We do this so
-    // we can provide a stable image hash. Otherwise, the image ID will be
-    // different every time the Docker layer cache is cleared, due primarily to
-    // timestamps.
-    const hash = FileSystem.fingerprint(path, { extraHash: JSON.stringify(options) });
-    return new DockerImage(tag, hash);
-  }
-
-  /**
-   * Reference an image on DockerHub or another online registry.
-   *
-   * @param image the image name
-   */
-  public static override fromRegistry(image: string) {
-    return new DockerImage(image);
-  }
-
-  private static isImageCached(tag: string): boolean {
-    const prog = process.env.CDK_DOCKER ?? 'docker';
-    const proc = spawnSync(prog, ['image', 'inspect', tag], {
-      stdio: 'ignore',
-    });
-    return proc.status === 0;
-  }
-
-  private static cacheOptionToFlag(option: DockerCacheOption): string {
-    let flag = `type=${option.type}`;
-    if (option.params) {
-      flag += ',' + Object.entries(option.params).map(([k, v]) => `${k}=${v}`).join(',');
-    }
-    return flag;
-  }
-
-  /** The Docker image */
-  public readonly image: string;
-
-  constructor(image: string, _imageHash?: string) {
-    // It is preferable for the deprecated class to inherit a non-deprecated class.
-    // However, in this case, the opposite has occurred which is incompatible with
-    // a deprecation feature. See https://github.com/aws/jsii/issues/3102.
-    const deprecated = quiet();
-
-    super(image, _imageHash);
-
-    reset(deprecated);
-    this.image = image;
-  }
-
-  /**
-   * Provides a stable representation of this image for JSON serialization.
-   *
-   * @return The overridden image name if set or image hash name in that order
-   */
-  public toJSON() {
-    // It is preferable for the deprecated class to inherit a non-deprecated class.
-    // However, in this case, the opposite has occurred which is incompatible with
-    // a deprecation feature. See https://github.com/aws/jsii/issues/3102.
-    const deprecated = quiet();
-
-    const json = super.toJSON();
-
-    reset(deprecated);
-    return json;
-  }
-
-  /**
-   * Runs a Docker image
-   */
-  public run(options: DockerRunOptions = {}) {
-    // It is preferable for the deprecated class to inherit a non-deprecated class.
-    // However, in this case, the opposite has occurred which is incompatible with
-    // a deprecation feature. See https://github.com/aws/jsii/issues/3102.
-    const deprecated = quiet();
-
-    const result = super.run(options);
-
-    reset(deprecated);
-    return result;
-  }
-
-  /**
-   * Copies a file or directory out of the Docker image to the local filesystem.
-   *
-   * If `outputPath` is omitted the destination path is a temporary directory.
-   *
-   * @param imagePath the path in the Docker image
-   * @param outputPath the destination path for the copy operation
-   * @returns the destination path
-   */
-  public cp(imagePath: string, outputPath?: string): string {
-    // It is preferable for the deprecated class to inherit a non-deprecated class.
-    // However, in this case, the opposite has occurred which is incompatible with
-    // a deprecation feature. See https://github.com/aws/jsii/issues/3102.
-    const deprecated = quiet();
-
-    const result = super.cp(imagePath, outputPath);
-
-    reset(deprecated);
-    return result;
   }
 }
 
@@ -701,4 +712,75 @@ function isSeLinux(): boolean {
     // selinux not enabled
     return false;
   }
+}
+
+/**
+ * If this symbol is present on the `BundlingOptions`, it will be used as the source of an additional timer measurement.
+ */
+export const PERF_BUNDLING_SRC_SYM = Symbol.for('@aws-cdk/core.bundlingSource');
+
+/**
+ * A `docker build` command, computed when the image is created
+ */
+interface DockerBuild {
+  /** The arguments to the Docker program */
+  readonly dockerArgs: readonly string[];
+  /** Whether the build uses build contexts, which the image's tag doesn't cover */
+  readonly usingBuildContexts: boolean;
+  /** The platform the image is built for, if one was given */
+  readonly platform?: string;
+}
+
+/**
+ * The telemetry counter for running `docker build`, named after the host and target architecture
+ *
+ * Only well-known architectures are named, so the counter never contains text from the build options.
+ */
+function dockerBuildCounter(platform: string | undefined): string {
+  const host = knownArchitecture(process.arch);
+  const target = platform === undefined ? 'native' : knownArchitecture(platform.toLowerCase().split('/')[1]);
+  return `DockerImage.build:${host}:${target}`;
+}
+
+/**
+ * Normalize a Node.js or Docker architecture name to `amd64`, `arm64` or `other`
+ */
+function knownArchitecture(arch: string | undefined): string {
+  switch (arch) {
+    case 'x64':
+    case 'amd64':
+      return 'amd64';
+    case 'arm64':
+      return 'arm64';
+    default:
+      return 'other';
+  }
+}
+
+/**
+ * The `docker build` commands of images from `DockerImage.fromBuildV2()`
+ */
+const onDemandBuilds = new WeakMap<DockerImage, DockerBuild>();
+
+/**
+ * The exit code of `docker run` and `docker create` when Docker itself fails to create
+ * the container, rather than the command running in it
+ */
+const DOCKER_DAEMON_ERROR_STATUS = 125;
+
+/**
+ * Explain a failed Docker command whose image disappeared after it was built
+ *
+ * Built images are remembered for the rest of the app and not checked again.
+ * If one is removed in the meantime, Docker can't create the container and tries
+ * to pull the image from a registry instead, which fails with a confusing error.
+ * The hint is only added when Docker failed to create the container and the
+ * Docker daemon confirms that the image is missing.
+ */
+function missingImageHint(image: DockerImage, status: number | null): string | undefined {
+  if (status !== DOCKER_DAEMON_ERROR_STATUS || !isBuiltInCurrentApp(image) || !dockerImageIsMissing(image.image)) {
+    return undefined;
+  }
+  return `Docker could not create the container because the image ${image.image} is no longer in the local Docker daemon. `
+    + 'The image was built earlier in this app and removed since. Run the command again to rebuild it.';
 }

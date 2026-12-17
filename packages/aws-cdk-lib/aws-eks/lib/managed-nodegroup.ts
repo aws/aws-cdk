@@ -280,15 +280,6 @@ export interface NodegroupOptions {
    */
   readonly forceUpdate?: boolean;
   /**
-   * The instance type to use for your node group. Currently, you can specify a single instance type for a node group.
-   * The default value for this parameter is `t3.medium`. If you choose a GPU instance type, be sure to specify the
-   * `AL2_x86_64_GPU`, `BOTTLEROCKET_ARM_64_NVIDIA`, or `BOTTLEROCKET_x86_64_NVIDIA` with the amiType parameter.
-   *
-   * @default t3.medium
-   * @deprecated Use `instanceTypes` instead.
-   */
-  readonly instanceType?: InstanceType;
-  /**
    * The instance types to use for your node group.
    * @default t3.medium will be used according to the cloudformation document.
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-eks-nodegroup.html#cfn-eks-nodegroup-instancetypes
@@ -485,14 +476,7 @@ export class Nodegroup extends Resource implements INodegroup {
       throw new ValidationError(lit`DiskSizeMustBeSpecifiedInLaunchTemplate`, 'diskSize must be specified within the launch template', this);
     }
 
-    if (props.instanceType && props.instanceTypes) {
-      throw new ValidationError(lit`InstanceTypeDeprecated`, '"instanceType is deprecated, please use "instanceTypes" only.', this);
-    }
-
-    if (props.instanceType) {
-      Annotations.of(this).addWarningV2('@aws-cdk/aws-eks:managedNodeGroupDeprecatedInstanceType', '"instanceType" is deprecated and will be removed in the next major version. please use "instanceTypes" instead');
-    }
-    const instanceTypes = props.instanceTypes ?? (props.instanceType ? [props.instanceType] : undefined);
+    const instanceTypes = props.instanceTypes;
     let possibleAmiTypes: NodegroupAmiType[] = [];
 
     if (instanceTypes && instanceTypes.length > 0) {
@@ -516,6 +500,16 @@ export class Nodegroup extends Resource implements INodegroup {
         throw new ValidationError(lit`InstanceTypeDoesNotSupportWindows`, 'The specified instanceType does not support Windows workloads. '
         + 'Amazon EC2 instance types C3, C4, D2, I2, M4 (excluding m4.16xlarge), M6a.x, and '
         + 'R3 instances aren\'t supported for Windows workloads.', this);
+      }
+
+      // Warn users when the EKS_DEFAULT_AL2023 flag is enabled and amiType is not set,
+      // then GPU instance types are intentionally NOT migrated to AL2023.
+      const useAL2023 = FeatureFlags.of(this).isEnabled(cxapi.EKS_DEFAULT_AL2023) ?? false;
+      const isGpuNodegroup = instanceTypes.some(isGpuInstanceType);
+      if (!props.amiType && useAL2023 && isGpuNodegroup) {
+        Annotations.of(this).addWarningV2('@aws-cdk/aws-eks:gpuInstancesUseAL2',
+          'GPU instance types will continue to use AL2 even with the @aws-cdk/aws-eks:defaultToAL2023 feature flag enabled because '
+            + 'AL2023 splits GPU support into AL2023_X86_64_NVIDIA and AL2023_X86_64_NEURON variants. To use AL2023, explicitly set amiType to the corresponding variant.');
       }
     }
 
@@ -556,9 +550,11 @@ export class Nodegroup extends Resource implements INodegroup {
        * Case 1: If launchTemplate is explicitly specified with custom AMI, we cannot specify amiType, or the node group deployment will fail.
        * As we don't know if the custom AMI is specified in the lauchTemplate, we just use props.amiType.
        *
-       * Case 2: If launchTemplate is not specified, we try to determine amiType from the instanceTypes and it could be either AL2 or Bottlerocket.
-       * To avoid breaking changes, we use possibleAmiTypes[0] if amiType is undefined and make sure AL2 is always the first element in possibleAmiTypes
-       * as AL2 is previously the `expectedAmi` and this avoids breaking changes.
+       * Case 2: If launchTemplate is not specified, we try to determine amiType from the instanceTypes and it could be either AL2, AL2023, or Bottlerocket.
+       * When `amiType` is undefined we fall back to `possibleAmiTypes[0]`. The first element
+       * depends on the `@aws-cdk/aws-eks:defaultToAL2023` feature flag: AL2 when the flag is
+       * off (default, for backwards compatibility), AL2023 when the flag is on. GPU instance types
+       * continue to use `AL2_X86_64_GPU` irrespective of the feature flag.
        *
        * That being said, users now either have to explicitly specify correct amiType or just leave it undefined.
        */
@@ -666,23 +662,35 @@ export class Nodegroup extends Resource implements INodegroup {
 }
 
 /**
- * AMI types of different architectures. Make sure AL2 is always the first element, which will be the default
+ * AMI types of different architectures. The first element is the default.
  * AmiType if amiType and launchTemplateSpec are both undefined.
  */
-const arm64AmiTypes: NodegroupAmiType[] = [
-  NodegroupAmiType.AL2_ARM_64,
-  NodegroupAmiType.AL2023_ARM_64_STANDARD,
-  NodegroupAmiType.BOTTLEROCKET_ARM_64,
-];
-const x8664AmiTypes: NodegroupAmiType[] = [
-  NodegroupAmiType.AL2_X86_64,
-  NodegroupAmiType.AL2023_X86_64_STANDARD,
-  NodegroupAmiType.BOTTLEROCKET_X86_64,
-  NodegroupAmiType.WINDOWS_CORE_2019_X86_64,
-  NodegroupAmiType.WINDOWS_CORE_2022_X86_64,
-  NodegroupAmiType.WINDOWS_FULL_2019_X86_64,
-  NodegroupAmiType.WINDOWS_FULL_2022_X86_64,
-];
+const arm64AmiTypes = (useAL2023: boolean): NodegroupAmiType[] =>
+  [
+    ...(useAL2023 ? [
+      NodegroupAmiType.AL2023_ARM_64_STANDARD,
+      NodegroupAmiType.AL2_ARM_64,
+    ] : [
+      NodegroupAmiType.AL2_ARM_64,
+      NodegroupAmiType.AL2023_ARM_64_STANDARD,
+    ]),
+    NodegroupAmiType.BOTTLEROCKET_ARM_64,
+  ];
+const x8664AmiTypes = (useAL2023: boolean): NodegroupAmiType[] =>
+  [
+    ...(useAL2023 ? [
+      NodegroupAmiType.AL2023_X86_64_STANDARD,
+      NodegroupAmiType.AL2_X86_64,
+    ] : [
+      NodegroupAmiType.AL2_X86_64,
+      NodegroupAmiType.AL2023_X86_64_STANDARD,
+    ]),
+    NodegroupAmiType.BOTTLEROCKET_X86_64,
+    NodegroupAmiType.WINDOWS_CORE_2019_X86_64,
+    NodegroupAmiType.WINDOWS_CORE_2022_X86_64,
+    NodegroupAmiType.WINDOWS_FULL_2019_X86_64,
+    NodegroupAmiType.WINDOWS_FULL_2022_X86_64,
+  ];
 const windowsAmiTypes: NodegroupAmiType[] = [
   NodegroupAmiType.WINDOWS_CORE_2019_X86_64,
   NodegroupAmiType.WINDOWS_CORE_2022_X86_64,
@@ -724,9 +732,11 @@ function getPossibleAmiTypes(scope: Construct, instanceTypes: InstanceType[]): N
   function typeToArch(instanceType: InstanceType): AmiArchitecture {
     return isGpuInstanceType(instanceType) ? 'GPU' : instanceType.architecture;
   }
+
+  const useAL2023 = FeatureFlags.of(scope).isEnabled(cxapi.EKS_DEFAULT_AL2023) ?? false;
   const archAmiMap = new Map<AmiArchitecture, NodegroupAmiType[]>([
-    [InstanceArchitecture.ARM_64, arm64AmiTypes],
-    [InstanceArchitecture.X86_64, x8664AmiTypes],
+    [InstanceArchitecture.ARM_64, arm64AmiTypes(useAL2023)],
+    [InstanceArchitecture.X86_64, x8664AmiTypes(useAL2023)],
     ['GPU', gpuAmiTypes],
   ]);
   const architectures: Set<AmiArchitecture> = new Set(instanceTypes.map(typeToArch));
