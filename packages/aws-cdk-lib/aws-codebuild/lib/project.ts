@@ -850,10 +850,10 @@ export class Project extends ProjectBase {
    * or in a different CDK Stack
    * (and exported using the `export` method).
    *
-   * @note if you're importing a CodeBuild Project for use
-   *   in a CodePipeline, make sure the existing Project
-   *   has permissions to access the S3 Bucket of that Pipeline -
-   *   otherwise, builds in that Pipeline will always fail.
+   * If you're importing a CodeBuild Project for use
+   * in a CodePipeline, make sure the existing Project
+   * has permissions to access the S3 Bucket of that Pipeline -
+   * otherwise, builds in that Pipeline will always fail.
    *
    * @param scope the parent Construct for this Construct
    * @param id the logical name of this Construct
@@ -1660,8 +1660,9 @@ export interface BuildEnvironment {
   /**
    * The Docker server configuration CodeBuild use to build your Docker image.
    *
-   * @note Security groups configured for Docker servers should allow ingress network traffic
+   * Security groups configured for Docker servers should allow ingress network traffic
    * from the VPC configured in the project. They should allow ingress on port 9876.
+   *
    * @default - Doesn't use remote docker server
    */
   readonly dockerServer?: DockerServerOptions;
@@ -1731,8 +1732,9 @@ export interface DockerServerOptions {
   /**
    * A list of maximum 5 security groups.
    *
-   * @note Security groups configured for Docker servers should allow ingress network traffic
+   * Security groups configured for Docker servers should allow ingress network traffic
    * from the VPC configured in the project. They should allow ingress on port 9876.
+   *
    * @default - no security group
    */
   readonly securityGroups?: ec2.ISecurityGroup[];

@@ -18,10 +18,12 @@ export interface CfnNagSuppressRule {
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 export const version = require('../../../package.json').version;
 /**
- * @internal This is an internal core function and should not be called directly by Solutions Constructs clients.
- *
- * @summary Creates a physical resource name in the style of the CDK (string+hash) - this value incorporates Stack ID,
+ * Creates a physical resource name in the style of the CDK (string+hash) - this value incorporates Stack ID,
  * so it will remain static in multiple updates of a single stack, but will be different in a separate stack instance
+ *
+ * This is an internal core function and should not be called directly by Solutions Constructs clients.
+ *
+ * @internal
  * @param scope - the CDK scope of the resource
  * @param prefix - the prefix for the name
  * @param parts - the various string components of the name (eg - stackName, solutions construct ID, L2 construct ID)
@@ -83,15 +85,17 @@ export interface GeneratePhysicalNameV2Options extends cdk.UniqueResourceNameOpt
   destroyCreate?: any;
 }
 /**
- * @internal This is an internal core function and should not be called directly by Solutions Constructs clients.
- *
- * @summary Creates a physical resource name in the style of the CDK (string+hash) - this value incorporates
+ * Creates a physical resource name in the style of the CDK (string+hash) - this value incorporates
  * the Stack Name and node ID, so it will remain static in multiple updates of a single stack, but will be
  * different in a separate stack instance.
  *
  * This new version allows for names shorter than 36 characters with control over casing.
  *
  * The minimum length is the length of the prefix and separator plus 10.
+ *
+ * This is an internal core function and should not be called directly by Solutions Constructs clients.
+ *
+ * @internal
  */
 export function generatePhysicalNameV2(
   /**

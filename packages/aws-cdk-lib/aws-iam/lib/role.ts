@@ -765,7 +765,6 @@ export class Role extends Resource implements IRole {
   /**
    * Skip applyRemovalPolicy if role synthesis is prevented by customizeRoles.
    * Because in this case, this construct does not have a CfnResource in the tree.
-   * @override
    * @param policy RemovalPolicy
    */
   @MethodMetadata()

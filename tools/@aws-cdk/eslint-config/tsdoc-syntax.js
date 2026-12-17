@@ -18,13 +18,28 @@ const IGNORED_MESSAGES = new Set(['tsdoc-undefined-tag', 'tsdoc-param-tag-missin
 const VERBATIM_TAGS = new Set(['@example', '@default']);
 
 /**
- * JSDoc tags that declare types or structure. In TypeScript the code already says this, so the tags
- * only repeat it, and jsii copies them into the docs as custom tags.
+ * Tags we do not use, with what to do instead. The check is case-sensitive, so it also catches a
+ * misspelled case such as `@See`.
  */
-const JSDOC_TYPE_TAGS = new Set([
-  '@augments', '@callback', '@class', '@enum', '@export', '@extends', '@implements', '@interface',
-  '@memberof', '@prop', '@property', '@type', '@typedef',
-]);
+const typescriptDeclaresThis = 'TypeScript already declares this';
+const PROHIBITED_TAGS = new Map(Object.entries({
+  ...Object.fromEntries(['@augments', '@callback', '@class', '@enum', '@export', '@extends', '@implements', '@interface',
+    '@memberof', '@override', '@prop', '@property', '@protected', '@type', '@typedef'].map((t) => [t, typescriptDeclaresThis])),
+  '@attributes': 'use @attribute',
+  '@external': 'use @see for links',
+  '@maxLength': 'write it as prose',
+  '@note': 'write it as prose',
+  '@parm': 'use @param',
+  '@params': 'use @param',
+  '@pattern': 'write it as prose',
+  '@return': 'use @returns',
+  '@See': 'use @see',
+  '@stateful': 'nothing reads it',
+  '@stateless': 'nothing reads it',
+  '@summary': 'the first paragraph is the summary',
+  '@template': 'use @typeParam',
+  '@TODO': 'use a TODO code comment',
+}));
 
 const SYNTAX_KINDS = {
   block: TSDocTagSyntaxKind.BlockTag,
@@ -82,7 +97,7 @@ export const tsdocSyntax = {
     schema: [],
     messages: {
       tsdoc: '{{ text }} ({{ id }})',
-      jsdocTypeTag: 'Do not use the JSDoc tag "{{ tag }}"; TypeScript already declares this',
+      prohibitedTag: 'Do not use the tag "{{ tag }}": {{ hint }}',
     },
   },
   create(context) {
@@ -94,17 +109,21 @@ export const tsdocSyntax = {
         for (const comment of sourceCode.getAllComments()) {
           if (comment.type !== 'Block' || !comment.value.startsWith('*')) { continue; }
           const text = `/*${comment.value}*/`;
-          for (const message of parser.parseString(text).log.messages) {
-            if (VERBATIM_TAGS.has(enclosingBlockTag(text, message.textRange.pos) ?? '')) { continue; }
-            const loc = sourceCode.getLocFromIndex(comment.range[0] + message.textRange.pos);
-            const tag = message.messageId === 'tsdoc-undefined-tag' ? /"(@\w+)"/.exec(message.unformattedText)?.[1] : undefined;
-            if (tag && JSDOC_TYPE_TAGS.has(tag)) {
-              context.report({ loc, messageId: 'jsdocTypeTag', data: { tag } });
-              continue;
+          const locOf = (/** @type{number} */ offset) => sourceCode.getLocFromIndex(comment.range[0] + offset);
+
+          for (const match of text.matchAll(/^(\s*(?:\/\*\*|\*)?\s*)(@[A-Za-z]+)/gm)) {
+            const tag = match[2];
+            const hint = PROHIBITED_TAGS.get(tag);
+            if (hint) {
+              context.report({ loc: locOf(match.index + match[1].length), messageId: 'prohibitedTag', data: { tag, hint } });
             }
+          }
+
+          for (const message of parser.parseString(text).log.messages) {
             if (IGNORED_MESSAGES.has(message.messageId)) { continue; }
+            if (VERBATIM_TAGS.has(enclosingBlockTag(text, message.textRange.pos) ?? '')) { continue; }
             if (isIntended(message, text)) { continue; }
-            context.report({ loc, messageId: 'tsdoc', data: { text: message.unformattedText, id: message.messageId } });
+            context.report({ loc: locOf(message.textRange.pos), messageId: 'tsdoc', data: { text: message.unformattedText, id: message.messageId } });
           }
         }
       },

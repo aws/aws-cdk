@@ -4,7 +4,7 @@ import { lit } from '../private/literal-string';
 
 /**
  * Represents a validation rule for props of type T.
- * @template T The type of the props being validated.
+ * @typeParam T - The type of the props being validated.
  */
 export type ValidationRule<T> = {
   /**
@@ -25,7 +25,7 @@ export type ValidationRule<T> = {
 /**
  * Validates props against a set of rules and throws an error if any validations fail.
  *
- * @template T The type of the props being validated.
+ * @typeParam T - The type of the props being validated.
  * @param className - The name of the class being validated, used in the error message. Ex. for SQS, might be Queue.name
  * @param props - The props object to validate.
  * @param rules - An array of validation rules to apply.

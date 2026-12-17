@@ -458,7 +458,6 @@ export interface TableBucketAttributes {
  *
  * This bucket may not yet have all features that exposed by the underlying CfnTableBucket.
  *
- * @stateful
  * @example
  * const sampleTableBucket = new TableBucket(scope, 'ExampleTableBucket', {
  *   tableBucketName: 'example-bucket',

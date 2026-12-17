@@ -847,7 +847,6 @@ export class Agent extends AgentBase implements IAgent {
    * - maxLength: MAXLENGTH_FOR_ROLE_NAME - '-bedrockagent'.length
    * - lower: true
    * - separator: '-'
-   * @protected
    */
   protected generatePhysicalName(): string {
     const maxLength = this.MAXLENGTH_FOR_ROLE_NAME - this.ROLE_NAME_SUFFIX.length;

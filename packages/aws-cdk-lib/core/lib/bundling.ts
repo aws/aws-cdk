@@ -382,7 +382,7 @@ export class DockerImage {
   /**
    * Provides a stable representation of this image for JSON serialization.
    *
-   * @return The overridden image name if set or image hash name in that order
+   * @returns The overridden image name if set or image hash name in that order
    */
   public toJSON() {
     return this._imageHash ?? this.image;

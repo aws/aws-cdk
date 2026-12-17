@@ -298,8 +298,6 @@ export interface OnlineEvaluationBaseProps {
    *
    * Must be unique within your account. Valid characters are a-z, A-Z, 0-9, _ (underscore).
    * Must start with a letter and can be up to 48 characters long.
-   *
-   * @pattern `^[a-zA-Z][a-zA-Z0-9_]{0,47}$`
    */
   readonly onlineEvaluationConfigName: string;
 
@@ -318,8 +316,9 @@ export interface OnlineEvaluationBaseProps {
   /**
    * The description of the online evaluation configuration.
    *
+   * Can be up to 200 characters long.
+   *
    * @default - No description
-   * @maxLength 200
    */
   readonly description?: string;
 
