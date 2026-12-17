@@ -5,10 +5,10 @@ import type { CfnResource, StackProps } from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import * as cfn from 'aws-cdk-lib/aws-cloudformation';
-import { USE_STACKSET_LEGACY_COMPATIBLE_IDS } from 'aws-cdk-lib/cx-api';
+import { USE_LEGACY_IDS_FOR_STACKSET_MIGRATION } from 'aws-cdk-lib/cx-api';
 
 /**
- * A self managed StackSet with the `@aws-cdk/aws-cloudformation:useStackSetLegacyCompatibleIds` feature
+ * A self managed StackSet with the `@aws-cdk/aws-cloudformation:useLegacyIdsForStackSetMigration` feature
  * flag gets the logical IDs and the default name that the cdklabs/cdk-stacksets package gives the same
  * StackSet. The test checks them in the deployed stack.
  *
@@ -50,7 +50,7 @@ const CDK_STACKSETS = {
 const app = new App({
   postCliContext: {
     '@aws-cdk/core:target-partitions': ['aws', 'aws-us-gov'],
-    [USE_STACKSET_LEGACY_COMPATIBLE_IDS]: true,
+    [USE_LEGACY_IDS_FOR_STACKSET_MIGRATION]: true,
   },
 });
 

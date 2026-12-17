@@ -166,7 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
-export const USE_STACKSET_LEGACY_COMPATIBLE_IDS = '@aws-cdk/aws-cloudformation:useStackSetLegacyCompatibleIds';
+export const USE_LEGACY_IDS_FOR_STACKSET_MIGRATION = '@aws-cdk/aws-cloudformation:useLegacyIdsForStackSetMigration';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2117,7 +2117,7 @@ export const FLAGS: Record<string, FlagInfo> = {
   },
 
   //////////////////////////////////////////////////////////////////////
-  [USE_STACKSET_LEGACY_COMPATIBLE_IDS]: {
+  [USE_LEGACY_IDS_FOR_STACKSET_MIGRATION]: {
     type: FlagType.ApiDefault,
     summary: 'When enabled, a StackSet gets the legacy cdklabs/cdk-stacksets compatible IDs and names',
     detailsMd: `

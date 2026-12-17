@@ -1104,7 +1104,7 @@ export class StackSet extends Stack implements IStackSet {
     }
 
     // With the flag, the StackSet gets the logical IDs and the default name that cdklabs/cdk-stacksets gives it
-    const isLegacyCompatibleIds = FeatureFlags.of(this).isEnabled(cxapi.USE_STACKSET_LEGACY_COMPATIBLE_IDS);
+    const isLegacyCompatibleIds = FeatureFlags.of(this).isEnabled(cxapi.USE_LEGACY_IDS_FOR_STACKSET_MIGRATION);
 
     // The trust of the admin role needs the name of the StackSet, so it is declared before the role is created
     this.stackSetName = props.stackSetName ?? (isLegacyCompatibleIds

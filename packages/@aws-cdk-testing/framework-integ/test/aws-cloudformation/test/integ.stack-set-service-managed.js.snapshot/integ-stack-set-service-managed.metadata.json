@@ -18,8 +18,8 @@
       "type": "aws:cdk:warning",
       "data": "automatic deployments don't apply 'accountFilter', so accounts that join the organizational units later get the stack, set 'autoDeployment: StackSetAutoDeployment.disabled()' to deploy only to the accounts the filter selects [ack: @aws-cdk/aws-cloudformation:stackSetAccountFilterIgnoredByAutoDeployment]",
       "trace": [
-        "Annotations.addMessage (/workplace/gudipatg/worktrees/aws-cdk/stackset-migration-safety/packages/aws-cdk-lib/core/lib/annotations.js:244:29)",
-        "Annotations.addWarningV2 (/workplace/gudipatg/worktrees/aws-cdk/stackset-migration-safety/packages/aws-cdk-lib/core/lib/annotations.js:113:18)",
+        "Annotations.addMessage (/workplace/gudipatg/worktrees/aws-cdk/stackset-migration-safety/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workplace/gudipatg/worktrees/aws-cdk/stackset-migration-safety/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
         "LambdaStackSet.addTarget (/workplace/gudipatg/worktrees/aws-cdk/stackset-migration-safety/packages/aws-cdk-lib/aws-cloudformation/lib/stackset.js:1000:47)",
         "LambdaStackSet.<anonymous> (/workplace/gudipatg/worktrees/aws-cdk/stackset-migration-safety/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
         "new StackSet (/workplace/gudipatg/worktrees/aws-cdk/stackset-migration-safety/packages/aws-cdk-lib/aws-cloudformation/lib/stackset.js:886:22)",
@@ -43,9 +43,7 @@
       "type": "aws:cdk:analytics:construct",
       "data": {
         "architecture": "*",
-        "layers": [
-          "*"
-        ],
+        "layers": [],
         "environment": "*",
         "timeout": "*",
         "role": "*",
@@ -73,9 +71,7 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addLayers": [
-          "*"
-        ]
+        "addLayers": []
       }
     },
     {
@@ -84,7 +80,7 @@
     },
     {
       "type": "aws:cdk:is-custom-resource-handler-runtime-family",
-      "data": 2
+      "data": 0
     }
   ],
   "/integ-stack-set-service-managed/StackSet.Resource": [
@@ -247,21 +243,13 @@
       "data": "LambdaD247545B"
     }
   ],
-  "/integ-stack-set-service-managed/StackSet.Assets/us-east-1/AwsCliLayer": [
-    {
-      "type": "aws:cdk:analytics:construct",
-      "data": {}
-    }
-  ],
   "/integ-stack-set-service-managed/StackSet.Assets/us-east-1/CustomResourceHandler": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": {
         "uuid": "*",
         "architecture": "*",
-        "layers": [
-          "*"
-        ],
+        "layers": [],
         "environment": "*",
         "lambdaPurpose": "*",
         "timeout": "*",
@@ -379,12 +367,6 @@
       "data": "*"
     }
   ],
-  "/integ-stack-set-service-managed/StackSet.Assets/us-east-1/AwsCliLayer/Resource": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "StackSetAssetsuseast1AwsCliLayer8E956E61"
-    }
-  ],
   "/integ-stack-set-service-managed/StackSet.Assets/us-east-1/Asset1/AssetBucket": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -401,12 +383,6 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF"
-    }
-  ],
-  "/integ-stack-set-service-managed/StackSet.Assets/us-east-1/AwsCliLayer/Code/AssetBucket": [
-    {
-      "type": "aws:cdk:analytics:construct",
-      "data": "*"
     }
   ]
 }

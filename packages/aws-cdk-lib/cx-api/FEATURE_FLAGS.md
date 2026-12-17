@@ -126,7 +126,7 @@ Flags come in three types:
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
-| [@aws-cdk/aws-cloudformation:useStackSetLegacyCompatibleIds](#aws-cdkaws-cloudformationusestacksetlegacycompatibleids) | When enabled, a StackSet gets the legacy cdklabs/cdk-stacksets compatible IDs and names | V2NEXT | new default |
+| [@aws-cdk/aws-cloudformation:useLegacyIdsForStackSetMigration](#aws-cdkaws-cloudformationuselegacyidsforstacksetmigration) | When enabled, a StackSet gets the legacy cdklabs/cdk-stacksets compatible IDs and names | V2NEXT | new default |
 
 <!-- END table -->
 
@@ -2783,7 +2783,7 @@ deployment, so let running executions finish first.
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
 
 
-### @aws-cdk/aws-cloudformation:useStackSetLegacyCompatibleIds
+### @aws-cdk/aws-cloudformation:useLegacyIdsForStackSetMigration
 
 *When enabled, a StackSet gets the legacy cdklabs/cdk-stacksets compatible IDs and names*
 

@@ -1,15 +1,5 @@
 {
  "Resources": {
-  "StackSetAssetsuseast1AwsCliLayer8E956E61": {
-   "Type": "AWS::Lambda::LayerVersion",
-   "Properties": {
-    "Content": {
-     "S3Bucket": "cdk-hnb659fds-assets-12345678-test-region",
-     "S3Key": "98f62bef9320f8c0a0a7be21d7c746f069131f196f51ffe3008a6bb730b368ec.zip"
-    },
-    "Description": "/opt/awscli/aws"
-   }
-  },
   "StackSetAssetsuseast1CustomResource00A7B8AA": {
    "Type": "Custom::CDKBucketDeployment",
    "Properties": {
@@ -26,14 +16,6 @@
     "SourceObjectKeys": [
      "b7826d21185e020066e56b133136e1082372d08cf21209a8823ac39710782f68.zip",
      "4bd6a08ceb34cf921408c6b87ea219494f1dd04505cd39a90e95a87fd8abecde.zip"
-    ],
-    "SourceMarkers": [
-     {},
-     {}
-    ],
-    "SourceMarkersConfig": [
-     {},
-     {}
     ],
     "DestinationBucketName": "integ-stack-set-service-managed-assets-12345678-us-east-1",
     "DestinationBucketKeyPrefix": "cdk-stackset-assets/",
@@ -153,7 +135,7 @@
     ],
     "Code": {
      "S3Bucket": "cdk-hnb659fds-assets-12345678-test-region",
-     "S3Key": "35328da138f26fbd9160297abc9a2522d93dbf75878cd5114a9c050419fc1ce0.zip"
+     "S3Key": "5b173203f4cd67c083f590a614194b0cee64697e1208ea43f70519d0f3d2857a.zip"
     },
     "Environment": {
      "Variables": {
@@ -161,11 +143,6 @@
      }
     },
     "Handler": "index.handler",
-    "Layers": [
-     {
-      "Ref": "StackSetAssetsuseast1AwsCliLayer8E956E61"
-     }
-    ],
     "MemorySize": 1024,
     "Role": {
      "Fn::GetAtt": [
@@ -173,7 +150,7 @@
       "Arn"
      ]
     },
-    "Runtime": "python3.13",
+    "Runtime": "nodejs24.x",
     "Timeout": 900
    },
    "DependsOn": [
@@ -237,7 +214,6 @@
     }
    },
    "DependsOn": [
-    "StackSetAssetsuseast1AwsCliLayer8E956E61",
     "StackSetAssetsuseast1CustomResource00A7B8AA"
    ]
   }

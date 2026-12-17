@@ -1941,9 +1941,9 @@ describe('StackSet template asset', () => {
   });
 });
 
-describe('StackSet migration from cdk-stacksets with the useStackSetLegacyCompatibleIds feature flag', () => {
+describe('StackSet migration from cdk-stacksets with the useLegacyIdsForStackSetMigration feature flag', () => {
   const targets = [StackSetTarget.fromAccounts({ regions: ['us-east-1'], accounts: ['111111111111'] })];
-  const LEGACY_IDS = { [cxapi.USE_STACKSET_LEGACY_COMPATIBLE_IDS]: true };
+  const LEGACY_IDS = { [cxapi.USE_LEGACY_IDS_FOR_STACKSET_MIGRATION]: true };
 
   function stackSetResourcesOf(stack: Stack): { [logicalId: string]: string } {
     const stackSets = Template.fromStack(stack).findResources('AWS::CloudFormation::StackSet');

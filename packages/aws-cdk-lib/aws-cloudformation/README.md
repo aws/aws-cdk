@@ -122,13 +122,13 @@ gets a different logical ID, and in some cases a different default name, which m
 replace it and delete its stack instances.
 
 To keep the logical IDs and the default names of the StackSets that you move from cdklabs/cdk-stacksets, enable
-the `@aws-cdk/aws-cloudformation:useStackSetLegacyCompatibleIds` feature flag in the `cdk.json` file of
+the `@aws-cdk/aws-cloudformation:useLegacyIdsForStackSetMigration` feature flag in the `cdk.json` file of
 your app:
 
 ```json
 {
   "context": {
-    "@aws-cdk/aws-cloudformation:useStackSetLegacyCompatibleIds": true
+    "@aws-cdk/aws-cloudformation:useLegacyIdsForStackSetMigration": true
   }
 }
 ```
@@ -138,7 +138,7 @@ creates and the role's default policy, and the same default `StackSetName`:
 
 ```ts
 const app = new App({
-  context: { '@aws-cdk/aws-cloudformation:useStackSetLegacyCompatibleIds': true },
+  context: { '@aws-cdk/aws-cloudformation:useLegacyIdsForStackSetMigration': true },
 });
 const stack = new Stack(app, 'Stack');
 
@@ -149,6 +149,23 @@ new StackSet(stack, 'StackSet', {
 
 The flag applies to every StackSet of the app, so enable it only in an app that has StackSets from
 cdklabs/cdk-stacksets.
+
+The flag sets the logical ID of the StackSet resource directly, so the stack that contains the StackSet
+can't change it:
+
+- If that stack overrides `allocateLogicalId()` to make its own logical IDs, the StackSet resource
+  doesn't get one of them.
+- If you call `renameLogicalId()` for the StackSet resource, synthesis fails with
+  `Logical IDs were attempted to be renamed, but not found`.
+
+In these cases, remove the `renameLogicalId()` call and set the logical ID that the StackSet resource is
+deployed with yourself:
+
+```ts
+declare const stackSet: StackSet;
+
+(stackSet.node.defaultChild as CfnResource).overrideLogicalId('MyStackSetLogicalId');
+```
 
 ### Defining the template of a StackSet
 
