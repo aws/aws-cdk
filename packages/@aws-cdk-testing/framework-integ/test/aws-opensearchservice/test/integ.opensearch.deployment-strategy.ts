@@ -25,3 +25,5 @@ const stack = new TestStack(app, 'cdk-integ-opensearch-deployment-strategy');
 new IntegTest(app, 'OpenSearchDeploymentStrategyInteg', {
   testCases: [stack],
 });
+
+app.synth();
