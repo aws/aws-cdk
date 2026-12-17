@@ -15,12 +15,15 @@ tests of a package:
   script does besides jest.
 
 The snapshot tests of a `cdk-test` package (its `integ.*.ts` files) are tasks of their
-own, so that they run at the same time as jest. They are divided over groups of 24 the
-same way (`nxtest--integ-1`, `nxtest--integ-2`, ...), and every group runs
-`integ-runner --max-workers 1` on its files: Nx already runs many groups at a time.
-There is no profile for them, a snapshot test takes about a second. The first group
-checks that the groups together have all the tests `integ-runner --list` finds.
-`nxtest` depends on all of them.
+own, so that they run at the same time as jest. They are divided over groups of about 24
+tests too (`nxtest--integ-1`, `nxtest--integ-2`, ...), and every group runs
+`integ-runner --max-workers 1`: Nx already runs many groups at a time. There is no
+profile for them, a snapshot test takes about a second. `nxtest` depends on all of them.
+
+A group gets whole directories under `test/` (or all of `test/`, if there are snapshot
+tests directly in it), and runs `integ-runner --directory` in each. integ-runner looks at
+every file under the directory it runs in, while running tests make and remove
+directories next to them. Two groups in the same directory make integ-runner fail.
 If such a package has too few test files for unit test groups, its unit tests are still a task of
 their own, `nxtest--1`, which runs the `test` script without the snapshot tests, and
 `nxtest` does nothing but depend on all the groups.

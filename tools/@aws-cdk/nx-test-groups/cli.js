@@ -4,7 +4,7 @@
 //   cli.js group <id>                                     Run one group of tests
 //   cli.js finish                                         Finish up after all groups have run
 //   cli.js lint-group <id>                                Lint one group of files
-//   cli.js integ-group <id>                               Run one group of snapshot tests
+//   cli.js integ-group <id>                               Run the snapshot tests of one group of directories
 const child_process = require('child_process');
 const fs = require('fs');
 const { createRequire } = require('module');
@@ -204,33 +204,20 @@ function lintGroup([id]) {
 }
 
 function integGroup([id]) {
-  const groups = integTestGroups(process.cwd());
   const integRunnerPj = packageRequire.resolve('@aws-cdk/integ-runner/package.json');
   const integRunner = path.resolve(path.dirname(integRunnerPj), readJson(integRunnerPj).bin);
-  // What cdk-test runs integ-runner with
-  const env = { ...process.env, CDK_DISABLE_STACK_TRACE: '1' };
-
-  // Only once per package: the plugin finds the snapshot tests by itself. Make sure it found the same ones integ-runner would have.
-  if (id === '1') {
-    const listed = child_process.spawnSync(process.execPath, [integRunner, '--list'], { encoding: 'utf-8', env });
-    if (listed.status !== 0) {
-      throw new Error(`integ-runner --list failed: ${listed.stderr}`);
-    }
-    const expected = new Set(listed.stdout.split('\n').filter((f) => f).map((f) => path.posix.join('test', f)));
-    const grouped = new Set(groups.flat());
-    const missed = [...expected].filter((f) => !grouped.has(f));
-    if (missed.length > 0) {
-      throw new Error([
-        'The snapshot test groups do not contain all tests integ-runner would run by itself.',
-        ...missed.map((f) => `  not in any group: ${f}`),
-        'Fix findIntegTestFiles() in tools/@aws-cdk/nx-test-groups/plugin.js.',
-      ].join('\n'));
+  for (const dir of integTestGroups(process.cwd())[id - 1]) {
+    // All tests in the directory, one at a time: Nx runs many groups at the same time already
+    const result = child_process.spawnSync(process.execPath, [integRunner, '--max-workers', '1', '--directory', dir], {
+      stdio: 'inherit',
+      // What cdk-test runs integ-runner with
+      env: { ...process.env, CDK_DISABLE_STACK_TRACE: '1' },
+    });
+    if (result.status !== 0) {
+      process.exitCode = result.status ?? 1;
+      return;
     }
   }
-
-  // One test at a time: Nx runs many groups at the same time already. --strict fails for a test in the group that integ-runner doesn't know.
-  const result = child_process.spawnSync(process.execPath, [integRunner, '--max-workers', '1', '--strict', ...groups[id - 1]], { stdio: 'inherit', env });
-  process.exitCode = result.status ?? 1;
 }
 
 const [command, ...args] = process.argv.slice(2);

@@ -100,17 +100,18 @@ function findFiles(packageDir, include) {
 }
 
 /**
- * Find the snapshot tests that `cdk-test` would run in this package, as the compiled files that integ-runner runs
- *
- * From the sources: this runs before the build. The first group checks this against `integ-runner --list`.
+ * Find the snapshot tests that `cdk-test` would run in this package, from the sources: this runs before the build
  */
 function findIntegTestFiles(packageDir) {
   return findFiles(path.join(packageDir, 'test'), (rel) => /(^|\/)integ\.[^/]*\.ts$/.test(rel) && !rel.endsWith('.d.ts'))
-    .map((rel) => path.posix.join('test', rel.replace(/\.ts$/, '.js')));
+    .map((rel) => path.posix.join('test', rel));
 }
 
 /**
- * The snapshot test groups of a package, empty if `cdk-test` runs no snapshot tests in it
+ * The snapshot test groups of a package, as the directories every group runs integ-runner in. Empty if `cdk-test` runs no snapshot tests.
+ *
+ * integ-runner looks at every file under the directory it runs in, while the tests of other groups make and remove
+ * directories there. So a group gets whole directories under `test/`, or all of `test/` if there are tests in it directly.
  *
  * There is no profile for these: a snapshot test takes about a second, and they don't differ much.
  */
@@ -120,7 +121,14 @@ function integTestGroups(packageDir) {
     return [];
   }
   const files = findIntegTestFiles(packageDir);
-  return groupTests(files, { medianSeconds: 1, slowFiles: {} }, Math.ceil(files.length / FILES_PER_INTEG_GROUP)).map((g) => g.files);
+  const testsInRoot = files.some((f) => f.split('/').length === 2);
+  const testsPerDir = {};
+  for (const file of files) {
+    const dir = testsInRoot ? 'test' : file.split('/').slice(0, 2).join('/');
+    testsPerDir[dir] = (testsPerDir[dir] ?? 0) + 1;
+  }
+  const count = Math.min(Object.keys(testsPerDir).length, Math.ceil(files.length / FILES_PER_INTEG_GROUP));
+  return groupTests(Object.keys(testsPerDir), { medianSeconds: 0, slowFiles: testsPerDir }, count).map((g) => g.files);
 }
 
 /**
