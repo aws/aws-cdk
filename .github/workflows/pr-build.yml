@@ -52,9 +52,6 @@ jobs:
           restore-keys: |
             yarn-${{ runner.os }}-
 
-      - name: Set up Docker
-        uses: docker/setup-buildx-action@v4
-
       - name: Restore build artifacts
         id: s3buildcache
         uses: actions/cache/restore@v6

@@ -210,11 +210,11 @@ describeDockerSuite((forceDockerBundling) => {
           'bundle:NodejsFunction': expect.anything(),
           'bundle:NodejsFunction(cnt)': 1,
           'bundle:NodejsFunction:docker(cnt)': 1,
-          'DockerImage.fromBuild': expect.anything(),
+          'DockerImage.buildIfMissing': expect.anything(),
           'AssetBundlingBindMount.run': expect.anything(),
         });
 
-        expect(counters['bundle:NodejsFunction']).toBeGreaterThanOrEqual(counters['DockerImage.fromBuild'] + counters['AssetBundlingBindMount.run']);
+        expect(counters['bundle:NodejsFunction']).toBeGreaterThanOrEqual(counters['DockerImage.buildIfMissing'] + counters['AssetBundlingBindMount.run']);
       } else {
         // Local bundling has 1 counter: do the bundling
         expect(counters).toMatchObject({
