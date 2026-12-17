@@ -105,7 +105,7 @@ export class SingletonPolicy extends Construct implements iam.IGrantable {
       if (template.conditions) {
         this.statements[key].addConditions(template.conditions);
       }
-      this.role.addToPolicy(this.statements[key]);
+      this.role.addToPrincipalPolicy(this.statements[key]);
     }
     return this.statements[key];
 
