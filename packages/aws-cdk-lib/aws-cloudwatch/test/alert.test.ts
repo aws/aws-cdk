@@ -279,6 +279,15 @@ describe('Alert', () => {
         ._render(stack).telemetryRule).toMatchObject({ evaluation: { pendingDurationSeconds: 180, recoveryDurationSeconds: 0 } });
     });
 
+    test('skips the multiple check when a duration is a token', () => {
+      const pending = new cdk.CfnParameter(stack, 'Pending', { type: 'Number' });
+      newAlert({ rule: telemetryRule({ pendingDuration: cdk.Duration.seconds(pending.valueAsNumber) }) });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alert', {
+        Rule: { TelemetryRule: { Evaluation: { IntervalSeconds: 60, PendingDurationSeconds: { Ref: 'Pending' } } } },
+      });
+    });
+
     test('skips the multiple check when the interval is a token', () => {
       const interval = new cdk.CfnParameter(stack, 'Interval', { type: 'Number' });
 
@@ -328,6 +337,32 @@ describe('Alert', () => {
         .toEqual(expect.arrayContaining([logicalId(profile), logicalId(read)]));
       expect(template.findResources('AWS::CloudWatch::Alert')[logicalId(alert)].DependsOn).not.toContain(logicalId(scoped));
       expect(template.findResources('AWS::CloudWatch::AccessGrant')[logicalId(scoped)].DependsOn).toBeUndefined();
+    });
+
+    test('two alerts on one profile, each with a grant scoped to it, do not form a cycle', () => {
+      const first = newAlert();
+      const second = new cloudwatch.Alert(stack, 'Second', { space, profile, alertName: 'second', rule: telemetryRule() });
+      const scopedTo = (id: string, arn: string) => new cloudwatch.AccessGrant(stack, id, {
+        space,
+        principal: cloudwatch.AccessGrantPrincipal.accessProfile(profile),
+        permission: cloudwatch.AccessGrantPermission.custom([{
+          actions: ['cloudwatch:GetAlert'],
+          resources: [{ resourceType: cloudwatch.ScopedResourceType.of('Alert'), resourceArns: [arn] }],
+        }]),
+      });
+      const firstGrant = scopedTo('ReadFirst', first.alertArn);
+      const secondGrant = scopedTo('ReadSecond', cdk.Stack.of(stack).formatArn({
+        service: 'cloudwatch',
+        resource: 'alert',
+        resourceName: second.alertId,
+        arnFormat: cdk.ArnFormat.SLASH_RESOURCE_NAME,
+      }));
+
+      const alerts = Template.fromStack(stack).findResources('AWS::CloudWatch::Alert');
+      for (const alert of [first, second]) {
+        expect(alerts[logicalId(alert)].DependsOn).not.toEqual(expect.arrayContaining([logicalId(firstGrant)]));
+        expect(alerts[logicalId(alert)].DependsOn).not.toEqual(expect.arrayContaining([logicalId(secondGrant)]));
+      }
     });
 
     test('does not depend on grants that do not name the profile', () => {

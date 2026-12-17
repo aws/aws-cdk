@@ -323,7 +323,7 @@ export class Alert extends cdk.Resource implements IAlert {
     if (Construct.isConstruct(props.profile)) {
       this.node.addDependency(props.profile);
     }
-    this.node.addDependency(accessProfileGrantsDependable(props.profile, this, this.resource.attrArn));
+    this.node.addDependency(accessProfileGrantsDependable(props.profile, this));
 
     this.alertArn = this.resource.attrArn;
     this.alertId = this.resource.attrAlertId;

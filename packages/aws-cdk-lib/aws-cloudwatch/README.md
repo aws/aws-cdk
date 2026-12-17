@@ -1917,8 +1917,8 @@ alert otherwise. It does not check that the profile can read the data the query 
 alert is created, then fails or reports `NODATA` when it is evaluated. The alert depends on the
 profile and on every access grant in its stack that names the profile, as its principal or through
 `assumeAccessProfile()`, so CloudFormation creates those grants before the alert without an explicit `addDependency()`.
-A grant whose scoped actions name the alert itself is the exception: it references the alert, so the alert does not
-depend on it.
+A grant with a scoped action limited to `ScopedResourceType.of('Alert')` resources is the exception: it can reference an
+alert on the profile, and the service does not need it to create the alert, so the alert does not depend on it.
 CDK cannot see grants that are defined as `CfnAccessGrant` or outside the app; add a dependency on them with
 `alert.node.addDependency(...)`. A grant in another stack is not a dependency of the alert either. When the profile is
 outside the alert's stack, make the alert's stack depend on the grant's stack, for example

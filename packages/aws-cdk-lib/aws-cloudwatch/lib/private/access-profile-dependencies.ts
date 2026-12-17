@@ -5,7 +5,7 @@ import type { IAccessProfileRef } from '../cloudwatch.generated';
 
 interface RecordedGrant {
   readonly grant: IConstruct;
-  readonly resourceArns: string[];
+  readonly scopedToAlerts: boolean;
 }
 
 const grantsOfProfile = new WeakMap<IConstruct, RecordedGrant[]>();
@@ -14,14 +14,14 @@ const grantsOfProfile = new WeakMap<IConstruct, RecordedGrant[]>();
  * Record that an access grant names an access profile, as its principal or through
  * `AccessGrantPermission.assumeAccessProfile()`.
  *
- * @param resourceArns the resource ARNs that the grant's scoped actions name
+ * @param scopedToAlerts whether a scoped action of the grant is limited to `Alert` resources
  */
-export function recordAccessProfileGrant(profile: IAccessProfileRef, grant: IConstruct, resourceArns: string[]): void {
+export function recordAccessProfileGrant(profile: IAccessProfileRef, grant: IConstruct, scopedToAlerts: boolean): void {
   if (!Construct.isConstruct(profile)) {
     return;
   }
   const grants = grantsOfProfile.get(profile) ?? [];
-  grants.push({ grant, resourceArns });
+  grants.push({ grant, scopedToAlerts });
   grantsOfProfile.set(profile, grants);
 }
 
@@ -31,9 +31,10 @@ export function recordAccessProfileGrant(profile: IAccessProfileRef, grant: ICon
  * Resolved when dependencies are read at synthesis, so grants defined after the consumer count.
  * Grants in other stacks are left out: a grant in another stack that references a profile in the
  * consumer's stack already depends on that stack, and a dependency on it would be a cycle. Grants
- * whose scoped actions name `consumerArn` are left out too, because they reference the consumer.
+ * with a scoped action limited to `Alert` resources are left out too: they can reference an alert
+ * on the profile, and the service does not need them to create an alert.
  */
-export function accessProfileGrantsDependable(profile: IAccessProfileRef, consumer: IConstruct, consumerArn: string): IDependable {
+export function accessProfileGrantsDependable(profile: IAccessProfileRef, consumer: IConstruct): IDependable {
   const dependable: IDependable = {};
   Dependable.implement(dependable, {
     get dependencyRoots() {
@@ -42,7 +43,7 @@ export function accessProfileGrantsDependable(profile: IAccessProfileRef, consum
       }
       const stack = Stack.of(consumer);
       return (grantsOfProfile.get(profile) ?? [])
-        .filter(({ grant, resourceArns }) => Stack.of(grant) === stack && !resourceArns.some(arn => arn.includes(consumerArn)))
+        .filter(({ grant, scopedToAlerts }) => Stack.of(grant) === stack && !scopedToAlerts)
         .map(({ grant }) => grant);
     },
   });

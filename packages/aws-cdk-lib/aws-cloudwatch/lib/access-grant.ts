@@ -295,12 +295,11 @@ export class AccessGrant extends cdk.Resource implements IAccessGrant {
     if (principal._dependable) {
       this.resource.node.addDependency(principal._dependable);
     }
-    const scopedResourceArns = (props.permission.scopedActions ?? [])
-      .flatMap(action => action.resources ?? [])
-      .flatMap(resource => resource.resourceArns ?? []);
+    const scopedToAlerts = (props.permission.scopedActions ?? [])
+      .some(action => (action.resources ?? []).some(resource => resource.resourceType.value === 'Alert'));
     for (const profile of [principal._accessProfile, props.permission._accessProfile]) {
       if (profile) {
-        recordAccessProfileGrant(profile, this, scopedResourceArns);
+        recordAccessProfileGrant(profile, this, scopedToAlerts);
       }
     }
 
