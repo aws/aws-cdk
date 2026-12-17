@@ -1,31 +1,16 @@
 {
   "version": "55.0.0",
   "files": {
-    "98f62bef9320f8c0a0a7be21d7c746f069131f196f51ffe3008a6bb730b368ec": {
-      "displayName": "StackSet.Assets/us-east-1/AwsCliLayer/Code",
-      "source": {
-        "path": "asset.98f62bef9320f8c0a0a7be21d7c746f069131f196f51ffe3008a6bb730b368ec.zip",
-        "packaging": "file"
-      },
-      "destinations": {
-        "12345678-test-region-3895253a": {
-          "bucketName": "cdk-hnb659fds-assets-12345678-test-region",
-          "objectKey": "98f62bef9320f8c0a0a7be21d7c746f069131f196f51ffe3008a6bb730b368ec.zip",
-          "region": "test-region",
-          "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-test-region"
-        }
-      }
-    },
-    "35328da138f26fbd9160297abc9a2522d93dbf75878cd5114a9c050419fc1ce0": {
+    "5b173203f4cd67c083f590a614194b0cee64697e1208ea43f70519d0f3d2857a": {
       "displayName": "Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Code",
       "source": {
-        "path": "asset.35328da138f26fbd9160297abc9a2522d93dbf75878cd5114a9c050419fc1ce0",
+        "path": "asset.5b173203f4cd67c083f590a614194b0cee64697e1208ea43f70519d0f3d2857a",
         "packaging": "zip"
       },
       "destinations": {
-        "12345678-test-region-60b19dec": {
+        "12345678-test-region-f476d5cb": {
           "bucketName": "cdk-hnb659fds-assets-12345678-test-region",
-          "objectKey": "35328da138f26fbd9160297abc9a2522d93dbf75878cd5114a9c050419fc1ce0.zip",
+          "objectKey": "5b173203f4cd67c083f590a614194b0cee64697e1208ea43f70519d0f3d2857a.zip",
           "region": "test-region",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-test-region"
         }
@@ -121,16 +106,16 @@
         }
       }
     },
-    "f7b7cd35dceb1706239aa6e00b4720e487c28e2f808eb9036529e31a740cfe30": {
+    "d869984c5d303a926b380b3e7c07d1cb588e14a7196b12fa5e79989a7f2142ad": {
       "displayName": "integ-stack-set-nested-stack Template",
       "source": {
         "path": "integ-stack-set-nested-stack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "12345678-test-region-d60d2e4e": {
+        "12345678-test-region-124b55a0": {
           "bucketName": "cdk-hnb659fds-assets-12345678-test-region",
-          "objectKey": "f7b7cd35dceb1706239aa6e00b4720e487c28e2f808eb9036529e31a740cfe30.json",
+          "objectKey": "d869984c5d303a926b380b3e7c07d1cb588e14a7196b12fa5e79989a7f2142ad.json",
           "region": "test-region",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-test-region"
         }
