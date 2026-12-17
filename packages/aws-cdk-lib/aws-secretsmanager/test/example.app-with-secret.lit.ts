@@ -7,9 +7,7 @@ class ExampleStack extends cdk.Stack {
     super(scope, id);
 
     /// !show
-    const loginSecret = secretsmanager.Secret.fromSecretAttributes(this, 'Secret', {
-      secretArn: 'SomeLogin',
-    });
+    const loginSecret = secretsmanager.Secret.fromSecretNameV2(this, 'Secret', 'SomeLogin');
 
     new iam.User(this, 'User', {
       // Get the 'password' field from the secret that looks like

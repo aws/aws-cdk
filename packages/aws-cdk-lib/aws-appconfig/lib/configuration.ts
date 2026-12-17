@@ -23,6 +23,21 @@ import { PhysicalName, Stack, ArnFormat, Names, RemovalPolicy, ValidationError }
 import * as mimeTypes from 'mime-types';
 import type { DeletionProtectionCheck } from './util';
 import { lit } from '../../core/lib/private/literal-string';
+import { dependOnInvokePermissions, grantAppConfigInvoke } from './private/invoke-permission';
+
+// The configuration that uses a validator grants its permission, so keep the function
+const validatorFunctions = new WeakMap<IValidator, lambda.IFunction>();
+
+/** Lets AWS AppConfig invoke the Lambda validators only for this configuration profile. */
+function grantValidatorsInvoke(configuration: Construct, validators: IValidator[] | undefined, configurationProfileArn: string) {
+  for (const validator of validators ?? []) {
+    const func = validatorFunctions.get(validator);
+    if (func) {
+      const id = `ValidatorPermission${Names.nodeUniqueId(func.permissionsNode)}`;
+      grantAppConfigInvoke(configuration, id, func, configurationProfileArn, 'validator');
+    }
+  }
+}
 
 /**
  * Options for the Configuration construct
@@ -491,6 +506,7 @@ export class HostedConfiguration extends ConfigurationBase {
       resourceName: `${this.applicationId}/configurationprofile/${this.configurationProfileId}`,
     });
     this.extensible = new ExtensibleBase(this, this.configurationProfileArn, this.name);
+    grantValidatorsInvoke(this, this.validators, this.configurationProfileArn);
 
     this.content = props.content.content;
     this.contentType = props.content.contentType;
@@ -506,6 +522,8 @@ export class HostedConfiguration extends ConfigurationBase {
       versionLabel: this.versionLabel,
     });
     this._cfnHostedConfigurationVersion.applyRemovalPolicy(RemovalPolicy.RETAIN);
+    // Creating the version runs the extensions of the profile and the application
+    dependOnInvokePermissions(this._cfnHostedConfigurationVersion, 'extension', this, this.application);
 
     this.versionNumber = this._cfnHostedConfigurationVersion.ref;
     this.hostedConfigurationVersionArn = Stack.of(this).formatArn({
@@ -631,6 +649,7 @@ export class SourcedConfiguration extends ConfigurationBase {
       resourceName: `${this.applicationId}/configurationprofile/${this.configurationProfileId}`,
     });
     this.extensible = new ExtensibleBase(this, this.configurationProfileArn, this.name);
+    grantValidatorsInvoke(this, this.validators, this.configurationProfileArn);
 
     this.addExistingEnvironmentsToApplication();
     this.deployConfigToEnvironments();
@@ -837,21 +856,19 @@ export abstract class JsonSchemaValidator implements IValidator {
  */
 export abstract class LambdaValidator implements IValidator {
   /**
-   *  Defines an AWS Lambda validator from a Lambda function. This will call
-   * `addPermission` to your function to grant AWS AppConfig permissions.
+   * Defines an AWS Lambda validator from a Lambda function.
+   *
+   * The configuration that uses the validator lets AWS AppConfig invoke the function.
    *
    * @param func The function that defines the validator
    */
   public static fromFunction(func: lambda.Function): LambdaValidator {
-    if (!func.permissionsNode.tryFindChild('AppConfigPermission')) {
-      func.addPermission('AppConfigPermission', {
-        principal: new iam.ServicePrincipal('appconfig.amazonaws.com'),
-      });
-    }
-    return {
+    const validator = {
       content: func.functionArn,
       type: ValidatorType.LAMBDA,
     };
+    validatorFunctions.set(validator, func);
+    return validator;
   }
 
   public abstract readonly content: string;

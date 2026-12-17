@@ -292,14 +292,14 @@ export class Version extends QualifiedFunctionBase implements IVersion {
   public metric(metricName: string, props: cloudwatch.MetricOptions = {}): cloudwatch.Metric {
     // Metrics on Aliases need the "bare" function name, and the alias' ARN, this differs from the base behavior.
     return super.metric(metricName, {
-      dimensions: {
+      ...props,
+      dimensionsMap: props.dimensionsMap ?? {
         FunctionName: this.lambda.functionName,
         // construct the ARN from the underlying lambda so that alarms on an alias
         // don't cause a circular dependency with CodeDeploy
         // see: https://github.com/aws/aws-cdk/issues/2231
         Resource: `${this.lambda.functionArn}:${this.version}`,
       },
-      ...props,
     });
   }
 
@@ -344,7 +344,7 @@ export class Version extends QualifiedFunctionBase implements IVersion {
       return undefined;
     }
 
-    if (props.provisionedConcurrentExecutions <= 0) {
+    if (!Token.isUnresolved(props.provisionedConcurrentExecutions) && props.provisionedConcurrentExecutions <= 0) {
       throw new ValidationError(lit`ProvisionedConcurrentExecutionsValueGreater`, 'provisionedConcurrentExecutions must have value greater than or equal to 1', this);
     }
 

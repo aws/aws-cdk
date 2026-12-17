@@ -245,13 +245,6 @@ export class ServiceAccount extends Construct implements IPrincipal {
     }
   }
 
-  /**
-   * @deprecated use `addToPrincipalPolicy()`
-   */
-  public addToPolicy(statement: PolicyStatement): boolean {
-    return this.addToPrincipalPolicy(statement).statementAdded;
-  }
-
   public addToPrincipalPolicy(statement: PolicyStatement): AddToPrincipalPolicyResult {
     return this.role.addToPrincipalPolicy(statement);
   }

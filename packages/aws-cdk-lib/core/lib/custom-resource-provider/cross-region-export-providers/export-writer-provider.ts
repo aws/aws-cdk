@@ -7,10 +7,11 @@ import { CustomResource } from '../../custom-resource';
 import { CrossRegionSsmWriterProvider } from '../../dist/core/cross-region-ssm-writer-provider.generated';
 import type { IMapBox, ISetBox } from '../../helpers-internal';
 import { Box } from '../../helpers-internal';
+import { templateStackOf } from '../../private/core-construct-finders';
 import type { Intrinsic } from '../../private/intrinsic';
 import { makeUniqueId } from '../../private/uniqueid';
 import type { Reference } from '../../reference';
-import { Stack } from '../../stack';
+import type { Stack } from '../../stack';
 import { Token } from '../../token';
 import type { CustomResourceProviderOptions } from '../shared';
 
@@ -33,7 +34,7 @@ export interface ExportWriterProps {
 class CRProvider extends CrossRegionSsmWriterProvider {
   public static getOrCreateProvider(scope: Construct, uniqueid: string, props?: CustomResourceProviderOptions): CRProvider {
     const id = `${uniqueid}CustomResourceProvider`;
-    const stack = Stack.of(scope);
+    const stack = templateStackOf(scope);
     const provider = stack.node.tryFindChild(id) as CRProvider
       ?? new CRProvider(stack, id, props);
     return provider;
@@ -84,7 +85,7 @@ class CRProvider extends CrossRegionSsmWriterProvider {
  */
 export class ExportWriter extends Construct {
   public static getOrCreate(scope: Construct, uniqueId: string, props: ExportWriterProps): ExportWriter {
-    const stack = Stack.of(scope);
+    const stack = templateStackOf(scope);
     const existing = stack.node.tryFindChild(uniqueId);
     return existing
       ? existing as ExportWriter
@@ -96,7 +97,7 @@ export class ExportWriter extends Construct {
   private readonly provider: CRProvider;
   constructor(scope: Construct, id: string, props: ExportWriterProps) {
     super(scope, id);
-    const stack = Stack.of(this);
+    const stack = templateStackOf(this);
     const region = props.region ?? stack.region;
 
     const resourceType = 'Custom::CrossRegionExportWriter';
@@ -104,15 +105,14 @@ export class ExportWriter extends Construct {
 
     this.addRegionToPolicy(region);
 
-    const properties: ExportWriterCRProps = {
-      region: region,
-      exports: this._references.derive(m => Object.fromEntries(m)),
-    };
     new CustomResource(this, 'Resource', {
       resourceType: resourceType,
       serviceToken: this.provider.serviceToken,
       properties: {
-        WriterProps: properties,
+        WriterProps: {
+          region: region,
+          exports: this._references.derive(m => Object.fromEntries(m)),
+        } satisfies ExportWriterCRProps,
       },
     });
   }
@@ -129,25 +129,18 @@ export class ExportWriter extends Construct {
    * @returns a reference to the reader custom resource
    */
   public exportValue(exportName: string, reference: Reference, importStack: Stack): Intrinsic {
-    const parameterName = this.registerExport(exportName, reference, importStack);
+    const parameterName = this._createSsmParameter(exportName, reference, importStack);
 
     const ref = new CfnDynamicReference(CfnDynamicReferenceService.SSM, parameterName);
     return this.addToExportReader(parameterName, ref, importStack);
   }
 
   /**
-   * Register a reference with the writer without creating an ExportReader in the consumer stack.
-   * Used during the "both" transitional state where the producer still writes to SSM
-   * but the consumer reads via Fn::GetStackOutput instead of the ExportReader.
+   * Create an SSM parameter name for the export and register it with the writer.
    */
-  public exportValueWriteOnly(exportName: string, reference: Reference, importStack: Stack): void {
-    this.registerExport(exportName, reference, importStack);
-  }
-
-  private registerExport(exportName: string, reference: Reference, importStack: Stack): string {
-    const stack = Stack.of(this);
+  public _createSsmParameter(exportName: string, value: any, importStack: Stack): string {
     const parameterName = `/${SSM_EXPORT_PATH_PREFIX}${exportName}`;
-    this._references.put(parameterName, stack.resolve(reference.toString()));
+    this._references.put(parameterName, value);
     this.addRegionToPolicy(importStack.region);
     return parameterName;
   }
@@ -161,7 +154,7 @@ export class ExportWriter extends Construct {
    */
   private addRegionToPolicy(region: string): void {
     if (!Token.isUnresolved(region)) {
-      this.provider.addResourceArn(Stack.of(this).formatArn({
+      this.provider.addResourceArn(templateStackOf(this).formatArn({
         service: 'ssm',
         resource: 'parameter',
         region,

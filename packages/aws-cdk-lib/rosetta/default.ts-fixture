@@ -51,6 +51,8 @@ import {
   Mixin,
   Mixins,
   MissingRemovalPolicies,
+  CfnResourceMetadataContext,
+  CfnTemplateMetadataContext,
   Resource,
   SecretValue,
   Size,
@@ -62,6 +64,7 @@ import {
   TagType,
   Tags,
   Token,
+  Validations,
 } from 'aws-cdk-lib';
 import {
   IConstruct,
