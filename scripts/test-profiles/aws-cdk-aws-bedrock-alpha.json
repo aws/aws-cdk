@@ -1,0 +1,7 @@
+{
+  "medianSeconds": 1.3,
+  "slowFiles": {
+    "test/bedrock/agents/agent.test.ts": 5,
+    "test/bedrock/guardrails/guardrails.test.ts": 5
+  }
+}

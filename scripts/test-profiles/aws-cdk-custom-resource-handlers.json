@@ -1,0 +1,14 @@
+{
+  "medianSeconds": 0.1,
+  "slowFiles": {
+    "test/aws-ec2/restrict-default-security-group-handler.test.ts": 1,
+    "test/aws-eks-v2/kubectl-handler/helm.test.ts": 9,
+    "test/aws-eks/kubectl-handler/helm.test.ts": 11,
+    "test/aws-logs/log-retention-handler.test.ts": 0,
+    "test/aws-redshift-alpha/cluster-parameter-change-reboot-handler.test.ts": 90,
+    "test/aws-s3-deployment/bucket-deployment-ts-handler/handler.test.ts": 2,
+    "test/aws-s3-deployment/bucket-deployment-ts-handler/units.test.ts": 0,
+    "test/custom-resources/aws-custom-resource/aws-sdk-v3-handler.test.ts": 0,
+    "test/pipelines/approve-lambda-handler.test.ts": 15
+  }
+}
