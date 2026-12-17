@@ -114,9 +114,10 @@ export interface AlertTargetOptions {
 }
 
 /**
- * The notification targets that a CloudWatch Omni alert can send to.
+ * The notification targets that a CloudWatch Omni alert can send to: an SNS topic, a Slack channel, a PagerDuty
+ * service, or any other target type through `of()`, such as an external agent integration for investigations.
  *
- * Slack and PagerDuty integrations are connected in the CloudWatch console; an alert takes them by ARN.
+ * Integrations are connected in the CloudWatch console; an alert takes them by ARN.
  */
 export class AlertTarget implements IAlertTarget {
   /**

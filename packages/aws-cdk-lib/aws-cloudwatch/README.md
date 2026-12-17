@@ -2009,7 +2009,7 @@ const auditTopic = new sns.Topic(this, 'AlertAudit');
 alert.addNotification({ target: cloudwatch.AlertTarget.sns(auditTopic) }); // every state
 ```
 
-Slack, PagerDuty and other integrations are connected in the CloudWatch console, because connecting one needs an
+Slack, PagerDuty and external agent integrations are connected in the CloudWatch console, because connecting one needs an
 authorization step in the vendor's application; an alert takes an integration by its ARN, from the console or
 `aws cloudwatch-omni list-integrations`. `AlertTarget.slack()` takes the channel to post to. For a Slack or PagerDuty
 target, the alert's access profile needs `cloudwatch:InvokeIntegration` on the integration, and the service rejects the
