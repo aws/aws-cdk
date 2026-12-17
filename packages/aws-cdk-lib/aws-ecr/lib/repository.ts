@@ -82,7 +82,7 @@ export interface IRepository extends IResource, IRepositoryRef {
   /**
    * Returns the URI of the repository for a certain digest. Can be used in `docker push/pull`.
    *
-   *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]
+   *    `ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]`
    *
    * @param digest Image digest to use (tools usually default to the image with the "latest" tag if omitted)
    */
@@ -92,7 +92,7 @@ export interface IRepository extends IResource, IRepositoryRef {
    * Returns the URI of the repository for a certain tag or digest, inferring based on the syntax of the tag. Can be used in `docker push/pull`.
    *
    *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[:TAG]
-   *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]
+   *    `ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]`
    *
    * @param tagOrDigest Image tag or digest to use (tools usually default to the image with the "latest" tag if omitted)
    */
@@ -247,7 +247,7 @@ export abstract class RepositoryBase extends Resource implements IRepository {
   /**
    * Returns the URL of the repository. Can be used in `docker push/pull`.
    *
-   *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]
+   *    `ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]`
    *
    * @param digest Optional image digest
    */
@@ -260,7 +260,7 @@ export abstract class RepositoryBase extends Resource implements IRepository {
    * Returns the URL of the repository. Can be used in `docker push/pull`.
    *
    *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[:TAG]
-   *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]
+   *    `ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]`
    *
    * @param tagOrDigest Optional image tag or digest (digests must start with `sha256:`)
    */

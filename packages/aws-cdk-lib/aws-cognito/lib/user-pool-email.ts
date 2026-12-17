@@ -90,7 +90,7 @@ export interface UserPoolEmailConfig {
    *
    * If emailSendingAccount is DEVELOPER then this cannot be specified.
    *
-   * @default 'no-reply@verificationemail.com'
+   * @default `'no-reply@verificationemail.com'`
    */
   readonly from?: string;
 

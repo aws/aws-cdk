@@ -48,7 +48,7 @@ export interface LambdaFunctionProviderProps extends ProviderOptions {
 }
 
 /**
- * integ-tests can only depend on '@aws-cdk/core' so
+ * integ-tests can only depend on `'@aws-cdk/core'` so
  * this construct creates a lambda function provider using
  * only CfnResource
  */
@@ -163,7 +163,7 @@ interface SingletonFunctionProps extends LambdaFunctionProviderProps {
 }
 
 /**
- * Mimic the singletonfunction construct in '@aws-cdk/aws-lambda'
+ * Mimic the singletonfunction construct in `'@aws-cdk/aws-lambda'`
  */
 class SingletonFunction extends Construct {
   public readonly serviceToken: string;

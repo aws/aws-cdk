@@ -73,8 +73,8 @@ interface DistributedMapBaseOptions extends MapBaseOptions {
 
   /**
    * Configuration for S3 location in which to save Map Run results
-   * Enable "@aws-cdk/aws-stepfunctions:useDistributedMapResultWriterV2" feature in the context to use resultWriterV2
-   * Example: stack.node.setContext("@aws-cdk/aws-stepfunctions:useDistributedMapResultWriterV2", true);
+   * Enable `"@aws-cdk/aws-stepfunctions:useDistributedMapResultWriterV2"` feature in the context to use resultWriterV2
+   * Example: `stack.node.setContext("@aws-cdk/aws-stepfunctions:useDistributedMapResultWriterV2"`, true);
    *
    * @default - No resultWriterV2
    */

@@ -250,7 +250,7 @@ export interface IBucket extends IResource, IBucketRef {
   /**
    * Grant the given IAM identity permissions to modify the ACLs of objects in the given Bucket.
    *
-   * If your application has the '@aws-cdk/aws-s3:grantWriteWithoutAcl' feature flag set,
+   * If your application has the `'@aws-cdk/aws-s3:grantWriteWithoutAcl'` feature flag set,
    * calling `grantWrite` or `grantReadWrite` no longer grants permissions to modify the ACLs of the objects;
    * in this case, if you need to modify object ACLs, call this method explicitly.
    *

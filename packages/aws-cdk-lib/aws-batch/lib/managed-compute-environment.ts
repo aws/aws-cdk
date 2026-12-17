@@ -257,7 +257,7 @@ export interface IManagedEc2EcsComputeEnvironment extends IManagedComputeEnviron
    *
    * @default
    * - ECS_AL2 compatible AMI ids for non-GPU instances, ECS_AL2_NVIDIA compatible AMI ids for GPU instances.
-   * If the '@aws-cdk/aws-batch:defaultToAL2023' feature flag is set, ECS_AL2023 will be used instead of ECS_AL2.
+   * If the `'@aws-cdk/aws-batch:defaultToAL2023'` feature flag is set, ECS_AL2023 will be used instead of ECS_AL2.
    */
   readonly images?: EcsMachineImage[];
 
@@ -387,7 +387,7 @@ export interface EcsMachineImage extends MachineImage {
    * Tells Batch which instance type to launch this image on
    *
    * @default - 'ECS_AL2' for non-gpu instances, 'ECS_AL2_NVIDIA' for gpu instances.
-   * If the '@aws-cdk/aws-batch:defaultToAL2023' feature flag is set, 'ECS_AL2023' will be used instead of 'ECS_AL2'.
+   * If the `'@aws-cdk/aws-batch:defaultToAL2023'` feature flag is set, 'ECS_AL2023' will be used instead of 'ECS_AL2'.
    */
   readonly imageType?: EcsMachineImageType;
 }
@@ -400,7 +400,7 @@ export interface EksMachineImage extends MachineImage{
    * Tells Batch which instance type to launch this image on
    *
    * @default - 'EKS_AL2' for non-gpu instances, 'EKS_AL2_NVIDIA' for gpu instances.
-   * If the '@aws-cdk/aws-batch:defaultToAL2023' feature flag is set, 'EKS_AL2023' will be used instead of 'EKS_AL2'.
+   * If the `'@aws-cdk/aws-batch:defaultToAL2023'` feature flag is set, 'EKS_AL2023' will be used instead of 'EKS_AL2'.
    */
   readonly imageType?: EksMachineImageType;
 }
@@ -578,7 +578,7 @@ export interface ManagedEc2EcsComputeEnvironmentProps extends ManagedEc2ComputeE
    *
    * @default
    * - ECS_AL2 for non-GPU instances, ECS_AL2_NVIDIA for GPU instances.
-   * If the '@aws-cdk/aws-batch:defaultToAL2023' feature flag is set, ECS_AL2023 will be used instead of ECS_AL2.
+   * If the `'@aws-cdk/aws-batch:defaultToAL2023'` feature flag is set, ECS_AL2023 will be used instead of ECS_AL2.
    */
   readonly images?: EcsMachineImage[];
 
@@ -910,7 +910,7 @@ interface IManagedEc2EksComputeEnvironment extends IManagedEc2ComputeEnvironment
    *
    * @default
    * EKS_AL2 for non-GPU instances, EKS_AL2_NVIDIA for GPU instances.
-   * If the '@aws-cdk/aws-batch:defaultToAL2023' feature flag is set, EKS_AL2023 will be used instead of EKS_AL2.
+   * If the `'@aws-cdk/aws-batch:defaultToAL2023'` feature flag is set, EKS_AL2023 will be used instead of EKS_AL2.
    */
   readonly images?: EksMachineImage[];
 
@@ -1030,7 +1030,7 @@ export interface ManagedEc2EksComputeEnvironmentProps extends ManagedEc2ComputeE
    * - EKS_AL2 for non-GPU instances, EKS_AL2_NVIDIA for GPU instances.
    * Otherwise,
    * - ECS_AL2 for non-GPU instances, ECS_AL2_NVIDIA for GPU instances.
-   * If the '@aws-cdk/aws-batch:defaultToAL2023' feature flag is set, EKS_AL2023 / ECS_AL2023 will be used instead.
+   * If the `'@aws-cdk/aws-batch:defaultToAL2023'` feature flag is set, EKS_AL2023 / ECS_AL2023 will be used instead.
    */
   readonly images?: EksMachineImage[];
 

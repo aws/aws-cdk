@@ -221,7 +221,7 @@ export interface FileSystemProps {
   /**
    * Defines if the data at rest in the file system is encrypted or not.
    *
-   * @default - If your application has the '@aws-cdk/aws-efs:defaultEncryptionAtRest' feature flag set, the default is true, otherwise, the default is false.
+   * @default - If your application has the `'@aws-cdk/aws-efs:defaultEncryptionAtRest'` feature flag set, the default is true, otherwise, the default is false.
    * @see https://docs.aws.amazon.com/cdk/latest/guide/featureflags.html
    */
   readonly encrypted?: boolean;

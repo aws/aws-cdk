@@ -166,7 +166,7 @@ export interface DefaultStackSynthesizerProps {
    * You can use this and leave the other naming properties empty if you have deployed
    * the bootstrap environment with standard names but only different qualifiers.
    *
-   * @default - Value of context key '@aws-cdk/core:bootstrapQualifier' if set, otherwise `DefaultStackSynthesizer.DEFAULT_QUALIFIER`
+   * @default - Value of context key `'@aws-cdk/core:bootstrapQualifier'` if set, otherwise `DefaultStackSynthesizer.DEFAULT_QUALIFIER`
    */
   readonly qualifier?: string;
 

@@ -394,7 +394,7 @@ export interface Behavior {
   readonly maxTtl?: cdk.Duration;
 
   /**
-   * Declares associated lambda@edge functions for this distribution behaviour.
+   * Declares associated `lambda@edge` functions for this distribution behaviour.
    *
    * @default No lambda function associated
    */

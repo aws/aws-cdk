@@ -40,7 +40,7 @@ export interface UserProps extends DatabaseOptions {
   /**
    * Characters to not include in the generated password.
    *
-   * @default '"@/\\\ \''
+   * @default '"`@/\\\` \''
    */
   readonly excludeCharacters?: string;
 

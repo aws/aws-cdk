@@ -237,11 +237,11 @@ export class CertificateValidation {
    *
    * ACM will send validation emails to the following addresses:
    *
-   *  admin@domain.com
-   *  administrator@domain.com
-   *  hostmaster@domain.com
-   *  postmaster@domain.com
-   *  webmaster@domain.com
+   *  `admin@domain.com`
+   *  `administrator@domain.com`
+   *  `hostmaster@domain.com`
+   *  `postmaster@domain.com`
+   *  `webmaster@domain.com`
    *
    * For every domain that you register.
    *

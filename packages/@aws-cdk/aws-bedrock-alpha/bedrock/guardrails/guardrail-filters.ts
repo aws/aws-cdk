@@ -509,7 +509,7 @@ export class GeneralPIIType extends PIIType {
    */
   public static readonly DRIVER_ID = new GeneralPIIType('DRIVER_ID');
   /**
-   * An email address, such as marymajor@email.com.
+   * An email address, such as `marymajor@email.com`.
    */
   public static readonly EMAIL = new GeneralPIIType('EMAIL');
   /**

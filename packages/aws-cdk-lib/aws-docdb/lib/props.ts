@@ -57,7 +57,7 @@ export interface Login {
   /**
    * Specifies characters to not include in generated passwords.
    *
-   * @default "\"@/"
+   * @default `"\"@/`"
    */
   readonly excludeCharacters?: string;
 

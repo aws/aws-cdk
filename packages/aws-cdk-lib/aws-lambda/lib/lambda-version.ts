@@ -29,7 +29,7 @@ export interface IVersion extends IFunction, IVersionRef {
   readonly lambda: IFunction;
 
   /**
-   * The ARN of the version for Lambda@Edge.
+   * The ARN of the version for `Lambda@Edge`.
    */
   readonly edgeArn: string;
 
