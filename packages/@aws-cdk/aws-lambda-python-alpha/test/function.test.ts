@@ -55,7 +55,7 @@ test('PythonFunction with defaults', () => {
   });
 
   expect(Bundling.bundle).toHaveBeenCalledWith(expect.objectContaining({
-    entry: expect.stringMatching(/aws-lambda-python-alpha\/test\/lambda-handler$/),
+    entry: path.join(__dirname, 'lambda-handler'),
   }));
 
   Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
@@ -72,7 +72,7 @@ test('PythonFunction with index in a subdirectory', () => {
   });
 
   expect(Bundling.bundle).toHaveBeenCalledWith(expect.objectContaining({
-    entry: expect.stringMatching(/aws-lambda-python-alpha\/test\/lambda-handler-sub$/),
+    entry: path.join(__dirname, 'lambda-handler-sub'),
   }));
 
   Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
@@ -89,7 +89,7 @@ test('PythonFunction with index in a nested subdirectory', () => {
   });
 
   expect(Bundling.bundle).toHaveBeenCalledWith(expect.objectContaining({
-    entry: expect.stringMatching(/aws-lambda-python-alpha\/test\/lambda-handler-sub-nested$/),
+    entry: path.join(__dirname, 'lambda-handler-sub-nested'),
   }));
 
   Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
