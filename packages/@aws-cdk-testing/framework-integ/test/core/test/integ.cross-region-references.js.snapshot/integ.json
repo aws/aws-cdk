@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "testCases": {
     "CrossRegionSSMReferenceTest/DefaultTest": {
       "stacks": [
@@ -13,5 +13,6 @@
       "assertionStackName": "CrossRegionSSMReferenceTestDefaultTestDeployAssert2460BCA3"
     }
   },
-  "enableLookups": true
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
 }

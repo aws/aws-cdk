@@ -1,30 +1,30 @@
 {
   "version": "55.0.0",
   "files": {
-    "9eefbb833d512c88819ff6600d8783cac7a64ffabbd05a9059131f2b8d5007f8": {
+    "5e939427fd1a02331e91f286daa280480516ce4b2c96611c19dd714fd0571c62": {
       "displayName": "BuildHooksVerifier/Code",
       "source": {
-        "path": "asset.9eefbb833d512c88819ff6600d8783cac7a64ffabbd05a9059131f2b8d5007f8",
+        "path": "asset.5e939427fd1a02331e91f286daa280480516ce4b2c96611c19dd714fd0571c62",
         "packaging": "zip"
       },
       "destinations": {
-        "current_account-current_region-385c00ad": {
+        "current_account-current_region-f7f463f2": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "9eefbb833d512c88819ff6600d8783cac7a64ffabbd05a9059131f2b8d5007f8.zip",
+          "objectKey": "5e939427fd1a02331e91f286daa280480516ce4b2c96611c19dd714fd0571c62.zip",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
     },
-    "5096d1a92d7dd8688d33bd59eb4cf4b70c64b0908d78430e972f9fdd641d47c8": {
+    "c5bf7ff6f6330aad24e93b2111190942e119ae9763a3bf52e5cce40b101cdadc": {
       "displayName": "aws-cdk-bedrock-agentcore-runtime-build-hooks Template",
       "source": {
         "path": "aws-cdk-bedrock-agentcore-runtime-build-hooks.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-2aea1fe4": {
+        "current_account-current_region-1ed49181": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "5096d1a92d7dd8688d33bd59eb4cf4b70c64b0908d78430e972f9fdd641d47c8.json",
+          "objectKey": "c5bf7ff6f6330aad24e93b2111190942e119ae9763a3bf52e5cce40b101cdadc.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

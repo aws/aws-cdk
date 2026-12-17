@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "testCases": {
     "ec2-deploy-action-ssm-managed-node-integ/DefaultTest": {
       "stacks": [
@@ -9,5 +9,6 @@
       "assertionStackName": "ec2deployactionssmmanagednodeintegDefaultTestDeployAssert57618968"
     }
   },
-  "enableLookups": true
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
 }

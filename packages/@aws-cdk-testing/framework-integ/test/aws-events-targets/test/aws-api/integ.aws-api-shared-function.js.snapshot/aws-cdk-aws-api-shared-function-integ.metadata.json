@@ -27,6 +27,26 @@
           {}
         ]
       }
+    },
+    {
+      "type": "aws:cdk:warning",
+      "data": "The feature flag '@aws-cdk/aws-events-targets:awsApiDedicatedFunction' is set to false, so AwsApi targets in this stack share one Lambda function and one execution role that holds every target's permission. Remove the flag or set it to true to give each target its own function and role. [ack: @aws-cdk/aws-events-targets:awsApiSharedFunction]",
+      "trace": [
+        "Annotations.addMessage (/workplace/anzhey/RT_Launch/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workplace/anzhey/RT_Launch/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "AwsApi.bind (/workplace/anzhey/RT_Launch/aws-cdk/packages/aws-cdk-lib/aws-events-targets/lib/aws-api.js:106:43)",
+        "PropertyInjectable.addTarget (/workplace/anzhey/RT_Launch/aws-cdk/packages/aws-cdk-lib/aws-events/lib/rule.js:206:40)",
+        "PropertyInjectable.<anonymous> (/workplace/anzhey/RT_Launch/aws-cdk/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "new AwsApiSharedFunction (/workplace/anzhey/RT_Launch/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-events-targets/test/aws-api/integ.aws-api-shared-function.js:61:22)",
+        "Object.<anonymous> (/workplace/anzhey/RT_Launch/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-events-targets/test/aws-api/integ.aws-api-shared-function.js:96:15)",
+        "Module._compile (node:internal/modules/cjs/loader:1854:14)",
+        "Object..js (node:internal/modules/cjs/loader:1985:10)",
+        "Module.load (node:internal/modules/cjs/loader:1577:32)",
+        "Module._load (node:internal/modules/cjs/loader:1379:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:255:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
     }
   ],
   "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37": [
@@ -96,6 +116,26 @@
           {}
         ]
       }
+    },
+    {
+      "type": "aws:cdk:warning",
+      "data": "The feature flag '@aws-cdk/aws-events-targets:awsApiDedicatedFunction' is set to false, so AwsApi targets in this stack share one Lambda function and one execution role that holds every target's permission. Remove the flag or set it to true to give each target its own function and role. [ack: @aws-cdk/aws-events-targets:awsApiSharedFunction]",
+      "trace": [
+        "Annotations.addMessage (/workplace/anzhey/RT_Launch/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workplace/anzhey/RT_Launch/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "AwsApi.bind (/workplace/anzhey/RT_Launch/aws-cdk/packages/aws-cdk-lib/aws-events-targets/lib/aws-api.js:106:43)",
+        "PropertyInjectable.addTarget (/workplace/anzhey/RT_Launch/aws-cdk/packages/aws-cdk-lib/aws-events/lib/rule.js:206:40)",
+        "PropertyInjectable.<anonymous> (/workplace/anzhey/RT_Launch/aws-cdk/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "new AwsApiSharedFunction (/workplace/anzhey/RT_Launch/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-events-targets/test/aws-api/integ.aws-api-shared-function.js:85:23)",
+        "Object.<anonymous> (/workplace/anzhey/RT_Launch/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-events-targets/test/aws-api/integ.aws-api-shared-function.js:96:15)",
+        "Module._compile (node:internal/modules/cjs/loader:1854:14)",
+        "Object..js (node:internal/modules/cjs/loader:1985:10)",
+        "Module.load (node:internal/modules/cjs/loader:1577:32)",
+        "Module._load (node:internal/modules/cjs/loader:1379:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:255:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
     }
   ],
   "/aws-cdk-aws-api-shared-function-integ/BootstrapVersion": [

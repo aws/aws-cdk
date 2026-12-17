@@ -85,16 +85,16 @@
         }
       }
     },
-    "e7b10d7ca5ac84775fa982990f1026cae6d05b39fd65f85b528348a9f4941a00": {
+    "09c4e50477eb6c5108984676183f7bf807d1c285a86e6ca2956a3352c356e8d0": {
       "displayName": "aws-cdk-eks-cluster-alb-controller Template",
       "source": {
         "path": "aws-cdk-eks-cluster-alb-controller.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-fc707adf": {
+        "current_account-current_region-11f9143b": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "e7b10d7ca5ac84775fa982990f1026cae6d05b39fd65f85b528348a9f4941a00.json",
+          "objectKey": "09c4e50477eb6c5108984676183f7bf807d1c285a86e6ca2956a3352c356e8d0.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

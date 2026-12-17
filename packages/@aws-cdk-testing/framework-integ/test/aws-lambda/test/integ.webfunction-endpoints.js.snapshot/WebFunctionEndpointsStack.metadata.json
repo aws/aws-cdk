@@ -8,7 +8,35 @@
   "/WebFunctionEndpointsStack/Function": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "code": "*",
+        "runtime": "*",
+        "defaultEndpointAuth": "IamAuth"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEndpoint": [
+          "*",
+          {
+            "authType": "IamAuth",
+            "endpointLocation": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEndpoint": [
+          "*",
+          {
+            "authType": "IamAuth",
+            "endpointLocation": "*"
+          }
+        ]
+      }
     }
   ],
   "/WebFunctionEndpointsStack/AWSCDKWebFunctionAssetBucket": [
@@ -124,19 +152,42 @@
   "/WebFunctionEndpointsStack/Function/Endpoint": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "authType": "IamAuth",
+        "endpointName": "*",
+        "webFunction": "*",
+        "traffic": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToResourcePolicy": [
+          {}
+        ]
+      }
     }
   ],
   "/WebFunctionEndpointsStack/Function/MultiRegion": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "authType": "IamAuth",
+        "endpointLocation": "*",
+        "webFunction": "*",
+        "traffic": "*"
+      }
     }
   ],
   "/WebFunctionEndpointsStack/Function/PerRegion": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "authType": "IamAuth",
+        "endpointLocation": "*",
+        "webFunction": "*",
+        "traffic": "*"
+      }
     }
   ],
   "/WebFunctionEndpointsStack/Function/ResourcePolicy": [

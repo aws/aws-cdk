@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "testCases": {
     "aws-cdk-eks-cluster-tags-integ/DefaultTest": {
       "stacks": [
@@ -18,5 +18,5 @@
     }
   },
   "enableLookups": true,
-  "minimumCliVersion": "2.1149.0"
+  "minimumCliVersion": "2.1151.1"
 }
