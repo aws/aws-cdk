@@ -24,7 +24,7 @@ const lookupToken = tokenMap.lookupToken.bind(tokenMap);
 
 /**
  * Minimum length a string must have to possibly contain a stringified number token.
- * Pattern: -1.\d{10,16}e+289 → minimum 16 chars
+ * Pattern: `-1.\d{10,16}e+289` → minimum 16 chars
  */
 const MIN_NUMBER_TOKEN_LENGTH = 16;
 
@@ -100,12 +100,14 @@ export interface IResolveOptions {
    * identified by an uncomming prefix, mapped to a tuple that represents the
    * actual key/value-pair. The map will look like this:
    *
+   * ```
    * {
    *    '$IntrinsicKey$0': [ { Ref: ... }, 'value1' ],
    *    '$IntrinsicKey$1': [ { Ref: ... }, 'value2' ],
    *    'regularKey': 'value3',
    *    ...
    * }
+   * ```
    *
    * Callers should only set this option to `true` if they are prepared to deal with
    * the object in this weird shape, and massage it back into a correct object afterwards.

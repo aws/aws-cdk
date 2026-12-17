@@ -409,11 +409,13 @@ export class Cluster extends Resource implements ICluster {
    *
    * For example
    * [
+   * ```
    *   {
    *     capacityProvider: 'FARGATE',
    *     base: 10,
    *     weight: 50
    *   }
+   * ```
    * ]
    */
   @MethodMetadata()

@@ -10,14 +10,14 @@ export type ValidationRule<T> = {
   /**
    * A function that checks if the validation rule condition is met.
    * @param props - The props object to validate.
-   * @returns {boolean} True if the condition is met (i.e., validation fails), false otherwise.
+   * @returns `{boolean}` True if the condition is met (i.e., validation fails), false otherwise.
    */
   condition: (props: T) => boolean;
 
   /**
    * A function that returns an error message if the validation fails.
    * @param props - The props that failed validation.
-   * @returns {string} The error message.
+   * @returns `{string}` The error message.
    */
   message: (props: T) => string;
 };
@@ -29,7 +29,7 @@ export type ValidationRule<T> = {
  * @param className - The name of the class being validated, used in the error message. Ex. for SQS, might be Queue.name
  * @param props - The props object to validate.
  * @param rules - An array of validation rules to apply.
- * @throws {Error} If any validation rules fail, with a message detailing all failures.
+ * @throws `{Error}` If any validation rules fail, with a message detailing all failures.
  */
 export function validateAllProps<T>(scope: Construct, className: string, props: T, rules: ValidationRule<T>[]): void {
   const validationErrors = rules

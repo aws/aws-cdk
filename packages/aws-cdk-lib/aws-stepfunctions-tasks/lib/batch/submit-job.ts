@@ -149,7 +149,7 @@ interface BatchSubmitJobOptions {
   /**
    * The tags applied to the job request.
    *
-   * @default {} - no tags
+   * @default `{}` - no tags
    */
   readonly tags?: { [key: string]: string };
 }

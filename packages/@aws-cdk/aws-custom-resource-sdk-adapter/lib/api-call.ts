@@ -35,7 +35,7 @@ export interface InvokeOptions {
   /**
    * Parameters to the API call
    *
-   * @default {}
+   * @default `{}`
    */
   readonly parameters?: Record<string, unknown>;
 

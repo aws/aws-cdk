@@ -153,7 +153,7 @@ export class BlockDeviceVolume {
 
   /**
    * Creates a virtual, ephemeral device.
-   * The name will be in the form ephemeral{volumeIndex}.
+   * The name will be in the form `ephemeral{volumeIndex}`.
    *
    * @param volumeIndex the volume index. Must be equal or greater than 0
    */

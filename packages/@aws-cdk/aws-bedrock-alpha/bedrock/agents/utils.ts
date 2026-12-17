@@ -27,7 +27,7 @@ export const version = require('../../../package.json').version;
  * @param prefix - the prefix for the name
  * @param parts - the various string components of the name (eg - stackName, solutions construct ID, L2 construct ID)
  * @param maxLength - the longest string that can be returned
- * @returns {string} - a string with concatenated parts (truncated if necessary) + a hash of the full concatenated parts
+ * @returns `{string}` - a string with concatenated parts (truncated if necessary) + a hash of the full concatenated parts
  *
  * @deprecated This function is deprecated and will be removed in a future major version.
  * Please use the new function generatePhysicalNameV2 instead.

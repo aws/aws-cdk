@@ -52,23 +52,23 @@ export function deepMerge(target: any, ...sources: any[]) {
           /**
            * If we have something that looks like:
            *
-           *   target: { Type: 'MyResourceType', Properties: { prop1: { Ref: 'Param' } } }
-           *   sources: [ { Properties: { prop1: [ 'Fn::Join': ['-', 'hello', 'world'] ] } } ]
+           *   target: `{ Type: 'MyResourceType', Properties: { prop1: { Ref: 'Param' } } }`
+           *   sources: [ `{ Properties: { prop1: [ 'Fn::Join': ['-', 'hello', 'world'] ] } }` ]
            *
            * Eventually we will get to the point where we have
            *
-           *   target: { prop1: { Ref: 'Param' } }
-           *   sources: [ { prop1: { 'Fn::Join': ['-', 'hello', 'world'] } } ]
+           *   target: `{ prop1: { Ref: 'Param' } }`
+           *   sources: [ `{ prop1: { 'Fn::Join': ['-', 'hello', 'world'] } }` ]
            *
            * We need to recurse 1 more time, but if we do we will end up with
-           *   { prop1: { Ref: 'Param', 'Fn::Join': ['-', 'hello', 'world'] } }
+           *   `{ prop1: { Ref: 'Param', 'Fn::Join': ['-', 'hello', 'world'] } }`
            * which is not what we want.
            *
            * Instead we check to see whether the `target` value (i.e. target.prop1)
            * is an object that contains a key that we don't want to recurse on. If it does
            * then we essentially drop it and end up with:
            *
-           *   { prop1: { 'Fn::Join': ['-', 'hello', 'world'] } }
+           *   `{ prop1: { 'Fn::Join': ['-', 'hello', 'world'] } }`
            */
         } else if (Object.keys(target[key]).length === 1) {
           if (MERGE_EXCLUDE_KEYS.includes(Object.keys(target[key])[0])) {
@@ -79,25 +79,31 @@ export function deepMerge(target: any, ...sources: any[]) {
         /**
          * There might also be the case where the source is an intrinsic
          *
+         * ```
+         * ```
          *    target: {
          *      Type: 'MyResourceType',
          *      Properties: {
          *        prop1: { subprop: { name: { 'Fn::GetAtt': 'abc' } } }
          *      }
          *    }
+         * ```
          *    sources: [ {
          *      Properties: {
-         *        prop1: { subprop: { 'Fn::If': ['SomeCondition', {...}, {...}] }}
+         *        prop1: `{ subprop: { 'Fn::If': ['SomeCondition', {...}, {...}] }}`
          *      }
          *    } ]
+         * ```
          *
          * We end up in a place that is the reverse of the above check, the source
          * becomes an intrinsic before the target
          *
-         *   target: { subprop: { name: { 'Fn::GetAtt': 'abc' } } }
+         * ```
+         *   target: `{ subprop: { name: { 'Fn::GetAtt': 'abc' } } }`
          *   sources: [{
-         *     'Fn::If': [ 'MyCondition', {...}, {...} ]
+         *     'Fn::If': [ 'MyCondition', `{...}`, `{...}` ]
          *   }]
+         * ```
          */
         if (Object.keys(value).length === 1) {
           if (MERGE_EXCLUDE_KEYS.includes(Object.keys(value)[0])) {

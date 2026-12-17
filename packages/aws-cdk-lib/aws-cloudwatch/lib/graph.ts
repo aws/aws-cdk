@@ -176,7 +176,7 @@ export interface GaugeWidgetProps extends MetricWidgetProps {
   /**
    * Left Y axis
    *
-   * @default {min:0,max:100}
+   * @default `{min:0,max:100}`
    */
   readonly leftYAxis?: YAxisProps;
 

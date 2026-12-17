@@ -21,7 +21,7 @@ export interface RuntimeEndpointProps {
    * The name of the agent runtime endpoint
    * Valid characters are a-z, A-Z, 0-9, _ (underscore)
    * Must start with a letter and can be up to 48 characters long
-   * Pattern: ^[a-zA-Z][a-zA-Z0-9_]{0,47}$
+   * Pattern: `^[a-zA-Z][a-zA-Z0-9_]{0,47}$`
    * @default - auto generate
    */
   readonly endpointName?: string;
@@ -29,14 +29,14 @@ export interface RuntimeEndpointProps {
   /**
    * The ID of the agent runtime to associate with this endpoint
    * This is the unique identifier of the runtime resource
-   * Pattern: ^[a-zA-Z][a-zA-Z0-9_]{0,99}-[a-zA-Z0-9]{10}$
+   * Pattern: `^[a-zA-Z][a-zA-Z0-9_]{0,99}-[a-zA-Z0-9]{10}$`
    */
   readonly agentRuntimeId: string;
 
   /**
    * The version of the agent runtime to use for this endpoint
    * If not specified, the endpoint will point to version "1" of the runtime.
-   * Pattern: ^([1-9][0-9]{0,4})$
+   * Pattern: `^([1-9][0-9]{0,4})$`
    * @default "1"
    */
   readonly agentRuntimeVersion?: string;
@@ -52,7 +52,7 @@ export interface RuntimeEndpointProps {
    * Tags for the agent runtime endpoint
    * A list of key:value pairs of tags to apply to this RuntimeEndpoint resource
    * Pattern: `^[a-zA-Z0-9\s._:/=+@-]*$`
-   * @default {} - no tags
+   * @default `{}` - no tags
    */
   readonly tags?: { [key: string]: string };
 }
@@ -249,7 +249,7 @@ export class RuntimeEndpoint extends RuntimeEndpointBase {
 
   /**
    * Validates the endpoint name format
-   * Pattern: ^[a-zA-Z][a-zA-Z0-9_]{0,47}$
+   * Pattern: `^[a-zA-Z][a-zA-Z0-9_]{0,47}$`
    * @throws Error if validation fails
    */
   private validateEndpointName(): void {
@@ -307,7 +307,7 @@ export class RuntimeEndpoint extends RuntimeEndpointBase {
 
   /**
    * Validates the agent runtime ID format
-   * Pattern: ^[a-zA-Z][a-zA-Z0-9_]{0,99}-[a-zA-Z0-9]{10}$
+   * Pattern: `^[a-zA-Z][a-zA-Z0-9_]{0,99}-[a-zA-Z0-9]{10}$`
    * @throws Error if validation fails
    */
   private validateAgentRuntimeId(): void {
@@ -331,7 +331,7 @@ export class RuntimeEndpoint extends RuntimeEndpointBase {
 
   /**
    * Validates the agent runtime version format
-   * Pattern: ^([1-9][0-9]{0,4})$
+   * Pattern: `^([1-9][0-9]{0,4})$`
    * @throws Error if validation fails
    */
   private validateAgentRuntimeVersion(): void {

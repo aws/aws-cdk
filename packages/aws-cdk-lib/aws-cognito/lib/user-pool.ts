@@ -346,8 +346,8 @@ export interface UserVerificationConfig {
    * See https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pool-settings-message-templates.html to
    * learn more about message templates.
    *
-   * @default - 'The verification code to your new account is {####}' if VerificationEmailStyle.CODE is chosen,
-   * 'Verify your account by clicking on {##Verify Email##}' if VerificationEmailStyle.LINK is chosen.
+   * @default - 'The verification code to your new account is `{####}`' if VerificationEmailStyle.CODE is chosen,
+   * 'Verify your account by clicking on `{##Verify Email##}`' if VerificationEmailStyle.LINK is chosen.
    */
   readonly emailBody?: string;
 
@@ -363,7 +363,7 @@ export interface UserVerificationConfig {
    * See https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pool-settings-message-templates.html to
    * learn more about message templates.
    *
-   * @default - 'The verification code to your new account is {####}' if VerificationEmailStyle.CODE is chosen,
+   * @default - 'The verification code to your new account is `{####}`' if VerificationEmailStyle.CODE is chosen,
    * not configured if VerificationEmailStyle.LINK is chosen
    */
   readonly smsMessage?: string;
@@ -381,13 +381,13 @@ export interface UserInvitationConfig {
 
   /**
    * The template to the email body that is sent to the user when an administrator signs them up to the user pool.
-   * @default 'Your username is {username} and temporary password is {####}.'
+   * @default 'Your username is `{username}` and temporary password is `{####}`.'
    */
   readonly emailBody?: string;
 
   /**
    * The template to the SMS message that is sent to the user when an administrator signs them up to the user pool.
-   * @default 'Your username is {username} and temporary password is {####}'
+   * @default 'Your username is `{username}` and temporary password is `{####}`'
    */
   readonly smsMessage?: string;
 }
@@ -758,7 +758,7 @@ export interface UserPoolProps {
    * `{ username: true, email: true }`. To match with 'Option 2' in the above link with both a verified email and phone
    * number, this property should be set to `{ email: true, phone: true }`.
    *
-   * @default { username: true }
+   * @default `{ username: true }`
    */
   readonly signInAliases?: SignInAliases;
 
@@ -803,16 +803,16 @@ export interface UserPoolProps {
 
   /**
    * The SMS message template sent during MFA verification.
-   * Use '{####}' in the template where Cognito should insert the verification code.
-   * @default 'Your authentication code is {####}.'
+   * Use `'{####}'` in the template where Cognito should insert the verification code.
+   * @default 'Your authentication code is `{####}`.'
    */
   readonly mfaMessage?: string;
 
   /**
    * Configure the MFA types that users can use in this user pool. Ignored if `mfa` is set to `OFF`.
    *
-   * @default - { sms: true, otp: false, email: false }, if `mfa` is set to `OPTIONAL` or `REQUIRED`.
-   * { sms: false, otp: false, email:false }, otherwise
+   * @default - `{ sms: true, otp: false, email: false }`, if `mfa` is set to `OPTIONAL` or `REQUIRED`.
+   * `{ sms: false, otp: false, email:false }`, otherwise
    */
   readonly mfaSecondFactor?: MfaSecondFactor;
 

@@ -138,7 +138,7 @@ export interface LustreConfiguration {
 
   /**
    * The path to the Amazon S3 bucket (including the optional prefix) that you're using as the data repository for
-   * your Amazon FSx for Lustre file system. Must be of the format "s3://{bucketName}/optional-prefix" and cannot
+   * your Amazon FSx for Lustre file system. Must be of the format `"s3://{bucketName}/optional-prefix"` and cannot
    * exceed 900 characters.
    *
    * @default - no bucket is imported

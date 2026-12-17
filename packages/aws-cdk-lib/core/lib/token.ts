@@ -222,7 +222,7 @@ export class Tokenization {
   }
 
   /**
-   * Stringify a number directly or lazily if it's a Token. If it is an object (i.e., { Ref: 'SomeLogicalId' }), return it as-is.
+   * Stringify a number directly or lazily if it's a Token. If it is an object (i.e., `{ Ref: 'SomeLogicalId' }`), return it as-is.
    */
   public static stringifyNumber(x: number) {
     // only convert numbers to strings so that Refs, conditions, and other things don't end up synthesizing as [object object]

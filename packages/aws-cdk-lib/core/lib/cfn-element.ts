@@ -135,6 +135,7 @@ export abstract class CfnElement extends Construct {
    * Returns the CloudFormation 'snippet' for this entity. The snippet will only be merged
    * at the root level to ensure there are no identity conflicts.
    *
+   * ```
    * For example, a Resource class will return something like:
    * {
    *   Resources: {
@@ -145,6 +146,7 @@ export abstract class CfnElement extends Construct {
    *     }
    *   }
    * }
+   * ```
    *
    * @internal
    */

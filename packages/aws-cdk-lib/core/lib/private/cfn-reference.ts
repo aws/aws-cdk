@@ -19,7 +19,7 @@ const CFN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.CfnReference');
 export enum ReferenceRendering {
   /**
    * Used for rendering a reference inside Fn::Sub expressions,
-   * which mean these must resolve to "${Sth}" instead of { Ref: "Sth" }.
+   * which mean these must resolve to `"${Sth}"` instead of `{ Ref: "Sth" }`.
    */
   FN_SUB,
 

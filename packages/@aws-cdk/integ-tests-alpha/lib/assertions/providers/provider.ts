@@ -197,11 +197,13 @@ class SingletonFunction extends Construct {
    * object like you will see in the rest of the CDK.
    *
    *
+   * ```
    * singleton.addToRolePolicy({
    *   Effect: 'Allow',
    *   Action: 's3:GetObject',
    *   Resources: '*',
    * });
+   * ```
    */
   public addToRolePolicy(statement: any): void {
     this.lambdaFunction.addPolicies([statement]);

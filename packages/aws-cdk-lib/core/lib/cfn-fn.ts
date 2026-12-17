@@ -137,7 +137,7 @@ export class Fn {
    * to construct commands or outputs that include values that aren't available
    * until you create or update a stack.
    * @param body A string with variables that AWS CloudFormation substitutes
-   * with their associated values at runtime. Write variables as ${MyVarName}.
+   * with their associated values at runtime. Write variables as `${MyVarName}`.
    * Variables can be template parameter names, resource logical IDs, resource
    * attributes, or a variable in a key-value map. If you specify only template
    * parameter names, resource logical IDs, and resource attributes, don't
