@@ -228,7 +228,7 @@ export class AccessPolicy implements IAccessPolicy {
   /**
    * Constructs a new instance of the AccessPolicy class.
    *
-   * @param {AccessPolicyProps} props - The properties for configuring the access policy.
+   * @param props - The properties for configuring the access policy.
    */
   constructor(props: AccessPolicyProps) {
     this.accessScope = props.accessScope;

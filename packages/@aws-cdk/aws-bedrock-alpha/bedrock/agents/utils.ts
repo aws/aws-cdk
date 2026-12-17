@@ -23,10 +23,10 @@ export const version = require('../../../package.json').version;
  *
  * @summary Creates a physical resource name in the style of the CDK (string+hash) - this value incorporates Stack ID,
  * so it will remain static in multiple updates of a single stack, but will be different in a separate stack instance
- * @param {IConstruct} scope - the CDK scope of the resource
- * @param {string} prefix - the prefix for the name
- * @param {string[]} parts - the various string components of the name (eg - stackName, solutions construct ID, L2 construct ID)
- * @param {number} maxLength - the longest string that can be returned
+ * @param scope - the CDK scope of the resource
+ * @param prefix - the prefix for the name
+ * @param parts - the various string components of the name (eg - stackName, solutions construct ID, L2 construct ID)
+ * @param maxLength - the longest string that can be returned
  * @returns {string} - a string with concatenated parts (truncated if necessary) + a hash of the full concatenated parts
  *
  * @deprecated This function is deprecated and will be removed in a future major version.
