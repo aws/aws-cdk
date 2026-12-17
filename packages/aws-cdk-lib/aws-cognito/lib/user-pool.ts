@@ -545,7 +545,7 @@ export enum PasskeyUserVerification {
 export interface EmailSettings {
   /**
    * The 'from' address on the emails received by the user.
-   * @default noreply@verificationemail.com
+   * @default `noreply@verificationemail.com`
    */
   readonly from?: string;
 

@@ -1905,11 +1905,11 @@ Environment variables can be marked for removal when used in Lambda@Edge by sett
  */
 export interface EnvironmentOptions {
   /**
-   * When used in Lambda@Edge via edgeArn() API, these environment
+   * When used in `Lambda@Edge` via edgeArn() API, these environment
    * variables will be removed. If not set, an error will be thrown.
    * @see https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-requirements-limits.html#lambda-requirements-lambda-function-configuration
    *
-   * @default false - using the function in Lambda@Edge will throw
+   * @default false - using the function in `Lambda@Edge` will throw
    */
   readonly removeInEdge?: boolean;
 }

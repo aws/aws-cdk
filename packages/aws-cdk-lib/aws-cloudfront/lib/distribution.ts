@@ -268,7 +268,7 @@ export interface DistributionProps {
    * CloudFront serves your objects only to browsers or devices that support at
    * least the SSL version that you specify.
    *
-   * @default - SecurityPolicyProtocol.TLS_V1_2_2021 if the '@aws-cdk/aws-cloudfront:defaultSecurityPolicyTLSv1.2_2021' feature flag is set; otherwise, SecurityPolicyProtocol.TLS_V1_2_2019.
+   * @default - SecurityPolicyProtocol.TLS_V1_2_2021 if the `'@aws-cdk/aws-cloudfront:defaultSecurityPolicyTLSv1.2_2021'` feature flag is set; otherwise, SecurityPolicyProtocol.TLS_V1_2_2019.
    */
   readonly minimumProtocolVersion?: SecurityPolicyProtocol;
 
@@ -1072,7 +1072,7 @@ export interface ErrorResponse {
 }
 
 /**
- * The type of events that a Lambda@Edge function can be invoked in response to.
+ * The type of events that a `Lambda@Edge` function can be invoked in response to.
  */
 export enum LambdaEdgeEventType {
   /**
@@ -1099,14 +1099,14 @@ export enum LambdaEdgeEventType {
 }
 
 /**
- * Represents a Lambda function version and event type when using Lambda@Edge.
+ * Represents a Lambda function version and event type when using `Lambda@Edge`.
  * The type of the `AddBehaviorOptions.edgeLambdas` property.
  */
 export interface EdgeLambda {
   /**
    * The version of the Lambda function that will be invoked.
    *
-   * **Note**: it's not possible to use the '$LATEST' function version for Lambda@Edge!
+   * **Note**: it's not possible to use the '$LATEST' function version for `Lambda@Edge`!
    */
   readonly functionVersion: lambda.IVersion;
 
@@ -1205,7 +1205,7 @@ export interface AddBehaviorOptions {
   readonly functionAssociations?: FunctionAssociation[];
 
   /**
-   * The Lambda@Edge functions to invoke before serving the contents.
+   * The `Lambda@Edge` functions to invoke before serving the contents.
    *
    * @default - no Lambda functions will be invoked
    * @see https://aws.amazon.com/lambda/edge
@@ -1226,7 +1226,7 @@ export interface AddBehaviorOptions {
    * If the `enableGrpc` is set to true, the following restrictions apply:
    * - The `allowedMethods` property must be `AllowedMethods.ALLOW_ALL` to include POST method because gRPC only supports POST method.
    * - The `httpVersion` property must be `HttpVersion.HTTP2` or `HttpVersion.HTTP2_AND_3` because gRPC only supports versions including HTTP/2.
-   * - The `edgeLambdas` property can't be specified because gRPC is not supported with Lambda@Edge.
+   * - The `edgeLambdas` property can't be specified because gRPC is not supported with `Lambda@Edge`.
    *
    * @default false
    * @see https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-using-grpc.html

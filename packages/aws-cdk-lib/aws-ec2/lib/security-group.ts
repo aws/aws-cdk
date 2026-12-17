@@ -306,7 +306,7 @@ export interface SecurityGroupProps {
    * this is not desirable, for example when security group access is managed via tags.
    *
    * The default value can be overridden globally by setting the context variable
-   * '@aws-cdk/aws-ec2.securityGroupDisableInlineRules'.
+   * `'@aws-cdk/aws-ec2.securityGroupDisableInlineRules'`.
    *
    * @default false
    */
