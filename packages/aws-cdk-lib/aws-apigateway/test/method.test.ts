@@ -1210,47 +1210,32 @@ describe('method', () => {
   });
 
   describe('authorizer without authorizationType', () => {
-    test('warns when an authorizer is supplied but authorizationType cannot be determined', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      const api = new apigw.RestApi(stack, 'api');
+    const WARNING = Match.stringLikeRegexp('\\[ack: @aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType\\]');
+    const AUTH = { authorizerId: 'dummyauthorizer' };
 
-      // WHEN
-      api.root.addMethod('GET', undefined, {
-        authorizer: { authorizerId: 'dummyauthorizer' },
-      });
+    test.each([
+      { name: 'inline authorizer with no type', warns: true,
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: AUTH }) },
+      { name: 'typeless authorizer from defaultMethodOptions', warns: true,
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api', { defaultMethodOptions: { authorizer: AUTH } }).root.addMethod('GET') },
+      { name: 'method sets authorizationType CUSTOM', warns: false,
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: AUTH, authorizationType: apigw.AuthorizationType.CUSTOM }) },
+      { name: 'method sets authorizationType NONE explicitly', warns: false,
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: AUTH, authorizationType: apigw.AuthorizationType.NONE }) },
+      { name: 'defaultMethodOptions sets authorizationType', warns: false,
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api', { defaultMethodOptions: { authorizationType: apigw.AuthorizationType.CUSTOM } }).root.addMethod('GET', undefined, { authorizer: AUTH }) },
+    ])('$name', ({ warns, setup }) => {
+      // GIVEN / WHEN
+      const stack = new cdk.Stack();
+      setup(stack);
 
       // THEN
-      Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp('\\[ack: @aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType\\]'));
-    });
-
-    test('does not warn when authorizationType is set explicitly', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      const api = new apigw.RestApi(stack, 'api');
-
-      // WHEN
-      api.root.addMethod('GET', undefined, {
-        authorizer: { authorizerId: 'dummyauthorizer' },
-        authorizationType: apigw.AuthorizationType.CUSTOM,
-      });
-
-      // THEN
-      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('\\[ack: @aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType\\]'));
-    });
-
-    test('warns when a typeless authorizer is inherited from defaultMethodOptions', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      const api = new apigw.RestApi(stack, 'api', {
-        defaultMethodOptions: { authorizer: { authorizerId: 'dummyauthorizer' } },
-      });
-
-      // WHEN
-      api.root.addMethod('GET');
-
-      // THEN
-      Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp('\\[ack: @aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType\\]'));
+      const annotations = Annotations.fromStack(stack);
+      if (warns) {
+        annotations.hasWarning('*', WARNING);
+      } else {
+        annotations.hasNoWarning('*', WARNING);
+      }
     });
   });
 
