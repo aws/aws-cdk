@@ -14,3 +14,5 @@ const stream = new Stream(stack, 'myStream', {
 });
 
 stream.grantReadWrite(role);
+
+app.synth();

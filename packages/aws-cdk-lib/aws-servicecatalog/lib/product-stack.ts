@@ -1,17 +1,20 @@
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
-import type { Construct } from 'constructs';
+import type { Construct, IConstruct } from 'constructs';
 import * as cxapi from '../../cx-api';
 import { ProductStackSynthesizer } from './private/product-stack-synthesizer';
 import type { ProductStackHistory } from './product-stack-history';
 import type { IBucket } from '../../aws-s3';
 import type { ServerSideEncryption } from '../../aws-s3-deployment';
 import * as cdk from '../../core';
-import { ValidationError } from '../../core';
+import { UnscopedValidationError, ValidationError } from '../../core';
 import type { IBox } from '../../core/lib/helpers-internal';
 import { Box } from '../../core/lib/helpers-internal';
 import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
+import type { IConstructReferenceHandler, DependencyPair, ReferenceValue } from '../../core/lib/private/construct-reference-handlers';
+import { assertStackScoped, CONSTRUCT_REFERENCE_HANDLER, createSameEnvironmentExpression } from '../../core/lib/private/construct-reference-handlers';
+import { SERVICE_SPECIFIC_TEMPLATE_PRODUCER } from '../../core/lib/private/core-construct-finders';
 import { lit } from '../../core/lib/private/literal-string';
 
 /**
@@ -101,8 +104,10 @@ export class ProductStack extends cdk.Stack {
 
     // this is the file name of the synthesized template file within the cloud assembly
     this.templateFile = `${cdk.Names.uniqueId(this)}.product.template.json`;
-
     this.assetBucket = props.assetBucket;
+
+    SERVICE_SPECIFIC_TEMPLATE_PRODUCER.mark(this);
+    CONSTRUCT_REFERENCE_HANDLER.set(this, PRODUCT_STACK_REFERENCE_HANDLER);
   }
 
   /**
@@ -173,10 +178,50 @@ export class ProductStack extends cdk.Stack {
    *
    * @internal
    */
-  public get _isTopLevelStack(): boolean {
+  public get _producesArtifact(): boolean {
     return false;
   }
 }
+
+const PRODUCT_STACK_REFERENCE_HANDLER: IConstructReferenceHandler = {
+  deploysAsTopLevelStack: true,
+
+  assertInnerTargetCanExposeDependency(_self: IConstruct, pair: DependencyPair): void {
+    // There may be 0..N deployments of the ProductStack at any time in the future, so there's no way to wait for a resource inside
+    throw new UnscopedValidationError(lit`DependencyNotAllowed`, `You cannot have a dependency from '${pair.source.construct.node.path}' to '${pair.target.construct.node.path}' (inside a ProductStack): the ProductStack may be deployed any time, or never at all`);
+  },
+
+  assertInnerSourceCanConsumeDependency(_self: IConstruct, pair: DependencyPair): void {
+    // Theoretically, it's fine to depend on some resource outside the product, because we could make the Product
+    // resource depend on something.
+    //
+    // Unfortunately, we cannot do it from this construct because we don't KNOW
+    // the `Product` when looking at the `ProductStack`. So this is a failure of
+    // design, but the current reality.
+    throw new UnscopedValidationError(lit`DependencyNotAllowed`, `You cannot have a dependency from '${pair.source.construct.node.path}' (inside a ProductStack) to '${pair.target.construct.node.path}': construct does not have enough information to establish the dependency`);
+  },
+
+  dependencyProxy(self: IConstruct) {
+    throw new cdk.ValidationError(lit`DependencyNotAllowed`, 'You can not add a dependency on a ProductStack construct; it is not a deployable construct itself', self);
+  },
+
+  exposeInnerValue: function (_self: IConstruct, value: ReferenceValue): ReferenceValue {
+    // There may be 0..N deployments of the ProductStack at any time in the future, so there's no way to reference a value produced inside
+    throw new UnscopedValidationError(lit`ReferenceNotAllowed`, `You cannot reference a value from '${value.source.construct.node.path}' at '${value.target.construct.node.path}' (inside a ProductStack): the ProductStack may be deployed any time, or never at all`);
+  },
+
+  consumeOuterValue: function (self: IConstruct, value: ReferenceValue): ReferenceValue {
+    const { producer: producerStack, value: ref } = assertStackScoped(value.expression);
+
+    // A ProductStack has no environment of its own: it can be provisioned anywhere. Importing a value
+    // constrains it to be provisioned in the same environment as the producer, so we can always use a
+    // same-environment expression. No stack dependency: the product is not deployed as part of this app.
+    cdk.Annotations.of(self).addWarningV2('@aws-cdk/aws-servicecatalog:productStackImportPinsEnvironment',
+      `ProductStack consumes values from stack '${producerStack.node.path}': it can only be provisioned in the same account (and region, for strong references) as that stack`);
+
+    return { ...value, expression: createSameEnvironmentExpression(producerStack, ref, value.crossStackStrength) };
+  },
+};
 
 /**
  * Validates the scope for a product stack, which must be defined within the scope of another `Stack`.

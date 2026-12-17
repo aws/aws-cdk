@@ -25,6 +25,7 @@
     "tools/@aws-cdk/integration-test-deployment",
     "tools/@aws-cdk/enum-updater",
     "tools/@aws-cdk/graduate-module",
+    "tools/@aws-cdk/nx-test-groups",
     "scripts/@aws-cdk/script-tests"
   ],
   "rejectCycles": true,

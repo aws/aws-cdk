@@ -1,16 +1,29 @@
 {
-  "version": "54.0.0",
+  "version": "55.0.0",
   "files": {
-    "21fbb51d7b23f6a6c262b46a9caee79d744a3ac019fd45422d988b96d44b2a22": {
+    "4ae632bdfcee714bca8c121720e41258f0980d706465393f9f9b92ec94130afc": {
+      "source": {
+        "path": "asset.4ae632bdfcee714bca8c121720e41258f0980d706465393f9f9b92ec94130afc.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-caf2fd29": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "4ae632bdfcee714bca8c121720e41258f0980d706465393f9f9b92ec94130afc.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "4d8f39ca583eb14f3b6a3ec7d35225c473eb0b082cb432d5302ea9aa1c60c8e5": {
       "displayName": "redshiftclusterdatabaseintegDefaultTestDeployAssert4339FB48 Template",
       "source": {
         "path": "redshiftclusterdatabaseintegDefaultTestDeployAssert4339FB48.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-d8d86b35": {
+        "current_account-current_region-ac58200f": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "21fbb51d7b23f6a6c262b46a9caee79d744a3ac019fd45422d988b96d44b2a22.json",
+          "objectKey": "4d8f39ca583eb14f3b6a3ec7d35225c473eb0b082cb432d5302ea9aa1c60c8e5.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
