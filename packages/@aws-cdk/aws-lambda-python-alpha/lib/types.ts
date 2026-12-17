@@ -155,7 +155,7 @@ export interface LocalBundlingOptions {
    * The combined list must contain at least one tag. Every tag must be a
    * glibc-compatible Linux tag (`manylinux_X_Y_*`, `manylinux1_*`,
    * `manylinux2010_*`, `manylinux2014_*`, or `linux_*`).
-   * Tags must match the target architecture for x86_64 and arm64.
+   * Use the suffix `_x86_64` for `Architecture.X86_64` and `_aarch64` for `Architecture.ARM_64`.
    * Versioned manylinux tags must be compatible with the target runtime's glibc version.
    *
    * @default - Versioned manylinux tags from the target runtime's glibc version

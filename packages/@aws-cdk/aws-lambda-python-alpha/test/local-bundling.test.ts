@@ -422,6 +422,29 @@ describe('command hooks', () => {
     expect(fs.existsSync(path.join(target, 'ignored.txt'))).toBe(false);
   });
 
+  test('rejects an external symlink created by beforeBundling before copying', () => {
+    const entry = path.join(outputDir, 'entry');
+    const outside = path.join(outputDir, 'outside');
+    fs.mkdirSync(entry);
+    fs.mkdirSync(outside);
+    mockedSpawnSync.mockImplementation((cmd, _args, options) => {
+      if (cmd === 'bash') {
+        fs.symlinkSync(outside, path.join(options.cwd, 'escape'), 'junction');
+      }
+      return OK;
+    });
+    const local = makeLocalBundling({
+      entry,
+      runtime: Runtime.PYTHON_3_11,
+      architecture: Architecture.X86_64,
+      commandHooks: { beforeBundling: () => ['link'], afterBundling: () => [] },
+    });
+
+    expect(() => local.tryBundle(path.join(outputDir, 'bundle')))
+      .toThrow(/symbolic link .*escape.*outside the entry directory/);
+    expect(copyDirectorySpy).not.toHaveBeenCalled();
+  });
+
   test('Windows host uses cmd /c instead of bash -c', () => {
     osPlatformSpy.mockReturnValue('win32');
 
