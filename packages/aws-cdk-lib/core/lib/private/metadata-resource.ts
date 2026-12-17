@@ -195,9 +195,11 @@ function insertFqnInTrie(fqn: string, trie: Trie, metadata?: unknown[]) {
  * ABC,ABD,AEF
  *
  * Example trie:
+ * ```
  * A --> B --> C
  *  |     \--> D
  *  \--> E --> F
+ * ```
  *
  * Becomes:
  * A{B{C,D},EF}
@@ -233,9 +235,11 @@ function prefixEncodeTrie(trie: Trie) {
  * ABC,ABD,AEF
  *
  * Example trie:
+ * ```
  * A --> B --> C
  *  |     \--> D
  *  \--> E --> F
+ * ```
  */
 function parsePrefixEncodedList(data: string): Trie {
   const trie = new Trie();

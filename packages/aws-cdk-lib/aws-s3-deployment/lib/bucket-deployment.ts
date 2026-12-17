@@ -41,7 +41,7 @@ export interface BucketDeploymentProps {
   readonly destinationBucket: s3.IBucket;
 
   /**
-   * Key prefix in the destination bucket. Must be <=104 characters
+   * Key prefix in the destination bucket. Must be `<=`104 characters
    *
    * If it's set with prune: true, it will only prune files with the prefix.
    *

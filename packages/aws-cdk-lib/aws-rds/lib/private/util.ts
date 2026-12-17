@@ -192,9 +192,9 @@ export function renderSnapshotCredentials(scope: Construct, credentials?: Snapsh
  *
  * If the basePolicy is:
  *
- *  DESTROY or SNAPSHOT -> DESTROY (snapshot is good enough to recreate)
- *  RETAIN              -> RETAIN  (anything else will lose data or fail to deploy)
- *  (undefined)         -> DESTROY (base policy is assumed to be SNAPSHOT)
+ *  DESTROY or SNAPSHOT `->` DESTROY (snapshot is good enough to recreate)
+ *  RETAIN              `->` RETAIN  (anything else will lose data or fail to deploy)
+ *  (undefined)         `->` DESTROY (base policy is assumed to be SNAPSHOT)
  */
 export function helperRemovalPolicy(basePolicy?: RemovalPolicy): RemovalPolicy {
   return basePolicy === RemovalPolicy.RETAIN

@@ -157,11 +157,11 @@ function fnJoinConcat(parts: any[]) {
  *
  *    User writes:
  *       { [resource.resourceName]: 'SomeValue' }
- *    ------ string actually looks like ------>
+ *    ------ string actually looks like `------>`
  *       { '${Token[1234]}': 'SomeValue' }
- *    ------ resolve ------->
+ *    ------ resolve `------->`
  *       { '$IntrinsicKey$0': [ {Ref: Resource}, 'SomeValue' ] }
- *    ------ tokenAwareStringify ------->
+ *    ------ tokenAwareStringify `------->`
  *       '{ "' ++ { Ref: Resource } ++ '": "SomeValue" }'
  */
 function tokenAwareStringify(root: any, space: number, ctx: IResolveContext) {

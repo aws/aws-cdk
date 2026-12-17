@@ -697,7 +697,7 @@ export interface ClusterProps extends ClusterCommonOptions {
 
   /**
    * The instance type to use for the default capacity. This will only be taken
-   * into account if `defaultCapacity` is > 0.
+   * into account if `defaultCapacity` is `>` 0.
    *
    * @default m5.large
    */

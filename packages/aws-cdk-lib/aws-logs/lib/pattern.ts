@@ -112,7 +112,7 @@ export class FilterPattern {
    * https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/FilterAndPatternSyntax.html
    *
    * @param jsonField Field inside JSON. Example: "$.myField"
-   * @param comparison Comparison to carry out. One of =, !=, <, <=, >, >=.
+   * @param comparison Comparison to carry out. One of =, !=, `<`, `<=`, `>`, `>=`.
    * @param value The numerical value to compare to
    */
   public static numberValue(jsonField: string, comparison: string, value: number): JsonPattern {

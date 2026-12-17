@@ -295,7 +295,7 @@ export class Alias extends QualifiedFunctionBase implements IAlias {
   /**
    * Validate that the additional version weights make sense
    *
-   * We validate that they are positive and add up to something <= 1.
+   * We validate that they are positive and add up to something `<=` 1.
    */
   private validateAdditionalWeights(weights: VersionWeight[]) {
     const total = weights.map(w => {

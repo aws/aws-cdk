@@ -182,7 +182,7 @@ export interface IEksContainerDefinition extends IConstruct {
    *
    * This parameter maps to `privileged` policy in the Privileged pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#volumes-and-file-systems
    *
@@ -195,7 +195,7 @@ export interface IEksContainerDefinition extends IConstruct {
    *
    * This parameter maps to `ReadOnlyRootFilesystem` policy in the Volumes and file systems pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#volumes-and-file-systems
    *
@@ -208,7 +208,7 @@ export interface IEksContainerDefinition extends IConstruct {
    * If this parameter isn't specified, the default is the group that's specified in the image metadata.
    * This parameter maps to `RunAsGroup` and `MustRunAs` policy in the Users and groups pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#users-and-groups
    *
@@ -220,7 +220,7 @@ export interface IEksContainerDefinition extends IConstruct {
    * If specified, the container is run as a user with a `uid` other than 0. Otherwise, no such rule is enforced.
    * This parameter maps to `RunAsUser` and `MustRunAsNonRoot` policy in the Users and groups pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#users-and-groups
    *
@@ -232,7 +232,7 @@ export interface IEksContainerDefinition extends IConstruct {
    * If specified, this container is run as the specified user ID (`uid`).
    * This parameter maps to `RunAsUser` and `MustRunAs` policy in the Users and groups pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#users-and-groups
    *
@@ -462,7 +462,7 @@ export interface EksContainerDefinitionProps {
    *
    * This parameter maps to `privileged` policy in the Privileged pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#volumes-and-file-systems
    *
@@ -475,7 +475,7 @@ export interface EksContainerDefinitionProps {
    *
    * This parameter maps to `ReadOnlyRootFilesystem` policy in the Volumes and file systems pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#volumes-and-file-systems
    *
@@ -488,7 +488,7 @@ export interface EksContainerDefinitionProps {
    * If this parameter isn't specified, the default is the group that's specified in the image metadata.
    * This parameter maps to `RunAsGroup` and `MustRunAs` policy in the Users and groups pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#users-and-groups
    *
@@ -500,7 +500,7 @@ export interface EksContainerDefinitionProps {
    * If specified, the container is run as a user with a `uid` other than 0. Otherwise, no such rule is enforced.
    * This parameter maps to `RunAsUser` and `MustRunAsNonRoot` policy in the Users and groups pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#users-and-groups
    *
@@ -512,7 +512,7 @@ export interface EksContainerDefinitionProps {
    * If specified, this container is run as the specified user ID (`uid`).
    * This parameter maps to `RunAsUser` and `MustRunAs` policy in the Users and groups pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#users-and-groups
    *

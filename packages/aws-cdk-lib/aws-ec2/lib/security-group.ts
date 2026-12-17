@@ -195,7 +195,7 @@ abstract class SecurityGroupBase extends Resource implements ISecurityGroup {
    *   ║      ├─────"to B"───│  EgressA  │ ║
    *   ║      │              └───────────┘ ║
    *   ║      │              ┌───────────┐ ║
-   *   ║      └─────"to B"───│  EgressC  │ ║  <-- oops
+   *   ║      └─────"to B"───│  EgressC  │ ║  `<--` oops
    *   ║                     └───────────┘ ║
    *   ╚═══════════════════════════════════╝
    */

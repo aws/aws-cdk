@@ -87,7 +87,7 @@ export interface NodejsFunctionProps extends lambda.FunctionOptions {
    *
    * @see https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/node-reusing-connections.html
    *
-   * @default - false (obsolete) for runtimes >= Node 18, true for runtimes <= Node 16.
+   * @default - false (obsolete) for runtimes `>=` Node 18, true for runtimes `<=` Node 16.
    */
   readonly awsSdkConnectionReuse?: boolean;
 
