@@ -83,10 +83,10 @@
     jsonschema "^1.5.0"
     semver "^7.8.6"
 
-"@aws-cdk/integ-runner@^2.210.0":
-  version "2.210.0"
-  resolved "https://registry.npmjs.org/@aws-cdk/integ-runner/-/integ-runner-2.210.0.tgz#dc3fd67e92328bb7b2ca8ee9feca8fa5ba010294"
-  integrity sha512-siHfsk63FFX+WA8Fb2LYxr17uAjVqqriGyVk6NMOh0eaFzb2AGzjF8KrntXviKN4d4OFVSeQRQlSRsuMuNTdaQ==
+"@aws-cdk/integ-runner@^2.210.1":
+  version "2.210.1"
+  resolved "https://registry.npmjs.org/@aws-cdk/integ-runner/-/integ-runner-2.210.1.tgz#e07723adb509604b9b1ac0a372e46e1e88af9673"
+  integrity sha512-kkC+CkW9qBsVBFXkCz/Hvjl6VeuCQ1ckZX07l+uP3lgvMkALqQgO6eqCkpffEX9a9j1Y0TNjQT5iROwrQ/Yk9Q==
   dependencies:
     "@aws-cdk/aws-service-spec" "0.1.241"
 
@@ -13433,7 +13433,7 @@ tar-stream@2.2.0, tar-stream@~2.2.0:
     inherits "^2.0.3"
     readable-stream "^3.1.1"
 
-tar@6.2.1, tar@^6.1.11, tar@^6.2.1, tar@^8.0.2, tar@^8.1.9:
+tar@6.2.1, tar@^6.1.11, tar@^6.2.1, tar@^8.0.2:
   version "8.1.9"
   resolved "https://registry.npmjs.org/tar/-/tar-8.1.9.tgz#15a6e2ee0e34ee1a6164e34cd855d9f927cabf21"
   integrity sha512-Plyss5boVYRxjz6MJKWsEvXdCsIHqIheY/E/ZqbNIbsPhh0IBIvfumnSHzjeZT3tNV3k5+37+YR5sGoFi9ZIBg==
