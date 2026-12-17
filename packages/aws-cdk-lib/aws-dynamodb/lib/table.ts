@@ -348,18 +348,6 @@ export interface TableOptions extends SchemaOptions {
   readonly pointInTimeRecoverySpecification?: PointInTimeRecoverySpecification;
 
   /**
-   * Whether server-side encryption with an AWS managed customer master key is enabled.
-   *
-   * This property cannot be set if `encryption` and/or `encryptionKey` is set.
-   *
-   * @default - The table is encrypted with an encryption key managed by DynamoDB, and you are not charged any fee for using it.
-   *
-   * @deprecated This property is deprecated. In order to obtain the same behavior as
-   * enabling this, set the `encryption` property to `TableEncryption.AWS_MANAGED` instead.
-   */
-  readonly serverSideEncryption?: boolean;
-
-  /**
    * Specify the table class.
    * @default STANDARD
    */
@@ -940,26 +928,6 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
   }
 
   /**
-   * Metric for the system errors this table
-   *
-   * @deprecated use `metricSystemErrorsForOperations`.
-   */
-  public metricSystemErrors(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
-    if (!props?.dimensions?.Operation && !props?.dimensionsMap?.Operation) {
-      // 'Operation' must be passed because its an operational metric.
-      throw new ValidationError(lit`OperationDimensionRequired`, "'Operation' dimension must be passed for the 'SystemErrors' metric.", this);
-    }
-
-    const dimensionsMap = {
-      TableName: this.tableName,
-      ...props?.dimensions ?? {},
-      ...props?.dimensionsMap ?? {},
-    };
-
-    return this.metric('SystemErrors', { statistic: 'sum', ...props, dimensionsMap });
-  }
-
-  /**
    * Metric for the user errors. Note that this metric reports user errors across all
    * the tables in the account and region the table resides in.
    *
@@ -967,10 +935,6 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    * You can customize this by using the `statistic` and `period` properties.
    */
   public metricUserErrors(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
-    if (props?.dimensions) {
-      throw new ValidationError(lit`DimensionsNotSupported`, "'dimensions' is not supported for the 'UserErrors' metric", this);
-    }
-
     // overriding 'dimensions' here because this metric is an account metric.
     // see 'UserErrors' in https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/metrics-dimensions.html
     return this.metric('UserErrors', { statistic: 'sum', ...props, dimensionsMap: {} });
@@ -1004,13 +968,13 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    * You can customize this by using the `statistic` and `period` properties.
    */
   public metricSuccessfulRequestLatency(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
-    if (!props?.dimensions?.Operation && !props?.dimensionsMap?.Operation) {
+    if (!props?.dimensionsMap?.Operation) {
       throw new ValidationError(lit`OperationDimensionRequired`, "'Operation' dimension must be passed for the 'SuccessfulRequestLatency' metric.", this);
     }
 
     const dimensionsMap = {
       TableName: this.tableName,
-      Operation: props.dimensionsMap?.Operation ?? props.dimensions?.Operation,
+      Operation: props.dimensionsMap.Operation,
     };
 
     return new cloudwatch.Metric({
@@ -1044,6 +1008,25 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
   }
 
   /**
+   * Metric for the system errors this table
+   *
+   * @deprecated use `metricSystemErrorsForOperations`.
+   */
+  public metricSystemErrors(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
+    if (!props?.dimensionsMap?.Operation) {
+      // 'Operation' must be passed because its an operational metric.
+      throw new ValidationError(lit`OperationDimensionRequired`, "'Operation' dimension must be passed for the 'SystemErrors' metric.", this);
+    }
+
+    const dimensionsMap = {
+      TableName: this.tableName,
+      ...props.dimensionsMap,
+    };
+
+    return this.metric('SystemErrors', { statistic: 'sum', ...props, dimensionsMap });
+  }
+
+  /**
    * Metric for the system errors this table.
    *
    * This will sum errors across all possible operations.
@@ -1062,10 +1045,6 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    * @param props operation list
    */
   private sumMetricsForOperations(metricName: string, expressionLabel: string, props?: OperationsMetricOptions): cloudwatch.IMetric {
-    if (props?.dimensions?.Operation) {
-      throw new ValidationError(lit`OperationDimensionNotSupported`, "The Operation dimension is not supported. Use the 'operations' property.", this);
-    }
-
     const operations = props?.operations ?? Object.values(Operation);
 
     const values = this.createMetricsForOperations(metricName, operations, { statistic: 'sum', ...props });
@@ -1098,17 +1077,12 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
 
     const mapper = metricNameMapper ?? (op => op.toLowerCase());
 
-    if (props?.dimensions?.Operation) {
-      throw new ValidationError(lit`InvalidOperationProperties`, 'Invalid properties. Operation dimension is not supported when calculating operational metrics', this);
-    }
-
     for (const operation of operations) {
       const metric = this.metric(metricName, {
         ...props,
         dimensionsMap: {
           TableName: this.tableName,
           Operation: operation,
-          ...props?.dimensions,
         },
       });
 
@@ -1148,22 +1122,6 @@ export class Table extends TableBase {
    * Uniquely identifies this class.
    */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-dynamodb.Table';
-
-  /**
-   * Permits an IAM Principal to list all DynamoDB Streams.
-   * @deprecated Use `#grantTableListStreams` for more granular permission
-   *
-   * [disable-awslint:no-grants]
-   *
-   * @param grantee The principal (no-op if undefined)
-   */
-  public static grantListStreams(grantee: iam.IGrantable): iam.Grant {
-    return iam.Grant.addToPrincipal({
-      grantee,
-      actions: ['dynamodb:ListStreams'],
-      resourceArns: ['*'],
-    });
-  }
 
   /**
    * Creates a Table construct that represents an external table via table name.
@@ -1993,20 +1951,9 @@ export class Table extends TableBase {
   private parseEncryption(props: TableProps): { sseSpecification: CfnTableProps['sseSpecification']; encryptionKey?: kms.IKey } {
     let encryptionType = props.encryption;
 
-    if (encryptionType != null && props.serverSideEncryption != null) {
-      throw new ValidationError(lit`EncryptionConfigurationConflict`, 'Only one of encryption and serverSideEncryption can be specified, but both were provided', this);
-    }
-
-    if (props.serverSideEncryption && props.encryptionKey) {
-      throw new ValidationError(lit`EncryptionKeyWithServerSideEncryption`, 'encryptionKey cannot be specified when serverSideEncryption is specified. Use encryption instead', this);
-    }
-
-    if (encryptionType === undefined) {
-      encryptionType = props.encryptionKey != null
-        // If there is a configured encryptionKey, the encryption is implicitly CUSTOMER_MANAGED
-        ? TableEncryption.CUSTOMER_MANAGED
-        // Otherwise, if severSideEncryption is enabled, it's AWS_MANAGED; else undefined (do not set anything)
-        : props.serverSideEncryption ? TableEncryption.AWS_MANAGED : undefined;
+    if (encryptionType === undefined && props.encryptionKey != null) {
+      // If there is a configured encryptionKey, the encryption is implicitly CUSTOMER_MANAGED
+      encryptionType = TableEncryption.CUSTOMER_MANAGED;
     }
 
     if (encryptionType !== TableEncryption.CUSTOMER_MANAGED && props.encryptionKey) {

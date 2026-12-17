@@ -4,10 +4,12 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { App, AssetHashType, AssetStaging, BundlingFileAccess, DockerImage, Stack } from 'aws-cdk-lib';
+import { Template } from 'aws-cdk-lib/assertions';
 import { Architecture, Code, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { posixShellEscape } from 'aws-cdk-lib/core/lib/helpers-internal';
+import * as cxapi from 'aws-cdk-lib/cx-api';
+import { PythonFunction, PythonLayerVersion } from '../lib';
 import { Bundling } from '../lib/bundling';
-import { PythonLayerVersion } from '../lib/layer';
 
 jest.spyOn(Code, 'fromAsset');
 // Stub `DockerImage.fromBuild` for the tests that build a custom bundling image with it, and
@@ -238,7 +240,7 @@ test('rejects outputPathSuffix parent directory', () => {
   })).toThrow(/outputPathSuffix \(\.\.\) should not escape \/asset-output/);
 });
 
-test('validates outputPathSuffix when bundling is skipped', () => {
+test('rejects outputPathSuffix that points into the bundling input directory', () => {
   const entry = path.join(__dirname, 'lambda-handler');
 
   expect(() => Bundling.bundle({
@@ -246,7 +248,6 @@ test('validates outputPathSuffix when bundling is skipped', () => {
     runtime: Runtime.PYTHON_3_9,
     architecture: Architecture.X86_64,
     outputPathSuffix: '../asset-input',
-    skip: true,
   })).toThrow(/outputPathSuffix \(\.\.\/asset-input\) should not escape \/asset-output/);
 });
 
@@ -616,15 +617,32 @@ test('Bundling with docker copy variant', () => {
   }));
 });
 
-test('Do not build docker image when skipping bundling', () => {
-  const entry = path.join(__dirname, 'lambda-handler');
-  Bundling.bundle({
-    entry: entry,
+test('Do not build docker image when the stack does not require bundling', () => {
+  const app = new App({ context: { [cxapi.BUNDLING_STACKS]: [] } });
+  new PythonFunction(new Stack(app, 'Stack'), 'Function', {
+    entry: path.join(__dirname, 'lambda-handler'),
     runtime: Runtime.PYTHON_3_12,
-    skip: true,
   });
 
-  expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
+  expect(buildImage).not.toHaveBeenCalled();
+});
+
+test('Functions and layers that skip bundling are separate assets', () => {
+  const app = new App({ context: { [cxapi.BUNDLING_STACKS]: [] } });
+  const stack = new Stack(app, 'Stack');
+  const entry = path.join(__dirname, 'lambda-handler');
+  for (const runtime of [Runtime.PYTHON_3_12, Runtime.PYTHON_3_13]) {
+    new PythonFunction(stack, `Function${runtime.name}`, { entry, runtime });
+    new PythonLayerVersion(stack, `Layer${runtime.name}`, { entry, compatibleRuntimes: [runtime] });
+  }
+
+  const template = Template.fromStack(stack);
+  const keys = [
+    ...Object.values(template.findResources('AWS::Lambda::Function')).map((r) => r.Properties.Code.S3Key),
+    ...Object.values(template.findResources('AWS::Lambda::LayerVersion')).map((r) => r.Properties.Content.S3Key),
+  ];
+  expect(keys).toHaveLength(4);
+  expect(new Set(keys).size).toEqual(4);
 });
 
 test('Does not build the docker image when the bundling options are created', () => {
@@ -632,7 +650,6 @@ test('Does not build the docker image when the bundling options are created', ()
   Bundling.bundle({
     entry: entry,
     runtime: Runtime.PYTHON_3_12,
-    skip: false,
   });
 
   expect(DockerImage.fromBuildV2).toHaveBeenCalled();
@@ -651,7 +668,6 @@ test('Builds the docker image when the asset is bundled', () => {
   const code = Bundling.bundle({
     entry: path.join(__dirname, 'lambda-handler'),
     runtime: Runtime.PYTHON_3_12,
-    skip: false,
   });
   code.bind(new Stack());
 
@@ -664,7 +680,6 @@ test('with command hooks', () => {
   Bundling.bundle({
     entry: entry,
     runtime: Runtime.PYTHON_3_12,
-    skip: false,
     commandHooks: {
       beforeBundling(inputDir: string, outputDir: string): string[] {
         return [
@@ -716,22 +731,21 @@ test('Bundling a function with uv dependencies', () => {
 
 describe('local bundling wiring', () => {
   test('rejects Docker options when local bundling is skipped', () => {
-    expect(() => Bundling.bundle({
+    const app = new App({ context: { [cxapi.BUNDLING_STACKS]: [] } });
+    expect(() => new PythonFunction(new Stack(app, 'Stack'), 'Function', {
       entry: path.join(__dirname, 'lambda-handler'),
       runtime: Runtime.PYTHON_3_11,
-      skip: true,
-      localBundling: {},
-      image: DockerImage.fromRegistry('custom-image'),
+      bundling: { localBundling: {}, image: DockerImage.fromRegistry('custom-image') },
     })).toThrow('localBundling cannot be combined with Docker options: image.');
     expect(Code.fromAsset).not.toHaveBeenCalled();
   });
 
   test('rejects incompatible platform tags when local bundling is skipped', () => {
-    expect(() => Bundling.bundle({
+    const app = new App({ context: { [cxapi.BUNDLING_STACKS]: [] } });
+    expect(() => new PythonFunction(new Stack(app, 'Stack'), 'Function', {
       entry: path.join(__dirname, 'lambda-handler'),
       runtime: Runtime.PYTHON_3_11,
-      skip: true,
-      localBundling: { additionalPlatformTags: ['manylinux2014_aarch64'] },
+      bundling: { localBundling: { additionalPlatformTags: ['manylinux2014_aarch64'] } },
     })).toThrow(/Platform tag 'manylinux2014_aarch64' does not match Lambda architecture/);
     expect(Code.fromAsset).not.toHaveBeenCalled();
   });
@@ -766,7 +780,6 @@ describe('local bundling wiring', () => {
     ['poetryIncludeHashes', true],
     ['poetryWithoutUrls', true],
     ['outputPathSuffix', 'python'],
-    ['skip', false],
     ['environment', { PIP_INDEX_URL: 'https://example.test/simple' }],
   ])('accepts the supported %s option in local mode', (option, value) => {
     const bundling = new Bundling({
