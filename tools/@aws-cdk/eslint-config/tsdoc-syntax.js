@@ -54,6 +54,7 @@ function isBareInheritDoc(/** @type{string} */ tag, /** @type{string} */ text) {
   return text.replace(/^\s*\/\*\*|\*\/\s*$/g, '').replace(/^\s*\*/gm, '').replace(/@inheritdoc/i, '').trim() === '';
 }
 
+/** @type{Record<string, TSDocTagSyntaxKind>} */
 const SYNTAX_KINDS = {
   block: TSDocTagSyntaxKind.BlockTag,
   modifier: TSDocTagSyntaxKind.ModifierTag,
@@ -121,9 +122,10 @@ export const tsdocSyntax = {
     return {
       Program() {
         for (const comment of sourceCode.getAllComments()) {
-          if (comment.type !== 'Block' || !comment.value.startsWith('*')) { continue; }
+          const start = comment.range?.[0];
+          if (comment.type !== 'Block' || !comment.value.startsWith('*') || start === undefined) { continue; }
           const text = `/*${comment.value}*/`;
-          const locOf = (/** @type{number} */ offset) => sourceCode.getLocFromIndex(comment.range[0] + offset);
+          const locOf = (/** @type{number} */ offset) => sourceCode.getLocFromIndex(start + offset);
 
           for (const match of text.matchAll(/^(\s*(?:\/\*\*|\*)?\s*)(@[A-Za-z]+)(.*)$/gm)) {
             const tag = match[2];
