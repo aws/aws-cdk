@@ -1127,7 +1127,7 @@ export interface VpcProps {
    * If set to true then the default inbound & outbound rules will be removed
    * from the default security group
    *
-   * @default true if `'@aws-cdk/aws-ec2:restrictDefaultSecurityGroup'` is enabled, false otherwise
+   * @default true if '@aws-cdk/aws-ec2:restrictDefaultSecurityGroup' is enabled, false otherwise
    */
   readonly restrictDefaultSecurityGroup?: boolean;
 

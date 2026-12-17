@@ -1909,7 +1909,7 @@ export interface EnvironmentOptions {
    * variables will be removed. If not set, an error will be thrown.
    * @see https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-requirements-limits.html#lambda-requirements-lambda-function-configuration
    *
-   * @default false - using the function in `Lambda@Edge` will throw
+   * @default false - using the function in Lambda@Edge will throw
    */
   readonly removeInEdge?: boolean;
 }

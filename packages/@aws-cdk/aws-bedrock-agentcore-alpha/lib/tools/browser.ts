@@ -343,7 +343,7 @@ export abstract class BrowserCustomBase extends Resource implements IBrowserCust
    * @default - Default metric configuration:
    * - namespace: 'AWS/Bedrock-AgentCore'
    * - metricName: metricName
-   * - dimensionsMap: `{ BrowserId: this.browserId }`
+   * - dimensionsMap: { BrowserId: this.browserId }
    * @returns A CloudWatch Metric configured for browser api operations
    */
   public metricForApiOperation(
@@ -575,7 +575,7 @@ export interface BrowserCustomProps {
    * Tags (optional)
    * A list of key:value pairs of tags to apply to this Browser resource
    *
-   * @default `{}` - no tags
+   * @default {} - no tags
    * @required - No
    */
   readonly tags?: { [key: string]: string };

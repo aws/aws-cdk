@@ -426,7 +426,7 @@ export interface JobProps {
    * Tags (optional)
    * A list of key:value pairs of tags to apply to this Glue job resources
    *
-   * @default `{}` - no tags
+   * @default {} - no tags
    */
   readonly tags?: { [key: string]: string };
 

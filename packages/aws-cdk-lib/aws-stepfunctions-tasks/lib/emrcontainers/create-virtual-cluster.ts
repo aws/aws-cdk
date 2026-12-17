@@ -66,7 +66,7 @@ interface EmrContainersCreateVirtualClusterOptions {
   /**
    * The tags assigned to the virtual cluster
    *
-   * @default `{}`
+   * @default {}
    */
   readonly tags?: { [key: string]: string };
 }

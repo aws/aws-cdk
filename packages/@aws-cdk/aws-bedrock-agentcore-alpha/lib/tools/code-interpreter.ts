@@ -321,7 +321,7 @@ export abstract class CodeInterpreterCustomBase extends Resource implements ICod
    * @default - Default metric configuration:
    * - namespace: 'AWS/Bedrock-AgentCore'
    * - metricName: metricName
-   * - dimensionsMap: `{ CodeInterpreterId: this.codeInterpreterId }`
+   * - dimensionsMap: { CodeInterpreterId: this.codeInterpreterId }
    * @returns A CloudWatch Metric configured for code interpreter api operations
    */
   public metricForApiOperation(
@@ -486,7 +486,7 @@ export interface CodeInterpreterCustomProps {
    * Tags (optional)
    * A list of key:value pairs of tags to apply to this Code Interpreter resource
    *
-   * @default `{}` - no tags
+   * @default {} - no tags
    * @required - No
    */
   readonly tags?: { [key: string]: string };

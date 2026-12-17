@@ -492,7 +492,6 @@ export interface SparkSubmitJobDriver {
    * The arguments for a job application in a task input object containing an array of strings
    *
    * Length Constraints: Minimum length of 1. Maximum length of 10280.
-   * @type sfn.TaskInput which expects payload as an array of strings
    *
    * @default - No arguments defined
    */

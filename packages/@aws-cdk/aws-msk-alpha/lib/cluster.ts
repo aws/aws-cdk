@@ -404,7 +404,7 @@ export interface SaslAuthProps {
    * You must use a customer master key (CMK) when creating users in secrets manager.
    * You cannot use a Secret with Amazon MSK that uses the default Secrets Manager encryption key.
    *
-   * @default - CMK will be created with alias `msk/{clusterName}/sasl/scram`
+   * @default - CMK will be created with alias msk/{clusterName}/sasl/scram
    */
   readonly key?: kms.IKeyRef;
 }

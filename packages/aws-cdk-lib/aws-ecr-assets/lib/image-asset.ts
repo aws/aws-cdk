@@ -183,7 +183,7 @@ export interface DockerCacheOption {
   /**
    * Any parameters to pass into the docker cache backend configuration.
    * Refer to https://docs.docker.com/build/cache/backends/ for cache backend configuration.
-   * @default `{}` No options provided
+   * @default {} No options provided
    *
    * @example
    * declare const branch: string;

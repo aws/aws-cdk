@@ -52,7 +52,7 @@ export interface RuntimeEndpointProps {
    * Tags for the agent runtime endpoint
    * A list of key:value pairs of tags to apply to this RuntimeEndpoint resource
    * Pattern: `^[a-zA-Z0-9\s._:/=+@-]*$`
-   * @default `{}` - no tags
+   * @default {} - no tags
    */
   readonly tags?: { [key: string]: string };
 }

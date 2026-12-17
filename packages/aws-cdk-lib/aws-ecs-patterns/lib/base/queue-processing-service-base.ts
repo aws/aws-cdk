@@ -139,7 +139,7 @@ export interface QueueProcessingServiceBaseProps {
    * Maps a range of metric values to a particular scaling behavior. See
    * [Simple and Step Scaling Policies for Amazon EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html)
    *
-   * @default `[{ upper: 0, change: -1 },{ lower: 100, change: +1 },{ lower: 500, change: +5 }]`
+   * @default [{ upper: 0, change: -1 },{ lower: 100, change: +1 },{ lower: 500, change: +5 }]
    */
   readonly scalingSteps?: ScalingInterval[];
 

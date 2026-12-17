@@ -6,7 +6,6 @@ import type { IConstruct } from 'constructs';
 
 /**
  * The CFN NAG suppress rule interface
- * @interface CfnNagSuppressRule
  */
 export interface CfnNagSuppressRule {
   readonly id: string;

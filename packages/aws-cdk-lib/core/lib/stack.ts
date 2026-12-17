@@ -133,7 +133,7 @@ export interface StackProps {
    * resources from tagging (using the `excludeResourceTypes` property of
    * `Tags.of(...).add()`) for tags applied in this way.
    *
-   * @default `{}`
+   * @default {}
    */
   readonly tags?: { [key: string]: string };
 

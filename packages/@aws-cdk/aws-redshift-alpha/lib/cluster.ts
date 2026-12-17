@@ -311,7 +311,7 @@ export interface Login {
   /**
    * Characters to not include in the generated password.
    *
-   * @default '"`@/\\\` \''
+   * @default '"@/\\\ \''
    */
   readonly excludeCharacters?: string;
 }

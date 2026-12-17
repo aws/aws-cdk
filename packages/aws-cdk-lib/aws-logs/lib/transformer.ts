@@ -220,7 +220,7 @@ export enum DataConverterType {
 export interface ParseToOCSFProperty {
   /**
    * Path to the field in the log event that will be parsed. Use dot notation to access child fields.
-   * @default `'@message'`
+   * @default '@message'
    */
   readonly source?: string;
 
@@ -245,7 +245,7 @@ export interface ParseToOCSFProperty {
 export interface ParseJSONProperty {
   /**
    * Path to the field in the log event that will be parsed. Use dot notation to access child fields.
-   * @default `'@message'`
+   * @default '@message'
    */
   readonly source?: string;
   /**
@@ -262,7 +262,7 @@ export interface ParseJSONProperty {
 export interface ParseKeyValueProperty {
   /**
    * Path to the field in the log event that will be parsed. Use dot notation to access child fields.
-   * @default `'@message'`
+   * @default '@message'
    */
   readonly source?: string;
   /**
@@ -324,7 +324,7 @@ export interface CsvProperty {
   readonly delimiter?: DelimiterCharacter;
   /**
    * The path to the field in the log event that has the comma separated values to be parsed.
-   * @default `'@message'`
+   * @default '@message'
    */
   readonly source?: string;
   /**
@@ -385,7 +385,7 @@ export interface DateTimeConverterProperty {
 export interface GrokProperty {
   /**
    * The path to the field in the log event that you want to parse.
-   * @default `'@message'`
+   * @default '@message'
    */
   readonly source?: string;
 

@@ -59,7 +59,7 @@ export interface OAuthSettings {
   /**
    * OAuth flows that are allowed with this client.
    * @see - the 'Allowed OAuth Flows' section at https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-app-idp-settings.html
-   * @default `{authorizationCodeGrant:true,implicitCodeGrant:true}`
+   * @default {authorizationCodeGrant:true,implicitCodeGrant:true}
    */
   readonly flows?: OAuthFlows;
 

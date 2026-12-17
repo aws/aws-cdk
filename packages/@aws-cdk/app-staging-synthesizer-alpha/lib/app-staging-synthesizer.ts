@@ -50,7 +50,7 @@ export interface AppStagingSynthesizerOptions {
    * be used in the creation of app-specific staging resources: `appId` is used for that
    * instead.
    *
-   * @default - Value of context key `'@aws-cdk/core:bootstrapQualifier'` if set, otherwise `DEFAULT_QUALIFIER`
+   * @default - Value of context key '@aws-cdk/core:bootstrapQualifier' if set, otherwise `DEFAULT_QUALIFIER`
    */
   readonly bootstrapQualifier?: string;
 }

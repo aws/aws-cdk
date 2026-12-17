@@ -23,7 +23,7 @@ export interface S3PutObjectActionProps extends CommonActionProps {
    * Supports substitution templates.
    * @see https://docs.aws.amazon.com/iot/latest/developerguide/iot-substitution-templates.html
    *
-   * @default `'${topic()}/${timestamp()}'`
+   * @default '${topic()}/${timestamp()}'
    */
   readonly key?: string;
 }

@@ -1589,9 +1589,6 @@ export class Cluster extends ClusterBase {
 
   /**
    * Manages connection rules (Security Group Rules) for the cluster
-   *
-   * @type `{ec2.Connections}`
-   * @memberof Cluster
    */
   public readonly connections: ec2.Connections;
 
@@ -1733,8 +1730,6 @@ export class Cluster extends ClusterBase {
    * The authentication mode for the Amazon EKS cluster.
    *
    * The authentication mode determines how users and applications authenticate to the Kubernetes API server.
-   *
-   * @property `{AuthenticationMode}` [authenticationMode] - The authentication mode for the Amazon EKS cluster.
    *
    * @default CONFIG_MAP.
    */
@@ -2366,7 +2361,7 @@ export class Cluster extends ClusterBase {
    *
    * @param props - Options for adding the access entry.
    *
-   * @throws `{Error}` If the uniqueName generated for the new access entry is not unique.
+   * @throws If the uniqueName generated for the new access entry is not unique.
    *
    * @returns `{void}`
    */

@@ -124,7 +124,7 @@ export interface RuntimeProps {
   /**
    * Tags for the agent runtime
    * A list of key:value pairs of tags to apply to this Runtime resource
-   * @default `{}` - no tags
+   * @default {} - no tags
    */
   readonly tags?: { [key: string]: string };
 

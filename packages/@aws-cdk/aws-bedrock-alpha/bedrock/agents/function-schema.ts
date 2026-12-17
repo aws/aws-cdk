@@ -92,7 +92,7 @@ export interface FunctionProps {
 
   /**
    * Parameters for the function as a record of parameter name to parameter properties
-   * @default `{}`
+   * @default {}
    */
   readonly parameters?: Record<string, FunctionParameterProps>;
 
