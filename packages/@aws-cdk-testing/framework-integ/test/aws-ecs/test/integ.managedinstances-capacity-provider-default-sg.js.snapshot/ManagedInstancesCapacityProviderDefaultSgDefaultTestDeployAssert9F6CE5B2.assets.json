@@ -1,29 +1,29 @@
 {
-  "version": "53.0.0",
+  "version": "55.0.0",
   "files": {
-    "b5c2a7158e57582e84496b24c0499302cec1fd88624535b3dfb629311b3fdc2a": {
+    "5ef016dd6d0bc66e0a4a548b6ac13f46dc45a4a67af0e761f2c3e20a37d6b893": {
       "source": {
-        "path": "asset.b5c2a7158e57582e84496b24c0499302cec1fd88624535b3dfb629311b3fdc2a.bundle",
+        "path": "asset.5ef016dd6d0bc66e0a4a548b6ac13f46dc45a4a67af0e761f2c3e20a37d6b893.bundle",
         "packaging": "zip"
       },
       "destinations": {
-        "current_account-current_region-0a7ef8ef": {
+        "current_account-current_region-1a526de4": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "b5c2a7158e57582e84496b24c0499302cec1fd88624535b3dfb629311b3fdc2a.zip",
+          "objectKey": "5ef016dd6d0bc66e0a4a548b6ac13f46dc45a4a67af0e761f2c3e20a37d6b893.zip",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
     },
-    "96791d576bac5b017111a33a580bf8c6180c21133b4f691f543c91a6932cda92": {
+    "b57f3861b643fc26855389bbd7d328337c6feaf1c3ea3c15f79c7c34280adafc": {
       "displayName": "ManagedInstancesCapacityProviderDefaultSgDefaultTestDeployAssert9F6CE5B2 Template",
       "source": {
         "path": "ManagedInstancesCapacityProviderDefaultSgDefaultTestDeployAssert9F6CE5B2.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-495e9cdd": {
+        "current_account-current_region-b8785ad3": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "96791d576bac5b017111a33a580bf8c6180c21133b4f691f543c91a6932cda92.json",
+          "objectKey": "b57f3861b643fc26855389bbd7d328337c6feaf1c3ea3c15f79c7c34280adafc.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

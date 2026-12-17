@@ -29,6 +29,13 @@ const miCapacityProvider = new ecs.ManagedInstancesCapacityProvider(stack, 'Mana
 
 // Configure rules via IConnectable using the auto-created SG
 miCapacityProvider.connections.allowFrom(ec2.Peer.ipv4(vpc.vpcCidrBlock), ec2.Port.tcp(80));
+// Suppress Security Guardian: the ingress is scoped to the VPC CIDR, but the unresolved
+// template check cannot compare the Fn::GetAtt CidrIp with a string and reports it as open
+miCapacityProvider.connections.securityGroups.forEach(sg => {
+  (sg.node.defaultChild as cdk.CfnResource).addMetadata('guard', {
+    SuppressedRules: ['EC2_NO_OPEN_SECURITY_GROUPS'],
+  });
+});
 
 // Add capacity provider to cluster
 cluster.addManagedInstancesCapacityProvider(miCapacityProvider);
