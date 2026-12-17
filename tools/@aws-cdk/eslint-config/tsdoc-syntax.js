@@ -3,16 +3,21 @@ import fs from 'fs';
 import { TSDocConfiguration, TSDocParser, TSDocTagDefinition, TSDocTagSyntaxKind } from '@microsoft/tsdoc';
 
 /**
- * ESLint rule that reports TSDoc syntax errors in doc comments.
+ * ESLint rule that checks doc comments.
  *
- * jsii 7.1 parses doc comments with TSDoc, which is stricter than the TypeScript compiler that
- * earlier jsii versions used. We do not use `eslint-plugin-tsdoc` because it cannot switch off single
- * messages, and we do not want to enforce these two yet:
+ * It reports TSDoc syntax errors, because jsii parses doc comments with TSDoc. We do not use
+ * `eslint-plugin-tsdoc` because it cannot switch off single messages, and we do not want to enforce
+ * these two yet:
  * - `tsdoc-undefined-tag`: many tags are only used by CDK or by other doc tools.
  * - `tsdoc-param-tag-missing-hyphen`: jsii accepts `@param name description`.
  *
  * Code inside `@example` is not TSDoc, so messages located there are skipped. Values of `@default`
  * are written as plain text (`@default {}`), so messages located in them are skipped too.
+ *
+ * It also reports doc comment conventions that TSDoc does not check:
+ * - tags we do not use, such as JSDoc type tags or misspelled tags (see `PROHIBITED_TAGS`).
+ * - an `@inheritDoc` in a comment with no other text, because members inherit docs without it.
+ * - a `@default` value written entirely in backticks.
  */
 const IGNORED_MESSAGES = new Set(['tsdoc-undefined-tag', 'tsdoc-param-tag-missing-hyphen']);
 const VERBATIM_TAGS = new Set(['@example', '@default']);
