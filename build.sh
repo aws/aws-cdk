@@ -2,7 +2,8 @@
 set -euo pipefail
 
 bail="--bail"
-runtarget="build,lint"
+# 'nxlint' is the 'lint' script of every package, in a way that works well with many tasks at a time (see tools/@aws-cdk/nx-test-groups)
+runtarget="build,nxlint,verify"
 run_tests="true"
 check_prereqs="true"
 check_compat="true"
@@ -100,15 +101,23 @@ BUILD_INDICATOR=".BUILD_COMPLETED"
 rm -rf $BUILD_INDICATOR
 
 if [ "$run_tests" == "true" ]; then
-    runtarget="$runtarget,test"
+    # 'nxtest' is the 'test' script of every package, in a way that works well with many tasks at a time (see tools/@aws-cdk/nx-test-groups)
+    runtarget="$runtarget,nxtest"
 fi
 
 if [[ "$concurrency" == "" ]]; then
-    # Auto-limit top-level concurrency to:
-    # - available CPUs - 1 to limit CPU load
-    # - total memory / 6GB  (N.B: constant here may need to be tweaked, configurable with $CDKBUILD_MEM_PER_PROCESS)
-    mem_per_process=${CDKBUILD_MEM_PER_PROCESS:-6_000_000_000}
-    concurrency=$(node -p "Math.max(1, Math.min(require('os').cpus().length - 1, Math.round(require('os').totalmem() / $mem_per_process)))")
+    # Run as many tasks at a time as we have memory for: total memory / 4GB
+    # (N.B: constant here may need to be tweaked, configurable with $CDKBUILD_MEM_PER_PROCESS)
+    mem_per_process=${CDKBUILD_MEM_PER_PROCESS:-4_000_000_000}
+    memory_bound="Math.round(require('os').totalmem() / $mem_per_process)"
+
+    # ...but not more than we have cores for. A developer machine is also used for other things.
+    if [ "$ci" == "true" ]; then
+        core_bound="require('os').cpus().length - 1"
+    else
+        core_bound="Math.floor(require('os').cpus().length / 2)"
+    fi
+    concurrency=$(node -p "Math.max(1, Math.min($memory_bound, $core_bound))")
     echo "Concurrency: $concurrency"
 fi
 

@@ -42,6 +42,9 @@ function awsSdkClientMockJestAliases() {
 // In VSCode's debug terminal: disable coverage, so we can more easily attach the debugger.
 const isVsCodeDebugTerminal = process.env.NODE_OPTIONS?.includes('ms-vscode.js-debug') ?? false;
 
+// Whether Nx is running the 'nxtest' target or one of its test groups (see tools/@aws-cdk/nx-test-groups)
+const runByNxTest = (process.env.NX_TASK_TARGET_TARGET ?? '').startsWith('nxtest');
+
 /** @type {import('vitest/config').ViteUserConfig} */
 export default {
   // TypeScript is compiled by this plugin, not by Vite
@@ -74,8 +77,9 @@ export default {
     testTimeout: 300_000,
     hookTimeout: 300_000,
 
-    // Testing is resource greedy so this shouldn't be more than 50%
-    maxWorkers: '50%',
+    // Testing is resource greedy so this shouldn't be more than 50%.
+    // With 'nxtest', Nx already runs many tasks at a time, so every vitest uses a single thread.
+    maxWorkers: runByNxTest ? 1 : '50%',
 
     // Run 'afterEach' hooks in the order they were defined, like Jest does
     sequence: { hooks: 'list' },

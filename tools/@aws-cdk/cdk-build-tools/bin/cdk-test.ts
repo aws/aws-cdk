@@ -22,6 +22,16 @@ async function main() {
       default: require.resolve('nyc/bin/nyc'),
       defaultDescription: 'nyc provided by node dependencies',
     })
+    .option('skip-vitest', {
+      type: 'boolean',
+      desc: 'Do everything except running vitest, for when the unit tests run in another way (see tools/@aws-cdk/nx-test-groups)',
+      default: false,
+    })
+    .option('skip-integ', {
+      type: 'boolean',
+      desc: 'Only run vitest, for when the snapshot tests run in another way (see tools/@aws-cdk/nx-test-groups)',
+      default: false,
+    })
     .argv;
 
   const options = cdkBuildOptions();
@@ -44,17 +54,17 @@ async function main() {
     },
   };
 
-  if (options.test) {
+  if (options.test && !args['skip-integ']) {
     await shell(options.test, unitTestOptions);
   }
 
   const testFiles = await unitTestFiles();
-  if (testFiles.length > 0) {
+  if (testFiles.length > 0 && !args['skip-vitest']) {
     await shell([args.vitest, 'run'], unitTestOptions);
   }
 
   // Run integration test if the package has integ test files
-  if (await hasIntegTests()) {
+  if (!args['skip-integ'] && await hasIntegTests()) {
     // integ-runner uses 16 workers unless told otherwise, which leaves most of a big build machine idle
     const maxWorkers = Math.max(16, Math.floor(os.cpus().length / 2));
     await shell(['integ-runner', '--max-workers', `${maxWorkers}`], defaultShellOptions);
