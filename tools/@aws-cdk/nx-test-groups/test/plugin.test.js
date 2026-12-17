@@ -41,3 +41,23 @@ test('lint groups are neighbouring files, and together all of them', () => {
   expect(groups.map((g) => g.length)).toEqual([333, 334, 334]);
   expect(groups.flat()).toEqual(files);
 });
+
+test('snapshot tests are the compiled integ files under test/, in groups of 24', () => {
+  const fs = require('fs');
+  const os = require('os');
+  const path = require('path');
+  const { integTestGroups } = require('../plugin');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'integ-groups-'));
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ scripts: { test: 'cdk-test' } }));
+  const files = Array.from({ length: 25 }, (_, i) => `test/sub/integ.f${String(i).padStart(2, '0')}.ts`);
+  fs.mkdirSync(path.join(dir, 'test', 'sub', 'integ.f00.js.snapshot'), { recursive: true });
+  for (const f of [...files, 'test/integ.x.d.ts', 'test/sub/integ.f00.js.snapshot/integ.y.ts', 'lib/integ.z.ts']) {
+    fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
+    fs.writeFileSync(path.join(dir, f), '');
+  }
+
+  const groups = integTestGroups(dir);
+
+  expect(groups.map((g) => g.length)).toEqual([13, 12]);
+  expect(groups.flat().sort()).toEqual(files.map((f) => f.replace(/\.ts$/, '.js')));
+});

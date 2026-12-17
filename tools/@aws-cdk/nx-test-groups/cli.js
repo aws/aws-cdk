@@ -4,11 +4,12 @@
 //   cli.js group <id>                                     Run one group of tests
 //   cli.js finish                                         Finish up after all groups have run
 //   cli.js lint-group <id>                                Lint one group of files
+//   cli.js integ-group <id>                               Run one group of snapshot tests
 const child_process = require('child_process');
 const fs = require('fs');
 const { createRequire } = require('module');
 const path = require('path');
-const { COLLECT_PROFILE_ENV, REPO_ROOT, profileFile, testGroups, lintGroups } = require('./plugin');
+const { COLLECT_PROFILE_ENV, REPO_ROOT, profileFile, testGroups, lintGroups, integTestGroups } = require('./plugin');
 
 // A file ends up in the profile if it takes more than this many times the median
 const SLOW_FACTOR = 3;
@@ -202,8 +203,38 @@ function lintGroup([id]) {
   process.exitCode = result.status ?? 1;
 }
 
+function integGroup([id]) {
+  const groups = integTestGroups(process.cwd());
+  const integRunnerPj = packageRequire.resolve('@aws-cdk/integ-runner/package.json');
+  const integRunner = path.resolve(path.dirname(integRunnerPj), readJson(integRunnerPj).bin);
+  // What cdk-test runs integ-runner with
+  const env = { ...process.env, CDK_DISABLE_STACK_TRACE: '1' };
+
+  // Only once per package: the plugin finds the snapshot tests by itself. Make sure it found the same ones integ-runner would have.
+  if (id === '1') {
+    const listed = child_process.spawnSync(process.execPath, [integRunner, '--list'], { encoding: 'utf-8', env });
+    if (listed.status !== 0) {
+      throw new Error(`integ-runner --list failed: ${listed.stderr}`);
+    }
+    const expected = new Set(listed.stdout.split('\n').filter((f) => f).map((f) => path.posix.join('test', f)));
+    const grouped = new Set(groups.flat());
+    const missed = [...expected].filter((f) => !grouped.has(f));
+    if (missed.length > 0) {
+      throw new Error([
+        'The snapshot test groups do not contain all tests integ-runner would run by itself.',
+        ...missed.map((f) => `  not in any group: ${f}`),
+        'Fix findIntegTestFiles() in tools/@aws-cdk/nx-test-groups/plugin.js.',
+      ].join('\n'));
+    }
+  }
+
+  // One test at a time: Nx runs many groups at the same time already. --strict fails for a test in the group that integ-runner doesn't know.
+  const result = child_process.spawnSync(process.execPath, [integRunner, '--max-workers', '1', '--strict', ...groups[id - 1]], { stdio: 'inherit', env });
+  process.exitCode = result.status ?? 1;
+}
+
 const [command, ...args] = process.argv.slice(2);
-const commands = { group, finish, 'lint-group': lintGroup };
+const commands = { group, finish, 'lint-group': lintGroup, 'integ-group': integGroup };
 if (!commands[command]) {
   console.error(`Usage: ${path.basename(__filename)} ${Object.keys(commands).join('|')}`);
   process.exit(1);
