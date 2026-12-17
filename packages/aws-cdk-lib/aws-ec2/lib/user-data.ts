@@ -138,7 +138,7 @@ export abstract class UserData {
   /**
    * Adds commands to download a file from S3
    *
-   * @returns: The local path that the file will be downloaded to
+   * @returns The local path that the file will be downloaded to
    */
   public abstract addS3DownloadCommand(params: S3DownloadOptions): string;
 

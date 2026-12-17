@@ -73,14 +73,6 @@ export interface AppProps {
   /**
    * Include runtime versioning information in the Stacks of this app
    *
-   * @deprecated use `analyticsReporting` instead
-   * @default Value of 'aws:cdk:version-reporting' context key
-   */
-  readonly runtimeInfo?: boolean;
-
-  /**
-   * Include runtime versioning information in the Stacks of this app
-   *
    * @default Value of 'aws:cdk:version-reporting' context key
    */
   readonly analyticsReporting?: boolean;
@@ -310,7 +302,7 @@ export class App extends Stage {
       this.node.setContext(PRIVATE_CONTEXT_DEFAULT_STACK_SYNTHESIZER, props.defaultStackSynthesizer);
     }
 
-    const analyticsReporting = props.analyticsReporting ?? props.runtimeInfo;
+    const analyticsReporting = props.analyticsReporting;
 
     if (analyticsReporting !== undefined) {
       this.node.setContext(cxapi.ANALYTICS_REPORTING_ENABLED_CONTEXT, analyticsReporting);

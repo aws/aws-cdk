@@ -340,7 +340,7 @@ describe('custom resource provider', () => {
 
         addFileAsset(asset: FileAssetSource): FileAssetLocation {
           assetFilename = asset.fileName;
-          return { bucketName: '', httpUrl: '', objectKey: '', s3ObjectUrl: '', s3Url: '', kmsKeyArn: '' };
+          return { bucketName: '', httpUrl: '', objectKey: '', s3ObjectUrl: '', kmsKeyArn: '' };
         },
 
         addDockerImageAsset(_asset: DockerImageAssetSource): DockerImageAssetLocation {

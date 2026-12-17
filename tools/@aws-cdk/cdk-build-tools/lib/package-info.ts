@@ -114,7 +114,8 @@ export function packageCompiler(compilers: CompilerOverrides, options?: CDKBuild
     }
     return [compilers.jsii || require.resolve('jsii/bin/jsii'), ...args];
   } else {
-    return [compilers.tsc || require.resolve('typescript/bin/tsc'), '--build'];
+    // Not '--build': that would also recompile referenced projects with plain tsc, clobbering jsii output
+    return [compilers.tsc || require.resolve('typescript/bin/tsc')];
   }
 }
 
