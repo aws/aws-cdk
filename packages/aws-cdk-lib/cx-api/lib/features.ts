@@ -2070,13 +2070,15 @@ export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
   [EC2_NAT_INSTANCE_V2_RETRY_IPTABLES_INSTALL]: {
     type: FlagType.BugFix,
-    summary: 'When enabled, the default NatInstanceProviderV2 user data retries the iptables-services install',
+    summary: 'When enabled, the default NatInstanceProviderV2 user data retries the iptables-services install and fails if the NAT setup fails',
     detailsMd: `
       Other boot-time processes can run \`dnf clean all\` while the NAT instance installs
       \`iptables-services\`, which fails the install and leaves the instance without NAT rules.
-      When this flag is enabled, the default user data retries the install up to 30 times,
-      10 seconds apart, and fails the user data script if every attempt fails or if any of
-      the NAT setup commands after the install fails.
+      When this flag is enabled, the default user data is
+      \`NatInstanceProviderV2.RETRYING_USER_DATA_COMMANDS\`, which retries the install up to
+      30 times, 10 seconds apart, and fails the user data script if every attempt fails or if
+      any of the NAT setup commands after the install fails. When it is disabled, the default
+      user data is \`NatInstanceProviderV2.DEFAULT_USER_DATA_COMMANDS\`, which does neither.
 
       Enabling this changes the UserData of existing NAT instances that do not pass their own
       \`userData\`. CloudFormation restarts those instances once, and because the provider does not

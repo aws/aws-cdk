@@ -2268,9 +2268,21 @@ describe('vpc', () => {
         });
       });
 
-      test('DEFAULT_USER_DATA_COMMANDS is the user data used when natInstanceV2RetryIptablesInstall is enabled', () => {
+      test('RETRYING_USER_DATA_COMMANDS is the user data used when natInstanceV2RetryIptablesInstall is enabled', () => {
         // WHEN
         const stack = getNatInstanceStack(true);
+
+        // THEN
+        Template.fromStack(stack).allResourcesProperties('AWS::EC2::Instance', {
+          UserData: {
+            'Fn::Base64': ['#!/bin/bash', ...NatInstanceProviderV2.RETRYING_USER_DATA_COMMANDS].join('\n'),
+          },
+        });
+      });
+
+      test.each([false, undefined])('DEFAULT_USER_DATA_COMMANDS is the user data used when natInstanceV2RetryIptablesInstall is %s', (retryIptablesInstall) => {
+        // WHEN
+        const stack = getNatInstanceStack(retryIptablesInstall);
 
         // THEN
         Template.fromStack(stack).allResourcesProperties('AWS::EC2::Instance', {

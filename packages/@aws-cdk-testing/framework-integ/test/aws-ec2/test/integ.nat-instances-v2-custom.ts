@@ -24,7 +24,7 @@ class NatInstanceStack extends cdk.Stack {
     const keyPair = new ec2.KeyPair(this, 'KeyPair');
     const userData = ec2.UserData.forLinux();
     userData.addCommands(
-      ...ec2.NatInstanceProviderV2.DEFAULT_USER_DATA_COMMANDS,
+      ...ec2.NatInstanceProviderV2.RETRYING_USER_DATA_COMMANDS,
       'echo "hello world!" > hello.txt',
       `aws s3 cp hello.txt s3://${bucket.bucketName}`,
     );

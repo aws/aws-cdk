@@ -322,7 +322,7 @@ declare const bucket: s3.Bucket;
 
 const userData = ec2.UserData.forLinux();
 userData.addCommands(
-  ...ec2.NatInstanceProviderV2.DEFAULT_USER_DATA_COMMANDS,
+  ...ec2.NatInstanceProviderV2.RETRYING_USER_DATA_COMMANDS,
   'echo "hello world!" > hello.txt',
   `aws s3 cp hello.txt s3://${bucket.bucketName}`,
 );
@@ -347,18 +347,14 @@ for (const gateway of provider.gatewayInstances) {
 }
 ```
 
-`NatInstanceProviderV2.DEFAULT_USER_DATA_COMMANDS` retries the `iptables-services` install, because
+`NatInstanceProviderV2.RETRYING_USER_DATA_COMMANDS` retries the `iptables-services` install, because
 other boot-time processes can run `dnf clean all` during the install, and stops the user data script
-with an error if the install or any of the NAT setup commands fails. The provider's own default user
-data only includes this when the `@aws-cdk/aws-ec2:natInstanceV2RetryIptablesInstall` feature flag
-is enabled, but user data built from `DEFAULT_USER_DATA_COMMANDS`, as in the example above, always
-includes it, so commands you add after them don't run if the NAT setup fails.
-
-If your NAT instances already use user data built from `DEFAULT_USER_DATA_COMMANDS`, the first deployment
-after upgrading to a version with these commands changes it: CloudFormation restarts those instances once,
-they come back with new public IP addresses unless you attached Elastic IPs, and the new commands only run
-on instances launched after that. To keep your current user data, list the commands yourself instead of
-using the constant.
+with an error if the install or any of the NAT setup commands fails, so commands you add after them
+only run once NAT is set up. The provider uses these commands for its default user data when the
+`@aws-cdk/aws-ec2:natInstanceV2RetryIptablesInstall` feature flag is enabled.
+`NatInstanceProviderV2.DEFAULT_USER_DATA_COMMANDS` holds the commands without the retry and the
+failure checks. Switching existing NAT instances from one to the other changes their user data, which
+restarts them.
 
 [using NAT instances](test/integ.nat-instances.lit.ts) [Deprecated]
 
