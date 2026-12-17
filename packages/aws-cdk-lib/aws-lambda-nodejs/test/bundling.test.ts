@@ -36,7 +36,7 @@ beforeEach(() => {
     version: '0.8.8',
   });
 
-  jest.spyOn(DockerImage, 'fromBuild').mockReturnValue({
+  jest.spyOn(DockerImage, 'fromBuildV2').mockReturnValue({
     image: 'built-image',
     buildImage: () => { },
     cp: () => 'dest-path',
@@ -82,7 +82,7 @@ test('esbuild bundling in Docker', () => {
     }),
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/aws-lambda-nodejs\/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/aws-lambda-nodejs\/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       IMAGE: expect.stringMatching(/build-nodejs/),
     }),
@@ -214,6 +214,29 @@ test('esbuild bundling with externals and dependencies', () => {
       ],
     }),
   });
+});
+
+test('logLevel argument is escaped in the install command', () => {
+  const packageLock = path.join(__dirname, '..', 'package-lock.json');
+  Bundling.bundle(stack, {
+    entry: __filename,
+    projectRoot: path.dirname(packageLock),
+    depsLockFilePath: packageLock,
+    runtime: STANDARD_RUNTIME,
+    architecture: Architecture.X86_64,
+    nodeModules: ['delay'],
+    forceDockerBundling: true,
+    logLevel: '; rm -rf /; #' as any,
+  });
+
+  expect(Code.fromAsset).toHaveBeenCalledWith(path.dirname(packageLock), expect.objectContaining({
+    bundling: expect.objectContaining({
+      command: [
+        'bash', '-c',
+        expect.stringContaining("cd '/asset-output' && npm ci --loglevel '; rm -rf /; #'"),
+      ],
+    }),
+  }));
 });
 
 test('esbuild bundling with esbuild options', () => {
@@ -746,11 +769,332 @@ test('with Docker build args', () => {
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       HELLO: 'WORLD',
     }),
   }));
+});
+
+test('bundling image uses esbuild 0.21 by default', () => {
+  Bundling.bundle(stack, {
+    entry,
+    projectRoot,
+    depsLockFilePath,
+    runtime: STANDARD_RUNTIME,
+    architecture: Architecture.X86_64,
+    forceDockerBundling: true,
+  });
+
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+    buildArgs: expect.objectContaining({
+      ESBUILD_VERSION: '0.21',
+    }),
+  }));
+});
+
+test('bundling image uses esbuildVersion over an ESBUILD_VERSION build arg', () => {
+  Bundling.bundle(stack, {
+    entry,
+    projectRoot,
+    depsLockFilePath,
+    runtime: STANDARD_RUNTIME,
+    architecture: Architecture.X86_64,
+    buildArgs: {
+      ESBUILD_VERSION: 'not a version',
+    },
+    esbuildVersion: '0.21.5',
+    forceDockerBundling: true,
+  });
+
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+    buildArgs: expect.objectContaining({
+      ESBUILD_VERSION: '0.21.5',
+    }),
+  }));
+});
+
+test('bundling image passes the esbuild version to npm as a single argument', () => {
+  const dockerfile = fs.readFileSync(path.join(__dirname, '..', 'lib', 'docker', 'Dockerfile'), 'utf-8');
+
+  const linesUsingEsbuildVersion = dockerfile.split('\n').filter(line => /\$\{?ESBUILD_VERSION/.test(line));
+
+  expect(linesUsingEsbuildVersion).toEqual([
+    'RUN npm install --global --unsafe-perm=true "esbuild@$ESBUILD_VERSION"',
+  ]);
+});
+
+test.each([
+  '0.21',
+  '0.21.5',
+  '^0.21',
+  '~0.21.0',
+  '0.21.x',
+  '^0.20 || ^0.21',
+  '>=0.21.0 <0.22.0',
+  'latest',
+  'v0',
+  '*',
+  'x',
+  '>= 0.21.0',
+  '0.21.0 - 0.22',
+  '0.21.5 || 0.22',
+  '0.21.5-rc',
+])('bundling image uses esbuild version %j', (esbuildVersion) => {
+  Bundling.bundle(stack, {
+    entry,
+    projectRoot,
+    depsLockFilePath,
+    runtime: STANDARD_RUNTIME,
+    architecture: Architecture.X86_64,
+    esbuildVersion,
+    forceDockerBundling: true,
+  });
+
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+    buildArgs: expect.objectContaining({
+      ESBUILD_VERSION: esbuildVersion,
+    }),
+  }));
+});
+
+test.each([
+  ['latest ', 'latest'],
+  [' 0.21.5 ', '0.21.5'],
+])('bundling image uses esbuild version %j without surrounding whitespace', (esbuildVersion, expected) => {
+  Bundling.bundle(stack, {
+    entry,
+    projectRoot,
+    depsLockFilePath,
+    runtime: STANDARD_RUNTIME,
+    architecture: Architecture.X86_64,
+    esbuildVersion,
+    forceDockerBundling: true,
+  });
+
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+    buildArgs: expect.objectContaining({
+      ESBUILD_VERSION: expected,
+    }),
+  }));
+});
+
+test.each([
+  '',
+  '   ',
+  '\t\n',
+])('bundling image uses esbuild 0.21 for the empty esbuild version %j', (esbuildVersion) => {
+  Bundling.bundle(stack, {
+    entry,
+    projectRoot,
+    depsLockFilePath,
+    runtime: STANDARD_RUNTIME,
+    architecture: Architecture.X86_64,
+    esbuildVersion,
+    forceDockerBundling: true,
+  });
+
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+    buildArgs: expect.objectContaining({
+      ESBUILD_VERSION: '0.21',
+    }),
+  }));
+});
+
+test.each([
+  ['npm:esbuild@0.21.5', '0.21.5'],
+  ['npm:esbuild@^0.21', '^0.21'],
+  ['npm:esbuild@>=0.21.0 <0.22.0', '>=0.21.0 <0.22.0'],
+  ['npm:esbuild@latest', 'latest'],
+  ['https://registry.npmjs.org/esbuild/-/esbuild-0.21.5.tgz', '0.21.5'],
+  ['0.21.05', '0.21.5'],
+  ['npm:esbuild@0.21.05', '0.21.5'],
+  ['^0.21.05', '>=0.21.5 <0.22.0-0'],
+  ['~0.21.05', '>=0.21.5 <0.22.0-0'],
+  ['>=0.21.05', '>=0.21.5'],
+  ['0.21.05||0.22', '0.21.5||>=0.22.0 <0.23.0-0'],
+  ['>=0.21.05 <0.22.0', '>=0.21.5 <0.22.0'],
+  ['npm:esbuild@^0.21.05', '>=0.21.5 <0.22.0-0'],
+  ['npm:esbuild@~0.21.05', '>=0.21.5 <0.22.0-0'],
+  ['npm:esbuild@>=0.21.05', '>=0.21.5'],
+  ['npm:esbuild@0.21.05||0.22', '0.21.5||>=0.22.0 <0.23.0-0'],
+  ['npm:esbuild@>=0.21.05 <0.22.0', '>=0.21.5 <0.22.0'],
+])('bundling image uses esbuild version %j as %j', (esbuildVersion, expected) => {
+  Bundling.bundle(stack, {
+    entry,
+    projectRoot,
+    depsLockFilePath,
+    runtime: STANDARD_RUNTIME,
+    architecture: Architecture.X86_64,
+    esbuildVersion,
+    forceDockerBundling: true,
+  });
+
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+    buildArgs: expect.objectContaining({
+      ESBUILD_VERSION: expected,
+    }),
+  }));
+});
+
+test.each([
+  '0.21 extra',
+  '0.21.05 extra',
+  '0.21.05\textra',
+  'v 0.21.05',
+  'latest || 0.21.05',
+  'latest||0.21.05',
+  '^0.21.05 || file:../x',
+  '^0.21.05||file:../x',
+  '^0.21.05||extra',
+  'npm:esbuild@^0.21.05 extra',
+  '^0.21.05 +extra',
+  '0.21.05 +extra',
+  '^0.21.05||+extra',
+  'npm:esbuild@^0.21.05 +extra',
+  '^0.21.05 ||',
+  '|| ^0.21.05',
+  '^0.21.05 || || 0.22',
+  'npm:esbuild@>=021||',
+  '0.21.5 +extra',
+  '+foo',
+  '||',
+  '0.21.5 ||',
+  '|| 0.21.5',
+  '^0.21 || || 0.22',
+  'npm:esbuild@0.21.5 ||',
+  'npm:esbuild@0.21.5 +extra',
+  'npm:esbuild@+foo',
+  'npm:esbuild@|| 0.21.5',
+  '0.21.5\t+foo',
+  '>=+foo 0.21.5',
+  '^+foo 0.21.5',
+  '~+foo 0.21.5',
+  '=+foo 0.21.5',
+  '<=+foo 0.22.0',
+  '>+foo=0.21.5',
+  '0.21.5 -+foo 0.22.0',
+  '>=+extra 0.21.5 <0.22.0',
+  '>+foo=0.21.05',
+  'npm:esbuild@>=+foo 0.21.5',
+  'v+foo=0.21.5',
+  '0.21.5+build',
+  '0.21.5+a+b',
+  '0.21.5+a.b',
+  'x+foo',
+  '*+foo',
+  '0.21+foo',
+  '0.21.5-rc+b',
+  '0.21.5-rc-+b',
+  '0.21.5 - 0.22+foo',
+  '0.21.5+a || 0.22+b',
+  '>=0.20 <0.21+a+b',
+  '>=0.20 <0.21+a',
+  '0.21.+a*',
+  '0+a.*',
+  '>0.2+foo1.*',
+  '0.21.5+foo*',
+  '0.21.05+build',
+  'npm:esbuild@0.21.5+build',
+  'latest+foo',
+  '^0.21.05+x.tgz',
+  '0.21.05-beta.tar',
+  '^0.21.05-a.tar',
+  '~0.21.05-x.tgz',
+  '0.21.05-x.tgz >=0',
+  '0.21.5.1',
+  'npm:other@1',
+  'npm:esbuild-wasm@1',
+  'npm:@esbuild/linux-x64@0.21.5',
+  'npm:esbuild@0.21 extra',
+  'npm:esbuild@npm:other@1',
+  'npm:other@npm:esbuild@1',
+  'npm:esbuild@0.21.5\nextra',
+  'npm:esbuild@file:../esbuild',
+  'npm:esbuild@ 0.21.5',
+  'npm:esbuild@',
+  'npm:esbuild',
+  'NPM:esbuild@0.21.5',
+  'npm:Esbuild@0.21.5',
+  'file:../esbuild',
+  'github:evanw/esbuild',
+  'https://example.com/esbuild.tgz',
+  'https://example.com/esbuild/-/esbuild-0.21.5.tgz',
+  'https://registry.npmjs.org:443/esbuild/-/esbuild-0.21.5.tgz',
+  'http://registry.npmjs.org/esbuild/-/esbuild-0.21.5.tgz',
+  'HTTPS://REGISTRY.NPMJS.ORG/esbuild/-/esbuild-0.21.5.tgz',
+  'https://registry.npmjs.org/esbuild-wasm/-/esbuild-wasm-0.21.5.tgz',
+  'https://registry.npmjs.org/esbuild/-/esbuild-0.21.5/esbuild-0.21.5.tgz',
+  'https://registry.npmjs.org/esbuild/-/esbuild-0.21.5.tgz extra',
+  'https://registry.npmjs.org/esbuild/-/esbuild-0.21.tgz',
+  'https://registry.npmjs.org/esbuild/-/esbuild-latest.tgz',
+  'https://registry.npmjs.org/esbuild/-/esbuild-0.21.05.tgz',
+  'https://registry.npmjs.org/esbuild/-/esbuild-v0.21.5.tgz',
+  'https://registry.npmjs.org/esbuild/-/esbuild-0.21.5+b.tgz',
+  'npm:esbuild@https://registry.npmjs.org/esbuild/-/esbuild-0.21.5.tgz',
+  'https://registry.npmjs.org/esbuild/-/esbuild-0.21.5-beta.tar.tgz',
+  'example/esbuild',
+  'latest.tgz',
+  '0.21.5-beta.tar',
+  '0.21.5-beta.TAR.GZ',
+  'latest.tar-gz',
+  '0.21.5+x.tgz',
+  'v0.21.5+x.tgz',
+  '0.21.05+x.tgz',
+  '=0.21.5+a.tar',
+  '0.21.5+a.TGZ',
+  '0.21.5-beta+x.tar.gz',
+  '0.01.5-beta+5.tgz',
+  'v=21.021.1+x.y.tgz',
+  'npm:esbuild@0.21.5+x.tgz',
+  'npm:esbuild@=01.1.05-latest+tar.gz.tgz',
+  '0.21.05-beta.tar+b',
+])('fails for invalid esbuild version %j', (esbuildVersion) => {
+  expect(() => Bundling.bundle(stack, {
+    entry,
+    projectRoot,
+    depsLockFilePath,
+    runtime: STANDARD_RUNTIME,
+    architecture: Architecture.X86_64,
+    esbuildVersion,
+    forceDockerBundling: true,
+  })).toThrow(`esbuildVersion must be an npm version, version range or dist-tag without build metadata, such as "0.21.5", "^0.21" or "latest", got ${JSON.stringify(esbuildVersion)}; to install esbuild another way, use a custom dockerImage`);
+
+  expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
+});
+
+test('esbuildVersion is not used with a custom Docker image', () => {
+  const dockerImage = DockerImage.fromRegistry('my-bundling-image');
+
+  Bundling.bundle(stack, {
+    entry,
+    projectRoot,
+    depsLockFilePath,
+    runtime: STANDARD_RUNTIME,
+    architecture: Architecture.X86_64,
+    esbuildVersion: 'not a version',
+    dockerImage,
+    forceDockerBundling: true,
+  });
+
+  expect(Code.fromAsset).toHaveBeenCalledWith(projectRoot, expect.objectContaining({
+    bundling: expect.objectContaining({ image: dockerImage }),
+  }));
+  expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
+});
+
+test('esbuildVersion is not used with local bundling', () => {
+  const bundler = new Bundling(stack, {
+    entry,
+    projectRoot,
+    depsLockFilePath,
+    runtime: STANDARD_RUNTIME,
+    architecture: Architecture.X86_64,
+    esbuildVersion: 'not a version',
+  });
+
+  expect(bundler.local).toBeDefined();
+  expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
 });
 
 test('Local bundling', () => {
@@ -777,7 +1121,7 @@ test('Local bundling', () => {
 
   expect(bundler.local).toBeDefined();
 
-  const tryBundle = bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+  const tryBundle = bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
   expect(tryBundle).toBe(true);
 
   // Verify esbuild is called directly via spawn (not through bash -c)
@@ -806,7 +1150,7 @@ test('Local bundling', () => {
   );
 
   // Docker image is not built
-  expect(DockerImage.fromBuild).not.toHaveBeenCalled();
+  expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
 
   spawnSyncMock.mockRestore();
 });
@@ -829,7 +1173,7 @@ test('Local bundling counts the esbuild run by the program that starts it', () =
     runtime: STANDARD_RUNTIME,
     architecture: Architecture.X86_64,
   });
-  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
 
   expect(readPerfCounters({ telemetry: true })).toMatchObject({ 'NodejsFunction#esbuild:yarn': { count: 1 } });
 
@@ -1357,7 +1701,7 @@ test('Local bundling callback failure includes contextual error message', () => 
 
   // The callback step should wrap fs errors with context
   expect(() => {
-    bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+    bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
   }).toThrow(/Local bundling file operation failed.*EACCES/);
 
   spawnSyncMock.mockRestore();
@@ -1413,7 +1757,7 @@ test('Local bundling with esbuild options via spawn', () => {
     },
   });
 
-  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
 
   const esbuildCall = spawnSyncMock.mock.calls.find(c => c[1]?.includes('--bundle'));
   expect(esbuildCall).toBeDefined();
@@ -1468,7 +1812,7 @@ test('Local bundling with nodeModules uses fs and spawn', () => {
     nodeModules: ['delay'],
   });
 
-  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
 
   // Verify fs operations for dependency setup
   expect(writeFileSyncMock).toHaveBeenCalledWith(
@@ -1514,7 +1858,7 @@ test('Local bundling with commandHooks executes hooks via shell', () => {
     },
   });
 
-  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
 
   // Hooks are executed via bash -c
   expect(spawnSyncMock).toHaveBeenCalledWith(
@@ -1549,7 +1893,7 @@ test('Local bundling with preCompilation spawns tsc directly', () => {
     architecture: Architecture.X86_64,
   });
 
-  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
 
   // tsc is spawned directly (not via bash -c)
   const tscCall = spawnSyncMock.mock.calls.find(c => {
@@ -1597,7 +1941,7 @@ test.each([
     architecture: Architecture.X86_64,
   });
 
-  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
 
   const tscCall = spawnSyncMock.mock.calls.find(c => (c[1] as string[])?.some(a => a.endsWith('.ts')));
   expect(tscCall).toBeDefined();
@@ -1622,7 +1966,7 @@ test('Local bundling with shell metacharacters in externalModules does not cause
     externalModules: ['foo & echo PWNED'],
   });
 
-  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
 
   // The malicious string is passed as a single literal arg to esbuild
   const esbuildCall = spawnSyncMock.mock.calls.find(c => c[1]?.includes('--bundle'));
@@ -1652,7 +1996,7 @@ test('Local bundling on Windows uses powershell for spawn steps', () => {
     architecture: Architecture.X86_64,
   });
 
-  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
 
   // Esbuild is invoked via powershell with single-quoted args
   expect(spawnSyncMock).toHaveBeenCalledWith(
@@ -1696,7 +2040,7 @@ test('Local bundling on Windows resolves the spawned executable to an Applicatio
     nodeModules: ['delay'],
   });
 
-  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
 
   const psCommands = spawnSyncMock.mock.calls
     .filter(c => c[0] === 'powershell.exe')
@@ -1739,7 +2083,7 @@ test('Local bundling on Windows uses cmd for shell steps', () => {
     },
   });
 
-  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
 
   // Shell hooks still use cmd on Windows
   expect(spawnSyncMock).toHaveBeenCalledWith(
@@ -1788,7 +2132,7 @@ test('Local bundling with pnpm uses fs for workspace yaml and cleanup', () => {
     return originalExistsSync(p);
   });
 
-  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
 
   // pnpm-workspace.yaml is written
   expect(writeFileSyncMock).toHaveBeenCalledWith('/outdir/pnpm-workspace.yaml', '');
@@ -1926,7 +2270,7 @@ test('repeated esbuild arguments are individual values in local spawn', () => {
     },
   });
 
-  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
 
   const esbuildCall = spawnSyncMock.mock.calls.find(c => c[1]?.includes('--bundle'));
   const args = esbuildCall![1] as string[];

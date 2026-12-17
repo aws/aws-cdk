@@ -1,0 +1,13 @@
+{
+  "targets": {
+    "java": {
+      "package": "software.amazon.awscdk.services.credentialbroker"
+    },
+    "dotnet": {
+      "namespace": "Amazon.CDK.AWS.CredentialBroker"
+    },
+    "python": {
+      "module": "aws_cdk.aws_credentialbroker"
+    }
+  }
+}

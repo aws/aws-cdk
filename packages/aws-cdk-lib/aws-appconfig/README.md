@@ -249,6 +249,16 @@ new appconfig.HostedConfiguration(this, 'MyHostedConfiguration', {
 });
 ```
 
+A Lambda validator lets AWS AppConfig call the function only for the configuration profiles that use it. If you
+use the function another way, for example with a `CfnConfigurationProfile`, add a permission to the function
+yourself, limited to your account and the ARN of that configuration profile.
+
+Each configuration profile adds a statement to the function's resource policy, which has a size limit. If many
+profiles share one validator function, add one permission yourself, limited to your account and the application
+(`application/<id>/*`), and pass the validator as
+`{ type: appconfig.ValidatorType.LAMBDA, content: fn.functionArn }`, which adds none. Make the configuration depend
+on your permission so that its deployments wait for it.
+
 You can attach a deployment strategy (as described in the previous section) to your configuration to specify how you want your
 configuration to roll out.
 
@@ -602,6 +612,24 @@ See: https://docs.aws.amazon.com/appconfig/latest/userguide/working-with-appconf
 ### AWS Lambda destination
 
 Use an AWS Lambda as the event destination for an extension.
+
+By default, AWS AppConfig calls the function with the action's execution role. With `invokeWithoutExecutionRole`,
+each extension association instead adds a permission that lets AWS AppConfig call the function only for that
+association. Configurations in the same stack as the application or environment that uses the extension wait for
+the permission.
+
+Keep the execution role when:
+
+* the extension is imported without its `actions`, or many associations share the function, whose resource policy
+  has a size limit;
+* the configuration is in a nested stack below the application or environment, or in another stack than an
+  imported application: it can be created before the permission exists;
+* the function refers to the version of a hosted configuration that uses the extension, directly or through its
+  application, or is in another top-level or sibling nested stack that refers back to the stack of the application
+  or environment: the app then has a dependency cycle.
+
+For an association created outside of this library, add a permission to the function yourself, limited to your
+account and the ARN of that association.
 
 ```ts
 declare const fn: lambda.Function;

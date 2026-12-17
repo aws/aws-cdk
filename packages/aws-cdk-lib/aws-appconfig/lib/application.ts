@@ -7,6 +7,7 @@ import type { EnvironmentOptions, IEnvironment } from './environment';
 import { Environment } from './environment';
 import type { ActionPoint, IEventDestination, ExtensionOptions, IExtension, IExtensible } from './extension';
 import { ExtensibleBase } from './extension';
+import { extensibleOfImport } from './private/invoke-permission';
 import * as ecs from '../../aws-ecs';
 import * as cdk from '../../core';
 import { toIEnvironment } from './private/ref-utils';
@@ -369,7 +370,7 @@ export class Application extends ApplicationBase {
     class Import extends ApplicationBase {
       public readonly applicationId = applicationId!;
       public readonly applicationArn = applicationArn;
-      protected readonly extensible = new ExtensibleBase(scope, this.applicationArn);
+      protected readonly extensible = extensibleOfImport(this, new ExtensibleBase(scope, this.applicationArn));
     }
 
     return new Import(scope, id);
@@ -393,7 +394,7 @@ export class Application extends ApplicationBase {
     class Import extends ApplicationBase {
       public readonly applicationId = applicationId;
       public readonly applicationArn = applicationArn;
-      protected readonly extensible = new ExtensibleBase(scope, this.applicationArn);
+      protected readonly extensible = extensibleOfImport(this, new ExtensibleBase(scope, this.applicationArn));
     }
 
     return new Import(scope, id);
