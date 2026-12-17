@@ -9,6 +9,7 @@ import jsdoc from 'eslint-plugin-jsdoc';
 import path from 'path';
 import fs from 'fs';
 import { makeIntegTestRules, makeRules, makeTestRules } from './rules.js';
+import { tsdocSyntax } from './tsdoc-syntax.js';
 
 // The node resolver reads and parses a handful of package.json files from disk for every
 // import it resolves, which made `import/no-extraneous-dependencies` the slowest rule we have.
@@ -118,6 +119,14 @@ export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ 
       files: onlyIntegTests(include),
       ignores: exclude,
       rules: makeIntegTestRules(rules),
+    },
+    // Doc comments of the shipped code must be valid TSDoc, which jsii 7.1 uses to parse them
+    {
+      name: 'aws-cdk/eslint-config/tsdoc',
+      files: include,
+      ignores: [...exclude, '**/test/**', '**/*.test.ts', '**/integ.*.ts', '**/build-tools/**', '**/scripts/**'],
+      plugins: { 'aws-cdk': { rules: { 'tsdoc-syntax': tsdocSyntax } } },
+      rules: { 'aws-cdk/tsdoc-syntax': ['error'] },
     },
     isConstructLibrary ? {
       name: 'aws-cdk/eslint-config/tests/integ-tests',
