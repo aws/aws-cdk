@@ -6,7 +6,7 @@ tests of a package:
 
 - **The `test` script** (`yarn test`, `npx jest`, `nx run <package>:test`): plain jest,
   with its own workers. This is for working on one package.
-- **The `nxtest` target** (`build.sh`, `lerna run nxtest`): for running the tests of many
+- **The `nxtest` target** (`build.sh`, `nx run-many -t nxtest`): for running the tests of many
   packages at a time. The test files of a package are divided over groups. Every group
   is an Nx target (`nxtest--1`, `nxtest--2`, ...) that runs its files in a single jest
   process. The `nxtest` target depends on all groups and finishes up after them: it
@@ -16,6 +16,9 @@ tests of a package:
 
 The snapshot tests of a `cdk-test` package (its `integ.*.ts` files) are a task of their
 own, `nxtest--integ`, so that they run at the same time as jest. `nxtest` depends on it.
+If such a package has too few test files for groups, its unit tests are still a task of
+their own, `nxtest--1`, which runs the `test` script without the snapshot tests, and
+`nxtest` does nothing but depend on both.
 
 `nxtest` only exists in Nx, the plugin in this directory creates it. A package gets
 groups if its `test` script is `jest` or `cdk-test`, its `jest.config.js` uses the
@@ -42,15 +45,30 @@ To write the profile, run the tests through Nx with `CDK_COLLECT_TEST_PROFILE=1`
 commit the files in `scripts/test-profiles` that changed:
 
 ```console
-$ CDK_COLLECT_TEST_PROFILE=1 npx lerna run nxtest --scope aws-cdk-lib
+$ CDK_COLLECT_TEST_PROFILE=1 npx nx run aws-cdk-lib:nxtest
 ```
 
 After a run, `nxtest` warns if a group took more than twice as long as expected, compared
 to the other groups of that run. That is a sign of a slow test file that isn't in the
 profile yet.
 
+## Lint groups
+
+eslint works the same way, behind the `nxlint` target (`build.sh`, `nx run-many -t nxlint`).
+The `lint` script (`yarn lint`) is untouched.
+
+A package gets lint groups if its `lint` script is `cdk-lint`, eslint is not disabled
+in its `cdk-build` options, and it has more than 500 files to lint. Every group
+(`nxlint--1`, `nxlint--2`, ...) runs eslint on a range of neighbouring files. Starting
+eslint with type information costs ~10 seconds and ~3GB, which is why the groups are
+this big. Next to the groups, `nxlint--others` runs the rest of the `lint` script
+(`cdk-lint --skip-eslint`: pkglint, markdownlint, awslint). `nxlint` itself does nothing
+but depend on all of them. For any other package, `nxlint` runs the `lint` script.
+
+There is no profile: lint time per file is about the same everywhere.
+
 ## Files
 
 - `plugin.js`: the Nx plugin (see `plugins` in `nx.json`) that finds the test files and
-  creates the group targets.
+  creates the test and lint group targets.
 - `cli.js`: what those targets run.

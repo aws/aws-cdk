@@ -31,6 +31,8 @@ export * from './omni-dashboard-body';
 export * from './alert';
 export * from './alert-target';
 export * from './omni-alert-rule';
+export * from './domain-for-organization';
+export * from './domain-access-grant-for-organization';
 
 // AWS::CloudWatch CloudFormation Resources:
 export * from './cloudwatch.generated';
