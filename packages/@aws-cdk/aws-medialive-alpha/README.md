@@ -304,7 +304,7 @@ the `OutputLocking` factory:
   `PipelineLockingMethod.VIDEO_ALIGNMENT` (visual content matching, no timecodes required).
 - `OutputLocking.epoch()` — synchronise to the Unix epoch (optionally a `customEpoch`/`jamSyncTime`).
   Requires `outputTimingSource: OutputTimingSource.INPUT_CLOCK` (enforced at synth).
-- `OutputLocking.disabled()` — no synchronisation. AWS advise against this, as it has negative side
+- `OutputLocking.disabled()` — no synchronisation. AWS advises against this, as it has negative side
   effects in most workflows.
 
 ```ts

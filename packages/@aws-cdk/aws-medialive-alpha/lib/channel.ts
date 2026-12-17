@@ -684,7 +684,7 @@ export abstract class OutputLocking {
    * Disable output locking (optionally with a custom epoch). MediaLive will not attempt to
    * synchronise the output of pipelines.
    *
-   * AWS advise against disabling output locking, as it has negative side effects in most workflows.
+   * AWS advises against disabling output locking, as it has negative side effects in most workflows.
    */
   public static disabled(customEpoch?: string): OutputLocking {
     return new DisabledOutputLocking(customEpoch);
