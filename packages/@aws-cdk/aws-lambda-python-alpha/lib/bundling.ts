@@ -2,7 +2,7 @@ import * as path from 'path';
 import type { AssetCode, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { Architecture, Code } from 'aws-cdk-lib/aws-lambda';
 import type { BundlingFileAccess, BundlingOptions as CdkBundlingOptions, DockerVolume } from 'aws-cdk-lib/core';
-import { AssetHashType, AssetStaging, DockerImage, PERF_BUNDLING_SRC_SYM } from 'aws-cdk-lib/core';
+import { AssetHashType, AssetStaging, DockerImage, PERF_BUNDLING_SRC_SYM, SymlinkFollowMode } from 'aws-cdk-lib/core';
 import { UnscopedValidationError } from 'aws-cdk-lib/core/lib/errors';
 import { lit, posixShellEscape } from 'aws-cdk-lib/core/lib/helpers-internal';
 import { Packaging, DependenciesFile } from './packaging';
@@ -62,6 +62,7 @@ export class Bundling implements CdkBundlingOptions {
       assetHash: options.assetHash,
       assetHashType: options.assetHashType,
       exclude,
+      followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
       // Asset staging skips bundling for stacks that don't need it. The bundling image is only built if it runs.
       bundling: new Bundling(options),
     });

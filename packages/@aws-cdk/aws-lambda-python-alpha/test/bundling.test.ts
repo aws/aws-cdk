@@ -1,7 +1,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { App, AssetStaging, BundlingFileAccess, DockerImage, Stack } from 'aws-cdk-lib';
+import { App, AssetStaging, BundlingFileAccess, DockerImage, Stack, SymlinkFollowMode } from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
 import { Architecture, Code, Runtime } from 'aws-cdk-lib/aws-lambda';
 import * as cxapi from 'aws-cdk-lib/cx-api';
@@ -745,4 +745,17 @@ test('uv automatic assetExcludes does not mutate caller array', () => {
   });
 
   expect(assetExcludes).toEqual(['.ignorefile']);
+});
+
+test('blocks external symlinks in the bundling output', () => {
+  const entry = path.join(__dirname, 'lambda-handler-nodeps');
+  Bundling.bundle({
+    entry,
+    runtime: Runtime.PYTHON_3_12,
+    architecture: Architecture.X86_64,
+  });
+
+  expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
+  }));
 });

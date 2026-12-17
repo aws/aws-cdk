@@ -80,6 +80,7 @@ export class Bundling implements cdk.BundlingOptions {
     return Code.fromAsset(bundling.projectRoot, {
       assetHashType: options.assetHashType ?? cdk.AssetHashType.OUTPUT,
       assetHash: options.assetHash,
+      followSymlinks: cdk.SymlinkFollowMode.BLOCK_EXTERNAL,
       bundling: {
         image: bundling.image,
         command: bundling.command,

@@ -2,7 +2,7 @@
 import child_process from 'child_process';
 import os from 'os';
 import path from 'path';
-import { AssetHashType, BundlingFileAccess, DockerImage } from 'aws-cdk-lib';
+import { AssetHashType, BundlingFileAccess, DockerImage, SymlinkFollowMode } from 'aws-cdk-lib';
 import { Architecture, Code, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { Bundling } from '../lib/bundling';
 import * as util from '../lib/util';
@@ -45,6 +45,7 @@ test('bundling', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith(path.dirname(moduleDir), {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       environment: {
         KEY: 'value',
@@ -81,6 +82,7 @@ test('bundling with file as entry', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -102,6 +104,7 @@ test('bundling with file in subdirectory as entry', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -123,6 +126,7 @@ test('bundling with file other than main.go in subdirectory as entry', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -144,6 +148,7 @@ test('bundling with moduleDir as directory', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -166,6 +171,7 @@ test('escapes shell metacharacters in entry', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -188,6 +194,7 @@ test('escapes single quotes in entry', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -210,6 +217,7 @@ test('escapes backticks in entry', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -232,6 +240,7 @@ test('escapes newlines in entry', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -475,6 +484,7 @@ test('Custom bundling docker image', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       image: { image: 'my-custom-image' },
     }),
@@ -495,6 +505,7 @@ test('Go build flags can be passed', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       environment: {
         KEY: 'value',
@@ -527,6 +538,7 @@ test('AssetHashType can be specified', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       environment: {
         KEY: 'value',
@@ -566,6 +578,7 @@ test('with command hooks', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith(path.dirname(moduleDir), {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -587,6 +600,7 @@ test('Custom bundling entrypoint', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       entrypoint: ['/cool/entrypoint', '--cool-entrypoint-arg'],
     }),
@@ -605,6 +619,7 @@ test('Custom bundling volumes', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       volumes: [{ hostPath: '/host-path', containerPath: '/container-path' }],
     }),
@@ -623,6 +638,7 @@ test('Custom bundling volumesFrom', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       volumesFrom: ['777f7dc92da7'],
     }),
@@ -641,6 +657,7 @@ test('Custom bundling workingDirectory', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       workingDirectory: '/working-directory',
     }),
@@ -659,6 +676,7 @@ test('Custom bundling user', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       user: 'user:group',
     }),
@@ -677,6 +695,7 @@ test('Custom bundling securityOpt', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       securityOpt: 'no-new-privileges',
     }),
@@ -695,6 +714,7 @@ test('Custom bundling network', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       network: 'host',
     }),
@@ -713,8 +733,23 @@ test('Custom bundling file copy variant', () => {
 
   expect(Code.fromAsset).toHaveBeenCalledWith('/project', {
     assetHashType: AssetHashType.OUTPUT,
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       bundlingFileAccess: BundlingFileAccess.VOLUME_COPY,
     }),
   });
+});
+
+test('blocks external symlinks in the bundling output', () => {
+  Bundling.bundle({
+    entry,
+    runtime: Runtime.PROVIDED_AL2023,
+    architecture: Architecture.X86_64,
+    moduleDir,
+    forcedDockerBundling: true,
+  });
+
+  expect(Code.fromAsset).toHaveBeenCalledWith(path.dirname(moduleDir), expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
+  }));
 });

@@ -150,6 +150,7 @@ export class Bundling implements cdk.BundlingOptions {
     return Code.fromAsset(options.projectRoot, {
       assetHash: options.assetHash,
       assetHashType: options.assetHash ? cdk.AssetHashType.CUSTOM : cdk.AssetHashType.OUTPUT,
+      followSymlinks: cdk.SymlinkFollowMode.BLOCK_EXTERNAL,
       bundling: new Bundling(scope, options),
     });
   }
