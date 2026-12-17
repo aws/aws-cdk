@@ -1991,8 +1991,6 @@ without notification rules sends nothing, and an alert has at most 5 rules, give
 the people who were notified know when the alert cleared:
 
 ```ts
-import * as cw_actions from 'aws-cdk-lib/aws-cloudwatch-actions';
-
 declare const alert: cloudwatch.Alert;
 // Integrations connected in the CloudWatch console, by ARN
 declare const teamSlackArn: string;
@@ -2008,7 +2006,7 @@ alert.addNotification({
 });
 
 const auditTopic = new sns.Topic(this, 'AlertAudit');
-alert.addNotification({ target: new cw_actions.SnsAlertTarget(auditTopic) }); // every state
+alert.addNotification({ target: cloudwatch.AlertTarget.sns(auditTopic) }); // every state
 ```
 
 Slack, PagerDuty and other integrations are connected in the CloudWatch console, because connecting one needs an
@@ -2032,8 +2030,7 @@ profile.addAccessGrant('NotifyIntegrations', {
 `AlertTarget.of()` takes any target type and ARN, for example `AlertTargetType.INVESTIGATION` with the ARN of an
 external agent integration; a rule with that target must list one or more of `WARNING`, `CRITICAL` and `NODATA`.
 
-`SnsAlertTarget` from `aws-cdk-lib/aws-cloudwatch-actions` lets `cloudwatch.amazonaws.com` publish to the topic for alerts
-in the alert's account and Region, through the topic policy and, for a topic encrypted with a customer managed key, the key
-policy. A topic referenced with `Topic.fromTopicArn()` has no policy in the app, so its policy must allow this already. To
-manage the topic policy yourself, use `AlertTarget.of(AlertTargetType.SNS, topicArn)`, which adds no statement. The
-service does not check the topic policy when it creates the alert, and drops notifications it cannot publish.
+`AlertTarget.sns()` lets `cloudwatch.amazonaws.com` publish to the topic for alerts in the alert's account and Region,
+through the topic policy and, for a topic encrypted with a customer managed key, the key policy. A topic referenced with
+`Topic.fromTopicArn()` has no policy in the app, so its policy must allow this already. The service does not check the
+topic policy when it creates the alert, and drops notifications it cannot publish.

@@ -2,9 +2,8 @@ import { App, CfnOutput, CustomResource, Duration, Fn, RemovalPolicy, Stack } fr
 import { ExpectedResult, IntegTest, Match } from '@aws-cdk/integ-tests-alpha';
 import {
   AccessGrant, AccessGrantPermission, AccessGrantPrincipal, AccessProfile, Alert, AlertComparator, AlertCondition,
-  AlertRule, AlertState, Domain, DomainIdentifier, IdentityProvider, AlertQueryLanguage, Space,
+  AlertRule, AlertState, AlertTarget, Domain, DomainIdentifier, IdentityProvider, AlertQueryLanguage, Space,
 } from 'aws-cdk-lib/aws-cloudwatch';
-import { SnsAlertTarget } from 'aws-cdk-lib/aws-cloudwatch-actions';
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { Topic } from 'aws-cdk-lib/aws-sns';
 import { Key } from 'aws-cdk-lib/aws-kms';
@@ -63,7 +62,7 @@ const targetsDown = new Alert(stack, 'TargetsDown', {
   tags: { Purpose: 'integ-test' },
 });
 
-targetsDown.addNotification({ target: new SnsAlertTarget(topic), states: [AlertState.CRITICAL, AlertState.OK] });
+targetsDown.addNotification({ target: AlertTarget.sns(topic), states: [AlertState.CRITICAL, AlertState.OK] });
 
 const minimalAlert = space.addAlert('MinimalAlert', {
   profile,
