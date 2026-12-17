@@ -121,7 +121,7 @@ export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ 
       ignores: exclude,
       rules: makeIntegTestRules(rules),
     },
-    // Doc comments of jsii packages must be valid TSDoc, which jsii 7.1 uses to parse them
+    // Doc comments of jsii packages must be valid TSDoc
     isJsiiPackage ? {
       name: 'aws-cdk/eslint-config/tsdoc',
       files: include,

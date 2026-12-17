@@ -441,7 +441,7 @@ export interface VolumeProps {
    * ```
    *     {
    *       "Effect": "Allow",
-   *       "Principal": { "AWS": "`<arn for your account-user>` ex: arn:aws:iam::00000000000:root" },
+   *       "Principal": { "AWS": "<arn for your account-user> ex: arn:aws:iam::00000000000:root" },
    *       "Resource": "*",
    *       "Action": [
    *         "kms:DescribeKey",

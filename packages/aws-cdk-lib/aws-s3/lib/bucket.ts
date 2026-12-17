@@ -315,8 +315,10 @@ export interface IBucket extends IResource, IBucketRef {
    * as needed. For example, you can add a condition that will restrict access only
    * to an IPv4 range like this:
    *
-   *     const grant = bucket.grantPublicAccess();
-   *     grant.resourceStatement!.addCondition(‘IpAddress’, `{ “aws:SourceIp”: “54.240.143.0/24” }`);
+   * ```
+   * const grant = bucket.grantPublicAccess();
+   * grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   * ```
    *
    *
    * @param keyPrefix the prefix of S3 object keys (e.g. `home/*`). Default is "*".
@@ -1020,8 +1022,10 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * as needed. For example, you can add a condition that will restrict access only
    * to an IPv4 range like this:
    *
-   *     const grant = bucket.grantPublicAccess();
-   *     grant.resourceStatement!.addCondition(‘IpAddress’, `{ “aws:SourceIp”: “54.240.143.0/24” }`);
+   * ```
+   * const grant = bucket.grantPublicAccess();
+   * grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   * ```
    *
    * Note that if this `IBucket` refers to an existing bucket, possibly not
    * managed by CloudFormation, this method will have no effect, since it's

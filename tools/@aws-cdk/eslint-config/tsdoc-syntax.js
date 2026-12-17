@@ -90,16 +90,17 @@ function isIntended(/** @type{any} */ message, /** @type{string} */ text) {
 }
 
 /**
- * The block tag whose content contains `offset`: the tag that starts the last line beginning with a tag,
- * up to and including the line of `offset`. Undefined if `offset` is on a tag name itself.
+ * The block tag whose content contains `offset`: the tag that starts the last line beginning with a
+ * known block tag, up to and including the line of `offset`. Other lines that start with `@`, such as
+ * a decorator in an `@example`, do not end a block. Undefined if `offset` is on a tag name itself.
  */
-function enclosingBlockTag(/** @type{string} */ text, /** @type{number} */ offset) {
+function enclosingBlockTag(/** @type{string} */ text, /** @type{number} */ offset, /** @type{Set<string>} */ blockTags) {
   let tag;
   let lineStart = 0;
   for (const line of text.split('\n')) {
     if (lineStart > offset) { break; }
     const match = /^(\s*(?:\/\*\*|\*)?\s*)(@[A-Za-z]+)/.exec(line);
-    if (match) {
+    if (match && blockTags.has(match[2].toUpperCase())) {
       const tagStart = lineStart + match[1].length;
       if (offset >= tagStart && offset < tagStart + match[2].length) { return undefined; }
       if (tagStart <= offset) { tag = match[2]; }
@@ -122,6 +123,9 @@ export const tsdocSyntax = {
   },
   create(context) {
     const parser = makeParser();
+    const blockTags = new Set(parser.configuration.tagDefinitions
+      .filter((d) => d.syntaxKind === TSDocTagSyntaxKind.BlockTag)
+      .map((d) => d.tagNameWithUpperCase));
     const sourceCode = context.sourceCode;
 
     return {
@@ -145,7 +149,7 @@ export const tsdocSyntax = {
 
           for (const message of parser.parseString(text).log.messages) {
             if (IGNORED_MESSAGES.has(message.messageId)) { continue; }
-            if (VERBATIM_TAGS.has(enclosingBlockTag(text, message.textRange.pos) ?? '')) { continue; }
+            if (VERBATIM_TAGS.has(enclosingBlockTag(text, message.textRange.pos, blockTags) ?? '')) { continue; }
             if (isIntended(message, text)) { continue; }
             context.report({ loc: locOf(message.textRange.pos), messageId: 'tsdoc', data: { text: message.unformattedText, id: message.messageId } });
           }
