@@ -42,7 +42,7 @@ const PALETTE = ['#4e79a7', '#f28e2b', '#59a14f', '#edc948', '#76b7b2', '#ff9da7
 const targetGroup = (t) => (t.args?.target?.target ?? '').split('--')[0];
 const COLORS = Object.fromEntries([...new Set(tasks.map(targetGroup))].sort()
   .map((g, i) => [g, PALETTE[i % PALETTE.length]]));
-const CRITICAL = '#8e44ad';
+const CRITICAL = '#d00';
 const FAILED = '#e15759';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const fmt = (sec) => (sec >= 60 ? `${Math.floor(sec / 60)}m${Math.round(sec % 60)}s` : `${sec.toFixed(1)}s`);
@@ -66,17 +66,24 @@ tasks.forEach((t, i) => {
   const target = targetGroup(t);
   const failed = t.args?.status === 'failure';
   const isCritical = critical.has(t.name);
-  const fill = failed ? FAILED : isCritical ? CRITICAL : (COLORS[target] ?? '#999');
+  const fill = failed ? FAILED : (COLORS[target] ?? '#999');
   const title = `${t.name} (${fmt(t.dur / 1e6)}, ${t.args?.status}${isCritical ? ', critical path' : ''})`;
-  const weight = isCritical ? ' font-weight="bold"' : '';
-  out.push(`<text x="${LABEL_W - 5}" y="${y + ROW - 3}" text-anchor="end"${weight}>${esc(t.name)}</text>`);
-  out.push(`<rect x="${x}" y="${y + 1}" width="${w}" height="${ROW - 2}" fill="${fill}"><title>${esc(title)}</title></rect>`);
+  const labelStyle = isCritical ? ` font-weight="bold" fill="${CRITICAL}"` : '';
+  const border = isCritical ? ` stroke="${CRITICAL}" stroke-width="2"` : '';
+  out.push(`<text x="${LABEL_W - 5}" y="${y + ROW - 3}" text-anchor="end"${labelStyle}>${esc(t.name)}</text>`);
+  out.push(`<rect x="${x}" y="${y + 1}" width="${w}" height="${ROW - 2}" fill="${fill}"${border}><title>${esc(title)}</title></rect>`);
 });
 
-// Legend
-[...Object.entries(COLORS), ['critical path', CRITICAL], ['failed', FAILED]].forEach(([name, color], i) => {
-  const x = 10 + i * 130;
-  out.push(`<rect x="${x}" y="6" width="10" height="10" fill="${color}"/><text x="${x + 14}" y="15">${name}</text>`);
+// Legend, with the total seconds spent in each task type
+const groupSec = {};
+for (const t of tasks) groupSec[targetGroup(t)] = (groupSec[targetGroup(t)] ?? 0) + t.dur / 1e6;
+[
+  ...Object.entries(COLORS).map(([name, color]) => [`${name} (${Math.round(groupSec[name])}s)`, `fill="${color}"`]),
+  ['critical path', `fill="white" stroke="${CRITICAL}" stroke-width="2"`],
+  ['failed', `fill="${FAILED}"`],
+].forEach(([name, style], i) => {
+  const x = 10 + i * 180;
+  out.push(`<rect x="${x}" y="6" width="10" height="10" ${style}/><text x="${x + 14}" y="15">${esc(name)}</text>`);
 });
 
 out.push('</svg>');
