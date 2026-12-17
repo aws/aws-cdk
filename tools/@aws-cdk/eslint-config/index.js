@@ -35,6 +35,7 @@ export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ 
 
   const currentPackageJson = JSON.parse(fs.readFileSync(`${tsconfigRootDir}/package.json`, 'utf-8'));
   const isConstructLibrary = currentPackageJson.name === 'aws-cdk-lib' || ('aws-cdk-lib' in (currentPackageJson.peerDependencies ?? {}));
+  const isJsiiPackage = currentPackageJson.jsii !== undefined;
 
   for (let i = 0; i < exclude.length; i++) {
     if (isDirectory(exclude[i])) {
@@ -120,14 +121,14 @@ export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ 
       ignores: exclude,
       rules: makeIntegTestRules(rules),
     },
-    // Doc comments of the shipped code must be valid TSDoc, which jsii 7.1 uses to parse them
-    {
+    // Doc comments of jsii packages must be valid TSDoc, which jsii 7.1 uses to parse them
+    isJsiiPackage ? {
       name: 'aws-cdk/eslint-config/tsdoc',
       files: include,
       ignores: [...exclude, '**/test/**', '**/*.test.ts', '**/integ.*.ts', '**/build-tools/**', '**/scripts/**'],
       plugins: { 'aws-cdk': { rules: { 'tsdoc-syntax': tsdocSyntax } } },
       rules: { 'aws-cdk/tsdoc-syntax': ['error'] },
-    },
+    } : {},
     isConstructLibrary ? {
       name: 'aws-cdk/eslint-config/tests/integ-tests',
       files: onlyIntegTests(testConfig.files),
