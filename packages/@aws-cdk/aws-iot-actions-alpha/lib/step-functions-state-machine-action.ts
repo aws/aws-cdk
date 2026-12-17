@@ -16,7 +16,7 @@ export interface StepFunctionsStateMachineActionProps extends CommonActionProps 
    *
    * @see https://docs.aws.amazon.com/iot/latest/developerguide/stepfunctions-rule-action.html#stepfunctions-rule-action-parameters
    *
-   * @default: None - Step Functions creates a unique name for each state machine execution if one is not provided.
+   * @default None - Step Functions creates a unique name for each state machine execution if one is not provided.
    */
   readonly executionNamePrefix?: string;
 }

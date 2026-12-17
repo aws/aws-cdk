@@ -72,7 +72,7 @@ export interface IEksContainerDefinition extends IConstruct {
   /**
    * The name of this container
    *
-   * @default: `'Default'`
+   * @default `'Default'`
    */
   readonly name?: string;
 
@@ -352,7 +352,7 @@ export interface EksContainerDefinitionProps {
   /**
    * The name of this container
    *
-   * @default: `'Default'`
+   * @default `'Default'`
    */
   readonly name?: string;
 

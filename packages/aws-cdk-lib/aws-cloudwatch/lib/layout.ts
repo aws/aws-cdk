@@ -171,7 +171,7 @@ export interface SpacerProps {
   /**
    * Height of the spacer
    *
-   * @default: 1
+   * @default 1
    */
   readonly height?: number;
 }

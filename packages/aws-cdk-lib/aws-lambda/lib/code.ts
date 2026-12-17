@@ -857,7 +857,7 @@ export interface CustomCommandOptions extends s3_assets.AssetOptions {
   /**
    * options that are passed to the spawned process, which determine the characteristics of the spawned process.
    *
-   * @default: see `child_process.SpawnSyncOptions` (https://nodejs.org/api/child_process.html#child_processspawnsynccommand-args-options).
+   * @default see `child_process.SpawnSyncOptions` (https://nodejs.org/api/child_process.html#child_processspawnsynccommand-args-options).
    */
   readonly commandOptions?: { [options: string]: any };
 }
