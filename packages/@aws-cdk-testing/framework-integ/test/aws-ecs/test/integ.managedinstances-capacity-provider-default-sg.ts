@@ -110,3 +110,4 @@ describeSg.expect(integ.ExpectedResult.objectLike({
   ],
 }));
 
+app.synth();
