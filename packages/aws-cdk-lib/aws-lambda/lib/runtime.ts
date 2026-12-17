@@ -4,7 +4,7 @@ import { FactName } from '../../region-info';
 
 export interface LambdaRuntimeProps {
   /**
-   * Whether the ``ZipFile`` (aka inline code) property can be used with this runtime.
+   * Whether the `ZipFile` (aka inline code) property can be used with this runtime.
    * @default false
    */
   readonly supportsInlineCode?: boolean;
@@ -429,7 +429,7 @@ export class Runtime {
   public readonly name: string;
 
   /**
-   * Whether the ``ZipFile`` (aka inline code) property can be used with this
+   * Whether the `ZipFile` (aka inline code) property can be used with this
    * runtime.
    */
   public readonly supportsInlineCode: boolean;

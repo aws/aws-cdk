@@ -11,8 +11,8 @@ import { Token } from './token';
  */
 export class Fn {
   /**
-   * The ``Ref`` intrinsic function returns the value of the specified parameter or resource.
-   * Note that it doesn't validate the logicalName, it mainly serves parameter/resource reference defined in a ``CfnInclude`` template.
+   * The `Ref` intrinsic function returns the value of the specified parameter or resource.
+   * Note that it doesn't validate the logicalName, it mainly serves parameter/resource reference defined in a `CfnInclude` template.
    * @param logicalName The logical name of a parameter/resource for which you want to retrieve its value.
    */
   public static ref(logicalName: string): string {
@@ -20,7 +20,7 @@ export class Fn {
   }
 
   /**
-   * The ``Fn::GetAtt`` intrinsic function returns the value of an attribute
+   * The `Fn::GetAtt` intrinsic function returns the value of an attribute
    * from a resource in the template.
    * @param logicalNameOfResource The logical name (also called logical ID) of
    * the resource that contains the attribute that you want.
@@ -34,7 +34,7 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::Join`` appends a set of values into a single
+   * The intrinsic function `Fn::Join` appends a set of values into a single
    * value, separated by the specified delimiter. If a delimiter is the empty
    * string, the set of values are concatenated with no delimiter.
    * @param delimiter The value you want to occur between fragments. The
@@ -118,7 +118,7 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::Select`` returns a single object from a list of objects by index.
+   * The intrinsic function `Fn::Select` returns a single object from a list of objects by index.
    * @param index The index of the object to retrieve. This must be a value from zero to N-1, where N represents the number of elements in the array.
    * @param array The list of objects to select from. This list must not be null, nor can it have null entries.
    * @returns a token represented as a string
@@ -132,7 +132,7 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::Sub`` substitutes variables in an input string
+   * The intrinsic function `Fn::Sub` substitutes variables in an input string
    * with values that you specify. In your templates, you can use this function
    * to construct commands or outputs that include values that aren't available
    * until you create or update a stack.
@@ -152,7 +152,7 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::Base64`` returns the Base64 representation of
+   * The intrinsic function `Fn::Base64` returns the Base64 representation of
    * the input string. This function is typically used to pass encoded data to
    * Amazon EC2 instances by way of the UserData property.
    * @param data The string value you want to convert to Base64.
@@ -163,7 +163,7 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::Cidr`` returns the specified Cidr address block.
+   * The intrinsic function `Fn::Cidr` returns the specified Cidr address block.
    * @param ipBlock  The user-specified default Cidr address block.
    * @param count  The number of subnets' Cidr block wanted. Count can be 1 to 256.
    * @param sizeMask The digit covered in the subnet.
@@ -183,9 +183,9 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::GetAZs`` returns an array that lists
+   * The intrinsic function `Fn::GetAZs` returns an array that lists
    * Availability Zones for a specified region. Because customers have access to
-   * different Availability Zones, the intrinsic function ``Fn::GetAZs`` enables
+   * different Availability Zones, the intrinsic function `Fn::GetAZs` enables
    * template authors to write templates that adapt to the calling user's
    * access. That way you don't have to hard-code a full list of Availability
    * Zones for a specified region.
@@ -200,7 +200,7 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::ImportValue`` returns the value of an output
+   * The intrinsic function `Fn::ImportValue` returns the value of an output
    * exported by another stack. You typically use this function to create
    * cross-stack references. In the following example template snippets, Stack A
    * exports VPC security group values and Stack B imports them.
@@ -243,7 +243,7 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::FindInMap`` returns the value corresponding to
+   * The intrinsic function `Fn::FindInMap` returns the value corresponding to
    * keys in a two-level map that is declared in the Mappings section.
    * Warning: do not use with lazy mappings as this function will not guarantee a lazy mapping to render in the template.
    * Prefer to use `CfnMapping.findInMap` in general.
@@ -264,7 +264,7 @@ export class Fn {
   }
 
   /**
-   * Creates a token representing the ``Fn::Transform`` expression
+   * Creates a token representing the `Fn::Transform` expression
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-transform.html
    * @param macroName The name of the macro to perform the processing
    * @param parameters The parameters to be passed to the macro
@@ -276,7 +276,7 @@ export class Fn {
 
   /**
    * Returns true if all the specified conditions evaluate to true, or returns
-   * false if any one of the conditions evaluates to false. ``Fn::And`` acts as
+   * false if any one of the conditions evaluates to false. `Fn::And` acts as
    * an AND operator. The minimum number of conditions that you can include is
    * 1.
    * @param conditions conditions to AND
@@ -309,7 +309,7 @@ export class Fn {
   /**
    * Returns one value if the specified condition evaluates to true and another
    * value if the specified condition evaluates to false. Currently, AWS
-   * CloudFormation supports the ``Fn::If`` intrinsic function in the metadata
+   * CloudFormation supports the `Fn::If` intrinsic function in the metadata
    * attribute, update policy attribute, and property values in the Resources
    * section and Outputs sections of a template. You can use the AWS::NoValue
    * pseudo parameter as a return value to remove the corresponding property.
@@ -327,8 +327,8 @@ export class Fn {
 
   /**
    * Returns true for a condition that evaluates to false or returns false for a
-   * condition that evaluates to true. ``Fn::Not`` acts as a NOT operator.
-   * @param condition A condition such as ``Fn::Equals`` that evaluates to true
+   * condition that evaluates to true. `Fn::Not` acts as a NOT operator.
+   * @param condition A condition such as `Fn::Equals` that evaluates to true
    * or false.
    * @returns an FnCondition token
    */
@@ -338,7 +338,7 @@ export class Fn {
 
   /**
    * Returns true if any one of the specified conditions evaluate to true, or
-   * returns false if all of the conditions evaluates to false. ``Fn::Or`` acts
+   * returns false if all of the conditions evaluates to false. `Fn::Or` acts
    * as an OR operator. The minimum number of conditions that you can include is
    * 1.
    * @param conditions conditions that evaluates to true or false.

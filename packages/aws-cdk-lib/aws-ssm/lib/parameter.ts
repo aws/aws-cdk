@@ -74,7 +74,7 @@ export interface IStringParameter extends IParameter {
 export interface IStringListParameter extends IParameter {
   /**
    * The parameter value. Value must not nest another parameter. Do not use {{}} in the value. Values in the array
-   * cannot contain commas (``,``).
+   * cannot contain commas (`,`).
    *
    * @attribute Value
    */
@@ -87,7 +87,7 @@ export interface IStringListParameter extends IParameter {
 export interface ParameterOptions {
   /**
    * A regular expression used to validate the parameter value. For example, for String types with values restricted to
-   * numbers, you can specify the following: ``^\d+$``
+   * numbers, you can specify the following: `^\d+$`
    *
    * @default no validation is performed
    */
@@ -138,7 +138,7 @@ export interface ParameterOptions {
  */
 export interface StringParameterProps extends ParameterOptions {
   /**
-   * The value of the parameter. It may not reference another parameter and ``{{}}`` cannot be used in the value.
+   * The value of the parameter. It may not reference another parameter and `{{}}` cannot be used in the value.
    */
   readonly stringValue: string;
 
@@ -163,7 +163,7 @@ export interface StringParameterProps extends ParameterOptions {
  */
 export interface StringListParameterProps extends ParameterOptions {
   /**
-   * The values of the parameter. It may not reference another parameter and ``{{}}`` cannot be used in the value.
+   * The values of the parameter. It may not reference another parameter and `{{}}` cannot be used in the value.
    */
   readonly stringListValue: string[];
 }
@@ -910,8 +910,8 @@ export class StringListParameter extends ParameterBase implements IStringListPar
  * @param value          the value to be validated.
  * @param allowedPattern the regular expression to use for validation.
  *
- * @throws if the ``value`` does not conform to the ``allowedPattern`` and neither is an unresolved token (per
- *         ``cdk.unresolved``).
+ * @throws if the `value` does not conform to the `allowedPattern` and neither is an unresolved token (per
+ *         `cdk.unresolved`).
  */
 function _assertValidValue(scope: Construct, value: string, allowedPattern: string): void {
   if (Token.isUnresolved(value) || Token.isUnresolved(allowedPattern)) {

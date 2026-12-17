@@ -50,7 +50,7 @@ export interface CachePolicyProps {
   /**
    * The default amount of time for objects to stay in the CloudFront cache.
    * Only used when the origin does not send Cache-Control or Expires headers with the object.
-   * @default - The greater of 1 day and ``minTtl``
+   * @default - The greater of 1 day and `minTtl`
    */
   readonly defaultTtl?: Duration;
 
@@ -63,7 +63,7 @@ export interface CachePolicyProps {
   /**
    * The maximum amount of time for objects to stay in the CloudFront cache.
    * CloudFront uses this value only when the origin sends Cache-Control or Expires headers with the object.
-   * @default - The greater of 1 year and ``defaultTtl``
+   * @default - The greater of 1 year and `defaultTtl`
    */
   readonly maxTtl?: Duration;
 

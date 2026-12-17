@@ -201,7 +201,7 @@ export interface IBucket extends IResource, IBucketRef {
 
   /**
    * Returns an ARN that represents all objects within the bucket that match
-   * the key pattern specified. To represent all keys, specify ``"*"``.
+   * the key pattern specified. To represent all keys, specify `"*"`.
    */
   arnForObjects(keyPattern: string): string;
 
@@ -892,7 +892,7 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
 
   /**
    * Returns an ARN that represents all objects within the bucket that match
-   * the key pattern specified. To represent all keys, specify ``"*"``.
+   * the key pattern specified. To represent all keys, specify `"*"`.
    *
    * If you need to specify a keyPattern with multiple components, concatenate them into a single string, e.g.:
    *

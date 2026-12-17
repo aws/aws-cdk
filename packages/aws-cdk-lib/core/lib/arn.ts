@@ -95,7 +95,7 @@ export interface ArnComponents {
 
   /**
    * Resource name or path within the resource (i.e. S3 bucket object key) or
-   * a wildcard such as ``"*"``. This is service-dependent.
+   * a wildcard such as `"*"`. This is service-dependent.
    */
   readonly resourceName?: string;
 

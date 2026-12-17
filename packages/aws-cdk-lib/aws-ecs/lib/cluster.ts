@@ -786,7 +786,7 @@ export class Cluster extends Resource implements ICluster {
 
   /**
    * Returns an ARN that represents all tasks within the cluster that match
-   * the task pattern specified. To represent all tasks, specify ``"*"``.
+   * the task pattern specified. To represent all tasks, specify `"*"`.
    *
    * @param keyPattern Task id pattern
    */
