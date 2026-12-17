@@ -29,7 +29,16 @@ import { APIGATEWAY_REQUEST_VALIDATOR_UNIQUE_ID } from '../../cx-api';
  * Method request parameters that must be declared on the method before an
  * integration can map them. `method.request.body` is never declared.
  */
-const DECLARABLE_METHOD_REQUEST_PARAMETER = /^method\.request\.(path|querystring|multivaluequerystring|header|multivalueheader)\.[^.]+$/;
+const DECLARABLE_METHOD_REQUEST_PARAMETER = /^method\.request\.(path|querystring|multivaluequerystring|header|multivalueheader)\.([^.]+)$/;
+
+/**
+ * A multi-value source is declared on the method with its single-value key.
+ * API Gateway rejects a `multivalue*` key in the method's `requestParameters`.
+ */
+const SINGLE_VALUE_LOCATIONS: Record<string, string> = {
+  multivaluequerystring: 'querystring',
+  multivalueheader: 'header',
+};
 
 export interface MethodOptions {
   /**
@@ -377,14 +386,20 @@ export class Method extends Resource {
     }
 
     for (const source of Object.values(integrationRequestParameters as Record<string, string>)) {
-      if (typeof source !== 'string' || Token.isUnresolved(source) || !DECLARABLE_METHOD_REQUEST_PARAMETER.test(source)) {
+      if (typeof source !== 'string' || Token.isUnresolved(source)) {
         continue;
       }
-      if ((methodRequestParameters as Record<string, boolean | IResolvable> | undefined)?.[source] === undefined) {
+      const match = DECLARABLE_METHOD_REQUEST_PARAMETER.exec(source);
+      if (!match) {
+        continue;
+      }
+      const [, location, name] = match;
+      const declaration = `method.request.${SINGLE_VALUE_LOCATIONS[location] ?? location}.${name}`;
+      if ((methodRequestParameters as Record<string, boolean | IResolvable> | undefined)?.[declaration] === undefined) {
         const proxyHint = source === 'method.request.path.proxy'
           ? ' For a proxy resource, you can also set \'autoConfigurePathParameter: true\' to configure both sides.'
           : '';
-        Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:undeclaredMethodRequestParameter', `the integration maps ${JSON.stringify(source)}, but the method does not declare it in 'requestParameters'. Deployment will fail with "Invalid mapping expression parameter specified". Add ${JSON.stringify(source)} to the method's 'requestParameters'.${proxyHint}`);
+        Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:undeclaredMethodRequestParameter', `the integration maps ${JSON.stringify(source)}, but the method does not declare it in 'requestParameters'. Deployment will fail with "Invalid mapping expression parameter specified". Add ${JSON.stringify(declaration)} to the method's 'requestParameters'.${proxyHint}`);
       }
     }
     return [];

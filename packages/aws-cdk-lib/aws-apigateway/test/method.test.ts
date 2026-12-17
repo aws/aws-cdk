@@ -1252,11 +1252,11 @@ describe('method', () => {
     });
 
     test.each([
-      'method.request.querystring.page',
-      'method.request.multivaluequerystring.page',
-      'method.request.header.x-page',
-      'method.request.multivalueheader.x-page',
-    ])('warns when the integration maps an undeclared %s', (source) => {
+      ['method.request.querystring.page', 'method.request.querystring.page'],
+      ['method.request.multivaluequerystring.page', 'method.request.querystring.page'],
+      ['method.request.header.x-page', 'method.request.header.x-page'],
+      ['method.request.multivalueheader.x-page', 'method.request.header.x-page'],
+    ])('warns when the integration maps an undeclared %s', (source, declaration) => {
       // GIVEN
       const stack = new cdk.Stack();
       const api = new apigw.RestApi(stack, 'test-api', { deploy: false });
@@ -1269,7 +1269,30 @@ describe('method', () => {
       }));
 
       // THEN
-      Annotations.fromStack(stack).hasWarning('/Default/test-api/Default/GET', Match.stringLikeRegexp(`the integration maps ${JSON.stringify(source)}, but the method does not declare it`));
+      const annotations = Annotations.fromStack(stack);
+      annotations.hasWarning('/Default/test-api/Default/GET', Match.stringLikeRegexp(`the integration maps ${JSON.stringify(source)}, but the method does not declare it`));
+      annotations.hasWarning('/Default/test-api/Default/GET', Match.stringLikeRegexp(`Add ${JSON.stringify(declaration)} to the method's 'requestParameters'`));
+    });
+
+    test.each([
+      ['method.request.multivaluequerystring.page', 'method.request.querystring.page'],
+      ['method.request.multivalueheader.x-page', 'method.request.header.x-page'],
+    ])('does not warn when the integration maps %s and the method declares %s', (source, declaration) => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const api = new apigw.RestApi(stack, 'test-api', { deploy: false });
+
+      // WHEN
+      api.root.addMethod('GET', new apigw.HttpIntegration('http://example.com', {
+        options: {
+          requestParameters: { 'integration.request.header.x-page': source },
+        },
+      }), {
+        requestParameters: { [declaration]: false },
+      });
+
+      // THEN
+      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('does not declare it'));
     });
 
     test('does not warn when the parameter is declared later on the L1 resource', () => {
