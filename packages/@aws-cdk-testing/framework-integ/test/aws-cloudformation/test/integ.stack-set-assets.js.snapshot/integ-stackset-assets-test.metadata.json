@@ -56,9 +56,7 @@
       "type": "aws:cdk:analytics:construct",
       "data": {
         "architecture": "*",
-        "layers": [
-          "*"
-        ],
+        "layers": [],
         "environment": "*",
         "timeout": "*",
         "role": "*",
@@ -86,9 +84,7 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addLayers": [
-          "*"
-        ]
+        "addLayers": []
       }
     },
     {
@@ -97,7 +93,7 @@
     },
     {
       "type": "aws:cdk:is-custom-resource-handler-runtime-family",
-      "data": 2
+      "data": 0
     }
   ],
   "/integ-stackset-assets-test/StackSet.Resource": [
@@ -298,21 +294,13 @@
       "data": "LambdaD247545B"
     }
   ],
-  "/integ-stackset-assets-test/StackSet.Assets/us-west-2/AwsCliLayer": [
-    {
-      "type": "aws:cdk:analytics:construct",
-      "data": {}
-    }
-  ],
   "/integ-stackset-assets-test/StackSet.Assets/us-west-2/CustomResourceHandler": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": {
         "uuid": "*",
         "architecture": "*",
-        "layers": [
-          "*"
-        ],
+        "layers": [],
         "environment": "*",
         "lambdaPurpose": "*",
         "timeout": "*",
@@ -438,12 +426,6 @@
       "data": "*"
     }
   ],
-  "/integ-stackset-assets-test/StackSet.Assets/us-west-2/AwsCliLayer/Resource": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "StackSetAssetsuswest2AwsCliLayerF7970B18"
-    }
-  ],
   "/integ-stackset-assets-test/StackSet.Assets/us-west-2/Asset1/AssetBucket": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -460,12 +442,6 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF"
-    }
-  ],
-  "/integ-stackset-assets-test/StackSet.Assets/us-west-2/AwsCliLayer/Code/AssetBucket": [
-    {
-      "type": "aws:cdk:analytics:construct",
-      "data": "*"
     }
   ]
 }
