@@ -2841,8 +2841,8 @@ class ImportedSubnet extends Resource implements ISubnet, IPublicSubnet, IPrivat
  *
  * We have the following requirements:
  *
- * - NatGatewayCount = 0 ==> there are no private subnets
- * - NatGatewayCount > 0 ==> there must be public subnets
+ * - NatGatewayCount = 0 `==>` there are no private subnets
+ * - NatGatewayCount `>` 0 `==>` there must be public subnets
  *
  * Do we want to require that there are private subnets if there are NatGateways?
  * They seem pointless but I see no reason to prevent it.

@@ -1310,7 +1310,7 @@ export class Stack extends Construct implements ITaggable {
    *
    * The result will be:
    *
-   *   <path.join('')><md5(path.join('/')>
+   *   `<path.join('')><md5(path.join('/')>`
    *     "human"      "hash"
    *
    * If the "human" part of the ID exceeds 240 characters, we simply trim it so

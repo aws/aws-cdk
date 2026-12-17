@@ -107,8 +107,8 @@ export abstract class CfnElement extends Construct {
    * For example:
    *
    * const bucket = new Bucket(stack, 'Bucket');
-   * stack.exportValue(bucket.bucketArn) <--- consuming the logicalId
-   * bucket.overrideLogicalId('NewLogicalId') <--- updating logicalId
+   * stack.exportValue(bucket.bucketArn) `<---` consuming the logicalId
+   * bucket.overrideLogicalId('NewLogicalId') `<---` updating logicalId
    *
    * You should most likely never need to use this method, and if
    * you are implementing a feature that requires this, make sure

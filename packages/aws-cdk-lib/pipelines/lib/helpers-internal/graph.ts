@@ -123,7 +123,7 @@ export class GraphNode<A> {
  *     │ P2 │◀─┘         └──│ S2 │
  *     └────┘               └────┘
  *
- * Ultimately leads to: { S1 -> P1, S1 -> P2, S2 -> P1, S2 -> P2 }.
+ * Ultimately leads to: { S1 `->` P1, S1 `->` P2, S2 `->` P1, S2 `->` P2 }.
  */
 export class DependencyBuilder<A> {
   private readonly _producers: GraphNode<A>[] = [];

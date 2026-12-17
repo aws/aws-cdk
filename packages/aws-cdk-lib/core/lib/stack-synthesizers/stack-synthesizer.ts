@@ -109,7 +109,7 @@ export abstract class StackSynthesizer implements IStackSynthesizer {
    * property should be set when calling `emitArtifact.`
    *
    * If the template is *NOT* uploaded as an asset first and the template turns
-   * out to be >50KB, it will need to be uploaded to S3 anyway. At that point
+   * out to be `>`50KB, it will need to be uploaded to S3 anyway. At that point
    * the credentials will be the same identity that is doing the `UpdateStack`
    * call, which may not have the right permissions to write to S3.
    */

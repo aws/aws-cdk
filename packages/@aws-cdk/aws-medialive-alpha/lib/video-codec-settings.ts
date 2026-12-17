@@ -1568,7 +1568,7 @@ export interface H264SettingsProps {
    */
   readonly forceFieldPictures?: H264ForceFieldPictures;
   /**
-   * If enabled, uses reference B frames for GOP structures that have B frames > 1.
+   * If enabled, uses reference B frames for GOP structures that have B frames `>` 1.
    * @default - service default
    */
   readonly gopBReference?: GopBReference;
@@ -1610,7 +1610,7 @@ export interface H264SettingsProps {
    */
   readonly scanType?: ScanType;
   /**
-   * Number of slices per picture. Must be <= macroblock rows (progressive) or half (interlaced).
+   * Number of slices per picture. Must be `<=` macroblock rows (progressive) or half (interlaced).
    * @default - encoder chooses based on resolution
    */
   readonly slices?: number;
@@ -1807,7 +1807,7 @@ export interface H265SettingsProps {
    */
   readonly flickerAq?: FlickerAq;
   /**
-   * If enabled, uses reference B frames for GOP structures that have B frames > 1.
+   * If enabled, uses reference B frames for GOP structures that have B frames `>` 1.
    * @default - service default
    */
   readonly gopBReference?: GopBReference;
