@@ -3,8 +3,6 @@ import type { CfnAlert } from './cloudwatch.generated';
 import * as cdk from '../../core';
 import { lit } from '../../core/lib/helpers-internal';
 
-const ALLOWED_INTERVAL_SECONDS = [30, 60, 120, 300, 600, 900, 1800, 3600];
-
 /**
  * The language of a CloudWatch Omni alert query.
  */
@@ -251,10 +249,6 @@ export class AlertRule {
   public static telemetry(options: TelemetryRuleOptions): AlertRule {
     return new AlertRule(scope => {
       const interval = wholeSeconds(scope, 'evaluationInterval', options.evaluationInterval);
-      if (!cdk.Token.isUnresolved(interval) && !ALLOWED_INTERVAL_SECONDS.includes(interval)) {
-        throw new cdk.ValidationError(lit`AlertEvaluationIntervalInvalid`,
-          `evaluationInterval must be one of ${ALLOWED_INTERVAL_SECONDS.join(', ')} seconds, got ${interval} seconds`, scope);
-      }
       return {
         telemetryRule: {
           query: {

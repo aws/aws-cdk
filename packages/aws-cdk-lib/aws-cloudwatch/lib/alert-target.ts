@@ -1,4 +1,4 @@
-import type { Construct } from 'constructs';
+import { Construct } from 'constructs';
 import type { IAlertRef } from './cloudwatch.generated';
 import type { AlertState } from './omni-alert-rule';
 import * as iam from '../../aws-iam';
@@ -177,7 +177,7 @@ export class AlertTarget implements IAlertTarget {
     private readonly topic?: snsRefs.ITopicRef,
   ) {}
 
-  public bind(_scope: Construct, alert: IAlertRef): AlertTargetConfig {
+  public bind(scope: Construct, alert: IAlertRef): AlertTargetConfig {
     if (this.topic) {
       const stack = cdk.Stack.of(alert);
       const account = alert.env.account;
@@ -189,10 +189,14 @@ export class AlertTarget implements IAlertTarget {
         resourceName: '*',
         arnFormat: cdk.ArnFormat.SLASH_RESOURCE_NAME,
       }, stack);
-      TopicGrants.fromTopic(this.topic).publish(new iam.ServicePrincipal('cloudwatch.amazonaws.com').withConditions({
+      const grant = TopicGrants.fromTopic(this.topic).publish(new iam.ServicePrincipal('cloudwatch.amazonaws.com').withConditions({
         StringEquals: { 'aws:SourceAccount': account },
         ArnLike: { 'aws:SourceArn': alertArns },
       }));
+      if (Construct.isConstruct(this.topic) && cdk.Stack.of(this.topic) === cdk.Stack.of(scope)) {
+        // The service drops a notification it cannot publish, so the alert waits for the policy.
+        grant.applyBefore(scope);
+      }
     }
     return { type: this.type, arn: this.arn, metadata: this.metadata };
   }

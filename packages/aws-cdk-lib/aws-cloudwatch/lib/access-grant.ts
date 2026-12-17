@@ -2,6 +2,7 @@ import type { Construct } from 'constructs';
 import type { AccessGrantPermission } from './access-grant-permission';
 import type { AccessGrantPrincipal } from './access-grant-principal';
 import type { ResourceScope, ScopedAction } from './access-grant-scoped-action';
+import { ScopedResourceType } from './access-grant-scoped-action';
 import type { AccessGrantReference, IAccessGrantRef, ISpaceRef } from './cloudwatch.generated';
 import { CfnAccessGrant } from './cloudwatch.generated';
 import type { DomainIdentifier } from './domain-identifier';
@@ -296,7 +297,7 @@ export class AccessGrant extends cdk.Resource implements IAccessGrant {
       this.resource.node.addDependency(principal._dependable);
     }
     const scopedToAlerts = (props.permission.scopedActions ?? [])
-      .some(action => (action.resources ?? []).some(resource => resource.resourceType.value === 'Alert'));
+      .some(action => (action.resources ?? []).some(resource => resource.resourceType.value === ScopedResourceType.ALERT.value));
     for (const profile of [principal._accessProfile, props.permission._accessProfile]) {
       if (profile) {
         recordAccessProfileGrant(profile, this, scopedToAlerts);

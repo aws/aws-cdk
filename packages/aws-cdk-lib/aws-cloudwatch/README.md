@@ -1917,8 +1917,10 @@ alert otherwise. It does not check that the profile can read the data the query 
 alert is created, then fails or reports `NODATA` when it is evaluated. The alert depends on the
 profile and on every access grant in its stack that names the profile, as its principal or through
 `assumeAccessProfile()`, so CloudFormation creates those grants before the alert without an explicit `addDependency()`.
-A grant with a scoped action limited to `ScopedResourceType.of('Alert')` resources is the exception: it can reference an
-alert on the profile, and the service does not need it to create the alert, so the alert does not depend on it.
+A grant with a scoped action limited to `ScopedResourceType.ALERT` resources is the exception: it can reference an
+alert on the profile, and the service does not need it to create the alert, so the alert does not depend on it. This
+applies to the whole grant, so keep alert resources and other resources in separate grants when the alert must wait
+for the others.
 CDK cannot see grants that are defined as `CfnAccessGrant` or outside the app; add a dependency on them with
 `alert.node.addDependency(...)`. A grant in another stack is not a dependency of the alert either. When the profile is
 outside the alert's stack, make the alert's stack depend on the grant's stack, for example
@@ -1965,7 +1967,7 @@ new cloudwatch.Alert(this, 'TargetsDown', {
 `evaluationInterval` is 30 seconds, 1, 2, 5, 10, 15 or 30 minutes, or 1 hour. `pendingDuration` sets how long results
 must stay past a threshold before the alert changes state, and `recoveryDuration` how long they must stay clear before
 it returns to `OK`; each is a whole multiple of `evaluationInterval`, and zero changes the state at once. The construct
-rejects another interval and a duration that is not a whole multiple of the interval. `treatNoDataAs` sets the state the alert reports when the query
+rejects a duration that is not a whole multiple of the interval, and the service rejects another interval at deployment. `treatNoDataAs` sets the state the alert reports when the query
 returns nothing to evaluate, `NODATA` by default.
 
 To reference an existing alert, use `Alert.fromAlertAttributes()` with its space and ID, or `Alert.fromAlertArn()` with

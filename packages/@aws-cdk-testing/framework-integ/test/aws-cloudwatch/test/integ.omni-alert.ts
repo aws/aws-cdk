@@ -16,9 +16,9 @@ const stack = new Stack(app, 'OmniAlertIntegStack');
 // An account has at most one CloudWatch Omni domain across all Regions. Deploy this test into an
 // account without a domain, and not at the same time as another CloudWatch Omni integration test.
 //
-// The service takes a few minutes to apply a new access grant to alert creation, so an alert
+// A new access grant can take up to a minute to apply to alert creation, so an alert
 // created seconds after its grants is rejected with "The alert cannot assume access profile".
-// The alerts therefore wait for GrantPropagationWait, which completes 30 seconds after
+// The alerts therefore wait for GrantPropagationWait, which completes 60 seconds after
 // the grants are created.
 const domain = new Domain(stack, 'Domain', {
   domainName: 'cdk-integ-omni-alert',
@@ -89,11 +89,11 @@ const assumeGrant = new AccessGrant(stack, 'AlertsAssumeProfile', {
 const waitHandler = new Function(stack, 'GrantPropagationWaitHandler', {
   runtime: Runtime.NODEJS_LATEST,
   handler: 'index.handler',
-  timeout: Duration.minutes(1),
+  timeout: Duration.minutes(2),
   code: Code.fromInline(
     'exports.handler = async (event) => {\n' +
     "  if (event.RequestType === 'Create') {\n" +
-    '    await new Promise((resolve) => setTimeout(resolve, 30 * 1000));\n' +
+    '    await new Promise((resolve) => setTimeout(resolve, 60 * 1000));\n' +
     '  }\n' +
     '  return {};\n' +
     '};\n',

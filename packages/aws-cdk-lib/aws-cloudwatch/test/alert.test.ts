@@ -258,14 +258,9 @@ describe('Alert', () => {
         .toThrow(`${prop} must be a whole number of seconds`);
     });
 
-    test.each([30, 60, 120, 300, 600, 900, 1800, 3600])('accepts an evaluation interval of %d seconds', (seconds) => {
+    test.each([30, 45, 3600, 7200])('leaves the evaluation interval of %d seconds to the service', (seconds) => {
       expect(telemetryRule({ evaluationInterval: cdk.Duration.seconds(seconds) })._render(stack).telemetryRule)
         .toMatchObject({ evaluation: { intervalSeconds: seconds } });
-    });
-
-    test.each([1, 45, 180, 7200])('fails for an evaluation interval of %d seconds', (seconds) => {
-      expect(() => newAlert({ rule: telemetryRule({ evaluationInterval: cdk.Duration.seconds(seconds) }) }))
-        .toThrow(`evaluationInterval must be one of 30, 60, 120, 300, 600, 900, 1800, 3600 seconds, got ${seconds} seconds`);
     });
 
     test.each([
@@ -330,7 +325,7 @@ describe('Alert', () => {
         principal: cloudwatch.AccessGrantPrincipal.accessProfile(profile),
         permission: cloudwatch.AccessGrantPermission.custom([{
           actions: ['cloudwatch:GetAlert'],
-          resources: [{ resourceType: cloudwatch.ScopedResourceType.of('Alert'), resourceArns: [alert.alertArn] }],
+          resources: [{ resourceType: cloudwatch.ScopedResourceType.ALERT, resourceArns: [alert.alertArn] }],
         }]),
       });
 
@@ -614,6 +609,7 @@ describe('Alert', () => {
         });
 
         Template.fromStack(alertStack).resourceCountIs('AWS::SNS::TopicPolicy', 0);
+        Template.fromStack(alertStack).hasResource('AWS::CloudWatch::Alert', { DependsOn: Match.absent() });
         Template.fromStack(topicStack).hasResourceProperties('AWS::SNS::TopicPolicy', {
           PolicyDocument: { Statement: [publishStatement] },
         });
@@ -655,12 +651,14 @@ describe('Alert', () => {
         });
       });
 
-      test('the alert does not depend on the topic policy', () => {
+      test('the alert waits for the topic policy in its stack', () => {
         const topic = new sns.Topic(stack, 'Topic');
         const alert = newAlert({ notificationRules: [{ target: cloudwatch.AlertTarget.sns(topic) }] });
 
-        expect(Template.fromStack(stack).findResources('AWS::CloudWatch::Alert')[logicalId(alert)].DependsOn)
-          .toEqual([logicalId(profile)]);
+        const template = Template.fromStack(stack);
+        const policy = Object.keys(template.findResources('AWS::SNS::TopicPolicy'))[0];
+        expect(template.findResources('AWS::CloudWatch::Alert')[logicalId(alert)].DependsOn)
+          .toEqual(expect.arrayContaining([logicalId(profile), policy]));
       });
     });
   });
