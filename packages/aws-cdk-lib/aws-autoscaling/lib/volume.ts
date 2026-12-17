@@ -56,7 +56,7 @@ export interface EbsDeviceOptionsBase {
    * The EBS volume type
    * @see https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSVolumeTypes.html
    *
-   * @default `EbsDeviceVolumeType.GP2`
+   * @default EbsDeviceVolumeType.GP2
    */
   readonly volumeType?: EbsDeviceVolumeType;
 

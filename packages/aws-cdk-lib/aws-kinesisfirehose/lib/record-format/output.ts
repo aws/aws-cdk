@@ -75,7 +75,7 @@ export interface ParquetOutputFormatProps {
    *
    * Must be at least 64 MiB.
    *
-   * @default `Size.mebibytes(256)`
+   * @default Size.mebibytes(256)
    */
   readonly blockSize?: cdk.Size;
 
@@ -86,7 +86,7 @@ export interface ParquetOutputFormatProps {
    * Use `SNAPPY` for higher decompression speed.
    * Use `GZIP` if the compression ratio is more important than speed.
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-kinesisfirehose-deliverystream-parquetserde.html#cfn-kinesisfirehose-deliverystream-parquetserde-compression
-   * @default `SNAPPY`
+   * @default ParquetCompression.SNAPPY
    */
   readonly compression?: ParquetCompression;
 
@@ -94,7 +94,7 @@ export interface ParquetOutputFormatProps {
    * Indicates whether to enable dictionary compression.
    *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-kinesisfirehose-deliverystream-parquetserde.html#cfn-kinesisfirehose-deliverystream-parquetserde-enabledictionarycompression
-   * @default `false`
+   * @default false
    */
   readonly enableDictionaryCompression?: boolean;
 
@@ -113,7 +113,7 @@ export interface ParquetOutputFormatProps {
    * Column chunks are divided into pages. A page is conceptually an indivisible unit (in terms of compression and encoding). The minimum value is 64 KiB and the default is 1 MiB.
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-kinesisfirehose-deliverystream-parquetserde.html#cfn-kinesisfirehose-deliverystream-parquetserde-pagesizebytes
    *
-   * @default `Size.mebibytes(1)`
+   * @default Size.mebibytes(1)
    */
   readonly pageSize?: cdk.Size;
 
@@ -123,7 +123,7 @@ export interface ParquetOutputFormatProps {
    * The possible values are `V1` and `V2`
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-kinesisfirehose-deliverystream-parquetserde.html#cfn-kinesisfirehose-deliverystream-parquetserde-writerversion
    *
-   * @default `V1`
+   * @default ParquetWriterVersion.V1
    */
   readonly writerVersion?: ParquetWriterVersion;
 }
@@ -241,7 +241,7 @@ export interface OrcOutputFormatProps {
    *
    * Must be at least 64 MiB.
    *
-   * @default `Size.mebibytes(256)`
+   * @default Size.mebibytes(256)
    */
   readonly blockSize?: cdk.Size;
 
@@ -252,7 +252,7 @@ export interface OrcOutputFormatProps {
    * Use `SNAPPY` for higher decompression speed.
    * Use `GZIP` if the compression ratio is more important than speed.
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-kinesisfirehose-deliverystream-orcserde.html#cfn-kinesisfirehose-deliverystream-orcserde-compression
-   * @default `SNAPPY`
+   * @default OrcCompression.SNAPPY
    */
   readonly compression?: OrcCompression;
 
@@ -274,7 +274,7 @@ export interface OrcOutputFormatProps {
    *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-kinesisfirehose-deliverystream-orcserde.html#cfn-kinesisfirehose-deliverystream-orcserde-bloomfilterfalsepositiveprobability
    *
-   * @default `0.05`
+   * @default 0.05
    */
   readonly bloomFilterFalsePositiveProbability?: number;
 
@@ -289,7 +289,7 @@ export interface OrcOutputFormatProps {
    *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-kinesisfirehose-deliverystream-orcserde.html#cfn-kinesisfirehose-deliverystream-orcserde-dictionarykeythreshold
    *
-   * @default `0.8`
+   * @default 0.8
    */
   readonly dictionaryKeyThreshold?: number;
 
@@ -299,7 +299,7 @@ export interface OrcOutputFormatProps {
    * This is useful if you intend to copy the data from Amazon S3 to HDFS before querying.
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-kinesisfirehose-deliverystream-orcserde.html#cfn-kinesisfirehose-deliverystream-orcserde-enablepadding
    *
-   * @default `false`
+   * @default false
    */
   readonly enablePadding?: boolean;
 
@@ -309,7 +309,7 @@ export interface OrcOutputFormatProps {
    * The possible values are `V0_11` and `V0_12`.
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-kinesisfirehose-deliverystream-orcserde.html#cfn-kinesisfirehose-deliverystream-orcserde-formatversion
    *
-   * @default `V0_12`
+   * @default OrcFormatVersion.V0_12
    */
   readonly formatVersion?: OrcFormatVersion;
 
@@ -346,7 +346,7 @@ export interface OrcOutputFormatProps {
    * The default is 64 MiB and the minimum is 8 MiB.
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-kinesisfirehose-deliverystream-orcserde.html#cfn-kinesisfirehose-deliverystream-orcserde-stripesizebytes
    *
-   * @default `Size.mebibytes(64)`
+   * @default Size.mebibytes(64)
    */
   readonly stripeSize?: cdk.Size;
 }

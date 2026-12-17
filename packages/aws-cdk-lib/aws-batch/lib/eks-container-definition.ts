@@ -72,7 +72,7 @@ export interface IEksContainerDefinition extends IConstruct {
   /**
    * The name of this container
    *
-   * @default `'Default'`
+   * @default 'Default'
    */
   readonly name?: string;
 
@@ -352,7 +352,7 @@ export interface EksContainerDefinitionProps {
   /**
    * The name of this container
    *
-   * @default `'Default'`
+   * @default 'Default'
    */
   readonly name?: string;
 
@@ -742,7 +742,7 @@ export interface EmptyDirVolumeOptions extends EksVolumeOptions {
   /**
    * The storage type to use for this Volume.
    *
-   * @default `EmptyDirMediumType.DISK`
+   * @default EmptyDirMediumType.DISK
    */
   readonly medium?: EmptyDirMediumType;
 
@@ -787,7 +787,7 @@ export class EmptyDirVolume extends EksVolume {
   /**
    * The storage type to use for this Volume.
    *
-   * @default `EmptyDirMediumType.DISK`
+   * @default EmptyDirMediumType.DISK
    */
   readonly medium?: EmptyDirMediumType;
 

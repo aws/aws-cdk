@@ -71,7 +71,7 @@ export interface CreateAlarmOptionsBase {
    * out of N" alarm. In that case, this value is the M. For more information, see Evaluating an Alarm in the Amazon
    * CloudWatch User Guide.
    *
-   * @default `evaluationPeriods`
+   * @default - the value of `evaluationPeriods`
    *
    * @see https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html#alarm-evaluation
    */

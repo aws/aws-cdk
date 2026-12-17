@@ -472,7 +472,7 @@ export interface VolumeProps {
   /**
    * The type of the volume; what type of storage to use to form the EBS Volume.
    *
-   * @default `EbsDeviceVolumeType.GENERAL_PURPOSE_SSD`
+   * @default EbsDeviceVolumeType.GENERAL_PURPOSE_SSD
    */
   readonly volumeType?: EbsDeviceVolumeType;
 

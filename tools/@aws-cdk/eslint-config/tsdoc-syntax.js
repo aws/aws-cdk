@@ -111,6 +111,7 @@ export const tsdocSyntax = {
     messages: {
       tsdoc: '{{ text }} ({{ id }})',
       prohibitedTag: 'Do not use the tag "{{ tag }}": {{ hint }}',
+      fencedDefault: 'Write the @default value without backticks, and quote string values',
     },
   },
   create(context) {
@@ -124,11 +125,14 @@ export const tsdocSyntax = {
           const text = `/*${comment.value}*/`;
           const locOf = (/** @type{number} */ offset) => sourceCode.getLocFromIndex(comment.range[0] + offset);
 
-          for (const match of text.matchAll(/^(\s*(?:\/\*\*|\*)?\s*)(@[A-Za-z]+)/gm)) {
+          for (const match of text.matchAll(/^(\s*(?:\/\*\*|\*)?\s*)(@[A-Za-z]+)(.*)$/gm)) {
             const tag = match[2];
             const hint = PROHIBITED_TAGS.get(tag) ?? (isBareInheritDoc(tag, text) ? BARE_INHERITDOC : undefined);
+            const loc = locOf(match.index + match[1].length);
             if (hint) {
-              context.report({ loc: locOf(match.index + match[1].length), messageId: 'prohibitedTag', data: { tag, hint } });
+              context.report({ loc, messageId: 'prohibitedTag', data: { tag, hint } });
+            } else if (tag === '@default' && /^\s+`[^`]+`\s*$/.test(match[3])) {
+              context.report({ loc, messageId: 'fencedDefault' });
             }
           }
 

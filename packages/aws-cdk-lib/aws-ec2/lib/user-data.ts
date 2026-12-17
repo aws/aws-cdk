@@ -451,7 +451,7 @@ export interface MultipartUserDataOptions {
    *
    * This string should contain [a-zA-Z0-9()+,-./:=?] characters only, and should not be present in any part, or in text content of archive.
    *
-   * @default `+AWS+CDK+User+Data+Separator==`
+   * @default '+AWS+CDK+User+Data+Separator=='
    */
   readonly partsSeparator?: string;
 }

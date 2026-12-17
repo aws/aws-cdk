@@ -122,7 +122,7 @@ export interface ContinuousLoggingProps {
    *
    * This is a Log4j Conversion Pattern to customize driver and executor logs.
    *
-   * @default `%d{yy/MM/dd HH:mm:ss} %p %c{1}: %m%n`
+   * @default '%d{yy/MM/dd HH:mm:ss} %p %c{1}: %m%n'
    */
   readonly conversionPattern?: string;
 }

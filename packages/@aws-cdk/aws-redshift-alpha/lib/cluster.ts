@@ -441,14 +441,14 @@ export interface ClusterProps {
   /**
    * The node type to be provisioned for the cluster.
    *
-   * @default `NodeType.RA3_LARGE`
+   * @default NodeType.RA3_LARGE
    */
   readonly nodeType?: NodeType;
 
   /**
    * Settings for the individual instances that are launched
    *
-   * @default `ClusterType.MULTI_NODE`
+   * @default ClusterType.MULTI_NODE
    */
   readonly clusterType?: ClusterType;
 

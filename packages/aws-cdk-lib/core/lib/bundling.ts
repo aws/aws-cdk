@@ -634,7 +634,7 @@ export interface DockerBuildOptions {
   /**
    * Name of the Dockerfile, must relative to the docker build path.
    *
-   * @default `Dockerfile`
+   * @default 'Dockerfile'
    */
   readonly file?: string;
 
