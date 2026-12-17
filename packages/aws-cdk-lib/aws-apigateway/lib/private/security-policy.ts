@@ -73,3 +73,31 @@ export function validateSecurityPolicyEndpointType(scope: Construct, policy?: Se
     );
   }
 }
+
+/**
+ * Validates the security policy of a REST API against its endpoint access mode and endpoint types.
+ *
+ * Nothing is validated when any of the values is a token. The endpoint type check is skipped when
+ * `endpointTypes` is undefined, which is how a caller says the endpoint type is not known at synthesis.
+ */
+export function validateRestApiSecurityPolicy(
+  scope: Construct,
+  policy?: SecurityPolicy,
+  endpointAccessMode?: EndpointAccessMode,
+  endpointTypes?: EndpointType[],
+): void {
+  if (
+    Token.isUnresolved(policy) ||
+    Token.isUnresolved(endpointAccessMode) ||
+    Token.isUnresolved(endpointTypes) ||
+    endpointTypes?.some(endpointType => Token.isUnresolved(endpointType))
+  ) {
+    return;
+  }
+
+  validateSecurityPolicyEndpointAccessMode(scope, policy, endpointAccessMode);
+
+  for (const endpointType of endpointTypes ?? []) {
+    validateSecurityPolicyEndpointType(scope, policy, endpointType);
+  }
+}

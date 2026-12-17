@@ -15,7 +15,7 @@ import type { Integration } from './integration';
 import type { Method, MethodOptions } from './method';
 import type { ModelOptions } from './model';
 import { Model } from './model';
-import { validateSecurityPolicyEndpointAccessMode, validateSecurityPolicyEndpointType } from './private/security-policy';
+import { validateRestApiSecurityPolicy } from './private/security-policy';
 import type { RequestValidatorOptions } from './requestvalidator';
 import { RequestValidator } from './requestvalidator';
 import type { IResource, ResourceOptions } from './resource';
@@ -858,6 +858,12 @@ export class SpecRestApi extends RestApiBase {
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
     const apiDefConfig = props.apiDefinition.bind(this);
+
+    // The endpoint type can also be set through the `endpointConfigurationTypes` import parameter,
+    // so the security policy is checked against the endpoint types only when the props pass them.
+    validateRestApiSecurityPolicy(this, props.securityPolicy, props.endpointAccessMode,
+      props.endpointTypes ?? props.endpointConfiguration?.types);
+
     this._setResourcePolicy(props.policy);
     const resource = new CfnRestApi(this, 'Resource', {
       name: this.restApiName,
@@ -871,6 +877,8 @@ export class SpecRestApi extends RestApiBase {
       parameters: props.parameters,
       disableExecuteApiEndpoint: props.disableExecuteApiEndpoint,
       mode: props.mode,
+      endpointAccessMode: props.endpointAccessMode,
+      securityPolicy: props.securityPolicy,
     });
 
     props.apiDefinition.bindAfterCreate(this, this);
@@ -1019,20 +1027,8 @@ export class RestApi extends RestApiBase {
       throw new ValidationError(lit`PropertiesMinCompressionSizeMinimum`, 'both properties minCompressionSize and minimumCompressionSize cannot be set at once.', scope);
     }
 
-    const endpointTypes = props.endpointTypes ?? props.endpointConfiguration?.types ?? [EndpointType.EDGE];
-    const skipSecurityPolicyValidation =
-      Token.isUnresolved(props.securityPolicy) ||
-      Token.isUnresolved(props.endpointAccessMode) ||
-      Token.isUnresolved(endpointTypes) ||
-      endpointTypes.some(endpointType => Token.isUnresolved(endpointType));
-
-    if (!skipSecurityPolicyValidation) {
-      validateSecurityPolicyEndpointAccessMode(this, props.securityPolicy, props.endpointAccessMode);
-
-      for (const endpointType of endpointTypes) {
-        validateSecurityPolicyEndpointType(this, props.securityPolicy, endpointType);
-      }
-    }
+    validateRestApiSecurityPolicy(this, props.securityPolicy, props.endpointAccessMode,
+      props.endpointTypes ?? props.endpointConfiguration?.types ?? [EndpointType.EDGE]);
 
     this._setResourcePolicy(props.policy);
 

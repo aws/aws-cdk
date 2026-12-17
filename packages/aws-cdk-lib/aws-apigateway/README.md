@@ -1561,6 +1561,14 @@ const api = new apigateway.RestApi(this, 'api', {
 });
 ```
 
+`SpecRestApi` accepts the same two properties. The policy is checked against the endpoint type
+only when `endpointTypes` or `endpointConfiguration` is set; when the type comes from the
+`endpointConfigurationTypes` import parameter, or is not set, it is not checked at synthesis.
+
+Changing either property creates a new deployment for the `deploymentStage` that `RestApi` and
+`SpecRestApi` manage. If you manage deployments yourself (`deploy: false`), redeploy the API after
+changing them so that its stages receive the new settings.
+
 You can also configure [endpoint IP address type](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-ip-address-type.html).
 The default value is `IpAddressType.DUAL_STACK` for private API, and `IpAddressType.IPV4` for regional and edge-optimized API.
 

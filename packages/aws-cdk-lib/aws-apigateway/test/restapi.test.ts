@@ -274,6 +274,27 @@ describe('restapi', () => {
         expect(() => new apigw.RestApi(stack, `api${index}`, props)).not.toThrow();
       });
     });
+
+    test('changing the security policy or endpoint access mode triggers a new deployment', () => {
+      const deploymentLogicalId = (props: apigw.RestApiProps) => {
+        const s = new Stack();
+        const api = new apigw.RestApi(s, 'api', { endpointTypes: [apigw.EndpointType.REGIONAL], ...props });
+        api.root.addMethod('GET');
+        return Object.keys(Template.fromStack(s).findResources('AWS::ApiGateway::Deployment'))[0];
+      };
+
+      const legacy = deploymentLogicalId({});
+      const basic = deploymentLogicalId({
+        securityPolicy: apigw.SecurityPolicy.TLS13_1_2_PQ_2025_09,
+        endpointAccessMode: apigw.EndpointAccessMode.BASIC,
+      });
+      const strict = deploymentLogicalId({
+        securityPolicy: apigw.SecurityPolicy.TLS13_1_2_PQ_2025_09,
+        endpointAccessMode: apigw.EndpointAccessMode.STRICT,
+      });
+
+      expect(new Set([legacy, basic, strict]).size).toBe(3);
+    });
   });
 
   test('"addResource" can be used on "IRestApiResource" to form a tree', () => {
@@ -1219,6 +1240,75 @@ describe('SpecRestApi', () => {
           'PRIVATE',
         ],
       },
+    });
+  });
+
+  describe('security policy', () => {
+    const apiDefinition = apigw.ApiDefinition.fromInline({ foo: 'bar' });
+
+    test('securityPolicy and endpointAccessMode are passed to the REST API', () => {
+      new apigw.SpecRestApi(stack, 'api', {
+        apiDefinition,
+        endpointTypes: [apigw.EndpointType.REGIONAL],
+        securityPolicy: apigw.SecurityPolicy.TLS13_1_2_PQ_2025_09,
+        endpointAccessMode: apigw.EndpointAccessMode.STRICT,
+      });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::RestApi', {
+        SecurityPolicy: 'SecurityPolicy_TLS13_1_2_PQ_2025_09',
+        EndpointAccessMode: 'STRICT',
+      });
+    });
+
+    test('fails for an enhanced security policy without endpointAccessMode', () => {
+      expect(() => new apigw.SpecRestApi(stack, 'api', {
+        apiDefinition,
+        securityPolicy: apigw.SecurityPolicy.TLS13_1_2_PQ_2025_09,
+      })).toThrow(/Enhanced security policies require endpointAccessMode/);
+    });
+
+    test('fails for endpointAccessMode without an enhanced security policy', () => {
+      expect(() => new apigw.SpecRestApi(stack, 'api', {
+        apiDefinition,
+        endpointAccessMode: apigw.EndpointAccessMode.BASIC,
+      })).toThrow(/endpointAccessMode is not supported for legacy security policies/);
+    });
+
+    test('fails for a security policy the explicit endpoint type does not support', () => {
+      expect(() => new apigw.SpecRestApi(stack, 'api', {
+        apiDefinition,
+        endpointTypes: [apigw.EndpointType.EDGE],
+        securityPolicy: apigw.SecurityPolicy.TLS13_1_2_PQ_2025_09,
+        endpointAccessMode: apigw.EndpointAccessMode.STRICT,
+      })).toThrow(/is not supported for edge-optimized endpoints/);
+    });
+
+    test('accepts a regional or private security policy when the endpoint type is set through import parameters', () => {
+      new apigw.SpecRestApi(stack, 'api', {
+        apiDefinition,
+        parameters: { endpointConfigurationTypes: 'REGIONAL' },
+        securityPolicy: apigw.SecurityPolicy.TLS13_1_2_PQ_2025_09,
+        endpointAccessMode: apigw.EndpointAccessMode.STRICT,
+      });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::RestApi', {
+        Parameters: { endpointConfigurationTypes: 'REGIONAL' },
+        SecurityPolicy: 'SecurityPolicy_TLS13_1_2_PQ_2025_09',
+        EndpointAccessMode: 'STRICT',
+      });
+    });
+
+    test('changing the security policy triggers a new deployment', () => {
+      const deploymentLogicalId = (props: Partial<apigw.SpecRestApiProps>) => {
+        const s = new Stack();
+        new apigw.SpecRestApi(s, 'api', { apiDefinition, endpointTypes: [apigw.EndpointType.REGIONAL], ...props });
+        return Object.keys(Template.fromStack(s).findResources('AWS::ApiGateway::Deployment'))[0];
+      };
+
+      expect(deploymentLogicalId({
+        securityPolicy: apigw.SecurityPolicy.TLS13_1_2_PQ_2025_09,
+        endpointAccessMode: apigw.EndpointAccessMode.BASIC,
+      })).not.toEqual(deploymentLogicalId({}));
     });
   });
 
