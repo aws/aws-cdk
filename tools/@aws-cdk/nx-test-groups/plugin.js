@@ -184,17 +184,23 @@ function createTargets(packageJsonFile, workspaceRoot) {
   if (groupCount <= 1) {
     // Nothing to split: the 'test' script, under another name.
     // Jest still uses a single thread, the jest config of cdk-build-tools looks at the name of the target.
+    const unitTests = {
+      ...cached,
+      // Not 'nx:run-script': that passes leftover arguments of the nx command line on to the script,
+      // and `jest run-many` finds no tests
+      command: integTargets ? 'yarn test --skip-integ' : 'yarn test',
+      options: { cwd: root, forwardAllArgs: false },
+      dependsOn: ['build'],
+      outputs: ['{projectRoot}/coverage/**/*'],
+    };
+    if (!integTargets) {
+      return { nxtest: unitTests };
+    }
+    // The unit tests get a task of their own, so that they run at the same time as the snapshot tests
     return {
       ...integTargets,
-      nxtest: {
-        ...cached,
-        // Not 'nx:run-script': that passes leftover arguments of the nx command line on to the script,
-        // and `jest run-many` finds no tests
-        command: integTargets ? 'yarn test --skip-integ' : 'yarn test',
-        options: { cwd: root, forwardAllArgs: false },
-        dependsOn: integTargets ? ['build', 'nxtest--integ'] : ['build'],
-        outputs: ['{projectRoot}/coverage/**/*'],
-      },
+      'nxtest--1': unitTests,
+      nxtest: { executor: 'nx:noop', dependsOn: ['nxtest--1', 'nxtest--integ'] },
     };
   }
 
