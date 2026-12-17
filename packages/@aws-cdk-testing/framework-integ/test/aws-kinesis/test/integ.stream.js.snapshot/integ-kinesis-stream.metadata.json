@@ -1,4 +1,10 @@
 {
+  "/integ-kinesis-stream": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integ-kinesis-stream.template.json"
+    }
+  ],
   "/integ-kinesis-stream/UserRole": [
     {
       "type": "aws:cdk:analytics:construct",
