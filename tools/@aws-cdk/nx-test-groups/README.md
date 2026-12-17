@@ -16,6 +16,9 @@ tests of a package:
 
 The snapshot tests of a `cdk-test` package (its `integ.*.ts` files) are a task of their
 own, `nxtest--integ`, so that they run at the same time as jest. `nxtest` depends on it.
+If such a package has too few test files for groups, its unit tests are still a task of
+their own, `nxtest--1`, which runs the `test` script without the snapshot tests, and
+`nxtest` does nothing but depend on both.
 
 `nxtest` only exists in Nx, the plugin in this directory creates it. A package gets
 groups if its `test` script is `jest` or `cdk-test`, its `jest.config.js` uses the
