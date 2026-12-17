@@ -1485,20 +1485,14 @@ the synthesized template.
 
 When migrating a CloudFormation stack to the AWS CDK, it can be useful to
 include fragments of an existing template verbatim in the synthesized template.
-This can be achieved using the `CfnInclude` class.
+This can be achieved using the `CfnInclude` class from the `cloudformation-include`
+submodule.
 
 ```ts
-new CfnInclude(this, 'ID', {
-  template: {
-    Resources: {
-      Bucket: {
-        Type: 'AWS::S3::Bucket',
-        Properties: {
-          BucketName: 'amzn-s3-demo-bucket'
-        }
-      }
-    }
-  },
+import * as cfn_inc from 'aws-cdk-lib/cloudformation-include';
+
+const cfnTemplate = new cfn_inc.CfnInclude(this, 'Template', {
+  templateFile: 'my-template.json',
 });
 ```
 
