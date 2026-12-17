@@ -6,8 +6,8 @@
 // GlobalConfiguration — so this asserts that the
 // service retains DISABLED regardless of which of those groups the channel carries.
 // `integ.medialive-channel-global-avail` covers the same setting on a single-pipeline channel.
-import { IntegTest, ExpectedResult } from '@aws-cdk/integ-tests-alpha';
 import * as mediapackagev2 from '@aws-cdk/aws-mediapackagev2-alpha';
+import { IntegTest, ExpectedResult } from '@aws-cdk/integ-tests-alpha';
 import * as cdk from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as s3 from 'aws-cdk-lib/aws-s3';
