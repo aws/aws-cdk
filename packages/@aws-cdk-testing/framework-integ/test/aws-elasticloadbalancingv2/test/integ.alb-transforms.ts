@@ -1,4 +1,4 @@
-import { Stack, App } from 'aws-cdk-lib';
+import { Stack, App, CfnResource } from 'aws-cdk-lib';
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
@@ -18,6 +18,13 @@ class TestStack extends Stack {
 
     const listener = alb.addListener('Listener', {
       port: 80,
+    });
+
+    // Suppress Security Guardian: the listener is intentionally open for load balancer testing
+    alb.connections.securityGroups.forEach(sg => {
+      (sg.node.defaultChild as CfnResource).addMetadata('guard', {
+        SuppressedRules: ['EC2_NO_OPEN_SECURITY_GROUPS'],
+      });
     });
 
     listener.addAction('TransformsAction', {
