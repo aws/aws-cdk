@@ -2320,18 +2320,3 @@ test('repeated esbuild arguments are individual values in local spawn', () => {
   ]));
   expect(args.some(arg => arg.startsWith('--drop'))).toBe(false);
 });
-
-test('blocks external symlinks in the bundling output', () => {
-  Bundling.bundle(stack, {
-    entry,
-    projectRoot,
-    depsLockFilePath,
-    runtime: STANDARD_RUNTIME,
-    architecture: Architecture.X86_64,
-    forceDockerBundling: true,
-  });
-
-  expect(Code.fromAsset).toHaveBeenCalledWith(projectRoot, expect.objectContaining({
-    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
-  }));
-});

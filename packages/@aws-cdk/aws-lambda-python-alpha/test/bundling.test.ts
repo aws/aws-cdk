@@ -45,6 +45,7 @@ test('Bundling a function without dependencies', () => {
 
   // Correctly bundles
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -75,6 +76,7 @@ test('Bundling a function with requirements.txt', () => {
 
   // Correctly bundles
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -100,6 +102,7 @@ test('Bundling a function with requirements.txt using assetExcludes', () => {
 
   // Correctly bundles
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -125,6 +128,7 @@ test('quotes assetExcludes entries containing special characters', () => {
   // Each pattern is passed to rsync as a single argument, with the quote preserved
   // and the glob left unexpanded for rsync to interpret.
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -144,6 +148,7 @@ test('Bundling with requirements.txt installed at the asset-output root', () => 
 
   // Correctly bundles with requirements.txt pip installed
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -164,6 +169,7 @@ test('Bundling a layer with dependencies', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -186,6 +192,7 @@ test('shell-escapes outputPathSuffix containing special characters', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -206,6 +213,7 @@ test('allows safe outputPathSuffix values', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -259,6 +267,7 @@ test('Bundling a python code layer', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -279,6 +288,7 @@ test('Bundling a function with pipenv dependencies', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -307,6 +317,7 @@ test('Bundling a function with pipenv dependencies with assetExcludes', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -334,6 +345,7 @@ test('Bundling a function with poetry dependencies', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -362,6 +374,7 @@ test('Bundling a function with poetry and assetExcludes', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -382,6 +395,7 @@ test('Bundling a function with poetry and no assetExcludes', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -403,6 +417,7 @@ test('Bundling a function with poetry dependencies, with hashes', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -431,6 +446,7 @@ test('Bundling a function with poetry dependencies, without urls', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -460,6 +476,7 @@ test('Bundling a function with custom bundling image', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       image,
       command: [
@@ -500,6 +517,7 @@ test('Bundling with custom environment vars`', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       environment: {
         KEY: 'value',
@@ -517,6 +535,7 @@ test('Bundling with volumes from other container', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       volumesFrom: ['777f7dc92da7'],
     }),
@@ -532,6 +551,7 @@ test('Bundling with custom volume paths', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       volumes: [{ hostPath: '/host-path', containerPath: '/container-path' }],
     }),
@@ -548,6 +568,7 @@ test('Bundling with custom working directory', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       workingDirectory: '/my-dir',
     }),
@@ -563,6 +584,7 @@ test('Bundling with custom user', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       user: 'user:group',
     }),
@@ -578,6 +600,7 @@ test('Bundling with custom securityOpt', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       securityOpt: 'no-new-privileges',
     }),
@@ -593,6 +616,7 @@ test('Bundling with custom network', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       network: 'host',
     }),
@@ -608,6 +632,7 @@ test('Bundling with docker copy variant', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       bundlingFileAccess: BundlingFileAccess.VOLUME_COPY,
     }),
@@ -691,6 +716,7 @@ test('with command hooks', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -710,6 +736,7 @@ test('Bundling a function with uv dependencies', () => {
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
+    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
@@ -745,17 +772,4 @@ test('uv automatic assetExcludes does not mutate caller array', () => {
   });
 
   expect(assetExcludes).toEqual(['.ignorefile']);
-});
-
-test('blocks external symlinks in the bundling output', () => {
-  const entry = path.join(__dirname, 'lambda-handler-nodeps');
-  Bundling.bundle({
-    entry,
-    runtime: Runtime.PYTHON_3_12,
-    architecture: Architecture.X86_64,
-  });
-
-  expect(Code.fromAsset).toHaveBeenCalledWith(entry, expect.objectContaining({
-    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
-  }));
 });

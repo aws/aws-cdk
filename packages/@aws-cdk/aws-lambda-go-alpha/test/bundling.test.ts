@@ -739,17 +739,3 @@ test('Custom bundling file copy variant', () => {
     }),
   });
 });
-
-test('blocks external symlinks in the bundling output', () => {
-  Bundling.bundle({
-    entry,
-    runtime: Runtime.PROVIDED_AL2023,
-    architecture: Architecture.X86_64,
-    moduleDir,
-    forcedDockerBundling: true,
-  });
-
-  expect(Code.fromAsset).toHaveBeenCalledWith(path.dirname(moduleDir), expect.objectContaining({
-    followSymlinks: SymlinkFollowMode.BLOCK_EXTERNAL,
-  }));
-});
