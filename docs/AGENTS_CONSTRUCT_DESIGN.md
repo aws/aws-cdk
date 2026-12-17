@@ -259,11 +259,9 @@ These are design decisions about what interfaces and props every L2 construct MU
 - Expose an `addXxx` method on the construct interface that accepts the integration interface and calls `bind`
 - Include an optional array prop for declarative application
 
-### Stateful/Stateless & Removal Policy
+### Stateful resources & Removal Policy
 
-- You MUST annotate every resource construct with `@stateful` or `@stateless` JSDoc
-- You MUST implement the `stateful` property on `IResource`
-- You MUST include a `removalPolicy?: RemovalPolicy` prop (defaulting to `ORPHAN`) on stateful resources
+- You MUST include a `removalPolicy?: RemovalPolicy` prop (defaulting to `RemovalPolicy.RETAIN`) on stateful resources
 
 ### Tags
 
