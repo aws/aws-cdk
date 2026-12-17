@@ -113,7 +113,8 @@
    "DependsOn": [
     "AlertsAssumeProfile80B1E956",
     "AlertsProfileRead3A2BE124",
-    "AlertsProfile2F5202EA"
+    "AlertsProfile2F5202EA",
+    "GrantPropagationWait"
    ]
   },
   "AlertsProfile2F5202EA": {
@@ -364,7 +365,8 @@
    "DependsOn": [
     "AlertsAssumeProfile80B1E956",
     "AlertsProfileRead3A2BE124",
-    "AlertsProfile2F5202EA"
+    "AlertsProfile2F5202EA",
+    "GrantPropagationWait"
    ]
   },
   "AlertsAssumeProfile80B1E956": {
@@ -409,6 +411,234 @@
      ]
     }
    }
+  },
+  "GrantPropagationWaitHandlerServiceRoleF03552F2": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "GrantPropagationWaitHandler24CD0E84": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "ZipFile": "exports.handler = async (event) => {\n  if (event.RequestType === 'Create') {\n    await new Promise((resolve) => setTimeout(resolve, 7 * 60 * 1000));\n  }\n  return {};\n};\n"
+    },
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "GrantPropagationWaitHandlerServiceRoleF03552F2",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs24.x",
+    "Timeout": 600
+   },
+   "DependsOn": [
+    "GrantPropagationWaitHandlerServiceRoleF03552F2"
+   ]
+  },
+  "GrantPropagationWaitHandlerLogGroup81CD32B8": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "GrantPropagationWaitHandler24CD0E84"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 731
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain"
+  },
+  "GrantPropagationWaitProviderframeworkonEventServiceRole2A0A11F3": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "GrantPropagationWaitProviderframeworkonEventServiceRoleDefaultPolicyA3CEF781": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "lambda:InvokeFunction",
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "GrantPropagationWaitHandler24CD0E84",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "GrantPropagationWaitHandler24CD0E84",
+             "Arn"
+            ]
+           },
+           ":*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "lambda:GetFunction",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "GrantPropagationWaitHandler24CD0E84",
+         "Arn"
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "GrantPropagationWaitProviderframeworkonEventServiceRoleDefaultPolicyA3CEF781",
+    "Roles": [
+     {
+      "Ref": "GrantPropagationWaitProviderframeworkonEventServiceRole2A0A11F3"
+     }
+    ]
+   }
+  },
+  "GrantPropagationWaitProviderframeworkonEvent8BC2B53C": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe.zip"
+    },
+    "Description": "AWS CDK resource provider framework - onEvent (OmniAlertIntegStack/GrantPropagationWaitProvider)",
+    "Environment": {
+     "Variables": {
+      "USER_ON_EVENT_FUNCTION_ARN": {
+       "Fn::GetAtt": [
+        "GrantPropagationWaitHandler24CD0E84",
+        "Arn"
+       ]
+      }
+     }
+    },
+    "Handler": "framework.onEvent",
+    "LoggingConfig": {
+     "ApplicationLogLevel": "FATAL",
+     "LogFormat": "JSON"
+    },
+    "Role": {
+     "Fn::GetAtt": [
+      "GrantPropagationWaitProviderframeworkonEventServiceRole2A0A11F3",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs24.x",
+    "Timeout": 900
+   },
+   "DependsOn": [
+    "GrantPropagationWaitProviderframeworkonEventServiceRoleDefaultPolicyA3CEF781",
+    "GrantPropagationWaitProviderframeworkonEventServiceRole2A0A11F3"
+   ]
+  },
+  "GrantPropagationWaitProviderframeworkonEventLogGroup6A622B6A": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "GrantPropagationWaitProviderframeworkonEvent8BC2B53C"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 731
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain"
+  },
+  "GrantPropagationWait": {
+   "Type": "AWS::CloudFormation::CustomResource",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "GrantPropagationWaitProviderframeworkonEvent8BC2B53C",
+      "Arn"
+     ]
+    }
+   },
+   "DependsOn": [
+    "AlertsAssumeProfile80B1E956",
+    "AlertsProfileRead3A2BE124"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
   },
   "GetTargetsDown904794BB": {
    "Type": "Custom::AWS",

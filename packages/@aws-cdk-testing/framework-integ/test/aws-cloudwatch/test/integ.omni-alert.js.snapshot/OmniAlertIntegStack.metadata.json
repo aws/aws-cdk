@@ -8,17 +8,25 @@
   "/OmniAlertIntegStack/Domain": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "domainName": "*",
+        "identityProviders": "*",
+        "removalPolicy": "destroy"
+      }
     }
   ],
   "/OmniAlertIntegStack/Space": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "domain": "*",
+        "spaceName": "*",
+        "removalPolicy": "destroy"
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {}
     }
   ],
   "/OmniAlertIntegStack/AlertsProfile": [
@@ -34,13 +42,18 @@
   "/OmniAlertIntegStack/AlertTopicKey": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "removalPolicy": "destroy",
+        "pendingWindow": "*"
+      }
     }
   ],
   "/OmniAlertIntegStack/AlertTopic": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "masterKey": "*"
+      }
     }
   ],
   "/OmniAlertIntegStack/TargetsDown": [
@@ -59,10 +72,38 @@
       "data": "*"
     }
   ],
-  "/OmniAlertIntegStack/AWS679f53fac002430cb0da5b7982bd2287": [
+  "/OmniAlertIntegStack/GrantPropagationWaitHandler": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "runtime": "*",
+        "handler": "*",
+        "timeout": "*",
+        "code": "*"
+      }
+    }
+  ],
+  "/OmniAlertIntegStack/GrantPropagationWait": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": "*"
+    }
+  ],
+  "/OmniAlertIntegStack/AWS679f53fac002430cb0da5b7982bd2287": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "memorySize": "*",
+        "timeout": "*",
+        "role": "*",
+        "logGroup": "*",
+        "functionName": "*",
+        "vpc": "*",
+        "vpcSubnets": "*",
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
     },
     {
       "type": "aws:cdk:is-custom-resource-handler-singleton",
@@ -100,7 +141,17 @@
   "/OmniAlertIntegStack/Space/DataAccessRole": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
     }
   ],
   "/OmniAlertIntegStack/Space/Resource": [
@@ -142,7 +193,11 @@
   "/OmniAlertIntegStack/AlertTopic/Policy": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "topics": [
+          "*"
+        ]
+      }
     }
   ],
   "/OmniAlertIntegStack/TargetsDown/Resource": [
@@ -157,18 +212,107 @@
       "data": "AlertsAssumeProfile80B1E956"
     }
   ],
+  "/OmniAlertIntegStack/GrantPropagationWaitHandler/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/OmniAlertIntegStack/GrantPropagationWaitHandler/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantPropagationWaitHandler24CD0E84"
+    }
+  ],
+  "/OmniAlertIntegStack/GrantPropagationWaitHandler/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "logGroupName": "*"
+      }
+    }
+  ],
+  "/OmniAlertIntegStack/GrantPropagationWaitProvider/framework-onEvent": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "code": "*",
+        "description": "*",
+        "runtime": "*",
+        "handler": "*",
+        "timeout": "*",
+        "loggingFormat": "JSON",
+        "applicationLogLevelV2": "FATAL",
+        "logGroup": "*",
+        "vpc": "*",
+        "vpcSubnets": "*",
+        "securityGroups": "*",
+        "role": "*",
+        "functionName": "*",
+        "environmentEncryption": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEnvironment": [
+          "*",
+          "*"
+        ]
+      }
+    }
+  ],
+  "/OmniAlertIntegStack/GrantPropagationWait/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantPropagationWait"
+    }
+  ],
   "/OmniAlertIntegStack/GetTargetsDown/Provider": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "uuid": "*",
+        "lambdaPurpose": "*",
+        "memorySize": "*",
+        "timeout": "*",
+        "role": "*",
+        "logGroup": "*",
+        "functionName": "*",
+        "vpc": "*",
+        "vpcSubnets": "*",
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "addMetadata": [
+          "*",
+          true
+        ]
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "addMetadata": [
+          "*",
+          "*"
+        ]
+      }
     }
   ],
   "/OmniAlertIntegStack/GetTargetsDown/Resource": [
@@ -220,29 +364,57 @@
   "/OmniAlertIntegStack/GetTargetsDown/CustomResourcePolicy": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "statements": "*"
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
     }
   ],
   "/OmniAlertIntegStack/AWS679f53fac002430cb0da5b7982bd2287/ServiceRole": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
     }
   ],
   "/OmniAlertIntegStack/AWS679f53fac002430cb0da5b7982bd2287/Resource": [
@@ -254,7 +426,9 @@
   "/OmniAlertIntegStack/AWS679f53fac002430cb0da5b7982bd2287/LogGroup": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "logGroupName": "*"
+      }
     }
   ],
   "/OmniAlertIntegStack/Exports/Output{\"Ref\":\"AlertTopic2720D535\"}": [
@@ -287,6 +461,80 @@
       "data": "AlertTopicPolicy3376BC02"
     }
   ],
+  "/OmniAlertIntegStack/GrantPropagationWaitHandler/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantPropagationWaitHandlerServiceRoleF03552F2"
+    }
+  ],
+  "/OmniAlertIntegStack/GrantPropagationWaitHandler/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantPropagationWaitHandlerLogGroup81CD32B8"
+    }
+  ],
+  "/OmniAlertIntegStack/GrantPropagationWaitProvider/framework-onEvent/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/OmniAlertIntegStack/GrantPropagationWaitProvider/framework-onEvent/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantPropagationWaitProviderframeworkonEvent8BC2B53C"
+    }
+  ],
+  "/OmniAlertIntegStack/GrantPropagationWaitProvider/framework-onEvent/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "logGroupName": "*"
+      }
+    }
+  ],
   "/OmniAlertIntegStack/GetTargetsDown/Resource/Default": [
     {
       "type": "aws:cdk:logicalId",
@@ -315,6 +563,68 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "AWS679f53fac002430cb0da5b7982bd2287LogGroup449FB7C2"
+    }
+  ],
+  "/OmniAlertIntegStack/GrantPropagationWaitProvider/framework-onEvent/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantPropagationWaitProviderframeworkonEventServiceRole2A0A11F3"
+    }
+  ],
+  "/OmniAlertIntegStack/GrantPropagationWaitProvider/framework-onEvent/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/OmniAlertIntegStack/GrantPropagationWaitProvider/framework-onEvent/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAlertIntegStack/GrantPropagationWaitProvider/framework-onEvent/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantPropagationWaitProviderframeworkonEventLogGroup6A622B6A"
+    }
+  ],
+  "/OmniAlertIntegStack/GrantPropagationWaitProvider/framework-onEvent/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantPropagationWaitProviderframeworkonEventServiceRoleDefaultPolicyA3CEF781"
     }
   ]
 }

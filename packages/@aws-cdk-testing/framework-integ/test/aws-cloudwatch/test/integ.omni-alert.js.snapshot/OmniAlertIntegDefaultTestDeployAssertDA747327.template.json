@@ -27,7 +27,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1797456098032"
+    "salt": "1797465913990"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -142,7 +142,7 @@
      "StackName": "\"OmniAlertIntegStack\""
     },
     "flattenResponse": "false",
-    "salt": "1797456098040"
+    "salt": "1797465914001"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

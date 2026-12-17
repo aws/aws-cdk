@@ -1,4 +1,4 @@
-import { App, CfnOutput, Duration, Fn, RemovalPolicy, Stack } from 'aws-cdk-lib';
+import { App, CfnOutput, CustomResource, Duration, Fn, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import { ExpectedResult, IntegTest, Match } from '@aws-cdk/integ-tests-alpha';
 import {
   AccessGrant, AccessGrantPermission, AccessGrantPrincipal, AccessProfile, Alert, AlertComparator, AlertCondition,
@@ -8,7 +8,8 @@ import { SnsAlertTarget } from 'aws-cdk-lib/aws-cloudwatch-actions';
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { Topic } from 'aws-cdk-lib/aws-sns';
 import { Key } from 'aws-cdk-lib/aws-kms';
-import { AwsCustomResource, AwsCustomResourcePolicy, PhysicalResourceId } from 'aws-cdk-lib/custom-resources';
+import { Code, Function, Runtime } from 'aws-cdk-lib/aws-lambda';
+import { AwsCustomResource, AwsCustomResourcePolicy, PhysicalResourceId, Provider } from 'aws-cdk-lib/custom-resources';
 
 const app = new App();
 const stack = new Stack(app, 'OmniAlertIntegStack');
@@ -16,11 +17,10 @@ const stack = new Stack(app, 'OmniAlertIntegStack');
 // An account has at most one CloudWatch Omni domain across all Regions. Deploy this test into an
 // account without a domain, and not at the same time as another CloudWatch Omni integration test.
 //
-// This test does not deploy in one step. The alerts depend on the access grants, so CloudFormation
-// creates the grants first, but the service caches grant lists and authorization decisions for a
-// few minutes, so CreateAlert seconds after the grants rejects the alert with "The alert cannot
-// assume access profile". To update the snapshot, deploy this stack without the two alerts, wait
-// about seven minutes, then run `yarn integ` on this file.
+// The service takes a few minutes to apply a new access grant to alert creation, so an alert
+// created seconds after its grants is rejected with "The alert cannot assume access profile".
+// The alerts therefore wait for GrantPropagationWait, which completes about seven minutes after
+// the grants are created.
 const domain = new Domain(stack, 'Domain', {
   domainName: 'cdk-integ-omni-alert',
   identityProviders: [IdentityProvider.IAM],
@@ -65,7 +65,7 @@ const targetsDown = new Alert(stack, 'TargetsDown', {
 
 targetsDown.addNotification({ target: new SnsAlertTarget(topic), states: [AlertState.CRITICAL, AlertState.OK] });
 
-space.addAlert('MinimalAlert', {
+const minimalAlert = space.addAlert('MinimalAlert', {
   profile,
   alertName: 'cdk-integ-minimal',
   rule: AlertRule.telemetry({
@@ -79,13 +79,33 @@ space.addAlert('MinimalAlert', {
   }),
 });
 
-profile.addAccessGrant('Read', { permission: AccessGrantPermission.READ });
+const readGrant = profile.addAccessGrant('Read', { permission: AccessGrantPermission.READ });
 
-new AccessGrant(stack, 'AlertsAssumeProfile', {
+const assumeGrant = new AccessGrant(stack, 'AlertsAssumeProfile', {
   space,
   principal: AccessGrantPrincipal.allAlerts(),
   permission: AccessGrantPermission.assumeAccessProfile(profile),
 });
+
+const waitHandler = new Function(stack, 'GrantPropagationWaitHandler', {
+  runtime: Runtime.NODEJS_LATEST,
+  handler: 'index.handler',
+  timeout: Duration.minutes(10),
+  code: Code.fromInline(
+    'exports.handler = async (event) => {\n' +
+    "  if (event.RequestType === 'Create') {\n" +
+    '    await new Promise((resolve) => setTimeout(resolve, 7 * 60 * 1000));\n' +
+    '  }\n' +
+    '  return {};\n' +
+    '};\n',
+  ),
+});
+const grantPropagationWait = new CustomResource(stack, 'GrantPropagationWait', {
+  serviceToken: new Provider(stack, 'GrantPropagationWaitProvider', { onEventHandler: waitHandler }).serviceToken,
+});
+grantPropagationWait.node.addDependency(readGrant, assumeGrant);
+targetsDown.node.addDependency(grantPropagationWait);
+minimalAlert.node.addDependency(grantPropagationWait);
 
 const integ = new IntegTest(app, 'OmniAlertInteg', {
   testCases: [stack],
