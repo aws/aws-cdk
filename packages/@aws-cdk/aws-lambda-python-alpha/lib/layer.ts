@@ -1,6 +1,5 @@
 import * as path from 'path';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
-import { Stack } from 'aws-cdk-lib/core';
 import { addConstructMetadata } from 'aws-cdk-lib/core/lib/metadata-resource';
 import { propertyInjectable } from 'aws-cdk-lib/core/lib/prop-injectable';
 import type { Construct } from 'constructs';
@@ -71,7 +70,6 @@ export class PythonLayerVersion extends lambda.LayerVersion {
         runtime,
         architecture,
         outputPathSuffix: 'python',
-        skip: !Stack.of(scope).bundlingRequired,
         ...props.bundling,
       }),
     });
