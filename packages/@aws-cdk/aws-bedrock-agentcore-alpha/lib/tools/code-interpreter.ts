@@ -463,7 +463,6 @@ export interface CodeInterpreterCustomProps {
    * Valid characters are a-z, A-Z, 0-9, _ (underscore), - (hyphen) and spaces
    * The description can have up to 200 characters
    * @default - No description
-   * @required - No
    */
   readonly description?: string;
 
@@ -471,13 +470,11 @@ export interface CodeInterpreterCustomProps {
    * The IAM role that provides permissions for the code interpreter to access AWS services.
    *
    * @default - A new role will be created.
-   * @required - No
    */
   readonly executionRole?: iam.IRole;
 
   /**
    * Network configuration for code interpreter
-   * @required - No
    * @default - PUBLIC network mode
    */
   readonly networkConfiguration?: CodeInterpreterNetworkConfiguration;
@@ -487,7 +484,6 @@ export interface CodeInterpreterCustomProps {
    * A list of key:value pairs of tags to apply to this Code Interpreter resource
    *
    * @default {} - no tags
-   * @required - No
    */
   readonly tags?: { [key: string]: string };
 }

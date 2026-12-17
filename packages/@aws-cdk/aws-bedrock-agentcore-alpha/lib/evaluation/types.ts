@@ -275,8 +275,7 @@ export interface CloudWatchLogsDataSourceConfig {
   /**
    * The list of CloudWatch log group names to monitor for agent traces.
    *
-   * @minimum 1
-   * @maximum 5
+   * Must contain between 1 and 5 items.
    */
   readonly logGroupNames: string[];
 
@@ -287,8 +286,7 @@ export interface CloudWatchLogsDataSourceConfig {
    * For agents hosted on AgentCore Runtime, service name follows the format:
    * `<agent-runtime-name>.<agent-runtime-endpoint-name>`
    *
-   * @minimum 1
-   * @maximum 1
+   * Must contain exactly 1 item.
    */
   readonly serviceNames: string[];
 }
@@ -332,17 +330,18 @@ export interface OnlineEvaluationBaseProps {
   /**
    * The percentage of agent traces to sample for evaluation.
    *
+   * Must be between 0.01 and 100.
+   *
    * @default 10
-   * @minimum 0.01
-   * @maximum 100
    */
   readonly samplingPercentage?: number;
 
   /**
    * The list of filters that determine which agent traces should be evaluated.
    *
+   * Can contain up to 5 items.
+   *
    * @default - No filters (evaluate all sampled traces)
-   * @maximum 5
    */
   readonly filters?: FilterConfig[];
 

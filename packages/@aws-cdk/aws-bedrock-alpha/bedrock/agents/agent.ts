@@ -336,7 +336,7 @@ export interface AgentAttributes {
  *****************************************************************************/
 /**
  * Class to create (or import) an Agent with CDK.
- * @cloudformationResource AWS::Bedrock::Agent
+ * @resource AWS::Bedrock::Agent
  */
 @propertyInjectable
 export class Agent extends AgentBase implements IAgent {

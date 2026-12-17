@@ -94,7 +94,7 @@ export interface ApplicationInferenceProfileAttributes {
  * Application inference profiles are user-defined profiles that help you track costs and model usage.
  * They can be created for a single region or for multiple regions using a cross-region inference profile.
  *
- * @cloudformationResource AWS::Bedrock::ApplicationInferenceProfile
+ * @resource AWS::Bedrock::ApplicationInferenceProfile
  * @see https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-create.html
  */
 @propertyInjectable

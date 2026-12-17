@@ -649,7 +649,6 @@ export class BucketDeployment extends Construct {
    * list is defined to be positionally aligned with `objectKeys`; reading it with
    * `outputObjectKeys` set to `false` throws.
    *
-   * @remarks
    * `objectVersionIds` is positionally aligned with `objectKeys`: the version ID at index `i`
    * corresponds to the object key at index `i`. The handler builds both lists in a single
    * deterministic pass over the sources, in `sources` order.

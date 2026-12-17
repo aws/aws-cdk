@@ -395,7 +395,7 @@ export class LookAheadRateControl {
 /**
  * Timecode insertion mode.
  *
- * @remarks This controls timecode insertion in the output elementary stream.
+ * This controls timecode insertion in the output elementary stream.
  * To preserve source timecodes, set `TimecodeSource.EMBEDDED` on the channel's `timecodeConfig`.
  */
 export class TimecodeInsertion {

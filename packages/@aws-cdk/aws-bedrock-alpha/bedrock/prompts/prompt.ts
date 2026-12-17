@@ -174,7 +174,7 @@ export interface PromptAttributes {
  * generate an appropriate response or output for a given task or instruction.
  * You can optimize the prompt for specific use cases and models.
  *
- * @cloudformationResource AWS::Bedrock::Prompt
+ * @resource AWS::Bedrock::Prompt
  * @see https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html
  */
 @propertyInjectable

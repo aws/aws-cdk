@@ -546,20 +546,17 @@ export interface BrowserCustomProps {
    * Valid characters are a-z, A-Z, 0-9, _ (underscore), - (hyphen) and spaces
    * The description can have up to 200 characters
    * @default - No description
-   * @required - No
    */
   readonly description?: string;
 
   /**
    * Network configuration for browser
-   * @required - No
    * @default - PUBLIC network mode
    */
   readonly networkConfiguration?: BrowserNetworkConfiguration;
 
   /**
    * Recording configuration for browser
-   * @required - No
    * @default - No recording configuration
    */
   readonly recordingConfig?: RecordingConfig;
@@ -567,7 +564,6 @@ export interface BrowserCustomProps {
   /**
    * The IAM role that provides permissions for the browser to access AWS services
    * @default - A new role will be created
-   * @required - No
    */
   readonly executionRole?: iam.IRole;
 
@@ -576,7 +572,6 @@ export interface BrowserCustomProps {
    * A list of key:value pairs of tags to apply to this Browser resource
    *
    * @default {} - no tags
-   * @required - No
    */
   readonly tags?: { [key: string]: string };
 

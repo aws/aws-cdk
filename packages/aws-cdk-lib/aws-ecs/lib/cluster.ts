@@ -249,7 +249,6 @@ export class Cluster extends Resource implements ICluster {
 
   /**
    * The configuration for ECS managed Storage
-   * @private
    */
   private _managedStorageConfiguration?: ManagedStorageConfiguration;
 

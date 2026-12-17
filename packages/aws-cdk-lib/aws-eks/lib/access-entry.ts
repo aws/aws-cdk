@@ -429,7 +429,6 @@ export class AccessEntry extends Resource implements IAccessEntry {
    * @param accessPolicies - The access policies to validate
    * @param accessEntryType - The access entry type to check
    * @throws If a restricted access entry type has access policies
-   * @private
    */
   private validateAccessPoliciesForRestrictedTypes(accessPolicies: IAccessPolicy[], accessEntryType?: AccessEntryType): void {
     const restrictedTypes = [AccessEntryType.HYBRID_LINUX, AccessEntryType.HYPERPOD_LINUX];

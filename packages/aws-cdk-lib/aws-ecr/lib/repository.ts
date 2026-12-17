@@ -275,7 +275,6 @@ export abstract class RepositoryBase extends Resource implements IRepository {
   /**
    * Returns the repository URI, with an appended suffix, if provided.
    * @param suffix An image tag or an image digest.
-   * @private
    */
   private repositoryUriWithSuffix(suffix?: string): string {
     const parts = this.stack.splitArn(this.repositoryArn, ArnFormat.SLASH_RESOURCE_NAME);

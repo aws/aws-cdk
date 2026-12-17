@@ -91,7 +91,7 @@ export interface GuardrailVersionAttributes {
  *****************************************************************************/
 /**
  * Class to create a Guardrail Version with CDK.
- * @cloudformationResource AWS::Bedrock::GuardrailVersion
+ * @resource AWS::Bedrock::GuardrailVersion
  */
 @propertyInjectable
 export class GuardrailVersion extends GuardrailVersionBase {

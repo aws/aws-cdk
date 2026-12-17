@@ -27,11 +27,16 @@ const PROHIBITED_TAGS = new Map(Object.entries({
     '@memberof', '@override', '@prop', '@property', '@protected', '@type', '@typedef'].map((t) => [t, typescriptDeclaresThis])),
   '@attributes': 'use @attribute',
   '@external': 'use @see for links',
+  '@maximum': 'write it as prose',
   '@maxLength': 'write it as prose',
+  '@minimum': 'write it as prose',
   '@note': 'write it as prose',
   '@parm': 'use @param',
   '@params': 'use @param',
   '@pattern': 'write it as prose',
+  '@private': typescriptDeclaresThis,
+  '@remarks': 'paragraphs after the summary are the remarks',
+  '@required': 'the type already says whether a property is optional',
   '@return': 'use @returns',
   '@See': 'use @see',
   '@stateful': 'nothing reads it',
@@ -40,6 +45,14 @@ const PROHIBITED_TAGS = new Map(Object.entries({
   '@template': 'use @typeParam',
   '@TODO': 'use a TODO code comment',
 }));
+
+const BARE_INHERITDOC = 'a member without docs already inherits them; use it only to add text to the inherited docs';
+
+/** Whether `tag` is an `@inheritDoc` (in any case) in a comment that has no other text. */
+function isBareInheritDoc(/** @type{string} */ tag, /** @type{string} */ text) {
+  if (tag.toLowerCase() !== '@inheritdoc') { return false; }
+  return text.replace(/^\s*\/\*\*|\*\/\s*$/g, '').replace(/^\s*\*/gm, '').replace(/@inheritdoc/i, '').trim() === '';
+}
 
 const SYNTAX_KINDS = {
   block: TSDocTagSyntaxKind.BlockTag,
@@ -113,7 +126,7 @@ export const tsdocSyntax = {
 
           for (const match of text.matchAll(/^(\s*(?:\/\*\*|\*)?\s*)(@[A-Za-z]+)/gm)) {
             const tag = match[2];
-            const hint = PROHIBITED_TAGS.get(tag);
+            const hint = PROHIBITED_TAGS.get(tag) ?? (isBareInheritDoc(tag, text) ? BARE_INHERITDOC : undefined);
             if (hint) {
               context.report({ loc: locOf(match.index + match[1].length), messageId: 'prohibitedTag', data: { tag, hint } });
             }

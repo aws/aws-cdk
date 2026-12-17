@@ -392,8 +392,6 @@ export class ImageRecipe extends ImageRecipeBase {
    * Renders the input block devices, into the `BlockDeviceMapping[]` structure that CfnImageRecipe expects to receive.
    * This is rendered at synthesis time, as users can add additional block devices with `addBlockDevice`, after the
    * construct has been instantiated.
-   *
-   * @private
    */
   private renderBlockDevices(): CfnImageRecipe.InstanceBlockDeviceMappingProperty[] | undefined {
     const blockDevices = this.blockDevices.map((blockDevice): CfnImageRecipe.InstanceBlockDeviceMappingProperty => {
@@ -425,7 +423,6 @@ export class ImageRecipe extends ImageRecipeBase {
    * CloudFormation L1 definition.
    *
    * @param props The props passed as input to the construct
-   * @private
    */
   private buildAdditionalInstanceConfiguration(
     props: ImageRecipeProps,

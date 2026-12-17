@@ -73,7 +73,8 @@ export interface ParquetOutputFormatProps {
    * This is useful if you intend to copy the data from Amazon S3 to HDFS before querying.
    * Firehose uses this value for padding calculations.
    *
-   * @minimum `Size.mebibytes(64)`
+   * Must be at least 64 MiB.
+   *
    * @default `Size.mebibytes(256)`
    */
   readonly blockSize?: cdk.Size;
@@ -112,7 +113,6 @@ export interface ParquetOutputFormatProps {
    * Column chunks are divided into pages. A page is conceptually an indivisible unit (in terms of compression and encoding). The minimum value is 64 KiB and the default is 1 MiB.
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-kinesisfirehose-deliverystream-parquetserde.html#cfn-kinesisfirehose-deliverystream-parquetserde-pagesizebytes
    *
-   * @minimum `Size.kibibytes(64)`
    * @default `Size.mebibytes(1)`
    */
   readonly pageSize?: cdk.Size;
@@ -239,7 +239,8 @@ export interface OrcOutputFormatProps {
    * This is useful if you intend to copy the data from Amazon S3 to HDFS before querying.
    * Firehose uses this value for padding calculations.
    *
-   * @minimum `Size.mebibytes(64)`
+   * Must be at least 64 MiB.
+   *
    * @default `Size.mebibytes(256)`
    */
   readonly blockSize?: cdk.Size;
@@ -268,10 +269,11 @@ export interface OrcOutputFormatProps {
    * The Bloom filter false positive probability (FPP).
    *
    * The lower the FPP, the bigger the bloom filter.
+   *
+   * Must be between 0 and 1.
+   *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-kinesisfirehose-deliverystream-orcserde.html#cfn-kinesisfirehose-deliverystream-orcserde-bloomfilterfalsepositiveprobability
    *
-   * @minimum `0`
-   * @maximum `1`
    * @default `0.05`
    */
   readonly bloomFilterFalsePositiveProbability?: number;
@@ -282,10 +284,11 @@ export interface OrcOutputFormatProps {
    * If the number of distinct keys (unique values) in a column exceeds this fraction of the total non-null rows in that column, dictionary encoding will be turned off for that specific column.
    *
    * To turn off dictionary encoding, set this threshold to 0. To always use dictionary encoding, set this threshold to 1.
+   *
+   * Must be between 0 and 1.
+   *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-kinesisfirehose-deliverystream-orcserde.html#cfn-kinesisfirehose-deliverystream-orcserde-dictionarykeythreshold
    *
-   * @minimum `0`
-   * @maximum `1`
    * @default `0.8`
    */
   readonly dictionaryKeyThreshold?: number;
@@ -329,9 +332,10 @@ export interface OrcOutputFormatProps {
   /**
    * The number of rows between index entries.
    *
+   * Must be at least 1000.
+   *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-kinesisfirehose-deliverystream-orcserde.html#cfn-kinesisfirehose-deliverystream-orcserde-rowindexstride
    *
-   * @minimum 1000
    * @default 10000
    */
   readonly rowIndexStride?: number;
@@ -342,7 +346,6 @@ export interface OrcOutputFormatProps {
    * The default is 64 MiB and the minimum is 8 MiB.
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-kinesisfirehose-deliverystream-orcserde.html#cfn-kinesisfirehose-deliverystream-orcserde-stripesizebytes
    *
-   * @minimum `Size.mebibytes(8)`
    * @default `Size.mebibytes(64)`
    */
   readonly stripeSize?: cdk.Size;

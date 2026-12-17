@@ -12,7 +12,8 @@ export interface RuleProps {
    * All commands are supported except multi-line formats. While CodeBuild logs and permissions are used,
    * you do not need to create any resources in CodeBuild.
    *
-   * @remarks Using compute time for this action will incur separate charges in AWS CodeBuild.
+   * Using compute time for this action will incur separate charges in AWS CodeBuild.
+   *
    * @default - No commands
    */
   readonly commands?: string[];
@@ -102,7 +103,6 @@ export class Rule {
 
   /**
    * Validates the rule configuration
-   * @private
    * @throws If validation fails
    */
   private validate() {

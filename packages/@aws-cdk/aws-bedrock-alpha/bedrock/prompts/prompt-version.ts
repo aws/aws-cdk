@@ -36,7 +36,7 @@ export interface PromptVersionProps {
  * between different configurations for your prompt and update your application
  * with the most appropriate version for your use-case.
  *
- * @cloudformationResource AWS::Bedrock::PromptVersion
+ * @resource AWS::Bedrock::PromptVersion
  * @see https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html
  */
 export class PromptVersion extends Construct {
