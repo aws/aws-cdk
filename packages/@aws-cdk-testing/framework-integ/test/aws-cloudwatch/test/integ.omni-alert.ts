@@ -19,7 +19,7 @@ const stack = new Stack(app, 'OmniAlertIntegStack');
 //
 // The service takes a few minutes to apply a new access grant to alert creation, so an alert
 // created seconds after its grants is rejected with "The alert cannot assume access profile".
-// The alerts therefore wait for GrantPropagationWait, which completes about seven minutes after
+// The alerts therefore wait for GrantPropagationWait, which completes 30 seconds after
 // the grants are created.
 const domain = new Domain(stack, 'Domain', {
   domainName: 'cdk-integ-omni-alert',
@@ -90,11 +90,11 @@ const assumeGrant = new AccessGrant(stack, 'AlertsAssumeProfile', {
 const waitHandler = new Function(stack, 'GrantPropagationWaitHandler', {
   runtime: Runtime.NODEJS_LATEST,
   handler: 'index.handler',
-  timeout: Duration.minutes(10),
+  timeout: Duration.minutes(1),
   code: Code.fromInline(
     'exports.handler = async (event) => {\n' +
     "  if (event.RequestType === 'Create') {\n" +
-    '    await new Promise((resolve) => setTimeout(resolve, 7 * 60 * 1000));\n' +
+    '    await new Promise((resolve) => setTimeout(resolve, 30 * 1000));\n' +
     '  }\n' +
     '  return {};\n' +
     '};\n',

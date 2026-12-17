@@ -447,7 +447,7 @@
    "Type": "AWS::Lambda::Function",
    "Properties": {
     "Code": {
-     "ZipFile": "exports.handler = async (event) => {\n  if (event.RequestType === 'Create') {\n    await new Promise((resolve) => setTimeout(resolve, 7 * 60 * 1000));\n  }\n  return {};\n};\n"
+     "ZipFile": "exports.handler = async (event) => {\n  if (event.RequestType === 'Create') {\n    await new Promise((resolve) => setTimeout(resolve, 30 * 1000));\n  }\n  return {};\n};\n"
     },
     "Handler": "index.handler",
     "Role": {
@@ -457,7 +457,7 @@
      ]
     },
     "Runtime": "nodejs24.x",
-    "Timeout": 600
+    "Timeout": 60
    },
    "DependsOn": [
     "GrantPropagationWaitHandlerServiceRoleF03552F2"
