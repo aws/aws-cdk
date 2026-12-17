@@ -160,12 +160,8 @@ export class Bundling implements cdk.BundlingOptions {
       // Use the user's image
       this.image = props.dockerImage;
     } else if (shouldBuildImage && !props.dockerImage) {
-      // Build our own image to run esbuild in. We do some counter trickery here: we do want to count
-      // the time spent here as part of 'bundle:GoFunction', but by default only the RUNNING of the Docker
-      // image would count as that. So we add an additional timer span just for the building of the runner image.
-      using _span = profileSpan(`bundle:${this[cdk.PERF_BUNDLING_SRC_SYM]}`, { telemetry: true, skipCount: true });
-
-      this.image = cdk.DockerImage.fromBuild(path.join(__dirname, 'docker'), {
+      // Build our own image to run in, but only if and when an asset actually needs bundling
+      this.image = cdk.DockerImage.fromBuildV2(path.join(__dirname, 'docker'), {
         buildArgs: {
           ...props.buildArgs ?? {},
           IMAGE: Runtime.GO_1_X.bundlingImage.image, // always use the GO_1_X build image

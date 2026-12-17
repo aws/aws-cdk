@@ -36,7 +36,7 @@ beforeEach(() => {
     version: '0.8.8',
   });
 
-  jest.spyOn(DockerImage, 'fromBuild').mockReturnValue({
+  jest.spyOn(DockerImage, 'fromBuildV2').mockReturnValue({
     image: 'built-image',
     buildImage: () => { },
     cp: () => 'dest-path',
@@ -82,7 +82,7 @@ test('esbuild bundling in Docker', () => {
     }),
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/aws-lambda-nodejs\/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/aws-lambda-nodejs\/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       IMAGE: expect.stringMatching(/build-nodejs/),
     }),
@@ -769,7 +769,7 @@ test('with Docker build args', () => {
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       HELLO: 'WORLD',
     }),
@@ -786,7 +786,7 @@ test('bundling image uses esbuild 0.21 by default', () => {
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       ESBUILD_VERSION: '0.21',
     }),
@@ -807,7 +807,7 @@ test('bundling image uses esbuildVersion over an ESBUILD_VERSION build arg', () 
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       ESBUILD_VERSION: '0.21.5',
     }),
@@ -851,7 +851,7 @@ test.each([
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       ESBUILD_VERSION: esbuildVersion,
     }),
@@ -872,7 +872,7 @@ test.each([
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       ESBUILD_VERSION: expected,
     }),
@@ -894,7 +894,7 @@ test.each([
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       ESBUILD_VERSION: '0.21',
     }),
@@ -930,7 +930,7 @@ test.each([
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       ESBUILD_VERSION: expected,
     }),
@@ -1060,7 +1060,7 @@ test.each([
     forceDockerBundling: true,
   })).toThrow(`esbuildVersion must be an npm version, version range or dist-tag without build metadata, such as "0.21.5", "^0.21" or "latest", got ${JSON.stringify(esbuildVersion)}; to install esbuild another way, use a custom dockerImage`);
 
-  expect(DockerImage.fromBuild).not.toHaveBeenCalled();
+  expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
 });
 
 test('esbuildVersion is not used with a custom Docker image', () => {
@@ -1080,7 +1080,7 @@ test('esbuildVersion is not used with a custom Docker image', () => {
   expect(Code.fromAsset).toHaveBeenCalledWith(projectRoot, expect.objectContaining({
     bundling: expect.objectContaining({ image: dockerImage }),
   }));
-  expect(DockerImage.fromBuild).not.toHaveBeenCalled();
+  expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
 });
 
 test('esbuildVersion is not used with local bundling', () => {
@@ -1094,7 +1094,7 @@ test('esbuildVersion is not used with local bundling', () => {
   });
 
   expect(bundler.local).toBeDefined();
-  expect(DockerImage.fromBuild).not.toHaveBeenCalled();
+  expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
 });
 
 test('Local bundling', () => {
@@ -1150,7 +1150,7 @@ test('Local bundling', () => {
   );
 
   // Docker image is not built
-  expect(DockerImage.fromBuild).not.toHaveBeenCalled();
+  expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
 
   spawnSyncMock.mockRestore();
 });
