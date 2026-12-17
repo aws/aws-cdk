@@ -366,7 +366,7 @@ export class AccessLogField {
 
   /**
    * The request path.
-   * For example, for a non-proxy request URL of https://{rest-api-id.execute-api.{region}.amazonaws.com/{stage}/root/child,
+   * For example, for a non-proxy request URL of `https://{rest-api-id}.execute-api.{region}.amazonaws.com/{stage}/root/child`,
    * this value is `/{stage}/root/child`.
    */
   public static contextPath() {

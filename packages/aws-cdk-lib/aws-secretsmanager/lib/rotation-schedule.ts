@@ -210,7 +210,7 @@ export interface SingleUserHostedRotationOptions {
    * A string of the characters that you don't want in the password
    *
    * @default the same exclude characters as the ones used for the
-   * secret or " %+~`#$&*()|[]{}:;<>?!'/@\"\\"
+   * secret, which are a space, a backtick and `%+~#$&*()|[]{}:;<>?!'/@"\`
    */
   readonly excludeCharacters?: string;
 }

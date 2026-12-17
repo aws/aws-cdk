@@ -80,17 +80,15 @@ export function deepMerge(target: any, ...sources: any[]) {
          * There might also be the case where the source is an intrinsic
          *
          * ```
-         * ```
          *    target: {
          *      Type: 'MyResourceType',
          *      Properties: {
          *        prop1: { subprop: { name: { 'Fn::GetAtt': 'abc' } } }
          *      }
          *    }
-         * ```
          *    sources: [ {
          *      Properties: {
-         *        prop1: `{ subprop: { 'Fn::If': ['SomeCondition', {...}, {...}] }}`
+         *        prop1: { subprop: { 'Fn::If': ['SomeCondition', {...}, {...}] }}
          *      }
          *    } ]
          * ```
@@ -99,9 +97,9 @@ export function deepMerge(target: any, ...sources: any[]) {
          * becomes an intrinsic before the target
          *
          * ```
-         *   target: `{ subprop: { name: { 'Fn::GetAtt': 'abc' } } }`
+         *   target: { subprop: { name: { 'Fn::GetAtt': 'abc' } } }
          *   sources: [{
-         *     'Fn::If': [ 'MyCondition', `{...}`, `{...}` ]
+         *     'Fn::If': [ 'MyCondition', {...}, {...} ]
          *   }]
          * ```
          */

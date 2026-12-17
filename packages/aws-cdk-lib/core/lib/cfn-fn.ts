@@ -230,8 +230,8 @@ export class Fn {
   /**
    * Like `Fn.importValue`, but import a list with a known length
    *
-   * If you explicitly want a list with an unknown length, call `Fn.split(',',
-   * Fn.importValue(exportName))`. See the documentation of `Fn.split` to read
+   * If you explicitly want a list with an unknown length, call
+   * `Fn.split(',', Fn.importValue(exportName))`. See the documentation of `Fn.split` to read
    * more about the limitations of using lists of unknown length.
    *
    * `Fn.importListValue(exportName, assumedLength)` is the same as

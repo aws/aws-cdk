@@ -115,6 +115,7 @@ export class GraphNode<A> {
  *
  * You can think of a DependencyBuilder as a vertex that doesn't actually exist in the tree:
  *
+ * ```
  *     ┌────┐               ┌────┐
  *     │ P1 │◀─┐         ┌──│ S1 │
  *     └────┘  │   .─.   │  └────┘
@@ -122,8 +123,9 @@ export class GraphNode<A> {
  *     ┌────┐  │   `─'   │  ┌────┐
  *     │ P2 │◀─┘         └──│ S2 │
  *     └────┘               └────┘
+ * ```
  *
- * Ultimately leads to: { S1 `->` P1, S1 `->` P2, S2 `->` P1, S2 `->` P2 }.
+ * Ultimately leads to: `{ S1 -> P1, S1 -> P2, S2 -> P1, S2 -> P2 }`.
  */
 export class DependencyBuilder<A> {
   private readonly _producers: GraphNode<A>[] = [];

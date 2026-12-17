@@ -30,7 +30,7 @@ const MIN_NUMBER_TOKEN_LENGTH = 16;
 
 /**
  * Fast check: could this string contain any kind of token?
- * Both string tokens (${Token[...) and list tokens (#{Token[...) contain 'Token['.
+ * Both string tokens (`${Token[...`) and list tokens (`#{Token[...`) contain 'Token['.
  * Stringified number tokens contain 'e+289'.
  * One check for 'Token[' covers both marker types; a length-gated check covers numbers.
  */

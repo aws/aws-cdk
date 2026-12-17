@@ -788,17 +788,12 @@ export class Agent extends AgentBase implements IAgent {
    * This method ensures consistent naming while avoiding conflicts and adhering to AWS naming constraints.
    * @param scope - The construct scope used for generating unique names
    * @param prefix - The prefix to prepend to the generated name
-   * @param options - Configuration options for name generation
-   * @param options.maxLength - Maximum length of the generated name
-   * @default - maxLength: 256
-   * @param options.lower - Convert the generated name to lowercase
-   * @default - lower: false
-   * @param options.separator - Character(s) to use between name components
-   * @default - separator: ''
-   * @param options.allowedSpecialCharacters - String of allowed special characters
-   * @default - undefined
-   * @param options.destroyCreate - Object to include in hash generation for destroy/create operations
-   * @default - undefined
+   * @param options - Configuration options for name generation:
+   *   `maxLength` is the maximum length of the generated name (default: 256),
+   *   `lower` converts the generated name to lowercase (default: false),
+   *   `separator` is the character(s) to use between name components (default: ''),
+   *   `allowedSpecialCharacters` is the string of allowed special characters (default: undefined),
+   *   `destroyCreate` is an object to include in hash generation for destroy/create operations (default: undefined)
    * @returns A string containing the generated name with format: prefix + hash + separator + uniqueName
    * @throws ValidationError if the generated name would exceed maxLength or if prefix is too long
    * @internal
