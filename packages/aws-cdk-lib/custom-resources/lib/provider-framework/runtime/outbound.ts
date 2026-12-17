@@ -1,4 +1,4 @@
-/* c8 ignore start */ // exclude whole file from V8 coverage
+/* istanbul ignore file */
 import * as https from 'https';
 import type { InvocationResponse, InvokeCommandInput } from '@aws-sdk/client-lambda';
 // eslint-disable-next-line import/no-extraneous-dependencies
