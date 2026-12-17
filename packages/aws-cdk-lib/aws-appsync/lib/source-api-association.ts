@@ -4,7 +4,7 @@ import type { IGraphqlApi } from './graphqlapi-base';
 import type { IRole } from '../../aws-iam';
 import { Effect, PolicyStatement } from '../../aws-iam';
 import type { IResource } from '../../core';
-import { Fn, Lazy, Resource } from '../../core';
+import { Fn, Resource } from '../../core';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import type { ISourceApiAssociationRef, SourceApiAssociationReference } from '../../interfaces/generated/aws-appsync-interfaces.generated';
@@ -119,9 +119,7 @@ export class SourceApiAssociation extends Resource implements ISourceApiAssociat
    */
   public static fromSourceApiAssociationAttributes(scope: Construct, id: string, attrs: SourceApiAssociationAttributes): ISourceApiAssociation {
     class Import extends Resource {
-      public readonly associationId = Lazy.stringValue({
-        produce: () => Fn.select(3, Fn.split('/', attrs.associationArn)),
-      });
+      public readonly associationId = Fn.select(3, Fn.split('/', attrs.associationArn));
 
       public readonly associationArn = attrs.associationArn;
       public readonly sourceApi = attrs.sourceApi;

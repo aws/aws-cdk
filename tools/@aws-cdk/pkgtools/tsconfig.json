@@ -32,5 +32,13 @@
   ],
   "exclude": [
     "**/*.d.ts"
+  ],
+  "references": [
+    {
+      "path": "../cdk-build-tools"
+    },
+    {
+      "path": "../pkglint"
+    }
   ]
 }

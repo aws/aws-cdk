@@ -190,7 +190,6 @@ export abstract class StackSynthesizer implements IStackSynthesizer {
       httpUrl,
       s3ObjectUrl: cfnify(s3ObjectUrlWithPlaceholders),
       s3ObjectUrlWithPlaceholders,
-      s3Url: httpUrl,
     };
   }
 
