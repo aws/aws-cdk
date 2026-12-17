@@ -46,7 +46,7 @@ or `Secret.fromSecretAttributes` method to make it available in your CDK Applica
 ```ts
 declare const encryptionKey: kms.Key;
 const secret = secretsmanager.Secret.fromSecretAttributes(this, 'ImportedSecret', {
-  secretArn: 'arn:aws:secretsmanager:<region>:<account-id-number>:secret:<secret-name>-<random-6-characters>',
+  secretCompleteArn: 'arn:aws:secretsmanager:<region>:<account-id-number>:secret:<secret-name>-<random-6-characters>',
   // If the secret is encrypted using a KMS-hosted CMK, either import or reference that key:
   encryptionKey,
 });
