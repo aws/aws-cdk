@@ -190,7 +190,7 @@ jobs:
         run: yarn --cwd tools/@aws-cdk/integration-test-deployment build
 
       - name: Build Integration Test packages
-        run: npx lerna run build --scope="{@aws-cdk/*,@aws-cdk-testing/framework-integ}"
+        run: npx nx run-many --targets=build --projects="@aws-cdk/*,@aws-cdk-testing/framework-integ"
 
       - name: Run integration tests
         run: yarn run atmosphere-integ-test

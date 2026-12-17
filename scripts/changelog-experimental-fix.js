@@ -7,7 +7,7 @@
 
 const fs = require('fs-extra');
 const path = require('path');
-const { Project } = require("@lerna/project");
+const { listWorkspacePackages } = require("./list-workspace-packages");
 
 function rewriteChangelog(changelogPath) {
   const changelog = fs.readFileSync(changelogPath, { encoding: 'utf-8' }).split('\n');
@@ -42,11 +42,11 @@ function stripExperimentalPackageChangelogs(changelog) {
 // Approximates the behavior of ubergen's stripExperimental detection logic... roughly.
 // Returns the short package names (e.g., 'aws-s3') for any experimental service packages.
 function experimentalPackageNames() {
-  const packages = new Project(repoRoot()).getPackagesSync();
+  const packages = listWorkspacePackages({ all: true });
   return packages.filter(isExperimentalServicePackage).map(p => p.name.substr('@aws-cdk/'.length));
 
   function isExperimentalServicePackage(package) {
-    const pkgJson = fs.readJsonSync(package.manifestLocation);
+    const pkgJson = fs.readJsonSync(path.join(package.location, 'package.json'));
     return pkgJson.name.startsWith('@aws-cdk/')
       && pkgJson.stability === 'experimental';
   }

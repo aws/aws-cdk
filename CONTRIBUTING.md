@@ -199,7 +199,7 @@ Before you create a pull request:
 
 Build the entire aws-cdk repo (this may take some time):
 ```console
-$ npx lerna run build --skip-nx-cache
+$ npx nx run-many -t build --skip-nx-cache
 ```
 
 ### Testing
@@ -272,7 +272,7 @@ Windows, as a development environment, has known performance and compatibility i
 ### Repo Layout
 
 The AWS CDK is a [NPM](https://www.npmjs.com/about) project written in [typescript](https://www.typescriptlang.org/).
-More specifically, it is a [monorepo managed using lerna](https://github.com/lerna/lerna#about).
+More specifically, it is a monorepo of [yarn workspaces](https://classic.yarnpkg.com/en/docs/workspaces), built using [Nx](https://nx.dev).
 If you're unfamiliar with any of these technologies, it is useful to learn about them and will make understanding the
 AWS CDK codebase easier but strictly not necessary for simple contributions.
 
@@ -291,10 +291,10 @@ Most contributions only require working on a single package, usually `aws-cdk-li
 time, you can execute the following to build it and its dependencies.
 
 ```console
-$ npx lerna run build --scope=aws-cdk-lib
+$ npx nx run aws-cdk-lib:build
 ```
 
-Note: `lerna` uses a local cache by default. If your build fails, you can fix
+Note: Nx uses a local cache by default. If your build fails, you can fix
 the issue and run the command again and it will not rerun any previously
 successful steps.
 
@@ -315,7 +315,7 @@ However, if you wish to build the entire repository, the following command will 
 
 ```console
 cd <root of the CDK repo>
-npx lerna run build
+npx nx run-many -t build
 ```
 
 You are now ready to start contributing to the CDK. See the [Pull Requests](#pull-requests) section on how to make your
@@ -325,7 +325,7 @@ If you want to run a build without using the local cache, provide the
 `--skip-nx-cache` flag.
 
 ```console
-$ npx lerna run build --skip-nx-cache
+$ npx nx run-many -t build --skip-nx-cache
 ```
 
 ### Pack
@@ -458,7 +458,7 @@ Integration tests perform a few functions in the CDK code base -
 You need to build the `framework-integ` before running the `yarn integ`
 
 ```console
-$ npx lerna run build --scope=@aws-cdk-testing/framework-integ
+$ npx nx run @aws-cdk-testing/framework-integ:build
 ```
 
 **When are integration tests required?**
@@ -1157,16 +1157,16 @@ extension](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-e
 The `pkglint` tool "lints" package.json files across the repo according to [rules.ts](tools/@aws-cdk/pkglint/lib/rules.ts).
 
 To evaluate (and attempt to fix) all package linting issues in the repo, run the following command from the root of the
-repository (after bootstrapping):
+repository (after building):
 
 ```console
-$ lerna run pkglint
+$ npx nx run-many -t pkglint
 ```
 
 You can also do that per package:
 
 ```console
-$ lr pkglint
+$ yarn pkglint
 ```
 
 #### awslint
@@ -1187,14 +1187,14 @@ Here are a few useful commands:
  * `yarn awslint` in every module will run __awslint__ for that module.
  * `yarn awslint list` prints all rules (details and rationale in the guidelines doc).
  * `scripts/foreach.sh yarn awslint` will start linting the entire repo, progressively. Rerun `scripts/foreach.sh` after fixing to continue.
- * `lerna run awslint --no-bail --stream 2> awslint.txt` will run __awslint__ in all modules and collect all results into awslint.txt
- * `lerna run awslint -- -i <RULE>` will run awslint throughout the repo and
+ * `npx nx run-many -t awslint --outputStyle=stream 2> awslint.txt` will run __awslint__ in all modules and collect all results into awslint.txt
+ * `npx nx run-many -t awslint -- -i <RULE>` will run awslint throughout the repo and
    evaluate only the rule specified [awslint README](./packages/awslint/README.md)
    for details on include/exclude rule patterns.
 
 ### JetBrains support (WebStorm/IntelliJ)
 
-This project uses lerna and utilizes symlinks inside nested `node_modules` directories. You may encounter an issue during
+This project uses yarn workspaces, which create symlinks inside nested `node_modules` directories. You may encounter an issue during
 indexing where the IDE attempts to index these directories and keeps following links until the process runs out of
 available memory and crashes. To fix this, you can run ```node ./scripts/jetbrains-remove-node-modules.js``` to exclude
 these directories.
@@ -1242,7 +1242,7 @@ more breaking api changes can be made.
 When you want to build an alpha package (for example, `some-package-alpha`), you can execute the following in the root of the repository to build it and its dependencies.
 
 ```
-$ npx lerna run build --scope=@aws-cdk/some-package-alpha
+$ npx nx run @aws-cdk/some-package-alpha:build
 ```
 
 At this point, you can run build and test the alpha package.
@@ -1444,19 +1444,19 @@ $ scripts/clean-stale-files.sh
 
 #### I added a dependency but it's not being picked up by the build
 
-You need to tell Lerna to update all dependencies:
+You need to install it:
 
 ```shell
-$ node_modules/.bin/lerna bootstrap
+$ yarn install
 ```
 
 #### I added a dependency but it's not being picked up by a `watch` background compilation run.
 
-No it's not. After re-bootstrapping you need to restart the watch command.
+No it's not. After re-installing you need to restart the watch command.
 
 #### I added a dependency but it's not being picked up by Visual Studio Code (I still get red underlines).
 
-The TypeScript compiler that's running has cached your dependency tree. After re-bootstrapping,
+The TypeScript compiler that's running has cached your dependency tree. After re-installing,
 restart the TypeScript compiler.
 
 Hit F1, type `> TypeScript: Restart TS Server`.
@@ -1479,10 +1479,10 @@ This does not do code generation and it does not do JSII checks and JSII assembl
 package-by-package ordered build, it compiles all `.ts` files in the repository all at once. This takes about the same
 time as it does to compile the biggest package all by itself, and on my machine is the difference between a 15
 CPU-minute build and a 20 CPU-second build. If you use this method of recompiling and you want to run the test, you
-have to disable the built-in rebuild functionality of `lerna run test`:
+have to disable the built-in rebuild functionality of the `test` script:
 
 ```shell
-$ CDK_TEST_BUILD=false lr test
+$ CDK_TEST_BUILD=false yarn test
 ```
 
 #### The check-lfs Github action fails on my PR

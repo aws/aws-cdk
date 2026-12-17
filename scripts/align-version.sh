@@ -1,6 +1,6 @@
 #!/bin/bash
 #------------------------------------------------------------------------
-# updates all package.json files to the version defined in lerna.json
+# updates all package.json files to the version of the repo (see resolve-version.js)
 # this is called when building inside our ci/cd system
 #------------------------------------------------------------------------
 set -euo pipefail
@@ -18,7 +18,7 @@ export -f is_private
 # go to repo root
 cd ${scriptdir}/..
 
-files="./package.json $(npx lerna ls -p -a | xargs -n1 -I@ echo @/package.json)"
+files="./package.json $(node ${scriptdir}/list-workspace-packages.js --all | xargs -n1 -I@ echo @/package.json)"
 ${scriptdir}/align-version.js ${files}
 
 # validation

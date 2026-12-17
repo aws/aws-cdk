@@ -33,8 +33,8 @@ function discoverModules() {
       throw new Error('env REPO_ROOT must be set');
     }
     const repoRoot = process.env.REPO_ROOT;
-    const lernaConfig = require(path.join(repoRoot, 'lerna.json')); // eslint-disable-line @typescript-eslint/no-require-imports
-    const searchPaths: string[] = lernaConfig.packages;
+    const packageJson = require(path.join(repoRoot, 'package.json')); // eslint-disable-line @typescript-eslint/no-require-imports
+    const searchPaths: string[] = packageJson.workspaces.packages;
     awsCdkLibPath = path.join(repoRoot, 'packages', 'aws-cdk-lib');
     searchPaths.forEach(p => {
       const globMatches = glob.sync(path.join(repoRoot, p, 'package.json'));

@@ -40,7 +40,7 @@ function cdkPackageEntries(path) {
 }
 
 // Should be run at the root directory
-if (!fs.existsSync('lerna.json')) {
+if (!fs.existsSync('nx.json')) {
     throw new Error('This script should be run from the root of the repo.');
 }
 
