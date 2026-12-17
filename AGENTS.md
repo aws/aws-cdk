@@ -16,20 +16,32 @@ Principles:
 - Full surface area. Every AWS capability must be accessible — provide sensible defaults but never hide features.
 - Escape hatches over perfection. Users must never be blocked — design APIs so users can work around missing L2 features.
 - When the rules are ambiguous, flag the decision in the PR description and explain the reasoning — don't guess silently.
+- If you have been briefed for a task this file does not cover (e.g., drafting an RFC, generating release notes, reviewing an unrelated design), stop and surface it — your operator may have picked the wrong tool. This file's rules apply only to authoring code and PRs against the AWS CDK codebase.
 
 ## Quick Reference — Commands
 
 | Task | Command | Working Directory |
 |------|---------|-------------------|
+| Install dependencies | `yarn install` | repo root |
 | Build everything | `npx lerna run build --skip-nx-cache` | repo root |
+| Build aws-cdk-lib package only | `npx lerna run build --scope=aws-cdk-lib --stream` | repo root |
+| Build one module | `yarn build` | `packages/aws-cdk-lib/aws-{service}` or `packages/@aws-cdk/aws-{service}-alpha` |
+| Build stable module integ tests | `npx lerna run build --scope=@aws-cdk-testing/framework-integ --stream` | repo root |
+| Test all in package | `yarn test` | `packages/aws-cdk-lib` |
 | Test one module | `yarn test aws-lambda` | `packages/aws-cdk-lib` |
 | Test one file | `npx jest aws-lambda/test/function.test.ts` | `packages/aws-cdk-lib` |
 | Lint | `npx lerna run lint` | repo root |
+| Lint one package | `yarn lint` | `packages/aws-cdk-lib` (or any package with a `lint` script) |
+| Lint with auto-fix | `yarn lint --fix` | `packages/aws-cdk-lib` (or any package whose `lint` script is `cdk-lint`) |
+| Check skills | `node scripts/check-skills.js` | repo root |
 | Rosetta (README compile check) | `/bin/bash ./scripts/run-rosetta.sh` | repo root |
-| Run integ snapshots | `yarn integ --directory test/aws-lambda/test` | `packages/@aws-cdk-testing/framework-integ` |
+| Run all integ snapshots | `yarn integ` | `packages/@aws-cdk-testing/framework-integ` |
+| Run integ snapshots in module | `yarn integ --directory test/aws-lambda/test` | `packages/@aws-cdk-testing/framework-integ` |
 | Run integ with deploy | `yarn integ test/aws-lambda/test/integ.lambda.js --update-on-failed` | `packages/@aws-cdk-testing/framework-integ` |
 
 > **Note:** All test, lint, integ, and rosetta commands require the project to be compiled first. Run the build command above before any of these.
+>
+> **Note:** `yarn build` does not run the linters (eslint, pkglint, markdownlint, awslint). Run `yarn lint` separately before submitting; PR builds run it.
 
 ## Codebase — Non-Obvious Locations
 
@@ -42,13 +54,15 @@ Principles:
 | Alpha modules | `packages/@aws-cdk/aws-{service}-alpha/` | Experimental, separate packages |
 | Design guidelines | `docs/DESIGN_GUIDELINES.md` | Human-oriented; prefer `docs/AGENTS_*` files |
 | Mixin guidelines | `docs/MIXINS_DESIGN_GUIDELINES.md` | Human-oriented; prefer `docs/AGENTS_*` files |
+| Facade & Trait guidelines | `docs/FACADES_AND_TRAITS_DESIGN_GUIDELINES.md` | Human-oriented; prefer `docs/AGENTS_*` files |
 | New construct guide | `docs/NEW_CONSTRUCTS_GUIDE.md` | Human-oriented; prefer `docs/AGENTS_*` files |
+| Review skills | [`skills/cdk-review/`](./skills/cdk-review/README.md) | Skills for reviewing changes to AWS CDK code, locally or on a pull request, with any agent |
 
 ## Architecture — The Layer Model
 
 - **L1 (`Cfn*`)**: Auto-generated from CloudFormation spec. Never manually edit.
 - **L2**: Hand-written intent-based API with defaults. Where most work happens.
-- **L3 (Patterns)**: Multi-resource compositions. Legacy L3s exist in `aws-ecs-patterns` and `aws-route53-patterns`. New L3s should NOT be added to this repo.
+- **L3 (Patterns)**: Multi-resource compositions. Legacy L3s exist in `aws-ecs-patterns` and `aws-route53-patterns`. New L3s SHOULD NOT be added to this repo.
 
 L2 design rules:
 - You SHOULD design for the user's mental model, not the CloudFormation API — allow multiple paths to the same outcome when they serve different mental models
@@ -56,6 +70,7 @@ L2 design rules:
 - You MUST hide CloudFormation details — do not require users to understand CFN to use an L2. Do not leak implementation details (ARNs, IAM actions, internal wiring) through the API
 - You MUST provide escape hatches — expose the underlying L1 construct so users are never blocked by missing L2 features
 - You SHOULD define resource contracts as interfaces — ensure third-party constructs can look and feel like first-party constructs
+- You MUST NOT make L2s taggable themselves. Only L1 (`Cfn*`) resources implement `ITaggable` / `ITaggableV2`. L2s expose an optional `tags` prop wired to the L1 default child; users tag at any scope via `Tags.of(scope).add(...)`, which traverses the tree — see [AGENTS_CONSTRUCT_DESIGN.md § Tags](./docs/AGENTS_CONSTRUCT_DESIGN.md#tags)
 
 ### L2 Building Blocks
 
@@ -74,7 +89,7 @@ L2 design rules:
 4. Advertises capability other constructs query → `Trait`, STOP
 5. Otherwise → L2 construct method
 
-> For full rules on each building block, see [AGENTS_CONSTRUCT_DESIGN.md#feature-placement-decision](./docs/AGENTS_CONSTRUCT_DESIGN.md#feature-placement-decision). For additional human-oriented detail: [DESIGN_GUIDELINES.md#mixins-facades-and-traits](./docs/DESIGN_GUIDELINES.md#mixins-facades-and-traits) and [MIXINS_DESIGN_GUIDELINES.md](./docs/MIXINS_DESIGN_GUIDELINES.md).
+> For full rules on each building block, see [AGENTS_CONSTRUCT_DESIGN.md#feature-placement-decision](./docs/AGENTS_CONSTRUCT_DESIGN.md#feature-placement-decision). For additional human-oriented detail: [DESIGN_GUIDELINES.md#mixins-facades-and-traits](./docs/DESIGN_GUIDELINES.md#mixins-facades-and-traits), [MIXINS_DESIGN_GUIDELINES.md](./docs/MIXINS_DESIGN_GUIDELINES.md), and [FACADES_AND_TRAITS_DESIGN_GUIDELINES.md](./docs/FACADES_AND_TRAITS_DESIGN_GUIDELINES.md).
 
 ## Construct Anatomy
 
@@ -88,18 +103,15 @@ Standard constructor: `constructor(scope: Construct, id: string, props: FooProps
 |------|---------|-----------------|
 | `IFooRef` | Bare identifiers (ARN, name) — auto-generated | Default — when you only need IDs |
 | `IFoo` | Full interface + Facade properties | When you need convenience methods |
-| `FooBase` | Abstract base (exported, but treat as internal) | Never |
+| `FooBase` | Abstract base (internal by default) | Never |
 | `Foo` | Concrete class | Exceptional cases only |
 
 ### Static Type Check (never use `instanceof`)
 
-All L1 (`Cfn*`) constructs and some core constructs have this auto-generated.
+L1 `Cfn*` constructs have it auto-generated (via `spec2cdk`); some core classes, such as `App`,
+`Stack` and `Stage`, implement the same pattern by hand.
 
-```ts
-public static isFoo(x: any): x is Foo {
-  return x !== null && typeof x === 'object' && Symbol.for('@aws-cdk/aws-{service}.{Foo}') in x;
-}
-```
+See [`AGENTS_CONSTRUCT_IMPLEMENTATION.md § Static Type Check`](./docs/AGENTS_CONSTRUCT_IMPLEMENTATION.md#static-type-check) for the full pattern.
 
 ## Naming Conventions
 
@@ -122,7 +134,7 @@ public static isFoo(x: any): x is Foo {
 ## Props Design
 
 - Name: `FooProps` — always a struct (readonly properties only)
-- Flat — no artificial nesting, use shared prefixes for related props
+- Flat — no artificial nesting, use shared prefixes for related props. Exception: group **co-dependent** props (only valid together) into a required-together value object when it makes incomplete combinations unrepresentable — e.g. `workerConfiguration: { workerType, numberOfWorkers }`. Litmus: if flattening would need a synth-time throw for partial input, nest; mutually *exclusive* props use factory methods instead
 - Every optional prop needs `@default` tag:
   - Simple: `@default true`
   - Context-dependent: `@default - uses the account default encryption`
@@ -159,6 +171,7 @@ public static isFoo(x: any): x is Foo {
 - Error messages: lowercase, no period, include wrong value via `JSON.stringify()`, expected values, what to change
 - Three mechanisms: (1) eagerly throw for API misuse, (2) `node.addValidation()` for post-init checks, (3) `Annotations.of(construct).addError()` for environmental issues
 - Never catch exceptions — all CDK errors are unrecoverable. Model recoverable errors in return values instead.
+- Don't pre-check-and-swallow either: when a value self-identifies as a type (e.g. a string starting with `arn:`), a malformed instance is a caller error — let the parse/validation fail fast. A hand-rolled check that returns `undefined` for both "not that type" and "malformed" hides the bug. Branch on the discriminator (`startsWith('arn:')`, then `Token.isUnresolved`) to decide whether the value is yours to parse
 
 ### Token Safety
 
@@ -175,18 +188,42 @@ Tokens can encode strings, numbers, and lists. Any object implementing `IResolva
 - Use `Tokenization.stringifyNumber()` to safely convert a possibly-tokenized number to string
 - Don't use resource attributes (Tokens) in hash calculations for physical names
 
-### Lazy Values
+### Deferred Values (Box API)
 
-- `Lazy.any()` for arrays: pass `{ omitEmptyArray: true }`
+L2 constructs that accumulate state after construction (e.g., adding actions, policy statements, security groups) MUST use the **Box API** to defer value resolution — not `Lazy`. Boxes implement `IResolvable` and capture stack traces at mutation call sites (under `CDK_DEBUG`), enabling accurate property attribution in synthesized templates.
+
+- Use `Box.fromArray<T>([])` for accumulator lists, `Box.fromValue<T>(initial)` for single values, `Box.fromMap<K,V>()` for maps, `Box.fromSet<A>()` for sets
+- Pass to L1 props via `Token.asList(box)`, `Token.asString(box)`, `Token.asNumber(box)`, or `Token.asAny(box)` for complex/object values
+- `Box.fromArray` resolves to `undefined` when empty (omitEmpty default) — no manual empty-array check needed. Pass `{ omitEmpty: false }` to resolve to an empty array instead
+- Mutate via `box.push(item)` or `box.set(newValue)` — each captures a stack trace at the call site
+- Use `box.derive(fn)` for single-source transforms or `Box.combine({ name: box, ... }, ({ name, ... }) => ...)` for multi-source derived values
+- Apply `@noBoxStackTraces` decorator on L2 classes that create or mutate Boxes in their constructor (suppresses irrelevant internal traces)
+- NEVER mutate construct tree in Lazy or Box callbacks
+
+`Lazy` is legacy — existing code still uses it but new L2 constructs MUST prefer Boxes. See `packages/aws-cdk-lib/core/adr/box-api.md` for full rationale.
+
+**Before (legacy — do not use in new code):**
+```ts
+alarmActions: Lazy.list({ produce: () => this.alarmActionArns }),
+```
+
+**After (preferred):**
+```ts
+protected readonly _alarmActionArns: IArrayBox<string> = Box.fromArray([]);
+// in constructor:
+alarmActions: Token.asList(this._alarmActionArns),
+// in mutating method:
+this._alarmActionArns.push(newArn); // stack trace captured here
+```
+
 - Map empty arrays to `undefined` for CFN properties
 - Optional nested CFN objects: `undefined` (not `{}`) when no sub-properties set
-- NEVER mutate construct tree in Lazy callbacks
 
 ### ARN Construction
 
 - Use `Stack.of(scope).formatArn()` — never hardcode ARN strings
 - No `Fn::Sub` (FnSub) in CDK constructs
-- No `Lazy.string` for physical names — use `generatePhysicalName()` + `getResourceNameAttribute()`
+- Physical names: pass `physicalName` to `super()` and read names via `this.physicalName` / `getResourceNameAttribute()`, never `Lazy.string`. See [`AGENTS_CONSTRUCT_IMPLEMENTATION.md § Resource Name Generation`](./docs/AGENTS_CONSTRUCT_IMPLEMENTATION.md#resource-name-generation)
 
 ## Feature Flags
 
@@ -194,7 +231,7 @@ Required when a change alters observable behavior of existing API.
 
 - Use correct `FlagType`: `BugFix` when old behavior was wrong, `ApiDefault` when old behavior is valid but not recommended. `ApiDefault` requires `compatibilityWithOldBehaviorMd` field.
 - New flags: set `introducedIn: { v2: 'V2NEXT' }`, `recommendedValue: true`, `unconfiguredBehavesLike: { v2: false }` — ensures existing apps keep old behavior
-- Flags should tighten security (reduce trust/permissions), never loosen it. If you need broader permissions, make it an explicit API option
+- Flags SHOULD tighten security (reduce trust/permissions), never loosen it. If you need broader permissions, make it an explicit API option
 - Don't use flags when a new construct replaces an old one — deprecate the old construct instead
 - Flag variables: `is`/`has` prefix — `const isReducedScope = FeatureFlags.of(this).isEnabled(cxapi.MY_FLAG)`
 - Warn about behavior changes via `Annotations.of(this).addWarningV2()` — not custom props. Users suppress via `acknowledgeWarning()`
@@ -228,16 +265,16 @@ if (FeatureFlags.of(this).isEnabled(cxapi.MY_NEW_FLAG)) { ... }
    */
   readonly bucketArn: string;
   ```
-- Attribute names must begin with the type name: `bucketArn` not `arn`, `functionName` not `name`
+- Attribute names MUST begin with the type name: `bucketArn` not `arn`, `functionName` not `name`
 - Copy prop documentation from official AWS docs when available
 - Don't add docs on overrides — they inherit from the base interface
 
 ### Module READMEs
 
 - Each `aws-cdk-lib/aws-{service}` has a README that renders as official API docs
-- Must include: maturity level, simple example near top, examples per use case
-- README code blocks (` ```ts `) must compile — verified by Rosetta. Use ` ```ts nofixture ` to skip
-- All `feat()` PRs must include README updates
+- MUST include: maturity level, simple example near top, examples per use case
+- README code blocks (` ```ts `) MUST compile — verified by Rosetta. Use ` ```ts nofixture ` to skip
+- All `feat()` PRs MUST include README updates
 
 ## Testing
 
@@ -250,11 +287,13 @@ if (FeatureFlags.of(this).isEnabled(cxapi.MY_NEW_FLAG)) { ... }
   });
   ```
 - Other `Match` helpers: `Match.objectEquals`, `Match.arrayWith`, `Match.stringLikeRegexp`, `Match.absent()`
+- Avoid `Match.anyValue()` — it weakens assertions and hides regressions; assert the specific value, using `Match.stringLikeRegexp()` for non-deterministic values (asset hashes, generated IDs)
+- Avoid `app.synth()` — `Template.fromStack()` synthesizes the stack internally, so an explicit synth is redundant
 - `test.each` for boundary conditions: `test.each([0, -1, 256])('fails for invalid value %d', (val) => { ... })`
 - Error tests: assert on specific error message, prefix test name with "fails"
 - Test utility functions separately from constructs (e.g. `util.test.ts`)
 - Grant methods: test with `new iam.Role()`, `Role.fromRoleArn()`, `new iam.User()`, `new iam.ServicePrincipal()`
-- Include backward-compatibility tests when adding new optional props — default behavior must be preserved
+- Include backward-compatibility tests when adding new optional props — default behavior MUST be preserved
 - Preserve deprecated API tests with `testDeprecated` (from `@aws-cdk/cdk-build-tools`)
 - Avoid `overrideLogicalId` in tests — couples tests to internal naming
 
@@ -262,7 +301,7 @@ if (FeatureFlags.of(this).isEnabled(cxapi.MY_NEW_FLAG)) { ... }
 
 - Stable modules: `integ.*.ts` under `packages/@aws-cdk-testing/framework-integ/test/{module}/test/`
 - Alpha modules: `integ.*.ts` colocated in `packages/@aws-cdk/aws-{service}-alpha/test/`
-- Use `IntegTest` construct — do NOT include `app.synth()`:
+- Use `IntegTest` construct and end the test with `app.synth()`, after the `IntegTest` and its assertions (lint requires the call):
   ```ts
   const app = new cdk.App();
   const stack = new cdk.Stack(app, 'TestStack');
@@ -271,6 +310,8 @@ if (FeatureFlags.of(this).isEnabled(cxapi.MY_NEW_FLAG)) { ... }
   // Assertions — optional but preferred (required for custom resources)
   test.assertions.awsApiCall('S3', 'getBucketVersioning', { Bucket: bucket.bucketName })
     .expect(integ.ExpectedResult.objectLike({ Status: 'Enabled' }));
+
+  app.synth();
   ```
 - Assertions are preferred on all new integ tests; REQUIRED for custom resources
 - Avoid `ec2.Peer.anyIpv4()`/`anyIpv6()` and set ALB listener `open: false` unless testing open access
@@ -294,7 +335,7 @@ Required for: new CFN resource types, new CFN properties, cross-service integrat
 
 - Module scope optional for repo-wide changes: `chore: update dependencies`
 - Lowercase, no period at end
-- `feat` and `fix` PRs MUST reference an issue: `fixes #<issue>` or `closes #<issue>`
+- You SHOULD reference an issue in every `feat` and `fix` PR: `fixes #<issue>` or `closes #<issue>`. A PR with no linked issue is routed to a lower-priority review queue, so link one to keep the PR in the normal queue. If no issue exists, open one before raising the PR.
 - `feat()` PRs require unit tests, integration snapshots, and README updates
 - Breaking changes are only allowed in `-alpha` libraries. Declare with `BREAKING CHANGE:` in the PR body before the `---` line
 - One concern per PR — submit cosmetic changes separately
@@ -302,10 +343,13 @@ Required for: new CFN resource types, new CFN properties, cross-service integrat
 ## Anti-Patterns — Things NOT To Do
 
 - **MUST NOT use jsii-incompatible patterns** — mapped types, conditional types, overloaded functions, TypeScript namespaces, `export const` objects (use `public static readonly` on classes). MUST NOT move public types between files — file location is part of the external contract in jsii bindings
-- **MUST NOT use fluent API patterns** (method chaining returning `this`) — jsii languages can't chain methods that return `this`, and it hides mutation behind a return value ([DESIGN_GUIDELINES.md#general-principles](./docs/DESIGN_GUIDELINES.md#general-principles))
+- **SHOULD NOT use fluent API patterns** (method chaining returning `this`) - this is a consistency rule, not a jsii limitation (chaining works in all jsii languages): the library configures through props objects, and returning `this` both hides mutation behind a return value and permanently reserves the method's return type. A fluent API that is present MUST come with a written justification, and accepting it is at the maintainer's discretion. When you find one, notify the human that it is present as a warning, not as a blocking issue. ([DESIGN_GUIDELINES.md#general-principles](./docs/DESIGN_GUIDELINES.md#general-principles))
 - **MUST NOT add speculative abstractions** — add what customers need today; unused abstractions become maintenance burden and API surface that can't be removed ([DESIGN_GUIDELINES.md#general-principles](./docs/DESIGN_GUIDELINES.md#general-principles))
 - **MUST NOT change construct IDs** — logical IDs derive from the full construct path; any change replaces all resources in scope, causing data loss ([DESIGN_GUIDELINES.md#construct-ids](./docs/DESIGN_GUIDELINES.md#construct-ids))
-- **MUST NOT leave commented-out code, dead code, or `eslint-disable` directives** — they rot, confuse future contributors, and mask real lint violations
+- **MUST NOT leave commented-out code or dead code** — they rot, confuse future contributors, and mask real lint violations
+- **MUST ask for user confirmation to add `eslint-disable` directives** - you should avoid using structures that lead to linting violations. If it is not possible to avoid (some
+rules are written such that they must be silenced explicitly), ask for user confirmation
+first.
 - **MUST NOT add validation to existing constructs without considering backwards compatibility** — adding validation that rejects previously accepted input is a breaking change. Two cases apply:
   - **Input that previously deployed successfully** → MUST gate behind a feature flag so existing apps continue to synthesize
   - **Input that was accepted by synth but always failed at deploy time** (e.g., invalid CFN property, service-rejected configuration) → feature flag NOT required; fail-fast synth-time validation is preferred. The PR MUST document why the breaking change is justified (e.g., "this input always caused CloudFormation error X")
@@ -320,9 +364,10 @@ Required for: new CFN resource types, new CFN properties, cross-service integrat
 | [`docs/AGENTS_CONSTRUCT_IMPLEMENTATION.md`](./docs/AGENTS_CONSTRUCT_IMPLEMENTATION.md) | Agent-optimized | Implementation patterns — grants, metrics, events, connections, IAM, VPC, removal policy | When implementing cross-cutting L2 patterns |
 | [`docs/DESIGN_GUIDELINES.md`](./docs/DESIGN_GUIDELINES.md) | Human reference | Authoritative API design reference | Before designing a new L2 API, adding props, or making architectural decisions |
 | [`docs/MIXINS_DESIGN_GUIDELINES.md`](./docs/MIXINS_DESIGN_GUIDELINES.md) | Human reference | Mixin architecture and implementation | When adding a feature that modifies resource behavior or L1 props |
+| [`docs/FACADES_AND_TRAITS_DESIGN_GUIDELINES.md`](./docs/FACADES_AND_TRAITS_DESIGN_GUIDELINES.md) | Human reference | Facade and Trait architecture and implementation | When implementing a new Facade or Trait factory |
 | [`docs/NEW_CONSTRUCTS_GUIDE.md`](./docs/NEW_CONSTRUCTS_GUIDE.md) | Human reference | Step-by-step new construct walkthrough | When creating a new L2 construct from scratch |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Human reference | Contribution workflow, PR process, setup | First-time setup, PR submission, or understanding review process |
 | [`INTEGRATION_TESTS.md`](./INTEGRATION_TESTS.md) | Human reference | Integration test deep-dive | When writing, running, or debugging integration tests |
 
 All code is TypeScript compiled via [jsii](https://github.com/aws/jsii/) to other languages.
-Every public API must be jsii-compatible.
+Every public API MUST be jsii-compatible.

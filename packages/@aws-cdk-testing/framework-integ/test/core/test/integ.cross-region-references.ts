@@ -1,8 +1,11 @@
 import * as cdk from 'aws-cdk-lib/core';
+import * as cxapi from 'aws-cdk-lib/cx-api';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
 
-const app = new cdk.App();
+const app = new cdk.App({
+  context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'strong' },
+});
 
 const producingStack = new cdk.Stack(app, 'CrossRegionRefProducerInteg', {
   crossRegionReferences: true,
@@ -56,3 +59,5 @@ new IntegTest(app, 'CrossRegionSSMReferenceTest', {
 //   Type: 'String',
 //   Value: stringValue,
 // }));
+
+app.synth();

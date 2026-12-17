@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "df231560de502c2d4977657a7e8360452ce9ff3b4427713e12cbc3113fe5e2f4": {
+      "displayName": "aws-cdk-bedrock-agentcore-gateway-identity-outbound-1 Template",
+      "source": {
+        "path": "aws-cdk-bedrock-agentcore-gateway-identity-outbound-1.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-aefc6ec1": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "df231560de502c2d4977657a7e8360452ce9ff3b4427713e12cbc3113fe5e2f4.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

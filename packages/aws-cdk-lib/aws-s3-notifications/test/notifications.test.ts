@@ -326,7 +326,7 @@ test('a notification destination can specify a set of dependencies that must be 
       NotificationConfiguration: { QueueConfigurations: [{ Events: ['s3:ObjectCreated:*'], QueueArn: 'arn' }] },
       SkipDestinationValidation: false,
     },
-    DependsOn: ['Dependent'],
+    DependsOn: ['BucketNotificationsHandlerPolicy2180A8BD', 'Dependent'],
   });
 });
 
@@ -338,7 +338,7 @@ describe('CloudWatch Events', () => {
     });
     bucket.onCloudTrailPutObject('PutRule', {
       target: {
-        bind: () => ({ arn: 'ARN', id: '' }),
+        bind: () => ({ arn: 'ARN' }),
       },
     });
 
@@ -380,7 +380,7 @@ describe('CloudWatch Events', () => {
     });
     bucket.onCloudTrailPutObject('PutRule', {
       target: {
-        bind: () => ({ arn: 'ARN', id: '' }),
+        bind: () => ({ arn: 'ARN' }),
       },
       paths: ['my/path.zip'],
     });
@@ -423,7 +423,7 @@ describe('CloudWatch Events', () => {
     });
     bucket.onCloudTrailWriteObject('OnCloudTrailWriteObjectRule', {
       target: {
-        bind: () => ({ arn: 'ARN', id: '' }),
+        bind: () => ({ arn: 'ARN' }),
       },
     });
 
@@ -451,7 +451,7 @@ describe('CloudWatch Events', () => {
     });
     bucket.onCloudTrailWriteObject('OnCloudTrailWriteObjectRule', {
       target: {
-        bind: () => ({ arn: 'ARN', id: '' }),
+        bind: () => ({ arn: 'ARN' }),
       },
     });
 
@@ -478,7 +478,7 @@ describe('CloudWatch Events', () => {
     });
     bucket.onCloudTrailWriteObject('OnCloudTrailWriteObjectRule', {
       target: {
-        bind: () => ({ arn: 'ARN', id: '' }),
+        bind: () => ({ arn: 'ARN' }),
       },
       paths: ['my/path.zip'],
     });

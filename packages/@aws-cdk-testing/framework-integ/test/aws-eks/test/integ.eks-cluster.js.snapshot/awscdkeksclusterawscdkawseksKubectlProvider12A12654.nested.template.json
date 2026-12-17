@@ -7,12 +7,15 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1"
      },
-     "S3Key": "d671460286b61f85906debbcec5341ea4edad148fbc432b0663593611866728e.zip"
+     "S3Key": "d30bac90567b326d5abb395692f41479cb1fc12a0560028a860f495bfb6ce33f.zip"
     },
     "Description": "onEvent handler for EKS kubectl resource provider",
     "Environment": {
      "Variables": {
-      "AWS_STS_REGIONAL_ENDPOINTS": "regional"
+      "AWS_STS_REGIONAL_ENDPOINTS": "regional",
+      "AWS_URL_SUFFIX": {
+       "Ref": "AWS::URLSuffix"
+      }
      }
     },
     "Handler": "index.handler",
@@ -54,7 +57,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1"
      },
-     "S3Key": "c82567645316e1499ecd064c937f1183bb4a74e95800ff64fab4d308451ba5f0.zip"
+     "S3Key": "5282dd8834f72989d02d8e1285759607802733a5bc576f84714b2e486d797fef.zip"
     },
     "Description": "/opt/awscli/aws"
    }
@@ -161,7 +164,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1"
      },
-     "S3Key": "4ca2c8a263c5ac6ec1a067fe3cf77cd51e7190eda4e69f18591c506ede77323a.zip"
+     "S3Key": "1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe.zip"
     },
     "Description": "AWS CDK resource provider framework - onEvent (aws-cdk-eks-cluster/@aws-cdk--aws-eks.KubectlProvider/Provider)",
     "Environment": {
@@ -185,7 +188,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs22.x",
+    "Runtime": "nodejs24.x",
     "Timeout": 900,
     "VpcConfig": {
      "SecurityGroupIds": [

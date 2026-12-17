@@ -1,4 +1,10 @@
 {
+  "/EksKubectlSecurityGroupsTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "EksKubectlSecurityGroupsTestDefaultTestDeployAssert7B129564.template.json"
+    }
+  ],
   "/EksKubectlSecurityGroupsTest/DefaultTest/DeployAssert/BootstrapVersion": [
     {
       "type": "aws:cdk:logicalId",

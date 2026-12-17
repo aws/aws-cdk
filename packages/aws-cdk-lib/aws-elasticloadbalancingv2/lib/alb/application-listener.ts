@@ -1,7 +1,6 @@
 import type { Construct } from 'constructs';
 import { ListenerAction } from './application-listener-action';
 import { ApplicationListenerCertificate } from './application-listener-certificate';
-import type { FixedResponse, RedirectResponse } from './application-listener-rule';
 import { ApplicationListenerRule } from './application-listener-rule';
 import type { IApplicationLoadBalancer } from './application-load-balancer';
 import type { IApplicationLoadBalancerTarget, IApplicationTargetGroup } from './application-target-group';
@@ -11,9 +10,12 @@ import type { ListenerCondition } from './conditions';
 import * as ec2 from '../../../aws-ec2';
 import * as cxschema from '../../../cloud-assembly-schema';
 import type { Duration } from '../../../core';
-import { Annotations, FeatureFlags, Lazy, Resource, Token } from '../../../core';
+import { Annotations, FeatureFlags, Resource, Token } from '../../../core';
 import { ValidationError } from '../../../core/lib/errors';
+import type { IArrayBox } from '../../../core/lib/helpers-internal';
+import { Box } from '../../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../../core/lib/metadata-resource';
+import { noBoxStackTraces } from '../../../core/lib/no-box-stack-traces';
 import { lit } from '../../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../../core/lib/prop-injectable';
 import * as cxapi from '../../../cx-api';
@@ -24,7 +26,6 @@ import type { HealthCheck } from '../shared/base-target-group';
 import type { ApplicationProtocolVersion, TargetGroupLoadBalancingAlgorithmType } from '../shared/enums';
 import { ApplicationProtocol, IpAddressType, SslPolicy } from '../shared/enums';
 import type { IListenerCertificate } from '../shared/listener-certificate';
-import { ListenerCertificate } from '../shared/listener-certificate';
 import { determineProtocolAndPort } from '../shared/util';
 
 /**
@@ -44,14 +45,6 @@ export interface BaseApplicationListenerProps {
    * @default - Determined from protocol if known.
    */
   readonly port?: number;
-
-  /**
-   * The certificates to use on this listener
-   *
-   * @default - No certificates.
-   * @deprecated Use the `certificates` property instead
-   */
-  readonly certificateArns?: string[];
 
   /**
    * Certificate list of ACM cert ARNs. You must provide exactly one certificate if the listener protocol is HTTPS or TLS.
@@ -210,6 +203,7 @@ export interface ApplicationListenerLookupOptions extends BaseListenerLookupOpti
  * @resource AWS::ElasticLoadBalancingV2::Listener
  */
 @propertyInjectable
+@noBoxStackTraces
 export class ApplicationListener extends BaseListener implements IApplicationListener {
   /**
    * Uniquely identifies this class.
@@ -267,7 +261,7 @@ export class ApplicationListener extends BaseListener implements IApplicationLis
   /**
    * ARNs of certificates added to this listener
    */
-  private readonly certificateArns: string[];
+  private readonly _certificateArns: IArrayBox<string>;
 
   /**
    * Listener protocol for this listener.
@@ -294,9 +288,13 @@ export class ApplicationListener extends BaseListener implements IApplicationLis
       sslPolicy = SslPolicy.TLS13_12_PQ;
     }
 
+    const certificateArns: IArrayBox<string> = Box.fromArray();
+
     super(scope, id, {
       loadBalancerArn: props.loadBalancer.loadBalancerArn,
-      certificates: Lazy.any({ produce: () => this.certificateArns.map(certificateArn => ({ certificateArn })) }, { omitEmptyArray: true }),
+      certificates: certificateArns.derive(arns =>
+        arns.length === 0 ? undefined : arns.map(certificateArn => ({ certificateArn })),
+      ),
       protocol,
       port,
       sslPolicy,
@@ -317,12 +315,9 @@ export class ApplicationListener extends BaseListener implements IApplicationLis
     this.loadBalancer = props.loadBalancer;
     this.protocol = protocol;
     this.port = port;
-    this.certificateArns = [];
+    this._certificateArns = certificateArns;
 
     // Attach certificates
-    if (props.certificateArns && props.certificateArns.length > 0) {
-      this.addCertificateArns('ListenerCertificate', props.certificateArns);
-    }
     if (props.certificates && props.certificates.length > 0) {
       this.addCertificates('DefaultCertificates', props.certificates);
     }
@@ -362,28 +357,14 @@ export class ApplicationListener extends BaseListener implements IApplicationLis
    * After the first certificate, this creates ApplicationListenerCertificates
    * resources since cloudformation requires the certificates array on the
    * listener resource to have a length of 1.
-   *
-   * @deprecated Use `addCertificates` instead.
-   */
-  @MethodMetadata()
-  public addCertificateArns(id: string, arns: string[]): void {
-    this.addCertificates(id, arns.map(ListenerCertificate.fromArn));
-  }
-
-  /**
-   * Add one or more certificates to this listener.
-   *
-   * After the first certificate, this creates ApplicationListenerCertificates
-   * resources since cloudformation requires the certificates array on the
-   * listener resource to have a length of 1.
    */
   @MethodMetadata()
   public addCertificates(id: string, certificates: IListenerCertificate[]): void {
     const additionalCerts = [...certificates];
 
-    if (this.certificateArns.length === 0 && additionalCerts.length > 0) {
+    if (this._certificateArns.length === 0 && additionalCerts.length > 0) {
       const first = additionalCerts.splice(0, 1)[0];
-      this.certificateArns.push(first.certificateArn);
+      this._certificateArns.push(first.certificateArn);
     }
 
     // Only one certificate can be specified per resource, even though
@@ -489,98 +470,6 @@ export class ApplicationListener extends BaseListener implements IApplicationLis
   }
 
   /**
-   * Add a fixed response
-   *
-   * @deprecated Use `addAction()` instead
-   */
-  @MethodMetadata()
-  public addFixedResponse(id: string, props: AddFixedResponseProps) {
-    checkAddRuleProps(this, props);
-
-    const fixedResponse: FixedResponse = {
-      statusCode: props.statusCode,
-      contentType: props.contentType,
-      messageBody: props.messageBody,
-    };
-
-    /**
-     * NOTE - Copy/pasted from `application-listener-rule.ts#validateFixedResponse`.
-     * This was previously a deprecated, exported function, which caused issues with jsii's strip-deprecated functionality.
-     * Inlining the duplication functionality in v2 only (for now).
-     */
-    if (fixedResponse.statusCode && !/^(2|4|5)\d\d$/.test(fixedResponse.statusCode)) {
-      throw new ValidationError(lit`MustBe`, '`statusCode` must be 2XX, 4XX or 5XX.', this);
-    }
-
-    if (fixedResponse.messageBody && fixedResponse.messageBody.length > 1024) {
-      throw new ValidationError(lit`MessageBodyCannotCharacters`, '`messageBody` cannot have more than 1024 characters.', this);
-    }
-
-    if (props.priority) {
-      new ApplicationListenerRule(this, id + 'Rule', {
-        listener: this,
-        priority: props.priority,
-        fixedResponse,
-        ...props,
-      });
-    } else {
-      this.setDefaultAction(ListenerAction.fixedResponse(Token.asNumber(props.statusCode), {
-        contentType: props.contentType,
-        messageBody: props.messageBody,
-      }));
-    }
-  }
-
-  /**
-   * Add a redirect response
-   *
-   * @deprecated Use `addAction()` instead
-   */
-  @MethodMetadata()
-  public addRedirectResponse(id: string, props: AddRedirectResponseProps) {
-    checkAddRuleProps(this, props);
-    const redirectResponse = {
-      host: props.host,
-      path: props.path,
-      port: props.port,
-      protocol: props.protocol,
-      query: props.query,
-      statusCode: props.statusCode,
-    };
-
-    /**
-     * NOTE - Copy/pasted from `application-listener-rule.ts#validateRedirectResponse`.
-     * This was previously a deprecated, exported function, which caused issues with jsii's strip-deprecated functionality.
-     * Inlining the duplication functionality in v2 only (for now).
-     */
-    if (redirectResponse.protocol && !/^(HTTPS?|#\{protocol\})$/i.test(redirectResponse.protocol)) {
-      throw new ValidationError(lit`MustBeHttp`, '`protocol` must be HTTP, HTTPS, or #{protocol}.', this);
-    }
-
-    if (!redirectResponse.statusCode || !/^HTTP_30[12]$/.test(redirectResponse.statusCode)) {
-      throw new ValidationError(lit`StatusCode`, '`statusCode` must be HTTP_301 or HTTP_302.', this);
-    }
-
-    if (props.priority) {
-      new ApplicationListenerRule(this, id + 'Rule', {
-        listener: this,
-        priority: props.priority,
-        redirectResponse,
-        ...props,
-      });
-    } else {
-      this.setDefaultAction(ListenerAction.redirect({
-        host: props.host,
-        path: props.path,
-        port: props.port,
-        protocol: props.protocol,
-        query: props.query,
-        permanent: props.statusCode === 'HTTP_301',
-      }));
-    }
-  }
-
-  /**
    * Register that a connectable that has been added to this load balancer.
    *
    * Don't call this directly. It is called by ApplicationTargetGroup.
@@ -595,7 +484,7 @@ export class ApplicationListener extends BaseListener implements IApplicationLis
    */
   protected validateListener(): string[] {
     const errors = super.validateListener();
-    if (this.protocol === ApplicationProtocol.HTTPS && this.certificateArns.length === 0) {
+    if (this.protocol === ApplicationProtocol.HTTPS && this._certificateArns.length === 0) {
       errors.push('HTTPS Listener needs at least one certificate (call addCertificates)');
     }
     return errors;
@@ -627,12 +516,6 @@ export interface IApplicationListenerRef extends IListener {
  * Properties to reference an existing listener
  */
 export interface IApplicationListener extends IListener, ec2.IConnectable, IApplicationListenerRef {
-  /**
-   * Add one or more certificates to this listener.
-   * @deprecated use `addCertificates()`
-   */
-  addCertificateArns(id: string, arns: string[]): void;
-
   /**
    * Add one or more certificates to this listener.
    */
@@ -700,18 +583,6 @@ export interface ApplicationListenerAttributes {
    * The default port on which this listener is listening
    */
   readonly defaultPort?: number;
-
-  /**
-   * Whether the imported security group allows all outbound traffic or not when
-   * imported using `securityGroupId`
-   *
-   * Unless set to `false`, no egress rules will be added to the security group.
-   *
-   * @default true
-   *
-   * @deprecated use `securityGroup` instead
-   */
-  readonly securityGroupAllowsAllOutbound?: boolean;
 }
 
 abstract class ExternalApplicationListener extends Resource implements IApplicationListener {
@@ -747,14 +618,6 @@ abstract class ExternalApplicationListener extends Resource implements IApplicat
    */
   public registerConnectable(connectable: ec2.IConnectable, portRange: ec2.Port): void {
     this.connections.allowTo(connectable, portRange, 'Load balancer to target');
-  }
-
-  /**
-   * Add one or more certificates to this listener.
-   * @deprecated use `addCertificates()`
-   */
-  public addCertificateArns(id: string, arns: string[]): void {
-    this.addCertificates(id, arns.map(ListenerCertificate.fromArn));
   }
 
   /**
@@ -917,45 +780,6 @@ export interface AddRuleProps {
    */
   readonly conditions?: ListenerCondition[];
 
-  /**
-   * Rule applies if the requested host matches the indicated host
-   *
-   * May contain up to three '*' wildcards.
-   *
-   * Requires that priority is set.
-   *
-   * @see https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html#host-conditions
-   *
-   * @default No host condition
-   * @deprecated Use `conditions` instead.
-   */
-  readonly hostHeader?: string;
-
-  /**
-   * Rule applies if the requested path matches the given path pattern
-   *
-   * May contain up to three '*' wildcards.
-   *
-   * Requires that priority is set.
-   *
-   * @see https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html#path-conditions
-   * @default No path condition
-   * @deprecated Use `conditions` instead.
-   */
-  readonly pathPattern?: string;
-
-  /**
-   * Rule applies if the requested path matches any of the given patterns.
-   *
-   * May contain up to three '*' wildcards.
-   *
-   * Requires that priority is set.
-   *
-   * @see https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html#path-conditions
-   * @default - No path condition.
-   * @deprecated Use `conditions` instead.
-   */
-  readonly pathPatterns?: string[];
 }
 
 /**
@@ -1107,29 +931,12 @@ export interface AddApplicationTargetsProps extends AddRuleProps {
   readonly enableAnomalyMitigation?: boolean;
 }
 
-/**
- * Properties for adding a fixed response to a listener
- *
- * @deprecated Use `ApplicationListener.addAction` instead.
- */
-export interface AddFixedResponseProps extends AddRuleProps, FixedResponse {
-}
-
-/**
- * Properties for adding a redirect response to a listener
- *
- * @deprecated Use `ApplicationListener.addAction` instead.
- */
-export interface AddRedirectResponseProps extends AddRuleProps, RedirectResponse {
-}
-
 function checkAddRuleProps(scope: Construct, props: AddRuleProps) {
   const conditionsCount = props.conditions?.length || 0;
-  const hasAnyConditions = conditionsCount !== 0 ||
-    props.hostHeader !== undefined || props.pathPattern !== undefined || props.pathPatterns !== undefined;
+  const hasAnyConditions = conditionsCount !== 0;
   const hasPriority = props.priority !== undefined;
   if (hasAnyConditions !== hasPriority) {
-    throw new ValidationError(lit`SettingConditions`, 'Setting \'conditions\', \'pathPattern\' or \'hostHeader\' also requires \'priority\', and vice versa', scope);
+    throw new ValidationError(lit`SettingConditions`, 'Setting \'conditions\' also requires \'priority\', and vice versa', scope);
   }
 }
 

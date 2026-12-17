@@ -1,0 +1,17 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "BedrockAgentCoreIdentityGrants/DefaultTest": {
+      "stacks": [
+        "aws-cdk-bedrock-agentcore-identity-grants-1"
+      ],
+      "regions": [
+        "us-east-1"
+      ],
+      "assertionStack": "BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert",
+      "assertionStackName": "BedrockAgentCoreIdentityGrantsDefaultTestDeployAssert5766563E"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

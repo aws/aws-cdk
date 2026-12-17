@@ -1,6 +1,7 @@
 import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Match, Template } from '../../../assertions';
 import * as ec2 from '../../../aws-ec2';
+import * as targets from '../../../aws-elasticloadbalancingv2-targets';
 import * as cdk from '../../../core';
 import * as elbv2 from '../../lib';
 import { FakeSelfRegisteringTarget } from '../helpers';
@@ -90,7 +91,7 @@ describe('tests', () => {
 
     // WHEN
     expect(() => {
-      tg.addTarget(new elbv2.InstanceTarget('i-1234'));
+      tg.addTarget(new targets.InstanceIdTarget('i-1234'));
     }).toThrow(/Cannot add a non-self registering target to an imported TargetGroup/);
   });
 
@@ -105,7 +106,7 @@ describe('tests', () => {
     });
 
     // WHEN
-    const ipTarget = new elbv2.IpTarget('10.10.12.12');
+    const ipTarget = new targets.IpTarget('10.10.12.12');
     listener.addTargets('TargetGroup', {
       targets: [ipTarget],
       port: 80,
@@ -113,9 +114,9 @@ describe('tests', () => {
         enabled: true,
         healthyHttpCodes: '255',
         interval: cdk.Duration.seconds(255),
-        timeout: cdk.Duration.seconds(192),
-        healthyThresholdCount: 29,
-        unhealthyThresholdCount: 27,
+        timeout: cdk.Duration.seconds(120),
+        healthyThresholdCount: 10,
+        unhealthyThresholdCount: 10,
         path: '/arbitrary',
       },
     });
@@ -125,13 +126,13 @@ describe('tests', () => {
       HealthCheckEnabled: true,
       HealthCheckIntervalSeconds: 255,
       HealthCheckPath: '/arbitrary',
-      HealthCheckTimeoutSeconds: 192,
-      HealthyThresholdCount: 29,
+      HealthCheckTimeoutSeconds: 120,
+      HealthyThresholdCount: 10,
       Matcher: {
         HttpCode: '255',
       },
       Port: 80,
-      UnhealthyThresholdCount: 27,
+      UnhealthyThresholdCount: 10,
     });
   });
 
@@ -251,9 +252,9 @@ describe('tests', () => {
         enabled: true,
         healthyGrpcCodes: '0-99',
         interval: cdk.Duration.seconds(255),
-        timeout: cdk.Duration.seconds(192),
-        healthyThresholdCount: 29,
-        unhealthyThresholdCount: 27,
+        timeout: cdk.Duration.seconds(120),
+        healthyThresholdCount: 10,
+        unhealthyThresholdCount: 10,
         path: '/arbitrary',
       },
     });
@@ -264,12 +265,12 @@ describe('tests', () => {
       HealthCheckEnabled: true,
       HealthCheckIntervalSeconds: 255,
       HealthCheckPath: '/arbitrary',
-      HealthCheckTimeoutSeconds: 192,
-      HealthyThresholdCount: 29,
+      HealthCheckTimeoutSeconds: 120,
+      HealthyThresholdCount: 10,
       Matcher: {
         GrpcCode: '0-99',
       },
-      UnhealthyThresholdCount: 27,
+      UnhealthyThresholdCount: 10,
     });
   });
 

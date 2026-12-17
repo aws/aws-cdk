@@ -56,7 +56,7 @@ You MUST implement new features as building blocks first, optionally exposing th
 
 ### Documentation
 
-- You MUST include a `## Mixins` section in the service module README documenting each mixin with a brief description and usage example
+- You MUST include a `## Mixins` section in the service module README documenting each mixin with a brief description and usage example; the example SHOULD show the mixin applied to an L1 (`Cfn*`) construct
 
 ---
 
@@ -64,7 +64,7 @@ You MUST implement new features as building blocks first, optionally exposing th
 
 - You MUST use a Facade when the feature serves an external consumer (not the target resource)
 - Each Facade MUST be specific to a single resource type, named `{Resource}{Feature}` (e.g., `BucketGrants` not `Grants`)
-- Facades are standalone classes with a `static from{Resource}(resource: IFooRef)` factory method accepting the reference interface
+- Facades are standalone classes with a static `from{Resource}(resource: IFooRef)` factory method accepting the reference interface; Reflections use `of(resource: IFooRef)`
 - Facades are exposed as readonly properties on the construct interface
 - You SHOULD prefer auto-generation for Metrics, Grants, and Create Helpers Facade classes on simple resources — handwrite only when custom logic is needed
 - Reflections MUST derive state from the L1 configuration (construct tree), not from stored input values
@@ -113,6 +113,14 @@ Common facade types — see [AGENTS_CONSTRUCT_IMPLEMENTATION.md](./AGENTS_CONSTR
 - You MUST use official AWS service terminology — do not rename service-specific terms
 - Keep names concise by removing redundant context (resource type, property type, "configuration") without inventing new semantics
 - Include units of measurement in names when not using a strong type: `milli`, `sec`, `min`, `hr`, `Bytes`, `KiB`, `MiB`, `GiB`
+
+### Property Structure (flat vs. nested)
+
+- You MUST keep props flat by default — do not introduce nesting that only *groups* related props. Use a shared name prefix instead (`websiteErrorDocument`/`websiteIndexDocument`, not `websiteConfiguration: { ... }`)
+- EXCEPTION: You SHOULD group two or more **co-dependent** props (only valid together, none meaningful alone) into a required-together nested value object when doing so makes the incomplete combinations unrepresentable at compile time. Making an illegal state unrepresentable outranks flatness here
+- Litmus test: if flattening would force construction-time validation that throws when *some but not all* of the props are set, nest them; if each prop is independently valid, keep it flat
+- Mutually *exclusive* props are NOT this case — model those with factory methods or enum-like classes (a nested object cannot enforce exclusivity)
+- Example: a Glue Spark job's `workerType` + `numberOfWorkers` are required-together → `workerConfiguration: { workerType, numberOfWorkers }` instead of two severable top-level props guarded by a synth-time throw
 
 ### Default Behavior
 
@@ -184,7 +192,7 @@ Common facade types — see [AGENTS_CONSTRUCT_IMPLEMENTATION.md](./AGENTS_CONSTR
 
 - You MUST NOT include configuration mutation methods on the construct interface (`IFoo`) — they belong on the concrete class only (imported constructs cannot be reconfigured)
 - Annotate mutation methods with `@config` JSDoc tag
-- Exception: grant methods and factory methods SHOULD be on the interface because they serve external consumers or create new resources
+- Exception: factory methods SHOULD be on the interface because they create new resources
 
 ### Method Verb Semantics
 
@@ -206,7 +214,7 @@ Common facade types — see [AGENTS_CONSTRUCT_IMPLEMENTATION.md](./AGENTS_CONSTR
 - Resources with an ARN MUST have `fromFooArn`
 - Resources with multiple independent attributes MUST have `fromFooAttributes(scope, id, attrs: FooAttributes)`
 - Imported constructs MUST only set properties meaningful for the imported resource — no placeholder objects for unavailable properties
-- `from*` methods MUST NOT transform or validate identifiers (they are pass-through)
+- `from*` methods MUST pass the identifier they are given through unchanged; one that parses it follows [AGENTS_CONSTRUCT_IMPLEMENTATION.md § Import Method Implementation](./AGENTS_CONSTRUCT_IMPLEMENTATION.md#import-method-implementation) and lets a malformed value fail fast ([AGENTS.md § Error Handling](../AGENTS.md#error-handling))
 - When `fromAttributes` receives multiple identifying attributes, prefer the most specific one (ARN) over throwing
 
 ### `fromLookup` Methods
@@ -238,7 +246,7 @@ These are design decisions about what interfaces and props every L2 construct MU
 
 ### IAM Role Integration
 
-- You MUST expose an optional `role: iam.IRole` prop and a readonly `role?: iam.IRole` property on the interface (undefined for imported constructs)
+- You MUST expose an optional `role?: iam.IRoleRef & iam.IGrantable` prop and a readonly `role?: iam.IRoleRef` property on the interface (undefined for imported constructs)
 - You MUST extend `iam.IGrantable` and provide `addToRolePolicy(statement)` on the interface
 
 ### IAM Resource Policy Integration
@@ -257,9 +265,46 @@ These are design decisions about what interfaces and props every L2 construct MU
 - You MUST implement the `stateful` property on `IResource`
 - You MUST include a `removalPolicy?: RemovalPolicy` prop (defaulting to `ORPHAN`) on stateful resources
 
-### Tags & Secrets
+### Tags
 
-- You MUST include an optional `tags` hash prop on taggable resources
+- You MUST include an optional `tags` hash prop on taggable resources, and you MUST plumb it straight through to the L1 default child (e.g. `tags: props.tags`)
+- You MUST NOT make an L2 implement `ITaggable` or `ITaggableV2`. Only L1 (`Cfn*`) resources implement those interfaces — they are auto-generated for every taggable CloudFormation resource. `ITaggableV2` is the modern variant for L1s where the auto-generator could not produce a `tags: TagManager` field
+- You MUST NOT expose a `tags: TagManager` or `cdkTagManager: TagManager` field on an L2. `TagManager.of(l2)` is expected to return `undefined` — that is the correct, intentional behavior
+- The user-facing API for applying tags to any scope is `Tags.of(scope: IConstruct).add(key, value)`. It works on any `IConstruct` (L2s, Stages, Stacks, the App) — it traverses the construct tree via aspects and applies tags to every taggable L1 underneath, regardless of whether the scope itself is taggable
+- Tagging an L2 directly has no single well-defined meaning (tag only the primary resource? all aggregated resources? ones added later via mutation methods?). It is deliberately not modeled — the traversal-from-`Tags.of` semantics are the only supported answer
+
+**❌ Anti-pattern — do not do this:**
+
+```ts
+// Adding ITaggableV2 to an L2 just to make `TagManager.of(dashboard)` return something.
+export class Dashboard extends Resource implements cdk.ITaggableV2 {
+  public readonly cdkTagManager: cdk.TagManager;
+  // ...
+}
+```
+
+This is wrong because: (1) an L2 typically aggregates multiple L1 resources, so a single `TagManager` on the L2 has no defined target; (2) `Tags.of(dashboard).add(...)` already does the right thing without it — it traverses and tags every taggable L1 underneath; (3) it introduces an `ITaggableV2`-conforming surface that consumers may start to rely on, locking in semantics that were never designed.
+
+**✅ Correct pattern:**
+
+```ts
+// L2: just expose a `tags` prop and pass it to the L1.
+export class Dashboard extends Resource {
+  constructor(scope: Construct, id: string, props: DashboardProps) {
+    super(scope, id);
+    new CfnDashboard(this, 'Resource', {
+      // ...
+      tags: props.tags, // L1 owns ITaggable — that's the only place it lives
+    });
+  }
+}
+
+// User code:
+Tags.of(myDashboard).add('Environment', 'prod'); // traverses and tags all L1s underneath
+```
+
+### Secrets
+
 - You MUST use `cdk.SecretValue` for any prop that accepts a secret value — any property named `password` or containing the word `token` MUST use `SecretValue`
 
 ---
@@ -292,7 +337,7 @@ These are design decisions about what interfaces and props every L2 construct MU
 
 ## Backward Compatibility & Deprecation
 
-- You MUST NOT change any public-facing code that breaks backward compatibility (APIs, method signatures, validations, enum members, prop contracts, making required properties optional)
+- You MUST NOT change any public-facing code in a stable module in a way that breaks backward compatibility (APIs, method signatures, validations, enum members, prop contracts, making a required property optional on a type users read (a return type or a class property)); see [CONTRIBUTING.md § API surface changes](../CONTRIBUTING.md#api-surface-changes)
 - When fixing defects or extending constructs for new modes, deprecate the old version and introduce a corrected replacement (e.g., `FooV2`) rather than modifying the original
 - You MUST NOT include `@deprecated` properties in newly introduced interfaces
 - You SHOULD keep implementation-detail types unexported (marked `@internal`) to minimize backward-compatibility obligations and public API surface

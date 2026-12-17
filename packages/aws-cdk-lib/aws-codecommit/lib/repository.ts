@@ -8,9 +8,11 @@ import * as events from '../../aws-events';
 import * as iam from '../../aws-iam';
 import type * as kms from '../../aws-kms';
 import type { IResource } from '../../core';
-import { ArnFormat, Lazy, Resource, Stack, ValidationError } from '../../core';
-import { memoizedGetter } from '../../core/lib/helpers-internal';
+import { ArnFormat, Resource, Stack, ValidationError } from '../../core';
+import type { IArrayBox } from '../../core/lib/helpers-internal';
+import { Box, memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
+import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 
@@ -179,16 +181,6 @@ export interface IRepository extends IResource, notifications.INotificationRuleS
    * Defines a CodeStar Notification rule which triggers when a pull request is created.
    */
   notifyOnPullRequestCreated(
-    id: string,
-    target: notifications.INotificationRuleTarget,
-    options?: notifications.NotificationRuleOptions,
-  ): notifications.INotificationRule;
-
-  /**
-   * Defines a CodeStar Notification rule which triggers when a pull request is merged.
-   * @deprecated this method has a typo in its name, use notifyOnPullRequestMerged instead
-   */
-  notifiyOnPullRequestMerged(
     id: string,
     target: notifications.INotificationRuleTarget,
     options?: notifications.NotificationRuleOptions,
@@ -461,6 +453,10 @@ abstract class RepositoryBase extends Resource implements IRepository {
     });
   }
 
+  /**
+   * Defines a CodeStar Notification rule which triggers when a pull request is merged.
+   * @deprecated this method has a typo in its name, use notifyOnPullRequestMerged instead
+   */
   public notifiyOnPullRequestMerged(
     id: string,
     target: notifications.INotificationRuleTarget,
@@ -544,6 +540,7 @@ export interface RepositoryProps {
  * Provides a CodeCommit Repository.
  */
 @propertyInjectable
+@noBoxStackTraces
 export class Repository extends RepositoryBase {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-codecommit.Repository';
@@ -590,7 +587,7 @@ export class Repository extends RepositoryBase {
   }
 
   private readonly resource: CfnRepository;
-  private readonly triggers = new Array<CfnRepository.RepositoryTriggerProperty>();
+  private readonly _triggers: IArrayBox<CfnRepository.RepositoryTriggerProperty>;
 
   @memoizedGetter
   public get repositoryArn(): string {
@@ -627,10 +624,12 @@ export class Repository extends RepositoryBase {
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
+    this._triggers = Box.fromArray();
+
     this.resource = new CfnRepository(this, 'Resource', {
       repositoryName: props.repositoryName,
       repositoryDescription: props.description,
-      triggers: Lazy.any({ produce: () => this.triggers }, { omitEmptyArray: true }),
+      triggers: this._triggers,
       code: (props.code?.bind(this))?.code,
       kmsKeyId: props.kmsKey?.keyRef.keyArn,
     });
@@ -656,11 +655,11 @@ export class Repository extends RepositoryBase {
       name = this.node.path + '/' + arn;
     }
 
-    if (this.triggers.find(prop => prop.name === name)) {
+    if (this._triggers.find(prop => prop.name === name)) {
       throw new ValidationError(lit`UnableSetRepositoryTriggerNamed`, `Unable to set repository trigger named ${name} because trigger names must be unique`, this);
     }
 
-    this.triggers.push({
+    this._triggers.push({
       destinationArn: arn,
       name,
       customData,

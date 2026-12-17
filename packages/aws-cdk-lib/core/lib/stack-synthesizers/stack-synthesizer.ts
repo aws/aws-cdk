@@ -37,6 +37,10 @@ export abstract class StackSynthesizer implements IStackSynthesizer {
     return undefined;
   }
 
+  public get cloudFormationExecutionRole(): string | undefined {
+    return undefined;
+  }
+
   private _boundStack?: Stack;
 
   /**
@@ -186,7 +190,6 @@ export abstract class StackSynthesizer implements IStackSynthesizer {
       httpUrl,
       s3ObjectUrl: cfnify(s3ObjectUrlWithPlaceholders),
       s3ObjectUrlWithPlaceholders,
-      s3Url: httpUrl,
     };
   }
 

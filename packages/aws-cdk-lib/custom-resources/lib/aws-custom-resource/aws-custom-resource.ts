@@ -5,6 +5,7 @@ import * as iam from '../../../aws-iam';
 import type * as logs from '../../../aws-logs';
 import * as cdk from '../../../core';
 import { Annotations } from '../../../core';
+import { Box } from '../../../core/lib/helpers-internal';
 import { lit } from '../../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../../core/lib/prop-injectable';
 import { AwsCustomResourceSingletonFunction } from '../../../custom-resource-handlers/dist/custom-resources/aws-custom-resource-provider.generated';
@@ -18,7 +19,7 @@ const PHYSICAL_RESOURCE_ID_REFERENCE = 'PHYSICAL:RESOURCEID:';
  * Reference to the physical resource id that can be passed to the AWS operation as a parameter.
  */
 export class PhysicalResourceIdReference implements cdk.IResolvable {
-  public readonly creationStack: string[] = cdk.captureStackTrace();
+  public readonly creationStack: string[] = ['Token stack traces are no longer captured'];
 
   /**
    * toJSON serialization to replace `PhysicalResourceIdReference` with a magic string.
@@ -152,20 +153,6 @@ export interface AwsSdkCall {
    * @default - the region where this custom resource is deployed
    */
   readonly region?: string;
-
-  /**
-   * Restrict the data returned by the custom resource to a specific path in
-   * the API response. Use this to limit the data returned by the custom
-   * resource if working with API calls that could potentially result in custom
-   * response objects exceeding the hard limit of 4096 bytes.
-   *
-   * Example for ECS / updateService: 'service.deploymentConfiguration.maximumPercent'
-   *
-   * @default - return all data
-   *
-   * @deprecated use outputPaths instead
-   */
-  readonly outputPath?: string;
 
   /**
    * Restrict the data returned by the custom resource to specific paths in
@@ -656,7 +643,7 @@ export class AwsCustomResource extends Construct implements iam.IGrantable {
   }
 
   private encodeJson(obj: any) {
-    return cdk.Lazy.uncachedString({ produce: () => cdk.Stack.of(this).toJsonString(obj) });
+    return cdk.Token.asString(Box.fromValue(obj).derive((data) => cdk.Stack.of(this).toJsonString(data)));
   }
 }
 

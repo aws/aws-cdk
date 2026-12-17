@@ -1,7 +1,38 @@
 import type { IAlarmAction } from './alarm-action';
-import type { IResource } from '../../core';
+import type { AlarmMuteRuleOptions } from './alarm-mute-rule';
+import { AlarmMuteRule } from './alarm-mute-rule';
+import type { Duration, IResource } from '../../core';
 import { Resource } from '../../core';
+import type { IArrayBox } from '../../core/lib/helpers-internal';
+import { Box } from '../../core/lib/helpers-internal';
 import type { IAlarmRef, AlarmReference } from '../../interfaces/generated/aws-cloudwatch-interfaces.generated';
+
+/**
+ * The warm-up configuration for an alarm.
+ *
+ * A warm-up period keeps a newly created alarm in `INSUFFICIENT_DATA`, without performing alarm
+ * actions, until the period ends or enough metric data is available. Warm-up applies once, when the
+ * alarm is created; changing `warmUpConfiguration` while the alarm is still warming up changes or
+ * ends the warm-up, and changing it after the warm-up has ended does not start a new one.
+ *
+ * @see https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-warm-up.html
+ */
+export interface AlarmWarmUpConfiguration {
+  /**
+   * The length of the warm-up period, as a whole number of minutes between 1 minute and 2 days.
+   */
+  readonly warmUpPeriod: Duration;
+
+  /**
+   * Whether the alarm must wait for the full warm-up period before it starts evaluating.
+   *
+   * When false, the alarm starts evaluating as soon as it has enough metric data to fill its
+   * evaluation window.
+   *
+   * @default false
+   */
+  readonly onlyStartEvaluatingAfterWarmUpPeriodEnds?: boolean;
+}
 
 /**
  * Interface for Alarm Rule.
@@ -44,9 +75,31 @@ export abstract class AlarmBase extends Resource implements IAlarm {
   public abstract readonly alarmArn: string;
   public abstract readonly alarmName: string;
 
-  protected alarmActionArns?: string[];
-  protected insufficientDataActionArns?: string[];
-  protected okActionArns?: string[];
+  /** @internal */
+  protected readonly _alarmActionArns: IArrayBox<string> = Box.fromArray();
+  /** @internal */
+  protected readonly _insufficientDataActionArns: IArrayBox<string> = Box.fromArray();
+  /** @internal */
+  protected readonly _okActionArns: IArrayBox<string> = Box.fromArray();
+
+  protected get alarmActionArns(): string[] | undefined {
+    return this._alarmActionArns.length > 0 ? [...this._alarmActionArns] : undefined;
+  }
+  protected set alarmActionArns(value: string[] | undefined) {
+    this._alarmActionArns.set(value ?? []);
+  }
+  protected get insufficientDataActionArns(): string[] | undefined {
+    return this._insufficientDataActionArns.length > 0 ? [...this._insufficientDataActionArns] : undefined;
+  }
+  protected set insufficientDataActionArns(value: string[] | undefined) {
+    this._insufficientDataActionArns.set(value ?? []);
+  }
+  protected get okActionArns(): string[] | undefined {
+    return this._okActionArns.length > 0 ? [...this._okActionArns] : undefined;
+  }
+  protected set okActionArns(value: string[] | undefined) {
+    this._okActionArns.set(value ?? []);
+  }
 
   public get alarmRef(): AlarmReference {
     return {
@@ -68,11 +121,7 @@ export abstract class AlarmBase extends Resource implements IAlarm {
    * Typically SnsAction or AutoScalingAction.
    */
   public addAlarmAction(...actions: IAlarmAction[]) {
-    if (this.alarmActionArns === undefined) {
-      this.alarmActionArns = [];
-    }
-
-    this.alarmActionArns.push(...actions.map(a => a.bind(this, this).alarmActionArn));
+    this._alarmActionArns.push(...actions.map(a => a.bind(this, this).alarmActionArn));
   }
 
   /**
@@ -81,11 +130,7 @@ export abstract class AlarmBase extends Resource implements IAlarm {
    * Typically SnsAction or AutoScalingAction.
    */
   public addInsufficientDataAction(...actions: IAlarmAction[]) {
-    if (this.insufficientDataActionArns === undefined) {
-      this.insufficientDataActionArns = [];
-    }
-
-    this.insufficientDataActionArns.push(...actions.map(a => a.bind(this, this).alarmActionArn));
+    this._insufficientDataActionArns.push(...actions.map(a => a.bind(this, this).alarmActionArn));
   }
 
   /**
@@ -94,10 +139,13 @@ export abstract class AlarmBase extends Resource implements IAlarm {
    * Typically SnsAction or AutoScalingAction.
    */
   public addOkAction(...actions: IAlarmAction[]) {
-    if (this.okActionArns === undefined) {
-      this.okActionArns = [];
-    }
+    this._okActionArns.push(...actions.map(a => a.bind(this, this).alarmActionArn));
+  }
 
-    this.okActionArns.push(...actions.map(a => a.bind(this, this).alarmActionArn));
+  /**
+   * Add an alarm mute rule.
+   */
+  public addAlarmMuteRule(id: string, options: AlarmMuteRuleOptions) {
+    return new AlarmMuteRule(this, id, { ...options, alarms: [this] });
   }
 }

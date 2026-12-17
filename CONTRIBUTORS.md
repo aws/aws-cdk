@@ -5,22 +5,22 @@ Shout out to our top contributors!
 - [kaizencc](https://github.com/kaizencc)
 - [skinny85](https://github.com/skinny85)
 - [RomainMuller](https://github.com/RomainMuller)
+- [mrgrain](https://github.com/mrgrain)
 - [njlynch](https://github.com/njlynch)
 - [jogold](https://github.com/jogold)
-- [mrgrain](https://github.com/mrgrain)
 - [iliapolo](https://github.com/iliapolo)
-- [corymhall](https://github.com/corymhall)
-- [shivlaks](https://github.com/shivlaks)
 - [otaviomacedo](https://github.com/otaviomacedo)
+- [corymhall](https://github.com/corymhall)
 - [mazyu36](https://github.com/mazyu36)
+- [shivlaks](https://github.com/shivlaks)
 - [badmintoncryer](https://github.com/badmintoncryer)
 - [pahud](https://github.com/pahud)
 - [go-to-k](https://github.com/go-to-k)
-- [comcalvi](https://github.com/comcalvi)
+- [aemada-aws](https://github.com/aemada-aws)
 - [TheRealAmazonKendra](https://github.com/TheRealAmazonKendra)
+- [comcalvi](https://github.com/comcalvi)
 - [madeline-k](https://github.com/madeline-k)
 - [NetaNir](https://github.com/NetaNir)
-- [aemada-aws](https://github.com/aemada-aws)
 - [robertd](https://github.com/robertd)
 - [MrArnoldPalmer](https://github.com/MrArnoldPalmer)
 - [lpizzinidev](https://github.com/lpizzinidev)
@@ -29,4 +29,4 @@ Shout out to our top contributors!
 - [GavinZZ](https://github.com/GavinZZ)
 
 
-_Last updated: Wed, 01 Apr 26 00:23:58 +0000_
+_Last updated: Tue, 01 Dec 26 00:15:24 +0000_
