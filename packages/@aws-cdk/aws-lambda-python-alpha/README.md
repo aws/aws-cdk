@@ -201,7 +201,7 @@ Local bundling rejects Docker-only options: `image`, `buildArgs`, `command`, `en
 
 For private package indexes, configure pip on the host or set `environment` in your bundling options (for example, `environment: { PIP_INDEX_URL: indexUrl }`). These variables override the host environment for pip, lockfile exports, and hook commands. Poetry also uses the host's configured repository credentials. Local bundling removes the generated requirements file before packaging the asset.
 
-Local hook commands run after the source is copied and use the staged output as their working directory, so relative writes stay in the bundle. By default, Docker runs `beforeBundling` from its input directory before copying the sources. When preparing these commands, the hooks receive the original source directory as `inputDir` and the staged target as `outputDir`. Write to `outputDir` to change the bundle. Writing to `inputDir` modifies the source after it has been copied.
+Local hooks receive the original source directory as `inputDir` and the staged target as `outputDir`. The `beforeBundling` commands run in `inputDir` before the copy. Relative writes modify your source tree, and `assetExcludes` applies to generated files. The `afterBundling` commands run in `outputDir` after dependency installation.
 
 CDK also calls both hook callbacks with `/asset-input` and `/asset-output` (including any output suffix) to generate command strings for the asset hash. CDK does not execute those commands locally. Hook callbacks should return command strings without reading or writing the paths they receive.
 
@@ -375,12 +375,12 @@ new python.PythonFunction(this, 'function', {
 
 The following hooks are available:
 
-- `beforeBundling`: runs before any Docker bundling commands, or after staging sources in local mode
+- `beforeBundling`: runs before copying the source files
 - `afterBundling`: runs after all bundling commands
 
 They all receive the directory containing the dependencies file (`inputDir`) and the
 directory where the bundled asset will be output (`outputDir`). They must return
-an array of commands to run. Commands are chained with `&&`. When inserting a path into a hook command, escape it for the shell that will execute the command. Local hooks can use relative paths to access staged files.
+an array of commands to run. Commands are chained with `&&`. When inserting a path into a hook command, escape it for the shell that will execute the command.
 
 The commands will run in the environment in which bundling occurs: inside the
 container for Docker bundling or on the host OS for local bundling.

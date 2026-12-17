@@ -365,7 +365,7 @@ describe('command hooks', () => {
     expect(shellCall('echo nested')).toBeUndefined();
   });
 
-  test('hooks receive the source and staging paths and run from the staging directory', () => {
+  test('hooks receive both paths and run from the input then the staged output', () => {
     const beforeBundling = jest.fn(() => ['echo before']);
     const afterBundling = jest.fn(() => ['echo after']);
     const targetDir = path.join(outputDir, 'python', 'lib');
@@ -390,28 +390,36 @@ describe('command hooks', () => {
     )![2];
     expect(before).toBeDefined();
     expect(after).toBeDefined();
-    expect(beforeOpts.cwd).toBe(targetDir);
+    expect(beforeOpts.cwd).toBe(ENTRY_PIP);
     expect(afterOpts.cwd).toBe(targetDir);
   });
 
-  test('beforeBundling commands run after the source copy', () => {
+  test('beforeBundling generated files are copied with asset exclusions', () => {
+    const entry = path.join(outputDir, 'entry');
+    fs.mkdirSync(entry);
+    copyDirectorySpy.mockRestore();
+    mockedSpawnSync.mockImplementation((cmd, _args, options) => {
+      if (cmd === 'bash') {
+        fs.writeFileSync(path.join(options.cwd, 'generated.py'), 'generated');
+        fs.writeFileSync(path.join(options.cwd, 'ignored.txt'), 'ignored');
+      }
+      return OK;
+    });
     const local = makeLocalBundling({
-      entry: ENTRY_PIP,
+      entry,
       runtime: Runtime.PYTHON_3_11,
       architecture: Architecture.X86_64,
+      assetExcludes: ['ignored.txt'],
       commandHooks: {
-        beforeBundling: () => ['echo before'],
+        beforeBundling: () => ['generate'],
         afterBundling: () => [],
       },
     });
-    local.tryBundle(outputDir);
+    const target = path.join(outputDir, 'bundle');
+    local.tryBundle(target);
 
-    const copyOrder = copyDirectorySpy.mock.invocationCallOrder[0];
-    const beforeCall = mockedSpawnSync.mock.calls.findIndex(
-      ([cmd, args]) => (cmd === 'bash' || cmd === 'cmd') && args[1] === 'echo before',
-    );
-    const beforeOrder = mockedSpawnSync.mock.invocationCallOrder[beforeCall];
-    expect(beforeOrder).toBeGreaterThan(copyOrder);
+    expect(fs.readFileSync(path.join(target, 'generated.py'), 'utf8')).toBe('generated');
+    expect(fs.existsSync(path.join(target, 'ignored.txt'))).toBe(false);
   });
 
   test('Windows host uses cmd /c instead of bash -c', () => {
@@ -436,7 +444,7 @@ describe('command hooks', () => {
     );
     expect(bashCall).toBeUndefined();
     expect(cmdCall?.[2]).toEqual(expect.objectContaining({
-      cwd: outputDir,
+      cwd: ENTRY_PIP,
       windowsVerbatimArguments: true,
     }));
   });

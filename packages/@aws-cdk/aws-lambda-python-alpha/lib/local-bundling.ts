@@ -55,6 +55,7 @@ export class LocalBundling implements cdk.ILocalBundling {
       excludes,
       outputPathSuffix,
       pipArgs: this.pipArgs,
+      beforeBundlingInEntry: this.props.commandHooks ? true : undefined,
       // Invalidate staged assets that may contain exported index credentials.
       discardExportedRequirements: packaging.exportCommand ? true : undefined,
     };
@@ -84,12 +85,16 @@ export class LocalBundling implements cdk.ILocalBundling {
     const python = resolvePython(env);
 
     fs.mkdirSync(targetDir, { recursive: true });
+    const before = commandHooks?.beforeBundling(entry, targetDir);
+    if (before?.length) {
+      this.runHookCommands(before, entry, osPlatform, env);
+      // Hooks can create new symlinks after the initial validation.
+      validateSourceSymlinks(entry, excludes);
+    }
     FileSystem.copyDirectory(entry, targetDir, {
       exclude: excludes,
       follow: SymlinkFollowMode.ALWAYS,
     });
-
-    this.runHookCommands(commandHooks?.beforeBundling(entry, targetDir), targetDir, osPlatform, env);
 
     try {
       if (packaging.exportCommand) {

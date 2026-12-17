@@ -128,9 +128,9 @@ export interface BundlingOptions extends DockerRunOptions {
    * Variables in environment override the host environment for pip, dependency
    * exports, and command hooks.
    *
-   * Hook commands run after sources are copied, from the staged output directory.
-   * For these commands, the hook receives the original entry as inputDir and
-   * the staging directory as outputDir. Write to outputDir to change the asset.
+   * The beforeBundling commands run in the original entry (inputDir) before
+   * copying, so relative writes modify the source tree. The afterBundling
+   * commands run in the staging directory (outputDir) after installation.
    * CDK also calls the callbacks with the Docker asset paths when it builds the
    * command for asset hashing. CDK does not execute the commands from that call.
    * The callbacks should return command strings without accessing either path.
