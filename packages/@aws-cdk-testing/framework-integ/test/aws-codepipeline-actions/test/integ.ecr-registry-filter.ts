@@ -24,3 +24,5 @@ const integ = new IntegTest(app, 'RegistryFilter', { testCases: [stack] });
 const describeRule = integ.assertions.awsApiCall('EventBridge', 'describeRule', { Name: rule.ref });
 // Verify the deployed rule filters the account, rather than a nonexistent detail.registryId field.
 describeRule.assertAtPath('EventPattern', ExpectedResult.stringLikeRegexp('"account":\\s*\\["' + stack.account + '"\\]'));
+
+app.synth();
