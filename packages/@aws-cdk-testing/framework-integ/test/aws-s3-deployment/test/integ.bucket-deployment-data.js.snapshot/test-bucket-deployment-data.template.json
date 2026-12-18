@@ -211,9 +211,6 @@
      },
      {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
-     },
-     {
-      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      }
     ],
     "SourceObjectKeys": [
@@ -225,8 +222,7 @@
      "1175d01d4ddecbd7be39bdc306dabe248b6ada0281089ae680473c5ca7e13e67.zip",
      "c3f91ed893cc759513d80ebd56bcaae5061b08bff3dd8ad10daeb62558bac52e.zip",
      "10cb9bf43614add407e699e4af8e1ba4a9789363f48fa816662b15885c354e1a.zip",
-     "8de7dc173740857dd772ca214c7ac8381483f7ee406d94fb9ff9e95ad407d876.zip",
-     "f0ef426300f40613ae2fc959429e8a99a3d07850fca820b4f3fabc47777e8820.zip"
+     "8de7dc173740857dd772ca214c7ac8381483f7ee406d94fb9ff9e95ad407d876.zip"
     ],
     "SourceMarkers": [
      {},
@@ -284,13 +280,6 @@
         "Value"
        ]
       }
-     },
-     {},
-     {},
-     {
-      "<<marker:0xbaba:0>>": {
-       "Ref": "NumbersParam"
-      }
      }
     ],
     "SourceMarkersConfig": [
@@ -318,12 +307,6 @@
      {},
      {
       "jsonEscape": true
-     },
-     {
-      "jsonEscape": true,
-      "markerEncodings": {
-       "<<marker:0xbaba:0>>": "JSON_VALUE"
-      }
      }
     ],
     "DestinationBucketName": {
@@ -473,7 +456,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "7db460b95fd54adb1eb23ef14727c072b8db6906ac87f78f7796d4e936c1671f.zip"
+     "S3Key": "c2abf0b5d9c19d434fc72113acb694bdf0b56a575a95b4f6365ba3531019afe3.zip"
     },
     "Environment": {
      "Variables": {
@@ -524,10 +507,6 @@
   }
  },
  "Parameters": {
-  "NumbersParam": {
-   "Type": "List<Number>",
-   "Default": "80,443"
-  },
   "BootstrapVersion": {
    "Type": "AWS::SSM::Parameter::Value<String>",
    "Default": "/cdk-bootstrap/hnb659fds/version",

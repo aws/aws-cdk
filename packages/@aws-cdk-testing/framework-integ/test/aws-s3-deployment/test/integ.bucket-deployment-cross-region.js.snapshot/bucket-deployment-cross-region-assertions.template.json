@@ -1,0 +1,276 @@
+{
+ "Resources": {
+  "AwsApiCallS3listObjectsV2d0b155997c88f24bc2e8a64d06653c53": {
+   "Type": "Custom::DeployAssert@SdkCallS3listObjectsV2",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "S3",
+    "api": "listObjectsV2",
+    "expected": "{\"$ObjectLike\":{\"KeyCount\":1}}",
+    "parameters": {
+     "Bucket": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "bucket-deployment-cross-region-bucket:ExportsOutputRefDestination920A3C5768120A9A"
+        },
+        "\""
+       ]
+      ]
+     },
+     "Prefix": "\"whole/\""
+    },
+    "flattenResponse": "false",
+    "salt": "1797596178806"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyName": "Inline",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Action": [
+          "s3:ListObjectsV2"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Effect": "Allow",
+         "Action": [
+          "s3:ListBucket"
+         ],
+         "Resource": [
+          {
+           "Fn::ImportValue": "bucket-deployment-cross-region-bucket:ExportsOutputFnGetAttDestination920A3C57Arn59D2810D"
+          }
+         ]
+        },
+        {
+         "Effect": "Allow",
+         "Action": [
+          "s3:GetObject"
+         ],
+         "Resource": [
+          {
+           "Fn::Join": [
+            "",
+            [
+             {
+              "Fn::ImportValue": "bucket-deployment-cross-region-bucket:ExportsOutputFnGetAttDestination920A3C57Arn59D2810D"
+             },
+             "/*"
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "Action": [
+          "s3:HeadObject"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "s3:HeadObject"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Runtime": "nodejs24.x",
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-us-west-2"
+     },
+     "S3Key": "801efa9ceb5e547293abc67fc79a362ee8af3abde1e07ee57baa142dc79a90df.zip"
+    },
+    "Timeout": 120,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
+    }
+   }
+  },
+  "AwsApiCallS3headObject85b01a21d9d56935b7731efa4235b8f6": {
+   "Type": "Custom::DeployAssert@SdkCallS3headObject",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "S3",
+    "api": "headObject",
+    "expected": "{\"$ObjectLike\":{\"ContentType\":\"text/html\"}}",
+    "parameters": {
+     "Bucket": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "bucket-deployment-cross-region-bucket:ExportsOutputRefDestination920A3C5768120A9A"
+        },
+        "\""
+       ]
+      ]
+     },
+     "Key": "\"extracted/index.html\""
+    },
+    "flattenResponse": "false",
+    "salt": "1797596178808"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallS3headObjectb98fb32cbcec464016aea943511c48c2": {
+   "Type": "Custom::DeployAssert@SdkCallS3headObject",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "S3",
+    "api": "headObject",
+    "expected": "{\"$ObjectLike\":{\"ContentType\":\"image/gif\"}}",
+    "parameters": {
+     "Bucket": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "bucket-deployment-cross-region-bucket:ExportsOutputRefDestination920A3C5768120A9A"
+        },
+        "\""
+       ]
+      ]
+     },
+     "Key": "\"extracted/rabir2v.gif\""
+    },
+    "flattenResponse": "false",
+    "salt": "1797596178808"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  }
+ },
+ "Outputs": {
+  "AssertionResultsAwsApiCallS3listObjectsV2d0b155997c88f24bc2e8a64d06653c53": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallS3listObjectsV2d0b155997c88f24bc2e8a64d06653c53",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallS3headObject85b01a21d9d56935b7731efa4235b8f6": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallS3headObject85b01a21d9d56935b7731efa4235b8f6",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallS3headObjectb98fb32cbcec464016aea943511c48c2": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallS3headObjectb98fb32cbcec464016aea943511c48c2",
+     "assertion"
+    ]
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
