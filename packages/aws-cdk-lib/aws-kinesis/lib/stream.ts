@@ -962,6 +962,9 @@ export class Stream extends StreamBase {
 
     if (props.maxRecordSize !== undefined && !props.maxRecordSize.isUnresolved()) {
       const maxRecordSizeInKiB = props.maxRecordSize.toKibibytes();
+      if (!Number.isInteger(maxRecordSizeInKiB)) {
+        throw new ValidationError(lit`MaxRecordSizeNotWholeKiB`, `maxRecordSize must be a whole number of kibibytes. Received ${props.maxRecordSize}`, this);
+      }
       if (maxRecordSizeInKiB < 1024 || maxRecordSizeInKiB > 10240) {
         throw new ValidationError(lit`MaxRecordSizeOutOfRange`, `maxRecordSize must be between 1024 and 10240 KiB. Received ${props.maxRecordSize}`, this);
       }

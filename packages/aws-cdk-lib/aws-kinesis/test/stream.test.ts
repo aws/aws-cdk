@@ -109,6 +109,14 @@ describe('Kinesis data streams', () => {
       }).toThrow("'1500 bytes' cannot be converted into a whole number of kibibytes.");
     });
 
+    test('fails for a fractional number of kibibytes', () => {
+      expect(() => {
+        new Stream(new Stack(), 'MyStream', {
+          maxRecordSize: Size.kibibytes(1536.5),
+        });
+      }).toThrow('maxRecordSize must be a whole number of kibibytes. Received Size.kibibytes(1536.5)');
+    });
+
     test('accepts if maxRecordSize is a Token', () => {
       const stack = new Stack();
       const parameter = new CfnParameter(stack, 'my-max-record-size', {
