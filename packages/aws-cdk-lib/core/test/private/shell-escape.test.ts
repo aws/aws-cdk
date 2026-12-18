@@ -1,4 +1,4 @@
-import { posixShellEscape } from '../../lib/private/shell-escape';
+import { posixShellEscape, powershellEscape, powershellEscapeMinimal } from '../../lib/private/shell-escape';
 
 describe('posixShellEscape', () => {
   test('wraps a plain value in single quotes', () => {
@@ -42,5 +42,35 @@ describe('posixShellEscape', () => {
   test('escapes single-quote breakout payload', () => {
     expect(posixShellEscape("x'; touch /tmp/pwn; echo '"))
       .toEqual("'x'\\''; touch /tmp/pwn; echo '\\'''");
+  });
+});
+
+describe('powershellEscape', () => {
+  test.each([
+    ['left single quote', '\u2018'],
+    ['right single quote', '\u2019'],
+    ['single low quote', '\u201A'],
+    ['single high quote', '\u201B'],
+  ])('doubles %s because PowerShell treats it as a quote', (_name, quote) => {
+    expect(powershellEscape(`${quote}a${quote}b${quote}`))
+      .toEqual(`'${quote}${quote}a${quote}${quote}b${quote}${quote}'`);
+  });
+
+  test('doubles an ASCII single quote', () => {
+    expect(powershellEscape("it's")).toEqual("'it''s'");
+  });
+
+  test('doubles ASCII single quotes at the start and end', () => {
+    expect(powershellEscape("'a'b'")).toEqual("'''a''b'''");
+  });
+});
+
+describe('powershellEscapeMinimal', () => {
+  test('returns safe values unchanged', () => {
+    expect(powershellEscapeMinimal('us-east-1')).toEqual('us-east-1');
+  });
+
+  test('escapes a value containing a curly quote', () => {
+    expect(powershellEscapeMinimal('it\u2019s')).toEqual('\'it\u2019\u2019s\'');
   });
 });
