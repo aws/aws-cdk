@@ -44,6 +44,7 @@
     "./aws-awsexternalanthropic": "./lib/services/aws-awsexternalanthropic/index.js",
     "./aws-b2bi": "./lib/services/aws-b2bi/index.js",
     "./aws-backup": "./lib/services/aws-backup/index.js",
+    "./aws-backupexternal": "./lib/services/aws-backupexternal/index.js",
     "./aws-backupgateway": "./lib/services/aws-backupgateway/index.js",
     "./aws-batch": "./lib/services/aws-batch/index.js",
     "./aws-bcm": "./lib/services/aws-bcm/index.js",

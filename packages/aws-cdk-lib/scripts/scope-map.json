@@ -269,6 +269,13 @@
       }
     ]
   },
+  "aws-backupexternal": {
+    "scopes": [
+      {
+        "namespace": "AWS::BackupExternal"
+      }
+    ]
+  },
   "aws-backupgateway": {
     "scopes": [
       {

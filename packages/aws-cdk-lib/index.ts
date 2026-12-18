@@ -40,6 +40,7 @@ export * as aws_autoscalingplans from './aws-autoscalingplans';
 export * as aws_awsexternalanthropic from './aws-awsexternalanthropic';
 export * as aws_b2bi from './aws-b2bi';
 export * as aws_backup from './aws-backup';
+export * as aws_backupexternal from './aws-backupexternal';
 export * as aws_backupgateway from './aws-backupgateway';
 export * as aws_batch from './aws-batch';
 export * as aws_bcmdataexports from './aws-bcmdataexports';
