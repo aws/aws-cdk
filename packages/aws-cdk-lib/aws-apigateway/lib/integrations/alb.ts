@@ -19,13 +19,13 @@ export interface AlbIntegrationProps {
    * When provided, security groups are not auto-configured. The caller is
    * responsible for authorizing traffic from the VPC Link to the ALB listener.
    *
-   * Required when the listener was imported via
-   * `ApplicationListener.fromApplicationListenerAttributes`, because the VPC
-   * cannot be derived from an imported listener.
+   * Required when the VPC of the listener's load balancer is not known: a listener
+   * imported via `ApplicationListener.fromApplicationListenerAttributes`, or a
+   * listener added to a load balancer imported without `vpc`.
    *
-   * @default - For a listener created in the same CDK app, a new VPC link is
-   * created with an auto-generated security group that is authorized to reach
-   * the listener.
+   * @default - The VPC link V2 and security group that this `RestApi` already has
+   * for the listener's VPC are reused, or created if none exist yet; the listener
+   * is authorized to receive traffic from that security group.
    */
   readonly vpcLink?: IVpcLinkV2Ref;
 
@@ -69,7 +69,8 @@ export interface AlbIntegrationProps {
    * Route53 alias that points at the ALB and matches the certificate.
    *
    * Required when the listener was imported via
-   * `ApplicationListener.fromApplicationListenerAttributes`.
+   * `ApplicationListener.fromApplicationListenerAttributes`, or when the
+   * listener's load balancer was imported without `loadBalancerDnsName`.
    *
    * @default - The load balancer's default DNS name, derived from the listener.
    */
@@ -89,7 +90,8 @@ export interface AlbIntegrationProps {
   /**
    * The URI scheme used to talk to the listener.
    *
-   * @default - `HTTPS` when the listener's protocol is HTTPS, otherwise `HTTP`.
+   * @default - `HTTPS` when the listener is defined in this app with protocol HTTPS;
+   * otherwise `HTTP`, including for every imported listener.
    */
   readonly protocol?: elbv2.ApplicationProtocol;
 
@@ -121,9 +123,10 @@ export interface AlbIntegrationProps {
  * This integration uses VPC Link V2 to connect API Gateway directly to an internal
  * Application Load Balancer without requiring a Network Load Balancer as an intermediary.
  *
- * Unless a `vpcLink` is supplied, a VPC Link V2 and a security group are
- * created automatically and the listener is authorized to receive traffic from
- * that security group.
+ * Unless a `vpcLink` is supplied, the VPC Link V2 and security group that the
+ * `RestApi` already has for the listener's VPC are reused, or created if none
+ * exist yet, and the listener is authorized to receive traffic from that
+ * security group.
  *
  * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-private-integration.html
  */
@@ -159,7 +162,8 @@ export class AlbIntegration extends Integration {
       type: proxy ? IntegrationType.HTTP_PROXY : IntegrationType.HTTP,
       // 'ANY' satisfies the parent validation; bind() falls back to the method's HTTP method when props.httpMethod is unset.
       integrationHttpMethod: props.httpMethod ?? 'ANY',
-      options: props.options,
+      // AlbIntegration sets connectionType to VPC_LINK in bind(), so drop it here to skip the base check that needs vpcLink/vpcLinkV2.
+      options: { ...options, connectionType: undefined },
     });
 
     this.listener = listener;
@@ -227,7 +231,7 @@ export class AlbIntegration extends Integration {
       if (!vpc) {
         throw new ValidationError(
           lit`CannotDetermineVpc`,
-          'Cannot determine VPC from the imported Application Listener. Provide vpcLink to AlbIntegration.',
+          'Cannot determine the VPC of the Application Listener\'s load balancer. Provide vpcLink to AlbIntegration.',
           method,
         );
       }

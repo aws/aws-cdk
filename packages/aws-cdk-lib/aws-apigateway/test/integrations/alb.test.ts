@@ -387,6 +387,27 @@ describe('AlbIntegration', () => {
     });
   });
 
+  test('accepts a token path', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const alb = new elbv2.ApplicationLoadBalancer(stack, 'Alb', { vpc });
+    const listener = alb.addListener('Listener', { port: 80, open: false });
+    listener.addAction('Default', { action: elbv2.ListenerAction.fixedResponse(200) });
+    const api = new apigateway.RestApi(stack, 'Api');
+    const path = new cdk.CfnParameter(stack, 'Path').valueAsString;
+
+    // WHEN
+    api.root.addMethod('GET', new apigateway.AlbIntegration(listener, { path }));
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
+      Integration: {
+        Uri: { 'Fn::Join': ['', ['http://', { 'Fn::GetAtt': ['Alb16C2F182', 'DNSName'] }, ':80', { Ref: 'Path' }]] },
+      },
+    });
+  });
+
   test('fails when path does not start with a slash', () => {
     // GIVEN
     const stack = new cdk.Stack();
@@ -427,6 +448,26 @@ describe('AlbIntegration', () => {
       expect(() => new apigateway.AlbIntegration(listener, {
         options: { connectionType: apigateway.ConnectionType.INTERNET },
       })).toThrow("'options.connectionType' must be VPC_LINK for AlbIntegration, got: INTERNET");
+    });
+
+    test('accepts options.connectionType of VPC_LINK', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'Vpc');
+      const alb = new elbv2.ApplicationLoadBalancer(stack, 'Alb', { vpc });
+      const listener = alb.addListener('Listener', { port: 80, open: false });
+      listener.addAction('Default', { action: elbv2.ListenerAction.fixedResponse(200) });
+      const api = new apigateway.RestApi(stack, 'Api');
+
+      // WHEN
+      api.root.addMethod('GET', new apigateway.AlbIntegration(listener, {
+        options: { connectionType: apigateway.ConnectionType.VPC_LINK },
+      }));
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
+        Integration: { ConnectionType: 'VPC_LINK' },
+      });
     });
   });
 
@@ -489,6 +530,56 @@ describe('AlbIntegration', () => {
       // WHEN/THEN
       expect(() => api.root.addMethod('GET', integ))
         .toThrow('port must not be specified when the Application Listener is created in the same CDK app; the value is derived from the listener');
+    });
+  });
+
+  describe('listener added to an imported load balancer', () => {
+    const ALB_ARN = 'arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/my-alb/50dc6c495c0c9188';
+
+    test('auto-creates a VPC link when the load balancer is imported with vpc and DNS name', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'Vpc');
+      const alb = elbv2.ApplicationLoadBalancer.fromApplicationLoadBalancerAttributes(stack, 'ImportedAlb', {
+        loadBalancerArn: ALB_ARN,
+        securityGroupId: 'sg-12345678',
+        loadBalancerDnsName: 'my-alb.example.com',
+        vpc,
+      });
+      const listener = alb.addListener('Listener', { port: 80, open: false });
+      listener.addAction('Default', { action: elbv2.ListenerAction.fixedResponse(200) });
+      const api = new apigateway.RestApi(stack, 'Api');
+
+      // WHEN
+      api.root.addMethod('GET', new apigateway.AlbIntegration(listener));
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.resourceCountIs('AWS::ApiGatewayV2::VpcLink', 1);
+      template.hasResourceProperties('AWS::ApiGateway::Method', {
+        Integration: {
+          ConnectionType: 'VPC_LINK',
+          IntegrationTarget: ALB_ARN,
+          Uri: 'http://my-alb.example.com:80',
+        },
+      });
+    });
+
+    test('fails without vpcLink when the load balancer is imported without vpc', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const alb = elbv2.ApplicationLoadBalancer.fromApplicationLoadBalancerAttributes(stack, 'ImportedAlb', {
+        loadBalancerArn: ALB_ARN,
+        securityGroupId: 'sg-12345678',
+        loadBalancerDnsName: 'my-alb.example.com',
+      });
+      const listener = alb.addListener('Listener', { port: 80, open: false });
+      listener.addAction('Default', { action: elbv2.ListenerAction.fixedResponse(200) });
+      const api = new apigateway.RestApi(stack, 'Api');
+
+      // WHEN/THEN
+      expect(() => api.root.addMethod('GET', new apigateway.AlbIntegration(listener)))
+        .toThrow("Cannot determine the VPC of the Application Listener's load balancer. Provide vpcLink to AlbIntegration.");
     });
   });
 
@@ -581,7 +672,7 @@ describe('AlbIntegration', () => {
 
       // WHEN/THEN
       expect(() => api.root.addMethod('GET', integ))
-        .toThrow('Cannot determine VPC from the imported Application Listener. Provide vpcLink to AlbIntegration.');
+        .toThrow("Cannot determine the VPC of the Application Listener's load balancer. Provide vpcLink to AlbIntegration.");
     });
 
     test('works with all required props supplied', () => {
