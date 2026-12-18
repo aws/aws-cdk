@@ -4,7 +4,7 @@ import { PolicyStatement } from '../../aws-iam';
 import type { IFunction } from '../../aws-lambda';
 import { Architecture, Runtime, RuntimeFamily } from '../../aws-lambda';
 import * as sfn from '../../aws-stepfunctions';
-import { App, Lazy, Stack } from '../../core';
+import { App, Lazy, Stack, Validations } from '../../core';
 import * as cxapi from '../../cx-api';
 import * as tasks from '../lib';
 
@@ -377,16 +377,20 @@ test.each([false, true])('fails for a runtime that is not supported (dedicated f
 
 test('accepts a Node.js runtime that has no shared function with the dedicated function flag', () => {
   // GIVEN
-  const runtime = new Runtime('nodejs26.x', RuntimeFamily.NODEJS);
+  const runtime = new Runtime('nodejs28.x', RuntimeFamily.NODEJS);
 
   // THEN
   const sharedStack = new Stack(new App({ context: SHARED_FUNCTION_FLAG }));
   expect(() => new tasks.EvaluateExpression(sharedStack, 'Shared', { expression: '$.a + $.b', runtime }))
-    .toThrow('The runtime nodejs26.x is currently not supported.');
+    .toThrow('The runtime nodejs28.x is currently not supported.');
 
   const flagStack = new Stack(new App({ context: DEDICATED_FUNCTION_FLAG }));
+  Validations.of(flagStack).acknowledge({
+    id: 'CloudFormation-Validate::W3030',
+    reason: 'The runtime is not released yet, so the CloudFormation schema does not list it',
+  });
   new tasks.EvaluateExpression(flagStack, 'Dedicated', { expression: '$.a + $.b', runtime });
-  Template.fromStack(flagStack).hasResourceProperties('AWS::Lambda::Function', { Runtime: 'nodejs26.x' });
+  Template.fromStack(flagStack).hasResourceProperties('AWS::Lambda::Function', { Runtime: 'nodejs28.x' });
 });
 
 test.each([false, true])('accepts a Node.js runtime created without a family (dedicated function flag %s)', (flag) => {
@@ -416,6 +420,36 @@ describe('shared function when the dedicated function flag is disabled', () => {
     // THEN
     const functions = Template.fromStack(stack).findResources('AWS::Lambda::Function');
     expect(Object.keys(functions)).toHaveLength(1);
+  });
+
+  test.each([
+    [Architecture.X86_64, 'x86_64'],
+    [Architecture.ARM_64, 'arm64'],
+  ])('supports Node.js 26 on %s', (architecture, expected) => {
+    // WHEN
+    const task = new tasks.EvaluateExpression(stack, 'Task', {
+      expression: '$.a + $.b',
+      runtime: Runtime.NODEJS_26_X,
+      architecture,
+    });
+    new sfn.StateMachine(stack, 'SM', { definitionBody: sfn.DefinitionBody.fromChainable(task) });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
+      Runtime: 'nodejs26.x',
+      Architectures: [expected],
+    });
+  });
+
+  test('uses a different shared function for Node.js 26 and Node.js 24', () => {
+    // WHEN
+    for (const [id, runtime] of [['Node26', Runtime.NODEJS_26_X], ['Node24', Runtime.NODEJS_24_X]] as const) {
+      const task = new tasks.EvaluateExpression(stack, `${id}Task`, { expression: '$.a + $.b', runtime });
+      new sfn.StateMachine(stack, `${id}SM`, { definitionBody: sfn.DefinitionBody.fromChainable(task) });
+    }
+
+    // THEN
+    Template.fromStack(stack).resourceCountIs('AWS::Lambda::Function', 2);
   });
 
   test('warns that the function is shared', () => {
