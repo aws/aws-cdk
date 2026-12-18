@@ -402,9 +402,9 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "9953ad4c3e84d120643ece4b2e51caf43fd9850063641b4d78bf30fbe6b4d381.zip"
+     "S3Key": "1bafa5cc7c5715cb55d1b3fa2755b20db63c75d154ba9a23604c103568491420.zip"
     },
-    "Description": "/opt/kubectl/kubectl 1.30; /opt/helm/helm 3.17.1",
+    "Description": "/opt/kubectl/kubectl 1.36.3; /opt/helm/helm 4.2.3",
     "LicenseInfo": "Apache-2.0"
    }
   },
@@ -723,7 +723,7 @@
      ]
     },
     "Config": {
-     "version": "1.30",
+     "version": "1.36",
      "roleArn": {
       "Fn::GetAtt": [
        "ClusterRoleFA261979",
@@ -923,7 +923,7 @@
   "ClusterNodegroupDefaultCapacityDA0920A3": {
    "Type": "AWS::EKS::Nodegroup",
    "Properties": {
-    "AmiType": "AL2_x86_64",
+    "AmiType": "AL2023_x86_64_STANDARD",
     "ClusterName": {
      "Ref": "Cluster9EE0221C"
     },
@@ -1641,7 +1641,17 @@
        {
         "Ref": "Vpc8378EB38"
        },
-       "\",\"image\":{\"repository\":\"602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller\",\"tag\":\"v3.2.2\"},\"enableWafv2\":false}"
+       "\",\"image\":{\"repository\":\"",
+       {
+        "Fn::FindInMap": [
+         "AlbControllerRepositoryMap",
+         {
+          "Ref": "AWS::Region"
+         },
+         "value"
+        ]
+       },
+       "\",\"tag\":\"v3.2.2\"},\"enableWafv2\":false}"
       ]
      ]
     },
@@ -1996,6 +2006,151 @@
     },
     "aws"
    ]
+  }
+ },
+ "Mappings": {
+  "AlbControllerRepositoryMap": {
+   "af-south-1": {
+    "value": "877085696533.dkr.ecr.af-south-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ap-east-1": {
+    "value": "800184023465.dkr.ecr.ap-east-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ap-east-2": {
+    "value": "533267051163.dkr.ecr.ap-east-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ap-northeast-1": {
+    "value": "602401143452.dkr.ecr.ap-northeast-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ap-northeast-2": {
+    "value": "602401143452.dkr.ecr.ap-northeast-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ap-northeast-3": {
+    "value": "602401143452.dkr.ecr.ap-northeast-3.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ap-south-1": {
+    "value": "602401143452.dkr.ecr.ap-south-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ap-south-2": {
+    "value": "900889452093.dkr.ecr.ap-south-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ap-southeast-1": {
+    "value": "602401143452.dkr.ecr.ap-southeast-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ap-southeast-2": {
+    "value": "602401143452.dkr.ecr.ap-southeast-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ap-southeast-3": {
+    "value": "296578399912.dkr.ecr.ap-southeast-3.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ap-southeast-4": {
+    "value": "491585149902.dkr.ecr.ap-southeast-4.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ap-southeast-5": {
+    "value": "151610086707.dkr.ecr.ap-southeast-5.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ap-southeast-6": {
+    "value": "333609536671.dkr.ecr.ap-southeast-6.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ap-southeast-7": {
+    "value": "121268973566.dkr.ecr.ap-southeast-7.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ca-central-1": {
+    "value": "602401143452.dkr.ecr.ca-central-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "ca-west-1": {
+    "value": "761377655185.dkr.ecr.ca-west-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "cn-north-1": {
+    "value": "918309763551.dkr.ecr.cn-north-1.amazonaws.com.cn/amazon/aws-load-balancer-controller"
+   },
+   "cn-northwest-1": {
+    "value": "961992271922.dkr.ecr.cn-northwest-1.amazonaws.com.cn/amazon/aws-load-balancer-controller"
+   },
+   "eu-central-1": {
+    "value": "602401143452.dkr.ecr.eu-central-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "eu-central-2": {
+    "value": "900612956339.dkr.ecr.eu-central-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "eu-isoe-west-1": {
+    "value": "602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "eu-north-1": {
+    "value": "602401143452.dkr.ecr.eu-north-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "eu-south-1": {
+    "value": "590381155156.dkr.ecr.eu-south-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "eu-south-2": {
+    "value": "455263428931.dkr.ecr.eu-south-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "eu-west-1": {
+    "value": "602401143452.dkr.ecr.eu-west-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "eu-west-2": {
+    "value": "602401143452.dkr.ecr.eu-west-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "eu-west-3": {
+    "value": "602401143452.dkr.ecr.eu-west-3.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "eusc-de-east-1": {
+    "value": "877088126301.dkr.ecr.eusc-de-east-1.amazonaws.eu/amazon/aws-load-balancer-controller"
+   },
+   "il-central-1": {
+    "value": "066635153087.dkr.ecr.il-central-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "me-central-1": {
+    "value": "759879836304.dkr.ecr.me-central-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "me-south-1": {
+    "value": "558608220178.dkr.ecr.me-south-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "me-west-1": {
+    "value": "602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "mx-central-1": {
+    "value": "730335286997.dkr.ecr.mx-central-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "sa-east-1": {
+    "value": "602401143452.dkr.ecr.sa-east-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "us-east-1": {
+    "value": "602401143452.dkr.ecr.us-east-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "us-east-2": {
+    "value": "602401143452.dkr.ecr.us-east-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "us-gov-east-1": {
+    "value": "151742754352.dkr.ecr.us-gov-east-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "us-gov-west-1": {
+    "value": "013241004608.dkr.ecr.us-gov-west-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "us-iso-east-1": {
+    "value": "602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "us-iso-west-1": {
+    "value": "602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "us-isob-east-1": {
+    "value": "602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "us-isob-west-1": {
+    "value": "602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "us-isof-east-1": {
+    "value": "602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "us-isof-south-1": {
+    "value": "602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "us-west-1": {
+    "value": "602401143452.dkr.ecr.us-west-1.amazonaws.com/amazon/aws-load-balancer-controller"
+   },
+   "us-west-2": {
+    "value": "602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller"
+   }
   }
  },
  "Outputs": {
