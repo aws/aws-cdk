@@ -126,6 +126,7 @@ Flags come in three types:
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
+| [@aws-cdk/aws-stepfunctions-tasks:dynamoRejectUnsupportedIntegrationPattern](#aws-cdkaws-stepfunctions-tasksdynamorejectunsupportedintegrationpattern) | When enabled, DynamoDB tasks throw an error for an integration pattern other than REQUEST_RESPONSE | V2NEXT | new default |
 
 <!-- END table -->
 
@@ -210,6 +211,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-secretsmanager:useAttachedSecretResourcePolicyForSecretTargetAttachments": true,
     "@aws-cdk/aws-signer:signingProfileNamePassedToCfn": true,
     "@aws-cdk/aws-sns-subscriptions:restrictSqsDescryption": true,
+    "@aws-cdk/aws-stepfunctions-tasks:dynamoRejectUnsupportedIntegrationPattern": true,
     "@aws-cdk/aws-stepfunctions-tasks:enableEmrServicePolicyV2": true,
     "@aws-cdk/aws-stepfunctions-tasks:fixRunEcsTaskPolicy": true,
     "@aws-cdk/aws-stepfunctions:useDistributedMapResultWriterV2": true,
@@ -2780,6 +2782,33 @@ deployment, so let running executions finish first.
 | 2.279.0 | `true` | `true` |
 
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
+
+
+### @aws-cdk/aws-stepfunctions-tasks:dynamoRejectUnsupportedIntegrationPattern
+
+*When enabled, DynamoDB tasks throw an error for an integration pattern other than REQUEST_RESPONSE*
+
+Flag type: New default behavior
+
+The `DynamoGetItem`, `DynamoPutItem`, `DynamoUpdateItem` and `DynamoDeleteItem` tasks use the Step Functions
+optimized integration for DynamoDB, which only supports the Request Response integration pattern. The tasks always
+render the Request Response resource ARN, so with the `RUN_JOB` or `WAIT_FOR_TASK_TOKEN` pattern the task still
+ends when the DynamoDB call returns and does not wait for a task token.
+
+When this feature flag is enabled, these tasks throw an error when `integrationPattern` is `RUN_JOB` or
+`WAIT_FOR_TASK_TOKEN`. When this feature flag is disabled, they add a warning and ignore the pattern. The error
+is behind a flag because apps that set one of these patterns synthesize and deploy today.
+
+This flag does not change the synthesized template. To call DynamoDB and wait for a task token, use
+`CallAwsService` with `service: 'dynamodb'`.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
+
+**Compatibility with old behavior:** Remove the `integrationPattern` property from the DynamoDB task, or set it to `IntegrationPattern.REQUEST_RESPONSE`. The synthesized template does not change.
 
 
 <!-- END details -->
