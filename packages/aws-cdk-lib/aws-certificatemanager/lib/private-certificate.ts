@@ -13,7 +13,7 @@ export interface PrivateCertificateProps {
   /**
    * Fully-qualified domain name to request a private certificate for.
    *
-   * May contain wildcards, such as ``*.domain.com``.
+   * May contain wildcards, such as `*.domain.com`.
    */
   readonly domainName: string;
 

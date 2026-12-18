@@ -94,10 +94,10 @@ export class CustomResourceProvider extends CustomResourceProviderBase {
    * Returns a stack-level singleton ARN (service token) for the custom resource
    * provider.
    *
-   * @param scope Construct scope
-   * @param uniqueid A globally unique id that will be used for the stack-level
+   * @param scope - Construct scope
+   * @param uniqueid - A globally unique id that will be used for the stack-level
    * construct.
-   * @param props Provider properties which will only be applied when the
+   * @param props - Provider properties which will only be applied when the
    * provider is first created.
    * @returns the service token of the custom resource provider, which should be
    * used when defining a `CustomResource`.
@@ -109,10 +109,10 @@ export class CustomResourceProvider extends CustomResourceProviderBase {
   /**
    * Returns a stack-level singleton for the custom resource provider.
    *
-   * @param scope Construct scope
-   * @param uniqueid A globally unique id that will be used for the stack-level
+   * @param scope - Construct scope
+   * @param uniqueid - A globally unique id that will be used for the stack-level
    * construct.
-   * @param props Provider properties which will only be applied when the
+   * @param props - Provider properties which will only be applied when the
    * provider is first created.
    * @returns the service token of the custom resource provider, which should be
    * used when defining a `CustomResource`.

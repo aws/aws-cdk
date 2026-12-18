@@ -66,15 +66,15 @@ export interface IResource extends IResourceBase, IResourceRef {
    * - Path may only start with "/" if this method is called on the root resource.
    * - All resources are created using default options.
    *
-   * @param path The relative path
+   * @param path - The relative path
    * @returns a new or existing resource.
    */
   resourceForPath(path: string): Resource;
 
   /**
    * Defines a new child resource where this resource is the parent.
-   * @param pathPart The path part for the child resource
-   * @param options Resource options
+   * @param pathPart - The path part for the child resource
+   * @param options - Resource options
    * @returns A Resource object
    */
   addResource(pathPart: string, options?: ResourceOptions): Resource;
@@ -82,22 +82,22 @@ export interface IResource extends IResourceBase, IResourceRef {
   /**
    * Retrieves a child resource by path part.
    *
-   * @param pathPart The path part of the child resource
+   * @param pathPart - The path part of the child resource
    * @returns the child resource or undefined if not found
    */
   getResource(pathPart: string): IResource | undefined;
 
   /**
-   * Adds a greedy proxy resource ("{proxy+}") and an ANY method to this route.
-   * @param options Default integration and method options.
+   * Adds a greedy proxy resource `("{proxy+}")` and an ANY method to this route.
+   * @param options - Default integration and method options.
    */
   addProxy(options?: ProxyResourceOptions): ProxyResource;
 
   /**
    * Defines a new method for this resource.
-   * @param httpMethod The HTTP method
-   * @param target The target backend integration for this method
-   * @param options Method options, such as authentication.
+   * @param httpMethod - The HTTP method
+   * @param target - The target backend integration for this method
+   * @param options - Method options, such as authentication.
    *
    * @returns The newly created `Method` object.
    */
@@ -115,7 +115,7 @@ export interface IResource extends IResourceBase, IResourceRef {
    * own.
    *
    * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS
-   * @param options CORS options
+   * @param options - CORS options
    * @returns a `Method` object
    */
   addCorsPreflight(options: CorsOptions): Method;
@@ -560,7 +560,7 @@ class AutoProxyIntegration extends Integration {
 }
 
 /**
- * Defines a {proxy+} greedy resource and an ANY method on a route.
+ * Defines a `{proxy+}` greedy resource and an ANY method on a route.
  * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-set-up-simple-proxy.html
  */
 @propertyInjectable

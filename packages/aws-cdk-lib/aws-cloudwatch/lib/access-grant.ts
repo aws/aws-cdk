@@ -154,7 +154,6 @@ export interface AccessGrantProps extends AccessGrantOptions {
  * a space, so replacing or removing that grant fails until another Space Admin grant exists.
  *
  * @resource AWS::CloudWatch::AccessGrant
- * @stateless
  */
 @propertyInjectable
 export class AccessGrant extends cdk.Resource implements IAccessGrant {
@@ -164,9 +163,9 @@ export class AccessGrant extends cdk.Resource implements IAccessGrant {
   /**
    * Reference an existing access grant by its ARN.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param accessGrantArn The ARN of the access grant
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param accessGrantArn - The ARN of the access grant
    */
   public static fromAccessGrantArn(scope: Construct, id: string, accessGrantArn: string): IAccessGrant {
     const arn = cdk.Arn.split(accessGrantArn, cdk.ArnFormat.SLASH_RESOURCE_NAME);

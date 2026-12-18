@@ -249,7 +249,6 @@ export class Cluster extends Resource implements ICluster {
 
   /**
    * The configuration for ECS managed Storage
-   * @private
    */
   private _managedStorageConfiguration?: ManagedStorageConfiguration;
 
@@ -405,9 +404,10 @@ export class Cluster extends Resource implements ICluster {
   /**
    * Add default capacity provider strategy for this cluster.
    *
-   * @param defaultCapacityProviderStrategy cluster default capacity provider strategy. This takes the form of a list of CapacityProviderStrategy objects.
+   * @param defaultCapacityProviderStrategy - cluster default capacity provider strategy. This takes the form of a list of CapacityProviderStrategy objects.
    *
    * For example
+   * ```
    * [
    *   {
    *     capacityProvider: 'FARGATE',
@@ -415,6 +415,7 @@ export class Cluster extends Resource implements ICluster {
    *     weight: 50
    *   }
    * ]
+   * ```
    */
   @MethodMetadata()
   public addDefaultCapacityProviderStrategy(defaultCapacityProviderStrategy: CapacityProviderStrategy[]) {
@@ -641,7 +642,7 @@ export class Cluster extends Resource implements ICluster {
   /**
    * This method adds an Auto Scaling Group Capacity Provider to a cluster.
    *
-   * @param provider the capacity provider to add to this cluster.
+   * @param provider - the capacity provider to add to this cluster.
    */
   @MethodMetadata()
   public addAsgCapacityProvider(provider: AsgCapacityProvider, options: AddAutoScalingGroupCapacityOptions = {}) {
@@ -663,7 +664,7 @@ export class Cluster extends Resource implements ICluster {
   /**
    * This method adds a Managed Instances Capacity Provider to a cluster.
    *
-   * @param provider the capacity provider to add to this cluster.
+   * @param provider - the capacity provider to add to this cluster.
    */
   @MethodMetadata()
   public addManagedInstancesCapacityProvider(provider: ManagedInstancesCapacityProvider) {
@@ -677,7 +678,7 @@ export class Cluster extends Resource implements ICluster {
   }
 
   /**
-   * @param taskDrainTime The time to wait for tasks to drain from instances before terminating them. 0 disables task draining.
+   * @param taskDrainTime - The time to wait for tasks to drain from instances before terminating them. 0 disables task draining.
    */
   private configureAutoScalingGroup(
     autoScalingGroup: autoscaling.AutoScalingGroup,
@@ -786,9 +787,9 @@ export class Cluster extends Resource implements ICluster {
 
   /**
    * Returns an ARN that represents all tasks within the cluster that match
-   * the task pattern specified. To represent all tasks, specify ``"*"``.
+   * the task pattern specified. To represent all tasks, specify `"*"`.
    *
-   * @param keyPattern Task id pattern
+   * @param keyPattern - Task id pattern
    */
   @MethodMetadata()
   public arnForTasks(keyPattern: string): string {
@@ -806,7 +807,7 @@ export class Cluster extends Resource implements ICluster {
    * permission, enabling the grantee to manage task protection in the ECS cluster.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The entity (e.g., IAM role or user) to grant the permissions to.
+   * @param grantee - The entity (e.g., IAM role or user) to grant the permissions to.
    */
   @MethodMetadata()
   public grantTaskProtection(grantee: iam.IGrantable): iam.Grant {
