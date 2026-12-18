@@ -238,7 +238,7 @@ export enum CfnThingApplicationLogsRecordFields {
 
 export interface CfnThingApplicationLogsS3Props {
   /**
-   * Encryption key for your delivery bucket
+   * Encryption key for your delivery bucket. Will attempt to find encryption key if omitted.
    */
   readonly encryptionKey?: interfaces.aws_kms.IKeyRef;
 
@@ -323,7 +323,7 @@ export enum CfnThingAccessLogsRecordFields {
 
 export interface CfnThingAccessLogsS3Props {
   /**
-   * Encryption key for your delivery bucket
+   * Encryption key for your delivery bucket. Will attempt to find encryption key if omitted.
    */
   readonly encryptionKey?: interfaces.aws_kms.IKeyRef;
 
