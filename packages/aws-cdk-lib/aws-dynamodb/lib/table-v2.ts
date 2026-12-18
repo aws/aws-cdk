@@ -23,12 +23,13 @@ import {
   StreamViewType,
   validateContributorInsights,
 } from './shared';
+import type { ApproximateCreationDateTimePrecision } from './table';
 import { TableGrants } from './table-grants';
 import type { ITableV2 } from './table-v2-base';
 import { TableBaseV2 } from './table-v2-base';
 import type { AddToResourcePolicyResult, PolicyStatement } from '../../aws-iam';
 import { PolicyDocument } from '../../aws-iam';
-import type { IStream } from '../../aws-kinesis';
+import type { IStream, IStreamRef } from '../../aws-kinesis';
 import type { IKey } from '../../aws-kms';
 import { Key } from '../../aws-kms';
 import type { CfnTag, RemovalPolicy } from '../../core';
@@ -224,6 +225,25 @@ interface IContributorInsightsConfigurable {
 }
 
 /**
+ * A Kinesis data stream that receives the item-level changes of a table,
+ * and the precision of the timestamps in those change records.
+ */
+export interface KinesisStreamSpecification {
+  /**
+   * The Kinesis data stream that receives the item-level changes of the table.
+   */
+  readonly stream: IStreamRef;
+
+  /**
+   * The precision of the `ApproximateCreationDateTime` timestamp in the change records
+   * that DynamoDB writes to the stream.
+   *
+   * @default ApproximateCreationDateTimePrecision.MILLISECOND
+   */
+  readonly approximateCreationDateTimePrecision?: ApproximateCreationDateTimePrecision;
+}
+
+/**
  * Options used to configure a DynamoDB table.
  */
 export interface TableOptionsV2 extends IContributorInsightsConfigurable {
@@ -272,9 +292,18 @@ export interface TableOptionsV2 extends IContributorInsightsConfigurable {
   /**
    * Kinesis Data Stream to capture item level changes.
    *
+   * @deprecated use `kinesisStreamSpecification` instead
    * @default - no Kinesis Data Stream
    */
   readonly kinesisStream?: IStream;
+
+  /**
+   * Kinesis Data Stream to capture item level changes, and the precision of the
+   * `ApproximateCreationDateTime` timestamp in its change records.
+   *
+   * @default - no Kinesis Data Stream
+   */
+  readonly kinesisStreamSpecification?: KinesisStreamSpecification;
 
   /**
    * Tags to be applied to the primary table (default replica table).
@@ -823,6 +852,7 @@ export class TableV2 extends TableBaseV2 {
     }
 
     this.validatePitr(props);
+    validateKinesisStreamSpecification(props, this);
 
     if (props.billing?.mode === BillingMode.PAY_PER_REQUEST || props.billing?.mode === undefined) {
       this.maxReadRequestUnits = props.billing?._renderReadCapacity();
@@ -1064,9 +1094,7 @@ export class TableV2 extends TableBaseV2 {
       deletionProtectionEnabled: props.deletionProtection ?? this.tableOptions.deletionProtection,
       tableClass: props.tableClass ?? this.tableOptions.tableClass,
       sseSpecification: this.encryption?._renderReplicaSseSpecification(this, props.region),
-      kinesisStreamSpecification: props.kinesisStream
-        ? { streamArn: props.kinesisStream.streamArn }
-        : undefined,
+      kinesisStreamSpecification: renderKinesisStreamSpecification(props),
       contributorInsightsSpecification: contributorInsightsSpecification,
       pointInTimeRecoverySpecification: pointInTimeRecoverySpecification,
       readProvisionedThroughputSettings: props.readCapacity
@@ -1219,6 +1247,7 @@ export class TableV2 extends TableBaseV2 {
     replicaTables.push(this.configureReplicaTable({
       region: this.stack.region,
       kinesisStream: this.tableOptions.kinesisStream,
+      kinesisStreamSpecification: this.tableOptions.kinesisStreamSpecification,
       tags: this.tableOptions.tags,
     }));
 
@@ -1301,6 +1330,8 @@ export class TableV2 extends TableBaseV2 {
     if (this.billingMode === BillingMode.PAY_PER_REQUEST && props.readCapacity) {
       throw new ValidationError(lit`ReadCapacityNotAllowedForPayPerRequestReplica`, `You cannot provide 'readCapacity' on a replica table when the billing mode is ${BillingMode.PAY_PER_REQUEST}`, this);
     }
+
+    validateKinesisStreamSpecification(props, this, props.region);
   }
 
   private validateGlobalSecondaryIndex(props: GlobalSecondaryIndexPropsV2) {
@@ -1496,6 +1527,7 @@ export class TableV2MultiAccountReplica extends TableBaseV2 {
     }
 
     this.validateMultiAccountReplica(props);
+    validateKinesisStreamSpecification(props, this);
 
     this.region = this.stack.region;
     this._hasIndex = props.grantIndexPermissions ?? true;
@@ -1511,8 +1543,7 @@ export class TableV2MultiAccountReplica extends TableBaseV2 {
         region: this.stack.region,
         deletionProtectionEnabled: props.deletionProtection,
         tableClass: props.tableClass,
-        kinesisStreamSpecification: props.kinesisStream ?
-          { streamArn: props.kinesisStream.streamArn } : undefined,
+        kinesisStreamSpecification: renderKinesisStreamSpecification(props),
         contributorInsightsSpecification: props.contributorInsightsSpecification,
         pointInTimeRecoverySpecification: props.pointInTimeRecoverySpecification,
         resourcePolicy: this._resourcePolicy.derive(rp => rp ? { policyDocument: rp } : undefined),
@@ -1639,4 +1670,28 @@ export class TableV2MultiAccountReplica extends TableBaseV2 {
       }
     }
   }
+}
+
+/**
+ * Throws when `kinesisStreamSpecification` and the deprecated `kinesisStream` are both set.
+ */
+function validateKinesisStreamSpecification(props: TableOptionsV2, scope: Construct, replicaRegion?: string) {
+  if (props.kinesisStream && props.kinesisStreamSpecification) {
+    const onReplica = replicaRegion ? ` on the replica table in ${replicaRegion}` : '';
+    throw new ValidationError(lit`KinesisStreamSpecificationConflict`, `\`kinesisStreamSpecification\` and \`kinesisStream\` are set${onReplica}. Use \`kinesisStreamSpecification\` only.`, scope);
+  }
+}
+
+/**
+ * Renders the Kinesis stream of a replica table from `kinesisStreamSpecification`,
+ * or from the deprecated `kinesisStream`.
+ */
+function renderKinesisStreamSpecification(props: TableOptionsV2): CfnGlobalTable.KinesisStreamSpecificationProperty | undefined {
+  const streamArn = props.kinesisStreamSpecification?.stream.streamRef.streamArn ?? props.kinesisStream?.streamArn;
+  return streamArn
+    ? {
+      streamArn,
+      approximateCreationDateTimePrecision: props.kinesisStreamSpecification?.approximateCreationDateTimePrecision,
+    }
+    : undefined;
 }

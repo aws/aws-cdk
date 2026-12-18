@@ -265,7 +265,7 @@ table.addGlobalSecondaryIndex({
 
 A Kinesis Data Stream can be configured on the DynamoDB table to capture item-level changes.
 
-You can optionally configure the `kinesisPrecisionTimestamp` parameter to specify the precision level of the approximate creation date and time. The allowed values are `MICROSECOND` and `MILLISECOND`. If this parameter is not specified, the default precision is set to `MICROSECOND`.
+You can optionally configure the `kinesisPrecisionTimestamp` parameter to specify the precision level of the approximate creation date and time. The allowed values are `MICROSECOND` and `MILLISECOND`. If this parameter is not specified, the precision is `MILLISECOND`.
 
 ```ts
 import * as kinesis from 'aws-cdk-lib/aws-kinesis';

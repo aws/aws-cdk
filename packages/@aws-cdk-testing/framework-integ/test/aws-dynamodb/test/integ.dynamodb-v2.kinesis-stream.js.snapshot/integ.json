@@ -1,0 +1,17 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "dynamodb-v2-kinesis-stream-integ-test/DefaultTest": {
+      "stacks": [
+        "aws-cdk-dynamodb-v2-kinesis-stream"
+      ],
+      "regions": [
+        "us-east-1"
+      ],
+      "assertionStack": "dynamodb-v2-kinesis-stream-integ-test/DefaultTest/DeployAssert",
+      "assertionStackName": "dynamodbv2kinesisstreamintegtestDefaultTestDeployAssert2EA76A90"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

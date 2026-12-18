@@ -1,0 +1,82 @@
+{
+  "/dynamodb-v2-kinesis-stream-integ-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/workplace/lhnng/aws-cdk-31760/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workplace/lhnng/aws-cdk-31760/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "resolveValue (/workplace/lhnng/aws-cdk-31760/packages/aws-cdk-lib/core/lib/private/refs.js:194:54)",
+        "resolveReferencesInElements (/workplace/lhnng/aws-cdk-31760/packages/aws-cdk-lib/core/lib/private/refs.js:106:26)",
+        "resolveReferences (/workplace/lhnng/aws-cdk-31760/packages/aws-cdk-lib/core/lib/private/refs.js:89:5)",
+        "prepareApp (/workplace/lhnng/aws-cdk-31760/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/workplace/lhnng/aws-cdk-31760/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/workplace/lhnng/aws-cdk-31760/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/workplace/lhnng/aws-cdk-31760/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/workplace/lhnng/aws-cdk-31760/packages/@aws-cdk-testing/framework-integ/test/aws-dynamodb/test/integ.dynamodb-v2.kinesis-stream.js:32:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1688:14)",
+        "Object..js (node:internal/modules/cjs/loader:1820:10)",
+        "Module.load (node:internal/modules/cjs/loader:1423:32)",
+        "Function._load (node:internal/modules/cjs/loader:1246:12)",
+        "TracingChannel.traceSync (node:diagnostics_channel:322:14)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:235:24)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "dynamodbv2kinesisstreamintegtestDefaultTestDeployAssert2EA76A90.template.json"
+    }
+  ],
+  "/dynamodb-v2-kinesis-stream-integ-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/dynamodb-v2-kinesis-stream-integ-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/dynamodb-v2-kinesis-stream-integ-test/DefaultTest/DeployAssert/AwsApiCallDynamoDBdescribeKinesisStreamingDestination79852741ec96b7b3b18890ad3f239af6/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/dynamodb-v2-kinesis-stream-integ-test/DefaultTest/DeployAssert/AwsApiCallDynamoDBdescribeKinesisStreamingDestination79852741ec96b7b3b18890ad3f239af6/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallDynamoDBdescribeKinesisStreamingDestination79852741ec96b7b3b18890ad3f239af6"
+    }
+  ],
+  "/dynamodb-v2-kinesis-stream-integ-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/dynamodb-v2-kinesis-stream-integ-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/dynamodb-v2-kinesis-stream-integ-test/DefaultTest/DeployAssert/AwsApiCallDynamoDBdescribeKinesisStreamingDestination79852741ec96b7b3b18890ad3f239af6/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallDynamoDBdescribeKinesisStreamingDestination79852741ec96b7b3b18890ad3f239af6"
+    }
+  ]
+}
