@@ -304,13 +304,15 @@ export class NetworkLoadBalancer extends BaseLoadBalancer implements INetworkLoa
   }
 
   constructor(scope: Construct, id: string, props: NetworkLoadBalancerProps) {
+    const enforceSgInboundRules = props.enforceSecurityGroupInboundRulesOnPrivateLinkTraffic !== undefined
+      ? (props.enforceSecurityGroupInboundRulesOnPrivateLinkTraffic ? 'on' : 'off')
+      : undefined;
+
     super(scope, id, props, {
       type: 'network',
       securityGroups: Lazy.list({ produce: () => this.securityGroups }),
       ipAddressType: props.ipAddressType,
-      enforceSecurityGroupInboundRulesOnPrivateLinkTraffic: Lazy.string({
-        produce: () => this.enforceSecurityGroupInboundRulesOnPrivateLinkTraffic,
-      }),
+      enforceSecurityGroupInboundRulesOnPrivateLinkTraffic: enforceSgInboundRules,
       enablePrefixForIpv6SourceNat: props.enablePrefixForIpv6SourceNat === true ? 'on': props.enablePrefixForIpv6SourceNat === false ? 'off' : undefined,
       subnetMappings: props.subnetMappings,
     });
@@ -411,8 +413,8 @@ export class NetworkLoadBalancer extends BaseLoadBalancer implements INetworkLoa
     return new cloudwatch.Metric({
       namespace: 'AWS/NetworkELB',
       metricName,
-      dimensions: { LoadBalancer: this.loadBalancerFullName },
       ...props,
+      dimensionsMap: props?.dimensionsMap ?? { LoadBalancer: this.loadBalancerFullName },
     }).attachTo(this);
   }
 
@@ -440,34 +442,6 @@ export class NetworkLoadBalancer extends BaseLoadBalancer implements INetworkLoa
   @MethodMetadata()
   public metricConsumedLCUs(props?: cloudwatch.MetricOptions) {
     return this.metrics.consumedLCUs(props);
-  }
-
-  /**
-   * The number of targets that are considered healthy.
-   *
-   * @default Average over 5 minutes
-   * @deprecated use ``NetworkTargetGroup.metricHealthyHostCount`` instead
-   */
-  @MethodMetadata()
-  public metricHealthyHostCount(props?: cloudwatch.MetricOptions) {
-    return this.metric('HealthyHostCount', {
-      statistic: 'Average',
-      ...props,
-    });
-  }
-
-  /**
-   * The number of targets that are considered unhealthy.
-   *
-   * @default Average over 5 minutes
-   * @deprecated use ``NetworkTargetGroup.metricUnHealthyHostCount`` instead
-   */
-  @MethodMetadata()
-  public metricUnHealthyHostCount(props?: cloudwatch.MetricOptions) {
-    return this.metric('UnHealthyHostCount', {
-      statistic: 'Average',
-      ...props,
-    });
   }
 
   /**

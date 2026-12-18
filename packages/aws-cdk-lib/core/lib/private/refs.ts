@@ -3,159 +3,174 @@
 // ----------------------------------------------------
 
 import type { IConstruct } from 'constructs';
-import { CfnReference } from './cfn-reference';
-import type { Intrinsic } from './intrinsic';
+import { CfnReference, type ReferenceTarget, StrengthTaggedReference } from './cfn-reference';
 import { findTokens } from './resolve';
-import { makeUniqueId } from './uniqueid';
-import * as cxapi from '../../../cx-api';
 import { CfnElement } from '../cfn-element';
-import { Fn } from '../cfn-fn';
-import { CfnOutput } from '../cfn-output';
-import { CfnParameter } from '../cfn-parameter';
-import { ExportWriter } from '../custom-resource-provider/cross-region-export-providers/export-writer-provider';
-import { AssumptionError, UnscopedValidationError } from '../errors';
-import { Names } from '../names';
-import type { Reference } from '../reference';
-import type { IResolvable } from '../resolvable';
-import { Stack } from '../stack';
-import { Token, Tokenization } from '../token';
+import { CfnResource } from '../cfn-resource';
+import { ReferenceStrength } from '../cross-stack-reference-strength';
+import { ValidationError, UnscopedValidationError } from '../errors';
+import { Reference } from '../reference';
+import { type Stack } from '../stack';
+import { Tokenization } from '../token';
 import { ResolutionTypeHint } from '../type-hints';
-import { iterateDfsPreorder } from './construct-iteration';
+import { FnSplit } from './cfn-intrinsics';
+import { iterateDfsPreorderStopAtStage } from './construct-iteration';
+import { consumerStrength, type ReferenceValue } from './construct-reference-handlers';
+import { describeUnitType, SourceTargetPaths } from './construct-references';
+import { templateStackOf } from './core-construct-finders';
+import type { Intrinsic } from './intrinsic';
 import { lit } from './literal-string';
 
 export const STRING_LIST_REFERENCE_DELIMITER = '||';
 
+function producerStrength(producer: IConstruct) {
+  return CfnResource.isCfnResource(producer) ? producer._crossStackReferenceStrengthOverride : undefined;
+}
+
 /**
  * This is called from the App level to resolve all references defined. Each
- * reference is resolved based on it's consumption context.
+ * reference is resolved based on its consumption context.
  */
 export function resolveReferences(scope: IConstruct): void {
-  const edges = findAllReferences(scope);
+  resolveReferencesInElements(iterateDfsPreorderStopAtStage(scope));
+}
 
-  for (const { source, value } of edges) {
-    const consumer = Stack.of(source);
+/**
+ * Resolve the references found in the given constructs only.
+ *
+ * Use this instead of `resolveReferences()` if you know exactly which
+ * constructs may have gained new references, to avoid re-rendering the
+ * CloudFormation representation of the entire construct tree.
+ */
+export function resolveReferencesInElements(elements: Iterable<IConstruct>): void {
+  for (const { consumer, producer, expression, reference, strength } of findAllReferences(elements)) {
+    if (reference.hasValueForConsumer(consumer)) {
+      continue;
+    }
 
-    // resolve the value in the context of the consumer
-    if (!value.hasValueForStack(consumer)) {
-      const resolved = resolveValue(consumer, value);
-      value.assignValueForStack(consumer, resolved);
+    const transported = consumerExpression(consumer, producer, expression, strength);
+    if (transported.type === 'transported') {
+      reference.assignValueForConsumer(consumer, transported.expression);
+
+      // Also assign the resolved value for the consumer stack itself; this will help resolve
+      // `stack.resolve(...)` (without scope) on the consumer stack.
+      reference.assignValueForConsumer(templateStackOf(consumer), transported.expression);
     }
   }
 }
 
+type TransportResult =
+  | { type: 'not-transported' }
+  | { type: 'transported'; expression: Intrinsic };
+
 /**
- * Resolves the value for `reference` in the context of `consumer`.
+ * Produce the expression that should be used by a consumer for a given producer expression.
+ *
+ * Returns either `not-transported` in which case the original expression should be used,
+ * or `transported` in which case the transported expression should be used.
  */
-function resolveValue(consumer: Stack, reference: CfnReference): IResolvable {
-  const producer = Stack.of(reference.target);
-  const producerAccount = !Token.isUnresolved(producer.account) ? producer.account : cxapi.UNKNOWN_ACCOUNT;
-  const producerRegion = !Token.isUnresolved(producer.region) ? producer.region : cxapi.UNKNOWN_REGION;
-  const consumerAccount = !Token.isUnresolved(consumer.account) ? consumer.account : cxapi.UNKNOWN_ACCOUNT;
-  const consumerRegion = !Token.isUnresolved(consumer.region) ? consumer.region : cxapi.UNKNOWN_REGION;
+// eslint-disable-next-line max-len
+function consumerExpression(consumer: CfnElement, producer: ReferenceTarget, expression: CfnReference, crossStackStrength: ReferenceStrength): TransportResult {
+  const pair = SourceTargetPaths.fromConstructPair(consumer, producer);
+  ensurePathValid(pair, 'strict-source');
 
-  // produce and consumer stacks are the same, we can just return the value itself.
-  if (producer === consumer) {
-    return reference;
+  const ret = transportExpression(pair, expression, crossStackStrength);
+  if (ret.type === 'transported' && expression.typeHint === ResolutionTypeHint.STRING_LIST) {
+    // List handling is a bit weird. IDEALLY we would have stringified the list at the top,
+    // transported the string where it needed to go, then parsed it back into a list here at
+    // the bottom.
+    //
+    // However, that's not TRADITIONALLY what we did and because the CloudFormation Export names
+    // are directly derived from the legacy algorithm and it's breaking to change them, we need
+    // to keep the legacy behavior.
+    //
+    // That behavior is: every individual exporter below is responsible for
+    // turning the list into a string before exporting it. We will do a single
+    // reverse operation here at the end to get back the original list.
+    return {
+      type: 'transported',
+      expression: new FnSplit(STRING_LIST_REFERENCE_DELIMITER, ret.expression),
+    };
   }
 
-  // unsupported: stacks from different apps
-  if (producer.node.root !== consumer.node.root) {
-    throw new UnscopedValidationError(lit`CannotReferenceAcrossApps`, 'Cannot reference across apps. Consuming and producing stacks must be defined within the same CDK app.');
-  }
-
-  // unsupported: stacks are not in the same account
-  if (producerAccount !== consumerAccount) {
-    throw new UnscopedValidationError(lit`CrossAccountReferencesNotSupported`,
-      `Stack "${consumer.node.path}" cannot reference ${renderReference(reference)} in stack "${producer.node.path}". ` +
-      'Cross stack references are only supported for stacks deployed to the same account or between nested stacks and their parent stack');
-  }
-
-  // Stacks are in the same account, but different regions
-  if (producerRegion !== consumerRegion && !consumer._crossRegionReferences) {
-    throw new UnscopedValidationError(lit`CrossRegionReferencesNotEnabled`,
-      `Stack "${consumer.node.path}" cannot reference ${renderReference(reference)} in stack "${producer.node.path}". ` +
-      'Cross stack references are only supported for stacks deployed to the same environment or between nested stacks and their parent stack. ' +
-      'Set crossRegionReferences=true to enable cross region references');
-  }
-
-  // ----------------------------------------------------------------------
-  // consumer is nested in the producer (directly or indirectly)
-  // ----------------------------------------------------------------------
-
-  // if the consumer is nested within the producer (directly or indirectly),
-  // wire through a CloudFormation parameter and then resolve the reference with
-  // the parent stack as the consumer.
-  if (consumer.nestedStackParent && isNested(consumer, producer)) {
-    const parameterValue = resolveValue(consumer.nestedStackParent, reference);
-    return createNestedStackParameter(consumer, reference, parameterValue);
-  }
-
-  // ----------------------------------------------------------------------
-  // producer is a nested stack
-  // ----------------------------------------------------------------------
-
-  // if the producer is nested, always publish the value through a
-  // cloudformation output and resolve recursively with the Fn::GetAtt
-  // of the output in the parent stack.
-
-  // one might ask, if the consumer is not a parent of the producer,
-  // why not just use export/import? the reason is that we cannot
-  // generate an "export name" from a nested stack because the export
-  // name must contain the stack name to ensure uniqueness, and we
-  // don't know the stack name of a nested stack before we deploy it.
-  // therefore, we can only export from a top-level stack.
-  if (producer.nested) {
-    const outputValue = createNestedStackOutput(producer, reference);
-    const resolvedValue = resolveValue(consumer, outputValue);
-
-    if (reference.typeHint === ResolutionTypeHint.STRING_LIST) {
-      return Tokenization.reverseList(Fn.split(STRING_LIST_REFERENCE_DELIMITER, Token.asString(resolvedValue))) as IResolvable;
-    } else {
-      return resolvedValue;
-    }
-  }
-
-  // ----------------------------------------------------------------------
-  // export/import
-  // ----------------------------------------------------------------------
-
-  // Stacks are in the same account, but different regions
-  if (producerRegion !== consumerRegion && consumer._crossRegionReferences) {
-    if (producerRegion === cxapi.UNKNOWN_REGION || consumerRegion === cxapi.UNKNOWN_REGION) {
-      throw new UnscopedValidationError(lit`CrossRegionReferencesRequireExplicitRegion`,
-        `Stack "${consumer.node.path}" cannot reference ${renderReference(reference)} in stack "${producer.node.path}". ` +
-        'Cross stack/region references are only supported for stacks with an explicit region defined. ');
-    }
-    consumer.addDependency(producer,
-      `${consumer.node.path} -> ${reference.target.node.path}.${reference.displayName}`);
-    return createCrossRegionImportValue(reference, consumer);
-  }
-
-  // export the value through a cloudformation "export name" and use an
-  // Fn::ImportValue in the consumption site.
-
-  // add a dependency between the producer and the consumer. dependency logic
-  // will take care of applying the dependency at the right level (e.g. the
-  // top-level stacks).
-  consumer.addDependency(producer,
-    `${consumer.node.path} -> ${reference.target.node.path}.${reference.displayName}`);
-
-  return createImportValue(reference);
+  return ret;
 }
 
 /**
- * Return a human readable version of this reference
+ * Get the exportable expression for a given resolvable within the context of a target stack.
+ *
+ * This first moves a reference to the exporting stack.
+ *
+ * If this is not a reference, doesn't do anything to the value.
  */
-function renderReference(ref: CfnReference) {
-  return `{${ref.target.node.path}[${ref.displayName}]}`;
+export function moveChildValueToStackScope(exportingStack: Stack, originalValue: any): { valueHere: any; didMove: boolean } {
+  const resolvable = Tokenization.reverse(originalValue, { failConcat: false });
+  if (!resolvable || !Reference.isReference(resolvable)) {
+    return { valueHere: originalValue, didMove: false };
+  }
+  if (CfnElement.isCfnElement(resolvable.target)) {
+    resolvable.target._lockLogicalId();
+  }
+
+  const pair = SourceTargetPaths.fromConstructPair(exportingStack, resolvable.target);
+  if (!pair.isSourcePathEmpty) {
+    // No reason why this wouldn't work, but it's just not what it's intended for.
+    throw new ValidationError(lit`ExportMustBeChild`, `'${exportingStack.node.path}' cannot export value from '${pair.target.construct.node.path}': it must be under the exporting stack`, exportingStack);
+  }
+  ensurePathValid(pair, 'scope-source');
+
+  const transported = transportExpression(pair, resolvable, ReferenceStrength.STRONG);
+
+  switch (transported.type) {
+    case 'not-transported':
+      return { valueHere: resolvable, didMove: false };
+    case 'transported':
+      return { valueHere: transported.expression, didMove: true };
+  }
 }
 
 /**
- * Finds all the CloudFormation references in a construct tree.
+ * Produce the expression that will allow `consumer` to access the value from `producer`.
  */
-function findAllReferences(root: IConstruct) {
-  const result = new Array<{ source: CfnElement; value: CfnReference }>();
-  for (const consumer of iterateDfsPreorder(root)) {
+function transportExpression(pair: SourceTargetPaths, expression: Reference, crossStackStrength: ReferenceStrength): TransportResult {
+  let currentValue: ReferenceValue = {
+    target: pair.target,
+    source: pair.source,
+    crossStackStrength,
+    expression: { type: 'element-ref', value: expression },
+    originalRef: expression,
+  };
+
+  // ret starts out as 'not-transported' and can only ever switch to 'transported'
+  let ret: TransportResult = { type: 'not-transported' };
+
+  for (const tgt of pair.targetContainersUp) {
+    currentValue = tgt.references.exposeInnerValue(tgt.construct, currentValue);
+    ret = { type: 'transported', expression: currentValue.expression.value };
+  }
+  for (const src of pair.sourceContainersDown) {
+    currentValue = src.references.consumeOuterValue(src.construct, currentValue);
+    ret = { type: 'transported', expression: currentValue.expression.value };
+  }
+
+  return ret;
+}
+
+interface ResourceReference {
+  consumer: CfnElement;
+  producer: ReferenceTarget;
+  expression: CfnReference;
+  reference: CfnReference | StrengthTaggedReference;
+  strength: ReferenceStrength;
+}
+
+/**
+ * Finds all the CloudFormation references in the given constructs.
+ */
+function findAllReferences(elements: Iterable<IConstruct>): ResourceReference[] {
+  const ret: ResourceReference[] = [];
+
+  for (const consumer of elements) {
     // include only CfnElements (i.e. resources)
     if (!CfnElement.isCfnElement(consumer)) {
       continue;
@@ -167,15 +182,12 @@ function findAllReferences(root: IConstruct) {
       // iterate over all the tokens (e.g. intrinsic functions, lazies, etc) that
       // were found in the cloudformation representation of this resource.
       for (const token of tokens) {
-        // include only CfnReferences (i.e. "Ref" and "Fn::GetAtt")
-        if (!CfnReference.isCfnReference(token)) {
-          continue;
+        if (StrengthTaggedReference.isStrengthTaggedReference(token)) {
+          ret.push({ consumer, producer: token.wrapped.target, expression: token.wrapped, reference: token, strength: token.strength });
+        } else if (CfnReference.isCfnReference(token)) {
+          const strength = producerStrength(token.target) ?? consumerStrength(consumer) ?? ReferenceStrength.STRONG;
+          ret.push({ consumer, producer: token.target, expression: token, reference: token, strength });
         }
-
-        result.push({
-          source: consumer,
-          value: token,
-        });
       }
     } catch (e: any) {
       // Note: it might be that the properties of the CFN object aren't valid.
@@ -195,198 +207,38 @@ function findAllReferences(root: IConstruct) {
     }
   }
 
-  return result;
-}
-
-// ------------------------------------------------------------------------------------------------
-// export/import
-// ------------------------------------------------------------------------------------------------
-
-/**
- * Imports a value from another stack by creating an "Output" with an "ExportName"
- * and returning an "Fn::ImportValue" token.
- */
-function createImportValue(reference: Reference): Intrinsic {
-  const exportingStack = Stack.of(reference.target);
-  let importExpr;
-
-  if (reference.typeHint === ResolutionTypeHint.STRING_LIST) {
-    importExpr = exportingStack.exportStringListValue(reference);
-    // I happen to know this returns a Fn.split() which implements Intrinsic.
-    return Tokenization.reverseList(importExpr) as Intrinsic;
-  }
-
-  importExpr = exportingStack.exportValue(reference);
-  // I happen to know this returns a Fn.importValue() which implements Intrinsic.
-  return Tokenization.reverseCompleteString(importExpr) as Intrinsic;
+  return ret;
 }
 
 /**
- * Imports a value from another stack in a different region by creating an "Output" with an "ExportName"
- * in the producing stack, and a "ExportsReader" custom resource in the consumer stack
+ * Validate parent-child relationships.
  *
- * Returns a reference to the ExportsReader attribute which contains the exported value
- */
-function createCrossRegionImportValue(reference: Reference, importStack: Stack): Intrinsic {
-  const referenceStack = Stack.of(reference.target);
-  const exportingStack = referenceStack.nestedStackParent ?? referenceStack;
-
-  // generate an export name
-  const exportable = getExportable(exportingStack, reference);
-  const id = JSON.stringify(exportingStack.resolve(exportable));
-  const exportName = generateExportName(importStack, reference, id);
-  if (Token.isUnresolved(exportName)) {
-    throw new UnscopedValidationError(lit`UnresolvedTokenInExportName`, `unresolved token in generated export name: ${JSON.stringify(exportingStack.resolve(exportName))}`);
-  }
-
-  // get or create the export writer
-  const writerConstructName = makeUniqueId(['ExportsWriter', importStack.region]);
-  const exportWriter = ExportWriter.getOrCreate(exportingStack, writerConstructName, {
-    region: importStack.region,
-  });
-
-  const exported = exportWriter.exportValue(exportName, reference, importStack);
-  if (importStack.nestedStackParent) {
-    return createNestedStackParameter(importStack, (exported as CfnReference), exported);
-  }
-  return exported;
-}
-
-/**
- * Generate a unique physical name for the export
- */
-function generateExportName(importStack: Stack, reference: Reference, id: string): string {
-  const referenceStack = Stack.of(reference.target);
-
-  const components = [
-    referenceStack.stackName ?? '',
-    referenceStack.region,
-    id,
-  ];
-  const prefix = `${importStack.nestedStackParent?.stackName ?? importStack.stackName}/`;
-  const localPart = makeUniqueId(components);
-  // max name length for a system manager parameter is 1011 characters
-  // including the arn, i.e.
-  // arn:aws:ssm:us-east-2:111122223333:parameter/cdk/exports/${stackName}/${name}
-  const maxLength = 900;
-  return prefix + localPart.slice(Math.max(0, localPart.length - maxLength + prefix.length));
-}
-
-export function getExportable(stack: Stack, reference: Reference): Intrinsic {
-  // could potentially be changed by a call to overrideLogicalId. This would cause our Export/Import
-  // to have an incorrect id. For a better user experience, lock the logicalId and throw an error
-  // if the user tries to override the id _after_ calling exportValue
-  if (CfnElement.isCfnElement(reference.target)) {
-    reference.target._lockLogicalId();
-  }
-
-  // "teleport" the value here, in case it comes from a nested stack. This will also
-  // ensure the value is from our own scope.
-  return referenceNestedStackValueInParent(reference, stack);
-}
-
-// ------------------------------------------------------------------------------------------------
-// nested stacks
-// ------------------------------------------------------------------------------------------------
-
-/**
- * Adds a CloudFormation parameter to a nested stack and assigns it with the
- * value of the reference.
- */
-function createNestedStackParameter(nested: Stack, reference: CfnReference, value: IResolvable) {
-  const paramId = generateUniqueId(nested, reference, 'reference-to-');
-  let param = nested.node.tryFindChild(paramId) as CfnParameter;
-  if (!param) {
-    param = new CfnParameter(nested, paramId, { type: 'String' });
-
-    // Ugly little hack until we move NestedStack to this module.
-    if (!('setParameter' in nested)) {
-      throw new UnscopedValidationError(lit`NestedStackMustHaveSetParameter`, 'assertion failed: nested stack should have a "setParameter" method');
-    }
-
-    (nested as any).setParameter(param.logicalId, Token.asString(value));
-  }
-
-  return param.value as CfnReference;
-}
-
-/**
- * Adds a CloudFormation output to a nested stack and returns an "Fn::GetAtt"
- * intrinsic that can be used to reference this output in the parent stack.
- */
-function createNestedStackOutput(producer: Stack, reference: Reference): CfnReference {
-  const outputId = generateUniqueId(producer, reference);
-  let output = producer.node.tryFindChild(outputId) as CfnOutput;
-  if (!output) {
-    if (reference.typeHint === ResolutionTypeHint.STRING_LIST) {
-      output = new CfnOutput(producer, outputId, { value: Fn.join(STRING_LIST_REFERENCE_DELIMITER, Token.asList(reference)) });
-    } else {
-      output = new CfnOutput(producer, outputId, { value: Token.asString(reference) });
-    }
-  }
-
-  if (!producer.nestedStackResource) {
-    throw new AssumptionError(lit`AssertionFailed`, 'assertion failed');
-  }
-
-  return producer.nestedStackResource.getAtt(`Outputs.${output.logicalId}`) as CfnReference;
-}
-
-/**
- * Translate a Reference into a nested stack into a value in the parent stack
+ * If either path is empty, it indicates that there's a reference from a parent to a child or vice versa.
  *
- * Will create Outputs along the chain of Nested Stacks, and return the final `{ Fn::GetAtt }`.
- */
-export function referenceNestedStackValueInParent(reference: Reference, targetStack: Stack): Intrinsic {
-  let currentStack = Stack.of(reference.target);
-  if (currentStack !== targetStack && !isNested(currentStack, targetStack)) {
-    throw new UnscopedValidationError(lit`ReferencedResourceMustBeInTargetStack`, `Referenced resource must be in stack '${targetStack.node.path}', got '${reference.target.node.path}'`);
-  }
-
-  const isNestedListReference = currentStack !== targetStack && reference.typeHint === ResolutionTypeHint.STRING_LIST;
-
-  while (currentStack !== targetStack) {
-    reference = createNestedStackOutput(Stack.of(reference.target), reference);
-    currentStack = Stack.of(reference.target);
-  }
-
-  if (isNestedListReference) {
-    return Tokenization.reverseList(Fn.split(STRING_LIST_REFERENCE_DELIMITER, Token.asString(reference))) as Intrinsic;
-  }
-
-  return reference;
-}
-
-/**
- * @returns true if this stack is a direct or indirect parent of the nested
- * stack `nested`.
+ * - Parent to child (source path is empty): not allowed.
+ * - Child to parent (target path is empty): actually doesn't make any sense either, but we get into this because of
+ *   a legacy situation we need to handle gracefully.
  *
- * If `child` is not a nested stack, always returns `false` because it can't
- * have a parent, dah.
+ * The `AWS::StackName` etc pseudo-parameters are modeled via `ScopedAws` as being "attached to" a Stack. That
+ * modeling is slightly inaccurate: the pseudo-parameters are not "produced by" the Stack like other references,
+ * but they are visible "in the scope of" the Stack... but we have no way of expressing that latter fact in our
+ * object graph.
+ *
+ * We deal with that by FAKING a virtual "construct" in our target path that represents a hypothetical object,
+ * distinct from the Stack, that would have "returned" that pseudo-parameter value as an output. Only for the purposes
+ * of transporting values here; it never actually appears in the construct tree.
+ *
+ * An in fact, for the same reason we might have `Stack2/Value -> Stack1(Pseudo)` references which work the same way.
  */
-function isNested(nested: Stack, parent: Stack): boolean {
-  // if the parent is a direct parent
-  if (nested.nestedStackParent === parent) {
-    return true;
+function ensurePathValid(pair: SourceTargetPaths, source: 'scope-source' | 'strict-source') {
+  if (source === 'scope-source') {
+    pair.stackSourceMeansStackScope();
   }
-
-  // we reached a top-level (non-nested) stack without finding the parent
-  if (!nested.nestedStackParent) {
-    return false;
+  pair.stackTargetMeansStackScope();
+  if (pair.isSelfReference) {
+    throw new UnscopedValidationError(lit`CannotReferenceSelf`, `'${pair.source.construct.node.path}' cannot reference itself`);
   }
-
-  // recurse with the child's direct parent
-  return isNested(nested.nestedStackParent, parent);
-}
-
-/**
- * Generates a unique id for a `Reference`
- * @param stack A stack used to resolve tokens
- * @param ref The reference
- * @param prefix Optional prefix for the id
- * @returns A unique id
- */
-function generateUniqueId(stack: Stack, ref: Reference, prefix = '') {
-  // we call "resolve()" to ensure that tokens do not creep in (for example, if the reference display name includes tokens)
-  return stack.resolve(`${prefix}${Names.nodeUniqueId(ref.target.node)}${ref.displayName}`);
+  if (pair.isSourcePathEmpty) {
+    throw new UnscopedValidationError(lit`CannotReferenceChild`, `'${pair.sharedParent.construct.node.path}' cannot reference child resource ${describeUnitType(pair.target)} '${pair.target.construct.node.path}'`);
+  }
 }

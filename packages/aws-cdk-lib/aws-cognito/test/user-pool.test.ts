@@ -1204,27 +1204,6 @@ describe('User Pool', () => {
     })).toThrow(/minLength for password must be between/);
   });
 
-  testDeprecated('email transmission settings are recognized correctly', () => {
-    // GIVEN
-    const stack = new Stack();
-
-    // WHEN
-    new UserPool(stack, 'Pool', {
-      emailSettings: {
-        from: 'from@myawesomeapp.com',
-        replyTo: 'replyTo@myawesomeapp.com',
-      },
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::Cognito::UserPool', {
-      EmailConfiguration: {
-        From: 'from@myawesomeapp.com',
-        ReplyToEmailAddress: 'replyTo@myawesomeapp.com',
-      },
-    });
-  });
-
   test('addClient', () => {
     // GIVEN
     const stack = new Stack();
@@ -1669,27 +1648,6 @@ describe('User Pool', () => {
     });
   });
 
-  testDeprecated('email transmission with cyrillic characters are encoded', () => {
-    // GIVEN
-    const stack = new Stack();
-
-    // WHEN
-    new UserPool(stack, 'Pool', {
-      emailSettings: {
-        from: 'от@домен.рф',
-        replyTo: 'ответить@домен.рф',
-      },
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::Cognito::UserPool', {
-      EmailConfiguration: {
-        From: 'от@xn--d1acufc.xn--p1ai',
-        ReplyToEmailAddress: 'ответить@xn--d1acufc.xn--p1ai',
-      },
-    });
-  });
-
   test('email transmission with cyrillic characters in the domain are encoded', () => {
     // GIVEN
     const stack = new Stack();
@@ -1803,7 +1761,7 @@ describe('User Pool', () => {
     const stack = new Stack(undefined, undefined, {
       env: {
         region: 'us-east-1',
-        account: '11111111111',
+        account: '111111111111',
       },
     });
 
@@ -1831,7 +1789,7 @@ describe('User Pool', () => {
               {
                 Ref: 'AWS::Partition',
               },
-              ':ses:us-east-1:11111111111:identity/mycustomemail@example.com',
+              ':ses:us-east-1:111111111111:identity/mycustomemail@example.com',
             ],
           ],
         },
@@ -1844,7 +1802,7 @@ describe('User Pool', () => {
     const stack = new Stack(undefined, undefined, {
       env: {
         region: 'us-east-1',
-        account: '11111111111',
+        account: '111111111111',
       },
     });
 
@@ -1873,7 +1831,7 @@ describe('User Pool', () => {
               {
                 Ref: 'AWS::Partition',
               },
-              ':ses:us-east-1:11111111111:identity/mycustomemail@example.com',
+              ':ses:us-east-1:111111111111:identity/mycustomemail@example.com',
             ],
           ],
         },
@@ -1886,7 +1844,7 @@ describe('User Pool', () => {
     const stack = new Stack(undefined, undefined, {
       env: {
         region: 'us-east-1',
-        account: '11111111111',
+        account: '111111111111',
       },
     });
 
@@ -1911,7 +1869,7 @@ describe('User Pool', () => {
               {
                 Ref: 'AWS::Partition',
               },
-              ':ses:us-east-1:11111111111:identity/mycustomemail@example.com',
+              ':ses:us-east-1:111111111111:identity/mycustomemail@example.com',
             ],
           ],
         },
@@ -1924,7 +1882,7 @@ describe('User Pool', () => {
     const stack = new Stack(undefined, undefined, {
       env: {
         region: 'us-east-1',
-        account: '11111111111',
+        account: '111111111111',
       },
     });
 
@@ -1949,7 +1907,7 @@ describe('User Pool', () => {
               {
                 Ref: 'AWS::Partition',
               },
-              ':ses:us-east-1:11111111111:identity/mycustomemail@example.com',
+              ':ses:us-east-1:111111111111:identity/mycustomemail@example.com',
             ],
           ],
         },
@@ -1962,7 +1920,7 @@ describe('User Pool', () => {
     const stack = new Stack(undefined, undefined, {
       env: {
         region: 'us-east-1',
-        account: '11111111111',
+        account: '111111111111',
       },
     });
 
@@ -1987,7 +1945,7 @@ describe('User Pool', () => {
               {
                 Ref: 'AWS::Partition',
               },
-              ':ses:us-east-1:11111111111:identity/mycustomemail@example.com',
+              ':ses:us-east-1:111111111111:identity/mycustomemail@example.com',
             ],
           ],
         },
@@ -2000,7 +1958,7 @@ describe('User Pool', () => {
     const stack = new Stack(undefined, undefined, {
       env: {
         region: 'us-east-1',
-        account: '11111111111',
+        account: '111111111111',
       },
     });
 
@@ -2025,7 +1983,7 @@ describe('User Pool', () => {
               {
                 Ref: 'AWS::Partition',
               },
-              ':ses:us-east-1:11111111111:identity/mycustomemail@example.com',
+              ':ses:us-east-1:111111111111:identity/mycustomemail@example.com',
             ],
           ],
         },
@@ -2038,7 +1996,7 @@ describe('User Pool', () => {
     const stack = new Stack(undefined, undefined, {
       env: {
         region: 'us-east-2',
-        account: '11111111111',
+        account: '111111111111',
       },
     });
 
@@ -2068,7 +2026,7 @@ describe('User Pool', () => {
               {
                 Ref: 'AWS::Partition',
               },
-              ':ses:us-east-1:11111111111:identity/mycustomemail@example.com',
+              ':ses:us-east-1:111111111111:identity/mycustomemail@example.com',
             ],
           ],
         },
@@ -2081,7 +2039,7 @@ describe('User Pool', () => {
     const stack = new Stack(undefined, undefined, {
       env: {
         region: 'us-east-2',
-        account: '11111111111',
+        account: '111111111111',
       },
     });
 
@@ -2112,7 +2070,7 @@ describe('User Pool', () => {
               {
                 Ref: 'AWS::Partition',
               },
-              ':ses:us-east-1:11111111111:identity/example.com',
+              ':ses:us-east-1:111111111111:identity/example.com',
             ],
           ],
         },
@@ -2125,7 +2083,7 @@ describe('User Pool', () => {
     const stack = new Stack(undefined, undefined, {
       env: {
         region: 'us-east-2',
-        account: '11111111111',
+        account: '111111111111',
       },
     });
 

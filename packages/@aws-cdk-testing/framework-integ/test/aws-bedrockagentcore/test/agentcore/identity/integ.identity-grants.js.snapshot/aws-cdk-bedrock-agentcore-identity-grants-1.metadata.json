@@ -1,0 +1,580 @@
+{
+  "/aws-cdk-bedrock-agentcore-identity-grants-1": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-bedrock-agentcore-identity-grants-1.template.json"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/ApiKeyProvider": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/OAuthProvider": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/WorkloadIdentity": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantReadFn": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantAdminFn": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantFullAccessFn": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/OtherApiKeyProvider": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/ImportedGrantUseFn": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/ApiKeyProvider/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ApiKeyProvider7AFC53BE"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/OAuthProvider/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OAuthProvider867E90F1"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/WorkloadIdentity/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "WorkloadIdentityC18104DE"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantReadFn/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantReadFn/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantReadFnE0C69452"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantReadFn/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantAdminFn/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantAdminFn/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantAdminFn61A4D6B3"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantAdminFn/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantFullAccessFn/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantFullAccessFn/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantFullAccessFn15A36E8E"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantFullAccessFn/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/OtherApiKeyProvider/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OtherApiKeyProviderD8393542"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/ImportedGrantUseFn/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/ImportedGrantUseFn/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ImportedGrantUseFnF7DD9AD0"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/ImportedGrantUseFn/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/Exports/Output{\"Ref\":\"GrantReadFnE0C69452\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefGrantReadFnE0C69452F3C669D5"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/Exports/Output{\"Ref\":\"GrantAdminFn61A4D6B3\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefGrantAdminFn61A4D6B3748122D7"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/Exports/Output{\"Ref\":\"GrantFullAccessFn15A36E8E\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefGrantFullAccessFn15A36E8E4FA10F3E"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/Exports/Output{\"Ref\":\"ImportedGrantUseFnF7DD9AD0\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefImportedGrantUseFnF7DD9AD0DE342ECC"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantReadFn/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantReadFnServiceRole2BDB7895"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantReadFn/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantReadFn/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantReadFn/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantReadFnLogGroupCA43EA14"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantAdminFn/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantAdminFnServiceRoleC7CF110A"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantAdminFn/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantAdminFn/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantAdminFn/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantAdminFnLogGroup6CF7EC6F"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantFullAccessFn/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantFullAccessFnServiceRole8147BD37"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantFullAccessFn/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantFullAccessFn/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantFullAccessFn/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantFullAccessFnLogGroup6B6F1B5A"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/ImportedGrantUseFn/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ImportedGrantUseFnServiceRoleB042A2C8"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/ImportedGrantUseFn/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/ImportedGrantUseFn/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/ImportedGrantUseFn/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ImportedGrantUseFnLogGroupC7D98AB0"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantReadFn/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantReadFnServiceRoleDefaultPolicy2D760BAD"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantAdminFn/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantAdminFnServiceRoleDefaultPolicy930D9FD6"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/GrantFullAccessFn/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GrantFullAccessFnServiceRoleDefaultPolicy8EEDD57B"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-identity-grants-1/ImportedGrantUseFn/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ImportedGrantUseFnServiceRoleDefaultPolicy62B57476"
+    }
+  ]
+}

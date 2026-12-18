@@ -1,0 +1,274 @@
+{
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/Users/aemada/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:259:29)",
+        "Annotations.addWarningV2 (/Users/aemada/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:125:18)",
+        "resolveValue (/Users/aemada/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:207:52)",
+        "resolveReferencesInElements (/Users/aemada/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:131:30)",
+        "resolveReferences (/Users/aemada/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:116:5)",
+        "prepareApp (/Users/aemada/aws-cdk/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:34)",
+        "synthesize (/Users/aemada/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:64:34)",
+        "App.synth (/Users/aemada/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:192:92)",
+        "App.synth (/Users/aemada/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:205:27)",
+        "process.<anonymous> (/Users/aemada/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:161:51)",
+        "Object.onceWrapper (node:events:631:26)",
+        "process.emit (node:events:509:28)"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "BedrockAgentCoreIdentityGrantsDefaultTestDeployAssert5766563E.template.json"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvokedb736d79e35a1f0deac17952003f9410/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvokedb736d79e35a1f0deac17952003f9410/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallLambdainvokedb736d79e35a1f0deac17952003f9410"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/SingletonFunction76b3e830a873425f8453eddd85c86925/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction76b3e830a873425f8453eddd85c86925Role918961BB"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/SingletonFunction76b3e830a873425f8453eddd85c86925/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction76b3e830a873425f8453eddd85c86925Handler81461ECE"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aRoleB84BD8CE"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aHandlerADF3E6EA"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke726cc91457b9a495040ddc52d05c37de/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke726cc91457b9a495040ddc52d05c37de/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallLambdainvoke726cc91457b9a495040ddc52d05c37de"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke591572bcb72a1c987a40a8c5fd2488d7/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke591572bcb72a1c987a40a8c5fd2488d7/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallLambdainvoke591572bcb72a1c987a40a8c5fd2488d7"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke1a90c25d79c981ddbc4da3cc76894961/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke1a90c25d79c981ddbc4da3cc76894961/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallLambdainvoke1a90c25d79c981ddbc4da3cc76894961"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvokedb736d79e35a1f0deac17952003f9410/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvokedb736d79e35a1f0deac17952003f9410"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvokedb736d79e35a1f0deac17952003f9410/WaitFor/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvokedb736d79e35a1f0deac17952003f9410WaitForRoleDD77ACA0"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvokedb736d79e35a1f0deac17952003f9410/WaitFor/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvokedb736d79e35a1f0deac17952003f9410WaitFor1422418F"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke726cc91457b9a495040ddc52d05c37de/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke726cc91457b9a495040ddc52d05c37de"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke726cc91457b9a495040ddc52d05c37de/WaitFor/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke726cc91457b9a495040ddc52d05c37deWaitForRoleACA011DA"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke726cc91457b9a495040ddc52d05c37de/WaitFor/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke726cc91457b9a495040ddc52d05c37deWaitFor59CEF9AE"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke591572bcb72a1c987a40a8c5fd2488d7/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke591572bcb72a1c987a40a8c5fd2488d7"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke591572bcb72a1c987a40a8c5fd2488d7/WaitFor/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke591572bcb72a1c987a40a8c5fd2488d7WaitForRoleA08AF976"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke591572bcb72a1c987a40a8c5fd2488d7/WaitFor/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke591572bcb72a1c987a40a8c5fd2488d7WaitFor46844C38"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke1a90c25d79c981ddbc4da3cc76894961/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke1a90c25d79c981ddbc4da3cc76894961"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke1a90c25d79c981ddbc4da3cc76894961/WaitFor/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke1a90c25d79c981ddbc4da3cc76894961WaitForRoleF57D339B"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke1a90c25d79c981ddbc4da3cc76894961/WaitFor/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke1a90c25d79c981ddbc4da3cc76894961WaitForA492D314"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvokedb736d79e35a1f0deac17952003f9410/WaitFor/IsCompleteProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvokedb736d79e35a1f0deac17952003f9410WaitForIsCompleteProviderInvokeB12BCE65"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvokedb736d79e35a1f0deac17952003f9410/WaitFor/TimeoutProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvokedb736d79e35a1f0deac17952003f9410WaitForTimeoutProviderInvoke4A5D54C8"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke726cc91457b9a495040ddc52d05c37de/WaitFor/IsCompleteProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke726cc91457b9a495040ddc52d05c37deWaitForIsCompleteProviderInvoke826E5177"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke726cc91457b9a495040ddc52d05c37de/WaitFor/TimeoutProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke726cc91457b9a495040ddc52d05c37deWaitForTimeoutProviderInvoke03AC5BFD"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke591572bcb72a1c987a40a8c5fd2488d7/WaitFor/IsCompleteProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke591572bcb72a1c987a40a8c5fd2488d7WaitForIsCompleteProviderInvokeB1FADE13"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke591572bcb72a1c987a40a8c5fd2488d7/WaitFor/TimeoutProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke591572bcb72a1c987a40a8c5fd2488d7WaitForTimeoutProviderInvoke9EF833AC"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke1a90c25d79c981ddbc4da3cc76894961/WaitFor/IsCompleteProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke1a90c25d79c981ddbc4da3cc76894961WaitForIsCompleteProviderInvoke242C1F87"
+    }
+  ],
+  "/BedrockAgentCoreIdentityGrants/DefaultTest/DeployAssert/AwsApiCallLambdainvoke1a90c25d79c981ddbc4da3cc76894961/WaitFor/TimeoutProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdainvoke1a90c25d79c981ddbc4da3cc76894961WaitForTimeoutProviderInvoke50CC2F62"
+    }
+  ]
+}

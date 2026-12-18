@@ -1,7 +1,7 @@
 import * as child_process from 'child_process';
 import * as fs from 'fs';
 import * as util from 'util';
-import * as chalk from 'chalk';
+import chalk from 'chalk';
 import { Timers } from './timer';
 
 interface ShellOptions {
@@ -131,7 +131,7 @@ function windowsEscape(x: string): string {
  * On UNIX, we'll use chmod to directly execute the file.
  *
  * On Windows, we'll do nothing and expect our other tooling
- * (npm/lerna) to generate appropriate .cmd files when linking.
+ * (npm/yarn) to generate appropriate .cmd files when linking.
  */
 export async function makeExecutable(javascriptFile: string): Promise<void> {
   if (process.platform !== 'win32') {

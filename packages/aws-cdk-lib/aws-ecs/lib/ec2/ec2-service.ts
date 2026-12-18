@@ -1,14 +1,16 @@
 import type { Construct } from 'constructs';
 import * as ec2 from '../../../aws-ec2';
 import type * as elb from '../../../aws-elasticloadbalancing';
-import { Lazy, Resource, Stack, Annotations, Token, ValidationError } from '../../../core';
+import { Annotations, Resource, Stack, Token, ValidationError } from '../../../core';
+import type { IArrayBox } from '../../../core/lib/helpers-internal';
+import { Box } from '../../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../../core/lib/metadata-resource';
 import { lit } from '../../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../../core/lib/prop-injectable';
 import { AvailabilityZoneRebalancing } from '../availability-zone-rebalancing';
 import type { BaseServiceOptions, IBaseService, IService } from '../base/base-service';
 import { BaseService, DeploymentControllerType, LaunchType } from '../base/base-service';
-import { fromServiceAttributes, extractServiceNameFromArn } from '../base/from-service-attributes';
+import { extractServiceNameFromArn, fromServiceAttributes } from '../base/from-service-attributes';
 import type { TaskDefinition } from '../base/task-definition';
 import { NetworkMode } from '../base/task-definition';
 import type { ICluster } from '../cluster';
@@ -44,16 +46,6 @@ export interface Ec2ServiceProps extends BaseServiceOptions {
    * @default - Public subnets if `assignPublicIp` is set, otherwise the first available one of Private, Isolated, Public, in that order.
    */
   readonly vpcSubnets?: ec2.SubnetSelection;
-
-  /**
-   * The security groups to associate with the service. If you do not specify a security group, a new security group is created.
-   *
-   * This property is only used for tasks that use the awsvpc network mode.
-   *
-   * @default - A new security group is created.
-   * @deprecated use securityGroups instead.
-   */
-  readonly securityGroup?: ec2.ISecurityGroup;
 
   /**
    * The security groups to associate with the service. If you do not specify a security group, a new security group is created.
@@ -171,8 +163,11 @@ export class Ec2Service extends BaseService implements IEc2Service {
     return fromServiceAttributes(scope, id, attrs);
   }
 
-  private constraints?: CfnService.PlacementConstraintProperty[];
-  private strategies?: CfnService.PlacementStrategyProperty[];
+  private readonly constraints: IArrayBox<CfnService.PlacementConstraintProperty>;
+  private readonly strategies: IArrayBox<CfnService.PlacementStrategyProperty>;
+  private constraintsInitialized = false;
+  private strategiesInitialized = false;
+
   private readonly daemon: boolean;
   private readonly availabilityZoneRebalancingEnabled: boolean;
 
@@ -196,10 +191,6 @@ export class Ec2Service extends BaseService implements IEc2Service {
       throw new ValidationError(lit`SuppliedTaskDefinitionConfiguredCompatibility`, 'Supplied TaskDefinition is not configured for compatibility with EC2', scope);
     }
 
-    if (props.securityGroup !== undefined && props.securityGroups !== undefined) {
-      throw new ValidationError(lit`OneSecurityGroupSecurityGroups`, 'Only one of SecurityGroup or SecurityGroups can be populated.', scope);
-    }
-
     if (props.availabilityZoneRebalancing === AvailabilityZoneRebalancing.ENABLED) {
       if (props.daemon) {
         throw new ValidationError(lit`AvailabilityZoneRebalancing`, 'AvailabilityZoneRebalancing.ENABLED cannot be used with daemon mode', scope);
@@ -208,6 +199,9 @@ export class Ec2Service extends BaseService implements IEc2Service {
         throw new ValidationError(lit`AvailabilityZoneRebalancing`, 'AvailabilityZoneRebalancing.ENABLED requires maxHealthyPercent > 100', scope);
       }
     }
+
+    const constraints = Box.fromArray([], { omitEmpty: false });
+    const strategies = Box.fromArray([], { omitEmpty: false });
 
     super(scope, id, {
       ...props,
@@ -220,26 +214,22 @@ export class Ec2Service extends BaseService implements IEc2Service {
     {
       cluster: props.cluster.clusterName,
       taskDefinition: props.deploymentController?.type === DeploymentControllerType.EXTERNAL ? undefined : props.taskDefinition.taskDefinitionArn,
-      placementConstraints: Lazy.any({ produce: () => this.constraints }),
-      placementStrategies: Lazy.any({ produce: () => this.strategies }),
+      placementConstraints: constraints.derive(c => this.constraintsInitialized ? c : undefined),
+      placementStrategies: strategies.derive(s => this.strategiesInitialized ? s : undefined),
       schedulingStrategy: props.daemon ? 'DAEMON' : 'REPLICA',
       availabilityZoneRebalancing: props.availabilityZoneRebalancing,
     }, props.taskDefinition);
+
+    this.constraints = constraints;
+    this.strategies = strategies;
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
     this.daemon = props.daemon || false;
     this.availabilityZoneRebalancingEnabled = props.availabilityZoneRebalancing === AvailabilityZoneRebalancing.ENABLED;
 
-    let securityGroups;
-    if (props.securityGroup !== undefined) {
-      securityGroups = [props.securityGroup];
-    } else if (props.securityGroups !== undefined) {
-      securityGroups = props.securityGroups;
-    }
-
     if (props.taskDefinition.networkMode === NetworkMode.AWS_VPC) {
-      this.configureAwsVpcNetworkingWithSecurityGroups(props.cluster.vpc, props.assignPublicIp, props.vpcSubnets, securityGroups);
+      this.configureAwsVpcNetworkingWithSecurityGroups(props.cluster.vpc, props.assignPublicIp, props.vpcSubnets, props.securityGroups);
     } else {
       // Either None, Bridge or Host networking. Copy SecurityGroups from ASG.
       // We have to be smart here -- by default future Security Group rules would be created
@@ -281,16 +271,14 @@ export class Ec2Service extends BaseService implements IEc2Service {
       throw new ValidationError(lit`CantConfigurePlacementStrategies`, "Can't configure placement strategies when daemon=true", this);
     }
 
-    if (newStrategies.length > 0 && !this.strategies && this.availabilityZoneRebalancingEnabled) {
+    if (newStrategies.length > 0 && this.strategies.length === 0 && this.availabilityZoneRebalancingEnabled) {
       const [placement] = newStrategies[0].toJson();
       if (placement.type !== 'spread' || placement.field !== BuiltInAttributes.AVAILABILITY_ZONE) {
         throw new ValidationError(lit`AvailabilityZoneBalancing`, `AvailabilityZoneBalancing.ENABLED requires that the first placement strategy, if any, be 'spread across "${BuiltInAttributes.AVAILABILITY_ZONE}"'`, this);
       }
     }
 
-    if (!this.strategies) {
-      this.strategies = [];
-    }
+    this.strategiesInitialized = true;
     for (const strategy of newStrategies) {
       this.strategies.push(...strategy.toJson());
     }
@@ -302,7 +290,8 @@ export class Ec2Service extends BaseService implements IEc2Service {
    */
   @MethodMetadata()
   public addPlacementConstraints(...constraints: PlacementConstraint[]) {
-    this.constraints = [];
+    this.constraintsInitialized = true;
+    this.constraints.set([]);
     for (const constraint of constraints) {
       const items = constraint.toJson();
       if (this.availabilityZoneRebalancingEnabled) {
@@ -348,7 +337,6 @@ export class Ec2Service extends BaseService implements IEc2Service {
  */
 function validateNoNetworkingProps(scope: Construct, props: Ec2ServiceProps) {
   if (props.vpcSubnets !== undefined
-    || props.securityGroup !== undefined
     || props.securityGroups !== undefined
     || props.assignPublicIp) {
     throw new ValidationError(lit`VpcSubnets`, 'vpcSubnets, securityGroup(s) and assignPublicIp can only be used in AwsVpc networking mode', scope);

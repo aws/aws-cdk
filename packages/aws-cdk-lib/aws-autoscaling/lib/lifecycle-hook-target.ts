@@ -16,7 +16,7 @@ export interface BindHookTargetOptions {
   /**
    * The role to use when attaching to the lifecycle hook.
    * [disable-awslint:ref-via-interface]
-   * @default: a role is not created unless the target arn is specified
+   * @default a role is not created unless the target arn is specified
    */
   readonly role?: iam.IRole;
 }

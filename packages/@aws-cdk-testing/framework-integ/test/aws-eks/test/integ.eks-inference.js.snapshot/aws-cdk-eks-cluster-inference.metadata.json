@@ -1,4 +1,55 @@
 {
+  "/aws-cdk-eks-cluster-inference": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at EksClusterInferenceStack._silenceLiteralAzWarning (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/stack.js:1524:49)",
+        "    at get availabilityZones (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/stack.js:870:18)",
+        "    at new Vpc (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:839:48)",
+        "    at new EksClusterInferenceStack (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-inference.js:47:21)",
+        "    at <anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-inference.js:77:15)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W2506": "SSM parameter is typed as String instead of AWS::SSM::Parameter::Value<AWS::EC2::Image::Id> for historical reasons."
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at EksOptimizedImage.getImage (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1831:59)",
+        "    at new LaunchTemplate (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/launch-template.js:403:53)",
+        "    at new AutoScalingGroup (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-autoscaling/lib/auto-scaling-group.js:896:48)",
+        "    at PropertyInjectable.addAutoScalingGroupCapacity (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1291:25)",
+        "    at PropertyInjectable.<anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "    at new EksClusterInferenceStack (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-inference.js:59:17)"
+      ]
+    },
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W2506": "SSM parameter is typed as String instead of AWS::SSM::Parameter::Value<AWS::EC2::Image::Id> for historical reasons."
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at EksOptimizedImage.getImage (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1831:59)",
+        "    at new LaunchTemplate (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/launch-template.js:403:53)",
+        "    at new AutoScalingGroup (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-autoscaling/lib/auto-scaling-group.js:896:48)",
+        "    at PropertyInjectable.addAutoScalingGroupCapacity (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1291:25)",
+        "    at PropertyInjectable.<anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "    at new EksClusterInferenceStack (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-inference.js:63:17)"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-eks-cluster-inference.template.json"
+    }
+  ],
   "/aws-cdk-eks-cluster-inference/Vpc": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -61,6 +112,18 @@
           }
         ]
       }
+    }
+  ],
+  "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.ClusterResourceProvider": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkeksclusterinferenceawscdkawseksClusterResourceProvider549A9B91.nested.template.json"
+    }
+  ],
+  "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.KubectlProvider": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkeksclusterinferenceawscdkawseksKubectlProviderF4B26BF7.nested.template.json"
     }
   ],
   "/aws-cdk-eks-cluster-inference/Custom::AWSCDKOpenIdConnectProviderCustomResourceProvider": [
@@ -130,7 +193,10 @@
       "type": "aws:cdk:analytics:method",
       "data": {
         "addNatGateway": [
-          "*"
+          "*",
+          {
+            "maxDrainDuration": "*"
+          }
         ]
       }
     }
@@ -710,6 +776,15 @@
       }
     },
     {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEnvironment": [
+          "*",
+          "*"
+        ]
+      }
+    },
+    {
       "type": "aws:cdk:is-custom-resource-handler-runtime-family",
       "data": 2
     },
@@ -908,6 +983,12 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "VpcPrivateSubnet2DefaultRoute060D2087"
+    }
+  ],
+  "/aws-cdk-eks-cluster-inference/KubectlLayer/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
     }
   ],
   "/aws-cdk-eks-cluster-inference/Cluster/KubectlHandlerRole/Resource": [
@@ -1285,28 +1366,27 @@
       "type": "aws:cdk:warning",
       "data": "Ignoring Egress rule since 'allowAllOutbound' is set to true; To add customized rules, set allowAllOutbound=false on the SecurityGroup [ack: @aws-cdk/aws-ec2:ipv4IgnoreEgressRule]",
       "trace": [
-        "Annotations.addMessage (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/core/lib/annotations.js:179:29)",
-        "Annotations.addWarningV2 (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/core/lib/annotations.js:69:18)",
-        "WrappedClass.addEgressRule (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-ec2/lib/security-group.js:469:51)",
-        "WrappedClass.<anonymous> (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
-        "/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-ec2/lib/connections.js:167:31",
-        "ReactiveList.forEachAndForever (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-ec2/lib/connections.js:292:13)",
-        "/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-ec2/lib/connections.js:165:38",
-        "ReactiveList.forEachAndForever (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-ec2/lib/connections.js:292:13)",
-        "Connections.allowInternally (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-ec2/lib/connections.js:164:30)",
-        "WrappedClass.connectAutoScalingGroupCapacity (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-eks/lib/cluster.js:484:38)",
-        "WrappedClass.addAutoScalingGroupCapacity (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1193:18)",
-        "WrappedClass.<anonymous> (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
-        "new EksClusterInferenceStack (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-inference.js:25:17)",
-        "Object.<anonymous> (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-inference.js:42:15)",
-        "Module._compile (node:internal/modules/cjs/loader:1706:14)",
-        "Object..js (node:internal/modules/cjs/loader:1839:10)",
-        "Module.load (node:internal/modules/cjs/loader:1441:32)",
-        "Function._load (node:internal/modules/cjs/loader:1263:12)",
-        "TracingChannel.traceSync (node:diagnostics_channel:328:14)",
-        "wrapModuleLoad (node:internal/modules/cjs/loader:237:24)",
-        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
-        "node:internal/main/run_main_module:36:49"
+        "Annotations.addMessage (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "PropertyInjectable.addEgressRule (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/security-group.js:515:51)",
+        "PropertyInjectable.<anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/connections.js:168:31",
+        "ReactiveList.forEachAndForever (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/connections.js:293:13)",
+        "/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/connections.js:166:38",
+        "ReactiveList.forEachAndForever (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/connections.js:293:13)",
+        "Connections.allowInternally (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/connections.js:165:30)",
+        "PropertyInjectable.connectAutoScalingGroupCapacity (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:574:38)",
+        "PropertyInjectable.addAutoScalingGroupCapacity (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1304:18)",
+        "PropertyInjectable.<anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "new EksClusterInferenceStack (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-inference.js:59:17)",
+        "Object.<anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-inference.js:77:15)",
+        "Module._compile (node:internal/modules/cjs/loader:1871:14)",
+        "Object..js (node:internal/modules/cjs/loader:2002:10)",
+        "Module.load (node:internal/modules/cjs/loader:1594:32)",
+        "Module._load (node:internal/modules/cjs/loader:1396:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:255:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
       ]
     },
     {
@@ -1558,28 +1638,27 @@
       "type": "aws:cdk:warning",
       "data": "Ignoring Egress rule since 'allowAllOutbound' is set to true; To add customized rules, set allowAllOutbound=false on the SecurityGroup [ack: @aws-cdk/aws-ec2:ipv4IgnoreEgressRule]",
       "trace": [
-        "Annotations.addMessage (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/core/lib/annotations.js:179:29)",
-        "Annotations.addWarningV2 (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/core/lib/annotations.js:69:18)",
-        "WrappedClass.addEgressRule (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-ec2/lib/security-group.js:469:51)",
-        "WrappedClass.<anonymous> (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
-        "/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-ec2/lib/connections.js:167:31",
-        "ReactiveList.forEachAndForever (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-ec2/lib/connections.js:292:13)",
-        "/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-ec2/lib/connections.js:165:38",
-        "ReactiveList.forEachAndForever (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-ec2/lib/connections.js:292:13)",
-        "Connections.allowInternally (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-ec2/lib/connections.js:164:30)",
-        "WrappedClass.connectAutoScalingGroupCapacity (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-eks/lib/cluster.js:484:38)",
-        "WrappedClass.addAutoScalingGroupCapacity (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1193:18)",
-        "WrappedClass.<anonymous> (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
-        "new EksClusterInferenceStack (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-inference.js:29:17)",
-        "Object.<anonymous> (/local/home/aemada/Desktop/aws-cdk-integ-4/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-inference.js:42:15)",
-        "Module._compile (node:internal/modules/cjs/loader:1706:14)",
-        "Object..js (node:internal/modules/cjs/loader:1839:10)",
-        "Module.load (node:internal/modules/cjs/loader:1441:32)",
-        "Function._load (node:internal/modules/cjs/loader:1263:12)",
-        "TracingChannel.traceSync (node:diagnostics_channel:328:14)",
-        "wrapModuleLoad (node:internal/modules/cjs/loader:237:24)",
-        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
-        "node:internal/main/run_main_module:36:49"
+        "Annotations.addMessage (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "PropertyInjectable.addEgressRule (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/security-group.js:515:51)",
+        "PropertyInjectable.<anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/connections.js:168:31",
+        "ReactiveList.forEachAndForever (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/connections.js:293:13)",
+        "/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/connections.js:166:38",
+        "ReactiveList.forEachAndForever (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/connections.js:293:13)",
+        "Connections.allowInternally (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/connections.js:165:30)",
+        "PropertyInjectable.connectAutoScalingGroupCapacity (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:574:38)",
+        "PropertyInjectable.addAutoScalingGroupCapacity (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1304:18)",
+        "PropertyInjectable.<anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "new EksClusterInferenceStack (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-inference.js:63:17)",
+        "Object.<anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-inference.js:77:15)",
+        "Module._compile (node:internal/modules/cjs/loader:1871:14)",
+        "Object..js (node:internal/modules/cjs/loader:2002:10)",
+        "Module.load (node:internal/modules/cjs/loader:1594:32)",
+        "Module._load (node:internal/modules/cjs/loader:1396:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:255:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
       ]
     },
     {
@@ -2399,16 +2478,34 @@
       "data": "ClusterInference2InstancesLaunchTemplateB81FD129"
     }
   ],
+  "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.ClusterResourceProvider/NodeProxyAgentLayer/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
   "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.ClusterResourceProvider/OnEventHandler/ServiceRole/Resource": [
     {
       "type": "aws:cdk:logicalId",
       "data": "OnEventHandlerServiceRole15A26729"
     }
   ],
+  "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.ClusterResourceProvider/OnEventHandler/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
   "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.ClusterResourceProvider/IsCompleteHandler/ServiceRole/Resource": [
     {
       "type": "aws:cdk:logicalId",
       "data": "IsCompleteHandlerServiceRole5810CC58"
+    }
+  ],
+  "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.ClusterResourceProvider/IsCompleteHandler/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
     }
   ],
   "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.ClusterResourceProvider/Provider/framework-onEvent/ServiceRole": [
@@ -2676,6 +2773,18 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "Providerwaiterstatemachine5D4A9DF0"
+    }
+  ],
+  "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.KubectlProvider/Handler/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.KubectlProvider/AwsCliLayer/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
     }
   ],
   "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.KubectlProvider/Provider/framework-onEvent/ServiceRole": [
@@ -2993,6 +3102,12 @@
       }
     }
   ],
+  "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.ClusterResourceProvider/Provider/framework-onEvent/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
   "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.ClusterResourceProvider/Provider/framework-isComplete/ServiceRole/Resource": [
     {
       "type": "aws:cdk:logicalId",
@@ -3053,6 +3168,12 @@
       }
     }
   ],
+  "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.ClusterResourceProvider/Provider/framework-isComplete/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
   "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.ClusterResourceProvider/Provider/framework-onTimeout/ServiceRole/Resource": [
     {
       "type": "aws:cdk:logicalId",
@@ -3111,6 +3232,12 @@
           {}
         ]
       }
+    }
+  ],
+  "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.ClusterResourceProvider/Provider/framework-onTimeout/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
     }
   ],
   "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.ClusterResourceProvider/Provider/waiter-state-machine/Role/Resource": [
@@ -3199,6 +3326,12 @@
           {}
         ]
       }
+    }
+  ],
+  "/aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.KubectlProvider/Provider/framework-onEvent/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
     }
   ],
   "/aws-cdk-eks-cluster-inference/awscdkeksclusterinferenceCluster5E14EED5-AlbController/alb-sa/ConditionJson/Resource/Default": [

@@ -12,9 +12,9 @@ import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import * as lambda from '../../aws-lambda';
 import * as cdk from '../../core';
+import * as cxapi from '../../cx-api';
 import * as eks from '../lib';
-import { HelmChart } from '../lib';
-import { KubectlProvider } from '../lib/kubectl-provider';
+import { HelmChart, KubectlProvider } from '../lib';
 import { BottleRocketImage } from '../lib/private/bottlerocket';
 
 const CLUSTER_VERSION = eks.KubernetesVersion.V1_33;
@@ -1202,6 +1202,45 @@ describe('cluster', () => {
       });
     });
 
+    test('default cluster capacity with EKS_DEFAULT_AL2023 flag uses AL2023_x86_64_STANDARD', () => {
+      // GIVEN
+      const app = new cdk.App({ context: { [cxapi.EKS_DEFAULT_AL2023]: true } });
+      const stack = new cdk.Stack(app, 'Stack');
+
+      // WHEN
+      new eks.Cluster(stack, 'cluster', {
+        defaultCapacityType: eks.DefaultCapacityType.NODEGROUP,
+        defaultCapacity: 1,
+        version: CLUSTER_VERSION,
+        prune: false,
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::EKS::Nodegroup', {
+        AmiType: 'AL2023_x86_64_STANDARD',
+      });
+    });
+
+    test('default cluster capacity with EKS_DEFAULT_AL2023 flag and ARM64 instance uses AL2023_ARM_64_STANDARD', () => {
+      // GIVEN
+      const app = new cdk.App({ context: { [cxapi.EKS_DEFAULT_AL2023]: true } });
+      const stack = new cdk.Stack(app, 'Stack');
+
+      // WHEN
+      new eks.Cluster(stack, 'cluster', {
+        defaultCapacityType: eks.DefaultCapacityType.NODEGROUP,
+        defaultCapacity: 1,
+        version: CLUSTER_VERSION,
+        prune: false,
+        defaultCapacityInstance: new ec2.InstanceType('m6g.medium'),
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::EKS::Nodegroup', {
+        AmiType: 'AL2023_ARM_64_STANDARD',
+      });
+    });
+
     test('addAutoScalingGroupCapacity with T4g instance type comes with nodegroup with correct AmiType', () => {
       // GIVEN
       const { app, stack } = testFixtureNoVpc();
@@ -1220,6 +1259,77 @@ describe('cluster', () => {
       expect(Object.entries(parameters).some(
         ([k, v]) => k.startsWith('SsmParameterValueawsserviceeksoptimizedami') &&
           (v as any).Default.includes('amazon-linux-2-arm64/'),
+      )).toEqual(true);
+    });
+
+    test.each([
+      ['m7g.large', 'amazon-linux-2-arm64/'],
+      ['r7g.large', 'amazon-linux-2-arm64/'],
+      ['c7gn.large', 'amazon-linux-2-arm64/'],
+      ['m8g.large', 'amazon-linux-2-arm64/'],
+      ['c8g.large', 'amazon-linux-2-arm64/'],
+      ['x2gd.large', 'amazon-linux-2-arm64/'],
+      ['a1.large', 'amazon-linux-2-arm64/'],
+      ['m5.large', 'amazon-linux-2/'],
+      ['c7i.large', 'amazon-linux-2/'],
+    ])('addAutoScalingGroupCapacity with %s selects the %s AMI', (instanceType, amiPath) => {
+      // GIVEN
+      const { app, stack } = testFixtureNoVpc();
+
+      // WHEN
+      new eks.Cluster(stack, 'cluster', {
+        ...commonProps,
+        prune: false,
+      }).addAutoScalingGroupCapacity('ng', {
+        instanceType: new ec2.InstanceType(instanceType),
+      });
+
+      // THEN
+      const parameters = app.synth().getStackByName(stack.stackName).template.Parameters;
+      const amiParameters = Object.entries(parameters)
+        .filter(([k]) => k.startsWith('SsmParameterValueawsserviceeksoptimizedami'))
+        .map(([, v]) => (v as any).Default);
+      expect(amiParameters).toEqual([expect.stringContaining(`/${amiPath}recommended/image_id`)]);
+    });
+
+    test('addAutoScalingGroupCapacity with an unresolved instance type keeps the x86_64 AMI', () => {
+      // GIVEN
+      const { app, stack } = testFixtureNoVpc();
+      const instanceTypeParam = new cdk.CfnParameter(stack, 'NodeInstanceType', { default: 'm7g.large' });
+
+      // WHEN
+      new eks.Cluster(stack, 'cluster', {
+        ...commonProps,
+        prune: false,
+      }).addAutoScalingGroupCapacity('ng', {
+        instanceType: new ec2.InstanceType(instanceTypeParam.valueAsString),
+      });
+
+      // THEN
+      const parameters = app.synth().getStackByName(stack.stackName).template.Parameters;
+      expect(Object.entries(parameters).some(
+        ([k, v]) => k.startsWith('SsmParameterValueawsserviceeksoptimizedami') &&
+          (v as any).Default.includes('amazon-linux-2/'),
+      )).toEqual(true);
+    });
+
+    test('addAutoScalingGroupCapacity with an instance type name that cannot be parsed keeps the x86_64 AMI', () => {
+      // GIVEN
+      const { app, stack } = testFixtureNoVpc();
+
+      // WHEN
+      new eks.Cluster(stack, 'cluster', {
+        ...commonProps,
+        prune: false,
+      }).addAutoScalingGroupCapacity('ng', {
+        instanceType: new ec2.InstanceType('custom-node-type'),
+      });
+
+      // THEN
+      const parameters = app.synth().getStackByName(stack.stackName).template.Parameters;
+      expect(Object.entries(parameters).some(
+        ([k, v]) => k.startsWith('SsmParameterValueawsserviceeksoptimizedami') &&
+          (v as any).Default.includes('amazon-linux-2/'),
       )).toEqual(true);
     });
 
@@ -1891,6 +2001,31 @@ describe('cluster', () => {
     });
   });
 
+  test.each([
+    ['without environment', undefined],
+    ['when environment sets it', { AWS_URL_SUFFIX: 'example.com' }],
+  ])('kubectl provider sets AWS_URL_SUFFIX to the stack URL suffix %s', (_, environment) => {
+    const { stack } = testFixture();
+
+    new eks.Cluster(stack, 'Cluster1', {
+      version: CLUSTER_VERSION,
+      prune: false,
+      kubectlProviderOptions: {
+        kubectlLayer: new KubectlV33Layer(stack, 'kubectlLayer'),
+        environment,
+      },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
+      Description: 'onEvent handler for EKS kubectl resource provider',
+      Environment: {
+        Variables: {
+          AWS_URL_SUFFIX: { Ref: 'AWS::URLSuffix' },
+        },
+      },
+    });
+  });
+
   describe('kubectl provider passes iam role environment to kubectl lambda', () => {
     test('new cluster', () => {
       const { stack } = testFixture();
@@ -2554,6 +2689,10 @@ describe('cluster', () => {
   test('create a cluster using custom resource with secrets encryption using KMS CMK', () => {
     // GIVEN
     const { stack, vpc } = testFixture();
+    cdk.Validations.of(stack).acknowledge({
+      id: 'CloudFormation-Validate::W9009',
+      reason: 'EncryptionConfig.Resources is intentionally retained for backwards compatibility',
+    });
 
     // WHEN
     new eks.Cluster(stack, 'Cluster', {
@@ -3032,6 +3171,10 @@ describe('cluster', () => {
     test('skips cross-network validation when all CIDRs are tokens', () => {
       // GIVEN
       const { stack } = testFixture();
+      cdk.Validations.of(stack).acknowledge({
+        id: 'CloudFormation-Validate::F3032',
+        reason: 'Two remote node network entries are intentional to test token-aware cross-network validation',
+      });
       const unresolvedNodeCidr1 = cdk.Fn.importValue('NodeCidr1');
       const unresolvedNodeCidr2 = cdk.Fn.importValue('NodeCidr2');
 
@@ -3128,6 +3271,145 @@ describe('cluster', () => {
 
       Template.fromStack(stack).hasResource('AWS::EKS::Addon', {
         DeletionPolicy: 'Retain',
+      });
+    });
+  });
+
+  describe('kubectl security groups', () => {
+    test('respects securityGroups when specified', () => {
+      // GIVEN
+      const { stack, vpc } = testFixture();
+      const sg1 = new ec2.SecurityGroup(stack, 'SG1', { vpc });
+      const sg2 = new ec2.SecurityGroup(stack, 'SG2', { vpc });
+
+      // WHEN
+      new eks.Cluster(stack, 'Cluster', {
+        ...commonProps,
+        vpc,
+        endpointAccess: eks.EndpointAccess.PRIVATE,
+        kubectlProviderOptions: {
+          kubectlLayer: new KubectlV33Layer(stack, 'KubectlLayer'),
+          privateSubnets: vpc.privateSubnets,
+          securityGroups: [sg1, sg2],
+        },
+      });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::Lambda::Function', {
+        VpcConfig: {
+          SecurityGroupIds: [
+            { 'Fn::GetAtt': ['SG1BA065B6E', 'GroupId'] },
+            { 'Fn::GetAtt': ['SG20CE3219C', 'GroupId'] },
+          ],
+        },
+      });
+    });
+
+    test('respects securityGroup when specified (backwards compatibility)', () => {
+      // GIVEN
+      const { stack, vpc } = testFixture();
+      const customSg = new ec2.SecurityGroup(stack, 'CustomSG', { vpc });
+
+      // WHEN
+      new eks.Cluster(stack, 'Cluster', {
+        ...commonProps,
+        vpc,
+        endpointAccess: eks.EndpointAccess.PRIVATE,
+        kubectlProviderOptions: {
+          kubectlLayer: new KubectlV33Layer(stack, 'KubectlLayer'),
+          privateSubnets: vpc.privateSubnets,
+          securityGroup: customSg,
+        },
+      });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::Lambda::Function', {
+        VpcConfig: {
+          SecurityGroupIds: [
+            { 'Fn::GetAtt': ['CustomSG353C444F', 'GroupId'] },
+          ],
+        },
+      });
+    });
+
+    test('throws when both securityGroup and securityGroups are specified', () => {
+      // GIVEN
+      const { stack, vpc } = testFixture();
+      const sg1 = new ec2.SecurityGroup(stack, 'SG1', { vpc });
+      const sg2 = new ec2.SecurityGroup(stack, 'SG2', { vpc });
+      const singleSg = new ec2.SecurityGroup(stack, 'SingleSG', { vpc });
+
+      // THEN
+      expect(() => {
+        new eks.Cluster(stack, 'Cluster', {
+          ...commonProps,
+          vpc,
+          endpointAccess: eks.EndpointAccess.PRIVATE,
+          kubectlProviderOptions: {
+            kubectlLayer: new KubectlV33Layer(stack, 'KubectlLayer'),
+            privateSubnets: vpc.privateSubnets,
+            securityGroup: singleSg,
+            securityGroups: [sg1, sg2],
+          },
+        });
+      }).toThrow(/Cannot specify both "securityGroup" and "securityGroups"/);
+    });
+
+    test('uses cluster security group when neither is specified (default behavior)', () => {
+      // GIVEN
+      const { stack, vpc } = testFixture();
+
+      // WHEN
+      new eks.Cluster(stack, 'Cluster', {
+        ...commonProps,
+        vpc,
+        endpointAccess: eks.EndpointAccess.PRIVATE,
+        kubectlProviderOptions: {
+          kubectlLayer: new KubectlV33Layer(stack, 'KubectlLayer'),
+          privateSubnets: vpc.privateSubnets,
+          // No securityGroup or securityGroups specified
+        },
+      });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::Lambda::Function', {
+        VpcConfig: {
+          SecurityGroupIds: [
+            // Cluster security group should be used
+            { 'Fn::GetAtt': ['ClusterEB0386A7', 'ClusterSecurityGroupId'] },
+          ],
+        },
+      });
+    });
+
+    test('empty securityGroups array is treated as unspecified', () => {
+      // GIVEN
+      const { stack, vpc } = testFixture();
+
+      // WHEN
+      new eks.Cluster(stack, 'Cluster', {
+        ...commonProps,
+        vpc,
+        endpointAccess: eks.EndpointAccess.PRIVATE,
+        kubectlProviderOptions: {
+          kubectlLayer: new KubectlV33Layer(stack, 'KubectlLayer'),
+          privateSubnets: vpc.privateSubnets,
+          securityGroups: [], // Empty array
+        },
+      });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::Lambda::Function', {
+        VpcConfig: {
+          SecurityGroupIds: [
+            // Should fall back to cluster security group
+            { 'Fn::GetAtt': ['ClusterEB0386A7', 'ClusterSecurityGroupId'] },
+          ],
+        },
       });
     });
   });

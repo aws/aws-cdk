@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "f5dacc99c225e1233384105fb41dd89578f0a59e6107982f0caa5dffd7139dd6": {
+      "source": {
+        "path": "asset.f5dacc99c225e1233384105fb41dd89578f0a59e6107982f0caa5dffd7139dd6.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-9a33bc4b": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "f5dacc99c225e1233384105fb41dd89578f0a59e6107982f0caa5dffd7139dd6.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "f329d1209650209ab6abfda084c4036b655799c06f57838e907c0b723907d598": {
+      "displayName": "CallAwsServiceCrossRegionIsolationTestDefaultTestDeployAssert61CEE572 Template",
+      "source": {
+        "path": "CallAwsServiceCrossRegionIsolationTestDefaultTestDeployAssert61CEE572.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-5d2ecaa3": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "f329d1209650209ab6abfda084c4036b655799c06f57838e907c0b723907d598.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

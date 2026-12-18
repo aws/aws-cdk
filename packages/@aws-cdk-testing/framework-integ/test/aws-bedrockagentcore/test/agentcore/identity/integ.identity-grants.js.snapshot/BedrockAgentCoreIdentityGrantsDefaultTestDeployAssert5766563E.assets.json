@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "19a13f1bbcaa8bbcad2093676aa76b6efb48393afac662a3290e14a065459f26": {
+      "source": {
+        "path": "asset.19a13f1bbcaa8bbcad2093676aa76b6efb48393afac662a3290e14a065459f26.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-352e5f62": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "19a13f1bbcaa8bbcad2093676aa76b6efb48393afac662a3290e14a065459f26.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "fcf088e3c9f19987a1c41248705a2fa80d3888b9a8a161b5fd3cfb26246f48f1": {
+      "displayName": "BedrockAgentCoreIdentityGrantsDefaultTestDeployAssert5766563E Template",
+      "source": {
+        "path": "BedrockAgentCoreIdentityGrantsDefaultTestDeployAssert5766563E.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-5b2e8a2a": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "fcf088e3c9f19987a1c41248705a2fa80d3888b9a8a161b5fd3cfb26246f48f1.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
