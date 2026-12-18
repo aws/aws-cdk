@@ -4,8 +4,6 @@
 
 This module contains a set of classes whose goal is to facilitate working
 with existing CloudFormation templates in the CDK.
-It can be thought of as an extension of the capabilities of the
-[`CfnInclude` class](https://docs.aws.amazon.com/cdk/api/latest/docs/@aws-cdk_core.CfnInclude.html).
 
 ## Basic usage
 
