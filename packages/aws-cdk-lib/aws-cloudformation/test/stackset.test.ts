@@ -2176,6 +2176,19 @@ describe('StackSet references to other stacks', () => {
     }));
   });
 
+  test('a resource of the StackSet referenced in the StackSet is referenced directly, even when the containing stack has an environment', () => {
+    const app = new App();
+    const stack = new Stack(app, 'Admin', { env: { account: '111111111111', region: 'us-east-1' } });
+    const stackSet = new StackSet(stack, 'StackSet');
+    const role = new iam.Role(stackSet, 'Role', { assumedBy: new iam.AccountRootPrincipal() });
+    new CfnOutput(stackSet, 'RoleArn', { value: role.roleArn });
+
+    const template = Template.fromStack(stackSet).toJSON();
+    expect(template.Outputs.RoleArn.Value).toEqual({ 'Fn::GetAtt': [expect.stringMatching(/^Role/), 'Arn'] });
+    expect(template.Parameters).toBeUndefined();
+    Template.fromStack(stackSet).hasResourceProperties('AWS::IAM::Role', { RoleName: Match.absent() });
+  });
+
   test('fails when a StackSet parameter has the name of a parameter passed for a reference', () => {
     const app = new App();
     const stack = new Stack(app, 'Admin');
