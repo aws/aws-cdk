@@ -218,8 +218,6 @@ interface ExtraHashOptions {
 
 /**
  * Options related to calculating source hash.
- *
- * @deprecated This interface is not used.
  */
 export interface FingerprintOptions extends CopyOptions, ExtraHashOptions {
 }
