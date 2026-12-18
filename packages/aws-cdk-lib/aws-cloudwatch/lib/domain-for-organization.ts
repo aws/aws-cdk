@@ -285,7 +285,6 @@ class ImportedDomainForOrganization extends DomainForOrganizationBase {
  * domain, and it is created, updated and deleted from the organization's management account.
  *
  * @resource AWS::CloudWatch::DomainForOrganization
- * @stateful
  */
 @propertyInjectable
 export class DomainForOrganization extends DomainForOrganizationBase {
