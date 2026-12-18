@@ -3,11 +3,12 @@ import * as iam from '../../aws-iam';
 import * as firehose from '../../aws-kinesisfirehose';
 import * as logs from '../../aws-logs';
 import * as s3 from '../../aws-s3';
-import { RemovalPolicy, Stack } from '../../core';
+import type { CfnResource } from '../../core';
+import { App, RemovalPolicy, Stack } from '../../core';
 import { FlowLog, FlowLogDestination, FlowLogResourceType, FlowLogMaxAggregationInterval, LogFormat, Vpc, FlowLogTrafficType } from '../lib';
 
 describe('vpc flow logs', () => {
-  test('with defaults set, it successfully creates with cloudwatch logs destination', () => {
+  test('scopes cloudwatch logs permissions', () => {
     const stack = getTestStack();
 
     new FlowLog(stack, 'FlowLogs', {
@@ -31,21 +32,132 @@ describe('vpc flow logs', () => {
     Template.fromStack(stack).resourceCountIs('AWS::IAM::Policy', 1);
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
       PolicyDocument: {
-        Statement: [{
-          Action: [
-            'logs:CreateLogStream',
-            'logs:PutLogEvents',
-            'logs:DescribeLogStreams',
-          ],
-          Effect: 'Allow',
-          Resource: {
-            'Fn::GetAtt': ['FlowLogsLogGroup9853A85F', 'Arn'],
-          },
-        }],
+        Statement: Match.arrayEquals([
+          Match.objectEquals({
+            Action: [
+              'logs:CreateLogStream',
+              'logs:PutLogEvents',
+            ],
+            Effect: 'Allow',
+            Resource: {
+              'Fn::GetAtt': ['FlowLogsLogGroup9853A85F', 'Arn'],
+            },
+          }),
+          Match.objectEquals({
+            Action: 'logs:DescribeLogStreams',
+            Effect: 'Allow',
+            Resource: {
+              'Fn::Join': [
+                '',
+                [
+                  'arn:',
+                  { Ref: 'AWS::Partition' },
+                  ':logs:us-east-1:123456789012:log-group:',
+                  { Ref: 'FlowLogsLogGroup9853A85F' },
+                ],
+              ],
+            },
+          }),
+        ]),
       },
     });
     Template.fromStack(stack).resourceCountIs('AWS::S3::Bucket', 0);
   });
+
+  test('uses the imported log group account and region for cloudwatch logs permissions', () => {
+    const stack = getTestStack();
+    const logGroup = logs.LogGroup.fromLogGroupArn(
+      stack,
+      'ImportedLogGroup',
+      'arn:aws:logs:us-west-2:111122223333:log-group:imported-log-group',
+    );
+
+    new FlowLog(stack, 'FlowLogs', {
+      resourceType: FlowLogResourceType.fromNetworkInterfaceId('eni-123456'),
+      destination: FlowLogDestination.toCloudWatchLogs(
+        logGroup,
+        new iam.Role(stack, 'TestRole', {
+          assumedBy: new iam.ServicePrincipal('vpc-flow-logs.amazonaws.com'),
+        }),
+      ),
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayEquals([
+          Match.objectEquals({
+            Action: ['logs:CreateLogStream', 'logs:PutLogEvents'],
+            Effect: 'Allow',
+            Resource: 'arn:aws:logs:us-west-2:111122223333:log-group:imported-log-group:*',
+          }),
+          Match.objectEquals({
+            Action: 'logs:DescribeLogStreams',
+            Effect: 'Allow',
+            Resource: 'arn:aws:logs:us-west-2:111122223333:log-group:imported-log-group',
+          }),
+        ]),
+      },
+    });
+  });
+
+  test('scopes cloudwatch logs permissions for a log group in another stack', () => {
+    const app = new App();
+    const logGroupStack = new Stack(app, 'LogGroupStack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+    const logGroup = new logs.LogGroup(logGroupStack, 'TestLogGroup');
+
+    const flowLogStack = new Stack(app, 'FlowLogStack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+    new FlowLog(flowLogStack, 'FlowLogs', {
+      resourceType: FlowLogResourceType.fromNetworkInterfaceId('eni-123456'),
+      destination: FlowLogDestination.toCloudWatchLogs(
+        logGroup,
+        new iam.Role(flowLogStack, 'TestRole', {
+          assumedBy: new iam.ServicePrincipal('vpc-flow-logs.amazonaws.com'),
+        }),
+      ),
+    });
+
+    Template.fromStack(flowLogStack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayEquals([
+          Match.objectLike({
+            Action: ['logs:CreateLogStream', 'logs:PutLogEvents'],
+            Effect: 'Allow',
+            Resource: Match.objectEquals({
+              'Fn::ImportValue': Match.stringLikeRegexp('^LogGroupStack:ExportsOutputFnGetAttTestLogGroup.*Arn'),
+            }),
+          }),
+          Match.objectLike({
+            Action: 'logs:DescribeLogStreams',
+            Effect: 'Allow',
+            Resource: Match.objectEquals({
+              'Fn::Join': [
+                '',
+                [
+                  'arn:',
+                  { Ref: 'AWS::Partition' },
+                  ':logs:us-east-1:123456789012:log-group:',
+                  Match.objectEquals({
+                    'Fn::ImportValue': Match.stringLikeRegexp('^LogGroupStack:ExportsOutputRefTestLogGroup'),
+                  }),
+                ],
+              ],
+            }),
+          }),
+        ]),
+      },
+    });
+
+    const logGroupLogicalId = logGroupStack.getLogicalId(logGroup.node.defaultChild as CfnResource);
+    Template.fromStack(logGroupStack).hasOutput('*', Match.objectLike({
+      Value: { Ref: logGroupLogicalId },
+      Export: { Name: Match.stringLikeRegexp('^LogGroupStack:ExportsOutputRef') },
+    }));
+  });
+
   test('with cloudwatch logs as the destination, allows use of existing resources', () => {
     const stack = getTestStack();
 
