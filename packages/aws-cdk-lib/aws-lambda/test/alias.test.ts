@@ -573,6 +573,10 @@ describe('alias', () => {
 });
 
 describe('imported alias metric dimensions', () => {
+  type LegacyMetricOptions = cloudwatch.MetricOptions & { readonly dimensions?: Record<string, string> };
+  const legacyOptions: LegacyMetricOptions = { dimensions: { Legacy: 'value' } };
+  const mixedOptions: LegacyMetricOptions = { ...legacyOptions, dimensionsMap: { Preferred: 'map' } };
+
   test.each([undefined, false, true])('preserves defaults with flag %s', (flag) => {
     const app = new App({ context: flag === undefined ? {} : { '@aws-cdk/aws-lambda:importedAliasMetrics': flag } });
     const stack = new Stack(app, 'Stack');
@@ -582,19 +586,21 @@ describe('imported alias metric dimensions', () => {
       FunctionName: 'worker', Resource: 'worker:live',
     } : { FunctionName: 'worker:live' });
     expect(alias.metricErrors({ dimensionsMap: { Custom: 'value' } }).dimensions).toEqual({ Custom: 'value' });
-    expect(alias.metricErrors({ dimensionsMap: { Preferred: 'map' }, dimensions: { Legacy: 'value' } }).dimensions).toEqual({ Preferred: 'map' });
-    expect(alias.metricErrors({ dimensions: { Legacy: 'value' } }).dimensions).toEqual(flag ? {
+    expect(alias.metricErrors(mixedOptions).dimensions).toEqual({ Preferred: 'map' });
+    expect(alias.metricErrors(legacyOptions).dimensions).toEqual(flag ? {
       FunctionName: 'worker', Resource: 'worker:live',
     } : { FunctionName: 'worker:live' });
   });
 
-  test.each<cloudwatch.MetricOptions>([
+  const optionCases: LegacyMetricOptions[] = [
     {},
-    { dimensions: { Legacy: 'value' } },
+    legacyOptions,
     { dimensionsMap: { Custom: 'value' } },
-    { dimensionsMap: { Preferred: 'map' }, dimensions: { Legacy: 'value' } },
+    mixedOptions,
     { dimensionsMap: {} },
-  ])('matches a created alias with unresolved function names and options %j', (props) => {
+  ];
+
+  test.each(optionCases)('matches a created alias with unresolved function names and options %j', (props) => {
     const app = new App({ context: { '@aws-cdk/aws-lambda:importedAliasMetrics': true } });
     const stack = new Stack(app, 'Stack');
     const fn = new lambda.Function(stack, 'Function', {
