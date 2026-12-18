@@ -3467,7 +3467,7 @@ describe('cluster', () => {
       });
     });
 
-    test('uses only the provided securityGroups and warns when vpc is also provided', () => {
+    test('uses only the provided securityGroups when vpc is also provided', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3504,7 +3504,117 @@ describe('cluster', () => {
           },
         },
       });
-      Annotations.fromStack(stack).hasWarning('/test/provider', Match.stringLikeRegexp('`vpc` is only used to create a default security group'));
+      Annotations.fromStack(stack).hasNoWarning('/test/provider', Match.anyValue());
+    });
+
+    describe('subnet selection from vpc', () => {
+      function setup() {
+        const app = new cdk.App();
+        const stack = new cdk.Stack(app, 'test');
+        const vpc = new ec2.Vpc(stack, 'Vpc');
+        const infrastructureRole = new iam.Role(stack, 'InfrastructureRole', {
+          assumedBy: new iam.ServicePrincipal('ecs.amazonaws.com'),
+        });
+        const ec2InstanceProfile = new iam.InstanceProfile(stack, 'InstanceProfile', {
+          role: new iam.Role(stack, 'InstanceRole', {
+            assumedBy: new iam.ServicePrincipal('ec2.amazonaws.com'),
+          }),
+        });
+        return { stack, vpc, infrastructureRole, ec2InstanceProfile };
+      }
+
+      function subnetRefs(stack: cdk.Stack, subnets: ec2.ISubnet[]) {
+        return subnets.map((subnet) => ({ Ref: stack.getLogicalId(subnet.node.defaultChild as ec2.CfnSubnet) }));
+      }
+
+      test('uses the private subnets of vpc when subnets is omitted', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+
+        // WHEN
+        new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          vpc,
+        });
+
+        // THEN
+        Template.fromStack(stack).hasResourceProperties('AWS::ECS::CapacityProvider', {
+          ManagedInstancesProvider: {
+            InstanceLaunchTemplate: {
+              NetworkConfiguration: {
+                Subnets: subnetRefs(stack, vpc.privateSubnets),
+              },
+            },
+          },
+        });
+      });
+
+      test('uses vpcSubnets to select the subnets of vpc', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+
+        // WHEN
+        new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          vpc,
+          vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
+        });
+
+        // THEN
+        Template.fromStack(stack).hasResourceProperties('AWS::ECS::CapacityProvider', {
+          ManagedInstancesProvider: {
+            InstanceLaunchTemplate: {
+              NetworkConfiguration: {
+                Subnets: subnetRefs(stack, vpc.publicSubnets),
+              },
+            },
+          },
+        });
+      });
+
+      test('throws when neither subnets nor vpc is provided', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+        const securityGroup = new ec2.SecurityGroup(stack, 'SecurityGroup', { vpc });
+
+        // THEN
+        expect(() => new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          securityGroups: [securityGroup],
+        })).toThrow('Either subnets or vpc must be provided.');
+      });
+
+      test('throws when vpcSubnets is provided without vpc', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+        const securityGroup = new ec2.SecurityGroup(stack, 'SecurityGroup', { vpc });
+
+        // THEN
+        expect(() => new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          subnets: vpc.privateSubnets,
+          vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
+          securityGroups: [securityGroup],
+        })).toThrow('`vpcSubnets` can only be used together with `vpc`.');
+      });
+
+      test('throws when both subnets and vpcSubnets are provided', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+
+        // THEN
+        expect(() => new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          vpc,
+          subnets: vpc.privateSubnets,
+          vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
+        })).toThrow('Specify either `subnets` or `vpcSubnets`, not both.');
+      });
     });
 
     test('throws when both allowedInstanceTypes and excludedInstanceTypes are specified in instanceRequirements', () => {

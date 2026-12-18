@@ -65,6 +65,7 @@
     "props-no-arn-refs:aws-cdk-lib.aws_stepfunctions_tasks.EmrAddStepProps.executionRoleArn",
     "props-no-cfn-types:aws-cdk-lib.cloudformation_include.CfnIncludeProps.loadNestedStacks",
     "construct-ctor-props-optional:aws-cdk-lib.custom_resources.AwsCustomResource",
+    "construct-ctor-props-optional:aws-cdk-lib.aws_ecs.ManagedInstancesCapacityProvider",
     "props-physical-name:aws-cdk-lib.CustomResourceProps",
     "props-physical-name:aws-cdk-lib.aws_apigateway.BasePathMappingProps",
     "props-physical-name:aws-cdk-lib.aws_apigateway.DeploymentProps",

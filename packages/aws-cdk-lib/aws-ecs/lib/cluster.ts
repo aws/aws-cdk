@@ -1585,21 +1585,32 @@ export interface ManagedInstancesCapacityProviderProps {
   readonly ec2InstanceProfile?: iam.IInstanceProfile;
 
   /**
-   * The VPC in which to create a default security group if `securityGroups` is not provided.
-   * Must be specified when `securityGroups` is omitted, and is not used when `securityGroups` is provided.
+   * The VPC where the EC2 instances are launched.
    *
-   * This property does not select subnets: `subnets` must belong to this VPC.
+   * When `subnets` is not provided, the subnets are selected from this VPC with `vpcSubnets`.
+   * When `securityGroups` is not provided, a default security group is created in this VPC.
    *
-   * @default - no VPC; `securityGroups` must then be provided
+   * @default - no VPC; `subnets` and `securityGroups` must then be provided
    */
   readonly vpc?: ec2.IVpc;
 
   /**
+   * Where to place the EC2 instances within the VPC.
+   *
+   * Only used together with `vpc`, and can't be combined with `subnets`.
+   *
+   * @default - the default subnet selection of the VPC (private subnets if available)
+   */
+  readonly vpcSubnets?: ec2.SubnetSelection;
+
+  /**
    * The VPC subnets where EC2 instances will be launched.
    * This array must be non-empty and should contain subnets from the VPC where you want
-   * the managed instances to be deployed. If `vpc` is specified, the subnets must belong to it.
+   * the managed instances to be deployed. If `vpc` is also specified, the subnets must belong to it.
+   *
+   * @default - subnets selected from `vpc` with `vpcSubnets`
    */
-  readonly subnets: ec2.ISubnet[];
+  readonly subnets?: ec2.ISubnet[];
 
   /**
    * The security groups to associate with the launched EC2 instances.
@@ -1712,7 +1723,17 @@ export class ManagedInstancesCapacityProvider extends Construct implements ec2.I
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
-    if (props.subnets.length === 0) {
+    if (props.vpcSubnets !== undefined && props.vpc === undefined) {
+      throw new ValidationError(lit`VpcSubnetsRequiresVpc`, '`vpcSubnets` can only be used together with `vpc`.', this);
+    }
+    if (props.vpcSubnets !== undefined && props.subnets !== undefined) {
+      throw new ValidationError(lit`VpcSubnetsWithSubnets`, 'Specify either `subnets` or `vpcSubnets`, not both.', this);
+    }
+    if (props.subnets === undefined && props.vpc === undefined) {
+      throw new ValidationError(lit`SubnetsOrVpcRequired`, 'Either subnets or vpc must be provided.', this);
+    }
+    const subnets = props.subnets ?? props.vpc!.selectSubnets(props.vpcSubnets).subnets;
+    if (subnets.length === 0) {
       throw new ValidationError(lit`ShouldBeSubnetsRequiredShould`, 'Subnets are required and should be non-empty.', this);
     }
 
@@ -1729,10 +1750,6 @@ export class ManagedInstancesCapacityProvider extends Construct implements ec2.I
         'Either securityGroups or vpc must be provided. If securityGroups is omitted, vpc must be specified to create a default security group.',
         this,
       );
-    }
-    if (props.securityGroups !== undefined && props.vpc !== undefined) {
-      Annotations.of(this).addWarningV2('@aws-cdk/aws-ecs:managedInstancesVpcIgnored',
-        '`vpc` is only used to create a default security group and is ignored because `securityGroups` is provided.');
     }
 
     // Create or use provided infrastructure role
@@ -1776,7 +1793,7 @@ export class ManagedInstancesCapacityProvider extends Construct implements ec2.I
         capacityOptionType: props.capacityOptionType,
         ec2InstanceProfileArn: this.ec2InstanceProfile.instanceProfileArn,
         networkConfiguration: {
-          subnets: props.subnets.map((subnet: ec2.ISubnet) => subnet.subnetId),
+          subnets: subnets.map((subnet: ec2.ISubnet) => subnet.subnetId),
           securityGroups: effectiveSecurityGroups.map((sg: ec2.ISecurityGroup) => sg.securityGroupId),
         },
         ...(props.taskVolumeStorage && {
