@@ -1,4 +1,4 @@
-import * as zlib from 'zlib';
+import * as zlib from 'node:zlib';
 import { Construct } from 'constructs';
 import * as cxapi from '../../../cx-api';
 import { RegionInfo } from '../../../region-info';

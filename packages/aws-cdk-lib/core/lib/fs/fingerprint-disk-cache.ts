@@ -1,7 +1,7 @@
-import * as crypto from 'crypto';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import * as crypto from 'node:crypto';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
 
 const CACHE_DIR = path.join(os.homedir(), '.cdk', 'cache', 'fingerprints');
 const MAX_ENTRIES = 100_000;

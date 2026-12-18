@@ -1,4 +1,4 @@
-import * as path from 'path';
+import * as path from 'node:path';
 import { Construct } from 'constructs';
 import * as fs from 'fs-extra';
 import type { CustomResourceProviderOptions } from './shared';

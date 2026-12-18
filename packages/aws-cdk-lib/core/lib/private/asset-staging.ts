@@ -1,7 +1,6 @@
-import type { SpawnSyncOptions } from 'child_process';
-import { spawnSync } from 'child_process';
-import * as crypto from 'crypto';
-import * as os from 'os';
+import type { SpawnSyncOptions } from 'node:child_process';
+import * as crypto from 'node:crypto';
+import * as os from 'node:os';
 import { AssetStaging } from '../asset-staging';
 import { type BundlingOptions } from '../bundling';
 import { ExecutionError } from '../errors';
@@ -214,6 +213,8 @@ export class AssetBundlingVolumeCopy extends AssetBundlingBase {
  */
 export function dockerExec(args: string[], options?: SpawnSyncOptions, failureHint?: (status: number | null) => string | undefined) {
   const prog = process.env.CDK_DOCKER ?? 'docker';
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { spawnSync } = require('node:child_process');
   const proc = spawnSync(prog, args, options ?? {
     encoding: 'utf-8',
     stdio: [ // show Docker output

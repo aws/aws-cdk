@@ -1,4 +1,4 @@
-import * as path from 'path';
+import * as path from 'node:path';
 import type * as DockerIgnore from '@balena/dockerignore';
 import dockerIgnore from '@balena/dockerignore';
 import type * as GitIgnore from 'ignore';

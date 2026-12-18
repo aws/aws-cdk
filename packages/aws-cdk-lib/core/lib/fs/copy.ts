@@ -1,5 +1,5 @@
-import * as fs from 'fs';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { IgnoreStrategy } from './ignore';
 import type { CopyOptions } from './options';
 import { SymlinkFollowMode } from './options';

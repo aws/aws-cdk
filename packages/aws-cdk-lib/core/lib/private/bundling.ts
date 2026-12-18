@@ -1,5 +1,3 @@
-import { spawnSync } from 'child_process';
-
 /**
  * Docker images that the current app has built or found in the local Docker daemon.
  *
@@ -67,6 +65,8 @@ export function clearKnownDockerImages() {
  * Whether the image with this tag exists in the local Docker daemon.
  */
 export function dockerImageExists(tag: string): boolean {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { spawnSync } = require('node:child_process');
   const proc = spawnSync(dockerProgram(), ['image', 'inspect', tag], {
     stdio: 'ignore',
   });
@@ -80,6 +80,8 @@ export function dockerImageExists(tag: string): boolean {
  * for example because the Docker daemon can't be reached.
  */
 export function dockerImageIsMissing(tag: string): boolean {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { spawnSync } = require('node:child_process');
   const proc = spawnSync(dockerProgram(), ['image', 'inspect', tag], {
     stdio: ['ignore', 'ignore', 'pipe'],
   });

@@ -6,7 +6,7 @@
  * FIPS-noncompliant hash suites, fall back to a pure JS implementation of
  * md5.
  */
-import * as crypto from 'crypto';
+import * as crypto from 'node:crypto';
 
 let _impl: undefined | ((x: string) => string);
 
