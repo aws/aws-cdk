@@ -2,7 +2,7 @@
  * Helpers for loading temporary CFN schemas into the validation plugin during tests.
  *
  * During simultaneous releases, pre-GA CloudFormation properties live in
- * tools/@aws-cdk/spec2cdk/temporary-schemas/. This module discovers those schemas
+ * `tools/@aws-cdk/spec2cdk/temporary-schemas/`. This module discovers those schemas
  * and provides the directory path for configuring the validation plugin singleton.
  *
  * Used by jest-global-app-testhook.ts — not intended for production runtime.

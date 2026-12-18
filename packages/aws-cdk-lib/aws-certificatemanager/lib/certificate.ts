@@ -45,7 +45,7 @@ export interface CertificateProps {
   /**
    * Fully-qualified domain name to request a certificate for.
    *
-   * May contain wildcards, such as ``*.domain.com``.
+   * May contain wildcards, such as `*.domain.com`.
    */
   readonly domainName: string;
 
@@ -237,11 +237,11 @@ export class CertificateValidation {
    *
    * ACM will send validation emails to the following addresses:
    *
-   *  admin@domain.com
-   *  administrator@domain.com
-   *  hostmaster@domain.com
-   *  postmaster@domain.com
-   *  webmaster@domain.com
+   *  `admin@domain.com`
+   *  `administrator@domain.com`
+   *  `hostmaster@domain.com`
+   *  `postmaster@domain.com`
+   *  `webmaster@domain.com`
    *
    * For every domain that you register.
    *

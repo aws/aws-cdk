@@ -310,7 +310,7 @@ export interface FromCloudFormationOptions {
  * The context in which the parsing is taking place.
  *
  * Some fragments of CloudFormation templates behave differently than others
- * (for example, the 'Conditions' sections treats { "Condition": "NameOfCond" }
+ * (for example, the 'Conditions' sections treats `{ "Condition": "NameOfCond" }`
  * differently than the 'Resources' section).
  * This enum can be used to change the created `CfnParser` behavior,
  * based on the template context.
@@ -347,7 +347,7 @@ export interface ParseCfnOptions {
 
 /**
  * This class contains methods for translating from a pure CFN value
- * (like a JS object { "Ref": "Bucket" })
+ * (like a JS object `{ "Ref": "Bucket" }`)
  * to a form CDK understands
  * (like Fn.ref('Bucket')).
  *

@@ -213,8 +213,8 @@ export interface ICluster extends IResource, ec2.IConnectable, IClusterRef {
   /**
    * Indicates whether Kubernetes resources can be automatically pruned. When
    * this is enabled (default), prune labels will be allocated and injected to
-   * each resource. These labels will then be used when issuing the `kubectl
-   * apply` operation with the `--prune` switch.
+   * each resource. These labels will then be used when issuing the
+   * `kubectl apply` operation with the `--prune` switch.
    */
   readonly prune: boolean;
 
@@ -526,8 +526,8 @@ export interface CommonClusterOptions {
   readonly outputClusterName?: boolean;
 
   /**
-   * Determines whether a CloudFormation output with the `aws eks
-   * update-kubeconfig` command will be synthesized. This command will include
+   * Determines whether a CloudFormation output with the
+   * `aws eks update-kubeconfig` command will be synthesized. This command will include
    * the cluster name and the ARN of the masters IAM role.
    *
    * Note: If mastersRole is not specified, this property will be ignored and no config command will be emitted.
@@ -892,7 +892,7 @@ export interface ClusterProps extends ClusterOptions {
 
   /**
    * The instance type to use for the default capacity. This will only be taken
-   * into account if `defaultCapacity` is > 0.
+   * into account if `defaultCapacity` is `>` 0.
    *
    * @default m5.large
    */
@@ -1589,9 +1589,6 @@ export class Cluster extends ClusterBase {
 
   /**
    * Manages connection rules (Security Group Rules) for the cluster
-   *
-   * @type {ec2.Connections}
-   * @memberof Cluster
    */
   public readonly connections: ec2.Connections;
 
@@ -1733,8 +1730,6 @@ export class Cluster extends ClusterBase {
    * The authentication mode for the Amazon EKS cluster.
    *
    * The authentication mode determines how users and applications authenticate to the Kubernetes API server.
-   *
-   * @property {AuthenticationMode} [authenticationMode] - The authentication mode for the Amazon EKS cluster.
    *
    * @default CONFIG_MAP.
    */
@@ -2366,9 +2361,9 @@ export class Cluster extends ClusterBase {
    *
    * @param props - Options for adding the access entry.
    *
-   * @throws {Error} If the uniqueName generated for the new access entry is not unique.
+   * @throws If the uniqueName generated for the new access entry is not unique.
    *
-   * @returns {void}
+   * @returns `{void}`
    */
   private addToAccessEntry(props: AddAccessEntryOptions) {
     const entry = this.accessEntries.get(props.principal);

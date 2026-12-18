@@ -13,7 +13,7 @@ export interface CidrRoutingConfigProps {
   /**
    * The CIDR collection location name.
    *
-   * @default `*`
+   * @default '*'
    */
   readonly locationName?: string;
 }

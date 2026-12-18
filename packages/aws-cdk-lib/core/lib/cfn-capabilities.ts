@@ -6,7 +6,7 @@ export enum CfnCapabilities {
    * No IAM Capabilities
    *
    * Pass this capability if you wish to block the creation IAM resources.
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-template.html#using-iam-capabilities
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-template.html#using-iam-capabilities
    */
   NONE = '',
 
@@ -14,7 +14,7 @@ export enum CfnCapabilities {
    * Capability to create anonymous IAM resources
    *
    * Pass this capability if you're only creating anonymous resources.
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-template.html#using-iam-capabilities
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-template.html#using-iam-capabilities
    */
   ANONYMOUS_IAM = 'CAPABILITY_IAM',
 
@@ -25,7 +25,7 @@ export enum CfnCapabilities {
    * names.
    *
    * `CloudFormationCapabilities.NamedIAM` implies `CloudFormationCapabilities.IAM`; you don't have to pass both.
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-template.html#using-iam-capabilities
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-template.html#using-iam-capabilities
    */
   NAMED_IAM = 'CAPABILITY_NAMED_IAM',
 
@@ -34,7 +34,7 @@ export enum CfnCapabilities {
    *
    * Pass this capability if your template includes macros, for example AWS::Include or AWS::Serverless.
    *
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_CreateStack.html
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_CreateStack.html
    */
   AUTO_EXPAND = 'CAPABILITY_AUTO_EXPAND',
 }
