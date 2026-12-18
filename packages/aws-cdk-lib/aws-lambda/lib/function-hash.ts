@@ -1,33 +1,63 @@
 import { Function as LambdaFunction } from './function';
 import type { ILayerVersion } from './layers';
+import { Runtime } from './runtime';
 import type { CfnResource } from '../../core';
 import { FeatureFlags, Stack, Token } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
 import { md5hash } from '../../core/lib/helpers-internal';
 import { lit } from '../../core/lib/private/literal-string';
-import { LAMBDA_RECOGNIZE_LAYER_VERSION, LAMBDA_RECOGNIZE_VERSION_PROPS } from '../../cx-api';
+import {
+  LAMBDA_RECOGNIZE_LAYER_VERSION,
+  LAMBDA_RECOGNIZE_VERSION_PROPS,
+  LAMBDA_STABLE_FUNCTION_HASH,
+} from '../../cx-api';
 
 export function calculateFunctionHash(fn: LambdaFunction, additional: string = '') {
   const stack = Stack.of(fn);
+  const isStableHash = FeatureFlags.of(fn).isEnabled(LAMBDA_STABLE_FUNCTION_HASH);
 
   const functionResource = fn.node.defaultChild as CfnResource;
   const { properties, template, logicalId } = resolveSingleResourceProperties(stack, functionResource);
+  const normalizedProperties = isStableHash ? sortVpcConfigArrays(properties) : properties;
 
   let stringifiedConfig;
   if (FeatureFlags.of(fn).isEnabled(LAMBDA_RECOGNIZE_VERSION_PROPS)) {
-    const updatedProps = sortFunctionProperties(filterUsefulKeys(properties, fn));
+    const updatedProps = sortFunctionProperties(filterUsefulKeys(normalizedProperties, fn));
     stringifiedConfig = JSON.stringify(updatedProps);
   } else {
-    const sorted = sortFunctionProperties(properties);
+    const sorted = sortFunctionProperties(normalizedProperties);
     template.Resources[logicalId].Properties = sorted;
     stringifiedConfig = JSON.stringify(template);
   }
 
   if (FeatureFlags.of(fn).isEnabled(LAMBDA_RECOGNIZE_LAYER_VERSION)) {
-    stringifiedConfig = stringifiedConfig + calculateLayersHash([...fn._layers].sort());
+    stringifiedConfig = stringifiedConfig + calculateLayersHash(isStableHash ? [...fn._layers] : [...fn._layers].sort(), isStableHash);
   }
 
   return md5hash(stringifiedConfig + additional);
+}
+
+const compareCodeUnits = (a: string, b: string) => (a === b ? 0 : a < b ? -1 : 1);
+const compareByJson = (a: unknown, b: unknown) => compareCodeUnits(JSON.stringify(a), JSON.stringify(b));
+
+function sortArrayKeys(obj: any, keys: readonly string[]): any {
+  if (obj == null || typeof obj !== 'object' || Token.isUnresolved(obj)) return obj;
+  let next: any;
+  for (const key of keys) {
+    if (Array.isArray(obj[key])) (next ??= { ...obj })[key] = [...obj[key]].sort(compareByJson);
+  }
+  return next ?? obj;
+}
+
+function sortVpcConfigArrays(properties: any): any {
+  const vpcConfig = sortArrayKeys(properties?.VpcConfig, ['SubnetIds', 'SecurityGroupIds']);
+  return vpcConfig !== properties?.VpcConfig ? { ...properties, VpcConfig: vpcConfig } : properties;
+}
+
+function normalizeCompatibleRuntimes(compatibleRuntimes?: Runtime[]): string[] | undefined {
+  return compatibleRuntimes == null || compatibleRuntimes === Runtime.ALL
+    ? undefined
+    : compatibleRuntimes.map(r => r.name).sort(compareCodeUnits);
 }
 
 export function trimFromStart(s: string, maxLength: number) {
@@ -105,7 +135,23 @@ function filterUsefulKeys(properties: any, fn: LambdaFunction) {
   return ret;
 }
 
-function calculateLayersHash(layers: ILayerVersion[]): string {
+function calculateLayersHash(layers: ILayerVersion[], isStableHash = false): string {
+  if (isStableHash) {
+    const entries: Array<[string, any]> = [...layers].map((layer) => {
+      const stack = Stack.of(layer);
+      const layerResource = layer.node.defaultChild as CfnResource;
+      if (layerResource === undefined) {
+        const runtimes = normalizeCompatibleRuntimes(layer.compatibleRuntimes);
+        return !Token.isUnresolved(layer.layerVersionArn)
+          ? [layer.layerVersionArn, runtimes]
+          : [layer.node.id, { arn: stack.resolve(layer.layerVersionArn), runtimes }];
+      }
+      const { properties } = resolveSingleResourceProperties(stack, layerResource);
+      return [layer.node.id, sortLayerVersionProperties(sortArrayKeys(properties, ['CompatibleRuntimes', 'CompatibleArchitectures']))];
+    });
+    return md5hash(JSON.stringify(entries.sort(compareByJson)));
+  }
+
   const layerConfig: {[key: string]: any } = {};
   for (const layer of layers) {
     const stack = Stack.of(layer);
