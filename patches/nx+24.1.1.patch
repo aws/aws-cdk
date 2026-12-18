@@ -1,0 +1,28 @@
+diff --git a/node_modules/nx/dist/src/tasks-runner/tasks-schedule.js b/node_modules/nx/dist/src/tasks-runner/tasks-schedule.js
+index 1f39550..75362a3 100644
+--- a/node_modules/nx/dist/src/tasks-runner/tasks-schedule.js
++++ b/node_modules/nx/dist/src/tasks-runner/tasks-schedule.js
+@@ -41,6 +41,11 @@ class TasksSchedule {
+         for (const project of Object.values(this.taskGraph.tasks).map((t) => t.target.project)) {
+             this.projectDependencies[project] ??= (0, project_graph_utils_1.findAllProjectNodeDependencies)(project, this.reverseProjectGraph).length;
+         }
++        // PATCHED (aws-cdk): `metadata.priority` of a target, higher runs first. See patches/README.md
++        this.taskPriorities = {};
++        for (const task of Object.values(this.taskGraph.tasks)) {
++            this.taskPriorities[task.id] = this.projectGraph.nodes[task.target.project]?.data.targets?.[task.target.target]?.metadata?.priority ?? 0;
++        }
+     }
+     async scheduleNextTasks() {
+         this.scheduleRequestsExecutionChain =
+@@ -158,6 +163,11 @@ class TasksSchedule {
+     sortScheduledTasks() {
+         // NOTE: sort task by most dependent on first
+         this.scheduledTasks.sort((taskId1, taskId2) => {
++            // PATCHED (aws-cdk): explicit priority beats all heuristics below
++            const priorityDiff = (this.taskPriorities?.[taskId2] ?? 0) - (this.taskPriorities?.[taskId1] ?? 0);
++            if (priorityDiff !== 0) {
++                return priorityDiff;
++            }
+             // First compare the length of task dependencies.
+             const taskDifference = this.reverseTaskDeps[taskId2].length -
+                 this.reverseTaskDeps[taskId1].length;
