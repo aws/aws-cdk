@@ -348,7 +348,11 @@ export function minimalCloudFormationJoin(delimiter: string, values: any[]): any
   while (i < values.length) {
     const el = values[i];
     if (isSplicableFnJoinIntrinsic(el)) {
-      values.splice(i, 1, ...el['Fn::Join'][1]);
+      // An empty join evaluates to '', which takes a place between delimiters
+      // unless the delimiter is '' or it is the only element
+      const nested = el['Fn::Join'][1];
+      const keepsPlace = nested.length === 0 && delimiter !== '' && values.length > 1;
+      values.splice(i, 1, ...(keepsPlace ? [''] : nested));
     } else if (i > 0 && isConcatable(values[i - 1]) && isConcatable(values[i])) {
       values[i - 1] = `${values[i-1]}${delimiter}${values[i]}`;
       values.splice(i, 1);
