@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "3b29e070d2f89f0dcc656334cb98076f9ab37b2d279f2959d8577f194055e3b0": {
+      "displayName": "aws-cdk-sfn-tasks-dynamodb-string-set-from-json-path Template",
+      "source": {
+        "path": "aws-cdk-sfn-tasks-dynamodb-string-set-from-json-path.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-12016a53": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "3b29e070d2f89f0dcc656334cb98076f9ab37b2d279f2959d8577f194055e3b0.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

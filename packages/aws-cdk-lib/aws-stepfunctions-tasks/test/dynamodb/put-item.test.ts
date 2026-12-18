@@ -118,3 +118,32 @@ test('PutItem task - using JSONata', () => {
     },
   });
 });
+
+test('PutItem task with String Sets from JSON paths', () => {
+  // WHEN
+  const task = new tasks.DynamoPutItem(stack, 'PutItem', {
+    item: {
+      SOME_KEY: tasks.DynamoAttributeValue.fromString('1234'),
+      tags: tasks.DynamoAttributeValue.stringSetFromJsonPath('$.tags'),
+      listAtTags: tasks.DynamoAttributeValue.fromStringSet(sfn.JsonPath.listAt('$.tags')),
+    },
+    table,
+  });
+
+  // THEN
+  expect(stack.resolve(task.toStateJson())).toEqual({
+    Type: 'Task',
+    Resource: {
+      'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':states:::dynamodb:putItem']],
+    },
+    End: true,
+    Parameters: {
+      Item: {
+        SOME_KEY: { S: '1234' },
+        tags: { 'SS.$': '$.tags' },
+        listAtTags: { 'SS.$': '$.tags' },
+      },
+      TableName: { Ref: 'mytable0324D45C' },
+    },
+  });
+});

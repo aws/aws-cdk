@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "DynamoStringSetFromJsonPathTest/DefaultTest": {
+      "stacks": [
+        "aws-cdk-sfn-tasks-dynamodb-string-set-from-json-path"
+      ],
+      "assertionStack": "DynamoStringSetFromJsonPathTest/DefaultTest/DeployAssert",
+      "assertionStackName": "DynamoStringSetFromJsonPathTestDefaultTestDeployAssertE24D91AB"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}
