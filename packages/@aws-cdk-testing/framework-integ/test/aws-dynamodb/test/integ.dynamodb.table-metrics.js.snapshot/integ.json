@@ -1,0 +1,18 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "DynamoDBTableMetricsTest/DefaultTest": {
+      "stacks": [
+        "aws-cdk-dynamodb-table-metrics"
+      ],
+      "regions": [
+        "us-east-1"
+      ],
+      "stackUpdateWorkflow": false,
+      "assertionStack": "aws-cdk-dynamodb-table-metrics-assertions",
+      "assertionStackName": "aws-cdk-dynamodb-table-metrics-assertions"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

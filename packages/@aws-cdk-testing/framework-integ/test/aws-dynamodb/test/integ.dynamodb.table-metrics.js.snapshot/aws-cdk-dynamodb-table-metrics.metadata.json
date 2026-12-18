@@ -1,0 +1,177 @@
+{
+  "/aws-cdk-dynamodb-table-metrics": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-dynamodb-table-metrics.template.json"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/Table": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "partitionKey": {
+          "name": "*",
+          "type": "S"
+        },
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/CfnTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CfnTable"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/ThrottleAlarm": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "metric": {
+          "warnings": "*",
+          "warningsV2": "*"
+        },
+        "evaluationPeriods": "*",
+        "threshold": "*",
+        "treatMissingData": "notBreaching"
+      }
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/ErrorAlarm": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "metric": {
+          "warnings": "*",
+          "warningsV2": "*"
+        },
+        "evaluationPeriods": "*",
+        "threshold": "*",
+        "treatMissingData": "notBreaching"
+      }
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/CfnTableThrottleAlarm": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "metric": {
+          "warnings": "*",
+          "warningsV2": "*"
+        },
+        "evaluationPeriods": "*",
+        "threshold": "*",
+        "treatMissingData": "notBreaching"
+      }
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/Dashboard": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "widgets": [
+          [
+            {
+              "width": "*",
+              "height": "*",
+              "warnings": "*",
+              "warningsV2": "*"
+            },
+            {
+              "width": "*",
+              "height": "*",
+              "warnings": "*",
+              "warningsV2": "*"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addWidgets": [
+          {
+            "width": "*",
+            "height": "*",
+            "warnings": "*",
+            "warningsV2": "*"
+          },
+          "*"
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/Table/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TableCD117FA1"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/ThrottleAlarm/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ThrottleAlarm26FC7A69"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/ErrorAlarm/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ErrorAlarmC73DBEA2"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/CfnTableThrottleAlarm/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CfnTableThrottleAlarmBF841350"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/Dashboard/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Dashboard9E4231ED"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/Exports/Output{\"Ref\":\"TableCD117FA1\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefTableCD117FA1D18A8047"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/Exports/Output{\"Ref\":\"ThrottleAlarm26FC7A69\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefThrottleAlarm26FC7A69B136D47B"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/Exports/Output{\"Ref\":\"ErrorAlarmC73DBEA2\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefErrorAlarmC73DBEA2A3CA3460"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/Exports/Output{\"Ref\":\"CfnTable\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefCfnTable465E48DD"
+    }
+  ],
+  "/aws-cdk-dynamodb-table-metrics/Exports/Output{\"Ref\":\"CfnTableThrottleAlarmBF841350\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefCfnTableThrottleAlarmBF841350BA1326DD"
+    }
+  ]
+}

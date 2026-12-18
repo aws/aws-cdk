@@ -497,6 +497,10 @@ export interface ITable extends IResource, ITableRef {
   /**
    * Metric for the system errors this table
    *
+   * Without `operations`, the returned math expression has one metric for each of the 14 operations. An alarm
+   * on it fails at synth, because an alarm on a math expression can use at most 10 metrics. For an alarm, use
+   * `TableMetrics.fromTable(table).systemErrorsForAllOperations()`.
+   *
    * @param props properties of a metric
    *
    */
@@ -527,6 +531,10 @@ export interface ITable extends IResource, ITableRef {
 
   /**
    * Metric for throttled requests
+   *
+   * Without `operations`, the returned math expression has one metric for each of the 14 operations. An alarm
+   * on it fails at synth, because an alarm on a math expression can use at most 10 metrics. For an alarm, use
+   * `TableMetrics.fromTable(table).throttledRequestsForAllOperations()`.
    *
    * @param props properties of a metric
    *

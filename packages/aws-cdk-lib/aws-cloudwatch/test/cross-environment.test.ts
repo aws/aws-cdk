@@ -1,4 +1,4 @@
-import { Match, Template } from '../../assertions';
+import { Annotations, Match, Template } from '../../assertions';
 import { Duration, Stack, Token, Aws } from '../../core';
 import type { IWidget } from '../lib';
 import { Alarm, GraphWidget, MathExpression, Metric } from '../lib';
@@ -411,6 +411,158 @@ describe('cross environment', () => {
           metric: c,
         });
       }).toThrow(/Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion/);
+    });
+
+    describe('Metrics Insights query with searchAccount and searchRegion', () => {
+      const query = "SELECT SUM(ThrottledRequests) FROM SCHEMA(\"AWS/DynamoDB\", Operation, TableName) WHERE TableName = 'my-table'";
+
+      function alarmOn(stack: Stack, expr: MathExpression) {
+        return new Alarm(stack, 'Alarm', { threshold: 1, evaluationPeriods: 1, metric: expr });
+      }
+
+      const NOT_CHECKED = Match.stringLikeRegexp('CDK cannot check at synth that search');
+
+      test('synthesizes when both are the account and region of the alarm', () => {
+        // WHEN
+        alarmOn(stack1, new MathExpression({ expression: query, searchAccount: '1234', searchRegion: 'pluto' }));
+
+        // THEN
+        Template.fromStack(stack1).hasResourceProperties('AWS::CloudWatch::Alarm', {
+          Metrics: [{ Expression: query, Id: 'expr_1', Period: 300, ReturnData: true }],
+        });
+        expect(Annotations.fromStack(stack1).findWarning('*', NOT_CHECKED)).toHaveLength(0);
+      });
+
+      test('synthesizes when only searchRegion is set and is the region of the alarm', () => {
+        // WHEN
+        alarmOn(stack1, new MathExpression({ expression: query, searchRegion: 'pluto' }));
+
+        // THEN
+        Template.fromStack(stack1).resourceCountIs('AWS::CloudWatch::Alarm', 1);
+      });
+
+      test('synthesizes when searchRegion is the region of an alarm stack with no account', () => {
+        // GIVEN
+        const regionOnly = new Stack(undefined, undefined, { env: { region: 'pluto' } });
+
+        // WHEN
+        alarmOn(regionOnly, new MathExpression({ expression: query, searchRegion: 'pluto' }));
+
+        // THEN
+        Template.fromStack(regionOnly).resourceCountIs('AWS::CloudWatch::Alarm', 1);
+        expect(Annotations.fromStack(regionOnly).findWarning('*', NOT_CHECKED)).toHaveLength(0);
+      });
+
+      test('synthesizes for a lowercase select query that holds a token', () => {
+        // GIVEN
+        const expression = `select SUM(ThrottledRequests) FROM SCHEMA("AWS/DynamoDB", Operation, TableName) WHERE TableName = '${Aws.STACK_NAME}'`;
+
+        // WHEN
+        alarmOn(stack1, new MathExpression({ expression, searchAccount: '1234', searchRegion: 'pluto' }));
+
+        // THEN
+        Template.fromStack(stack1).resourceCountIs('AWS::CloudWatch::Alarm', 1);
+      });
+
+      test.each([
+        ['a different searchAccount', { searchAccount: '5678', searchRegion: 'pluto' }],
+        ['a different searchRegion', { searchAccount: '1234', searchRegion: 'mars' }],
+        ['a token searchRegion', { searchRegion: Aws.REGION }],
+        ['a token searchAccount', { searchAccount: Aws.ACCOUNT_ID }],
+      ])('throws for %s', (_name, searchProps) => {
+        expect(() => alarmOn(stack1, new MathExpression({ expression: query, ...searchProps })))
+          .toThrow(/Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion/);
+      });
+
+      test('the error has the search values and the account and region of the alarm', () => {
+        expect(() => alarmOn(stack1, new MathExpression({ expression: query, searchRegion: 'mars' })))
+          .toThrow('Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion, except a ' +
+            'Metrics Insights query whose searchAccount and searchRegion are the account and region of the alarm; got ' +
+            'searchAccount undefined and searchRegion "mars" for an alarm in account "1234" and region "pluto"');
+      });
+
+      test('synthesizes with a warning when the account and region of the alarm stack are tokens', () => {
+        // WHEN
+        alarmOn(stack4, new MathExpression({ expression: query, searchAccount: '1234', searchRegion: 'pluto' }));
+
+        // THEN
+        Template.fromStack(stack4).resourceCountIs('AWS::CloudWatch::Alarm', 1);
+        Annotations.fromStack(stack4).hasWarning('/Default/Alarm',
+          'CDK cannot check at synth that searchAccount "1234" and searchRegion "pluto" are the account and region of the ' +
+          'alarm. The account and region of the alarm stack are tokens. These values do not change which metrics the alarm ' +
+          'reads, because the alarm template has no field for them. [ack: aws-cdk-lib/aws-cloudwatch:searchEnvironmentNotChecked]');
+      });
+
+      test('synthesizes with a warning for only a searchRegion when the region of the alarm stack is a token', () => {
+        // WHEN
+        alarmOn(stack4, new MathExpression({ expression: query, searchRegion: 'eu-west-1' }));
+
+        // THEN
+        Annotations.fromStack(stack4).hasWarning('/Default/Alarm',
+          'CDK cannot check at synth that searchRegion "eu-west-1" is the region of the alarm. The region of the alarm ' +
+          'stack is a token. This value does not change which metrics the alarm reads, because the alarm template has no ' +
+          'field for it. [ack: aws-cdk-lib/aws-cloudwatch:searchEnvironmentNotChecked]');
+      });
+
+      test('synthesizes with no warning when searchRegion is the token of the region of an environment-agnostic alarm stack', () => {
+        // WHEN
+        alarmOn(stack4, new MathExpression({ expression: query, searchRegion: stack4.region }));
+
+        // THEN
+        Template.fromStack(stack4).resourceCountIs('AWS::CloudWatch::Alarm', 1);
+        expect(Annotations.fromStack(stack4).findWarning('*', NOT_CHECKED)).toHaveLength(0);
+      });
+
+      test('synthesizes with a warning when searchAccount is set and the account of the alarm stack is a token', () => {
+        // GIVEN
+        const regionOnly = new Stack(undefined, undefined, { env: { region: 'pluto' } });
+
+        // WHEN
+        alarmOn(regionOnly, new MathExpression({ expression: query, searchAccount: '1234', searchRegion: 'pluto' }));
+
+        // THEN
+        Template.fromStack(regionOnly).resourceCountIs('AWS::CloudWatch::Alarm', 1);
+        Annotations.fromStack(regionOnly).hasWarning('/Default/Alarm',
+          'CDK cannot check at synth that searchAccount "1234" is the account of the alarm. The account of the alarm ' +
+          'stack is a token. This value does not change which metrics the alarm reads, because the alarm template has no ' +
+          'field for it. [ack: aws-cdk-lib/aws-cloudwatch:searchEnvironmentNotChecked]');
+      });
+
+      test('throws for a different searchRegion when only the account of the alarm stack is a token', () => {
+        // GIVEN
+        const regionOnly = new Stack(undefined, undefined, { env: { region: 'pluto' } });
+
+        // THEN
+        expect(() => alarmOn(regionOnly, new MathExpression({ expression: query, searchAccount: '1234', searchRegion: 'mars' })))
+          .toThrow(/Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion/);
+      });
+
+      test.each([
+        ['a SEARCH expression', "SEARCH('{AWS/DynamoDB,TableName} MetricName=\"ThrottledRequests\"', 'Sum', 300)"],
+        ['a SEARCH expression with SELECT later in its text', "SEARCH('{AWS/DynamoDB,TableName} SELECT', 'Sum', 300)"],
+        ['an expression that starts with a longer word', "SELECTED('ThrottledRequests')"],
+      ])('throws for %s with the account and region of the alarm', (_name, expression) => {
+        expect(() => alarmOn(stack1, new MathExpression({ expression, searchAccount: '1234', searchRegion: 'pluto' })))
+          .toThrow(/Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion/);
+      });
+
+      test('throws for a metric math expression with the account and region of the alarm', () => {
+        // GIVEN
+        const b = new Metric({ namespace: 'Test', metricName: 'BCount' });
+
+        // THEN
+        expect(() => alarmOn(stack1, new MathExpression({
+          expression: 'a + b',
+          usingMetrics: { a: a.attachTo(stack1), b: b.attachTo(stack1) },
+          searchAccount: '1234',
+          searchRegion: 'pluto',
+        }))).toThrow(/Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion/);
+      });
+
+      test('throws for an expression that is a token as a whole', () => {
+        expect(() => alarmOn(stack1, new MathExpression({ expression: Aws.STACK_NAME, searchAccount: '1234', searchRegion: 'pluto' })))
+          .toThrow(/Cannot create an Alarm based on a MathExpression which specifies a searchAccount or searchRegion/);
+      });
     });
 
     describe('accountId requirements', () => {
