@@ -23,7 +23,7 @@ export = {
  *
  * This function will always succeed. If an error occurs, it is logged but an error is not thrown.
  *
- * @param cfnRequest - The cloudformation custom resource event.
+ * @param cfnRequest The cloudformation custom resource event.
  */
 async function onEvent(cfnRequest: AWSLambda.CloudFormationCustomResourceEvent) {
   const sanitizedRequest = { ...cfnRequest, ResponseURL: '...' } as const;

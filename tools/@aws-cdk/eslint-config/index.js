@@ -121,11 +121,12 @@ export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ 
       ignores: exclude,
       rules: makeIntegTestRules(rules),
     },
-    // Doc comments of jsii packages must be valid TSDoc
+    // Doc comments of jsii packages must be valid TSDoc. The provider framework runtime is skipped:
+    // its compiled .js files are the Lambda asset, so any comment change there changes the asset hash.
     isJsiiPackage ? {
       name: 'aws-cdk/eslint-config/tsdoc',
       files: include,
-      ignores: [...exclude, '**/test/**', '**/*.test.ts', '**/integ.*.ts', '**/build-tools/**', '**/scripts/**'],
+      ignores: [...exclude, '**/test/**', '**/*.test.ts', '**/integ.*.ts', '**/build-tools/**', '**/scripts/**', '**/provider-framework/runtime/**'],
       plugins: { 'aws-cdk': { rules: { 'tsdoc-syntax': tsdocSyntax } } },
       rules: { 'aws-cdk/tsdoc-syntax': ['error'] },
     } : {},
