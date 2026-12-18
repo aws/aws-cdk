@@ -841,7 +841,8 @@ export class SpecRestApi extends RestApiBase {
     // The endpoint type can also be set through the `endpointConfigurationTypes` import parameter,
     // so the security policy is checked against the endpoint types only when the props pass them.
     const endpointConfiguration = this._configureEndpoints(props);
-    validateRestApiSecurityPolicy(this, props.securityPolicy, props.endpointAccessMode, endpointConfiguration?.types);
+    validateRestApiSecurityPolicy(this, props.securityPolicy, props.endpointAccessMode,
+      props.endpointConfiguration?.types ?? props.endpointTypes);
 
     this._setResourcePolicy(props.policy);
     const resource = new CfnRestApi(this, 'Resource', {
@@ -1008,7 +1009,7 @@ export class RestApi extends RestApiBase {
 
     const endpointConfiguration = this._configureEndpoints(props);
     validateRestApiSecurityPolicy(this, props.securityPolicy, props.endpointAccessMode,
-      endpointConfiguration?.types ?? [EndpointType.EDGE]);
+      props.endpointConfiguration?.types ?? props.endpointTypes ?? [EndpointType.EDGE]);
 
     this._setResourcePolicy(props.policy);
 
