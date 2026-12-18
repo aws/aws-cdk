@@ -744,8 +744,8 @@ export class BucketDeployment extends Construct {
   /**
    * Function to get/create a stack singleton instance of EFS FileSystem per vpc.
    *
-   * @param scope Construct
-   * @param fileSystemProps EFS FileSystemProps
+   * @param scope - Construct
+   * @param fileSystemProps - EFS FileSystemProps
    */
   private getOrCreateEfsFileSystem(scope: Construct, fileSystemProps: efs.FileSystemProps): efs.FileSystem {
     const stack = cdk.Stack.of(scope);

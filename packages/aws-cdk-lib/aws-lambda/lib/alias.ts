@@ -255,7 +255,7 @@ export class Alias extends QualifiedFunctionBase implements IAlias {
    * Configure provisioned concurrency autoscaling on a function alias. Returns a scalable attribute that can call
    * `scaleOnUtilization()` and `scaleOnSchedule()`.
    *
-   * @param options Autoscaling options
+   * @param options - Autoscaling options
    */
   @MethodMetadata()
   public addAutoScaling(options: AutoScalingOptions): IScalableFunctionAttribute {

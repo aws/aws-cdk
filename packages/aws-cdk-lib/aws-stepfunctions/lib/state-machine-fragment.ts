@@ -29,7 +29,7 @@ export abstract class StateMachineFragment extends Construct implements IChainab
    * Use this to avoid multiple copies of the state machine all having the
    * same state IDs.
    *
-   * @param prefix The prefix to add. Will use construct ID by default.
+   * @param prefix - The prefix to add. Will use construct ID by default.
    */
   public prefixStates(prefix?: string): StateMachineFragment {
     State.prefixStates(this, prefix || `${this.id}: `);

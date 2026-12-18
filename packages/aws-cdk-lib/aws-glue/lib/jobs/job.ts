@@ -60,9 +60,9 @@ export interface IJob extends cdk.IResource, iam.IGrantable, IJobRef {
   /**
    * Create a CloudWatch metric.
    *
-   * @param metricName name of the metric typically prefixed with `glue.driver.`, `glue.<executorId>.` or `glue.ALL.`.
-   * @param type the metric type.
-   * @param props metric options.
+   * @param metricName - name of the metric typically prefixed with `glue.driver.`, `glue.<executorId>.` or `glue.ALL.`.
+   * @param type - the metric type.
+   * @param props - metric options.
    *
    * @see https://docs.aws.amazon.com/glue/latest/dg/monitoring-awsglue-with-cloudwatch-metrics.html
    */
@@ -149,8 +149,8 @@ export abstract class JobBase extends cdk.Resource implements IJob {
   /**
    * Create a CloudWatch Event Rule for this Glue Job when it's in a given state
    *
-   * @param id construct id
-   * @param options event options. Note that some values are overridden if provided, these are
+   * @param id - construct id
+   * @param options - event options. Note that some values are overridden if provided, these are
    *  - eventPattern.source = ['aws.glue']
    *  - eventPattern.detailType = ['Glue Job State Change', 'Glue Job Run Status']
    *  - eventPattern.detail.jobName = [this.jobName]
@@ -173,9 +173,9 @@ export abstract class JobBase extends cdk.Resource implements IJob {
   /**
    * Create a CloudWatch Event Rule for the transition into the input jobState.
    *
-   * @param id construct id.
-   * @param jobState the job state.
-   * @param options optional event options.
+   * @param id - construct id.
+   * @param jobState - the job state.
+   * @param options - optional event options.
    */
   protected onStateChange(id: string, jobState: JobState, options: events.OnEventOptions = {}): events.Rule {
     const rule = this.onEvent(id, {
@@ -193,8 +193,8 @@ export abstract class JobBase extends cdk.Resource implements IJob {
   /**
    * Create a CloudWatch Event Rule matching JobState.SUCCEEDED.
    *
-   * @param id construct id.
-   * @param options optional event options. default is `{}`.
+   * @param id - construct id.
+   * @param options - optional event options. default is `{}`.
    */
   public onSuccess(id: string, options: events.OnEventOptions = {}): events.Rule {
     return this.onStateChange(id, JobState.SUCCEEDED, options);
@@ -203,8 +203,8 @@ export abstract class JobBase extends cdk.Resource implements IJob {
   /**
    * Return a CloudWatch Event Rule matching FAILED state.
    *
-   * @param id construct id.
-   * @param options optional event options. default is `{}`.
+   * @param id - construct id.
+   * @param options - optional event options. default is `{}`.
    */
   public onFailure(id: string, options: events.OnEventOptions = {}): events.Rule {
     return this.onStateChange(id, JobState.FAILED, options);
@@ -213,8 +213,8 @@ export abstract class JobBase extends cdk.Resource implements IJob {
   /**
    * Return a CloudWatch Event Rule matching TIMEOUT state.
    *
-   * @param id construct id.
-   * @param options optional event options. default is `{}`.
+   * @param id - construct id.
+   * @param options - optional event options. default is `{}`.
    */
   public onTimeout(id: string, options: events.OnEventOptions = {}): events.Rule {
     return this.onStateChange(id, JobState.TIMEOUT, options);
@@ -223,9 +223,9 @@ export abstract class JobBase extends cdk.Resource implements IJob {
   /**
    * Create a CloudWatch metric.
    *
-   * @param metricName name of the metric typically prefixed with `glue.driver.`, `glue.<executorId>.` or `glue.ALL.`.
-   * @param type the metric type.
-   * @param props metric options.
+   * @param metricName - name of the metric typically prefixed with `glue.driver.`, `glue.<executorId>.` or `glue.ALL.`.
+   * @param type - the metric type.
+   * @param props - metric options.
    *
    * @see https://docs.aws.amazon.com/glue/latest/dg/monitoring-awsglue-with-cloudwatch-metrics.html
    */
@@ -272,8 +272,8 @@ export abstract class JobBase extends cdk.Resource implements IJob {
   /**
    * Creates or retrieves a singleton event rule for the input job state for use with the metric JobState methods.
    *
-   * @param id construct id.
-   * @param jobState the job state.
+   * @param id - construct id.
+   * @param jobState - the job state.
    */
   private metricJobStateRule(id: string, jobState: JobState): events.Rule {
     return this.node.tryFindChild(id) as events.Rule ?? this.onStateChange(id, jobState);
@@ -458,9 +458,9 @@ export abstract class Job extends JobBase {
    * Identifies an existing Glue Job from a subset of attributes that can
    * be referenced from within another Stack or Construct.
    *
-   * @param scope The scope creating construct (usually `this`)
-   * @param id The construct's id.
-   * @param attrs Attributes for the Glue Job we want to import
+   * @param scope - The scope creating construct (usually `this`)
+   * @param id - The construct's id.
+   * @param attrs - Attributes for the Glue Job we want to import
    */
   public static fromJobAttributes(scope: constructs.Construct, id: string, attrs: JobAttributes): IJob {
     class Import extends JobBase {
@@ -513,8 +513,8 @@ export abstract class Job extends JobBase {
    * hatch. There is deliberately no other way for a subclass to emit a managed argument, so the
    * reserved set can never drift from what is emitted.
    *
-   * @param key the Glue argument key, e.g. `--enable-metrics`
-   * @param value the value to emit, or `undefined` to reserve the key without emitting it
+   * @param key - the Glue argument key, e.g. `--enable-metrics`
+   * @param value - the value to emit, or `undefined` to reserve the key without emitting it
    */
   protected setManagedArgument(key: string, value?: string): void {
     this._managedArgumentKeys.add(key);
@@ -550,7 +550,7 @@ export abstract class Job extends JobBase {
    * the (rare) case where a token key resolves to a managed argument at deploy time — in which the
    * construct-managed value would silently take precedence — is surfaced rather than hidden.
    *
-   * @param defaultArguments the caller-supplied escape-hatch arguments, if any
+   * @param defaultArguments - the caller-supplied escape-hatch arguments, if any
    * @see https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-glue-arguments.html
    */
   protected mergeDefaultArguments(
@@ -592,9 +592,9 @@ export abstract class Job extends JobBase {
    * they are always registered through {@link setManagedArgument}, and carry a value only when
    * logging is enabled. This keeps `defaultArguments` from re-enabling logging a user turned off.
    *
-   * @param role The IAM role to grant write access to a custom log group, if one is provided
-   * @param props The properties for continuous logging configuration
-   * @param securityConfiguration The security configuration attached to the job, if any
+   * @param role - The IAM role to grant write access to a custom log group, if one is provided
+   * @param props - The properties for continuous logging configuration
+   * @param securityConfiguration - The security configuration attached to the job, if any
    */
   protected setupContinuousLogging(role: iam.IRole, props: ContinuousLoggingProps | undefined, securityConfiguration?: ISecurityConfiguration): void {
     // Continuous logging is on unless the developer has explicitly disabled it.
@@ -634,8 +634,8 @@ export abstract class Job extends JobBase {
  * {@link https://docs.aws.amazon.com/AmazonCloudWatch/latest/events/EventTypes.html#glue-event-types}
  * The metric has namespace = 'AWS/Events', metricName = 'TriggeredRules' and RuleName = rule.ruleName dimension.
  *
- * @param rule for use in setting RuleName dimension value
- * @param props metric properties
+ * @param rule - for use in setting RuleName dimension value
+ * @param props - metric properties
  */
 function metricRule(rule: events.IRule, props?: cloudwatch.MetricOptions): cloudwatch.Metric {
   return new cloudwatch.Metric({

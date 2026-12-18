@@ -1,7 +1,7 @@
 import { InstanceClass, InstanceSize, InstanceType } from '../../../aws-ec2';
 /**
  * This function check if the instanceType is GPU instance.
- * @param instanceType The EC2 instance type
+ * @param instanceType - The EC2 instance type
  */
 export function isGpuInstanceType(instanceType: InstanceType): boolean {
   // compare instanceType to known GPU InstanceTypes

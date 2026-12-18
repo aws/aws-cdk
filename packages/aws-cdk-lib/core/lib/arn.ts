@@ -164,8 +164,8 @@ export class Arn {
    * may legitimately not be an ARN, branch it away up front (`startsWith('arn:')`
    * / `Token.isUnresolved`) instead of catching the throw.
    *
-   * @param arn the ARN to split into its components
-   * @param arnFormat the expected format of 'arn' - depends on what format the service 'arn' represents uses
+   * @param arn - the ARN to split into its components
+   * @param arnFormat - the expected format of 'arn' - depends on what format the service 'arn' represents uses
    */
   public static split(arn: string, arnFormat: ArnFormat): ArnComponents {
     const components = parseArnShape(arn);
@@ -286,8 +286,8 @@ export class Arn {
  * 'resourceName' part if it contains colons,
  * like 'arn:aws:cognito-sync:region:account:identitypool/us-east-1:1a1a1a1a-ffff-1111-9999-12345678:bla'.
  *
- * @param arnToken The input token that contains an ARN
- * @param arnFormat the expected format of 'arn' - depends on what format the service the ARN represents uses
+ * @param arnToken - The input token that contains an ARN
+ * @param arnFormat - the expected format of 'arn' - depends on what format the service the ARN represents uses
  */
 function parseTokenArn(arnToken: string, arnFormat: ArnFormat): ArnComponents {
   // ARN looks like:

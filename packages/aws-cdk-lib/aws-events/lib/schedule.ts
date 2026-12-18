@@ -14,7 +14,7 @@ export abstract class Schedule {
   /**
    * Construct a schedule from a literal schedule expression
    *
-   * @param expression The expression to use. Must be in a format that EventBridge will recognize
+   * @param expression - The expression to use. Must be in a format that EventBridge will recognize
    */
   public static expression(expression: string): Schedule {
     return new LiteralSchedule(expression);
