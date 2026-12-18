@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "artifacts": {
     "test-bucket-deployments.assets": {
       "type": "cdk:asset-manifest",
@@ -18,7 +18,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/6b178384dcb44e4a67ed7dbb5027a5b351871e753996a90dbb51b540d1eb89cd.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/ebfa49a83857184a4fadce8f301cd1ab8daae2ebad877421ef33049386cec96c.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -53,7 +53,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/f7369d1a515247be5e3efa6e4b7b79008a1deec46a1d64de42a6b8460c4b720c.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/514ec45138ab15afecd8662dbff9516c0c287901984e0ddb6d2806bd16db8755.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -640,10 +640,24 @@
           "@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName": {
             "recommendedValue": true,
             "explanation": "When enabled, the default policy of an imported user or group gets a name that includes the stack name"
+          },
+          "@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction": {
+            "recommendedValue": true,
+            "explanation": "When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role",
+            "unconfiguredBehavesLike": {
+              "v2": true
+            }
+          },
+          "@aws-cdk/aws-events-targets:awsApiDedicatedFunction": {
+            "recommendedValue": true,
+            "explanation": "When enabled, each AwsApi event rule target gets its own Lambda function and execution role",
+            "unconfiguredBehavesLike": {
+              "v2": true
+            }
           }
         }
       }
     }
   },
-  "minimumCliVersion": "2.1149.0"
+  "minimumCliVersion": "2.1151.1"
 }

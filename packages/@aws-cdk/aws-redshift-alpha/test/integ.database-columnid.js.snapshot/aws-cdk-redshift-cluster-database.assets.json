@@ -29,16 +29,16 @@
         }
       }
     },
-    "7fff395578963e1fca2afbae2b4b2c3c664c8da5d0d7e22190008050c65f6bd9": {
+    "215e105a302b1af9f8d5b39b4d28d65bde1bf93332e46c6b2a1eda1bd334611f": {
       "displayName": "aws-cdk-redshift-cluster-database Template",
       "source": {
         "path": "aws-cdk-redshift-cluster-database.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-2d424f15": {
+        "current_account-current_region-3157f4a3": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "7fff395578963e1fca2afbae2b4b2c3c664c8da5d0d7e22190008050c65f6bd9.json",
+          "objectKey": "215e105a302b1af9f8d5b39b4d28d65bde1bf93332e46c6b2a1eda1bd334611f.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
