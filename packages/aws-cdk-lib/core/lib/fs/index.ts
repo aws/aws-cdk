@@ -16,13 +16,35 @@ export * from './options';
 export class FileSystem {
   /**
    * Copies an entire directory structure.
-   * @param srcDir Source directory
-   * @param destDir Destination directory
-   * @param options options
-   * @param rootDir Root directory to calculate exclusions from
+   *
+   * @param srcDir - Source directory
+   * @param destDir - Destination directory
+   * @param options - options
+   * @param rootDir - Root directory to calculate exclusions from
    */
   public static copyDirectory(srcDir: string, destDir: string, options: CopyOptions = { }, rootDir?: string) {
     return copyDirectory(srcDir, destDir, options, rootDir);
+  }
+
+  /**
+   * Copies an entire directory structure.
+   *
+   * Protects against interruption by copying to a temporary directory first and then renaming the directory into place.
+   * Both the target directory and the temporary directory will be overwritten if they already exist.
+   *
+   * The temporary directory is deleted if an error occurs.
+   */
+  public static copyDirectoryAtomic(srcDir: string, destDir: string, options: CopyOptions = { }) {
+    const tmpDest = `${destDir}.tmp`;
+    FileSystem.rmrf(tmpDest);
+    try {
+      fs.mkdirSync(tmpDest, { recursive: true });
+      copyDirectory(srcDir, tmpDest, options);
+      FileSystem.rmrf(destDir);
+      fs.renameSync(tmpDest, destDir);
+    } finally {
+      FileSystem.rmrf(tmpDest);
+    }
   }
 
   /**
@@ -34,8 +56,8 @@ export class FileSystem {
    * 1. An extra string if defined in `options.extra`.
    * 2. The symlink follow mode value.
    *
-   * @param fileOrDirectory The directory or file to fingerprint
-   * @param options Fingerprinting options
+   * @param fileOrDirectory - The directory or file to fingerprint
+   * @param options - Fingerprinting options
    */
   public static fingerprint(fileOrDirectory: string, options: FingerprintOptions = { }) {
     return fingerprint(fileOrDirectory, options);
@@ -44,7 +66,7 @@ export class FileSystem {
   /**
    * Checks whether a directory is empty
    *
-   * @param dir The directory to check
+   * @param dir - The directory to check
    */
   public static isEmpty(dir: string): boolean {
     return fs.readdirSync(dir).length === 0;
@@ -64,7 +86,7 @@ export class FileSystem {
   /**
    * Creates a unique temporary directory in the **system temp directory**.
    *
-   * @param prefix A prefix for the directory name. Six random characters
+   * @param prefix - A prefix for the directory name. Six random characters
    * will be generated and appended behind this prefix.
    */
   public static mkdtemp(prefix: string): string {

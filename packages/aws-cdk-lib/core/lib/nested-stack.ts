@@ -145,6 +145,7 @@ export class NestedStack extends Stack {
 
     // this is the file name of the synthesized template file within the cloud assembly
     this.templateFile = `${Names.uniqueId(this)}.nested.template.json`;
+    this.node.addMetadata(cxapi.CDK_TEMPLATE_FILE_KEY, this.templateFile);
 
     this.parameters = props.parameters || {};
 
@@ -200,8 +201,8 @@ export class NestedStack extends Stack {
 
   /**
    * Assign a value to one of the nested stack parameters.
-   * @param name The parameter name (ID)
-   * @param value The value to assign
+   * @param name - The parameter name (ID)
+   * @param value - The value to assign
    */
   public setParameter(name: string, value: string) {
     this.parameters[name] = value;
@@ -281,6 +282,15 @@ export class NestedStack extends Stack {
 
   public get bundlingRequired() {
     return this._parentStack.bundlingRequired;
+  }
+
+  /**
+   * Not a true top-level stack.
+   *
+   * @internal
+   */
+  public get _producesArtifact(): boolean {
+    return false;
   }
 }
 

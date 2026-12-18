@@ -9,7 +9,7 @@ import type { ImagePipelineProps } from '../image-pipeline';
  * Generates the image tests configuration property into the `ImageTestsConfiguration` type in the CloudFormation L1
  * definition.
  *
- * @param props Props input for the construct
+ * @param props - Props input for the construct
  */
 export const buildImageTestsConfiguration = <
   PropsT extends ImagePipelineProps | ImageProps,
@@ -28,8 +28,8 @@ export const buildImageTestsConfiguration = <
  * Generates the image scanning configuration property into the `ImageScanningConfiguration` type in the CloudFormation
  * L1 definition.
  *
- * @param scope The construct scope
- * @param props Props input for the construct
+ * @param scope - The construct scope
+ * @param props - Props input for the construct
  */
 export const buildImageScanningConfiguration = <
   PropsT extends ImagePipelineProps | ImageProps,
@@ -65,7 +65,7 @@ export const buildImageScanningConfiguration = <
  * Generates the workflows property into the `WorkflowConfiguration` type in the CloudFormation L1
  * definition.
  *
- * @param props Props input for the construct
+ * @param props - Props input for the construct
  */
 export const buildWorkflows = <
   PropsT extends ImagePipelineProps | ImageProps,
