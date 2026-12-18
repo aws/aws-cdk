@@ -353,6 +353,11 @@ const identity = new ses.EmailIdentity(this, 'Identity', {
 identity.grantSendEmail(user);
 ```
 
+When the identity has a `configurationSet`, `grantSendEmail` also grants the send actions on
+that configuration set, which SES requires to send email through it. An identity imported with
+`fromEmailIdentityName` or `fromEmailIdentityArn` has no known configuration set, so grant on the
+configuration set yourself in that case.
+
 You can also reference an existing email identity using its ARN and grant permissions to it:
 
 ```ts
