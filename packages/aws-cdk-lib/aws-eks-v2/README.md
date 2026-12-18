@@ -1566,7 +1566,7 @@ new eks.Addon(this, 'Addon', {
 ## Using existing clusters
 
 The EKS library allows defining Kubernetes resources such as [Kubernetes
-manifests](#kubernetes-resources) and [Helm charts](#helm-charts) on clusters
+manifests](#kubernetes-manifests) and [Helm charts](#helm-charts) on clusters
 that are not defined as part of your CDK app.
 
 First you will need to import the kubectl provider and cluster created in another stack

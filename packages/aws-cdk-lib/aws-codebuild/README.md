@@ -1098,7 +1098,7 @@ new codebuild.Project(this, 'MyProject', {
 
 Here's a CodeBuild project with a simple example that creates a project mounted on AWS EFS:
 
-[Minimal Example](./test/integ.project-file-system-location.ts)
+[Minimal Example](https://github.com/aws/aws-cdk/blob/main/packages/%40aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-file-system-location.ts)
 
 ## Batch builds
 
