@@ -1,0 +1,36 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "7c7c595de2c366c474bbba497feed24f36339402f03adeda19c5f5c86630ed25": {
+      "displayName": "DescribeTable/Handler/Code",
+      "source": {
+        "path": "asset.7c7c595de2c366c474bbba497feed24f36339402f03adeda19c5f5c86630ed25",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "12345678-us-east-1-33f89841": {
+          "bucketName": "cdk-hnb659fds-assets-12345678-us-east-1",
+          "objectKey": "7c7c595de2c366c474bbba497feed24f36339402f03adeda19c5f5c86630ed25.zip",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-us-east-1"
+        }
+      }
+    },
+    "65a75eefa093085715127178664027f1108ea1f39bae2431e2e56a2bb0c26093": {
+      "displayName": "StateMachineStack Template",
+      "source": {
+        "path": "StateMachineStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "12345678-us-east-1-7d829397": {
+          "bucketName": "cdk-hnb659fds-assets-12345678-us-east-1",
+          "objectKey": "65a75eefa093085715127178664027f1108ea1f39bae2431e2e56a2bb0c26093.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
