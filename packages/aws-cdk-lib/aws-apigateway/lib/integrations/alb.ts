@@ -174,7 +174,7 @@ export class AlbIntegration extends Integration {
   public bind(method: Method): IntegrationConfig {
     const bindResult = super.bind(method);
 
-    const concrete = this.listener instanceof elbv2.ApplicationListener ? this.listener : undefined;
+    const concrete = asConcreteListener(this.listener);
 
     // For a concrete listener, the load balancer and port are derived from the listener itself;
     // they are only needed for imported listeners. Reject them here when redundant.
@@ -285,4 +285,16 @@ export class AlbIntegration extends Integration {
 
     return { vpcLink, securityGroup };
   }
+}
+
+/**
+ * Returns the listener if it was created in this app, using its shape instead of
+ * `instanceof`, which fails when there are several copies of aws-cdk-lib.
+ * Imported and looked-up listeners have no `loadBalancer` or `port`.
+ */
+function asConcreteListener(listener: elbv2.IApplicationListener): elbv2.ApplicationListener | undefined {
+  const candidate = listener as Partial<elbv2.ApplicationListener>;
+  return candidate.loadBalancer !== undefined && candidate.port !== undefined
+    ? listener as elbv2.ApplicationListener
+    : undefined;
 }

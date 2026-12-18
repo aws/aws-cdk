@@ -471,6 +471,33 @@ describe('AlbIntegration', () => {
     });
   });
 
+  test('treats a listener created in the app as concrete even when instanceof fails', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const alb = new elbv2.ApplicationLoadBalancer(stack, 'Alb', { vpc });
+    const listener = alb.addListener('Listener', { port: 80, open: false });
+    listener.addAction('Default', { action: elbv2.ListenerAction.fixedResponse(200) });
+    const api = new apigateway.RestApi(stack, 'Api');
+    // Simulate a listener from another copy of aws-cdk-lib.
+    Object.defineProperty(elbv2.ApplicationListener, Symbol.hasInstance, { value: () => false, configurable: true });
+
+    try {
+      // WHEN
+      api.root.addMethod('GET', new apigateway.AlbIntegration(listener));
+    } finally {
+      delete (elbv2.ApplicationListener as any)[Symbol.hasInstance];
+    }
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
+      Integration: {
+        ConnectionType: 'VPC_LINK',
+        Uri: { 'Fn::Join': ['', ['http://', { 'Fn::GetAtt': ['Alb16C2F182', 'DNSName'] }, ':80']] },
+      },
+    });
+  });
+
   describe('concrete listener rejects redundant props', () => {
     test('fails when loadBalancer is supplied alongside a concrete listener', () => {
       // GIVEN
