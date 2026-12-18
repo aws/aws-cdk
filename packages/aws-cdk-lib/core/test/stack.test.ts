@@ -186,6 +186,103 @@ describe('stack', () => {
     }).not.toThrow();
   });
 
+  describe('template size', () => {
+    const TEMPLATE_SIZE_WARNING = '@aws-cdk/core:Stack.templateSize';
+
+    function makeApp(errorOnTemplateSizeExceeded?: boolean): App {
+      return new App({
+        builtinCloudFormationValidation: false,
+        context: errorOnTemplateSizeExceeded === undefined ? {} : {
+          [cxapi.ERROR_ON_TEMPLATE_SIZE_EXCEEDED]: errorOnTemplateSizeExceeded,
+        },
+      });
+    }
+
+    function addData(scope: Construct, data: string) {
+      new CfnResource(scope, 'Resource', { type: 'MyResourceType', properties: { Data: data } });
+    }
+
+    function templateSizeWarnings(app: App) {
+      return getWarnings(app.synth()).filter((warning) => warning.message.includes(TEMPLATE_SIZE_WARNING));
+    }
+
+    /** Bytes in a compact template with an empty `Data` property, so a test can build a template of an exact size */
+    function compactTemplateOverhead(): number {
+      const app = makeApp();
+      const stack = new Stack(app, 'Stack', { suppressTemplateIndentation: true });
+      addData(stack, '');
+      const assembly = app.synth();
+      return fs.statSync(assembly.getStackArtifact(stack.artifactId).templateFullPath).size;
+    }
+
+    test('does not warn about a template below 80% of the limit', () => {
+      const app = makeApp(true);
+      addData(new Stack(app, 'Stack', { suppressTemplateIndentation: true }), 'x'.repeat(700_000));
+
+      expect(templateSizeWarnings(app)).toEqual([]);
+    });
+
+    test.each([undefined, false, true])('warns about a template approaching the limit when the flag is %p', (flag) => {
+      const app = makeApp(flag);
+      addData(new Stack(app, 'Stack', { suppressTemplateIndentation: true }), 'x'.repeat(900_000));
+
+      expect(templateSizeWarnings(app)).toEqual([{
+        path: '/Stack',
+        message: expect.stringMatching(/^Template size is approaching limit: 90\d{4}\/1000000\. Split resources into multiple stacks to reduce template size\./),
+      }]);
+    });
+
+    test.each([undefined, false])('warns about a template over the limit when the flag is %p', (flag) => {
+      const app = makeApp(flag);
+      addData(new Stack(app, 'Stack'), 'x'.repeat(1_100_000));
+
+      expect(templateSizeWarnings(app)).toEqual([{
+        path: '/Stack',
+        message: expect.stringMatching(/^Template size exceeds limit: 110\d{4}\/1000000\. Split resources into multiple stacks or set suppressTemplateIndentation to reduce template size\./),
+      }]);
+    });
+
+    test('fails for a template over the limit when the flag is enabled', () => {
+      const app = makeApp(true);
+      addData(new Stack(app, 'Stack', { suppressTemplateIndentation: true }), 'x'.repeat(1_100_000));
+
+      expect(() => app.synth()).toThrow(/^template of stack 'Stack' is 110\d{4} bytes, which exceeds the CloudFormation limit of 1000000 bytes\. Split resources into multiple stacks to reduce template size$/);
+    });
+
+    test('accepts a template of exactly 1,000,000 bytes when the flag is enabled', () => {
+      const app = makeApp(true);
+      addData(new Stack(app, 'Stack', { suppressTemplateIndentation: true }), 'x'.repeat(1_000_000 - compactTemplateOverhead()));
+
+      expect(templateSizeWarnings(app)).toEqual([{
+        path: '/Stack',
+        message: expect.stringContaining('Template size is approaching limit: 1000000/1000000.'),
+      }]);
+    });
+
+    test('fails for a template of 1,000,001 bytes when the flag is enabled', () => {
+      const app = makeApp(true);
+      addData(new Stack(app, 'Stack', { suppressTemplateIndentation: true }), 'x'.repeat(1_000_001 - compactTemplateOverhead()));
+
+      expect(() => app.synth()).toThrow("template of stack 'Stack' is 1000001 bytes");
+    });
+
+    test('measures the template in bytes rather than characters', () => {
+      // 'é' is one character, and two bytes in UTF-8
+      const app = makeApp(true);
+      addData(new Stack(app, 'Stack', { suppressTemplateIndentation: true }), 'é'.repeat(600_000));
+
+      expect(() => app.synth()).toThrow(/^template of stack 'Stack' is 120\d{4} bytes/);
+    });
+
+    test('fails for a nested stack template over the limit when the flag is enabled', () => {
+      const app = makeApp(true);
+      const parent = new Stack(app, 'Parent');
+      addData(new NestedStack(parent, 'Nested'), 'x'.repeat(1_100_000));
+
+      expect(() => app.synth()).toThrow(/^template of stack 'Parent\/Nested' is \d+ bytes, which exceeds the CloudFormation limit of 1000000 bytes/);
+    });
+  });
+
   test('stack.templateOptions can be used to set template-level options', () => {
     const stack = new Stack();
 
