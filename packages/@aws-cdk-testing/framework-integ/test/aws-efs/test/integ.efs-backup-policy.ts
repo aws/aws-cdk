@@ -32,3 +32,5 @@ for (const { fileSystem, status } of filesystems) {
     BackupPolicy: { Status: status },
   })).waitForAssertions({ totalTimeout: cdk.Duration.minutes(5) });
 }
+
+app.synth();
