@@ -1723,236 +1723,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       }
     }
   },
-  '@aws-cdk.aws-glue-alpha': {
-    'Catalog': {
-      'catalogName': '*',
-      'description': '*',
-      'encryptionAtRest': '*',
-      'connectionPasswordEncryption': {
-        'kmsKey': '*',
-        'returnConnectionPasswordEncrypted': 'boolean'
-      }
-    },
-    'AccountCatalog': {
-      'encryptionAtRest': '*',
-      'connectionPasswordEncryption': {
-        'kmsKey': '*',
-        'returnConnectionPasswordEncrypted': 'boolean'
-      }
-    },
-    'ImportedCatalog': {},
-    'Connection': {
-      'type': '*',
-      'connectionName': '*',
-      'description': '*',
-      'properties': '*',
-      'secret': '*',
-      'matchCriteria': '*',
-      'securityGroups': {
-        'securityGroupId': '*',
-        'allowAllOutbound': 'boolean',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        },
-        'canInlineRule': 'boolean',
-        'uniqueId': '*',
-        'connections': '*'
-      },
-      'network': '*',
-      'addProperty': [
-        '*',
-        '*'
-      ]
-    },
-    'DataQualityRuleset': {
-      'rulesetName': '*',
-      'description': '*',
-      'dqdl': '*',
-      'tags': '*',
-      'targetTable': '*',
-      'removalPolicy': 'RemovalPolicy'
-    },
-    'Database': {
-      'databaseName': '*',
-      'locationUri': '*',
-      'description': '*',
-      'catalog': {
-        'catalogId': '*',
-        'catalogArn': '*',
-        'encryptionKey': '*',
-        'connectionPasswordKey': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'removalPolicy': 'RemovalPolicy'
-    },
-    'ExternalTable': {
-      'connection': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'externalDataLocation': '*',
-      'tableName': '*',
-      'description': '*',
-      'database': {
-        'catalog': {
-          'catalogId': '*',
-          'catalogArn': '*',
-          'encryptionKey': '*',
-          'connectionPasswordKey': '*',
-          'stack': '*',
-          'node': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          }
-        },
-        'databaseArn': '*',
-        'databaseName': '*'
-      },
-      'columns': {
-        'name': '*',
-        'type': '*',
-        'comment': '*'
-      },
-      'partitionKeys': {
-        'name': '*',
-        'type': '*',
-        'comment': '*'
-      },
-      'partitionIndexes': {
-        'indexName': '*',
-        'keyNames': '*'
-      },
-      'dataFormat': '*',
-      'compressed': 'boolean',
-      'storedAsSubDirectories': 'boolean',
-      'enablePartitionFiltering': 'boolean',
-      'storageParameters': '*',
-      'parameters': '*',
-      'hasEncryptedData': 'boolean',
-      'partitionProjection': '*',
-      'grantRead': [
-        {
-          'grantPrincipal': {
-            'assumeRoleAction': '*',
-            'policyFragment': '*',
-            'principalAccount': '*'
-          }
-        }
-      ],
-      'grantWrite': [
-        {
-          'grantPrincipal': {
-            'assumeRoleAction': '*',
-            'policyFragment': '*',
-            'principalAccount': '*'
-          }
-        }
-      ],
-      'grantReadWrite': [
-        {
-          'grantPrincipal': {
-            'assumeRoleAction': '*',
-            'policyFragment': '*',
-            'principalAccount': '*'
-          }
-        }
-      ]
-    },
-    'S3Table': {
-      'storage': '*',
-      's3Prefix': '*',
-      'clientSideEncryption': '*',
-      'tableName': '*',
-      'description': '*',
-      'database': {
-        'catalog': {
-          'catalogId': '*',
-          'catalogArn': '*',
-          'encryptionKey': '*',
-          'connectionPasswordKey': '*',
-          'stack': '*',
-          'node': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          }
-        },
-        'databaseArn': '*',
-        'databaseName': '*'
-      },
-      'columns': {
-        'name': '*',
-        'type': '*',
-        'comment': '*'
-      },
-      'partitionKeys': {
-        'name': '*',
-        'type': '*',
-        'comment': '*'
-      },
-      'partitionIndexes': {
-        'indexName': '*',
-        'keyNames': '*'
-      },
-      'dataFormat': '*',
-      'compressed': 'boolean',
-      'storedAsSubDirectories': 'boolean',
-      'enablePartitionFiltering': 'boolean',
-      'storageParameters': '*',
-      'parameters': '*',
-      'hasEncryptedData': 'boolean',
-      'partitionProjection': '*',
-      'grantRead': [
-        {
-          'grantPrincipal': {
-            'assumeRoleAction': '*',
-            'policyFragment': '*',
-            'principalAccount': '*'
-          }
-        }
-      ],
-      'grantWrite': [
-        {
-          'grantPrincipal': {
-            'assumeRoleAction': '*',
-            'policyFragment': '*',
-            'principalAccount': '*'
-          }
-        }
-      ],
-      'grantReadWrite': [
-        {
-          'grantPrincipal': {
-            'assumeRoleAction': '*',
-            'policyFragment': '*',
-            'principalAccount': '*'
-          }
-        }
-      ]
-    },
-    'SecurityConfiguration': {
-      'securityConfigurationName': '*',
-      'cloudWatchEncryption': '*',
-      'jobBookmarksEncryption': '*',
-      's3Encryption': '*',
-      'removalPolicy': 'RemovalPolicy'
-    }
-  },
   '@aws-cdk.aws-imagebuilder-alpha': {
     'Component': {
       'data': '*',
@@ -2550,6 +2320,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -3124,7 +2895,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -3378,7 +3153,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -4513,6 +4292,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*'
@@ -5040,6 +4820,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         '*',
         '*'
       ],
+      '_isCaseSensitiveIdentifierEnabled': [],
       'enableRebootForParameterChanges': [],
       'addDefaultIamRole': [
         {
@@ -5739,6 +5520,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -6350,6 +6132,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -6621,6 +6404,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               'bucketDualStackDomainName': '*',
               'bucketRegionalDomainName': '*',
               'isWebsite': 'boolean',
+              'encryption': 'BucketEncryption',
               'encryptionKey': {
                 'keyArn': '*',
                 'keyId': '*'
@@ -6748,6 +6532,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -7382,6 +7167,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         }
       },
       'anyMethod': 'boolean',
+      'autoConfigurePathParameter': 'boolean',
       'defaultIntegration': '*',
       'defaultMethodOptions': {
         'operationName': '*',
@@ -7508,6 +7294,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -7651,6 +7438,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -7968,6 +7756,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -10041,6 +9830,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -10539,6 +10329,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -10629,6 +10420,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -10708,6 +10500,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -10861,8 +10654,13 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'evaluationPeriods': '*',
       'evaluateLowSampleCountPercentile': '*',
       'treatMissingData': 'TreatMissingData',
+      'warmUpConfiguration': {
+        'warmUpPeriod': '*',
+        'onlyStartEvaluatingAfterWarmUpPeriodEnds': 'boolean'
+      },
       'actionsEnabled': 'boolean',
       'datapointsToAlarm': '*',
+      'evaluationWindow': '*',
       'toAnnotation': [],
       'addAlarmAction': [
         '*'
@@ -10882,8 +10680,13 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'evaluationPeriods': '*',
       'evaluateLowSampleCountPercentile': '*',
       'treatMissingData': 'TreatMissingData',
+      'warmUpConfiguration': {
+        'warmUpPeriod': '*',
+        'onlyStartEvaluatingAfterWarmUpPeriodEnds': 'boolean'
+      },
       'actionsEnabled': 'boolean',
-      'datapointsToAlarm': '*'
+      'datapointsToAlarm': '*',
+      'evaluationWindow': '*'
     },
     'CompositeAlarm': {
       'actionsEnabled': 'boolean',
@@ -10919,6 +10722,13 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         '*'
       ]
     },
+    'Domain': {
+      'domainName': '*',
+      'identityProviders': '*',
+      'identityCenterInstance': '*',
+      'removalPolicy': 'RemovalPolicy',
+      'tags': '*'
+    },
     'PromQLAlarm': {
       'alarmName': '*',
       'alarmDescription': '*',
@@ -10927,6 +10737,15 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'query': '*',
       'evaluationInterval': '*',
       'actionsEnabled': 'boolean'
+    },
+    'Space': {
+      'domain': '*',
+      'spaceName': '*',
+      'dataAccessRole': '*',
+      'agentCoreEvaluationRole': '*',
+      'encryptionKey': '*',
+      'removalPolicy': 'RemovalPolicy',
+      'tags': '*'
     }
   },
   'aws-cdk-lib.aws-codebuild': {
@@ -11131,6 +10950,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'policy': '*',
             'replicationRoleArn': '*'
           },
@@ -11216,6 +11036,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -11275,6 +11096,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -11302,6 +11124,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -11369,6 +11192,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -12769,6 +12593,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -13860,6 +13685,10 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'availabilityZone': '*',
       'vpcId': '*',
       'cidrBlock': '*',
+      'ipv4IpamAllocation': {
+        'ipamPool': '*',
+        'netmaskLength': '*'
+      },
       'mapPublicIpOnLaunch': 'boolean',
       'ipv6CidrBlock': '*',
       'assignIpv6AddressOnCreation': 'boolean',
@@ -13907,6 +13736,10 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'availabilityZone': '*',
       'vpcId': '*',
       'cidrBlock': '*',
+      'ipv4IpamAllocation': {
+        'ipamPool': '*',
+        'netmaskLength': '*'
+      },
       'mapPublicIpOnLaunch': 'boolean',
       'ipv6CidrBlock': '*',
       'assignIpv6AddressOnCreation': 'boolean',
@@ -13921,6 +13754,10 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'availabilityZone': '*',
       'vpcId': '*',
       'cidrBlock': '*',
+      'ipv4IpamAllocation': {
+        'ipamPool': '*',
+        'netmaskLength': '*'
+      },
       'mapPublicIpOnLaunch': 'boolean',
       'ipv6CidrBlock': '*',
       'assignIpv6AddressOnCreation': 'boolean'
@@ -14231,6 +14068,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'policy': '*',
             'replicationRoleArn': '*'
           },
@@ -14628,6 +14466,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'policy': '*',
             'replicationRoleArn': '*'
           },
@@ -18361,7 +18200,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'principalAccount': '*'
       },
       'removalPolicy': 'RemovalPolicy',
-      'trustAccountIdentities': 'boolean',
       'pendingWindow': '*',
       'grantAdmin': [
         {
@@ -18705,6 +18543,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'tumblingWindow': '*',
       'kafkaBootstrapServers': '*',
       'kafkaConsumerGroupId': '*',
+      'kafkaConsumptionMode': '*',
       'sourceAccessConfigurations': {
         'type': '*',
         'uri': '*'
@@ -19046,7 +18885,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -19350,7 +19193,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -19484,6 +19331,12 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'license': '*',
       'layerVersionName': '*',
       'removalPolicy': 'RemovalPolicy'
+    },
+    'NetworkConnector': {
+      'configuration': '*',
+      'networkConnectorName': '*',
+      'operatorRole': '*',
+      'tags': '*'
     },
     'SingletonFunction': {
       'uuid': '*',
@@ -19697,7 +19550,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -19766,6 +19623,65 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         }
       ],
       '_checkEdgeCompatibility': []
+    },
+    'WebFunctionEndpoint': {
+      'webFunction': '*',
+      'traffic': '*',
+      'authType': 'WebFunctionAuthType',
+      'endpointName': '*',
+      'endpointLocation': '*',
+      'endpointDescription': '*',
+      'maxEnvironments': '*',
+      'rateLimit': '*',
+      '_arnForResourcePolicy': [],
+      'addToResourcePolicy': [
+        '*'
+      ]
+    },
+    'WebFunction': {
+      'webFunctionName': '*',
+      'tags': '*',
+      'revisionDescription': '*',
+      'code': '*',
+      'runtime': '*',
+      'entryPoint': '*',
+      'role': '*',
+      'egressNetworkConnector': {
+        'networkConnectorArn': '*',
+        'latestVersionArn': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'environment': '*',
+      'kmsKey': '*',
+      'applicationLogLevel': 'ApplicationLogLevel',
+      'systemLogLevel': 'SystemLogLevel',
+      'logGroup': '*',
+      'timeout': '*',
+      'maxConcurrencyPerEnvironment': '*',
+      'defaultEndpointAuth': 'WebFunctionAuthType',
+      'defaultEndpoint': {
+        'endpointName': '*',
+        'endpointLocation': '*',
+        'endpointDescription': '*',
+        'maxEnvironments': '*',
+        'rateLimit': '*'
+      },
+      'addEndpoint': [
+        '*',
+        {
+          'authType': 'WebFunctionAuthType',
+          'endpointName': '*',
+          'endpointLocation': '*',
+          'endpointDescription': '*',
+          'maxEnvironments': '*',
+          'rateLimit': '*'
+        }
+      ]
     }
   },
   'aws-cdk-lib.aws-lambda-nodejs': {
@@ -20028,7 +19944,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -20122,6 +20042,18 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'transformerName': '*',
       'logGroup': '*',
       'transformerConfig': '*'
+    }
+  },
+  'aws-cdk-lib.aws-observabilityadmin': {
+    'DatasetIntegration': {
+      'role': '*',
+      'logGroups': '*',
+      'excludeLogGroups': '*',
+      'datasetEncryptionKey': '*',
+      'tags': '*',
+      'addToRolePolicy': [
+        '*'
+      ]
     }
   },
   'aws-cdk-lib.aws-opensearchservice': {
@@ -20628,6 +20560,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -20667,6 +20600,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -20947,6 +20881,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -20986,6 +20921,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -21289,6 +21225,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -21328,6 +21265,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -21543,6 +21481,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -21582,6 +21521,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -21806,6 +21746,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -21845,6 +21786,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -23333,6 +23275,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -23436,6 +23379,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -23462,6 +23406,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -23543,6 +23488,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -23620,6 +23566,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               'bucketDualStackDomainName': '*',
               'bucketRegionalDomainName': '*',
               'isWebsite': 'boolean',
+              'encryption': 'BucketEncryption',
               'encryptionKey': {
                 'keyArn': '*',
                 'keyId': '*',
@@ -23656,6 +23603,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'bucketWebsiteDomainName': '*',
       'bucketRegionalDomainName': '*',
       'bucketDualStackDomainName': '*',
+      'encryption': 'BucketEncryption',
       'encryptionKey': {
         'keyArn': '*',
         'keyId': '*',
@@ -24717,6 +24665,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -25167,7 +25116,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -26048,741 +26001,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       ]
     }
   },
-  'aws-glue-alpha.lib': {
-    'PySparkEtlJob': {
-      'notifyDelayAfter': '*',
-      'extraPythonFiles': '*',
-      'extraFiles': '*',
-      'extraJars': '*',
-      'extraJarsFirst': 'boolean',
-      'jobRunQueuingEnabled': 'boolean',
-      'workerConfiguration': {
-        'workerType': 'WorkerType',
-        'numberOfWorkers': '*'
-      },
-      'sparkUI': {
-        'bucket': {
-          'bucketArn': '*',
-          'bucketName': '*',
-          'bucketWebsiteUrl': '*',
-          'bucketWebsiteDomainName': '*',
-          'bucketDomainName': '*',
-          'bucketDualStackDomainName': '*',
-          'bucketRegionalDomainName': '*',
-          'isWebsite': 'boolean',
-          'encryptionKey': {
-            'keyArn': '*',
-            'keyId': '*',
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          },
-          'policy': '*',
-          'replicationRoleArn': '*'
-        },
-        'prefix': '*'
-      },
-      'enableMetrics': 'boolean',
-      'enableObservabilityMetrics': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'PySparkFlexEtlJob': {
-      'notifyDelayAfter': '*',
-      'extraPythonFiles': '*',
-      'extraFiles': '*',
-      'extraJars': '*',
-      'extraJarsFirst': 'boolean',
-      'workerConfiguration': {
-        'workerType': 'WorkerType',
-        'numberOfWorkers': '*'
-      },
-      'sparkUI': {
-        'bucket': {
-          'bucketArn': '*',
-          'bucketName': '*',
-          'bucketWebsiteUrl': '*',
-          'bucketWebsiteDomainName': '*',
-          'bucketDomainName': '*',
-          'bucketDualStackDomainName': '*',
-          'bucketRegionalDomainName': '*',
-          'isWebsite': 'boolean',
-          'encryptionKey': {
-            'keyArn': '*',
-            'keyId': '*',
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          },
-          'policy': '*',
-          'replicationRoleArn': '*'
-        },
-        'prefix': '*'
-      },
-      'enableMetrics': 'boolean',
-      'enableObservabilityMetrics': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'PySparkStreamingJob': {
-      'extraPythonFiles': '*',
-      'extraFiles': '*',
-      'extraJars': '*',
-      'extraJarsFirst': 'boolean',
-      'jobRunQueuingEnabled': 'boolean',
-      'workerConfiguration': {
-        'workerType': 'WorkerType',
-        'numberOfWorkers': '*'
-      },
-      'sparkUI': {
-        'bucket': {
-          'bucketArn': '*',
-          'bucketName': '*',
-          'bucketWebsiteUrl': '*',
-          'bucketWebsiteDomainName': '*',
-          'bucketDomainName': '*',
-          'bucketDualStackDomainName': '*',
-          'bucketRegionalDomainName': '*',
-          'isWebsite': 'boolean',
-          'encryptionKey': {
-            'keyArn': '*',
-            'keyId': '*',
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          },
-          'policy': '*',
-          'replicationRoleArn': '*'
-        },
-        'prefix': '*'
-      },
-      'enableMetrics': 'boolean',
-      'enableObservabilityMetrics': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'PythonShellJob': {
-      'pythonVersion': 'PythonVersion',
-      'maxCapacity': 'MaxCapacity',
-      'librarySet': 'LibrarySet',
-      'extraPythonFiles': '*',
-      'jobRunQueuingEnabled': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'RayJob': {
-      'runtime': 'Runtime',
-      'numberOfWorkers': '*',
-      'jobRunQueuingEnabled': 'boolean',
-      'enableMetrics': 'boolean',
-      'enableObservabilityMetrics': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'ScalaSparkEtlJob': {
-      'className': '*',
-      'notifyDelayAfter': '*',
-      'extraFiles': '*',
-      'extraJars': '*',
-      'extraJarsFirst': 'boolean',
-      'jobRunQueuingEnabled': 'boolean',
-      'workerConfiguration': {
-        'workerType': 'WorkerType',
-        'numberOfWorkers': '*'
-      },
-      'sparkUI': {
-        'bucket': {
-          'bucketArn': '*',
-          'bucketName': '*',
-          'bucketWebsiteUrl': '*',
-          'bucketWebsiteDomainName': '*',
-          'bucketDomainName': '*',
-          'bucketDualStackDomainName': '*',
-          'bucketRegionalDomainName': '*',
-          'isWebsite': 'boolean',
-          'encryptionKey': {
-            'keyArn': '*',
-            'keyId': '*',
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          },
-          'policy': '*',
-          'replicationRoleArn': '*'
-        },
-        'prefix': '*'
-      },
-      'enableMetrics': 'boolean',
-      'enableObservabilityMetrics': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'ScalaSparkFlexEtlJob': {
-      'notifyDelayAfter': '*',
-      'className': '*',
-      'extraFiles': '*',
-      'extraJars': '*',
-      'extraJarsFirst': 'boolean',
-      'workerConfiguration': {
-        'workerType': 'WorkerType',
-        'numberOfWorkers': '*'
-      },
-      'sparkUI': {
-        'bucket': {
-          'bucketArn': '*',
-          'bucketName': '*',
-          'bucketWebsiteUrl': '*',
-          'bucketWebsiteDomainName': '*',
-          'bucketDomainName': '*',
-          'bucketDualStackDomainName': '*',
-          'bucketRegionalDomainName': '*',
-          'isWebsite': 'boolean',
-          'encryptionKey': {
-            'keyArn': '*',
-            'keyId': '*',
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          },
-          'policy': '*',
-          'replicationRoleArn': '*'
-        },
-        'prefix': '*'
-      },
-      'enableMetrics': 'boolean',
-      'enableObservabilityMetrics': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'ScalaSparkStreamingJob': {
-      'className': '*',
-      'extraFiles': '*',
-      'extraJars': '*',
-      'extraJarsFirst': 'boolean',
-      'jobRunQueuingEnabled': 'boolean',
-      'workerConfiguration': {
-        'workerType': 'WorkerType',
-        'numberOfWorkers': '*'
-      },
-      'sparkUI': {
-        'bucket': {
-          'bucketArn': '*',
-          'bucketName': '*',
-          'bucketWebsiteUrl': '*',
-          'bucketWebsiteDomainName': '*',
-          'bucketDomainName': '*',
-          'bucketDualStackDomainName': '*',
-          'bucketRegionalDomainName': '*',
-          'isWebsite': 'boolean',
-          'encryptionKey': {
-            'keyArn': '*',
-            'keyId': '*',
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          },
-          'policy': '*',
-          'replicationRoleArn': '*'
-        },
-        'prefix': '*'
-      },
-      'enableMetrics': 'boolean',
-      'enableObservabilityMetrics': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'Workflow': {}
-  },
   'aws-apigateway.lib': {
     'CognitoUserPoolsAuthorizer': {
       'authorizerName': '*',
@@ -27001,6 +26219,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -27856,6 +27075,10 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'lifecycleConfiguration': {
         'idleRuntimeSessionTimeout': '*'
       },
+      'buildHooks': {
+        'warmup': '*'
+      },
+      'minimumMemory': '*',
       'tracingEnabled': 'boolean',
       'loggingConfigs': {
         'logType': '*',
@@ -28138,7 +27361,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -28217,6 +27444,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'kafkaTopic': '*',
           'kafkaBootstrapServers': '*',
           'kafkaConsumerGroupId': '*',
+          'kafkaConsumptionMode': '*',
           'sourceAccessConfigurations': {
             'type': '*',
             'uri': '*'
@@ -28539,6 +27767,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
                 'bucketDualStackDomainName': '*',
                 'bucketRegionalDomainName': '*',
                 'isWebsite': 'boolean',
+                'encryption': 'BucketEncryption',
                 'policy': '*',
                 'replicationRoleArn': '*'
               },
@@ -29508,6 +28737,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               'bucketDualStackDomainName': '*',
               'bucketRegionalDomainName': '*',
               'isWebsite': 'boolean',
+              'encryption': 'BucketEncryption',
               'policy': '*',
               'replicationRoleArn': '*'
             },
@@ -29773,6 +29003,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               'bucketDualStackDomainName': '*',
               'bucketRegionalDomainName': '*',
               'isWebsite': 'boolean',
+              'encryption': 'BucketEncryption',
               'policy': '*',
               'replicationRoleArn': '*'
             },
@@ -30147,6 +29378,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               'bucketDualStackDomainName': '*',
               'bucketRegionalDomainName': '*',
               'isWebsite': 'boolean',
+              'encryption': 'BucketEncryption',
               'policy': '*',
               'replicationRoleArn': '*'
             },
@@ -30639,6 +29871,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -30664,6 +29897,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -31651,6 +30885,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -31750,6 +30985,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -31849,6 +31085,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -32017,6 +31254,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -32116,6 +31354,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -32215,6 +31454,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',

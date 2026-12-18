@@ -66,7 +66,7 @@ export class HttpStepFunctionsIntegration extends apigwv2.HttpRouteIntegration {
       assumedBy: new iam.ServicePrincipal('apigateway.amazonaws.com'),
     });
 
-    invokeRole.addToPolicy(
+    invokeRole.addToPrincipalPolicy(
       new iam.PolicyStatement({
         effect: iam.Effect.ALLOW,
         sid: 'AllowStepFunctionsExecution',
