@@ -751,7 +751,7 @@ class ImportedServerlessCluster extends ServerlessClusterBase implements IServer
 }
 
 /**
- * Properties for ``ServerlessClusterFromSnapshot``
+ * Properties for `ServerlessClusterFromSnapshot`
  */
 export interface ServerlessClusterFromSnapshotProps extends ServerlessClusterNewProps {
   /**

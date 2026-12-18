@@ -56,7 +56,7 @@ export interface InstanceProps {
   /**
    * Whether to enable Performance Insights for the DB instance.
    *
-   * @default - false, unless ``performanceInsightRetention`` or ``performanceInsightEncryptionKey`` is set.
+   * @default - false, unless `performanceInsightRetention` or `performanceInsightEncryptionKey` is set.
    */
   readonly enablePerformanceInsights?: boolean;
 
@@ -165,7 +165,7 @@ export interface CredentialsBaseOptions {
    * The characters to exclude from the generated password.
    * Has no effect if `password` has been provided.
    *
-   * @default - the DatabaseSecret default exclude character set (" %+~`#$&*()|[]{}:;<>?!'/@\"\\")
+   * @default - the DatabaseSecret default exclude character set (a space, a backtick and `%+~#$&*()|[]{}:;<>?!'/@"\`)
    */
   readonly excludeCharacters?: string;
 
@@ -231,9 +231,9 @@ export abstract class Credentials {
   }
 
   /**
-   * Creates Credentials from an existing Secrets Manager ``Secret`` (or ``DatabaseSecret``)
+   * Creates Credentials from an existing Secrets Manager `Secret` (or `DatabaseSecret`)
    *
-   * The Secret must be a JSON string with a ``username`` and ``password`` field:
+   * The Secret must be a JSON string with a `username` and `password` field:
    * ```
    * {
    *   ...
@@ -305,7 +305,7 @@ export abstract class Credentials {
    * The characters to exclude from the generated password.
    * Only used if `password` has not been set.
    *
-   * @default - the DatabaseSecret default exclude character set (" %+~`#$&*()|[]{}:;<>?!'/@\"\\")
+   * @default - the DatabaseSecret default exclude character set (a space, a backtick and `%+~#$&*()|[]{}:;<>?!'/@"\`)
    */
   public abstract readonly excludeCharacters?: string;
 
@@ -331,7 +331,7 @@ export interface SnapshotCredentialsFromGeneratedPasswordOptions {
   /**
    * The characters to exclude from the generated password.
    *
-   * @default - the DatabaseSecret default exclude character set (" %+~`#$&*()|[]{}:;<>?!'/@\"\\")
+   * @default - the DatabaseSecret default exclude character set (a space, a backtick and `%+~#$&*()|[]{}:;<>?!'/@"\`)
    */
   readonly excludeCharacters?: string;
 
@@ -344,7 +344,7 @@ export interface SnapshotCredentialsFromGeneratedPasswordOptions {
 }
 
 /**
- * Credentials to update the password for a ``DatabaseInstanceFromSnapshot``.
+ * Credentials to update the password for a `DatabaseInstanceFromSnapshot`.
  */
 export abstract class SnapshotCredentials {
   /**
@@ -389,7 +389,7 @@ export abstract class SnapshotCredentials {
   /**
    * Update the snapshot login with an existing password from a Secret.
    *
-   * The Secret must be a JSON string with a ``password`` field:
+   * The Secret must be a JSON string with a `password` field:
    * ```
    * {
    *   ...
@@ -454,7 +454,7 @@ export abstract class SnapshotCredentials {
    * The characters to exclude from the generated password.
    * Only used if `generatePassword` if true.
    *
-   * @default - the DatabaseSecret default exclude character set (" %+~`#$&*()|[]{}:;<>?!'/@\"\\")
+   * @default - the DatabaseSecret default exclude character set (a space, a backtick and `%+~#$&*()|[]{}:;<>?!'/@"\`)
    */
   public abstract readonly excludeCharacters?: string;
 
@@ -481,7 +481,7 @@ export interface CommonRotationUserOptions {
   /**
    * Specifies characters to not include in generated passwords.
    *
-   * @default " %+~`#$&*()|[]{}:;<>?!'/@\"\\"
+   * @default a space, a backtick and `%+~#$&*()|[]{}:;<>?!'/@"\`
    */
   readonly excludeCharacters?: string;
 

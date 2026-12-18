@@ -394,7 +394,7 @@ export interface Behavior {
   readonly maxTtl?: cdk.Duration;
 
   /**
-   * Declares associated lambda@edge functions for this distribution behaviour.
+   * Declares associated `lambda@edge` functions for this distribution behaviour.
    *
    * @default No lambda function associated
    */
@@ -581,7 +581,7 @@ export interface CloudFrontWebDistributionProps {
 
   /**
    * Optional - if we should enable logging.
-   * You can pass an empty object ({}) to have us auto create a bucket for logging.
+   * You can pass an empty object `({})` to have us auto create a bucket for logging.
    * Omission of this property indicates no logging is to be enabled.
    *
    * @default - no logging is enabled by default.

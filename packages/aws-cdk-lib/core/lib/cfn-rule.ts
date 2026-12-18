@@ -54,7 +54,7 @@ export interface CfnRuleProps {
  * For each rule, you can define only one rule condition; you can define one or more asserts within the Assertions property.
  * You define a rule condition and assertions by using rule-specific intrinsic functions.
  *
- * @link https://docs.aws.amazon.com/servicecatalog/latest/adminguide/reference-template_constraint_rules.html
+ * @see https://docs.aws.amazon.com/servicecatalog/latest/adminguide/reference-template_constraint_rules.html
  */
 export class CfnRule extends CfnRefElement {
   private ruleCondition?: ICfnConditionExpression;

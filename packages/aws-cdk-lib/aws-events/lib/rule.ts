@@ -302,24 +302,29 @@ export class Rule extends Resource implements IRule {
    *
    * For example, if the rule already contains the pattern:
    *
+   * ```
    *    {
    *      "resources": [ "r1" ],
    *      "detail": {
    *        "hello": [ 1 ]
    *      }
    *    }
+   * ```
    *
    * And `addEventPattern` is called with the pattern:
    *
+   * ```
    *    {
    *      "resources": [ "r2" ],
    *      "detail": {
    *        "foo": [ "bar" ]
    *      }
    *    }
+   * ```
    *
    * The resulting event pattern will be:
    *
+   * ```
    *    {
    *      "resources": [ "r1", "r2" ],
    *      "detail": {
@@ -327,6 +332,7 @@ export class Rule extends Resource implements IRule {
    *        "foo": [ "bar" ]
    *      }
    *    }
+   * ```
    *
    */
   @MethodMetadata()

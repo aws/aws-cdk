@@ -207,7 +207,7 @@ export class NetworkTargetGroup extends TargetGroupBase implements INetworkTarge
    * The number of targets that are considered healthy.
    *
    * @default Average over 5 minutes
-   * @deprecated Use ``NetworkTargetGroup.metrics.healthyHostCount`` instead
+   * @deprecated Use `NetworkTargetGroup.metrics.healthyHostCount` instead
    */
   public metricHealthyHostCount(props?: cloudwatch.MetricOptions) {
     return this.metrics.healthyHostCount(props);
@@ -217,7 +217,7 @@ export class NetworkTargetGroup extends TargetGroupBase implements INetworkTarge
    * The number of targets that are considered unhealthy.
    *
    * @default Average over 5 minutes
-   * @deprecated Use ``NetworkTargetGroup.metrics.healthyHostCount`` instead
+   * @deprecated Use `NetworkTargetGroup.metrics.healthyHostCount` instead
    */
   public metricUnHealthyHostCount(props?: cloudwatch.MetricOptions) {
     return this.metrics.unHealthyHostCount(props);

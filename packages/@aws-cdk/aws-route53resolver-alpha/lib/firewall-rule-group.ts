@@ -83,7 +83,7 @@ export abstract class FirewallRuleAction {
   /**
    * Disallow the request
    *
-   * @param [response=DnsBlockResponse.noData()] The way that you want DNS Firewall to block the request
+   * @param response The way that you want DNS Firewall to block the request
    */
   public static block(response?: DnsBlockResponse): FirewallRuleAction {
     return {
@@ -128,7 +128,7 @@ export abstract class DnsBlockResponse {
    * Provides a custom override response to the query
    *
    * @param domain The custom DNS record to send back in response to the query
-   * @param [ttl=0] The recommended amount of time for the DNS resolver or
+   * @param ttl The recommended amount of time for the DNS resolver or
    *   web browser to cache the provided override record
    */
   public static override(domain: string, ttl?: Duration): DnsBlockResponse {
