@@ -890,3 +890,45 @@ test('automatic Date conversion when necessary', async () => {
     EndTime: new Date('2023-01-02'),
   });
 });
+
+test('update event with UpdateTrigger executes Update without forwarding trigger to SDK call', async () => {
+  s3MockClient.on(S3.GetObjectCommand).resolves({});
+
+  const event: AWSLambda.CloudFormationCustomResourceUpdateEvent = {
+    ...eventCommon,
+    RequestType: 'Update',
+    PhysicalResourceId: 'physicalResourceId',
+    OldResourceProperties: {
+      ServiceToken: 'token',
+      UpdateTrigger: 'v1',
+    },
+    ResourceProperties: {
+      ServiceToken: 'token',
+      UpdateTrigger: 'v2',
+      Update: JSON.stringify({
+        service: '@aws-sdk/client-s3',
+        action: 'GetObjectCommand',
+        parameters: {
+          Bucket: 'hello',
+          Key: 'key',
+        },
+        physicalResourceId: { id: 'key' },
+      } satisfies AwsSdkCall),
+    },
+  };
+
+  const request = createRequest(body =>
+    body.Status === 'SUCCESS' &&
+    body.PhysicalResourceId === 'key',
+  );
+
+  await handler(event, {} as AWSLambda.Context);
+
+  const commandCalls = s3MockClient.commandCalls(S3.GetObjectCommand);
+  expect(commandCalls).toHaveLength(1);
+  expect(commandCalls[0].args[0].input).toEqual({
+    Bucket: 'hello',
+    Key: 'key',
+  });
+  expect(request.isDone()).toBeTruthy();
+});
