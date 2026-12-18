@@ -11,7 +11,7 @@ import { S3 } from '@aws-sdk/client-s3';
 import type { AwsStub } from 'aws-sdk-client-mock';
 import { mockClient } from 'aws-sdk-client-mock';
 import { FakeCloudFront } from './fake-aws/fake-cloudfront';
-import { FakeS3 } from './fake-aws/fake-s3';
+import { FAKE_DEFAULT_REGION, FakeS3 } from './fake-aws/fake-s3';
 import { advanceTimeUntil } from './fake-time';
 import { buildZip, cfnEvent, renameEntry } from './helpers';
 import { onEvent } from '../../../lib/aws-s3-deployment/bucket-deployment-ts-handler';
@@ -30,6 +30,18 @@ let fakeS3: FakeS3;
 let fakeCloudFront: FakeCloudFront;
 let s3Mock: AwsStub<any, any, any>;
 let cloudFrontMock: AwsStub<any, any, any>;
+
+// The handler runs in the region Lambda puts in `AWS_REGION`, and which region that is
+// decides whether a bucket is local or remote. Pin it rather than inherit the shell's.
+const originalRegion = process.env.AWS_REGION;
+beforeAll(() => { process.env.AWS_REGION = FAKE_DEFAULT_REGION; });
+afterAll(() => {
+  if (originalRegion === undefined) {
+    delete process.env.AWS_REGION;
+  } else {
+    process.env.AWS_REGION = originalRegion;
+  }
+});
 
 beforeEach(() => {
   fakeS3 = new FakeS3();
@@ -531,6 +543,73 @@ describe('deployment', () => {
 // ---------------------------------------------------------------------------------------
 // Markers
 // ---------------------------------------------------------------------------------------
+
+describe('a destination in another region', () => {
+  const ELSEWHERE = 'destination-elsewhere';
+
+  beforeEach(() => {
+    fakeS3.createBucket(ELSEWHERE, { region: 'us-west-2' });
+  });
+
+  test('Extract=false streams the object to it', async () => {
+    // The upload that motivated pinning a client to the bucket's region: following the
+    // redirect would send the stream a second time, after the first attempt consumed it.
+    fakeS3.seed(SRC, 'assets/deadbeef.zip', 'raw payload');
+
+    await onEvent(cfnEvent('Create', props(
+      { Extract: 'false', DestinationBucketName: ELSEWHERE },
+      ['assets/deadbeef.zip'],
+    )));
+
+    expect(fakeS3.text(ELSEWHERE, 'deadbeef.zip')).toBe('raw payload');
+    expect(fakeS3.wasStreamed(ELSEWHERE, 'deadbeef.zip')).toBe(true);
+  });
+
+  test('an extracted archive is deployed and pruned with one redirect, to find the bucket', async () => {
+    seedZip('a.zip', [
+      { path: 'index.html', body: '<html>' },
+      { path: 'nested/style.css', body: 'body{}' },
+    ]);
+    fakeS3.seed(ELSEWHERE, 'stale.txt', 'old');
+
+    await onEvent(cfnEvent('Create', props({ DestinationBucketName: ELSEWHERE })));
+
+    expect(fakeS3.keys(ELSEWHERE)).toEqual(['index.html', 'nested/style.css']);
+    // Only `HeadBucket` is sent from the wrong region; everything after it goes direct.
+    expect(fakeS3.callCount('RegionRedirect')).toBe(1);
+  });
+
+  test('its region is asked for once per deployment', async () => {
+    seedZip('a.zip', Array.from({ length: 10 }, (_, i) => ({ path: `f${i}.txt`, body: `${i}` })));
+
+    await onEvent(cfnEvent('Create', props({ DestinationBucketName: ELSEWHERE })));
+
+    expect(fakeS3.callCount('HeadBucket')).toBe(1);
+  });
+
+  test('Delete with RetainOnDelete=false empties the prefix with one redirect, to find the bucket', async () => {
+    fakeS3.seed(ELSEWHERE, 'app/a.txt', 'a');
+
+    await onEvent(cfnEvent('Delete', props({
+      DestinationBucketName: ELSEWHERE,
+      DestinationBucketKeyPrefix: 'app',
+      RetainOnDelete: 'false',
+    })));
+
+    expect(fakeS3.keys(ELSEWHERE)).toEqual([]);
+    // Only `HeadBucket` is sent from the wrong region; everything after it goes direct.
+    expect(fakeS3.callCount('RegionRedirect')).toBe(1);
+  });
+
+  test('a bucket whose region cannot be read is still deployed to', async () => {
+    fakeS3.failures.headBucket = { name: 'AccessDenied', message: 'Access Denied' };
+    seedZip('a.zip', [{ path: 'index.html', body: '<html>' }]);
+
+    await onEvent(cfnEvent('Create', props()));
+
+    expect(fakeS3.keys(DST)).toEqual(['index.html']);
+  });
+});
 
 describe('markers', () => {
   test('substitutes in every file from the matching source', async () => {

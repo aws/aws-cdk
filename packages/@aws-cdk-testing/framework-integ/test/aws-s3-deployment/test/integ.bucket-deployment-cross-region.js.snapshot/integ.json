@@ -1,0 +1,16 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "integ-test-bucket-deployment-cross-region/DefaultTest": {
+      "stacks": [
+        "bucket-deployment-cross-region-bucket",
+        "bucket-deployment-cross-region-deployment"
+      ],
+      "diffAssets": true,
+      "assertionStack": "bucket-deployment-cross-region-assertions",
+      "assertionStackName": "bucket-deployment-cross-region-assertions"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

@@ -96,12 +96,6 @@
       "data": 0
     }
   ],
-  "/test-bucket-deployment-data/NumbersParam": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "NumbersParam"
-    }
-  ],
   "/test-bucket-deployment-data/BucketName": [
     {
       "type": "aws:cdk:logicalId",
@@ -328,14 +322,6 @@
           {}
         ]
       }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPrincipalPolicy": [
-          {}
-        ]
-      }
     }
   ],
   "/test-bucket-deployment-data/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Resource": [
@@ -428,12 +414,6 @@
       "data": "*"
     }
   ],
-  "/test-bucket-deployment-data/DeployWithDataSources/Asset10/AssetBucket": [
-    {
-      "type": "aws:cdk:analytics:construct",
-      "data": "*"
-    }
-  ],
   "/test-bucket-deployment-data/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole/Resource": [
     {
       "type": "aws:cdk:logicalId",
@@ -458,14 +438,6 @@
       "data": {
         "attachToRole": [
           "*"
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addStatements": [
-          {}
         ]
       }
     },

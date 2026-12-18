@@ -6,7 +6,6 @@
  */
 import { randomUUID } from 'crypto';
 import { CloudFront } from '@aws-sdk/client-cloudfront';
-import { S3 } from '@aws-sdk/client-s3';
 import { CloudFrontInvalidator } from './cloudfront';
 import { parseRequest } from './request';
 import { S3Deployment } from './s3';
@@ -22,7 +21,7 @@ import { makeHandler } from '../../nodejs-entrypoint';
 export async function onEvent(event: AWSLambda.CloudFormationCustomResourceEvent, context?: AWSLambda.Context) {
   const actions = parseRequest(event);
 
-  const s3 = new S3Deployment(new S3({ followRegionRedirects: true }));
+  const s3 = new S3Deployment();
   const data: Record<string, unknown> = {};
   let physicalResourceId: string | undefined;
 
