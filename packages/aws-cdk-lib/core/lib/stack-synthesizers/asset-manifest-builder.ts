@@ -6,10 +6,10 @@ import type { FileAssetSource, DockerImageAssetSource } from '../assets';
 import { FileAssetPackaging } from '../assets';
 import { UnscopedValidationError } from '../errors';
 import { resolvedOr } from '../helpers-internal/string-specializer';
+import { lit } from '../private/literal-string';
 import type { Stack } from '../stack';
 import { Token } from '../token';
 import { contentHash } from './_shared';
-import { lit } from '../private/literal-string';
 
 /**
  * Build an asset manifest from assets added to a stack
@@ -43,6 +43,7 @@ export class AssetManifestBuilder {
       path: asset.fileName,
       executable: asset.executable,
       packaging: asset.packaging,
+      symlinks: asset.allowExternalSymlinks ? cxschema.FileAssetSymlinks.FOLLOW_ALL : cxschema.FileAssetSymlinks.FOLLOW_INTERNAL_REJECT_EXTERNAL,
     }, {
       bucketName: target.bucketName,
       objectKey,

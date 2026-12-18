@@ -9,6 +9,7 @@ import * as cdk from '../../core';
 import { flattenMeta } from '../../core/test/util';
 import * as cxapi from '../../cx-api';
 import { Asset } from '../lib/asset';
+import type { AssetProps } from '../lib/asset';
 
 const SAMPLE_ASSET_DIR = path.join(__dirname, 'sample-asset-directory');
 const SAMPLE_ASSET_HASH = '6b84b87243a4a01c592d78e1fd3855c4bfef39328cd0a450cc97e81717fea2a2';
@@ -330,9 +331,60 @@ test('nested assemblies share assets: default synth edition', () => {
     expect(manifest.files[SAMPLE_ASSET_HASH].source).toEqual({
       packaging: 'zip',
       path: `../asset.${SAMPLE_ASSET_HASH}`,
+      symlinks: 'FOLLOW_INTERNAL_REJECT_EXTERNAL',
     });
   }
 });
+
+describe('allowExternalSymlinks', () => {
+  function synthSymlinksMode(props: Partial<AssetProps>): string | undefined {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack');
+    const asset = new Asset(stack, 'MyAsset', { path: SAMPLE_ASSET_DIR, ...props });
+    return synthManifest(app).files[asset.assetHash].source.symlinks;
+  }
+
+  test.each([
+    [{}, 'FOLLOW_INTERNAL_REJECT_EXTERNAL'],
+    [{ followSymlinks: cdk.SymlinkFollowMode.ALWAYS }, 'FOLLOW_INTERNAL_REJECT_EXTERNAL'],
+    [{ followSymlinks: cdk.SymlinkFollowMode.EXTERNAL }, 'FOLLOW_INTERNAL_REJECT_EXTERNAL'],
+    [{ followSymlinks: cdk.SymlinkFollowMode.BLOCK_EXTERNAL }, 'FOLLOW_INTERNAL_REJECT_EXTERNAL'],
+    [{ followSymlinks: cdk.SymlinkFollowMode.NEVER }, 'FOLLOW_ALL'],
+    [{ allowExternalSymlinks: true }, 'FOLLOW_ALL'],
+    [{ allowExternalSymlinks: false }, 'FOLLOW_INTERNAL_REJECT_EXTERNAL'],
+    [{ followSymlinks: cdk.SymlinkFollowMode.NEVER, allowExternalSymlinks: false }, 'FOLLOW_INTERNAL_REJECT_EXTERNAL'],
+    [{ followSymlinks: cdk.SymlinkFollowMode.ALWAYS, allowExternalSymlinks: true }, 'FOLLOW_ALL'],
+  ])('props %j produce symlinks mode %s', (props, expected) => {
+    expect(synthSymlinksMode(props)).toEqual(expected);
+  });
+
+  test('allowExternalSymlinks: true changes the asset hash', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack');
+    const a = new Asset(stack, 'A', { path: SAMPLE_ASSET_DIR });
+    const b = new Asset(stack, 'B', { path: SAMPLE_ASSET_DIR, allowExternalSymlinks: true });
+    expect(a.assetHash).not.toEqual(b.assetHash);
+
+    // Both end up in the manifest with their own symlinks setting
+    expect(synthManifest(app).files[a.assetHash].source.symlinks).toEqual('FOLLOW_INTERNAL_REJECT_EXTERNAL');
+    expect(synthManifest(app).files[b.assetHash].source.symlinks).toEqual('FOLLOW_ALL');
+  });
+
+  test('allowExternalSymlinks: false does not change the asset hash', () => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack');
+    const a = new Asset(stack, 'A', { path: SAMPLE_ASSET_DIR });
+    const b = new Asset(stack, 'B', { path: SAMPLE_ASSET_DIR, allowExternalSymlinks: false });
+    expect(a.assetHash).toEqual(SAMPLE_ASSET_HASH);
+    expect(b.assetHash).toEqual(SAMPLE_ASSET_HASH);
+  });
+});
+
+function synthManifest(app: cdk.App): any {
+  const assembly = app.synth();
+  const manifestArtifact = assembly.artifacts.filter(cxapi.AssetManifestArtifact.isAssetManifestArtifact)[0];
+  return JSON.parse(fs.readFileSync(manifestArtifact.file, { encoding: 'utf-8' }));
+}
 
 describe('staging', () => {
   // These tests chdir into a temp dir. Jest reuses the worker process across test
