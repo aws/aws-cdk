@@ -2,6 +2,7 @@ import type { Construct } from 'constructs';
 import type { DomainReference, IDomainRef } from './cloudwatch.generated';
 import { CfnDomain } from './cloudwatch.generated';
 import type { IdentityCenterInstance, IdentityProvider } from './identity-provider';
+import { validateIdentityCenterConfiguration } from './private/omni-identity';
 import * as cdk from '../../core';
 import { lit } from '../../core/lib/helpers-internal';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
@@ -51,13 +52,16 @@ export interface DomainProps {
 
   /**
    * How users sign in to the domain. One or two providers.
+   *
+   * A list that includes `IdentityProvider.IDC` requires `identityCenterInstance`.
    */
   readonly identityProviders: IdentityProvider[];
 
   /**
    * The IAM Identity Center instance users sign in through.
    *
-   * Required when `identityProviders` includes `IdentityProvider.IDC`.
+   * Required when `identityProviders` includes `IdentityProvider.IDC`. Without `IdentityProvider.IDC`, users
+   * cannot sign in through the instance, and synthesis adds a warning.
    *
    * @default - no Identity Center instance
    */
@@ -166,6 +170,8 @@ export class Domain extends cdk.Resource implements IDomain {
     super(scope, id, { physicalName: props.domainName });
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
+
+    validateIdentityCenterConfiguration(this, props.identityProviders, props.identityCenterInstance);
 
     this.resource = new CfnDomain(this, 'Resource', {
       name: props.domainName,

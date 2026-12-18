@@ -4,6 +4,7 @@ import { CfnDomainForOrganization } from './cloudwatch.generated';
 import type { DomainAccessGrantForOrganizationOptions } from './domain-access-grant-for-organization';
 import { DomainAccessGrantForOrganization } from './domain-access-grant-for-organization';
 import type { IdentityCenterInstance, IdentityProvider } from './identity-provider';
+import { validateIdentityCenterConfiguration } from './private/omni-identity';
 import * as iam from '../../aws-iam';
 import * as cdk from '../../core';
 import { lit } from '../../core/lib/helpers-internal';
@@ -146,13 +147,16 @@ export interface DomainForOrganizationProps {
 
   /**
    * How users sign in to the organization domain. One or two providers.
+   *
+   * A list that includes `IdentityProvider.IDC` requires `identityCenterInstance`.
    */
   readonly identityProviders: IdentityProvider[];
 
   /**
    * The IAM Identity Center instance users sign in through.
    *
-   * Required when `identityProviders` includes `IdentityProvider.IDC`.
+   * Required when `identityProviders` includes `IdentityProvider.IDC`. Without `IdentityProvider.IDC`, users
+   * cannot sign in through the instance, and synthesis adds a warning.
    *
    * @default - no Identity Center instance
    */
@@ -413,6 +417,8 @@ export class DomainForOrganization extends DomainForOrganizationBase {
     super(scope, id, { physicalName: props.domainName });
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
+
+    validateIdentityCenterConfiguration(this, props.identityProviders, props.identityCenterInstance);
 
     const removalPolicy = props.removalPolicy ?? cdk.RemovalPolicy.RETAIN;
     const domainAccessRole: iam.IRoleRef = props.domainAccessRole ?? this.createDomainAccessRole(removalPolicy);
