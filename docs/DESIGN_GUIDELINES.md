@@ -52,7 +52,7 @@ experience across the entire AWS surface area.
     - [Events](#events)
     - [Connections](#connections)
     - [Integrations](#integrations)
-    - [State](#state)
+    - [Stateful resources](#stateful-resources)
     - [Physical Names - TODO](#physical-names---todo)
     - [Tags](#tags)
     - [Secrets](#secrets)
