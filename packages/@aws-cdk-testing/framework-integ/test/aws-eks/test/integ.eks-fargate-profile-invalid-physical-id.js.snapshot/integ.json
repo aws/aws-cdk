@@ -1,0 +1,15 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest": {
+      "stacks": [
+        "aws-cdk-eks-fargate-profile-invalid-physical-id-test"
+      ],
+      "diffAssets": false,
+      "assertionStack": "aws-cdk-eks-fargate-profile-invalid-physical-id/DefaultTest/DeployAssert",
+      "assertionStackName": "awscdkeksfargateprofileinvalidphysicalidDefaultTestDeployAssert307E2AA6"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}
