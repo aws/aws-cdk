@@ -1,4 +1,4 @@
-import { Template, Match } from '../../assertions';
+import { Annotations, Match, Template } from '../../assertions';
 import * as ec2 from '../../aws-ec2';
 import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
@@ -423,6 +423,41 @@ test('can specify backup policy', () => {
       Status: 'ENABLED',
     },
   });
+});
+
+test('warns when automatic backups are enabled and removalPolicy is DESTROY', () => {
+  new FileSystem(stack, 'EfsFileSystem', {
+    vpc,
+    enableAutomaticBackups: true,
+    removalPolicy: RemovalPolicy.DESTROY,
+  });
+
+  Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp(
+    'automatic backup recovery points',
+  ));
+});
+
+test('does not warn when automatic backups are enabled and removalPolicy is RETAIN', () => {
+  new FileSystem(stack, 'EfsFileSystem', {
+    vpc,
+    enableAutomaticBackups: true,
+    removalPolicy: RemovalPolicy.RETAIN,
+  });
+
+  Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp(
+    'automatic backup recovery points',
+  ));
+});
+
+test('does not warn when automatic backups are not enabled and removalPolicy is DESTROY', () => {
+  new FileSystem(stack, 'EfsFileSystem', {
+    vpc,
+    removalPolicy: RemovalPolicy.DESTROY,
+  });
+
+  Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp(
+    'automatic backup recovery points',
+  ));
 });
 
 test('can create when using a VPC with multiple subnets per availability zone', () => {
