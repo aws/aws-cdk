@@ -441,15 +441,21 @@ describe('shared function when the dedicated function flag is disabled', () => {
     });
   });
 
-  test('uses a different shared function for Node.js 26 and Node.js 24', () => {
+  test('uses a different shared function for each Node.js 26 and Node.js 24 architecture', () => {
     // WHEN
-    for (const [id, runtime] of [['Node26', Runtime.NODEJS_26_X], ['Node24', Runtime.NODEJS_24_X]] as const) {
-      const task = new tasks.EvaluateExpression(stack, `${id}Task`, { expression: '$.a + $.b', runtime });
+    const cases = [
+      ['Node26X86', Runtime.NODEJS_26_X, Architecture.X86_64],
+      ['Node26Arm', Runtime.NODEJS_26_X, Architecture.ARM_64],
+      ['Node24X86', Runtime.NODEJS_24_X, Architecture.X86_64],
+      ['Node24Arm', Runtime.NODEJS_24_X, Architecture.ARM_64],
+    ] as const;
+    for (const [id, runtime, architecture] of cases) {
+      const task = new tasks.EvaluateExpression(stack, `${id}Task`, { expression: '$.a + $.b', runtime, architecture });
       new sfn.StateMachine(stack, `${id}SM`, { definitionBody: sfn.DefinitionBody.fromChainable(task) });
     }
 
     // THEN
-    Template.fromStack(stack).resourceCountIs('AWS::Lambda::Function', 2);
+    Template.fromStack(stack).resourceCountIs('AWS::Lambda::Function', 4);
   });
 
   test('warns that the function is shared', () => {
