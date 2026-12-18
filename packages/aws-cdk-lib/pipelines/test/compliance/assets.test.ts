@@ -680,3 +680,81 @@ function unsingleton<A>(xs: A[]): A | A[] {
   }
   return xs;
 }
+
+describe('pipeline with limited asset publishing concurrency', () => {
+  function assetRunOrders(stack: Stack): number[] {
+    const pipelines = Template.fromStack(stack).findResources('AWS::CodePipeline::Pipeline');
+    const [pipelineResource] = Object.values(pipelines);
+    const assetStages = pipelineResource.Properties.Stages.filter((s: any) => s.Name.startsWith('Assets'));
+    return assetStages.flatMap((s: any) => s.Actions.map((a: any) => a.RunOrder)).sort((x: number, y: number) => x - y);
+  }
+
+  test('all asset publishing actions run at once by default', () => {
+    const pipeline = new ModernTestGitHubNpmPipeline(pipelineStack, 'Cdk');
+    pipeline.addStage(new MegaAssetsApp(app, 'MegaAssetsApp', { numAssets: 5 }));
+
+    expect(assetRunOrders(pipelineStack)).toEqual([1, 1, 1, 1, 1]);
+  });
+
+  test('asset publishing actions beyond the limit run in later batches', () => {
+    const pipeline = new ModernTestGitHubNpmPipeline(pipelineStack, 'Cdk', {
+      maxAssetPublishingConcurrency: 2,
+    });
+    pipeline.addStage(new MegaAssetsApp(app, 'MegaAssetsApp', { numAssets: 5 }));
+
+    expect(assetRunOrders(pipelineStack)).toEqual([1, 1, 2, 2, 3]);
+  });
+
+  test('a limit of 1 publishes one asset at a time', () => {
+    const pipeline = new ModernTestGitHubNpmPipeline(pipelineStack, 'Cdk', {
+      maxAssetPublishingConcurrency: 1,
+    });
+    pipeline.addStage(new MultipleFileAssetsApp(app, 'FileAssetApp', { n: 3 }));
+
+    expect(assetRunOrders(pipelineStack)).toEqual([1, 2, 3]);
+  });
+
+  test('a limit above the number of assets changes nothing', () => {
+    const pipeline = new ModernTestGitHubNpmPipeline(pipelineStack, 'Cdk', {
+      maxAssetPublishingConcurrency: 10,
+    });
+    pipeline.addStage(new MegaAssetsApp(app, 'MegaAssetsApp', { numAssets: 5 }));
+
+    expect(assetRunOrders(pipelineStack)).toEqual([1, 1, 1, 1, 1]);
+  });
+
+  test('a limit of 1 with a single publisher per type publishes file assets and then Docker image assets', () => {
+    const pipeline = new ModernTestGitHubNpmPipeline(pipelineStack, 'Cdk', {
+      publishAssetsInParallel: false,
+      maxAssetPublishingConcurrency: 1,
+    });
+    pipeline.addStage(new FileAssetApp(app, 'App1'));
+    pipeline.addStage(new DockerAssetApp(app, 'App2'));
+
+    Template.fromStack(pipelineStack).hasResourceProperties('AWS::CodePipeline::Pipeline', {
+      Stages: Match.arrayWith([{
+        Name: 'Assets',
+        Actions: [
+          Match.objectLike({ Name: 'FileAssets', RunOrder: 1 }),
+          Match.objectLike({ Name: 'DockerAssets', RunOrder: 2 }),
+        ],
+      }]),
+    });
+  });
+
+  test('assets shared by several stacks are published once and count once', () => {
+    const pipeline = new ModernTestGitHubNpmPipeline(pipelineStack, 'Cdk', {
+      maxAssetPublishingConcurrency: 1,
+    });
+    pipeline.addStage(new FileAssetApp(app, 'App1'));
+    pipeline.addStage(new FileAssetApp(app, 'App2'));
+
+    expect(assetRunOrders(pipelineStack)).toEqual([1]);
+  });
+
+  test.each([0, -1, 1.5])('fails for maxAssetPublishingConcurrency %p', (value) => {
+    expect(() => new ModernTestGitHubNpmPipeline(pipelineStack, 'Cdk', {
+      maxAssetPublishingConcurrency: value,
+    })).toThrow(`maxAssetPublishingConcurrency must be a whole number of at least 1, got ${value}`);
+  });
+});
