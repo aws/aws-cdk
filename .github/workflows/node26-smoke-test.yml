@@ -1,0 +1,43 @@
+# Synthesizes a small app on Node.js 26 with the latest published aws-cdk-lib and CDK CLI.
+# This is a workflow of its own because the PR Linter takes the result of
+# codebuild-pr-build.yml as the PR build status, which an npm outage should not fail.
+name: Node.js 26 Smoke Test
+
+on:
+  workflow_dispatch: {}
+  pull_request: {}
+
+permissions:
+  contents: read
+
+cache-mode: read
+
+jobs:
+  synth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+
+      - name: Install the AWS CDK
+        run: npm install aws-cdk-lib aws-cdk constructs
+
+      - name: Synthesize a smoke test app
+        run: |
+          cat > app.js <<'EOF'
+          const { App, Stack, aws_lambda: lambda, aws_s3: s3 } = require('aws-cdk-lib');
+
+          const app = new App();
+          const stack = new Stack(app, 'SmokeTest');
+          const bucket = new s3.Bucket(stack, 'Bucket');
+          const fn = new lambda.Function(stack, 'Function', {
+            runtime: lambda.Runtime.NODEJS_LATEST,
+            handler: 'index.handler',
+            code: lambda.Code.fromInline('exports.handler = async () => {};'),
+          });
+          bucket.grantRead(fn);
+          EOF
+          npx cdk synth --app 'node app.js'
