@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
+export const BACKUP_PLAN_UNIQUE_GENERATED_NAME = '@aws-cdk/aws-backup:generateUniqueBackupPlanName';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2113,6 +2114,24 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [BACKUP_PLAN_UNIQUE_GENERATED_NAME]: {
+    type: FlagType.ApiDefault,
+    summary: 'Generate a unique BackupPlanName when none is provided, instead of using the construct id verbatim',
+    detailsMd: `
+      When enabled, \`BackupPlan\` generates a unique \`BackupPlanName\` derived from the
+      construct path (via \`Names.uniqueResourceName\`) when \`backupPlanName\` is not supplied.
+      This prevents \`AlreadyExistsException\` errors when the same construct id is used to
+      create backup plans in multiple stacks within the same account and region.
+
+      When disabled, \`BackupPlan\` falls back to using the raw construct id as the plan name,
+      which can collide when the same id is reused across stacks.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Pass an explicit \`backupPlanName\` to the \`BackupPlan\` constructor to preserve the existing plan name and avoid a resource replacement.',
   },
 };
 
