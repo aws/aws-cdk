@@ -205,7 +205,7 @@ export class User extends Resource implements IIdentity, IUser {
       public readonly userArn: string = attrs.userArn;
       public readonly assumeRoleAction: string = 'sts:AssumeRole';
       public readonly policyFragment: PrincipalPolicyFragment = new ArnPrincipal(attrs.userArn).policyFragment;
-      private readonly attachedPolicies = new AttachedPolicies();
+      private readonly attachedPolicies = new AttachedPolicies(this);
       private defaultPolicy?: Policy;
       private groupId = 0;
 
@@ -295,7 +295,7 @@ export class User extends Resource implements IIdentity, IUser {
 
   private readonly groups: IArrayBox<any> = Box.fromArray();
   private readonly _managedPolicies: IArrayBox<IManagedPolicy>;
-  private readonly attachedPolicies = new AttachedPolicies();
+  private readonly attachedPolicies = new AttachedPolicies(this);
   private defaultPolicy?: Policy;
   private readonly _path?: string;
 
