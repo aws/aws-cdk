@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "756bf71425bfb23e86d725e71491d2e9e7df390619d90a717aba8a9b370cda89": {
+      "displayName": "cloudfront-custom-origin-group Template",
+      "source": {
+        "path": "cloudfront-custom-origin-group.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-aadc62bb": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "756bf71425bfb23e86d725e71491d2e9e7df390619d90a717aba8a9b370cda89.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
