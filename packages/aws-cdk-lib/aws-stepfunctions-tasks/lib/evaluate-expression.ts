@@ -164,6 +164,7 @@ function createEvalFn(runtime: lambda.Runtime | undefined, architecture: lambda.
   const lambdaPurpose = 'Eval';
 
   const nodeJsGuids = {
+    [lambda.Runtime.NODEJS_26_X.name]: '6ce0bc0d-90b4-4b7e-b7f9-6ddb621423ba',
     [lambda.Runtime.NODEJS_24_X.name]: 'a5c17f50-0de1-497b-8ec0-fabdc9086cc5',
     [lambda.Runtime.NODEJS_22_X.name]: 'b64e1fb8-9c89-4f7d-8a34-2e2a1c5f6d7e',
     [lambda.Runtime.NODEJS_20_X.name]: '9757c267-6d7c-45c2-af77-37a30d93d2c6',
@@ -178,6 +179,7 @@ function createEvalFn(runtime: lambda.Runtime | undefined, architecture: lambda.
   };
 
   const nodeJsArmGuids = {
+    [lambda.Runtime.NODEJS_26_X.name]: 'bdc155a1-a965-4753-ae1e-3636643e63f9',
     [lambda.Runtime.NODEJS_24_X.name]: '1662dbae-12a4-4a04-86f0-29531a7be268',
     [lambda.Runtime.NODEJS_22_X.name]: '672bfe19-76c9-448b-9584-ee75ca09edbf',
     [lambda.Runtime.NODEJS_20_X.name]: '105f0693-c082-4e9b-83f3-9007507676f0',
