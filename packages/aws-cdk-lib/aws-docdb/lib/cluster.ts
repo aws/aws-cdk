@@ -820,7 +820,7 @@ export class DatabaseCluster extends DatabaseClusterBase {
   /**
    * Adds the single user rotation of the master password to this cluster.
    *
-   * @param automaticallyAfter Specifies the number of days after the previous rotation
+   * @param automaticallyAfter - Specifies the number of days after the previous rotation
    * before Secrets Manager triggers the next automatic rotation.
    */
   @MethodMetadata()
@@ -874,7 +874,7 @@ export class DatabaseCluster extends DatabaseClusterBase {
 
   /**
    * Adds security groups to this cluster.
-   * @param securityGroups The security groups to add.
+   * @param securityGroups - The security groups to add.
    */
   @MethodMetadata()
   public addSecurityGroups(...securityGroups: ec2.ISecurityGroup[]): void {

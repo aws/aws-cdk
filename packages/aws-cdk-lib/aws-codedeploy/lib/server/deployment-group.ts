@@ -275,9 +275,9 @@ export class ServerDeploymentGroup extends DeploymentGroupBase implements IServe
    * Import an EC2/on-premise Deployment Group defined either outside the CDK app,
    * or in a different region.
    *
-   * @param scope the parent Construct for this new Construct
-   * @param id the logical ID of this new Construct
-   * @param attrs the properties of the referenced Deployment Group
+   * @param scope - the parent Construct for this new Construct
+   * @param id - the logical ID of this new Construct
+   * @param attrs - the properties of the referenced Deployment Group
    * @returns a Construct representing a reference to an existing Deployment Group
    */
   public static fromServerDeploymentGroupAttributes(
@@ -372,7 +372,7 @@ export class ServerDeploymentGroup extends DeploymentGroupBase implements IServe
   /**
    * Adds an additional auto-scaling group to this Deployment Group.
    *
-   * @param asg the auto-scaling group to add to this Deployment Group.
+   * @param asg - the auto-scaling group to add to this Deployment Group.
    * [disable-awslint:ref-via-interface] is needed in order to install the code
    * deploy agent by updating the ASGs user data.
    */
@@ -385,7 +385,7 @@ export class ServerDeploymentGroup extends DeploymentGroupBase implements IServe
   /**
    * Associates an additional alarm with this Deployment Group.
    *
-   * @param alarm the alarm to associate with this Deployment Group
+   * @param alarm - the alarm to associate with this Deployment Group
    */
   @MethodMetadata()
   public addAlarm(alarm: IAlarmRef): void {

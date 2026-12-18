@@ -980,7 +980,7 @@ export class LaunchTemplate extends Resource implements ILaunchTemplate, iam.IGr
   /**
    * Add the security group to the instance.
    *
-   * @param securityGroup: The security group to add
+   * @param securityGroup - The security group to add
    */
   @MethodMetadata()
   public addSecurityGroup(securityGroup: ISecurityGroup): void {

@@ -547,7 +547,7 @@ export class Repository extends RepositoryBase {
 
   /**
    * Imports a codecommit repository.
-   * @param repositoryArn (e.g. `arn:aws:codecommit:us-east-1:123456789012:MyDemoRepo`)
+   * @param repositoryArn - (e.g. `arn:aws:codecommit:us-east-1:123456789012:MyDemoRepo`)
    */
   public static fromRepositoryArn(scope: Construct, id: string, repositoryArn: string): IRepository {
     const stack = Stack.of(scope);
@@ -637,8 +637,8 @@ export class Repository extends RepositoryBase {
 
   /**
    * Create a trigger to notify another service to run actions on repository events.
-   * @param arn   Arn of the resource that repository events will notify
-   * @param options Trigger options to run actions
+   * @param arn - Arn of the resource that repository events will notify
+   * @param options - Trigger options to run actions
    */
   @MethodMetadata()
   public notify(arn: string, options?: RepositoryTriggerOptions): Repository {

@@ -170,8 +170,8 @@ export function lambdaMemorySizeLimiter(construct: IConstruct, requestedMemorySi
 
 /**
  * Adds CFN NAG suppress rules to the CDK resource.
- * @param resource The CDK resource
- * @param rules The CFN NAG suppress rules
+ * @param resource - The CDK resource
+ * @param rules - The CFN NAG suppress rules
  */
 export function addCfnSuppressRules(resource: cdk.Resource | cdk.CfnResource, rules: CfnNagSuppressRule[]) {
   if (resource instanceof cdk.Resource) {

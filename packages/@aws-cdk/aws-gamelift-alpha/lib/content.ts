@@ -11,9 +11,9 @@ import type { Construct } from 'constructs';
 export abstract class Content {
   /**
    * Game content as an S3 object.
-   * @param bucket The S3 bucket
-   * @param key The object key
-   * @param objectVersion Optional S3 ob ject version
+   * @param bucket - The S3 bucket
+   * @param key - The object key
+   * @param objectVersion - Optional S3 ob ject version
    */
   public static fromBucket(bucket: s3.IBucket, key: string, objectVersion?: string): S3Content {
     return new S3Content(bucket, key, objectVersion);
@@ -22,7 +22,7 @@ export abstract class Content {
   /**
    * Loads the game content from a local disk path.
    *
-   * @param path Either a directory with the game content bundle or a .zip file
+   * @param path - Either a directory with the game content bundle or a .zip file
    */
   public static fromAsset(path: string, options?: s3_assets.AssetOptions): AssetContent {
     return new AssetContent(path, options);
@@ -80,7 +80,7 @@ export class AssetContent extends Content {
   private asset?: s3_assets.Asset;
 
   /**
-   * @param path The path to the asset file or directory.
+   * @param path - The path to the asset file or directory.
    */
   constructor(public readonly path: string, private readonly options: s3_assets.AssetOptions = { }) {
     super();

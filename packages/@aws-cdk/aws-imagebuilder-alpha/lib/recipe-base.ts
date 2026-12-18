@@ -11,7 +11,7 @@ export class ComponentParameterValue {
   /**
    * The value of the parameter as a string
    *
-   * @param value The string value of the parameter
+   * @param value - The string value of the parameter
    */
   public static fromString(value: string): ComponentParameterValue {
     return new ComponentParameterValue([value]);
@@ -52,15 +52,15 @@ export interface IRecipeBase extends cdk.IResource {
   /**
    * Grant custom actions to the given grantee for the recipe
    *
-   * @param grantee The principal
-   * @param actions The list of actions
+   * @param grantee - The principal
+   * @param actions - The list of actions
    */
   grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant;
 
   /**
    * Grant read permissions to the given grantee for the recipe
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   grantRead(grantee: iam.IGrantable): iam.Grant;
 

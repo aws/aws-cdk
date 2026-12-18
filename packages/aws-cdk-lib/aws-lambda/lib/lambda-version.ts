@@ -35,8 +35,8 @@ export interface IVersion extends IFunction, IVersionRef {
 
   /**
    * Defines an alias for this version.
-   * @param aliasName The name of the alias
-   * @param options Alias options
+   * @param aliasName - The name of the alias
+   * @param options - Alias options
    *
    * @deprecated Calling `addAlias` on a `Version` object will cause the Alias to be replaced on every function update. Call `function.addAlias()` or `new Alias()` instead.
    */
@@ -148,9 +148,9 @@ export class Version extends QualifiedFunctionBase implements IVersion {
   /**
    * Construct a Version object from a Version ARN.
    *
-   * @param scope The cdk scope creating this resource
-   * @param id The cdk id of this resource
-   * @param versionArn The version ARN to create this version from
+   * @param scope - The cdk scope creating this resource
+   * @param id - The cdk id of this resource
+   * @param versionArn - The version ARN to create this version from
    */
   public static fromVersionArn(scope: Construct, id: string, versionArn: string): IVersion {
     const version = extractQualifierFromArn(versionArn);
@@ -305,8 +305,8 @@ export class Version extends QualifiedFunctionBase implements IVersion {
 
   /**
    * Defines an alias for this version.
-   * @param aliasName The name of the alias (e.g. "live")
-   * @param options Alias options
+   * @param aliasName - The name of the alias (e.g. "live")
+   * @param options - Alias options
    * @deprecated Calling `addAlias` on a `Version` object will cause the Alias to be replaced on every function update. Call `function.addAlias()` or `new Alias()` instead.
    */
   @MethodMetadata()

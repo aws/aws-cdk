@@ -47,8 +47,8 @@ export abstract class TableEncryptionV2 {
   /**
    * Configure server-side encryption using customer managed keys.
    *
-   * @param tableKey the KMS key for the primary table.
-   * @param replicaKeyArns an object containing the ARN of the KMS key to use for each replica table.
+   * @param tableKey - the KMS key for the primary table.
+   * @param replicaKeyArns - an object containing the ARN of the KMS key to use for each replica table.
    */
   public static customerManagedKey(tableKey: IKey, replicaKeyArns: { [region: string]: string } = {}): TableEncryptionV2 {
     return new (class extends TableEncryptionV2 {

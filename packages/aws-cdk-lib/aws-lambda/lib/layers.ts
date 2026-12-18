@@ -95,8 +95,8 @@ export interface ILayerVersion extends IResource, ILayerVersionRef {
    * execution role) also needs to have the `lambda:GetLayerVersion`
    * permission on the layer version.
    *
-   * @param id the ID of the grant in the construct tree.
-   * @param permission the identification of the grantee.
+   * @param id - the ID of the grant in the construct tree.
+   * @param permission - the identification of the grantee.
    */
   addPermission(id: string, permission: LayerVersionPermission): void;
 }
@@ -182,9 +182,9 @@ export class LayerVersion extends LayerVersionBase {
   /**
    * Imports a Layer that has been defined externally.
    *
-   * @param scope the parent Construct that will use the imported layer.
-   * @param id    the id of the imported layer in the construct tree.
-   * @param attrs the properties of the imported layer.
+   * @param scope - the parent Construct that will use the imported layer.
+   * @param id - the id of the imported layer in the construct tree.
+   * @param attrs - the properties of the imported layer.
    */
   public static fromLayerVersionAttributes(scope: Construct, id: string, attrs: LayerVersionAttributes): ILayerVersion {
     if (attrs.compatibleRuntimes && attrs.compatibleRuntimes.length === 0) {

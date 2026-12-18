@@ -92,7 +92,7 @@ export class StateMachineGrants {
    * Grant the given identity permissions to start an execution of this state
    * machine.
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public startExecution(grantee: iam.IGrantable): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -106,7 +106,7 @@ export class StateMachineGrants {
    * Grant the given identity permissions to start a synchronous execution of
    * this state machine.
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public startSyncExecution(grantee: iam.IGrantable): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -120,7 +120,7 @@ export class StateMachineGrants {
    * Grant the given identity permissions to start an execution of
    * this state machine.
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public execution(grantee: iam.IGrantable, ...actions: string[]) {
     return iam.Grant.addToPrincipal({

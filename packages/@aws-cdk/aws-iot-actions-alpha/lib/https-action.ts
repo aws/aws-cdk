@@ -105,8 +105,8 @@ export class HttpsAction implements iot.IAction {
   private readonly batchConfig?: HttpActionBatchConfig;
 
   /**
-   * @param url The url to which to send post request.
-   * @param props Optional properties to not use default.
+   * @param url - The url to which to send post request.
+   * @param props - Optional properties to not use default.
    */
   constructor(url: string, props: HttpsActionProps = {}) {
     this.url = url;

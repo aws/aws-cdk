@@ -32,13 +32,13 @@ export class RouterInputProtocolOptions {
 
   /**
    * Use a custom protocol value
-   * @param value The protocol string value
+   * @param value - The protocol string value
    */
   public static of(value: string): RouterInputProtocolOptions {
     return new RouterInputProtocolOptions(value);
   }
 
-  /** @param value The protocol string value */
+  /** @param value - The protocol string value */
   private constructor(public readonly value: string) {}
 
   /** Returns the string value */
@@ -202,13 +202,13 @@ export class RoutingScope {
 
   /**
    * Use a custom routing scope value
-   * @param value The routing scope string value
+   * @param value - The routing scope string value
    */
   public static of(value: string): RoutingScope {
     return new RoutingScope(value);
   }
 
-  /** @param value The routing scope string value */
+  /** @param value - The routing scope string value */
   private constructor(public readonly value: string) {}
 
   /** Returns the string value */
@@ -231,13 +231,13 @@ export class RouterInputTier {
 
   /**
    * Use a custom tier value
-   * @param value The tier string value
+   * @param value - The tier string value
    */
   public static of(value: string): RouterInputTier {
     return new RouterInputTier(value);
   }
 
-  /** @param value The tier string value */
+  /** @param value - The tier string value */
   private constructor(public readonly value: string) {}
 
   /** Returns the string value */
@@ -470,7 +470,7 @@ enum ProtocolConfigType {
 export class RouterInputProtocol {
   /**
    * Create an RTP protocol configuration
-   * @param props RTP protocol properties
+   * @param props - RTP protocol properties
    * @returns RouterInputProtocol instance configured for RTP
    */
   public static rtp(props: RtpProtocolProps): RouterInputProtocol {
@@ -485,7 +485,7 @@ export class RouterInputProtocol {
 
   /**
    * Create a RIST protocol configuration
-   * @param props RIST protocol properties
+   * @param props - RIST protocol properties
    * @returns RouterInputProtocol instance configured for RIST
    */
   public static rist(props: RistProtocolProps): RouterInputProtocol {
@@ -500,7 +500,7 @@ export class RouterInputProtocol {
 
   /**
    * Create an SRT Listener protocol configuration
-   * @param props SRT Listener protocol properties
+   * @param props - SRT Listener protocol properties
    * @returns RouterInputProtocol instance configured for SRT Listener
    */
   public static srtListener(props: SrtListenerProtocolProps): RouterInputProtocol {
@@ -515,7 +515,7 @@ export class RouterInputProtocol {
 
   /**
    * Create an SRT Caller protocol configuration
-   * @param props SRT Caller protocol properties
+   * @param props - SRT Caller protocol properties
    * @returns RouterInputProtocol instance configured for SRT Caller
    */
   public static srtCaller(props: SrtCallerProtocolProps): RouterInputProtocol {
@@ -570,8 +570,8 @@ export class RouterInputProtocol {
    * the CFN configuration shape (with SRT decryption auto-role materialized if needed),
    * and the ingest port if the protocol has one.
    *
-   * @param scope         Construct that scopes the auto-created decryption role
-   * @param routerInputArn  Optional ARN of the consuming router input — when provided,
+   * @param scope - Construct that scopes the auto-created decryption role
+   * @param routerInputArn - Optional ARN of the consuming router input — when provided,
    *                        scopes the auto-created decryption role's trust policy.
    *
    * @internal
@@ -848,7 +848,7 @@ export interface MediaLiveChannelConfigurationWithoutConnectionProps {
 export abstract class RouterInputConfiguration {
   /**
    * Create a standard Router Input configuration with a single protocol
-   * @param props Standard configuration properties
+   * @param props - Standard configuration properties
    * @returns RouterInputConfiguration instance for standard setup
    */
   public static standard(props: StandardConfigurationProps): RouterInputConfiguration {
@@ -857,7 +857,7 @@ export abstract class RouterInputConfiguration {
 
   /**
    * Create a failover Router Input configuration with two matching protocols
-   * @param props Failover configuration properties
+   * @param props - Failover configuration properties
    * @returns RouterInputConfiguration instance for failover setup
    * @throws Error if protocols don't match or count is not exactly 2
    */
@@ -874,7 +874,7 @@ export abstract class RouterInputConfiguration {
 
   /**
    * Create a merge Router Input configuration with two matching non-SRT protocols
-   * @param props Merge configuration properties
+   * @param props - Merge configuration properties
    * @returns RouterInputConfiguration instance for merge setup
    * @throws Error if protocols don't match, count is not exactly 2, or SRT protocols are used
    */
@@ -895,7 +895,7 @@ export abstract class RouterInputConfiguration {
   /**
    * Create a MediaConnect Flow Router Input configuration without connecting to a specific flow
    * Use this when you want to prepare the router input for a flow connection later
-   * @param props MediaConnect Flow configuration properties without connection
+   * @param props - MediaConnect Flow configuration properties without connection
    * @returns RouterInputConfiguration instance for MediaConnect Flow setup without connection
    */
   public static mediaConnectFlowWithoutConnection(props: MediaConnectFlowConfigurationWithoutConnectionProps): RouterInputConfiguration {
@@ -907,7 +907,7 @@ export abstract class RouterInputConfiguration {
    *
    * Use this when the source flow already exists and you want to connect immediately.
    *
-   * @param props MediaConnect Flow configuration properties
+   * @param props - MediaConnect Flow configuration properties
    * @returns RouterInputConfiguration instance for MediaConnect Flow setup
    */
   public static mediaConnectFlow(props: MediaConnectFlowConfigurationProps): RouterInputConfiguration {
@@ -924,7 +924,7 @@ export abstract class RouterInputConfiguration {
    * Use this when the source MediaLive channel already exists and you want to
    * ingest from one of its outputs immediately.
    *
-   * @param props MediaLive channel configuration properties
+   * @param props - MediaLive channel configuration properties
    * @returns RouterInputConfiguration instance for MediaLive channel setup
    */
   public static mediaLiveChannel(props: MediaLiveChannelConfigurationProps): RouterInputConfiguration {
@@ -941,7 +941,7 @@ export abstract class RouterInputConfiguration {
    *
    * Use this when you want to set up the router input before the target MediaLive channel exists.
    *
-   * @param props MediaLive channel no-connection properties
+   * @param props - MediaLive channel no-connection properties
    * @returns RouterInputConfiguration instance for MediaLive channel setup without connection
    */
   public static mediaLiveChannelWithoutConnection(props: MediaLiveChannelConfigurationWithoutConnectionProps): RouterInputConfiguration {
@@ -1292,9 +1292,9 @@ export class RouterInput extends RouterInputBase implements IRouterInput {
    * Use `fromRouterInputAttributes()` instead if you need to expose `routerInputId`
    * or `ipAddress` on the imported construct.
    *
-   * @param scope The parent construct
-   * @param id The construct id
-   * @param routerInputArn The ARN of the Router Input
+   * @param scope - The parent construct
+   * @param id - The construct id
+   * @param routerInputArn - The ARN of the Router Input
    * @returns A Router Input construct
    */
   public static fromRouterInputArn(scope: Construct, id: string, routerInputArn: string): IRouterInput {
@@ -1307,9 +1307,9 @@ export class RouterInput extends RouterInputBase implements IRouterInput {
    * Provide `routerInputId` and/or `ipAddress` when importing an input that was deployed
    * externally — otherwise accessing those properties on the imported construct will throw.
    *
-   * @param scope The parent construct
-   * @param id The construct id
-   * @param attrs The Router Input attributes
+   * @param scope - The parent construct
+   * @param id - The construct id
+   * @param attrs - The Router Input attributes
    * @returns A Router Input construct
    */
   public static fromRouterInputAttributes(scope: Construct, id: string, attrs: RouterInputAttributes): IRouterInput {

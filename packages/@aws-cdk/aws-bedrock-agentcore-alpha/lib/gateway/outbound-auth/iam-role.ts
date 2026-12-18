@@ -34,7 +34,7 @@ export class GatewayIamRoleCredentialProviderConfig implements ICredentialProvid
    * role to authenticate with the target endpoint. Unlike API Key and OAuth credential providers
    * which require permissions to access external credential stores (Secrets Manager, Token Vault),
    * IAM role authentication leverages AWS IAM's native authentication without additional resources.
-   * @param _gateway The gateway (unused - no credential provider permissions needed)
+   * @param _gateway - The gateway (unused - no credential provider permissions needed)
    * @returns undefined - no additional credential provider permissions to grant
    */
   grantNeededPermissionsToRole(_gateway: IGateway): Grant | undefined {

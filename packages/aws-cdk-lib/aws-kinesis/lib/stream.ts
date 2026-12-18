@@ -150,8 +150,8 @@ export interface IStream extends IResource, IStreamRef {
   /**
    * Return stream metric based from its metric name
    *
-   * @param metricName name of the stream metric
-   * @param props properties of the metric
+   * @param metricName - name of the stream metric
+   * @param props - properties of the metric
    */
   metric(metricName: string, props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -162,7 +162,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricGetRecordsBytes(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -174,7 +174,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to maximum over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricGetRecordsIteratorAgeMilliseconds(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -183,7 +183,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricGetRecordsLatency(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -194,7 +194,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricGetRecords(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -203,7 +203,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricGetRecordsSuccess(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -214,7 +214,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricIncomingBytes(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -225,7 +225,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricIncomingRecords(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -234,7 +234,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricPutRecordBytes(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -243,7 +243,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricPutRecordLatency(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -253,7 +253,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricPutRecordSuccess(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -262,7 +262,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricPutRecordsBytes(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -271,7 +271,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricPutRecordsLatency(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -281,7 +281,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricPutRecordsSuccess(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -291,7 +291,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricPutRecordsTotalRecords(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -301,7 +301,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricPutRecordsSuccessfulRecords(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -311,7 +311,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricPutRecordsFailedRecords(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -321,7 +321,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricPutRecordsThrottledRecords(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -337,7 +337,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    *
    */
   metricReadProvisionedThroughputExceeded(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
@@ -354,7 +354,7 @@ export interface IStream extends IResource, IStreamRef {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricWriteProvisionedThroughputExceeded(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 }
@@ -523,8 +523,8 @@ abstract class StreamBase extends Resource implements IStream {
   /**
    * Return stream metric based from its metric name
    *
-   * @param metricName name of the stream metric
-   * @param props properties of the metric
+   * @param metricName - name of the stream metric
+   * @param props - properties of the metric
    */
   public metric(metricName: string, props?: cloudwatch.MetricOptions) {
     return new cloudwatch.Metric({
@@ -544,7 +544,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricGetRecordsBytes(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.getRecordsBytesAverage, props);
@@ -558,7 +558,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to maximum over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricGetRecordsIteratorAgeMilliseconds(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.getRecordsIteratorAgeMillisecondsMaximum, props);
@@ -569,7 +569,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricGetRecordsSuccess(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.getRecordsSuccessAverage, props);
@@ -583,7 +583,7 @@ abstract class StreamBase extends Resource implements IStream {
    * average
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricGetRecords(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.getRecordsRecordsAverage, props);
@@ -594,7 +594,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricGetRecordsLatency(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.getRecordsLatencyAverage, props);
@@ -605,7 +605,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricPutRecordBytes(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.putRecordBytesAverage, props);
@@ -616,7 +616,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   metricPutRecordLatency(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.putRecordLatencyAverage, props);
@@ -628,7 +628,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricPutRecordSuccess(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.putRecordSuccessAverage, props);
@@ -639,7 +639,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricPutRecordsBytes(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.putRecordsBytesAverage, props);
@@ -650,7 +650,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricPutRecordsLatency(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.putRecordsLatencyAverage, props);
@@ -662,7 +662,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricPutRecordsSuccess(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.putRecordsSuccessAverage, props);
@@ -674,7 +674,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricPutRecordsTotalRecords(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.putRecordsTotalRecordsAverage, props);
@@ -686,7 +686,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricPutRecordsSuccessfulRecords(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.putRecordsSuccessfulRecordsAverage, props);
@@ -698,7 +698,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricPutRecordsFailedRecords(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.putRecordsFailedRecordsAverage, props);
@@ -710,7 +710,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricPutRecordsThrottledRecords(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.putRecordsThrottledRecordsAverage, props);
@@ -723,7 +723,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricIncomingBytes(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.incomingBytesAverage, props);
@@ -736,7 +736,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricIncomingRecords(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.incomingRecordsAverage, props);
@@ -754,7 +754,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    *
    */
   public metricReadProvisionedThroughputExceeded(props?: cloudwatch.MetricOptions) {
@@ -773,7 +773,7 @@ abstract class StreamBase extends Resource implements IStream {
    *
    * The metric defaults to average over 5 minutes, it can be changed by passing `statistic` and `period` properties.
    *
-   * @param props properties of the metric
+   * @param props - properties of the metric
    */
   public metricWriteProvisionedThroughputExceeded(props?: cloudwatch.MetricOptions) {
     return this.metricFromCannedFunction(KinesisMetrics.writeProvisionedThroughputExceededAverage, props);
@@ -875,9 +875,9 @@ export class Stream extends StreamBase {
   /**
    * Import an existing Kinesis Stream provided an ARN
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name
-   * @param streamArn Stream ARN (i.e. arn:aws:kinesis:<region>:<account-id>:stream/Foo)
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name
+   * @param streamArn - Stream ARN (i.e. arn:aws:kinesis:<region>:<account-id>:stream/Foo)
    */
   public static fromStreamArn(scope: Construct, id: string, streamArn: string): IStream {
     return Stream.fromStreamAttributes(scope, id, { streamArn });
@@ -886,9 +886,9 @@ export class Stream extends StreamBase {
   /**
    * Creates a Stream construct that represents an external stream.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param attrs Stream import properties
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param attrs - Stream import properties
    */
   public static fromStreamAttributes(scope: Construct, id: string, attrs: StreamAttributes): IStream {
     class Import extends StreamBase {

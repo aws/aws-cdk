@@ -216,7 +216,7 @@ export class ListenerAction implements IListenerAction {
    * This method is required to set a dedicated Action to a `ListenerRule`
    * when the Action for the `CfnListener` and the Action for the `CfnListenerRule`
    * have different structures. (e.g. `AuthenticateOidcConfig`)
-   * @param actionJson Action for `ListenerRule`
+   * @param actionJson - Action for `ListenerRule`
    */
   protected addRuleAction(actionJson: CfnListenerRule.ActionProperty) {
     if (this._actionJson) {

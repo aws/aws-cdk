@@ -235,7 +235,7 @@ export class PromptOverrideConfiguration {
   /**
    * Creates a PromptOverrideConfiguration from individual step configurations.
    * Use this method when you want to override prompts without using a custom parser.
-   * @param steps The step configurations to use
+   * @param steps - The step configurations to use
    * @returns A new PromptOverrideConfiguration instance
    */
   public static fromSteps(steps: PromptStepConfigBase[]): PromptOverrideConfiguration {
@@ -268,7 +268,7 @@ export class PromptOverrideConfiguration {
 
   /**
    * Creates a PromptOverrideConfiguration with a custom Lambda parser function.
-   * @param props Configuration including:
+   * @param props - Configuration including:
    *   - `parser`: Lambda function to use as custom parser
    *   - Individual step configurations. At least one of the steps must make use of the custom parser.
    */

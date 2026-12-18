@@ -24,7 +24,7 @@ export abstract class TaskRole {
   /**
    * Construct a task role retrieved from task inputs using a json expression
    *
-   * @param expression json expression to roleArn
+   * @param expression - json expression to roleArn
    *
    * @example
    *
@@ -37,7 +37,7 @@ export abstract class TaskRole {
   /**
    * Construct a task role based on the provided IAM Role
    *
-   * @param role IAM Role
+   * @param role - IAM Role
    */
   public static fromRole(role: iam.IRole): TaskRole {
     return new IamRoleTaskRole(role);

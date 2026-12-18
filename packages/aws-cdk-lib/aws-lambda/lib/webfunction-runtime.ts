@@ -30,7 +30,7 @@ export class WebFunctionRuntime {
    * This allows customers to use a newly released runtime without waiting
    * for a CDK library update.
    *
-   * @param name The runtime identifier (e.g. 'nodejs26.x')
+   * @param name - The runtime identifier (e.g. 'nodejs26.x')
    */
   public static of(name: string): WebFunctionRuntime {
     return new WebFunctionRuntime(name);

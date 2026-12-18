@@ -19,7 +19,7 @@ export class IdentityProvider {
   /**
    * An identity provider without a static member, for providers the service adds later.
    *
-   * @param value the CloudFormation `IdentityProviders` value
+   * @param value - the CloudFormation `IdentityProviders` value
    */
   public static of(value: string): IdentityProvider {
     return new IdentityProvider(value);
@@ -40,7 +40,7 @@ export abstract class IdentityCenterInstance {
   /**
    * An Identity Center instance given by its ARN.
    *
-   * @param instanceArn the ARN of the instance, for example `arn:aws:sso:::instance/ssoins-1a2b3c4d5e6f7a8b`
+   * @param instanceArn - the ARN of the instance, for example `arn:aws:sso:::instance/ssoins-1a2b3c4d5e6f7a8b`
    */
   public static fromInstanceArn(instanceArn: string): IdentityCenterInstance {
     return new class extends IdentityCenterInstance {
@@ -51,7 +51,7 @@ export abstract class IdentityCenterInstance {
   /**
    * An Identity Center instance given by a reference, such as an L1 `CfnInstance`.
    *
-   * @param instance the instance reference
+   * @param instance - the instance reference
    */
   public static fromInstance(instance: IInstanceRef): IdentityCenterInstance {
     return IdentityCenterInstance.fromInstanceArn(instance.instanceRef.instanceArn);

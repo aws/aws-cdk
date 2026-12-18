@@ -12,9 +12,9 @@ export interface ArnForParameterNameOptions {
 
 /**
  * Renders an ARN for an SSM parameter given a parameter name.
- * @param scope definition scope
- * @param parameterName the parameter name to include in the ARN
- * @param physicalName optional physical name specified by the user (to auto-detect separator)
+ * @param scope - definition scope
+ * @param parameterName - the parameter name to include in the ARN
+ * @param physicalName - optional physical name specified by the user (to auto-detect separator)
  */
 export function arnForParameterName(scope: IConstruct, parameterName: string, options: ArnForParameterNameOptions = { }): string {
   const physicalName = options.physicalName;

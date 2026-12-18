@@ -417,7 +417,7 @@ export class Filter extends FilterOrPolicy {
   public readonly type = FilterOrPolicyType.FILTER;
   /**
    * Policy constructor
-   * @param filterDoc filter argument to construct
+   * @param filterDoc - filter argument to construct
    */
   public constructor(public readonly filterDoc: SubscriptionFilter) {
     super();
@@ -434,7 +434,7 @@ export class Policy extends FilterOrPolicy {
   public readonly type = FilterOrPolicyType.POLICY;
   /**
    * Policy constructor
-   * @param policyDoc policy argument to construct
+   * @param policyDoc - policy argument to construct
    */
   public constructor(public readonly policyDoc: { [attribute: string]: FilterOrPolicy }) {
     super();

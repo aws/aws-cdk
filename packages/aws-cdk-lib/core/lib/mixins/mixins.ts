@@ -23,7 +23,7 @@ export abstract class Mixin implements IMixin {
   /**
    * Checks if `x` is a Mixin.
    *
-   * @param x Any object
+   * @param x - Any object
    * @returns true if `x` is an object created from a class which extends `Mixin`.
    */
   static isMixin(x: any): x is Mixin {

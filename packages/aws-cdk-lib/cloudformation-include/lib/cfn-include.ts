@@ -213,7 +213,7 @@ export class CfnInclude extends core.CfnElement {
    * If the template does not contain a resource with the given logical ID,
    * an exception will be thrown.
    *
-   * @param logicalId the logical ID of the resource in the CloudFormation template file
+   * @param logicalId - the logical ID of the resource in the CloudFormation template file
    */
   public getResource(logicalId: string): core.CfnResource {
     const ret = this.resources[logicalId];
@@ -231,7 +231,7 @@ export class CfnInclude extends core.CfnElement {
    * If a Condition with the given name is not present in the template,
    * throws an exception.
    *
-   * @param conditionName the name of the Condition in the CloudFormation template file
+   * @param conditionName - the name of the Condition in the CloudFormation template file
    */
   public getCondition(conditionName: string): core.CfnCondition {
     const ret = this.conditions[conditionName];
@@ -249,7 +249,7 @@ export class CfnInclude extends core.CfnElement {
    * If a Parameter with the given name is not present in the template,
    * throws an exception.
    *
-   * @param parameterName the name of the parameter to retrieve
+   * @param parameterName - the name of the parameter to retrieve
    */
   public getParameter(parameterName: string): core.CfnParameter {
     const ret = this.parameters[parameterName];
@@ -266,7 +266,7 @@ export class CfnInclude extends core.CfnElement {
    * If a Mapping with the given name is not present in the template,
    * an exception will be thrown.
    *
-   * @param mappingName the name of the Mapping in the template to retrieve
+   * @param mappingName - the name of the Mapping in the template to retrieve
    */
   public getMapping(mappingName: string): core.CfnMapping {
     const ret = this.mappings[mappingName];
@@ -284,7 +284,7 @@ export class CfnInclude extends core.CfnElement {
    * If an Output with the given name is not present in the template,
    * throws an exception.
    *
-   * @param logicalId the name of the output to retrieve
+   * @param logicalId - the name of the output to retrieve
    */
   public getOutput(logicalId: string): core.CfnOutput {
     const ret = this.outputs[logicalId];
@@ -302,7 +302,7 @@ export class CfnInclude extends core.CfnElement {
    * If a Rule with the given name is not present in the template,
    * an exception will be thrown.
    *
-   * @param ruleName the name of the Rule in the CloudFormation template
+   * @param ruleName - the name of the Rule in the CloudFormation template
    */
   public getRule(ruleName: string): core.CfnRule {
     const ret = this.rules[ruleName];
@@ -320,7 +320,7 @@ export class CfnInclude extends core.CfnElement {
    * If a Hook with the given logical ID is not present in the template,
    * an exception will be thrown.
    *
-   * @param hookLogicalId the logical ID of the Hook in the included CloudFormation template's 'Hooks' section
+   * @param hookLogicalId - the logical ID of the Hook in the included CloudFormation template's 'Hooks' section
    */
   public getHook(hookLogicalId: string): core.CfnHook {
     const ret = this.hooks[hookLogicalId];
@@ -336,7 +336,7 @@ export class CfnInclude extends core.CfnElement {
    * it must be specified either in the `CfnIncludeProps.loadNestedStacks` property,
    * or through the `loadNestedStack` method.
    *
-   * @param logicalId the ID of the stack to retrieve, as it appears in the template
+   * @param logicalId - the ID of the stack to retrieve, as it appears in the template
    */
   public getNestedStack(logicalId: string): IncludedNestedStack {
     if (!this.nestedStacks[logicalId]) {
@@ -359,8 +359,8 @@ export class CfnInclude extends core.CfnElement {
    * This is equivalent to specifying the value in the `CfnIncludeProps.loadNestedStacks`
    * property on object construction.
    *
-   * @param logicalId the ID of the stack to retrieve, as it appears in the template
-   * @param nestedStackProps the properties of the included child Stack
+   * @param logicalId - the ID of the stack to retrieve, as it appears in the template
+   * @param nestedStackProps - the properties of the included child Stack
    * @returns the same `IncludedNestedStack` object that `getNestedStack` returns for this logical ID
    */
   public loadNestedStack(logicalId: string, nestedStackProps: CfnIncludeProps): IncludedNestedStack {

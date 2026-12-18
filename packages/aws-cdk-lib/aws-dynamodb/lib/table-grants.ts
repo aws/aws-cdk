@@ -106,8 +106,8 @@ export class TableGrants {
    * If `encryptionKey` is present, appropriate grants to the key needs to be added
    * separately using the `table.encryptionKey.grant*` methods.
    *
-   * @param grantee The principal (no-op if undefined)
-   * @param actions The set of actions to allow (i.e. "dynamodb:PutItem", "dynamodb:GetItem", ...)
+   * @param grantee - The principal (no-op if undefined)
+   * @param actions - The set of actions to allow (i.e. "dynamodb:PutItem", "dynamodb:GetItem", ...)
    */
   public actions(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     if (isUnsupportedServicePrincipal(grantee.grantPrincipal)) {
@@ -143,7 +143,7 @@ export class TableGrants {
    * Appropriate grants will also be added to the customer-managed KMS key
    * if one was configured.
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public readData(grantee: iam.IGrantable): iam.Grant {
     const actions = [...perms.RESOURCE_READ_DATA_ACTIONS, perms.DESCRIBE_TABLE];
@@ -164,7 +164,7 @@ export class TableGrants {
    * Appropriate grants will also be added to the customer-managed KMS key
    * if one was configured.
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public writeData(grantee: iam.IGrantable): iam.Grant {
     const actions = [...perms.WRITE_DATA_ACTIONS, perms.DESCRIBE_TABLE];
@@ -181,7 +181,7 @@ export class TableGrants {
    * Appropriate grants will also be added to the customer-managed KMS key
    * if one was configured.
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public readWriteData(grantee: iam.IGrantable): iam.Grant {
     const actions = [...perms.RESOURCE_READ_DATA_ACTIONS, ...perms.WRITE_DATA_ACTIONS, perms.DESCRIBE_TABLE];
@@ -201,7 +201,7 @@ export class TableGrants {
    * Appropriate grants will also be added to the customer-managed KMS key
    * if one was configured.
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public fullAccess(grantee: iam.IGrantable) {
     const actions = ['dynamodb:*'];
@@ -213,7 +213,7 @@ export class TableGrants {
   /**
    * Grants permissions for this table to act as a source for multi-account global table replication.
    *
-   * @param destinationReplicaArn The ARN of the destination replica table in the other account
+   * @param destinationReplicaArn - The ARN of the destination replica table in the other account
    */
   public multiAccountReplicationTo(destinationReplicaArn: string): void {
     if (!this.policyResource) {
@@ -255,7 +255,7 @@ export class TableGrants {
   /**
    * Grants permissions for this table to act as a destination for multi-account global table replication.
    *
-   * @param sourceReplicaArn The ARN of the source replica table in the other account
+   * @param sourceReplicaArn - The ARN of the source replica table in the other account
    */
   public multiAccountReplicationFrom(sourceReplicaArn: string): void {
     if (!this.policyResource) {

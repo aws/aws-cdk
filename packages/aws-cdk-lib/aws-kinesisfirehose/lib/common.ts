@@ -41,7 +41,7 @@ export class Compression {
   }
 
   /**
-   * @param value the string value of the Compression.
+   * @param value - the string value of the Compression.
    */
   private constructor(public readonly value: string) { }
 }

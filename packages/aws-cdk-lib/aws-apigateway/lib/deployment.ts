@@ -141,7 +141,7 @@ export class Deployment extends Resource {
    *   resource that doesn't contain any methods, and AWS CloudFormation
    *   encounters the following error: The REST API doesn't contain any methods.
    *
-   * @param method The method to add as a dependency of the deployment
+   * @param method - The method to add as a dependency of the deployment
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-apigateway-deployment.html
    * @see https://github.com/aws/aws-cdk/pull/6165
    * @internal

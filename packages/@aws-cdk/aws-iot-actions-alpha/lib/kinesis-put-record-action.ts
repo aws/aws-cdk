@@ -30,8 +30,8 @@ export class KinesisPutRecordAction implements iot.IAction {
   private readonly role?: iam.IRole;
 
   /**
-   * @param stream The Kinesis Data stream to which to put records.
-   * @param props Optional properties to not use default
+   * @param stream - The Kinesis Data stream to which to put records.
+   * @param props - Optional properties to not use default
    */
   constructor(private readonly stream: kinesis.IStream, props: KinesisPutRecordActionProps) {
     this.partitionKey = props.partitionKey;

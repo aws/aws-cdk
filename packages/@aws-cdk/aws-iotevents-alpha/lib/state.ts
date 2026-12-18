@@ -109,8 +109,8 @@ export class State {
    * Add a transition event to the state.
    * The transition event will be triggered if condition is evaluated to `true`.
    *
-   * @param targetState the state that will be transit to when the event triggered
-   * @param options transition options including the condition that causes the state transition
+   * @param targetState - the state that will be transit to when the event triggered
+   * @param options - transition options including the condition that causes the state transition
    */
   public transitionTo(targetState: State, options: TransitionOptions) {
     const alreadyAdded = this.transitionEvents.some(transitionEvent => transitionEvent.nextState === targetState);

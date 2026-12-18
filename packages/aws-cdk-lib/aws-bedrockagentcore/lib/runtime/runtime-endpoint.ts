@@ -77,9 +77,9 @@ export class RuntimeEndpoint extends RuntimeEndpointBase {
    * Import an existing Agent Runtime Endpoint using attributes
    * This allows you to reference an Agent Runtime Endpoint that was created outside of CDK
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param attrs The attributes of the existing Agent Runtime Endpoint
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param attrs - The attributes of the existing Agent Runtime Endpoint
    * @returns An IRuntimeEndpoint instance representing the imported endpoint
    */
   public static fromRuntimeEndpointAttributes(
@@ -354,7 +354,7 @@ export class RuntimeEndpoint extends RuntimeEndpointBase {
 
   /**
    * Validates the tags format
-   * @param tags The tags object to validate
+   * @param tags - The tags object to validate
    * @throws Error if validation fails
    */
   private validateTags(tags: { [key: string]: string }): void {

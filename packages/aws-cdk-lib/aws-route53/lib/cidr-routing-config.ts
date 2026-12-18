@@ -33,7 +33,7 @@ export class CidrRoutingConfig {
 
   /**
    * Creates a new instance of CidrRoutingConfig for default CIDR record. This method defines the locationName as `*`.
-   * @param collectionId The CIDR collection ID.
+   * @param collectionId - The CIDR collection ID.
    * @returns A new instance of CidrRoutingConfig with the default location name as `*`.
    */
   public static withDefaultLocationName(collectionId: string): CidrRoutingConfig {

@@ -22,7 +22,7 @@ export abstract class IotSql {
   /**
    * Uses the original SQL version built on 2015-10-08.
    *
-   * @param sql The actual SQL-like syntax query
+   * @param sql - The actual SQL-like syntax query
    * @returns Instance of IotSql
    */
   public static fromStringAsVer20151008(sql: string): IotSql {
@@ -32,7 +32,7 @@ export abstract class IotSql {
   /**
    * Uses the SQL version built on 2016-03-23.
    *
-   * @param sql The actual SQL-like syntax query
+   * @param sql - The actual SQL-like syntax query
    * @returns Instance of IotSql
    */
   public static fromStringAsVer20160323(sql: string): IotSql {
@@ -43,7 +43,7 @@ export abstract class IotSql {
    * Uses the most recent beta SQL version. If you use this version, it might
    * introduce breaking changes to your rules.
    *
-   * @param sql The actual SQL-like syntax query
+   * @param sql - The actual SQL-like syntax query
    * @returns Instance of IotSql
    */
   public static fromStringAsVerNewestUnstable(sql: string): IotSql {

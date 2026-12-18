@@ -52,8 +52,8 @@ export abstract class CodePipelineSource extends Step implements ICodePipelineAc
   /**
    * Returns an S3 source.
    *
-   * @param bucket The bucket where the source code is located.
-   * @param props The options, which include the key that identifies the source code file and
+   * @param bucket - The bucket where the source code is located.
+   * @param props - The options, which include the key that identifies the source code file and
    * and how the pipeline should be triggered.
    *
    * @example
@@ -67,8 +67,8 @@ export abstract class CodePipelineSource extends Step implements ICodePipelineAc
   /**
    * Returns an ECR source.
    *
-   * @param repository The repository that will be watched for changes.
-   * @param props The options, which include the image tag to be checked for changes.
+   * @param repository - The repository that will be watched for changes.
+   * @param props - The options, which include the image tag to be checked for changes.
    *
    * @example
    * declare const repository: ecr.IRepository;
@@ -101,9 +101,9 @@ export abstract class CodePipelineSource extends Step implements ICodePipelineAc
    * If you need access to symlinks or the repository history, be sure to set
    * `codeBuildCloneOutput`.
    *
-   * @param repoString A string that encodes owner and repository separated by a slash (e.g. 'owner/repo'). The provided string must be resolvable at runtime.
-   * @param branch The branch to use.
-   * @param props The source properties, including the connection ARN.
+   * @param repoString - A string that encodes owner and repository separated by a slash (e.g. 'owner/repo'). The provided string must be resolvable at runtime.
+   * @param branch - The branch to use.
+   * @param props - The source properties, including the connection ARN.
    *
    * @see https://docs.aws.amazon.com/dtconsole/latest/userguide/welcome-connections.html
    */
@@ -118,9 +118,9 @@ export abstract class CodePipelineSource extends Step implements ICodePipelineAc
    * `codeBuildCloneOutput`.
    *
    *
-   * @param repository The CodeCommit repository.
-   * @param branch The branch to use.
-   * @param props The source properties.
+   * @param repository - The CodeCommit repository.
+   * @param branch - The branch to use.
+   * @param props - The source properties.
    *
    * @example
    * declare const repository: codecommit.IRepository;

@@ -45,7 +45,7 @@ export abstract class SubnetFilter {
 
   /**
    * Chooses subnets which are inside any of the specified CIDR range.
-   * @param cidrs List of CIDR ranges to filter subnets from
+   * @param cidrs - List of CIDR ranges to filter subnets from
    */
   public static byCidrRanges(cidrs: string[]): SubnetFilter {
     return new CidrRangesSubnetFilter(cidrs);

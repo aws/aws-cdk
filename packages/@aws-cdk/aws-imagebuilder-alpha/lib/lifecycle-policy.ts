@@ -485,8 +485,8 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
   /**
    * Generates the policy details property into the `PolicyDetail` type in the CloudFormation L1 definition.
    *
-   * @param resourceType The resource type of the lifecycle policy
-   * @param details The lifecycle policy rules
+   * @param resourceType - The resource type of the lifecycle policy
+   * @param details - The lifecycle policy rules
    */
   private buildPolicyDetails(
     resourceType: LifecyclePolicyResourceType,
@@ -518,8 +518,8 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
    * Generates the recipes property in the resource selection into the `RecipeSelection` type in the CloudFormation L1
    * definition.
    *
-   * @param resourceType The resource type of the lifecycle policy
-   * @param recipes The recipes passed in the props
+   * @param resourceType - The resource type of the lifecycle policy
+   * @param recipes - The recipes passed in the props
    */
   private buildRecipes(
     resourceType: LifecyclePolicyResourceType,
@@ -567,7 +567,7 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
   /**
    * Generates the exclusion rules property into the `ExclusionRules` type in the CloudFormation L1 definition.
    *
-   * @param exclusionRules The exclusion rules for resources applied in the lifecycle policy rule
+   * @param exclusionRules - The exclusion rules for resources applied in the lifecycle policy rule
    */
   private buildExclusionRules(
     exclusionRules: LifecyclePolicyExclusionRules,
@@ -595,8 +595,8 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
   /**
    * Generates the action property into the `Action` type in the CloudFormation L1 definition.
    *
-   * @param resourceType The resource type of the lifecycle policy
-   * @param action The action being taken in the lifecycle policy rule
+   * @param resourceType - The resource type of the lifecycle policy
+   * @param action - The action being taken in the lifecycle policy rule
    */
   private buildAction(
     resourceType: LifecyclePolicyResourceType,
@@ -624,7 +624,7 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
   /**
    * Validates the top-level properties of the policy
    *
-   * @param props The props passed as input to the construct
+   * @param props - The props passed as input to the construct
    */
   private validatePolicy(props: LifecyclePolicyProps): void {
     if (props.resourceSelection.recipes?.length && Object.keys(props.resourceSelection.tags || {}).length) {
@@ -652,9 +652,9 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
   /**
    * Validates a policy detail filter within a lifecycle policy rule
    *
-   * @param resourceType The resource type of the lifecycle policy
-   * @param action The action being taken in the lifecycle policy rule
-   * @param amiExclusionRules The AMI exclusion rules in the lifecycle policy rule
+   * @param resourceType - The resource type of the lifecycle policy
+   * @param action - The action being taken in the lifecycle policy rule
+   * @param amiExclusionRules - The AMI exclusion rules in the lifecycle policy rule
    */
   private validatePolicyDetailAction(
     resourceType: LifecyclePolicyResourceType,
@@ -691,7 +691,7 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
   /**
    * Validates a policy detail filter
    *
-   * @param filter The lifecycle policy resource filter applied in the rule
+   * @param filter - The lifecycle policy resource filter applied in the rule
    */
   private validatePolicyDetailFilter(filter: LifecyclePolicyFilter) {
     if (filter.ageFilter !== undefined && filter.countFilter !== undefined) {
@@ -717,8 +717,8 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
    * Converts a `cdk.Duration` into the value and unit which is accepted as filter age and last launched age in the
    * lifecycle policy. The value is rounded up to the nearest whole number.
    *
-   * @param duration The duration to convert
-   * @param valueLimit The maximum value that can be specified
+   * @param duration - The duration to convert
+   * @param valueLimit - The maximum value that can be specified
    */
   private convertDurationToTimeUnitValue(
     duration: cdk.Duration,

@@ -62,7 +62,7 @@ export class JsonPath {
   /**
    * Determines if the indicated string is an encoded JSON path
    *
-   * @param value string to be evaluated
+   * @param value - string to be evaluated
    */
   public static isEncodedJsonPath(value: string): boolean {
     return !!jsonPathString(value);

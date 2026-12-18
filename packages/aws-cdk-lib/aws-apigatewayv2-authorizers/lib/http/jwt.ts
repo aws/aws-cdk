@@ -48,9 +48,9 @@ export class HttpJwtAuthorizer implements IHttpRouteAuthorizer {
 
   /**
    * Initialize a JWT authorizer to be bound with HTTP route.
-   * @param id The id of the underlying construct
-   * @param jwtIssuer The base domain of the identity provider that issues JWT
-   * @param props Properties to configure the authorizer
+   * @param id - The id of the underlying construct
+   * @param jwtIssuer - The base domain of the identity provider that issues JWT
+   * @param props - Properties to configure the authorizer
    */
   constructor(
     private readonly id: string,

@@ -35,7 +35,7 @@ export class JsonParsingEngine {
   }
 
   /**
-   * @param parsingEngine The parsing engine string
+   * @param parsingEngine - The parsing engine string
    */
   private constructor(public readonly parsingEngine: string) {}
 }
@@ -49,7 +49,7 @@ export class MetadataExtractionProcessor implements IDataProcessor {
   /**
    * Creates the inline parsing configuration with JQ 1.6 engine.
    *
-   * @param query A map of partition key to jq expression.
+   * @param query - A map of partition key to jq expression.
    */
   public static jq16(query: Record<string, string>): MetadataExtractionProcessor {
     const keys = Object.keys(query);

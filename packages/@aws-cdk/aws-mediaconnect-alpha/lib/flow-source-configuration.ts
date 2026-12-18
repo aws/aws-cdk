@@ -33,14 +33,14 @@ export class Encoding {
 
   /**
    * Use a custom encoding value
-   * @param value The encoding string value
+   * @param value - The encoding string value
    */
   public static of(value: string): Encoding {
     return new Encoding(value);
   }
 
   /**
-   * @param value The encoding string value
+   * @param value - The encoding string value
    */
   private constructor(public readonly value: string) {}
 
@@ -512,14 +512,14 @@ export class SourceProtocol {
 
   /**
    * Use a custom source protocol value
-   * @param value The source protocol string value
+   * @param value - The source protocol string value
    */
   public static of(value: string): SourceProtocol {
     return new SourceProtocol(value);
   }
 
   /**
-   * @param value The source protocol string value
+   * @param value - The source protocol string value
    */
   private constructor(public readonly value: string) {}
 
@@ -791,8 +791,8 @@ export class SourceConfiguration {
 
   /**
    * Called when the source configuration is bound to a Flow or FlowSource.
-   * @param scope    Construct used as scope for any auto-created sub-constructs (encryption role, etc.)
-   * @param flowArn  Optional ARN of the consuming flow — when provided, scopes any
+   * @param scope - Construct used as scope for any auto-created sub-constructs (encryption role, etc.)
+   * @param flowArn - Optional ARN of the consuming flow — when provided, scopes any
    *                 auto-created encryption role's trust policy to that flow.
    * @internal
    */
@@ -822,7 +822,7 @@ export class SourceConfiguration {
 
 /**
  * Validation for JPEGXS configuration
- * @param input SourceJpegXs configuration
+ * @param input - SourceJpegXs configuration
  */
 function jpegXsValidation(input: SourceJpegXs) {
   if (input.maxSyncBuffer !== undefined

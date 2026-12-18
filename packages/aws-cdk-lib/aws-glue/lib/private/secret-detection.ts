@@ -21,10 +21,10 @@ const SECRET_KEY_PATTERN = /pass(word|wd)?|secret|token|credential|api[-_]?key|p
  * intrinsics, or other unresolved references - are assumed to be handled securely
  * and are not flagged.
  *
- * @param scope the construct used as the annotation scope
- * @param values the key/value map to inspect (may be undefined)
- * @param warningCode the `addWarningV2` acknowledgement code
- * @param remediation guidance appended to the warning message
+ * @param scope - the construct used as the annotation scope
+ * @param values - the key/value map to inspect (may be undefined)
+ * @param warningCode - the `addWarningV2` acknowledgement code
+ * @param remediation - guidance appended to the warning message
  */
 export function warnOnPlaintextSecrets(
   scope: IConstruct,

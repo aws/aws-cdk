@@ -305,9 +305,9 @@ export class Connection extends Resource implements IConnection {
 
   /**
    * Import an existing connection resource
-   * @param scope Parent construct
-   * @param id Construct ID
-   * @param connectionArn ARN of imported connection
+   * @param scope - Parent construct
+   * @param id - Construct ID
+   * @param connectionArn - ARN of imported connection
    */
   public static fromEventBusArn(scope: Construct, id: string, connectionArn: string, connectionSecretArn: string): IConnection {
     const parts = Stack.of(scope).splitArn(connectionArn, ArnFormat.SLASH_RESOURCE_NAME);
@@ -321,9 +321,9 @@ export class Connection extends Resource implements IConnection {
 
   /**
    * Import an existing connection resource
-   * @param scope Parent construct
-   * @param id Construct ID
-   * @param attrs Imported connection properties
+   * @param scope - Parent construct
+   * @param id - Construct ID
+   * @param attrs - Imported connection properties
    */
   public static fromConnectionAttributes(scope: Construct, id: string, attrs: ConnectionAttributes): IConnection {
     return new ImportedConnection(scope, id, attrs);

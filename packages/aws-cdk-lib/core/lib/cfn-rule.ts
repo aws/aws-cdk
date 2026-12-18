@@ -62,8 +62,8 @@ export class CfnRule extends CfnRefElement {
 
   /**
    * Creates and adds a rule.
-   * @param scope The parent construct.
-   * @param props The rule props.
+   * @param scope - The parent construct.
+   * @param props - The rule props.
    */
   constructor(scope: Construct, id: string, props?: CfnRuleProps) {
     super(scope, id);
@@ -74,8 +74,8 @@ export class CfnRule extends CfnRefElement {
 
   /**
    * Adds an assertion to the rule.
-   * @param condition The expression to evaluation.
-   * @param description The description of the assertion.
+   * @param condition - The expression to evaluation.
+   * @param description - The description of the assertion.
    */
   public addAssertion(condition: ICfnConditionExpression, description: string) {
     if (!this.assertions) {

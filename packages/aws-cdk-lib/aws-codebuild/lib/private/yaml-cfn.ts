@@ -4,7 +4,7 @@ import * as yaml_types from 'yaml/types';
 /**
  * Serializes the given data structure into valid YAML.
  *
- * @param obj the data structure to serialize
+ * @param obj - the data structure to serialize
  * @returns a string containing the YAML representation of `obj`
  */
 export function serialize(obj: any): string {

@@ -27,7 +27,7 @@ export abstract class Code {
   /**
    * Loads the function code from a local disk path.
    *
-   * @param path The path to the source code file.
+   * @param path - The path to the source code file.
    */
   public static fromAsset(path: string, options?: s3_assets.AssetOptions): AssetCode {
     return new AssetCode(path, options);
@@ -36,7 +36,7 @@ export abstract class Code {
   /**
    * Inline code for AppSync function
    * @returns `InlineCode` with inline code.
-   * @param code The actual handler code (the resulting zip file cannot exceed 4MB)
+   * @param code - The actual handler code (the resulting zip file cannot exceed 4MB)
    */
   public static fromInline(code: string): InlineCode {
     return new InlineCode(code);
@@ -55,7 +55,7 @@ export class AssetCode extends Code {
   private asset?: s3_assets.Asset;
 
   /**
-   * @param path The path to the asset file.
+   * @param path - The path to the asset file.
    */
   constructor(public readonly path: string, private readonly options: s3_assets.AssetOptions = { }) {
     super();

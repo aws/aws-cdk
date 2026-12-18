@@ -10,7 +10,7 @@ import * as s3_assets from '../../aws-s3-assets';
 export abstract class CloudFormationTemplate {
   /**
    * Template from URL
-   * @param url The url that points to the provisioning artifacts template
+   * @param url - The url that points to the provisioning artifacts template
    */
   public static fromUrl(url: string): CloudFormationTemplate {
     return new CloudFormationUrlTemplate(url);
@@ -19,7 +19,7 @@ export abstract class CloudFormationTemplate {
   /**
    * Loads the provisioning artifacts template from a local disk path.
    *
-   * @param path A file containing the provisioning artifacts
+   * @param path - A file containing the provisioning artifacts
    */
   public static fromAsset(path: string, options?: s3_assets.AssetOptions): CloudFormationTemplate {
     return new CloudFormationAssetTemplate(path, options);
@@ -36,7 +36,7 @@ export abstract class CloudFormationTemplate {
    * Called when the product is initialized to allow this object to bind
    * to the stack, add resources and have fun.
    *
-   * @param scope The binding scope. Don't be smart about trying to down-cast or
+   * @param scope - The binding scope. Don't be smart about trying to down-cast or
    * assume it's initialized. You may just use it as a construct scope.
    */
   public abstract bind(scope: Construct): CloudFormationTemplateConfig;
@@ -81,7 +81,7 @@ class CloudFormationAssetTemplate extends CloudFormationTemplate {
   private asset?: s3_assets.Asset;
 
   /**
-   * @param path The path to the asset file.
+   * @param path - The path to the asset file.
    */
   constructor(public readonly path: string, private readonly options: s3_assets.AssetOptions = { }) {
     super();
@@ -107,7 +107,7 @@ class CloudFormationAssetTemplate extends CloudFormationTemplate {
  */
 class CloudFormationProductStackTemplate extends CloudFormationTemplate {
   /**
-   * @param productStack A service catalog product stack.
+   * @param productStack - A service catalog product stack.
    */
   constructor(public readonly productStack: ProductStack) {
     super();

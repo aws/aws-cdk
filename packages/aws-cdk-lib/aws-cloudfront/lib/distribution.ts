@@ -78,15 +78,15 @@ export interface IDistribution extends IResource, IDistributionRef {
    * Adds an IAM policy statement associated with this distribution to an IAM
    * principal's policy.
    *
-   * @param identity The principal
-   * @param actions The set of actions to allow (i.e. "cloudfront:ListInvalidations")
+   * @param identity - The principal
+   * @param actions - The set of actions to allow (i.e. "cloudfront:ListInvalidations")
    */
   grant(identity: iam.IGrantable, ...actions: string[]): iam.Grant;
 
   /**
    * Grant to create invalidations for this bucket to an IAM principal (Role/Group/User).
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantCreateInvalidation(identity: iam.IGrantable): iam.Grant;
 }
@@ -688,9 +688,9 @@ export class Distribution extends Resource implements IDistribution {
   /**
    * Adds a new behavior to this distribution for the given pathPattern.
    *
-   * @param pathPattern the path pattern (e.g., 'images/*') that specifies which requests to apply the behavior to.
-   * @param origin the origin to use for this behavior
-   * @param behaviorOptions the options for the behavior at this path.
+   * @param pathPattern - the path pattern (e.g., 'images/*') that specifies which requests to apply the behavior to.
+   * @param origin - the origin to use for this behavior
+   * @param behaviorOptions - the options for the behavior at this path.
    */
   @MethodMetadata()
   public addBehavior(pathPattern: string, origin: IOrigin, behaviorOptions: AddBehaviorOptions = {}) {
@@ -711,8 +711,8 @@ export class Distribution extends Resource implements IDistribution {
    * principal's policy.
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
-   * @param actions The set of actions to allow (i.e. "cloudfront:ListInvalidations")
+   * @param identity - The principal
+   * @param actions - The set of actions to allow (i.e. "cloudfront:ListInvalidations")
    */
   @MethodMetadata()
   public grant(identity: iam.IGrantable, ...actions: string[]): iam.Grant {
@@ -723,7 +723,7 @@ export class Distribution extends Resource implements IDistribution {
    * Grant to create invalidations for this bucket to an IAM principal (Role/Group/User).
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   @MethodMetadata()
   public grantCreateInvalidation(identity: iam.IGrantable): iam.Grant {
@@ -735,7 +735,7 @@ export class Distribution extends Resource implements IDistribution {
    *
    * WebACL must be in the us-east-1 region
    *
-   * @param webAclId The WAF WebACL to associate with this distribution
+   * @param webAclId - The WAF WebACL to associate with this distribution
    */
   @MethodMetadata()
   public attachWebAclId(webAclId: string) {

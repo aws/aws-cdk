@@ -30,7 +30,7 @@ export class NetworkMode {
   /**
    * Reuse another container's network stack
    *
-   * @param containerId The target container's id or name
+   * @param containerId - The target container's id or name
    */
   public static fromContainer(containerId: string) {
     return new NetworkMode(`container:${containerId}`);
@@ -40,14 +40,14 @@ export class NetworkMode {
    * Used to specify a custom networking mode
    * Use this if the networking mode name is not yet supported by the CDK.
    *
-   * @param mode The networking mode to use for docker build
+   * @param mode - The networking mode to use for docker build
    */
   public static custom(mode: string) {
     return new NetworkMode(mode);
   }
 
   /**
-   * @param mode The networking mode to use for docker build
+   * @param mode - The networking mode to use for docker build
    */
   private constructor(public readonly mode: string) { }
 }
@@ -70,14 +70,14 @@ export class Platform {
    * Used to specify a custom platform
    * Use this if the platform name is not yet supported by the CDK.
    *
-   * @param platform The platform to use for docker build
+   * @param platform - The platform to use for docker build
    */
   public static custom(platform: string) {
     return new Platform(platform);
   }
 
   /**
-   * @param platform The platform to use for docker build
+   * @param platform - The platform to use for docker build
    */
   private constructor(
     /** @jsii suppress JSII5019 For historic reasons */
@@ -593,8 +593,8 @@ export class DockerImageAsset extends Construct {
    *
    * @see https://github.com/aws/aws-cdk/issues/1432
    *
-   * @param resource The CloudFormation resource which is using this asset [disable-awslint:ref-via-interface]
-   * @param resourceProperty The property name where this asset is referenced
+   * @param resource - The CloudFormation resource which is using this asset [disable-awslint:ref-via-interface]
+   * @param resourceProperty - The property name where this asset is referenced
    */
   public addResourceMetadata(resource: CfnResource, resourceProperty: string) {
     if (!this.node.tryGetContext(cxapi.ASSET_RESOURCE_METADATA_ENABLED_CONTEXT)) {

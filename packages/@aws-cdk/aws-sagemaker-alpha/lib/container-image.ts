@@ -33,8 +33,8 @@ export abstract class ContainerImage {
 
   /**
    * Reference an image that's constructed directly from sources on disk
-   * @param directory The directory where the Dockerfile is stored
-   * @param options The options to further configure the selected image
+   * @param directory - The directory where the Dockerfile is stored
+   * @param options - The options to further configure the selected image
    */
   public static fromAsset(directory: string, options: assets.DockerImageAssetOptions = {}): ContainerImage {
     return new AssetImage(directory, options);

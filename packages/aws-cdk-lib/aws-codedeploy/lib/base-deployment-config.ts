@@ -140,9 +140,9 @@ export abstract class BaseDeploymentConfig extends Resource implements IBaseDepl
   /**
    * Import a custom Deployment Configuration for a Deployment Group defined outside the CDK.
    *
-   * @param scope the parent Construct for this new Construct
-   * @param id the logical ID of this new Construct
-   * @param deploymentConfigName the name of the referenced custom Deployment Configuration
+   * @param scope - the parent Construct for this new Construct
+   * @param id - the logical ID of this new Construct
+   * @param deploymentConfigName - the name of the referenced custom Deployment Configuration
    * @returns a Construct representing a reference to an existing custom Deployment Configuration
    */
   protected static fromDeploymentConfigName(scope: Construct, id: string, deploymentConfigName: string): IBaseDeploymentConfig {

@@ -222,7 +222,7 @@ export class UserPoolDomain extends Resource implements IUserPoolDomain {
   /**
    * The URL to the hosted UI associated with this domain
    *
-   * @param options options to customize baseUrl
+   * @param options - options to customize baseUrl
    */
   @MethodMetadata()
   public baseUrl(options?: BaseUrlOptions): string {
@@ -235,8 +235,8 @@ export class UserPoolDomain extends Resource implements IUserPoolDomain {
 
   /**
    * The URL to the sign in page in this domain using a specific UserPoolClient
-   * @param client [disable-awslint:ref-via-interface] the user pool client that the UI will use to interact with the UserPool
-   * @param options options to customize signInUrl.
+   * @param client - [disable-awslint:ref-via-interface] the user pool client that the UI will use to interact with the UserPool
+   * @param options - options to customize signInUrl.
    */
   @MethodMetadata()
   public signInUrl(client: UserPoolClient, options: SignInUrlOptions): string {

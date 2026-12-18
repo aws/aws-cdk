@@ -828,7 +828,7 @@ export class TaskDefinition extends TaskDefinitionBase {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant consume rights to
+   * @param grantee - Principal to grant consume rights to
    */
   @MethodMetadata()
   public grantRun(grantee: iam.IGrantable) {
@@ -924,7 +924,7 @@ export class TaskDefinition extends TaskDefinitionBase {
 
   /**
    * Determine the existing port mapping for the provided name.
-   * @param name: port mapping name
+   * @param name - port mapping name
    * @returns PortMapping for the provided name, if it exists.
    */
   @MethodMetadata()
@@ -1418,7 +1418,7 @@ export interface ITaskDefinitionExtension {
   /**
    * Apply the extension to the given TaskDefinition
    *
-   * @param taskDefinition [disable-awslint:ref-via-interface]
+   * @param taskDefinition - [disable-awslint:ref-via-interface]
    */
   extend(taskDefinition: TaskDefinition): void;
 }

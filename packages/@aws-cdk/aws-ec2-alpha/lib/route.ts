@@ -567,8 +567,8 @@ export class VPCPeeringConnection extends Resource implements IRouteTarget {
   /**
    * Validates if the provided IPv4 CIDR block overlaps with existing subnet CIDR blocks within the given VPC.
    *
-   * @param requestorVpc The VPC of the requestor.
-   * @param acceptorVpc The VPC of the acceptor.
+   * @param requestorVpc - The VPC of the requestor.
+   * @param acceptorVpc - The VPC of the acceptor.
    * @returns True if the IPv4 CIDR block overlaps with each other for two VPCs, false otherwise.
    * @internal
    */
@@ -855,9 +855,9 @@ export class RouteTable extends Resource implements IRouteTable {
   /**
    * Adds a new custom route to the route table.
    *
-   * @param destination The IPv4 or IPv6 CIDR block used for the destination match.
-   * @param target The gateway or endpoint targeted by the route.
-   * @param routeName The resource name of the route.
+   * @param destination - The IPv4 or IPv6 CIDR block used for the destination match.
+   * @param target - The gateway or endpoint targeted by the route.
+   * @param routeName - The resource name of the route.
    */
   @MethodMetadata()
   public addRoute(id: string, destination: string, target: RouteTargetType, routeName?: string) {

@@ -700,7 +700,7 @@ const gpuAmiTypes: NodegroupAmiType[] = [
 /**
  * This function check if the instanceType is supported by Windows AMI.
  * https://docs.aws.amazon.com/eks/latest/userguide/windows-support.html
- * @param instanceType The EC2 instance type
+ * @param instanceType - The EC2 instance type
  */
 function isWindowsSupportedInstanceType(instanceType: InstanceType): boolean {
   // compare instanceType to forbidden InstanceTypes for Windows. Add exception for m6a.16xlarge.
@@ -716,7 +716,7 @@ type AmiArchitecture = InstanceArchitecture | 'GPU';
  * This function examines the CPU architecture of every instance type and determines
  * what AMI types are compatible for all of them. it either throws or produces an array of possible AMI types because
  * instance types of different CPU architectures are not supported.
- * @param instanceTypes The instance types
+ * @param instanceTypes - The instance types
  * @returns NodegroupAmiType[]
  */
 function getPossibleAmiTypes(scope: Construct, instanceTypes: InstanceType[]): NodegroupAmiType[] {

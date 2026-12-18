@@ -41,7 +41,7 @@ export interface LifecycleHookTargetConfig {
 export interface ILifecycleHookTarget {
   /**
    * Called when this object is used as the target of a lifecycle hook
-   * @param options [disable-awslint:ref-via-interface] The lifecycle hook to attach to and a role to use
+   * @param options - [disable-awslint:ref-via-interface] The lifecycle hook to attach to and a role to use
    */
   bind(scope: constructs.Construct, options: BindHookTargetOptions): LifecycleHookTargetConfig;
 }

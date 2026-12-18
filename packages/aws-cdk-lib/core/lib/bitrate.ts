@@ -14,7 +14,7 @@ export class Bitrate {
   /**
    * Create a Bitrate representing an amount of bits per second.
    *
-   * @param amount the amount of bits per second
+   * @param amount - the amount of bits per second
    */
   public static bps(amount: number): Bitrate {
     return new Bitrate(amount, BitrateUnit.Bps);
@@ -23,7 +23,7 @@ export class Bitrate {
   /**
    * Create a Bitrate representing an amount of kilobits per second.
    *
-   * @param amount the amount of kilobits per second
+   * @param amount - the amount of kilobits per second
    */
   public static kbps(amount: number): Bitrate {
     return new Bitrate(amount, BitrateUnit.Kbps);
@@ -32,7 +32,7 @@ export class Bitrate {
   /**
    * Create a Bitrate representing an amount of megabits per second.
    *
-   * @param amount the amount of megabits per second
+   * @param amount - the amount of megabits per second
    */
   public static mbps(amount: number): Bitrate {
     return new Bitrate(amount, BitrateUnit.Mbps);
@@ -41,7 +41,7 @@ export class Bitrate {
   /**
    * Create a Bitrate representing an amount of gigabits per second.
    *
-   * @param amount the amount of gigabits per second
+   * @param amount - the amount of gigabits per second
    */
   public static gbps(amount: number): Bitrate {
     return new Bitrate(amount, BitrateUnit.Gbps);

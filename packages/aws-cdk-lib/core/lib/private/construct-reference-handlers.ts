@@ -342,9 +342,9 @@ function describeStage(assembly: Stage | undefined): string {
 
 /**
  * Generates a unique id for a `Reference`
- * @param stack A stack used to resolve tokens
- * @param ref The reference
- * @param prefix Optional prefix for the id
+ * @param stack - A stack used to resolve tokens
+ * @param ref - The reference
+ * @param prefix - Optional prefix for the id
  * @returns A unique id
  */
 function generateUniqueId(stack: Stack, ref: Reference, prefix = '') {

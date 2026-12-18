@@ -22,7 +22,7 @@ export class EventRecordFormat {
   /**
    * A custom event record format.
    *
-   * @param name the name of the record format
+   * @param name - the name of the record format
    */
   public static of(name: string): EventRecordFormat {
     return new EventRecordFormat(name);

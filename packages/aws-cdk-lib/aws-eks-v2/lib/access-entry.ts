@@ -120,7 +120,7 @@ export class AccessPolicyArn {
 
   /**
    * Creates a new instance of the AccessPolicy class with the specified policy name.
-   * @param policyName The name of the access policy.
+   * @param policyName - The name of the access policy.
    * @returns A new instance of the AccessPolicy class.
    */
   public static of(policyName: string) { return new AccessPolicyArn(policyName); }

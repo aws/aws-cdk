@@ -76,7 +76,7 @@ export class WebFunctionEndpointLocation {
    * deploy-time list (for example from a `CfnParameter`) cannot feed the default endpoint
    * name, so changing its value at deployment also needs a new `endpointName`.
    *
-   * @param replicaRegions the Regions to replicate to, for example `['us-east-1', 'eu-west-1']`
+   * @param replicaRegions - the Regions to replicate to, for example `['us-east-1', 'eu-west-1']`
    */
   public static multiRegion(replicaRegions: string[]): WebFunctionEndpointLocation {
     return new WebFunctionEndpointLocation(WebFunctionEndpointType.MULTI_REGION, replicaRegions);
@@ -219,7 +219,7 @@ export class WebFunctionTraffic {
   /**
    * Send all of the endpoint's traffic to one revision.
    *
-   * @param revisionId the ID of the revision. For a `WebFunction` defined in this app, use its
+   * @param revisionId - the ID of the revision. For a `WebFunction` defined in this app, use its
    * `revisionId`.
    */
   public static single(revisionId: string): WebFunctionTraffic {

@@ -366,7 +366,7 @@ export class EmrContainersStartJobRun extends sfn.TaskStateBase implements iam.I
    *
    * The trust relationship can be created by updating the trust policy of the job execution role.
    *
-   * @param role the automatically generated job execution role
+   * @param role - the automatically generated job execution role
    */
   private updateRoleTrustPolicy(role: iam.Role) {
     const eksClusterInfo = new cr.AwsCustomResource(this, 'GetEksClusterInfo', {
@@ -576,7 +576,7 @@ export class Classification {
   /**
    * Creates a new Classification
    *
-   * @param classificationStatement A literal string in case a new EMR classification is released, if not already defined.
+   * @param classificationStatement - A literal string in case a new EMR classification is released, if not already defined.
    */
   constructor(public readonly classificationStatement: string) { }
 }
@@ -695,7 +695,7 @@ export class ReleaseLabel {
   /**
    * Initializes the label string.
    *
-   * @param label A literal string that contains the release-version ex. 'emr-x.x.x-latest'
+   * @param label - A literal string that contains the release-version ex. 'emr-x.x.x-latest'
    */
   constructor(public readonly label: string) { }
 }
@@ -721,7 +721,7 @@ export class VirtualClusterInput {
   /**
    * Initializes the virtual cluster ID.
    *
-   * @param id The VirtualCluster Id
+   * @param id - The VirtualCluster Id
    */
   private constructor(public readonly id: string) { }
 }

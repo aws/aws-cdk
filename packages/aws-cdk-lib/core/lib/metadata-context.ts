@@ -253,8 +253,8 @@ export class CfnResourceMetadataContext {
   /**
    * Returns the resource context API for a construct scope.
    *
-   * @param scope The scope whose resources receive the context
-   * @param options Resource selection options
+   * @param scope - The scope whose resources receive the context
+   * @param options - Resource selection options
    */
   public static of(
     scope: IConstruct,
@@ -307,7 +307,7 @@ export class CfnTemplateMetadataContext {
   /**
    * Returns the template context API for a stack.
    *
-   * @param stack The stack whose template receives the context
+   * @param stack - The stack whose template receives the context
    */
   public static of(stack: Stack): CfnTemplateMetadataContext {
     return new CfnTemplateMetadataContext(stack);

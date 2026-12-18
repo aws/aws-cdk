@@ -107,8 +107,8 @@ export interface IPolicyEngine extends IResource, IPolicyEngineRef, iam.IGrantab
   /**
    * Return the given named metric for this policy engine.
    *
-   * @param metricName The name of the metric
-   * @param props Optional metric configuration
+   * @param metricName - The name of the metric
+   * @param props - Optional metric configuration
    */
   metric(metricName: string, props?: MetricOptions): Metric;
 
@@ -117,7 +117,7 @@ export interface IPolicyEngine extends IResource, IPolicyEngineRef, iam.IGrantab
    *
    * This metric represents the time taken to evaluate authorization policies.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    */
   metricAuthorizationLatency(props?: MetricOptions): Metric;
 
@@ -126,7 +126,7 @@ export interface IPolicyEngine extends IResource, IPolicyEngineRef, iam.IGrantab
    *
    * This metric tracks authorization requests that were explicitly denied by policies.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    */
   metricDeniedRequests(props?: MetricOptions): Metric;
 
@@ -135,7 +135,7 @@ export interface IPolicyEngine extends IResource, IPolicyEngineRef, iam.IGrantab
    *
    * This metric tracks errors encountered during policy evaluation.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    */
   metricErrors(props?: MetricOptions): Metric;
 }
@@ -277,8 +277,8 @@ export abstract class PolicyEngineBase extends Resource implements IPolicyEngine
    * By default, the metric will be calculated as a sum over a period of 5 minutes.
    * You can customize this by using the `statistic` and `period` properties.
    *
-   * @param metricName The name of the metric
-   * @param props Optional metric configuration
+   * @param metricName - The name of the metric
+   * @param props - Optional metric configuration
    */
   public metric(metricName: string, props?: MetricOptions): Metric {
     const metricProps: MetricProps = {
@@ -295,7 +295,7 @@ export abstract class PolicyEngineBase extends Resource implements IPolicyEngine
    *
    * This metric tracks all authorization requests processed by the policy engine.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    */
   public metricAuthorizations(props?: MetricOptions): Metric {
     return this.metric('Authorizations', { statistic: Stats.SUM, ...props });
@@ -306,7 +306,7 @@ export abstract class PolicyEngineBase extends Resource implements IPolicyEngine
    *
    * This metric represents the time taken to evaluate authorization policies.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    */
   public metricAuthorizationLatency(props?: MetricOptions): Metric {
     return this.metric('AuthorizationLatency', { statistic: Stats.AVERAGE, ...props });
@@ -317,7 +317,7 @@ export abstract class PolicyEngineBase extends Resource implements IPolicyEngine
    *
    * This metric tracks authorization requests that were explicitly denied by policies.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    */
   public metricDeniedRequests(props?: MetricOptions): Metric {
     return this.metric('DeniedRequests', { statistic: Stats.SUM, ...props });
@@ -328,7 +328,7 @@ export abstract class PolicyEngineBase extends Resource implements IPolicyEngine
    *
    * This metric tracks errors encountered during policy evaluation.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    */
   public metricErrors(props?: MetricOptions): Metric {
     return this.metric('Errors', { statistic: Stats.SUM, ...props });

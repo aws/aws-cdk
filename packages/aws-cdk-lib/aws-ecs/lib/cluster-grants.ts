@@ -51,7 +51,7 @@ export class ClusterGrants {
    * Returns an ARN that represents all tasks within the cluster that match
    * the task pattern specified. To represent all tasks, specify `"*"`.
    *
-   * @param keyPattern Task id pattern
+   * @param keyPattern - Task id pattern
    */
   private arnForTasks(keyPattern: string): string {
     return Stack.of(this.resource).formatArn({

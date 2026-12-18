@@ -28,7 +28,7 @@ export class AccessGrantPermission {
   /**
    * Exactly the given actions, and nothing else.
    *
-   * @param scopedActions 1 to 20 scoped actions
+   * @param scopedActions - 1 to 20 scoped actions
    */
   public static custom(scopedActions: ScopedAction[]): AccessGrantPermission {
     return new AccessGrantPermission('CUSTOM', scopedActions);
@@ -41,7 +41,7 @@ export class AccessGrantPermission {
    * `AccessProfile`, limited to the profile's ARN. The only permission that
    * `AccessGrantPrincipal.allAlerts()` accepts.
    *
-   * @param profile the access profile
+   * @param profile - the access profile
    */
   public static assumeAccessProfile(profile: IAccessProfileRef): AccessGrantPermission {
     return AccessGrantPermission.custom([{
@@ -71,7 +71,7 @@ export class AccessGrantPermission {
    * level; the principal keeps every other action of the level. To allow only the listed actions,
    * use `AccessGrantPermission.custom()` instead.
    *
-   * @param scopedActions the action scopes to add; a grant has at most 20 in total
+   * @param scopedActions - the action scopes to add; a grant has at most 20 in total
    */
   public withActionScopes(scopedActions: ScopedAction[]): AccessGrantPermission {
     if (this.permission === 'CUSTOM') {

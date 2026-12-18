@@ -118,7 +118,7 @@ export class SplunkLogDriver extends LogDriver {
   /**
    * Constructs a new instance of the SplunkLogDriver class.
    *
-   * @param props the splunk log driver configuration options.
+   * @param props - the splunk log driver configuration options.
    */
   constructor(private readonly props: SplunkLogDriverProps) {
     super();

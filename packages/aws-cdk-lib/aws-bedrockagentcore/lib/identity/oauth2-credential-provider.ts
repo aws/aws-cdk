@@ -95,7 +95,7 @@ export class OAuth2CredentialProviderVendor {
 
   /**
    * Use a custom OAuth2 vendor not yet defined in this class.
-   * @param value The vendor string value
+   * @param value - The vendor string value
    */
   public static of(value: string): OAuth2CredentialProviderVendor {
     return new OAuth2CredentialProviderVendor(value);
@@ -1161,8 +1161,8 @@ export class OAuth2CredentialProvider extends OAuth2CredentialProviderBase {
   /**
    * ARNs and OAuth scopes for {@link GatewayCredentialProvider.fromOauthIdentity} / {@link GatewayCredentialProvider.fromOauthIdentityArn}.
    *
-   * @param scopes OAuth scopes the gateway target should request (see vendor documentation).
-   * @param customParameters Optional custom parameters for the OAuth flow.
+   * @param scopes - OAuth scopes the gateway target should request (see vendor documentation).
+   * @param customParameters - Optional custom parameters for the OAuth flow.
    */
   @MethodMetadata()
   public bindForGatewayOAuthTarget(

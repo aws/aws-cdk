@@ -121,7 +121,7 @@ export interface StageOptions extends MethodDeploymentOptions {
    * Method deployment options for specific resources/methods. These will
    * override common options defined in `StageOptions#methodOptions`.
    *
-   * @param path is `{resource_path}/{http_method}` (i.e. /api/toys/GET) for an
+   * @param path - is `{resource_path}/{http_method}` (i.e. /api/toys/GET) for an
    * individual method override. You can use `*` for both `{resource_path}` and `{http_method}`
    * to define options for all methods/resources.
    *
@@ -246,7 +246,7 @@ export abstract class StageBase extends Resource implements IStage {
 
   /**
    * Returns the invoke URL for a certain path.
-   * @param path The resource path
+   * @param path - The resource path
    */
   public urlForPath(path: string = '/') {
     if (!path.startsWith('/')) {

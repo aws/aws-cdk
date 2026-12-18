@@ -134,8 +134,8 @@ export class BlockDeviceVolume {
   /**
    * Creates a new Elastic Block Storage device
    *
-   * @param volumeSize The volume size, in Gibibytes (GiB)
-   * @param options additional device options
+   * @param volumeSize - The volume size, in Gibibytes (GiB)
+   * @param options - additional device options
    */
   public static ebs(volumeSize: number, options: EbsDeviceOptions = {}): BlockDeviceVolume {
     return new this({ ...options, volumeSize });
@@ -144,8 +144,8 @@ export class BlockDeviceVolume {
   /**
    * Creates a new Elastic Block Storage device from an existing snapshot
    *
-   * @param snapshotId The snapshot ID of the volume to use
-   * @param options additional device options
+   * @param snapshotId - The snapshot ID of the volume to use
+   * @param options - additional device options
    */
   public static ebsFromSnapshot(snapshotId: string, options: EbsDeviceSnapshotOptions = {}): BlockDeviceVolume {
     return new this({ ...options, snapshotId });
@@ -155,7 +155,7 @@ export class BlockDeviceVolume {
    * Creates a virtual, ephemeral device.
    * The name will be in the form `ephemeral{volumeIndex}`.
    *
-   * @param volumeIndex the volume index. Must be equal or greater than 0
+   * @param volumeIndex - the volume index. Must be equal or greater than 0
    */
   public static ephemeral(volumeIndex: number) {
     if (volumeIndex < 0) {
@@ -173,8 +173,8 @@ export class BlockDeviceVolume {
   }
 
   /**
-   * @param ebsDevice EBS device info
-   * @param virtualName Virtual device name
+   * @param ebsDevice - EBS device info
+   * @param virtualName - Virtual device name
    */
   protected constructor(public readonly ebsDevice?: EbsDeviceProps, public readonly virtualName?: string) {
   }

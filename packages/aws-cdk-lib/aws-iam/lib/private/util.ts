@@ -47,8 +47,8 @@ export function generatePolicyName(scope: IConstruct, logicalId: string): string
  * Returns a string composed of the last n characters of str.
  * If str is shorter than n, returns str.
  *
- * @param str the string to return the last n characters of
- * @param n how many characters to return
+ * @param str - the string to return the last n characters of
+ * @param n - how many characters to return
  */
 function lastNCharacters(str: string, n: number) {
   const startIndex = Math.max(str.length - n, 0);

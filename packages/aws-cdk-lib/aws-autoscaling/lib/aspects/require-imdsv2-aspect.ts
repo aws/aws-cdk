@@ -57,8 +57,8 @@ export class AutoScalingGroupRequireImdsv2Aspect implements cdk.IAspect {
   /**
    * Adds a warning annotation to a node.
    *
-   * @param node The scope to add the warning to.
-   * @param message The warning message.
+   * @param node - The scope to add the warning to.
+   * @param message - The warning message.
    */
   protected warn(node: IConstruct, message: string) {
     cdk.Annotations.of(node).addWarningV2(`@aws-cdk/aws-autoscaling:imdsv2${AutoScalingGroupRequireImdsv2Aspect.name}`, `${AutoScalingGroupRequireImdsv2Aspect.name} failed on node ${node.node.id}: ${message}`);

@@ -21,8 +21,8 @@ export interface KinesisDestinationProps {
  */
 export class KinesisDestination implements logs.ILogSubscriptionDestination {
   /**
-   * @param stream The Kinesis stream to use as destination
-   * @param props The Kinesis Destination properties
+   * @param stream - The Kinesis stream to use as destination
+   * @param props - The Kinesis Destination properties
    *
    */
   constructor(private readonly stream: kinesis.IStream, private readonly props: KinesisDestinationProps = {}) {

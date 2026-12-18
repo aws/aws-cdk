@@ -52,7 +52,7 @@ export interface IProfilingGroup extends IResource, IProfilingGroupRef {
    *  - codeguru-profiler:ConfigureAgent
    *  - codeguru-profiler:PostAgentProfile
    *
-   * @param grantee Principal to grant publish rights to
+   * @param grantee - Principal to grant publish rights to
    */
   grantPublish(grantee: IGrantable): Grant;
 
@@ -64,7 +64,7 @@ export interface IProfilingGroup extends IResource, IProfilingGroupRef {
    *  - codeguru-profiler:GetProfile
    *  - codeguru-profiler:DescribeProfilingGroup
    *
-   * @param grantee Principal to grant read rights to
+   * @param grantee - Principal to grant read rights to
    */
   grantRead(grantee: IGrantable): Grant;
 
@@ -100,7 +100,7 @@ abstract class ProfilingGroupBase extends Resource implements IProfilingGroup {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant publish rights to
+   * @param grantee - Principal to grant publish rights to
    */
   public grantPublish(grantee: IGrantable) {
     return this.grants.publish(grantee);
@@ -119,7 +119,7 @@ abstract class ProfilingGroupBase extends Resource implements IProfilingGroup {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant read rights to
+   * @param grantee - Principal to grant read rights to
    */
   public grantRead(grantee: IGrantable) {
     return this.grants.read(grantee);
@@ -157,9 +157,9 @@ export class ProfilingGroup extends ProfilingGroupBase {
   /**
    * Import an existing Profiling Group provided a Profiling Group Name.
    *
-   * @param scope The parent creating construct
-   * @param id The construct's name
-   * @param profilingGroupName Profiling Group Name
+   * @param scope - The parent creating construct
+   * @param id - The construct's name
+   * @param profilingGroupName - Profiling Group Name
    */
   public static fromProfilingGroupName(scope: Construct, id: string, profilingGroupName: string): IProfilingGroup {
     const stack = Stack.of(scope);
@@ -174,9 +174,9 @@ export class ProfilingGroup extends ProfilingGroupBase {
   /**
    * Import an existing Profiling Group provided an ARN.
    *
-   * @param scope The parent creating construct
-   * @param id The construct's name
-   * @param profilingGroupArn Profiling Group ARN
+   * @param scope - The parent creating construct
+   * @param id - The construct's name
+   * @param profilingGroupArn - Profiling Group ARN
    */
   public static fromProfilingGroupArn(scope: Construct, id: string, profilingGroupArn: string): IProfilingGroup {
     class Import extends ProfilingGroupBase {

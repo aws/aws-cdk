@@ -114,7 +114,7 @@ export class AgentActionGroup {
   /**
    * Defines an action group that allows your agent to request the user for
    * additional information when trying to complete a task.
-   * @param enabled Specifies whether the action group is available for the agent
+   * @param enabled - Specifies whether the action group is available for the agent
    */
   public static userInput(enabled: boolean): AgentActionGroup {
     return new AgentActionGroup({
@@ -127,7 +127,7 @@ export class AgentActionGroup {
   /**
    * Defines an action group that allows your agent to request the user for
    * additional information when trying to complete a task.
-   * @param enabled Specifies whether the action group is available for the agent
+   * @param enabled - Specifies whether the action group is available for the agent
    */
   public static codeInterpreter(enabled: boolean): AgentActionGroup {
     return new AgentActionGroup({

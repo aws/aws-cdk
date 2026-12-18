@@ -62,7 +62,7 @@ export class S3Encryption {
   /**
    * Server-side encryption (SSE) with an AWS KMS key managed by the account owner.
    *
-   * @param kmsKey the KMS key used to encrypt the data. A key is created if one is not provided.
+   * @param kmsKey - the KMS key used to encrypt the data. A key is created if one is not provided.
    * @see https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingKMSEncryption.html
    */
   public static kms(kmsKey?: kms.IKeyRef): S3Encryption {
@@ -90,7 +90,7 @@ export class CloudWatchEncryption {
   /**
    * Server-side encryption (SSE) with an AWS KMS key managed by the account owner.
    *
-   * @param kmsKey the KMS key used to encrypt the data. A key is created if one is not provided.
+   * @param kmsKey - the KMS key used to encrypt the data. A key is created if one is not provided.
    */
   public static kms(kmsKey?: kms.IKeyRef): CloudWatchEncryption {
     return new CloudWatchEncryption(kmsKey);
@@ -113,7 +113,7 @@ export class JobBookmarksEncryption {
   /**
    * Client-side encryption (CSE) with an AWS KMS key managed by the account owner.
    *
-   * @param kmsKey the KMS key used to encrypt the data. A key is created if one is not provided.
+   * @param kmsKey - the KMS key used to encrypt the data. A key is created if one is not provided.
    * @see https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingClientSideEncryption.html
    */
   public static clientSideKms(kmsKey?: kms.IKeyRef): JobBookmarksEncryption {
@@ -182,9 +182,9 @@ export class SecurityConfiguration extends cdk.Resource implements ISecurityConf
   /**
    * Creates a Connection construct that represents an external security configuration.
    *
-   * @param scope The scope creating construct (usually `this`).
-   * @param id The construct's id.
-   * @param securityConfigurationName name of external security configuration.
+   * @param scope - The scope creating construct (usually `this`).
+   * @param id - The construct's id.
+   * @param securityConfigurationName - name of external security configuration.
    */
   public static fromSecurityConfigurationName(scope: constructs.Construct, id: string,
     securityConfigurationName: string): ISecurityConfiguration {

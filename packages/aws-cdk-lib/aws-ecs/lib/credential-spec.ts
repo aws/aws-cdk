@@ -36,7 +36,7 @@ export class CredentialSpec {
   public readonly fileLocation: string;
 
   /**
-   * @param fileLocation Location or ARN from where to retrieve the CredSpec file
+   * @param fileLocation - Location or ARN from where to retrieve the CredSpec file
    */
   public constructor(prefixId: string, fileLocation: string) {
     this.prefixId = prefixId;
@@ -62,8 +62,8 @@ export class DomainJoinedCredentialSpec extends CredentialSpec {
   /**
    * Loads the CredSpec from a S3 bucket object.
    *
-   * @param bucket The S3 bucket
-   * @param key The object key
+   * @param bucket - The S3 bucket
+   * @param key - The object key
    * @returns CredSpec with it's locations set to the S3 object's ARN.
    */
   public static fromS3Bucket(bucket: IBucket, key: string) {
@@ -73,7 +73,7 @@ export class DomainJoinedCredentialSpec extends CredentialSpec {
   /**
    * Loads the CredSpec from a SSM parameter.
    *
-   * @param parameter The SSM parameter
+   * @param parameter - The SSM parameter
    * @returns CredSpec with it's locations set to the SSM parameter's ARN.
    */
   public static fromSsmParameter(parameter: IParameter) {
@@ -92,8 +92,8 @@ export class DomainlessCredentialSpec extends CredentialSpec {
   /**
    * Loads the CredSpec from a S3 bucket object.
    *
-   * @param bucket The S3 bucket
-   * @param key The object key
+   * @param bucket - The S3 bucket
+   * @param key - The object key
    * @returns CredSpec with it's locations set to the S3 object's ARN.
    */
   public static fromS3Bucket(bucket: IBucket, key: string) {
@@ -103,7 +103,7 @@ export class DomainlessCredentialSpec extends CredentialSpec {
   /**
    * Loads the CredSpec from a SSM parameter.
    *
-   * @param parameter The SSM parameter
+   * @param parameter - The SSM parameter
    * @returns CredSpec with it's locations set to the SSM parameter's ARN.
    */
   public static fromSsmParameter(parameter: IParameter) {

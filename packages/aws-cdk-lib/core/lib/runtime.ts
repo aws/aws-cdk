@@ -347,9 +347,9 @@ export function requiredValidator(x: any) {
 /**
  * Require a property from a property bag.
  *
- * @param props  the property bag from which a property is required.
- * @param name   the name of the required property.
- * @param typeName the name of the construct type that requires the property
+ * @param props - the property bag from which a property is required.
+ * @param name - the name of the required property.
+ * @param typeName - the name of the construct type that requires the property
  *
  * @returns the value of `props[name]`
  *

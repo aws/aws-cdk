@@ -13,8 +13,8 @@ export class Artifact {
    * A static factory method used to create instances of the Artifact class.
    * Mainly meant to be used from `decdk`.
    *
-   * @param name the (required) name of the Artifact
-   * @param files file paths that you want to export as the output artifact for the action.
+   * @param name - the (required) name of the Artifact
+   * @param files - file paths that you want to export as the output artifact for the action.
    * This property can only be used in the artifact for `CommandsAction`.
    * The length of the files array must be between 1 and 10.
    *
@@ -31,8 +31,8 @@ export class Artifact {
   /**
    * An output artifact of an action. Artifacts can be used as input by some actions.
    *
-   * @param artifactName the (required) name of the Artifact
-   * @param artifactFiles file paths that you want to export as the output artifact for the action.
+   * @param artifactName - the (required) name of the Artifact
+   * @param artifactFiles - file paths that you want to export as the output artifact for the action.
    * This property can only be used in the artifact for `CommandsAction`.
    * The length of the artifactFiles array must be between 1 and 10.
    */
@@ -72,7 +72,7 @@ export class Artifact {
   /**
    * Returns an ArtifactPath for a file within this artifact.
    * CfnOutput is in the form "<artifact-name>::<file-name>"
-   * @param fileName The name of the file
+   * @param fileName - The name of the file
    */
   public atPath(fileName: string): ArtifactPath {
     return new ArtifactPath(this, fileName);
@@ -103,8 +103,8 @@ export class Artifact {
 
   /**
    * Returns a token for a value inside a JSON file within this artifact.
-   * @param jsonFile The JSON file name.
-   * @param keyName The hash key.
+   * @param jsonFile - The JSON file name.
+   * @param keyName - The hash key.
    */
   public getParam(jsonFile: string, keyName: string) {
     return artifactGetParam(this, jsonFile, keyName);

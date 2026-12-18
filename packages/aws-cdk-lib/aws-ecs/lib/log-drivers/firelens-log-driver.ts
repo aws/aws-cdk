@@ -41,7 +41,7 @@ export class FireLensLogDriver extends LogDriver {
 
   /**
    * Constructs a new instance of the FireLensLogDriver class.
-   * @param props the awsfirelens log driver configuration options.
+   * @param props - the awsfirelens log driver configuration options.
    */
   constructor(props: FireLensLogDriverProps) {
     super();

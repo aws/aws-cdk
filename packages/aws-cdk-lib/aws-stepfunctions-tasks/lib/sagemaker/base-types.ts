@@ -289,8 +289,8 @@ export abstract class S3Location {
   /**
    * An `IS3Location` built with a determined bucket and key prefix.
    *
-   * @param bucket    is the bucket where the objects are to be stored.
-   * @param keyPrefix is the key prefix used by the location.
+   * @param bucket - is the bucket where the objects are to be stored.
+   * @param keyPrefix - is the key prefix used by the location.
    */
   public static fromBucket(bucket: s3.IBucket, keyPrefix: string): S3Location {
     return new StandardS3Location({ bucket, keyPrefix, uri: bucket.urlForObject(keyPrefix) });
@@ -302,7 +302,7 @@ export abstract class S3Location {
    * Due to the dynamic nature of those locations, the IAM grants that will be set by `grantRead` and `grantWrite`
    * apply to the `*` resource.
    *
-   * @param expression the JSON expression resolving to an S3 location URI.
+   * @param expression - the JSON expression resolving to an S3 location URI.
    */
   public static fromJsonExpression(expression: string): S3Location {
     const isJsonata = () => expression.startsWith('{%');
@@ -355,8 +355,8 @@ export abstract class DockerImage {
   /**
    * Reference a Docker image stored in an ECR repository.
    *
-   * @param repository the ECR repository where the image is hosted.
-   * @param tagOrDigest an optional tag or digest (digests must start with `sha256:`)
+   * @param repository - the ECR repository where the image is hosted.
+   * @param tagOrDigest - an optional tag or digest (digests must start with `sha256:`)
    */
   public static fromEcrRepository(repository: ecr.IRepository, tagOrDigest: string = 'latest'): DockerImage {
     return new StandardDockerImage({ repository, imageUri: repository.repositoryUriForTagOrDigest(tagOrDigest) });
@@ -365,8 +365,8 @@ export abstract class DockerImage {
   /**
    * Reference a Docker image which URI is obtained from the task's input.
    *
-   * @param expression           the JSONata or JSON path expression with the task input.
-   * @param allowAnyEcrImagePull whether ECR access should be permitted (set to `false` if the image will never be in ECR).
+   * @param expression - the JSONata or JSON path expression with the task input.
+   * @param allowAnyEcrImagePull - whether ECR access should be permitted (set to `false` if the image will never be in ECR).
    */
   public static fromJsonExpression(expression: string, allowAnyEcrImagePull = true): DockerImage {
     return new StandardDockerImage({ imageUri: expression, allowAnyEcrImagePull });
@@ -377,7 +377,7 @@ export abstract class DockerImage {
    *
    * When referencing ECR images, prefer using `inEcr`.
    *
-   * @param imageUri the URI to the docker image.
+   * @param imageUri - the URI to the docker image.
    */
   public static fromRegistry(imageUri: string): DockerImage {
     return new StandardDockerImage({ imageUri });
@@ -386,9 +386,9 @@ export abstract class DockerImage {
   /**
    * Reference a Docker image that is provided as an Asset in the current app.
    *
-   * @param scope the scope in which to create the Asset.
-   * @param id    the ID for the asset in the construct tree.
-   * @param props the configuration props of the asset.
+   * @param scope - the scope in which to create the Asset.
+   * @param id - the ID for the asset in the construct tree.
+   * @param props - the configuration props of the asset.
    */
   public static fromAsset(scope: Construct, id: string, props: DockerImageAssetProps): DockerImage {
     const asset = new DockerImageAsset(scope, id, props);

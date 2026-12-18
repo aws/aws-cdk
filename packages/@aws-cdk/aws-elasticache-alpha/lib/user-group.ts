@@ -62,7 +62,7 @@ export interface IUserGroup extends IResource {
   /**
    * Add a user to this user group
    *
-   * @param user The user to add
+   * @param user - The user to add
    */
   addUser(user: IUser): void;
 }
@@ -93,7 +93,7 @@ export abstract class UserGroupBase extends Resource implements IUserGroup {
   /**
    * Add a user to this user group
    *
-   * @param _user The user to add
+   * @param _user - The user to add
    */
   public addUser(_user: IUser): void {
     throw new UnscopedValidationError(lit`ImportedUserGroupModification`, 'Cannot add users to an imported UserGroup. Only UserGroups created in this stack can be modified.');
@@ -157,9 +157,9 @@ export class UserGroup extends UserGroupBase {
   /**
    * Import an existing user group by name
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param userGroupName The name of the existing user group
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param userGroupName - The name of the existing user group
    */
   public static fromUserGroupName(scope: Construct, id: string, userGroupName: string): IUserGroup {
     return UserGroup.fromUserGroupAttributes(scope, id, { userGroupName });
@@ -168,9 +168,9 @@ export class UserGroup extends UserGroupBase {
   /**
    * Import an existing user group by ARN
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param userGroupArn The ARN of the existing user group
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param userGroupArn - The ARN of the existing user group
    */
   public static fromUserGroupArn(scope: Construct, id: string, userGroupArn: string): IUserGroup {
     return UserGroup.fromUserGroupAttributes(scope, id, { userGroupArn });
@@ -179,9 +179,9 @@ export class UserGroup extends UserGroupBase {
   /**
    * Import an existing user group using attributes
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param attrs A `UserGroupAttributes` object
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param attrs - A `UserGroupAttributes` object
    */
   public static fromUserGroupAttributes(scope: Construct, id: string, attrs: UserGroupAttributes): IUserGroup {
     let userGroupName: string;
@@ -326,7 +326,7 @@ export class UserGroup extends UserGroupBase {
   /**
    * Add a user to this user group
    *
-   * @param user The user to add to the group
+   * @param user - The user to add to the group
    */
   @MethodMetadata()
   public addUser(user: IUser): void {

@@ -178,9 +178,9 @@ export interface IAction {
   /**
    * The callback invoked when this Action is added to a Pipeline.
    *
-   * @param scope the Construct tree scope the Action can use if it needs to create any resources
-   * @param stage the `IStage` this Action is being added to
-   * @param options additional options the Action can use,
+   * @param scope - the Construct tree scope the Action can use if it needs to create any resources
+   * @param stage - the `IStage` this Action is being added to
+   * @param options - additional options the Action can use,
    *   like the artifact Bucket of the pipeline it's being added to
    */
   bind(scope: Construct, stage: IStage, options: ActionBindOptions): ActionConfig;
@@ -188,9 +188,9 @@ export interface IAction {
   /**
    * Creates an Event that will be triggered whenever the state of this Action changes.
    *
-   * @param name the name to use for the new Event
-   * @param target the optional target for the Event
-   * @param options additional options that can be used to customize the created Event
+   * @param name - the name to use for the new Event
+   * @param target - the optional target for the Event
+   * @param options - additional options that can be used to customize the created Event
    */
   onStateChange(name: string, target?: events.IRuleTarget, options?: events.RuleProps): events.Rule;
 }
@@ -218,8 +218,8 @@ export interface IPipeline extends IResource, IPipelineRef, notifications.INotif
   /**
    * Define an event rule triggered by this CodePipeline.
    *
-   * @param id Identifier for this event handler.
-   * @param options Additional options to pass to the event rule.
+   * @param id - Identifier for this event handler.
+   * @param options - Additional options to pass to the event rule.
    */
   onEvent(id: string, options?: events.OnEventOptions): events.Rule;
 
@@ -227,8 +227,8 @@ export interface IPipeline extends IResource, IPipelineRef, notifications.INotif
    * Define an event rule triggered by the "CodePipeline Pipeline Execution
    * State Change" event emitted from this pipeline.
    *
-   * @param id Identifier for this event handler.
-   * @param options Additional options to pass to the event rule.
+   * @param id - Identifier for this event handler.
+   * @param options - Additional options to pass to the event rule.
    */
   onStateChange(id: string, options?: events.OnEventOptions): events.Rule;
 
@@ -240,9 +240,9 @@ export interface IPipeline extends IResource, IPipelineRef, notifications.INotif
    * `notifyOnAnyActionStateChange` and `notifyOnAnyManualApprovalStateChange`
    * to define rules for these specific event emitted.
    *
-   * @param id The id of the CodeStar notification rule
-   * @param target The target to register for the CodeStar Notifications destination.
-   * @param options Customization options for CodeStar notification rule
+   * @param id - The id of the CodeStar notification rule
+   * @param target - The target to register for the CodeStar Notifications destination.
+   * @param options - Customization options for CodeStar notification rule
    * @returns CodeStar notification rule associated with this build project.
    */
   notifyOn(
@@ -255,9 +255,9 @@ export interface IPipeline extends IResource, IPipelineRef, notifications.INotif
    * Define an notification rule triggered by the set of the "Pipeline execution" events emitted from this pipeline.
    * @see https://docs.aws.amazon.com/dtconsole/latest/userguide/concepts.html#events-ref-pipeline
    *
-   * @param id Identifier for this notification handler.
-   * @param target The target to register for the CodeStar Notifications destination.
-   * @param options Additional options to pass to the notification rule.
+   * @param id - Identifier for this notification handler.
+   * @param target - The target to register for the CodeStar Notifications destination.
+   * @param options - Additional options to pass to the notification rule.
    */
   notifyOnExecutionStateChange(
     id: string,
@@ -269,9 +269,9 @@ export interface IPipeline extends IResource, IPipelineRef, notifications.INotif
    * Define an notification rule triggered by the set of the "Stage execution" events emitted from this pipeline.
    * @see https://docs.aws.amazon.com/dtconsole/latest/userguide/concepts.html#events-ref-pipeline
    *
-   * @param id Identifier for this notification handler.
-   * @param target The target to register for the CodeStar Notifications destination.
-   * @param options Additional options to pass to the notification rule.
+   * @param id - Identifier for this notification handler.
+   * @param target - The target to register for the CodeStar Notifications destination.
+   * @param options - Additional options to pass to the notification rule.
    */
   notifyOnAnyStageStateChange(
     id: string,
@@ -283,9 +283,9 @@ export interface IPipeline extends IResource, IPipelineRef, notifications.INotif
    * Define an notification rule triggered by the set of the "Action execution" events emitted from this pipeline.
    * @see https://docs.aws.amazon.com/dtconsole/latest/userguide/concepts.html#events-ref-pipeline
    *
-   * @param id Identifier for this notification handler.
-   * @param target The target to register for the CodeStar Notifications destination.
-   * @param options Additional options to pass to the notification rule.
+   * @param id - Identifier for this notification handler.
+   * @param target - The target to register for the CodeStar Notifications destination.
+   * @param options - Additional options to pass to the notification rule.
    */
   notifyOnAnyActionStateChange(
     id: string,
@@ -297,9 +297,9 @@ export interface IPipeline extends IResource, IPipelineRef, notifications.INotif
    * Define an notification rule triggered by the set of the "Manual approval" events emitted from this pipeline.
    * @see https://docs.aws.amazon.com/dtconsole/latest/userguide/concepts.html#events-ref-pipeline
    *
-   * @param id Identifier for this notification handler.
-   * @param target The target to register for the CodeStar Notifications destination.
-   * @param options Additional options to pass to the notification rule.
+   * @param id - Identifier for this notification handler.
+   * @param target - The target to register for the CodeStar Notifications destination.
+   * @param options - Additional options to pass to the notification rule.
    */
   notifyOnAnyManualApprovalStateChange(
     id: string,

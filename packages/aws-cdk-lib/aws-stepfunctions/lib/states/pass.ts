@@ -48,7 +48,7 @@ export class Result {
 
   /**
    *
-   * @param value result of the Pass operation
+   * @param value - result of the Pass operation
    */
   protected constructor(public readonly value: any) {
   }

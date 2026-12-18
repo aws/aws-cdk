@@ -11,8 +11,8 @@ export class InstanceIdTarget implements elbv2.IApplicationLoadBalancerTarget, e
   /**
    * Create a new Instance target
    *
-   * @param instanceId Instance ID of the instance to register to
-   * @param port Override the default port for the target group
+   * @param instanceId - Instance ID of the instance to register to
+   * @param port - Override the default port for the target group
    */
   constructor(private readonly instanceId: string, private readonly port?: number) {
   }
@@ -49,8 +49,8 @@ export class InstanceTarget extends InstanceIdTarget {
   /**
    * Create a new Instance target
    *
-   * @param instance Instance to register to
-   * @param port Override the default port for the target group
+   * @param instance - Instance to register to
+   * @param port - Override the default port for the target group
    */
   constructor(instance: ec2.Instance, port?: number) {
     super(instance.instanceId, port);

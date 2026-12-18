@@ -94,7 +94,7 @@ abstract class ApiKeyBase extends Resource implements IApiKey {
    * Permits the IAM principal all read operations through this key
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -108,7 +108,7 @@ abstract class ApiKeyBase extends Resource implements IApiKey {
    * Permits the IAM principal all write operations through this key
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantWrite(grantee: iam.IGrantable): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -122,7 +122,7 @@ abstract class ApiKeyBase extends Resource implements IApiKey {
    * Permits the IAM principal all read and write operations through this key
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantReadWrite(grantee: iam.IGrantable): iam.Grant {
     return iam.Grant.addToPrincipal({

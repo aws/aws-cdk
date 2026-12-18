@@ -120,7 +120,7 @@ export interface ISubnet extends IResource, ISubnetRef {
   /**
    * Associate a Network ACL with this subnet
    *
-   * @param acl The Network ACL to associate
+   * @param acl - The Network ACL to associate
    */
   associateNetworkAcl(id: string, acl: INetworkAcl): void;
 }
@@ -2245,8 +2245,8 @@ export class Subnet extends Resource implements ISubnet {
    * Create a default route that points to a passed IGW, with a dependency
    * on the IGW's attachment to the VPC.
    *
-   * @param gatewayId the logical ID (ref) of the gateway attached to your VPC
-   * @param gatewayAttachment the gateway attachment construct to be added as a dependency
+   * @param gatewayId - the logical ID (ref) of the gateway attached to your VPC
+   * @param gatewayAttachment - the gateway attachment construct to be added as a dependency
    */
   @MethodMetadata()
   public addDefaultInternetRoute(gatewayId: string, gatewayAttachment: IDependable) {
@@ -2266,8 +2266,8 @@ export class Subnet extends Resource implements ISubnet {
    * Create a default IPv6 route that points to a passed IGW, with a dependency
    * on the IGW's attachment to the VPC.
    *
-   * @param gatewayId the logical ID (ref) of the gateway attached to your VPC
-   * @param gatewayAttachment the gateway attachment construct to be added as a dependency
+   * @param gatewayId - the logical ID (ref) of the gateway attached to your VPC
+   * @param gatewayAttachment - the gateway attachment construct to be added as a dependency
    */
   @MethodMetadata()
   public addIpv6DefaultInternetRoute(gatewayId: string, gatewayAttachment?: IDependable) {
@@ -2288,7 +2288,7 @@ export class Subnet extends Resource implements ISubnet {
   /**
    * Create a default IPv6 route that points to a passed EIGW.
    *
-   * @param gatewayId the logical ID (ref) of the gateway attached to your VPC
+   * @param gatewayId - the logical ID (ref) of the gateway attached to your VPC
    */
   @MethodMetadata()
   public addIpv6DefaultEgressOnlyInternetRoute(gatewayId: string) {
@@ -2316,7 +2316,7 @@ export class Subnet extends Resource implements ISubnet {
 
   /**
    * Adds an entry to this subnets route table that points to the passed NATGatewayId
-   * @param natGatewayId The ID of the NAT gateway
+   * @param natGatewayId - The ID of the NAT gateway
    */
   @MethodMetadata()
   public addDefaultNatRoute(natGatewayId: string) {
@@ -2330,7 +2330,7 @@ export class Subnet extends Resource implements ISubnet {
   /**
    * Adds an entry to this subnets route table that points to the passed NATGatewayId.
    * Uses the known 64:ff9b::/96 prefix.
-   * @param natGatewayId The ID of the NAT gateway
+   * @param natGatewayId - The ID of the NAT gateway
    */
   @MethodMetadata()
   public addIpv6Nat64Route(natGatewayId: string) {
@@ -2538,8 +2538,8 @@ export class PublicSubnet extends Subnet implements IPublicSubnet {
    * Creates a new managed NAT gateway attached to this public subnet.
    * Also adds the EIP for the managed NAT.
    *
-   * @param eipAllocationId Allocation ID of an Elastic IP address to assign to the NAT gateway. A new EIP is allocated when omitted.
-   * @param options Additional options for the NAT gateway
+   * @param eipAllocationId - Allocation ID of an Elastic IP address to assign to the NAT gateway. A new EIP is allocated when omitted.
+   * @param options - Additional options for the NAT gateway
    * @returns A ref to the NAT Gateway ID
    */
   @MethodMetadata()

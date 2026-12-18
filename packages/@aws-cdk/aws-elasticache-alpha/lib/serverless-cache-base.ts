@@ -66,8 +66,8 @@ export class CacheEngine {
    * Use this for engine/version combinations that are not yet represented by a
    * named static member.
    *
-   * @param engineType the engine type (for example, `'valkey'`, `'redis'`, or `'memcached'`)
-   * @param majorEngineVersion the major engine version (for example, `'9'`). When omitted,
+   * @param engineType - the engine type (for example, `'valkey'`, `'redis'`, or `'memcached'`)
+   * @param majorEngineVersion - the major engine version (for example, `'9'`). When omitted,
    *   the latest major version available is selected by the service.
    */
   public static of(engineType: string, majorEngineVersion?: string): CacheEngine {
@@ -240,7 +240,7 @@ export abstract class ServerlessCacheBase extends Resource implements IServerles
    * Grant connect permissions to the cache
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant permissions to
+   * @param grantee - The principal to grant permissions to
    */
   public grantConnect(grantee: iam.IGrantable): iam.Grant {
     return this.grants.connect(grantee);
@@ -249,8 +249,8 @@ export abstract class ServerlessCacheBase extends Resource implements IServerles
    * Grant the given identity custom permissions
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant permissions to
-   * @param actions The actions to grant
+   * @param grantee - The principal to grant permissions to
+   * @param actions - The actions to grant
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -263,8 +263,8 @@ export abstract class ServerlessCacheBase extends Resource implements IServerles
   /**
    * Return the given named metric for this cache
    *
-   * @param metricName The name of the metric
-   * @param props Additional properties which will be merged with the default metric
+   * @param metricName - The name of the metric
+   * @param props - Additional properties which will be merged with the default metric
    * @default Average over 5 minutes
    */
   public metric(metricName: string, props?: cloudwatch.MetricOptions): cloudwatch.Metric {
@@ -282,7 +282,7 @@ export abstract class ServerlessCacheBase extends Resource implements IServerles
   /**
    * Metric for cache hit count
    *
-   * @param props Additional properties which will be merged with the default metric
+   * @param props - Additional properties which will be merged with the default metric
    * @default Sum over 5 minutes
    */
   public metricCacheHitCount(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
@@ -291,7 +291,7 @@ export abstract class ServerlessCacheBase extends Resource implements IServerles
   /**
    * Metric for cache miss count
    *
-   * @param props Additional properties which will be merged with the default metric
+   * @param props - Additional properties which will be merged with the default metric
    * @default Sum over 5 minutes
    */
   public metricCacheMissCount(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
@@ -300,7 +300,7 @@ export abstract class ServerlessCacheBase extends Resource implements IServerles
   /**
    * Metric for cache hit rate
    *
-   * @param props Additional properties which will be merged with the default metric
+   * @param props - Additional properties which will be merged with the default metric
    * @default Average over 5 minutes
    */
   public metricCacheHitRate(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
@@ -309,7 +309,7 @@ export abstract class ServerlessCacheBase extends Resource implements IServerles
   /**
    * Metric for data stored in the cache
    *
-   * @param props Additional properties which will be merged with the default metric
+   * @param props - Additional properties which will be merged with the default metric
    * @default Maximum over 5 minutes
    */
   public metricDataStored(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
@@ -318,7 +318,7 @@ export abstract class ServerlessCacheBase extends Resource implements IServerles
   /**
    * Metric for ECPUs consumed
    *
-   * @param props Additional properties which will be merged with the default metric
+   * @param props - Additional properties which will be merged with the default metric
    * @default Average over 5 minutes
    */
   public metricProcessingUnitsConsumed(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
@@ -327,7 +327,7 @@ export abstract class ServerlessCacheBase extends Resource implements IServerles
   /**
    * Metric for network bytes in
    *
-   * @param props Additional properties which will be merged with the default metric
+   * @param props - Additional properties which will be merged with the default metric
    * @default Sum over 5 minutes
    */
   public metricNetworkBytesIn(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
@@ -336,7 +336,7 @@ export abstract class ServerlessCacheBase extends Resource implements IServerles
   /**
    * Metric for network bytes out
    *
-   * @param props Additional properties which will be merged with the default metric
+   * @param props - Additional properties which will be merged with the default metric
    * @default Sum over 5 minutes
    */
   public metricNetworkBytesOut(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
@@ -345,7 +345,7 @@ export abstract class ServerlessCacheBase extends Resource implements IServerles
   /**
    * Metric for active connections
    *
-   * @param props Additional properties which will be merged with the default metric
+   * @param props - Additional properties which will be merged with the default metric
    * @default Maximum over 5 minutes
    */
   public metricActiveConnections(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
@@ -354,7 +354,7 @@ export abstract class ServerlessCacheBase extends Resource implements IServerles
   /**
    * Metric for write request latency
    *
-   * @param props Additional properties which will be merged with the default metric
+   * @param props - Additional properties which will be merged with the default metric
    * @default Average over 5 minutes
    */
   public metricWriteRequestLatency(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
@@ -363,7 +363,7 @@ export abstract class ServerlessCacheBase extends Resource implements IServerles
   /**
    * Metric for read request latency
    *
-   * @param props Additional properties which will be merged with the default metric
+   * @param props - Additional properties which will be merged with the default metric
    * @default Average over 5 minutes
    */
   public metricReadRequestLatency(props?: cloudwatch.MetricOptions): cloudwatch.Metric {

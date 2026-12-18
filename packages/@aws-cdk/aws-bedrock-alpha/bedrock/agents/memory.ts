@@ -56,7 +56,7 @@ export class Memory {
 
   /**
    * Creates a session summary memory with custom configuration.
-   * @param props Optional memory configuration properties
+   * @param props - Optional memory configuration properties
    * @returns Memory instance
    */
   public static sessionSummary(props: SessionSummaryMemoryProps): Memory {

@@ -103,8 +103,8 @@ export class LambdaTargetConfiguration extends McpTargetConfiguration {
   /**
    * Create a Lambda target configuration
    *
-   * @param lambdaFunction The Lambda function to invoke
-   * @param toolSchema The schema defining the tools
+   * @param lambdaFunction - The Lambda function to invoke
+   * @param toolSchema - The schema defining the tools
    * @returns A new LambdaTargetConfiguration instance
    */
   public static create(
@@ -136,8 +136,8 @@ export class LambdaTargetConfiguration extends McpTargetConfiguration {
    * Binds this configuration to a construct scope
    * Sets up necessary permissions for the gateway to invoke the Lambda function
    *
-   * @param scope The construct scope
-   * @param gateway The gateway that will use this target
+   * @param scope - The construct scope
+   * @param gateway - The gateway that will use this target
    */
   public bind(scope: Construct, gateway: IGateway): TargetConfigurationConfig {
     // Bind the tool schema
@@ -177,8 +177,8 @@ export class OpenApiTargetConfiguration extends McpTargetConfiguration {
   /**
    * Create an OpenAPI target configuration
    *
-   * @param apiSchema The OpenAPI schema
-   * @param validateSchema Whether to validate the OpenAPI schema (only applies to inline schemas)
+   * @param apiSchema - The OpenAPI schema
+   * @param validateSchema - Whether to validate the OpenAPI schema (only applies to inline schemas)
    * @returns A new OpenApiTargetConfiguration instance
    */
   public static create(apiSchema: ApiSchema, validateSchema?: boolean): OpenApiTargetConfiguration {
@@ -207,8 +207,8 @@ export class OpenApiTargetConfiguration extends McpTargetConfiguration {
    * Binds this configuration to a construct scope
    * Sets up necessary permissions for the gateway to access the API schema
    *
-   * @param scope The construct scope
-   * @param gateway The gateway that will use this target
+   * @param scope - The construct scope
+   * @param gateway - The gateway that will use this target
    */
   public bind(scope: Construct, gateway: IGateway): TargetConfigurationConfig {
     if (this.shouldValidateSchema) {
@@ -278,7 +278,7 @@ export class SmithyTargetConfiguration extends McpTargetConfiguration {
   /**
    * Create a Smithy target configuration
    *
-   * @param smithyModel The Smithy model schema
+   * @param smithyModel - The Smithy model schema
    * @returns A new SmithyTargetConfiguration instance
    */
   public static create(smithyModel: ApiSchema): SmithyTargetConfiguration {
@@ -301,8 +301,8 @@ export class SmithyTargetConfiguration extends McpTargetConfiguration {
    * Binds this configuration to a construct scope
    * Sets up necessary permissions for the gateway to access the Smithy model
    *
-   * @param scope The construct scope
-   * @param gateway The gateway that will use this target
+   * @param scope - The construct scope
+   * @param gateway - The gateway that will use this target
    */
   public bind(scope: Construct, gateway: IGateway): TargetConfigurationConfig {
     // Bind the Smithy model
@@ -340,7 +340,7 @@ export class McpServerTargetConfiguration extends McpTargetConfiguration {
   /**
    * Create an MCP server target configuration
    *
-   * @param endpoint The HTTPS endpoint URL of the MCP server
+   * @param endpoint - The HTTPS endpoint URL of the MCP server
    * @returns A new McpServerTargetConfiguration instance
    */
   public static create(endpoint: string): McpServerTargetConfiguration {
@@ -364,8 +364,8 @@ export class McpServerTargetConfiguration extends McpTargetConfiguration {
    * Binds this configuration to a construct scope
    * No additional permissions are needed for MCP server targets
    *
-   * @param _scope The construct scope
-   * @param _gateway The gateway that will use this target
+   * @param _scope - The construct scope
+   * @param _gateway - The gateway that will use this target
    */
   public bind(_scope: Construct, _gateway: IGateway): TargetConfigurationConfig {
     // MCP server targets don't require additional permissions setup
@@ -389,7 +389,7 @@ export class McpServerTargetConfiguration extends McpTargetConfiguration {
    * - Must use HTTPS protocol
    * - Should be properly URL encoded
    *
-   * @param endpoint The endpoint URL to validate
+   * @param endpoint - The endpoint URL to validate
    * @throws ValidationError if the endpoint is invalid
    * @internal
    */
@@ -619,7 +619,7 @@ export class ApiGatewayTargetConfiguration extends McpTargetConfiguration {
   /**
    * Create an API Gateway target configuration
    *
-   * @param props The configuration properties
+   * @param props - The configuration properties
    * @returns A new ApiGatewayTargetConfiguration instance
    */
   public static create(props: ApiGatewayTargetConfigurationProps): ApiGatewayTargetConfiguration {
@@ -668,8 +668,8 @@ export class ApiGatewayTargetConfiguration extends McpTargetConfiguration {
    * Binds this configuration to a construct scope
    * Sets up necessary permissions for the gateway to access the API Gateway
    *
-   * @param _scope The construct scope
-   * @param gateway The gateway that will use this target
+   * @param _scope - The construct scope
+   * @param gateway - The gateway that will use this target
    */
   public bind(_scope: Construct, gateway: IGateway): TargetConfigurationConfig {
     // Grant permission to invoke the API Gateway REST API
@@ -828,12 +828,12 @@ export class ApiGatewayTargetConfiguration extends McpTargetConfiguration {
 
   /**
    * Validates a metadata configuration array (query parameters or headers)
-   * @param array The array to validate
-   * @param fieldName The name of the field for error messages
-   * @param minItems Minimum number of items allowed in the array
-   * @param maxItems Maximum number of items allowed in the array
-   * @param minStringLength Minimum length for each string in the array
-   * @param maxStringLength Maximum length for each string in the array
+   * @param array - The array to validate
+   * @param fieldName - The name of the field for error messages
+   * @param minItems - Minimum number of items allowed in the array
+   * @param maxItems - Maximum number of items allowed in the array
+   * @param minStringLength - Minimum length for each string in the array
+   * @param maxStringLength - Maximum length for each string in the array
    * @internal
    */
   private validateMetadataArray(

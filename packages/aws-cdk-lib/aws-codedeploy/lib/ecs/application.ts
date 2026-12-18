@@ -54,9 +54,9 @@ export class EcsApplication extends Resource implements IEcsApplication {
    * The Application's account and region are assumed to be the same as the stack it is being imported
    * into. If not, use `fromEcsApplicationArn`.
    *
-   * @param scope the parent Construct for this new Construct
-   * @param id the logical ID of this new Construct
-   * @param ecsApplicationName the name of the application to import
+   * @param scope - the parent Construct for this new Construct
+   * @param id - the logical ID of this new Construct
+   * @param ecsApplicationName - the name of the application to import
    * @returns a Construct representing a reference to an existing Application
    */
   public static fromEcsApplicationName(scope: Construct, id: string, ecsApplicationName: string): IEcsApplication {
@@ -76,9 +76,9 @@ export class EcsApplication extends Resource implements IEcsApplication {
   /**
    * Import an Application defined either outside the CDK, or in a different CDK Stack, by ARN.
    *
-   * @param scope the parent Construct for this new Construct
-   * @param id the logical ID of this new Construct
-   * @param ecsApplicationArn the ARN of the application to import
+   * @param scope - the parent Construct for this new Construct
+   * @param id - the logical ID of this new Construct
+   * @param ecsApplicationArn - the ARN of the application to import
    * @returns a Construct representing a reference to an existing Application
    */
   public static fromEcsApplicationArn(scope: Construct, id: string, ecsApplicationArn: string): IEcsApplication {

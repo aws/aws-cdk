@@ -52,9 +52,9 @@ export abstract class AmazonManagedComponent {
   /**
    * Imports the AWS CLI v2 Amazon-managed component
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed component options
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed component options
    */
   public static awsCliV2(scope: Construct, id: string, opts: AmazonManagedComponentOptions): IComponent {
     return this.predefinedManagedComponent(scope, id, opts, this.AWS_CLI_V2_CONFIG);
@@ -63,9 +63,9 @@ export abstract class AmazonManagedComponent {
   /**
    * Imports the hello world Amazon-managed component
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed component options
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed component options
    */
   public static helloWorld(scope: Construct, id: string, opts: AmazonManagedComponentOptions): IComponent {
     return this.predefinedManagedComponent(scope, id, opts, this.HELLO_WORLD_CONFIG);
@@ -74,9 +74,9 @@ export abstract class AmazonManagedComponent {
   /**
    * Imports the Python 3 Amazon-managed component
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed component options
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed component options
    */
   public static python3(scope: Construct, id: string, opts: AmazonManagedComponentOptions): IComponent {
     return this.predefinedManagedComponent(scope, id, opts, this.PYTHON_3_CONFIG);
@@ -85,9 +85,9 @@ export abstract class AmazonManagedComponent {
   /**
    * Imports the reboot Amazon-managed component
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed component options
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed component options
    */
   public static reboot(scope: Construct, id: string, opts: AmazonManagedComponentOptions): IComponent {
     return this.predefinedManagedComponent(scope, id, opts, this.REBOOT_CONFIG);
@@ -96,9 +96,9 @@ export abstract class AmazonManagedComponent {
   /**
    * Imports the STIG hardening Amazon-managed component
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed component options
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed component options
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/ib-stig.html
    */
@@ -109,9 +109,9 @@ export abstract class AmazonManagedComponent {
   /**
    * Imports the OS update Amazon-managed component
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed component attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed component attributes
    */
   public static updateOs(scope: Construct, id: string, opts: AmazonManagedComponentOptions): IComponent {
     return this.predefinedManagedComponent(scope, id, opts, this.UPDATE_OS_CONFIG);
@@ -120,9 +120,9 @@ export abstract class AmazonManagedComponent {
   /**
    * Imports an Amazon-managed component from its attributes
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param attrs The Amazon-managed component attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param attrs - The Amazon-managed component attributes
    */
   public static fromAmazonManagedComponentAttributes(
     scope: Construct,
@@ -143,8 +143,8 @@ export abstract class AmazonManagedComponent {
   /**
    * Imports an Amazon-managed component from its name
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
    * @param amazonManagedComponentName - The name of the Amazon-managed component
    */
   public static fromAmazonManagedComponentName(

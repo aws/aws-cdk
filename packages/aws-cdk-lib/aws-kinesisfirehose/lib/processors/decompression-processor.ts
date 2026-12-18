@@ -18,7 +18,7 @@ export class DecompressionProcessorCompressionFormat {
   }
 
   /**
-   * @param compressionFormat The compression format string
+   * @param compressionFormat - The compression format string
    */
   private constructor(public readonly compressionFormat: string) {}
 }

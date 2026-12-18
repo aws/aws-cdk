@@ -10,9 +10,9 @@ import { StackFrame } from '@aws-cdk/cloud-assembly-api';
  *
  * Most commonly, use the `debugModeEnabled()` function to turn them on or off.
  *
- * @param below an optional function starting from which stack frames will be
+ * @param below - an optional function starting from which stack frames will be
  *              ignored. Defaults to the `captureStackTrace` function itself.
- * @param limit and optional upper bound to the number of stack frames to be
+ * @param limit - and optional upper bound to the number of stack frames to be
  *              captured. If not provided, uses the default stack trace limit
  *              configured using `--stack-trace-limit`.
  *
@@ -45,9 +45,9 @@ export function captureStackTrace(
  * internals), optionally prefixes lines with standard stack-trace indentation,
  * and appends external host frames when available.
  *
- * @param upTo the function at which stack capture should stop (exclusive). Pass
+ * @param upTo - the function at which stack capture should stop (exclusive). Pass
  * `undefined` to use the default capture behavior.
- * @param indent whether to prefix rendered lines with stack-style indentation
+ * @param indent - whether to prefix rendered lines with stack-style indentation
  * (`"    at "` for user frames). Defaults to `true`.
  * @returns a rendered stack trace as an array of human-readable lines.
  */

@@ -51,7 +51,7 @@ export class PolicyDocument implements cdk.IResolvable {
   /**
    * Creates a new PolicyDocument based on the object provided.
    * This will accept an object created from the `.toJSON()` call
-   * @param obj the PolicyDocument in object form.
+   * @param obj - the PolicyDocument in object form.
    */
   public static fromJson(obj: any): PolicyDocument {
     const newPolicyDocument = new PolicyDocument();
@@ -111,7 +111,7 @@ export class PolicyDocument implements cdk.IResolvable {
   /**
    * Adds a statement to the policy document.
    *
-   * @param statement the statement to add.
+   * @param statement - the statement to add.
    */
   public addStatements(...statement: PolicyStatement[]) {
     this.statements.push(...statement);
@@ -157,7 +157,7 @@ export class PolicyDocument implements cdk.IResolvable {
    *
    * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#access_policies-json
    *
-   * @param options Optional validation options
+   * @param options - Optional validation options
    * @returns An array of validation error messages, or an empty array if the document is valid.
    */
   public validateForResourcePolicy(options?: ResourcePolicyValidationOptions): string[] {

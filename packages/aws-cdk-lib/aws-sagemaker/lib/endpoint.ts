@@ -22,7 +22,7 @@ export interface IEndpoint extends IResource, IEndpointRef {
 
   /**
    * Permits an IAM principal to invoke this endpoint
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   grantInvoke(grantee: iam.IGrantable): iam.Grant;
 }

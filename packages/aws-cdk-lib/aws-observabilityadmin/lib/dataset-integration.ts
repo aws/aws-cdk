@@ -123,7 +123,7 @@ export class DatasetIntegration extends cdk.Resource implements IDatasetIntegrat
    * `logs.amazonaws.com`, with an `aws:SourceAccount` condition for the account of the scope's
    * stack and an `aws:SourceArn` condition for the dataset integration of that account and Region.
    *
-   * @param scope a construct in the stack whose account and Region the role is used in
+   * @param scope - a construct in the stack whose account and Region the role is used in
    */
   public static executionRolePrincipal(scope: Construct): iam.IPrincipal {
     const stack = cdk.Stack.of(scope);

@@ -256,9 +256,9 @@ export class Topic extends TopicBase {
   /**
    * Import an existing SNS topic provided an ARN
    *
-   * @param scope The parent creating construct
-   * @param id The construct's name
-   * @param topicArn topic ARN (i.e. arn:aws:sns:us-east-2:444455556666:MyTopic)
+   * @param scope - The parent creating construct
+   * @param id - The construct's name
+   * @param topicArn - topic ARN (i.e. arn:aws:sns:us-east-2:444455556666:MyTopic)
    */
   public static fromTopicArn(scope: Construct, id: string, topicArn: string): ITopic {
     return Topic.fromTopicAttributes(scope, id, { topicArn });
@@ -267,9 +267,9 @@ export class Topic extends TopicBase {
   /**
    * Import an existing SNS topic provided a topic attributes
    *
-   * @param scope The parent creating construct
-   * @param id The construct's name
-   * @param attrs the attributes of the topic to import
+   * @param scope - The parent creating construct
+   * @param id - The construct's name
+   * @param attrs - the attributes of the topic to import
    */
   public static fromTopicAttributes(scope: Construct, id: string, attrs: TopicAttributes): ITopic {
     const topicName = Stack.of(scope).splitArn(attrs.topicArn, ArnFormat.NO_RESOURCE_NAME).resource;

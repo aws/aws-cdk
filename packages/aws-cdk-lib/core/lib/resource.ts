@@ -272,7 +272,7 @@ export abstract class Resource extends Construct implements IResource {
    * referenced across environments, it will be resolved to `this.physicalName`,
    * which will be a concrete name.
    *
-   * @param nameAttr The CFN attribute which resolves to the resource's name.
+   * @param nameAttr - The CFN attribute which resolves to the resource's name.
    * Commonly this is the resource's `ref`.
    */
   protected getResourceNameAttribute(nameAttr: string) {
@@ -301,10 +301,10 @@ export abstract class Resource extends Construct implements IResource {
    * a concrete ARN with the resource's physical name. Make sure to reference
    * `this.physicalName` in `arnComponents`.
    *
-   * @param arnAttr The CFN attribute which resolves to the ARN of the resource.
+   * @param arnAttr - The CFN attribute which resolves to the ARN of the resource.
    * Commonly it will be called "Arn" (e.g. `resource.attrArn`), but sometimes
    * it's the CFN resource's `ref`.
-   * @param arnComponents The format of the ARN of this resource. You must
+   * @param arnComponents - The format of the ARN of this resource. You must
    * reference `this.physicalName` somewhere within the ARN in order for
    * cross-environment references to work.
    *

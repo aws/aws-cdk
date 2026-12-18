@@ -19,7 +19,7 @@ export class UserEngine {
   /**
    * Create a new `UserEngine` with an arbitrary engine type.
    *
-   * @param engineType the engine type (for example, `'valkey'` or `'redis'`)
+   * @param engineType - the engine type (for example, `'valkey'` or `'redis'`)
    */
   public static of(engineType: string): UserEngine {
     return new UserEngine(engineType);

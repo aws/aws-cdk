@@ -66,7 +66,7 @@ export interface IQueue extends IResource, IQueueRef {
    *   - sqs:GetQueueAttributes
    *   - sqs:GetQueueUrl
    *
-   * @param grantee Principal to grant consume rights to
+   * @param grantee - Principal to grant consume rights to
    */
   grantConsumeMessages(grantee: iam.IGrantable): iam.Grant;
 
@@ -79,7 +79,7 @@ export interface IQueue extends IResource, IQueueRef {
    *  - sqs:GetQueueAttributes
    *  - sqs:GetQueueUrl
    *
-   * @param grantee Principal to grant send rights to
+   * @param grantee - Principal to grant send rights to
    */
   grantSendMessages(grantee: iam.IGrantable): iam.Grant;
 
@@ -92,7 +92,7 @@ export interface IQueue extends IResource, IQueueRef {
    *  - sqs:GetQueueAttributes
    *  - sqs:GetQueueUrl
    *
-   * @param grantee Principal to grant send rights to
+   * @param grantee - Principal to grant send rights to
    */
   grantPurge(grantee: iam.IGrantable): iam.Grant;
 
@@ -100,8 +100,8 @@ export interface IQueue extends IResource, IQueueRef {
    * Grant the actions defined in queueActions to the identity Principal given
    * on this SQS queue resource.
    *
-   * @param grantee Principal to grant right to
-   * @param queueActions The actions to grant
+   * @param grantee - Principal to grant right to
+   * @param queueActions - The actions to grant
    */
   grant(grantee: iam.IGrantable, ...queueActions: string[]): iam.Grant;
 
@@ -231,7 +231,7 @@ export abstract class QueueBase extends Resource implements IQueue, IEncryptedRe
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant consume rights to
+   * @param grantee - Principal to grant consume rights to
    */
   public grantConsumeMessages(grantee: iam.IGrantable) {
     return this.grants.consumeMessages(grantee);
@@ -260,7 +260,7 @@ export abstract class QueueBase extends Resource implements IQueue, IEncryptedRe
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant send rights to
+   * @param grantee - Principal to grant send rights to
    */
   public grantSendMessages(grantee: iam.IGrantable) {
     return this.grants.sendMessages(grantee);
@@ -280,7 +280,7 @@ export abstract class QueueBase extends Resource implements IQueue, IEncryptedRe
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant send rights to
+   * @param grantee - Principal to grant send rights to
    */
   public grantPurge(grantee: iam.IGrantable) {
     return this.grants.purge(grantee);
@@ -292,8 +292,8 @@ export abstract class QueueBase extends Resource implements IQueue, IEncryptedRe
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant right to
-   * @param actions The actions to grant
+   * @param grantee - Principal to grant right to
+   * @param actions - The actions to grant
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]) {
     return iam.Grant.addToPrincipalOrResource({

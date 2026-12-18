@@ -40,7 +40,7 @@ class TokenToMarkerMapper implements ITokenMapper {
  * Renders the given string data as deployable content with markers substituted
  * for all tokens.
  *
- * @param data The input data
+ * @param data - The input data
  * @returns The markered text (`text`) and a map that maps marker names to their
  * values (`markers`).
  */

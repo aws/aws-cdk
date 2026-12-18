@@ -328,10 +328,10 @@ export class Role extends Resource implements IRole {
    * expression. In this scenario the Role ARN should be supplied without the
    * `path` in order to resolve the correct role resource.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param roleArn the ARN of the role to import
-   * @param options allow customizing the behavior of the returned role
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param roleArn - the ARN of the role to import
+   * @param options - allow customizing the behavior of the returned role
    */
   public static fromRoleArn(scope: Construct, id: string, roleArn: string, options: FromRoleArnOptions = {}): IRole {
     const scopeStack = Stack.of(scope);
@@ -393,10 +393,10 @@ export class Role extends Resource implements IRole {
    * The imported role is assumed to exist in the same account as the account
    * the scope's containing Stack is being deployed to.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param roleName the name of the role to import
-   * @param options allow customizing the behavior of the returned role
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param roleName - the name of the role to import
+   * @param options - allow customizing the behavior of the returned role
    */
   public static fromRoleName(scope: Construct, id: string, roleName: string, options: FromRoleNameOptions = {}) {
     return Role.fromRoleArn(scope, id, Stack.of(scope).formatArn({
@@ -430,8 +430,8 @@ export class Role extends Resource implements IRole {
    *   },
    * });
    *
-   * @param scope construct scope to customize role creation
-   * @param options options for configuring role creation
+   * @param scope - construct scope to customize role creation
+   * @param options - options for configuring role creation
    */
   public static customizeRoles(scope: Construct, options?: CustomizeRolesOptions): void {
     const preventSynthesis = options?.preventSynthesis ?? true;
@@ -637,7 +637,7 @@ export class Role extends Resource implements IRole {
   /**
    * Adds a permission to the role's default policy document.
    * If there is no default policy attached to this role, it will be created.
-   * @param statement The permission statement to add to the policy document
+   * @param statement - The permission statement to add to the policy document
    */
   @MethodMetadata()
   public addToPrincipalPolicy(statement: PolicyStatement): AddToPrincipalPolicyResult {
@@ -678,7 +678,7 @@ export class Role extends Resource implements IRole {
 
   /**
    * Attaches a managed policy to this role.
-   * @param policy The the managed policy to attach.
+   * @param policy - The the managed policy to attach.
    */
   @MethodMetadata()
   public addManagedPolicy(policy: IManagedPolicy) {
@@ -692,7 +692,7 @@ export class Role extends Resource implements IRole {
 
   /**
    * Attaches a policy to this role.
-   * @param policy The policy to attach
+   * @param policy - The policy to attach
    */
   @MethodMetadata()
   public attachInlinePolicy(policy: Policy) {
@@ -766,7 +766,7 @@ export class Role extends Resource implements IRole {
   /**
    * Skip applyRemovalPolicy if role synthesis is prevented by customizeRoles.
    * Because in this case, this construct does not have a CfnResource in the tree.
-   * @param policy RemovalPolicy
+   * @param policy - RemovalPolicy
    */
   @MethodMetadata()
   public applyRemovalPolicy(policy: RemovalPolicy): void {

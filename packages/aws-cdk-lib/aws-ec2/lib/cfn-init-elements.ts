@@ -98,7 +98,7 @@ export abstract class InitElement {
    * representation of this init element, and calculates any authentication
    * properties needed, if any.
    *
-   * @param options bind options for the element.
+   * @param options - bind options for the element.
    * @internal
    */
   public abstract _bind(options: InitBindOptions): InitElementConfig;

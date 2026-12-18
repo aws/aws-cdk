@@ -411,8 +411,8 @@ abstract class PipelineBase extends Resource implements IPipeline {
   /**
    * Defines an event rule triggered by this CodePipeline.
    *
-   * @param id Identifier for this event handler.
-   * @param options Additional options to pass to the event rule.
+   * @param id - Identifier for this event handler.
+   * @param options - Additional options to pass to the event rule.
    */
   public onEvent(id: string, options: events.OnEventOptions = {}): events.Rule {
     const rule = new events.Rule(this, id, options);
@@ -428,8 +428,8 @@ abstract class PipelineBase extends Resource implements IPipeline {
    * Defines an event rule triggered by the "CodePipeline Pipeline Execution
    * State Change" event emitted from this pipeline.
    *
-   * @param id Identifier for this event handler.
-   * @param options Additional options to pass to the event rule.
+   * @param id - Identifier for this event handler.
+   * @param options - Additional options to pass to the event rule.
    */
   public onStateChange(id: string, options: events.OnEventOptions = {}): events.Rule {
     const rule = this.onEvent(id, options);
@@ -556,9 +556,9 @@ export class Pipeline extends PipelineBase {
   /**
    * Import a pipeline into this app.
    *
-   * @param scope the scope into which to import this pipeline
-   * @param id the logical ID of the returned pipeline construct
-   * @param pipelineArn The ARN of the pipeline (e.g. `arn:aws:codepipeline:us-east-1:123456789012:MyDemoPipeline`)
+   * @param scope - the scope into which to import this pipeline
+   * @param id - the logical ID of the returned pipeline construct
+   * @param pipelineArn - The ARN of the pipeline (e.g. `arn:aws:codepipeline:us-east-1:123456789012:MyDemoPipeline`)
    */
   public static fromPipelineArn(scope: Construct, id: string, pipelineArn: string): IPipeline {
     class Import extends PipelineBase {
@@ -748,7 +748,7 @@ export class Pipeline extends PipelineBase {
   /**
    * Creates a new Stage, and adds it to this Pipeline.
    *
-   * @param props the creation properties of the new Stage
+   * @param props - the creation properties of the new Stage
    * @returns the newly created Stage
    */
   @MethodMetadata()
@@ -780,7 +780,7 @@ export class Pipeline extends PipelineBase {
   /**
    * Adds a new Variable to this Pipeline.
    *
-   * @param variable Variable instance to add to this Pipeline
+   * @param variable - Variable instance to add to this Pipeline
    * @returns the newly created variable
    */
   @MethodMetadata()
@@ -797,7 +797,7 @@ export class Pipeline extends PipelineBase {
   /**
    * Adds a new Trigger to this Pipeline.
    *
-   * @param props Trigger property to add to this Pipeline
+   * @param props - Trigger property to add to this Pipeline
    * @returns the newly created trigger
    */
   @MethodMetadata()
@@ -1040,9 +1040,9 @@ export class Pipeline extends PipelineBase {
    * Gets the role used for this action,
    * including handling the case when the action is supposed to be cross-account.
    *
-   * @param stage the stage the action belongs to
-   * @param action the action to return/create a role for
-   * @param actionScope the scope, unique to the action, to create new resources in
+   * @param stage - the stage the action belongs to
+   * @param action - the action to return/create a role for
+   * @param actionScope - the scope, unique to the action, to create new resources in
    */
 
   private getRoleForAction(stage: Stage, action: RichAction, actionScope: Construct): iam.IRole | undefined {
@@ -1153,7 +1153,7 @@ export class Pipeline extends PipelineBase {
    * If this Action is not cross-account (i.e., it lives in the same account as the Pipeline),
    * it returns undefined.
    *
-   * @param action the Action to return the Stack for
+   * @param action - the Action to return the Stack for
    */
   private getOtherStackIfActionIsCrossAccount(action: IAction): Stack | undefined {
     const targetAccount = action.actionProperties.resource

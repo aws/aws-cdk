@@ -117,7 +117,7 @@ abstract class ApiKeyBase extends Resource implements IApiKey {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     return this.grants.read(grantee);
@@ -130,7 +130,7 @@ abstract class ApiKeyBase extends Resource implements IApiKey {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantWrite(grantee: iam.IGrantable): iam.Grant {
     return this.grants.write(grantee);
@@ -143,7 +143,7 @@ abstract class ApiKeyBase extends Resource implements IApiKey {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantReadWrite(grantee: iam.IGrantable): iam.Grant {
     return this.grants.readWrite(grantee);

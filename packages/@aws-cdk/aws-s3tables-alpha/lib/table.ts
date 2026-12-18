@@ -58,7 +58,7 @@ export interface ITable extends IResource {
    * attached, let alone to re-use that policy to add more statements to it.
    * So it's safest to do nothing in these cases.
    *
-   * @param statement the policy statement to be added to the table's
+   * @param statement - the policy statement to be added to the table's
    * policy.
    * @returns metadata about the execution of this method. If the policy
    * was not added, the value of `statementAdded` will be `false`. You
@@ -74,7 +74,7 @@ export interface ITable extends IResource {
    * If the parent TableBucket of this table has encryption,
    * you should grant kms:Decrypt permission to use this key to the same principal.
    *
-   * @param identity The principal to allow read permissions to
+   * @param identity - The principal to allow read permissions to
    */
   grantRead(identity: iam.IGrantable): iam.Grant;
 
@@ -85,7 +85,7 @@ export interface ITable extends IResource {
    * you should grant kms:GenerateDataKey and kms:Decrypt permission
    * to use this key to the same principal.
    *
-   * @param identity The principal to allow write permissions to
+   * @param identity - The principal to allow write permissions to
    */
   grantWrite(identity: iam.IGrantable): iam.Grant;
 
@@ -96,7 +96,7 @@ export interface ITable extends IResource {
    * you should grant kms:GenerateDataKey and kms:Decrypt permission
    * to use this key to the same principal.
    *
-   * @param identity The principal to allow read and write permissions to
+   * @param identity - The principal to allow read and write permissions to
    */
   grantReadWrite(identity: iam.IGrantable): iam.Grant;
 }
@@ -327,7 +327,7 @@ export class IcebergTransform {
   /**
    * Transform values into a fixed number of buckets.
    *
-   * @param n The number of buckets (must be a positive integer)
+   * @param n - The number of buckets (must be a positive integer)
    */
   public static bucket(n: number): IcebergTransform {
     if (n <= 0 || !Number.isInteger(n)) {
@@ -342,7 +342,7 @@ export class IcebergTransform {
   /**
    * Truncate values to a fixed width.
    *
-   * @param width The truncation width (must be a positive integer)
+   * @param width - The truncation width (must be a positive integer)
    */
   public static truncate(width: number): IcebergTransform {
     if (width <= 0 || !Number.isInteger(width)) {
@@ -357,7 +357,7 @@ export class IcebergTransform {
   /**
    * Create a custom transform from a string value.
    *
-   * @param value The transform string value
+   * @param value - The transform string value
    */
   public static of(value: string): IcebergTransform {
     return new IcebergTransform(value);
@@ -657,9 +657,9 @@ export class Table extends TableBase implements ITaggableV2 {
   /**
    * Defines a Table construct that represents an external table.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param attrs A `TableAttributes` object containing the table name and ARN.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param attrs - A `TableAttributes` object containing the table name and ARN.
    */
   public static fromTableAttributes(
     scope: Construct,
@@ -691,7 +691,7 @@ export class Table extends TableBase implements ITaggableV2 {
 
   /**
    * See https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-buckets-naming.html
-   * @param tableName Name of the table
+   * @param tableName - Name of the table
    * @throws UnscopedValidationError if any naming errors are detected
    */
   public static validateTableName(tableName: string) {

@@ -10,7 +10,7 @@ export interface IScheduleTarget {
   /**
    * Returns the schedule target specification.
    *
-   * @param _schedule a schedule the target should be added to.
+   * @param _schedule - a schedule the target should be added to.
    */
   bind(_schedule: ISchedule): ScheduleTargetConfig;
 }

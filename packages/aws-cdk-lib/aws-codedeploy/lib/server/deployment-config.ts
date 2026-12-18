@@ -65,9 +65,9 @@ export class ServerDeploymentConfig extends BaseDeploymentConfig implements ISer
    * Import a custom Deployment Configuration for an EC2/on-premise Deployment Group defined either outside the CDK app,
    * or in a different region.
    *
-   * @param scope the parent Construct for this new Construct
-   * @param id the logical ID of this new Construct
-   * @param serverDeploymentConfigName the properties of the referenced custom Deployment Configuration
+   * @param scope - the parent Construct for this new Construct
+   * @param id - the logical ID of this new Construct
+   * @param serverDeploymentConfigName - the properties of the referenced custom Deployment Configuration
    * @returns a Construct representing a reference to an existing custom Deployment Configuration
    */
   public static fromServerDeploymentConfigName(

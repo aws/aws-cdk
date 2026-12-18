@@ -486,7 +486,7 @@ export class InstanceType {
 
   /**
    * Builds an InstanceType from a given string or token (such as a CfnParameter).
-   * @param instanceType An instance type as string
+   * @param instanceType - An instance type as string
    * @returns A strongly typed InstanceType
    */
   public static of(instanceType: string): InstanceType {

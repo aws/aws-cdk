@@ -29,8 +29,8 @@ export interface IStage extends IResource, IStageRef {
   /**
    * Adds a stage variable to this stage.
    *
-   * @param name The name of the stage variable.
-   * @param value The value of the stage variable.
+   * @param name - The name of the stage variable.
+   * @param value - The value of the stage variable.
    *
    * The allowed characters for variable names and the required pattern for variable values are specified here: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-apigateway-stage.html#cfn-apigateway-stage-variables
    */

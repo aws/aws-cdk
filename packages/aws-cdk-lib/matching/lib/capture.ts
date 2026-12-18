@@ -17,7 +17,7 @@ export class Capture extends Matcher {
 
   /**
    * Initialize a new capture
-   * @param pattern a nested pattern or Matcher.
+   * @param pattern - a nested pattern or Matcher.
    * If a nested pattern is provided `objectLike()` matching is applied.
    */
   constructor(private readonly pattern?: any) {

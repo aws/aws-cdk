@@ -37,7 +37,7 @@ export class ProtocolType {
 
   /**
    * Use a custom protocol type not yet defined in this class.
-   * @param value The protocol type string value
+   * @param value - The protocol type string value
    */
   public static of(value: string): ProtocolType {
     return new ProtocolType(value);
@@ -76,7 +76,7 @@ export class PlatformVersion {
 
   /**
    * Use a custom platform version not yet defined in this class.
-   * @param value The platform version string value
+   * @param value - The platform version string value
    */
   public static of(value: string): PlatformVersion {
     return new PlatformVersion(value);

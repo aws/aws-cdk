@@ -236,8 +236,8 @@ export class ParameterGroup extends Resource implements IParameterGroup {
   /**
    * Add a parameter to this parameter group
    *
-   * @param key The key of the parameter to be added
-   * @param value The value of the parameter to be added
+   * @param key - The key of the parameter to be added
+   * @param value - The value of the parameter to be added
    */
   @MethodMetadata()
   public addParameter(key: string, value: string): boolean {

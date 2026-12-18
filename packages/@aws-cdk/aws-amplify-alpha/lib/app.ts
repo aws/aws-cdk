@@ -68,7 +68,7 @@ export interface ISourceCodeProvider {
   /**
    * Binds the source code provider to an app
    *
-   * @param app The app [disable-awslint:ref-via-interface]
+   * @param app - The app [disable-awslint:ref-via-interface]
    */
   bind(app: App): SourceCodeProviderConfig;
 }

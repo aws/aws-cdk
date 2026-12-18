@@ -42,7 +42,7 @@ export class ParquetCompression {
   }
 
   /**
-   * @param value the string value of the Serde Compression.
+   * @param value - the string value of the Serde Compression.
    */
   private constructor(public readonly value: string) { }
 }
@@ -208,7 +208,7 @@ export class OrcCompression {
   }
 
   /**
-   * @param value the string value of the Serde Compression.
+   * @param value - the string value of the Serde Compression.
    */
   private constructor(public readonly value: string) { }
 }

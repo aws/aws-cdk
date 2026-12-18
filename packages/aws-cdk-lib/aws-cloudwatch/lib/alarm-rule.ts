@@ -76,7 +76,7 @@ export abstract class AtLeastThreshold {
    *
    * The count must be a positive integer between 1 and the number of operands.
    *
-   * @param count the minimum number of alarms that must be in the specified state
+   * @param count - the minimum number of alarms that must be in the specified state
    */
   public static count(count: number): AtLeastThreshold {
     return new AtLeastThresholdCount(count);
@@ -87,7 +87,7 @@ export abstract class AtLeastThreshold {
    *
    * The percentage must be an integer between 1 and 100.
    *
-   * @param percentage the minimum percentage of alarms that must be in the specified state
+   * @param percentage - the minimum percentage of alarms that must be in the specified state
    */
   public static percentage(percentage: number): AtLeastThreshold {
     return new AtLeastThresholdPercentage(percentage);
@@ -158,7 +158,7 @@ export class AlarmRule {
   /**
    * function to join all provided AlarmRules with AND operator.
    *
-   * @param operands IAlarmRules to be joined with AND operator.
+   * @param operands - IAlarmRules to be joined with AND operator.
    */
   public static allOf(...operands: IAlarmRule[]): IAlarmRule {
     return this.concat(Operator.AND, ...operands);
@@ -167,7 +167,7 @@ export class AlarmRule {
   /**
    * function to join all provided AlarmRules with OR operator.
    *
-   * @param operands IAlarmRules to be joined with OR operator.
+   * @param operands - IAlarmRules to be joined with OR operator.
    */
   public static anyOf(...operands: IAlarmRule[]): IAlarmRule {
     return this.concat(Operator.OR, ...operands);
@@ -176,7 +176,7 @@ export class AlarmRule {
   /**
    * function to wrap provided AlarmRule in NOT operator.
    *
-   * @param operand IAlarmRule to be wrapped in NOT operator.
+   * @param operand - IAlarmRule to be wrapped in NOT operator.
    */
   public static not(operand: IAlarmRule): IAlarmRule {
     return new class implements IAlarmRule {
@@ -189,8 +189,8 @@ export class AlarmRule {
   /**
    * function to create an AT_LEAST expression for the given alarm state.
    *
-   * @param alarmState the alarm state to evaluate against.
-   * @param options operands and threshold for the AT_LEAST expression.
+   * @param alarmState - the alarm state to evaluate against.
+   * @param options - operands and threshold for the AT_LEAST expression.
    */
   public static atLeast(alarmState: AlarmState, options: AtLeastOptions): IAlarmRule {
     return this.renderAtLeast(`${alarmState}`, options);
@@ -199,8 +199,8 @@ export class AlarmRule {
   /**
    * function to create an AT_LEAST expression for the negated alarm state.
    *
-   * @param alarmState the alarm state to negate and evaluate against.
-   * @param options operands and threshold for the AT_LEAST expression.
+   * @param alarmState - the alarm state to negate and evaluate against.
+   * @param options - operands and threshold for the AT_LEAST expression.
    */
   public static atLeastNot(alarmState: AlarmState, options: AtLeastOptions): IAlarmRule {
     return this.renderAtLeast(`${Operator.NOT} ${alarmState}`, options);
@@ -209,7 +209,7 @@ export class AlarmRule {
   /**
    * function to build TRUE/FALSE intent for Rule Expression.
    *
-   * @param value boolean value to be used in rule expression.
+   * @param value - boolean value to be used in rule expression.
    */
   public static fromBoolean(value: boolean): IAlarmRule {
     return new class implements IAlarmRule {
@@ -222,8 +222,8 @@ export class AlarmRule {
   /**
    * function to build Rule Expression for given IAlarm and AlarmState.
    *
-   * @param alarm IAlarm to be used in Rule Expression.
-   * @param alarmState AlarmState to be used in Rule Expression.
+   * @param alarm - IAlarm to be used in Rule Expression.
+   * @param alarmState - AlarmState to be used in Rule Expression.
    */
   public static fromAlarm(alarm: IAlarmRef, alarmState: AlarmState): IAlarmRule {
     return new class implements IAlarmRule {
@@ -236,7 +236,7 @@ export class AlarmRule {
   /**
    * function to build Rule Expression for given Alarm Rule string.
    *
-   * @param alarmRule string to be used in Rule Expression.
+   * @param alarmRule - string to be used in Rule Expression.
    */
   public static fromString(alarmRule: string): IAlarmRule {
     return new class implements IAlarmRule {

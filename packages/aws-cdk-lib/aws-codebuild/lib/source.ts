@@ -237,7 +237,7 @@ export class FilterGroup {
   /**
    * Creates a new event FilterGroup that triggers on any of the provided actions.
    *
-   * @param actions the actions to trigger the webhook on
+   * @param actions - the actions to trigger the webhook on
    */
   public static inEventOf(...actions: EventAction[]): FilterGroup {
     return new FilterGroup(new Set(actions), []);
@@ -258,7 +258,7 @@ export class FilterGroup {
    * Create a new FilterGroup with an added condition:
    * the event must affect the given branch.
    *
-   * @param branchName the name of the branch (can be a regular expression)
+   * @param branchName - the name of the branch (can be a regular expression)
    */
   public andBranchIs(branchName: string): FilterGroup {
     return this.addHeadBranchFilter(branchName, true);
@@ -268,7 +268,7 @@ export class FilterGroup {
    * Create a new FilterGroup with an added condition:
    * the event must not affect the given branch.
    *
-   * @param branchName the name of the branch (can be a regular expression)
+   * @param branchName - the name of the branch (can be a regular expression)
    */
   public andBranchIsNot(branchName: string): FilterGroup {
     return this.addHeadBranchFilter(branchName, false);
@@ -278,7 +278,7 @@ export class FilterGroup {
    * Create a new FilterGroup with an added condition:
    * the event must affect a head commit with the given message.
    *
-   * @param commitMessage the commit message (can be a regular expression)
+   * @param commitMessage - the commit message (can be a regular expression)
    */
   public andCommitMessageIs(commitMessage: string): FilterGroup {
     return this.addCommitMessageFilter(commitMessage, true);
@@ -288,7 +288,7 @@ export class FilterGroup {
    * Create a new FilterGroup with an added condition:
    * the event must not affect a head commit with the given message.
    *
-   * @param commitMessage the commit message (can be a regular expression)
+   * @param commitMessage - the commit message (can be a regular expression)
    */
   public andCommitMessageIsNot(commitMessage: string): FilterGroup {
     return this.addCommitMessageFilter(commitMessage, false);
@@ -298,7 +298,7 @@ export class FilterGroup {
    * Create a new FilterGroup with an added condition:
    * the event must affect the given tag.
    *
-   * @param tagName the name of the tag (can be a regular expression)
+   * @param tagName - the name of the tag (can be a regular expression)
    */
   public andTagIs(tagName: string): FilterGroup {
     return this.addHeadTagFilter(tagName, true);
@@ -308,7 +308,7 @@ export class FilterGroup {
    * Create a new FilterGroup with an added condition:
    * the event must not affect the given tag.
    *
-   * @param tagName the name of the tag (can be a regular expression)
+   * @param tagName - the name of the tag (can be a regular expression)
    */
   public andTagIsNot(tagName: string): FilterGroup {
     return this.addHeadTagFilter(tagName, false);
@@ -319,7 +319,7 @@ export class FilterGroup {
    * the event must affect a Git reference (ie., a branch or a tag)
    * that matches the given pattern.
    *
-   * @param pattern a regular expression
+   * @param pattern - a regular expression
    */
   public andHeadRefIs(pattern: string) {
     return this.addHeadRefFilter(pattern, true);
@@ -330,7 +330,7 @@ export class FilterGroup {
    * the event must not affect a Git reference (ie., a branch or a tag)
    * that matches the given pattern.
    *
-   * @param pattern a regular expression
+   * @param pattern - a regular expression
    */
   public andHeadRefIsNot(pattern: string) {
     return this.addHeadRefFilter(pattern, false);
@@ -340,7 +340,7 @@ export class FilterGroup {
    * Create a new FilterGroup with an added condition:
    * the account ID of the actor initiating the event must match the given pattern.
    *
-   * @param pattern a regular expression
+   * @param pattern - a regular expression
    */
   public andActorAccountIs(pattern: string): FilterGroup {
     return this.addActorAccountId(pattern, true);
@@ -350,7 +350,7 @@ export class FilterGroup {
    * Create a new FilterGroup with an added condition:
    * the account ID of the actor initiating the event must not match the given pattern.
    *
-   * @param pattern a regular expression
+   * @param pattern - a regular expression
    */
   public andActorAccountIsNot(pattern: string): FilterGroup {
     return this.addActorAccountId(pattern, false);
@@ -361,7 +361,7 @@ export class FilterGroup {
    * the Pull Request that is the source of the event must target the given base branch.
    * Note that you cannot use this method if this Group contains the `PUSH` event action.
    *
-   * @param branchName the name of the branch (can be a regular expression)
+   * @param branchName - the name of the branch (can be a regular expression)
    */
   public andBaseBranchIs(branchName: string): FilterGroup {
     return this.addBaseBranchFilter(branchName, true);
@@ -372,7 +372,7 @@ export class FilterGroup {
    * the Pull Request that is the source of the event must not target the given base branch.
    * Note that you cannot use this method if this Group contains the `PUSH` event action.
    *
-   * @param branchName the name of the branch (can be a regular expression)
+   * @param branchName - the name of the branch (can be a regular expression)
    */
   public andBaseBranchIsNot(branchName: string): FilterGroup {
     return this.addBaseBranchFilter(branchName, false);
@@ -383,7 +383,7 @@ export class FilterGroup {
    * the Pull Request that is the source of the event must target the given Git reference.
    * Note that you cannot use this method if this Group contains the `PUSH` event action.
    *
-   * @param pattern a regular expression
+   * @param pattern - a regular expression
    */
   public andBaseRefIs(pattern: string): FilterGroup {
     return this.addBaseRefFilter(pattern, true);
@@ -394,7 +394,7 @@ export class FilterGroup {
    * the Pull Request that is the source of the event must not target the given Git reference.
    * Note that you cannot use this method if this Group contains the `PUSH` event action.
    *
-   * @param pattern a regular expression
+   * @param pattern - a regular expression
    */
   public andBaseRefIsNot(pattern: string): FilterGroup {
     return this.addBaseRefFilter(pattern, false);
@@ -406,7 +406,7 @@ export class FilterGroup {
    * Note that you can only use this method if this Group contains only the `PUSH` event action,
    * and only for GitHub, Bitbucket and GitHubEnterprise sources.
    *
-   * @param pattern a regular expression
+   * @param pattern - a regular expression
    */
   public andFilePathIs(pattern: string): FilterGroup {
     return this.addFilePathFilter(pattern, true);
@@ -418,7 +418,7 @@ export class FilterGroup {
    * Note that you can only use this method if this Group contains only the `PUSH` event action,
    * and only for GitHub, Bitbucket and GitHubEnterprise sources.
    *
-   * @param pattern a regular expression
+   * @param pattern - a regular expression
    */
   public andFilePathIsNot(pattern: string): FilterGroup {
     return this.addFilePathFilter(pattern, false);
@@ -430,7 +430,7 @@ export class FilterGroup {
    * Note that you can only use this method if this Group contains only the `WORKFLOW_JOB_QUEUED` event action,
    * only for GitHub sources and only for organization webhook.
    *
-   * @param pattern a regular expression
+   * @param pattern - a regular expression
    */
   public andRepositoryNameIs(pattern: string): FilterGroup {
     return this.addRepositoryNameFilter(pattern, true);
@@ -442,7 +442,7 @@ export class FilterGroup {
    * Note that you can only use this method if this Group contains only the `WORKFLOW_JOB_QUEUED` event action,
    * only for GitHub sources and only for organization webhook.
    *
-   * @param pattern a regular expression
+   * @param pattern - a regular expression
    */
   public andRepositoryNameIsNot(pattern: string): FilterGroup {
     return this.addRepositoryNameFilter(pattern, false);

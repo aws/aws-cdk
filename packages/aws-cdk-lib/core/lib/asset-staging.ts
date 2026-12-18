@@ -512,8 +512,8 @@ export class AssetStaging extends Construct {
    * If the given directory already exists, assume that everything's already
    * in order and don't do anything.
    *
-   * @param options Bundling options
-   * @param bundleDir Where to create the bundle directory
+   * @param options - Bundling options
+   * @param bundleDir - Where to create the bundle directory
    * @returns The fully resolved bundle output directory.
    */
   private bundleToTempDir(options: BundlingOptions, assetHash: string | undefined): string {
@@ -647,8 +647,8 @@ function renderAssetFilename(assetHash: string, extension = '') {
 /**
  * Determines the hash type from user-given prop values.
  *
- * @param assetHashType Asset hash type construct prop
- * @param customSourceFingerprint Asset hash seed given in the construct props
+ * @param assetHashType - Asset hash type construct prop
+ * @param customSourceFingerprint - Asset hash seed given in the construct props
  */
 function determineHashType(scope: Construct, assetHashType?: AssetHashType, customSourceFingerprint?: string) {
   const hashType = assetHashType ?? (customSourceFingerprint ? AssetHashType.CUSTOM : AssetHashType.SOURCE);

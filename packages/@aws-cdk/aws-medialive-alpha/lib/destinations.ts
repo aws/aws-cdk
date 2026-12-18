@@ -137,9 +137,9 @@ export class UdpOutputDestination {
 export abstract class RtmpDestination {
   /**
    * Create an RTMP destination.
-   * @param url The RTMP endpoint URL (e.g. rtmp://host/appname).
-   * @param streamName The stream name (stream key).
-   * @param options Optional credentials.
+   * @param url - The RTMP endpoint URL (e.g. rtmp://host/appname).
+   * @param streamName - The stream name (stream key).
+   * @param options - Optional credentials.
    */
   public static url(url: string, streamName: string, options?: OutputDestinationOptions): RtmpDestination {
     return new UrlRtmpDestination(url, streamName, options);
@@ -340,8 +340,8 @@ export abstract class MediaPackageV2Destination {
    * The region is resolved from the channel's `region` property. Import the MediaPackage V2
    * channel with its region (e.g. via `fromChannelAttributes`) for cross-region delivery.
    *
-   * @param channel The MediaPackage V2 channel to send output to.
-   * @param endpointId The pipeline endpoint to send to. When omitted, `channelEndpointId` and the
+   * @param channel - The MediaPackage V2 channel to send output to.
+   * @param endpointId - The pipeline endpoint to send to. When omitted, `channelEndpointId` and the
    * region are left unset and MediaLive maps the pipeline automatically (same-region only).
    */
   public static channel(channel: IMediaPackageV2Channel, endpointId?: MediaPackageV2EndpointId): MediaPackageV2Destination {
@@ -431,7 +431,7 @@ export abstract class MediaConnectRouterSettings {
   /**
    * Apply the same settings to every pipeline.
    *
-   * @param settings the settings to apply to all pipelines. Omit `encryptionSecret` for AUTOMATIC.
+   * @param settings - the settings to apply to all pipelines. Omit `encryptionSecret` for AUTOMATIC.
    */
   public static shared(settings: MediaConnectRouterPipelineConfig = {}): MediaConnectRouterSettings {
     return new SharedMediaConnectRouterSettings(settings);

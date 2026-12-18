@@ -80,7 +80,7 @@ export abstract class ApiDefinition {
    * Called when the specification is initialized to allow this object to bind
    * to the stack, add resources and have fun.
    *
-   * @param scope The binding scope. Don't be smart about trying to down-cast or
+   * @param scope - The binding scope. Don't be smart about trying to down-cast or
    * assume it's initialized. You may just use it as a construct scope.
    */
   public abstract bind(scope: Construct): ApiDefinitionConfig;

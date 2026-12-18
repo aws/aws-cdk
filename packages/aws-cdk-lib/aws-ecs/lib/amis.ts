@@ -142,7 +142,7 @@ export class EcsOptimizedImage implements ec2.IMachineImage {
   /**
    * Construct an Amazon Linux 2023 image from the latest ECS Optimized AMI published in SSM
    *
-   * @param hardwareType ECS-optimized AMI variant to use
+   * @param hardwareType - ECS-optimized AMI variant to use
    */
   public static amazonLinux2023(hardwareType = AmiHardwareType.STANDARD, options: EcsOptimizedImageOptions = {}): EcsOptimizedImage {
     return new EcsOptimizedImage({
@@ -155,7 +155,7 @@ export class EcsOptimizedImage implements ec2.IMachineImage {
   /**
    * Construct an Amazon Linux 2 image from the latest ECS Optimized AMI published in SSM
    *
-   * @param hardwareType ECS-optimized AMI variant to use
+   * @param hardwareType - ECS-optimized AMI variant to use
    */
   public static amazonLinux2(hardwareType = AmiHardwareType.STANDARD, options: EcsOptimizedImageOptions = {}): EcsOptimizedImage {
     return new EcsOptimizedImage({
@@ -178,7 +178,7 @@ export class EcsOptimizedImage implements ec2.IMachineImage {
   /**
    * Construct a Windows image from the latest ECS Optimized AMI published in SSM
    *
-   * @param windowsVersion Windows Version to use
+   * @param windowsVersion - Windows Version to use
    */
   public static windows(windowsVersion: WindowsOptimizedVersion, options: EcsOptimizedImageOptions = {}): EcsOptimizedImage {
     return new EcsOptimizedImage({

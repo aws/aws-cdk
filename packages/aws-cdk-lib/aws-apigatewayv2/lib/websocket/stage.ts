@@ -161,7 +161,7 @@ export class WebSocketStage extends StageBase implements IWebSocketStage {
    * principal (Role/Group/User).
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   @MethodMetadata()
   public grantManagementApiAccess(identity: IGrantable): Grant {

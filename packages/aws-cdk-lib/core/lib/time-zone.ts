@@ -1063,7 +1063,7 @@ export class TimeZone {
   /**
    * Use this to add a timezone not in this class.
    *
-   * @param timezoneName the name of the timezone
+   * @param timezoneName - the name of the timezone
    * @returns a new Timezone
    */
   public static of(timezoneName: string): TimeZone {
@@ -1072,7 +1072,7 @@ export class TimeZone {
 
   /**
    *
-   * @param timezoneName The name of the timezone
+   * @param timezoneName - The name of the timezone
    */
   private constructor(public readonly timezoneName: string) {
   }

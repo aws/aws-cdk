@@ -26,7 +26,7 @@ export class PolicyValidationMode {
    * release, while the members above are added by hand, so a released CDK can
    * accept a mode before it models one.
    *
-   * @param value the raw validation mode value to pass to CloudFormation
+   * @param value - the raw validation mode value to pass to CloudFormation
    */
   public static of(value: string): PolicyValidationMode {
     return new PolicyValidationMode(value);

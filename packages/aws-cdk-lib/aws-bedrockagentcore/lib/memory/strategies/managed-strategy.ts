@@ -138,8 +138,8 @@ export class ManagedMemoryStrategy implements IMemoryStrategy {
 
   /**
    * Constructor to create a new managed memory strategy
-   * @param strategyType the strategy type
-   * @param props the properties for the strategy
+   * @param strategyType - the strategy type
+   * @param props - the properties for the strategy
    */
   constructor(strategyType: MemoryStrategyType, props: ManagedStrategyProps) {
     // ------------------------------------------------------

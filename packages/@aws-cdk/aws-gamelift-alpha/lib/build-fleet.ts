@@ -183,8 +183,8 @@ export class BuildFleet extends FleetBase implements IBuildFleet {
   /**
    * Adds an ingress rule to allow inbound traffic to access game sessions on this fleet.
    *
-   * @param source A range of allowed IP addresses
-   * @param port The port range used for ingress traffic
+   * @param source - A range of allowed IP addresses
+   * @param port - The port range used for ingress traffic
    */
   @MethodMetadata()
   public addIngressRule(source: IPeer, port: Port) {

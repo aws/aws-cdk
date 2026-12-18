@@ -8,7 +8,7 @@ import { Names } from 'aws-cdk-lib/core';
  */
 export class LambdaFunctionAction implements iot.IAction {
   /**
-   * @param func The lambda function to be invoked by this action
+   * @param func - The lambda function to be invoked by this action
    */
   constructor(private readonly func: lambda.IFunction) {}
 

@@ -54,9 +54,9 @@ export class ServerApplication extends Resource implements IServerApplication {
    * The Application's account and region are assumed to be the same as the stack it is being imported
    * into. If not, use `fromServerApplicationArn`.
    *
-   * @param scope the parent Construct for this new Construct
-   * @param id the logical ID of this new Construct
-   * @param serverApplicationName the name of the application to import
+   * @param scope - the parent Construct for this new Construct
+   * @param id - the logical ID of this new Construct
+   * @param serverApplicationName - the name of the application to import
    * @returns a Construct representing a reference to an existing Application
    */
   public static fromServerApplicationName(scope: Construct, id: string, serverApplicationName: string): IServerApplication {
@@ -76,9 +76,9 @@ export class ServerApplication extends Resource implements IServerApplication {
   /**
    * Import an Application defined either outside the CDK, or in a different CDK Stack, by ARN.
    *
-   * @param scope the parent Construct for this new Construct
-   * @param id the logical ID of this new Construct
-   * @param serverApplicationArn the ARN of the application to import
+   * @param scope - the parent Construct for this new Construct
+   * @param id - the logical ID of this new Construct
+   * @param serverApplicationArn - the ARN of the application to import
    * @returns a Construct representing a reference to an existing Application
    */
   public static fromServerApplicationArn(scope: Construct, id: string, serverApplicationArn: string): IServerApplication {

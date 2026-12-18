@@ -51,7 +51,7 @@ export class PermissionsBoundary {
    * - `'${AWS::AccountId}'`
    * - `'${Qualifier}'`
    *
-   * @param name the name of the permissions boundary policy
+   * @param name - the name of the permissions boundary policy
    *
    * @example
    * new Stage(app, 'ProdStage', {
@@ -76,7 +76,7 @@ export class PermissionsBoundary {
    * - `'${AWS::AccountId}'`
    * - `'${Qualifier}'`
    *
-   * @param arn the ARN of the permissions boundary policy
+   * @param arn - the ARN of the permissions boundary policy
    *
    * @example
    * new Stage(app, 'ProdStage', {

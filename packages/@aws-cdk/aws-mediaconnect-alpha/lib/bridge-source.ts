@@ -54,7 +54,7 @@ export interface BridgeSourceProps {
 export class BridgeSourceConfiguration {
   /**
    * Create a flow source configuration for a bridge source
-   * @param source Flow source configuration
+   * @param source - Flow source configuration
    * @returns Bridge source configuration with flow source
    */
   public static flow(source: BridgeFlowSource): BridgeSourceConfiguration {
@@ -63,7 +63,7 @@ export class BridgeSourceConfiguration {
 
   /**
    * Create a network source configuration for a bridge source
-   * @param source Network source configuration
+   * @param source - Network source configuration
    * @returns Bridge source configuration with network source
    */
   public static network(source: BridgeNetworkSource): BridgeSourceConfiguration {
@@ -71,8 +71,8 @@ export class BridgeSourceConfiguration {
   }
 
   /**
-   * @param flowConfig flow source configuration
-   * @param networkConfig network source configuration
+   * @param flowConfig - flow source configuration
+   * @param networkConfig - network source configuration
    */
   protected constructor(
     private readonly flowConfig?: BridgeFlowSource,

@@ -227,8 +227,8 @@ export interface ICluster extends IResource, ec2.IConnectable, IClusterRef {
   /**
    * Creates a new service account with corresponding IAM Role (IRSA).
    *
-   * @param id logical id of service account
-   * @param options service account options
+   * @param id - logical id of service account
+   * @param options - service account options
    */
   addServiceAccount(id: string, options?: ServiceAccountOptions): ServiceAccount;
 
@@ -237,8 +237,8 @@ export interface ICluster extends IResource, ec2.IConnectable, IClusterRef {
    *
    * The manifest will be applied/deleted using kubectl as needed.
    *
-   * @param id logical id of this manifest
-   * @param manifest a list of Kubernetes resource specifications
+   * @param id - logical id of this manifest
+   * @param manifest - a list of Kubernetes resource specifications
    * @returns a `KubernetesManifest` object.
    */
   addManifest(id: string, ...manifest: Record<string, any>[]): KubernetesManifest;
@@ -246,8 +246,8 @@ export interface ICluster extends IResource, ec2.IConnectable, IClusterRef {
   /**
    * Defines a Helm chart in this cluster.
    *
-   * @param id logical id of this chart.
-   * @param options options of this chart.
+   * @param id - logical id of this chart.
+   * @param options - options of this chart.
    * @returns a `HelmChart` construct
    */
   addHelmChart(id: string, options: HelmChartOptions): HelmChart;
@@ -255,8 +255,8 @@ export interface ICluster extends IResource, ec2.IConnectable, IClusterRef {
   /**
    * Defines a CDK8s chart in this cluster.
    *
-   * @param id logical id of this chart.
-   * @param chart the cdk8s chart.
+   * @param id - logical id of this chart.
+   * @param chart - the cdk8s chart.
    * @returns a `KubernetesManifest` construct representing the chart.
    */
   addCdk8sChart(id: string, chart: Construct, options?: KubernetesManifestOptions): KubernetesManifest;
@@ -278,8 +278,8 @@ export interface ICluster extends IResource, ec2.IConnectable, IClusterRef {
    * Prefer to use `addAutoScalingGroupCapacity` if possible.
    *
    * @see https://docs.aws.amazon.com/eks/latest/userguide/launch-workers.html
-   * @param autoScalingGroup [disable-awslint:ref-via-interface]
-   * @param options options for adding auto scaling groups, like customizing the bootstrap script
+   * @param autoScalingGroup - [disable-awslint:ref-via-interface]
+   * @param options - options for adding auto scaling groups, like customizing the bootstrap script
    */
   connectAutoScalingGroupCapacity(autoScalingGroup: autoscaling.AutoScalingGroup, options: AutoScalingGroupOptions): void;
 }
@@ -818,7 +818,7 @@ export class EndpointAccess {
    * specify include the addresses that worker nodes and Fargate pods (if you use them)
    * access the public endpoint from.
    *
-   * @param cidr The CIDR blocks.
+   * @param cidr - The CIDR blocks.
    */
   public static readonly PUBLIC = new EndpointAccess({ privateAccess: false, publicAccess: true });
 
@@ -837,7 +837,7 @@ export class EndpointAccess {
    * specify include the addresses that worker nodes and Fargate pods (if you use them)
    * access the public endpoint from.
    *
-   * @param cidr The CIDR blocks.
+   * @param cidr - The CIDR blocks.
    */
   public static readonly PUBLIC_AND_PRIVATE = new EndpointAccess({ privateAccess: true, publicAccess: true });
 
@@ -857,7 +857,7 @@ export class EndpointAccess {
    * Restrict public access to specific CIDR blocks.
    * If public access is disabled, this method will result in an error.
    *
-   * @param cidr CIDR blocks.
+   * @param cidr - CIDR blocks.
    */
   public onlyFrom(...cidr: string[]) {
     if (!this._config.privateAccess) {
@@ -1142,12 +1142,12 @@ export class KubernetesVersion {
 
   /**
    * Custom cluster version
-   * @param version custom version number
+   * @param version - custom version number
    */
   public static of(version: string) { return new KubernetesVersion(version); }
   /**
    *
-   * @param version cluster version number
+   * @param version - cluster version number
    */
   private constructor(public readonly version: string) { }
 }
@@ -1280,8 +1280,8 @@ abstract class ClusterBase extends Resource implements ICluster {
    *
    * The manifest will be applied/deleted using kubectl as needed.
    *
-   * @param id logical id of this manifest
-   * @param manifest a list of Kubernetes resource specifications
+   * @param id - logical id of this manifest
+   * @param manifest - a list of Kubernetes resource specifications
    * @returns a `KubernetesResource` object.
    */
   public addManifest(id: string, ...manifest: Record<string, any>[]): KubernetesManifest {
@@ -1291,8 +1291,8 @@ abstract class ClusterBase extends Resource implements ICluster {
   /**
    * Defines a Helm chart in this cluster.
    *
-   * @param id logical id of this chart.
-   * @param options options of this chart.
+   * @param id - logical id of this chart.
+   * @param options - options of this chart.
    * @returns a `HelmChart` construct
    */
   public addHelmChart(id: string, options: HelmChartOptions): HelmChart {
@@ -1302,8 +1302,8 @@ abstract class ClusterBase extends Resource implements ICluster {
   /**
    * Defines a CDK8s chart in this cluster.
    *
-   * @param id logical id of this chart.
-   * @param chart the cdk8s chart.
+   * @param id - logical id of this chart.
+   * @param chart - the cdk8s chart.
    * @returns a `KubernetesManifest` construct representing the chart.
    */
   public addCdk8sChart(id: string, chart: Construct, options: KubernetesManifestOptions = {}): KubernetesManifest {
@@ -1369,8 +1369,8 @@ abstract class ClusterBase extends Resource implements ICluster {
    * Prefer to use `addAutoScalingGroupCapacity` if possible.
    *
    * @see https://docs.aws.amazon.com/eks/latest/userguide/launch-workers.html
-   * @param autoScalingGroup [disable-awslint:ref-via-interface]
-   * @param options options for adding auto scaling groups, like customizing the bootstrap script
+   * @param autoScalingGroup - [disable-awslint:ref-via-interface]
+   * @param options - options for adding auto scaling groups, like customizing the bootstrap script
    */
   public connectAutoScalingGroupCapacity(autoScalingGroup: autoscaling.AutoScalingGroup, options: AutoScalingGroupOptions) {
     // self rules
@@ -1533,9 +1533,9 @@ export class Cluster extends ClusterBase {
   /**
    * Import an existing cluster
    *
-   * @param scope the construct scope, in most cases 'this'
-   * @param id the id or name to import as
-   * @param attrs the cluster properties to use for importing information
+   * @param scope - the construct scope, in most cases 'this'
+   * @param id - the id or name to import as
+   * @param attrs - the cluster properties to use for importing information
    */
   public static fromClusterAttributes(scope: Construct, id: string, attrs: ClusterAttributes): ICluster {
     return new ImportedCluster(scope, id, attrs);
@@ -1773,9 +1773,9 @@ export class Cluster extends ClusterBase {
   /**
    * Initiates an EKS Cluster with the supplied arguments
    *
-   * @param scope a Construct, most likely a cdk.Stack created
-   * @param id the id of the Construct to create
-   * @param props properties in the IClusterProps interface
+   * @param scope - a Construct, most likely a cdk.Stack created
+   * @param id - the id of the Construct to create
+   * @param props - properties in the IClusterProps interface
    */
   constructor(scope: Construct, id: string, props: ClusterProps) {
     super(scope, id, {
@@ -2116,8 +2116,8 @@ export class Cluster extends ClusterBase {
   /**
    * Fetch the load balancer address of a service of type 'LoadBalancer'.
    *
-   * @param serviceName The name of the service.
-   * @param options Additional operation options.
+   * @param serviceName - The name of the service.
+   * @param options - Additional operation options.
    */
   @MethodMetadata()
   public getServiceLoadBalancerAddress(serviceName: string, options: ServiceLoadBalancerAddressOptions = {}): string {
@@ -2136,8 +2136,8 @@ export class Cluster extends ClusterBase {
   /**
    * Fetch the load balancer address of an ingress backed by a load balancer.
    *
-   * @param ingressName The name of the ingress.
-   * @param options Additional operation options.
+   * @param ingressName - The name of the ingress.
+   * @param options - Additional operation options.
    */
   @MethodMetadata()
   public getIngressLoadBalancerAddress(ingressName: string, options: IngressLoadBalancerAddressOptions = {}): string {
@@ -2209,8 +2209,8 @@ export class Cluster extends ClusterBase {
    * This method will create a new managed nodegroup and add into the capacity.
    *
    * @see https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html
-   * @param id The ID of the nodegroup
-   * @param options options for creating a new nodegroup
+   * @param id - The ID of the nodegroup
+   * @param options - options for creating a new nodegroup
    */
   @MethodMetadata()
   public addNodegroupCapacity(id: string, options?: NodegroupOptions): Nodegroup {
@@ -2309,8 +2309,8 @@ export class Cluster extends ClusterBase {
    * Adds a Fargate profile to this cluster.
    * @see https://docs.aws.amazon.com/eks/latest/userguide/fargate-profile.html
    *
-   * @param id the id of this profile
-   * @param options profile options
+   * @param id - the id of this profile
+   * @param options - profile options
    */
   @MethodMetadata()
   public addFargateProfile(id: string, options: FargateProfileOptions) {
@@ -2344,7 +2344,7 @@ export class Cluster extends ClusterBase {
    *
    * Called from `HelmResource` and `KubernetesResource`
    *
-   * @param resourceScope the construct scope in which kubectl resources are defined.
+   * @param resourceScope - the construct scope in which kubectl resources are defined.
    *
    * @internal
    */

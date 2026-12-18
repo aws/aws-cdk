@@ -8,8 +8,8 @@ export class Guardrail {
   /**
    * Enable guardrail
    *
-   * @param identifier The id or arn of the guardrail.
-   * @param version The version of the guardrail.
+   * @param identifier - The id or arn of the guardrail.
+   * @param version - The version of the guardrail.
    */
   public static enable(identifier: string, version: number): Guardrail {
     if (!Token.isUnresolved(version)) {
@@ -23,15 +23,15 @@ export class Guardrail {
   /**
    * Enable guardrail with DRAFT version
    *
-   * @param identifier The identifier of the guardrail. Must be between 1 and 2048 characters in length.
+   * @param identifier - The identifier of the guardrail. Must be between 1 and 2048 characters in length.
    */
   public static enableDraft(identifier: string): Guardrail {
     return new Guardrail(identifier, 'DRAFT');
   }
 
   /**
-   * @param guardrailIdentifier The identitifier of guardrail.
-   * @param guardrailVersion The version of guardrail.
+   * @param guardrailIdentifier - The identitifier of guardrail.
+   * @param guardrailVersion - The version of guardrail.
    */
   private constructor(public readonly guardrailIdentifier: string, public readonly guardrailVersion: string) {
     if (!Token.isUnresolved(guardrailIdentifier)) {

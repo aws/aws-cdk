@@ -18,7 +18,7 @@ export class AppSyncEventResource {
   /**
    * Generate the resource names given a channel namespace
    *
-   * @param channelNamespace The channel namespace that needs to be allowed
+   * @param channelNamespace - The channel namespace that needs to be allowed
    *
    * Example: ofChannelNamespace('default')
    */
@@ -51,7 +51,7 @@ export class AppSyncEventResource {
   /**
    * Return the Resource ARN
    *
-   * @param api The AppSync API to give permissions
+   * @param api - The AppSync API to give permissions
    */
   public resourceArns(api: EventApiBase): string[] {
     return this.arns.map((arn) => {

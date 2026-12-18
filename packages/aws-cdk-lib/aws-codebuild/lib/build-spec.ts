@@ -17,7 +17,7 @@ export abstract class BuildSpec {
   /**
    * Create a buildspec from an object that will be rendered as YAML in the resulting CloudFormation template.
    *
-   * @param value the object containing the buildspec that will be rendered as YAML
+   * @param value - the object containing the buildspec that will be rendered as YAML
    */
   public static fromObjectToYaml(value: { [key: string]: any }): BuildSpec {
     return new YamlBuildSpec(value);

@@ -385,7 +385,7 @@ export class EventField implements IResolvable {
 
   /**
    *
-   * @param path the path to a field in the event pattern
+   * @param path - the path to a field in the event pattern
    */
   private constructor(public readonly path: string) {
     this.displayHint = this.path.replace(/^[^a-zA-Z0-9_-]+/, '').replace(/[^a-zA-Z0-9_-]/g, '-');

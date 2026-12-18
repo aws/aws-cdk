@@ -108,8 +108,8 @@ export class UserPoolIdentityProviderSamlMetadata {
   /**
    * Construct the metadata for a SAML identity provider.
    *
-   * @param metadataContent A URL hosting SAML metadata, or the content of a file containing SAML metadata.
-   * @param metadataType The type of metadata, either a URL or file content.
+   * @param metadataContent - A URL hosting SAML metadata, or the content of a file containing SAML metadata.
+   * @param metadataType - The type of metadata, either a URL or file content.
    */
   private constructor(public readonly metadataContent: string, public readonly metadataType: UserPoolIdentityProviderSamlMetadataType) {
   }

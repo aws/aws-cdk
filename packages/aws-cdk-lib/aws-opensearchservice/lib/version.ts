@@ -125,18 +125,18 @@ export class EngineVersion {
 
   /**
    * Custom ElasticSearch version
-   * @param version custom version number
+   * @param version - custom version number
    */
   public static elasticsearch(version: string) { return new EngineVersion(`Elasticsearch_${version}`); }
 
   /**
    * Custom OpenSearch version
-   * @param version custom version number
+   * @param version - custom version number
    */
   public static openSearch(version: string) { return new EngineVersion(`OpenSearch_${version}`); }
 
   /**
-   * @param version engine version identifier
+   * @param version - engine version identifier
    */
   private constructor(public readonly version: string) { }
 }

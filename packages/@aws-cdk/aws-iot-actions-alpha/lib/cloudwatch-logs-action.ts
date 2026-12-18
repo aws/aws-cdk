@@ -17,8 +17,8 @@ export class CloudWatchLogsAction implements iot.IAction {
   private readonly role?: iam.IRole;
 
   /**
-   * @param logGroup The CloudWatch log group to which the action sends data
-   * @param props Optional properties to not use default
+   * @param logGroup - The CloudWatch log group to which the action sends data
+   * @param props - Optional properties to not use default
    */
   constructor(
     private readonly logGroup: logs.ILogGroup,

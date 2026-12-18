@@ -237,7 +237,7 @@ export class ConstructTree {
   /**
    * Get a specific Construct by the node.addr
    *
-   * @param path the node.addr of the construct
+   * @param path - the node.addr of the construct
    * @returns the Construct
    */
   private getConstructByPath(path: string): Construct | undefined {
@@ -248,7 +248,7 @@ export class ConstructTree {
    * Get a specific Construct by the CfnResource logical ID. This will
    * be the construct.node.defaultChild with the given ID
    *
-   * @param logicalId the ID of the CfnResource
+   * @param logicalId - the ID of the CfnResource
    * @returns the Construct
    */
   public getConstructByLogicalId(templateFile: string, logicalId: string): Construct | undefined {

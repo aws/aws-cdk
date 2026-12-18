@@ -405,7 +405,7 @@ export class ManifestFilter {
   }
 
   /**
-   * @param filterString Normalised manifest filter string
+   * @param filterString - Normalised manifest filter string
    */
   protected constructor(public readonly filterString: string) { }
 }
@@ -1061,8 +1061,8 @@ export interface IOriginEndpoint extends IResource, IOriginEndpointRef {
   /**
    * Create a CloudWatch metric.
    *
-   * @param metricName name of the metric.
-   * @param props metric options.
+   * @param metricName - name of the metric.
+   * @param props - metric options.
    */
   metric(metricName: string, props?: MetricOptions): Metric;
 
@@ -1202,10 +1202,10 @@ export class StartTag {
   /**
    * Create a start tag with a time offset.
    *
-   * @param timeOffset The time offset in seconds. Can be positive (forward from start) or negative (back from live edge).
+   * @param timeOffset - The time offset in seconds. Can be positive (forward from start) or negative (back from live edge).
    *   - If positive: must be less than (manifest duration - 3 × segment duration)
    *   - If negative: absolute value must be greater than (3 × segment duration) and less than manifest duration
-   * @param options Additional options
+   * @param options - Additional options
    */
   public static of(timeOffset: number, options?: StartTagOptions): StartTag {
     return {
@@ -1217,7 +1217,7 @@ export class StartTag {
   /**
    * Create a start tag with precise positioning enabled (PRECISE=YES).
    *
-   * @param timeOffset The time offset in seconds (positive or negative)
+   * @param timeOffset - The time offset in seconds (positive or negative)
    */
   public static withPrecise(timeOffset: number): StartTag {
     return {
@@ -2741,8 +2741,8 @@ abstract class OriginEndpointBase extends Resource implements IOriginEndpoint {
   /**
    * Create a CloudWatch metric.
    *
-   * @param metricName name of the metric.
-   * @param props metric options.
+   * @param metricName - name of the metric.
+   * @param props - metric options.
    */
   public metric(metricName: string, props?: MetricOptions): Metric {
     return new Metric({

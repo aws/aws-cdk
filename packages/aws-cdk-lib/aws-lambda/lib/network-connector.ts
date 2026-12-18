@@ -290,7 +290,7 @@ export class NetworkConnector extends NetworkConnectorBase {
    * update to the connector, and CloudFormation does not allow an exported value that another
    * stack imports to change; a WebFunction rejects such an import at synthesis.
    *
-   * @param networkConnectorVersionArn A qualified ARN, `arn:...:network-connector:nc-<id>:<version>`
+   * @param networkConnectorVersionArn - A qualified ARN, `arn:...:network-connector:nc-<id>:<version>`
    */
   public static fromNetworkConnectorVersionArn(scope: Construct, id: string, networkConnectorVersionArn: string): INetworkConnector {
     const parsed = Arn.split(networkConnectorVersionArn, ArnFormat.COLON_RESOURCE_NAME);
@@ -324,7 +324,7 @@ export class NetworkConnector extends NetworkConnectorBase {
    * policies but not as a WebFunction's `egressNetworkConnector`; reading `latestVersionArn`
    * on it throws. Use `fromNetworkConnectorVersionArn` for that.
    *
-   * @param networkConnectorArn An unqualified ARN, `arn:...:network-connector:nc-<id>`
+   * @param networkConnectorArn - An unqualified ARN, `arn:...:network-connector:nc-<id>`
    */
   public static fromNetworkConnectorArn(scope: Construct, id: string, networkConnectorArn: string): INetworkConnector {
     if (!Token.isUnresolved(networkConnectorArn)) {

@@ -143,9 +143,9 @@ export class OidcProviderNative extends Resource implements IOidcProvider {
 
   /**
    * Imports an Open ID connect provider from an ARN.
-   * @param scope The definition scope
-   * @param id ID of the construct
-   * @param oidcProviderArn the ARN to import
+   * @param scope - The definition scope
+   * @param id - ID of the construct
+   * @param oidcProviderArn - the ARN to import
    */
   public static fromOidcProviderArn(
     scope: Construct,
@@ -191,9 +191,9 @@ export class OidcProviderNative extends Resource implements IOidcProvider {
 
   /**
    * Defines a Native OpenID Connect provider.
-   * @param scope The definition scope
-   * @param id Construct ID
-   * @param props Initialization properties
+   * @param scope - The definition scope
+   * @param id - Construct ID
+   * @param props - Initialization properties
    */
   public constructor(
     scope: Construct,

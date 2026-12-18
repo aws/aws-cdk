@@ -69,7 +69,7 @@ export class MCPProtocolVersion {
 
   /**
    * Use a custom MCP protocol version not yet defined in this class.
-   * @param value The version string (YYYY-MM-DD format)
+   * @param value - The version string (YYYY-MM-DD format)
    */
   public static of(value: string): MCPProtocolVersion {
     return new MCPProtocolVersion(value);
@@ -101,7 +101,7 @@ export class McpGatewaySearchType {
 
   /**
    * Use a custom search type not yet defined in this class.
-   * @param value The search type string value
+   * @param value - The search type string value
    */
   public static of(value: string): McpGatewaySearchType {
     return new McpGatewaySearchType(value);

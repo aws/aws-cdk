@@ -27,8 +27,8 @@ export class AmazonManagedWorkflow {
   /**
    * Imports the build-container Amazon-managed workflow
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
    */
   public static buildContainer(scope: Construct, id: string): IWorkflow {
     return this.fromAmazonManagedWorkflowAttributes(scope, id, {
@@ -40,8 +40,8 @@ export class AmazonManagedWorkflow {
   /**
    * Imports the build-image AWS-managed workflow
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
    */
   public static buildImage(scope: Construct, id: string): IWorkflow {
     return this.fromAmazonManagedWorkflowAttributes(scope, id, {
@@ -53,8 +53,8 @@ export class AmazonManagedWorkflow {
   /**
    * Imports the distribute-container AWS-managed workflow
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
    */
   public static distributeContainer(scope: Construct, id: string): IWorkflow {
     return this.fromAmazonManagedWorkflowAttributes(scope, id, {
@@ -66,8 +66,8 @@ export class AmazonManagedWorkflow {
   /**
    * Imports the distribute-image AWS-managed workflow
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
    */
   public static distributeImage(scope: Construct, id: string): IWorkflow {
     return this.fromAmazonManagedWorkflowAttributes(scope, id, {
@@ -79,8 +79,8 @@ export class AmazonManagedWorkflow {
   /**
    * Imports the test-container AWS-managed workflow
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
    */
   public static testContainer(scope: Construct, id: string): IWorkflow {
     return this.fromAmazonManagedWorkflowAttributes(scope, id, {
@@ -92,8 +92,8 @@ export class AmazonManagedWorkflow {
   /**
    * Imports the test-image AWS-managed workflow
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
    */
   public static testImage(scope: Construct, id: string): IWorkflow {
     return this.fromAmazonManagedWorkflowAttributes(scope, id, {
@@ -105,9 +105,9 @@ export class AmazonManagedWorkflow {
   /**
    * Imports an AWS-managed workflow from its attributes
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param attrs The attributes of the AWS-managed workflow
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param attrs - The attributes of the AWS-managed workflow
    */
   public static fromAmazonManagedWorkflowAttributes(
     scope: Construct,

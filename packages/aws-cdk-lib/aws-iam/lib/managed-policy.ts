@@ -160,9 +160,9 @@ export class ManagedPolicy extends Resource implements IManagedPolicy, IGrantabl
    * expression. In this scenario the Managed Policy ARN should be supplied without the
    * `path` in order to resolve the correct managed policy resource.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param managedPolicyArn the ARN of the managed policy to import
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param managedPolicyArn - the ARN of the managed policy to import
    */
   public static fromManagedPolicyArn(scope: Construct, id: string, managedPolicyArn: string): IManagedPolicy {
     class Import extends Resource implements IManagedPolicy {

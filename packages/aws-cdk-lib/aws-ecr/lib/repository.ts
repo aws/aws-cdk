@@ -75,7 +75,7 @@ export interface IRepository extends IResource, IRepositoryRef {
    *
    *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[:TAG]
    *
-   * @param tag Image tag to use (tools usually default to "latest" if omitted)
+   * @param tag - Image tag to use (tools usually default to "latest" if omitted)
    */
   repositoryUriForTag(tag?: string): string;
 
@@ -84,7 +84,7 @@ export interface IRepository extends IResource, IRepositoryRef {
    *
    *    `ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]`
    *
-   * @param digest Image digest to use (tools usually default to the image with the "latest" tag if omitted)
+   * @param digest - Image digest to use (tools usually default to the image with the "latest" tag if omitted)
    */
   repositoryUriForDigest(digest?: string): string;
 
@@ -94,7 +94,7 @@ export interface IRepository extends IResource, IRepositoryRef {
    *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[:TAG]
    *    `ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]`
    *
-   * @param tagOrDigest Image tag or digest to use (tools usually default to the image with the "latest" tag if omitted)
+   * @param tagOrDigest - Image tag or digest to use (tools usually default to the image with the "latest" tag if omitted)
    */
   repositoryUriForTagOrDigest(tagOrDigest?: string): string;
 
@@ -134,8 +134,8 @@ export interface IRepository extends IResource, IRepositoryRef {
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   onCloudTrailEvent(id: string, options?: events.OnEventOptions): events.Rule;
 
@@ -146,8 +146,8 @@ export interface IRepository extends IResource, IRepositoryRef {
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   onCloudTrailImagePushed(id: string, options?: OnCloudTrailImagePushedOptions): events.Rule;
 
@@ -155,8 +155,8 @@ export interface IRepository extends IResource, IRepositoryRef {
    * Defines an AWS CloudWatch event rule that can trigger a target when the image scan is completed
    *
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   onImageScanCompleted(id: string, options?: OnImageScanCompletedOptions): events.Rule;
 
@@ -237,7 +237,7 @@ export abstract class RepositoryBase extends Resource implements IRepository {
    *
    *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[:TAG]
    *
-   * @param tag Optional image tag
+   * @param tag - Optional image tag
    */
   public repositoryUriForTag(tag?: string): string {
     const tagSuffix = tag ? `:${tag}` : '';
@@ -249,7 +249,7 @@ export abstract class RepositoryBase extends Resource implements IRepository {
    *
    *    `ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]`
    *
-   * @param digest Optional image digest
+   * @param digest - Optional image digest
    */
   public repositoryUriForDigest(digest?: string): string {
     const digestSuffix = digest ? `@${digest}` : '';
@@ -262,7 +262,7 @@ export abstract class RepositoryBase extends Resource implements IRepository {
    *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[:TAG]
    *    `ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]`
    *
-   * @param tagOrDigest Optional image tag or digest (digests must start with `sha256:`)
+   * @param tagOrDigest - Optional image tag or digest (digests must start with `sha256:`)
    */
   public repositoryUriForTagOrDigest(tagOrDigest?: string): string {
     if (tagOrDigest?.startsWith('sha256:')) {
@@ -274,7 +274,7 @@ export abstract class RepositoryBase extends Resource implements IRepository {
 
   /**
    * Returns the repository URI, with an appended suffix, if provided.
-   * @param suffix An image tag or an image digest.
+   * @param suffix - An image tag or an image digest.
    */
   private repositoryUriWithSuffix(suffix?: string): string {
     const parts = this.stack.splitArn(this.repositoryArn, ArnFormat.SLASH_RESOURCE_NAME);
@@ -287,8 +287,8 @@ export abstract class RepositoryBase extends Resource implements IRepository {
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   public onCloudTrailEvent(id: string, options: events.OnEventOptions = {}): events.Rule {
     const rule = new events.Rule(this, id, options);
@@ -312,8 +312,8 @@ export abstract class RepositoryBase extends Resource implements IRepository {
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   public onCloudTrailImagePushed(id: string, options: OnCloudTrailImagePushedOptions = {}): events.Rule {
     const rule = this.onCloudTrailEvent(id, options);
@@ -331,8 +331,8 @@ export abstract class RepositoryBase extends Resource implements IRepository {
    * Defines an AWS CloudWatch event rule that can trigger a target when an image scan is completed
    *
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   public onImageScanCompleted(id: string, options: OnImageScanCompletedOptions = {}): events.Rule {
     const rule = new events.Rule(this, id, options);
@@ -1179,7 +1179,7 @@ export enum TagMutability {
 export class ImageTagMutabilityExclusionFilter {
   /**
    * Creates a wildcard filter for image tag mutability exclusion
-   * @param pattern The wildcard pattern to match image tags (e.g., 'dev-*', 'release-v*')
+   * @param pattern - The wildcard pattern to match image tags (e.g., 'dev-*', 'release-v*')
    */
   public static wildcard(pattern: string): ImageTagMutabilityExclusionFilter {
     return new ImageTagMutabilityExclusionFilter('WILDCARD', pattern);
@@ -1232,7 +1232,7 @@ export class RepositoryEncryption {
   public static readonly KMS_DSSE = new RepositoryEncryption('KMS_DSSE');
 
   /**
-   * @param value the string value of the encryption
+   * @param value - the string value of the encryption
    */
   protected constructor(public readonly value: string) { }
 }

@@ -180,8 +180,8 @@ export interface InputSourceOptions {
 export abstract class InputSource {
   /**
    * Create a source from a URL.
-   * @param url The URL where MediaLive pulls the source content from.
-   * @param options Optional credentials.
+   * @param url - The URL where MediaLive pulls the source content from.
+   * @param options - Optional credentials.
    */
   public static url(url: string, options?: InputSourceOptions): InputSource {
     return new UrlInputSource(url, options);
@@ -191,8 +191,8 @@ export abstract class InputSource {
    * Create a source from an S3 bucket. Automatically grants read access
    * to the channel's role.
    *
-   * @param bucket The S3 bucket containing the source file.
-   * @param key The object key within the bucket (e.g. 'videos/intro.mp4').
+   * @param bucket - The S3 bucket containing the source file.
+   * @param key - The object key within the bucket (e.g. 'videos/intro.mp4').
    */
   public static fromBucket(bucket: IBucket, key: string): InputSource {
     return new S3InputSource(bucket, key);

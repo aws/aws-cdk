@@ -10,7 +10,7 @@ import { lit } from '../../../core/lib/private/literal-string';
 export class IdentitySource {
   /**
    * Provides a properly formatted header identity source.
-   * @param headerName the name of the header the `IdentitySource` will represent.
+   * @param headerName - the name of the header the `IdentitySource` will represent.
    *
    * @returns a header identity source.
    */
@@ -20,7 +20,7 @@ export class IdentitySource {
 
   /**
    * Provides a properly formatted query string identity source.
-   * @param queryString the name of the query string the `IdentitySource` will represent.
+   * @param queryString - the name of the query string the `IdentitySource` will represent.
    *
    * @returns a query string identity source.
    */
@@ -30,7 +30,7 @@ export class IdentitySource {
 
   /**
    * Provides a properly formatted API Gateway stage variable identity source.
-   * @param stageVariable the name of the stage variable the `IdentitySource` will represent.
+   * @param stageVariable - the name of the stage variable the `IdentitySource` will represent.
    *
    * @returns an API Gateway stage variable identity source.
    */
@@ -40,7 +40,7 @@ export class IdentitySource {
 
   /**
    * Provides a properly formatted request context identity source.
-   * @param context the name of the context variable the `IdentitySource` will represent.
+   * @param context - the name of the context variable the `IdentitySource` will represent.
    *
    * @returns a request context identity source.
    */

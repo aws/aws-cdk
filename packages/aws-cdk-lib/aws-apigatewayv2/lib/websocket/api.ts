@@ -49,7 +49,7 @@ export class WebSocketApiKeySelectionExpression {
   public static readonly AUTHORIZER_USAGE_IDENTIFIER_KEY = new WebSocketApiKeySelectionExpression('$context.authorizer.usageIdentifierKey');
 
   /**
-   * @param customApiKeySelector The expression used by API Gateway
+   * @param customApiKeySelector - The expression used by API Gateway
    */
   public constructor(public readonly customApiKeySelector: string) {}
 }
@@ -221,7 +221,7 @@ export class WebSocketApi extends ApiBase implements IWebSocketApi {
    * principal (Role/Group/User).
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   @MethodMetadata()
   public grantManageConnections(identity: IGrantable): Grant {

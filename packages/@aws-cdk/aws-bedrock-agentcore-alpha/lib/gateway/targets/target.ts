@@ -294,9 +294,9 @@ export class GatewayTarget extends GatewayTargetBase implements IMcpGatewayTarge
    * Import an existing Gateway Target using its attributes
    * This allows you to reference a Gateway Target that was created outside of CDK
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param attrs The attributes of the existing Gateway Target
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param attrs - The attributes of the existing Gateway Target
    * @returns An IGatewayTarget instance representing the imported target
    */
   public static fromGatewayTargetAttributes(
@@ -328,9 +328,9 @@ export class GatewayTarget extends GatewayTargetBase implements IMcpGatewayTarge
    * Create a Lambda-based MCP target
    * Convenience method for creating a target that wraps a Lambda function
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param props The properties for the Lambda target
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param props - The properties for the Lambda target
    * @returns A new GatewayTarget instance
    */
   public static forLambda(
@@ -354,9 +354,9 @@ export class GatewayTarget extends GatewayTargetBase implements IMcpGatewayTarge
    * Create an OpenAPI-based MCP target
    * Convenience method for creating a target that exposes an OpenAPI/REST API
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param props The properties for the OpenAPI target
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param props - The properties for the OpenAPI target
    * @returns A new GatewayTarget instance
    *
    */
@@ -378,9 +378,9 @@ export class GatewayTarget extends GatewayTargetBase implements IMcpGatewayTarge
    * Create a Smithy-based MCP target
    * Convenience method for creating a target that exposes a Smithy-modeled API
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param props The properties for the Smithy target
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param props - The properties for the Smithy target
    * @returns A new GatewayTarget instance
    */
   public static forSmithy(
@@ -401,9 +401,9 @@ export class GatewayTarget extends GatewayTargetBase implements IMcpGatewayTarge
    * Create an MCP Server-based target
    * Convenience method for creating a target that connects to an external MCP server
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param props The properties for the MCP server target
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param props - The properties for the MCP server target
    * @returns A new GatewayTarget instance
    * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-MCPservers.html
    */
@@ -425,9 +425,9 @@ export class GatewayTarget extends GatewayTargetBase implements IMcpGatewayTarge
    * Create an API Gateway-based target
    * Convenience method for creating a target that connects to an API Gateway REST API
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param props The properties for the API Gateway target
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param props - The properties for the API Gateway target
    * @returns A new GatewayTarget instance
    * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-api-gateway.html
    */
@@ -624,7 +624,7 @@ export class GatewayTarget extends GatewayTargetBase implements IMcpGatewayTarge
    * - MCP Server: Return undefined if not provided (service handles NoAuth)
    * - OpenAPI & API Gateway: Return as-is (must be explicitly provided, service handles automatically)
    *
-   * @param providedCredentials The credentials from props
+   * @param providedCredentials - The credentials from props
    * @returns The credential configurations to use, or undefined
    * @internal
    */
@@ -666,7 +666,7 @@ export class GatewayTarget extends GatewayTargetBase implements IMcpGatewayTarge
    * Validates the gateway target name format
    * Pattern: `^([0-9a-zA-Z][-]?){1,100}$`
    * Max length: 100 characters
-   * @param gatewayTargetName The gateway target name to validate
+   * @param gatewayTargetName - The gateway target name to validate
    * @throws Error if the name is invalid
    * @internal
    */

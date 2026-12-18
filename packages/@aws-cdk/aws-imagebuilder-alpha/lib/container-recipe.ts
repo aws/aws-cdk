@@ -192,10 +192,10 @@ export abstract class DockerfileData {
   /**
    * Uploads dockerfile data from a local file to S3 to use as the dockerfile data
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param path The local path to the dockerfile data file
-   * @param options S3 asset upload options
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param path - The local path to the dockerfile data file
+   * @param options - S3 asset upload options
    */
   public static fromAsset(
     scope: Construct,
@@ -210,8 +210,8 @@ export abstract class DockerfileData {
   /**
    * References dockerfile data from a pre-existing S3 object
    *
-   * @param bucket The S3 bucket where the dockerfile data is stored
-   * @param key The S3 key of the dockerfile data file
+   * @param bucket - The S3 bucket where the dockerfile data is stored
+   * @param key - The S3 key of the dockerfile data file
    */
   public static fromS3(bucket: s3.IBucket, key: string): S3DockerfileData {
     return new S3DockerfileDataFromBucketKey(bucket, key);
@@ -220,7 +220,7 @@ export abstract class DockerfileData {
   /**
    * Uses an inline string as the dockerfile data
    *
-   * @param data An inline string representing the dockerfile data
+   * @param data - An inline string representing the dockerfile data
    */
   public static fromInline(data: string): DockerfileData {
     return new InlineDockerfileData(data);
@@ -259,7 +259,7 @@ export abstract class S3DockerfileData extends DockerfileData {
    * Grant put permissions to the given grantee for the dockerfile data in S3
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantPut(grantee: iam.IGrantable): iam.Grant {
     return this.bucket.grantPut(grantee, this.key);
@@ -269,7 +269,7 @@ export abstract class S3DockerfileData extends DockerfileData {
    * Grant read permissions to the given grantee for the dockerfile data in S3
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     return this.bucket.grantRead(grantee, this.key);
@@ -355,8 +355,8 @@ export abstract class ContainerRecipeBase extends cdk.Resource implements IConta
    * Grant custom actions to the given grantee for the container recipe
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
-   * @param actions The list of actions
+   * @param grantee - The principal
+   * @param actions - The list of actions
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -371,7 +371,7 @@ export abstract class ContainerRecipeBase extends cdk.Resource implements IConta
    * Grant read permissions to the given grantee for the container recipe
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     return this.grant(grantee, 'imagebuilder:GetContainerRecipe');
@@ -612,7 +612,7 @@ export class ContainerRecipe extends ContainerRecipeBase {
    * Generates the instance configuration property into the `InstanceConfiguration` type in the  CloudFormation L1
    * definition.
    *
-   * @param props The props passed as input to the construct
+   * @param props - The props passed as input to the construct
    */
   private buildInstanceConfiguration(
     props: ContainerRecipeProps,

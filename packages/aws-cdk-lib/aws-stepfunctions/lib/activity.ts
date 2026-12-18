@@ -140,8 +140,8 @@ export class Activity extends Resource implements IActivity {
    *
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
-   * @param actions The list of desired actions
+   * @param identity - The principal
+   * @param actions - The list of desired actions
    */
   @MethodMetadata()
   public grant(identity: iam.IGrantable, ...actions: string[]) {

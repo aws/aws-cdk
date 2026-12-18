@@ -265,7 +265,7 @@ export class ConnectionNetwork {
   /**
    * Pin the connection to a specific subnet.
    *
-   * @param subnet the subnet the connection targets.
+   * @param subnet - the subnet the connection targets.
    */
   public static subnet(subnet: ec2.ISubnet): ConnectionNetwork {
     return new ConnectionNetwork(subnet, undefined, undefined);
@@ -275,8 +275,8 @@ export class ConnectionNetwork {
    * Select the connection's subnet from a VPC. Since a Glue connection targets
    * a single subnet, the first subnet of the selection is used.
    *
-   * @param vpc the VPC to select a subnet from.
-   * @param vpcSubnets which subnets to select from.
+   * @param vpc - the VPC to select a subnet from.
+   * @param vpcSubnets - which subnets to select from.
    * @default vpcSubnets - private subnets
    */
   public static vpc(vpc: ec2.IVpc, vpcSubnets?: ec2.SubnetSelection): ConnectionNetwork {
@@ -398,9 +398,9 @@ export class Connection extends cdk.Resource implements IConnection {
   /**
    * Creates a Connection construct that represents an external connection.
    *
-   * @param scope The scope creating construct (usually `this`).
-   * @param id The construct's id.
-   * @param connectionArn arn of external connection.
+   * @param scope - The scope creating construct (usually `this`).
+   * @param id - The construct's id.
+   * @param connectionArn - arn of external connection.
    */
   public static fromConnectionArn(scope: constructs.Construct, id: string, connectionArn: string): IConnection {
     class Import extends cdk.Resource implements IConnection {
@@ -414,9 +414,9 @@ export class Connection extends cdk.Resource implements IConnection {
   /**
    * Creates a Connection construct that represents an external connection.
    *
-   * @param scope The scope creating construct (usually `this`).
-   * @param id The construct's id.
-   * @param connectionName name of external connection.
+   * @param scope - The scope creating construct (usually `this`).
+   * @param id - The construct's id.
+   * @param connectionName - name of external connection.
    */
   public static fromConnectionName(scope: constructs.Construct, id: string, connectionName: string): IConnection {
     class Import extends cdk.Resource implements IConnection {
@@ -510,8 +510,8 @@ export class Connection extends cdk.Resource implements IConnection {
 
   /**
    * Add additional connection parameters
-   * @param key parameter key
-   * @param value parameter value
+   * @param key - parameter key
+   * @param value - parameter value
    */
   @MethodMetadata()
   public addProperty(key: string, value: string): void {

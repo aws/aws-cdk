@@ -13,8 +13,8 @@ import type { Construct } from 'constructs';
  *
  * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-sagemaker-pipeline.html#cfn-sagemaker-pipeline-pipelinename
  *
- * @param pipelineName The pipeline name to validate
- * @param scope The construct scope for error reporting
+ * @param pipelineName - The pipeline name to validate
+ * @param scope - The construct scope for error reporting
  * @throws ValidationError if the pipeline name is invalid
  */
 function validatePipelineName(pipelineName: string, scope: Construct): void {
@@ -87,9 +87,9 @@ export class Pipeline extends Resource implements IPipeline {
   /**
    * Import a pipeline from its ARN
    *
-   * @param scope The parent construct
-   * @param id The construct id
-   * @param pipelineArn The ARN of the pipeline
+   * @param scope - The parent construct
+   * @param id - The construct id
+   * @param pipelineArn - The ARN of the pipeline
    */
   public static fromPipelineArn(scope: Construct, id: string, pipelineArn: string): IPipeline {
     return Pipeline.fromPipelineAttributes(scope, id, { pipelineArn });
@@ -100,9 +100,9 @@ export class Pipeline extends Resource implements IPipeline {
    *
    * For this to work, the pipeline must be in the same account and region as the stack.
    *
-   * @param scope The parent construct
-   * @param id The construct id
-   * @param pipelineName The name of the pipeline
+   * @param scope - The parent construct
+   * @param id - The construct id
+   * @param pipelineName - The name of the pipeline
    */
   public static fromPipelineName(scope: Construct, id: string, pipelineName: string): IPipeline {
     return Pipeline.fromPipelineAttributes(scope, id, { pipelineName });
@@ -111,9 +111,9 @@ export class Pipeline extends Resource implements IPipeline {
   /**
    * Import a pipeline from attributes
    *
-   * @param scope The parent construct
-   * @param id The construct id
-   * @param attrs The attributes of the pipeline to import
+   * @param scope - The parent construct
+   * @param id - The construct id
+   * @param attrs - The attributes of the pipeline to import
    */
   public static fromPipelineAttributes(scope: Construct, id: string, attrs: PipelineAttributes): IPipeline {
     const stack = Stack.of(scope);
@@ -196,7 +196,7 @@ export class Pipeline extends Resource implements IPipeline {
 
   /**
    * Permits an IAM principal to start this pipeline execution
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   @MethodMetadata()
   public grantStartPipelineExecution(grantee: IGrantable): Grant {

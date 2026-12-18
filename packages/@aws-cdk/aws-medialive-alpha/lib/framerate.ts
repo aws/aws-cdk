@@ -25,8 +25,8 @@ export class Framerate {
   /**
    * Define a custom frame rate.
    *
-   * @param numerator Numerator of the rate.
-   * @param denominator Denominator of the rate.
+   * @param numerator - Numerator of the rate.
+   * @param denominator - Denominator of the rate.
    */
   public static of(numerator: number, denominator: number): Framerate {
     if (!Token.isUnresolved(numerator) && (!Number.isInteger(numerator) || numerator <= 0)) {

@@ -19,8 +19,8 @@ export abstract class HeaderMatch {
    * The value of the header with the given name in the request must match the
    * specified value exactly.
    *
-   * @param headerName the name of the header to match against
-   * @param headerValue The exact value to test against
+   * @param headerName - the name of the header to match against
+   * @param headerValue - The exact value to test against
    */
   public static valueIs(headerName: string, headerValue: string): HeaderMatch {
     return new HeaderMatchImpl(headerName, false, { exact: headerValue });
@@ -30,8 +30,8 @@ export abstract class HeaderMatch {
    * The value of the header with the given name in the request must not match
    * the specified value exactly.
    *
-   * @param headerName the name of the header to match against
-   * @param headerValue The exact value to test against
+   * @param headerName - the name of the header to match against
+   * @param headerValue - The exact value to test against
    */
   public static valueIsNot(headerName: string, headerValue: string): HeaderMatch {
     return new HeaderMatchImpl(headerName, true, { exact: headerValue });
@@ -41,8 +41,8 @@ export abstract class HeaderMatch {
    * The value of the header with the given name in the request must start with
    * the specified characters.
    *
-   * @param headerName the name of the header to match against
-   * @param prefix The prefix to test against
+   * @param headerName - the name of the header to match against
+   * @param prefix - The prefix to test against
    */
   public static valueStartsWith(headerName: string, prefix: string): HeaderMatch {
     return new HeaderMatchImpl(headerName, false, { prefix });
@@ -52,8 +52,8 @@ export abstract class HeaderMatch {
    * The value of the header with the given name in the request must not start
    * with the specified characters.
    *
-   * @param headerName the name of the header to match against
-   * @param prefix The prefix to test against
+   * @param headerName - the name of the header to match against
+   * @param prefix - The prefix to test against
    */
   public static valueDoesNotStartWith(headerName: string, prefix: string): HeaderMatch {
     return new HeaderMatchImpl(headerName, true, { prefix });
@@ -63,8 +63,8 @@ export abstract class HeaderMatch {
    * The value of the header with the given name in the request must end with
    * the specified characters.
    *
-   * @param headerName the name of the header to match against
-   * @param suffix The suffix to test against
+   * @param headerName - the name of the header to match against
+   * @param suffix - The suffix to test against
    */
   public static valueEndsWith(headerName: string, suffix: string): HeaderMatch {
     return new HeaderMatchImpl(headerName, false, { suffix });
@@ -74,8 +74,8 @@ export abstract class HeaderMatch {
    * The value of the header with the given name in the request must not end
    * with the specified characters.
    *
-   * @param headerName the name of the header to match against
-   * @param suffix The suffix to test against
+   * @param headerName - the name of the header to match against
+   * @param suffix - The suffix to test against
    */
   public static valueDoesNotEndWith(headerName: string, suffix: string): HeaderMatch {
     return new HeaderMatchImpl(headerName, true, { suffix });
@@ -85,8 +85,8 @@ export abstract class HeaderMatch {
    * The value of the header with the given name in the request must include
    * the specified characters.
    *
-   * @param headerName the name of the header to match against
-   * @param regex The regex to test against
+   * @param headerName - the name of the header to match against
+   * @param regex - The regex to test against
    */
   public static valueMatchesRegex(headerName: string, regex: string): HeaderMatch {
     return new HeaderMatchImpl(headerName, false, { regex });
@@ -96,8 +96,8 @@ export abstract class HeaderMatch {
    * The value of the header with the given name in the request must not
    * include the specified characters.
    *
-   * @param headerName the name of the header to match against
-   * @param regex The regex to test against
+   * @param headerName - the name of the header to match against
+   * @param regex - The regex to test against
    */
   public static valueDoesNotMatchRegex(headerName: string, regex: string): HeaderMatch {
     return new HeaderMatchImpl(headerName, true, { regex });
@@ -107,9 +107,9 @@ export abstract class HeaderMatch {
    * The value of the header with the given name in the request must be in a
    * range of values.
    *
-   * @param headerName the name of the header to match against
-   * @param start Match on values starting at and including this value
-   * @param end Match on values up to but not including this value
+   * @param headerName - the name of the header to match against
+   * @param start - Match on values starting at and including this value
+   * @param end - Match on values up to but not including this value
    */
   public static valuesIsInRange(headerName: string, start: number, end: number): HeaderMatch {
     return new HeaderMatchImpl(headerName, false, {
@@ -124,9 +124,9 @@ export abstract class HeaderMatch {
    * The value of the header with the given name in the request must not be in
    * a range of values.
    *
-   * @param headerName the name of the header to match against
-   * @param start Match on values starting at and including this value
-   * @param end Match on values up to but not including this value
+   * @param headerName - the name of the header to match against
+   * @param start - Match on values starting at and including this value
+   * @param end - Match on values up to but not including this value
    */
   public static valuesIsNotInRange(headerName: string, start: number, end: number): HeaderMatch {
     return new HeaderMatchImpl(headerName, true, {

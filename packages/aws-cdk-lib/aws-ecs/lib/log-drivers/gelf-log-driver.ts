@@ -68,7 +68,7 @@ export class GelfLogDriver extends LogDriver {
   /**
    * Constructs a new instance of the GelfLogDriver class.
    *
-   * @param props the gelf log driver configuration options.
+   * @param props - the gelf log driver configuration options.
    */
   constructor(private readonly props: GelfLogDriverProps) {
     super();

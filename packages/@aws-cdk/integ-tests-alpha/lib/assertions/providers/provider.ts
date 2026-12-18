@@ -327,7 +327,7 @@ export class AssertionsProvider extends Construct {
    * lambda function
    * [disable-awslint:no-grants]
    *
-   * @param principalArn the ARN of the principal that should be given
+   * @param principalArn - the ARN of the principal that should be given
    *  permission to invoke the assertion provider
    */
   public grantInvoke(principalArn: string): void {

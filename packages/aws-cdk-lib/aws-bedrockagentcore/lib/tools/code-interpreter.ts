@@ -705,7 +705,7 @@ export class CodeInterpreterCustom extends CodeInterpreterCustomBase {
   // ------------------------------------------------------
   /**
    * Validates the code interpreter name format
-   * @param name The code interpreter name to validate
+   * @param name - The code interpreter name to validate
    * @returns Array of validation error messages, empty if valid
    * @internal This is an internal core function and should not be called directly.
    */
@@ -729,7 +729,7 @@ export class CodeInterpreterCustom extends CodeInterpreterCustomBase {
 
   /**
    * Validates the code interpreter tags format
-   * @param tags The tags object to validate
+   * @param tags - The tags object to validate
    * @returns Array of validation error messages, empty if valid
    * @internal This is an internal core function and should not be called directly.
    */

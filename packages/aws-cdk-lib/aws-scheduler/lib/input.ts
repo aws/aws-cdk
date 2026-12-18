@@ -11,7 +11,7 @@ export abstract class ScheduleTargetInput {
    * Pass simple text to the target. For passing complex values like JSON object to a target use method
    * `ScheduleTargetInput.fromObject()` instead.
    *
-   * @param text Text to use as the input for the target
+   * @param text - Text to use as the input for the target
    */
   public static fromText(text: string): ScheduleTargetInput {
     return new FieldAwareEventInput(text, false);
@@ -20,7 +20,7 @@ export abstract class ScheduleTargetInput {
   /**
    * Pass a JSON object to the target. The object will be transformed into a well-formed JSON string in the final template.
    *
-   * @param obj object to use to convert to JSON to use as input for the target
+   * @param obj - object to use to convert to JSON to use as input for the target
    */
   public static fromObject(obj: any): ScheduleTargetInput {
     return new FieldAwareEventInput(obj, true);

@@ -19,8 +19,8 @@ export abstract class ImportSource {
   /**
    * An import source that exists as an object in an S3 bucket.
    *
-   * @param bucket the S3 bucket that contains the data
-   * @param key the key within the S3 bucket that contains the data
+   * @param bucket - the S3 bucket that contains the data
+   * @param key - the key within the S3 bucket that contains the data
    */
   public static fromBucket(bucket: s3.IBucket, key: string): ImportSource {
     return new S3ImportSource(bucket, key);
@@ -29,8 +29,8 @@ export abstract class ImportSource {
   /**
    * An import source that exists as a local file.
    *
-   * @param path the path to the local file
-   * @param options the configuration for the temporarily created S3 file
+   * @param path - the path to the local file
+   * @param options - the configuration for the temporarily created S3 file
    */
   public static fromAsset(path: string, options?: s3_assets.AssetOptions): ImportSource {
     return new AssetImportSource(path, options);
@@ -39,7 +39,7 @@ export abstract class ImportSource {
   /**
    * An import source that uses an inline string.
    *
-   * @param data the contents of the KeyValueStore
+   * @param data - the contents of the KeyValueStore
    */
   public static fromInline(data: string): ImportSource {
     return new InlineImportSource(data);
@@ -51,7 +51,7 @@ export abstract class ImportSource {
    *
    * The method is primarily intended for internal use.
    *
-   * @param scope the binding scope
+   * @param scope - the binding scope
    * @internal
    */
   public abstract _bind(scope: Construct): CfnKeyValueStore.ImportSourceProperty;
@@ -62,8 +62,8 @@ export abstract class ImportSource {
  */
 export class S3ImportSource extends ImportSource {
   /**
-   * @param bucket the S3 bucket that contains the data
-   * @param key the key within the S3 bucket that contains the data
+   * @param bucket - the S3 bucket that contains the data
+   * @param key - the key within the S3 bucket that contains the data
    */
   constructor(public readonly bucket: s3.IBucket, public readonly key: string) {
     super();
@@ -87,8 +87,8 @@ export class AssetImportSource extends ImportSource {
   private asset?: s3_assets.Asset;
 
   /**
-   * @param path the path to the local file
-   * @param options the configuration for the temporarily created S3 file
+   * @param path - the path to the local file
+   * @param options - the configuration for the temporarily created S3 file
    */
   constructor(public readonly path: string, private readonly options: s3_assets.AssetOptions = {}) {
     super();
@@ -127,7 +127,7 @@ export class InlineImportSource extends ImportSource {
   private asset?: s3_assets.Asset;
 
   /**
-   * @param data the contents of the KeyValueStore
+   * @param data - the contents of the KeyValueStore
    */
   constructor(public readonly data: string) {
     super();
