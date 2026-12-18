@@ -1,29 +1,29 @@
 {
-  "version": "48.0.0",
+  "version": "55.0.0",
   "files": {
-    "3c1a88b76a71a46d4ce11a1351848c7dca61a2e2d8bc9933d0a619c1fce17bff": {
+    "a0c11347af33b71e372b145790cbecb93b359cec3aa3f19daf954a97d2c7aa25": {
       "source": {
-        "path": "asset.3c1a88b76a71a46d4ce11a1351848c7dca61a2e2d8bc9933d0a619c1fce17bff.bundle",
+        "path": "asset.a0c11347af33b71e372b145790cbecb93b359cec3aa3f19daf954a97d2c7aa25.bundle",
         "packaging": "zip"
       },
       "destinations": {
-        "current_account-current_region-b47a7931": {
+        "current_account-current_region-92877a5f": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "3c1a88b76a71a46d4ce11a1351848c7dca61a2e2d8bc9933d0a619c1fce17bff.zip",
+          "objectKey": "a0c11347af33b71e372b145790cbecb93b359cec3aa3f19daf954a97d2c7aa25.zip",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
     },
-    "8905298af5c5c9338209a676eb31f8f99a31246a1db6a76cc6abf7e47e4cfb49": {
+    "02898ff24874e629b5d33b4d3a632e60a499faba67eb1e2fb94bf74b9d1f11d9": {
       "displayName": "linuxlambdacodebuildDefaultTestDeployAssertD60C42C8 Template",
       "source": {
         "path": "linuxlambdacodebuildDefaultTestDeployAssertD60C42C8.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-507ecd98": {
+        "current_account-current_region-620ab33d": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "8905298af5c5c9338209a676eb31f8f99a31246a1db6a76cc6abf7e47e4cfb49.json",
+          "objectKey": "02898ff24874e629b5d33b4d3a632e60a499faba67eb1e2fb94bf74b9d1f11d9.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
