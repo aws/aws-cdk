@@ -380,6 +380,34 @@ export enum SslPolicy {
   RFC9151_TLS13_12_INTEROP4 = 'ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP4-FIPS-2023-07',
 
   /**
+   * TLS 1.3 only, CNSA 2.0 interoperability policy with post-quantum key exchange. FIPS-compliant.
+   *
+   * Supports the single cipher TLS_AES_256_GCM_SHA384 and offers ML-KEM-1024 key exchange.
+   * Clients that don't support ML-KEM-1024 fall back to secp384r1 (RFC 9151 / CNSA 1.0).
+   * Application Load Balancer only.
+   *
+   * When a listener uses a CNSA 2.0 policy, the load balancer uses
+   * `ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP3-FIPS-PQ-2026-07` for backend connections.
+   *
+   * @see https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html#cnsa2-security-policies
+   */
+  CNSA2_TLS13_13_INTEROP1_PQ = 'ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07',
+
+  /**
+   * TLS 1.2 and 1.3, CNSA 2.0 interoperability policy with post-quantum key exchange. FIPS-compliant.
+   *
+   * Adds the ECDHE-ECDSA and ECDHE-RSA AES256-GCM-SHA384 ciphers on top of
+   * {@link CNSA2_TLS13_13_INTEROP1_PQ} for TLS 1.2 clients. ML-KEM-1024 key exchange is only
+   * negotiated over TLS 1.3; TLS 1.2 clients use secp384r1. Application Load Balancer only.
+   *
+   * When a listener uses a CNSA 2.0 policy, the load balancer uses
+   * `ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP3-FIPS-PQ-2026-07` for backend connections.
+   *
+   * @see https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html#cnsa2-security-policies
+   */
+  CNSA2_TLS13_12_INTEROP2_PQ = 'ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP2-FIPS-PQ-2026-07',
+
+  /**
    * Strong foward secrecy ciphers and TLV1.2 only (2020 edition).
    * Same as FORWARD_SECRECY_TLS12_RES, but only supports GCM versions of the TLS ciphers
    */
