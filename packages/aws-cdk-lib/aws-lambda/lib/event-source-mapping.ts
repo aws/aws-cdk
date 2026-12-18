@@ -273,7 +273,7 @@ export interface EventSourceMappingOptions {
   readonly kafkaBootstrapServers?: string[];
 
   /**
-   * The identifier for the Kafka consumer group to join. The consumer group ID must be unique among all your Kafka event sources. After creating a Kafka event source mapping with the consumer group ID specified, you cannot update this value. The value must have a length between 1 and 200 and full the pattern '[a-zA-Z0-9-\/*:_+=.@-]*'. For more information, see [Customizable consumer group ID](https://docs.aws.amazon.com/lambda/latest/dg/with-msk.html#services-msk-consumer-group-id).
+   * The identifier for the Kafka consumer group to join. The consumer group ID must be unique among all your Kafka event sources. After creating a Kafka event source mapping with the consumer group ID specified, you cannot update this value. The value must have a length between 1 and 200 and full the pattern `'[a-zA-Z0-9-\/*:_+=.@-]*'`. For more information, see [Customizable consumer group ID](https://docs.aws.amazon.com/lambda/latest/dg/with-msk.html#services-msk-consumer-group-id).
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-lambda-eventsourcemapping-amazonmanagedkafkaeventsourceconfig.html
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-lambda-eventsourcemapping-selfmanagedkafkaeventsourceconfig.html
    *
@@ -377,17 +377,21 @@ export interface EventSourceMappingOptions {
  * on the event source mapping's internal operations such as connection management,
  * polling behavior, and infrastructure-level error conditions.
  *
+ * ```
  * // Configure INFO level logging for production monitoring
  * let func: lambda.IFunction;
  * const eventSourceMapping = func.addEventSourceMapping(`eventSourceMappingName`, {
  *   logLevel: lambda.EventSourceMappingLogLevel.INFO
  * });
+ * ```
  *
+ * ```
  * // Configure DEBUG level logging for detailed troubleshooting
  * let func: lambda.IFunction;
  * const eventSourceMapping = func.addEventSourceMapping(`eventSourceMappingName`, {
  *   logLevel: lambda.EventSourceMappingLogLevel.DEBUG
  * });
+ * ```
  */
 export enum EventSourceMappingLogLevel {
   /**

@@ -455,8 +455,8 @@ export class Alarm extends AlarmBase {
    *
    * `metric` is the root of this metric tree, and we need to render this to a
    * flat list of 5 `MetricData` objects where we make sure that all metrics
-   * have a (unique) identifier assigned and only the root one has `ReturnData:
-   * true` set.
+   * have a (unique) identifier assigned and only the root one has `ReturnData: true`
+   * set.
    *
    * ## doubleReturnData
    *

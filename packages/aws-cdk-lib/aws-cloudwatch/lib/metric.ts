@@ -729,7 +729,7 @@ export class MathExpression implements IMetric {
   public readonly expression: string;
 
   /**
-   * The metrics used in the expression as KeyValuePair <id, metric>.
+   * The metrics used in the expression as KeyValuePair `<id, metric>`.
    */
   public readonly usingMetrics: Record<string, IMetric>;
 

@@ -245,8 +245,8 @@ For example, assume that you have a load balancer configuration that you use for
 The following example will define a single top-level stack that contains two nested stacks: each one with a single Amazon S3 bucket:
 
 ```ts
-class MyNestedStack extends cfn.NestedStack {
-  constructor(scope: Construct, id: string, props?: cfn.NestedStackProps) {
+class MyNestedStack extends NestedStack {
+  constructor(scope: Construct, id: string, props?: NestedStackProps) {
     super(scope, id, props);
 
     new s3.Bucket(this, 'NestedBucket');
@@ -1481,24 +1481,18 @@ the synthesized template.
 
 [cfn-resources]: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/resources-section-structure.html
 
-### Including raw CloudFormation template fragments
+### Including an existing CloudFormation template
 
-When migrating a CloudFormation stack to the AWS CDK, it can be useful to
-include fragments of an existing template verbatim in the synthesized template.
-This can be achieved using the `CfnInclude` class.
+When migrating a CloudFormation stack to the AWS CDK, you can import an existing
+template file into your stack using the `CfnInclude` class from the
+`cloudformation-include` submodule. Each element of the template becomes an L1
+construct, and logical IDs are preserved by default.
 
 ```ts
-new CfnInclude(this, 'ID', {
-  template: {
-    Resources: {
-      Bucket: {
-        Type: 'AWS::S3::Bucket',
-        Properties: {
-          BucketName: 'amzn-s3-demo-bucket'
-        }
-      }
-    }
-  },
+import * as cfn_inc from 'aws-cdk-lib/cloudformation-include';
+
+const cfnTemplate = new cfn_inc.CfnInclude(this, 'Template', {
+  templateFile: 'my-template.json',
 });
 ```
 

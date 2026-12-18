@@ -737,7 +737,7 @@ export interface ICfnResourceOptions {
 }
 
 /**
- * Split on periods while processing escape characters \
+ * Split on periods while processing escape characters (`\`)
  */
 function splitOnPeriods(x: string): string[] {
   // Build this list in reverse because it's more convenient to get the "current"

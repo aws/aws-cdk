@@ -130,8 +130,8 @@ export interface ISource {
  *     Source.asset('/local/path/to/directory')
  *     Source.asset('/local/path/to/a/file.zip')
  *     Source.data('hello/world/file.txt', 'Hello, world!')
- *     Source.jsonData('config.json', { baz: topic.topicArn })
- *     Source.yamlData('config.yaml', { baz: topic.topicArn })
+ *     Source.jsonData('config.json', `{ baz: topic.topicArn }`)
+ *     Source.yamlData('config.yaml', `{ baz: topic.topicArn }`)
  *
  */
 export class Source {

@@ -289,11 +289,11 @@ export class Method extends Resource {
   /**
    * Returns an execute-api ARN for this method:
    *
-   *   arn:aws:execute-api:{region}:{account}:{restApiId}/{stage}/{method}/{path}
+   *   `arn:aws:execute-api:{region}:{account}:{restApiId}/{stage}/{method}/{path}`
    *
-   * NOTE: {stage} will refer to the `restApi.deploymentStage`, which will
+   * NOTE: `{stage}` will refer to the `restApi.deploymentStage`, which will
    * automatically set if auto-deploy is enabled, or can be explicitly assigned.
-   * When not configured, {stage} will be set to '*', as a shorthand for 'all stages'.
+   * When not configured, `{stage}` will be set to '*', as a shorthand for 'all stages'.
    *
    * @attribute
    */
@@ -342,6 +342,14 @@ export class Method extends Resource {
     if (authorizerAuthType && optionsAuthType && authorizerAuthType !== optionsAuthType) {
       throw new ValidationError(lit`AuthorizationTypeMismatch`, `${this.resource}/${this.httpMethod} - Authorization type is set to ${optionsAuthType} ` +
         `which is different from what is required by the authorizer [${authorizerAuthType}]`, this);
+    }
+
+    // An authorizer was supplied but its authorization type cannot be determined,
+    // so authorizationType defaults to NONE. Warn so this is visible to the user.
+    if (authorizer && authorizerAuthType === undefined && optionsAuthType === undefined) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType',
+        `${this.resource}/${this.httpMethod} - An authorizer was supplied but its authorizationType could not be determined, so authorizationType defaults to NONE. ` +
+        'Set authorizationType explicitly (e.g. AuthorizationType.CUSTOM), or use an Authorizer construct that sets it.');
     }
 
     return finalAuthType;

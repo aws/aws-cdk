@@ -53,7 +53,7 @@ export interface SubscriptionOptions {
 
   /**
    * The region where the topic resides, in the case of cross-region subscriptions
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-sns-subscription.html#cfn-sns-subscription-region
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-sns-subscription.html#cfn-sns-subscription-region
    * @default - the region where the CloudFormation stack is being deployed.
    */
   readonly region?: string;

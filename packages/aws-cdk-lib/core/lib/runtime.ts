@@ -351,9 +351,9 @@ export function requiredValidator(x: any) {
  * @param name   the name of the required property.
  * @param typeName the name of the construct type that requires the property
  *
- * @returns the value of ``props[name]``
+ * @returns the value of `props[name]`
  *
- * @throws if the property ``name`` is not present in ``props``.
+ * @throws if the property `name` is not present in `props`.
  */
 export function requireProperty(props: { [name: string]: any }, name: string, context: Construct): any {
   const value = props[name];
@@ -398,7 +398,7 @@ export function unionValidator(...validators: Validator[]): Validator {
  * Return whether the indicated value represents a CloudFormation intrinsic.
  *
  * CloudFormation intrinsics are modeled as objects with a single key, which
- * look like: { "Fn::GetAtt": [...] } or similar.
+ * look like: `{ "Fn::GetAtt": [...] }` or similar.
  */
 function isCloudFormationIntrinsic(x: any) {
   if (!(typeof x === 'object')) { return false; }
@@ -411,7 +411,7 @@ function isCloudFormationIntrinsic(x: any) {
 /**
  * Check whether the indicated value is a CloudFormation dynamic reference.
  *
- * CloudFormation dynamic references take the format: '{{resolve:service-name:reference-key}}'
+ * CloudFormation dynamic references take the format: `'{{resolve:service-name:reference-key}}'`
  */
 function isCloudFormationDynamicReference(x: any) {
   return (typeof x === 'string' && x.startsWith('{{resolve:') && x.endsWith('}}'));

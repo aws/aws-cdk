@@ -361,7 +361,7 @@ export class PolicyStatement {
   }
 
   /**
-   * Adds a ``"*"`` resource to this statement.
+   * Adds a `"*"` resource to this statement.
    */
   public addAllResources() {
     this.addResources('*');

@@ -202,14 +202,14 @@ export class DynamoAttributeValue {
   }
 
   /**
-   * Sets an attribute of type Map. For example:  "M": {"Name": {"S": "Joe"}, "Age": {"N": "35"}}
+   * Sets an attribute of type Map. For example:  "M": `{"Name": {"S": "Joe"}, "Age": {"N": "35"}}`
    */
   public static fromMap(value: { [key: string]: DynamoAttributeValue }) {
     return new DynamoAttributeValue({ M: transformAttributeValueMap(value) });
   }
 
   /**
-   * Sets an attribute of type Map. For example:  "M": {"Name": {"S": "Joe"}, "Age": {"N": "35"}}
+   * Sets an attribute of type Map. For example:  "M": `{"Name": {"S": "Joe"}, "Age": {"N": "35"}}`
    *
    * @param value JSONata expression that specifies state input to be used
    */
@@ -219,7 +219,7 @@ export class DynamoAttributeValue {
   }
 
   /**
-   * Sets an attribute of type Map. For example:  "M": {"Name": {"S": "Joe"}, "Age": {"N": "35"}}
+   * Sets an attribute of type Map. For example:  "M": `{"Name": {"S": "Joe"}, "Age": {"N": "35"}}`
    *
    * @param value Json path that specifies state input to be used
    */
@@ -229,14 +229,14 @@ export class DynamoAttributeValue {
   }
 
   /**
-   * Sets an attribute of type List. For example:  "L": [ {"S": "Cookies"} , {"S": "Coffee"}, {"N", "3.14159"}]
+   * Sets an attribute of type List. For example:  "L": [ `{"S": "Cookies"}` , `{"S": "Coffee"}`, `{"N", "3.14159"}`]
    */
   public static fromList(value: DynamoAttributeValue[]) {
     return new DynamoAttributeValue({ L: value.map((val) => val.toObject()) });
   }
 
   /**
-   * Sets an attribute of type List. For example:  "L": [ {"S": "Cookies"} , {"S": "Coffee"}, {"S", "Veggies"}]
+   * Sets an attribute of type List. For example:  "L": [ `{"S": "Cookies"}` , `{"S": "Coffee"}`, `{"S", "Veggies"}`]
    *
    * @param value JSONata expression that specifies state input to be used
    */
@@ -246,7 +246,7 @@ export class DynamoAttributeValue {
   }
 
   /**
-   * Sets an attribute of type List. For example:  "L": [ {"S": "Cookies"} , {"S": "Coffee"}, {"S", "Veggies"}]
+   * Sets an attribute of type List. For example:  "L": [ `{"S": "Cookies"}` , `{"S": "Coffee"}`, `{"S", "Veggies"}`]
    *
    * @param value Json path that specifies state input to be used
    */
