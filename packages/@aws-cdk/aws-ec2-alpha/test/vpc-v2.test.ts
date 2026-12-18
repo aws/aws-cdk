@@ -1,6 +1,7 @@
 import * as cdk from 'aws-cdk-lib';
-import { Template } from 'aws-cdk-lib/assertions';
-import { AddressFamily, AwsServiceName, Ipam, IpamPoolPublicIpSource } from '../lib';
+import { Match, Template } from 'aws-cdk-lib/assertions';
+import { SubnetType } from 'aws-cdk-lib/aws-ec2';
+import { AddressFamily, AwsServiceName, Ipam, IpamPoolPublicIpSource, IpCidr, SubnetV2 } from '../lib';
 import * as vpc from '../lib/vpc-v2';
 
 describe('Vpc V2 with full control', () => {
@@ -403,5 +404,204 @@ describe('Vpc V2 with full control', () => {
       primaryAddressBlock: vpc.IpAddresses.ipv4('10.1.0.0/16'),
       secondaryAddressBlocks: [vpc.IpAddresses.ipv4('10.2.0.0/16')],
     })).toThrow('Cidr Block Name is required to create secondary IP address');
+  });
+
+  test('VPC Secondary IP from Ipv6 Ipam with explicit cidr', () => {
+    const ipam = new Ipam(stack, 'TestIpam', {
+      operatingRegions: ['us-west-1'],
+    });
+
+    const pool = ipam.publicScope.addPool('PublicPool0', {
+      addressFamily: AddressFamily.IP_V6,
+      awsService: AwsServiceName.EC2,
+      publicIpSource: IpamPoolPublicIpSource.AMAZON,
+      locale: 'us-west-1',
+    });
+    pool.provisionCidr('PublicPoolCidr', {
+      cidr: '2001:db8::/52',
+    });
+
+    const testVpc = new vpc.VpcV2(stack, 'TestVpc', {
+      primaryAddressBlock: vpc.IpAddresses.ipv4('10.1.0.0/16'),
+      secondaryAddressBlocks: [vpc.IpAddresses.ipv6Ipam({
+        ipamPool: pool,
+        cidr: '2001:db8::/56',
+        cidrBlockName: 'IPv6Ipam',
+      })],
+    });
+
+    new SubnetV2(stack, 'Ipv6Subnet', {
+      vpc: testVpc,
+      ipv4CidrBlock: new IpCidr('10.1.0.0/24'),
+      ipv6CidrBlock: new IpCidr('2001:db8::/64'),
+      availabilityZone: stack.availabilityZones[0],
+      subnetType: SubnetType.PUBLIC,
+    });
+
+    expect(testVpc.useIpv6).toBe(true);
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::VPCCidrBlock', {
+      Ipv6IpamPoolId: {
+        'Fn::GetAtt': [
+          'TestIpamPublicPool0588A338B',
+          'IpamPoolId',
+        ],
+      },
+      Ipv6CidrBlock: '2001:db8::/56',
+      Ipv6NetmaskLength: Match.absent(),
+    });
+  });
+
+  test('VPC Primary IP from Ipv4 Ipam throws when explicit cidr is specified', () => {
+    const ipam = new Ipam(stack, 'TestIpam', {
+      operatingRegions: ['us-west-1'],
+    });
+
+    const pool = ipam.privateScope.addPool('PrivatePool0', {
+      addressFamily: AddressFamily.IP_V4,
+      ipv4ProvisionedCidrs: ['10.1.0.0/16'],
+      locale: 'us-west-1',
+    });
+
+    expect(() => new vpc.VpcV2(stack, 'TestVpc', {
+      primaryAddressBlock: vpc.IpAddresses.ipv4Ipam({
+        ipamPool: pool,
+        cidr: '10.1.0.0/24',
+        cidrBlockName: 'IPv4Ipam',
+      }),
+    })).toThrow('Cannot specify `cidr` with `IpAddresses.ipv4Ipam` for `primaryAddressBlock`');
+  });
+
+  test('VPC Secondary IP from Ipv4 Ipam with explicit cidr', () => {
+    const ipam = new Ipam(stack, 'TestIpam', {
+      operatingRegions: ['us-west-1'],
+    });
+
+    const pool = ipam.privateScope.addPool('PrivatePool0', {
+      addressFamily: AddressFamily.IP_V4,
+      ipv4ProvisionedCidrs: ['10.2.0.0/16'],
+      locale: 'us-west-1',
+    });
+
+    new vpc.VpcV2(stack, 'TestVpc', {
+      primaryAddressBlock: vpc.IpAddresses.ipv4('10.1.0.0/16'),
+      secondaryAddressBlocks: [vpc.IpAddresses.ipv4Ipam({
+        ipamPool: pool,
+        cidr: '10.2.0.0/24',
+        cidrBlockName: 'SecondaryIPv4Ipam',
+      })],
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::VPCCidrBlock', {
+      Ipv4IpamPoolId: {
+        'Fn::GetAtt': [
+          'TestIpamPrivatePool0E8589980',
+          'IpamPoolId',
+        ],
+      },
+      CidrBlock: '10.2.0.0/24',
+      Ipv4NetmaskLength: Match.absent(),
+    });
+  });
+
+  test('VPC Secondary Ipv4 Ipam explicit cidr works when primary uses IPAM netmaskLength', () => {
+    const ipam = new Ipam(stack, 'TestIpam', {
+      operatingRegions: ['us-west-1'],
+    });
+
+    const primaryPool = ipam.privateScope.addPool('PrimaryPool', {
+      addressFamily: AddressFamily.IP_V4,
+      ipv4ProvisionedCidrs: ['10.1.0.0/16'],
+      locale: 'us-west-1',
+    });
+
+    const secondaryPool = ipam.privateScope.addPool('SecondaryPool', {
+      addressFamily: AddressFamily.IP_V4,
+      ipv4ProvisionedCidrs: ['10.2.0.0/16'],
+      locale: 'us-west-1',
+    });
+
+    new vpc.VpcV2(stack, 'TestVpc', {
+      primaryAddressBlock: vpc.IpAddresses.ipv4Ipam({
+        ipamPool: primaryPool,
+        netmaskLength: 24,
+        cidrBlockName: 'PrimaryIPv4Ipam',
+      }),
+      secondaryAddressBlocks: [vpc.IpAddresses.ipv4Ipam({
+        ipamPool: secondaryPool,
+        cidr: '10.2.0.0/24',
+        cidrBlockName: 'SecondaryIPv4Ipam',
+      })],
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::VPCCidrBlock', {
+      CidrBlock: '10.2.0.0/24',
+      Ipv4NetmaskLength: Match.absent(),
+    });
+  });
+
+  test('IPAM throws when both cidr and netmaskLength are specified', () => {
+    const ipam = new Ipam(stack, 'TestIpam', {
+      operatingRegions: ['us-west-1'],
+    });
+
+    const ipv6Pool = ipam.publicScope.addPool('PublicPool0', {
+      addressFamily: AddressFamily.IP_V6,
+      awsService: AwsServiceName.EC2,
+      publicIpSource: IpamPoolPublicIpSource.AMAZON,
+      locale: 'us-west-1',
+    });
+
+    const ipv4Pool = ipam.privateScope.addPool('PrivatePool0', {
+      addressFamily: AddressFamily.IP_V4,
+      ipv4ProvisionedCidrs: ['10.1.0.0/16'],
+      locale: 'us-west-1',
+    });
+
+    expect(() => vpc.IpAddresses.ipv6Ipam({
+      ipamPool: ipv6Pool,
+      netmaskLength: 56,
+      cidr: '2001:db8::/56',
+      cidrBlockName: 'IPv6Ipam',
+    })).toThrow('Only one of `cidr` or `netmaskLength` can be specified in `IpamOptions`.');
+
+    expect(() => vpc.IpAddresses.ipv4Ipam({
+      ipamPool: ipv4Pool,
+      netmaskLength: 24,
+      cidr: '10.1.0.0/24',
+      cidrBlockName: 'IPv4Ipam',
+    })).toThrow('Only one of `cidr` or `netmaskLength` can be specified in `IpamOptions`.');
+  });
+
+  test('VPC Secondary IP from Ipv6 Ipam accepts token cidr', () => {
+    const ipam = new Ipam(stack, 'TestIpam', {
+      operatingRegions: ['us-west-1'],
+    });
+
+    const pool = ipam.publicScope.addPool('PublicPool0', {
+      addressFamily: AddressFamily.IP_V6,
+      awsService: AwsServiceName.EC2,
+      publicIpSource: IpamPoolPublicIpSource.AMAZON,
+      locale: 'us-west-1',
+    });
+
+    const cidrParam = new cdk.CfnParameter(stack, 'Ipv6CidrParam', {
+      type: 'String',
+    });
+
+    new vpc.VpcV2(stack, 'TestVpc', {
+      primaryAddressBlock: vpc.IpAddresses.ipv4('10.1.0.0/16'),
+      secondaryAddressBlocks: [vpc.IpAddresses.ipv6Ipam({
+        ipamPool: pool,
+        cidr: cidrParam.valueAsString,
+        cidrBlockName: 'IPv6Ipam',
+      })],
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::VPCCidrBlock', {
+      Ipv6CidrBlock: {
+        Ref: 'Ipv6CidrParam',
+      },
+      Ipv6NetmaskLength: Match.absent(),
+    });
   });
 });
