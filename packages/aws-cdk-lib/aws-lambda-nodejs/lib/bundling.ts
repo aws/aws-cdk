@@ -189,7 +189,7 @@ export class Bundling implements cdk.BundlingOptions {
   private readonly packageManager: PackageManager;
 
   constructor(scope: IConstruct, private readonly props: BundlingProps) {
-    if (props.logLevel !== undefined && !Object.values(LogLevel).includes(props.logLevel)) {
+    if (props.logLevel && !Object.values(LogLevel).includes(props.logLevel)) {
       throw new ValidationError(lit`InvalidLogLevel`, `logLevel must be one of ${Object.values(LogLevel).join(', ')}, got ${JSON.stringify(props.logLevel)}`, scope);
     }
 
