@@ -42,7 +42,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1797515724194"
+    "salt": "1797576788245"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -96,7 +96,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "5ef016dd6d0bc66e0a4a548b6ac13f46dc45a4a67af0e761f2c3e20a37d6b893.zip"
+     "S3Key": "a0c11347af33b71e372b145790cbecb93b359cec3aa3f19daf954a97d2c7aa25.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
