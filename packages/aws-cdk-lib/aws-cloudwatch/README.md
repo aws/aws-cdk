@@ -1370,6 +1370,10 @@ new cloudwatch.Domain(this, 'Domain', {
 
 `IdentityProvider.of()` names a provider that has no static member yet.
 
+`identityProviders` that include `IdentityProvider.IDC` require `identityCenterInstance`, and a domain without one fails
+synthesis. Without `IdentityProvider.IDC`, users cannot sign in through an `identityCenterInstance`, and synthesis
+adds a warning.
+
 By default the domain is retained when it is removed from the stack. Set `removalPolicy: RemovalPolicy.DESTROY` to delete it
 with the stack.
 
@@ -1887,7 +1891,8 @@ orgDomain.addAccessGrant('PlatformAdmins', {
 ```
 
 When the organization domain uses IAM Identity Center, deploy it in the primary Region of the Identity Center instance.
-The Region of an organization domain cannot change after it is created.
+The Region of an organization domain cannot change after it is created. As with an account domain, `IdentityProvider.IDC`
+requires `identityCenterInstance`, and an `identityCenterInstance` without `IdentityProvider.IDC` produces a warning.
 
 A member account creates its spaces in its own stacks and names the organization domain by ID (see [Spaces](#spaces)).
 `DomainForOrganization.fromDomainForOrganizationId()` and `DomainForOrganization.fromDomainForOrganizationArn()` reference
