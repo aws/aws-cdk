@@ -106,9 +106,9 @@ if [ "$run_tests" == "true" ]; then
 fi
 
 if [[ "$concurrency" == "" ]]; then
-    # Run as many tasks at a time as we have memory for: total memory / 4GB
+    # Run as many tasks at a time as we have memory for: total memory / 3.5GB
     # (N.B: constant here may need to be tweaked, configurable with $CDKBUILD_MEM_PER_PROCESS)
-    mem_per_process=${CDKBUILD_MEM_PER_PROCESS:-4_000_000_000}
+    mem_per_process=${CDKBUILD_MEM_PER_PROCESS:-3_500_000_000}
     memory_bound="Math.round(require('os').totalmem() / $mem_per_process)"
 
     # ...but not more than we have cores for. A developer machine is also used for other things.
