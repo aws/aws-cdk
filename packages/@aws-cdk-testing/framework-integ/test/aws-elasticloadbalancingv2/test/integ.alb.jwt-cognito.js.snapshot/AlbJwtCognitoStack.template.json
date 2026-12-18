@@ -718,7 +718,14 @@
     }
    },
    "UpdateReplacePolicy": "Delete",
-   "DeletionPolicy": "Delete"
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "guard": {
+     "SuppressedRules": [
+      "EC2_NO_OPEN_SECURITY_GROUPS"
+     ]
+    }
+   }
   },
   "LoadBalancerListenerE1A099B9": {
    "Type": "AWS::ElasticLoadBalancingV2::Listener",

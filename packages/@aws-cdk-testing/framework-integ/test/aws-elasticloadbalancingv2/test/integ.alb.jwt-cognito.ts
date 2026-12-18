@@ -14,7 +14,7 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as route53 from 'aws-cdk-lib/aws-route53';
 import * as route53targets from 'aws-cdk-lib/aws-route53-targets';
-import type { StackProps } from 'aws-cdk-lib/core';
+import type { CfnResource, StackProps } from 'aws-cdk-lib/core';
 import { App, Duration, RemovalPolicy, Stack, UnscopedValidationError, RemovalPolicies } from 'aws-cdk-lib/core';
 import { lit } from 'aws-cdk-lib/core/lib/helpers-internal';
 import { AwsCustomResource, AwsCustomResourcePolicy, PhysicalResourceId } from 'aws-cdk-lib/custom-resources';
@@ -126,6 +126,14 @@ class AlbJwtCognitoStack extends Stack {
       internetFacing: true,
     });
 
+    // Suppress Security Guardian: the HTTPS listener is intentionally open so the
+    // assertion Lambda can call the ALB with a JWT
+    lb.connections.securityGroups.forEach(sg => {
+      (sg.node.defaultChild as CfnResource).addMetadata('guard', {
+        SuppressedRules: ['EC2_NO_OPEN_SECURITY_GROUPS'],
+      });
+    });
+
     // Default action: authenticateJwtWithCognito (testable with real Cognito tokens)
     lb.addListener('Listener', {
       protocol: elbv2.ApplicationProtocol.HTTPS,
@@ -217,3 +225,5 @@ cognitoUser.expect(integ.ExpectedResult.objectLike({
   UserStatus: 'CONFIRMED',
   Enabled: true,
 }));
+
+app.synth();
