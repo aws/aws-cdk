@@ -301,11 +301,11 @@ export class Version extends QualifiedFunctionBase implements IVersion {
       });
     }
     return super.metric(metricName, {
-      dimensions: {
+      ...props,
+      dimensionsMap: props.dimensionsMap ?? {
         FunctionName: this.lambda.functionName,
         Resource: `${this.lambda.functionArn}:${this.version}`,
       },
-      ...props,
     });
   }
 
