@@ -293,7 +293,7 @@ export class ChannelNamespace extends Resource implements IChannelNamespace {
    * principal's policy.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   @MethodMetadata()
   public grantSubscribe(grantee: IGrantable) {
@@ -305,7 +305,7 @@ export class ChannelNamespace extends Resource implements IChannelNamespace {
    * principal's policy.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   @MethodMetadata()
   public grantPublish(grantee: IGrantable) {
@@ -317,7 +317,7 @@ export class ChannelNamespace extends Resource implements IChannelNamespace {
    * principal's policy.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   @MethodMetadata()
   public grantPublishAndSubscribe(grantee: IGrantable) {

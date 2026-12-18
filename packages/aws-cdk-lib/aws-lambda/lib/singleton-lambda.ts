@@ -93,16 +93,10 @@ export class SingletonFunction extends FunctionBase {
     this.canCreatePermissions = true; // Doesn't matter, addPermission is overridden anyway
   }
 
-  /**
-   * @inheritdoc
-   */
   public get isBoundToVpc(): boolean {
     return this.lambdaFunction.isBoundToVpc;
   }
 
-  /**
-   * @inheritdoc
-   */
   public get connections(): ec2.Connections {
     return this.lambdaFunction.connections;
   }
@@ -140,9 +134,9 @@ export class SingletonFunction extends FunctionBase {
   /**
    * Adds an environment variable to this Lambda function.
    * If this is a ref to a Lambda function, this operation results in a no-op.
-   * @param key The environment variable key.
-   * @param value The environment variable's value.
-   * @param options Environment variable options.
+   * @param key - The environment variable key.
+   * @param value - The environment variable's value.
+   * @param options - Environment variable options.
    */
   @MethodMetadata()
   public addEnvironment(key: string, value: string, options?: EnvironmentOptions) {
@@ -152,7 +146,7 @@ export class SingletonFunction extends FunctionBase {
   /**
    * Adds one or more Lambda Layers to this Lambda function.
    *
-   * @param layers the layers to be added.
+   * @param layers - the layers to be added.
    *
    * @throws if there are already 5 layers on this function, or the layer is incompatible with this function's runtime.
    */
