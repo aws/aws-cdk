@@ -953,25 +953,13 @@ function checkAddRuleProps(scope: Construct, props: AddRuleProps) {
  * Checks the relationship between priority, conditions, and transforms
  */
 function checkAddActionProps(scope: Construct, props: AddApplicationActionProps) {
-  const conditionsCount = props.conditions?.length || 0;
-  const hasAnyConditions = conditionsCount !== 0;
-  const hasPriority = props.priority !== undefined;
+  checkAddRuleProps(scope, props);
+  // after checkAddRuleProps, priority is set if and only if conditions are set
   const hasTransforms = props.transforms !== undefined && props.transforms.length > 0;
-
-  if (hasPriority || hasAnyConditions) {
-    const hasValidRuleConfig = hasPriority && hasAnyConditions;
-    if (!hasValidRuleConfig) {
-      throw new ValidationError(
-        lit`PriorityRequiredWithConditions`,
-        'Setting \'conditions\' also requires \'priority\', and vice versa.',
-        scope,
-      );
-    }
-  }
-  if (hasTransforms && (!hasPriority || !hasAnyConditions)) {
+  if (hasTransforms && props.priority === undefined) {
     throw new ValidationError(
       lit`TransformRequiresPriorityAndConditions`,
-      'Setting \'transforms\' requires \'priority\' and \'conditions\' to be set.',
+      'Setting \'transforms\' requires \'priority\' and \'conditions\'; transforms cannot be added to the default action',
       scope,
     );
   }

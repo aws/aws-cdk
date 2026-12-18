@@ -98,6 +98,8 @@ export class ApplicationListenerRule extends Construct {
     this.conditions = Box.fromArray(props.conditions ?? [], { omitEmpty: false });
     this.transforms = Box.fromArray(props.transforms ?? [], { omitEmpty: false });
 
+    this.validateTransforms();
+
     if (this.conditions.length === 0) {
       throw new ValidationError(lit`LeastConditions`, '\'conditions\' is required when defining a load balancing rule.', this);
     }
@@ -148,6 +150,7 @@ export class ApplicationListenerRule extends Construct {
    */
   public addTransforms(transforms: ListenerTransform[]) {
     this.transforms.push(...transforms);
+    this.validateTransforms();
   }
 
   /**
@@ -202,8 +205,14 @@ export class ApplicationListenerRule extends Construct {
       return undefined;
     }
 
-    const rendered = transforms.map(transform => transform._render());
+    return transforms.map(transform => transform._render());
+  }
 
+  /**
+   * Validate that at most one transform of each type is set
+   */
+  private validateTransforms() {
+    const rendered = Array.from(this.transforms).map(transform => transform._render());
     const hostHeaderRewriteCount = rendered.filter(t => t.type === 'host-header-rewrite').length;
     const urlRewriteCount = rendered.filter(t => t.type === 'url-rewrite').length;
 
@@ -213,7 +222,5 @@ export class ApplicationListenerRule extends Construct {
     if (urlRewriteCount > 1) {
       throw new ValidationError(lit`UrlRewriteLimit`, 'Only one url-rewrite transform is allowed per rule', this);
     }
-
-    return rendered;
   }
 }

@@ -1180,7 +1180,7 @@ describe('tests', () => {
     expect(() => listener.addAction('Action', {
       action: elbv2.ListenerAction.fixedResponse(500),
       priority: 10,
-    })).toThrow( 'Setting \'conditions\' also requires \'priority\', and vice versa.');
+    })).toThrow( 'Setting \'conditions\' also requires \'priority\', and vice versa');
   });
 
   test('Throws when specifying conditions without priority', () => {
@@ -1198,7 +1198,7 @@ describe('tests', () => {
     expect(() => listener.addAction('Action', {
       action: elbv2.ListenerAction.fixedResponse(500),
       conditions: [elbv2.ListenerCondition.pathPatterns(['/hello'])],
-    })).toThrow( 'Setting \'conditions\' also requires \'priority\', and vice versa.');
+    })).toThrow( 'Setting \'conditions\' also requires \'priority\', and vice versa');
   });
 
   describe('transforms', () => {
@@ -1375,7 +1375,7 @@ describe('tests', () => {
             regex: '^(.*)$', replace: 'example.com',
           }]),
         ],
-      })).toThrow('Setting \'transforms\' requires \'priority\' and \'conditions\' to be set.');
+      })).toThrow('Setting \'transforms\' requires \'priority\' and \'conditions\'; transforms cannot be added to the default action');
     });
 
     test('throws when specifying multiple host header rewrites', () => {
@@ -1390,8 +1390,8 @@ describe('tests', () => {
         port: 80,
       });
 
-      // WHEN
-      listener.addAction('Action', {
+      // THEN
+      expect(() => listener.addAction('Action', {
         action: elbv2.ListenerAction.fixedResponse(500),
         priority: 10,
         conditions: [elbv2.ListenerCondition.pathPatterns(['/hello'])],
@@ -1407,9 +1407,7 @@ describe('tests', () => {
             },
           ]),
         ],
-      });
-
-      expect(() => app.synth()).toThrow('Only one host-header-rewrite transform is allowed per rule');
+      })).toThrow('Only one host-header-rewrite transform is allowed per rule');
     });
 
     test('throws when specifying multiple url rewrites', () => {
@@ -1424,8 +1422,8 @@ describe('tests', () => {
         port: 80,
       });
 
-      // WHEN
-      listener.addAction('Action', {
+      // THEN
+      expect(() => listener.addAction('Action', {
         action: elbv2.ListenerAction.fixedResponse(500),
         priority: 10,
         conditions: [elbv2.ListenerCondition.pathPatterns(['/hello'])],
@@ -1441,9 +1439,63 @@ describe('tests', () => {
             },
           ]),
         ],
+      })).toThrow('Only one url-rewrite transform is allowed per rule');
+    });
+    test('throws when adding a duplicate transform via addTransforms', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'VPC');
+      const lb = new elbv2.ApplicationLoadBalancer(stack, 'LoadBalancer', { vpc });
+      const listener = lb.addListener('Listener', { port: 80 });
+      const rule = new elbv2.ApplicationListenerRule(stack, 'Rule', {
+        listener,
+        priority: 10,
+        conditions: [elbv2.ListenerCondition.pathPatterns(['/hello'])],
+        action: elbv2.ListenerAction.fixedResponse(500),
+        transforms: [elbv2.ListenerTransform.urlRewrite([{ regex: '^(.*)$', replace: '/a/$1' }])],
       });
 
-      expect(() => app.synth()).toThrow('Only one url-rewrite transform is allowed per rule');
+      // THEN
+      expect(() => rule.addTransforms([
+        elbv2.ListenerTransform.urlRewrite([{ regex: '^(.*)$', replace: '/b/$1' }]),
+      ])).toThrow('Only one url-rewrite transform is allowed per rule');
+    });
+
+    test('does not render Transforms when no transforms are set', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'VPC');
+      const lb = new elbv2.ApplicationLoadBalancer(stack, 'LoadBalancer', { vpc });
+      const listener = lb.addListener('Listener', {
+        port: 80,
+        defaultAction: elbv2.ListenerAction.fixedResponse(404),
+      });
+
+      // WHEN
+      listener.addAction('Action', {
+        action: elbv2.ListenerAction.fixedResponse(500),
+        priority: 10,
+        conditions: [elbv2.ListenerCondition.pathPatterns(['/hello'])],
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::ListenerRule', {
+        Transforms: Match.absent(),
+      });
+    });
+
+    test('accepts an empty transforms list on a default action', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'VPC');
+      const lb = new elbv2.ApplicationLoadBalancer(stack, 'LoadBalancer', { vpc });
+      const listener = lb.addListener('Listener', { port: 80 });
+
+      // THEN
+      expect(() => listener.addAction('Default', {
+        action: elbv2.ListenerAction.fixedResponse(200),
+        transforms: [],
+      })).not.toThrow();
     });
   });
 

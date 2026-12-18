@@ -300,16 +300,14 @@ Each rule can have at most one host header rewrite transform and one URL rewrite
 
 ```ts
 declare const listener: elbv2.ApplicationListener;
+declare const myTargetGroup: elbv2.ApplicationTargetGroup;
 
 listener.addAction('RewriteAction', {
   priority: 10,
   conditions: [
     elbv2.ListenerCondition.pathPatterns(['/api/*']),
   ],
-  action: elbv2.ListenerAction.fixedResponse(200, {
-    contentType: 'text/plain',
-    messageBody: 'Transformed request',
-  }),
+  action: elbv2.ListenerAction.forward([myTargetGroup]),
   transforms: [
     // Rewrite URL path
     elbv2.ListenerTransform.urlRewrite([

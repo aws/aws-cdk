@@ -3,9 +3,11 @@ import { lit } from '../../../core/lib/private/literal-string';
 import type { CfnListenerRule } from '../elasticloadbalancingv2.generated';
 
 /**
- * Properties for a rewrite rule
+ * A rewrite of a listener rule transform: a regex to match and its replacement
+ *
+ * @see https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_RewriteConfig.html
  */
-export interface RewriteRule {
+export interface RewriteConfig {
   /**
    * The regex pattern to match
    */
@@ -23,18 +25,18 @@ export abstract class ListenerTransform {
   /**
    * Create a host header rewrite transform
    *
-   * @param rewrites The host header rewrite rules. Currently exactly one rule must be specified.
+   * @param rewrites The host header rewrites. Currently exactly one rewrite must be specified.
    */
-  public static hostHeaderRewrite(rewrites: RewriteRule[]): ListenerTransform {
+  public static hostHeaderRewrite(rewrites: RewriteConfig[]): ListenerTransform {
     return new HostHeaderRewriteTransform(rewrites);
   }
 
   /**
    * Create a URL rewrite transform
    *
-   * @param rewrites The URL rewrite rules. Currently exactly one rule must be specified.
+   * @param rewrites The URL rewrites. Currently exactly one rewrite must be specified.
    */
-  public static urlRewrite(rewrites: RewriteRule[]): ListenerTransform {
+  public static urlRewrite(rewrites: RewriteConfig[]): ListenerTransform {
     return new UrlRewriteTransform(rewrites);
   }
 
@@ -47,24 +49,24 @@ export abstract class ListenerTransform {
 }
 
 /**
- * Validate the rewrite rules of a transform
+ * Validate the rewrites of a transform
  */
-function validateRewrites(rewrites: RewriteRule[]): void {
+function validateRewrites(rewrites: RewriteConfig[]): void {
   if (rewrites.length !== 1) {
-    throw new UnscopedValidationError(lit`RewriteCount`, `Exactly one rewrite rule must be specified, got ${rewrites.length}.`);
+    throw new UnscopedValidationError(lit`RewriteCount`, `Exactly one rewrite must be specified, got ${rewrites.length}`);
   }
 
   rewrites.forEach((rewrite, index) => {
     if (!rewrite.regex) {
-      throw new UnscopedValidationError(lit`EmptyRegex`, `Rewrite rule at index ${index}: regex cannot be empty`);
+      throw new UnscopedValidationError(lit`EmptyRegex`, `Rewrite at index ${index}: regex cannot be empty`);
     }
     if (!rewrite.replace) {
-      throw new UnscopedValidationError(lit`EmptyReplace`, `Rewrite rule at index ${index}: replace cannot be empty`);
+      throw new UnscopedValidationError(lit`EmptyReplace`, `Rewrite at index ${index}: replace cannot be empty`);
     }
   });
 }
 
-function renderRewrites(rewrites: RewriteRule[]) {
+function renderRewrites(rewrites: RewriteConfig[]) {
   return rewrites.map(rewrite => ({
     regex: rewrite.regex,
     replace: rewrite.replace,
@@ -75,7 +77,7 @@ function renderRewrites(rewrites: RewriteRule[]) {
  * Host header rewrite transform of the listener rule
  */
 class HostHeaderRewriteTransform extends ListenerTransform {
-  constructor(private readonly rewrites: RewriteRule[]) {
+  constructor(private readonly rewrites: RewriteConfig[]) {
     super();
     validateRewrites(rewrites);
   }
@@ -94,7 +96,7 @@ class HostHeaderRewriteTransform extends ListenerTransform {
  * URL rewrite transform of the listener rule
  */
 class UrlRewriteTransform extends ListenerTransform {
-  constructor(private readonly rewrites: RewriteRule[]) {
+  constructor(private readonly rewrites: RewriteConfig[]) {
     super();
     validateRewrites(rewrites);
   }
