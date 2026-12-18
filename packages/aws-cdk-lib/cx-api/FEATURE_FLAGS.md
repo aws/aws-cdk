@@ -126,6 +126,7 @@ Flags come in three types:
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
+| [@aws-cdk/aws-ec2:natInstanceV2RetryIptablesInstall](#aws-cdkaws-ec2natinstancev2retryiptablesinstall) | When enabled, the default NatInstanceProviderV2 user data retries the iptables-services install and fails if the NAT setup fails | V2NEXT | fix |
 
 <!-- END table -->
 
@@ -160,6 +161,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-ec2:ebsDefaultGp3Volume": true,
     "@aws-cdk/aws-ec2:ec2SumTImeoutEnabled": true,
     "@aws-cdk/aws-ec2:launchTemplateDefaultUserData": true,
+    "@aws-cdk/aws-ec2:natInstanceV2RetryIptablesInstall": true,
     "@aws-cdk/aws-ec2:requirePrivateSubnetsForEgressOnlyInternetGateway": true,
     "@aws-cdk/aws-ec2:restrictDefaultSecurityGroup": true,
     "@aws-cdk/aws-ec2:uniqueImdsv2TemplateName": true,
@@ -2780,6 +2782,35 @@ deployment, so let running executions finish first.
 | 2.279.0 | `true` | `true` |
 
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
+
+
+### @aws-cdk/aws-ec2:natInstanceV2RetryIptablesInstall
+
+*When enabled, the default NatInstanceProviderV2 user data retries the iptables-services install and fails if the NAT setup fails*
+
+Flag type: Backwards incompatible bugfix
+
+Other boot-time processes can run `dnf clean all` while the NAT instance installs
+`iptables-services`, which fails the install and leaves the instance without NAT rules.
+When this flag is enabled, the default user data is
+`NatInstanceProviderV2.RETRYING_USER_DATA_COMMANDS`, which retries the install up to
+30 times, 10 seconds apart, and fails the user data script if every attempt fails or if
+any of the NAT setup commands after the install fails. When it is disabled, the default
+user data is `NatInstanceProviderV2.DEFAULT_USER_DATA_COMMANDS`, which does neither.
+A failed user data script doesn't fail the CloudFormation deployment: cloud-init logs the
+failure on the instance, in `/var/log/cloud-init-output.log`.
+
+Enabling this changes the UserData of existing NAT instances that do not pass their own
+`userData`. CloudFormation restarts those instances once, and because the provider does not
+attach Elastic IPs they come back with new public IPs.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
+
+**Compatibility with old behavior:** Set this flag to `false` to keep the current user data, or pass your own `userData` to the provider.
 
 
 <!-- END details -->
