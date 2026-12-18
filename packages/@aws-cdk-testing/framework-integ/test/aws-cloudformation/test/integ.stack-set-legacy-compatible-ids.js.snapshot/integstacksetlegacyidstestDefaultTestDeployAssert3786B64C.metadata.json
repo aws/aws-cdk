@@ -1,0 +1,162 @@
+{
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integstacksetlegacyidstestDefaultTestDeployAssert3786B64C.template.json"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackResource95ee388ba619ebc5dc61cda854247b5d/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackResource95ee388ba619ebc5dc61cda854247b5d/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCloudFormationdescribeStackResource95ee388ba619ebc5dc61cda854247b5d"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackResource5a69cc46b8116fe222de7424bbc84f38/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackResource5a69cc46b8116fe222de7424bbc84f38/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCloudFormationdescribeStackResource5a69cc46b8116fe222de7424bbc84f38"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackResource51e02d082a17be6e25c2927462d94450/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackResource51e02d082a17be6e25c2927462d94450/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCloudFormationdescribeStackResource51e02d082a17be6e25c2927462d94450"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackSet04400cc041a64f07390035b8e38d4b9f/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackSet04400cc041a64f07390035b8e38d4b9f/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCloudFormationdescribeStackSet04400cc041a64f07390035b8e38d4b9f"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationlistStackInstances04400cc041a64f07390035b8e38d4b9f/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationlistStackInstances04400cc041a64f07390035b8e38d4b9f/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCloudFormationlistStackInstances04400cc041a64f07390035b8e38d4b9f"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackResource95ee388ba619ebc5dc61cda854247b5d/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCloudFormationdescribeStackResource95ee388ba619ebc5dc61cda854247b5d"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackResource5a69cc46b8116fe222de7424bbc84f38/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCloudFormationdescribeStackResource5a69cc46b8116fe222de7424bbc84f38"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackResource51e02d082a17be6e25c2927462d94450/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCloudFormationdescribeStackResource51e02d082a17be6e25c2927462d94450"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStackSet04400cc041a64f07390035b8e38d4b9f/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCloudFormationdescribeStackSet04400cc041a64f07390035b8e38d4b9f"
+    }
+  ],
+  "/integ-stackset-legacy-ids-test/DefaultTest/DeployAssert/AwsApiCallCloudFormationlistStackInstances04400cc041a64f07390035b8e38d4b9f/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCloudFormationlistStackInstances04400cc041a64f07390035b8e38d4b9f"
+    }
+  ]
+}

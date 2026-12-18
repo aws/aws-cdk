@@ -1,0 +1,64 @@
+{
+  "/integ-stack-set-service-managed-assertions": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integ-stack-set-service-managed-assertions.template.json"
+    }
+  ],
+  "/integ-stack-set-service-managed-assertions/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-stack-set-service-managed-assertions/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integ-stack-set-service-managed-assertions/LambdaInvoke6105a41d6bcbe4697911cbf6b93aa1cf/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-stack-set-service-managed-assertions/LambdaInvoke6105a41d6bcbe4697911cbf6b93aa1cf/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke6105a41d6bcbe4697911cbf6b93aa1cfInvoke2121FC2B"
+    }
+  ],
+  "/integ-stack-set-service-managed-assertions/LambdaInvoke6105a41d6bcbe4697911cbf6b93aa1cf/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvoke6105a41d6bcbe4697911cbf6b93aa1cf"
+    }
+  ],
+  "/integ-stack-set-service-managed-assertions/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/integ-stack-set-service-managed-assertions/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/integ-stack-set-service-managed-assertions/LambdaInvoke6105a41d6bcbe4697911cbf6b93aa1cf/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke6105a41d6bcbe4697911cbf6b93aa1cf"
+    }
+  ]
+}

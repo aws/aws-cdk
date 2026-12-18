@@ -114,6 +114,59 @@ new MyStackSet(stack, 'ManagementStackSet', {
 });
 ```
 
+### Migrating from the cdklabs/cdk-stacksets package
+
+The `StackSet` construct replaces the `StackSet` and `StackSetStack` constructs of the
+[cdklabs/cdk-stacksets](https://github.com/cdklabs/cdk-stacksets) package. A StackSet moved from cdklabs/cdk-stacksets
+gets a different logical ID, and in some cases a different default name, which makes CloudFormation
+replace it and delete its stack instances.
+
+To keep the logical IDs and the default names of the StackSets that you move from cdklabs/cdk-stacksets, enable
+the `@aws-cdk/aws-cloudformation:useLegacyIdsForStackSetMigration` feature flag in the `cdk.json` file of
+your app:
+
+```json
+{
+  "context": {
+    "@aws-cdk/aws-cloudformation:useLegacyIdsForStackSetMigration": true
+  }
+}
+```
+
+With the flag, a StackSet gets the logical IDs that cdklabs/cdk-stacksets gives for the StackSet resource, the admin role that it
+creates and the role's default policy, and the same default `StackSetName`:
+
+```ts
+const app = new App({
+  context: { '@aws-cdk/aws-cloudformation:useLegacyIdsForStackSetMigration': true },
+});
+const stack = new Stack(app, 'Stack');
+
+new StackSet(stack, 'StackSet', {
+  targets: [StackSetTarget.fromAccounts({ regions: ['us-east-1'], accounts: ['111111111111'] })],
+});
+```
+
+The flag applies to every StackSet of the app, so enable it only in an app that has StackSets from
+cdklabs/cdk-stacksets.
+
+The flag sets the logical ID of the StackSet resource directly, so the stack that contains the StackSet
+can't change it:
+
+- If that stack overrides `allocateLogicalId()` to make its own logical IDs, the StackSet resource
+  doesn't get one of them.
+- If you call `renameLogicalId()` for the StackSet resource, synthesis fails with
+  `Logical IDs were attempted to be renamed, but not found`.
+
+In these cases, remove the `renameLogicalId()` call and set the logical ID that the StackSet resource is
+deployed with yourself:
+
+```ts
+declare const stackSet: StackSet;
+
+(stackSet.node.defaultChild as CfnResource).overrideLogicalId('MyStackSetLogicalId');
+```
+
 ### Defining the template of a StackSet
 
 StackSets allow you to deploy a single CloudFormation template across multiple AWS accounts and regions.

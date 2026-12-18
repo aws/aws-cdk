@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "integ-stackset-legacy-ids-test/DefaultTest": {
+      "stacks": [
+        "integ-stackset-legacy-ids"
+      ],
+      "assertionStack": "integ-stackset-legacy-ids-test/DefaultTest/DeployAssert",
+      "assertionStackName": "integstacksetlegacyidstestDefaultTestDeployAssert3786B64C"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1145.0"
+}
