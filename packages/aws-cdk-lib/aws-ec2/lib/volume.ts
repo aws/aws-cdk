@@ -218,6 +218,8 @@ export class BlockDeviceVolume {
 
 /**
  * Supported EBS volume types for blockDevices
+ *
+ * @jsii suppress JSII1013 The alias members are kept for backwards compatibility
  */
 export enum EbsDeviceVolumeType {
   /**

@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "CallAwsServiceCrossRegionIsolationTest/DefaultTest": {
+      "stacks": [
+        "aws-cdk-sfn-call-aws-service-cross-region-isolation-integ"
+      ],
+      "assertionStack": "CallAwsServiceCrossRegionIsolationTest/DefaultTest/DeployAssert",
+      "assertionStackName": "CallAwsServiceCrossRegionIsolationTestDefaultTestDeployAssert61CEE572"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

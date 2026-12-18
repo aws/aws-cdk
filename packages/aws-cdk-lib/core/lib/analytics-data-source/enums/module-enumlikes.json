@@ -249,6 +249,8 @@
       "MISTRAL_LARGE_2402_V1",
       "MISTRAL_LARGE_2407_V1",
       "MISTRAL_PIXTRAL_LARGE_2502_V1",
+      "OPENAI_GPT_6_2_ASTRA",
+      "OPENAI_GPT_6_2_SOL",
       "OPENAI_GPT_6_1_SOL",
       "OPENAI_GPT_6_ASTRA",
       "OPENAI_GPT_6_SOL",
@@ -1754,7 +1756,8 @@
       "V1_4_5_0",
       "V1_4_5_1",
       "V1_4_6_0",
-      "V1_4_6_1"
+      "V1_4_6_1",
+      "V1_5_0_0"
     ],
     "LogType": [
       "AUDIT"
@@ -1823,7 +1826,8 @@
       "NEPTUNE_1",
       "NEPTUNE_1_2",
       "NEPTUNE_1_3",
-      "NEPTUNE_1_4"
+      "NEPTUNE_1_4",
+      "NEPTUNE_1_5"
     ]
   },
   "aws-cdk/packages/@aws-cdk/aws-s3tables-alpha/lib/table.ts": {
@@ -2073,6 +2077,8 @@
       "AMAZON_NOVA_SONIC_V1_0",
       "AMAZON_NOVA_PREMIER_V1_0",
       "AMAZON_NOVA_2_MULTIMODAL_EMBEDDINGS_V1_0",
+      "AMAZON_NOVA_2_LITE_V1_0",
+      "AMAZON_NOVA_2_SONIC_V1_0",
       "AI21_J2_MID",
       "AI21_LABS_JURASSIC_2_MID_V1",
       "AI21_J2_ULTRA",
@@ -2144,6 +2150,7 @@
       "COHERE_EMBED_V4",
       "DEEP_SEEK_R1_V1_0",
       "DEEP_SEEK_V3_V1_0",
+      "DEEP_SEEK_V3_2",
       "OPENAI_GPT_OSS_120B_1",
       "OPENAI_GPT_OSS_20B_1",
       "OPENAI_GPT_OSS_SAFEGUARD_120B",
@@ -2159,6 +2166,8 @@
       "OPENAI_GPT_6_SOL",
       "OPENAI_GPT_6_LUNA",
       "OPENAI_GPT_6_1_SOL",
+      "OPENAI_GPT_6_2_ASTRA",
+      "OPENAI_GPT_6_2_SOL",
       "LUMA_RAY_V2_0",
       "META_LLAMA_2_13B_V1",
       "META_LLAMA_2_13B_V1_0_4K",
@@ -2192,6 +2201,9 @@
       "MISTRAL_LARGE_2_V0_1",
       "MISTRAL_PIXTRAL_LARGE_2502_V1_0",
       "QWEN_QWEN3_32B_V1_0",
+      "QWEN_QWEN3_CODER_NEXT",
+      "QWEN_QWEN3_NEXT_80B_A3B",
+      "QWEN_QWEN3_VL_235B_A22B",
       "QWEN_QWEN3_235B_A22B_2507_V1_0",
       "QWEN_QWEN3_CODER_30B_A3B_V1_0",
       "QWEN_QWEN3_CODER_480B_A35B_V1_0",
@@ -2210,6 +2222,8 @@
       "TWELVELABS_MARENGO_EMBED_2_7_V1_0",
       "TWELVELABS_PEGASUS_1_2_V1_0",
       "TWELVELABS_MARENGO_EMBED_3_0_V1_0",
+      "MOONSHOT_KIMI_K2_5",
+      "MOONSHOT_KIMI_K2_THINKING",
       "ZAI_GLM_4_7",
       "ZAI_GLM_4_7_FLASH",
       "ZAI_GLM_5"
@@ -2264,6 +2278,8 @@
   },
   "aws-cdk/packages/aws-cdk-lib/aws-bedrockagentcore/lib/gateway/protocol.ts": {
     "MCPProtocolVersion": [
+      "MCP_2026_07_28",
+      "MCP_2025_11_25",
       "MCP_2025_06_18",
       "MCP_2025_03_26"
     ],
@@ -2429,6 +2445,12 @@
     "InsightType": [
       "API_CALL_RATE",
       "API_ERROR_RATE"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-cloudwatch/lib/identity-provider.ts": {
+    "IdentityProvider": [
+      "IAM",
+      "IDC"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-cloudwatch/lib/variable.ts": {
@@ -3284,6 +3306,8 @@
       "HEALTHLAKE",
       "IAM",
       "IAM_IDENTITY_CENTER",
+      "IAM_IDENTITY_CENTER_SSO",
+      "IAM_IDENTITY_CENTER_SSO_OAUTH",
       "IAM_ROLES_ANYWHERE",
       "IMAGE_BUILDER",
       "INSPECTOR",
@@ -3678,7 +3702,8 @@
       "V1_33",
       "V1_34",
       "V1_35",
-      "V1_36"
+      "V1_36",
+      "V1_37"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-eks/lib/access-entry.ts": {
@@ -3781,7 +3806,8 @@
       "V1_33",
       "V1_34",
       "V1_35",
-      "V1_36"
+      "V1_36",
+      "V1_37"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-elasticsearch/lib/domain.ts": {
@@ -3966,6 +3992,16 @@
       "ORC"
     ]
   },
+  "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/accelerator-config.ts": {
+    "AcceleratorMemorySize": [
+      "GIB_3",
+      "GIB_6",
+      "GIB_12",
+      "GIB_16",
+      "GIB_24",
+      "GIB_48"
+    ]
+  },
   "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/adot-layers.ts": {
     "AdotLambdaLayerJavaSdkVersion": [
       "V1_32_0_1",
@@ -4038,6 +4074,10 @@
       "CLIENT_CERTIFICATE_TLS_AUTH",
       "SERVER_ROOT_CA_CERTIFICATE",
       "VIRTUAL_HOST"
+    ],
+    "KafkaConsumptionMode": [
+      "STREAM",
+      "QUEUE"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/lambda-insights.ts": {
@@ -4083,6 +4123,7 @@
       "NODEJS_LATEST",
       "NODEJS_22_X",
       "NODEJS_24_X",
+      "NODEJS_26_X",
       "PYTHON_2_7",
       "PYTHON_3_6",
       "PYTHON_3_7",
@@ -4093,6 +4134,7 @@
       "PYTHON_3_12",
       "PYTHON_3_13",
       "PYTHON_3_14",
+      "PYTHON_3_15",
       "JAVA_8",
       "JAVA_8_CORRETTO",
       "JAVA_11",
@@ -4151,6 +4193,13 @@
   "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/tenancy-config.ts": {
     "TenancyConfig": [
       "PER_TENANT"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/webfunction-runtime.ts": {
+    "WebFunctionRuntime": [
+      "NODEJS_24_X",
+      "NODEJS_26_X",
+      "NODEJS_LATEST"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-logs/lib/data-protection-policy.ts": {
@@ -5175,6 +5224,7 @@
       "VER_13_00_6460_7_V1",
       "VER_13_00_6465_1_V1",
       "VER_13_00_6470_1_V1",
+      "VER_13_00_6475_1_V1",
       "VER_14",
       "VER_14_00_1000_169_V1",
       "VER_14_00_3015_40_V1",
@@ -5198,6 +5248,7 @@
       "VER_14_00_3495_9_V1",
       "VER_14_00_3500_1_V1",
       "VER_14_00_3505_1_V1",
+      "VER_14_00_3515_1_V1",
       "VER_15",
       "VER_15_00_4043_16_V1",
       "VER_15_00_4355_3_V1",

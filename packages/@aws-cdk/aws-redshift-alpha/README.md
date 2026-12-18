@@ -154,7 +154,7 @@ const cluster = new Cluster(this, 'Redshift', {
 });
 ```
 
-**Note**: The `availabilityZoneRelocation` property is only available for RA3 node types.
+**Note**: The `availabilityZoneRelocation` property is only available for RA3 and RG node types.
 
 ## Connecting
 
@@ -271,6 +271,30 @@ new Table(this, 'Table', {
 ```
 
 `tableName` may be schema-qualified, such as `analytics.orders`.
+
+Each `dataType` is a Redshift type with optional keyword attributes, such as `varchar(20) NOT NULL`, written with
+ASCII letters, digits, `_`, spaces, dots, parentheses and commas; a name may be double-quoted, as in
+`int REFERENCES "order-details"(id)`. A default goes in `defaultValue`: `ColumnDefault.literal(...)` for a constant,
+such as a string or a negative number, written to SQL as a quoted literal of the column's type, and
+`ColumnDefault.unquoted(...)` for a keyword, function or plain number written as it is:
+
+```ts fixture=cluster
+import { ColumnDefault } from '@aws-cdk/aws-redshift-alpha';
+
+new Table(this, 'Table', {
+  tableColumns: [
+    { name: 'status', dataType: 'varchar(20)', defaultValue: ColumnDefault.literal("it's new") },
+    { name: 'created', dataType: 'timestamp', defaultValue: ColumnDefault.unquoted('getdate()') },
+  ],
+  cluster: cluster,
+  databaseName: 'databaseName',
+});
+```
+
+A default expression that needs operators or quotes is not supported.
+
+Changing `dataType` or `defaultValue` of an existing column runs no SQL, so a column that an earlier release
+deployed with a `dataType` that is no longer accepted is corrected by declaring an accepted one.
 
 Tables greater than v2.114.1 can have their table name changed, for versions <= v2.114.1, this would not be possible.
 Therefore, changing of table names for <= v2.114.1 have been disabled.
@@ -724,7 +748,7 @@ cluster.addIamRole(role);
 
 ## Multi-AZ
 
-Amazon Redshift supports [multiple Availability Zones (Multi-AZ) deployments]((https://docs.aws.amazon.com/redshift/latest/mgmt/managing-cluster-multi-az.html)) for provisioned RA3 clusters.
+Amazon Redshift supports [multiple Availability Zones (Multi-AZ) deployments]((https://docs.aws.amazon.com/redshift/latest/mgmt/managing-cluster-multi-az.html)) for provisioned RA3 and RG clusters.
 By using Multi-AZ deployments, your Amazon Redshift data warehouse can continue operating in failure scenarios when an unexpected event happens in an Availability Zone.
 
 To create a Multi-AZ cluster, set the `multiAz` property to `true` when creating the cluster.
@@ -737,7 +761,7 @@ new redshift.Cluster(stack, 'Cluster', {
     masterUsername: 'admin',
   },
   vpc, // 3 AZs are required for Multi-AZ
-  nodeType: redshift.NodeType.RA3_XLPLUS, // must be RA3 node type
+  nodeType: redshift.NodeType.RA3_XLPLUS, // must be RA3 or RG node type
   clusterType: redshift.ClusterType.MULTI_NODE, // must be MULTI_NODE
   numberOfNodes: 2, // must be 2 or more
   multiAz: true,

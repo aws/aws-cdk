@@ -27,22 +27,6 @@ export class GeoRestriction {
     return new GeoRestriction('blacklist', GeoRestriction.validateLocations(locations));
   }
 
-  /**
-   * DEPRECATED
-   * @deprecated use `allowlist`
-   */
-  public static whitelist(...locations: string[]) {
-    return GeoRestriction.allowlist(...locations);
-  }
-
-  /**
-   * DEPRECATED
-   * @deprecated use `denylist`
-   */
-  public static blacklist(...locations: string[]) {
-    return GeoRestriction.denylist(...locations);
-  }
-
   private static LOCATION_REGEX = /^[A-Z]{2}$/;
 
   private static validateLocations(locations: string[]) {

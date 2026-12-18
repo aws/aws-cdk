@@ -1,15 +1,16 @@
 {
-  "version": "21.0.0",
+  "version": "55.0.0",
   "files": {
-    "c6101587e135a4563e666bf1dd45e671ba4c4bc60130f3b8167502cbc174aa70": {
+    "6601c21c43d6defdb4fe1b4d636193c6525bee4766919212ffcfd11a2d147024": {
+      "displayName": "FromCrossAccountRuleStack Template",
       "source": {
         "path": "FromCrossAccountRuleStack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "987654321-test-region": {
+        "987654321-test-region-180e7a68": {
           "bucketName": "cdk-hnb659fds-assets-987654321-test-region",
-          "objectKey": "c6101587e135a4563e666bf1dd45e671ba4c4bc60130f3b8167502cbc174aa70.json",
+          "objectKey": "6601c21c43d6defdb4fe1b4d636193c6525bee4766919212ffcfd11a2d147024.json",
           "region": "test-region",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::987654321:role/cdk-hnb659fds-file-publishing-role-987654321-test-region"
         }
