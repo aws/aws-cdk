@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { App, CfnResource, Stack } from '../../lib';
+import { App, CfnResource, FileAssetPackaging, Stack } from '../../lib';
 
 /**
  * Regression test for https://github.com/aws/aws-cdk/issues/38295
@@ -47,12 +47,22 @@ describe('policy validation plugins tolerate symlinks in the cloud assembly (#38
       properties: { result: 'success' },
     });
 
-    // Seed the offending artifact into the assembly dir BEFORE synth, so the
-    // pre-plugin snapshot in snapshotFileHashes() walks it.
-    fs.mkdirSync(path.join(outdir, 'seed-target'));
-    fs.writeFileSync(path.join(outdir, 'seed-target', 'f.txt'), 'x');
-    const seedLink = path.join(outdir, 'seed-link');
-    fs.symlinkSync('seed-target', seedLink, 'dir');
+    // Seed the offending artifact inside a current-assembly asset directory BEFORE
+    // synth so snapshotFileHashes() walks it via the stack's asset manifest.
+    const assetDir = path.join(outdir, 'asset.seeded');
+    fs.mkdirSync(path.join(assetDir, 'seed-target'), { recursive: true });
+    fs.writeFileSync(path.join(assetDir, 'seed-target', 'f.txt'), 'x');
+    const seedLink = path.join(assetDir, 'seed-link');
+    if (process.platform === 'win32') {
+      fs.symlinkSync(path.join(assetDir, 'seed-target'), seedLink, 'junction');
+    } else {
+      fs.symlinkSync('seed-target', seedLink, 'dir');
+    }
+    stack.synthesizer.addFileAsset({
+      fileName: 'asset.seeded',
+      packaging: FileAssetPackaging.ZIP_DIRECTORY,
+      sourceHash: 'seeded-symlink-hash',
+    });
 
     // Before the fix this threw "EISDIR: illegal operation on a directory, read".
     expect(() => app.synth()).not.toThrow();
@@ -118,11 +128,18 @@ describe('policy validation plugins tolerate readdir/lstat disagreement (#38653)
       properties: { result: 'success' },
     });
 
-    // Seed a real directory that the pre-plugin snapshot in snapshotFileHashes()
-    // will walk. We give it a child so its Dirent survives readdir.
-    const reparseLookalike = path.join(outdir, 'reparse-lookalike');
-    fs.mkdirSync(reparseLookalike);
+    // Seed a real directory inside a current-assembly asset directory that the
+    // pre-plugin snapshot in snapshotFileHashes() will walk. We give it a child
+    // so its Dirent survives readdir.
+    const assetDir = path.join(outdir, 'asset.reparse');
+    const reparseLookalike = path.join(assetDir, 'reparse-lookalike');
+    fs.mkdirSync(reparseLookalike, { recursive: true });
     fs.writeFileSync(path.join(reparseLookalike, 'child.txt'), 'inside');
+    stack.synthesizer.addFileAsset({
+      fileName: 'asset.reparse',
+      packaging: FileAssetPackaging.ZIP_DIRECTORY,
+      sourceHash: 'reparse-lookalike-hash',
+    });
 
     // Force libuv-on-Windows behavior for this one entry: readdir says "symlink",
     // lstat (untouched) says "directory". Any other readdir call — different
@@ -144,7 +161,7 @@ describe('policy validation plugins tolerate readdir/lstat disagreement (#38653)
       const [dirPath, options] = args;
       const entries = (passthrough as any).apply(fsMutable, args);
       const wantsFileTypes = options && typeof options === 'object' && options.withFileTypes;
-      if (!wantsFileTypes || typeof dirPath !== 'string' || path.resolve(dirPath) !== path.resolve(outdir)) {
+      if (!wantsFileTypes || typeof dirPath !== 'string' || path.resolve(dirPath) !== path.resolve(assetDir)) {
         return entries;
       }
       return (entries as fs.Dirent[]).map((entry) => {
@@ -171,7 +188,7 @@ describe('policy validation plugins tolerate readdir/lstat disagreement (#38653)
 
     // Guard against a vacuous pass: the invariant that triggers the bug must
     // still hold — readdir reports "symlink", lstat reports "directory".
-    const spoofedEntry = (fs.readdirSync(outdir, { withFileTypes: true }) as fs.Dirent[])
+    const spoofedEntry = (fs.readdirSync(assetDir, { withFileTypes: true }) as fs.Dirent[])
       .find((e) => e.name === 'reparse-lookalike');
     expect(spoofedEntry?.isSymbolicLink()).toBe(true);
     expect(fs.lstatSync(reparseLookalike).isDirectory()).toBe(true);
