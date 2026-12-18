@@ -165,9 +165,9 @@ export interface CloudFormationProductProps {
 export abstract class Product extends ProductBase {
   /**
    * Creates a Product construct that represents an external product.
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param productArn Product Arn
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param productArn - Product Arn
    */
   public static fromProductArn(scope: Construct, id: string, productArn: string): IProduct {
     const arn = Stack.of(scope).splitArn(productArn, ArnFormat.SLASH_RESOURCE_NAME);

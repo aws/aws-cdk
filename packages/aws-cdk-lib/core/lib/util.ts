@@ -6,7 +6,7 @@ import type { Stack } from './stack';
 
 /**
  * Given an object, converts all keys to PascalCase given they are currently in camel case.
- * @param obj The object.
+ * @param obj - The object.
  */
 export function capitalizePropertyNames(construct: IConstruct, obj: any): any {
   const stack = templateStackOf(construct);

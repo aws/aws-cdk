@@ -62,7 +62,7 @@ export class GenericLogDriver extends LogDriver {
   /**
    * Constructs a new instance of the GenericLogDriver class.
    *
-   * @param props the generic log driver configuration options.
+   * @param props - the generic log driver configuration options.
    */
   constructor(props: GenericLogDriverProps) {
     super();
