@@ -49,6 +49,8 @@ import {
   RemovalPolicies,
   Mixin,
   Mixins,
+  NestedStack,
+  NestedStackProps,
   MissingRemovalPolicies,
   CfnResourceMetadataContext,
   CfnTemplateMetadataContext,
