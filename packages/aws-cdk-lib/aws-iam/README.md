@@ -32,8 +32,8 @@ Managed policies can be attached using `xxx.addManagedPolicy(ManagedPolicy.fromA
 
 ## Granting permissions to resources
 
-Many of the AWS CDK resources have grant methods (accessible via the `grants` attribute) that allow you to grant other 
-resources access to that resource. As an example, the following code gives a Lambda function write permissions 
+Many of the AWS CDK resources have grant methods (accessible via the `grants` attribute) that allow you to grant other
+resources access to that resource. As an example, the following code gives a Lambda function write permissions
 (Put, Update, Delete) to a DynamoDB table.
 
 ```ts
@@ -72,7 +72,7 @@ automatically if you associate the construct with other constructs from the
 AWS Construct Library (for example, if you tell an *AWS CodePipeline* to trigger
 an *AWS Lambda Function*, the Pipeline's Role will automatically get
 `lambda:InvokeFunction` permissions on that particular Lambda Function),
-or if you explicitly grant permissions using the public methods in the 
+or if you explicitly grant permissions using the public methods in the
 `RoleGrants` class (see the previous section).
 
 ### Opting out of automatic permissions management
@@ -106,7 +106,7 @@ new codepipeline.Pipeline(this, 'Pipeline', {
 });
 
 // You now have to manage the Role policies yourself
-role.addToPolicy(new iam.PolicyStatement({
+role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: [/* whatever actions you want */],
   resources: [/* whatever resources you intend to touch */],
 }));
@@ -873,6 +873,15 @@ const user = iam.User.fromUserAttributes(this, 'MyImportedUserByAttributes', {
 });
 ```
 
+Granting a permission to an imported user, with `addToPrincipalPolicy()` or with a `grant*()`
+method, puts it in an inline policy attached to that user. By default, the name of
+that policy only depends on the construct path inside the stack, so stacks that import the same
+user under the same construct id use the same policy name and conflict with each other. Enable the
+`@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName` feature flag to include the stack
+name in the policy name, so that each stack gets an inline policy of its own. This flag also applies
+to imported groups and is enabled for new projects. After enabling it, deploy all the stacks that
+import the same user or group.
+
 ### Access Keys
 
 The ability for a user to make API calls via the CLI or an SDK is enabled by the user having an
@@ -913,6 +922,10 @@ To import an existing group by name [with path](https://docs.aws.amazon.com/IAM/
 ```ts
 const group = iam.Group.fromGroupName(this, 'MyImportedGroupByName', 'group-name');
 ```
+
+Imported groups put granted permissions in an inline policy the same way imported users do, and the
+`@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName` feature flag gives that policy a
+name that includes the stack name.
 
 To add a user to a group (both for a new and imported user/group):
 

@@ -23,6 +23,7 @@ In addition, the library also supports defining Kubernetes resource manifests wi
       - [Bottlerocket](#bottlerocket)
     - [Endpoint Access](#endpoint-access)
     - [Alb Controller](#alb-controller)
+      - [OIDC authentication on Ingresses](#oidc-authentication-on-ingresses)
     - [VPC Support](#vpc-support)
       - [Kubectl Handler](#kubectl-handler)
       - [Cluster Handler](#cluster-handler)
@@ -322,14 +323,14 @@ cluster.addNodegroupCapacity('custom-node-group', {
 });
 ```
 
-> **NOTE:** If you add instances with the inferentia class (`inf1` or `inf2`) or trainium class (`trn1`, `trn1n`, or `trn2`) 
+> **NOTE:** If you add instances with the inferentia class (`inf1` or `inf2`) or trainium class (`trn1`, `trn1n`, or `trn2`)
 > the [neuron plugin](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/containers/dlc-then-eks-devflow.html)
 > will be automatically installed in the kubernetes cluster.
 
 ##### Default AMI type (under feature flag)
 
 By default, managed node groups that do not set `amiType` use `AL2_X86_64` (or `AL2_ARM_64` for
-ARM instances). Amazon Linux 2 EKS-optimized AMIs reached end of support on **November 26, 2025**. 
+ARM instances). Amazon Linux 2 EKS-optimized AMIs reached end of support on **November 26, 2025**.
 AL2023 is the AWS-recommended default.
 
 New applications should enable the `@aws-cdk/aws-eks:defaultToAL2023` feature flag in `cdk.json`:
@@ -506,9 +507,9 @@ Graviton 3 instance types are supported including `c7g`.
 ### Update clusters
 
 When you rename the cluster name and redeploy the stack, the cluster replacement will be triggered and
-the existing one will be deleted after the new one is provisioned. As the cluster resource ARN has been changed, 
+the existing one will be deleted after the new one is provisioned. As the cluster resource ARN has been changed,
 the cluster resource handler would not be able to delete the old one as the resource ARN in the IAM policy
-has been changed. As a workaround, you need to add a temporary policy to the cluster admin role for 
+has been changed. As a workaround, you need to add a temporary policy to the cluster admin role for
 successful replacement. Consider this example if you are renaming the cluster from `foo` to `bar`:
 
 ```ts
@@ -521,12 +522,12 @@ const cluster = new eks.Cluster(this, 'cluster-to-rename', {
 });
 
 // allow the cluster admin role to delete the cluster 'foo'
-cluster.adminRole.addToPolicy(new iam.PolicyStatement({
+cluster.adminRole.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: [
     'eks:DeleteCluster',
     'eks:DescribeCluster',
   ],
-  resources: [ 
+  resources: [
     Stack.of(this).formatArn({ service: 'eks', resource: 'cluster', resourceName: 'foo' }),
 ]
 }))
@@ -853,6 +854,67 @@ if (cluster.albController) {
 }
 ```
 
+#### OIDC authentication on Ingresses
+
+Ingresses can authenticate users against an OIDC identity provider with the
+`alb.ingress.kubernetes.io/auth-type: oidc` and `alb.ingress.kubernetes.io/auth-idp-oidc` annotations.
+The OIDC client ID and client secret live in a Kubernetes Secret in the Ingress's namespace (the
+`secretName` in `auth-idp-oidc`), and the controller reads it with its own service account,
+`aws-load-balancer-controller` in `kube-system`. The controller's Helm chart does not grant access to
+secrets by default, so without additional RBAC the Ingress fails to reconcile with an error like
+`secrets "my-oidc-secret" is forbidden: User "system:serviceaccount:kube-system:aws-load-balancer-controller" cannot get resource "secrets"`.
+
+The Secret must be in the Ingress's namespace and contain `clientID` and `clientSecret` keys
+(see [`auth-idp-oidc`](https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/guide/ingress/annotations/#auth-idp-oidc)).
+Create it outside CDK, for example with `kubectl`, not with `cluster.addManifest`, which would store the
+client secret in plain text in the CloudFormation template. Anything that can create an Ingress in that
+namespace can use the secret for OIDC authentication, so limit who can create Ingresses there.
+
+Grant the controller read access to that one secret with a Role and RoleBinding in the Ingress's namespace:
+
+```ts
+declare const cluster: eks.Cluster;
+
+const namespace = 'my-app'; // namespace of the Ingress and its OIDC secret
+const oidcSecretName = 'my-oidc-secret'; // the `secretName` in `auth-idp-oidc`
+
+cluster.addManifest('AlbControllerOidcSecretAccess', {
+  apiVersion: 'rbac.authorization.k8s.io/v1',
+  kind: 'Role',
+  metadata: { name: 'aws-load-balancer-controller-oidc', namespace },
+  rules: [{
+    apiGroups: [''],
+    resources: ['secrets'],
+    resourceNames: [oidcSecretName],
+    verbs: ['get', 'list', 'watch'],
+  }],
+}, {
+  apiVersion: 'rbac.authorization.k8s.io/v1',
+  kind: 'RoleBinding',
+  metadata: { name: 'aws-load-balancer-controller-oidc', namespace },
+  roleRef: {
+    apiGroup: 'rbac.authorization.k8s.io',
+    kind: 'Role',
+    name: 'aws-load-balancer-controller-oidc',
+  },
+  subjects: [{
+    kind: 'ServiceAccount',
+    name: 'aws-load-balancer-controller',
+    namespace: 'kube-system',
+  }],
+});
+```
+
+For several OIDC Ingresses, list every `secretName` in `resourceNames`, with one Role and RoleBinding
+per namespace.
+
+Restricting `list` and `watch` with `resourceNames` works because the controller first does a `get` of the
+secret, then watches it with a `metadata.name` field selector (see
+[Referring to resources](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#referring-to-resources)
+in the Kubernetes RBAC documentation). The chart's `clusterSecretsPermissions.allowAllSecrets` value
+grants access to every secret in the cluster instead; the chart recommends a namespaced Role and
+RoleBinding like the one above.
+
 ### VPC Support
 
 You can specify the VPC of the cluster using the `vpc` and `vpcSubnets` properties:
@@ -1012,7 +1074,7 @@ the `@aws-cdk/lambda-layer-awscli` and `@aws-cdk/lambda-layer-kubectl` modules.
 The version of kubectl used must be compatible with the Kubernetes version of the
 cluster. kubectl is supported within one minor version (older or newer) of Kubernetes
 (see [Kubernetes version skew policy](https://kubernetes.io/releases/version-skew-policy/#kubectl)).
-Depending on which version of kubernetes you're targeting, you will need to use one of 
+Depending on which version of kubernetes you're targeting, you will need to use one of
 the `@aws-cdk/lambda-layer-kubectl-vXY` packages.
 
 ```ts
@@ -1267,7 +1329,7 @@ declare const vpc: ec2.Vpc;
 // Option 1: Add your current assumed IAM role to system:masters. Make sure to add relevant policies.
 cluster.awsAuth.addMastersRole(your_current_role);
 
-your_current_role.addToPolicy(new iam.PolicyStatement({
+your_current_role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: [
     'eks:AccessKubernetesApi',
     'eks:Describe*',
@@ -1294,7 +1356,7 @@ const cluster = new eks.Cluster(this, 'EksCluster', {
   mastersRole,
 });
 
-mastersRole.addToPolicy(new iam.PolicyStatement({
+mastersRole.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: [
     'eks:AccessKubernetesApi',
     'eks:Describe*',
@@ -1311,7 +1373,7 @@ declare const cluster: eks.Cluster;
 const consoleReadOnlyRole = new iam.Role(this, 'ConsoleReadOnlyRole', {
   assumedBy: new iam.ArnPrincipal('arn_for_trusted_principal'),
 });
-consoleReadOnlyRole.addToPolicy(new iam.PolicyStatement({
+consoleReadOnlyRole.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: [
     'eks:AccessKubernetesApi',
     'eks:Describe*',
@@ -1353,8 +1415,8 @@ new eks.Cluster(this, 'Cluster', {
 Read [A deep dive into simplified Amazon EKS access management controls
 ](https://aws.amazon.com/blogs/containers/a-deep-dive-into-simplified-amazon-eks-access-management-controls/) for more details.
 
-You can disable granting the cluster admin permissions to the cluster creator role on bootstrapping by setting 
-`bootstrapClusterCreatorAdminPermissions` to false. 
+You can disable granting the cluster admin permissions to the cluster creator role on bootstrapping by setting
+`bootstrapClusterCreatorAdminPermissions` to false.
 
 > **Note** - Switching `bootstrapClusterCreatorAdminPermissions` on an existing cluster would cause cluster replacement and should be avoided in production.
 
@@ -1417,7 +1479,7 @@ cluster.grantAccess('clusterAdminAccess', clusterAdminRole.roleArn, [
 
 // EKS Admin role for specified namespaces of this cluster
 cluster.grantAccess('eksAdminRoleAccess', eksAdminRole.roleArn, [
-  eks.AccessPolicy.fromAccessPolicyName('AmazonEKSAdminPolicy', { 
+  eks.AccessPolicy.fromAccessPolicyName('AmazonEKSAdminPolicy', {
     accessScopeType: eks.AccessScopeType.NAMESPACE,
     namespaces: ['foo', 'bar'],
   }),
@@ -1449,9 +1511,9 @@ Supported types: `STANDARD` (default), `FARGATE_LINUX`, `EC2_LINUX`, `EC2_WINDOW
 ### Migrating from ConfigMap to Access Entry
 
 If the cluster is created with the `authenticationMode` property left undefined,
-it will default to `CONFIG_MAP`. 
+it will default to `CONFIG_MAP`.
 
-The update path is: 
+The update path is:
 
 `undefined`(`CONFIG_MAP`) -> `API_AND_CONFIG_MAP` -> `API`
 
@@ -1665,7 +1727,7 @@ Kubernetes applications running on Amazon EKS can obtain AWS IAM credentials. It
 Kubernetes service account, allowing pods to retrieve temporary AWS credentials without the need
 to manage IAM roles and policies directly.
 
-By default, `ServiceAccount` creates an `OpenIdConnectProvider` for 
+By default, `ServiceAccount` creates an `OpenIdConnectProvider` for
 [IRSA(IAM roles for service accounts)](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) if
 `identityType` is `undefined` or `IdentityType.IRSA`.
 

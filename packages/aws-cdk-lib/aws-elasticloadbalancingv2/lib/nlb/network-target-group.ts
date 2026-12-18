@@ -8,7 +8,7 @@ import type { INetworkListenerRef } from './network-listener';
 import { lit } from '../../../core/lib/private/literal-string';
 import type {
   BaseTargetGroupProps, HealthCheck, ITargetGroup, LoadBalancerTargetProps,
-  TargetGroupAttributes, TargetGroupImportProps,
+  TargetGroupAttributes,
 } from '../shared/base-target-group';
 import { loadBalancerNameFromListenerArn, TargetGroupBase } from '../shared/base-target-group';
 import { Protocol } from '../shared/enums';
@@ -146,15 +146,6 @@ export class NetworkTargetGroup extends TargetGroupBase implements INetworkTarge
    */
   public static fromTargetGroupAttributes(scope: Construct, id: string, attrs: TargetGroupAttributes): INetworkTargetGroup {
     return new ImportedNetworkTargetGroup(scope, id, attrs);
-  }
-
-  /**
-   * Import an existing listener
-   *
-   * @deprecated Use `fromTargetGroupAttributes` instead
-   */
-  public static import(scope: Construct, id: string, props: TargetGroupImportProps): INetworkTargetGroup {
-    return NetworkTargetGroup.fromTargetGroupAttributes(scope, id, props);
   }
 
   public readonly isNetworkTargetGroup = true;
@@ -339,7 +330,7 @@ class ImportedNetworkTargetGroup extends ImportedTargetGroupBase implements INet
   public readonly isNetworkTargetGroup = true;
   private readonly _metrics?: INetworkTargetGroupMetrics;
 
-  public constructor(scope: Construct, id: string, props: TargetGroupImportProps) {
+  public constructor(scope: Construct, id: string, props: TargetGroupAttributes) {
     super(scope, id, props);
     if (this.loadBalancerArns != cdk.Aws.NO_VALUE) {
       const targetGroupFullName = parseTargetGroupFullName(this.targetGroupArn);

@@ -215,12 +215,6 @@ export interface LoadBalancerListener {
 
   /**
    * the ARN of the SSL certificate
-   * @deprecated - use sslCertificateArn instead
-   */
-  readonly sslCertificateId?: string;
-
-  /**
-   * the ARN of the SSL certificate
    *
    * @default - none
    */
@@ -318,12 +312,8 @@ export class LoadBalancer extends Resource implements ILoadBalancer, IConnectabl
    */
   @MethodMetadata()
   public addListener(listener: LoadBalancerListener): ListenerPort {
-    if (listener.sslCertificateArn && listener.sslCertificateId) {
-      throw new ValidationError(lit`SslCertificateIdDeprecatedSsl`, '"sslCertificateId" is deprecated, please use "sslCertificateArn" only.', this);
-    }
     const protocol = ifUndefinedLazy(listener.externalProtocol, () => wellKnownProtocol(this, listener.externalPort));
     const instancePort = listener.internalPort || listener.externalPort;
-    const sslCertificateArn = listener.sslCertificateArn || listener.sslCertificateId;
     const instanceProtocol = ifUndefined(listener.internalProtocol,
       ifUndefined(tryWellKnownProtocol(instancePort),
         isHttpProtocol(protocol) ? LoadBalancingProtocol.HTTP : LoadBalancingProtocol.TCP));
@@ -333,7 +323,7 @@ export class LoadBalancer extends Resource implements ILoadBalancer, IConnectabl
       protocol,
       instancePort: instancePort.toString(),
       instanceProtocol,
-      sslCertificateId: sslCertificateArn,
+      sslCertificateId: listener.sslCertificateArn,
       policyNames: listener.policyNames,
     });
 

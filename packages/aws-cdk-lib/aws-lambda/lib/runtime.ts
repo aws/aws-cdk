@@ -1,5 +1,4 @@
 import type { Construct } from 'constructs';
-import type { BundlingDockerImage } from '../../core';
 import { DockerImage, Stack } from '../../core';
 import { FactName } from '../../region-info';
 
@@ -134,6 +133,11 @@ export class Runtime {
   public static readonly NODEJS_24_X = new Runtime('nodejs24.x', RuntimeFamily.NODEJS, { supportsInlineCode: true });
 
   /**
+   * The NodeJS 26.x runtime (nodejs26.x)
+   */
+  public static readonly NODEJS_26_X = new Runtime('nodejs26.x', RuntimeFamily.NODEJS, { supportsInlineCode: true });
+
+  /**
    * The Python 2.7 runtime (python2.7)
    * @deprecated Legacy runtime no longer supported by AWS Lambda. Migrate to the latest Python runtime.
    */
@@ -216,6 +220,15 @@ export class Runtime {
    * The Python 3.14 runtime (python3.14)
    */
   public static readonly PYTHON_3_14 = new Runtime('python3.14', RuntimeFamily.PYTHON, {
+    supportsInlineCode: true,
+    supportsCodeGuruProfiling: true,
+    supportsSnapStart: true,
+  });
+
+  /**
+   * The Python 3.15 runtime (python3.15)
+   */
+  public static readonly PYTHON_3_15 = new Runtime('python3.15', RuntimeFamily.PYTHON, {
     supportsInlineCode: true,
     supportsCodeGuruProfiling: true,
     supportsSnapStart: true,
@@ -437,13 +450,23 @@ export class Runtime {
   public readonly family?: RuntimeFamily;
 
   /**
-   * DEPRECATED
-   * @deprecated use `bundlingImage`
-   */
-  public readonly bundlingDockerImage: BundlingDockerImage;
-
-  /**
    * The bundling Docker image for this runtime.
+   *
+   * Unless the runtime was created with the `bundlingDockerImage` prop of
+   * `LambdaRuntimeProps`, this is an
+   * untagged AWS SAM build image. Its contents can change independently of the
+   * AWS CDK version. To pin a specific image version when bundling with
+   * `Code.fromAsset()`, pass `DockerImage.fromRegistry('<image>:<tag>')` as
+   * `bundling.image`. Constructs that build their own bundling image on top of
+   * this runtime's image (for example `NodejsFunction`) do not run it directly;
+   * when bundling runs in Docker (for example with `forceDockerBundling: true`),
+   * pin the base image for them by creating a runtime with a pinned image, e.g.
+   * `new Runtime('nodejs20.x', RuntimeFamily.NODEJS, { supportsInlineCode: true,
+   * bundlingDockerImage: 'public.ecr.aws/sam/build-nodejs20.x:<tag>' })`. Copy
+   * any other props the predefined runtime sets, such as `supportsSnapStart`,
+   * so that the custom runtime stays equivalent to it.
+   *
+   * @see https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/serverless-image-repositories.html
    */
   public readonly bundlingImage: DockerImage;
 
@@ -459,8 +482,7 @@ export class Runtime {
     this.isVariable = !!props.isVariable;
 
     const imageName = props.bundlingDockerImage ?? `public.ecr.aws/sam/build-${name}`;
-    this.bundlingDockerImage = DockerImage.fromRegistry(imageName);
-    this.bundlingImage = this.bundlingDockerImage;
+    this.bundlingImage = DockerImage.fromRegistry(imageName);
     this.supportsCodeGuruProfiling = props.supportsCodeGuruProfiling ?? false;
     this.supportsSnapStart = props.supportsSnapStart ?? false;
 

@@ -5,6 +5,7 @@ import type { IConfiguration } from './configuration';
 import type { ActionPoint, IEventDestination, ExtensionOptions, IExtension, IExtensible } from './extension';
 import { ExtensibleBase } from './extension';
 import { getHash } from './private/hash';
+import { dependOnInvokePermissions } from './private/invoke-permission';
 import type { DeletionProtectionCheck } from './util';
 import * as iam from '../../aws-iam';
 import type { IResource } from '../../core';
@@ -71,17 +72,19 @@ abstract class EnvironmentBase extends Resource implements IEnvironment, IExtens
       throw new ValidationError(lit`EnvironmentNameRequired`, 'Environment name must be known to add a Deployment', this);
     }
 
-    const queueSize = this.deploymentQueue.push(
-      new CfnDeployment(configuration, `Deployment${getHash(this.name)}`, {
-        applicationId: configuration.application.applicationId,
-        configurationProfileId: configuration.configurationProfileId,
-        deploymentStrategyId: configuration.deploymentStrategy!.deploymentStrategyRef.deploymentStrategyId,
-        environmentId: this.environmentId,
-        configurationVersion: configuration.versionNumber!,
-        description: configuration.description,
-        kmsKeyIdentifier: configuration.deploymentKey?.keyArn,
-      }),
-    );
+    const deployment = new CfnDeployment(configuration, `Deployment${getHash(this.name)}`, {
+      applicationId: configuration.application.applicationId,
+      configurationProfileId: configuration.configurationProfileId,
+      deploymentStrategyId: configuration.deploymentStrategy!.deploymentStrategyRef.deploymentStrategyId,
+      environmentId: this.environmentId,
+      configurationVersion: configuration.versionNumber!,
+      description: configuration.description,
+      kmsKeyIdentifier: configuration.deploymentKey?.keyArn,
+    });
+    // Starting the deployment runs the validators and extensions of the profile, environment and application
+    dependOnInvokePermissions(deployment, 'extension', configuration, this, configuration.application);
+    dependOnInvokePermissions(deployment, 'validator', configuration);
+    const queueSize = this.deploymentQueue.push(deployment);
 
     // This internal member is used to keep track of configuration deployments
     // as they are requested. Each element in this queue will depend on its
