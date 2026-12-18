@@ -2114,10 +2114,10 @@ describe('vpc', () => {
         const template = Template.fromStack(stack);
         if (requireImdsv2) {
           template.hasResourceProperties('AWS::EC2::Instance', { MetadataOptions: { HttpTokens: 'required' } });
-          template.resourceCountIs('AWS::EC2::LaunchTemplate', 0);
         } else {
-          template.resourceCountIs('AWS::EC2::LaunchTemplate', 0);
+          template.hasResourceProperties('AWS::EC2::Instance', { MetadataOptions: Match.absent() });
         }
+        template.resourceCountIs('AWS::EC2::LaunchTemplate', 0);
       });
     });
 
