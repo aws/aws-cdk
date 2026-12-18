@@ -1,4 +1,6 @@
 {
-  "medianSeconds": 2.3,
-  "slowFiles": {}
+  "medianSeconds": 2.6,
+  "slowFiles": {
+    "test/vpc-add-method.test.ts": 21
+  }
 }

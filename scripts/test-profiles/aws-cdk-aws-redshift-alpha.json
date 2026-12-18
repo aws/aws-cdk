@@ -1,6 +1,7 @@
 {
-  "medianSeconds": 2.9,
+  "medianSeconds": 6.5,
   "slowFiles": {
-    "test/database-query-provider/table.test.ts": 26
+    "test/database-query-provider/table.test.ts": 26,
+    "test/table.test.ts": 63
   }
 }
