@@ -3166,6 +3166,36 @@ describe('vpc', () => {
       expect(subnets.subnetIds.length).toEqual(0);
     });
 
+    test('subnetFilters can be reused across selections in different availability zones', () => {
+      // GIVEN
+      const stack = getTestStack();
+      const vpc = new Vpc(stack, 'VPC', { maxAzs: 2 });
+      const subnetFilters = [SubnetFilter.byCidrRanges(['10.0.0.0/16'])];
+
+      // WHEN
+      const selections = vpc.availabilityZones.map(az => vpc.selectSubnets({ subnetFilters, availabilityZones: [az] }));
+
+      // THEN
+      expect(selections.map(s => s.subnetIds)).toEqual(vpc.privateSubnets.map(s => [s.subnetId]));
+    });
+
+    test.each([
+      ['availabilityZones', { availabilityZones: ['dummy1a'] }],
+      ['onePerAz', { onePerAz: true }],
+    ])('does not modify the given subnetFilters when %s is set', (_, selection) => {
+      // GIVEN
+      const stack = getTestStack();
+      const vpc = new Vpc(stack, 'VPC');
+      const filter = SubnetFilter.byCidrRanges(['10.0.0.0/16']);
+      const subnetFilters = [filter];
+
+      // WHEN
+      vpc.selectSubnets({ ...selection, subnetFilters });
+
+      // THEN
+      expect(subnetFilters).toEqual([filter]);
+    });
+
     test('tests router types', () => {
       // GIVEN
       const stack = getTestStack();
