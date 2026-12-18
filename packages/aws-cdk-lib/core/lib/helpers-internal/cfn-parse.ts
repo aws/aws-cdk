@@ -24,7 +24,7 @@ import { UnscopedValidationError } from '../errors';
 import { FeatureFlags } from '../feature-flags';
 import { Lazy } from '../lazy';
 import { CfnReference, ReferenceRendering } from '../private/cfn-reference';
-import { stackOf } from '../private/core-construct-finders';
+import { templateStackOf } from '../private/core-construct-finders';
 import { lit } from '../private/literal-string';
 import type { IResolvable } from '../resolvable';
 import type { Validator } from '../runtime';
@@ -367,7 +367,7 @@ export class CfnParser {
 
   public handleAttributes(resource: CfnResource, resourceAttributes: any, logicalId: string): void {
     const cfnOptions = resource.cfnOptions;
-    this.stack = stackOf(resource);
+    this.stack = templateStackOf(resource);
 
     const creationPolicy = this.parseCreationPolicy(resourceAttributes.CreationPolicy, logicalId);
     const updatePolicy = this.parseUpdatePolicy(resourceAttributes.UpdatePolicy, logicalId);
@@ -675,6 +675,10 @@ export class CfnParser {
       case 'Fn::ImportValue': {
         const value = this.parseValue(object[key]);
         return Fn.importValue(value);
+      }
+      case 'Fn::GetStackOutput': {
+        const value = this.parseValue(object[key]);
+        return Fn.getStackOutput(value.StackName, value.OutputName, value.Region, value.RoleArn);
       }
       case 'Fn::Split': {
         const value = this.parseValue(object[key]);

@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "rootDir": ".",
     "declarationMap": false,
     "inlineSourceMap": true,
     "inlineSources": true,
@@ -60,6 +61,9 @@
     },
     {
       "path": "../../tools/@aws-cdk/spec2cdk"
+    },
+    {
+      "path": "../@aws-cdk/custom-resource-handlers"
     }
   ]
 }

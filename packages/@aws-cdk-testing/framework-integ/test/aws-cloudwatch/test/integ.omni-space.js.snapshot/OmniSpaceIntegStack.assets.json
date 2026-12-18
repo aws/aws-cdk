@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "158cac4be2b8a97924f181f6f29173fd36265aad077b7bea80a126e9e12a5c58": {
+      "displayName": "OmniSpaceIntegStack Template",
+      "source": {
+        "path": "OmniSpaceIntegStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-4582149d": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "158cac4be2b8a97924f181f6f29173fd36265aad077b7bea80a126e9e12a5c58.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

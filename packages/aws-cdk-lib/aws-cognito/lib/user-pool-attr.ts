@@ -110,22 +110,6 @@ export interface StandardAttributes {
    * @default - see the defaults under `StandardAttribute`
    */
   readonly website?: StandardAttribute;
-
-  /**
-   * DEPRECATED
-   * @deprecated this is not a standard attribute and was incorrectly added to the CDK.
-   * It is a Cognito built-in attribute and cannot be controlled as part of user pool creation.
-   * @default - see the defaults under `StandardAttribute`
-   */
-  readonly emailVerified?: StandardAttribute;
-
-  /**
-   * DEPRECATED
-   * @deprecated this is not a standard attribute and was incorrectly added to the CDK.
-   * It is a Cognito built-in attribute and cannot be controlled as part of user pool creation.
-   * @default - see the defaults under `StandardAttribute`
-   */
-  readonly phoneNumberVerified?: StandardAttribute;
 }
 
 /**

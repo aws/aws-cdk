@@ -1,4 +1,26 @@
 {
+  "/aws-cdk-eks-handlers-in-vpc-test": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at EksAllHandlersInVpcStack._silenceLiteralAzWarning (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/stack.js:1524:49)",
+        "    at get availabilityZones (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/stack.js:870:18)",
+        "    at new Vpc (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:839:48)",
+        "    at new Cluster (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:935:37)",
+        "    at new EksAllHandlersInVpcStack (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster-handlers-vpc.js:48:25)",
+        "    at <anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster-handlers-vpc.js:65:15)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-eks-handlers-in-vpc-test.template.json"
+    }
+  ],
   "/aws-cdk-eks-handlers-in-vpc-test/KubectlLayer": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -11,6 +33,7 @@
       "data": {
         "version": "*",
         "kubectlLayer": "*",
+        "defaultCapacity": "*",
         "placeClusterHandlerInVpc": true
       }
     },
@@ -20,10 +43,23 @@
         "addNodegroupCapacity": [
           "*",
           {
-            "minSize": "*"
+            "minSize": "*",
+            "amiType": "AL2023_x86_64_STANDARD"
           }
         ]
       }
+    }
+  ],
+  "/aws-cdk-eks-handlers-in-vpc-test/@aws-cdk--aws-eks.ClusterResourceProvider": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkekshandlersinvpctestawscdkawseksClusterResourceProvider9260AB35.nested.template.json"
+    }
+  ],
+  "/aws-cdk-eks-handlers-in-vpc-test/@aws-cdk--aws-eks.KubectlProvider": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkekshandlersinvpctestawscdkawseksKubectlProvider72227111.nested.template.json"
     }
   ],
   "/aws-cdk-eks-handlers-in-vpc-test/BootstrapVersion": [
@@ -168,8 +204,8 @@
       "type": "aws:cdk:analytics:construct",
       "data": {
         "cluster": "*",
-        "instanceTypes": "*",
-        "minSize": "*"
+        "minSize": "*",
+        "amiType": "AL2023_x86_64_STANDARD"
       }
     }
   ],
@@ -345,6 +381,15 @@
       }
     },
     {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEnvironment": [
+          "*",
+          "*"
+        ]
+      }
+    },
+    {
       "type": "aws:cdk:is-custom-resource-handler-runtime-family",
       "data": 2
     },
@@ -456,7 +501,10 @@
       "type": "aws:cdk:analytics:method",
       "data": {
         "addNatGateway": [
-          "*"
+          "*",
+          {
+            "maxDrainDuration": "*"
+          }
         ]
       }
     }
@@ -492,7 +540,10 @@
       "type": "aws:cdk:analytics:method",
       "data": {
         "addNatGateway": [
-          "*"
+          "*",
+          {
+            "maxDrainDuration": "*"
+          }
         ]
       }
     }
