@@ -118,8 +118,8 @@ export class CfnParameter extends CfnElement {
    * Note that the name (logical ID) of the parameter will derive from its `coname` and location
    * within the stack. Therefore, it is recommended that parameters are defined at the stack level.
    *
-   * @param scope The parent construct.
-   * @param props The parameter properties.
+   * @param scope - The parent construct.
+   * @param props - The parameter properties.
    */
   constructor(scope: Construct, id: string, props: CfnParameterProps = {}) {
     super(scope, id);

@@ -1154,7 +1154,7 @@ export abstract class BaseService extends Resource
 
   /**
    * Add a deployment lifecycle hook target
-   * @param target The lifecycle hook target to add
+   * @param target - The lifecycle hook target to add
    */
   public addLifecycleHook(target: IDeploymentLifecycleHookTarget) {
     if (!this.isEcsDeploymentController) {
@@ -1477,7 +1477,7 @@ export abstract class BaseService extends Resource
   /**
    * Determines if a port is valid
    *
-   * @param port: The port number
+   * @param port - The port number
    * @returns boolean whether the port is valid
    */
   private isValidPort(port?: number): boolean {
@@ -1611,7 +1611,7 @@ export abstract class BaseService extends Resource
    *
    * Don't call this. Call `loadBalancer.addTarget()` instead.
    *
-   * @param loadBalancer [disable-awslint:ref-via-interface]
+   * @param loadBalancer - [disable-awslint:ref-via-interface]
    */
   public attachToClassicLB(loadBalancer: elb.LoadBalancer): void {
     return this.defaultLoadBalancerTarget.attachToClassicLB(loadBalancer);

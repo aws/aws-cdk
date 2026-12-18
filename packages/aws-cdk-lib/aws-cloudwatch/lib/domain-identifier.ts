@@ -8,7 +8,7 @@ export class DomainIdentifier {
   /**
    * An account domain: a `Domain`, a `CfnDomain`, or an imported domain.
    *
-   * @param domain the domain
+   * @param domain - the domain
    */
   public static fromDomain(domain: IDomainRef): DomainIdentifier {
     return new DomainIdentifier(domainIdFromRef(domain));
@@ -17,7 +17,7 @@ export class DomainIdentifier {
   /**
    * An organization domain: a `DomainForOrganization`, a `CfnDomainForOrganization`, or a referenced organization domain.
    *
-   * @param domain the organization domain
+   * @param domain - the organization domain
    */
   public static fromDomainForOrganization(domain: IDomainForOrganizationRef): DomainIdentifier {
     return new DomainIdentifier(domainForOrganizationIdFromRef(domain));
@@ -26,7 +26,7 @@ export class DomainIdentifier {
   /**
    * A domain by ID, for example a domain defined in another app or created in the console.
    *
-   * @param domainId the ID of the domain, for example `d-abc456`
+   * @param domainId - the ID of the domain, for example `d-abc456`
    */
   public static fromDomainId(domainId: string): DomainIdentifier {
     return new DomainIdentifier(domainId);

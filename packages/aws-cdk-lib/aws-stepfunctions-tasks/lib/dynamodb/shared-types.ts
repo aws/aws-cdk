@@ -78,7 +78,7 @@ export class DynamoProjectionExpression {
   /**
    * Adds the passed attribute to the chain
    *
-   * @param attr Attribute name
+   * @param attr - Attribute name
    */
   public withAttribute(attr: string): DynamoProjectionExpression {
     if (this.expression.length) {
@@ -92,7 +92,7 @@ export class DynamoProjectionExpression {
   /**
    * Adds the array literal access for passed index
    *
-   * @param index array index
+   * @param index - array index
    */
   public atIndex(index: number): DynamoProjectionExpression {
     if (!this.expression.length) {
@@ -156,7 +156,7 @@ export class DynamoAttributeValue {
   /**
    * Sets an attribute of type Binary. For example:  "B": "dGhpcyB0ZXh0IGlzIGJhc2U2NC1lbmNvZGVk"
    *
-   * @param value base-64 encoded string
+   * @param value - base-64 encoded string
    */
   public static fromBinary(value: string) {
     return new DynamoAttributeValue({ B: value });
@@ -211,7 +211,7 @@ export class DynamoAttributeValue {
   /**
    * Sets an attribute of type Map. For example:  "M": `{"Name": {"S": "Joe"}, "Age": {"N": "35"}}`
    *
-   * @param value JSONata expression that specifies state input to be used
+   * @param value - JSONata expression that specifies state input to be used
    */
   public static mapFromJsonata(value: string) {
     validateJsonata(value);
@@ -221,7 +221,7 @@ export class DynamoAttributeValue {
   /**
    * Sets an attribute of type Map. For example:  "M": `{"Name": {"S": "Joe"}, "Age": {"N": "35"}}`
    *
-   * @param value Json path that specifies state input to be used
+   * @param value - Json path that specifies state input to be used
    */
   public static mapFromJsonPath(value: string) {
     validateJsonPath(value);
@@ -238,7 +238,7 @@ export class DynamoAttributeValue {
   /**
    * Sets an attribute of type List. For example:  "L": [ `{"S": "Cookies"}` , `{"S": "Coffee"}`, `{"S", "Veggies"}`]
    *
-   * @param value JSONata expression that specifies state input to be used
+   * @param value - JSONata expression that specifies state input to be used
    */
   public static listFromJsonata(value: string) {
     validateJsonata(value);
@@ -248,7 +248,7 @@ export class DynamoAttributeValue {
   /**
    * Sets an attribute of type List. For example:  "L": [ `{"S": "Cookies"}` , `{"S": "Coffee"}`, `{"S", "Veggies"}`]
    *
-   * @param value Json path that specifies state input to be used
+   * @param value - Json path that specifies state input to be used
    */
   public static listFromJsonPath(value: string) {
     validateJsonPath(value);
@@ -273,7 +273,7 @@ export class DynamoAttributeValue {
    * Sets an attribute of type Boolean from state input through JSONata expression.
    * For example:  "BOOL": true
    *
-   * @param value JSONata expression that specifies state input to be used
+   * @param value - JSONata expression that specifies state input to be used
    */
   public static booleanFromJsonata(value: string) {
     validateJsonata(value);
@@ -284,7 +284,7 @@ export class DynamoAttributeValue {
    * Sets an attribute of type Boolean from state input through Json path.
    * For example:  "BOOL": true
    *
-   * @param value Json path that specifies state input to be used
+   * @param value - Json path that specifies state input to be used
    */
   public static booleanFromJsonPath(value: string) {
     validateJsonPath(value);

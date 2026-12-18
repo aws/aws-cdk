@@ -20,7 +20,7 @@ export class Endpoint {
   /**
    * Determines if a port is valid
    *
-   * @param port: The port number
+   * @param port - The port number
    * @returns boolean whether the port is valid
    */
   private static isValidPort(port: number): boolean {

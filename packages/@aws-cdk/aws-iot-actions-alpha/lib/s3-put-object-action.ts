@@ -37,8 +37,8 @@ export class S3PutObjectAction implements iot.IAction {
   private readonly role?: iam.IRole;
 
   /**
-   * @param bucket The Amazon S3 bucket to which to write data.
-   * @param props Optional properties to not use default
+   * @param bucket - The Amazon S3 bucket to which to write data.
+   * @param props - Optional properties to not use default
    */
   constructor(private readonly bucket: s3.IBucket, props: S3PutObjectActionProps = {}) {
     this.accessControl = props.accessControl;

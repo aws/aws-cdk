@@ -90,7 +90,7 @@ export class JsonSchemaMapper {
   /**
    * Transforms naming of some properties to prefix with a $, where needed
    * according to the JSON schema spec
-   * @param schema The JsonSchema object to transform for CloudFormation output
+   * @param schema - The JsonSchema object to transform for CloudFormation output
    */
   public static toCfnJsonSchema(schema: jsonSchema.JsonSchema): any {
     const result = JsonSchemaMapper._toCfnJsonSchema(schema);

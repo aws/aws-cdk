@@ -15,7 +15,7 @@ export abstract class Code {
   /**
    * Specify code inline.
    *
-   * @param code The actual handler code (limited to 5MB)
+   * @param code - The actual handler code (limited to 5MB)
    *
    * @returns `InlineCode` with inline code.
    */
@@ -27,7 +27,7 @@ export abstract class Code {
    * Specify code from a local path. Path must include the folder structure `nodejs/node_modules/myCanaryFilename.js`.
    * @see https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_WritingCanary.html#CloudWatch_Synthetics_Canaries_write_from_scratch
    *
-   * @param assetPath Either a directory or a .zip file
+   * @param assetPath - Either a directory or a .zip file
    *
    * @returns `AssetCode` associated with the specified path.
    */
@@ -40,9 +40,9 @@ export abstract class Code {
    * the structure `nodejs/node_modules/myCanaryFilename.js`.
    * @see https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_WritingCanary.html#CloudWatch_Synthetics_Canaries_write_from_scratch
    *
-   * @param bucket The S3 bucket
-   * @param key The object key
-   * @param objectVersion Optional S3 object version
+   * @param bucket - The S3 bucket
+   * @param key - The object key
+   * @param objectVersion - Optional S3 object version
    *
    * @returns `S3Code` associated with the specified S3 object.
    */
@@ -54,7 +54,7 @@ export abstract class Code {
    * Called when the canary is initialized to allow this object to bind
    * to the stack, add resources and have fun.
    *
-   * @param scope The binding scope. Don't be smart about trying to down-cast or
+   * @param scope - The binding scope. Don't be smart about trying to down-cast or
    *              assume it's initialized. You may just use it as a construct scope.
    *
    * @returns a bound `CodeConfig`.
@@ -88,7 +88,7 @@ export class AssetCode extends Code {
   private asset?: s3_assets.Asset;
 
   /**
-   * @param assetPath The path to the asset file or directory.
+   * @param assetPath - The path to the asset file or directory.
    */
   public constructor(private assetPath: string, private options?: s3_assets.AssetOptions) {
     super();

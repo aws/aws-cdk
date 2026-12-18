@@ -871,7 +871,7 @@ export abstract class LinkedChannelSettings {
   /**
    * Configure this channel as a follower of a primary channel.
    *
-   * @param primaryChannel The primary channel this channel follows. Use a `Channel`
+   * @param primaryChannel - The primary channel this channel follows. Use a `Channel`
    * instance or import one with `Channel.fromChannelArn()`.
    */
   public static follower(primaryChannel: IChannel): LinkedChannelSettings {

@@ -177,8 +177,8 @@ export class BlockDeviceVolume {
   /**
    * Creates a new Elastic Block Storage device
    *
-   * @param volumeSize The volume size, in Gibibytes (GiB)
-   * @param options additional device options
+   * @param volumeSize - The volume size, in Gibibytes (GiB)
+   * @param options - additional device options
    */
   public static ebs(volumeSize: number, options: EbsDeviceOptions = {}): BlockDeviceVolume {
     return new this({ ...options, volumeSize });
@@ -187,8 +187,8 @@ export class BlockDeviceVolume {
   /**
    * Creates a new Elastic Block Storage device from an existing snapshot
    *
-   * @param snapshotId The snapshot ID of the volume to use
-   * @param options additional device options
+   * @param snapshotId - The snapshot ID of the volume to use
+   * @param options - additional device options
    */
   public static ebsFromSnapshot(snapshotId: string, options: EbsDeviceSnapshotOptions = {}): BlockDeviceVolume {
     return new this({ ...options, snapshotId });
@@ -198,7 +198,7 @@ export class BlockDeviceVolume {
    * Creates a virtual, ephemeral device.
    * The name will be in the form `ephemeral{volumeIndex}`.
    *
-   * @param volumeIndex the volume index. Must be equal or greater than 0
+   * @param volumeIndex - the volume index. Must be equal or greater than 0
    */
   public static ephemeral(volumeIndex: number) {
     if (volumeIndex < 0) {
@@ -209,8 +209,8 @@ export class BlockDeviceVolume {
   }
 
   /**
-   * @param ebsDevice EBS device info
-   * @param virtualName Virtual device name
+   * @param ebsDevice - EBS device info
+   * @param virtualName - Virtual device name
    */
   protected constructor(public readonly ebsDevice?: EbsDeviceProps, public readonly virtualName?: string) {
   }
@@ -324,8 +324,8 @@ export interface IVolume extends IResource, IVolumeRef {
    * Use `IVolume.grantAttachVolumeToSelf` to grant an instance permission to attach this
    * volume to itself.
    *
-   * @param grantee  the principal being granted permission.
-   * @param instances the instances to which permission is being granted to attach this
+   * @param grantee - the principal being granted permission.
+   * @param instances - the instances to which permission is being granted to attach this
    *                 volume to. If not specified, then permission is granted to attach
    *                 to all instances in this account.
    */
@@ -341,9 +341,9 @@ export interface IVolume extends IResource, IVolumeRef {
    * given the ability to AttachVolume if both the Volume and the destination Instance have that
    * tag applied to them.
    *
-   * @param grantee    the principal being granted permission.
-   * @param constructs The list of constructs that will have the generated resource tag applied to them.
-   * @param tagKeySuffix A suffix to use on the generated Tag key in place of the generated hash value.
+   * @param grantee - the principal being granted permission.
+   * @param constructs - The list of constructs that will have the generated resource tag applied to them.
+   * @param tagKeySuffix - A suffix to use on the generated Tag key in place of the generated hash value.
    *                     Defaults to a hash calculated from this volume and list of constructs. (DEPRECATED)
    */
   grantAttachVolumeByResourceTag(grantee: IGrantable, constructs: Construct[], tagKeySuffix?: string): Grant;
@@ -355,8 +355,8 @@ export interface IVolume extends IResource, IVolumeRef {
    * Use `IVolume.grantDetachVolumeFromSelf` to grant an instance permission to detach this
    * volume from itself.
    *
-   * @param grantee  the principal being granted permission.
-   * @param instances the instances to which permission is being granted to detach this
+   * @param grantee - the principal being granted permission.
+   * @param instances - the instances to which permission is being granted to detach this
    *                 volume from. If not specified, then permission is granted to detach
    *                 from all instances in this account.
    */
@@ -368,9 +368,9 @@ export interface IVolume extends IResource, IVolumeRef {
    * This is implemented via the same mechanism as `IVolume.grantAttachVolumeByResourceTag`,
    * and is subject to the same conditions.
    *
-   * @param grantee    the principal being granted permission.
-   * @param constructs The list of constructs that will have the generated resource tag applied to them.
-   * @param tagKeySuffix A suffix to use on the generated Tag key in place of the generated hash value.
+   * @param grantee - the principal being granted permission.
+   * @param constructs - The list of constructs that will have the generated resource tag applied to them.
+   * @param tagKeySuffix - A suffix to use on the generated Tag key in place of the generated hash value.
    *                     Defaults to a hash calculated from this volume and list of constructs. (DEPRECATED)
    */
   grantDetachVolumeByResourceTag(grantee: IGrantable, constructs: Construct[], tagKeySuffix?: string): Grant;
@@ -673,9 +673,9 @@ export class Volume extends VolumeBase {
   /**
    * Import an existing EBS Volume into the Stack.
    *
-   * @param scope the scope of the import.
-   * @param id    the ID of the imported Volume in the construct tree.
-   * @param attrs the attributes of the imported Volume
+   * @param scope - the scope of the import.
+   * @param id - the ID of the imported Volume in the construct tree.
+   * @param attrs - the attributes of the imported Volume
    */
   public static fromVolumeAttributes(scope: Construct, id: string, attrs: VolumeAttributes): IVolume {
     class Import extends VolumeBase {
