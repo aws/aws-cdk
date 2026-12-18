@@ -47,6 +47,7 @@
   "main": "lib/index.js",
   "dependencies": {
     "@aws-cdk/eslint-config": "0.0.0",
+    "@bcoe/v8-coverage": "^0.2.3",
     "awslint": "0.0.0",
     "chalk": "^4",
     "fs-extra": "^9.1.0",
