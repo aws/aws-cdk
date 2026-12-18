@@ -144,7 +144,6 @@ export const AWS_SDK_IAM_SERVICE_MAP: { readonly [sdkService: string]: string } 
   route53recoverycluster: 'route53-recovery-cluster',
   route53recoverycontrolconfig: 'route53-recovery-control-config',
   route53recoveryreadiness: 'route53-recovery-readiness',
-  s3control: 's3',
   s3outposts: 's3-outposts',
   sagemakera2iruntime: 'sagemaker',
   sagemakerfeaturestoreruntime: 'sagemaker',

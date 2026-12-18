@@ -47,3 +47,5 @@ integ.assertions.awsApiCall('StepFunctions', 'describeExecution', {
   totalTimeout: cdk.Duration.seconds(30),
   interval: cdk.Duration.seconds(3),
 });
+
+app.synth();
