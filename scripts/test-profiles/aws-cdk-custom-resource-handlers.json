@@ -1,0 +1,10 @@
+{
+  "medianSeconds": 0.2,
+  "slowFiles": {
+    "test/aws-eks-v2/kubectl-handler/helm.test.ts": 13,
+    "test/aws-eks/kubectl-handler/helm.test.ts": 2,
+    "test/aws-redshift-alpha/cluster-parameter-change-reboot-handler.test.ts": 90,
+    "test/aws-s3-deployment/bucket-deployment-ts-handler/handler.test.ts": 2,
+    "test/pipelines/approve-lambda-handler.test.ts": 15
+  }
+}

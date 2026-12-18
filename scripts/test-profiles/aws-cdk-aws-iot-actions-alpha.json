@@ -1,0 +1,6 @@
+{
+  "medianSeconds": 9.2,
+  "slowFiles": {
+    "test/opensearch/opensearch-write-action.test.ts": 162
+  }
+}
