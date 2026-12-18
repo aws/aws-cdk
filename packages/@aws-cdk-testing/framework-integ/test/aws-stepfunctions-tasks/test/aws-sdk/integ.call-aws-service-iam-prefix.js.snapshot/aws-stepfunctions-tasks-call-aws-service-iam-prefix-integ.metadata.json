@@ -1,4 +1,10 @@
 {
+  "/aws-stepfunctions-tasks-call-aws-service-iam-prefix-integ": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-stepfunctions-tasks-call-aws-service-iam-prefix-integ.template.json"
+    }
+  ],
   "/aws-stepfunctions-tasks-call-aws-service-iam-prefix-integ/StateMachine": [
     {
       "type": "aws:cdk:analytics:construct",
