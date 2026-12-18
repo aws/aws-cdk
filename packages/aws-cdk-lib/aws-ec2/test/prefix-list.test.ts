@@ -158,6 +158,29 @@ describe('prefix list', () => {
     }).toThrow('Invalid IPv6 address range: 10.0.0.1/32');
   });
 
+  test.each([AddressFamily.IP_V4, AddressFamily.IP_V6])('%s prefixlist accepts entries with a token cidr', (addressFamily) => {
+    // GIVEN
+    const stack = new Stack();
+    const cidr = new CfnParameter(stack, 'Cidr', { type: 'String' });
+
+    // WHEN
+    new PrefixList(stack, 'prefix-list', {
+      addressFamily,
+      entries: [
+        { cidr: cidr.valueAsString },
+      ],
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::PrefixList', {
+      AddressFamily: addressFamily,
+      MaxEntries: 1,
+      Entries: [
+        { Cidr: { Ref: 'Cidr' } },
+      ],
+    });
+  });
+
   test('fromLookup returns a correct PrefixList', () => {
     // GIVEN
     const resultObjs = [
