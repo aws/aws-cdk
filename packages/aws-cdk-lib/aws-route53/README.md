@@ -357,6 +357,359 @@ new route53.ARecord(this, 'ARecord2', {
 });
 ```
 
+#### Private endpoint health checks
+
+A private endpoint health check monitors an endpoint that is reachable from your VPC
+but not from the internet, such as an internal load balancer or an on-premises server
+reached through the VPC. Route 53 sends the health check requests from a *health
+check source*: a set of network interfaces that Route 53 creates in subnets of your
+VPC.
+
+Create a `HealthCheckSource` in the VPC, then pass it to a `HealthCheck`:
+
+```ts
+declare const vpc: ec2.Vpc;
+declare const loadBalancer: elbv2.ApplicationLoadBalancer; // internal
+
+const source = new route53.HealthCheckSource(this, 'Source', { vpc });
+
+new route53.HealthCheck(this, 'HealthCheck', {
+  type: route53.HealthCheckType.HTTP,
+  fqdn: loadBalancer.loadBalancerDnsName,
+  resourcePath: '/health',
+  healthCheckSource: source,
+});
+
+// allow the health check requests to reach the endpoint
+source.connections.allowTo(loadBalancer, ec2.Port.tcp(80));
+```
+
+Setting `healthCheckSource` makes the health check a private endpoint health check.
+One health check source can serve up to 200 health checks of endpoints that are
+reachable from its VPC.
+
+By default, the source uses one subnet in each of up to three Availability Zones of
+the VPC, and a new security group with no outbound rules. Use `connections` to allow
+traffic to each endpoint you check.
+
+##### Subnets
+
+A health check source needs one subnet in each Availability Zone it uses: three in
+most Regions, and two in Regions where Route 53 uses two Availability Zones for
+private endpoint health checks, such as US West (N. California).
+
+By default, the source uses the VPC's `PRIVATE_ISOLATED` subnets, one per
+Availability Zone. If the VPC has none, it uses the `PRIVATE_WITH_EGRESS` subnets,
+and if it has none of those, the `PUBLIC` subnets. If the VPC spans more than three
+Availability Zones, the source uses the first three.
+
+The source only needs to reach the endpoints it checks, so it does not need a route
+to the internet. If your endpoints are reached through routes that exist only on
+other subnets, such as a transit gateway attachment, choose those subnets with
+`vpcSubnets`.
+
+Use `vpcSubnets` to choose a different subnet group, specific Availability Zones, or
+specific subnets:
+
+```ts
+declare const vpc: ec2.Vpc;
+declare const subnetA: ec2.Subnet;
+declare const subnetB: ec2.Subnet;
+declare const subnetC: ec2.Subnet;
+
+new route53.HealthCheckSource(this, 'IsolatedSource', {
+  vpc,
+  vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_ISOLATED },
+});
+
+new route53.HealthCheckSource(this, 'PinnedZonesSource', {
+  vpc,
+  vpcSubnets: { availabilityZones: ['us-east-1a', 'us-east-1b', 'us-east-1c'] },
+});
+
+new route53.HealthCheckSource(this, 'ExplicitSubnetsSource', {
+  vpc,
+  vpcSubnets: { subnets: [subnetA, subnetB, subnetC] },
+});
+```
+
+A selection that names no subnet type or group, such as `PinnedZonesSource` above,
+uses the same default subnet type as no selection: isolated subnets first.
+
+The selection must cover at least two Availability Zones. A selection that covers
+exactly two produces a warning, because most Regions require three. If you list
+specific subnets, list two or three, each in a different Availability Zone.
+
+A VPC defined in a stack that has no account and Region gets only two Availability
+Zones. Set `env` on the stack so that the VPC, and the health check source, can use
+three.
+
+##### Subnets from an imported VPC
+
+Route 53 needs the Availability Zone ID of each subnet of a health check source, such
+as `use1-az1`, in addition to the subnet ID. For subnets defined in your app, including subnets defined in
+another stack of the same app, the construct reads the ID from the subnet and you
+don't need to do anything.
+
+For a VPC that you look up or import, the construct cannot read the Availability Zone
+ID, so synthesis fails if you leave the choice of subnets to the default or to
+`vpcSubnets`. List the subnets with `subnetConfigurations` and give the ID of each one:
+
+```ts
+const vpc = ec2.Vpc.fromLookup(this, 'Vpc', { vpcName: 'shared' });
+
+new route53.HealthCheckSource(this, 'Source', {
+  vpc,
+  subnetConfigurations: [
+    {
+      subnet: ec2.Subnet.fromSubnetId(this, 'SubnetA', 'subnet-0a1b2c3d4e5f60001'),
+      availabilityZoneId: 'use1-az1',
+    },
+    {
+      subnet: ec2.Subnet.fromSubnetId(this, 'SubnetB', 'subnet-0a1b2c3d4e5f60002'),
+      availabilityZoneId: 'use1-az2',
+    },
+    {
+      subnet: ec2.Subnet.fromSubnetId(this, 'SubnetC', 'subnet-0a1b2c3d4e5f60003'),
+      availabilityZoneId: 'use1-az4',
+    },
+  ],
+});
+```
+
+An Availability Zone ID can also be a value that is resolved at deployment, such as a
+CloudFormation export or a Systems Manager parameter. This lets the stack that owns
+the VPC publish the IDs, with nothing looked up when you synthesize:
+
+```ts
+const vpc = ec2.Vpc.fromVpcAttributes(this, 'Vpc', {
+  vpcId: Fn.importValue('SharedVpcId'),
+  availabilityZones: ['us-east-1a', 'us-east-1b', 'us-east-1c'],
+  isolatedSubnetIds: [
+    Fn.importValue('SharedSubnetIdA'),
+    Fn.importValue('SharedSubnetIdB'),
+    Fn.importValue('SharedSubnetIdC'),
+  ],
+});
+
+new route53.HealthCheckSource(this, 'Source', {
+  vpc,
+  subnetConfigurations: [
+    { subnet: vpc.isolatedSubnets[0], availabilityZoneId: Fn.importValue('SharedSubnetZoneIdA') },
+    { subnet: vpc.isolatedSubnets[1], availabilityZoneId: Fn.importValue('SharedSubnetZoneIdB') },
+    { subnet: vpc.isolatedSubnets[2], availabilityZoneId: Fn.importValue('SharedSubnetZoneIdC') },
+  ],
+});
+```
+
+List two or three subnets, each in a different Availability Zone. You can't use
+`subnetConfigurations` together with `vpcSubnets`.
+
+An Availability Zone ID identifies the same physical zone in every AWS account, while
+a zone name such as `us-east-1a` can map to a different zone in each account. To find
+the ID of a subnet's zone, look at the subnet in the Amazon VPC console or run
+`aws ec2 describe-subnets`. For a subnet defined in your app, the construct always
+uses the subnet's own Availability Zone ID and ignores, with a warning, an
+`availabilityZoneId` that you give for it.
+
+##### Security groups
+
+By default, the construct creates one security group for the source, with no outbound
+rules. The source can't reach anything until you allow it. Use `connections` to allow
+traffic to each endpoint that you check:
+
+```ts
+declare const vpc: ec2.Vpc;
+declare const instance: ec2.Instance;
+declare const loadBalancer: elbv2.ApplicationLoadBalancer;
+declare const endpoint: ec2.InterfaceVpcEndpoint;
+
+const source = new route53.HealthCheckSource(this, 'Source', { vpc });
+
+// endpoints that have a security group: adds the outbound rule on the source
+// and the matching inbound rule on the endpoint
+source.connections.allowTo(instance, ec2.Port.tcp(8080));
+source.connections.allowTo(loadBalancer, ec2.Port.tcp(443));
+source.connections.allowTo(endpoint, ec2.Port.tcp(443));
+
+// endpoints without a security group to reference, such as on-premises servers
+source.connections.allowTo(ec2.Peer.ipv4('10.20.0.0/24'), ec2.Port.tcp(443));
+```
+
+For a peer that is an IP address range or a prefix list, `allowTo` adds only the
+outbound rule on the source. Make sure that the endpoint, and any network ACL or
+firewall in front of it, allows traffic from the subnets of the source.
+
+To use your own security groups, pass between 1 and 10 with `securityGroups`. The
+construct applies them to every subnet of the source. For example, you can make the
+source a member of the security group of the endpoints:
+
+```ts
+declare const vpc: ec2.Vpc;
+declare const appSecurityGroup: ec2.SecurityGroup;
+
+new route53.HealthCheckSource(this, 'Source', {
+  vpc,
+  securityGroups: [appSecurityGroup],
+});
+
+// members of a security group can reach each other only if the group allows it
+appSecurityGroup.connections.allowInternally(ec2.Port.tcp(8080));
+```
+
+###### IPv6 endpoints
+
+To check an endpoint by its IPv6 address, define the health check source in
+dual-stack subnets. Route 53 gives the source an IPv6 address in each subnet that has
+an IPv6 CIDR block when it creates the source, so the subnets must be dual-stack
+before you deploy the source.
+
+A rule that references a security group, such as
+`source.connections.allowTo(loadBalancer, port)`, covers IPv4 and IPv6. A rule for an
+address range covers one address family, so an IPv6 endpoint needs its own rule:
+
+```ts
+declare const source: route53.HealthCheckSource;
+
+source.connections.allowTo(ec2.Peer.ipv6('2001:db8:1234:1a00::/64'), ec2.Port.tcp(443));
+```
+
+If you pass your own security groups, make sure that they have outbound rules for
+IPv6. A CDK security group that allows all outbound traffic allows IPv4 only, unless
+you also set `allowAllIpv6Outbound`.
+
+##### Using a health check source
+
+Pass the source to any health check of type `HTTP`, `HTTPS`, `HTTP_STR_MATCH`,
+`HTTPS_STR_MATCH` or `TCP`:
+
+```ts
+declare const source: route53.HealthCheckSource;
+
+new route53.HealthCheck(this, 'ApiHealthCheck', {
+  type: route53.HealthCheckType.HTTPS,
+  fqdn: 'api.internal.example.com',
+  resourcePath: '/health',
+  healthCheckSource: source,
+});
+
+new route53.HealthCheck(this, 'DatabaseHealthCheck', {
+  type: route53.HealthCheckType.TCP,
+  ipAddress: '10.0.1.25',
+  port: 5432,
+  healthCheckSource: source,
+});
+```
+
+A private endpoint health check runs only from the AWS Region of its health check
+source, and its status, CloudWatch metrics and alarms are in that Region. Route 53
+doesn't measure latency for it, so you can't set `measureLatency` to `true` or list
+any `regions` together with `healthCheckSource`.
+
+A health check of type `CALCULATED`, `CLOUDWATCH_METRIC` or `RECOVERY_CONTROL` can't
+have a health check source. Route 53 also doesn't accept a private endpoint health
+check as a child of a calculated health check.
+
+Route 53 currently requires a private endpoint health check, its health check source,
+and the records that use the health check to be in the same AWS account. See
+[Private endpoint health checks](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-private-endpoints.html)
+in the *Amazon Route 53 Developer Guide*.
+
+Adding `healthCheckSource` to an existing health check, or removing it, replaces the
+health check: CloudFormation deletes it and creates a new one with a new ID. Changing
+`healthCheckSource` from one source to another source in the same AWS Region updates
+the health check in place. You can't change it to a source in a different Region.
+
+##### Updating a health check source
+
+You can't change the VPC, subnets or security groups of a health check source.
+Changing any of them replaces the source: CloudFormation creates a new source,
+points the health checks at it, and then deletes the old one. During the update your
+account needs room for one more source than it ends up with, so the update fails if
+the account is already at its quota of health check sources (5 by default). Tags and
+the rules of a security group can change without replacing the source.
+
+That order needs the source and its health checks in one stack. When the health
+checks are in other stacks, CloudFormation refuses to replace a source whose ID those
+stacks import. Add the new source next to the old one, deploy, point the health
+checks at it, deploy, and then remove the old source.
+
+##### Permissions and quotas
+
+The role that CloudFormation uses to deploy the stack, which by default is the
+CloudFormation execution role that `cdk bootstrap` creates, needs the
+`iam:CreateServiceLinkedRole` permission to create or delete a health check source,
+even when the service-linked role already exists. See
+[Using service-linked roles for private endpoint health checks](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/using-service-linked-roles-private-endpoint-health-checks.html)
+in the *Amazon Route 53 Developer Guide*.
+
+Each account can have a limited number of health check sources, and each source
+supports a limited number of health checks. Share one source among the health checks
+in a VPC. See
+[Quotas](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DNSLimitations.html)
+in the *Amazon Route 53 Developer Guide*.
+
+##### Tags
+
+Use `tags` to tag the health check source. `Tags.of(source).add()` also works.
+
+```ts
+declare const vpc: ec2.Vpc;
+
+new route53.HealthCheckSource(this, 'Source', {
+  vpc,
+  tags: { team: 'network' },
+});
+```
+
+##### Template validation
+
+The template validation that new CDK apps turn on with the
+`@aws-cdk/core:validateAgainstDefaultRules` feature flag might not know the
+`AWS::Route53::HealthCheckSource` resource type, or the `EndpointType` and
+`HealthCheckSourceId` properties of a health check, yet. Synthesis then fails with
+`Unknown resource type 'AWS::Route53::HealthCheckSource'` and
+`Additional properties are not allowed`. The template is valid. Acknowledge the two
+rules on the constructs they are reported for:
+
+```ts
+declare const source: route53.HealthCheckSource;
+declare const healthCheck: route53.HealthCheck;
+
+Validations.of(source).acknowledge({
+  id: 'CloudFormation-Validate::F3006',
+  reason: 'AWS::Route53::HealthCheckSource is a valid resource type',
+});
+Validations.of(healthCheck).acknowledge({
+  id: 'CloudFormation-Validate::F3002',
+  reason: 'EndpointType and HealthCheckSourceId are valid health check properties',
+});
+```
+
+##### Referencing an existing health check source
+
+To use a health check source that is defined outside your app, reference it by its
+ID or by its ARN:
+
+```ts
+const byId = route53.HealthCheckSource.fromHealthCheckSourceId(
+  this, 'SourceById', 'a1b2c3d4-5678-90ab-cdef-EXAMPLE22222');
+
+const byArn = route53.HealthCheckSource.fromHealthCheckSourceArn(
+  this, 'SourceByArn',
+  'arn:aws:route53:::healthchecksource/a1b2c3d4-5678-90ab-cdef-EXAMPLE22222');
+
+new route53.HealthCheck(this, 'HealthCheck', {
+  type: route53.HealthCheckType.HTTP,
+  fqdn: 'internal.example.com',
+  healthCheckSource: byId,
+});
+```
+
+A referenced source has `healthCheckSourceId` and `healthCheckSourceArn`. It has no
+`healthCheckSourceStatus`, and no `connections`, because the construct doesn't know
+its security groups. Manage the security group rules where the source is defined.
+
 ### Replacing existing record sets (dangerous!)
 
 Use the `deleteExisting` prop to delete an existing record set before deploying the new one.

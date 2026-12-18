@@ -1,0 +1,18 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "integ-test-all-props/DefaultTest": {
+      "stacks": [
+        "aws-cdk-route53-health-check-source-all-props"
+      ],
+      "regions": [
+        "us-east-1"
+      ],
+      "diffAssets": true,
+      "assertionStack": "integ-test-all-props/DefaultTest/DeployAssert",
+      "assertionStackName": "integtestallpropsDefaultTestDeployAssert2903672D"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

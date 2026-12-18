@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "8bc74385d9e5cb6c456719352e4e8946b3b9c25737ff34587c29891a0192cc83": {
+      "displayName": "aws-cdk-route53-health-check-source Template",
+      "source": {
+        "path": "aws-cdk-route53-health-check-source.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-e97c6562": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "8bc74385d9e5cb6c456719352e4e8946b3b9c25737ff34587c29891a0192cc83.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
