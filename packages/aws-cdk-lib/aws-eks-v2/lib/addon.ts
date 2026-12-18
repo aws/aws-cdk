@@ -161,9 +161,9 @@ export class Addon extends Resource implements IAddon {
 
   /**
    * Creates a new Amazon EKS Add-On.
-   * @param scope The parent construct.
-   * @param id The construct ID.
-   * @param props The properties for the Add-On.
+   * @param scope - The parent construct.
+   * @param id - The construct ID.
+   * @param props - The properties for the Add-On.
    */
   constructor(scope: Construct, id: string, props: AddonProps) {
     super(scope, id, {

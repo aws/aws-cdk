@@ -56,7 +56,7 @@ export interface ITableBucket extends IResource {
    * attached, let alone to re-use that policy to add more statements to it.
    * So it's safest to do nothing in these cases.
    *
-   * @param statement the policy statement to be added to the bucket's
+   * @param statement - the policy statement to be added to the bucket's
    * policy.
    * @returns metadata about the execution of this method. If the policy
    * was not added, the value of `statementAdded` will be `false`. You
@@ -73,8 +73,8 @@ export interface ITableBucket extends IResource {
    * If encryption is used, permission to use the key to decrypt the contents
    * of the bucket will also be granted to the same principal.
    *
-   * @param identity The principal to allow read permissions to
-   * @param tableId Allow the permissions to all tables using '*' or to single table by its unique ID.
+   * @param identity - The principal to allow read permissions to
+   * @param tableId - Allow the permissions to all tables using '*' or to single table by its unique ID.
    */
   grantRead(identity: iam.IGrantable, tableId: string): iam.Grant;
 
@@ -85,8 +85,8 @@ export interface ITableBucket extends IResource {
    * If encryption is used, permission to use the key to encrypt the contents
    * of the bucket will also be granted to the same principal.
    *
-   * @param identity The principal to allow write permissions to
-   * @param tableId Allow the permissions to all tables using '*' or to single table by its unique ID.
+   * @param identity - The principal to allow write permissions to
+   * @param tableId - Allow the permissions to all tables using '*' or to single table by its unique ID.
    */
   grantWrite(identity: iam.IGrantable, tableId: string): iam.Grant;
 
@@ -97,8 +97,8 @@ export interface ITableBucket extends IResource {
    * If encryption is used, permission to use the key to encrypt/decrypt the contents
    * of the bucket will also be granted to the same principal.
    *
-   * @param identity The principal to allow read and write permissions to
-   * @param tableId Allow the permissions to all tables using '*' or to single table by its unique ID.
+   * @param identity - The principal to allow read and write permissions to
+   * @param tableId - Allow the permissions to all tables using '*' or to single table by its unique ID.
    */
   grantReadWrite(identity: iam.IGrantable, tableId: string): iam.Grant;
 }
@@ -233,7 +233,7 @@ abstract class TableBucketBase extends Resource implements ITableBucket {
    * attached, let alone to re-use that policy to add more statements to it.
    * So it's safest to do nothing in these cases.
    *
-   * @param statement the policy statement to be added to the bucket's
+   * @param statement - the policy statement to be added to the bucket's
    * policy.
    * @returns metadata about the execution of this method. If the policy
    * was not added, the value of `statementAdded` will be `false`. You
@@ -479,9 +479,9 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
   /**
    * Defines a TableBucket construct from an external table bucket ARN.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param tableBucketArn Amazon Resource Name (arn) of the table bucket
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param tableBucketArn - Amazon Resource Name (arn) of the table bucket
    */
   public static fromTableBucketArn(scope: Construct, id: string, tableBucketArn: string): ITableBucket {
     return TableBucket.fromTableBucketAttributes(scope, id, { tableBucketArn });
@@ -490,9 +490,9 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
   /**
    * Defines a TableBucket construct that represents an external table bucket.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param attrs A `TableBucketAttributes` object. Can be manually created.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param attrs - A `TableBucketAttributes` object. Can be manually created.
    */
   public static fromTableBucketAttributes(
     scope: Construct,
@@ -528,7 +528,7 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
   /**
    * Throws an exception if the given table bucket name is not valid.
    *
-   * @param bucketName name of the bucket.
+   * @param bucketName - name of the bucket.
    */
   public static validateTableBucketName(
     bucketName: string | undefined,
@@ -585,7 +585,7 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
 
   /**
    * Throws an exception if the given unreferencedFileRemovalProperty is not valid.
-   * @param unreferencedFileRemoval configuration for the table bucket
+   * @param unreferencedFileRemoval - configuration for the table bucket
    */
   public static validateUnreferencedFileRemoval(
     unreferencedFileRemoval?: UnreferencedFileRemoval,
@@ -770,7 +770,7 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
    * Allowlist S3 Tables Maintenance to access this table bucket's encryption key
    *
    * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-kms-permissions.html
-   * @param encryptionKey The key to provide access to
+   * @param encryptionKey - The key to provide access to
    */
   private allowTablesMaintenanceAccessToKey(encryptionKey: kms.IKey, tableBucketName: string) {
     const region = this.stack.region;

@@ -36,15 +36,15 @@ export interface IDistributionConfiguration extends cdk.IResource {
   /**
    * Grant custom actions to the given grantee for the distribution configuration
    *
-   * @param grantee The principal
-   * @param actions The list of actions
+   * @param grantee - The principal
+   * @param actions - The list of actions
    */
   grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant;
 
   /**
    * Grant read permissions to the given grantee for the distribution configuration
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   grantRead(grantee: iam.IGrantable): iam.Grant;
 }
@@ -361,8 +361,8 @@ abstract class DistributionConfigurationBase extends cdk.Resource implements IDi
    * Grant custom actions to the given grantee for the distribution configuration
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
-   * @param actions The list of actions
+   * @param grantee - The principal
+   * @param actions - The list of actions
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -377,7 +377,7 @@ abstract class DistributionConfigurationBase extends cdk.Resource implements IDi
    * Grant read permissions to the given grantee for the distribution configuration
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     return this.grant(grantee, 'imagebuilder:GetDistributionConfiguration');
@@ -401,7 +401,7 @@ export abstract class Repository {
   /**
    * The ECR repository to use as the target container repository
    *
-   * @param repository The ECR repository to use
+   * @param repository - The ECR repository to use
    */
   public static fromEcr(repository: ecr.IRepository): Repository {
     class Import extends Repository {
@@ -535,7 +535,7 @@ export class DistributionConfiguration extends DistributionConfigurationBase {
   /**
    * Adds AMI distribution settings to the distribution configuration
    *
-   * @param amiDistributions The list of AMI distribution settings to apply
+   * @param amiDistributions - The list of AMI distribution settings to apply
    */
   @MethodMetadata()
   public addAmiDistributions(...amiDistributions: AmiDistribution[]): void {
@@ -556,7 +556,7 @@ export class DistributionConfiguration extends DistributionConfigurationBase {
   /**
    * Adds container distribution settings to the distribution configuration
    *
-   * @param containerDistributions The list of container distribution settings to apply
+   * @param containerDistributions - The list of container distribution settings to apply
    */
   @MethodMetadata()
   public addContainerDistributions(...containerDistributions: ContainerDistribution[]): void {

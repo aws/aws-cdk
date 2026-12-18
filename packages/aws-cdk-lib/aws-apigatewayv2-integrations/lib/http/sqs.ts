@@ -41,8 +41,8 @@ export interface HttpSqsIntegrationProps {
 export class HttpSqsIntegration extends apigwv2.HttpRouteIntegration {
   private readonly subtype: apigwv2.HttpIntegrationSubtype;
   /**
-   * @param id id of the underlying integration construct
-   * @param props properties to configure the integration
+   * @param id - id of the underlying integration construct
+   * @param props - properties to configure the integration
    */
   constructor(
     id: string,

@@ -110,7 +110,7 @@ export interface IEventBus extends IResource, IEventBusRef {
    * When you create an archive, incoming events might not immediately start being sent to the archive.
    * Allow a short period of time for changes to take effect.
    *
-   * @param props Properties of the archive
+   * @param props - Properties of the archive
    */
   archive(id: string, props: BaseArchiveProps): Archive;
 
@@ -118,8 +118,8 @@ export interface IEventBus extends IResource, IEventBusRef {
    * Grants an IAM Principal to send custom events to the eventBus
    * so that they can be matched to rules.
    *
-   * @param grantee The principal (no-op if undefined)
-   * @param sid The Statement ID used if we need to add a trust policy on the event bus.
+   * @param grantee - The principal (no-op if undefined)
+   * @param sid - The Statement ID used if we need to add a trust policy on the event bus.
    *
    */
   grantPutEventsTo(grantee: iam.IGrantable, sid?: string): iam.Grant;
@@ -300,7 +300,7 @@ abstract class EventBusBase extends Resource implements IEventBus, iam.IResource
    *
    * Note that this does not work with imported event buss.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   public abstract addToResourcePolicy(statement: iam.PolicyStatement): iam.AddToResourcePolicyResult;
 }
@@ -319,9 +319,9 @@ export class EventBus extends EventBusBase {
 
   /**
    * Import an existing event bus resource
-   * @param scope Parent construct
-   * @param id Construct ID
-   * @param eventBusArn ARN of imported event bus
+   * @param scope - Parent construct
+   * @param id - Construct ID
+   * @param eventBusArn - ARN of imported event bus
    */
   public static fromEventBusArn(scope: Construct, id: string, eventBusArn: string): IEventBus {
     const parts = Stack.of(scope).splitArn(eventBusArn, ArnFormat.SLASH_RESOURCE_NAME);
@@ -335,9 +335,9 @@ export class EventBus extends EventBusBase {
 
   /**
    * Import an existing event bus resource
-   * @param scope Parent construct
-   * @param id Construct ID
-   * @param eventBusName Name of imported event bus
+   * @param scope - Parent construct
+   * @param id - Construct ID
+   * @param eventBusName - Name of imported event bus
    */
   public static fromEventBusName(scope: Construct, id: string, eventBusName: string): IEventBus {
     const eventBusArn = Stack.of(scope).formatArn({
@@ -355,9 +355,9 @@ export class EventBus extends EventBusBase {
 
   /**
    * Import an existing event bus resource
-   * @param scope Parent construct
-   * @param id Construct ID
-   * @param attrs Imported event bus properties
+   * @param scope - Parent construct
+   * @param id - Construct ID
+   * @param attrs - Imported event bus properties
    */
   public static fromEventBusAttributes(scope: Construct, id: string, attrs: EventBusAttributes): IEventBus {
     return new ImportedEventBus(scope, id, attrs);
@@ -367,7 +367,7 @@ export class EventBus extends EventBusBase {
    * Permits an IAM Principal to send custom events to EventBridge
    * so that they can be matched to rules.
    *
-   * @param grantee The principal (no-op if undefined)
+   * @param grantee - The principal (no-op if undefined)
    */
   public static grantAllPutEvents(grantee: iam.IGrantable): iam.Grant {
     // FIXME Doing this hack because this method is static, and we don't have an actual instance of

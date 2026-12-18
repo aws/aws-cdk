@@ -55,8 +55,8 @@ export abstract class CfnElement extends Construct {
    * Creates an entity and binds it to a tree.
    * Note that the root of the tree must be a Stack object (not just any Root).
    *
-   * @param scope The parent construct
-   * @param props Construct properties
+   * @param scope - The parent construct
+   * @param props - Construct properties
    */
   constructor(scope: Construct, id: string) {
     super(scope, id);
@@ -84,7 +84,7 @@ export abstract class CfnElement extends Construct {
 
   /**
    * Overrides the auto-generated logical ID with a specific ID.
-   * @param newLogicalId The new logical ID to use for this stack element.
+   * @param newLogicalId - The new logical ID to use for this stack element.
    */
   public overrideLogicalId(newLogicalId: string) {
     if (this._logicalIdLocked) {

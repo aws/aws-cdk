@@ -56,8 +56,8 @@ export class PhysicalResourceId {
   }
 
   /**
-   * @param responsePath Path to a response data element to be used as the physical id.
-   * @param id Literal string to be used as the physical id.
+   * @param responsePath - Path to a response data element to be used as the physical id.
+   * @param id - Literal string to be used as the physical id.
    */
   private constructor(public readonly responsePath?: string, public readonly id?: string) { }
 }
@@ -241,7 +241,7 @@ export class AwsCustomResourcePolicy {
   /**
    * Explicit IAM Policy Statements.
    *
-   * @param statements the statements to propagate to the SDK calls.
+   * @param statements - the statements to propagate to the SDK calls.
    */
   public static fromStatements(statements: iam.PolicyStatement[]) {
     return new AwsCustomResourcePolicy(statements, undefined);
@@ -259,15 +259,15 @@ export class AwsCustomResourcePolicy {
    * `lambda:InvokeFunction` permissions). Use `fromStatements` if you want to
    * do a call that requires different IAM action names.
    *
-   * @param options options for the policy generation
+   * @param options - options for the policy generation
    */
   public static fromSdkCalls(options: SdkCallsPolicyOptions) {
     return new AwsCustomResourcePolicy([], options.resources);
   }
 
   /**
-   * @param statements statements for explicit policy.
-   * @param resources resources for auto-generated from SDK calls.
+   * @param statements - statements for explicit policy.
+   * @param resources - resources for auto-generated from SDK calls.
    */
   private constructor(public readonly statements: iam.PolicyStatement[], public readonly resources?: string[]) { }
 }
@@ -610,7 +610,7 @@ export class AwsCustomResource extends Construct implements iam.IGrantable {
    * is configured for any of the SDK calls. This is because in such a case,
    * the response data might not exist, and will cause a CloudFormation deploy time error.
    *
-   * @param dataPath the path to the data
+   * @param dataPath - the path to the data
    */
   public getResponseFieldReference(dataPath: string) {
     AwsCustomResource.breakIgnoreErrorsCircuit([this.props.onCreate, this.props.onUpdate], 'getData');
@@ -626,7 +626,7 @@ export class AwsCustomResource extends Construct implements iam.IGrantable {
    * is configured for any of the SDK calls. This is because in such a case,
    * the response data might not exist, and will cause a CloudFormation deploy time error.
    *
-   * @param dataPath the path to the data
+   * @param dataPath - the path to the data
    */
   public getResponseField(dataPath: string): string {
     AwsCustomResource.breakIgnoreErrorsCircuit([this.props.onCreate, this.props.onUpdate], 'getDataString');
@@ -650,7 +650,7 @@ export class AwsCustomResource extends Construct implements iam.IGrantable {
 /**
  * Returns true if `obj` includes a `PhysicalResourceIdReference` in one of the
  * values.
- * @param obj Any object.
+ * @param obj - Any object.
  */
 function includesPhysicalResourceIdRef(obj: any | undefined) {
   if (obj === undefined) {

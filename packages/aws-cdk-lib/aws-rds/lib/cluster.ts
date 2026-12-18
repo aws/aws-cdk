@@ -1636,8 +1636,8 @@ const INSTANCE_TYPE_XLARGE_MEMORY_MAPPING: { [instanceType: string]: number } = 
 /**
  * This validates that the instance size falls within the maximum configured serverless capacity.
  *
- * @param instanceSize the instance size of the provisioned writer, e.g. r5.xlarge
- * @param serverlessV2MaxCapacity the maxCapacity configured on the cluster
+ * @param instanceSize - the instance size of the provisioned writer, e.g. r5.xlarge
+ * @param serverlessV2MaxCapacity - the maxCapacity configured on the cluster
  * @returns true if the instance size is supported by serverless v2 instances
  */
 function instanceSizeSupportedByServerlessV2(instanceSize: string, serverlessV2MaxCapacity: number): boolean {

@@ -85,9 +85,9 @@ export class Rule extends Resource implements IRule {
   /**
    * Import an existing EventBridge Rule provided an ARN
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param eventRuleArn Event Rule ARN (i.e. arn:aws:events:<region>:<account-id>:rule/MyScheduledRule).
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param eventRuleArn - Event Rule ARN (i.e. arn:aws:events:<region>:<account-id>:rule/MyScheduledRule).
    */
   public static fromEventRuleArn(scope: Construct, id: string, eventRuleArn: string): IRule {
     const parts = Stack.of(scope).splitArn(eventRuleArn, ArnFormat.SLASH_RESOURCE_NAME);

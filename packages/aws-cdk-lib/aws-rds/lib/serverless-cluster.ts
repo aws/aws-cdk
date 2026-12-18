@@ -70,7 +70,7 @@ export interface IServerlessCluster extends IResource, ec2.IConnectable, secrets
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   grantDataApiAccess(grantee: iam.IGrantable): iam.Grant;
 }
@@ -394,7 +394,7 @@ abstract class ServerlessClusterBase extends Resource implements IServerlessClus
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantDataApiAccess(grantee: iam.IGrantable): iam.Grant {
     if (this.enableDataApi === false) {

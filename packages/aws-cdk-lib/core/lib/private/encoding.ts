@@ -107,7 +107,7 @@ export function containsListTokenElement(xs: any[]) {
  * Returns true if obj is a token (i.e. has the resolve() method or is a string
  * that includes token markers), or it's a listifictaion of a Token string.
  *
- * @param obj The object to test.
+ * @param obj - The object to test.
  */
 export function unresolved(obj: any): boolean {
   if (typeof(obj) === 'string') {

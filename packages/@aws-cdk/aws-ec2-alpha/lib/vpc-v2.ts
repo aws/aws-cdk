@@ -904,8 +904,8 @@ function rfc1918Range(ip: IPaddressConfig): string | undefined {
 /**
  * Validates whether a secondary IPv4 CIDR block can be associated with a VPC that has the given primary IPv4 CIDR block.
  *
- * @param cidr1 The secondary IPv4 CIDR block to be validated.
- * @param cidr2 The primary IPv4 CIDR block to validate against.
+ * @param cidr1 - The secondary IPv4 CIDR block to be validated.
+ * @param cidr2 - The primary IPv4 CIDR block to validate against.
  * @returns True if the association is permitted, false otherwise.
  * @internal
  * Follows the IPv4 CIDR block association restrictions in the Amazon VPC User Guide:

@@ -167,8 +167,8 @@ export interface IProject extends IResource, iam.IGrantable, ec2.IConnectable, n
 
   /**
    * @returns a CloudWatch metric associated with this build project.
-   * @param metricName The name of the metric
-   * @param props Customization properties
+   * @param metricName - The name of the metric
+   * @param props - Customization properties
    */
   metric(metricName: string, props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -224,9 +224,9 @@ export interface IProject extends IResource, iam.IGrantable, ec2.IConnectable, n
    * You can also use the methods `notifyOnBuildSucceeded` and
    * `notifyOnBuildFailed` to define rules for these specific event emitted.
    *
-   * @param id The logical identifier of the CodeStar Notifications rule that will be created
-   * @param target The target to register for the CodeStar Notifications destination.
-   * @param options Customization options for CodeStar Notifications rule
+   * @param id - The logical identifier of the CodeStar Notifications rule that will be created
+   * @param target - The target to register for the CodeStar Notifications destination.
+   * @param options - Customization options for CodeStar Notifications rule
    * @returns CodeStar Notifications rule associated with this build project.
    */
   notifyOn(
@@ -307,7 +307,7 @@ abstract class ProjectBase extends Resource implements IProject {
 
   /**
    * Add a permission only if there's a policy attached.
-   * @param statement The permissions statement to add
+   * @param statement - The permissions statement to add
    */
   public addToRolePolicy(statement: iam.PolicyStatement) {
     if (this.role) {
@@ -431,8 +431,8 @@ abstract class ProjectBase extends Resource implements IProject {
 
   /**
    * @returns a CloudWatch metric associated with this build project.
-   * @param metricName The name of the metric
-   * @param props Customization properties
+   * @param metricName - The name of the metric
+   * @param props - Customization properties
    */
   public metric(metricName: string, props?: cloudwatch.MetricOptions) {
     return new cloudwatch.Metric({
@@ -855,9 +855,9 @@ export class Project extends ProjectBase {
    * has permissions to access the S3 Bucket of that Pipeline -
    * otherwise, builds in that Pipeline will always fail.
    *
-   * @param scope the parent Construct for this Construct
-   * @param id the logical name of this Construct
-   * @param projectName the name of the project to import
+   * @param scope - the parent Construct for this Construct
+   * @param id - the logical name of this Construct
+   * @param projectName - the name of the project to import
    * @returns a reference to the existing Project
    */
   public static fromProjectName(scope: Construct, id: string, projectName: string): IProject {
@@ -889,8 +889,8 @@ export class Project extends ProjectBase {
    * which is the customer-facing type, to a list of `CfnProject.EnvironmentVariableProperty`,
    * which is the representation of environment variables in CloudFormation.
    *
-   * @param environmentVariables the map of string to environment variables
-   * @param validateNoPlainTextSecrets whether to throw an exception
+   * @param environmentVariables - the map of string to environment variables
+   * @param validateNoPlainTextSecrets - whether to throw an exception
    *   if any of the plain text environment variables contain secrets, defaults to 'false'
    * @returns an array of `CfnProject.EnvironmentVariableProperty` instances
    */
@@ -1275,7 +1275,7 @@ export class Project extends ProjectBase {
   /**
    * Adds a secondary source to the Project.
    *
-   * @param secondarySource the source to add as a secondary source
+   * @param secondarySource - the source to add as a secondary source
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/sample-multi-in-out.html
    */
   @MethodMetadata()
@@ -1296,7 +1296,7 @@ export class Project extends ProjectBase {
   /**
    * Adds a fileSystemLocation to the Project.
    *
-   * @param fileSystemLocation the fileSystemLocation to add
+   * @param fileSystemLocation - the fileSystemLocation to add
    */
   @MethodMetadata()
   public addFileSystemLocation(fileSystemLocation: IFileSystemLocation): void {
@@ -1307,7 +1307,7 @@ export class Project extends ProjectBase {
   /**
    * Adds a secondary artifact to the Project.
    *
-   * @param secondaryArtifact the artifact to add as a secondary artifact
+   * @param secondaryArtifact - the artifact to add as a secondary artifact
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/sample-multi-in-out.html
    */
   @MethodMetadata()
@@ -1321,8 +1321,8 @@ export class Project extends ProjectBase {
   /**
    * A callback invoked when the given project is added to a CodePipeline.
    *
-   * @param _scope the construct the binding is taking place in
-   * @param options additional options for the binding
+   * @param _scope - the construct the binding is taking place in
+   * @param options - additional options for the binding
    */
   @MethodMetadata()
   public bindToCodePipeline(_scope: Construct, options: BindToCodePipelineOptions): void {
@@ -1788,7 +1788,7 @@ export interface IBuildImage {
   /**
    * Allows the image a chance to validate whether the passed configuration is correct.
    *
-   * @param buildEnvironment the current build environment
+   * @param buildEnvironment - the current build environment
    */
   validate(buildEnvironment: BuildEnvironment): string[];
 
@@ -1947,8 +1947,8 @@ export class LinuxBuildImage implements IBuildImage {
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/sample-ecr.html
    *
-   * @param repository The ECR repository
-   * @param tagOrDigest Image tag or digest (default "latest", digests must start with `sha256:`)
+   * @param repository - The ECR repository
+   * @param tagOrDigest - Image tag or digest (default "latest", digests must start with `sha256:`)
    */
   public static fromEcrRepository(repository: ecr.IRepository, tagOrDigest: string = 'latest'): IBuildImage {
     return new LinuxBuildImage({
@@ -1977,7 +1977,7 @@ export class LinuxBuildImage implements IBuildImage {
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref-available.html
    *
-   * @param id The image identifier
+   * @param id - The image identifier
    * @example 'aws/codebuild/standard:4.0'
    */
   public static fromCodeBuildImageId(id: string): IBuildImage {
@@ -2150,8 +2150,8 @@ export class WindowsBuildImage implements IBuildImage {
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/sample-ecr.html
    *
-   * @param repository The ECR repository
-   * @param tagOrDigest Image tag or digest (default "latest", digests must start with `sha256:`)
+   * @param repository - The ECR repository
+   * @param tagOrDigest - Image tag or digest (default "latest", digests must start with `sha256:`)
    */
   public static fromEcrRepository(
     repository: ecr.IRepository,
