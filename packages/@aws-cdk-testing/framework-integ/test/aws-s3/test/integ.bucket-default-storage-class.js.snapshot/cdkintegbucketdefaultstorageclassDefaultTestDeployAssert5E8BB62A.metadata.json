@@ -1,0 +1,20 @@
+{
+  "/cdk-integ-bucket-default-storage-class/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdkintegbucketdefaultstorageclassDefaultTestDeployAssert5E8BB62A.template.json"
+    }
+  ],
+  "/cdk-integ-bucket-default-storage-class/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cdk-integ-bucket-default-storage-class/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

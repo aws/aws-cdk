@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "cdk-integ-bucket-default-storage-class/DefaultTest": {
+      "stacks": [
+        "aws-cdk-s3-default-storage-class"
+      ],
+      "assertionStack": "cdk-integ-bucket-default-storage-class/DefaultTest/DeployAssert",
+      "assertionStackName": "cdkintegbucketdefaultstorageclassDefaultTestDeployAssert5E8BB62A"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}
