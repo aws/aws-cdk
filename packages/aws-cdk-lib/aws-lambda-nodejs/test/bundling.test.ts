@@ -216,7 +216,18 @@ test('esbuild bundling with externals and dependencies', () => {
   });
 });
 
-test('logLevel argument is escaped in the install command', () => {
+test('throws for a logLevel that is not a LogLevel value', () => {
+  expect(() => Bundling.bundle(stack, {
+    entry,
+    projectRoot,
+    depsLockFilePath,
+    runtime: STANDARD_RUNTIME,
+    architecture: Architecture.X86_64,
+    logLevel: 'loud' as any,
+  })).toThrow('logLevel must be one of verbose, debug, info, warning, error, silent, got "loud"');
+});
+
+test('logLevel is passed to the npm install command', () => {
   const packageLock = path.join(__dirname, '..', 'package-lock.json');
   Bundling.bundle(stack, {
     entry: __filename,
@@ -226,14 +237,14 @@ test('logLevel argument is escaped in the install command', () => {
     architecture: Architecture.X86_64,
     nodeModules: ['delay'],
     forceDockerBundling: true,
-    logLevel: '; rm -rf /; #' as any,
+    logLevel: LogLevel.ERROR,
   });
 
   expect(Code.fromAsset).toHaveBeenCalledWith(path.dirname(packageLock), expect.objectContaining({
     bundling: expect.objectContaining({
       command: [
         'bash', '-c',
-        expect.stringContaining("cd '/asset-output' && npm ci --loglevel '; rm -rf /; #'"),
+        expect.stringContaining("cd '/asset-output' && npm ci --loglevel error"),
       ],
     }),
   }));
