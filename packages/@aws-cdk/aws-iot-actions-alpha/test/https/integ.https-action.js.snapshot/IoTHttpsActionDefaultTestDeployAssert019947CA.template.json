@@ -11,7 +11,7 @@
     },
     "service": "IoT",
     "api": "getTopicRule",
-    "expected": "{\"$ObjectLike\":{\"rule\":{\"actions\":[{\"http\":{\"url\":\"https://example.com/batch\",\"enableBatching\":true,\"batchConfig\":{\"maxBatchOpenMs\":100,\"maxBatchSize\":5,\"maxBatchSizeBytes\":1024}}}]}}}",
+    "expected": "{\"$ObjectLike\":{\"rule\":{\"actions\":[{\"http\":{\"url\":\"https://example.com/batch\",\"enableBatching\":true,\"batchConfig\":{\"maxBatchOpenMs\":100,\"maxBatchSize\":5,\"maxBatchSizeBytes\":1024,\"batchAcrossTopics\":true}}}]}}}",
     "parameters": {
      "ruleName": {
       "Fn::Join": [
@@ -27,7 +27,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1779368640729"
+    "salt": "1797596180878"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -81,7 +81,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "b5c2a7158e57582e84496b24c0499302cec1fd88624535b3dfb629311b3fdc2a.zip"
+     "S3Key": "a0c11347af33b71e372b145790cbecb93b359cec3aa3f19daf954a97d2c7aa25.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -90,6 +90,10 @@
       "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
       "Arn"
      ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
     }
    }
   }
