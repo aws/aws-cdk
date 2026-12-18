@@ -146,6 +146,35 @@
     "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
    ]
   },
+  "TestSecret16AF87B1": {
+   "Type": "AWS::SecretsManager::Secret",
+   "Properties": {
+    "GenerateSecretString": {
+     "GenerateStringKey": "password",
+     "SecretStringTemplate": "{\"value\":\"test\\\"with\\\"quotes\"}"
+    }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "SecretParam0C31D215": {
+   "Type": "AWS::SSM::Parameter",
+   "Properties": {
+    "Type": "String",
+    "Value": {
+     "Fn::Join": [
+      "",
+      [
+       "{{resolve:secretsmanager:",
+       {
+        "Ref": "TestSecret16AF87B1"
+       },
+       ":SecretString:value::}}"
+      ]
+     ]
+    }
+   }
+  },
   "DeployWithLargeFilesCustomResourceB9F4A04D": {
    "Type": "Custom::CDKBucketDeployment",
    "Properties": {
@@ -161,11 +190,49 @@
      },
      {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      }
     ],
     "SourceObjectKeys": [
-     "676db8d9e79867dd7030b0efed5c50293e559480570d5a72249b08fed25bfd08.zip",
-     "cbc7dae5477d6aa98463e36140d5833273cc3caca06c731d848799f30237fefe.zip"
+     "d6dd92058c0e5c33b9f93309edf33cae48cf66447128397aec42eb9da8bd440e.zip",
+     "cbc7dae5477d6aa98463e36140d5833273cc3caca06c731d848799f30237fefe.zip",
+     "1175d01d4ddecbd7be39bdc306dabe248b6ada0281089ae680473c5ca7e13e67.zip",
+     "c71e65c14767615eb12046a47812c3f60d82c33e90ec926c2ab13dca2df294f6.zip"
+    ],
+    "SourceMarkers": [
+     {},
+     {},
+     {
+      "<<marker:0xbaba:0>>": {
+       "Fn::GetAtt": [
+        "SecretParam0C31D215",
+        "Value"
+       ]
+      }
+     },
+     {
+      "<<marker:0xbaba:0>>": {
+       "Fn::GetAtt": [
+        "SecretParam0C31D215",
+        "Value"
+       ]
+      }
+     }
+    ],
+    "SourceMarkersConfig": [
+     {},
+     {},
+     {
+      "jsonEscape": true
+     },
+     {
+      "jsonEscape": true
+     }
     ],
     "DestinationBucketName": {
      "Ref": "Bucket83908E77"
@@ -313,7 +380,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "7db460b95fd54adb1eb23ef14727c072b8db6906ac87f78f7796d4e936c1671f.zip"
+     "S3Key": "c2abf0b5d9c19d434fc72113acb694bdf0b56a575a95b4f6365ba3531019afe3.zip"
     },
     "Environment": {
      "Variables": {
