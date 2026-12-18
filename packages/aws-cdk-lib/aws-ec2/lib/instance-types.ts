@@ -524,6 +524,26 @@ export enum InstanceClass {
   R8GB = 'r8gb',
 
   /**
+   * Memory optimized instances with Graviton5 processors
+   */
+  MEMORY9_GRAVITON = 'memory9-graviton',
+
+  /**
+   * Memory optimized instances with Graviton5 processors
+   */
+  R9G = 'r9g',
+
+  /**
+   * Memory optimized instances, 9th generation with Graviton5 processors and local NVME drive
+   */
+  MEMORY9_GRAVITON5_NVME_DRIVE = 'memory9-graviton5-nvme-drive',
+
+  /**
+   * Memory optimized instances, 8th generation with Graviton4 processors and local NVME drive
+   */
+  R9GD = 'r9gd',
+
+  /**
    * Compute optimized instances, 3rd generation
    */
   COMPUTE3 = 'compute3',
@@ -1961,6 +1981,10 @@ export class InstanceType {
     [InstanceClass.R8GN]: 'r8gn',
     [InstanceClass.MEMORY8_GRAVITON4_EBS_OPTIMIZED]: 'r8gb',
     [InstanceClass.R8GB]: 'r8gb',
+    [InstanceClass.MEMORY9_GRAVITON]: 'r9g',
+    [InstanceClass.R9G]: 'r9g',
+    [InstanceClass.MEMORY9_GRAVITON5_NVME_DRIVE]: 'r9gd',
+    [InstanceClass.R9GD]: 'r9gd',
     [InstanceClass.MEMORY8_INTEL_BASE]: 'r8i',
     [InstanceClass.R8I]: 'r8i',
     [InstanceClass.MEMORY8_INTEL_FLEX]: 'r8i-flex',
