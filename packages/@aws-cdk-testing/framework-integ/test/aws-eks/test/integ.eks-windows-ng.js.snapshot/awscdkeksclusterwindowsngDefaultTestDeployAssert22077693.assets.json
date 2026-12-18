@@ -1,16 +1,29 @@
 {
   "version": "55.0.0",
   "files": {
-    "21fbb51d7b23f6a6c262b46a9caee79d744a3ac019fd45422d988b96d44b2a22": {
+    "ba8dfa46d310e76664d79640deb90e648bd58ad11454e954d42d8a96606e77ea": {
+      "source": {
+        "path": "asset.ba8dfa46d310e76664d79640deb90e648bd58ad11454e954d42d8a96606e77ea.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-1c9e45c1": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "ba8dfa46d310e76664d79640deb90e648bd58ad11454e954d42d8a96606e77ea.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "814681e1ebc045435a04d267059a74b9f2568ec81fbd28b82b9d2fc8f4f4e013": {
       "displayName": "awscdkeksclusterwindowsngDefaultTestDeployAssert22077693 Template",
       "source": {
         "path": "awscdkeksclusterwindowsngDefaultTestDeployAssert22077693.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-d8d86b35": {
+        "current_account-current_region-8a909a84": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "21fbb51d7b23f6a6c262b46a9caee79d744a3ac019fd45422d988b96d44b2a22.json",
+          "objectKey": "814681e1ebc045435a04d267059a74b9f2568ec81fbd28b82b9d2fc8f4f4e013.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

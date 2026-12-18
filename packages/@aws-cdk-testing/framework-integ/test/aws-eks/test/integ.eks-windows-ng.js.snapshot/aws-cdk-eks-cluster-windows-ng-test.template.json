@@ -882,7 +882,7 @@
          "Arn"
         ]
        },
-       "\\\",\\\"username\\\":\\\"system:node:{{EC2PrivateDNSName}}\\\",\\\"groups\\\":[\\\"system:bootstrappers\\\",\\\"system:nodes\\\"]}]\",\"mapUsers\":\"[]\",\"mapAccounts\":\"[]\"}}]"
+       "\\\",\\\"username\\\":\\\"system:node:{{EC2PrivateDNSName}}\\\",\\\"groups\\\":[\\\"system:bootstrappers\\\",\\\"system:nodes\\\",\\\"eks:kube-proxy-windows\\\"]}]\",\"mapUsers\":\"[]\",\"mapAccounts\":\"[]\"}}]"
       ]
      ]
     },
@@ -1163,6 +1163,39 @@
    ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
+  },
+  "AwsAuthMapRolesValueB0604A45": {
+   "Type": "Custom::AWSCDK-EKS-KubernetesObjectValue",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "awscdkawseksKubectlProviderNestedStackawscdkawseksKubectlProviderNestedStackResourceA7AEBA6B",
+      "Outputs.awscdkeksclusterwindowsngtestawscdkawseksKubectlProviderframeworkonEventCEC3AFF7Arn"
+     ]
+    },
+    "ClusterName": {
+     "Ref": "Cluster9EE0221C"
+    },
+    "RoleArn": {
+     "Fn::GetAtt": [
+      "ClusterCreationRole360249B6",
+      "Arn"
+     ]
+    },
+    "ObjectType": "configmap",
+    "ObjectName": "aws-auth",
+    "ObjectNamespace": "kube-system",
+    "JsonPath": ".data.mapRoles",
+    "TimeoutSeconds": 300
+   },
+   "DependsOn": [
+    "ClusterAwsAuthmanifestFE51F8AE",
+    "ClusterKubectlReadyBarrier200052AF",
+    "ClusterNodegroupWindowsNodegroupNodeGroupRoleD51D4054",
+    "ClusterNodegroupWindowsNodegroup4D72A84B"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
   }
  },
  "Conditions": {
@@ -1221,6 +1254,14 @@
        ]
       }
      ]
+    ]
+   }
+  },
+  "AwsAuthMapRoles": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsAuthMapRolesValueB0604A45",
+     "Value"
     ]
    }
   }
