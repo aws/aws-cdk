@@ -1,5 +1,6 @@
+import { Annotations, Match, Template } from '../../assertions';
 import * as cloudfront from '../../aws-cloudfront';
-import { App, Duration, Stack } from '../../core';
+import { App, Annotations as CoreAnnotations, Duration, Lazy, Stack, Token, Validations } from '../../core';
 import { HttpOrigin } from '../lib';
 
 let app: App;
@@ -273,4 +274,140 @@ test('throw error for configuring readTimeout less than responseCompletionTimeou
       readTimeout: Duration.seconds(60),
     });
   }).toThrow('responseCompletionTimeout must be equal to or greater than readTimeout (60s), got: 30s.');
+});
+
+describe('originHttpVersion', () => {
+  // TODO: Remove this acknowledge once the bundled CFN validation schema includes OriginHttpVersion
+  beforeEach(() => {
+    Validations.of(stack).acknowledge({
+      id: 'CloudFormation-Validate::F3002',
+      reason: 'OriginHttpVersion is a newly launched property not yet in the bundled schema',
+    });
+  });
+
+  test('is not rendered when not set', () => {
+    const origin = new HttpOrigin('www.example.com');
+    const originBindConfig = origin.bind(stack, { originId: 'StackOrigin029E19582' });
+
+    const customOriginConfig = originBindConfig.originProperty?.customOriginConfig as cloudfront.CfnDistribution.CustomOriginConfigProperty;
+    expect(customOriginConfig.originHttpVersion).toBeUndefined();
+    Annotations.fromStack(stack).hasNoWarning('*', '*');
+  });
+
+  test.each([
+    [cloudfront.OriginHttpVersion.HTTP1_1, 'http1.1'],
+    [cloudfront.OriginHttpVersion.HTTP2, 'http2'],
+  ])('renders %s', (originHttpVersion, expected) => {
+    const origin = new HttpOrigin('www.example.com', { originHttpVersion });
+    const originBindConfig = origin.bind(stack, { originId: 'StackOrigin029E19582' });
+
+    expect(originBindConfig.originProperty?.customOriginConfig).toEqual({
+      originProtocolPolicy: 'https-only',
+      originSslProtocols: ['TLSv1.2'],
+      originHttpVersion: expected,
+    });
+    Annotations.fromStack(stack).hasNoWarning('*', '*');
+  });
+
+  test('renders in a distribution template', () => {
+    new cloudfront.Distribution(stack, 'Distribution', {
+      defaultBehavior: {
+        origin: new HttpOrigin('www.example.com', {
+          originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+        }),
+      },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: {
+        Origins: [{
+          DomainName: 'www.example.com',
+          CustomOriginConfig: {
+            OriginProtocolPolicy: 'https-only',
+            OriginHttpVersion: 'http2',
+          },
+        }],
+      },
+    });
+  });
+
+  test('warns for HTTP2 with HTTP_ONLY', () => {
+    const origin = new HttpOrigin('www.example.com', {
+      originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+      protocolPolicy: cloudfront.OriginProtocolPolicy.HTTP_ONLY,
+    });
+    const originBindConfig = origin.bind(stack, { originId: 'StackOrigin029E19582' });
+
+    expect((originBindConfig.originProperty?.customOriginConfig as cloudfront.CfnDistribution.CustomOriginConfigProperty).originHttpVersion).toEqual('http2');
+    Annotations.fromStack(stack).hasWarning('/Stack', Match.stringLikeRegexp('protocol policy is HTTP_ONLY.*HTTP/1.1'));
+  });
+
+  test('warns for HTTP2 when originSslProtocols does not include TLSv1.2', () => {
+    const origin = new HttpOrigin('www.example.com', {
+      originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+      originSslProtocols: [cloudfront.OriginSslPolicy.TLS_V1, cloudfront.OriginSslPolicy.TLS_V1_1],
+    });
+    origin.bind(stack, { originId: 'StackOrigin029E19582' });
+
+    Annotations.fromStack(stack).hasWarning('/Stack', Match.stringLikeRegexp('originSslProtocols does not include TLSv1.2'));
+  });
+
+  test.each([
+    cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
+    cloudfront.OriginProtocolPolicy.MATCH_VIEWER,
+  ])('does not warn for HTTP2 with %s and TLSv1.2', (protocolPolicy) => {
+    const origin = new HttpOrigin('www.example.com', {
+      originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+      protocolPolicy,
+      originSslProtocols: [cloudfront.OriginSslPolicy.TLS_V1_1, cloudfront.OriginSslPolicy.TLS_V1_2],
+    });
+    origin.bind(stack, { originId: 'StackOrigin029E19582' });
+
+    Annotations.fromStack(stack).hasNoWarning('*', '*');
+  });
+
+  test('does not warn for HTTP1_1 with HTTP_ONLY', () => {
+    const origin = new HttpOrigin('www.example.com', {
+      originHttpVersion: cloudfront.OriginHttpVersion.HTTP1_1,
+      protocolPolicy: cloudfront.OriginProtocolPolicy.HTTP_ONLY,
+    });
+    origin.bind(stack, { originId: 'StackOrigin029E19582' });
+
+    Annotations.fromStack(stack).hasNoWarning('*', '*');
+  });
+
+  test('does not check tokens', () => {
+    const origin = new HttpOrigin('www.example.com', {
+      originHttpVersion: Lazy.string({ produce: () => 'http2' }) as cloudfront.OriginHttpVersion,
+      protocolPolicy: cloudfront.OriginProtocolPolicy.HTTP_ONLY,
+    });
+    origin.bind(stack, { originId: 'StackOrigin029E19582' });
+    const origin2 = new HttpOrigin('www.example.com', {
+      originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+      originSslProtocols: [Lazy.string({ produce: () => 'TLSv1.2' }) as cloudfront.OriginSslPolicy],
+    });
+    origin2.bind(stack, { originId: 'StackOrigin029E19583' });
+    const origin3 = new HttpOrigin('www.example.com', {
+      originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+      originSslProtocols: Token.asList(Lazy.list({ produce: () => ['TLSv1'] })) as cloudfront.OriginSslPolicy[],
+    });
+    origin3.bind(stack, { originId: 'StackOrigin029E19584' });
+
+    Annotations.fromStack(stack).hasNoWarning('*', '*');
+  });
+
+  test.each([
+    [cloudfront.OriginProtocolPolicy.HTTP_ONLY, undefined, '@aws-cdk/aws-cloudfront-origins:originHttp2RequiresTls'],
+    [cloudfront.OriginProtocolPolicy.HTTPS_ONLY, [cloudfront.OriginSslPolicy.TLS_V1_1], '@aws-cdk/aws-cloudfront-origins:originHttp2RequiresTls12'],
+  ])('warning for %s and %s can be acknowledged with %s', (protocolPolicy, originSslProtocols, warningId) => {
+    const origin = new HttpOrigin('www.example.com', {
+      originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+      protocolPolicy,
+      originSslProtocols,
+    });
+    origin.bind(stack, { originId: 'StackOrigin029E19582' });
+    CoreAnnotations.of(stack).acknowledgeWarning(warningId);
+
+    Annotations.fromStack(stack).hasNoWarning('*', '*');
+  });
 });

@@ -1,8 +1,8 @@
-import { Template } from '../../assertions';
+import { Annotations, Match, Template } from '../../assertions';
 import * as cloudfront from '../../aws-cloudfront';
 import * as ec2 from '../../aws-ec2';
 import * as elbv2 from '../../aws-elasticloadbalancingv2';
-import { App, Duration, Stack } from '../../core';
+import { App, Duration, Stack, Validations } from '../../core';
 import { VpcOrigin } from '../lib';
 
 let app: App;
@@ -424,5 +424,182 @@ test('VPC origin with options configured', () => {
         },
       ],
     },
+  });
+});
+
+describe('originHttpVersion', () => {
+  // TODO: Remove this acknowledge once the bundled CFN validation schema includes OriginHttpVersion
+  beforeEach(() => {
+    Validations.of(stack).acknowledge({
+      id: 'CloudFormation-Validate::F3002',
+      reason: 'OriginHttpVersion is a newly launched property not yet in the bundled schema',
+    });
+  });
+
+  test('renders on an endpoint VPC origin', () => {
+    // GIVEN
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const alb = new elbv2.ApplicationLoadBalancer(stack, 'ALB', { vpc });
+
+    // WHEN
+    new cloudfront.Distribution(stack, 'Distribution', {
+      defaultBehavior: {
+        origin: VpcOrigin.withApplicationLoadBalancer(alb, {
+          originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+          protocolPolicy: cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
+        }),
+      },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: {
+        Origins: [{
+          VpcOriginConfig: {
+            VpcOriginId: { 'Fn::GetAtt': ['DistributionOrigin1VpcOrigin1389D846', 'Id'] },
+            OriginHttpVersion: 'http2',
+          },
+        }],
+      },
+    });
+    Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('originHttpVersion'));
+  });
+
+  test('renders on an existing VPC origin', () => {
+    // GIVEN
+    const vpcOrigin = cloudfront.VpcOrigin.fromVpcOriginId(stack, 'VpcOrigin', 'vpc-origin-id');
+
+    // WHEN
+    new cloudfront.Distribution(stack, 'Distribution', {
+      defaultBehavior: {
+        origin: VpcOrigin.withVpcOrigin(vpcOrigin, {
+          domainName: 'vpcorigin.example.com',
+          originHttpVersion: cloudfront.OriginHttpVersion.HTTP1_1,
+        }),
+      },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: {
+        Origins: [{
+          VpcOriginConfig: {
+            VpcOriginId: 'vpc-origin-id',
+            OriginHttpVersion: 'http1.1',
+          },
+        }],
+      },
+    });
+  });
+
+  test('does not check an existing VPC origin', () => {
+    // GIVEN
+    const vpcOrigin = new cloudfront.VpcOrigin(stack, 'VpcOrigin', {
+      endpoint: { endpointArn: 'arn:opaque', domainName: 'vpcorigin.example.com' },
+      protocolPolicy: cloudfront.OriginProtocolPolicy.HTTP_ONLY,
+    });
+
+    // WHEN
+    new cloudfront.Distribution(stack, 'Distribution', {
+      defaultBehavior: {
+        origin: VpcOrigin.withVpcOrigin(vpcOrigin, {
+          originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+        }),
+      },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: {
+        Origins: [{
+          VpcOriginConfig: {
+            VpcOriginId: { 'Fn::GetAtt': ['VpcOrigin65BCA67E', 'Id'] },
+            OriginHttpVersion: 'http2',
+          },
+        }],
+      },
+    });
+    Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('originHttpVersion'));
+  });
+
+  test('is not rendered when not set', () => {
+    // GIVEN
+    const vpcOrigin = cloudfront.VpcOrigin.fromVpcOriginId(stack, 'VpcOrigin', 'vpc-origin-id');
+
+    // WHEN
+    new cloudfront.Distribution(stack, 'Distribution', {
+      defaultBehavior: {
+        origin: VpcOrigin.withVpcOrigin(vpcOrigin, { domainName: 'vpcorigin.example.com' }),
+      },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: {
+        Origins: [{
+          VpcOriginConfig: {
+            VpcOriginId: 'vpc-origin-id',
+            OriginHttpVersion: Match.absent(),
+          },
+        }],
+      },
+    });
+  });
+
+  test('warns for HTTP2 with HTTP_ONLY on an endpoint VPC origin', () => {
+    // GIVEN
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const alb = new elbv2.ApplicationLoadBalancer(stack, 'ALB', { vpc });
+
+    // WHEN
+    new cloudfront.Distribution(stack, 'Distribution', {
+      defaultBehavior: {
+        origin: VpcOrigin.withApplicationLoadBalancer(alb, {
+          originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+          protocolPolicy: cloudfront.OriginProtocolPolicy.HTTP_ONLY,
+        }),
+      },
+    });
+
+    // THEN
+    Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp('protocol policy is HTTP_ONLY.*HTTP/1.1'));
+  });
+
+  test('warns for HTTP2 when originSslProtocols does not include TLSv1.2 on an endpoint VPC origin', () => {
+    // GIVEN
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const alb = new elbv2.ApplicationLoadBalancer(stack, 'ALB', { vpc });
+
+    // WHEN
+    new cloudfront.Distribution(stack, 'Distribution', {
+      defaultBehavior: {
+        origin: VpcOrigin.withApplicationLoadBalancer(alb, {
+          originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+          protocolPolicy: cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
+          originSslProtocols: [cloudfront.OriginSslPolicy.TLS_V1_1],
+        }),
+      },
+    });
+
+    // THEN
+    Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp('originSslProtocols does not include TLSv1.2'));
+  });
+
+  test('does not warn for HTTP2 with the default protocol policy', () => {
+    // GIVEN
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const alb = new elbv2.ApplicationLoadBalancer(stack, 'ALB', { vpc });
+
+    // WHEN
+    new cloudfront.Distribution(stack, 'Distribution', {
+      defaultBehavior: {
+        origin: VpcOrigin.withApplicationLoadBalancer(alb, {
+          originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+        }),
+      },
+    });
+
+    // THEN
+    Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('originHttpVersion'));
   });
 });

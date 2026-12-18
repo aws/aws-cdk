@@ -1,3 +1,4 @@
+import { Annotations, Match } from '../../assertions';
 import * as cloudfront from '../../aws-cloudfront';
 import * as origins from '../../aws-cloudfront-origins';
 import * as s3 from '../../aws-s3';
@@ -14,6 +15,16 @@ describe('S3StaticWebsiteOrigin', () => {
       bucket = new s3.Bucket(stack, 'myStaticWebsiteBucket', {
         websiteIndexDocument: 'index.html',
       });
+    });
+
+    test('warns when HTTP2 is set, because website endpoints are HTTP only', () => {
+      const origin = new origins.S3StaticWebsiteOrigin(bucket, {
+        originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+      });
+      const originBindConfig = origin.bind(stack, { originId: 'StackOrigin12AB34569' });
+
+      expect((originBindConfig.originProperty?.customOriginConfig as cloudfront.CfnDistribution.CustomOriginConfigProperty).originHttpVersion).toEqual('http2');
+      Annotations.fromStack(stack).hasWarning('*', Match.stringLikeRegexp('protocol policy is HTTP_ONLY'));
     });
 
     test('creates a S3 static website origin with default properties set', () => {
