@@ -1,5 +1,6 @@
-import { Template } from '../../../assertions';
+import { Match, Template } from '../../../assertions';
 import * as iam from '../../../aws-iam';
+import * as s3files from '../../../aws-s3files';
 import * as cdk from '../../../core';
 import * as ecs from '../../lib';
 import { acknowledgeTestValidationRules } from '../util';
@@ -262,6 +263,143 @@ describe('fargate task definition', () => {
           },
         });
       }).toThrow(/Volume Configurations must not be specified for 'nginx-vol' when 'configuredAtLaunch' is set to true/);
+    });
+  });
+
+  describe('When using an S3 Files volume', () => {
+    let stack: cdk.Stack;
+    let fileSystem: s3files.CfnFileSystem;
+    let accessPoint: s3files.CfnAccessPoint;
+
+    beforeEach(() => {
+      stack = new cdk.Stack();
+      acknowledgeTestValidationRules(stack);
+      fileSystem = new s3files.CfnFileSystem(stack, 'FileSystem', {
+        bucket: 'arn:aws:s3:::my-bucket',
+        roleArn: 'arn:aws:iam::123456789012:role/S3FilesRole',
+      });
+      accessPoint = new s3files.CfnAccessPoint(stack, 'AccessPoint', {
+        fileSystemId: fileSystem.attrFileSystemId,
+      });
+    });
+
+    test('renders the file system ARN', () => {
+      // WHEN
+      const taskDefinition = new ecs.FargateTaskDefinition(stack, 'FargateTaskDef');
+      taskDefinition.addVolume({
+        name: 'data',
+        s3FilesVolumeConfiguration: {
+          fileSystem,
+        },
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+        Volumes: [{
+          Name: 'data',
+          S3FilesVolumeConfiguration: {
+            FileSystemArn: { Ref: 'FileSystem' },
+            AccessPointArn: Match.absent(),
+            RootDirectory: Match.absent(),
+            TransitEncryptionPort: Match.absent(),
+          },
+        }],
+      });
+    });
+
+    test('renders the access point ARN and transit encryption port', () => {
+      // WHEN
+      const taskDefinition = new ecs.FargateTaskDefinition(stack, 'FargateTaskDef');
+      taskDefinition.addVolume({
+        name: 'data',
+        s3FilesVolumeConfiguration: {
+          fileSystem,
+          accessPoint,
+          transitEncryptionPort: 2049,
+        },
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+        Volumes: [{
+          Name: 'data',
+          S3FilesVolumeConfiguration: {
+            FileSystemArn: { Ref: 'FileSystem' },
+            AccessPointArn: { 'Fn::GetAtt': ['AccessPoint', 'AccessPointArn'] },
+            TransitEncryptionPort: 2049,
+          },
+        }],
+      });
+    });
+
+    test('renders the root directory', () => {
+      // WHEN
+      new ecs.FargateTaskDefinition(stack, 'FargateTaskDef', {
+        volumes: [{
+          name: 'data',
+          s3FilesVolumeConfiguration: {
+            fileSystem,
+            rootDirectory: '/data',
+          },
+        }],
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+        Volumes: [{
+          Name: 'data',
+          S3FilesVolumeConfiguration: {
+            FileSystemArn: { Ref: 'FileSystem' },
+            RootDirectory: '/data',
+          },
+        }],
+      });
+    });
+
+    test.each([undefined, '/'])('allows rootDirectory %s with an access point', (rootDirectory) => {
+      // WHEN
+      const taskDefinition = new ecs.FargateTaskDefinition(stack, 'FargateTaskDef');
+
+      // THEN
+      expect(() => taskDefinition.addVolume({
+        name: 'data',
+        s3FilesVolumeConfiguration: {
+          fileSystem,
+          accessPoint,
+          rootDirectory,
+        },
+      })).not.toThrow();
+    });
+
+    test('allows a token rootDirectory with an access point', () => {
+      // WHEN
+      const taskDefinition = new ecs.FargateTaskDefinition(stack, 'FargateTaskDef');
+      const rootDirectory = new cdk.CfnParameter(stack, 'RootDirectory').valueAsString;
+
+      // THEN
+      expect(() => taskDefinition.addVolume({
+        name: 'data',
+        s3FilesVolumeConfiguration: {
+          fileSystem,
+          accessPoint,
+          rootDirectory,
+        },
+      })).not.toThrow();
+    });
+
+    test('fails when rootDirectory is not "/" with an access point', () => {
+      // WHEN
+      const taskDefinition = new ecs.FargateTaskDefinition(stack, 'FargateTaskDef');
+
+      // THEN
+      expect(() => taskDefinition.addVolume({
+        name: 'data',
+        s3FilesVolumeConfiguration: {
+          fileSystem,
+          accessPoint,
+          rootDirectory: '/data',
+        },
+      })).toThrow("'rootDirectory' must be omitted or set to '/' when 'accessPoint' is specified for S3 Files volume 'data', got \"/data\"");
     });
   });
 
