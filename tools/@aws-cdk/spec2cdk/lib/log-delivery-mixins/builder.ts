@@ -182,7 +182,7 @@ class LogsHelper extends ClassType {
               optional: true,
               immutable: true,
               docs: {
-                summary: 'Encryption key for your delivery bucket',
+                summary: 'Encryption key for your delivery bucket. Will attempt to find encryption key if omitted.',
               },
             }],
           });
