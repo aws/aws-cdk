@@ -1684,16 +1684,44 @@ const integration = new apigateway.Integration({
 });
 ```
 
-The uri for the private integration, in the case of a VpcLink, will be set to the DNS name of
-the VPC Link's NLB. If the VPC Link has multiple NLBs or the VPC Link is imported or the DNS
-name cannot be determined for any other reason, the user is expected to specify the `uri`
-property.
+The uri for the private integration, in the case of a `VpcLink` (V1) passed as `vpcLink`, will be
+set to the DNS name of the VPC Link's NLB. If the VPC Link has multiple NLBs or the VPC Link is
+imported or the DNS name cannot be determined for any other reason, the user is expected to
+specify the `uri` property.
 
 Any existing `VpcLink` resource can be imported into the CDK app via the `VpcLink.fromVpcLinkId()`.
 
 ```ts
 const awesomeLink = apigateway.VpcLink.fromVpcLinkId(this, 'awesome-vpc-link', 'us-east-1_oiuR12Abd');
 ```
+
+A private integration can also use a VPC link V2 (`aws-apigatewayv2`'s `VpcLink`), which
+supports both Application Load Balancers and Network Load Balancers. Specify the VPC link as
+`vpcLinkV2` and the ARN of the load balancer as `integrationTarget`. The `uri` is not derived
+automatically in this case and must be specified:
+
+```ts
+import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+import * as apigwv2 from 'aws-cdk-lib/aws-apigatewayv2';
+
+declare const vpc: ec2.Vpc;
+declare const nlb: elbv2.NetworkLoadBalancer;
+
+const vpcLink = new apigwv2.VpcLink(this, 'VpcLinkV2', { vpc });
+
+const integration = new apigateway.Integration({
+  type: apigateway.IntegrationType.HTTP_PROXY,
+  integrationHttpMethod: 'ANY',
+  uri: `http://${nlb.loadBalancerDnsName}`,
+  options: {
+    vpcLinkV2: vpcLink,
+    integrationTarget: nlb.loadBalancerArn,
+  },
+});
+```
+
+For Application Load Balancers, `AlbIntegration` described below configures the VPC link,
+the integration target and the `uri` for you.
 
 ### Application Load Balancer Integration
 
@@ -1765,6 +1793,29 @@ The URI scheme and port are otherwise derived from the listener — an HTTPS lis
 produces an `https://` URI on the listener's port. Use the `protocol` prop to override
 the scheme when it cannot be derived, such as for an imported HTTPS listener whose
 protocol is not known to CDK.
+
+Use the `path` prop to send requests to a path on the load balancer. For example, to forward
+every request under a `{proxy+}` resource:
+
+```ts
+import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+
+declare const listener: elbv2.ApplicationListener;
+
+const api = new apigateway.RestApi(this, 'Api');
+api.root.addResource('{proxy+}').addMethod('ANY', new apigateway.AlbIntegration(listener, {
+  path: '/{proxy}',
+  options: {
+    requestParameters: {
+      'integration.request.path.proxy': 'method.request.path.proxy',
+    },
+  },
+}), {
+  requestParameters: {
+    'method.request.path.proxy': true,
+  },
+});
+```
 
 By default, `AlbIntegration` uses HTTP proxy integration. You can disable proxy mode:
 

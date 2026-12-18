@@ -1,5 +1,5 @@
 import { Construct } from 'constructs';
-import { Match, Template } from '../../../assertions';
+import { Template } from '../../../assertions';
 import * as apigwv2 from '../../../aws-apigatewayv2';
 import * as ec2 from '../../../aws-ec2';
 import * as elbv2 from '../../../aws-elasticloadbalancingv2';
@@ -320,13 +320,13 @@ describe('AlbIntegration', () => {
 
     // WHEN
     api.root.addMethod('GET', new apigateway.AlbIntegration(listener, {
-      protocol: apigateway.AlbIntegrationProtocol.HTTPS,
+      protocol: elbv2.ApplicationProtocol.HTTPS,
     }));
 
     // THEN
     Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
       Integration: {
-        Uri: { 'Fn::Join': ['', ['https://', Match.anyValue(), ':80']] },
+        Uri: { 'Fn::Join': ['', ['https://', { 'Fn::GetAtt': ['Alb16C2F182', 'DNSName'] }, ':80']] },
       },
     });
   });
@@ -347,8 +347,86 @@ describe('AlbIntegration', () => {
     // THEN
     Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
       Integration: {
-        Uri: { 'Fn::Join': ['', ['http://', Match.anyValue(), ':8080']] },
+        Uri: { 'Fn::Join': ['', ['http://', { 'Fn::GetAtt': ['Alb16C2F182', 'DNSName'] }, ':8080']] },
       },
+    });
+  });
+
+  test('path is appended to the URI', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const alb = new elbv2.ApplicationLoadBalancer(stack, 'Alb', { vpc });
+    const listener = alb.addListener('Listener', { port: 80, open: false });
+    listener.addAction('Default', { action: elbv2.ListenerAction.fixedResponse(200) });
+
+    const api = new apigateway.RestApi(stack, 'Api');
+
+    // WHEN
+    api.root.addResource('{proxy+}').addMethod('ANY', new apigateway.AlbIntegration(listener, {
+      path: '/{proxy}',
+      options: {
+        requestParameters: {
+          'integration.request.path.proxy': 'method.request.path.proxy',
+        },
+      },
+    }), {
+      requestParameters: {
+        'method.request.path.proxy': true,
+      },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
+      Integration: {
+        Uri: { 'Fn::Join': ['', ['http://', { 'Fn::GetAtt': ['Alb16C2F182', 'DNSName'] }, ':80/{proxy}']] },
+        RequestParameters: {
+          'integration.request.path.proxy': 'method.request.path.proxy',
+        },
+      },
+    });
+  });
+
+  test('fails when path does not start with a slash', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+    const alb = new elbv2.ApplicationLoadBalancer(stack, 'Alb', { vpc });
+    const listener = alb.addListener('Listener', { port: 80, open: false });
+
+    // WHEN/THEN
+    expect(() => new apigateway.AlbIntegration(listener, { path: 'items' }))
+      .toThrow("'path' must start with '/', got: items");
+  });
+
+  describe('rejects options that the integration configures', () => {
+    test.each([
+      ['vpcLink', (stack: cdk.Stack) => ({ vpcLink: apigateway.VpcLink.fromVpcLinkId(stack, 'V1', 'v1-id') })],
+      ['vpcLinkV2', (stack: cdk.Stack) => ({ vpcLinkV2: apigwv2.VpcLink.fromVpcLinkAttributes(stack, 'V2', { vpcLinkId: 'v2-id', vpc: new ec2.Vpc(stack, 'OtherVpc') }) })],
+      ['integrationTarget', () => ({ integrationTarget: 'arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/other/abc' })],
+    ])('fails when options.%s is specified', (_name, makeOptions) => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'Vpc');
+      const alb = new elbv2.ApplicationLoadBalancer(stack, 'Alb', { vpc });
+      const listener = alb.addListener('Listener', { port: 80, open: false });
+
+      // WHEN/THEN
+      expect(() => new apigateway.AlbIntegration(listener, { options: makeOptions(stack) }))
+        .toThrow("'options.vpcLink', 'options.vpcLinkV2' and 'options.integrationTarget' cannot be specified for AlbIntegration; use the 'vpcLink' prop instead");
+    });
+
+    test('fails when options.connectionType is INTERNET', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'Vpc');
+      const alb = new elbv2.ApplicationLoadBalancer(stack, 'Alb', { vpc });
+      const listener = alb.addListener('Listener', { port: 80, open: false });
+
+      // WHEN/THEN
+      expect(() => new apigateway.AlbIntegration(listener, {
+        options: { connectionType: apigateway.ConnectionType.INTERNET },
+      })).toThrow("'options.connectionType' must be VPC_LINK for AlbIntegration, got: INTERNET");
     });
   });
 

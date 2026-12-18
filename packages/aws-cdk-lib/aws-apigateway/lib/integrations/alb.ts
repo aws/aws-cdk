@@ -2,27 +2,12 @@ import * as apigwv2 from '../../../aws-apigatewayv2';
 import * as ec2 from '../../../aws-ec2';
 import * as elbv2 from '../../../aws-elasticloadbalancingv2';
 import { Token } from '../../../core';
-import { ValidationError } from '../../../core/lib/errors';
+import { UnscopedValidationError, ValidationError } from '../../../core/lib/errors';
 import { lit } from '../../../core/lib/private/literal-string';
 import type { IVpcLinkRef as IVpcLinkV2Ref } from '../../../interfaces/generated/aws-apigatewayv2-interfaces.generated';
 import type { IntegrationConfig, IntegrationOptions } from '../integration';
 import { ConnectionType, Integration, IntegrationType } from '../integration';
 import type { Method } from '../method';
-
-/**
- * The URI scheme used by `AlbIntegration` when calling the backend listener.
- */
-export enum AlbIntegrationProtocol {
-  /**
-   * Plain HTTP. Use with HTTP listeners.
-   */
-  HTTP = 'http',
-
-  /**
-   * HTTPS. Use with HTTPS listeners.
-   */
-  HTTPS = 'https',
-}
 
 /**
  * Properties for `AlbIntegration`.
@@ -34,8 +19,13 @@ export interface AlbIntegrationProps {
    * When provided, security groups are not auto-configured. The caller is
    * responsible for authorizing traffic from the VPC Link to the ALB listener.
    *
-   * @default - A new VPC link is created with an auto-generated security group
-   * that is authorized to reach the listener.
+   * Required when the listener was imported via
+   * `ApplicationListener.fromApplicationListenerAttributes`, because the VPC
+   * cannot be derived from an imported listener.
+   *
+   * @default - For a listener created in the same CDK app, a new VPC link is
+   * created with an auto-generated security group that is authorized to reach
+   * the listener.
    */
   readonly vpcLink?: IVpcLinkV2Ref;
 
@@ -101,12 +91,24 @@ export interface AlbIntegrationProps {
    *
    * @default - `HTTPS` when the listener's protocol is HTTPS, otherwise `HTTP`.
    */
-  readonly protocol?: AlbIntegrationProtocol;
+  readonly protocol?: elbv2.ApplicationProtocol;
+
+  /**
+   * The path on the load balancer to send requests to.
+   *
+   * Appended to the integration URI after the port. Must start with `/`.
+   * Path parameters can be used, e.g. `/{proxy}` together with a
+   * `integration.request.path.proxy` request parameter mapping.
+   *
+   * @default - No path. Requests are sent to the root of the listener.
+   */
+  readonly path?: string;
 
   /**
    * Integration options, such as request/response mapping, content handling, etc.
    *
-   * `vpcLinkV2` and `integrationTarget` options are automatically configured and should not be specified here.
+   * `connectionType`, `vpcLink`, `vpcLinkV2` and `integrationTarget` are configured by
+   * the integration and must not be specified here.
    *
    * @default - No additional options
    */
@@ -134,6 +136,23 @@ export class AlbIntegration extends Integration {
    * @param props Properties to configure the integration
    */
   constructor(listener: elbv2.IApplicationListener, props: AlbIntegrationProps = {}) {
+    const options = props.options ?? {};
+    if (options.vpcLink !== undefined || options.vpcLinkV2 !== undefined || options.integrationTarget !== undefined) {
+      throw new UnscopedValidationError(
+        lit`AlbIntegrationReservedOptions`,
+        '\'options.vpcLink\', \'options.vpcLinkV2\' and \'options.integrationTarget\' cannot be specified for AlbIntegration; use the \'vpcLink\' prop instead',
+      );
+    }
+    if (options.connectionType !== undefined && options.connectionType !== ConnectionType.VPC_LINK) {
+      throw new UnscopedValidationError(
+        lit`AlbIntegrationConnectionType`,
+        `'options.connectionType' must be VPC_LINK for AlbIntegration, got: ${options.connectionType}`,
+      );
+    }
+    if (props.path !== undefined && !Token.isUnresolved(props.path) && !props.path.startsWith('/')) {
+      throw new UnscopedValidationError(lit`AlbIntegrationPathMustStartWithSlash`, `'path' must start with '/', got: ${props.path}`);
+    }
+
     const proxy = props.proxy ?? true;
 
     super({
@@ -198,8 +217,7 @@ export class AlbIntegration extends Integration {
       );
     }
 
-    const scheme = this.albProps.protocol
-      ?? (concrete?.protocol === elbv2.ApplicationProtocol.HTTPS ? AlbIntegrationProtocol.HTTPS : AlbIntegrationProtocol.HTTP);
+    const scheme = (this.albProps.protocol ?? concrete?.protocol ?? elbv2.ApplicationProtocol.HTTP).toLowerCase();
 
     let vpcLink: IVpcLinkV2Ref;
     if (this.albProps.vpcLink) {
@@ -232,7 +250,7 @@ export class AlbIntegration extends Integration {
 
     return {
       ...bindResult,
-      uri: `${scheme}://${dnsName}:${port}`,
+      uri: `${scheme}://${dnsName}:${port}${this.albProps.path ?? ''}`,
       integrationHttpMethod: this.albProps.httpMethod ?? method.httpMethod,
       options: {
         ...bindResult.options,

@@ -126,24 +126,29 @@ export interface IntegrationOptions {
 
   /**
    * The type of network connection to the integration endpoint.
-   * @default - ConnectionType.VPC_LINK if `vpcLink` property is configured; ConnectionType.Internet otherwise.
+   * @default - ConnectionType.VPC_LINK if `vpcLink` or `vpcLinkV2` property is configured; ConnectionType.INTERNET otherwise.
    */
   readonly connectionType?: ConnectionType;
 
   /**
    * The VpcLink used for the integration.
-   * Required if connectionType is VPC_LINK
+   * Required if connectionType is VPC_LINK and `vpcLinkV2` is not set.
    *
-   * Use this for NLB integrations. For ALB integrations, use `vpcLinkV2` instead.
+   * VPC links (V1) support Network Load Balancers only. To integrate with an
+   * Application Load Balancer, use `vpcLinkV2` instead.
+   *
+   * @default - No VPC Link
    */
   readonly vpcLink?: IVpcLink;
 
   /**
    * The VPC Link V2 used for the integration.
    *
-   * VPC Links V2 enable private integrations that connect your REST API directly to Application Load Balancers.
+   * VPC links V2 enable private integrations that connect your REST API to
+   * Application Load Balancers or Network Load Balancers.
    *
-   * When using `vpcLinkV2`, you must also specify `integrationTarget` with the ARN of the ALB.
+   * When using `vpcLinkV2`, you must also specify `integrationTarget` with the ARN
+   * of the load balancer, and `uri`.
    *
    * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-vpc-links-v2.html
    * @default - No VPC Link V2
@@ -151,7 +156,7 @@ export interface IntegrationOptions {
   readonly vpcLinkV2?: apigwv2.IVpcLinkRef;
 
   /**
-   * The ALB ARN to send the request to.
+   * The ARN of the Application Load Balancer or Network Load Balancer to send the request to.
    *
    * Only supported for private integrations that use VPC links V2.
    * When using this property, you must also specify `vpcLinkV2`.
@@ -272,6 +277,10 @@ export class Integration {
 
     if (options.integrationTarget !== undefined && options.vpcLinkV2 === undefined) {
       throw new UnscopedValidationError(lit`IntegrationTargetRequiresVpcLinkV2`, '\'integrationTarget\' requires \'vpcLinkV2\' to be set');
+    }
+
+    if (options.vpcLinkV2 !== undefined && options.integrationTarget === undefined) {
+      throw new UnscopedValidationError(lit`VpcLinkV2RequiresIntegrationTarget`, '\'vpcLinkV2\' requires \'integrationTarget\' to be set');
     }
 
     if (options.timeout && !options.timeout.isUnresolved() && options.timeout.toMilliseconds() < 50) {
