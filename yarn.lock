@@ -9041,81 +9041,26 @@ jsii-reflect@1.144.0, jsii-reflect@^1.143.0, jsii-reflect@^1.144.0:
     oo-ascii-tree "^1.144.0"
     yargs "^17.7.3"
 
-jsii-rosetta@~5.9.80:
-  version "5.9.80"
-  resolved "https://registry.npmjs.org/jsii-rosetta/-/jsii-rosetta-5.9.80.tgz#700687f3f3e9a2bdf933653f9fb64146744f6d6c"
-  integrity sha512-qr9+IlByShca2zZQJp8yWNgd9hybInWr2y07E/NjhactJSnly3rwtdtRo1QCiG1y9U5/GQWy4t+iGUVtS8fxKA==
+jsii-rosetta@~7.1.0:
+  version "7.1.0"
+  resolved "https://registry.npmjs.org/jsii-rosetta/-/jsii-rosetta-7.1.0.tgz#3eaee8c136641094280d3e4dcecf90c7aecd69a9"
+  integrity sha512-a6ek+TP6PRjAGLie5QUqcMl8swDPFBfKwdiCBghn/ciU+Pa3xog0p/YBSniYP4Hrej8QNj61xCh/gvO1cKoBgg==
   dependencies:
     "@jsii/check-node" "^1.143.0"
     "@jsii/spec" "^1.143.0"
+    "@typescript/native" "npm:typescript@7.1.2"
     "@xmldom/xmldom" "^0.9.12"
     chalk "^4"
     commonmark "^0.31.2"
     fast-glob "^3.3.3"
-    jsii "~5.9.1"
+    jsii "7.1.0"
     semver "^7.8.6"
     semver-intersect "^1.5.0"
     stream-json "^3.9.0"
-    typescript "~5.9"
     workerpool "^6.5.1"
     yargs "^17.7.3"
 
-jsii-rosetta@~6.0.30:
-  version "6.0.30"
-  resolved "https://registry.npmjs.org/jsii-rosetta/-/jsii-rosetta-6.0.30.tgz#0918e42716e53daa21274aaac1eb85056c3de7cd"
-  integrity sha512-2GoifJyukHaUbantRSh6hkW5hN1Ikr/Jhmv3/vzAXVrhfKq1h20AUNX4mILpuBtbfQT6DuAFFauRQf6O+6emdQ==
-  dependencies:
-    "@jsii/check-node" "^1.143.0"
-    "@jsii/spec" "^1.143.0"
-    "@xmldom/xmldom" "^0.9.12"
-    chalk "^4"
-    commonmark "^0.31.2"
-    fast-glob "^3.3.3"
-    jsii "~6.0.0"
-    semver "^7.8.6"
-    semver-intersect "^1.5.0"
-    stream-json "^3.9.0"
-    typescript "~6.0"
-    workerpool "^6.5.1"
-    yargs "^17.7.3"
-
-jsii@~5.9.1:
-  version "5.9.66"
-  resolved "https://registry.npmjs.org/jsii/-/jsii-5.9.66.tgz#14bdec931f63175f4483dd82eff29345ecb5a52a"
-  integrity sha512-YVPmQLsqvkg5ES3OmtaPaOne2V6Xa/xWvIs3v9rPDLB6WH1y5E9j7mNJSvbfn1TLoAbZzQOZ2ud84mdAaKZqJA==
-  dependencies:
-    "@jsii/check-node" "1.143.0"
-    "@jsii/spec" "1.143.0"
-    case "^1.6.3"
-    chalk "^4"
-    fast-deep-equal "^3.1.3"
-    log4js "^6.9.1"
-    semver "^7.8.6"
-    semver-intersect "^1.5.0"
-    sort-json "^2.0.1"
-    spdx-license-list "^6.12.0"
-    typescript "~5.9"
-    yargs "^17.7.3"
-
-jsii@~6.0.0:
-  version "6.0.28"
-  resolved "https://registry.npmjs.org/jsii/-/jsii-6.0.28.tgz#ac4d8e120811291382b698e1a76de08a2f899d6d"
-  integrity sha512-KiwB53PSEpwuWRw8WODkwHQi5NST1xnStUbTqmPRZcZDl0H7avonk+8WEnxtRXU/UMt7djXX2W037J6jkCqBcQ==
-  dependencies:
-    "@jsii/check-node" "1.143.0"
-    "@jsii/spec" "1.143.0"
-    case "^1.6.3"
-    chalk "^4"
-    fast-deep-equal "^3.1.3"
-    log4js "^6.9.1"
-    semver "^7.8.6"
-    semver-intersect "^1.5.0"
-    sort-json "^2.0.1"
-    spdx-license-list "^6.12.0"
-    typescript "~6.0"
-    yargs "^17.7.3"
-
-jsii@~7.1.0:
+jsii@7.1.0, jsii@~7.1.0:
   version "7.1.0"
   resolved "https://registry.npmjs.org/jsii/-/jsii-7.1.0.tgz#5d94773dffc8e18087f7a43381cc54d12006ae93"
   integrity sha512-PvTzC5qKvxM6F4Yb8Yvhead+ZKuxeNcF1XrVolKg9cuGHn8NciI9QC7CfWt6PdEsRrfpOdAVgQo37qspp5WCFg==
@@ -12134,12 +12079,12 @@ typescript@^3.9.10, typescript@^3.9.5, typescript@^3.9.7:
   resolved "https://registry.npmjs.org/typescript/-/typescript-3.9.10.tgz#70f3910ac7a51ed6bef79da7800690b19bf778b8"
   integrity sha512-w6fIxVE/H1PkLKcCPsFqKE7Kv7QUwhU8qQY2MueZXWx5cPZdwFupLgKK3vntcK98BtNHZtAF4LA/yl2a7k8R6Q==
 
-typescript@^5.9.3, typescript@~5.9, typescript@~5.9.3:
+typescript@^5.9.3, typescript@~5.9.3:
   version "5.9.3"
   resolved "https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz#5b4f59e15310ab17a216f5d6cf53ee476ede670f"
   integrity sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==
 
-typescript@~6.0, typescript@~6.0.3:
+typescript@~6.0.3:
   version "6.0.3"
   resolved "https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz#90251dc007916e972786cb94d74d15b185577d21"
   integrity sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==
