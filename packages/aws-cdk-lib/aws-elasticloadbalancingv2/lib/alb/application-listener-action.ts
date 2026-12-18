@@ -3,7 +3,7 @@ import { ApplicationListener, type IApplicationListener } from './application-li
 import type { IApplicationTargetGroup } from './application-target-group';
 import { Port } from '../../../aws-ec2';
 import type { Duration, SecretValue } from '../../../core';
-import { Annotations, Token, Tokenization } from '../../../core';
+import { Token, Tokenization } from '../../../core';
 import { UnscopedValidationError } from '../../../core/lib/errors';
 import { lit } from '../../../core/lib/private/literal-string';
 import type { IUserPoolRef } from '../../../interfaces/generated/aws-cognito-interfaces.generated';
@@ -54,22 +54,27 @@ export class ListenerAction implements IListenerAction {
   }
 
   /**
-   * Authenticate using JWT validation with Amazon Cognito User Pool
+   * Authenticate using JWT validation with an Amazon Cognito user pool
    *
-   * This is a convenience method that automatically constructs the issuer and JWKS endpoint
-   * URLs from a Cognito User Pool.
+   * This is a convenience method that builds the issuer and JWKS endpoint
+   * URLs from a Cognito user pool. The URLs use the user pool's own Region and
+   * the issuer format selected by `issuerType` (`CognitoIssuerType.ORIGINAL` by default).
+   *
+   * The listener accepts any valid token issued by the user pool, from every app client
+   * and of every token type (ID and access tokens), unless you restrict them with `additionalClaims`.
    *
    * @see https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-verify-jwt.html
    */
   public static authenticateJwtWithCognito(options: AuthenticateJwtWithCognitoOptions): ListenerAction {
     const region = options.userPool.env.region;
     const userPoolId = options.userPool.userPoolRef.userPoolId;
-    const baseUrl = `https://cognito-idp.${region}.amazonaws.com/${userPoolId}`;
+    const host = options.issuerType === CognitoIssuerType.UPDATED ? 'issuer-cognito-idp' : 'cognito-idp';
+    const issuer = `https://${host}.${region}.amazonaws.com/${userPoolId}`;
     return new AuthenticateJwtAction({
-      issuer: baseUrl,
-      jwksEndpoint: `${baseUrl}/.well-known/jwks.json`,
-      next: options.next,
-      allowHttpsOutbound: options.allowHttpsOutbound,
+      ...options,
+      issuer,
+      jwksEndpoint: `${issuer}/.well-known/jwks.json`,
+      allowHttpsOutbound: options.allowHttpsOutbound ?? true,
     });
   }
 
@@ -474,9 +479,9 @@ export interface AuthenticateOidcOptions {
 }
 
 /**
- * Options for `ListenerAction.authenticateJwt()`
+ * Options shared by `ListenerAction.authenticateJwt()` and `ListenerAction.authenticateJwtWithCognito()`
  */
-export interface AuthenticateJwtOptions {
+export interface AuthenticateJwtBaseOptions {
   /**
    * What action to execute next
    *
@@ -485,6 +490,37 @@ export interface AuthenticateJwtOptions {
    */
   readonly next: ListenerAction;
 
+  /**
+   * Additional claims that the load balancer validates in the JWT
+   *
+   * The load balancer always validates `iss` and `exp`, and `nbf` and `iat` when they are present,
+   * so these claims can't be specified here. Up to 10 additional claims can be specified.
+   *
+   * @default - no additional claims are validated
+   */
+  readonly additionalClaims?: JwtAdditionalClaim[];
+
+  /**
+   * Allow HTTPS outbound traffic from the load balancer to the JWKS endpoint.
+   *
+   * When `true`, an outbound rule for TCP port 443 to any IPv4 address is added to the
+   * load balancer's security groups.
+   *
+   * When `false`, no outbound rule is added. The load balancer still has to reach the JWKS
+   * endpoint over HTTPS, so if its security groups don't allow all outbound traffic,
+   * add an outbound rule for port 443 to the JWKS endpoint yourself, using the listener's
+   * `connections` property.
+   *
+   * @default - `false` for `ListenerAction.authenticateJwt()`, `true` for `ListenerAction.authenticateJwtWithCognito()`
+   * @see https://repost.aws/knowledge-center/elb-configure-authentication-alb
+   */
+  readonly allowHttpsOutbound?: boolean;
+}
+
+/**
+ * Options for `ListenerAction.authenticateJwt()`
+ */
+export interface AuthenticateJwtOptions extends AuthenticateJwtBaseOptions {
   /**
    * The issuer of the JWT token
    *
@@ -502,48 +538,93 @@ export interface AuthenticateJwtOptions {
    * @example 'https://issuer.example.com/jwks'
    */
   readonly jwksEndpoint: string;
+}
+
+/**
+ * The issuer URL format of an Amazon Cognito user pool
+ *
+ * This must match the issuer configuration of the user pool.
+ *
+ * @see https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_IssuerConfigurationType.html
+ */
+export enum CognitoIssuerType {
+  /**
+   * The original issuer format, `https://cognito-idp.<region>.amazonaws.com/<userPoolId>`
+   *
+   * This is the format used by user pools that have no issuer configuration.
+   */
+  ORIGINAL = 'ORIGINAL',
 
   /**
-   * Allow HTTPS outbound traffic to communicate with the JWKS endpoint.
-   *
-   * Set this property to false if the IP address used for the JWKS endpoint is identifiable
-   * and you want to control outbound traffic.
-   * Then allow HTTPS outbound traffic to the JWKS endpoint's IP address using the listener's `connections` property.
-   *
-   * @default false
-   * @see https://repost.aws/knowledge-center/elb-configure-authentication-alb
+   * The updated issuer format, `https://issuer-cognito-idp.<region>.amazonaws.com/<userPoolId>`,
+   * where the Region is the primary Region of the user pool
    */
-  readonly allowHttpsOutbound?: boolean;
+  UPDATED = 'UPDATED',
 }
 
 /**
  * Options for `ListenerAction.authenticateJwtWithCognito()`
  */
-export interface AuthenticateJwtWithCognitoOptions {
+export interface AuthenticateJwtWithCognitoOptions extends AuthenticateJwtBaseOptions {
   /**
-   * The Cognito User Pool to use for JWT validation
+   * The Cognito user pool that issues the tokens
    */
   readonly userPool: IUserPoolRef;
 
   /**
-   * What action to execute next
+   * The issuer URL format of the user pool
    *
-   * Multiple actions form a linked chain; the chain must always terminate in a
-   * (weighted)forward, fixedResponse or redirect action.
+   * Set this to `CognitoIssuerType.UPDATED` if the user pool's issuer configuration
+   * uses the updated format.
+   *
+   * @default CognitoIssuerType.ORIGINAL
    */
-  readonly next: ListenerAction;
+  readonly issuerType?: CognitoIssuerType;
+}
+
+/**
+ * The format of a JWT claim value
+ */
+export enum JwtClaimFormat {
+  /**
+   * A single string value
+   */
+  SINGLE_STRING = 'single-string',
 
   /**
-   * Allow HTTPS outbound traffic to communicate with the Cognito JWKS endpoint.
-   *
-   * Set this property to false if the IP address used for the Cognito JWKS endpoint is identifiable
-   * and you want to control outbound traffic.
-   * Then allow HTTPS outbound traffic to the endpoint's IP address using the listener's `connections` property.
-   *
-   * @default false
-   * @see https://repost.aws/knowledge-center/elb-configure-authentication-alb
+   * An array of string values
    */
-  readonly allowHttpsOutbound?: boolean;
+  STRING_ARRAY = 'string-array',
+
+  /**
+   * A string of values separated by spaces, such as the `scope` claim
+   */
+  SPACE_SEPARATED_VALUES = 'space-separated-values',
+}
+
+/**
+ * An additional JWT claim for the load balancer to validate
+ */
+export interface JwtAdditionalClaim {
+  /**
+   * The name of the claim
+   *
+   * `exp`, `iss`, `nbf` and `iat` can't be used because the load balancer validates them by default.
+   */
+  readonly name: string;
+
+  /**
+   * The format of the claim value
+   */
+  readonly format: JwtClaimFormat;
+
+  /**
+   * The expected values of the claim
+   *
+   * Up to 10 values, each up to 256 characters. With `JwtClaimFormat.SPACE_SEPARATED_VALUES`,
+   * values can't contain spaces.
+   */
+  readonly values: string[];
 }
 
 /**
@@ -599,12 +680,21 @@ class AuthenticateJwtAction extends ListenerAction {
     if (!Token.isUnresolved(options.issuer) && options.issuer.length > 256) {
       throw new UnscopedValidationError(lit`IssuerTooLong`, `Issuer must be 256 characters or fewer, got ${options.issuer.length} characters`);
     }
+    if (options.additionalClaims && options.additionalClaims.length > 10) {
+      throw new UnscopedValidationError(lit`TooManyJwtClaims`, `At most 10 additional claims can be specified, got ${options.additionalClaims.length}`);
+    }
+    options.additionalClaims?.forEach(validateJwtAdditionalClaim);
 
     super({
       type: 'jwt-validation',
       jwtValidationConfig: {
         issuer: options.issuer,
         jwksEndpoint: options.jwksEndpoint,
+        additionalClaims: options.additionalClaims?.map((claim) => ({
+          name: claim.name,
+          format: claim.format,
+          values: claim.values,
+        })),
       },
     }, options.next);
 
@@ -621,9 +711,31 @@ class AuthenticateJwtAction extends ListenerAction {
 
     if (this.allowHttpsOutbound) {
       listener.connections.allowToAnyIpv4(Port.tcp(443), 'Allow to JWKS endpoint');
-    } else {
-      Annotations.of(scope).addWarningV2('@aws-cdk/aws-elasticloadbalancingv2:jwtAllowHttpsOutboundDisabled',
-        'allowHttpsOutbound is false. Ensure that outbound HTTPS (port 443) traffic to the JWKS endpoint is allowed in the ALB\'s security group.');
+    }
+  }
+}
+
+const RESERVED_JWT_CLAIMS = ['exp', 'iss', 'nbf', 'iat'];
+
+function validateJwtAdditionalClaim(claim: JwtAdditionalClaim) {
+  if (!Token.isUnresolved(claim.name) && RESERVED_JWT_CLAIMS.includes(claim.name)) {
+    throw new UnscopedValidationError(lit`JwtClaimNameReserved`, `The '${claim.name}' claim is validated by default and can't be used as an additional claim`);
+  }
+  if (Token.isUnresolved(claim.values)) {
+    return;
+  }
+  if (claim.values.length === 0 || claim.values.length > 10) {
+    throw new UnscopedValidationError(lit`JwtClaimValuesCount`, `Claim '${claim.name}' must have between 1 and 10 values, got ${claim.values.length}`);
+  }
+  for (const value of claim.values) {
+    if (Token.isUnresolved(value)) {
+      continue;
+    }
+    if (value.length > 256) {
+      throw new UnscopedValidationError(lit`JwtClaimValueTooLong`, `Each value of claim '${claim.name}' must be 256 characters or fewer, got ${value.length} characters`);
+    }
+    if (claim.format === JwtClaimFormat.SPACE_SEPARATED_VALUES && value.includes(' ')) {
+      throw new UnscopedValidationError(lit`JwtClaimValueHasSpace`, `Values of claim '${claim.name}' can't contain spaces when the format is space-separated-values, got '${value}'`);
     }
   }
 }

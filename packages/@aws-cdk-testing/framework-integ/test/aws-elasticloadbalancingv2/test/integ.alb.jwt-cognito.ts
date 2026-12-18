@@ -216,6 +216,17 @@ invoke.expect(integ.ExpectedResult.objectLike({
   Payload: '"Authenticated"',
 }));
 
+// Assert: ALB rejects requests without a token or with a token whose signature is broken
+for (const token of ['missing', 'invalid']) {
+  const rejected = test.assertions.invokeFunction({
+    functionName: signinFunction.functionName,
+    payload: JSON.stringify({ token }),
+  });
+  rejected.expect(integ.ExpectedResult.objectLike({
+    Payload: '"Rejected"',
+  }));
+}
+
 // Assert: Cognito user was created and confirmed
 const cognitoUser = test.assertions.awsApiCall('CognitoIdentityServiceProvider', 'adminGetUser', {
   UserPoolId: cognitoUserProps.userPool.userPoolId,

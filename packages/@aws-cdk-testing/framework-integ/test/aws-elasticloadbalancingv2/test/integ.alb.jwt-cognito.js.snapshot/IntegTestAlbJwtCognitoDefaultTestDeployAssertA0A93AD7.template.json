@@ -27,7 +27,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1797597630846"
+    "salt": "1797631645983"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -117,6 +117,86 @@
         },
         {
          "Action": [
+          "lambda:Invoke"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "lambda:InvokeFunction"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          {
+           "Fn::Join": [
+            "",
+            [
+             "arn:",
+             {
+              "Ref": "AWS::Partition"
+             },
+             ":lambda:",
+             {
+              "Ref": "AWS::Region"
+             },
+             ":",
+             {
+              "Ref": "AWS::AccountId"
+             },
+             ":function:",
+             {
+              "Fn::ImportValue": "AlbJwtCognitoStack:ExportsOutputRefJwtSignin446A8EF9D776E4BB"
+             }
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "Action": [
+          "lambda:Invoke"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "lambda:InvokeFunction"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          {
+           "Fn::Join": [
+            "",
+            [
+             "arn:",
+             {
+              "Ref": "AWS::Partition"
+             },
+             ":lambda:",
+             {
+              "Ref": "AWS::Region"
+             },
+             ":",
+             {
+              "Ref": "AWS::AccountId"
+             },
+             ":function:",
+             {
+              "Fn::ImportValue": "AlbJwtCognitoStack:ExportsOutputRefJwtSignin446A8EF9D776E4BB"
+             }
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "Action": [
           "cognito-idp:AdminGetUser"
          ],
          "Effect": "Allow",
@@ -158,6 +238,106 @@
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
+  "LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465": {
+   "Type": "Custom::DeployAssert@SdkCallLambdainvoke",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Lambda",
+    "api": "invoke",
+    "expected": "{\"$ObjectLike\":{\"Payload\":\"\\\"Rejected\\\"\"}}",
+    "parameters": {
+     "FunctionName": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "AlbJwtCognitoStack:ExportsOutputRefJwtSignin446A8EF9D776E4BB"
+        },
+        "\""
+       ]
+      ]
+     },
+     "Payload": "\"{\\\"token\\\":\\\"missing\\\"}\""
+    },
+    "flattenResponse": "false",
+    "salt": "1797631645986"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465InvokeC30C9C49": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "AlbJwtCognitoStack:ExportsOutputRefJwtSignin446A8EF9D776E4BB"
+    },
+    "Principal": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "LambdaInvoked1a578fe0f9b83ee711b642001754ebf": {
+   "Type": "Custom::DeployAssert@SdkCallLambdainvoke",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Lambda",
+    "api": "invoke",
+    "expected": "{\"$ObjectLike\":{\"Payload\":\"\\\"Rejected\\\"\"}}",
+    "parameters": {
+     "FunctionName": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "AlbJwtCognitoStack:ExportsOutputRefJwtSignin446A8EF9D776E4BB"
+        },
+        "\""
+       ]
+      ]
+     },
+     "Payload": "\"{\\\"token\\\":\\\"invalid\\\"}\""
+    },
+    "flattenResponse": "false",
+    "salt": "1797631645987"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "LambdaInvoked1a578fe0f9b83ee711b642001754ebfInvoke1265E712": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::ImportValue": "AlbJwtCognitoStack:ExportsOutputRefJwtSignin446A8EF9D776E4BB"
+    },
+    "Principal": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
   "AwsApiCallCognitoIdentityServiceProvideradminGetUsercd0af199640a9a7c74928b3c52106837": {
    "Type": "Custom::DeployAssert@SdkCallCognitoIdentityServiceProviderad",
    "Properties": {
@@ -186,7 +366,7 @@
      "Username": "\"test-user@example.com\""
     },
     "flattenResponse": "false",
-    "salt": "1797597630848"
+    "salt": "1797631645989"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -197,6 +377,22 @@
    "Value": {
     "Fn::GetAtt": [
      "LambdaInvokeeddaa6189278bc7cf719e69304f88ded",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsLambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465": {
+   "Value": {
+    "Fn::GetAtt": [
+     "LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsLambdaInvoked1a578fe0f9b83ee711b642001754ebf": {
+   "Value": {
+    "Fn::GetAtt": [
+     "LambdaInvoked1a578fe0f9b83ee711b642001754ebf",
      "assertion"
     ]
    }

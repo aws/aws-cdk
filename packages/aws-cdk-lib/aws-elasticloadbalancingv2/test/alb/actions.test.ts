@@ -1,4 +1,4 @@
-import { Template } from '../../../assertions';
+import { Annotations, Match, Template } from '../../../assertions';
 import * as cognito from '../../../aws-cognito';
 import * as ec2 from '../../../aws-ec2';
 import * as cdk from '../../../core';
@@ -423,6 +423,8 @@ describe('tests', () => {
         },
       ],
     });
+    // existing authenticateJwt() users get no new warning
+    Annotations.fromStack(stack).hasNoWarning('/Default/LB/Listener', Match.anyValue());
   });
 
   test('JWT authentication action allows HTTPS outbound when allowHttpsOutbound is true', () => {
@@ -549,7 +551,7 @@ describe('tests', () => {
     });
   });
 
-  test('authenticateJwtWithCognito allows HTTPS outbound when allowHttpsOutbound is true', () => {
+  test('authenticateJwtWithCognito allows HTTPS outbound by default', () => {
     // GIVEN
     const userPool = new cognito.UserPool(stack, 'UserPool');
     lb.addListener('Listener', {
@@ -559,7 +561,6 @@ describe('tests', () => {
       defaultAction: elbv2.ListenerAction.authenticateJwtWithCognito({
         userPool,
         next: elbv2.ListenerAction.forward([group1]),
-        allowHttpsOutbound: true,
       }),
     });
 
@@ -575,5 +576,214 @@ describe('tests', () => {
         },
       ],
     });
+  });
+
+  test('authenticateJwtWithCognito adds no outbound rule when allowHttpsOutbound is false', () => {
+    // GIVEN
+    const userPool = new cognito.UserPool(stack, 'UserPool');
+    lb.addListener('Listener', {
+      protocol: elbv2.ApplicationProtocol.HTTPS,
+      port: 443,
+      certificates: [elbv2.ListenerCertificate.fromArn('arn:aws:acm:us-east-1:123456789012:certificate/test-cert')],
+      defaultAction: elbv2.ListenerAction.authenticateJwtWithCognito({
+        userPool,
+        next: elbv2.ListenerAction.forward([group1]),
+        allowHttpsOutbound: false,
+      }),
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::SecurityGroup', {
+      SecurityGroupEgress: [
+        {
+          CidrIp: '255.255.255.255/32',
+          Description: 'Disallow all traffic',
+          FromPort: 252,
+          IpProtocol: 'icmp',
+          ToPort: 86,
+        },
+      ],
+    });
+    Annotations.fromStack(stack).hasNoWarning('/Default/LB/Listener', Match.anyValue());
+  });
+
+  test('authenticateJwtWithCognito uses the region of an imported user pool', () => {
+    // GIVEN
+    const userPool = cognito.UserPool.fromUserPoolArn(stack, 'ImportedPool',
+      'arn:aws:cognito-idp:eu-west-1:123456789012:userpool/eu-west-1_ABCDEFGHI');
+
+    // WHEN
+    lb.addListener('Listener', {
+      protocol: elbv2.ApplicationProtocol.HTTPS,
+      port: 443,
+      certificates: [elbv2.ListenerCertificate.fromArn('arn:aws:acm:us-east-1:123456789012:certificate/test-cert')],
+      defaultAction: elbv2.ListenerAction.authenticateJwtWithCognito({
+        userPool,
+        next: elbv2.ListenerAction.forward([group1]),
+      }),
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::Listener', {
+      DefaultActions: Match.arrayWith([
+        Match.objectLike({
+          JwtValidationConfig: {
+            Issuer: 'https://cognito-idp.eu-west-1.amazonaws.com/eu-west-1_ABCDEFGHI',
+            JwksEndpoint: 'https://cognito-idp.eu-west-1.amazonaws.com/eu-west-1_ABCDEFGHI/.well-known/jwks.json',
+          },
+        }),
+      ]),
+    });
+  });
+
+  test('authenticateJwtWithCognito uses the updated issuer format', () => {
+    // GIVEN
+    const userPool = cognito.UserPool.fromUserPoolArn(stack, 'ImportedPool',
+      'arn:aws:cognito-idp:eu-west-1:123456789012:userpool/eu-west-1_ABCDEFGHI');
+
+    // WHEN
+    lb.addListener('Listener', {
+      protocol: elbv2.ApplicationProtocol.HTTPS,
+      port: 443,
+      certificates: [elbv2.ListenerCertificate.fromArn('arn:aws:acm:us-east-1:123456789012:certificate/test-cert')],
+      defaultAction: elbv2.ListenerAction.authenticateJwtWithCognito({
+        userPool,
+        issuerType: elbv2.CognitoIssuerType.UPDATED,
+        next: elbv2.ListenerAction.forward([group1]),
+      }),
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::Listener', {
+      DefaultActions: Match.arrayWith([
+        Match.objectLike({
+          JwtValidationConfig: {
+            Issuer: 'https://issuer-cognito-idp.eu-west-1.amazonaws.com/eu-west-1_ABCDEFGHI',
+            JwksEndpoint: 'https://issuer-cognito-idp.eu-west-1.amazonaws.com/eu-west-1_ABCDEFGHI/.well-known/jwks.json',
+          },
+        }),
+      ]),
+    });
+  });
+
+  test('authenticateJwtWithCognito renders additional claims', () => {
+    // GIVEN
+    const userPool = new cognito.UserPool(stack, 'UserPool');
+    const client = userPool.addClient('Client');
+
+    // WHEN
+    lb.addListener('Listener', {
+      protocol: elbv2.ApplicationProtocol.HTTPS,
+      port: 443,
+      certificates: [elbv2.ListenerCertificate.fromArn('arn:aws:acm:us-east-1:123456789012:certificate/test-cert')],
+      defaultAction: elbv2.ListenerAction.authenticateJwtWithCognito({
+        userPool,
+        additionalClaims: [
+          { name: 'client_id', format: elbv2.JwtClaimFormat.SINGLE_STRING, values: [client.userPoolClientId] },
+          { name: 'token_use', format: elbv2.JwtClaimFormat.SINGLE_STRING, values: ['access'] },
+        ],
+        next: elbv2.ListenerAction.forward([group1]),
+      }),
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::Listener', {
+      DefaultActions: Match.arrayWith([
+        Match.objectLike({
+          JwtValidationConfig: Match.objectLike({
+            AdditionalClaims: [
+              { Name: 'client_id', Format: 'single-string', Values: [stack.resolve(client.userPoolClientId)] },
+              { Name: 'token_use', Format: 'single-string', Values: ['access'] },
+            ],
+          }),
+        }),
+      ]),
+    });
+  });
+
+  test('authenticateJwt renders additional claims on a listener rule', () => {
+    // GIVEN
+    const listener = lb.addListener('Listener', {
+      protocol: elbv2.ApplicationProtocol.HTTPS,
+      port: 443,
+      certificates: [elbv2.ListenerCertificate.fromArn('arn:aws:acm:us-east-1:123456789012:certificate/test-cert')],
+      defaultAction: elbv2.ListenerAction.fixedResponse(404),
+    });
+
+    // WHEN
+    listener.addAction('Jwt', {
+      priority: 10,
+      conditions: [elbv2.ListenerCondition.pathPatterns(['/api/*'])],
+      action: elbv2.ListenerAction.authenticateJwt({
+        issuer: 'https://issuer.example.com',
+        jwksEndpoint: 'https://issuer.example.com/.well-known/jwks.json',
+        additionalClaims: [
+          { name: 'scope', format: elbv2.JwtClaimFormat.SPACE_SEPARATED_VALUES, values: ['read', 'write'] },
+        ],
+        next: elbv2.ListenerAction.forward([group1]),
+      }),
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::ListenerRule', {
+      Actions: Match.arrayWith([
+        Match.objectLike({
+          Type: 'jwt-validation',
+          JwtValidationConfig: {
+            Issuer: 'https://issuer.example.com',
+            JwksEndpoint: 'https://issuer.example.com/.well-known/jwks.json',
+            AdditionalClaims: [
+              { Name: 'scope', Format: 'space-separated-values', Values: ['read', 'write'] },
+            ],
+          },
+        }),
+      ]),
+    });
+  });
+
+  test.each(['exp', 'iss', 'nbf', 'iat'])('additional claims can\'t use the %s claim', (name) => {
+    expect(() => elbv2.ListenerAction.authenticateJwt({
+      issuer: 'https://issuer.example.com',
+      jwksEndpoint: 'https://issuer.example.com/.well-known/jwks.json',
+      additionalClaims: [{ name, format: elbv2.JwtClaimFormat.SINGLE_STRING, values: ['x'] }],
+      next: elbv2.ListenerAction.forward([group1]),
+    })).toThrow(`The '${name}' claim is validated by default and can't be used as an additional claim`);
+  });
+
+  test.each([0, 11])('additional claims must have between 1 and 10 values (%d)', (count) => {
+    expect(() => elbv2.ListenerAction.authenticateJwt({
+      issuer: 'https://issuer.example.com',
+      jwksEndpoint: 'https://issuer.example.com/.well-known/jwks.json',
+      additionalClaims: [{ name: 'aud', format: elbv2.JwtClaimFormat.STRING_ARRAY, values: Array(count).fill('x') }],
+      next: elbv2.ListenerAction.forward([group1]),
+    })).toThrow(`Claim 'aud' must have between 1 and 10 values, got ${count}`);
+  });
+
+  test('at most 10 additional claims can be specified', () => {
+    expect(() => elbv2.ListenerAction.authenticateJwt({
+      issuer: 'https://issuer.example.com',
+      jwksEndpoint: 'https://issuer.example.com/.well-known/jwks.json',
+      additionalClaims: Array.from({ length: 11 }, (_, i) => ({ name: `claim${i}`, format: elbv2.JwtClaimFormat.SINGLE_STRING, values: ['x'] })),
+      next: elbv2.ListenerAction.forward([group1]),
+    })).toThrow('At most 10 additional claims can be specified, got 11');
+  });
+
+  test('additional claim values must be 256 characters or fewer', () => {
+    const longValue = 'a'.repeat(257);
+    expect(() => elbv2.ListenerAction.authenticateJwt({
+      issuer: 'https://issuer.example.com',
+      jwksEndpoint: 'https://issuer.example.com/.well-known/jwks.json',
+      additionalClaims: [{ name: 'aud', format: elbv2.JwtClaimFormat.SINGLE_STRING, values: [longValue] }],
+      next: elbv2.ListenerAction.forward([group1]),
+    })).toThrow('Each value of claim \'aud\' must be 256 characters or fewer, got 257 characters');
+  });
+
+  test('space-separated claim values can\'t contain spaces', () => {
+    expect(() => elbv2.ListenerAction.authenticateJwt({
+      issuer: 'https://issuer.example.com',
+      jwksEndpoint: 'https://issuer.example.com/.well-known/jwks.json',
+      additionalClaims: [{ name: 'scope', format: elbv2.JwtClaimFormat.SPACE_SEPARATED_VALUES, values: ['read write'] }],
+      next: elbv2.ListenerAction.forward([group1]),
+    })).toThrow('Values of claim \'scope\' can\'t contain spaces when the format is space-separated-values, got \'read write\'');
   });
 });

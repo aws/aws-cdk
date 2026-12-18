@@ -37,31 +37,39 @@ exports.handler = void 0;
 /* eslint-disable @typescript-eslint/no-require-imports */
 const client_cognito_identity_provider_1 = require("@aws-sdk/client-cognito-identity-provider");
 const https = __importStar(require("https"));
-const handler = async (_event) => {
-    const cognitoClient = new client_cognito_identity_provider_1.CognitoIdentityProviderClient({});
-    // Authenticate with Cognito to get JWT
-    const authResponse = await cognitoClient.send(new client_cognito_identity_provider_1.AdminInitiateAuthCommand({
-        UserPoolId: process.env.USER_POOL_ID,
-        ClientId: process.env.CLIENT_ID,
-        AuthFlow: 'ADMIN_USER_PASSWORD_AUTH',
-        AuthParameters: {
-            USERNAME: process.env.TEST_USERNAME,
-            PASSWORD: process.env.TEST_PASSWORD,
-        },
-    }));
-    const idToken = authResponse.AuthenticationResult.IdToken;
-    // Make HTTPS request to ALB with JWT token in Authorization header
-    return new Promise((resolve, reject) => {
-        const req = https.get(process.env.TEST_URL, {
-            headers: {
-                Authorization: `Bearer ${idToken}`,
+const handler = async (event) => {
+    const mode = event?.token ?? 'valid';
+    const headers = {};
+    if (mode !== 'missing') {
+        const cognitoClient = new client_cognito_identity_provider_1.CognitoIdentityProviderClient({});
+        // Authenticate with Cognito to get JWT
+        const authResponse = await cognitoClient.send(new client_cognito_identity_provider_1.AdminInitiateAuthCommand({
+            UserPoolId: process.env.USER_POOL_ID,
+            ClientId: process.env.CLIENT_ID,
+            AuthFlow: 'ADMIN_USER_PASSWORD_AUTH',
+            AuthParameters: {
+                USERNAME: process.env.TEST_USERNAME,
+                PASSWORD: process.env.TEST_PASSWORD,
             },
-        }, (res) => {
-            let body = '';
-            res.on('data', (chunk) => body += chunk);
-            res.on('end', () => resolve(body));
+        }));
+        const idToken = authResponse.AuthenticationResult.IdToken;
+        // Break the signature by dropping its last characters
+        const token = mode === 'invalid' ? `${idToken.slice(0, -8)}AAAAAAAA` : idToken;
+        headers.Authorization = `Bearer ${token}`;
+    }
+    // Make HTTPS request to ALB
+    const { statusCode, body } = await new Promise((resolve, reject) => {
+        const req = https.get(process.env.TEST_URL, { headers }, (res) => {
+            let data = '';
+            res.on('data', (chunk) => data += chunk);
+            res.on('end', () => resolve({ statusCode: res.statusCode ?? 0, body: data }));
         });
         req.on('error', reject);
     });
+    if (mode === 'valid') {
+        return statusCode === 200 ? body : `Unexpected status ${statusCode}`;
+    }
+    // The ALB must reject the request instead of passing it to the next action
+    return statusCode >= 400 && statusCode < 500 && body !== 'Authenticated' ? 'Rejected' : `Unexpected status ${statusCode}`;
 };
 exports.handler = handler;

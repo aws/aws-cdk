@@ -4,26 +4,26 @@
       "type": "aws:cdk:warning",
       "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
       "trace": [
-        "Annotations.addMessage (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
-        "Annotations.addWarningV2 (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
-        "emitRefStrengthHint (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:315:58)",
-        "Object.consumeOuterValue (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:127:13)",
-        "transportExpression (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
-        "consumerExpression (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
-        "resolveReferencesInElements (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
-        "resolveReferences (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
-        "prepareApp (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
-        "synthesize (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
-        "App.synth (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
-        "App.synth (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:234:27)",
-        "Object.<anonymous> (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-elasticloadbalancingv2/test/integ.alb.jwt-cognito.js:236:5)",
-        "Module._compile (node:internal/modules/cjs/loader:1929:14)",
-        "Object..js (node:internal/modules/cjs/loader:2060:10)",
-        "Module.load (node:internal/modules/cjs/loader:1651:32)",
-        "Module._load (node:internal/modules/cjs/loader:1443:12)",
-        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
-        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
-        "node:internal/main/run_main_module:33:47"
+        "Annotations.addMessage (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "emitRefStrengthHint (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:315:58)",
+        "Object.consumeOuterValue (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:127:13)",
+        "transportExpression (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/home/claude/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-elasticloadbalancingv2/test/integ.alb.jwt-cognito.js:246:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1781:14)",
+        "Object..js (node:internal/modules/cjs/loader:1913:10)",
+        "Module.load (node:internal/modules/cjs/loader:1505:32)",
+        "Function._load (node:internal/modules/cjs/loader:1309:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
       ]
     },
     {
@@ -81,6 +81,58 @@
       "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
     }
   ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465InvokeC30C9C49"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoked1a578fe0f9b83ee711b642001754ebf/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoked1a578fe0f9b83ee711b642001754ebf/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoked1a578fe0f9b83ee711b642001754ebfInvoke1265E712"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoked1a578fe0f9b83ee711b642001754ebf/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvoked1a578fe0f9b83ee711b642001754ebf"
+    }
+  ],
   "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminGetUsercd0af199640a9a7c74928b3c52106837/Default": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -105,6 +157,18 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "LambdaInvokeeddaa6189278bc7cf719e69304f88ded"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoked1a578fe0f9b83ee711b642001754ebf/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoked1a578fe0f9b83ee711b642001754ebf"
     }
   ],
   "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminGetUsercd0af199640a9a7c74928b3c52106837/Default/Default": [
