@@ -195,7 +195,7 @@ export class Annotations {
   }
 
   /**
-   * Adds an { "error": <message> } metadata entry to this construct.
+   * Adds an `{ "error": <message> }` metadata entry to this construct.
    * The toolkit will fail deployment of any stack that has errors reported against it.
    * Prefer using `Validations.of(scope).addError()` instead.
    * @param message The error message.

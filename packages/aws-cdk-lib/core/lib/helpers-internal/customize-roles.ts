@@ -262,7 +262,7 @@ export class PolicySynthesizer extends Construct {
    *
    * 1. You can use an existing managed policy, i.e. ManagedPolicy.fromManagedPolicyName()
    * 2. You can create a managed policy and attach the role, i.e.
-   *   new ManagedPolicy(scope, 'ManagedPolicy', { roles: [myRole] });
+   *   new ManagedPolicy(scope, 'ManagedPolicy', `{ roles: [myRole] }`);
    * 3. You can create a managed policy and attach it to the role, i.e.
    *   const role = new Role(...);
    *   role.addManagedPolicy(new ManagedPolicy(...));
@@ -312,6 +312,7 @@ export class PolicySynthesizer extends Construct {
    * Resolve any references and replace with a more user friendly value. This is the value
    * that will appear in the report, so instead of getting something like this (not very useful):
    *
+   * ```
    *     "Resource": {
    *       "Fn::Join": [
    *         "",
@@ -328,6 +329,7 @@ export class PolicySynthesizer extends Construct {
    *         ]
    *       ]
    *     }
+   * ```
    *
    * We will instead get:
    *
@@ -335,12 +337,14 @@ export class PolicySynthesizer extends Construct {
    *
    * Or if referencing a resource attribute
    *
+   * ```
    *     "Resource": {
    *       "Fn::GetAtt": [
    *         "SomeResource",
    *         "Arn"
    *       ]
    *     }
+   * ```
    *
    * Becomes
    *

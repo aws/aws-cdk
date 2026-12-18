@@ -190,7 +190,7 @@ class LiteralEventInput extends RuleTargetInput {
  *
  * But in object context:
  *
- *    "{ \"this is the\": <field> }"
+ *    `"{ \"this is the\": <field> }"`
  *
  * To achieve the latter, we postprocess the JSON string to remove the surrounding
  * quotes by using a string replace.
@@ -274,8 +274,8 @@ export class FieldAwareEventInput extends RuleTargetInput {
    *
    * Do not remove quotes when the key is part of a larger string.
    *
-   * Valid: { "data": "Some string with \"quotes\"<key>" } // key will be string
-   * Valid: { "data": <key> } // Key could be number, bool, obj, or string
+   * Valid: `{ "data": "Some string with \"quotes\"<key>" }` // key will be string
+   * Valid: `{ "data": <key> }` // Key could be number, bool, obj, or string
    */
   private unquoteKeyPlaceholders(sub: string, keys: string[]) {
     if (this.inputType !== InputType.Object) { return sub; }
