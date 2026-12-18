@@ -261,7 +261,7 @@ These are design decisions about what interfaces and props every L2 construct MU
 
 ### Stateful resources & Removal Policy
 
-- You MUST include a `removalPolicy?: RemovalPolicy` prop (defaulting to `RemovalPolicy.RETAIN`) on stateful resources
+- You MUST include a `removalPolicy?: RemovalPolicy` prop on stateful resources, defaulting to `RemovalPolicy.RETAIN`, or `RemovalPolicy.SNAPSHOT` for resources that support snapshots (as the RDS constructs do)
 
 ### Tags
 

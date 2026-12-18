@@ -1798,7 +1798,8 @@ databases, tables, buckets, etc.
 
 Persistent resources must have a **removalPolicy** prop that defaults to
 **RemovalPolicy.RETAIN**, so data is kept when the resource is removed from the
-stack or replaced:
+stack or replaced. Resources that support snapshots can default to
+**RemovalPolicy.SNAPSHOT** instead, as the RDS constructs do:
 
 ```ts
 import { RemovalPolicy } from 'aws-cdk-lib';

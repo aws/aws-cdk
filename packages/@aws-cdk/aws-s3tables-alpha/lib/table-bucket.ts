@@ -346,7 +346,9 @@ export interface TableBucketProps {
 
   /**
    * Unreferenced file removal settings for the S3 TableBucket.
-   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-s3tables-tablebucket-unreferencedfileremoval.html
+   *
+   * See {@link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-s3tables-tablebucket-unreferencedfileremoval.html}
+   *
    * @default Enabled with default values
    * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-table-buckets-maintenance.html
    */

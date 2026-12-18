@@ -189,7 +189,7 @@ export interface AgentAliasAttributes {
  *****************************************************************************/
 /**
  * Class to create an Agent Alias with CDK.
- * @resource AWS::Bedrock::AgentAlias
+ * @cloudformationResource AWS::Bedrock::AgentAlias
  */
 @propertyInjectable
 export class AgentAlias extends AgentAliasBase {

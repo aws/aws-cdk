@@ -413,7 +413,7 @@ export interface GuardrailAttributes {
  *****************************************************************************/
 /**
  * Class to create a Guardrail with CDK.
- * @resource AWS::Bedrock::Guardrail
+ * @cloudformationResource AWS::Bedrock::Guardrail
  */
 @propertyInjectable
 export class Guardrail extends GuardrailBase {

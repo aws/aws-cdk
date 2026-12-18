@@ -596,17 +596,15 @@ export interface GrantReplicationPermissionProps {
  *
  * Buckets can be either defined within this stack:
  *
- *   new Bucket(this, 'MyBucket', `{ props }`);
+ * ```
+ * new Bucket(this, 'MyBucket', { ... });
+ * ```
  *
  * Or imported from an existing bucket:
  *
- *   Bucket.import(this, 'MyImportedBucket', `{ bucketArn: ... }`);
- *
- * You can also export a bucket and import it into another stack:
- *
- *   const ref = myBucket.export();
- *   Bucket.import(this, 'MyImportedBucket', ref);
- *
+ * ```
+ * Bucket.fromBucketArn(this, 'MyImportedBucket', 'arn:aws:s3:::my-bucket');
+ * ```
  */
 export abstract class BucketBase extends Resource implements IBucket, IEncryptedResource {
   public abstract readonly bucketArn: string;
