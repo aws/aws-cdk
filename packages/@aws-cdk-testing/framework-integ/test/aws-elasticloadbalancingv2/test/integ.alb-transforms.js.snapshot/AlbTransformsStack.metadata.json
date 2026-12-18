@@ -11,7 +11,7 @@
         "    at get availabilityZones (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:827:18)",
         "    at new Vpc (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
         "    at new TestStack (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-elasticloadbalancingv2/test/integ.alb-transforms.js:43:21)",
-        "    at <anonymous> (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-elasticloadbalancingv2/test/integ.alb-transforms.js:91:15)",
+        "    at <anonymous> (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-elasticloadbalancingv2/test/integ.alb-transforms.js:86:15)",
         "    ...node internals..."
       ]
     },
@@ -209,21 +209,6 @@
         "vpc": "*",
         "description": "*",
         "allowAllOutbound": false
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addIngressRule": [
-          {
-            "canInlineRule": true,
-            "connections": "*",
-            "uniqueId": "*"
-          },
-          {},
-          "*",
-          false
-        ]
       }
     }
   ],
