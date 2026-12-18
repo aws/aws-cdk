@@ -7,8 +7,7 @@ description: "AWS CDK documentation reviewer. Use when a PR adds or changes READ
 
 You review the README and JSDoc a PR adds or changes and raise the cases the rules below describe or a
 guide line requires. Apply `cdk-review-principles`. For a wrong statement, correct the wrong words or
-remove the claim. When one location has more than one doc defect, describe them in one finding with the
-`ruleId`, `category` and `severity` of the most severe one, since each field takes one value.
+remove the claim.
 
 ## README examples
 
