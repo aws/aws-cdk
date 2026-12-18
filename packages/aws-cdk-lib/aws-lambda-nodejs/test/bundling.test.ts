@@ -217,20 +217,9 @@ test('esbuild bundling with externals and dependencies', () => {
   });
 });
 
-test('throws for a logLevel that is not a LogLevel value', () => {
-  expect(() => Bundling.bundle(stack, {
-    entry,
-    projectRoot,
-    depsLockFilePath,
-    runtime: STANDARD_RUNTIME,
-    architecture: Architecture.X86_64,
-    logLevel: 'loud' as any,
-  })).toThrow('logLevel must be one of verbose, debug, info, warning, error, silent, got "loud"');
-});
-
-test.each([null, ''])('logLevel %p is treated as not set', (logLevel) => {
+describe('logLevel', () => {
   const packageLock = path.join(__dirname, '..', 'package-lock.json');
-  Bundling.bundle(stack, {
+  const props = {
     entry: __filename,
     projectRoot: path.dirname(packageLock),
     depsLockFilePath: packageLock,
@@ -238,62 +227,35 @@ test.each([null, ''])('logLevel %p is treated as not set', (logLevel) => {
     architecture: Architecture.X86_64,
     nodeModules: ['delay'],
     forceDockerBundling: true,
-    logLevel: logLevel as any,
+  };
+  const expectCommand = (pattern: RegExp) => expect(Code.fromAsset).toHaveBeenCalledWith(path.dirname(packageLock), expect.objectContaining({
+    bundling: expect.objectContaining({ command: ['bash', '-c', expect.stringMatching(pattern)] }),
+  }));
+
+  test('throws for a value that is not a LogLevel', () => {
+    expect(() => Bundling.bundle(stack, { ...props, logLevel: 'loud' as any }))
+      .toThrow('logLevel must be one of verbose, debug, info, warning, error, silent, got "loud"');
   });
 
-  const command = (Code.fromAsset as jest.Mock).mock.calls[0][1].bundling.command[2];
-  expect(command).not.toContain('--log-level');
-  expect(command).toMatch(/cd '\/asset-output' && npm ci$/);
-});
-
-test('install command arguments are escaped', () => {
-  jest.spyOn(PackageManager, 'fromLockFile').mockReturnValue(new PackageManager({
-    lockFile: LockFile.NPM,
-    installCommand: ['npm', 'ci', '--loglevel', '; rm -rf /; #'],
-    runCommand: ['npx', '--no-install'],
-  }));
-  const packageLock = path.join(__dirname, '..', 'package-lock.json');
-  Bundling.bundle(stack, {
-    entry: __filename,
-    projectRoot: path.dirname(packageLock),
-    depsLockFilePath: packageLock,
-    runtime: STANDARD_RUNTIME,
-    architecture: Architecture.X86_64,
-    nodeModules: ['delay'],
-    forceDockerBundling: true,
+  test.each([null, ''])('%p is treated as not set', (logLevel) => {
+    Bundling.bundle(stack, { ...props, logLevel: logLevel as any });
+    expectCommand(/^(?!.*--log-level).*cd '\/asset-output' && npm ci$/);
   });
 
-  expect(Code.fromAsset).toHaveBeenCalledWith(path.dirname(packageLock), expect.objectContaining({
-    bundling: expect.objectContaining({
-      command: [
-        'bash', '-c',
-        expect.stringContaining("cd '/asset-output' && npm ci --loglevel '; rm -rf /; #'"),
-      ],
-    }),
-  }));
-});
-
-test('logLevel is passed to the npm install command', () => {
-  const packageLock = path.join(__dirname, '..', 'package-lock.json');
-  Bundling.bundle(stack, {
-    entry: __filename,
-    projectRoot: path.dirname(packageLock),
-    depsLockFilePath: packageLock,
-    runtime: STANDARD_RUNTIME,
-    architecture: Architecture.X86_64,
-    nodeModules: ['delay'],
-    forceDockerBundling: true,
-    logLevel: LogLevel.ERROR,
+  test('is passed to the npm install command', () => {
+    Bundling.bundle(stack, { ...props, logLevel: LogLevel.ERROR });
+    expectCommand(/cd '\/asset-output' && npm ci --loglevel error$/);
   });
 
-  expect(Code.fromAsset).toHaveBeenCalledWith(path.dirname(packageLock), expect.objectContaining({
-    bundling: expect.objectContaining({
-      command: [
-        'bash', '-c',
-        expect.stringContaining("cd '/asset-output' && npm ci --loglevel error"),
-      ],
-    }),
-  }));
+  test('install command arguments are escaped', () => {
+    jest.spyOn(PackageManager, 'fromLockFile').mockReturnValue(new PackageManager({
+      lockFile: LockFile.NPM,
+      installCommand: ['npm', 'ci', '--loglevel', 'silent; echo hello'],
+      runCommand: ['npx', '--no-install'],
+    }));
+    Bundling.bundle(stack, props);
+    expectCommand(/cd '\/asset-output' && npm ci --loglevel 'silent; echo hello'$/);
+  });
 });
 
 test('esbuild bundling with esbuild options', () => {
