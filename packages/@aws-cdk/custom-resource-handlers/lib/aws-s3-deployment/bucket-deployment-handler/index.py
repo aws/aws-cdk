@@ -67,7 +67,7 @@ def handler(event, context):
             extract             = props.get('Extract', 'true') == 'true'
             retain_on_delete    = props.get('RetainOnDelete', "true") == "true"
             distribution_id     = props.get('DistributionId', '')
-            wait_for_distribution_invalidation = props.get('WaitForDistributionInvalidation', True)
+            wait_for_distribution_invalidation = str(props.get('WaitForDistributionInvalidation', 'true')).lower() != 'false'
             user_metadata       = props.get('UserMetadata', {})
             system_metadata     = props.get('SystemMetadata', {})
             prune               = props.get('Prune', 'true').lower() == 'true'
