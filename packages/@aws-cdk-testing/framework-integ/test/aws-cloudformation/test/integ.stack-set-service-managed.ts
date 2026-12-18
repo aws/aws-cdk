@@ -152,3 +152,5 @@ integ.assertions.invokeFunction({
   StatusCode: 200,
   Payload: Match.serializedJson(payload),
 }));
+
+app.synth();

@@ -188,3 +188,5 @@ integ.assertions.awsApiCall('CloudFormation', 'describeStackInstance', {
     ParameterOverrides: [{ ParameterKey: 'TopicDisplayName', ParameterValue: secondRegionTopicDisplayName }],
   },
 }));
+
+app.synth();

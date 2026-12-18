@@ -158,3 +158,5 @@ integ.assertions.awsApiCall('CloudFormation', 'describeStackSet', { StackSetName
   .assertAtPath('StackSet.Status', ExpectedResult.stringLikeRegexp('^ACTIVE$'));
 integ.assertions.awsApiCall('CloudFormation', 'listStackInstances', { StackSetName: CDK_STACKSETS.stackSetName })
   .assertAtPath('Summaries.0.StackInstanceStatus.DetailedStatus', ExpectedResult.stringLikeRegexp('^SUCCEEDED$'));
+
+app.synth();
