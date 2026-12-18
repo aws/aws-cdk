@@ -445,7 +445,7 @@ export class PublicHostedZone extends HostedZone implements IPublicHostedZone {
       }
       public get hostedZoneRef(): HostedZoneReference {
         return {
-          hostedZoneId: this.zoneName,
+          hostedZoneId: this.hostedZoneId,
         };
       }
     }
