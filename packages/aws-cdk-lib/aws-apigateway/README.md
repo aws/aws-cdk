@@ -1697,7 +1697,7 @@ const awesomeLink = apigateway.VpcLink.fromVpcLinkId(this, 'awesome-vpc-link', '
 
 A private integration can also use a VPC link V2 (`aws-apigatewayv2`'s `VpcLink`), which
 supports both Application Load Balancers and Network Load Balancers. Specify the VPC link as
-`vpcLinkV2` and the ARN of the load balancer as `integrationTarget`. The `uri` is not derived
+`vpcLinkV2` and the load balancer as `integrationTarget`. The `uri` is not derived
 automatically in this case and must be specified:
 
 ```ts
@@ -1715,7 +1715,7 @@ const integration = new apigateway.Integration({
   uri: `http://${nlb.loadBalancerDnsName}`,
   options: {
     vpcLinkV2: vpcLink,
-    integrationTarget: nlb.loadBalancerArn,
+    integrationTarget: nlb,
   },
 });
 ```
@@ -1830,27 +1830,30 @@ const integration = new apigateway.AlbIntegration(listener, {
 ```
 
 When the listener is imported via `ApplicationListener.fromApplicationListenerAttributes`,
-the integration cannot derive the underlying load balancer's ARN, DNS name, port, or VPC.
-Supply `loadBalancerArn`, `loadBalancerDnsName`, `port`, and `vpcLink` explicitly:
+the integration cannot derive the load balancer or the port from the listener. Supply the
+load balancer as `loadBalancer` and the listener's `port`. If the load balancer is imported
+with a `vpc`, a VPC Link V2 is created for you; otherwise, pass `vpcLink` as well:
 
 ```ts
 import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
-import * as apigwv2 from 'aws-cdk-lib/aws-apigatewayv2';
 
 declare const vpc: ec2.Vpc;
-declare const importedListenerSg: ec2.ISecurityGroup;
+declare const albSg: ec2.ISecurityGroup;
 
+const alb = elbv2.ApplicationLoadBalancer.fromApplicationLoadBalancerAttributes(this, 'Alb', {
+  loadBalancerArn: 'arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/my-alb/abc',
+  securityGroupId: albSg.securityGroupId,
+  loadBalancerDnsName: 'internal-my-alb-123.us-east-1.elb.amazonaws.com',
+  vpc,
+});
 const listener = elbv2.ApplicationListener.fromApplicationListenerAttributes(this, 'Listener', {
   listenerArn: 'arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/my-alb/abc/def',
-  securityGroup: importedListenerSg,
+  securityGroup: albSg,
 });
-const vpcLink = new apigwv2.VpcLink(this, 'VpcLink', { vpc });
 
 const api = new apigateway.RestApi(this, 'Api');
 api.root.addMethod('GET', new apigateway.AlbIntegration(listener, {
-  vpcLink,
-  loadBalancerArn: 'arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/my-alb/abc',
-  loadBalancerDnsName: 'internal-my-alb-123.us-east-1.elb.amazonaws.com',
+  loadBalancer: alb,
   port: 80,
 }));
 ```

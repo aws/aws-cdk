@@ -379,7 +379,7 @@ export class Method extends Resource {
       integrationResponses: options.integrationResponses,
       connectionType: options.connectionType,
       connectionId,
-      integrationTarget: options.integrationTarget,
+      integrationTarget: options.integrationTarget?.loadBalancerRef.loadBalancerArn,
       credentials,
       timeoutInMillis: options.timeout?.toMilliseconds(),
       responseTransferMode: options.responseTransferMode,

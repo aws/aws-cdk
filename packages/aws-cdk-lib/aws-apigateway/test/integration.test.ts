@@ -147,7 +147,7 @@ describe('integration', () => {
       options: {
         vpcLink: link,
         vpcLinkV2: linkV2,
-        integrationTarget: nlb.loadBalancerArn,
+        integrationTarget: nlb,
       },
     })).toThrow(/'vpcLink' and 'vpcLinkV2' are mutually exclusive/);
   });
@@ -166,7 +166,7 @@ describe('integration', () => {
       options: {
         connectionType: apigw.ConnectionType.INTERNET,
         vpcLinkV2: linkV2,
-        integrationTarget: nlb.loadBalancerArn,
+        integrationTarget: nlb,
       },
     })).toThrow(/cannot set 'vpcLink' or 'vpcLinkV2' where 'connectionType' is INTERNET/);
   });
@@ -182,7 +182,7 @@ describe('integration', () => {
       type: apigw.IntegrationType.HTTP_PROXY,
       integrationHttpMethod: 'ANY',
       options: {
-        integrationTarget: nlb.loadBalancerArn,
+        integrationTarget: nlb,
       },
     })).toThrow(/'integrationTarget' requires 'vpcLinkV2' to be set/);
   });
@@ -219,7 +219,7 @@ describe('integration', () => {
       uri: 'http://example.com',
       options: {
         vpcLinkV2: linkV2,
-        integrationTarget: nlb.loadBalancerArn,
+        integrationTarget: nlb,
       },
     }));
 
@@ -230,6 +230,35 @@ describe('integration', () => {
         ConnectionId: { Ref: 'linkV297272677' },
         IntegrationTarget: { Ref: 'NLB55158F82' },
         Uri: 'http://example.com',
+      },
+    });
+  });
+
+  test('integrationTarget accepts an imported load balancer', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'VPC');
+    const nlb = elbv2.NetworkLoadBalancer.fromNetworkLoadBalancerAttributes(stack, 'ImportedNLB', {
+      loadBalancerArn: 'arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/net/my-nlb/abc',
+    });
+    const linkV2 = new apigwv2.VpcLink(stack, 'linkV2', { vpc });
+    const api = new apigw.RestApi(stack, 'restapi');
+
+    // WHEN
+    api.root.addMethod('GET', new apigw.Integration({
+      type: apigw.IntegrationType.HTTP_PROXY,
+      integrationHttpMethod: 'ANY',
+      uri: 'http://example.com',
+      options: {
+        vpcLinkV2: linkV2,
+        integrationTarget: nlb,
+      },
+    }));
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
+      Integration: {
+        IntegrationTarget: 'arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/net/my-nlb/abc',
       },
     });
   });

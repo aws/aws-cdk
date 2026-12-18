@@ -6,6 +6,7 @@ import { Lazy, type Duration } from '../../core';
 import { UnscopedValidationError, ValidationError } from '../../core/lib/errors';
 import { lit } from '../../core/lib/private/literal-string';
 import type * as apigwv2 from '../../interfaces/generated/aws-apigatewayv2-interfaces.generated';
+import type * as elbv2 from '../../interfaces/generated/aws-elasticloadbalancingv2-interfaces.generated';
 
 /**
  * The response transfer mode of the integration
@@ -147,8 +148,8 @@ export interface IntegrationOptions {
    * VPC links V2 enable private integrations that connect your REST API to
    * Application Load Balancers or Network Load Balancers.
    *
-   * When using `vpcLinkV2`, you must also specify `integrationTarget` with the ARN
-   * of the load balancer, and `uri`.
+   * When using `vpcLinkV2`, you must also specify `integrationTarget` with the
+   * load balancer, and `uri`.
    *
    * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-vpc-links-v2.html
    * @default - No VPC Link V2
@@ -156,7 +157,7 @@ export interface IntegrationOptions {
   readonly vpcLinkV2?: apigwv2.IVpcLinkRef;
 
   /**
-   * The ARN of the Application Load Balancer or Network Load Balancer to send the request to.
+   * The Application Load Balancer or Network Load Balancer to send the request to.
    *
    * Only supported for private integrations that use VPC links V2.
    * When using this property, you must also specify `vpcLinkV2`.
@@ -164,7 +165,7 @@ export interface IntegrationOptions {
    * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-private-integration.html
    * @default - No integration target
    */
-  readonly integrationTarget?: string;
+  readonly integrationTarget?: elbv2.ILoadBalancerRef;
 
   /**
    * The response transfer mode for the integration.

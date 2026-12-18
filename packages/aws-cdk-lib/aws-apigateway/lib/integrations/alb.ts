@@ -19,13 +19,13 @@ export interface AlbIntegrationProps {
    * When provided, security groups are not auto-configured. The caller is
    * responsible for authorizing traffic from the VPC Link to the ALB listener.
    *
-   * Required when the VPC of the listener's load balancer is not known: a listener
-   * imported via `ApplicationListener.fromApplicationListenerAttributes`, or a
-   * listener added to a load balancer imported without `vpc`.
+   * Required when the VPC of the load balancer is not known: for example, a
+   * listener added to a load balancer imported without `vpc`, or an imported
+   * listener whose `loadBalancer` was imported without `vpc`.
    *
    * @default - The VPC link V2 and security group that this `RestApi` already has
-   * for the listener's VPC are reused, or created if none exist yet; the listener
-   * is authorized to receive traffic from that security group.
+   * for the load balancer's VPC are reused, or created if none exist yet; the
+   * listener is authorized to receive traffic from that security group.
    */
   readonly vpcLink?: IVpcLinkV2Ref;
 
@@ -47,16 +47,19 @@ export interface AlbIntegrationProps {
   readonly httpMethod?: string;
 
   /**
-   * The ARN of the Application Load Balancer that owns the listener.
+   * The Application Load Balancer that owns the listener.
    *
    * Only allowed when the listener was imported via
    * `ApplicationListener.fromApplicationListenerAttributes`; required in that
-   * case. Must NOT be specified for listeners created in the same CDK app —
-   * the ARN is read from the listener's load balancer.
+   * case. Must NOT be specified for listeners created in the same CDK app;
+   * the load balancer is read from the listener.
    *
-   * @default - Derived from the listener's load balancer.
+   * If the load balancer was imported with a `vpc`, a VPC link is created
+   * automatically unless `vpcLink` is provided.
+   *
+   * @default - Derived from the listener.
    */
-  readonly loadBalancerArn?: string;
+  readonly loadBalancer?: elbv2.IApplicationLoadBalancer;
 
   /**
    * The DNS name used in the integration URI to reach the load balancer.
@@ -64,15 +67,13 @@ export interface AlbIntegrationProps {
    * Becomes the `Host` header and TLS SNI value when API Gateway calls the
    * backend, so it must match a name the load balancer responds to (and, for
    * HTTPS, must match a name on the listener's certificate). Routing itself is
-   * handled by the VPC Link / `loadBalancerArn`, so this hostname does not
-   * have to be the ALB's default DNS name — for example, you may pass a
+   * handled by the VPC Link and the load balancer ARN, so this hostname does
+   * not have to be the ALB's default DNS name. For example, you may pass a
    * Route53 alias that points at the ALB and matches the certificate.
    *
-   * Required when the listener was imported via
-   * `ApplicationListener.fromApplicationListenerAttributes`, or when the
-   * listener's load balancer was imported without `loadBalancerDnsName`.
+   * Required when the load balancer was imported without `loadBalancerDnsName`.
    *
-   * @default - The load balancer's default DNS name, derived from the listener.
+   * @default - The load balancer's DNS name.
    */
   readonly loadBalancerDnsName?: string;
 
@@ -80,7 +81,7 @@ export interface AlbIntegrationProps {
    * The port that the listener is listening on.
    *
    * Only allowed when the listener was imported; required in that case. Must
-   * NOT be specified for listeners created in the same CDK app — the port is
+   * NOT be specified for listeners created in the same CDK app; the port is
    * read from the listener.
    *
    * @default - Derived from the listener.
@@ -175,13 +176,13 @@ export class AlbIntegration extends Integration {
 
     const concrete = this.listener instanceof elbv2.ApplicationListener ? this.listener : undefined;
 
-    // For a concrete listener, loadBalancerArn and port are derived from the listener itself;
+    // For a concrete listener, the load balancer and port are derived from the listener itself;
     // they are only needed for imported listeners. Reject them here when redundant.
     if (concrete) {
-      if (this.albProps.loadBalancerArn !== undefined) {
+      if (this.albProps.loadBalancer !== undefined) {
         throw new ValidationError(
-          lit`LoadBalancerArnNotAllowed`,
-          'loadBalancerArn must not be specified when the Application Listener is created in the same CDK app; the value is derived from the listener',
+          lit`LoadBalancerNotAllowed`,
+          'loadBalancer must not be specified when the Application Listener is created in the same CDK app; the value is derived from the listener',
           method,
         );
       }
@@ -194,23 +195,16 @@ export class AlbIntegration extends Integration {
       }
     }
 
-    const loadBalancerArn = this.albProps.loadBalancerArn ?? concrete?.loadBalancer.loadBalancerArn;
-    if (loadBalancerArn === undefined) {
+    const loadBalancer = concrete?.loadBalancer ?? this.albProps.loadBalancer;
+    if (loadBalancer === undefined) {
       throw new ValidationError(
-        lit`LoadBalancerArnRequired`,
-        'loadBalancerArn must be specified when using an imported Application Listener',
+        lit`LoadBalancerRequired`,
+        'loadBalancer must be specified when using an imported Application Listener',
         method,
       );
     }
 
-    const dnsName = this.albProps.loadBalancerDnsName ?? concrete?.loadBalancer.loadBalancerDnsName;
-    if (dnsName === undefined) {
-      throw new ValidationError(
-        lit`LoadBalancerDnsNameRequired`,
-        'loadBalancerDnsName must be specified when using an imported Application Listener',
-        method,
-      );
-    }
+    const dnsName = this.albProps.loadBalancerDnsName ?? loadBalancer.loadBalancerDnsName;
 
     const port = this.albProps.port ?? concrete?.port;
     if (port === undefined) {
@@ -227,11 +221,11 @@ export class AlbIntegration extends Integration {
     if (this.albProps.vpcLink) {
       vpcLink = this.albProps.vpcLink;
     } else {
-      const vpc = concrete?.loadBalancer.vpc;
+      const vpc = loadBalancer.vpc;
       if (!vpc) {
         throw new ValidationError(
           lit`CannotDetermineVpc`,
-          'Cannot determine the VPC of the Application Listener\'s load balancer. Provide vpcLink to AlbIntegration.',
+          'Cannot determine the VPC of the load balancer. Provide vpcLink to AlbIntegration, or import the load balancer with a vpc.',
           method,
         );
       }
@@ -244,6 +238,7 @@ export class AlbIntegration extends Integration {
       );
     }
 
+    const loadBalancerArn = loadBalancer.loadBalancerArn;
     // loadBalancerArn is included only when resolved; vpcLinkId is always included so a VPC link swap triggers redeployment even if the ARN is a token.
     const deploymentToken = JSON.stringify({
       ...(Token.isUnresolved(loadBalancerArn)
@@ -260,7 +255,7 @@ export class AlbIntegration extends Integration {
         ...bindResult.options,
         connectionType: ConnectionType.VPC_LINK,
         vpcLinkV2: vpcLink,
-        integrationTarget: loadBalancerArn,
+        integrationTarget: loadBalancer,
       },
       deploymentToken,
     };
