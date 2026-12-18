@@ -265,7 +265,7 @@ export class GaugeWidget extends ConcreteWidget {
   /**
    * Add another metric to the left Y axis of the GaugeWidget
    *
-   * @param metric the metric to add
+   * @param metric - the metric to add
    */
   public addMetric(metric: IMetric) {
     this.metrics.push(metric);
@@ -483,7 +483,7 @@ export class GraphWidget extends ConcreteWidget {
   /**
    * Add another metric to the left Y axis of the GraphWidget
    *
-   * @param metric the metric to add
+   * @param metric - the metric to add
    */
   public addLeftMetric(metric: IMetric) {
     this.leftMetrics.push(metric);
@@ -493,7 +493,7 @@ export class GraphWidget extends ConcreteWidget {
   /**
    * Add another metric to the right Y axis of the GraphWidget
    *
-   * @param metric the metric to add
+   * @param metric - the metric to add
    */
   public addRightMetric(metric: IMetric) {
     this.rightMetrics.push(metric);
@@ -618,8 +618,8 @@ export class TableThreshold {
   /**
    * A threshold for highlighting and coloring cells above the specified value
    *
-   * @param value lower bound of threshold range
-   * @param color cell color for values within threshold range
+   * @param value - lower bound of threshold range
+   * @param color - cell color for values within threshold range
    */
   public static above(value: number, color?: string): TableThreshold {
     return new TableThreshold(value, undefined, color, Shading.ABOVE);
@@ -628,8 +628,8 @@ export class TableThreshold {
   /**
    * A threshold for highlighting and coloring cells below the specified value
    *
-   * @param value upper bound of threshold range
-   * @param color cell color for values within threshold range
+   * @param value - upper bound of threshold range
+   * @param color - cell color for values within threshold range
    */
   public static below(value: number, color?: string): TableThreshold {
     return new TableThreshold(value, undefined, color, Shading.BELOW);
@@ -638,9 +638,9 @@ export class TableThreshold {
   /**
    * A threshold for highlighting and coloring cells within the specified values
    *
-   * @param lowerBound lower bound of threshold range
-   * @param upperBound upper bound of threshold range
-   * @param color cell color for values within threshold range
+   * @param lowerBound - lower bound of threshold range
+   * @param upperBound - upper bound of threshold range
+   * @param color - cell color for values within threshold range
    */
   public static between(lowerBound: number, upperBound: number, color?: string): TableThreshold {
     return new TableThreshold(lowerBound, upperBound, color);
@@ -792,7 +792,7 @@ export class TableWidget extends ConcreteWidget {
   /**
    * Add another metric
    *
-   * @param metric the metric to add
+   * @param metric - the metric to add
    */
   public addMetric(metric: IMetric) {
     this.metrics.push(metric);

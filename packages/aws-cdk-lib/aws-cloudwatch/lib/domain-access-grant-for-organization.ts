@@ -19,7 +19,7 @@ export class DomainAccessGrantForOrganizationPrincipal {
   /**
    * An IAM role in the management account or a delegated administrator account. Sends the role ARN.
    *
-   * @param role the role
+   * @param role - the role
    */
   public static iamRole(role: iam.IRoleRef): DomainAccessGrantForOrganizationPrincipal {
     return new DomainAccessGrantForOrganizationPrincipal('IAM_ROLE', role.roleRef.roleArn, undefined, role);
@@ -28,7 +28,7 @@ export class DomainAccessGrantForOrganizationPrincipal {
   /**
    * An IAM user in the management account or a delegated administrator account. Sends the user ARN.
    *
-   * @param user the user
+   * @param user - the user
    */
   public static iamUser(user: iam.IUserRef): DomainAccessGrantForOrganizationPrincipal {
     return new DomainAccessGrantForOrganizationPrincipal('IAM_USER', user.userRef.userArn, undefined, user);
@@ -48,7 +48,7 @@ export class DomainAccessGrantForOrganizationPrincipal {
    * the attributes, including users added later. With both, it applies to that user while the user
    * matches the attributes.
    *
-   * @param options the user ID, the attributes, or both
+   * @param options - the user ID, the attributes, or both
    */
   public static identityCenterUser(options: IdentityCenterUserPrincipalOptions): DomainAccessGrantForOrganizationPrincipal {
     return new DomainAccessGrantForOrganizationPrincipal('IDC_USER', options.userId, options.attributes);
@@ -57,7 +57,7 @@ export class DomainAccessGrantForOrganizationPrincipal {
   /**
    * An IAM Identity Center group, by its Identity Store group ID.
    *
-   * @param groupId the Identity Store ID of the group, a UUID
+   * @param groupId - the Identity Store ID of the group, a UUID
    */
   public static identityCenterGroup(groupId: string): DomainAccessGrantForOrganizationPrincipal {
     return new DomainAccessGrantForOrganizationPrincipal('IDC_GROUP', groupId);
@@ -66,8 +66,8 @@ export class DomainAccessGrantForOrganizationPrincipal {
   /**
    * A principal type without a dedicated factory, for types the service adds later.
    *
-   * @param principalType the CloudFormation `PrincipalType` value
-   * @param principalId the CloudFormation `PrincipalId` value
+   * @param principalType - the CloudFormation `PrincipalType` value
+   * @param principalId - the CloudFormation `PrincipalId` value
    */
   public static of(principalType: string, principalId: string): DomainAccessGrantForOrganizationPrincipal {
     return new DomainAccessGrantForOrganizationPrincipal(principalType, principalId);
@@ -211,7 +211,6 @@ export interface DomainAccessGrantForOrganizationProps extends DomainAccessGrant
  * deletes the old grant before it creates the new one.
  *
  * @resource AWS::CloudWatch::DomainAccessGrantForOrganization
- * @stateless
  */
 @propertyInjectable
 export class DomainAccessGrantForOrganization extends cdk.Resource implements IDomainAccessGrantForOrganization {
@@ -221,9 +220,9 @@ export class DomainAccessGrantForOrganization extends cdk.Resource implements ID
   /**
    * Reference an existing organization access grant by its ARN.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param domainAccessGrantForOrganizationArn The ARN of the organization access grant
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param domainAccessGrantForOrganizationArn - The ARN of the organization access grant
    */
   public static fromDomainAccessGrantForOrganizationArn(
     scope: Construct, id: string, domainAccessGrantForOrganizationArn: string): IDomainAccessGrantForOrganization {

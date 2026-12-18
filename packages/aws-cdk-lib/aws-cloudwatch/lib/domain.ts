@@ -101,9 +101,9 @@ export class Domain extends cdk.Resource implements IDomain {
    * The ARN of a domain referenced this way is not known, so `domainArn` throws.
    * Use `fromDomainArn` when the ARN is needed.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param domainId The ID of the domain, for example `d-abc456`
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param domainId - The ID of the domain, for example `d-abc456`
    */
   public static fromDomainId(scope: Construct, id: string, domainId: string): IDomain {
     class Import extends cdk.Resource implements IDomain {
@@ -127,9 +127,9 @@ export class Domain extends cdk.Resource implements IDomain {
   /**
    * Reference an existing domain by its ARN.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param domainArn The ARN of the domain
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param domainArn - The ARN of the domain
    */
   public static fromDomainArn(scope: Construct, id: string, domainArn: string): IDomain {
     const domainId = parseDomainId(scope, domainArn);

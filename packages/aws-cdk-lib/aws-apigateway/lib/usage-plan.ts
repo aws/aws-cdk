@@ -16,7 +16,7 @@ import { APIGATEWAY_USAGEPLANKEY_ORDERINSENSITIVE_ID } from '../../cx-api';
 
 /**
  * Container for defining throttling parameters to API stages or methods.
- * @link https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html
+ * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html
  */
 export interface ThrottleSettings {
   /**
@@ -168,8 +168,8 @@ export interface IUsagePlan extends IResource, IUsagePlanRef {
   /**
    * Adds an ApiKey.
    *
-   * @param apiKey the api key to associate with this usage plan
-   * @param options options that control the behaviour of this method
+   * @param apiKey - the api key to associate with this usage plan
+   * @param options - options that control the behaviour of this method
    */
   addApiKey(apiKey: IApiKeyRef, options?: AddApiKeyOptions): void;
 
@@ -185,8 +185,8 @@ abstract class UsagePlanBase extends Resource implements IUsagePlan {
   /**
    * Adds an ApiKey.
    *
-   * @param apiKey the api key to associate with this usage plan
-   * @param options options that control the behaviour of this method
+   * @param apiKey - the api key to associate with this usage plan
+   * @param options - options that control the behaviour of this method
    */
   public addApiKey(apiKey: IApiKeyRef, options?: AddApiKeyOptions): void {
     let id: string;
@@ -225,9 +225,9 @@ export class UsagePlan extends UsagePlanBase {
   /**
    * Import an externally defined usage plan using its ARN.
    *
-   * @param scope  the construct that will "own" the imported usage plan.
-   * @param id     the id of the imported usage plan in the construct tree.
-   * @param usagePlanId the id of an existing usage plan.
+   * @param scope - the construct that will "own" the imported usage plan.
+   * @param id - the id of the imported usage plan in the construct tree.
+   * @param usagePlanId - the id of an existing usage plan.
    */
   public static fromUsagePlanId(scope: Construct, id: string, usagePlanId: string): IUsagePlan {
     class Import extends UsagePlanBase {
