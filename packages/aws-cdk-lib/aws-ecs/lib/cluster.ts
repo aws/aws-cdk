@@ -1586,16 +1586,18 @@ export interface ManagedInstancesCapacityProviderProps {
 
   /**
    * The VPC in which to create a default security group if `securityGroups` is not provided.
-   * Must be specified when `securityGroups` is omitted.
+   * Must be specified when `securityGroups` is omitted, and is not used when `securityGroups` is provided.
    *
-   * @default - required if securityGroups is not specified
+   * This property does not select subnets: `subnets` must belong to this VPC.
+   *
+   * @default - no VPC; `securityGroups` must then be provided
    */
   readonly vpc?: ec2.IVpc;
 
   /**
    * The VPC subnets where EC2 instances will be launched.
    * This array must be non-empty and should contain subnets from the VPC where you want
-   * the managed instances to be deployed.
+   * the managed instances to be deployed. If `vpc` is specified, the subnets must belong to it.
    */
   readonly subnets: ec2.ISubnet[];
 
@@ -1727,6 +1729,10 @@ export class ManagedInstancesCapacityProvider extends Construct implements ec2.I
         'Either securityGroups or vpc must be provided. If securityGroups is omitted, vpc must be specified to create a default security group.',
         this,
       );
+    }
+    if (props.securityGroups !== undefined && props.vpc !== undefined) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-ecs:managedInstancesVpcIgnored',
+        '`vpc` is only used to create a default security group and is ignored because `securityGroups` is provided.');
     }
 
     // Create or use provided infrastructure role
