@@ -422,8 +422,8 @@ export class HostedRotationType {
   public static readonly MONGODB_MULTI_USER = new HostedRotationType('MongoDBMultiUser', true);
 
   /**
-   * @param name The type of rotation
-   * @param isMultiUser Whether the rotation uses the mutli user scheme
+   * @param name - The type of rotation
+   * @param isMultiUser - Whether the rotation uses the mutli user scheme
    */
   private constructor(public readonly name: string, public readonly isMultiUser?: boolean) {}
 }

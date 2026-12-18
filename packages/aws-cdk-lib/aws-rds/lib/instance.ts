@@ -91,8 +91,8 @@ export interface IDatabaseInstance extends IResource, ec2.IConnectable, secretsm
   /**
    * Grant the given identity connection access to the database.
    *
-   * @param grantee the Principal to grant the permissions to
-   * @param dbUser the name of the database user to allow connecting as to the db instance
+   * @param grantee - the Principal to grant the permissions to
+   * @param dbUser - the name of the database user to allow connecting as to the db instance
    */
   grantConnect(grantee: iam.IGrantable, dbUser?: string): iam.Grant;
 
@@ -1205,7 +1205,7 @@ abstract class DatabaseInstanceSource extends DatabaseInstanceNew implements IDa
   /**
    * Adds the single user rotation of the master password to this instance.
    *
-   * @param options the options for the rotation,
+   * @param options - the options for the rotation,
    *                if you want to override the defaults
    */
   public addRotationSingleUser(options: RotationSingleUserOptions = {}): secretsmanager.SecretRotation {
@@ -1257,8 +1257,8 @@ abstract class DatabaseInstanceSource extends DatabaseInstanceNew implements IDa
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the Principal to grant the permissions to
-   * @param dbUser the name of the database user to allow connecting as to the db instance,
+   * @param grantee - the Principal to grant the permissions to
+   * @param dbUser - the name of the database user to allow connecting as to the db instance,
    * or the default database user, obtained from the Secret, if not specified
    */
   public grantConnect(grantee: iam.IGrantable, dbUser?: string): iam.Grant {
@@ -1675,7 +1675,7 @@ export class DatabaseInstanceReadReplica extends DatabaseInstanceNew implements 
 /**
  * Renders the processor features specifications
  *
- * @param features the processor features
+ * @param features - the processor features
  */
 function renderProcessorFeatures(features: ProcessorFeatures): CfnDBInstance.ProcessorFeatureProperty[] | undefined {
   const featuresList = Object.entries(features).map(([name, value]) => ({ name, value: value.toString() }));

@@ -33,7 +33,7 @@ export class FilterPattern {
    * See https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/FilterAndPatternSyntax.html
    * for information on writing log patterns.
    *
-   * @param logPatternString The pattern string to use.
+   * @param logPatternString - The pattern string to use.
    */
   public static literal(logPatternString: string): IFilterPattern {
     return new LiteralLogPattern(logPatternString);
@@ -49,7 +49,7 @@ export class FilterPattern {
   /**
    * A log pattern that matches if all the strings given appear in the event.
    *
-   * @param terms The words to search for. All terms must match.
+   * @param terms - The words to search for. All terms must match.
    */
   public static allTerms(...terms: string[]): IFilterPattern {
     return new TextLogPattern([terms]);
@@ -58,7 +58,7 @@ export class FilterPattern {
   /**
    * A log pattern that matches if any of the strings given appear in the event.
    *
-   * @param terms The words to search for. Any terms must match.
+   * @param terms - The words to search for. Any terms must match.
    */
   public static anyTerm(...terms: string[]): IFilterPattern {
     return new TextLogPattern(terms.map(t => [t]));
@@ -69,7 +69,7 @@ export class FilterPattern {
    *
    * A term group matches an event if all the terms in it appear in the event string.
    *
-   * @param termGroups A list of term groups to search for. Any one of the clauses must match.
+   * @param termGroups - A list of term groups to search for. Any one of the clauses must match.
    */
   public static anyTermGroup(...termGroups: string[][]): IFilterPattern {
     return new TextLogPattern(termGroups);
@@ -89,9 +89,9 @@ export class FilterPattern {
    *
    * https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/FilterAndPatternSyntax.html
    *
-   * @param jsonField Field inside JSON. Example: "$.myField"
-   * @param comparison Comparison to carry out. Either = or !=.
-   * @param value The string value to compare to. May use '*' as wildcard at start or end of string.
+   * @param jsonField - Field inside JSON. Example: "$.myField"
+   * @param comparison - Comparison to carry out. Either = or !=.
+   * @param value - The string value to compare to. May use '*' as wildcard at start or end of string.
    */
   public static stringValue(jsonField: string, comparison: string, value: string): JsonPattern {
     return new JSONStringPattern(jsonField, comparison, value);
@@ -111,9 +111,9 @@ export class FilterPattern {
    *
    * https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/FilterAndPatternSyntax.html
    *
-   * @param jsonField Field inside JSON. Example: "$.myField"
-   * @param comparison Comparison to carry out. One of =, !=, `<`, `<=`, `>`, `>=`.
-   * @param value The numerical value to compare to
+   * @param jsonField - Field inside JSON. Example: "$.myField"
+   * @param comparison - Comparison to carry out. One of =, !=, `<`, `<=`, `>`, `>=`.
+   * @param value - The numerical value to compare to
    */
   public static numberValue(jsonField: string, comparison: string, value: number): JsonPattern {
     return new JSONNumberPattern(jsonField, comparison, value);
@@ -132,9 +132,9 @@ export class FilterPattern {
    *
    * https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/FilterAndPatternSyntax.html
    *
-   * @param jsonField Field inside JSON. Example: "$.myField"
-   * @param comparison Comparison to carry out. Either = or !=.
-   * @param value The regex value to compare to.
+   * @param jsonField - Field inside JSON. Example: "$.myField"
+   * @param comparison - Comparison to carry out. Either = or !=.
+   * @param value - The regex value to compare to.
    */
   public static regexValue(jsonField: string, comparison: string, value: string): JsonPattern {
     return new JSONRegexPattern(jsonField, comparison, value);
@@ -143,7 +143,7 @@ export class FilterPattern {
   /**
    * A JSON log pattern that matches if the field exists and has the special value 'null'.
    *
-   * @param jsonField Field inside JSON. Example: "$.myField"
+   * @param jsonField - Field inside JSON. Example: "$.myField"
    */
   public static isNull(jsonField: string): JsonPattern {
     return new JSONPostfixPattern(jsonField, 'IS NULL');
@@ -152,7 +152,7 @@ export class FilterPattern {
   /**
    * A JSON log pattern that matches if the field does not exist.
    *
-   * @param jsonField Field inside JSON. Example: "$.myField"
+   * @param jsonField - Field inside JSON. Example: "$.myField"
    */
   public static notExists(jsonField: string): JsonPattern {
     return new JSONPostfixPattern(jsonField, 'NOT EXISTS');
@@ -163,7 +163,7 @@ export class FilterPattern {
    *
    * This is a readable convenience wrapper over 'field = *'
    *
-   * @param jsonField Field inside JSON. Example: "$.myField"
+   * @param jsonField - Field inside JSON. Example: "$.myField"
    */
   public static exists(jsonField: string): JsonPattern {
     return new JSONStringPattern(jsonField, '=', '*');
@@ -172,8 +172,8 @@ export class FilterPattern {
   /**
    * A JSON log pattern that matches if the field exists and equals the boolean value.
    *
-   * @param jsonField Field inside JSON. Example: "$.myField"
-   * @param value The value to match
+   * @param jsonField - Field inside JSON. Example: "$.myField"
+   * @param value - The value to match
    */
   public static booleanValue(jsonField: string, value: boolean): JsonPattern {
     return new JSONPostfixPattern(jsonField, value ? 'IS TRUE' : 'IS FALSE');
@@ -208,7 +208,7 @@ export class FilterPattern {
    *
    * Afterwards, conditions may be added to individual columns.
    *
-   * @param columns The columns in the space-delimited log stream.
+   * @param columns - The columns in the space-delimited log stream.
    */
   public static spaceDelimited(...columns: string[]): SpaceDelimitedTextPattern {
     return SpaceDelimitedTextPattern.construct(columns);

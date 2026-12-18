@@ -25,7 +25,7 @@ export abstract class GatewayRouteHostnameMatch {
   /**
    * The value of the host name must match the specified value exactly.
    *
-   * @param name The exact host name to match on
+   * @param name - The exact host name to match on
    */
   public static exactly(name: string): GatewayRouteHostnameMatch {
     return new GatewayRouteHostnameMatchImpl({ exact: name });
@@ -34,7 +34,7 @@ export abstract class GatewayRouteHostnameMatch {
   /**
    * The value of the host name with the given name must end with the specified characters.
    *
-   * @param suffix The specified ending characters of the host name to match on
+   * @param suffix - The specified ending characters of the host name to match on
    */
   public static endsWith(suffix: string): GatewayRouteHostnameMatch {
     return new GatewayRouteHostnameMatchImpl({ suffix });

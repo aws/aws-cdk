@@ -736,8 +736,8 @@ export class Function extends FunctionBase {
    * Record whether specific properties in the `AWS::Lambda::Function` resource should
    * also be associated to the Version resource.
    * See 'currentVersion' section in the module README for more details.
-   * @param propertyName The property to classify
-   * @param locked whether the property should be associated to the version or not.
+   * @param propertyName - The property to classify
+   * @param locked - whether the property should be associated to the version or not.
    */
   public static classifyVersionProperty(propertyName: string, locked: boolean) {
     this._VER_PROPS[propertyName] = locked;
@@ -775,9 +775,9 @@ export class Function extends FunctionBase {
    * For `Function.addPermissions()` to work on this imported lambda, set the sameEnvironment property to true
    * if this imported lambda is in the same account and region as the stack you are importing it into.
    *
-   * @param scope The parent construct
-   * @param id The name of the lambda construct
-   * @param attrs the attributes of the function to import
+   * @param scope - The parent construct
+   * @param id - The name of the lambda construct
+   * @param attrs - the attributes of the function to import
    */
   public static fromFunctionAttributes(scope: Construct, id: string, attrs: FunctionAttributes): IFunction {
     const functionArn = attrs.functionArn;
@@ -1277,9 +1277,9 @@ export class Function extends FunctionBase {
   /**
    * Adds an environment variable to this Lambda function.
    * If this is a ref to a Lambda function, this operation results in a no-op.
-   * @param key The environment variable key.
-   * @param value The environment variable's value.
-   * @param options Environment variable options.
+   * @param key - The environment variable key.
+   * @param value - The environment variable's value.
+   * @param options - Environment variable options.
    */
   @MethodMetadata()
   public addEnvironment(key: string, value: string, options?: EnvironmentOptions): this {
@@ -1382,7 +1382,7 @@ export class Function extends FunctionBase {
   /**
    * Adds one or more Lambda Layers to this Lambda function.
    *
-   * @param layers the layers to be added.
+   * @param layers - the layers to be added.
    *
    * @throws if there are already 5 layers on this function, or the layer is incompatible with this function's runtime.
    */
@@ -1423,8 +1423,8 @@ export class Function extends FunctionBase {
    * });
    * ```
    *
-   * @param aliasName The name of the alias
-   * @param options Alias options
+   * @param aliasName - The name of the alias
+   * @param options - Alias options
    */
   @MethodMetadata()
   public addAlias(aliasName: string, options?: AliasOptions): Alias {
@@ -1492,7 +1492,7 @@ Environment variables can be marked for removal when used in Lambda@Edge by sett
   /**
    * Add an AWS Distro for OpenTelemetry Lambda layer.
    *
-   * @param props properties for the ADOT instrumentation
+   * @param props - properties for the ADOT instrumentation
    */
   private configureAdotInstrumentation(props: FunctionProps): void {
     if (props.adotInstrumentation === undefined) {

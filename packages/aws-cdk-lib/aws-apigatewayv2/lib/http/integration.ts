@@ -334,7 +334,7 @@ export abstract class HttpRouteIntegration {
 
   /**
    * Initialize an integration for a route on http api.
-   * @param id id of the underlying `HttpIntegration` construct.
+   * @param id - id of the underlying `HttpIntegration` construct.
    */
   constructor(private readonly id: string) {}
 

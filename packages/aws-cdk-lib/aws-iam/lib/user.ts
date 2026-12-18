@@ -156,9 +156,9 @@ export class User extends Resource implements IIdentity, IUser {
   /**
    * Import an existing user given a username.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param userName the username of the existing user to import
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param userName - the username of the existing user to import
    */
   public static fromUserName(scope: Construct, id: string, userName: string): IUser {
     const userArn = Stack.of(scope).formatArn({
@@ -177,9 +177,9 @@ export class User extends Resource implements IIdentity, IUser {
    * If the ARN comes from a Token, the User cannot have a path; if so, any attempt
    * to reference its username will fail.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param userArn the ARN of an existing user to import
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param userArn - the ARN of an existing user to import
    */
   public static fromUserArn(scope: Construct, id: string, userArn: string): IUser {
     return User.fromUserAttributes(scope, id, { userArn });
@@ -191,9 +191,9 @@ export class User extends Resource implements IIdentity, IUser {
    * If the ARN comes from a Token, the User cannot have a path; if so, any attempt
    * to reference its username will fail.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param attrs the attributes of the user to import
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param attrs - the attributes of the user to import
    */
   public static fromUserAttributes(scope: Construct, id: string, attrs: UserAttributes): IUser {
     class Import extends Resource implements IUser {
@@ -344,7 +344,7 @@ export class User extends Resource implements IIdentity, IUser {
 
   /**
    * Attaches a managed policy to the user.
-   * @param policy The managed policy to attach.
+   * @param policy - The managed policy to attach.
    */
   @MethodMetadata()
   public addManagedPolicy(policy: IManagedPolicy) {

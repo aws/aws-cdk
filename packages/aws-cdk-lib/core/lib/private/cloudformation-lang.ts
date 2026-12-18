@@ -27,8 +27,8 @@ export class CloudFormationLang {
    * All Tokens substituted in this way must return strings, or the evaluation
    * in CloudFormation will fail.
    *
-   * @param obj The object to stringify
-   * @param space Indentation to use (default: no pretty-printing)
+   * @param obj - The object to stringify
+   * @param space - Indentation to use (default: no pretty-printing)
    */
   public static toJSON(obj: any, space?: number): string {
     // eslint-disable-next-line no-restricted-syntax
@@ -50,7 +50,7 @@ export class CloudFormationLang {
    * All Tokens substituted in this way must return strings, or the evaluation
    * in CloudFormation will fail.
    *
-   * @param obj The object to stringify
+   * @param obj - The object to stringify
    */
   public static toYAML(obj: any): string {
     return Token.asString(Box.fromValue(obj).derive((data) => yaml_cfn.serialize(data)));

@@ -252,7 +252,7 @@ export class BastionHostLinux extends Resource implements IInstance {
 
   /**
    * Returns the AmazonLinuxCpuType corresponding to the given instance architecture
-   * @param architecture the instance architecture value to convert
+   * @param architecture - the instance architecture value to convert
    */
   private toAmazonLinuxCpuType(architecture: InstanceArchitecture): AmazonLinuxCpuType {
     if (architecture === InstanceArchitecture.ARM_64) {

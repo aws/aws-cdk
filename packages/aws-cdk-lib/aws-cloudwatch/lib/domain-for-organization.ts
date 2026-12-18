@@ -123,8 +123,8 @@ export interface IDomainForOrganization extends cdk.IResource, IDomainForOrganiz
    * Gives a principal administrative access to this organization domain, with an organization access grant
    * defined as a child of the domain.
    *
-   * @param id The construct ID of the organization access grant
-   * @param options The principal and other properties of the organization access grant
+   * @param id - The construct ID of the organization access grant
+   * @param options - The principal and other properties of the organization access grant
    */
   addAccessGrant(id: string, options: DomainAccessGrantForOrganizationOptions): DomainAccessGrantForOrganization;
 }
@@ -297,9 +297,9 @@ export class DomainForOrganization extends DomainForOrganizationBase {
    * The ARN of an organization domain referenced this way is not known, so `domainForOrganizationArn` throws.
    * Use `fromDomainForOrganizationArn` when the ARN is needed.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param domainForOrganizationId The ID of the organization domain, for example `d-abc456`
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param domainForOrganizationId - The ID of the organization domain, for example `d-abc456`
    */
   public static fromDomainForOrganizationId(scope: Construct, id: string, domainForOrganizationId: string): IDomainForOrganization {
     return new ImportedDomainForOrganization(scope, id, domainForOrganizationId);
@@ -308,9 +308,9 @@ export class DomainForOrganization extends DomainForOrganizationBase {
   /**
    * Reference an existing organization domain by its ARN.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param domainForOrganizationArn The ARN of the organization domain
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param domainForOrganizationArn - The ARN of the organization domain
    */
   public static fromDomainForOrganizationArn(scope: Construct, id: string, domainForOrganizationArn: string): IDomainForOrganization {
     const domainForOrganizationId = parseDomainForOrganizationId(scope, domainForOrganizationArn);

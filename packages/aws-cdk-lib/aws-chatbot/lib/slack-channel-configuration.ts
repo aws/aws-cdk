@@ -226,9 +226,9 @@ export class SlackChannelConfiguration extends SlackChannelConfigurationBase {
 
   /**
    * Import an existing Slack channel configuration provided an ARN
-   * @param scope The parent creating construct
-   * @param id The construct's name
-   * @param slackChannelConfigurationArn configuration ARN (i.e. arn:aws:chatbot::123456789012:chat-configuration/slack-channel/my-slack)
+   * @param scope - The parent creating construct
+   * @param id - The construct's name
+   * @param slackChannelConfigurationArn - configuration ARN (i.e. arn:aws:chatbot::123456789012:chat-configuration/slack-channel/my-slack)
    *
    * @returns a reference to the existing Slack channel configuration
    */
