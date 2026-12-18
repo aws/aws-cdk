@@ -6,18 +6,17 @@ import type { IdentityCenterInstance, IdentityProvider } from '../identity-provi
 /**
  * Checks that a domain lists `IdentityProvider.IDC` when it has an Identity Center instance, and the reverse.
  *
- * IDC without an instance throws. An instance without IDC adds a warning. A provider whose value is a token skips the check.
+ * A literal IDC without an instance throws. An instance with no IDC adds a warning, unless a provider is a token,
+ * which might resolve to IDC.
  */
 export function validateIdentityCenterConfiguration(
   scope: Construct,
   identityProviders: IdentityProvider[],
   identityCenterInstance: IdentityCenterInstance | undefined,
 ): void {
-  if (identityProviders.some((provider) => cdk.Token.isUnresolved(provider.value))) {
-    return;
-  }
   const values = identityProviders.map((provider) => provider.value);
   const hasIdc = values.includes('IDC');
+  const hasToken = values.some((value) => cdk.Token.isUnresolved(value));
   if (hasIdc && identityCenterInstance === undefined) {
     throw new cdk.ValidationError(
       lit`IdentityCenterInstanceRequired`,
@@ -25,7 +24,7 @@ export function validateIdentityCenterConfiguration(
       scope,
     );
   }
-  if (!hasIdc && identityCenterInstance !== undefined) {
+  if (!hasIdc && !hasToken && identityCenterInstance !== undefined) {
     cdk.Annotations.of(scope).addWarningV2(
       'aws-cdk-lib/aws-cloudwatch:identityCenterInstanceWithoutIdc',
       `identityCenterInstance is only valid when identityProviders includes IdentityProvider.IDC, got identityProviders ${JSON.stringify(values)}; add IdentityProvider.IDC or remove identityCenterInstance`,

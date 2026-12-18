@@ -110,15 +110,22 @@ describe('DomainForOrganization', () => {
       });
     });
 
-    test('a provider given as a token skips the check', () => {
+    test('a provider given as a token skips the warning', () => {
       const provider = new cdk.CfnParameter(stack, 'Provider').valueAsString;
 
       createDomain([cloudwatch.IdentityProvider.of(provider)]);
       createDomain([cloudwatch.IdentityProvider.of(provider)], instance, 'WithInstance');
       createDomain([cloudwatch.IdentityProvider.IAM, cloudwatch.IdentityProvider.of(provider)], instance, 'MixedWithInstance');
-      createDomain([cloudwatch.IdentityProvider.IDC, cloudwatch.IdentityProvider.of(provider)], undefined, 'MixedWithoutInstance');
 
       Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('identityCenterInstance'));
+    });
+
+    test('fails for a literal IDC without an instance next to a token provider', () => {
+      const provider = new cdk.CfnParameter(stack, 'Provider').valueAsString;
+
+      expect(() => createDomain([cloudwatch.IdentityProvider.IDC, cloudwatch.IdentityProvider.of(provider)])).toThrow(
+        /identityCenterInstance is required when identityProviders includes IdentityProvider.IDC/,
+      );
     });
   });
 
