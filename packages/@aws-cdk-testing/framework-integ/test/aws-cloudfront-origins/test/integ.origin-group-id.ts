@@ -2,8 +2,11 @@ import { ExpectedResult, IntegTest, Match } from '@aws-cdk/integ-tests-alpha';
 import * as cdk from 'aws-cdk-lib';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
+import * as cxapi from 'aws-cdk-lib/cx-api';
 
-const app = new cdk.App();
+const app = new cdk.App({
+  context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'strong' },
+});
 const stack = new cdk.Stack(app, 'cloudfront-custom-origin-group');
 const group = new origins.OriginGroup({
   originGroupId: 'application-failover',
