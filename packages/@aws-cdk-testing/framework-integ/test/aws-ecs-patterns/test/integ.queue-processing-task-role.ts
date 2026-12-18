@@ -39,3 +39,5 @@ for (const service of [fargate, ec2Service]) {
     taskDefinition: service.taskDefinition.taskDefinitionArn,
   }).expect(ExpectedResult.objectLike({ taskDefinition: { taskRoleArn: taskRole.roleArn } }));
 }
+
+app.synth();
