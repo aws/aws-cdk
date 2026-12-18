@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
+export const DYNAMODB_REPLICA_HANDLER_ROLE_MANAGED_POLICY_MAXIMUM_QUOTA_ERROR = '@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaError';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2113,6 +2114,29 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [DYNAMODB_REPLICA_HANDLER_ROLE_MANAGED_POLICY_MAXIMUM_QUOTA_ERROR]: {
+    type: FlagType.BugFix,
+    summary: 'When enabled, the 25th and each later Table with replicas in a stack get a synth error in place of a warning',
+    detailsMd: `
+      All tables with a non-empty \`replicationRegions\` in a stack share one replica provider. Each such table
+      attaches one managed policy to each of the two handler roles of the provider. Each role also has
+      \`AWSLambdaBasicExecutionRole\`. A table counts only when CDK attaches its two managed policies to the handler
+      roles. IAM allows at most 25 managed policies per role, so from the 25th counted table on, the deployment fails
+      at any quota.
+
+      When this feature flag is enabled, CDK adds an error to the 25th counted table of a stack and to each later one.
+
+      When this feature flag is disabled, CDK adds the warning
+      \`@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaExceeded\` to these tables instead. An app
+      that detaches some of these managed policies with an escape hatch can deploy 25 or more such tables in a stack.
+      With the flag disabled, it keeps synthesizing and can acknowledge the warning by its \`requiredQuota\`.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Disable the feature flag to get the warning in place of the error, for example when an escape hatch detaches handler role policies.',
   },
 };
 

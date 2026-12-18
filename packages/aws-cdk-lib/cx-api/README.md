@@ -794,3 +794,24 @@ _cdk.json_
   }
 }
 ```
+
+* `@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaError`
+
+When enabled, CDK adds an error to the 25th counted table with a non-empty `replicationRegions` in a stack and to
+each later one. Each such table attaches one managed policy to each handler role of the replica provider of the
+stack, and each role also has `AWSLambdaBasicExecutionRole`. A table counts only when CDK attaches its two managed
+policies to the handler roles. From the 25th counted table on, each handler role needs more than 25 managed policies.
+IAM allows at most 25, so the deployment fails at any quota.
+
+When disabled, CDK adds the warning `@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaExceeded` to
+these tables instead. An app that detaches some of these managed policies with an escape hatch keeps synthesizing.
+
+_cdk.json_
+
+```json
+{
+  "context": {
+    "@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaError": true
+  }
+}
+```
