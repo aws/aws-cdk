@@ -128,7 +128,12 @@ export class ScopedResourceType {
   public static readonly ACCESS_PROFILE = new ScopedResourceType('AccessProfile');
 
   /**
-   * A resource type without a static member, such as `Alert`.
+   * CloudWatch Omni alerts.
+   */
+  public static readonly ALERT = new ScopedResourceType('Alert');
+
+  /**
+   * A resource type without a static member.
    *
    * @param value the CloudFormation `ResourceType` value
    */
