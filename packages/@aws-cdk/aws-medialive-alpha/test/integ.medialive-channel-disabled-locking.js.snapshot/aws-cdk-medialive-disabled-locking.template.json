@@ -1,0 +1,609 @@
+{
+ "Resources": {
+  "MediaLiveRole1149D189": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "medialive.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "MediaLiveRoleDefaultPolicyE1F33973": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "mediapackagev2:GetChannel",
+        "mediapackagev2:PutObject"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "EmpChannel894EADAC",
+         "Arn"
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "MediaLiveRoleDefaultPolicyE1F33973",
+    "Roles": [
+     {
+      "Ref": "MediaLiveRole1149D189"
+     }
+    ]
+   }
+  },
+  "OutputBucket7114EB27": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "aws-cdk:auto-delete-objects",
+      "Value": "true"
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "OutputBucketPolicyAE009DDC": {
+   "Type": "AWS::S3::BucketPolicy",
+   "Properties": {
+    "Bucket": {
+     "Ref": "OutputBucket7114EB27"
+    },
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:DeleteObject*",
+        "s3:GetBucket*",
+        "s3:List*",
+        "s3:PutBucketPolicy"
+       ],
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::GetAtt": [
+          "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+          "Arn"
+         ]
+        }
+       },
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "OutputBucket7114EB27",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "OutputBucket7114EB27",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "OutputBucketAutoDeleteObjectsCustomResource6C7A161F": {
+   "Type": "Custom::S3AutoDeleteObjects",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F",
+      "Arn"
+     ]
+    },
+    "BucketName": {
+     "Ref": "OutputBucket7114EB27"
+    }
+   },
+   "DependsOn": [
+    "OutputBucketPolicyAE009DDC"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ]
+   }
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4.zip"
+    },
+    "Timeout": 900,
+    "MemorySize": 128,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs24.x",
+    "Description": {
+     "Fn::Join": [
+      "",
+      [
+       "Lambda function for auto-deleting objects in ",
+       {
+        "Ref": "OutputBucket7114EB27"
+       },
+       " S3 bucket."
+      ]
+     ]
+    }
+   },
+   "DependsOn": [
+    "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+   ]
+  },
+  "EmpGroupC5CC4626": {
+   "Type": "AWS::MediaPackageV2::ChannelGroup",
+   "Properties": {
+    "ChannelGroupName": "integ-disabled-locking-group"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "EmpChannel894EADAC": {
+   "Type": "AWS::MediaPackageV2::Channel",
+   "Properties": {
+    "ChannelGroupName": "integ-disabled-locking-group",
+    "ChannelName": "integ-disabled-locking-channel",
+    "InputType": "CMAF"
+   },
+   "DependsOn": [
+    "EmpGroupC5CC4626"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "EmpEndpoint017C31DF": {
+   "Type": "AWS::MediaPackageV2::OriginEndpoint",
+   "Properties": {
+    "ChannelGroupName": "integ-disabled-locking-group",
+    "ChannelName": "integ-disabled-locking-channel",
+    "ContainerType": "CMAF",
+    "HlsManifests": [
+     {
+      "ManifestName": "index"
+     }
+    ],
+    "OriginEndpointName": "integ-disabled-locking-hls",
+    "Segment": {}
+   },
+   "DependsOn": [
+    "EmpChannel894EADAC",
+    "EmpGroupC5CC4626"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "Input49F21B70": {
+   "Type": "AWS::MediaLive::Input",
+   "Properties": {
+    "Name": "integ-disabled-locking-input",
+    "SrtSettings": {
+     "SrtCallerSources": [
+      {
+       "SrtListenerAddress": "203.0.113.100",
+       "SrtListenerPort": "5000"
+      },
+      {
+       "SrtListenerAddress": "203.0.113.101",
+       "SrtListenerPort": "5000"
+      }
+     ]
+    },
+    "Type": "SRT_CALLER"
+   }
+  },
+  "Channel4048F119": {
+   "Type": "AWS::MediaLive::Channel",
+   "Properties": {
+    "ChannelClass": "STANDARD",
+    "Destinations": [
+     {
+      "Id": "hls-to-s3",
+      "Settings": [
+       {
+        "Url": {
+         "Fn::Join": [
+          "",
+          [
+           "s3ssl://",
+           {
+            "Ref": "OutputBucket7114EB27"
+           },
+           "/live/pipeline0"
+          ]
+         ]
+        }
+       },
+       {
+        "Url": {
+         "Fn::Join": [
+          "",
+          [
+           "s3ssl://",
+           {
+            "Ref": "OutputBucket7114EB27"
+           },
+           "/live/pipeline1"
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "Id": "cmaf",
+      "Settings": [
+       {
+        "Url": "https://ingest.example.com/v1/channel/pipeline-0/"
+       },
+       {
+        "Url": "https://ingest.example.com/v1/channel/pipeline-1/"
+       }
+      ]
+     },
+     {
+      "Id": "emp",
+      "MediaPackageSettings": [
+       {
+        "ChannelEndpointId": "ENDPOINT_1",
+        "ChannelGroup": "integ-disabled-locking-group",
+        "ChannelName": "integ-disabled-locking-channel",
+        "MediaPackageRegionName": {
+         "Ref": "AWS::Region"
+        }
+       },
+       {
+        "ChannelEndpointId": "ENDPOINT_2",
+        "ChannelGroup": "integ-disabled-locking-group",
+        "ChannelName": "integ-disabled-locking-channel",
+        "MediaPackageRegionName": {
+         "Ref": "AWS::Region"
+        }
+       }
+      ]
+     }
+    ],
+    "EncoderSettings": {
+     "AudioDescriptions": [
+      {
+       "AudioTypeControl": "FOLLOW_INPUT",
+       "CodecSettings": {
+        "AacSettings": {
+         "Bitrate": 192000,
+         "CodingMode": "CODING_MODE_2_0",
+         "InputType": "NORMAL",
+         "Profile": "LC",
+         "RateControlMode": "CBR",
+         "RawFormat": "NONE",
+         "SampleRate": 48000,
+         "Spec": "MPEG4"
+        }
+       },
+       "LanguageCodeControl": "FOLLOW_INPUT",
+       "Name": "aac-stereo"
+      }
+     ],
+     "GlobalConfiguration": {
+      "OutputLockingMode": "DISABLED",
+      "OutputLockingSettings": {
+       "DisabledLockingSettings": {}
+      },
+      "SupportLowFramerateInputs": "DISABLED"
+     },
+     "OutputGroups": [
+      {
+       "Name": "hls-to-s3",
+       "OutputGroupSettings": {
+        "HlsGroupSettings": {
+         "ClientCache": "ENABLED",
+         "CodecSpecification": "RFC_4281",
+         "Destination": {
+          "DestinationRefId": "hls-to-s3"
+         },
+         "DirectoryStructure": "SINGLE_DIRECTORY",
+         "DiscontinuityTags": "INSERT",
+         "HlsId3SegmentTagging": "DISABLED",
+         "IFrameOnlyPlaylists": "DISABLED",
+         "IncompleteSegmentBehavior": "AUTO",
+         "IndexNSegments": 10,
+         "InputLossAction": "EMIT_OUTPUT",
+         "KeepSegments": 10,
+         "ManifestCompression": "NONE",
+         "ManifestDurationFormat": "FLOATING_POINT",
+         "Mode": "LIVE",
+         "OutputSelection": "MANIFESTS_AND_SEGMENTS",
+         "ProgramDateTime": "INCLUDE",
+         "ProgramDateTimeClock": "SYSTEM_CLOCK",
+         "ProgramDateTimePeriod": 600,
+         "RedundantManifest": "DISABLED",
+         "SegmentLength": 6,
+         "SegmentationMode": "USE_SEGMENT_DURATION",
+         "SegmentsPerSubdirectory": 10000,
+         "StreamInfResolution": "INCLUDE",
+         "TimedMetadataId3Frame": "PRIV",
+         "TimedMetadataId3Period": 10,
+         "TsFileMode": "SEGMENTED_FILES"
+        }
+       },
+       "Outputs": [
+        {
+         "AudioDescriptionNames": [
+          "aac-stereo"
+         ],
+         "OutputName": "hls_output",
+         "OutputSettings": {
+          "HlsOutputSettings": {
+           "HlsSettings": {
+            "StandardHlsSettings": {
+             "M3u8Settings": {}
+            }
+           }
+          }
+         },
+         "VideoDescriptionName": "h264-1080p"
+        }
+       ]
+      },
+      {
+       "Name": "cmaf",
+       "OutputGroupSettings": {
+        "CmafIngestGroupSettings": {
+         "Destination": {
+          "DestinationRefId": "cmaf"
+         },
+         "Id3Behavior": "DISABLED",
+         "KlvBehavior": "NO_PASSTHROUGH",
+         "NielsenId3Behavior": "NO_PASSTHROUGH",
+         "Scte35Type": "SCTE_35_WITHOUT_SEGMENTATION",
+         "SegmentLength": 6,
+         "SegmentLengthUnits": "SECONDS",
+         "TimedMetadataId3Frame": "NONE",
+         "TimedMetadataId3Period": 10,
+         "TimedMetadataPassthrough": "DISABLED"
+        }
+       },
+       "Outputs": [
+        {
+         "OutputName": "cmaf_video",
+         "OutputSettings": {
+          "CmafIngestOutputSettings": {
+           "NameModifier": "_video"
+          }
+         },
+         "VideoDescriptionName": "h264-1080p"
+        },
+        {
+         "AudioDescriptionNames": [
+          "aac-stereo"
+         ],
+         "OutputName": "cmaf_audio",
+         "OutputSettings": {
+          "CmafIngestOutputSettings": {
+           "NameModifier": "_audio"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "Name": "emp",
+       "OutputGroupSettings": {
+        "MediaPackageGroupSettings": {
+         "Destination": {
+          "DestinationRefId": "emp"
+         },
+         "MediapackageV2GroupSettings": {
+          "Id3Behavior": "DISABLED",
+          "KlvBehavior": "NO_PASSTHROUGH",
+          "NielsenId3Behavior": "NO_PASSTHROUGH",
+          "Scte35Type": "SCTE_35_WITHOUT_SEGMENTATION",
+          "SegmentLength": 1,
+          "SegmentLengthUnits": "SECONDS",
+          "TimedMetadataId3Frame": "NONE",
+          "TimedMetadataId3Period": 10,
+          "TimedMetadataPassthrough": "DISABLED"
+         }
+        }
+       },
+       "Outputs": [
+        {
+         "OutputName": "emp_video",
+         "OutputSettings": {
+          "MediaPackageOutputSettings": {
+           "MediaPackageV2DestinationSettings": {
+            "HlsAutoSelect": "OMIT",
+            "HlsDefault": "OMIT"
+           }
+          }
+         },
+         "VideoDescriptionName": "h264-1080p"
+        },
+        {
+         "AudioDescriptionNames": [
+          "aac-stereo"
+         ],
+         "OutputName": "emp_audio",
+         "OutputSettings": {
+          "MediaPackageOutputSettings": {
+           "MediaPackageV2DestinationSettings": {
+            "HlsAutoSelect": "OMIT",
+            "HlsDefault": "OMIT"
+           }
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "TimecodeConfig": {
+      "Source": "EMBEDDED"
+     },
+     "VideoDescriptions": [
+      {
+       "CodecSettings": {
+        "H264Settings": {
+         "AdaptiveQuantization": "AUTO",
+         "AfdSignaling": "NONE",
+         "Bitrate": 5000000,
+         "FlickerAq": "ENABLED",
+         "FramerateControl": "SPECIFIED",
+         "FramerateDenominator": 1001,
+         "FramerateNumerator": 30000,
+         "GopSize": 1,
+         "GopSizeUnits": "SECONDS",
+         "Level": "H264_LEVEL_AUTO",
+         "LookAheadRateControl": "HIGH",
+         "ParControl": "SPECIFIED",
+         "ParDenominator": 1,
+         "ParNumerator": 1,
+         "Profile": "MAIN",
+         "RateControlMode": "CBR",
+         "ScanType": "PROGRESSIVE",
+         "SceneChangeDetect": "ENABLED",
+         "SpatialAq": "ENABLED",
+         "Syntax": "DEFAULT",
+         "TemporalAq": "ENABLED"
+        }
+       },
+       "Height": 1080,
+       "Name": "h264-1080p",
+       "RespondToAfd": "NONE",
+       "ScalingBehavior": "DEFAULT",
+       "Sharpness": 50,
+       "Width": 1920
+      }
+     ]
+    },
+    "InputAttachments": [
+     {
+      "InputId": {
+       "Ref": "Input49F21B70"
+      },
+      "InputSettings": {
+       "DeblockFilter": "DISABLED",
+       "DenoiseFilter": "DISABLED",
+       "FilterStrength": 1,
+       "InputFilter": "AUTO",
+       "Smpte2038DataPreference": "IGNORE",
+       "SourceEndBehavior": "CONTINUE"
+      }
+     }
+    ],
+    "InputSpecification": {
+     "Codec": "AVC",
+     "MaximumBitrate": "MAX_20_MBPS",
+     "Resolution": "HD"
+    },
+    "LogLevel": "DISABLED",
+    "Name": "integ-disabled-locking",
+    "RoleArn": {
+     "Fn::GetAtt": [
+      "MediaLiveRole1149D189",
+      "Arn"
+     ]
+    }
+   }
+  }
+ },
+ "Outputs": {
+  "ExportsOutputRefChannel4048F119305BFEB1": {
+   "Value": {
+    "Ref": "Channel4048F119"
+   },
+   "Export": {
+    "Name": "aws-cdk-medialive-disabled-locking:ExportsOutputRefChannel4048F119305BFEB1"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
