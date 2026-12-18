@@ -105,7 +105,7 @@ export interface CustomResourceProps {
    * type name. For example, you can use "Custom::MyCustomResourceTypeName".
    *
    * Custom resource type names must begin with "Custom::" and can include
-   * alphanumeric characters and the following characters: _@-. You can specify
+   * alphanumeric characters and the following characters: `_@-`. You can specify
    * a custom resource type name up to a maximum length of 60 characters. You
    * cannot change the type during an update.
    *

@@ -56,10 +56,9 @@ export interface PrefixListProps extends PrefixListOptions {
   /**
    * The name of the prefix list.
    *
-   * @default None
-   *
-   * @remarks
    * It is not recommended to use an explicit name.
+   *
+   * @default None
    */
   readonly prefixListName?: string;
 

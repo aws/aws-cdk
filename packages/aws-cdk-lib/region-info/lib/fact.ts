@@ -146,7 +146,7 @@ export class FactName {
   public static readonly PARTITION = 'partition';
 
   /**
-   * The domain suffix for a region (e.g: 'amazonaws.com`)
+   * The domain suffix for a region (e.g: `amazonaws.com`)
    */
   public static readonly DOMAIN_SUFFIX = 'domainSuffix';
 

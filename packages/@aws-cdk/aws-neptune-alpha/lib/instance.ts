@@ -433,29 +433,14 @@ export abstract class DatabaseInstanceBase extends cdk.Resource implements IData
     return new Import(scope, id);
   }
 
-  /**
-   * @inheritdoc
-   */
   public abstract readonly dbInstanceEndpointAddress: string;
 
-  /**
-   * @inheritdoc
-   */
   public abstract readonly dbInstanceEndpointPort: string;
 
-  /**
-   * @inheritdoc
-   */
   public abstract readonly instanceEndpoint: Endpoint;
 
-  /**
-   * @inheritdoc
-   */
   public abstract readonly instanceIdentifier: string;
 
-  /**
-   * @inheritdoc
-   */
   public metric(metricName: string, props?: cloudwatch.MetricOptions): cloudwatch.Metric {
     return new cloudwatch.Metric({
       namespace: 'AWS/Neptune',
@@ -482,24 +467,12 @@ export class DatabaseInstance extends DatabaseInstanceBase implements IDatabaseI
    */
   public readonly cluster: IDatabaseCluster;
 
-  /**
-   * @inheritdoc
-   */
   public readonly instanceIdentifier: string;
 
-  /**
-   * @inheritdoc
-   */
   public readonly instanceEndpoint: Endpoint;
 
-  /**
-   * @inheritdoc
-   */
   public readonly dbInstanceEndpointAddress: string;
 
-  /**
-   * @inheritdoc
-   */
   public readonly dbInstanceEndpointPort: string;
 
   constructor(scope: Construct, id: string, props: DatabaseInstanceProps) {
