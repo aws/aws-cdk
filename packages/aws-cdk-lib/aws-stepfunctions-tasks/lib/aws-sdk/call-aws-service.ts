@@ -47,7 +47,9 @@ interface CallAwsServiceOptions {
    *
    * For known services whose IAM service prefix differs from the SDK service
    * name, the prefix is converted automatically, e.g. `sesv2` becomes `ses`
-   * and `emrserverless` becomes `emr-serverless`.
+   * and `emrserverless` becomes `emr-serverless`. Only the prefix is converted,
+   * so a call authorized by a differently named action still needs this
+   * property, e.g. `bedrockruntime:converse` needs `bedrock:InvokeModel`.
    *
    * @default - service:action, with the service converted to its IAM service prefix
    */

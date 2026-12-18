@@ -504,7 +504,7 @@ test.each([
   ['eventbridge', 'putEvents', 'events:putEvents'],
   ['cognitoidentityprovider', 'adminGetUser', 'cognito-idp:adminGetUser'],
   ['bedrockruntime', 'invokeModel', 'bedrock:invokeModel'],
-  ['bedrockagentruntime', 'invokeAgent', 'bedrock:invokeAgent'],
+  ['bedrockagentruntime', 'retrieveAndGenerate', 'bedrock:retrieveAndGenerate'],
   ['sagemakerruntime', 'invokeEndpoint', 'sagemaker:invokeEndpoint'],
   ['opensearch', 'describeDomain', 'es:describeDomain'],
   ['databasemigration', 'startReplicationTask', 'dms:startReplicationTask'],
