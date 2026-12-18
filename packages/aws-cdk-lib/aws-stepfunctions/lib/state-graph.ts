@@ -51,7 +51,7 @@ export class StateGraph {
   private readonly allStates = new Set<State>();
 
   /**
-   * A mapping of stateId -> Graph for all states in this graph and subgraphs
+   * A mapping of stateId `->` Graph for all states in this graph and subgraphs
    */
   private readonly allContainedStates = new Map<string, StateGraph>();
 

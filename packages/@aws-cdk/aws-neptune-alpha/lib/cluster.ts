@@ -282,7 +282,7 @@ export interface DatabaseClusterProps {
   /**
    * Indicates whether the DB cluster should have deletion protection enabled.
    *
-   * @default - true if ``removalPolicy`` is RETAIN, false otherwise
+   * @default - true if `removalPolicy` is RETAIN, false otherwise
    */
   readonly deletionProtection?: boolean;
 

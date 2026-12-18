@@ -29,7 +29,7 @@ export interface IVersion extends IFunction, IVersionRef {
   readonly lambda: IFunction;
 
   /**
-   * The ARN of the version for Lambda@Edge.
+   * The ARN of the version for `Lambda@Edge`.
    */
   readonly edgeArn: string;
 
@@ -138,7 +138,7 @@ export interface VersionAttributes {
  *
  * If you want to ensure that you're associating the right version with
  * the right deployment, specify the `codeSha256` property while
- * creating the `Version.
+ * creating the `Version`.
  */
 @propertyInjectable
 export class Version extends QualifiedFunctionBase implements IVersion {

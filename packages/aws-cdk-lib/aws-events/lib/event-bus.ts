@@ -78,7 +78,7 @@ export interface IEventBus extends IResource, IEventBusRef {
    * The physical ID of this event bus resource
    *
    * @attribute
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#cfn-events-eventbus-name
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#cfn-events-eventbus-name
    */
   readonly eventBusName: string;
 
@@ -86,7 +86,7 @@ export interface IEventBus extends IResource, IEventBusRef {
    * The ARN of this event bus resource
    *
    * @attribute
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#Arn-fn::getatt
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#Arn-fn::getatt
    */
   readonly eventBusArn: string;
 
@@ -94,14 +94,14 @@ export interface IEventBus extends IResource, IEventBusRef {
    * The JSON policy of this event bus resource
    *
    * @attribute
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#Policy-fn::getatt
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#Policy-fn::getatt
    */
   readonly eventBusPolicy: string;
 
   /**
    * The partner event source to associate with this event bus resource
    *
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#cfn-events-eventbus-eventsourcename
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#cfn-events-eventbus-eventsourcename
    */
   readonly eventSourceName?: string;
 
@@ -133,7 +133,7 @@ export interface EventBusProps {
    * The name of the event bus you are creating
    * Note: If 'eventSourceName' is passed in, you cannot set this
    *
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#cfn-events-eventbus-name
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#cfn-events-eventbus-name
    * @default - automatically generated name
    */
   readonly eventBusName?: string;
@@ -142,7 +142,7 @@ export interface EventBusProps {
    * The partner event source to associate with this event bus resource
    * Note: If 'eventBusName' is passed in, you cannot set this
    *
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#cfn-events-eventbus-eventsourcename
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#cfn-events-eventbus-eventsourcename
    * @default - no partner event source
    */
   readonly eventSourceName?: string;
@@ -187,28 +187,28 @@ export interface EventBusAttributes {
   /**
    * The physical ID of this event bus resource
    *
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#cfn-events-eventbus-name
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#cfn-events-eventbus-name
    */
   readonly eventBusName: string;
 
   /**
    * The ARN of this event bus resource
    *
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#Arn-fn::getatt
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#Arn-fn::getatt
    */
   readonly eventBusArn: string;
 
   /**
    * The JSON policy of this event bus resource
    *
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#Policy-fn::getatt
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#Policy-fn::getatt
    */
   readonly eventBusPolicy: string;
 
   /**
    * The partner event source to associate with this event bus resource
    *
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#cfn-events-eventbus-eventsourcename
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-eventbus.html#cfn-events-eventbus-eventsourcename
    * @default - no partner event source
    */
   readonly eventSourceName?: string;

@@ -487,7 +487,6 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
    *
    * @param resourceType The resource type of the lifecycle policy
    * @param details The lifecycle policy rules
-   * @private
    */
   private buildPolicyDetails(
     resourceType: LifecyclePolicyResourceType,
@@ -521,7 +520,6 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
    *
    * @param resourceType The resource type of the lifecycle policy
    * @param recipes The recipes passed in the props
-   * @private
    */
   private buildRecipes(
     resourceType: LifecyclePolicyResourceType,
@@ -570,7 +568,6 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
    * Generates the exclusion rules property into the `ExclusionRules` type in the CloudFormation L1 definition.
    *
    * @param exclusionRules The exclusion rules for resources applied in the lifecycle policy rule
-   * @private
    */
   private buildExclusionRules(
     exclusionRules: LifecyclePolicyExclusionRules,
@@ -600,7 +597,6 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
    *
    * @param resourceType The resource type of the lifecycle policy
    * @param action The action being taken in the lifecycle policy rule
-   * @private
    */
   private buildAction(
     resourceType: LifecyclePolicyResourceType,
@@ -629,7 +625,6 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
    * Validates the top-level properties of the policy
    *
    * @param props The props passed as input to the construct
-   * @private
    */
   private validatePolicy(props: LifecyclePolicyProps): void {
     if (props.resourceSelection.recipes?.length && Object.keys(props.resourceSelection.tags || {}).length) {
@@ -660,7 +655,6 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
    * @param resourceType The resource type of the lifecycle policy
    * @param action The action being taken in the lifecycle policy rule
    * @param amiExclusionRules The AMI exclusion rules in the lifecycle policy rule
-   * @private
    */
   private validatePolicyDetailAction(
     resourceType: LifecyclePolicyResourceType,
@@ -698,7 +692,6 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
    * Validates a policy detail filter
    *
    * @param filter The lifecycle policy resource filter applied in the rule
-   * @private
    */
   private validatePolicyDetailFilter(filter: LifecyclePolicyFilter) {
     if (filter.ageFilter !== undefined && filter.countFilter !== undefined) {
@@ -726,7 +719,6 @@ export class LifecyclePolicy extends LifecyclePolicyBase {
    *
    * @param duration The duration to convert
    * @param valueLimit The maximum value that can be specified
-   * @private
    */
   private convertDurationToTimeUnitValue(
     duration: cdk.Duration,

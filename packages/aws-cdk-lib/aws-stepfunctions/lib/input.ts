@@ -54,18 +54,20 @@ export enum InputType {
    * valid JSON text: standalone, quote-delimited strings; objects; arrays; numbers; Boolean values; and null.
    *
    * example: `literal string`
-   * example: {"json": "encoded"}
+   * example: `{"json": "encoded"}`
    */
   TEXT,
   /**
    * Use an object which may contain Data and Context fields
    * as object values, if desired.
    *
+   * ```
    * example:
    * {
    *  literal: 'literal',
    *  SomeInput: sfn.JsonPath.stringAt('$.someField')
    * }
+   * ```
    *
    * @see https://docs.aws.amazon.com/step-functions/latest/dg/concepts-state-machine-data.html
    * @see https://docs.aws.amazon.com/step-functions/latest/dg/input-output-contextobject.html
