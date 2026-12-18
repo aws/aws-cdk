@@ -196,7 +196,7 @@ export class BlockDeviceVolume {
 
   /**
    * Creates a virtual, ephemeral device.
-   * The name will be in the form ephemeral{volumeIndex}.
+   * The name will be in the form `ephemeral{volumeIndex}`.
    *
    * @param volumeIndex the volume index. Must be equal or greater than 0
    */
@@ -438,6 +438,7 @@ export interface VolumeProps {
    * then the KMS key **must** have the following in its Key policy; otherwise, the Volume
    * will fail to create.
    *
+   * ```
    *     {
    *       "Effect": "Allow",
    *       "Principal": { "AWS": "<arn for your account-user> ex: arn:aws:iam::00000000000:root" },
@@ -453,6 +454,7 @@ export interface VolumeProps {
    *         }
    *       }
    *     }
+   * ```
    *
    * @default - The default KMS key for the account, region, and EC2 service is used.
    */
@@ -470,7 +472,7 @@ export interface VolumeProps {
   /**
    * The type of the volume; what type of storage to use to form the EBS Volume.
    *
-   * @default `EbsDeviceVolumeType.GENERAL_PURPOSE_SSD`
+   * @default EbsDeviceVolumeType.GENERAL_PURPOSE_SSD
    */
   readonly volumeType?: EbsDeviceVolumeType;
 
@@ -539,7 +541,7 @@ export interface VolumeAttributes {
 }
 
 /**
- * Common behavior of Volumes. Users should not use this class directly, and instead use ``Volume``.
+ * Common behavior of Volumes. Users should not use this class directly, and instead use `Volume`.
  */
 abstract class VolumeBase extends Resource implements IVolume {
   public abstract readonly volumeId: string;

@@ -176,7 +176,6 @@ abstract class AccessProfileBase extends cdk.Resource implements IAccessProfile 
  * until the new grant exists.
  *
  * @resource AWS::CloudWatch::AccessProfile
- * @stateless
  */
 @propertyInjectable
 export class AccessProfile extends AccessProfileBase {

@@ -343,7 +343,7 @@ function validateIntInRangeOrUndefined(name: string, min: number, max: number, v
 
 /**
  * Throws an error if custom header assignment is prohibited by CloudFront.
- * @link https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/add-origin-custom-headers.html#add-origin-custom-headers-denylist
+ * @see https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/add-origin-custom-headers.html#add-origin-custom-headers-denylist
  */
 function validateCustomHeaders(customHeaders?: Record<string, string>) {
   if (!customHeaders || Object.entries(customHeaders).length === 0) { return; }

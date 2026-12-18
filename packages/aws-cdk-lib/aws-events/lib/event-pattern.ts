@@ -304,7 +304,7 @@ export class Match implements IResolvable {
  *   same nesting structure.
  *
  * - Other fields of the event not mentioned in the pattern are ignored;
- *   effectively, there is a ``"*": "*"`` wildcard for fields not mentioned.
+ *   effectively, there is a `"*": "*"` wildcard for fields not mentioned.
  *
  * - The matching is exact (character-by-character), without case-folding or any
  *   other string normalization.

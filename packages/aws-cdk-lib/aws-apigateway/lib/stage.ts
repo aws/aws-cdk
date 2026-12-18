@@ -121,8 +121,8 @@ export interface StageOptions extends MethodDeploymentOptions {
    * Method deployment options for specific resources/methods. These will
    * override common options defined in `StageOptions#methodOptions`.
    *
-   * @param path is {resource_path}/{http_method} (i.e. /api/toys/GET) for an
-   * individual method override. You can use `*` for both {resource_path} and {http_method}
+   * @param path is `{resource_path}/{http_method}` (i.e. /api/toys/GET) for an
+   * individual method override. You can use `*` for both `{resource_path}` and `{http_method}`
    * to define options for all methods/resources.
    *
    * @default - Common options will be used.
@@ -258,7 +258,7 @@ export abstract class StageBase extends Resource implements IStage {
   /**
    * Returns the resource ARN for this stage:
    *
-   *   arn:aws:apigateway:{region}::/restapis/{restApiId}/stages/{stageName}
+   *   `arn:aws:apigateway:{region}::/restapis/{restApiId}/stages/{stageName}`
    *
    * Note that this is separate from the execute-api ARN for methods and resources
    * within this stage.
