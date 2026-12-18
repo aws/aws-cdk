@@ -122,7 +122,7 @@ export interface ContinuousLoggingProps {
    *
    * This is a Log4j Conversion Pattern to customize driver and executor logs.
    *
-   * @default `%d{yy/MM/dd HH:mm:ss} %p %c{1}: %m%n`
+   * @default '%d{yy/MM/dd HH:mm:ss} %p %c{1}: %m%n'
    */
   readonly conversionPattern?: string;
 }
@@ -194,7 +194,7 @@ export abstract class JobBase extends cdk.Resource implements IJob {
    * Create a CloudWatch Event Rule matching JobState.SUCCEEDED.
    *
    * @param id construct id.
-   * @param options optional event options. default is {}.
+   * @param options optional event options. default is `{}`.
    */
   public onSuccess(id: string, options: events.OnEventOptions = {}): events.Rule {
     return this.onStateChange(id, JobState.SUCCEEDED, options);
@@ -204,7 +204,7 @@ export abstract class JobBase extends cdk.Resource implements IJob {
    * Return a CloudWatch Event Rule matching FAILED state.
    *
    * @param id construct id.
-   * @param options optional event options. default is {}.
+   * @param options optional event options. default is `{}`.
    */
   public onFailure(id: string, options: events.OnEventOptions = {}): events.Rule {
     return this.onStateChange(id, JobState.FAILED, options);
@@ -214,7 +214,7 @@ export abstract class JobBase extends cdk.Resource implements IJob {
    * Return a CloudWatch Event Rule matching TIMEOUT state.
    *
    * @param id construct id.
-   * @param options optional event options. default is {}.
+   * @param options optional event options. default is `{}`.
    */
   public onTimeout(id: string, options: events.OnEventOptions = {}): events.Rule {
     return this.onStateChange(id, JobState.TIMEOUT, options);
@@ -631,7 +631,7 @@ export abstract class Job extends JobBase {
 
 /**
  * Create a CloudWatch Metric that's based on Glue Job events
- * {@see https://docs.aws.amazon.com/AmazonCloudWatch/latest/events/EventTypes.html#glue-event-types}
+ * {@link https://docs.aws.amazon.com/AmazonCloudWatch/latest/events/EventTypes.html#glue-event-types}
  * The metric has namespace = 'AWS/Events', metricName = 'TriggeredRules' and RuleName = rule.ruleName dimension.
  *
  * @param rule for use in setting RuleName dimension value

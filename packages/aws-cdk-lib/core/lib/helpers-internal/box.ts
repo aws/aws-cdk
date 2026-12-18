@@ -352,8 +352,8 @@ export class Box {
    * Creates a mutable box holding a single value.
    *
    * @param value the initial value.
-   * @param options.equals optional equality function used to skip no-op `set` calls.
-   *   Defaults to reference equality (`===`).
+   * @param options optional settings. `options.equals` is an equality function used to skip no-op
+   *   `set` calls. It defaults to reference equality (`===`).
    * @returns a new `Box<A>`.
    */
   public static fromValue<A>(value: A, options?: { equals?: (a: A, b: A) => boolean }): IBox<A> {
@@ -397,10 +397,10 @@ export class Box {
    * Creates a mutable array box.
    *
    * @param as the initial array contents.
-   * @param options.omitEmpty if true (the default), the box resolves to `undefined` when the
-   *   array is empty. This behavior propagates through `map`, `derive`, and
-   *   `reduce`, so derived boxes also resolve to `undefined` when the source
-   *   array is empty. Set to `false` to resolve to an empty array instead.
+   * @param options optional settings. If `options.omitEmpty` is true (the default), the box
+   *   resolves to `undefined` when the array is empty. This behavior propagates through
+   *   `map`, `derive`, and `reduce`, so derived boxes also resolve to `undefined` when the
+   *   source array is empty. Set it to `false` to resolve to an empty array instead.
    * @returns a new `ArrayBox<A>`.
    */
   public static fromArray<A>(as: Array<A> = [], options?: { omitEmpty?: boolean }): IArrayBox<A> {

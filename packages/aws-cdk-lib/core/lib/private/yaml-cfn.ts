@@ -5,7 +5,7 @@ import * as yaml_types from 'yaml/types';
  * Serializes the given data structure into valid YAML.
  *
  * @param obj the data structure to serialize
- * @returns a string containing the YAML representation of {@param obj}
+ * @returns a string containing the YAML representation of `obj`
  */
 export function serialize(obj: any): string {
   const oldFold = yaml_types.strOptions.fold.lineWidth;

@@ -127,7 +127,6 @@ export interface OmniDashboardAttributes {
  * A CloudWatch Omni dashboard: a saved arrangement of panels in a space.
  *
  * @resource AWS::CloudWatch::OmniDashboard
- * @stateless
  */
 @propertyInjectable
 export class OmniDashboard extends cdk.Resource implements IOmniDashboard {

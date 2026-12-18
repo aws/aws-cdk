@@ -222,7 +222,7 @@ export interface FileSystemProps {
    * Defines if the data at rest in the file system is encrypted or not.
    *
    * @default - If your application has the '@aws-cdk/aws-efs:defaultEncryptionAtRest' feature flag set, the default is true, otherwise, the default is false.
-   * @link https://docs.aws.amazon.com/cdk/latest/guide/featureflags.html
+   * @see https://docs.aws.amazon.com/cdk/latest/guide/featureflags.html
    */
   readonly encrypted?: boolean;
 
@@ -321,7 +321,7 @@ export interface FileSystemProps {
    * If enabled, `performanceMode` must be set to `GENERAL_PURPOSE` and `vpcSubnets` cannot be set.
    *
    * @default false
-   * @link https://docs.aws.amazon.com/efs/latest/ug/availability-durability.html#file-system-type
+   * @see https://docs.aws.amazon.com/efs/latest/ug/availability-durability.html#file-system-type
    */
   readonly oneZone?: boolean;
 

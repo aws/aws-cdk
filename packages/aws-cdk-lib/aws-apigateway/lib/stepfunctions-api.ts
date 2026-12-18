@@ -27,12 +27,14 @@ export interface StepFunctionsRestApiProps extends RestApiProps {
    * Which details of the incoming request must be passed onto the underlying state machine,
    * such as, account id, user identity, request id, etc. The execution input will include a new key `requestContext`:
    *
+   * ```
    * {
    *   "body": {},
    *   "requestContext": {
    *       "key": "value"
    *   }
    * }
+   * ```
    *
    * @default - all parameters within request context will be set as false
    */
@@ -41,12 +43,14 @@ export interface StepFunctionsRestApiProps extends RestApiProps {
   /**
    * Check if querystring is to be included inside the execution input. The execution input will include a new key `queryString`:
    *
+   * ```
    * {
    *   "body": {},
    *   "querystring": {
    *     "key": "value"
    *   }
    * }
+   * ```
    *
    * @default true
    */
@@ -55,12 +59,14 @@ export interface StepFunctionsRestApiProps extends RestApiProps {
   /**
    * Check if path is to be included inside the execution input. The execution input will include a new key `path`:
    *
+   * ```
    * {
    *   "body": {},
    *   "path": {
    *     "resourceName": "resourceValue"
    *   }
    * }
+   * ```
    *
    * @default true
    */
@@ -69,6 +75,7 @@ export interface StepFunctionsRestApiProps extends RestApiProps {
   /**
    * Check if header is to be included inside the execution input. The execution input will include a new key `headers`:
    *
+   * ```
    * {
    *   "body": {},
    *   "headers": {
@@ -76,6 +83,7 @@ export interface StepFunctionsRestApiProps extends RestApiProps {
    *      "header2": "value"
    *   }
    * }
+   * ```
    * @default false
    */
   readonly headers?: boolean;
@@ -83,12 +91,14 @@ export interface StepFunctionsRestApiProps extends RestApiProps {
   /**
    * If the whole authorizer object, including custom context values should be in the execution input. The execution input will include a new key `authorizer`:
    *
+   * ```
    * {
    *   "body": {},
    *   "authorizer": {
    *     "key": "value"
    *   }
    * }
+   * ```
    *
    * @default false
    */

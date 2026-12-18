@@ -43,7 +43,7 @@ export abstract class ApplicationCode {
    * Reference code from a local directory containing a Flink JAR file.
    *
    * @param path - a local directory path
-   * @parm options - standard s3 AssetOptions
+   * @param options - standard s3 AssetOptions
    */
   public static fromAsset(path: string, options?: s3_assets.AssetOptions): ApplicationCode {
     return new AssetApplicationCode(path, options);

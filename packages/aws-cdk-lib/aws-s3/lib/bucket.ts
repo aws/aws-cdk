@@ -201,7 +201,7 @@ export interface IBucket extends IResource, IBucketRef {
 
   /**
    * Returns an ARN that represents all objects within the bucket that match
-   * the key pattern specified. To represent all keys, specify ``"*"``.
+   * the key pattern specified. To represent all keys, specify `"*"`.
    */
   arnForObjects(keyPattern: string): string;
 
@@ -250,7 +250,7 @@ export interface IBucket extends IResource, IBucketRef {
   /**
    * Grant the given IAM identity permissions to modify the ACLs of objects in the given Bucket.
    *
-   * If your application has the '@aws-cdk/aws-s3:grantWriteWithoutAcl' feature flag set,
+   * If your application has the `'@aws-cdk/aws-s3:grantWriteWithoutAcl'` feature flag set,
    * calling `grantWrite` or `grantReadWrite` no longer grants permissions to modify the ACLs of the objects;
    * in this case, if you need to modify object ACLs, call this method explicitly.
    *
@@ -315,8 +315,10 @@ export interface IBucket extends IResource, IBucketRef {
    * as needed. For example, you can add a condition that will restrict access only
    * to an IPv4 range like this:
    *
-   *     const grant = bucket.grantPublicAccess();
-   *     grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   * ```
+   * const grant = bucket.grantPublicAccess();
+   * grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   * ```
    *
    *
    * @param keyPrefix the prefix of S3 object keys (e.g. `home/*`). Default is "*".
@@ -594,17 +596,15 @@ export interface GrantReplicationPermissionProps {
  *
  * Buckets can be either defined within this stack:
  *
- *   new Bucket(this, 'MyBucket', { props });
+ * ```
+ * new Bucket(this, 'MyBucket', { ... });
+ * ```
  *
  * Or imported from an existing bucket:
  *
- *   Bucket.import(this, 'MyImportedBucket', { bucketArn: ... });
- *
- * You can also export a bucket and import it into another stack:
- *
- *   const ref = myBucket.export();
- *   Bucket.import(this, 'MyImportedBucket', ref);
- *
+ * ```
+ * Bucket.fromBucketArn(this, 'MyImportedBucket', 'arn:aws:s3:::my-bucket');
+ * ```
  */
 export abstract class BucketBase extends Resource implements IBucket, IEncryptedResource {
   public abstract readonly bucketArn: string;
@@ -892,7 +892,7 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
 
   /**
    * Returns an ARN that represents all objects within the bucket that match
-   * the key pattern specified. To represent all keys, specify ``"*"``.
+   * the key pattern specified. To represent all keys, specify `"*"`.
    *
    * If you need to specify a keyPattern with multiple components, concatenate them into a single string, e.g.:
    *
@@ -1020,8 +1020,10 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * as needed. For example, you can add a condition that will restrict access only
    * to an IPv4 range like this:
    *
-   *     const grant = bucket.grantPublicAccess();
-   *     grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   * ```
+   * const grant = bucket.grantPublicAccess();
+   * grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   * ```
    *
    * Note that if this `IBucket` refers to an existing bucket, possibly not
    * managed by CloudFormation, this method will have no effect, since it's
@@ -3521,7 +3523,7 @@ export class BlockedEncryptionType {
 
 /**
  * Notification event types.
- * @link https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-how-to-event-types-and-destinations.html#supported-notification-event-types
+ * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-how-to-event-types-and-destinations.html#supported-notification-event-types
  */
 export enum EventType {
   /**

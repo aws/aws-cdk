@@ -27,7 +27,7 @@ interface LinuxArmBuildImageProps {
  * You can also specify a custom image using the static method:
  *
  * - LinuxBuildImage.fromEcrRepository(repo[, tag])
- * - LinuxBuildImage.fromDockerRegistry(image[, { secretsManagerCredentials }])
+ * - LinuxBuildImage.fromDockerRegistry(image[, `{ secretsManagerCredentials }`])
  *
  *
  * @see https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref-available.html

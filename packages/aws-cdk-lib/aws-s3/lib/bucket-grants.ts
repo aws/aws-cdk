@@ -94,8 +94,10 @@ export class BucketGrants {
    * as needed. For example, you can add a condition that will restrict access only
    * to an IPv4 range like this:
    *
-   *     const grant = bucket.grantPublicAccess();
-   *     grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   * ```
+   * const grant = bucket.grantPublicAccess();
+   * grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   * ```
    *
    * Note that if this `IBucket` refers to an existing bucket, possibly not
    * managed by CloudFormation, this method will have no effect, since it's

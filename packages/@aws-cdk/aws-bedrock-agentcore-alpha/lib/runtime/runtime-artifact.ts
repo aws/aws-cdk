@@ -123,7 +123,7 @@ export abstract class AgentRuntimeArtifact {
    * **Note:** No IAM permissions are automatically granted. You must ensure the runtime has
    * ECR pull permissions for the repository.
    *
-   * @param containerUri The ECR container image URI (format: {account}.dkr.ecr.{region}.amazonaws.com/{repository}:{tag})
+   * @param containerUri The ECR container image URI (format: `{account}.dkr.ecr.{region}.amazonaws.com/{repository}:{tag}`)
    */
   public static fromImageUri(containerUri: string): AgentRuntimeArtifact {
     return new ImageUriArtifact(containerUri);

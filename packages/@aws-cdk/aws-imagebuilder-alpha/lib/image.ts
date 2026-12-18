@@ -504,7 +504,6 @@ export class Image extends ImageBase {
    * Creates a CfnImage resource from the recipe and props provided.
    *
    * @param props Props input for the construct
-   * @private
    */
   private createImageFromRecipe(props: ImageProps): [CfnImage, IRecipeBase] {
     const recipe = props.recipe;

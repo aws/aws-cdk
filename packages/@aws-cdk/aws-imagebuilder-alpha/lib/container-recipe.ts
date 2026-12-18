@@ -579,8 +579,6 @@ export class ContainerRecipe extends ContainerRecipeBase {
    *
    * This is rendered at synthesis time, as users can add additional block devices with `addInstanceBlockDevice`, after
    * the construct has been instantiated.
-   *
-   * @private
    */
   private renderBlockDevices(): CfnContainerRecipe.InstanceBlockDeviceMappingProperty[] | undefined {
     const blockDevices = this.instanceBlockDevices.map(
@@ -615,7 +613,6 @@ export class ContainerRecipe extends ContainerRecipeBase {
    * definition.
    *
    * @param props The props passed as input to the construct
-   * @private
    */
   private buildInstanceConfiguration(
     props: ContainerRecipeProps,

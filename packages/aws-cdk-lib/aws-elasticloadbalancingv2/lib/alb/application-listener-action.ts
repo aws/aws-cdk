@@ -126,8 +126,8 @@ export class ListenerAction implements IListenerAction {
    * - `#{path}` (the leading "/" is removed)
    * - `#{query}`
    *
-   * For example, you can change the path to "/new/#{path}", the hostname to
-   * "example.#{host}", or the query to "#{query}&value=xyz".
+   * For example, you can change the path to `"/new/#{path}"`, the hostname to
+   * `"example.#{host}"`, or the query to `"#{query}&value=xyz"`.
    *
    * @see https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html#redirect-actions
    */
@@ -296,14 +296,14 @@ export interface FixedResponseOptions {
  * - `#{path}` (the leading "/" is removed)
  * - `#{query}`
  *
- * For example, you can change the path to "/new/#{path}", the hostname to
- * "example.#{host}", or the query to "#{query}&value=xyz".
+ * For example, you can change the path to `"/new/#{path}"`, the hostname to
+ * `"example.#{host}"`, or the query to `"#{query}&value=xyz"`.
  */
 export interface RedirectOptions {
   /**
    * The hostname.
    *
-   * This component is not percent-encoded. The hostname can contain #{host}.
+   * This component is not percent-encoded. The hostname can contain `#{host}`.
    *
    * @default - No change
    */
@@ -312,7 +312,7 @@ export interface RedirectOptions {
   /**
    * The absolute path, starting with the leading "/".
    *
-   * This component is not percent-encoded. The path can contain #{host}, #{path}, and #{port}.
+   * This component is not percent-encoded. The path can contain `#{host}`, `#{path}`, and `#{port}`.
    *
    * @default - No change
    */
@@ -321,7 +321,7 @@ export interface RedirectOptions {
   /**
    * The port.
    *
-   * You can specify a value from 1 to 65535 or #{port}.
+   * You can specify a value from 1 to 65535 or `#{port}`.
    *
    * @default - No change
    */
@@ -330,7 +330,7 @@ export interface RedirectOptions {
   /**
    * The protocol.
    *
-   * You can specify HTTP, HTTPS, or #{protocol}. You can redirect HTTP to HTTP, HTTP to HTTPS, and HTTPS to HTTPS. You cannot redirect HTTPS to HTTP.
+   * You can specify HTTP, HTTPS, or `#{protocol}`. You can redirect HTTP to HTTP, HTTP to HTTPS, and HTTPS to HTTPS. You cannot redirect HTTPS to HTTP.
    *
    * @default - No change
    */

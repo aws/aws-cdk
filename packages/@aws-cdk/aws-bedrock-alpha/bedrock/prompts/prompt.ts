@@ -94,7 +94,7 @@ export interface PromptProps {
   /**
    * The name of the prompt.
    * This will be used as the physical name of the prompt.
-   * Allowed Pattern: ^([0-9a-zA-Z][_-]?){1,100}$
+   * Allowed Pattern: `^([0-9a-zA-Z][_-]?){1,100}$`
    */
   readonly promptName: string;
 

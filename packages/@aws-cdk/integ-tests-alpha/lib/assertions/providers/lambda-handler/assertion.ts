@@ -53,6 +53,7 @@ class MatchCreator {
    *
    * For example:
    *
+   * ```
    * ExpectedResult.objectLike({
    *   Messages: [{
    *     Body: Match.objectLike({
@@ -61,7 +62,9 @@ class MatchCreator {
    *     }),
    *   }],
    * });
+   * ```
    *
+   * ```
    * Will be encoded as:
    * {
    *   $ObjectLike: {
@@ -79,11 +82,13 @@ class MatchCreator {
    *     }],
    *   },
    * }
+   * ```
    *
    * Which can then be parsed by this function. For each key (recursively)
    * the parser will check if the value has one of the encoded matchers as a key
    * and if so, it will set the value as the Matcher. So,
    *
+   * ```
    * {
    *   Body: {
    *     $ObjectLike: {
@@ -96,7 +101,9 @@ class MatchCreator {
    *     },
    *   },
    * }
+   * ```
    *
+   * ```
    * Will be converted to
    * {
    *   Body: Match.objectLike({
@@ -104,6 +111,7 @@ class MatchCreator {
    *     Payload: Match.serializedJson({ key: 'value' }),
    *   }),
    * }
+   * ```
    */
   public getMatcher(): Matcher {
     try {

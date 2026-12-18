@@ -604,8 +604,6 @@ export class DistributionConfiguration extends DistributionConfigurationBase {
    *
    * This is rendered at synthesis time, as users can add additional AMI and container distributions with
    * `addAmiDistributions` and `addContainerDistributions`, after the construct has been instantiated.
-   *
-   * @private
    */
   private renderDistributions(): CfnDistributionConfiguration.DistributionProperty[] {
     if (

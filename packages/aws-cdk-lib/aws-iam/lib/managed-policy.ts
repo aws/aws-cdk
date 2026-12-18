@@ -60,7 +60,7 @@ export interface ManagedPolicyProps {
   /**
    * The path for the policy. This parameter allows (through its regex pattern) a string of characters
    * consisting of either a forward slash (/) by itself or a string that must begin and end with forward slashes.
-   * In addition, it can contain any ASCII character from the ! (\u0021) through the DEL character (\u007F),
+   * In addition, it can contain any ASCII character from the ! (`\u0021`) through the DEL character (`\u007F`),
    * including most punctuation characters, digits, and upper and lowercased letters.
    *
    * For more information about paths, see IAM Identifiers in the IAM User Guide.

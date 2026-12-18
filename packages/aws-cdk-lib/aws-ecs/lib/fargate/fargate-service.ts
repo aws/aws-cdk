@@ -219,8 +219,6 @@ export class FargateService extends BaseService implements IFargateService {
    * Registers the service as a target of a Classic Load Balancer (CLB).
    *
    * Don't call this. Call `loadBalancer.addTarget()` instead.
-   *
-   * @override
    */
   @MethodMetadata()
   public attachToClassicLB(loadBalancer: elb.LoadBalancer): void {

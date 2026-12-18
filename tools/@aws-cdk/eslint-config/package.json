@@ -24,6 +24,7 @@
   "dependencies": {
     "eslint": "^9",
     "@cdklabs/eslint-plugin": "^2.0.31",
+    "@microsoft/tsdoc": "^0.17.1",
     "typescript-eslint": "^8",
     "@stylistic/eslint-plugin": "^5",
     "eslint-import-resolver-node": "^0.4.0",

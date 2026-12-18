@@ -86,7 +86,7 @@ export abstract class IgnoreStrategy {
 
   /**
    * Adds another pattern.
-   * @params pattern the pattern to add
+   * @param pattern the pattern to add
    */
   public abstract add(pattern: string): void;
 
@@ -129,7 +129,7 @@ export class GlobIgnoreStrategy extends IgnoreStrategy {
 
   /**
    * Adds another pattern.
-   * @params pattern the pattern to add
+   * @param pattern the pattern to add
    */
   public add(pattern: string): void {
     this.patterns.push(pattern);
@@ -186,7 +186,7 @@ export class GitIgnoreStrategy extends IgnoreStrategy {
 
   /**
    * Adds another pattern.
-   * @params pattern the pattern to add
+   * @param pattern the pattern to add
    */
   public add(pattern: string): void {
     this.ignore.add(pattern);
@@ -277,7 +277,7 @@ export class DockerIgnoreStrategy extends IgnoreStrategy {
 
   /**
    * Adds another pattern.
-   * @params pattern the pattern to add
+   * @param pattern the pattern to add
    */
   public add(pattern: string): void {
     this.ignore.add(pattern);

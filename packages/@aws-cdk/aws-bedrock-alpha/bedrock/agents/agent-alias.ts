@@ -16,12 +16,12 @@ import type { IAgent } from './agent';
 export interface IAgentAlias extends IResource {
   /**
    * The unique identifier of the agent alias.
-   * @attributes
+   * @attribute
    */
   readonly aliasId: string;
   /**
    * The ARN of the agent alias.
-   * @attributes
+   * @attribute
    */
   readonly aliasArn: string;
   /**

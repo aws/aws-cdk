@@ -605,7 +605,7 @@ export class ARecord extends RecordSet {
   /**
    * Creates new A record of type alias with target set to an existing A Record DNS.
    * Use when the target A record is created outside of CDK
-   * For records created as part of CDK use @aws-cdk-lib/aws-route53-targets/route53-record.ts
+   * For records created as part of CDK use `@aws-cdk-lib/aws-route53-targets/route53-record.ts`
    * @param scope the parent Construct for this Construct
    * @param id Logical Id of the resource
    * @param attrs the ARecordAttributes (Target Arecord DNS name and HostedZone)

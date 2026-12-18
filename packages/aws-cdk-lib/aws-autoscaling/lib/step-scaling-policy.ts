@@ -270,8 +270,8 @@ export interface ScalingInterval {
  * This class is here and not in aws-cloudwatch-actions because this library
  * needs to use the class, and otherwise we'd have a circular dependency:
  *
- * aws-autoscaling -> aws-cloudwatch-actions (for using the Action)
- * aws-cloudwatch-actions -> aws-autoscaling (for the definition of IStepScalingAction)
+ * aws-autoscaling `->` aws-cloudwatch-actions (for using the Action)
+ * aws-cloudwatch-actions `->` aws-autoscaling (for the definition of IStepScalingAction)
  */
 class StepScalingAlarmAction implements cloudwatch.IAlarmAction {
   constructor(private readonly stepScalingAction: StepScalingAction) {

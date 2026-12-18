@@ -640,7 +640,7 @@ export interface DatabaseInstanceNewProps {
   /**
    * Whether to enable Performance Insights for the DB instance.
    *
-   * @default - false, unless ``performanceInsightRetention`` or ``performanceInsightEncryptionKey`` is set.
+   * @default - false, unless `performanceInsightRetention` or `performanceInsightEncryptionKey` is set.
    */
   readonly enablePerformanceInsights?: boolean;
 
@@ -715,7 +715,7 @@ export interface DatabaseInstanceNewProps {
   /**
    * Indicates whether the DB instance should have deletion protection enabled.
    *
-   * @default - true if ``removalPolicy`` is RETAIN, false otherwise
+   * @default - true if `removalPolicy` is RETAIN, false otherwise
    */
   readonly deletionProtection?: boolean;
 

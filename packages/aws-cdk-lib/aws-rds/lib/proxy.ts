@@ -673,7 +673,7 @@ export class DatabaseProxy extends DatabaseProxyBase
 }
 
 /**
- * ConnectionPoolConfiguration (L2 => L1)
+ * ConnectionPoolConfiguration (L2 `=>` L1)
  */
 function toConnectionPoolConfigurationInfo(
   props: DatabaseProxyProps,

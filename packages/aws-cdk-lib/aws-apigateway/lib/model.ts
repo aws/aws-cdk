@@ -53,7 +53,7 @@ export interface ModelOptions {
 
   /**
    * The schema to use to transform data to one or more output formats.
-   * Specify null ({}) if you don't want to specify a schema.
+   * Specify null `({})` if you don't want to specify a schema.
    */
   readonly schema: jsonSchema.JsonSchema;
 }
@@ -80,6 +80,7 @@ export class Model extends Resource implements IModel {
    * error JSON responses from an integration to a client, where a simple
    * generic message field is sufficient to map and return an error payload.
    *
+   * ```
    * Definition
    * {
    *   "$schema" : "http://json-schema.org/draft-04/schema#",
@@ -89,6 +90,7 @@ export class Model extends Resource implements IModel {
    *     "message" : { "type" : "string" }
    *   }
    * }
+   * ```
    */
   public static readonly ERROR_MODEL: IModel = new ErrorModel();
 
@@ -100,12 +102,14 @@ export class Model extends Resource implements IModel {
    * model, the Empty model will be used to return the response payload
    * unmapped.
    *
+   * ```
    * Definition
    * {
    *   "$schema" : "http://json-schema.org/draft-04/schema#",
    *   "title" : "Empty Schema",
    *   "type" : "object"
    * }
+   * ```
    *
    * @see https://docs.amazonaws.cn/en_us/apigateway/latest/developerguide/models-mappings.html#models-mappings-models
    */

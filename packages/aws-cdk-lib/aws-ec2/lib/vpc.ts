@@ -1273,7 +1273,7 @@ export class Vpc extends VpcBase {
   /**
    * The default CIDR range used when creating VPCs.
    * This can be overridden using VpcProps when creating a VPCNetwork resource.
-   * e.g. new VpcResource(this, { cidr: '192.168.0.0./16' })
+   * e.g. new VpcResource(this, `{ cidr: '192.168.0.0./16' }`)
    *
    * Note this is specific to the IPv4 CIDR.
    */
@@ -1383,7 +1383,7 @@ export class Vpc extends VpcBase {
     return new LookedUpVpc(scope, id, attributes ?? DUMMY_VPC_PROPS, attributes === undefined);
 
     /**
-     * Prefixes all keys in the argument with `tag:`.`
+     * Prefixes all keys in the argument with `tag:`.
      */
     function makeTagFilter(tags: { [name: string]: string } | undefined): { [name: string]: string } {
       const result: { [name: string]: string } = {};
@@ -2841,8 +2841,8 @@ class ImportedSubnet extends Resource implements ISubnet, IPublicSubnet, IPrivat
  *
  * We have the following requirements:
  *
- * - NatGatewayCount = 0 ==> there are no private subnets
- * - NatGatewayCount > 0 ==> there must be public subnets
+ * - NatGatewayCount = 0 `==>` there are no private subnets
+ * - NatGatewayCount `>` 0 `==>` there must be public subnets
  *
  * Do we want to require that there are private subnets if there are NatGateways?
  * They seem pointless but I see no reason to prevent it.

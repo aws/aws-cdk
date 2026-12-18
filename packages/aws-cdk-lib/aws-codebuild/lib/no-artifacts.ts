@@ -8,7 +8,7 @@ import { Artifacts } from './artifacts';
  * *Note*: the `NO_ARTIFACTS` type cannot be used as a secondary artifact,
  * and because of that, you're not allowed to specify an identifier for it.
  *
- * This class is private to the @aws-codebuild package.
+ * This class is private to the `@aws-codebuild` package.
  */
 export class NoArtifacts extends Artifacts {
   public readonly type = 'NO_ARTIFACTS';

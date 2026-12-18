@@ -82,7 +82,7 @@ export interface IExampleResource extends
    * if not, we usually construct the ARN "by hand" in the construct,
    * using the Fn::Join function.
    *
-   * It needs to be annotated with '@attribute' if the underlying CloudFormation resource
+   * It needs to be annotated with `'@attribute'` if the underlying CloudFormation resource
    * surfaces the ARN as a return value.
    *
    * @attribute
@@ -94,7 +94,7 @@ export interface IExampleResource extends
    * Often, equivalent to doing `{ 'Ref': 'LogicalId' }`
    * (but not always - depends on the particular resource modeled)
    * in CloudFormation.
-   * Also needs to be annotated with '@attribute'.
+   * Also needs to be annotated with `'@attribute'`.
    *
    * @attribute
    */
@@ -352,7 +352,7 @@ export interface ExampleResourceProps {
  *
  * Usually, the CDK is able to figure out what's the equivalent CloudFormation resource for this L2,
  * but sometimes (like in this example), we need to specify it explicitly.
- * You do it with the '@resource' annotation:
+ * You do it with the `'@resource'` annotation:
  *
  * @resource AWS::CloudFormation::WaitConditionHandle
  */

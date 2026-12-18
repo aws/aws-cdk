@@ -1335,7 +1335,7 @@ export class BedrockFoundationModel implements IBedrockInvokable {
 
   /**
    * The ARN of the foundation model.
-   * Format: arn:${Partition}:bedrock:${Region}::foundation-model/${ResourceId}
+   * Format: `arn:${Partition}:bedrock:${Region}::foundation-model/${ResourceId}`
    */
   public readonly modelArn: string;
 

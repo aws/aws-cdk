@@ -294,7 +294,7 @@ export class CfnCodeDeployBlueGreenHook extends CfnHook {
   /**
    * A factory method that creates a new instance of this class from an object
    * containing the CloudFormation properties of this resource.
-   * Used in the @aws-cdk/cloudformation-include module.
+   * Used in the `@aws-cdk/cloudformation-include` module.
    *
    * @internal
    */

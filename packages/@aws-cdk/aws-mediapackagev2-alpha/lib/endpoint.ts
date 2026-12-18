@@ -1436,7 +1436,7 @@ export interface DashDvbMetricsReporting {
 export interface DashDvbFontDownload {
   /**
    * The fontFamily name for subtitles, as described in EBU-TT-D Subtitling Distribution Format.
-   * @external https://tech.ebu.ch/publications/tech3380
+   * @see https://tech.ebu.ch/publications/tech3380
    *
    * @default - No font family specified
    */
@@ -1445,7 +1445,7 @@ export interface DashDvbFontDownload {
    * The mimeType of the resource that's at the font download URL.
    * For information about font MIME types, see the MPEG-DASH Profile for Transport of ISO BMFF Based DVB Services over IP Based Networks document.
    *
-   * @external https://dvb.org/wp-content/uploads/2021/06/A168r4_MPEG-DASH-Profile-for-Transport-of-ISO-BMFF-Based-DVB-Services_Draft-ts_103-285-v140_November_2021.pdf
+   * @see https://dvb.org/wp-content/uploads/2021/06/A168r4_MPEG-DASH-Profile-for-Transport-of-ISO-BMFF-Based-DVB-Services_Draft-ts_103-285-v140_November_2021.pdf
    * @default - No MIME type specified
    */
   readonly mimeType?: string;
@@ -1532,7 +1532,7 @@ export interface DashTtmlConfiguration {
    * The profile that MediaPackage uses when signaling subtitles in the manifest. IMSC is the default profile. EBU-TT-D produces subtitles that are compliant with the EBU-TT-D TTML profile. MediaPackage passes through subtitle styles to the manifest.
    * For more information about EBU-TT-D subtitles, see EBU-TT-D Subtitling Distribution Format.
    *
-   * @external https://tech.ebu.ch/publications/tech3380
+   * @see https://tech.ebu.ch/publications/tech3380
    */
   readonly ttmlProfile: TtmlProfile;
 
@@ -1720,7 +1720,7 @@ export interface HlsManifestConfiguration extends ManifestConfigurationBase {
    * When enabled, MediaPackage URL-encodes the query string for API requests for HLS child manifests to comply with AWS Signature Version 4 (SigV4) signature signing protocol.
    * For more information, see AWS Signature Version 4 for API requests in AWS Identity and Access Management User Guide.
    *
-   * @external https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html
+   * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html
    * @default false
    */
   readonly urlEncodeChildManifest?: boolean;
@@ -1767,7 +1767,7 @@ export interface LowLatencyHlsManifestConfiguration extends ManifestConfiguratio
    * When enabled, MediaPackage URL-encodes the query string for API requests for LL-HLS child manifests to comply with AWS Signature Version 4 (SigV4) signature signing protocol.
    * For more information, see AWS Signature Version 4 for API requests in AWS Identity and Access Management User Guide.
    *
-   * @external https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html
+   * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html
    * @default false
    */
   readonly urlEncodeChildManifest?: boolean;

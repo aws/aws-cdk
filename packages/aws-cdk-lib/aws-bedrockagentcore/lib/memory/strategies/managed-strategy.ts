@@ -91,12 +91,12 @@ export interface ManagedStrategyProps extends MemoryStrategyCommonProps {
    * Use a hierarchical format separated by forward slashes (/) to organize namespaces logically.
    * You can include these defined variables:
    *
-   * - {sessionId} - the user identifier to be created in the CreateEvent API
-   * - {memoryStrategyId} - an identifier for an extraction strategy
-   * - {sessionId} - an identifier for each session
+   * - `{sessionId}` - the user identifier to be created in the CreateEvent API
+   * - `{memoryStrategyId}` - an identifier for an extraction strategy
+   * - `{sessionId}` - an identifier for each session
    *
    * Example namespace path:
-   * /strategies/{memoryStrategyId}/actions/{actionId}/sessions/{sessionId}
+   * `/strategies/{memoryStrategyId}/actions/{actionId}/sessions/{sessionId}`
    *
    * After memory creation, this namespace might look like:
    * /actor/actor-3afc5aa8fef9/strategy/summarization-fy5c5fwc7/session/session-qj7tpd1kvr8

@@ -49,7 +49,7 @@ export const CLI_VERSION_ENV = 'CDK_CLI_VERSION';
 /**
  * Package & version of the CDK Toolkit running the app.
  *
- * In the format "<package>@x.y.z", e.g  "aws-cdk@2.1006.0" or "@aws-cdk/toolkit-lib@1.0.0"
+ * In the format `"<package>@x.y.z"`, e.g  `"aws-cdk@2.1006.0"` or `"@aws-cdk/toolkit-lib@1.0.0"`
  */
 export const TOOLKIT_VERSION_ENV = 'CDK_TOOLKIT_VERSION';
 

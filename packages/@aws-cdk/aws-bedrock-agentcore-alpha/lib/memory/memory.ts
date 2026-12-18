@@ -479,7 +479,7 @@ export interface MemoryProps {
    * The name of the memory
    * Valid characters are a-z, A-Z, 0-9, _ (underscore)
    * The name must start with a letter and can be up to 48 characters long
-   * Pattern: [a-zA-Z][a-zA-Z0-9_]{0,47}
+   * Pattern: `[a-zA-Z][a-zA-Z0-9_]{0,47}`
    * @default - auto generate
    */
   readonly memoryName?: string;

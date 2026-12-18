@@ -91,7 +91,7 @@ export interface RoleProps {
 
   /**
    * A list of named policies to inline into this role. These policies will be
-   * created with the role, whereas those added by ``addToPolicy`` are added
+   * created with the role, whereas those added by `addToPolicy` are added
    * using a separate CloudFormation resource (allowing a way around circular
    * dependencies that could otherwise be introduced).
    *
@@ -115,8 +115,9 @@ export interface RoleProps {
    * the actions that are allowed by both its identity-based policies and its
    * permissions boundaries.
    *
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-iam-role.html#cfn-iam-role-permissionsboundary
-   * @link https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+   * See {@link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-iam-role.html#cfn-iam-role-permissionsboundary}
+   *
+   * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
    *
    * @default - No permissions boundary.
    */
@@ -154,7 +155,7 @@ export interface RoleProps {
    * you use the AssumeRole* API operations or the assume-role* CLI operations
    * but does not apply when you use those operations to create a console URL.
    *
-   * @link https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use.html
+   * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use.html
    *
    * @default Duration.hours(1)
    */
@@ -765,7 +766,6 @@ export class Role extends Resource implements IRole {
   /**
    * Skip applyRemovalPolicy if role synthesis is prevented by customizeRoles.
    * Because in this case, this construct does not have a CfnResource in the tree.
-   * @override
    * @param policy RemovalPolicy
    */
   @MethodMetadata()

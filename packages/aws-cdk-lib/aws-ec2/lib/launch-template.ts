@@ -993,7 +993,7 @@ export class LaunchTemplate extends Resource implements ILaunchTemplate, iam.IGr
   /**
    * Allows specifying security group connections for the instance.
    *
-   * @note Only available if you provide a securityGroup when constructing the LaunchTemplate.
+   * Only available if you provide a securityGroup when constructing the LaunchTemplate.
    */
   public get connections(): Connections {
     if (!this._connections) {
@@ -1005,7 +1005,7 @@ export class LaunchTemplate extends Resource implements ILaunchTemplate, iam.IGr
   /**
    * Principal to grant permissions to.
    *
-   * @note Only available if you provide a role when constructing the LaunchTemplate.
+   * Only available if you provide a role when constructing the LaunchTemplate.
    */
   public get grantPrincipal(): iam.IPrincipal {
     if (!this._grantPrincipal) {

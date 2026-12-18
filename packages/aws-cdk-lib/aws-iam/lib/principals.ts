@@ -414,7 +414,7 @@ export class SessionTagsPrincipal extends PrincipalAdapter {
  *
  * Generally, a principal looks like:
  *
- *     { '<TYPE>': ['ID', 'ID', ...] }
+ *     `{ '<TYPE>': ['ID', 'ID', ...] }`
  *
  * And this is also the type of the field `principalJson`.  However, there is a
  * special type of principal that is just the string '*', which is treated
@@ -620,7 +620,7 @@ export class OrganizationPrincipal extends PrincipalBase {
   /**
    *
    * @param organizationId The unique identifier (ID) of an organization (i.e. o-12345abcde)
-   * It must match regex pattern ^o-[a-z0-9]{10,32}$
+   * It must match regex pattern `^o-[a-z0-9]{10,32}$`
    * @see https://docs.aws.amazon.com/organizations/latest/APIReference/API_Organization.html
    */
   constructor(public readonly organizationId: string) {

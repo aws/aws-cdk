@@ -52,8 +52,7 @@ export interface OnlineEvaluationConfigProps extends OnlineEvaluationBaseProps {
    *
    * Can include both built-in evaluators and custom evaluators.
    *
-   * @minimum 1
-   * @maximum 10
+   * Must contain between 1 and 10 items.
    */
   readonly evaluators: EvaluatorReference[];
 

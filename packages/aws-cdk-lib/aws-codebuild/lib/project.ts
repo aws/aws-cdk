@@ -118,6 +118,7 @@ export interface IProject extends IResource, iam.IGrantable, ec2.IConnectable, n
    * changes. You can filter specific build status events using an event
    * pattern filter on the `build-status` detail field:
    *
+   * ```
    *    const rule = project.onStateChange('OnBuildStarted', { target });
    *    rule.addEventPattern({
    *      detail: {
@@ -129,6 +130,7 @@ export interface IProject extends IResource, iam.IGrantable, ec2.IConnectable, n
    *        ]
    *      }
    *    });
+   * ```
    *
    * You can also use the methods `onBuildFailed` and `onBuildSucceeded` to define rules for
    * these specific state changes.
@@ -335,6 +337,7 @@ abstract class ProjectBase extends Resource implements IProject {
    * changes. You can filter specific build status events using an event
    * pattern filter on the `build-status` detail field:
    *
+   * ```
    *    const rule = project.onStateChange('OnBuildStarted', { target });
    *    rule.addEventPattern({
    *      detail: {
@@ -346,6 +349,7 @@ abstract class ProjectBase extends Resource implements IProject {
    *        ]
    *      }
    *    });
+   * ```
    *
    * You can also use the methods `onBuildFailed` and `onBuildSucceeded` to define rules for
    * these specific state changes.
@@ -846,10 +850,10 @@ export class Project extends ProjectBase {
    * or in a different CDK Stack
    * (and exported using the `export` method).
    *
-   * @note if you're importing a CodeBuild Project for use
-   *   in a CodePipeline, make sure the existing Project
-   *   has permissions to access the S3 Bucket of that Pipeline -
-   *   otherwise, builds in that Pipeline will always fail.
+   * If you're importing a CodeBuild Project for use
+   * in a CodePipeline, make sure the existing Project
+   * has permissions to access the S3 Bucket of that Pipeline -
+   * otherwise, builds in that Pipeline will always fail.
    *
    * @param scope the parent Construct for this Construct
    * @param id the logical name of this Construct
@@ -1656,8 +1660,9 @@ export interface BuildEnvironment {
   /**
    * The Docker server configuration CodeBuild use to build your Docker image.
    *
-   * @note Security groups configured for Docker servers should allow ingress network traffic
+   * Security groups configured for Docker servers should allow ingress network traffic
    * from the VPC configured in the project. They should allow ingress on port 9876.
+   *
    * @default - Doesn't use remote docker server
    */
   readonly dockerServer?: DockerServerOptions;
@@ -1727,8 +1732,9 @@ export interface DockerServerOptions {
   /**
    * A list of maximum 5 security groups.
    *
-   * @note Security groups configured for Docker servers should allow ingress network traffic
+   * Security groups configured for Docker servers should allow ingress network traffic
    * from the VPC configured in the project. They should allow ingress on port 9876.
+   *
    * @default - no security group
    */
   readonly securityGroups?: ec2.ISecurityGroup[];
@@ -1846,7 +1852,7 @@ import { LinuxArmBuildImage } from './linux-arm-build-image';
  *
  * You can also specify a custom image using one of the static methods:
  *
- * - LinuxBuildImage.fromDockerRegistry(image[, { secretsManagerCredentials }])
+ * - LinuxBuildImage.fromDockerRegistry(image[, `{ secretsManagerCredentials }`])
  * - LinuxBuildImage.fromEcrRepository(repo[, tag])
  * - LinuxBuildImage.fromAsset(parent, id, props)
  *
@@ -1906,19 +1912,19 @@ export class LinuxBuildImage implements IBuildImage {
 
   /**
    * Image "aws/codebuild/amazonlinux2-aarch64-standard:1.0".
-   * @see {LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_1_0}
+   * @see `{LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_1_0}`
    *
    * @deprecated Use {@link LinuxArmBuildImage.AMAZON_LINUX_2_ARM_3} instead.
    **/
   public static readonly AMAZON_LINUX_2_ARM = LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_1_0;
   /**
    * Image "aws/codebuild/amazonlinux2-aarch64-standard:2.0".
-   * @see {LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_2_0}
+   * @see `{LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_2_0}`
    * */
   public static readonly AMAZON_LINUX_2_ARM_2 = LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_2_0;
   /**
    * Image "aws/codebuild/amazonlinux2-aarch64-standard:3.0".
-   * @see {LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_3_0}
+   * @see `{LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_3_0}`
    * */
   public static readonly AMAZON_LINUX_2_ARM_3 = LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_3_0;
 
@@ -2058,7 +2064,7 @@ interface WindowsBuildImageProps {
  *
  * You can also specify a custom image using one of the static methods:
  *
- * - WindowsBuildImage.fromDockerRegistry(image[, { secretsManagerCredentials }, imageType])
+ * - WindowsBuildImage.fromDockerRegistry(image[, `{ secretsManagerCredentials }`, imageType])
  * - WindowsBuildImage.fromEcrRepository(repo[, tag, imageType])
  * - WindowsBuildImage.fromAsset(parent, id, props, [, imageType])
  *
@@ -2258,7 +2264,7 @@ interface MacBuildImageProps {
  *
  * You can also specify a custom image using one of the static methods:
  *
- * - MacBuildImage.fromDockerRegistry(image[, { secretsManagerCredentials }])
+ * - MacBuildImage.fromDockerRegistry(image[, `{ secretsManagerCredentials }`])
  * - MacBuildImage.fromEcrRepository(repo[, tag])
  * - MacBuildImage.fromAsset(parent, id, props)
  *

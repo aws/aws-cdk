@@ -56,7 +56,7 @@ export class Endpoint {
   }
 
   /**
-   * The combination of ``HOSTNAME:PORT`` for this endpoint.
+   * The combination of `HOSTNAME:PORT` for this endpoint.
    */
   public get socketAddress(): string {
     const portDesc = Token.isUnresolved(this.port) ? Token.asString(this.port) : this.port;
@@ -70,7 +70,7 @@ export class Endpoint {
    * representation is embedded in a string. This function returns the port either as an unresolved string token or
    * as a resolved string representation of the port value.
    *
-   * @returns {string} An (un)resolved string representation of the endpoint's port number
+   * @returns `{string}` An (un)resolved string representation of the endpoint's port number
    */
   public portAsString(): string {
     if (Token.isUnresolved(this.port)) {

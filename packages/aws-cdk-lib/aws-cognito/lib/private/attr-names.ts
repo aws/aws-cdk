@@ -16,8 +16,8 @@ export const StandardAttributeNames = {
   timezone: 'zoneinfo',
   lastUpdateTime: 'updated_at',
   website: 'website',
-  /** @deprecated */
+  /** @deprecated Kept only for backwards compatibility. */
   emailVerified: 'email_verified',
-  /** @deprecated */
+  /** @deprecated Kept only for backwards compatibility. */
   phoneNumberVerified: 'phone_number_verified',
 };

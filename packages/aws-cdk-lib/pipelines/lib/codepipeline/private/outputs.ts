@@ -32,7 +32,7 @@ export function namespaceStepOutputs(step: Step, stage: cp.IStage, name: string)
 /**
  * Generate a variable namespace from stage and action names
  *
- * Variable namespaces cannot have '.', but they can have '@'. Other than that,
+ * Variable namespaces cannot have '.', but they can have `'@'`. Other than that,
  * action names are more limited so they translate easily.
  */
 export function namespaceName(stage: cp.IStage, name: string) {

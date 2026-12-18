@@ -205,7 +205,7 @@ export interface VpcV2Props {
   /**
    * The secondary CIDR blocks associated with the VPC.
    * Can be  IPv4 or IPv6, two IPv4 ranges must follow RFC#1918 convention
-   * For more information, @see https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html#vpc-resize}.
+   * For more information, @see https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html#vpc-resize.
    *
    * @default - No secondary IP address
    */

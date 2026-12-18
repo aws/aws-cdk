@@ -93,16 +93,10 @@ export class SingletonFunction extends FunctionBase {
     this.canCreatePermissions = true; // Doesn't matter, addPermission is overridden anyway
   }
 
-  /**
-   * @inheritdoc
-   */
   public get isBoundToVpc(): boolean {
     return this.lambdaFunction.isBoundToVpc;
   }
 
-  /**
-   * @inheritdoc
-   */
   public get connections(): ec2.Connections {
     return this.lambdaFunction.connections;
   }

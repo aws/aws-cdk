@@ -8,12 +8,12 @@ import { lit } from '../../core/lib/private/literal-string';
 /**
  * The goal of this module is to make possible to write statements like this:
  *
- *  ```ts
- *  database.connections.allowFrom(fleet);
- *  fleet.connections.allowTo(database);
- *  rdgw.connections.allowFromCidrIp('0.3.1.5/86');
- *  rgdw.connections.allowTrafficTo(fleet, new AllPorts());
- *  ```
+ * ```ts
+ * database.connections.allowFrom(fleet);
+ * fleet.connections.allowTo(database);
+ * rdgw.connections.allowFromCidrIp('0.3.1.5/86');
+ * rgdw.connections.allowTrafficTo(fleet, new AllPorts());
+ * ```
  *
  * The insight here is that some connecting peers have information on what ports should
  * be involved in the connection, and some don't.

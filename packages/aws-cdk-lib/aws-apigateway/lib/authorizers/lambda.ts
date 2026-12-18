@@ -191,7 +191,7 @@ export interface TokenAuthorizerProps extends LambdaAuthorizerProps {
    * this should be `method.request.header.Authorizer` where `Authorizer` is the header containing the bearer token.
    *
    * @see https://docs.aws.amazon.com/apigateway/latest/api/API_CreateAuthorizer.html#apigw-CreateAuthorizer-request-identitySource
-   * @default `IdentitySource.header('Authorization')`
+   * @default IdentitySource.header('Authorization')
    */
   readonly identitySource?: string;
 }

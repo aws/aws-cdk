@@ -154,7 +154,6 @@ export interface AccessGrantProps extends AccessGrantOptions {
  * a space, so replacing or removing that grant fails until another Space Admin grant exists.
  *
  * @resource AWS::CloudWatch::AccessGrant
- * @stateless
  */
 @propertyInjectable
 export class AccessGrant extends cdk.Resource implements IAccessGrant {

@@ -47,7 +47,7 @@ type CedarOperand =
 
 /**
  * How a condition renders around its operand. Kept internal, so jsii never sees it.
- * - `infix`: `${lhs} ${symbol} ${operand}` (==, !=, <, <=, >, >=)
+ * - `infix`: `${lhs} ${symbol} ${operand}` (==, !=, `<`, `<=`, `>`, `>=`)
  * - `method`: `${lhs}.${name}(${operand})` (isInRange, contains)
  * - `setContains`: `${operand}.contains(${lhs})` (scalar set membership)
  */

@@ -211,7 +211,6 @@ export interface DomainAccessGrantForOrganizationProps extends DomainAccessGrant
  * deletes the old grant before it creates the new one.
  *
  * @resource AWS::CloudWatch::DomainAccessGrantForOrganization
- * @stateless
  */
 @propertyInjectable
 export class DomainAccessGrantForOrganization extends cdk.Resource implements IDomainAccessGrantForOrganization {

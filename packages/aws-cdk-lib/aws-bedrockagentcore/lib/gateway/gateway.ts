@@ -890,7 +890,7 @@ export class Gateway extends GatewayBase {
 
   /**
    * Validates the gateway name format
-   * Pattern: ^([0-9a-zA-Z][-]?){1,48}$
+   * Pattern: `^([0-9a-zA-Z][-]?){1,48}$`
    * Max length: 48 characters
    * @param name The gateway name to validate
    * @throws Error if the name is invalid

@@ -21,7 +21,7 @@ export function defaultSubnetName(type: SubnetType) {
 /**
  * Return a subnet name from its construct ID
  *
- * All subnet names look like NAME <> "Subnet" <> INDEX
+ * All subnet names look like NAME `<>` "Subnet" `<>` INDEX
  */
 export function subnetGroupNameFromConstructId(subnet: ISubnetRef) {
   return subnet.node.id.replace(/Subnet\d+$/, '');
@@ -381,7 +381,7 @@ export class CidrBlockIpv6 {
     /**
      * If there are remaining bits in last network block,
      * create appropriate bitmask and apply to last network block
-     * e.g. for /56: mask = (1 << (16-8)) - 1 = 0x00FF
+     * e.g. for /56: mask = (1 `<<` (16-8)) - 1 = 0x00FF
      */
     if (remainingBits > 0) {
       const lastNetworkIndex = networkPartLength - 1;

@@ -4,7 +4,7 @@ import { FactName } from '../../region-info';
 
 export interface LambdaRuntimeProps {
   /**
-   * Whether the ``ZipFile`` (aka inline code) property can be used with this runtime.
+   * Whether the `ZipFile` (aka inline code) property can be used with this runtime.
    * @default false
    */
   readonly supportsInlineCode?: boolean;
@@ -429,7 +429,7 @@ export class Runtime {
   public readonly name: string;
 
   /**
-   * Whether the ``ZipFile`` (aka inline code) property can be used with this
+   * Whether the `ZipFile` (aka inline code) property can be used with this
    * runtime.
    */
   public readonly supportsInlineCode: boolean;
@@ -461,8 +461,8 @@ export class Runtime {
    * this runtime's image (for example `NodejsFunction`) do not run it directly;
    * when bundling runs in Docker (for example with `forceDockerBundling: true`),
    * pin the base image for them by creating a runtime with a pinned image, e.g.
-   * `new Runtime('nodejs20.x', RuntimeFamily.NODEJS, { supportsInlineCode: true,
-   * bundlingDockerImage: 'public.ecr.aws/sam/build-nodejs20.x:<tag>' })`. Copy
+   * `new Runtime('nodejs20.x', RuntimeFamily.NODEJS, { supportsInlineCode: true, ... })` with
+   * `bundlingDockerImage: 'public.ecr.aws/sam/build-nodejs20.x:<tag>'`. Copy
    * any other props the predefined runtime sets, such as `supportsSnapStart`,
    * so that the custom runtime stays equivalent to it.
    *

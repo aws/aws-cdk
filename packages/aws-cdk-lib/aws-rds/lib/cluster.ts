@@ -732,7 +732,7 @@ export abstract class DatabaseClusterBase extends Resource implements IDatabaseC
 }
 
 /**
- * Abstract base for ``DatabaseCluster`` and ``DatabaseClusterFromSnapshot``
+ * Abstract base for `DatabaseCluster` and `DatabaseClusterFromSnapshot`
  */
 abstract class DatabaseClusterNew extends DatabaseClusterBase {
   /**
@@ -1679,7 +1679,7 @@ function instanceSizeSupportedByServerlessV2(instanceSize: string, serverlessV2M
 }
 
 /**
- * Properties for ``DatabaseClusterFromSnapshot``
+ * Properties for `DatabaseClusterFromSnapshot`
  */
 export interface DatabaseClusterFromSnapshotProps extends DatabaseClusterBaseProps {
   /**
@@ -1833,7 +1833,7 @@ export class DatabaseClusterFromSnapshot extends DatabaseClusterNew {
 
 /**
  * Sets up CloudWatch log retention if configured.
- * A function rather than protected member to prevent exposing ``DatabaseClusterBaseProps``.
+ * A function rather than protected member to prevent exposing `DatabaseClusterBaseProps`.
  */
 function setLogRetention(cluster: DatabaseClusterNew, props: DatabaseClusterBaseProps) {
   if (props.cloudwatchLogsExports) {
@@ -1864,8 +1864,8 @@ interface InstanceConfig {
 
 /**
  * Creates the instances for the cluster.
- * A function rather than a protected method on ``DatabaseClusterNew`` to avoid exposing
- * ``DatabaseClusterNew`` and ``DatabaseClusterBaseProps`` in the API.
+ * A function rather than a protected method on `DatabaseClusterNew` to avoid exposing
+ * `DatabaseClusterNew` and `DatabaseClusterBaseProps` in the API.
  */
 function legacyCreateInstances(cluster: DatabaseClusterNew, props: DatabaseClusterBaseProps, subnetGroup: aws_rds.IDBSubnetGroupRef): InstanceConfig {
   const instanceCount = props.instances != null ? props.instances : 2;

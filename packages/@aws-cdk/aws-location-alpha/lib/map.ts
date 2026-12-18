@@ -333,7 +333,7 @@ export class Map extends Resource implements IMap {
   /**
    * Grant the given identity permissions to rendering a map resource
    * [disable-awslint:no-grants]
-   * @See https://docs.aws.amazon.com/location/latest/developerguide/security_iam_id-based-policy-examples.html#security_iam_id-based-policy-examples-get-map-tiles
+   * @see https://docs.aws.amazon.com/location/latest/developerguide/security_iam_id-based-policy-examples.html#security_iam_id-based-policy-examples-get-map-tiles
    */
   @MethodMetadata()
   public grantRendering(grantee: iam.IGrantable): iam.Grant {

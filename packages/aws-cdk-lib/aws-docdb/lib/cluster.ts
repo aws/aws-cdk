@@ -820,7 +820,7 @@ export class DatabaseCluster extends DatabaseClusterBase {
   /**
    * Adds the single user rotation of the master password to this cluster.
    *
-   * @param [automaticallyAfter=Duration.days(30)] Specifies the number of days after the previous rotation
+   * @param automaticallyAfter Specifies the number of days after the previous rotation
    * before Secrets Manager triggers the next automatic rotation.
    */
   @MethodMetadata()

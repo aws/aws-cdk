@@ -66,8 +66,8 @@ export class MarkedClassType<A> {
    * This is useful the actual type we are looking for is a subtype of `A`, but
    * one that we cannot name because of dependency arrows.
    *
-   * If this returns `true`, then it still guarantees that `x :: A` (because `x
-   * :: A` to begin with), but if this returns `false` it doesn't reduce `x` to
+   * If this returns `true`, then it still guarantees that `x :: A` (because `x :: A`
+   * to begin with), but if this returns `false` it doesn't reduce `x` to
    * `never` (which would otherwise happen with `isMarked()`).
    */
   public isMarkedSubtype(x: A): boolean {

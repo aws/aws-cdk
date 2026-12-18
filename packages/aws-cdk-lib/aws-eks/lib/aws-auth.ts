@@ -38,10 +38,10 @@ export class AwsAuth extends Construct {
 
     /**
      * Throw if the cluster does not support ConfigMap.
-     * AuthenticationMode.API => support API only
-     * AuthenticationMode.API_AND_CONFIG_MAP => support both API and ConfigMap
-     * AuthenticationMode.CONFIG_MAP => support ConfigMap only
-     * AuthenticationMode undefined => support ConfigMap only
+     * AuthenticationMode.API `=>` support API only
+     * AuthenticationMode.API_AND_CONFIG_MAP `=>` support both API and ConfigMap
+     * AuthenticationMode.CONFIG_MAP `=>` support ConfigMap only
+     * AuthenticationMode undefined `=>` support ConfigMap only
      *
      * As AwsAuth is designed to handle the ConfigMap by creating the KubernetesManifest.
      * We should throw when ConfigMap is not supported and that is only when authenticationMode is

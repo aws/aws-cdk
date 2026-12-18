@@ -59,7 +59,7 @@ export interface DataFormatConversionProps {
   /**
    * Whether data format conversion is enabled or not.
    *
-   * @default `true`
+   * @default true
    */
   readonly enabled?: boolean;
 

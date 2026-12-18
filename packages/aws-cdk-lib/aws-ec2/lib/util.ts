@@ -30,7 +30,7 @@ export function defaultSubnetName(type: SubnetType) {
 /**
  * Return a subnet name from its construct ID
  *
- * All subnet names look like NAME <> "Subnet" <> INDEX
+ * All subnet names look like NAME `<>` "Subnet" `<>` INDEX
  */
 export function subnetGroupNameFromConstructId(subnet: ISubnet) {
   return subnet.node.id.replace(/Subnet\d+$/, '');

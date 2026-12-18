@@ -169,17 +169,17 @@ class PropertySort {
 /**
  * Sort properties in a stable order, even as we switch to new codegen
  *
- * <=2.87.0, we used to generate properties in the order that they occurred in
- * the CloudFormation spec. >= 2.88.0, we switched to a new spec source, which
+ * `<=`2.87.0, we used to generate properties in the order that they occurred in
+ * the CloudFormation spec. `>=` 2.88.0, we switched to a new spec source, which
  * sorts the properties lexicographically. The order change changed the hash,
  * even though the properties themselves have not changed.
  *
- * We now have a set of properties with the sort order <=2.87.0, and add any
+ * We now have a set of properties with the sort order `<=`2.87.0, and add any
  * additional properties later on, but also sort them.
  *
  * We should be making sure that the orderings for all subobjects
  * between 2.87.0 and 2.88.0 are the same, but fortunately all the subobjects
- * were already in lexicographic order in <=2.87.0 so we only need to sort some
+ * were already in lexicographic order in `<=`2.87.0 so we only need to sort some
  * top-level properties on the resource.
  *
  * We also can't deep-sort everything, because for backwards compatibility

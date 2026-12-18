@@ -682,7 +682,7 @@ export enum CacheConfigType {
 /**
  * Specifies the size of the build instance.
  *
- * @link https://docs.aws.amazon.com/amplify/latest/userguide/custom-build-instance.html
+ * @see https://docs.aws.amazon.com/amplify/latest/userguide/custom-build-instance.html
  */
 export enum BuildComputeType {
   /**

@@ -131,7 +131,7 @@ export interface ISlackChannelConfiguration extends cdk.IResource, iam.IGrantabl
 
   /**
    * The ARN of the Slack channel configuration
-   * In the form of arn:aws:chatbot:{region}:{account}:chat-configuration/slack-channel/{slackChannelName}
+   * In the form of `arn:aws:chatbot:{region}:{account}:chat-configuration/slack-channel/{slackChannelName}`
    * @attribute
    */
   readonly slackChannelConfigurationArn: string;

@@ -440,7 +440,6 @@ class IpamScope extends Resource implements IIpamScopeBase {
 
   /**
    * Adds a pool to the IPAM scope.
-   * @external
    */
   addPool(id: string, options: PoolOptions): IIpamPool {
     return createIpamPool(this.scope, id, this.props, options, this.scopeId);
@@ -467,7 +466,6 @@ class IpamScopeBase implements IIpamScopeBase {
 
   /**
    * Adds a pool to the IPAM scope.
-   * @external
    */
   addPool(id: string, options: PoolOptions): IIpamPool {
     return createIpamPool(this.scope, id, this.props, options, this.scopeId);

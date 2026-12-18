@@ -111,7 +111,6 @@ export interface DatasetIntegrationAttributes {
  * An account and Region have at most one dataset integration.
  *
  * @resource AWS::ObservabilityAdmin::DatasetIntegration
- * @stateless
  */
 @propertyInjectable
 export class DatasetIntegration extends cdk.Resource implements IDatasetIntegration {

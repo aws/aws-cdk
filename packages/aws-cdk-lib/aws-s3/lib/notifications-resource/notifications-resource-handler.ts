@@ -15,10 +15,12 @@ export class NotificationsResourceHandlerProps {
  *
  * The resource property schema is:
  *
+ * ```
  * {
  *   BucketName: string, NotificationConfiguration: { see
  *   PutBucketNotificationConfiguration }
  * }
+ * ```
  *
  * For 'Delete' operations, we send an empty NotificationConfiguration as
  * required. We propagate errors and results as-is.

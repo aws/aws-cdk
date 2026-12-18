@@ -320,8 +320,6 @@ export class Ec2Service extends BaseService implements IEc2Service {
    * Registers the service as a target of a Classic Load Balancer (CLB).
    *
    * Don't call this. Call `loadBalancer.addTarget()` instead.
-   *
-   * @override
    */
   @MethodMetadata()
   public attachToClassicLB(loadBalancer: elb.LoadBalancer): void {

@@ -140,8 +140,8 @@ export interface TrackCustomMetricProps extends appscaling.BaseTargetTrackingPro
    *
    * The metric must represent utilization; that is, you will always get the following behavior:
    *
-   * - metric > targetValue => scale out
-   * - metric < targetValue => scale in
+   * - metric `>` targetValue `=>` scale out
+   * - metric `<` targetValue `=>` scale in
    */
   readonly metric: cloudwatch.IMetric;
 

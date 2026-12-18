@@ -91,7 +91,7 @@ function findExpressionDependencies(obj: any): Set<string> {
 }
 
 /**
- * Return the logical IDs found in a {Fn::Sub} format string
+ * Return the logical IDs found in a `{Fn::Sub}` format string
  */
 function logicalIdsInSubString(x: string): string[] {
   return analyzeSubPattern(x).flatMap((fragment) => {

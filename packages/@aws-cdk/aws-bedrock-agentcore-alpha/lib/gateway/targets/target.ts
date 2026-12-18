@@ -32,7 +32,7 @@ export interface GatewayTargetCommonProps {
   /**
    * The name of the gateway target
    * The name must be unique within the gateway
-   * Pattern: ^([0-9a-zA-Z][-]?){1,100}$
+   * Pattern: `^([0-9a-zA-Z][-]?){1,100}$`
    * @default - auto generate
    */
   readonly gatewayTargetName?: string;
@@ -664,7 +664,7 @@ export class GatewayTarget extends GatewayTargetBase implements IMcpGatewayTarge
 
   /**
    * Validates the gateway target name format
-   * Pattern: ^([0-9a-zA-Z][-]?){1,100}$
+   * Pattern: `^([0-9a-zA-Z][-]?){1,100}$`
    * Max length: 100 characters
    * @param gatewayTargetName The gateway target name to validate
    * @throws Error if the name is invalid

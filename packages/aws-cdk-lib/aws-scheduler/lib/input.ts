@@ -101,7 +101,7 @@ export class ContextAttribute {
   /**
    * Escape hatch for other Context Attributes that may be added in the future
    *
-   * @param name - name will replace xxx in <aws.scheduler.xxx>
+   * @param name - name will replace xxx in `<aws.scheduler.xxx>`
    */
   public static fromName(name: string): string {
     return new ContextAttribute(name).toString();

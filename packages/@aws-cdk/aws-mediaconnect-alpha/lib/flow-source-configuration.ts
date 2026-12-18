@@ -456,7 +456,7 @@ export interface EntitlementSource {
   /**
    * The entitlement that allows you to subscribe to content that comes from another AWS account.
    *
-   * @remarks Entitlements are always imported from another AWS account using
+   * Entitlements are always imported from another AWS account using
    * `FlowEntitlement.fromFlowEntitlementArn()`. You cannot create new entitlements
    * in the same stack where you're consuming them.
    */
@@ -573,7 +573,7 @@ export class SourceConfiguration {
    * The entitlement that allows you to subscribe to content that comes from another AWS account. The entitlement is set by the
    * content originator and the ARN is generated as part of the originator's flow.
    *
-   * @remarks The entitlement must be imported using `FlowEntitlement.fromFlowEntitlementArn()`
+   * The entitlement must be imported using `FlowEntitlement.fromFlowEntitlementArn()`
    * as entitlements are created by the content originator in a different AWS account.
    */
   public static entitlement(input: EntitlementSource): SourceConfiguration {

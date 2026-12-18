@@ -15,7 +15,7 @@ export interface AddHeaderProps {
 
   /**
    * The value of the header to add. Must be less than 2048 characters,
-   * and must not contain newline characters ("\r" or "\n").
+   * and must not contain newline characters (`\r` or `\n`).
    */
   readonly value: string;
 }

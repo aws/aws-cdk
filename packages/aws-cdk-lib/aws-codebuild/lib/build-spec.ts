@@ -26,7 +26,7 @@ export abstract class BuildSpec {
   /**
    * Use a file from the source as buildspec
    *
-   * Use this if you want to use a file different from 'buildspec.yml'`
+   * Use this if you want to use a file different from `buildspec.yml`
    */
   public static fromSourceFilename(filename: string): BuildSpec {
     return new FilenameBuildSpec(filename);
