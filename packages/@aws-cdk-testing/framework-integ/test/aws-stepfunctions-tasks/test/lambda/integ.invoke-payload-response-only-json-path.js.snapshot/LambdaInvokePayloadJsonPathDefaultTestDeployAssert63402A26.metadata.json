@@ -1,0 +1,152 @@
+{
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/34260-lambda-invoke-json-path-payload/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/34260-lambda-invoke-json-path-payload/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "emitRefStrengthHint (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/34260-lambda-invoke-json-path-payload/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:315:58)",
+        "Object.consumeOuterValue (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/34260-lambda-invoke-json-path-payload/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:127:13)",
+        "transportExpression (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/34260-lambda-invoke-json-path-payload/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/34260-lambda-invoke-json-path-payload/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/34260-lambda-invoke-json-path-payload/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/34260-lambda-invoke-json-path-payload/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/34260-lambda-invoke-json-path-payload/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/34260-lambda-invoke-json-path-payload/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/34260-lambda-invoke-json-path-payload/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/34260-lambda-invoke-json-path-payload/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/34260-lambda-invoke-json-path-payload/packages/@aws-cdk-testing/framework-integ/test/aws-stepfunctions-tasks/test/lambda/integ.invoke-payload-response-only-json-path.js:84:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1781:14)",
+        "Object..js (node:internal/modules/cjs/loader:1913:10)",
+        "Module.load (node:internal/modules/cjs/loader:1505:32)",
+        "Function._load (node:internal/modules/cjs/loader:1309:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "LambdaInvokePayloadJsonPathDefaultTestDeployAssert63402A26.template.json"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/AwsApiCallStepFunctionsstartExecutioneaf1adfbc77ea24aab027a34d3d91b86/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/AwsApiCallStepFunctionsdescribeExecution5c2980027b6c8200948cc426188c45ac/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/AwsApiCallStepFunctionsdescribeExecution5c2980027b6c8200948cc426188c45ac/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallStepFunctionsdescribeExecution5c2980027b6c8200948cc426188c45ac"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/SingletonFunction76b3e830a873425f8453eddd85c86925/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction76b3e830a873425f8453eddd85c86925Role918961BB"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/SingletonFunction76b3e830a873425f8453eddd85c86925/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction76b3e830a873425f8453eddd85c86925Handler81461ECE"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aRoleB84BD8CE"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aHandlerADF3E6EA"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/AwsApiCallStepFunctionsstartExecutioneaf1adfbc77ea24aab027a34d3d91b86/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallStepFunctionsstartExecutioneaf1adfbc77ea24aab027a34d3d91b86"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/AwsApiCallStepFunctionsdescribeExecution5c2980027b6c8200948cc426188c45ac/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallStepFunctionsdescribeExecution5c2980027b6c8200948cc426188c45ac"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/AwsApiCallStepFunctionsdescribeExecution5c2980027b6c8200948cc426188c45ac/WaitFor/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallStepFunctionsdescribeExecution5c2980027b6c8200948cc426188c45acWaitForRole63ABBBAA"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/AwsApiCallStepFunctionsdescribeExecution5c2980027b6c8200948cc426188c45ac/WaitFor/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallStepFunctionsdescribeExecution5c2980027b6c8200948cc426188c45acWaitFor0177D1D6"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/AwsApiCallStepFunctionsdescribeExecution5c2980027b6c8200948cc426188c45ac/WaitFor/IsCompleteProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallStepFunctionsdescribeExecution5c2980027b6c8200948cc426188c45acWaitForIsCompleteProviderInvokeFB033697"
+    }
+  ],
+  "/LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert/AwsApiCallStepFunctionsdescribeExecution5c2980027b6c8200948cc426188c45ac/WaitFor/TimeoutProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallStepFunctionsdescribeExecution5c2980027b6c8200948cc426188c45acWaitForTimeoutProviderInvokeC53FC1BA"
+    }
+  ]
+}

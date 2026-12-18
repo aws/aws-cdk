@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "LambdaInvokePayloadJsonPath/DefaultTest": {
+      "stacks": [
+        "aws-stepfunctions-tasks-lambda-invoke-payload-json-path-integ"
+      ],
+      "assertionStack": "LambdaInvokePayloadJsonPath/DefaultTest/DeployAssert",
+      "assertionStackName": "LambdaInvokePayloadJsonPathDefaultTestDeployAssert63402A26"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}
