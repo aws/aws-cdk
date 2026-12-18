@@ -1,16 +1,16 @@
 {
   "version": "55.0.0",
   "files": {
-    "2d00bbfacb10de77df39fc7db667e7c5af294a72bebac036ee66081b848202b8": {
+    "2f2258f4fb6118312cfdcd381c7065f2d814eab37ba60f9612e7478c57833635": {
       "displayName": "FlowLogsFeatureFlag Template",
       "source": {
         "path": "FlowLogsFeatureFlag.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-11bc3202": {
+        "current_account-current_region-01e149cb": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "2d00bbfacb10de77df39fc7db667e7c5af294a72bebac036ee66081b848202b8.json",
+          "objectKey": "2f2258f4fb6118312cfdcd381c7065f2d814eab37ba60f9612e7478c57833635.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

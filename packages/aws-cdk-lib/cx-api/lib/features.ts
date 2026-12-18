@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
+export const EC2_FLOW_LOG_PASCAL_CASE_DESTINATION_OPTIONS = '@aws-cdk/aws-ec2:flowLogPascalCaseDestinationOptions';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2113,6 +2114,26 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [EC2_FLOW_LOG_PASCAL_CASE_DESTINATION_OPTIONS]: {
+    type: FlagType.BugFix,
+    summary: 'Use PascalCase property names for VPC flow log destination options',
+    detailsMd: `
+      When enabled, VPC flow logs with Amazon S3 destination options synthesize
+      \`FileFormat\`, \`HiveCompatiblePartitions\`, and \`PerHourPartition\`
+      using the property names defined in the AWS CloudFormation specification.
+
+      When disabled, these properties retain their legacy camelCase names,
+      which can cause CloudFormation template validation warnings.
+
+      Enabling this flag can cause CloudFormation to replace existing flow logs
+      that have destination options configured.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Disable this flag to retain camelCase destination option property names.',
   },
 };
 

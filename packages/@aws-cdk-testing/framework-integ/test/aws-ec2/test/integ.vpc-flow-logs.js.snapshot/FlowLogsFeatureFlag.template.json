@@ -637,9 +637,9 @@
    "Type": "AWS::EC2::FlowLog",
    "Properties": {
     "DestinationOptions": {
-     "fileFormat": "plain-text",
-     "perHourPartition": false,
-     "hiveCompatiblePartitions": true
+     "FileFormat": "plain-text",
+     "PerHourPartition": false,
+     "HiveCompatiblePartitions": true
     },
     "LogDestination": {
      "Fn::GetAtt": [
