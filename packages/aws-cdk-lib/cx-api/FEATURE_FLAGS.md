@@ -126,6 +126,7 @@ Flags come in three types:
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
+| [@aws-cdk/aws-rds:databaseProxyLowercaseDerivedName](#aws-cdkaws-rdsdatabaseproxylowercasederivedname) | Lowercase the auto-derived name of a Database Proxy to match RDS | V2NEXT | fix |
 
 <!-- END table -->
 
@@ -194,6 +195,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-lambda:useCdkManagedLogGroup": true,
     "@aws-cdk/aws-opensearchservice:enableOpensearchMultiAzWithStandby": true,
     "@aws-cdk/aws-rds:auroraClusterChangeScopeOfInstanceParameterGroupWithEachParameters": true,
+    "@aws-cdk/aws-rds:databaseProxyLowercaseDerivedName": true,
     "@aws-cdk/aws-rds:databaseProxyUniqueResourceName": true,
     "@aws-cdk/aws-rds:preventRenderingDeprecatedCredentials": true,
     "@aws-cdk/aws-rds:setCorrectValueForDatabaseInstanceReadReplicaInstanceResourceId": true,
@@ -2780,6 +2782,31 @@ deployment, so let running executions finish first.
 | 2.279.0 | `true` | `true` |
 
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
+
+
+### @aws-cdk/aws-rds:databaseProxyLowercaseDerivedName
+
+*Lowercase the auto-derived name of a Database Proxy to match RDS*
+
+Flag type: Backwards incompatible bugfix
+
+When `dbProxyName` is not specified, `DatabaseProxy` derives the proxy name from the
+construct `id` (or, when `@aws-cdk/aws-rds:databaseProxyUniqueResourceName` is enabled,
+from a unique resource name). RDS converts DB proxy names to lowercase on creation, so an
+auto-derived name with uppercase characters mismatches the deployed resource name when
+referenced through `proxy.dbProxyName` (such as in CloudWatch metric dimensions).
+
+When this flag is enabled, the auto-derived name is lowercased before being passed to
+`CfnDBProxy` so `dbProxyName` matches the real deployed proxy. Explicitly supplied
+`dbProxyName` values and unresolved tokens are left unchanged.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
+
+**Compatibility with old behavior:** Disable the feature flag or set `dbProxyName` explicitly to retain legacy mixed-case derived proxy names.
 
 
 <!-- END details -->
