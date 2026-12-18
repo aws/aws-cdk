@@ -3,7 +3,7 @@ import { acknowledgeTestValidationRules } from './util';
 import { Annotations, Match, Template } from '../../assertions';
 import { App, CfnOutput, CfnResource, Duration, Fn, Lazy, Stack, Tags, Token } from '../../core';
 import { EC2_REQUIRE_PRIVATE_SUBNETS_FOR_EGRESSONLYINTERNETGATEWAY, EC2_RESTRICT_DEFAULT_SECURITY_GROUP } from '../../cx-api';
-import type { NatInstanceProps } from '../lib';
+import type { NatInstanceProps, SubnetSelection, VpcAttributes } from '../lib';
 import {
   AclCidr,
   AclTraffic,
@@ -3085,6 +3085,99 @@ describe('vpc', () => {
 
       // THEN
       expect(subnets.subnetIds.length).toEqual(1);
+    });
+
+    describe('SubnetFilter.byIds without a subnetType', () => {
+      const PUBLIC_WARNING_ID = '@aws-cdk/aws-ec2:publicSubnetRequiresSubnetType';
+      const ISOLATED_WARNING_ID = '@aws-cdk/aws-ec2:isolatedSubnetRequiresSubnetType';
+
+      function importVpc(stack: Stack, attrs: Partial<VpcAttributes> = {}) {
+        return Vpc.fromVpcAttributes(stack, 'VPC', {
+          vpcId: 'vpc-1234',
+          availabilityZones: ['dummy1a', 'dummy1b'],
+          publicSubnetIds: ['pub-1', 'pub-2'],
+          privateSubnetIds: ['priv-1', 'priv-2'],
+          isolatedSubnetIds: ['iso-1', 'iso-2'],
+          ...attrs,
+        });
+      }
+
+      test.each([
+        [['pub-1'], [], "'pub-1'"],
+        [['pub-1', 'pub-2'], [], "'pub-1', 'pub-2'"],
+        [['pub-1', 'priv-1'], ['priv-1'], "'pub-1'"],
+      ])('asks to confirm the use of public subnets when filtering by %j', (ids, selected, reported) => {
+        // GIVEN
+        const stack = getTestStack();
+        const vpc = importVpc(stack);
+
+        // WHEN
+        const { subnetIds } = vpc.selectSubnets({ subnetFilters: [SubnetFilter.byIds(ids)] });
+
+        // THEN
+        expect(subnetIds).toEqual(selected);
+        Annotations.fromStack(stack).hasWarning('/TestStack/VPC',
+          `Public subnets must be requested explicitly, so these were not selected: ${reported}. If you intend to use public subnets, set 'subnetType' to 'SubnetType.PUBLIC' in addition to 'SubnetFilter.byIds()'. [ack: ${PUBLIC_WARNING_ID}]`);
+      });
+
+      test('asks for a subnetType when filtering by the id of an isolated subnet', () => {
+        // GIVEN
+        const stack = getTestStack();
+        const vpc = importVpc(stack);
+
+        // WHEN
+        const { subnetIds } = vpc.selectSubnets({ subnetFilters: [SubnetFilter.byIds(['iso-1'])] });
+
+        // THEN
+        expect(subnetIds).toEqual([]);
+        Annotations.fromStack(stack).hasWarning('/TestStack/VPC',
+          `Private subnets are used by default, so these isolated subnets were not selected: 'iso-1'. To use isolated subnets, set 'subnetType' to 'SubnetType.PRIVATE_ISOLATED' in addition to 'SubnetFilter.byIds()'. [ack: ${ISOLATED_WARNING_ID}]`);
+      });
+
+      test('reports the construct path of subnets whose id is not known yet', () => {
+        // GIVEN
+        const stack = getTestStack();
+        const vpc = new Vpc(stack, 'VPC');
+
+        // WHEN
+        vpc.selectSubnets({ subnetFilters: [SubnetFilter.byIds([vpc.publicSubnets[0].subnetId])] });
+
+        // THEN
+        Annotations.fromStack(stack).hasWarning('/TestStack/VPC', Match.stringLikeRegexp("not selected: 'TestStack/VPC/PublicSubnet1'\\."));
+      });
+
+      test.each<[string, Partial<VpcAttributes>, SubnetSelection, string[]]>([
+        ['the subnetType is given', {}, { subnetType: SubnetType.PUBLIC, subnetFilters: [SubnetFilter.byIds(['pub-1'])] }, ['pub-1']],
+        ['the subnetType is given and does not match', {}, { subnetType: SubnetType.PRIVATE_WITH_EGRESS, subnetFilters: [SubnetFilter.byIds(['pub-1'])] }, []],
+        ['all ids are selected', {}, { subnetFilters: [SubnetFilter.byIds(['priv-1'])] }, ['priv-1']],
+        ['the id is not in the VPC', {}, { subnetFilters: [SubnetFilter.byIds(['other'])] }, []],
+        ['another filter is used', {}, { subnetFilters: [SubnetFilter.onePerAz()] }, ['priv-1', 'priv-2']],
+        ['the VPC only has public subnets', { privateSubnetIds: undefined, isolatedSubnetIds: undefined }, { subnetFilters: [SubnetFilter.byIds(['pub-1'])] }, ['pub-1']],
+      ])('does not warn when %s', (_, attrs, selection, selected) => {
+        // GIVEN
+        const stack = getTestStack();
+        const vpc = importVpc(stack, attrs);
+
+        // WHEN
+        const { subnetIds } = vpc.selectSubnets(selection);
+
+        // THEN
+        expect(subnetIds).toEqual(selected);
+        Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('RequiresSubnetType'));
+      });
+
+      test('does not warn while the VPC lookup is pending', () => {
+        // GIVEN
+        const stack = getTestStack();
+        const vpc = Vpc.fromLookup(stack, 'VPC', { vpcId: 'vpc-1234' });
+
+        // WHEN
+        vpc.selectSubnets({ subnetFilters: [SubnetFilter.byIds(vpc.publicSubnets.map(s => s.subnetId))] });
+
+        // THEN
+        expect(vpc.publicSubnets.length).toBeGreaterThan(0);
+        Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('RequiresSubnetType'));
+      });
     });
 
     test('can filter by Cidr Netmask', () => {

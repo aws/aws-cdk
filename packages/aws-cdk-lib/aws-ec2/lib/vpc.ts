@@ -608,6 +608,7 @@ abstract class VpcBase extends Resource implements IVpc {
    * Return the subnets appropriate for the placement strategy
    */
   protected selectSubnetObjects(selection: SubnetSelection = {}): ISubnet[] {
+    const usesDefaultType = selection.subnets === undefined && selection.subnetType === undefined && selection.subnetGroupName === undefined;
     selection = this.reifySelectionDefaults(selection);
 
     if (selection.subnets !== undefined) {
@@ -623,10 +624,42 @@ abstract class VpcBase extends Resource implements IVpc {
       subnets = this.selectSubnetObjectsByType(type);
     }
 
+    if (usesDefaultType) {
+      this.warnAboutSubnetIdsOfOtherTypes(subnets, selection.subnetFilters ?? []);
+    }
+
     // Apply all the filters
     subnets = this.applySubnetFilters(subnets, selection.subnetFilters ?? []);
 
     return subnets;
+  }
+
+  /**
+   * Warn if subnets are requested by id, but are not considered because of the default subnet type
+   *
+   * They are deliberately not selected: resources must only end up in public subnets
+   * if the user explicitly asks for that.
+   */
+  private warnAboutSubnetIdsOfOtherTypes(candidates: ISubnet[], filters: SubnetFilter[]) {
+    const requestedIds = new Set(filters.flatMap(filter => filter._requestedSubnetIds ?? []));
+    if (requestedIds.size === 0 || this.incompleteSubnetDefinition) { return; }
+
+    const describeSkipped = (subnets: ISubnet[]) => subnets
+      .filter(subnet => requestedIds.has(subnet.subnetId) && !candidates.includes(subnet))
+      .map(subnet => `'${Token.isUnresolved(subnet.subnetId) ? subnet.node.path : subnet.subnetId}'`)
+      .join(', ');
+
+    const skippedPublic = describeSkipped(this.publicSubnets);
+    if (skippedPublic) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-ec2:publicSubnetRequiresSubnetType',
+        `Public subnets must be requested explicitly, so these were not selected: ${skippedPublic}. If you intend to use public subnets, set 'subnetType' to 'SubnetType.PUBLIC' in addition to 'SubnetFilter.byIds()'.`);
+    }
+
+    const skippedIsolated = describeSkipped(this.isolatedSubnets);
+    if (skippedIsolated) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-ec2:isolatedSubnetRequiresSubnetType',
+        `Private subnets are used by default, so these isolated subnets were not selected: ${skippedIsolated}. To use isolated subnets, set 'subnetType' to 'SubnetType.PRIVATE_ISOLATED' in addition to 'SubnetFilter.byIds()'.`);
+    }
   }
 
   private applySubnetFilters(subnets: ISubnet[], filters: SubnetFilter[]): ISubnet[] {

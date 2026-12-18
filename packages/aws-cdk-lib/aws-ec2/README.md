@@ -176,7 +176,10 @@ Which subnets are selected is evaluated as follows:
 * `subnetFilters`: additional filtering on subnets using any number of user-provided filters which
   extend `SubnetFilter`.  The following methods on the `SubnetFilter` class can be used to create
   a filter:
-  * `byIds`: chooses subnets from a list of ids
+  * `byIds`: chooses subnets from a list of ids. The ids are only looked up among the subnets
+    selected by `subnetType` or `subnetGroupName`, or by the default order above. To choose public
+    subnets in a VPC that also has private or isolated subnets, you must therefore confirm it by
+    setting `subnetType: ec2.SubnetType.PUBLIC`.
   * `availabilityZones`: chooses subnets in the provided list of availability zones
   * `onePerAz`: chooses at most one subnet per availability zone
   * `containsIpAddresses`: chooses a subnet which contains *any* of the listed ip addresses
@@ -206,6 +209,17 @@ const selectedSubnets = vpc.selectSubnets({
 Deploying a VPC in another stack does not resolve tokens in the CDK application.
 If you pass that VPC construct to a second stack, its AZ values can still be
 unresolved at synthesis time.
+
+To select a public subnet by its id, set `subnetType` as well:
+
+```ts
+declare const vpc: ec2.IVpc;
+
+const publicSubnets = vpc.selectSubnets({
+  subnetType: ec2.SubnetType.PUBLIC,
+  subnetFilters: [ec2.SubnetFilter.byIds(['subnet-0123456789abcdef0'])],
+});
+```
 
 ### Using Regional NAT Gateways
 
