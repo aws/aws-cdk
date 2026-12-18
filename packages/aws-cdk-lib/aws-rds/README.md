@@ -1045,28 +1045,29 @@ const proxy = new rds.DatabaseProxy(this, 'Proxy', {
   proxyTarget: rds.ProxyTarget.fromCluster(cluster),
   secrets: [cluster.secret!],
   vpc,
+  iamAuth: true,
 });
 
 const role = new iam.Role(this, 'DBProxyRole', { assumedBy: new iam.AccountPrincipal(this.account) });
 proxy.grantConnect(role, 'admin'); // Grant the role connection access to the DB Proxy for database user 'admin'.
 ```
 
-`grantConnect` grants IAM permissions only; it does not add security group rules.
-For a client such as a Lambda function configured in the proxy's VPC, allow network
-access separately through the proxy's `connections` property. For a PostgreSQL
-proxy listening on port 5432:
+`grantConnect` grants IAM permissions. Configure network access separately
+through the proxy's `connections` property. The following example grants an IAM
+connection to a Lambda function and allows access to the Aurora MySQL proxy
+above on port 3306.
 
 ```ts
 declare const proxy: rds.DatabaseProxy;
 declare const fn: lambda.Function;
 
 proxy.grantConnect(fn, 'app_user');
-proxy.connections.allowFrom(fn, ec2.Port.tcp(5432));
+proxy.connections.allowFrom(fn, ec2.Port.tcp(3306));
 ```
 
-Use the port configured for your database. The client must have network
-connectivity to the proxy. The security group rule
-does not configure the client's VPC, subnets, or routing.
+Use the proxy's listener port (3306 for MySQL or MariaDB and 5432 for PostgreSQL),
+even when the target database uses a different port. The client also needs a
+network path to the proxy's VPC.
 
 **Note**: In addition to the setup above, a database user will need to be created to support IAM auth.
 See <https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.DBAccounts.html> for setup instructions.

@@ -391,10 +391,10 @@ export interface IDatabaseProxy extends cdk.IResource, aws_rds.IDBProxyRef {
   /**
    * Grant the given identity IAM permission to connect to the proxy.
    *
-   * This does not configure network access. Use
-   * `proxy.connections.allowFrom(client, port)` to allow a client to reach
-   * the proxy through its security groups. The client must also have network
-   * connectivity to the proxy VPC.
+   * Configure network access separately. On a `DatabaseProxy`, use
+   * `proxy.connections.allowFrom(client, port)`. For an imported proxy,
+   * add the rule to the proxy's security groups directly. The client also
+   * needs a network path to the proxy's VPC.
    *
    * @param grantee the Principal to grant the permissions to
    * @param dbUser the name of the database user to allow connecting as to the proxy
