@@ -257,6 +257,49 @@ describe('tokens returning CloudFormation intrinsics', () => {
     expect(evaluateCFN(resolved, context)).toEqual(expected);
   });
 
+  test('string literals in Fn::Base64 are not escaped', () => {
+    // WHEN
+    const resolved = stack.resolve(stack.toJsonString({
+      newline: Fn.base64('a\nb'),
+      quote: Fn.base64('say "hi"'),
+    }));
+
+    // THEN
+    const evaluated = JSON.parse(evaluateCFN(resolved));
+    expect(evaluated).toEqual({ newline: 'YQpi', quote: 'c2F5ICJoaSI=' });
+    expect(Buffer.from(evaluated.newline, 'base64').toString()).toEqual('a\nb');
+    expect(Buffer.from(evaluated.quote, 'base64').toString()).toEqual('say "hi"');
+  });
+
+  test('string literals in Fn::Join and Fn::Sub inside Fn::Base64 are not escaped', () => {
+    // GIVEN
+    const planet = Token.asString({ Ref: 'Planet' });
+
+    // WHEN
+    const resolved = stack.resolve(stack.toJsonString({
+      join: Fn.base64(`Hello\n"${planet}"`),
+      sub: Fn.base64(Fn.sub('account\n"${AWS::AccountId}"')),
+      subWithMap: Fn.base64(Fn.sub('greeting\n${Greeting}', { Greeting: `"Hi ${planet}"` })),
+    }));
+
+    // THEN
+    const context = { 'Planet': 'World', 'AWS::AccountId': '1234' };
+    const evaluated = JSON.parse(evaluateCFN(resolved, context));
+    expect(Buffer.from(evaluated.join, 'base64').toString()).toEqual('Hello\n"World"');
+    expect(Buffer.from(evaluated.sub, 'base64').toString()).toEqual('account\n"1234"');
+    expect(Buffer.from(evaluated.subWithMap, 'base64').toString()).toEqual('greeting\n"Hi World"');
+  });
+
+  test('string literals around Fn::Base64 are still escaped', () => {
+    // WHEN
+    const resolved = stack.resolve(stack.toJsonString({
+      token: Fn.join('', ['"', Fn.base64('a\nb'), '"\n']),
+    }));
+
+    // THEN
+    expect(evaluateCFN(resolved)).toEqual('{"token":"\\"YQpi\\"\\n"}');
+  });
+
   test('Tokens in Tokens are handled correctly', () => {
     // GIVEN
     const bucketName = new Intrinsic({ Ref: 'MyBucket' });
