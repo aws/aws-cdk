@@ -14,7 +14,7 @@ import { lit } from '../../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../../core/lib/prop-injectable';
 
 const RUNTIME_HANDLER_PATH = path.join(__dirname, 'runtime');
-const FRAMEWORK_HANDLER_TIMEOUT = Duration.minutes(15); // keep it simple for now
+const FRAMEWORK_HANDLER_TIMEOUT = Duration.minutes(15);
 
 /**
  * Initialization properties for the `Provider` construct.
@@ -188,6 +188,16 @@ export interface ProviderProps {
    * @default true - Logging is disabled by default
    */
   readonly frameworkLambdaLoggingLevel?: lambda.ApplicationLogLevel;
+
+  /**
+   * The timeout of the provider framework lambda functions.
+   *
+   * The framework functions wait for the user-defined handlers to return, so
+   * set this to at least the timeout of `onEventHandler` and `isCompleteHandler`.
+   *
+   * @default Duration.minutes(15)
+   */
+  readonly frameworkLambdaTimeout?: Duration;
 }
 
 /**
@@ -227,6 +237,7 @@ export class Provider extends Construct {
   private readonly role?: iam.IRole;
   private readonly providerFunctionEnvEncryption?: kms.IKeyRef;
   private readonly frameworkLambdaLoggingLevel?: lambda.ApplicationLogLevel;
+  private readonly frameworkLambdaTimeout: Duration;
 
   constructor(scope: Construct, id: string, props: ProviderProps) {
     super(scope, id);
@@ -255,6 +266,7 @@ export class Provider extends Construct {
     this.isCompleteHandler = props.isCompleteHandler;
 
     this.frameworkLambdaLoggingLevel = props.frameworkLambdaLoggingLevel ?? lambda.ApplicationLogLevel.FATAL;
+    this.frameworkLambdaTimeout = props.frameworkLambdaTimeout ?? FRAMEWORK_HANDLER_TIMEOUT;
 
     this.logRetention = props.logRetention;
     this.logGroup = props.logGroup;
@@ -315,7 +327,7 @@ export class Provider extends Construct {
       description: `AWS CDK resource provider framework - ${entrypoint} (${this.node.path})`.slice(0, 256),
       runtime: lambda.determineLatestNodeRuntime(this),
       handler: `framework.${entrypoint}`,
-      timeout: FRAMEWORK_HANDLER_TIMEOUT,
+      timeout: this.frameworkLambdaTimeout,
 
       // Using loggingFormat instead of deprecated logFormat which will be removed in the next major release
       loggingFormat: lambda.LoggingFormat.JSON,

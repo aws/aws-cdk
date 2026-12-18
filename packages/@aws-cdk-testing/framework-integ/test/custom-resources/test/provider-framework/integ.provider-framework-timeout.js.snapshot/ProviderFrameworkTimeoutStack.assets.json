@@ -1,0 +1,34 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe": {
+      "displayName": "Provider/framework-onEvent/Code",
+      "source": {
+        "path": "asset.1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-2a5d021b": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "1b32d60b6ecd2e91be4671e562ad3c726a6fec96e906c79cc6ba6a317fa7fd4c": {
+      "displayName": "ProviderFrameworkTimeoutStack Template",
+      "source": {
+        "path": "ProviderFrameworkTimeoutStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-a9f78ed1": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "1b32d60b6ecd2e91be4671e562ad3c726a6fec96e906c79cc6ba6a317fa7fd4c.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

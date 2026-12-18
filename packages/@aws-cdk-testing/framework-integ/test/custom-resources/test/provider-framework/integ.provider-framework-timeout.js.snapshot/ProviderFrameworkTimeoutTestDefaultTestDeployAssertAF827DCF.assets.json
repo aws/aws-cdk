@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "ad864c15253385ec333a203ccff9cc70a0a5de25cc6bd031fd35c12c0387a476": {
+      "source": {
+        "path": "asset.ad864c15253385ec333a203ccff9cc70a0a5de25cc6bd031fd35c12c0387a476.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-780de395": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "ad864c15253385ec333a203ccff9cc70a0a5de25cc6bd031fd35c12c0387a476.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "98ec2bf39df84890fa27ed6b4abb500d9801f81ad6d7219ca336739ca5fc43bf": {
+      "displayName": "ProviderFrameworkTimeoutTestDefaultTestDeployAssertAF827DCF Template",
+      "source": {
+        "path": "ProviderFrameworkTimeoutTestDefaultTestDeployAssertAF827DCF.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-8e312121": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "98ec2bf39df84890fa27ed6b4abb500d9801f81ad6d7219ca336739ca5fc43bf.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
