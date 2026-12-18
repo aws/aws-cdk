@@ -1,0 +1,79 @@
+{
+  "/aws-cdk-s3-access-logs-bucket-owner-enforced": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-s3-access-logs-bucket-owner-enforced.template.json"
+    }
+  ],
+  "/aws-cdk-s3-access-logs-bucket-owner-enforced/AccessLogsBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "objectOwnership": "BucketOwnerEnforced",
+        "blockPublicAccess": "*",
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/aws-cdk-s3-access-logs-bucket-owner-enforced/Bucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "serverAccessLogsBucket": "*",
+        "serverAccessLogsPrefix": "*",
+        "blockPublicAccess": "*",
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/aws-cdk-s3-access-logs-bucket-owner-enforced/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-s3-access-logs-bucket-owner-enforced/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-s3-access-logs-bucket-owner-enforced/AccessLogsBucket/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AccessLogsBucket83982689"
+    }
+  ],
+  "/aws-cdk-s3-access-logs-bucket-owner-enforced/AccessLogsBucket/Policy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "bucket": "*"
+      }
+    }
+  ],
+  "/aws-cdk-s3-access-logs-bucket-owner-enforced/Bucket/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Bucket83908E77"
+    }
+  ],
+  "/aws-cdk-s3-access-logs-bucket-owner-enforced/Exports/Output{\"Ref\":\"AccessLogsBucket83982689\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefAccessLogsBucket8398268993F214BC"
+    }
+  ],
+  "/aws-cdk-s3-access-logs-bucket-owner-enforced/Exports/Output{\"Ref\":\"Bucket83908E77\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefBucket83908E7781C90AC0"
+    }
+  ],
+  "/aws-cdk-s3-access-logs-bucket-owner-enforced/AccessLogsBucket/Policy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AccessLogsBucketPolicy7F77476F"
+    }
+  ]
+}

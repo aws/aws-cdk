@@ -610,6 +610,8 @@ is enabled, this is done by default for server access logs. If S3 Server Access 
 are the only logs delivered to your bucket (or if all other services logging to the
 bucket support using bucket policy instead of ACLs), you can set object ownership
 to [bucket owner enforced](#bucket-owner-enforced-recommended), as is recommended.
+This disables ACLs, so the bucket policy is then used even if the feature flag is not
+enabled.
 
 ```ts
 const accessLogsBucket = new s3.Bucket(this, 'AccessLogsBucket', {
