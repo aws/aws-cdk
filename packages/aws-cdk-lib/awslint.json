@@ -85,6 +85,8 @@
     "props-physical-name:aws-cdk-lib.aws_cloudfront.OriginAccessIdentityProps",
     "resource-interface-extends-resource:aws-cdk-lib.aws_cloudfront.IOriginRequestPolicy",
     "resource-interface-extends-resource:aws-cdk-lib.aws_cloudfront.IResponseHeadersPolicy",
+    "props-physical-name:aws-cdk-lib.aws_cloudwatch.DomainForOrganizationProps",
+    "props-physical-name:aws-cdk-lib.aws_cloudwatch.DomainAccessGrantForOrganizationProps",
     "props-physical-name:aws-cdk-lib.aws_codebuild.BitBucketSourceCredentialsProps",
     "props-physical-name:aws-cdk-lib.aws_codebuild.GitHubEnterpriseSourceCredentialsProps",
     "props-physical-name:aws-cdk-lib.aws_codebuild.GitHubSourceCredentialsProps",
