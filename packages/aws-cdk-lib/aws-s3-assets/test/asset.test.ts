@@ -358,6 +358,16 @@ describe('allowExternalSymlinks', () => {
     expect(synthSymlinksMode(props)).toEqual(expected);
   });
 
+  test.each([undefined, false, true])('single-file assets never get a symlinks setting (allowExternalSymlinks: %s)', (allowExternalSymlinks) => {
+    const app = new cdk.App();
+    const stack = new cdk.Stack(app, 'Stack');
+    const asset = new Asset(stack, 'MyAsset', { path: path.join(SAMPLE_ASSET_DIR, 'sample-asset-file.txt'), allowExternalSymlinks });
+
+    const manifest = synthManifest(app);
+    expect(manifest.files[asset.assetHash].source.packaging).toEqual('file');
+    expect(manifest.files[asset.assetHash].source).not.toHaveProperty('symlinks');
+  });
+
   test('allowExternalSymlinks: true changes the asset hash', () => {
     const app = new cdk.App();
     const stack = new cdk.Stack(app, 'Stack');

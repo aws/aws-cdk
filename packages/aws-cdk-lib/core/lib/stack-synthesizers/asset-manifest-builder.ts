@@ -38,12 +38,18 @@ export class AssetManifestBuilder {
         ? '.zip'
         : extension);
 
+    let symlinks: cxschema.FileAssetSymlinks | undefined;
+    if (asset.packaging === FileAssetPackaging.ZIP_DIRECTORY) {
+      // It's an error to set 'symlinks' for non-zip assets.
+      symlinks = asset.allowExternalSymlinks ? cxschema.FileAssetSymlinks.FOLLOW_ALL : cxschema.FileAssetSymlinks.FOLLOW_INTERNAL_REJECT_EXTERNAL;
+    }
+
     // Add to manifest
     return this.addFileAsset(stack, asset.sourceHash, {
       path: asset.fileName,
       executable: asset.executable,
       packaging: asset.packaging,
-      symlinks: asset.allowExternalSymlinks ? cxschema.FileAssetSymlinks.FOLLOW_ALL : cxschema.FileAssetSymlinks.FOLLOW_INTERNAL_REJECT_EXTERNAL,
+      symlinks,
     }, {
       bucketName: target.bucketName,
       objectKey,

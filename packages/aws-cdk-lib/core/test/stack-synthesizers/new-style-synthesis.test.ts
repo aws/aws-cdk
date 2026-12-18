@@ -53,7 +53,7 @@ describe('new style synthesis', () => {
 
     expect(firstFile).toEqual({
       displayName: 'Stack Template',
-      source: { path: 'Stack.template.json', packaging: 'file', symlinks: 'FOLLOW_INTERNAL_REJECT_EXTERNAL' },
+      source: { path: 'Stack.template.json', packaging: 'file' },
       destinations: {
         'current_account-current_region-f0fc1134': {
           bucketName: 'cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}',

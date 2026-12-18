@@ -59,7 +59,6 @@ test('use custom synthesizer', () => {
         source: {
           packaging: 'file',
           path: 'asset.78add9eaf468dfa2191da44a7da92a21baba4c686cf6053d772556768ef21197.txt',
-          symlinks: 'FOLLOW_INTERNAL_REJECT_EXTERNAL',
         },
       },
     }),
