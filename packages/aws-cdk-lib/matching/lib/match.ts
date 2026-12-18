@@ -3,7 +3,7 @@ import { AssertionError } from './private/error';
 import { AbsentMatch } from './private/matchers/absent';
 import { sortKeyComparator } from './private/sorting';
 import { SparseMatrix } from './private/sparse-matrix';
-import { getType } from './private/type';
+import { getType, typeName } from './private/type';
 
 /**
  * Partial and special matching during template assertions.
@@ -127,16 +127,16 @@ class LiteralMatch extends Matcher {
       return new ArrayMatch(this.name, this.pattern, { subsequence: false, partialObjects: this.partialObjects }).test(actual);
     }
 
-    if (typeof this.pattern === 'object') {
+    if (typeof this.pattern === 'object' && this.pattern !== null) {
       return new ObjectMatch(this.name, this.pattern, { partial: this.partialObjects }).test(actual);
     }
 
     const result = new MatchResult(actual);
-    if (typeof this.pattern !== typeof actual) {
+    if (typeName(this.pattern) !== typeName(actual)) {
       result.recordFailure({
         matcher: this,
         path: [],
-        message: `Expected type ${typeof this.pattern} but received ${getType(actual)}`,
+        message: `Expected type ${typeName(this.pattern)} but received ${typeName(actual)}`,
       });
       return result;
     }
@@ -194,7 +194,7 @@ class ArrayMatch extends Matcher {
       return new MatchResult(actual).recordFailure({
         matcher: this,
         path: [],
-        message: `Expected type array but received ${getType(actual)}`,
+        message: `Expected type array but received ${typeName(actual)}`,
       });
     }
 
@@ -338,11 +338,11 @@ class ObjectMatch extends Matcher {
   }
 
   public test(actual: any): MatchResult {
-    if (typeof actual !== 'object' || Array.isArray(actual)) {
+    if (typeName(actual) !== 'object') {
       return new MatchResult(actual).recordFailure({
         matcher: this,
         path: [],
-        message: `Expected type object but received ${getType(actual)}`,
+        message: `Expected type object but received ${typeName(actual)}`,
       });
     }
 
@@ -392,7 +392,7 @@ class SerializedJson extends Matcher {
       return new MatchResult(actual).recordFailure({
         matcher: this,
         path: [],
-        message: `Expected JSON as a string but found ${getType(actual)}`,
+        message: `Expected JSON as a string but found ${typeName(actual)}`,
       });
     }
     let parsed;
@@ -480,7 +480,7 @@ class StringLikeRegexpMatch extends Matcher {
       result.recordFailure({
         matcher: this,
         path: [],
-        message: `Expected a string, but got '${typeof actual}'`,
+        message: `Expected a string, but got '${typeName(actual)}'`,
       });
     }
 
