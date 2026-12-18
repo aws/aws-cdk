@@ -2,12 +2,15 @@
   "folders": [{ "path": "." }],
   "settings": {
     "files.insertFinalNewline": true,
+    "js/ts.experimental.useTsgo": true,
+    "js/ts.tsdk.path": "node_modules/jsii/tsdk",
+    "js/ts.enablePromptUseWorkspaceTsdk": true,
+    "eslint.useFlatConfig": true,
+    "eslint.format.enable": true,
     "jest.jestCommandLine": "node_modules/.bin/jest",
     "jest.runMode": {
       "type": "on-demand"
     },
-    "eslint.useFlatConfig": true,
-    "eslint.format.enable": true,
     "jest.virtualFolders": [
       {
         "name": "aws-cdk-lib",
@@ -36,6 +39,6 @@
     ]
   },
   "extensions": {
-    "recommendations": ["dbaeumer.vscode-eslint", "Orta.vscode-jest"]
+    "recommendations": ["typescriptteam.native-preview", "dbaeumer.vscode-eslint", "Orta.vscode-jest"]
   }
 }
