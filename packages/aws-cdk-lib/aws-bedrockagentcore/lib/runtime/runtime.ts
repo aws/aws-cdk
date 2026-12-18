@@ -240,9 +240,9 @@ export class Runtime extends RuntimeBase {
    * Import an existing Agent Runtime using attributes
    * This allows you to reference an Agent Runtime that was created outside of CDK
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param attrs The attributes of the existing Agent Runtime
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param attrs - The attributes of the existing Agent Runtime
    * @returns An IBedrockAgentRuntime instance representing the imported runtime
    */
   public static fromAgentRuntimeAttributes(
@@ -779,7 +779,7 @@ export class Runtime extends RuntimeBase {
 
   /**
    * Validates the tags format
-   * @param tags The tags object to validate
+   * @param tags - The tags object to validate
    * @throws Error if validation fails
    */
   private validateTags(tags: { [key: string]: string }): void {
@@ -945,8 +945,8 @@ export class Runtime extends RuntimeBase {
    * Add an endpoint to this runtime
    * This is a convenience method that creates a RuntimeEndpoint associated with this runtime
    *
-   * @param endpointName The name of the endpoint
-   * @param options Optional configuration for the endpoint
+   * @param endpointName - The name of the endpoint
+   * @param options - Optional configuration for the endpoint
    * @returns The created RuntimeEndpoint
    */
   @MethodMetadata()

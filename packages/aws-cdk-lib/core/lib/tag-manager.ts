@@ -370,8 +370,8 @@ export class TagManager {
   /**
    * Removes the specified tag from the array if it exists
    *
-   * @param key The tag to remove
-   * @param priority The priority of the remove operation
+   * @param key - The tag to remove
+   * @param priority - The priority of the remove operation
    */
   public removeTag(key: string, priority: number): void {
     if (priority >= (this.priorities.get(key) || 0)) {

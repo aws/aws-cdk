@@ -16,7 +16,7 @@ export abstract class FunctionCode {
   /**
    * Inline code for function
    * @returns code object with inline code.
-   * @param code The actual function code
+   * @param code - The actual function code
    */
   public static fromInline(code: string): FunctionCode {
     return new InlineCode(code);
@@ -25,7 +25,7 @@ export abstract class FunctionCode {
   /**
    * Code from external file for function
    * @returns code object with contents from file.
-   * @param options the options for the external file
+   * @param options - the options for the external file
    */
   public static fromFile(options: FileCodeOptions): FunctionCode {
     return new FileCode(options);

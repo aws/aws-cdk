@@ -132,8 +132,8 @@ export interface IResolveOptions {
  * Resolves an object by evaluating all tokens and removing any undefined or empty objects or arrays.
  * Values can only be primitives, arrays or tokens. Other objects (i.e. with methods) will be rejected.
  *
- * @param obj The object to resolve.
- * @param prefix Prefix key path components for diagnostics.
+ * @param obj - The object to resolve.
+ * @param prefix - Prefix key path components for diagnostics.
  */
 export function resolve(obj: any, options: IResolveOptions): any {
   const prefix = options.prefix || [];

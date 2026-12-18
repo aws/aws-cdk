@@ -412,8 +412,8 @@ export class PolicySynthesizer extends Construct {
   /**
    * Add an IAM role to the report
    *
-   * @param rolePath the construct path of the role
-   * @param options the values associated with the role
+   * @param rolePath - the construct path of the role
+   * @param options - the values associated with the role
    */
   public addRole(rolePath: string, options: RoleReportOptions): void {
     if (this.roleReport.hasOwnProperty(rolePath)) {
@@ -425,8 +425,8 @@ export class PolicySynthesizer extends Construct {
   /**
    * Add an IAM Managed Policy to the report
    *
-   * @param policyPath the construct path of the managed policy
-   * @param options the values associated with the managed policy
+   * @param policyPath - the construct path of the managed policy
+   * @param options - the values associated with the managed policy
    */
   public addManagedPolicy(policyPath: string, options: ManagedPolicyReportOptions): void {
     if (this.managedPolicyReport.hasOwnProperty(policyPath)) {

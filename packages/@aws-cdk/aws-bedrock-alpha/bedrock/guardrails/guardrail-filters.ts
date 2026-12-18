@@ -318,7 +318,7 @@ export class Topic {
 
   /**
    * Create a custom topic filter.
-   * @param props Properties for the custom topic filter
+   * @param props - Properties for the custom topic filter
    */
   public static custom(props: CustomTopicProps): Topic {
     return new Topic(props);

@@ -1,0 +1,6 @@
+{
+  "medianSeconds": 0.1,
+  "slowFiles": {
+    "test/changelog.test.ts": 1
+  }
+}

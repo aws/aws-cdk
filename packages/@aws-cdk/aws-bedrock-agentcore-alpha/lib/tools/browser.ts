@@ -888,7 +888,7 @@ export class BrowserCustom extends BrowserCustomBase {
   // ------------------------------------------------------
   /**
    * Validates the browser name format
-   * @param name The browser name to validate
+   * @param name - The browser name to validate
    * @returns Array of validation error messages, empty if valid
    */
   private _validateBrowserName = (name: string): string[] => {
@@ -911,7 +911,7 @@ export class BrowserCustom extends BrowserCustomBase {
 
   /**
    * Validates the browser tags format
-   * @param tags The tags object to validate
+   * @param tags - The tags object to validate
    * @returns Array of validation error messages, empty if valid
    */
   private _validateBrowserTags = (tags?: { [key: string]: string }): string[] => {
@@ -951,7 +951,7 @@ export class BrowserCustom extends BrowserCustomBase {
 
   /**
    * Validates the recording configuration
-   * @param recordingConfig The recording configuration to validate
+   * @param recordingConfig - The recording configuration to validate
    * @returns Array of validation error messages, empty if valid
    */
   private _validateRecordingConfig = (recordingConfig?: RecordingConfig): string[] => {
