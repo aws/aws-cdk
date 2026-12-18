@@ -1,5 +1,5 @@
 {
-  "version": "48.0.0",
+  "version": "56.0.0",
   "testCases": {
     "linux-arm-lambda-codebuild/DefaultTest": {
       "stacks": [
@@ -17,5 +17,6 @@
       "assertionStackName": "linuxarmlambdacodebuildDefaultTestDeployAssert131511F5"
     }
   },
-  "minimumCliVersion": "2.1033.0"
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
 }

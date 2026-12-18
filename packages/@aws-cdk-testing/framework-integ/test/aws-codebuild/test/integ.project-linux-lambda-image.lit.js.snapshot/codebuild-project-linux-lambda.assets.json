@@ -1,16 +1,16 @@
 {
-  "version": "48.0.0",
+  "version": "55.0.0",
   "files": {
-    "c085d50531514a17a0a223fd5356837c942acee529e7f3a7026191d59a6807c8": {
+    "ccc842c652dfa40a48764b627ccf998f991cc99c6184c0d13466cf5206e34d46": {
       "displayName": "codebuild-project-linux-lambda Template",
       "source": {
         "path": "codebuild-project-linux-lambda.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-6c9fe224": {
+        "current_account-current_region-d383a381": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "c085d50531514a17a0a223fd5356837c942acee529e7f3a7026191d59a6807c8.json",
+          "objectKey": "ccc842c652dfa40a48764b627ccf998f991cc99c6184c0d13466cf5206e34d46.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
