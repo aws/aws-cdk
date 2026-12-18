@@ -100,7 +100,7 @@ describe('DomainForOrganization', () => {
       createDomain([cloudwatch.IdentityProvider.IAM], instance);
 
       Annotations.fromStack(stack).hasWarning('/Default/OrgDomain', Match.stringLikeRegexp(
-        'identityCenterInstance is only valid when identityProviders includes IdentityProvider.IDC, got identityProviders \\["IAM"\\].*\\[ack: aws-cdk-lib/aws-cloudwatch:identityCenterInstanceWithoutIdc\\]',
+        'identityCenterInstance is not used for sign-in unless identityProviders includes IdentityProvider.IDC, got identityProviders \\["IAM"\\].*\\[ack: aws-cdk-lib/aws-cloudwatch:identityCenterInstanceWithoutIdc\\]',
       ));
       Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::DomainForOrganization', {
         IdentityProviders: ['IAM'],

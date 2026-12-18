@@ -14,20 +14,20 @@ export function validateIdentityCenterConfiguration(
   identityProviders: IdentityProvider[],
   identityCenterInstance: IdentityCenterInstance | undefined,
 ): void {
-  const values = identityProviders.map((provider) => provider.value);
-  const hasIdc = values.includes('IDC');
-  const hasToken = values.some((value) => cdk.Token.isUnresolved(value));
+  const providerValues = identityProviders.map((provider) => provider.value);
+  const hasIdc = providerValues.includes('IDC');
+  const hasUnresolvedProvider = providerValues.some((value) => cdk.Token.isUnresolved(value));
   if (hasIdc && identityCenterInstance === undefined) {
     throw new cdk.ValidationError(
       lit`IdentityCenterInstanceRequired`,
-      `identityCenterInstance is required when identityProviders includes IdentityProvider.IDC, got identityProviders ${JSON.stringify(values)} and no identityCenterInstance; set identityCenterInstance or remove IdentityProvider.IDC`,
+      `identityCenterInstance is required when identityProviders includes IdentityProvider.IDC, got identityProviders ${JSON.stringify(providerValues)} and no identityCenterInstance; set identityCenterInstance or remove IdentityProvider.IDC`,
       scope,
     );
   }
-  if (!hasIdc && !hasToken && identityCenterInstance !== undefined) {
+  if (!hasIdc && !hasUnresolvedProvider && identityCenterInstance !== undefined) {
     cdk.Annotations.of(scope).addWarningV2(
       'aws-cdk-lib/aws-cloudwatch:identityCenterInstanceWithoutIdc',
-      `identityCenterInstance is only valid when identityProviders includes IdentityProvider.IDC, got identityProviders ${JSON.stringify(values)}; add IdentityProvider.IDC or remove identityCenterInstance`,
+      `identityCenterInstance is not used for sign-in unless identityProviders includes IdentityProvider.IDC, got identityProviders ${JSON.stringify(providerValues)}; add IdentityProvider.IDC or remove identityCenterInstance`,
     );
   }
 }
