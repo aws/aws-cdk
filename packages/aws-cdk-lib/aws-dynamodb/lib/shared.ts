@@ -348,6 +348,199 @@ export interface SecondaryIndexProps {
 }
 
 /**
+ * The distance function used to perform vector similarity search on a vector index.
+ *
+ * To use a distance function that this class does not list, use
+ * `VectorDistanceFunction.of()`.
+ */
+export class VectorDistanceFunction {
+  /**
+   * Cosine similarity.
+   */
+  public static readonly COSINE = new VectorDistanceFunction('COSINE');
+
+  /**
+   * Dot product.
+   */
+  public static readonly DOT_PRODUCT = new VectorDistanceFunction('DOT_PRODUCT');
+
+  /**
+   * Euclidean distance.
+   */
+  public static readonly EUCLIDEAN = new VectorDistanceFunction('EUCLIDEAN');
+
+  /**
+   * A distance function by its DynamoDB name, for example `COSINE`.
+   *
+   * @param value the value of the `DistanceFunction` property of the vector index
+   */
+  public static of(value: string): VectorDistanceFunction {
+    return new VectorDistanceFunction(value);
+  }
+
+  /**
+   * The value of the `DistanceFunction` property of the vector index, for example `COSINE`.
+   */
+  public readonly value: string;
+
+  private constructor(value: string) {
+    this.value = value;
+  }
+}
+
+/**
+ * The role an attribute plays within a vector index search schema.
+ *
+ * To use an element type that this class does not list, use
+ * `SearchSchemaElementType.of()`.
+ */
+export class SearchSchemaElementType {
+  /**
+   * The attribute partitions the vector index. At most one HASH element is allowed.
+   * When a HASH element is declared, queries against the index must provide a
+   * search condition expression targeting it.
+   */
+  public static readonly HASH = new SearchSchemaElementType('HASH');
+
+  /**
+   * The attribute can be used as an inline filter when querying the vector index.
+   * A search schema can contain at most 18 INLINE_FILTER elements.
+   */
+  public static readonly INLINE_FILTER = new SearchSchemaElementType('INLINE_FILTER');
+
+  /**
+   * A search schema element type by its DynamoDB name, for example `HASH`.
+   *
+   * @param value the value of the `SearchSchemaElementType` property of the search schema element
+   */
+  public static of(value: string): SearchSchemaElementType {
+    return new SearchSchemaElementType(value);
+  }
+
+  /**
+   * The value of the `SearchSchemaElementType` property of the search schema element, for example `HASH`.
+   */
+  public readonly value: string;
+
+  private constructor(value: string) {
+    this.value = value;
+  }
+}
+
+/**
+ * An element of a vector index search schema.
+ *
+ * A search schema defines the partitioning (HASH) and any additional inline
+ * filters that are applied when performing a vector similarity search.
+ */
+export interface SearchSchemaElement {
+  /**
+   * The attribute (name and data type) participating in the search schema.
+   *
+   * The attribute type is used to generate the table's attribute definitions.
+   */
+  readonly attribute: Attribute;
+
+  /**
+   * The role this attribute plays in the search schema.
+   */
+  readonly type: SearchSchemaElementType;
+}
+
+/**
+ * Properties for a vector index.
+ *
+ * Vector indexes enable similarity search over embedding attributes and can
+ * only be used with tables in `PAY_PER_REQUEST` (on-demand) billing mode.
+ *
+ * You cannot change a vector index after you create it, because CloudFormation
+ * does not support updates to vector index properties. To change a vector
+ * index, add a new vector index with a different `indexName` and deploy. To
+ * change `dimensions`, also store the new vectors in a different
+ * `vectorAttribute`, because vector indexes that reference the same attribute
+ * must all use the same number of dimensions. When your application searches
+ * the new index, remove the old vector index in a later deployment. A single
+ * stack update can add or remove only one index, either a global secondary
+ * index or a vector index.
+ */
+export interface VectorIndexProps {
+  /**
+   * The name of the vector index.
+   *
+   * Index names must be unique across all global secondary indexes, local
+   * secondary indexes, and vector indexes on the table. You cannot change
+   * this value after you create the index.
+   */
+  readonly indexName: string;
+
+  /**
+   * The name of the attribute that contains the vector embedding.
+   *
+   * This attribute has an implicit type of List (`L`) and does not need to be
+   * declared in the table's attribute definitions. You cannot change this
+   * value after you create the index.
+   */
+  readonly vectorAttribute: string;
+
+  /**
+   * The number of dimensions of each vector stored in the index.
+   *
+   * Must be between 1 and 4096. All vector indexes on the same
+   * `vectorAttribute` must use the same dimensions. You cannot change this
+   * value after you create the index.
+   */
+  readonly dimensions: number;
+
+  /**
+   * The distance function used to perform vector similarity search.
+   *
+   * You cannot change this value after you create the index.
+   */
+  readonly distanceFunction: VectorDistanceFunction;
+
+  /**
+   * The search schema defining partitioning (HASH) and inline filters.
+   *
+   * A search schema can contain at most one HASH element and at most 18
+   * INLINE_FILTER elements. You cannot change this value after you create the
+   * index.
+   *
+   * Every attribute in the search schema must also be declared in the table's
+   * attribute definitions, as the key attributes of a global secondary index
+   * are. For each element whose attribute the table does not define yet, the
+   * table adds an attribute definition with the name and type of the element's
+   * `attribute`. It throws if the table already defines that attribute name
+   * with another type.
+   *
+   * @default - no search schema
+   */
+  readonly searchSchema?: SearchSchemaElement[];
+
+  /**
+   * The set of attributes that are projected into the vector index.
+   *
+   * The vector attribute and search schema attributes are always included.
+   * With `KEYS_ONLY` or `INCLUDE`, the vector attribute and each
+   * INLINE_FILTER attribute count toward the limit of 100 projected attributes
+   * in all indexes of the table, together with the `nonKeyAttributes` of the
+   * table's indexes. An attribute that several indexes project counts once for
+   * each of them. You cannot change this value after you create the index.
+   *
+   * @default ALL
+   */
+  readonly projectionType?: ProjectionType;
+
+  /**
+   * The non-key attributes that are projected into the vector index.
+   *
+   * You cannot change this value after you create the index.
+   *
+   * @default - no additional attributes
+   */
+  readonly nonKeyAttributes?: string[];
+}
+
+/**
  * Properties for a local secondary index
  */
 export interface LocalSecondaryIndexProps extends SecondaryIndexProps {
