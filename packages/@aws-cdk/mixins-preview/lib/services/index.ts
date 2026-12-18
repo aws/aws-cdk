@@ -1,3 +1,4 @@
+export * as aws_amplifygen3 from './aws-amplifygen3';
 export * as aws_appmesh from './aws-appmesh';
 export * as aws_athena from './aws-athena';
 export * as aws_autoscaling from './aws-autoscaling';
