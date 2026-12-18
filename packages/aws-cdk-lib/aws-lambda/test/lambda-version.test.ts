@@ -437,6 +437,10 @@ describe('lambda version', () => {
 });
 
 describe('version metric Resource dimension', () => {
+  type LegacyMetricOptions = MetricOptions & { readonly dimensions?: Record<string, string> };
+  const legacyOptions: LegacyMetricOptions = { dimensions: { Legacy: 'value' } };
+  const mixedOptions: LegacyMetricOptions = { ...legacyOptions, dimensionsMap: { Preferred: 'map' } };
+
   test.each([undefined, false, true])('uses the compatible dimensions with flag %s', (flag) => {
     const app = new cdk.App({ context: flag === undefined ? {} : { '@aws-cdk/aws-lambda:versionMetrics': flag } });
     const stack = new cdk.Stack(app, 'Stack');
@@ -453,20 +457,22 @@ describe('version metric Resource dimension', () => {
       Resource: stack.resolve(`${fn.functionName}:${version.version}`),
     } : { FunctionName: stack.resolve(`${fn.functionName}:${version.version}`) });
     expect(version.metric('Errors', { dimensionsMap: { Custom: 'value' } }).dimensions).toEqual({ Custom: 'value' });
-    expect(stack.resolve(version.metric('Errors', { dimensions: { Legacy: 'value' } }).dimensions)).toEqual(flag ? {
+    expect(stack.resolve(version.metric('Errors', legacyOptions).dimensions)).toEqual(flag ? {
       FunctionName: stack.resolve(fn.functionName),
       Resource: stack.resolve(`${fn.functionName}:${version.version}`),
     } : { FunctionName: stack.resolve(`${fn.functionName}:${version.version}`) });
-    expect(version.metric('Errors', { dimensionsMap: { Preferred: 'map' }, dimensions: { Legacy: 'value' } }).dimensions).toEqual({ Preferred: 'map' });
+    expect(version.metric('Errors', mixedOptions).dimensions).toEqual({ Preferred: 'map' });
   });
 
-  test.each<[string, MetricOptions, Record<string, string> | undefined]>([
-    ['defaults', {}, undefined],
-    ['deprecated dimensions', { dimensions: { Legacy: 'value' } }, undefined],
-    ['dimensionsMap', { dimensionsMap: { Custom: 'value' } }, { Custom: 'value' }],
-    ['both options', { dimensionsMap: { Preferred: 'map' }, dimensions: { Legacy: 'value' } }, { Preferred: 'map' }],
-    ['empty dimensionsMap', { dimensionsMap: {} }, {}],
-  ])('matches alias override precedence for %s with unresolved function names', (_name, props, override) => {
+  const optionCases: { name: string; props: LegacyMetricOptions; override?: Record<string, string> }[] = [
+    { name: 'defaults', props: {} },
+    { name: 'deprecated dimensions', props: legacyOptions },
+    { name: 'dimensionsMap', props: { dimensionsMap: { Custom: 'value' } }, override: { Custom: 'value' } },
+    { name: 'both options', props: mixedOptions, override: { Preferred: 'map' } },
+    { name: 'empty dimensionsMap', props: { dimensionsMap: {} }, override: {} },
+  ];
+
+  test.each(optionCases)('matches alias override precedence for $name with unresolved function names', ({ props, override }) => {
     const app = new cdk.App({ context: { '@aws-cdk/aws-lambda:versionMetrics': true } });
     const stack = new cdk.Stack(app, 'Stack');
     const fn = new lambda.Function(stack, 'Function', {
