@@ -25,8 +25,8 @@ export class SqsQueueAction implements iot.IAction {
   private readonly useBase64?: boolean;
 
   /**
-   * @param queue The Amazon SQS queue to which to write data.
-   * @param props Optional properties to not use default
+   * @param queue - The Amazon SQS queue to which to write data.
+   * @param props - Optional properties to not use default
    */
   constructor(queue: sqs.IQueue, props: SqsQueueActionProps = {}) {
     this.queue = queue;

@@ -318,7 +318,7 @@ export class WorkerTypeV2 {
 
   /**
    * Custom worker type
-   * @param workerType custom worker type
+   * @param workerType - custom worker type
    */
   public static of(workerType: string): WorkerTypeV2 {
     return new WorkerTypeV2(workerType);

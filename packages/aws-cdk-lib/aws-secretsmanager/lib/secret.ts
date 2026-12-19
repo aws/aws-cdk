@@ -45,7 +45,7 @@ export interface ISecret extends IResource, ISecretRef {
    * The name of the secret.
    *
    * For "owned" secrets, this will be the full resource name (secret name + suffix), unless the
-   * '@aws-cdk/aws-secretsmanager:parseOwnedSecretName' feature flag is set.
+   * `'@aws-cdk/aws-secretsmanager:parseOwnedSecretName'` feature flag is set.
    */
   readonly secretName: string;
 
@@ -63,8 +63,8 @@ export interface ISecret extends IResource, ISecretRef {
   /**
    * Grants reading the secret value to some role.
    *
-   * @param grantee       the principal being granted permission.
-   * @param versionStages the version stages the grant is limited to. If not specified, no restriction on the version
+   * @param grantee - the principal being granted permission.
+   * @param versionStages - the version stages the grant is limited to. If not specified, no restriction on the version
    *                      stages is applied.
    */
   grantRead(grantee: iam.IGrantable, versionStages?: string[]): iam.Grant;
@@ -72,7 +72,7 @@ export interface ISecret extends IResource, ISecretRef {
   /**
    * Grants writing and updating the secret value to some role.
    *
-   * @param grantee       the principal being granted permission.
+   * @param grantee - the principal being granted permission.
    */
   grantWrite(grantee: iam.IGrantable): iam.Grant;
 
@@ -99,7 +99,7 @@ export interface ISecret extends IResource, ISecretRef {
   /**
    * Attach a target to this secret.
    *
-   * @param target The target to attach.
+   * @param target - The target to attach.
    * @returns An attached secret
    */
   attach(target: ISecretAttachmentTarget): ISecret;
@@ -110,7 +110,7 @@ export interface ISecret extends IResource, ISecretRef {
    *
    * @see https://docs.aws.amazon.com/secretsmanager/latest/userguide/cfn-example_reference-secret.html
    *
-   * @param options Options
+   * @param options - Options
    */
   cfnDynamicReferenceKey(options?: SecretsManagerSecretOptions): string;
 }
@@ -139,7 +139,7 @@ export interface SecretProps {
    * Only one of `secretString` and `generateSecretString` can be provided.
    *
    * @default - 32 characters with upper-case letters, lower-case letters, punctuation and numbers (at least one from each
-   * category), per the default values of ``SecretStringGenerator``.
+   * category), per the default values of `SecretStringGenerator`.
    */
   readonly generateSecretString?: SecretStringGenerator;
 
@@ -302,7 +302,7 @@ export class SecretStringValueBeta1 {
    * (e.g., `Lazy.string({ produce: () => 'myInsecurePassword' }))`) is a Token, but as the output is
    * ultimately a plaintext string, and so insecure.
    *
-   * @param secretValueFromToken a secret value coming from a Construct attribute or Custom Resource output
+   * @param secretValueFromToken - a secret value coming from a Construct attribute or Custom Resource output
    */
   public static fromToken(secretValueFromToken: string) {
     if (!Token.isUnresolved(secretValueFromToken)) {
@@ -341,7 +341,7 @@ export interface SecretAttributes {
 }
 
 /**
- * The common behavior of Secrets. Users should not use this class directly, and instead use ``Secret``.
+ * The common behavior of Secrets. Users should not use this class directly, and instead use `Secret`.
  */
 abstract class SecretBase extends Resource implements ISecret {
   public abstract readonly encryptionKey?: kms.IKey;
@@ -384,7 +384,7 @@ abstract class SecretBase extends Resource implements ISecret {
    *
    * @see https://docs.aws.amazon.com/secretsmanager/latest/userguide/cfn-example_reference-secret.html
    *
-   * @param options Options
+   * @param options - Options
    */
   cfnDynamicReferenceKey(options: SecretsManagerSecretOptions = {}): string {
     return SecretValue.cfnDynamicReferenceKey(this.secretArn, options);
@@ -509,7 +509,7 @@ abstract class SecretBase extends Resource implements ISecret {
   /**
    * Attach a target to this secret
    *
-   * @param target The target to attach
+   * @param target - The target to attach
    * @returns An attached secret
    */
   public attach(target: ISecretAttachmentTarget): ISecret {
@@ -586,9 +586,9 @@ export class Secret extends SecretBase {
   /**
    * Import an existing secret into the Stack.
    *
-   * @param scope the scope of the import.
-   * @param id    the ID of the imported Secret in the construct tree.
-   * @param attrs the attributes of the imported secret.
+   * @param scope - the scope of the import.
+   * @param id - the ID of the imported Secret in the construct tree.
+   * @param attrs - the attributes of the imported secret.
    */
   public static fromSecretAttributes(scope: Construct, id: string, attrs: SecretAttributes): ISecret {
     if ((attrs.secretCompleteArn && attrs.secretPartialArn) ||
@@ -703,8 +703,8 @@ export class Secret extends SecretBase {
   /**
    * Adds a replica region for the secret
    *
-   * @param region The name of the region
-   * @param encryptionKey The customer-managed encryption key to use for encrypting the secret value.
+   * @param region - The name of the region
+   * @param encryptionKey - The customer-managed encryption key to use for encrypting the secret value.
    */
   @MethodMetadata()
   public addReplicaRegion(region: string, encryptionKey?: kms.IKeyRef): void {
@@ -916,7 +916,7 @@ export interface SecretStringGenerator {
 
   /**
    * A string that includes characters that shouldn't be included in the generated password. The string can be a minimum
-   * of ``0`` and a maximum of ``4096`` characters long.
+   * of `0` and a maximum of `4096` characters long.
    *
    * @default no exclusions
    */
@@ -951,16 +951,16 @@ export interface SecretStringGenerator {
   readonly excludeNumbers?: boolean;
 
   /**
-   * A properly structured JSON string that the generated password can be added to. The ``generateStringKey`` is
+   * A properly structured JSON string that the generated password can be added to. The `generateStringKey` is
    * combined with the generated random string and inserted into the JSON structure that's specified by this parameter.
-   * The merged JSON string is returned as the completed SecretString of the secret. If you specify ``secretStringTemplate``
-   * then ``generateStringKey`` must be also be specified.
+   * The merged JSON string is returned as the completed SecretString of the secret. If you specify `secretStringTemplate`
+   * then `generateStringKey` must be also be specified.
    */
   readonly secretStringTemplate?: string;
 
   /**
    * The JSON key name that's used to add the generated password to the JSON structure specified by the
-   * ``secretStringTemplate`` parameter. If you specify ``generateStringKey`` then ``secretStringTemplate``
+   * `secretStringTemplate` parameter. If you specify `generateStringKey` then `secretStringTemplate`
    * must be also be specified.
    */
   readonly generateStringKey?: string;

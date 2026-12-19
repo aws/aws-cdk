@@ -36,5 +36,22 @@
     "resources/**/*",
     "**/*.snapshot/**/*",
     "test/aws-bedrockagentcore/test/agentcore/identity/identity-grants-probe/**/*"
+  ],
+  "references": [
+    {
+      "path": "../../../tools/@aws-cdk/cdk-build-tools"
+    },
+    {
+      "path": "../../@aws-cdk/integ-tests-alpha"
+    },
+    {
+      "path": "../../../tools/@aws-cdk/pkglint"
+    },
+    {
+      "path": "../../@aws-cdk/region-info"
+    },
+    {
+      "path": "../../aws-cdk-lib"
+    }
   ]
 }

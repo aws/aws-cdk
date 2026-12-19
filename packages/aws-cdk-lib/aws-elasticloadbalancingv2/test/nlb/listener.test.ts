@@ -3,6 +3,7 @@ import type * as constructs from 'constructs';
 import { Match, Template } from '../../../assertions';
 import * as acm from '../../../aws-certificatemanager';
 import * as ec2 from '../../../aws-ec2';
+import * as targets from '../../../aws-elasticloadbalancingv2-targets';
 import * as cdk from '../../../core';
 import * as cxapi from '../../../cx-api';
 import * as elbv2 from '../../lib';
@@ -60,7 +61,7 @@ describe('tests', () => {
     // WHEN
     listener.addTargets('Targets', {
       port: 80,
-      targets: [new elbv2.InstanceTarget('i-12345')],
+      targets: [new targets.InstanceIdTarget('i-12345')],
     });
 
     // THEN
@@ -92,7 +93,7 @@ describe('tests', () => {
     // WHEN
     listener.addTargets('Targets', {
       port: 9700,
-      targets: [new elbv2.InstanceTarget('i-12345')],
+      targets: [new targets.InstanceIdTarget('i-12345')],
     });
 
     // THEN
@@ -135,7 +136,7 @@ describe('tests', () => {
     listener.addTargets('Targets', {
       port: 80,
       protocol: elbv2.Protocol.TCP,
-      targets: [new elbv2.InstanceTarget('i-12345')],
+      targets: [new targets.InstanceIdTarget('i-12345')],
     });
 
     // THEN

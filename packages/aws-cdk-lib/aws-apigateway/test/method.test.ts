@@ -1,4 +1,4 @@
-import { Match, Template } from '../../assertions';
+import { Annotations, Match, Template } from '../../assertions';
 import * as iam from '../../aws-iam';
 import * as lambda from '../../aws-lambda';
 import * as cdk from '../../core';
@@ -1206,6 +1206,61 @@ describe('method', () => {
           Ref: 'user2C2B57AE',
         }],
       });
+    });
+  });
+
+  describe('authorizer without authorizationType', () => {
+    const WARNING = Match.stringLikeRegexp('\\[ack: @aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType\\]');
+    const AUTH = { authorizerId: 'dummyauthorizer' };
+
+    test.each([
+      {
+        name: 'inline authorizer with no type',
+        warns: true,
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: AUTH }),
+      },
+      {
+        name: 'typeless authorizer from defaultMethodOptions',
+        warns: true,
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api', { defaultMethodOptions: { authorizer: AUTH } }).root.addMethod('GET'),
+      },
+      {
+        name: 'method sets authorizationType CUSTOM',
+        warns: false,
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: AUTH, authorizationType: apigw.AuthorizationType.CUSTOM }),
+      },
+      {
+        name: 'method sets authorizationType NONE explicitly',
+        warns: false,
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: AUTH, authorizationType: apigw.AuthorizationType.NONE }),
+      },
+      {
+        name: 'defaultMethodOptions sets authorizationType',
+        warns: false,
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api', { defaultMethodOptions: { authorizationType: apigw.AuthorizationType.CUSTOM } }).root.addMethod('GET', undefined, { authorizer: AUTH }),
+      },
+      {
+        name: 'authorizer that sets its own authorizationType',
+        warns: false,
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: DUMMY_AUTHORIZER }),
+      },
+      {
+        name: 'no authorizer',
+        warns: false,
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET'),
+      },
+    ])('$name', ({ warns, setup }) => {
+      // GIVEN / WHEN
+      const stack = new cdk.Stack();
+      setup(stack);
+
+      // THEN
+      const annotations = Annotations.fromStack(stack);
+      if (warns) {
+        annotations.hasWarning('*', WARNING);
+      } else {
+        annotations.hasNoWarning('*', WARNING);
+      }
     });
   });
 });

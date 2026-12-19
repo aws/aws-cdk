@@ -178,9 +178,9 @@ export class StreamConsumer extends StreamConsumerBase {
   /**
    * Imports an existing Kinesis Stream Consumer by its arn.
    *
-   * @param scope the Construct scope.
-   * @param id the ID of the construct.
-   * @param streamConsumerArn the arn of the existing stream consumer.
+   * @param scope - the Construct scope.
+   * @param id - the ID of the construct.
+   * @param streamConsumerArn - the arn of the existing stream consumer.
    */
   public static fromStreamConsumerArn(scope: Construct, id: string, streamConsumerArn: string): IStreamConsumer {
     return StreamConsumer.fromStreamConsumerAttributes(scope, id, { streamConsumerArn });
@@ -189,9 +189,9 @@ export class StreamConsumer extends StreamConsumerBase {
   /**
    * Imports an existing Kinesis Stream Consumer by its attributes.
    *
-   * @param scope the Construct scope.
-   * @param id the ID of the construct.
-   * @param attrs the attributes of the existing stream consumer.
+   * @param scope - the Construct scope.
+   * @param id - the ID of the construct.
+   * @param attrs - the attributes of the existing stream consumer.
    */
   public static fromStreamConsumerAttributes(scope: Construct, id: string, attrs: StreamConsumerAttributes): IStreamConsumer {
     const parsedArn = Stack.of(scope).splitArn(attrs.streamConsumerArn, ArnFormat.SLASH_RESOURCE_NAME);

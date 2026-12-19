@@ -7,7 +7,7 @@ import { lit } from '../../../core/lib/private/literal-string';
 export type Attributes = { [key: string]: string | undefined };
 
 /**
- * Render an attribute dict to a list of { key, value } pairs
+ * Render an attribute dict to a list of `{ key, value }` pairs
  */
 export function renderAttributes(attributes: Attributes) {
   const ret: any[] = [];

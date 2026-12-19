@@ -1,0 +1,2 @@
+# Not part of the build: its tests need cfn-guard, and it has a workflow of its own (security-guardian-tests.yml)
+tools/@aws-cdk/security-guardian
