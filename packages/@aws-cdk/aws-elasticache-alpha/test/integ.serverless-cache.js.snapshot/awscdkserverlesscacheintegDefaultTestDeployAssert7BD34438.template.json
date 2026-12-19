@@ -11,7 +11,7 @@
     },
     "service": "ElastiCache",
     "api": "describeServerlessCaches",
-    "expected": "{\"$ObjectLike\":{\"ServerlessCaches\":[{\"Engine\":\"valkey\",\"MajorEngineVersion\":\"8\",\"ServerlessCacheName\":\"serverlesscache\",\"Description\":\"Serverless cache\",\"Status\":\"available\",\"UserGroupId\":\"usergroup\",\"CacheUsageLimits\":{\"DataStorage\":{\"Maximum\":1,\"Minimum\":1,\"Unit\":\"GB\"},\"ECPUPerSecond\":{\"Maximum\":2000,\"Minimum\":1000}},\"SnapshotRetentionLimit\":2}]}}",
+    "expected": "{\"$ObjectLike\":{\"ServerlessCaches\":[{\"Engine\":\"valkey\",\"MajorEngineVersion\":\"8\",\"ServerlessCacheName\":\"serverlesscache\",\"Description\":\"Serverless cache\",\"Status\":\"available\",\"UserGroupId\":\"usergroup\",\"CacheUsageLimits\":{\"DataStorage\":{\"Maximum\":1,\"Minimum\":1,\"Unit\":\"GB\"},\"ECPUPerSecond\":{\"Maximum\":2000,\"Minimum\":1000}},\"DailySnapshotTime\":\"17:38\",\"SnapshotRetentionLimit\":2}]}}",
     "stateMachineArn": {
      "Ref": "AwsApiCallElastiCachedescribeServerlessCaches97831449cf403d57c45186f50a4e2648WaitFor1C10CBF0"
     },
@@ -19,7 +19,7 @@
      "ServerlessCacheName": "\"serverlesscache\""
     },
     "flattenResponse": "false",
-    "salt": "1797879005822"
+    "salt": "1798514114186"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -199,7 +199,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip"
+     "S3Key": "474eafa635108c065fd9dcf40753d607b927be212838f840232333504ccfda2d.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -264,7 +264,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip"
+     "S3Key": "474eafa635108c065fd9dcf40753d607b927be212838f840232333504ccfda2d.zip"
     },
     "Timeout": 120,
     "Handler": "index.isComplete",
@@ -310,7 +310,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip"
+     "S3Key": "474eafa635108c065fd9dcf40753d607b927be212838f840232333504ccfda2d.zip"
     },
     "Timeout": 120,
     "Handler": "index.onTimeout",

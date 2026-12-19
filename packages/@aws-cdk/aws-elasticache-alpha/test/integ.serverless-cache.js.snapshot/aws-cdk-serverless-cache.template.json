@@ -621,6 +621,7 @@
       "Minimum": 1000
      }
     },
+    "DailySnapshotTime": "17:38",
     "Description": "Serverless cache",
     "Engine": "valkey",
     "FinalSnapshotName": "last-snapshot-name",
