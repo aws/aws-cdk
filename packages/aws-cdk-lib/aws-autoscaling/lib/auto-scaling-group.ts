@@ -537,8 +537,8 @@ export enum SpotAllocationStrategy {
  */
 export interface InstancesDistribution {
   /**
-   * Indicates how to allocate instance types to fulfill On-Demand capacity. The only valid value is prioritized,
-   * which is also the default value.
+   * Indicates how to allocate instance types to fulfill On-Demand capacity. Valid values are prioritized and
+   * lowest-price. The default is prioritized.
    *
    * @default OnDemandAllocationStrategy.PRIORITIZED
    */
