@@ -20,7 +20,7 @@ export class AlertQueryLanguage {
   /**
    * A language without a static member, for languages the service adds later.
    *
-   * @param value the CloudFormation `Language` value
+   * @param value - the CloudFormation `Language` value
    */
   public static of(value: string): AlertQueryLanguage {
     return new AlertQueryLanguage(value);
@@ -61,7 +61,7 @@ export class AlertComparator {
   /**
    * A comparator without a static member, for comparators the service adds later.
    *
-   * @param value the CloudFormation `Comparator` value
+   * @param value - the CloudFormation `Comparator` value
    */
   public static of(value: string): AlertComparator {
     return new AlertComparator(value);
@@ -102,7 +102,7 @@ export class AlertState {
   /**
    * A state without a static member, for states the service adds later.
    *
-   * @param value the CloudFormation state value
+   * @param value - the CloudFormation state value
    */
   public static of(value: string): AlertState {
     return new AlertState(value);
@@ -149,7 +149,7 @@ export class AlertCondition {
   /**
    * The number of rows the query returns. Renders `ThresholdMode` `COUNT_OF_RESULTS`.
    *
-   * @param options the comparator and the thresholds
+   * @param options - the comparator and the thresholds
    */
   public static rowCount(options: AlertThresholdOptions): AlertCondition {
     return new AlertCondition({
@@ -164,8 +164,8 @@ export class AlertCondition {
    *
    * For a PromQL query, the series value is in the field `value`.
    *
-   * @param field the name of the field, up to 256 characters
-   * @param options the comparator and the thresholds
+   * @param field - the name of the field, up to 256 characters
+   * @param options - the comparator and the thresholds
    */
   public static fieldValue(field: string, options: AlertThresholdOptions): AlertCondition {
     return new AlertCondition({
@@ -244,7 +244,7 @@ export class AlertRule {
   /**
    * A rule that runs a telemetry query and compares its result with thresholds.
    *
-   * @param options the query, the condition and the evaluation schedule
+   * @param options - the query, the condition and the evaluation schedule
    */
   public static telemetry(options: TelemetryRuleOptions): AlertRule {
     return new AlertRule(scope => {
@@ -274,7 +274,7 @@ export class AlertRule {
   /**
    * The CloudFormation `Rule` value.
    *
-   * @param scope the alert that the rule belongs to
+   * @param scope - the alert that the rule belongs to
    * @internal
    */
   public _render(scope: IConstruct): CfnAlert.RuleProperty {

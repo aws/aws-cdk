@@ -157,7 +157,6 @@ export interface AlertAttributes {
  * the profile, as its principal or through `AccessGrantPermission.assumeAccessProfile()`.
  *
  * @resource AWS::CloudWatch::Alert
- * @stateless
  */
 @propertyInjectable
 @noBoxStackTraces
@@ -171,9 +170,9 @@ export class Alert extends cdk.Resource implements IAlert {
    * The ARN does not carry the ID of the alert's space, so the space of an alert referenced this
    * way is not known, and reading its `alertRef` throws.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param alertArn The ARN of the alert
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param alertArn - The ARN of the alert
    */
   public static fromAlertArn(scope: Construct, id: string, alertArn: string): IAlert {
     const arn = cdk.Arn.split(alertArn, cdk.ArnFormat.SLASH_RESOURCE_NAME);
@@ -210,9 +209,9 @@ export class Alert extends cdk.Resource implements IAlert {
   /**
    * Reference an existing alert by its space and ID.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param attrs The attributes of the alert
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param attrs - The attributes of the alert
    */
   public static fromAlertAttributes(scope: Construct, id: string, attrs: AlertAttributes): IAlert {
     const spaceEnv = attrs.space.env;
@@ -345,7 +344,7 @@ export class Alert extends cdk.Resource implements IAlert {
    *
    * An alert has at most 5 notification rules in total, with those in `notificationRules`.
    *
-   * @param rule when and where the notification goes
+   * @param rule - when and where the notification goes
    */
   @MethodMetadata()
   public addNotification(rule: AlertNotificationRule): void {

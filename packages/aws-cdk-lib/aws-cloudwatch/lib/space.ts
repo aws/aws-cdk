@@ -117,8 +117,8 @@ export interface ISpace extends cdk.IResource, ISpaceRef {
   /**
    * Add an alert to this space.
    *
-   * @param id The construct ID of the alert
-   * @param options The alert options
+   * @param id - The construct ID of the alert
+   * @param options - The alert options
    */
   addAlert(id: string, options: AlertOptions): Alert;
 }

@@ -3,10 +3,8 @@
  *
  * When an alert is created, the service checks that the alert may use its profile, so the grants
  * that allow this must already exist. The alert references only the profile, and each grant
- * references only the profile, so CloudFormation sees no order between them:
- *
- *     Profile  <-  Grant    (the grant names the profile)
- *     Profile  <-  Alert    (the alert names the profile)
+ * references only the profile, so CloudFormation sees no order between them: both the grant and
+ * the alert point at the profile, and neither points at the other.
  *
  * Each grant registers itself on every profile it names, and each alert depends on the grants
  * registered on its profile. The list is read at synthesis, so a grant defined after the alert
@@ -32,7 +30,7 @@ const grantsByProfile = new WeakMap<IConstruct, RegisteredGrant[]>();
  * Register a grant on a profile it names, as its principal or through
  * `AccessGrantPermission.assumeAccessProfile()`. A profile from outside the app has no grants to track.
  *
- * @param onAlertResources whether a scoped action of the grant is limited to `Alert` resources
+ * @param onAlertResources - whether a scoped action of the grant is limited to `Alert` resources
  */
 export function recordAccessProfileGrant(profile: IAccessProfileRef, grant: IConstruct, onAlertResources: boolean): void {
   if (!Construct.isConstruct(profile)) {

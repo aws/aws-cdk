@@ -52,7 +52,7 @@ export class AlertTargetType {
   /**
    * A target type without a static member, for types the service adds later.
    *
-   * @param value the CloudFormation `Type` value
+   * @param value - the CloudFormation `Type` value
    */
   public static of(value: string): AlertTargetType {
     return new AlertTargetType(value);
@@ -95,8 +95,8 @@ export interface IAlertTarget {
   /**
    * Returns the target of a notification rule. Called once for each notification rule that uses the target.
    *
-   * @param scope the alert itself; a construct the target creates under it is a child of the alert
-   * @param alert the alert that sends to the target
+   * @param scope - the alert itself; a construct the target creates under it is a child of the alert
+   * @param alert - the alert that sends to the target
    */
   bind(scope: Construct, alert: IAlertRef): AlertTargetConfig;
 }
@@ -125,9 +125,9 @@ export class AlertTarget implements IAlertTarget {
    *
    * The alert's access profile needs `cloudwatch:InvokeIntegration` on the integration for the channel.
    *
-   * @param integrationArn the ARN of the integration
-   * @param channel the name of the Slack channel to post to, rendered as the `channel` metadata value
-   * @param options other target metadata; a `channel` key in it is replaced by `channel`
+   * @param integrationArn - the ARN of the integration
+   * @param channel - the name of the Slack channel to post to, rendered as the `channel` metadata value
+   * @param options - other target metadata; a `channel` key in it is replaced by `channel`
    */
   public static slack(integrationArn: string, channel: string, options: AlertTargetOptions = {}): AlertTarget {
     return new AlertTarget(AlertTargetType.SLACK, integrationArn, { ...options.metadata, channel });
@@ -138,8 +138,8 @@ export class AlertTarget implements IAlertTarget {
    *
    * The alert's access profile needs `cloudwatch:InvokeIntegration` on the integration.
    *
-   * @param integrationArn the ARN of the integration
-   * @param options the target metadata
+   * @param integrationArn - the ARN of the integration
+   * @param options - the target metadata
    */
   public static pagerDuty(integrationArn: string, options: AlertTargetOptions = {}): AlertTarget {
     return new AlertTarget(AlertTargetType.PAGERDUTY, integrationArn, options.metadata);
@@ -153,7 +153,7 @@ export class AlertTarget implements IAlertTarget {
    * policy. A referenced topic has no policy in the app, so its policy must allow this already;
    * the service does not check it and drops notifications it cannot publish.
    *
-   * @param topic the topic
+   * @param topic - the topic
    */
   public static sns(topic: snsRefs.ITopicRef): AlertTarget {
     return new AlertTarget(AlertTargetType.SNS, topic.topicRef.topicArn, undefined, topic);
@@ -162,9 +162,9 @@ export class AlertTarget implements IAlertTarget {
   /**
    * Any target type and ARN, for types without a factory.
    *
-   * @param type the kind of target
-   * @param arn the ARN of the target
-   * @param options the target metadata
+   * @param type - the kind of target
+   * @param arn - the ARN of the target
+   * @param options - the target metadata
    */
   public static of(type: AlertTargetType, arn: string, options: AlertTargetOptions = {}): AlertTarget {
     return new AlertTarget(type, arn, options.metadata);
