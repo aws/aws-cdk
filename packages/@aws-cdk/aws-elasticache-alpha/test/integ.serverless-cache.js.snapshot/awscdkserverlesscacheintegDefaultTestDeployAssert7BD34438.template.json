@@ -11,7 +11,7 @@
     },
     "service": "ElastiCache",
     "api": "describeServerlessCaches",
-    "expected": "{\"$ObjectLike\":{\"ServerlessCaches\":[{\"Engine\":\"valkey\",\"MajorEngineVersion\":\"8\",\"ServerlessCacheName\":\"serverlesscache\",\"Description\":\"Serverless cache\",\"Status\":\"available\",\"UserGroupId\":\"usergroup\",\"CacheUsageLimits\":{\"DataStorage\":{\"Maximum\":1,\"Minimum\":1,\"Unit\":\"GB\"},\"ECPUPerSecond\":{\"Maximum\":2000,\"Minimum\":1000}},\"SnapshotRetentionLimit\":2}]}}",
+    "expected": "{\"$ObjectLike\":{\"ServerlessCaches\":[{\"Engine\":\"valkey\",\"MajorEngineVersion\":\"8\",\"ServerlessCacheName\":\"serverlesscache\",\"Description\":\"Serverless cache\",\"Status\":\"available\",\"UserGroupId\":\"usergroup\",\"CacheUsageLimits\":{\"DataStorage\":{\"Maximum\":1,\"Minimum\":1,\"Unit\":\"GB\"},\"ECPUPerSecond\":{\"Maximum\":2000,\"Minimum\":1000}},\"DailySnapshotTime\":\"17:38\",\"SnapshotRetentionLimit\":2}]}}",
     "stateMachineArn": {
      "Ref": "AwsApiCallElastiCachedescribeServerlessCaches97831449cf403d57c45186f50a4e2648WaitFor1C10CBF0"
     },
@@ -19,7 +19,7 @@
      "ServerlessCacheName": "\"serverlesscache\""
     },
     "flattenResponse": "false",
-    "salt": "1779366940494"
+    "salt": "1797653243735"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -199,7 +199,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "b5c2a7158e57582e84496b24c0499302cec1fd88624535b3dfb629311b3fdc2a.zip"
+     "S3Key": "59b302ca3b2f4398d50b1c18de2ed462f45609a814134db9fcd16b57a35029d5.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -208,6 +208,10 @@
       "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
       "Arn"
      ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
     }
    }
   },
@@ -260,7 +264,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "b5c2a7158e57582e84496b24c0499302cec1fd88624535b3dfb629311b3fdc2a.zip"
+     "S3Key": "59b302ca3b2f4398d50b1c18de2ed462f45609a814134db9fcd16b57a35029d5.zip"
     },
     "Timeout": 120,
     "Handler": "index.isComplete",
@@ -269,6 +273,10 @@
       "SingletonFunction76b3e830a873425f8453eddd85c86925Role918961BB",
       "Arn"
      ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
     }
    }
   },
@@ -302,7 +310,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "b5c2a7158e57582e84496b24c0499302cec1fd88624535b3dfb629311b3fdc2a.zip"
+     "S3Key": "59b302ca3b2f4398d50b1c18de2ed462f45609a814134db9fcd16b57a35029d5.zip"
     },
     "Timeout": 120,
     "Handler": "index.onTimeout",
@@ -311,6 +319,10 @@
       "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aRoleB84BD8CE",
       "Arn"
      ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
     }
    }
   }

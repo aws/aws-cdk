@@ -1,4 +1,4 @@
-import { Stack, Size, Validations } from 'aws-cdk-lib';
+import { Lazy, Stack, Size, Validations } from 'aws-cdk-lib';
 import { Template, Match } from 'aws-cdk-lib/assertions';
 import { SecurityGroup, SubnetType, Vpc } from 'aws-cdk-lib/aws-ec2';
 import { Key } from 'aws-cdk-lib/aws-kms';
@@ -60,6 +60,7 @@ describe('serverless cache', () => {
         securityGroups: [securityGroup],
         userGroup,
         backup: {
+          backupTime: { hour: 10, minute: 15 },
           backupRetentionLimit: 2,
           backupNameBeforeDeletion: 'last-snapshot-name',
         },
@@ -84,6 +85,7 @@ describe('serverless cache', () => {
         FinalSnapshotName: 'last-snapshot-name',
         ServerlessCacheName: 'serverelessCache',
         SnapshotRetentionLimit: 2,
+        DailySnapshotTime: '10:15',
         UserGroupId: 'usergroup',
         CacheUsageLimits: {
           DataStorage: {
@@ -95,6 +97,23 @@ describe('serverless cache', () => {
             Maximum: 1_000,
           },
         },
+      });
+    });
+
+    test.each([
+      [{ hour: 0, minute: 0 }, '00:00'],
+      [{ hour: 23, minute: 59 }, '23:59'],
+      [{ hour: 6, minute: 7 }, '06:07'],
+    ])('test backup time for %s', (backupTime, expected) => {
+      new ServerlessCache(stack, 'Cache', {
+        vpc,
+        backup: {
+          backupTime,
+        },
+      });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::ElastiCache::ServerlessCache', {
+        DailySnapshotTime: expected,
       });
     });
 
@@ -250,7 +269,73 @@ describe('serverless cache', () => {
       ).toThrow(errorMessage);
     });
 
+    const backupTimeTests = [
+      {
+        testDescription: 'when the backup time hour is smaller than minimum(0) throws validation error',
+        backup: {
+          backupTime: { hour: -1, minute: 10 },
+        },
+        errorMessage: 'Backup hour must be an integer between 0 and 23, got -1',
+      },
+      {
+        testDescription: 'when the backup time hour is larger than maximum(23) throws validation error',
+        backup: {
+          backupTime: { hour: 24, minute: 10 },
+        },
+        errorMessage: 'Backup hour must be an integer between 0 and 23, got 24',
+      },
+      {
+        testDescription: 'when the backup time hour is not an integer throws validation error',
+        backup: {
+          backupTime: { hour: 1.5, minute: 10 },
+        },
+        errorMessage: 'Backup hour must be an integer between 0 and 23, got 1.5',
+      },
+      {
+        testDescription: 'when the backup time hour is a token throws validation error',
+        backup: {
+          backupTime: {
+            hour: Lazy.number({ produce: () => 10 }),
+            minute: 10,
+          },
+        },
+        errorMessage: 'Backup hour must be a concrete number, got a token',
+      },
+      {
+        testDescription: 'when the backup time minute is smaller than minimum(0) throws validation error',
+        backup: {
+          backupTime: { hour: 10, minute: -1 },
+        },
+        errorMessage: 'Backup minute must be an integer between 0 and 59, got -1',
+      },
+      {
+        testDescription: 'when the backup time minute is larger than maximum(59) throws validation error',
+        backup: {
+          backupTime: { hour: 10, minute: 60 },
+        },
+        errorMessage: 'Backup minute must be an integer between 0 and 59, got 60',
+      },
+      {
+        testDescription: 'when the backup time minute is not an integer throws validation error',
+        backup: {
+          backupTime: { hour: 10, minute: 1.5 },
+        },
+        errorMessage: 'Backup minute must be an integer between 0 and 59, got 1.5',
+      },
+      {
+        testDescription: 'when the backup time minute is a token throws validation error',
+        backup: {
+          backupTime: {
+            hour: 10,
+            minute: Lazy.number({ produce: () => 10 }),
+          },
+        },
+        errorMessage: 'Backup minute must be a concrete number, got a token',
+      },
+    ];
+
     test.each([
+      ...backupTimeTests,
       {
         testDescription: 'when the backup retention limit is smaller than minimum(1) throws validation error',
         backup: {

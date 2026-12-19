@@ -1,7 +1,6 @@
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import type { CfnUserGroup } from 'aws-cdk-lib/aws-elasticache';
 import { CfnServerlessCache } from 'aws-cdk-lib/aws-elasticache';
-import type * as events from 'aws-cdk-lib/aws-events';
 import type * as kms from 'aws-cdk-lib/aws-kms';
 import type { Size } from 'aws-cdk-lib/core';
 import { ArnFormat, Stack, Lazy, ValidationError, Names, Token } from 'aws-cdk-lib/core';
@@ -73,6 +72,20 @@ export interface CacheUsageLimitsProperty {
 }
 
 /**
+ * Time configuration for daily backups in UTC
+ */
+export interface BackupTime {
+  /**
+   * The hour of the day (from 0-23) for automatic backup starts.
+   */
+  readonly hour: number;
+  /**
+   * The minute of the hour (from 0-59) for automatic backup starts.
+   */
+  readonly minute: number;
+}
+
+/**
  * Backup configuration for ServerlessCache
  */
 export interface BackupSettings {
@@ -81,7 +94,7 @@ export interface BackupSettings {
    *
    * @default - No automated backups
    */
-  readonly backupTime?: events.Schedule;
+  readonly backupTime?: BackupTime;
   /**
    * Number of days to retain backups (1-35)
    *
@@ -444,7 +457,9 @@ export class ServerlessCache extends ServerlessCacheBase {
       serverlessCacheName: this.serverlessCacheName,
       description: props.description,
       cacheUsageLimits: this.renderCacheUsageLimits(props.cacheUsageLimits),
-      dailySnapshotTime: props.backup?.backupTime ? this.formatBackupTime(props.backup.backupTime) : undefined,
+      dailySnapshotTime: props.backup?.backupTime
+        ? `${String(props.backup.backupTime.hour).padStart(2, '0')}:${String(props.backup.backupTime.minute).padStart(2, '0')}`
+        : undefined,
       snapshotRetentionLimit: props.backup?.backupRetentionLimit,
       finalSnapshotName: props.backup?.backupNameBeforeDeletion,
       snapshotArnsToRestore: props.backup?.backupArnsToRestore,
@@ -546,6 +561,24 @@ export class ServerlessCache extends ServerlessCacheBase {
    * @param backup - The backup settings to validate
    */
   private validateBackupSettings(backup?: BackupSettings): void {
+    if (backup?.backupTime) {
+      const { hour, minute } = backup.backupTime;
+
+      if (Token.isUnresolved(hour)) {
+        throw new ValidationError(lit`BackupHourCannotBeToken`, 'Backup hour must be a concrete number, got a token (it is needed at synthesis to format the time as HH:MM)', this);
+      }
+      if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
+        throw new ValidationError(lit`InvalidBackupHour`, `Backup hour must be an integer between 0 and 23, got ${hour}`, this);
+      }
+
+      if (Token.isUnresolved(minute)) {
+        throw new ValidationError(lit`BackupMinuteCannotBeToken`, 'Backup minute must be a concrete number, got a token (it is needed at synthesis to format the time as HH:MM)', this);
+      }
+      if (!Number.isInteger(minute) || minute < 0 || minute > 59) {
+        throw new ValidationError(lit`InvalidBackupMinute`, `Backup minute must be an integer between 0 and 59, got ${minute}`, this);
+      }
+    }
+
     if (!Token.isUnresolved(backup?.backupRetentionLimit) && backup?.backupRetentionLimit !== undefined) {
       const limit = backup.backupRetentionLimit;
       if (limit < 1 || limit > 35) {
@@ -665,29 +698,5 @@ export class ServerlessCache extends ServerlessCacheBase {
         securityGroups: [newSecurityGroup],
       };
     }
-  }
-
-  /**
-   * Format schedule to HH:MM format for daily backups
-   *
-   * @param schedule - The schedule to format
-   * @returns Time string in HH:MM format
-   */
-  private formatBackupTime(schedule: events.Schedule): string {
-    const WILD_CARD = '*';
-    const [
-      minuteExpression, hourExpression,
-      dayExpression, monthExpression,
-      weekDayExpression, yearExpression,
-    ] = schedule.expressionString.substr(5).slice(0, -1).split(' ');
-
-    if (dayExpression != WILD_CARD || monthExpression != WILD_CARD || yearExpression != WILD_CARD || weekDayExpression != '?') {
-      throw new ValidationError(lit`UnsupportedBackupSchedule`, 'For now, only daily backup time is available (supports just hour and minute). Day, month, year, and weekDay are not allowed', this);
-    }
-
-    const hour = hourExpression == WILD_CARD ? '0' : hourExpression;
-    const minute = minuteExpression == WILD_CARD ? '0' : minuteExpression;
-
-    return `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;
   }
 }
