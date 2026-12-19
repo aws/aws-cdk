@@ -101,16 +101,16 @@ export interface ISpace extends cdk.IResource, ISpaceRef {
    * Throws when the domain ID of the space is not known, as for a space referenced with `Space.fromSpaceArn()`,
    * unless `options.domain` gives it.
    *
-   * @param id The construct ID of the access grant
-   * @param options The principal, permission and other properties of the access grant
+   * @param id - The construct ID of the access grant
+   * @param options - The principal, permission and other properties of the access grant
    */
   addAccessGrant(id: string, options: AccessGrantOptions): AccessGrant;
 
   /**
    * Add a dashboard to this space.
    *
-   * @param id The construct ID of the dashboard
-   * @param options The dashboard options
+   * @param id - The construct ID of the dashboard
+   * @param options - The dashboard options
    */
   addOmniDashboard(id: string, options: OmniDashboardOptions): OmniDashboard;
 
@@ -269,9 +269,9 @@ export class Space extends SpaceBase {
    *
    * The domain ID of a space referenced this way is not known.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param spaceArn The ARN of the space
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param spaceArn - The ARN of the space
    */
   public static fromSpaceArn(scope: Construct, id: string, spaceArn: string): ISpace {
     return Space.fromSpaceAttributes(scope, id, { spaceArn });
@@ -280,9 +280,9 @@ export class Space extends SpaceBase {
   /**
    * Reference an existing space by its attributes.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param attrs The attributes of the space
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param attrs - The attributes of the space
    */
   public static fromSpaceAttributes(scope: Construct, id: string, attrs: SpaceAttributes): ISpace {
     const spaceId = parseSpaceId(scope, attrs.spaceArn);

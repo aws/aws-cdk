@@ -113,7 +113,7 @@ export class AccessLogField {
    * A property of the claims returned from the Amazon Cognito user pool after the method caller is successfully authenticated.
    * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-integrate-with-cognito.html
    *
-   * @param property A property key of the claims.
+   * @param property - A property key of the claims.
    */
   public static contextAuthorizerClaims(property: string) {
     return `$context.authorizer.claims.${property}`;
@@ -131,7 +131,7 @@ export class AccessLogField {
   /**
    * The stringified value of the specified key-value pair of the `context` map returned from an API Gateway Lambda authorizer function.
    * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-use-lambda-authorizer.html
-   * @param property key of the context map.
+   * @param property - key of the context map.
    */
   public static contextAuthorizer(property: string) {
     return `$context.authorizer.${property}`;
@@ -366,8 +366,8 @@ export class AccessLogField {
 
   /**
    * The request path.
-   * For example, for a non-proxy request URL of https://{rest-api-id.execute-api.{region}.amazonaws.com/{stage}/root/child,
-   * this value is /{stage}/root/child.
+   * For example, for a non-proxy request URL of `https://{rest-api-id}.execute-api.{region}.amazonaws.com/{stage}/root/child`,
+   * this value is `/{stage}/root/child`.
    */
   public static contextPath() {
     return '$context.path';

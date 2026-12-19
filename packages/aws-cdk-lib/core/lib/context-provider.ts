@@ -231,7 +231,7 @@ function extractProviderError(value: any): string | undefined {
  * Quote colons in all strings so that we can undo the quoting at a later point
  *
  * We'll use $ as a quoting character, for no particularly good reason other
- * than that \ is going to lead to quoting hell when the keys are stored in JSON.
+ * than that `\` is going to lead to quoting hell when the keys are stored in JSON.
  */
 function colonQuote(xs: string): string {
   return xs.replace(/\$/g, '$$').replace(/:/g, '$:');

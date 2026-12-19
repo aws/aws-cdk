@@ -22,7 +22,7 @@ export class LogGroupSelection {
    *
    * They must be in the account and Region of the dataset integration's stack.
    *
-   * @param logGroups the log groups, at least one
+   * @param logGroups - the log groups, at least one
    */
   public static fromLogGroups(logGroups: ILogGroupRef[]): LogGroupSelection {
     if (logGroups.length === 0) {
@@ -34,7 +34,7 @@ export class LogGroupSelection {
   /**
    * Log groups whose names start with one of these prefixes.
    *
-   * @param prefixes the name prefixes, at least one, none of them empty. Each prefix may be a token,
+   * @param prefixes - the name prefixes, at least one, none of them empty. Each prefix may be a token,
    * but the list itself must not be.
    */
   public static fromNamePrefixes(prefixes: string[]): LogGroupSelection {
