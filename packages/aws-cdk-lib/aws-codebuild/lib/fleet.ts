@@ -674,9 +674,13 @@ export class Fleet extends Resource implements IFleet {
           this,
         );
       }
-      for (const rule of props.proxyConfiguration.orderedProxyRules ?? []) {
-        if (!Token.isUnresolved(rule.entities) && rule.entities.length === 0) {
-          throw new ValidationError(lit`ProxyRuleEntitiesRequired`, 'Each proxy rule must have at least one entity', this);
+      // A tokenized list is a one-element marker array, so its entries cannot be validated.
+      const orderedProxyRules = props.proxyConfiguration.orderedProxyRules;
+      if (orderedProxyRules !== undefined && !Token.isUnresolved(orderedProxyRules)) {
+        for (const rule of orderedProxyRules) {
+          if (!Token.isUnresolved(rule.entities) && rule.entities.length === 0) {
+            throw new ValidationError(lit`ProxyRuleEntitiesRequired`, 'Each proxy rule must have at least one entity', this);
+          }
         }
       }
     }
@@ -707,11 +711,13 @@ export class Fleet extends Resource implements IFleet {
       fleetProxyConfiguration: props.proxyConfiguration ? {
         defaultBehavior: props.proxyConfiguration.defaultBehavior,
         // Explicit mapping to pin the shape against future L1 drift
-        orderedProxyRules: props.proxyConfiguration.orderedProxyRules?.map(rule => ({
-          effect: rule.effect,
-          entities: rule.entities,
-          type: rule.type,
-        })),
+        orderedProxyRules: Token.isUnresolved(props.proxyConfiguration.orderedProxyRules)
+          ? props.proxyConfiguration.orderedProxyRules
+          : props.proxyConfiguration.orderedProxyRules?.map(rule => ({
+            effect: rule.effect,
+            entities: rule.entities,
+            type: rule.type,
+          })),
       } : undefined,
     });
 

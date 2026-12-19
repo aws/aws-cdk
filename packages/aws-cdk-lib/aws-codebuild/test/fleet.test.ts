@@ -1759,6 +1759,29 @@ describe('proxyConfiguration', () => {
     }).toThrow(/Each proxy rule must have at least one entity/);
   });
 
+  test('tokenized orderedProxyRules reaches the template unchanged', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+
+    // WHEN - a tokenized list is a one-element marker array, it must be neither validated nor mapped
+    new codebuild.Fleet(stack, 'Fleet', {
+      baseCapacity: 1,
+      computeType: codebuild.FleetComputeType.SMALL,
+      environmentType: codebuild.EnvironmentType.LINUX_CONTAINER,
+      proxyConfiguration: {
+        defaultBehavior: codebuild.FleetProxyRuleBehavior.DENY_ALL,
+        orderedProxyRules: cdk.Token.asList({ Ref: 'Rules' }) as any,
+      },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::CodeBuild::Fleet', {
+      FleetProxyConfiguration: {
+        OrderedProxyRules: { Ref: 'Rules' },
+      },
+    });
+  });
+
   test('tokenized entities skips empty-array validation', () => {
     // GIVEN
     const stack = new cdk.Stack();
