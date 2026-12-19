@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "VpnConnectionAsnTest/DefaultTest": {
+      "stacks": [
+        "aws-cdk-ec2-vpn-connection-asn"
+      ],
+      "assertionStack": "VpnConnectionAsnTest/DefaultTest/DeployAssert",
+      "assertionStackName": "VpnConnectionAsnTestDefaultTestDeployAssertE6849C35"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
+}

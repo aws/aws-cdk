@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "835e4db52b843ec51f5c2cf42178f5c2e6dd9036513a7c9ba5c4f058e9a547f4": {
+      "source": {
+        "path": "asset.835e4db52b843ec51f5c2cf42178f5c2e6dd9036513a7c9ba5c4f058e9a547f4.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-62192bfa": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "835e4db52b843ec51f5c2cf42178f5c2e6dd9036513a7c9ba5c4f058e9a547f4.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "77800d5c2d38b8e79b9b98f6c7bd1b15c05e7a32d867aab06823b9f1e17273b3": {
+      "displayName": "VpnConnectionAsnTestDefaultTestDeployAssertE6849C35 Template",
+      "source": {
+        "path": "VpnConnectionAsnTestDefaultTestDeployAssertE6849C35.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-0ccf458e": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "77800d5c2d38b8e79b9b98f6c7bd1b15c05e7a32d867aab06823b9f1e17273b3.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
