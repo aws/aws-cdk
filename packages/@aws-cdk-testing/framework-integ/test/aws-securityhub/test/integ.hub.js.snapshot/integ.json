@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "SecurityHubStandaloneTest/DefaultTest": {
+      "stacks": [
+        "SecurityHubStandalone"
+      ],
+      "assertionStack": "SecurityHubStandaloneTest/DefaultTest/DeployAssert",
+      "assertionStackName": "SecurityHubStandaloneTestDefaultTestDeployAssert16D26FFE"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1147.0"
+}

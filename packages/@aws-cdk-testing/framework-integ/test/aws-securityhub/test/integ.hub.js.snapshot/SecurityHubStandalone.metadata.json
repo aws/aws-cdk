@@ -1,0 +1,164 @@
+{
+  "/SecurityHubStandalone": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "SecurityHubStandalone.template.json"
+    }
+  ],
+  "/SecurityHubStandalone/Hub": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/SecurityHubStandalone/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/SecurityHubStandalone/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/SecurityHubStandalone/Hub/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HubC5CB2B3F"
+    }
+  ],
+  "/SecurityHubStandalone/Hub/ImportedFindings": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "eventPattern": {
+          "source": "*",
+          "account": "*",
+          "region": "*",
+          "detailType": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventPattern": [
+          {
+            "source": "*",
+            "account": "*",
+            "region": "*",
+            "detailType": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addTarget": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/SecurityHubStandalone/Hub/CustomAction": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "eventPattern": {
+          "source": "*",
+          "account": "*",
+          "region": "*",
+          "detailType": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventPattern": [
+          {
+            "source": "*",
+            "account": "*",
+            "region": "*",
+            "detailType": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addTarget": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/SecurityHubStandalone/Hub/InsightResults": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "eventPattern": {
+          "source": "*",
+          "account": "*",
+          "region": "*",
+          "detailType": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventPattern": [
+          {
+            "source": "*",
+            "account": "*",
+            "region": "*",
+            "detailType": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addTarget": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/SecurityHubStandalone/Exports/Output{\"Fn::GetAtt\":[\"HubC5CB2B3F\",\"ARN\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttHubC5CB2B3FARN58382145"
+    }
+  ],
+  "/SecurityHubStandalone/Exports/Output{\"Ref\":\"HubImportedFindings8A997E36\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefHubImportedFindings8A997E363065483C"
+    }
+  ],
+  "/SecurityHubStandalone/Hub/ImportedFindings/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HubImportedFindings8A997E36"
+    }
+  ],
+  "/SecurityHubStandalone/Hub/CustomAction/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HubCustomActionD793C57C"
+    }
+  ],
+  "/SecurityHubStandalone/Hub/InsightResults/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HubInsightResults6BB27680"
+    }
+  ]
+}
