@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "3490a8f1017fd356512623e284b1d143217ef9013b4cdda0bac93aa053ec5ace": {
+      "source": {
+        "path": "asset.3490a8f1017fd356512623e284b1d143217ef9013b4cdda0bac93aa053ec5ace.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-765d1a91": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "3490a8f1017fd356512623e284b1d143217ef9013b4cdda0bac93aa053ec5ace.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "b2a40232d95b84b79a01e48fa41f8e894673571edb56b6adb418840202d3aee0": {
+      "displayName": "SecurityHubStandaloneTestDefaultTestDeployAssert16D26FFE Template",
+      "source": {
+        "path": "SecurityHubStandaloneTestDefaultTestDeployAssert16D26FFE.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-b64a281c": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "b2a40232d95b84b79a01e48fa41f8e894673571edb56b6adb418840202d3aee0.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

@@ -1,0 +1,84 @@
+{
+  "/SecurityHubStandaloneTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "SecurityHubStandaloneTestDefaultTestDeployAssert16D26FFE.template.json"
+    }
+  ],
+  "/SecurityHubStandaloneTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/SecurityHubStandaloneTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/SecurityHubStandaloneTest/DefaultTest/DeployAssert/AwsApiCallSecurityHubdescribeHub/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/SecurityHubStandaloneTest/DefaultTest/DeployAssert/AwsApiCallSecurityHubdescribeHub/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallSecurityHubdescribeHub"
+    }
+  ],
+  "/SecurityHubStandaloneTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/SecurityHubStandaloneTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/SecurityHubStandaloneTest/DefaultTest/DeployAssert/AwsApiCallEventBridgedescribeRulef8e2ef2cc0e96ed4044af6f0512cd6cc/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/SecurityHubStandaloneTest/DefaultTest/DeployAssert/AwsApiCallEventBridgedescribeRulef8e2ef2cc0e96ed4044af6f0512cd6cc/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallEventBridgedescribeRulef8e2ef2cc0e96ed4044af6f0512cd6cc"
+    }
+  ],
+  "/SecurityHubStandaloneTest/DefaultTest/DeployAssert/AwsApiCallSecurityHubdescribeHub/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallSecurityHubdescribeHub"
+    }
+  ],
+  "/SecurityHubStandaloneTest/DefaultTest/DeployAssert/AwsApiCallEventBridgedescribeRulef8e2ef2cc0e96ed4044af6f0512cd6cc/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallEventBridgedescribeRulef8e2ef2cc0e96ed4044af6f0512cd6cc"
+    }
+  ]
+}

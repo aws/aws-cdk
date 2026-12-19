@@ -4,7 +4,9 @@ import * as securityhub from 'aws-cdk-lib/aws-securityhub';
 
 // Run only in an account/Region where Security Hub CSPM is not already enabled.
 // Default standards remain disabled, and deleting this test disables its hub.
-const app = new cdk.App();
+const app = new cdk.App({
+  context: { '@aws-cdk/core:defaultCrossStackReferences': 'strong' },
+});
 const stack = new cdk.Stack(app, 'SecurityHubStandalone');
 const hub = new securityhub.Hub(stack, 'Hub', {
   enableDefaultStandards: false,
