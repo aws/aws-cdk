@@ -478,6 +478,7 @@ export class StateMachine extends StateMachineBase {
     this.role = props.role || new iam.Role(this, 'Role', {
       assumedBy: new iam.ServicePrincipal('states.amazonaws.com',
         {
+          // No `aws:SourceAccount`: tasks with cross-account `credentials` assume this role with the other account as source. See https://github.com/aws/aws-cdk/issues/39526
           conditions: {
             ArnLike: {
               'aws:SourceArn': stack.formatArn({
@@ -486,9 +487,6 @@ export class StateMachine extends StateMachineBase {
                 resourceName: '*',
                 arnFormat: ArnFormat.COLON_RESOURCE_NAME,
               }),
-            },
-            StringEquals: {
-              'aws:SourceAccount': stack.account,
             },
           },
         },
@@ -520,7 +518,7 @@ export class StateMachine extends StateMachineBase {
             'kms:EncryptionContext:aws:states:stateMachineArn': Stack.of(this).formatArn({
               service: 'states',
               resource: 'stateMachine',
-              sep: ':',
+              arnFormat: ArnFormat.COLON_RESOURCE_NAME,
               resourceName: this.physicalName,
             }),
           },
@@ -539,7 +537,6 @@ export class StateMachine extends StateMachineBase {
               'kms:EncryptionContext:SourceArn': Stack.of(this).formatArn({
                 service: 'logs',
                 resource: '*',
-                sep: ':',
               }),
             },
           },
@@ -677,7 +674,7 @@ export interface IStateMachine extends IResource, iam.IGrantable, IStateMachineR
    * Grant the given identity permissions to start an execution of this state
    * machine.
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantStartExecution(identity: iam.IGrantable): iam.Grant;
 
@@ -685,44 +682,44 @@ export interface IStateMachine extends IResource, iam.IGrantable, IStateMachineR
    * Grant the given identity permissions to start a synchronous execution of
    * this state machine.
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantStartSyncExecution(identity: iam.IGrantable): iam.Grant;
 
   /**
    * Grant the given identity read permissions for this state machine
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantRead(identity: iam.IGrantable): iam.Grant;
 
   /**
    * Grant the given identity read permissions for this state machine
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantTaskResponse(identity: iam.IGrantable): iam.Grant;
 
   /**
    * Grant the given identity permissions for all executions of a state machine
    *
-   * @param identity The principal
-   * @param actions The list of desired actions
+   * @param identity - The principal
+   * @param actions - The list of desired actions
    */
   grantExecution(identity: iam.IGrantable, ...actions: string[]): iam.Grant;
 
   /**
    * Grant the given identity permission to redrive the execution of the state machine
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantRedriveExecution(identity: iam.IGrantable): iam.Grant;
 
   /**
    * Grant the given identity custom permissions
    *
-   * @param identity The principal
-   * @param actions The list of desired actions
+   * @param identity - The principal
+   * @param actions - The list of desired actions
    */
   grant(identity: iam.IGrantable, ...actions: string[]): iam.Grant;
 

@@ -31,8 +31,6 @@ Any code that you submit will be released under that license.
     - [Building aws-cdk-lib](#building-aws-cdk-lib)
     - [Pack](#pack)
     - [Dev Container](#dev-container)
-    - [Gitpod](#gitpod)
-    - [Amazon CodeCatalyst Dev Environments](#amazon-codecatalyst-dev-environments)
   - [Pull Requests](#pull-requests)
     - [Step 1: Find something to work on](#step-1-find-something-to-work-on)
     - [Step 2: Design](#step-2-design)
@@ -201,7 +199,7 @@ Before you create a pull request:
 
 Build the entire aws-cdk repo (this may take some time):
 ```console
-$ npx lerna run build --skip-nx-cache
+$ npx nx run-many -t build --skip-nx-cache
 ```
 
 ### Testing
@@ -238,8 +236,7 @@ Congratulations! Create pull request for review.
 ## Getting Started
 
 The following steps describe how to set up the AWS CDK repository on your local machine.
-The alternative is to use [Gitpod](https://www.gitpod.io/), a Cloud IDE for your development.
-See [Gitpod section](#gitpod) on how to set up the CDK repo on Gitpod.
+The alternative is to use the [Dev Container](#dev-container), which has all dependencies pre-installed.
 
 ### Setup
 
@@ -270,12 +267,12 @@ We recommend that you use [Visual Studio Code](https://code.visualstudio.com/) t
 We use `ESLint` to keep our code consistent in terms of style and reducing defects. We recommend installing
 the [ESLint extension](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) as well.
 
-Windows, as a development environment, has known performance and compatibility issues. To help in this case, consider using [Gitpod](#gitpod) or [Amazon CodeCatalyst DevEnv](https://docs.aws.amazon.com/toolkit-for-vscode/latest/userguide/codecatalyst-service.html) instead.
+Windows, as a development environment, has known performance and compatibility issues.
 
 ### Repo Layout
 
 The AWS CDK is a [NPM](https://www.npmjs.com/about) project written in [typescript](https://www.typescriptlang.org/).
-More specifically, it is a [monorepo managed using lerna](https://github.com/lerna/lerna#about).
+More specifically, it is a monorepo of [yarn workspaces](https://classic.yarnpkg.com/en/docs/workspaces), built using [Nx](https://nx.dev).
 If you're unfamiliar with any of these technologies, it is useful to learn about them and will make understanding the
 AWS CDK codebase easier but strictly not necessary for simple contributions.
 
@@ -294,10 +291,10 @@ Most contributions only require working on a single package, usually `aws-cdk-li
 time, you can execute the following to build it and its dependencies.
 
 ```console
-$ npx lerna run build --scope=aws-cdk-lib
+$ npx nx run aws-cdk-lib:build
 ```
 
-Note: `lerna` uses a local cache by default. If your build fails, you can fix
+Note: Nx uses a local cache by default. If your build fails, you can fix
 the issue and run the command again and it will not rerun any previously
 successful steps.
 
@@ -318,7 +315,7 @@ However, if you wish to build the entire repository, the following command will 
 
 ```console
 cd <root of the CDK repo>
-npx lerna run build
+npx nx run-many -t build
 ```
 
 You are now ready to start contributing to the CDK. See the [Pull Requests](#pull-requests) section on how to make your
@@ -328,7 +325,7 @@ If you want to run a build without using the local cache, provide the
 `--skip-nx-cache` flag.
 
 ```console
-$ npx lerna run build --skip-nx-cache
+$ npx nx run-many -t build --skip-nx-cache
 ```
 
 ### Pack
@@ -358,67 +355,6 @@ The AWS CDK provides a VS Code Dev Container with all dependencies pre-installed
 Please follow the [setup instructions](https://code.visualstudio.com/docs/remote/containers-tutorial) to configure VS Code.
 
 With VS Code setup, you will be prompted to open the `aws-cdk` repo in a Dev Container, or you can choose "Dev Containers: Reopen in Container" from the VS Code command palette.
-
-### Gitpod
-
-You may also set up your local development environment using [Gitpod](http://gitpod.io) -
-a service that allows you to spin up an in-browser Visual Studio Code-compatible editor,
-with everything set up and ready to go for CDK development.
-Just click the button below to create your private workspace:
-
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/aws/aws-cdk)
-
-This will start a new Gitpod workspace, with the CDK repository [pre-built](https://www.gitpod.io/docs/prebuilds/).
-You can now work on your CDK repository, as described in the [Getting Started](#getting-started) section.
-
-Gitpod is free for 50 hours per month - make sure to stop your workspace when you're done
-(you can always resume it later, and it won't need to run the build again).
-
-For Gitpod users only! The best way to authenticate AWS in Gitpod is to use AWS IAM Identity Center(successor to AWS Single Sign-On). [Install AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html#getting-started-install-instructions) and configure it as follows:
-
-```shell
-# make sure AWS CLI v2 is in your $PATH
-$ aws --version
-# configure the AWS profile with SSO
-$ aws configure sso
-# login and authenticate
-$ aws sso login
-# verify your current identity
-$ aws sts get-caller-identity
-```
-
-Check out [this document](https://docs.aws.amazon.com/cli/latest/userguide/sso-configure-profile-token.html) for the details.
-
-Alternatively, supply CDK with your AWS credentials as
-[persisting environment variables](https://www.gitpod.io/docs/environment-variables).
-Adding them works as follows via terminal:
-
-```shell
-eval $(gp env -e AWS_ACCESS_KEY_ID=XXXXXXXXX)
-eval $(gp env -e AWS_SECRET_ACCESS_KEY=YYYYYYY)
-eval $(gp env -e AWS_DEFAULT_REGION=ZZZZZZZZ)
-eval $(gp env -e)
-```
-
-### Amazon CodeCatalyst Dev Environments
-
-Dev Environments are cloud-based development environments.
-[Amazon CodeCatalyst](https://aws.amazon.com/codecatalyst/) allows you to checkout your linked GitHub
-repositories in your Dev Environments with your favorite local IDEs such as VSCode or JetBrains.
-
-Build up `aws-cdk-lib` as well as `framework-integ` when you enter your Dev Env:
-
-```shell
-$ yarn install
-$ NODE_OPTIONS=--max-old-space-size=8192 npx lerna run build --scope=aws-cdk-lib --scope=@aws-cdk-testing/framework-integ
-```
-
-You may [configure your Dev Env](https://docs.aws.amazon.com/codecatalyst/latest/userguide/devenvironment-devfile.html) with the `devfile.yaml` to further customize your Dev Env for CDK development.
-
-Read the links below for more details:
-- [Dev Environments in CodeCatalyst](https://docs.aws.amazon.com/codecatalyst/latest/userguide/devenvironment.html)
-- [Using GitHub repositories in CodeCatalyst](https://docs.aws.amazon.com/codecatalyst/latest/userguide/extensions-github.html)
-- [Setting up to use the AWS CLI with CodeCatalyst](https://docs.aws.amazon.com/codecatalyst/latest/userguide/set-up-cli.html)
 
 ## Pull Requests
 
@@ -491,7 +427,8 @@ Work your magic. Here are some guidelines:
     construct libraries.
     We also have an [example construct library](packages/@aws-cdk/example-construct-library) that showcases a simple
     construct library with a single construct.
-  * We have a number of linters that run during standard build that will enforce coding consistency and correctness.
+  * We have a number of linters that enforce coding consistency and correctness. They run as a separate lint step
+    (`yarn lint` in a package, and in PR builds), not as part of `yarn build`.
     Watch out for their error messages and adjust your code accordingly.
 * For new features, prefer implementing as a [Mixin, Facade, or Trait](./docs/DESIGN_GUIDELINES.md#mixins-facades-and-traits)
   over adding properties or methods directly to L2 constructs. This makes the feature available to both L1 and L2 users.
@@ -521,7 +458,7 @@ Integration tests perform a few functions in the CDK code base -
 You need to build the `framework-integ` before running the `yarn integ`
 
 ```console
-$ npx lerna run build --scope=@aws-cdk-testing/framework-integ
+$ npx nx run @aws-cdk-testing/framework-integ:build
 ```
 
 **When are integration tests required?**
@@ -1193,9 +1130,8 @@ Consequently, there are two useful scripts that are built on top of `foreach.sh`
 
 ### Linters
 
-All linters are executed automatically as part of the build script, `yarn build`.
-
-They can also be executed independently of the build script. From the root of a specific package (e.g.
+The linters are not part of `yarn build`, so that building stays fast. The full build (`build.sh`, also used
+for PR builds) runs them as a separate `lint` step. From the root of a specific package (e.g.
 `packages/aws-cdk-lib`), run the following command to execute all the linters on that package -
 
 ```bash
@@ -1221,29 +1157,29 @@ extension](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-e
 The `pkglint` tool "lints" package.json files across the repo according to [rules.ts](tools/@aws-cdk/pkglint/lib/rules.ts).
 
 To evaluate (and attempt to fix) all package linting issues in the repo, run the following command from the root of the
-repository (after bootstrapping):
+repository (after building):
 
 ```console
-$ lerna run pkglint
+$ npx nx run-many -t pkglint
 ```
 
 You can also do that per package:
 
 ```console
-$ lr pkglint
+$ yarn pkglint
 ```
 
 #### awslint
 
-**awslint** is a linter for the AWS Construct Library APIs. It is executed as a
-part of the build of all AWS modules in the project and enforces the [AWS
+**awslint** is a linter for the AWS Construct Library APIs. It is run as
+part of the lint step of all AWS modules in the project and enforces the [AWS
 Construct Library Design Guidelines](./docs/DESIGN_GUIDELINES.md).
 
 For more information about this tool, see the [awslint
 README](./packages/awslint/README.md).
 
-Generally speaking, if you make any changes which violate an awslint rule, build
-will fail with appropriate messages. All rules are documented and explained in
+Generally speaking, if you make any changes which violate an awslint rule, `yarn lint`
+(and the PR build) will fail with appropriate messages. All rules are documented and explained in
 the [guidelines](./docs/DESIGN_GUIDELINES.md).
 
 Here are a few useful commands:
@@ -1251,14 +1187,14 @@ Here are a few useful commands:
  * `yarn awslint` in every module will run __awslint__ for that module.
  * `yarn awslint list` prints all rules (details and rationale in the guidelines doc).
  * `scripts/foreach.sh yarn awslint` will start linting the entire repo, progressively. Rerun `scripts/foreach.sh` after fixing to continue.
- * `lerna run awslint --no-bail --stream 2> awslint.txt` will run __awslint__ in all modules and collect all results into awslint.txt
- * `lerna run awslint -- -i <RULE>` will run awslint throughout the repo and
+ * `npx nx run-many -t awslint --outputStyle=stream 2> awslint.txt` will run __awslint__ in all modules and collect all results into awslint.txt
+ * `npx nx run-many -t awslint -- -i <RULE>` will run awslint throughout the repo and
    evaluate only the rule specified [awslint README](./packages/awslint/README.md)
    for details on include/exclude rule patterns.
 
 ### JetBrains support (WebStorm/IntelliJ)
 
-This project uses lerna and utilizes symlinks inside nested `node_modules` directories. You may encounter an issue during
+This project uses yarn workspaces, which create symlinks inside nested `node_modules` directories. You may encounter an issue during
 indexing where the IDE attempts to index these directories and keeps following links until the process runs out of
 available memory and crashes. To fix this, you can run ```node ./scripts/jetbrains-remove-node-modules.js``` to exclude
 these directories.
@@ -1306,7 +1242,7 @@ more breaking api changes can be made.
 When you want to build an alpha package (for example, `some-package-alpha`), you can execute the following in the root of the repository to build it and its dependencies.
 
 ```
-$ npx lerna run build --scope=@aws-cdk/some-package-alpha
+$ npx nx run @aws-cdk/some-package-alpha:build
 ```
 
 At this point, you can run build and test the alpha package.
@@ -1350,14 +1286,14 @@ Adding a new flag looks as follows:
    form `module.Type:feature` (e.g. `@aws-cdk/core:enableStackNameDuplicates`).
     - Set `introducedIn.v2` to the literal string `'V2NEXT'`.
     - Double negatives should be avoided. If you want to add a flag that disables something that was previously
-      enabled, set `default.v2` to `true` and the `recommendedValue` to `false`. You will need to update
+      enabled, set `unconfiguredBehavesLike.v2` to `true` and the `recommendedValue` to `false`. You will need to update
       a test in `features.test.ts` -- this is okay if you have a good reason.
     - A note on the fields
-      - default.v2: This is the boolean value used by the cdk commands at runtime unless its specified in `cdk.json`.
+      - unconfiguredBehavesLike.v2: This is the boolean value used by the cdk commands at runtime unless its specified in `cdk.json`.
       - recommendedValue: This is the boolean value will be set in `cdk.json` on `cdk init` when you init a new application.
     - As a contributor, if you are advised to introduce a feature flag, consider the following scenarios when determining how your feature should behave for
       - Customers who are creating new app (`cdk init`). `cdk.json` will now contain the new feature flag set to the `recommendedValue`.
-      - Customers who have an existing app. `cdk.json` doesnt contain the `new` feature flag. The value of the new feature flag set to the `default.v2` value in context of cdk commands.
+      - Customers who have an existing app. `cdk.json` doesnt contain the `new` feature flag. The value of the new feature flag set to the `unconfiguredBehavesLike.v2` value in context of cdk commands.
       - E.g. in the following case, unless overridden in `cdk.json`
         - New apps will get [USE_CDK_MANAGED_LAMBDA_LOGGROUP]: true
         - Existing apps on cdk v2 will get [USE_CDK_MANAGED_LAMBDA_LOGGROUP]: false
@@ -1368,8 +1304,8 @@ Adding a new flag looks as follows:
             detailsMd: `
                 ...
               `,
-            introducedIn: { v2: 'V2_NEXT' },
-            defaults: { v2: false },
+            introducedIn: { v2: 'V2NEXT' },
+            unconfiguredBehavesLike: { v2: false },
             recommendedValue: true,
             compatibilityWithOldBehaviorMd: 'Disable the feature flag to let lambda service create logGroup or specify logGroup or logRetention',
         },
@@ -1508,19 +1444,19 @@ $ scripts/clean-stale-files.sh
 
 #### I added a dependency but it's not being picked up by the build
 
-You need to tell Lerna to update all dependencies:
+You need to install it:
 
 ```shell
-$ node_modules/.bin/lerna bootstrap
+$ yarn install
 ```
 
 #### I added a dependency but it's not being picked up by a `watch` background compilation run.
 
-No it's not. After re-bootstrapping you need to restart the watch command.
+No it's not. After re-installing you need to restart the watch command.
 
 #### I added a dependency but it's not being picked up by Visual Studio Code (I still get red underlines).
 
-The TypeScript compiler that's running has cached your dependency tree. After re-bootstrapping,
+The TypeScript compiler that's running has cached your dependency tree. After re-installing,
 restart the TypeScript compiler.
 
 Hit F1, type `> TypeScript: Restart TS Server`.
@@ -1543,10 +1479,10 @@ This does not do code generation and it does not do JSII checks and JSII assembl
 package-by-package ordered build, it compiles all `.ts` files in the repository all at once. This takes about the same
 time as it does to compile the biggest package all by itself, and on my machine is the difference between a 15
 CPU-minute build and a 20 CPU-second build. If you use this method of recompiling and you want to run the test, you
-have to disable the built-in rebuild functionality of `lerna run test`:
+have to disable the built-in rebuild functionality of the `test` script:
 
 ```shell
-$ CDK_TEST_BUILD=false lr test
+$ CDK_TEST_BUILD=false yarn test
 ```
 
 #### The check-lfs Github action fails on my PR

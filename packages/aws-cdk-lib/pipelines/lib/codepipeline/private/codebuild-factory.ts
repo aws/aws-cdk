@@ -75,15 +75,15 @@ export interface CodeBuildFactoryProps {
    * Normally, the construct tree will look like this:
    *
    *  ── Pipeline
-   *      └── 'MyStage'         <- options.scope
-   *           └── 'MyAction'   <- this is the CodeBuild project
+   *      └── 'MyStage'         `<-` options.scope
+   *           └── 'MyAction'   `<-` this is the CodeBuild project
    *
    * If this flag is set, the construct tree will look like this:
    *
    *  ── Pipeline
-   *      └── 'MyStage'                         <- options.scope
-   *           └── 'MyAction'                   <- just a scope
-   *                  └── 'BackwardsCompatName' <- CodeBuild project
+   *      └── 'MyStage'                         `<-` options.scope
+   *           └── 'MyAction'                   `<-` just a scope
+   *                  └── 'BackwardsCompatName' `<-` CodeBuild project
    *
    * This is to maintain logicalID compatibility with the previous iteration
    * of pipelines (where the Action was a construct that would create the Project).

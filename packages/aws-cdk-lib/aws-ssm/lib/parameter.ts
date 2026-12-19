@@ -15,6 +15,7 @@ import {
 } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
+import { isFnBase } from '../../core/lib/private/cfn-intrinsics';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 
@@ -43,14 +44,14 @@ export interface IParameter extends IResource, IParameterRef {
   /**
    * Grants read (DescribeParameter, GetParameters, GetParameter, GetParameterHistory) permissions on the SSM Parameter.
    *
-   * @param grantee the role to be granted read-only access to the parameter.
+   * @param grantee - the role to be granted read-only access to the parameter.
    */
   grantRead(grantee: iam.IGrantable): iam.Grant;
 
   /**
    * Grants write (PutParameter) permissions on the SSM Parameter.
    *
-   * @param grantee the role to be granted write access to the parameter.
+   * @param grantee - the role to be granted write access to the parameter.
    */
   grantWrite(grantee: iam.IGrantable): iam.Grant;
 }
@@ -60,7 +61,7 @@ export interface IParameter extends IResource, IParameterRef {
  */
 export interface IStringParameter extends IParameter {
   /**
-   * The parameter value. Value must not nest another parameter. Do not use {{}} in the value.
+   * The parameter value. Value must not nest another parameter. Do not use `{{}}` in the value.
    *
    * @attribute Value
    */
@@ -72,8 +73,8 @@ export interface IStringParameter extends IParameter {
  */
 export interface IStringListParameter extends IParameter {
   /**
-   * The parameter value. Value must not nest another parameter. Do not use {{}} in the value. Values in the array
-   * cannot contain commas (``,``).
+   * The parameter value. Value must not nest another parameter. Do not use `{{}}` in the value. Values in the array
+   * cannot contain commas (`,`).
    *
    * @attribute Value
    */
@@ -86,7 +87,7 @@ export interface IStringListParameter extends IParameter {
 export interface ParameterOptions {
   /**
    * A regular expression used to validate the parameter value. For example, for String types with values restricted to
-   * numbers, you can specify the following: ``^\d+$``
+   * numbers, you can specify the following: `^\d+$`
    *
    * @default no validation is performed
    */
@@ -137,7 +138,7 @@ export interface ParameterOptions {
  */
 export interface StringParameterProps extends ParameterOptions {
   /**
-   * The value of the parameter. It may not reference another parameter and ``{{}}`` cannot be used in the value.
+   * The value of the parameter. It may not reference another parameter and `{{}}` cannot be used in the value.
    */
   readonly stringValue: string;
 
@@ -162,7 +163,7 @@ export interface StringParameterProps extends ParameterOptions {
  */
 export interface StringListParameterProps extends ParameterOptions {
   /**
-   * The values of the parameter. It may not reference another parameter and ``{{}}`` cannot be used in the value.
+   * The values of the parameter. It may not reference another parameter and `{{}}` cannot be used in the value.
    */
   readonly stringListValue: string[];
 }
@@ -588,7 +589,7 @@ export class StringParameter extends ParameterBase implements IStringParameter {
       eagerStringValue = new CfnDynamicReference(CfnDynamicReferenceService.SSM, `${attrs.parameterName}:${Tokenization.stringifyNumber(attrs.version)}`).toString();
     } else if (forceDynamicReference) {
       eagerStringValue = new CfnDynamicReference(CfnDynamicReferenceService.SSM, attrs.parameterName).toString();
-    } else if (Token.isUnresolved(attrs.parameterName) && Fn._isFnBase(Tokenization.reverseString(attrs.parameterName).firstToken)) {
+    } else if (Token.isUnresolved(attrs.parameterName) && isFnBase(Tokenization.reverseString(attrs.parameterName).firstToken)) {
       // the default value of a CfnParameter can only contain strings, so we cannot use it when a parameter name contains tokens.
       eagerStringValue = new CfnDynamicReference(CfnDynamicReferenceService.SSM, attrs.parameterName).toString();
     } else {
@@ -662,9 +663,9 @@ export class StringParameter extends ParameterBase implements IStringParameter {
 
   /**
    * Returns a token that will resolve (during deployment) to the string value of an SSM string parameter.
-   * @param scope Some scope within a stack
-   * @param parameterName The name of the SSM parameter.
-   * @param version The parameter version (recommended in order to ensure that the value won't change during deployment)
+   * @param scope - Some scope within a stack
+   * @param parameterName - The name of the SSM parameter.
+   * @param version - The parameter version (recommended in order to ensure that the value won't change during deployment)
    */
   public static valueForStringParameter(scope: Construct, parameterName: string, version?: number): string {
     return StringParameter.valueForTypedStringParameterV2(scope, parameterName, ParameterValueType.STRING, version);
@@ -672,10 +673,10 @@ export class StringParameter extends ParameterBase implements IStringParameter {
 
   /**
    * Returns a token that will resolve (during deployment) to the string value of an SSM string parameter.
-   * @param scope Some scope within a stack
-   * @param parameterName The name of the SSM parameter.
-   * @param type The type of the SSM parameter.
-   * @param version The parameter version (recommended in order to ensure that the value won't change during deployment)
+   * @param scope - Some scope within a stack
+   * @param parameterName - The name of the SSM parameter.
+   * @param type - The type of the SSM parameter.
+   * @param version - The parameter version (recommended in order to ensure that the value won't change during deployment)
    */
   public static valueForTypedStringParameterV2(scope: Construct, parameterName: string, type = ParameterValueType.STRING, version?: number): string {
     const stack = Stack.of(scope);
@@ -689,10 +690,10 @@ export class StringParameter extends ParameterBase implements IStringParameter {
 
   /**
    * Returns a token that will resolve (during deployment) to the string value of an SSM string parameter.
-   * @param scope Some scope within a stack
-   * @param parameterName The name of the SSM parameter.
-   * @param type The type of the SSM parameter.
-   * @param version The parameter version (recommended in order to ensure that the value won't change during deployment)
+   * @param scope - Some scope within a stack
+   * @param parameterName - The name of the SSM parameter.
+   * @param type - The type of the SSM parameter.
+   * @param version - The parameter version (recommended in order to ensure that the value won't change during deployment)
    * @deprecated - use valueForTypedStringParameterV2 instead
    */
   public static valueForTypedStringParameter(scope: Construct, parameterName: string, type = ParameterType.STRING, version?: number): string {
@@ -711,9 +712,9 @@ export class StringParameter extends ParameterBase implements IStringParameter {
 
   /**
    * Returns a token that will resolve (during deployment)
-   * @param scope Some scope within a stack
-   * @param parameterName The name of the SSM parameter
-   * @param version The parameter version (required for secure strings)
+   * @param scope - Some scope within a stack
+   * @param parameterName - The name of the SSM parameter
+   * @param version - The parameter version (required for secure strings)
    * @deprecated Use `SecretValue.ssmSecure()` instead, it will correctly type the imported value as a `SecretValue` and allow importing without version. `SecretValue` lives in the core `aws-cdk-lib` module.
    */
   public static valueForSecureStringParameter(scope: Construct, parameterName: string, version: number): string {
@@ -840,10 +841,10 @@ export class StringListParameter extends ParameterBase implements IStringListPar
 
   /**
    * Returns a token that will resolve (during deployment) to the list value of an SSM StringList parameter.
-   * @param scope Some scope within a stack
-   * @param parameterName The name of the SSM parameter.
-   * @param type the type of the SSM list parameter
-   * @param version The parameter version (recommended in order to ensure that the value won't change during deployment)
+   * @param scope - Some scope within a stack
+   * @param parameterName - The name of the SSM parameter.
+   * @param type - the type of the SSM list parameter
+   * @param version - The parameter version (recommended in order to ensure that the value won't change during deployment)
    */
   public static valueForTypedListParameter(scope: Construct, parameterName: string, type = ParameterValueType.STRING, version?: number): string[] {
     const stack = Stack.of(scope);
@@ -906,11 +907,11 @@ export class StringListParameter extends ParameterBase implements IStringListPar
 /**
  * Validates whether a supplied value conforms to the allowedPattern, granted neither is an unresolved token.
  *
- * @param value          the value to be validated.
- * @param allowedPattern the regular expression to use for validation.
+ * @param value - the value to be validated.
+ * @param allowedPattern - the regular expression to use for validation.
  *
- * @throws if the ``value`` does not conform to the ``allowedPattern`` and neither is an unresolved token (per
- *         ``cdk.unresolved``).
+ * @throws if the `value` does not conform to the `allowedPattern` and neither is an unresolved token (per
+ *         `cdk.unresolved`).
  */
 function _assertValidValue(scope: Construct, value: string, allowedPattern: string): void {
   if (Token.isUnresolved(value) || Token.isUnresolved(allowedPattern)) {

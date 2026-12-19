@@ -1,0 +1,10 @@
+{
+  "medianSeconds": 2,
+  "slowFiles": {
+    "test/bedrock/agents/action-group.test.ts": 14,
+    "test/bedrock/agents/agent-alias.test.ts": 19,
+    "test/bedrock/agents/api-executor.test.ts": 17,
+    "test/bedrock/inference-profiles/cross-region-inference-profile.test.ts": 7,
+    "test/bedrock/knowledge-bases/knowledge-base.test.ts": 23
+  }
+}
