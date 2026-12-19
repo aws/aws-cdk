@@ -45,7 +45,7 @@ export abstract class FirewallDomains {
   /**
    * Firewall domains created from a list of domains
    *
-   * @param list the list of domains
+   * @param list - the list of domains
    */
   public static fromList(list: string[]): FirewallDomains {
     for (const domain of list) {
@@ -66,7 +66,7 @@ export abstract class FirewallDomains {
    * The file must be a text file and must contain a single domain per line.
    * The content type of the S3 object must be `plain/text`.
    *
-   * @param url S3 bucket url (s3://bucket/prefix/objet).
+   * @param url - S3 bucket url (s3://bucket/prefix/objet).
    */
   public static fromS3Url(url: string): FirewallDomains {
     if (!Token.isUnresolved(url) && !url.startsWith('s3://')) {
@@ -85,8 +85,8 @@ export abstract class FirewallDomains {
    * The file must be a text file and must contain a single domain per line.
    * The content type of the S3 object must be `plain/text`.
    *
-   * @param bucket S3 bucket
-   * @param key S3 key
+   * @param bucket - S3 bucket
+   * @param key - S3 key
    */
   public static fromS3(bucket: IBucket, key: string): FirewallDomains {
     return this.fromS3Url(bucket.s3UrlForObject(key));
@@ -97,7 +97,7 @@ export abstract class FirewallDomains {
    * The file must be a text file (`.txt` extension) and must contain a single
    * domain per line. It will be uploaded to S3.
    *
-   * @param assetPath path to the text file
+   * @param assetPath - path to the text file
    */
   public static fromAsset(assetPath: string): FirewallDomains {
     // cdk-assets will correctly set the content type for the S3 object

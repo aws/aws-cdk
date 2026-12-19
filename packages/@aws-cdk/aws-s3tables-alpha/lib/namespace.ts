@@ -82,7 +82,7 @@ export class Namespace extends Resource implements INamespace {
   }
   /**
    * See https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-buckets-naming.html
-   * @param namespaceName Name of the namespace
+   * @param namespaceName - Name of the namespace
    * @throws UnscopedValidationError if any naming errors are detected
    */
   public static validateNamespaceName(namespaceName: string) {

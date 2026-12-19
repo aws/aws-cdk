@@ -202,8 +202,8 @@ export class Asset extends Construct implements cdk.IAsset {
    *
    * @see https://github.com/aws/aws-cdk/issues/1432
    *
-   * @param resource The CloudFormation resource which is using this asset [disable-awslint:ref-via-interface]
-   * @param resourceProperty The property name where this asset is referenced
+   * @param resource - The CloudFormation resource which is using this asset [disable-awslint:ref-via-interface]
+   * @param resourceProperty - The property name where this asset is referenced
    * (e.g. "Code" for AWS::Lambda::Function)
    */
   public addResourceMetadata(resource: cdk.CfnResource, resourceProperty: string) {

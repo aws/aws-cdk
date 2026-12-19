@@ -86,9 +86,9 @@ export interface IRestApi extends IResourceBase, IRestApiRef {
    * @returns The "execute-api" ARN.
    * @default "*" returns the execute API ARN for all methods/resources in
    * this API.
-   * @param method The method (default `*`)
-   * @param path The resource path. Must start with '/' (default `*`)
-   * @param stage The stage (default `*`)
+   * @param method - The method (default `*`)
+   * @param path - The resource path. Must start with '/' (default `*`)
+   * @param stage - The stage (default `*`)
    */
   arnForExecuteApi(method?: string, path?: string, stage?: string): string;
 }
@@ -473,8 +473,8 @@ export abstract class RestApiBase extends Resource implements IRestApi, iam.IRes
 
   /**
    * Defines an API Gateway domain name and maps it to this API.
-   * @param id The construct id
-   * @param options custom domain options
+   * @param id - The construct id
+   * @param options - custom domain options
    */
   public addDomainName(id: string, options: DomainNameOptions): DomainName {
     const domainName = new DomainName(this, id, {
@@ -536,7 +536,7 @@ export abstract class RestApiBase extends Resource implements IRestApi, iam.IRes
    *
    * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-resource-policies-examples.html#apigateway-resource-policies-source-vpc-example
    *
-   * @param vpcEndpoints the interface VPC endpoints to grant access to
+   * @param vpcEndpoints - the interface VPC endpoints to grant access to
    */
   public grantInvokeFromVpcEndpointsOnly(vpcEndpoints: ec2.IVpcEndpoint[]): void {
     vpcEndpoints.forEach(endpoint => this.allowedVpcEndpoints.add(endpoint));
@@ -854,7 +854,7 @@ export class SpecRestApi extends RestApiBase {
    *
    * Note that this does not work with imported rest api.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   @MethodMetadata()
   public addToResourcePolicy(statement: iam.PolicyStatement): iam.AddToResourcePolicyResult {
@@ -1018,7 +1018,7 @@ export class RestApi extends RestApiBase {
    *
    * Note that this does not work with imported rest api.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   @MethodMetadata()
   public addToResourcePolicy(statement: iam.PolicyStatement): iam.AddToResourcePolicyResult {

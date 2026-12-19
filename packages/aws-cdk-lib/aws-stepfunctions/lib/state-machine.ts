@@ -674,7 +674,7 @@ export interface IStateMachine extends IResource, iam.IGrantable, IStateMachineR
    * Grant the given identity permissions to start an execution of this state
    * machine.
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantStartExecution(identity: iam.IGrantable): iam.Grant;
 
@@ -682,44 +682,44 @@ export interface IStateMachine extends IResource, iam.IGrantable, IStateMachineR
    * Grant the given identity permissions to start a synchronous execution of
    * this state machine.
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantStartSyncExecution(identity: iam.IGrantable): iam.Grant;
 
   /**
    * Grant the given identity read permissions for this state machine
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantRead(identity: iam.IGrantable): iam.Grant;
 
   /**
    * Grant the given identity read permissions for this state machine
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantTaskResponse(identity: iam.IGrantable): iam.Grant;
 
   /**
    * Grant the given identity permissions for all executions of a state machine
    *
-   * @param identity The principal
-   * @param actions The list of desired actions
+   * @param identity - The principal
+   * @param actions - The list of desired actions
    */
   grantExecution(identity: iam.IGrantable, ...actions: string[]): iam.Grant;
 
   /**
    * Grant the given identity permission to redrive the execution of the state machine
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantRedriveExecution(identity: iam.IGrantable): iam.Grant;
 
   /**
    * Grant the given identity custom permissions
    *
-   * @param identity The principal
-   * @param actions The list of desired actions
+   * @param identity - The principal
+   * @param actions - The list of desired actions
    */
   grant(identity: iam.IGrantable, ...actions: string[]): iam.Grant;
 

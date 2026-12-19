@@ -172,8 +172,8 @@ export class QueryString {
   /**
    * Build an array of query lines given a command and statement(s).
    *
-   * @param command a query command
-   * @param statements one or more query statements for the specified command, or undefined
+   * @param command - a query command
+   * @param statements - one or more query statements for the specified command, or undefined
    * @returns an array of the query string lines generated from the provided command and statements
    */
   private buildQueryLines(command: string, statements?: string[]): string[] {
@@ -189,8 +189,8 @@ export class QueryString {
   /**
    * Build a single query line given a command and statement.
    *
-   * @param command a query command
-   * @param statement a single query statement
+   * @param command - a query command
+   * @param statement - a single query statement
    * @returns a single query string line generated from the provided command and statement
    */
   private buildQueryLine(command: string, statement?: string): string {

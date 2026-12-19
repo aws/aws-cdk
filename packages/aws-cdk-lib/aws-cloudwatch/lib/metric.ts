@@ -416,7 +416,7 @@ export class Metric implements IMetric {
   /**
    * Creates an anomaly detection metric from the provided metric
    *
-   * @param props The anomaly detection alarm properties
+   * @param props - The anomaly detection alarm properties
    * @returns An anomaly detection metric
    */
   public static anomalyDetectionFor(props: AnomalyDetectionMetricOptions): MathExpression {
@@ -438,7 +438,7 @@ export class Metric implements IMetric {
   /**
    * Grant permissions to the given identity to write metrics.
    *
-   * @param grantee The IAM identity to give permissions to.
+   * @param grantee - The IAM identity to give permissions to.
    */
   public static grantPutMetricData(grantee: iam.IGrantable): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -539,7 +539,7 @@ export class Metric implements IMetric {
    *
    * All properties except namespace and metricName can be changed.
    *
-   * @param props The set of properties to change.
+   * @param props - The set of properties to change.
    */
   public with(props: MetricOptions): Metric {
     // Short-circuit creating a new object if there would be no effective change
@@ -729,7 +729,7 @@ export class MathExpression implements IMetric {
   public readonly expression: string;
 
   /**
-   * The metrics used in the expression as KeyValuePair <id, metric>.
+   * The metrics used in the expression as KeyValuePair `<id, metric>`.
    */
   public readonly usingMetrics: Record<string, IMetric>;
 
@@ -833,7 +833,7 @@ export class MathExpression implements IMetric {
    *
    * All properties except namespace and metricName can be changed.
    *
-   * @param props The set of properties to change.
+   * @param props - The set of properties to change.
    */
   public with(props: MathExpressionOptions): MathExpression {
     // Short-circuit creating a new object if there would be no effective change
@@ -1021,7 +1021,7 @@ export class SearchExpression implements IMetric {
    *
    * All properties except expression can be changed.
    *
-   * @param props The set of properties to change.
+   * @param props - The set of properties to change.
    */
   public with(props: SearchExpressionOptions): SearchExpression {
     if ((props.label === undefined || props.label === this.label)

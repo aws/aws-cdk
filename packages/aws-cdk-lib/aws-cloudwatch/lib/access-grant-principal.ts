@@ -33,7 +33,7 @@ export class AccessGrantPrincipal {
   /**
    * An IAM role in the space's account. Sends the role ARN.
    *
-   * @param role the role
+   * @param role - the role
    */
   public static iamRole(role: iam.IRoleRef): AccessGrantPrincipal {
     return new AccessGrantPrincipal('IAM_ROLE', role.roleRef.roleArn, undefined, role);
@@ -42,7 +42,7 @@ export class AccessGrantPrincipal {
   /**
    * An IAM user in the space's account. Sends the user ARN.
    *
-   * @param user the user
+   * @param user - the user
    */
   public static iamUser(user: iam.IUserRef): AccessGrantPrincipal {
     return new AccessGrantPrincipal('IAM_USER', user.userRef.userArn, undefined, user);
@@ -62,7 +62,7 @@ export class AccessGrantPrincipal {
    * the attributes, including users added later. With both, it applies to that user while the user
    * matches the attributes.
    *
-   * @param options the user ID, the attributes, or both
+   * @param options - the user ID, the attributes, or both
    */
   public static identityCenterUser(options: IdentityCenterUserPrincipalOptions): AccessGrantPrincipal {
     return new AccessGrantPrincipal('IDC_USER', options.userId, options.attributes);
@@ -71,7 +71,7 @@ export class AccessGrantPrincipal {
   /**
    * An IAM Identity Center group, by its Identity Store group ID.
    *
-   * @param groupId the Identity Store ID of the group, a UUID
+   * @param groupId - the Identity Store ID of the group, a UUID
    */
   public static identityCenterGroup(groupId: string): AccessGrantPrincipal {
     return new AccessGrantPrincipal('IDC_GROUP', groupId);
@@ -82,7 +82,7 @@ export class AccessGrantPrincipal {
    *
    * An access profile cannot receive `AccessGrantPermission.SPACE_ADMIN`.
    *
-   * @param profile the access profile
+   * @param profile - the access profile
    */
   public static accessProfile(profile: IAccessProfileRef): AccessGrantPrincipal {
     return new AccessGrantPrincipal('ACCESS_PROFILE', profile.accessProfileRef.profileId);
@@ -101,8 +101,8 @@ export class AccessGrantPrincipal {
    * Any principal type the service accepts, for principals without a dedicated factory, such as a single
    * alert (`ALERT` with the alert's name).
    *
-   * @param principalType the CloudFormation `PrincipalType` value
-   * @param principalId the CloudFormation `PrincipalId` value
+   * @param principalType - the CloudFormation `PrincipalType` value
+   * @param principalId - the CloudFormation `PrincipalId` value
    */
   public static of(principalType: string, principalId: string): AccessGrantPrincipal {
     return new AccessGrantPrincipal(principalType, principalId);

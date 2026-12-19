@@ -150,9 +150,9 @@ export class SigningProfile extends Resource implements ISigningProfile {
   /**
    * Creates a Signing Profile construct that represents an external Signing Profile.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param attrs A `SigningProfileAttributes` object.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param attrs - A `SigningProfileAttributes` object.
    */
   public static fromSigningProfileAttributes(scope: Construct, id: string, attrs: SigningProfileAttributes): ISigningProfile {
     class Import extends Resource implements ISigningProfile {
