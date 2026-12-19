@@ -190,8 +190,10 @@ export enum FleetScalingMetricType {
 export interface FleetTargetTrackingScalingConfiguration {
   /**
    * The metric type to track.
+   *
+   * @default FleetScalingMetricType.FLEET_UTILIZATION_RATE
    */
-  readonly metricType: FleetScalingMetricType;
+  readonly metricType?: FleetScalingMetricType;
 
   /**
    * The target value for the metric.
@@ -416,7 +418,6 @@ export interface IFleet extends IResource, iam.IGrantable, ec2.IConnectable, IFl
  *
  * You will be charged for the resources in the fleet, even if they are idle.
  *
- * @stateless
  * @see https://docs.aws.amazon.com/codebuild/latest/userguide/fleets.html
  */
 @propertyInjectable
@@ -559,6 +560,8 @@ export class Fleet extends Resource implements IFleet {
       EnvironmentType.WINDOWS_EC2,
       EnvironmentType.MAC_ARM,
     ];
+    // Not documented by AWS. Verified via CFN deploy: the service rejects an image for container types
+    // ("Environment type LINUX_CONTAINER does not support fleet image") and accepts it for MAC_ARM.
     if (props.image !== undefined && !ec2EnvironmentTypes.includes(props.environmentType)) {
       throw new ValidationError(
         lit`ImageRequiresEc2Environment`,
@@ -630,9 +633,15 @@ export class Fleet extends Resource implements IFleet {
         && props.scalingConfiguration.targetTrackingScalingConfigs.length === 0) {
         throw new ValidationError(lit`TargetTrackingScalingConfigsRequired`, 'At least one targetTrackingScalingConfigs entry is required when scalingType is TARGET_TRACKING_SCALING', this);
       }
-      for (const config of props.scalingConfiguration.targetTrackingScalingConfigs) {
-        if (!Token.isUnresolved(config.targetValue) && (config.targetValue < 0 || config.targetValue > 100)) {
-          throw new ValidationError(lit`TargetValueOutOfRange`, `targetValue must be between 0 and 100 (inclusive), got: ${config.targetValue}`, this);
+      // A tokenized list is a one-element marker array, so its entries cannot be validated.
+      if (!Token.isUnresolved(props.scalingConfiguration.targetTrackingScalingConfigs)) {
+        for (const config of props.scalingConfiguration.targetTrackingScalingConfigs) {
+          // The 0-100 range is not documented by AWS. It is enforced by the CloudFormation resource handler
+          // for FLEET_UTILIZATION_RATE (verified via CFN deploy: "Target value ... should be between 0 and 100").
+          // Do not remove this check without re-verifying against the service.
+          if (!Token.isUnresolved(config.targetValue) && (config.targetValue < 0 || config.targetValue > 100)) {
+            throw new ValidationError(lit`TargetValueOutOfRange`, `targetValue must be between 0 and 100 (inclusive), got: ${config.targetValue}`, this);
+          }
         }
       }
     }
@@ -640,7 +649,9 @@ export class Fleet extends Resource implements IFleet {
     if (props.proxyConfiguration) {
       // proxyConfiguration is only supported for Linux container-based environment types.
       // Windows containers and all EC2-based types are not supported.
-      // Tested via CFN deploy: service returns "Proxy configuration is not supported for {type}"
+      // The AWS docs only exclude VPC, Windows and macOS, but the allow-list is narrower on purpose.
+      // Verified via CFN deploy: LINUX_CONTAINER succeeds, while the EC2 types and the Windows containers
+      // fail with "Proxy configuration is not supported for {type}".
       const proxyAllowedEnvironmentTypes = [
         EnvironmentType.LINUX_CONTAINER,
         EnvironmentType.ARM_CONTAINER,
@@ -686,10 +697,12 @@ export class Fleet extends Resource implements IFleet {
         maxCapacity: props.scalingConfiguration.maxCapacity,
         scalingType: props.scalingConfiguration.scalingType ?? FleetScalingType.TARGET_TRACKING_SCALING,
         // Explicit mapping to pin the shape against future L1 drift
-        targetTrackingScalingConfigs: props.scalingConfiguration.targetTrackingScalingConfigs.map(config => ({
-          metricType: config.metricType,
-          targetValue: config.targetValue,
-        })),
+        targetTrackingScalingConfigs: Token.isUnresolved(props.scalingConfiguration.targetTrackingScalingConfigs)
+          ? props.scalingConfiguration.targetTrackingScalingConfigs
+          : props.scalingConfiguration.targetTrackingScalingConfigs.map(config => ({
+            metricType: config.metricType ?? FleetScalingMetricType.FLEET_UTILIZATION_RATE,
+            targetValue: config.targetValue,
+          })),
       } : undefined,
       fleetProxyConfiguration: props.proxyConfiguration ? {
         defaultBehavior: props.proxyConfiguration.defaultBehavior,
@@ -956,7 +969,7 @@ export class FleetImage {
    *
    * For a custom AMI, use `fromAmiId` or `fromMachineImage` instead.
    *
-   * @param id The CodeBuild image identifier
+   * @param id - The CodeBuild image identifier
    * @example 'aws/codebuild/macos-arm-base:26'
    */
   public static fromCodeBuildImageId(id: string): FleetImage {
@@ -980,7 +993,7 @@ export class FleetImage {
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/fleets.html#fleets.custom-ami
    *
-   * @param amiId The AMI ID
+   * @param amiId - The AMI ID
    * @example 'ami-0123456789abcdef0'
    */
   public static fromAmiId(amiId: string): FleetImage {
@@ -1000,7 +1013,7 @@ export class FleetImage {
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/fleets.html#fleets.custom-ami
    *
-   * @param machineImage The machine image, for example `ec2.MachineImage.latestAmazonLinux2023()`
+   * @param machineImage - The machine image, for example `ec2.MachineImage.latestAmazonLinux2023()`
    */
   public static fromMachineImage(machineImage: ec2.IMachineImage): FleetImage {
     return new FleetImage((scope) => machineImage.getImage(scope).imageId, true);

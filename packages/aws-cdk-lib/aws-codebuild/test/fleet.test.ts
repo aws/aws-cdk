@@ -1516,6 +1516,55 @@ describe('scalingConfiguration', () => {
     });
   });
 
+  test('tokenized targetTrackingScalingConfigs reaches the template unchanged', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+
+    // WHEN - a tokenized list is a one-element marker array, it must be neither validated nor mapped
+    new codebuild.Fleet(stack, 'Fleet', {
+      baseCapacity: 1,
+      computeType: codebuild.FleetComputeType.SMALL,
+      environmentType: codebuild.EnvironmentType.LINUX_CONTAINER,
+      scalingConfiguration: {
+        maxCapacity: 5,
+        targetTrackingScalingConfigs: cdk.Token.asList({ Ref: 'Configs' }) as any,
+      },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::CodeBuild::Fleet', {
+      ScalingConfiguration: {
+        TargetTrackingScalingConfigs: { Ref: 'Configs' },
+      },
+    });
+  });
+
+  test('metricType defaults to FLEET_UTILIZATION_RATE', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+
+    // WHEN
+    new codebuild.Fleet(stack, 'Fleet', {
+      baseCapacity: 1,
+      computeType: codebuild.FleetComputeType.SMALL,
+      environmentType: codebuild.EnvironmentType.LINUX_CONTAINER,
+      scalingConfiguration: {
+        maxCapacity: 5,
+        targetTrackingScalingConfigs: [{ targetValue: 70 }],
+      },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::CodeBuild::Fleet', {
+      ScalingConfiguration: {
+        TargetTrackingScalingConfigs: [{
+          MetricType: 'FLEET_UTILIZATION_RATE',
+          TargetValue: 70,
+        }],
+      },
+    });
+  });
+
   test('tokenized baseCapacity skips maxCapacity comparison', () => {
     // GIVEN
     const stack = new cdk.Stack();

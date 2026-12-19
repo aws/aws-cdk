@@ -754,8 +754,8 @@ const fleet = new codebuild.Fleet(this, 'MyFleet', {
   environmentType: codebuild.EnvironmentType.LINUX_CONTAINER,
   baseCapacity: 1,
   vpc,
-  // Optional: explicitly select a single subnet
-  // subnetSelection: { subnets: [vpc.privateSubnets[0]] },
+  // Reserved capacity fleets support only one subnet
+  subnetSelection: { subnets: [vpc.privateSubnets[0]] },
 });
 
 fleet.connections.allowTo(loadBalancer, ec2.Port.tcp(443));
