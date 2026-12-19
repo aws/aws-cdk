@@ -1963,14 +1963,21 @@ export class Vpc extends VpcBase {
         }),
       ],
     });
-    new CustomResource(this, 'RestrictDefaultSecurityGroupCustomResource', {
+    const customResource = new CustomResource(this, 'RestrictDefaultSecurityGroupCustomResource', {
       resourceType: id,
       serviceToken: provider.serviceToken,
       properties: {
         DefaultSecurityGroupId: this.vpcDefaultSecurityGroup,
         Account: Stack.of(this).account,
+        // For dual-stack VPCs, AWS adds an IPv6 egress rule (::/0) to the default security group
+        // when the IPv6 CIDR block is associated. That rule must be revoked as well.
+        Ipv6: this.useIpv6 ? true : undefined,
       },
     });
+    if (this.ipv6CidrBlock !== undefined) {
+      // The IPv6 egress rule only exists once the IPv6 CIDR block is associated with the VPC
+      customResource.node.addDependency(this.ipv6CidrBlock);
+    }
   }
 
   /**
