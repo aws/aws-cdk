@@ -260,3 +260,49 @@ class GetChartFromOciTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class CapTimeoutTest(unittest.TestCase):
+
+    @staticmethod
+    def context(remaining_seconds):
+        context = MagicMock()
+        context.get_remaining_time_in_millis.return_value = remaining_seconds * 1000
+        return context
+
+    def test_parse_duration_seconds(self):
+        cases = [
+            ('900s', 900),
+            ('15m', 900),
+            ('1h2m3s', 3723),
+            ('1.5m', 90),
+            ('500ms', 0.5),
+        ]
+        for duration, expected in cases:
+            with self.subTest(duration=duration):
+                self.assertEqual(helm.parse_duration_seconds(duration), expected)
+
+    def test_parse_duration_seconds_returns_none_for_invalid_durations(self):
+        for duration in ['', '900', 'abc', '15x', '15m foo', '-5m']:
+            with self.subTest(duration=duration):
+                self.assertIsNone(helm.parse_duration_seconds(duration))
+
+    def test_caps_timeout_that_exceeds_remaining_lambda_time(self):
+        self.assertEqual(helm.cap_timeout('900s', self.context(890)), '860s')
+        self.assertEqual(helm.cap_timeout('15m', self.context(890)), '860s')
+
+    def test_keeps_timeout_within_remaining_lambda_time(self):
+        self.assertEqual(helm.cap_timeout('300s', self.context(890)), '300s')
+        self.assertEqual(helm.cap_timeout('860s', self.context(890)), '860s')
+
+    def test_keeps_timeout_when_it_cannot_be_capped(self):
+        self.assertIsNone(helm.cap_timeout(None, self.context(890)))
+        self.assertEqual(helm.cap_timeout('900s', None), '900s')
+        self.assertEqual(helm.cap_timeout('not-a-duration', self.context(890)), 'not-a-duration')
+        # no time left for helm at all: leave the timeout alone rather than passing a non-positive value
+        self.assertEqual(helm.cap_timeout('900s', self.context(20)), '900s')
+
+    def test_logs_warning_when_capping_timeout(self):
+        with self.assertLogs(helm.logger, level='WARNING') as logs:
+            helm.cap_timeout('900s', self.context(890))
+        self.assertIn('capping it to 860s', logs.output[0])
