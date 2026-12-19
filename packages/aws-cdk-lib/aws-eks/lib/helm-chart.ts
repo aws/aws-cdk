@@ -78,6 +78,12 @@ export interface HelmChartOptions {
 
   /**
    * Amount of time to wait for any individual Kubernetes operation. Maximum 15 minutes.
+   *
+   * The Helm operation runs inside a Lambda function with a 15 minute timeout. If the
+   * timeout is longer than the time the function has left when Helm starts, it is reduced
+   * so that Helm finishes before the function times out and the release is not left in
+   * a pending state.
+   *
    * @default Duration.minutes(5)
    */
   readonly timeout?: Duration;
