@@ -37,8 +37,8 @@ export interface ISchema {
    * Binds a schema string to a GraphQlApi
    *
    * @returns ISchemaConfig with apiId and schema definition string
-   * @param api the api to bind the schema to
-   * @param options configuration for bind behavior
+   * @param api - the api to bind the schema to
+   * @param options - configuration for bind behavior
    */
   bind(api: IGraphQLApiRef, options?: SchemaBindOptions): ISchemaConfig;
 }
@@ -66,7 +66,7 @@ export class SchemaFile implements ISchema {
    * Generate a Schema from file
    *
    * @returns `SchemaAsset` with immutable schema definition
-   * @param filePath the file path of the schema file
+   * @param filePath - the file path of the schema file
    */
   public static fromAsset(filePath: string): SchemaFile {
     return new SchemaFile({ filePath });
@@ -85,7 +85,7 @@ export class SchemaFile implements ISchema {
    * Called when the GraphQL Api is initialized to allow this object to bind
    * to the stack.
    *
-   * @param api The binding GraphQL Api
+   * @param api - The binding GraphQL Api
    */
   public bind(api: IGraphQLApiRef, _options?: SchemaBindOptions): ISchemaConfig {
     return {

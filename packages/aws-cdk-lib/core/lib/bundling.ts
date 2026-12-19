@@ -18,7 +18,7 @@ import { profileFn, profileSpan } from './private/perf';
 export class DockerBuildSecret {
   /**
    * A Docker build secret from a file source
-   * @param src The path to the source file, relative to the build directory.
+   * @param src - The path to the source file, relative to the build directory.
    * @returns The latter half required for `--secret`
    */
   public static fromSrc(src: string): string {
@@ -191,8 +191,8 @@ export interface ILocalBundling {
    * bundler to be executed locally. If the local bundler exists, and bundling
    * was performed locally, return `true`. Otherwise, return `false`.
    *
-   * @param outputDir the directory where the bundled asset should be output
-   * @param options bundling options for this asset
+   * @param outputDir - the directory where the bundled asset should be output
+   * @param options - bundling options for this asset
    */
   tryBundle(outputDir: string, options: BundlingOptions): boolean;
 }
@@ -228,8 +228,8 @@ export class DockerImage {
    * output already exists, or that skip bundling, never pay for the build. If
    * you need the image right away, call `buildImage()` on it.
    *
-   * @param path The path to the directory containing the Docker file
-   * @param options Docker build options
+   * @param path - The path to the directory containing the Docker file
+   * @param options - Docker build options
    */
   @profileFn('DockerImage.fromBuild', { telemetry: true })
   public static fromBuild(path: string, options: DockerBuildOptions = {}) {
@@ -264,8 +264,8 @@ export class DockerImage {
    * The image has the same tag and hash as one built with `DockerImage.fromBuild()`
    * from the same arguments, so switching between the two doesn't change asset hashes.
    *
-   * @param path The path to the directory containing the Docker file
-   * @param options Docker build options
+   * @param path - The path to the directory containing the Docker file
+   * @param options - Docker build options
    */
   @profileFn('DockerImage.fromBuildV2', { telemetry: true })
   public static fromBuildV2(path: string, options: DockerBuildOptions = {}) {
@@ -278,7 +278,7 @@ export class DockerImage {
   /**
    * Reference an image on DockerHub or another online registry.
    *
-   * @param image the image name
+   * @param image - the image name
    */
   public static fromRegistry(image: string) {
     return new DockerImage(image);
@@ -376,13 +376,13 @@ export class DockerImage {
     return flag;
   }
 
-  /** @param image The Docker image */
+  /** @param image - The Docker image */
   constructor(public readonly image: string, private readonly _imageHash?: string) { }
 
   /**
    * Provides a stable representation of this image for JSON serialization.
    *
-   * @return The overridden image name if set or image hash name in that order
+   * @returns The overridden image name if set or image hash name in that order
    */
   public toJSON() {
     return this._imageHash ?? this.image;
@@ -460,8 +460,8 @@ export class DockerImage {
    *
    * Builds the image first if it is built on demand and hasn't been built yet.
    *
-   * @param imagePath the path in the Docker image
-   * @param outputPath the destination path for the copy operation
+   * @param imagePath - the path in the Docker image
+   * @param outputPath - the destination path for the copy operation
    * @returns the destination path
    */
   @profileFn('BundlingDockerImage.cp', { telemetry: true })
@@ -634,7 +634,7 @@ export interface DockerBuildOptions {
   /**
    * Name of the Dockerfile, must relative to the docker build path.
    *
-   * @default `Dockerfile`
+   * @default 'Dockerfile'
    */
   readonly file?: string;
 

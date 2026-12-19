@@ -19,7 +19,7 @@ export class JournaldLogDriver extends LogDriver {
   /**
    * Constructs a new instance of the JournaldLogDriver class.
    *
-   * @param props the journald log driver configuration options.
+   * @param props - the journald log driver configuration options.
    */
   constructor(private readonly props: JournaldLogDriverProps = {}) {
     super();

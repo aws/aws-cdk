@@ -181,7 +181,7 @@ export class SubscriptionFilter {
 
   /**
    *
-   * @param conditions conditions that specify the message attributes that should be included, excluded, matched, etc.
+   * @param conditions - conditions that specify the message attributes that should be included, excluded, matched, etc.
    */
   constructor(public readonly conditions: any[] = []) {}
 }

@@ -537,8 +537,9 @@ export enum SpotAllocationStrategy {
  */
 export interface InstancesDistribution {
   /**
-   * Indicates how to allocate instance types to fulfill On-Demand capacity. The only valid value is prioritized,
-   * which is also the default value.
+   * The allocation strategy to apply to your On-Demand Instances when they are launched.
+   *
+   * @see https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_InstancesDistribution.html
    *
    * @default OnDemandAllocationStrategy.PRIORITIZED
    */
@@ -1876,7 +1877,7 @@ export class AutoScalingGroup extends AutoScalingGroupBase implements
    * Add the security group to all instances via the launch template
    * security groups array.
    *
-   * @param securityGroup: The security group to add
+   * @param securityGroup - The security group to add
    */
   @MethodMetadata()
   public addSecurityGroup(securityGroup: ec2.ISecurityGroup): void {
@@ -2428,7 +2429,7 @@ export class HealthCheck {
   /**
    * Use EC2 for health checks
    *
-   * @param options EC2 health check options
+   * @param options - EC2 health check options
    */
   public static ec2(options: Ec2HealthCheckOptions = {}): HealthCheck {
     return new HealthCheck(HealthCheckType.EC2, options.grace);
@@ -2438,7 +2439,7 @@ export class HealthCheck {
    * Use ELB for health checks.
    * It considers the instance unhealthy if it fails either the EC2 status checks or the load balancer health checks.
    *
-   * @param options ELB health check options
+   * @param options - ELB health check options
    */
   public static elb(options: ElbHealthCheckOptions): HealthCheck {
     return new HealthCheck(HealthCheckType.ELB, options.grace);
@@ -2484,7 +2485,7 @@ export class HealthChecks {
   /**
    * Use EC2 only for health checks.
    *
-   * @param options EC2 health checks options
+   * @param options - EC2 health checks options
    */
   public static ec2(options: Ec2HealthChecksOptions = {}): HealthChecks {
     return new HealthChecks(['EC2'], options.gracePeriod);
@@ -2496,7 +2497,7 @@ export class HealthChecks {
    * Specify types other than EC2, as EC2 is always enabled.
    * It considers the instance unhealthy if it fails either the EC2 status checks or the additional health checks.
    *
-   * @param options Additional health checks options
+   * @param options - Additional health checks options
    */
   public static withAdditionalChecks(options: AdditionalHealthChecksOptions): HealthChecks {
     return new HealthChecks(options.additionalTypes, options.gracePeriod);
@@ -2725,8 +2726,8 @@ export interface MetricTargetTrackingProps extends BaseTargetTrackingProps {
 /**
  * Synthesize an array of block device mappings from a list of block device
  *
- * @param construct the instance/asg construct, used to host any warning
- * @param blockDevices list of block devices
+ * @param construct - the instance/asg construct, used to host any warning
+ * @param blockDevices - list of block devices
  */
 function synthesizeBlockDeviceMappings(construct: Construct, blockDevices: BlockDevice[]): CfnLaunchConfiguration.BlockDeviceMappingProperty[] {
   return blockDevices.map<CfnLaunchConfiguration.BlockDeviceMappingProperty>(({ deviceName, volume }) => {

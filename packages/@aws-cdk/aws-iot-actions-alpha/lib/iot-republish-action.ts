@@ -44,8 +44,8 @@ export class IotRepublishMqttAction implements iot.IAction {
   private readonly role?: iam.IRole;
 
   /**
-   * @param topic The MQTT topic to which to republish the message.
-   * @param props Optional properties to not use default.
+   * @param topic - The MQTT topic to which to republish the message.
+   * @param props - Optional properties to not use default.
    */
   constructor(private readonly topic: string, props: IotRepublishMqttActionProps = {}) {
     this.qualityOfService = props.qualityOfService;

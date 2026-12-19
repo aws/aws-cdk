@@ -18,7 +18,7 @@ export interface EcrSourceVariables {
   /** The physical name of the repository that this action tracks. */
   readonly repositoryName: string;
 
-  /** The digest of the current image, in the form '<digest type>:<digest value>'. */
+  /** The digest of the current image, in the form '`<digest type>`:`<digest value>`'. */
   readonly imageDigest: string;
 
   /** The Docker tag of the current image. */

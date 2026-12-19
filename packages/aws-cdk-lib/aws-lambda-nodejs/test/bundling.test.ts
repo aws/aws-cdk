@@ -10,6 +10,7 @@ import { App, AssetHashType, BundlingFileAccess, DockerImage, Stack } from '../.
 import { readPerfCounters, resetCounters } from '../../core/lib/private/perf';
 import { Bundling } from '../lib/bundling';
 import { PackageInstallation } from '../lib/package-installation';
+import { LockFile, PackageManager } from '../lib/package-manager';
 import { Charset, LogLevel, OutputFormat, SourceMapMode } from '../lib/types';
 import * as util from '../lib/util';
 
@@ -216,9 +217,9 @@ test('esbuild bundling with externals and dependencies', () => {
   });
 });
 
-test('logLevel argument is escaped in the install command', () => {
+describe('logLevel', () => {
   const packageLock = path.join(__dirname, '..', 'package-lock.json');
-  Bundling.bundle(stack, {
+  const props = {
     entry: __filename,
     projectRoot: path.dirname(packageLock),
     depsLockFilePath: packageLock,
@@ -226,17 +227,35 @@ test('logLevel argument is escaped in the install command', () => {
     architecture: Architecture.X86_64,
     nodeModules: ['delay'],
     forceDockerBundling: true,
-    logLevel: '; rm -rf /; #' as any,
+  };
+  const expectCommand = (pattern: RegExp) => expect(Code.fromAsset).toHaveBeenCalledWith(path.dirname(packageLock), expect.objectContaining({
+    bundling: expect.objectContaining({ command: ['bash', '-c', expect.stringMatching(pattern)] }),
+  }));
+
+  test('throws for a value that is not a LogLevel', () => {
+    expect(() => Bundling.bundle(stack, { ...props, logLevel: 'loud' as any }))
+      .toThrow('logLevel must be one of verbose, debug, info, warning, error, silent, got "loud"');
   });
 
-  expect(Code.fromAsset).toHaveBeenCalledWith(path.dirname(packageLock), expect.objectContaining({
-    bundling: expect.objectContaining({
-      command: [
-        'bash', '-c',
-        expect.stringContaining("cd '/asset-output' && npm ci --loglevel '; rm -rf /; #'"),
-      ],
-    }),
-  }));
+  test.each([null, ''])('%p is treated as not set', (logLevel) => {
+    Bundling.bundle(stack, { ...props, logLevel: logLevel as any });
+    expectCommand(/^(?!.*--log-level).*cd '\/asset-output' && npm ci$/);
+  });
+
+  test('is passed to the npm install command', () => {
+    Bundling.bundle(stack, { ...props, logLevel: LogLevel.ERROR });
+    expectCommand(/cd '\/asset-output' && npm ci --loglevel error$/);
+  });
+
+  test('install command arguments are escaped', () => {
+    jest.spyOn(PackageManager, 'fromLockFile').mockReturnValue(new PackageManager({
+      lockFile: LockFile.NPM,
+      installCommand: ['npm', 'ci', '--loglevel', 'silent; echo hello'],
+      runCommand: ['npx', '--no-install'],
+    }));
+    Bundling.bundle(stack, props);
+    expectCommand(/cd '\/asset-output' && npm ci --loglevel 'silent; echo hello'$/);
+  });
 });
 
 test('esbuild bundling with esbuild options', () => {
