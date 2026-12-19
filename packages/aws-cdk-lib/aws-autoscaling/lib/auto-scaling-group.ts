@@ -537,8 +537,10 @@ export enum SpotAllocationStrategy {
  */
 export interface InstancesDistribution {
   /**
-   * Indicates how to allocate instance types to fulfill On-Demand capacity. Valid values are prioritized and
-   * lowest-price. The default is prioritized.
+   * Indicates how to allocate instance types to fulfill On-Demand capacity. For the available strategies,
+   * see {@link OnDemandAllocationStrategy}.
+   *
+   * @see https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_InstancesDistribution.html
    *
    * @default OnDemandAllocationStrategy.PRIORITIZED
    */
