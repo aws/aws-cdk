@@ -4,6 +4,7 @@ import type { ClientAttributes } from './user-pool-attr';
 import type { IUserPoolResourceServer, ResourceServerScope } from './user-pool-resource-server';
 import type { IRoleRef } from '../../aws-iam';
 import type { CfnApp } from '../../aws-pinpoint';
+import * as secretsmanager from '../../aws-secretsmanager';
 import type { IResource } from '../../core';
 import { Resource, Duration, Stack, SecretValue, Token, FeatureFlags } from '../../core';
 import { toIUserPool } from './private/ref-utils';
@@ -254,6 +255,18 @@ export interface UserPoolClientOptions {
   readonly generateSecret?: boolean;
 
   /**
+   * Whether Amazon Cognito stores the client secret in AWS Secrets Manager and manages its rotation.
+   *
+   * When enabled, Amazon Cognito creates a managed secret named `cognito-idp!<client-id>` in
+   * AWS Secrets Manager and rotates it automatically. The secret is available as `managedSecret`
+   * on the `UserPoolClient`. Requires `generateSecret` to be `true`.
+   *
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cognito-userpoolclient.html#cfn-cognito-userpoolclient-publishsecretsinawssecretsmanager
+   * @default false
+   */
+  readonly publishSecretsInAwsSecretsManager?: boolean;
+
+  /**
    * The set of OAuth authentication flows to enable on the client
    * @see https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-authentication-flow.html
    * @default - If you don't specify a value, your user client supports ALLOW_REFRESH_TOKEN_AUTH, ALLOW_USER_SRP_AUTH, and ALLOW_CUSTOM_AUTH.
@@ -473,6 +486,14 @@ export class UserPoolClient extends Resource implements IUserPoolClient {
   private _generateSecret?: boolean;
   private readonly userPool: IUserPoolRef;
   private _userPoolClientSecret?: SecretValue;
+  private readonly _publishSecretsInAwsSecretsManager?: boolean;
+
+  /**
+   * The AWS Secrets Manager secret that Amazon Cognito manages for this client's secret.
+   *
+   * Only available when `publishSecretsInAwsSecretsManager` is set to `true`.
+   */
+  public readonly managedSecret?: secretsmanager.ISecret;
 
   /**
    * The OAuth flows enabled for this client.
@@ -535,12 +556,17 @@ export class UserPoolClient extends Resource implements IUserPoolClient {
       throw new ValidationError(lit`CannotActivateEnablePropagateAdditional`, 'Cannot activate enablePropagateAdditionalUserContextData in an app client without a client secret.', this);
     }
 
+    if (props.publishSecretsInAwsSecretsManager && !props.generateSecret) {
+      throw new ValidationError(lit`PublishSecretsRequiresGenerateSecret`, 'publishSecretsInAwsSecretsManager requires generateSecret to be set to true', this);
+    }
+
     this._generateSecret = props.generateSecret;
     this.userPool = props.userPool;
 
     const resource = new CfnUserPoolClient(this, 'Resource', {
       clientName: props.userPoolClientName,
       generateSecret: props.generateSecret,
+      publishSecretsInAwsSecretsManager: props.publishSecretsInAwsSecretsManager,
       userPoolId: props.userPool.userPoolRef.userPoolId,
       explicitAuthFlows: this.configureAuthFlows(props),
       allowedOAuthFlows: props.disableOAuth ? undefined : this.configureOAuthFlows(),
@@ -563,6 +589,11 @@ export class UserPoolClient extends Resource implements IUserPoolClient {
 
     this.userPoolClientId = resource.ref;
     this._userPoolClientName = props.userPoolClientName;
+    this._publishSecretsInAwsSecretsManager = props.publishSecretsInAwsSecretsManager;
+
+    if (props.publishSecretsInAwsSecretsManager) {
+      this.managedSecret = secretsmanager.Secret.fromSecretCompleteArn(this, 'ManagedSecret', resource.attrClientSecretArn);
+    }
   }
 
   /**
@@ -579,6 +610,10 @@ export class UserPoolClient extends Resource implements IUserPoolClient {
   public get userPoolClientSecret(): SecretValue {
     if (!this._generateSecret) {
       throw new ValidationError(lit`UserPoolClientSecretAvailable`, 'userPoolClientSecret is available only if generateSecret is set to true.', this);
+    }
+
+    if (this._publishSecretsInAwsSecretsManager) {
+      throw new ValidationError(lit`UserPoolClientSecretManagedInSecretsManager`, 'userPoolClientSecret is not available when publishSecretsInAwsSecretsManager is set to true, use managedSecret instead', this);
     }
 
     const isEnableLogUserPoolClientSecret = FeatureFlags.of(this).isEnabled(cxapi.LOG_USER_POOL_CLIENT_SECRET_VALUE);
