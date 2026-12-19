@@ -1553,6 +1553,7 @@
     "prefer-ref-interface:aws-cdk-lib.aws_lambda.AliasAttributes.aliasVersion",
     "prefer-ref-interface:aws-cdk-lib.aws_lambda.AliasProps.version",
     "prefer-ref-interface:aws-cdk-lib.aws_lambda.CapacityProvider.addFunction.func",
+    "prefer-ref-interface:aws-cdk-lib.aws_lambda.ICapacityProvider.addFunction.func",
     "prefer-ref-interface:aws-cdk-lib.aws_lambda.CapacityProviderProps.securityGroups",
     "prefer-ref-interface:aws-cdk-lib.aws_lambda.CapacityProviderProps.subnets",
     "prefer-ref-interface:aws-cdk-lib.aws_lambda.CapacityProviderProps.kmsKey",
