@@ -1,38 +1,51 @@
+/**
+ * Orders an alert after the access grants of its access profile.
+ *
+ * When an alert is created, the service checks that the alert may use its profile, so the grants
+ * that allow this must already exist. The alert references only the profile, and each grant
+ * references only the profile, so CloudFormation sees no order between them:
+ *
+ *     Profile  <-  Grant    (the grant names the profile)
+ *     Profile  <-  Alert    (the alert names the profile)
+ *
+ * Each grant registers itself on every profile it names, and each alert depends on the grants
+ * registered on its profile. The list is read at synthesis, so a grant defined after the alert
+ * counts too. Two kinds of grant are left out, because depending on them would make a cycle:
+ *
+ * - a grant in another stack, which already depends on the profile's stack;
+ * - a grant on alert resources, which can name the alert itself. The service does not need such a
+ *   grant to create an alert.
+ */
 import type { IConstruct, IDependable } from 'constructs';
 import { Construct, Dependable } from 'constructs';
 import { Stack } from '../../../core';
 import type { IAccessProfileRef } from '../cloudwatch.generated';
 
-interface RecordedGrant {
+interface RegisteredGrant {
   readonly grant: IConstruct;
-  readonly scopedToAlerts: boolean;
+  readonly onAlertResources: boolean;
 }
 
-const grantsOfProfile = new WeakMap<IConstruct, RecordedGrant[]>();
+const grantsByProfile = new WeakMap<IConstruct, RegisteredGrant[]>();
 
 /**
- * Record that an access grant names an access profile, as its principal or through
- * `AccessGrantPermission.assumeAccessProfile()`.
+ * Register a grant on a profile it names, as its principal or through
+ * `AccessGrantPermission.assumeAccessProfile()`. A profile from outside the app has no grants to track.
  *
- * @param scopedToAlerts whether a scoped action of the grant is limited to `Alert` resources
+ * @param onAlertResources whether a scoped action of the grant is limited to `Alert` resources
  */
-export function recordAccessProfileGrant(profile: IAccessProfileRef, grant: IConstruct, scopedToAlerts: boolean): void {
+export function recordAccessProfileGrant(profile: IAccessProfileRef, grant: IConstruct, onAlertResources: boolean): void {
   if (!Construct.isConstruct(profile)) {
     return;
   }
-  const grants = grantsOfProfile.get(profile) ?? [];
-  grants.push({ grant, scopedToAlerts });
-  grantsOfProfile.set(profile, grants);
+  const grants = grantsByProfile.get(profile) ?? [];
+  grants.push({ grant, onAlertResources });
+  grantsByProfile.set(profile, grants);
 }
 
 /**
- * The access grants that name an access profile and are in the same stack as `consumer`.
- *
- * Resolved when dependencies are read at synthesis, so grants defined after the consumer count.
- * Grants in other stacks are left out: a grant in another stack that references a profile in the
- * consumer's stack already depends on that stack, and a dependency on it would be a cycle. Grants
- * with a scoped action limited to `Alert` resources are left out too: they can reference an alert
- * on the profile, and the service does not need them to create an alert.
+ * A dependable for `consumer.node.addDependency()` that stands for the grants registered on the
+ * profile, in the consumer's stack and not on alert resources.
  */
 export function accessProfileGrantsDependable(profile: IAccessProfileRef, consumer: IConstruct): IDependable {
   const dependable: IDependable = {};
@@ -42,8 +55,8 @@ export function accessProfileGrantsDependable(profile: IAccessProfileRef, consum
         return [];
       }
       const stack = Stack.of(consumer);
-      return (grantsOfProfile.get(profile) ?? [])
-        .filter(({ grant, scopedToAlerts }) => Stack.of(grant) === stack && !scopedToAlerts)
+      return (grantsByProfile.get(profile) ?? [])
+        .filter(({ grant, onAlertResources }) => Stack.of(grant) === stack && !onAlertResources)
         .map(({ grant }) => grant);
     },
   });

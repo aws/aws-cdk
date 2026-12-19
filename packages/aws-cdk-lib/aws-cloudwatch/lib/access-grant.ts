@@ -296,6 +296,9 @@ export class AccessGrant extends cdk.Resource implements IAccessGrant {
     if (principal._dependable) {
       this.resource.node.addDependency(principal._dependable);
     }
+    // Record this grant on each profile it names, so alerts on that profile are created after it. A grant on alert
+    // resources can name an alert on the profile, which would make the alert and the grant wait for each other, so
+    // alerts skip it; an alert never needs such a grant to be created.
     const scopedToAlerts = (props.permission.scopedActions ?? [])
       .some(action => (action.resources ?? []).some(resource => resource.resourceType.value === ScopedResourceType.ALERT.value));
     for (const profile of [principal._accessProfile, props.permission._accessProfile]) {
