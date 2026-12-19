@@ -125,7 +125,7 @@ export class AssetBundlingVolumeCopy extends AssetBundlingBase {
 
   /**
    * runs a helper container that holds volumes and does some preparation tasks
-   * @param user The user that will later access these files and needs permissions to do so
+   * @param user - The user that will later access these files and needs permissions to do so
    */
   private startHelperContainer(user: string) {
     dockerExec([

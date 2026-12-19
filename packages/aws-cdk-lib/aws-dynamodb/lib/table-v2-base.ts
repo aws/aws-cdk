@@ -99,8 +99,8 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal (no-op if undefined)
-   * @param actions the set of actions to allow (i.e., 'dynamodb:PutItem', 'dynamodb:GetItem', etc.)
+   * @param grantee - the principal (no-op if undefined)
+   * @param actions - the set of actions to allow (i.e., 'dynamodb:PutItem', 'dynamodb:GetItem', etc.)
    */
   public grant(grantee: IGrantable, ...actions: string[]): Grant {
     if (isUnsupportedServicePrincipal(grantee.grantPrincipal)) {
@@ -130,8 +130,8 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal (no-op if undefined)
-   * @param actions the set of actions to allow (i.e., 'dynamodb:DescribeStream', 'dynamodb:GetRecords', etc.)
+   * @param grantee - the principal (no-op if undefined)
+   * @param actions - the set of actions to allow (i.e., 'dynamodb:DescribeStream', 'dynamodb:GetRecords', etc.)
    */
   public grantStream(grantee: IGrantable, ...actions: string[]): Grant {
     if (!this.tableStreamArn) {
@@ -155,7 +155,7 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   public grantStreamRead(grantee: IGrantable): Grant {
     this.grantTableListStreams(grantee);
@@ -171,7 +171,7 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   public grantTableListStreams(grantee: IGrantable): Grant {
     if (!this.tableStreamArn) {
@@ -195,7 +195,7 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   public grantReadData(grantee: IGrantable): Grant {
     const tableActions = perms.RESOURCE_READ_DATA_ACTIONS.concat(perms.DESCRIBE_TABLE);
@@ -216,7 +216,7 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   public grantWriteData(grantee: IGrantable): Grant {
     const tableActions = perms.WRITE_DATA_ACTIONS.concat(perms.DESCRIBE_TABLE);
@@ -235,7 +235,7 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   public grantReadWriteData(grantee: IGrantable): Grant {
     const tableActions = perms.RESOURCE_READ_DATA_ACTIONS.concat(perms.WRITE_DATA_ACTIONS).concat(perms.DESCRIBE_TABLE);
@@ -255,7 +255,7 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   public grantFullAccess(grantee: IGrantable): Grant {
     const keyActions = perms.KEY_READ_ACTIONS.concat(perms.KEY_WRITE_ACTIONS);
@@ -265,8 +265,8 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
   /**
    * Grants permissions on the table's encryption key.
    *
-   * @param grantee the principal to grant access to
-   * @param actions the KMS actions to grant
+   * @param grantee - the principal to grant access to
+   * @param actions - the KMS actions to grant
    */
   public grantOnKey(grantee: IGrantable, ...actions: string[]): GrantOnKeyResult {
     return {
@@ -479,8 +479,8 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
   /**
    * Adds an IAM policy statement associated with this table to an IAM principal's policy.
    *
-   * @param grantee the principal (no-op if undefined)
-   * @param options options for keyActions, tableActions, and streamActions
+   * @param grantee - the principal (no-op if undefined)
+   * @param options - options for keyActions, tableActions, and streamActions
    */
   private combinedGrant(grantee: IGrantable, options: {
     keyActions?: string[];
@@ -555,7 +555,7 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * Note that this does not work with imported tables.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   public abstract addToResourcePolicy(statement: PolicyStatement): AddToResourcePolicyResult;
 }

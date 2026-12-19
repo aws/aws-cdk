@@ -15,7 +15,7 @@ import { propertyInjectable } from '../../core/lib/prop-injectable';
 /**
  * The default set of characters we exclude from generated passwords for database users.
  * It's a combination of characters that have a tendency to cause problems in shell scripts,
- * some engine-specific characters (for example, Oracle doesn't like '@' in its passwords),
+ * some engine-specific characters (for example, Oracle doesn't like `'@'` in its passwords),
  * and some that trip up other services, like DMS.
  */
 const DEFAULT_PASSWORD_EXCLUDE_CHARS = " %+~`#$&*()|[]{}:;<>?!'/@\"\\";
@@ -210,7 +210,7 @@ export interface SingleUserHostedRotationOptions {
    * A string of the characters that you don't want in the password
    *
    * @default the same exclude characters as the ones used for the
-   * secret or " %+~`#$&*()|[]{}:;<>?!'/@\"\\"
+   * secret or, if none, a space, a backtick and `%+~#$&*()|[]{}:;<>?!'/@"\`
    */
   readonly excludeCharacters?: string;
 }
@@ -422,8 +422,8 @@ export class HostedRotationType {
   public static readonly MONGODB_MULTI_USER = new HostedRotationType('MongoDBMultiUser', true);
 
   /**
-   * @param name The type of rotation
-   * @param isMultiUser Whether the rotation uses the mutli user scheme
+   * @param name - The type of rotation
+   * @param isMultiUser - Whether the rotation uses the mutli user scheme
    */
   private constructor(public readonly name: string, public readonly isMultiUser?: boolean) {}
 }

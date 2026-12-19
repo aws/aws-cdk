@@ -34,160 +34,160 @@ export class SecretRotationApplication {
   /**
    * Conducts an AWS SecretsManager secret rotation for RDS MariaDB using the single user rotation scheme
    */
-  public static readonly MARIADB_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerRDSMariaDBRotationSingleUser', '1.1.670', {
+  public static readonly MARIADB_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerRDSMariaDBRotationSingleUser', '1.1.758', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.442',
-      'aws-us-gov': '1.1.383',
+      'aws-cn': '1.1.522',
+      'aws-us-gov': '1.1.442',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for RDS MariaDB using the multi user rotation scheme
    */
-  public static readonly MARIADB_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerRDSMariaDBRotationMultiUser', '1.1.670', {
+  public static readonly MARIADB_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerRDSMariaDBRotationMultiUser', '1.1.758', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.441',
-      'aws-us-gov': '1.1.383',
+      'aws-cn': '1.1.521',
+      'aws-us-gov': '1.1.442',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for RDS MySQL using the single user rotation scheme
    */
-  public static readonly MYSQL_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerRDSMySQLRotationSingleUser', '1.1.671', {
+  public static readonly MYSQL_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerRDSMySQLRotationSingleUser', '1.1.759', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.440',
-      'aws-us-gov': '1.1.384',
+      'aws-cn': '1.1.520',
+      'aws-us-gov': '1.1.443',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for RDS MySQL using the multi user rotation scheme
    */
-  public static readonly MYSQL_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerRDSMySQLRotationMultiUser', '1.1.671', {
+  public static readonly MYSQL_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerRDSMySQLRotationMultiUser', '1.1.759', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.440',
-      'aws-us-gov': '1.1.383',
+      'aws-cn': '1.1.520',
+      'aws-us-gov': '1.1.442',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for RDS Oracle using the single user rotation scheme
    */
-  public static readonly ORACLE_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerRDSOracleRotationSingleUser', '1.1.671', {
+  public static readonly ORACLE_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerRDSOracleRotationSingleUser', '1.1.759', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.441',
-      'aws-us-gov': '1.1.382',
+      'aws-cn': '1.1.521',
+      'aws-us-gov': '1.1.441',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for RDS Oracle using the multi user rotation scheme
    */
-  public static readonly ORACLE_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerRDSOracleRotationMultiUser', '1.1.671', {
+  public static readonly ORACLE_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerRDSOracleRotationMultiUser', '1.1.759', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.441',
-      'aws-us-gov': '1.1.383',
+      'aws-cn': '1.1.521',
+      'aws-us-gov': '1.1.442',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for RDS PostgreSQL using the single user rotation scheme
    */
-  public static readonly POSTGRES_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerRDSPostgreSQLRotationSingleUser', '1.1.671', {
+  public static readonly POSTGRES_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerRDSPostgreSQLRotationSingleUser', '1.1.759', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.440',
-      'aws-us-gov': '1.1.383',
+      'aws-cn': '1.1.520',
+      'aws-us-gov': '1.1.442',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for RDS PostgreSQL using the multi user rotation scheme
    */
-  public static readonly POSTGRES_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerRDSPostgreSQLRotationMultiUser', '1.1.671', {
+  public static readonly POSTGRES_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerRDSPostgreSQLRotationMultiUser', '1.1.759', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.440',
-      'aws-us-gov': '1.1.383',
+      'aws-cn': '1.1.520',
+      'aws-us-gov': '1.1.442',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for RDS SQL Server using the single user rotation scheme
    */
-  public static readonly SQLSERVER_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerRDSSQLServerRotationSingleUser', '1.1.670', {
+  public static readonly SQLSERVER_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerRDSSQLServerRotationSingleUser', '1.1.758', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.441',
-      'aws-us-gov': '1.1.383',
+      'aws-cn': '1.1.521',
+      'aws-us-gov': '1.1.442',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for RDS SQL Server using the multi user rotation scheme
    */
-  public static readonly SQLSERVER_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerRDSSQLServerRotationMultiUser', '1.1.671', {
+  public static readonly SQLSERVER_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerRDSSQLServerRotationMultiUser', '1.1.759', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.441',
-      'aws-us-gov': '1.1.384',
+      'aws-cn': '1.1.521',
+      'aws-us-gov': '1.1.443',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for Amazon Redshift using the single user rotation scheme
    */
-  public static readonly REDSHIFT_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerRedshiftRotationSingleUser', '1.1.671', {
+  public static readonly REDSHIFT_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerRedshiftRotationSingleUser', '1.1.759', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.441',
-      'aws-us-gov': '1.1.383',
+      'aws-cn': '1.1.521',
+      'aws-us-gov': '1.1.442',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for Amazon Redshift using the multi user rotation scheme
    */
-  public static readonly REDSHIFT_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerRedshiftRotationMultiUser', '1.1.671', {
+  public static readonly REDSHIFT_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerRedshiftRotationMultiUser', '1.1.759', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.440',
-      'aws-us-gov': '1.1.383',
+      'aws-cn': '1.1.520',
+      'aws-us-gov': '1.1.442',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for MongoDB using the single user rotation scheme
    */
-  public static readonly MONGODB_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerMongoDBRotationSingleUser', '1.1.671', {
+  public static readonly MONGODB_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerMongoDBRotationSingleUser', '1.1.759', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.440',
-      'aws-us-gov': '1.1.384',
+      'aws-cn': '1.1.520',
+      'aws-us-gov': '1.1.443',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for MongoDB using the multi user rotation scheme
    */
-  public static readonly MONGODB_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerMongoDBRotationMultiUser', '1.1.671', {
+  public static readonly MONGODB_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerMongoDBRotationMultiUser', '1.1.759', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.441',
-      'aws-us-gov': '1.1.384',
+      'aws-cn': '1.1.521',
+      'aws-us-gov': '1.1.443',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for RDS Db2 using the single user rotation scheme
    */
-  public static readonly DB2_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerRDSDb2RotationSingleUser', '1.1.271', {
+  public static readonly DB2_ROTATION_SINGLE_USER = new SecretRotationApplication('SecretsManagerRDSDb2RotationSingleUser', '1.1.359', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.242',
-      'aws-us-gov': '1.1.222',
+      'aws-cn': '1.1.322',
+      'aws-us-gov': '1.1.281',
     },
   });
 
   /**
    * Conducts an AWS SecretsManager secret rotation for RDS Db2 using the multi user rotation scheme
    */
-  public static readonly DB2_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerRDSDb2RotationMultiUser', '1.1.272', {
+  public static readonly DB2_ROTATION_MULTI_USER = new SecretRotationApplication('SecretsManagerRDSDb2RotationMultiUser', '1.1.360', {
     additionalSemanticVersions: {
-      'aws-cn': '1.1.240',
-      'aws-us-gov': '1.1.223',
+      'aws-cn': '1.1.320',
+      'aws-us-gov': '1.1.282',
     },
   });
 

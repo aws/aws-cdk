@@ -11,20 +11,20 @@ import { Token } from './token';
  */
 export class Fn {
   /**
-   * The ``Ref`` intrinsic function returns the value of the specified parameter or resource.
-   * Note that it doesn't validate the logicalName, it mainly serves parameter/resource reference defined in a ``CfnInclude`` template.
-   * @param logicalName The logical name of a parameter/resource for which you want to retrieve its value.
+   * The `Ref` intrinsic function returns the value of the specified parameter or resource.
+   * Note that it doesn't validate the logicalName, it mainly serves parameter/resource reference defined in a `CfnInclude` template.
+   * @param logicalName - The logical name of a parameter/resource for which you want to retrieve its value.
    */
   public static ref(logicalName: string): string {
     return new FnRef(logicalName).toString();
   }
 
   /**
-   * The ``Fn::GetAtt`` intrinsic function returns the value of an attribute
+   * The `Fn::GetAtt` intrinsic function returns the value of an attribute
    * from a resource in the template.
-   * @param logicalNameOfResource The logical name (also called logical ID) of
+   * @param logicalNameOfResource - The logical name (also called logical ID) of
    * the resource that contains the attribute that you want.
-   * @param attributeName The name of the resource-specific attribute whose
+   * @param attributeName - The name of the resource-specific attribute whose
    * value you want. See the resource's reference page for details about the
    * attributes available for that resource type.
    * @returns an IResolvable object
@@ -34,13 +34,13 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::Join`` appends a set of values into a single
+   * The intrinsic function `Fn::Join` appends a set of values into a single
    * value, separated by the specified delimiter. If a delimiter is the empty
    * string, the set of values are concatenated with no delimiter.
-   * @param delimiter The value you want to occur between fragments. The
+   * @param delimiter - The value you want to occur between fragments. The
    * delimiter will occur between fragments only. It will not terminate the
    * final value.
-   * @param listOfValues The list of values you want combined.
+   * @param listOfValues - The list of values you want combined.
    * @returns a token represented as a string
    */
   public static join(delimiter: string, listOfValues: string[]): string {
@@ -89,9 +89,9 @@ export class Fn {
    * The restrictions from the section "Lists with unknown lengths" will now be lifted,
    * at the expense of having to know and fix the length of the list.
    *
-   * @param delimiter A string value that determines where the source string is divided.
-   * @param source The string value that you want to split.
-   * @param assumedLength The length of the list that will be produced by splitting
+   * @param delimiter - A string value that determines where the source string is divided.
+   * @param source - The string value that you want to split.
+   * @param assumedLength - The length of the list that will be produced by splitting
    * @returns a token represented as a string array
    */
   public static split(delimiter: string, source: string, assumedLength?: number): string[] {
@@ -118,9 +118,9 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::Select`` returns a single object from a list of objects by index.
-   * @param index The index of the object to retrieve. This must be a value from zero to N-1, where N represents the number of elements in the array.
-   * @param array The list of objects to select from. This list must not be null, nor can it have null entries.
+   * The intrinsic function `Fn::Select` returns a single object from a list of objects by index.
+   * @param index - The index of the object to retrieve. This must be a value from zero to N-1, where N represents the number of elements in the array.
+   * @param array - The list of objects to select from. This list must not be null, nor can it have null entries.
    * @returns a token represented as a string
    */
   public static select(index: number, array: string[]): string {
@@ -132,17 +132,17 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::Sub`` substitutes variables in an input string
+   * The intrinsic function `Fn::Sub` substitutes variables in an input string
    * with values that you specify. In your templates, you can use this function
    * to construct commands or outputs that include values that aren't available
    * until you create or update a stack.
-   * @param body A string with variables that AWS CloudFormation substitutes
-   * with their associated values at runtime. Write variables as ${MyVarName}.
+   * @param body - A string with variables that AWS CloudFormation substitutes
+   * with their associated values at runtime. Write variables as `${MyVarName}`.
    * Variables can be template parameter names, resource logical IDs, resource
    * attributes, or a variable in a key-value map. If you specify only template
    * parameter names, resource logical IDs, and resource attributes, don't
    * specify a key-value map.
-   * @param variables The name of a variable that you included in the String
+   * @param variables - The name of a variable that you included in the String
    * parameter. The value that AWS CloudFormation substitutes for the associated
    * variable name at runtime.
    * @returns a token represented as a string
@@ -152,10 +152,10 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::Base64`` returns the Base64 representation of
+   * The intrinsic function `Fn::Base64` returns the Base64 representation of
    * the input string. This function is typically used to pass encoded data to
    * Amazon EC2 instances by way of the UserData property.
-   * @param data The string value you want to convert to Base64.
+   * @param data - The string value you want to convert to Base64.
    * @returns a token represented as a string
    */
   public static base64(data: string): string {
@@ -163,10 +163,10 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::Cidr`` returns the specified Cidr address block.
-   * @param ipBlock  The user-specified default Cidr address block.
-   * @param count  The number of subnets' Cidr block wanted. Count can be 1 to 256.
-   * @param sizeMask The digit covered in the subnet.
+   * The intrinsic function `Fn::Cidr` returns the specified Cidr address block.
+   * @param ipBlock - The user-specified default Cidr address block.
+   * @param count - The number of subnets' Cidr block wanted. Count can be 1 to 256.
+   * @param sizeMask - The digit covered in the subnet.
    * @returns a token represented as a string
    */
   public static cidr(ipBlock: string, count: number, sizeMask?: string): string[] {
@@ -175,7 +175,7 @@ export class Fn {
 
   /**
    * Given an url, parse the domain name
-   * @param url the url to parse
+   * @param url - the url to parse
    */
   public static parseDomainName(url: string): string {
     const noHttps = Fn.select(1, Fn.split('//', url));
@@ -183,13 +183,13 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::GetAZs`` returns an array that lists
+   * The intrinsic function `Fn::GetAZs` returns an array that lists
    * Availability Zones for a specified region. Because customers have access to
-   * different Availability Zones, the intrinsic function ``Fn::GetAZs`` enables
+   * different Availability Zones, the intrinsic function `Fn::GetAZs` enables
    * template authors to write templates that adapt to the calling user's
    * access. That way you don't have to hard-code a full list of Availability
    * Zones for a specified region.
-   * @param region The name of the region for which you want to get the
+   * @param region - The name of the region for which you want to get the
    * Availability Zones. You can use the AWS::Region pseudo parameter to specify
    * the region in which the stack is created. Specifying an empty string is
    * equivalent to specifying AWS::Region.
@@ -200,11 +200,11 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::ImportValue`` returns the value of an output
+   * The intrinsic function `Fn::ImportValue` returns the value of an output
    * exported by another stack. You typically use this function to create
    * cross-stack references. In the following example template snippets, Stack A
    * exports VPC security group values and Stack B imports them.
-   * @param sharedValueToImport The stack output value that you want to import.
+   * @param sharedValueToImport - The stack output value that you want to import.
    * @returns a token represented as a string
    */
   public static importValue(sharedValueToImport: string): string {
@@ -216,11 +216,11 @@ export class Fn {
    * from another stack. This is similar to `Fn::ImportValue`, but it can reference
    * a normal output, without the need to export anything. As with `Fn::ImportValue`,
    * you typically use this function to create cross-stack references.
-   * @param stackName The name of the producer stack.
-   * @param outputName The name of the output to get the value from.
-   * @param region The region where the producer stack is deployed. If not provided,
+   * @param stackName - The name of the producer stack.
+   * @param outputName - The name of the output to get the value from.
+   * @param region - The region where the producer stack is deployed. If not provided,
    * it will default to the same region as the consumer stack.
-   * @param roleArn The role to be used when describing the producer stack. If not
+   * @param roleArn - The role to be used when describing the producer stack. If not
    * provided, it will default to the role used to create the producer stack.
    */
   public static getStackOutput(stackName: string, outputName: string, region?: string, roleArn?: string): string {
@@ -230,8 +230,8 @@ export class Fn {
   /**
    * Like `Fn.importValue`, but import a list with a known length
    *
-   * If you explicitly want a list with an unknown length, call `Fn.split(',',
-   * Fn.importValue(exportName))`. See the documentation of `Fn.split` to read
+   * If you explicitly want a list with an unknown length, call
+   * `Fn.split(',', Fn.importValue(exportName))`. See the documentation of `Fn.split` to read
    * more about the limitations of using lists of unknown length.
    *
    * `Fn.importListValue(exportName, assumedLength)` is the same as
@@ -243,7 +243,7 @@ export class Fn {
   }
 
   /**
-   * The intrinsic function ``Fn::FindInMap`` returns the value corresponding to
+   * The intrinsic function `Fn::FindInMap` returns the value corresponding to
    * keys in a two-level map that is declared in the Mappings section.
    * Warning: do not use with lazy mappings as this function will not guarantee a lazy mapping to render in the template.
    * Prefer to use `CfnMapping.findInMap` in general.
@@ -264,10 +264,10 @@ export class Fn {
   }
 
   /**
-   * Creates a token representing the ``Fn::Transform`` expression
+   * Creates a token representing the `Fn::Transform` expression
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-transform.html
-   * @param macroName The name of the macro to perform the processing
-   * @param parameters The parameters to be passed to the macro
+   * @param macroName - The name of the macro to perform the processing
+   * @param parameters - The parameters to be passed to the macro
    * @returns a token representing the transform expression
    */
   public static transform(macroName: string, parameters: { [name: string]: any }): IResolvable {
@@ -276,10 +276,10 @@ export class Fn {
 
   /**
    * Returns true if all the specified conditions evaluate to true, or returns
-   * false if any one of the conditions evaluates to false. ``Fn::And`` acts as
+   * false if any one of the conditions evaluates to false. `Fn::And` acts as
    * an AND operator. The minimum number of conditions that you can include is
    * 1.
-   * @param conditions conditions to AND
+   * @param conditions - conditions to AND
    * @returns an FnCondition token
    */
   public static conditionAnd(...conditions: ICfnConditionExpression[]): ICfnRuleConditionExpression {
@@ -298,8 +298,8 @@ export class Fn {
   /**
    * Compares if two values are equal. Returns true if the two values are equal
    * or false if they aren't.
-   * @param lhs A value of any type that you want to compare.
-   * @param rhs A value of any type that you want to compare.
+   * @param lhs - A value of any type that you want to compare.
+   * @param rhs - A value of any type that you want to compare.
    * @returns an FnCondition token
    */
   public static conditionEquals(lhs: any, rhs: any): ICfnRuleConditionExpression {
@@ -309,15 +309,15 @@ export class Fn {
   /**
    * Returns one value if the specified condition evaluates to true and another
    * value if the specified condition evaluates to false. Currently, AWS
-   * CloudFormation supports the ``Fn::If`` intrinsic function in the metadata
+   * CloudFormation supports the `Fn::If` intrinsic function in the metadata
    * attribute, update policy attribute, and property values in the Resources
    * section and Outputs sections of a template. You can use the AWS::NoValue
    * pseudo parameter as a return value to remove the corresponding property.
-   * @param conditionId A reference to a condition in the Conditions section. Use
+   * @param conditionId - A reference to a condition in the Conditions section. Use
    * the condition's name to reference it.
-   * @param valueIfTrue A value to be returned if the specified condition
+   * @param valueIfTrue - A value to be returned if the specified condition
    * evaluates to true.
-   * @param valueIfFalse A value to be returned if the specified condition
+   * @param valueIfFalse - A value to be returned if the specified condition
    * evaluates to false.
    * @returns an FnCondition token
    */
@@ -327,8 +327,8 @@ export class Fn {
 
   /**
    * Returns true for a condition that evaluates to false or returns false for a
-   * condition that evaluates to true. ``Fn::Not`` acts as a NOT operator.
-   * @param condition A condition such as ``Fn::Equals`` that evaluates to true
+   * condition that evaluates to true. `Fn::Not` acts as a NOT operator.
+   * @param condition - A condition such as `Fn::Equals` that evaluates to true
    * or false.
    * @returns an FnCondition token
    */
@@ -338,10 +338,10 @@ export class Fn {
 
   /**
    * Returns true if any one of the specified conditions evaluate to true, or
-   * returns false if all of the conditions evaluates to false. ``Fn::Or`` acts
+   * returns false if all of the conditions evaluates to false. `Fn::Or` acts
    * as an OR operator. The minimum number of conditions that you can include is
    * 1.
-   * @param conditions conditions that evaluates to true or false.
+   * @param conditions - conditions that evaluates to true or false.
    * @returns an FnCondition token
    */
   public static conditionOr(...conditions: ICfnConditionExpression[]): ICfnRuleConditionExpression {
@@ -360,8 +360,8 @@ export class Fn {
   /**
    * Returns true if a specified string matches at least one value in a list of
    * strings.
-   * @param listOfStrings A list of strings, such as "A", "B", "C".
-   * @param value A string, such as "A", that you want to compare against a list of strings.
+   * @param listOfStrings - A list of strings, such as "A", "B", "C".
+   * @param value - A string, such as "A", that you want to compare against a list of strings.
    * @returns an FnCondition token
    */
   public static conditionContains(listOfStrings: string[], value: string): ICfnRuleConditionExpression {
@@ -370,8 +370,8 @@ export class Fn {
 
   /**
    * Returns true if a specified string matches all values in a list.
-   * @param listOfStrings A list of strings, such as "A", "B", "C".
-   * @param value A string, such as "A", that you want to compare against a list
+   * @param listOfStrings - A list of strings, such as "A", "B", "C".
+   * @param value - A string, such as "A", that you want to compare against a list
    * of strings.
    * @returns an FnCondition token
    */
@@ -382,10 +382,10 @@ export class Fn {
   /**
    * Returns true if each member in a list of strings matches at least one value
    * in a second list of strings.
-   * @param stringsToCheck A list of strings, such as "A", "B", "C". AWS
+   * @param stringsToCheck - A list of strings, such as "A", "B", "C". AWS
    * CloudFormation checks whether each member in the strings_to_check parameter
    * is in the strings_to_match parameter.
-   * @param stringsToMatch A list of strings, such as "A", "B", "C". Each member
+   * @param stringsToMatch - A list of strings, such as "A", "B", "C". Each member
    * in the strings_to_match parameter is compared against the members of the
    * strings_to_check parameter.
    * @returns an FnCondition token
@@ -396,7 +396,7 @@ export class Fn {
 
   /**
    * Returns all values for a specified parameter type.
-   * @param parameterType An AWS-specific parameter type, such as
+   * @param parameterType - An AWS-specific parameter type, such as
    * AWS::EC2::SecurityGroup::Id or AWS::EC2::VPC::Id. For more information, see
    * Parameters in the AWS CloudFormation User Guide.
    * @returns a token represented as a string array
@@ -408,10 +408,10 @@ export class Fn {
   /**
    * Returns an attribute value or list of values for a specific parameter and
    * attribute.
-   * @param parameterOrLogicalId The name of a parameter for which you want to
+   * @param parameterOrLogicalId - The name of a parameter for which you want to
    * retrieve attribute values. The parameter must be declared in the Parameters
    * section of the template.
-   * @param attribute The name of an attribute from which you want to retrieve a
+   * @param attribute - The name of an attribute from which you want to retrieve a
    * value.
    * @returns a token represented as a string
    */
@@ -422,10 +422,10 @@ export class Fn {
   /**
    * Returns a list of all attribute values for a given parameter type and
    * attribute.
-   * @param parameterType An AWS-specific parameter type, such as
+   * @param parameterType - An AWS-specific parameter type, such as
    * AWS::EC2::SecurityGroup::Id or AWS::EC2::VPC::Id. For more information, see
    * Parameters in the AWS CloudFormation User Guide.
-   * @param attribute The name of an attribute from which you want to retrieve a
+   * @param attribute - The name of an attribute from which you want to retrieve a
    * value. For more information about attributes, see Supported Attributes.
    * @returns a token represented as a string array
    */
@@ -437,7 +437,7 @@ export class Fn {
    * The `Fn::ToJsonString` intrinsic function converts an object or array to its
    * corresponding JSON string.
    *
-   * @param object The object or array to stringify
+   * @param object - The object or array to stringify
    */
   public static toJsonString(object: any): string {
     // short-circuit if object is not a token
@@ -451,7 +451,7 @@ export class Fn {
    * The intrinsic function `Fn::Length` returns the number of elements within an array
    * or an intrinsic function that returns an array.
    *
-   * @param array The array you want to return the number of elements from
+   * @param array - The array you want to return the number of elements from
    */
   public static len(array: any): number {
     // short-circuit if array is not a token

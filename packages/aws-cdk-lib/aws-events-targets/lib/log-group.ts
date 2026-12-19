@@ -173,7 +173,7 @@ export class CloudWatchLogGroup implements events.IRuleTarget {
   /**
    * Validate that the target event input template has the correct format.
    * The CloudWatchLogs target only supports a template with the format of:
-   *   {"timestamp": <time>, "message": <message>}
+   *   `{"timestamp": <time>, "message": <message>}`
    *
    * This is only needed if the deprecated `event` property is used.
    *

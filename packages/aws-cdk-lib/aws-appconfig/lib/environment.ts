@@ -222,9 +222,9 @@ export class Environment extends EnvironmentBase {
   /**
    * Imports an environment into the CDK using its Amazon Resource Name (ARN).
    *
-   * @param scope The parent construct
-   * @param id The name of the environment construct
-   * @param environmentArn The Amazon Resource Name (ARN) of the environment
+   * @param scope - The parent construct
+   * @param id - The name of the environment construct
+   * @param environmentArn - The Amazon Resource Name (ARN) of the environment
    */
   public static fromEnvironmentArn(scope: Construct, id: string, environmentArn: string): IEnvironment {
     const parsedArn = Stack.of(scope).splitArn(environmentArn, ArnFormat.SLASH_RESOURCE_NAME);
@@ -255,9 +255,9 @@ export class Environment extends EnvironmentBase {
   /**
    * Imports an environment into the CDK from its attributes.
    *
-   * @param scope The parent construct
-   * @param id The name of the environment construct
-   * @param attrs The attributes of the environment
+   * @param scope - The parent construct
+   * @param id - The name of the environment construct
+   * @param attrs - The attributes of the environment
    */
   public static fromEnvironmentAttributes(scope: Construct, id: string, attrs: EnvironmentAttributes): IEnvironment {
     const applicationId = attrs.application.applicationId;
@@ -421,8 +421,8 @@ export abstract class Monitor {
    * Creates a Monitor from a CloudWatch alarm. If the alarm role is not specified, a role will
    * be generated.
    *
-   * @param alarm The Amazon CloudWatch alarm.
-   * @param alarmRole The IAM role for AWS AppConfig to view the alarm state.
+   * @param alarm - The Amazon CloudWatch alarm.
+   * @param alarmRole - The IAM role for AWS AppConfig to view the alarm state.
    */
   public static fromCloudWatchAlarm(alarm: IAlarmRef, alarmRole?: iam.IRoleRef): Monitor {
     return {
@@ -435,7 +435,7 @@ export abstract class Monitor {
   /**
    * Creates a Monitor from a CfnEnvironment.MonitorsProperty construct.
    *
-   * @param monitorsProperty The monitors property.
+   * @param monitorsProperty - The monitors property.
    */
   public static fromCfnMonitorsProperty(monitorsProperty: CfnEnvironment.MonitorsProperty): Monitor {
     if (monitorsProperty.alarmArn === undefined) {
@@ -513,7 +513,7 @@ export interface IEnvironment extends IResource, IEnvironmentRef {
    * However, you can deploy one configuration each to different environments at the same time.
    * If more than one deployment is requested for this environment, they will occur in the same order they were provided.
    *
-   * @param configuration The configuration that will be deployed to this environment.
+   * @param configuration - The configuration that will be deployed to this environment.
    */
   addDeployment(configuration: IConfiguration): void;
 
@@ -521,7 +521,7 @@ export interface IEnvironment extends IResource, IEnvironmentRef {
    * Creates a deployment for each of the supplied configurations to this environment.
    * These configurations will be deployed in the same order as the input array.
    *
-   * @param configurations The configurations that will be deployed to this environment.
+   * @param configurations - The configurations that will be deployed to this environment.
    */
   addDeployments(...configurations: Array<IConfiguration>): void;
 
@@ -529,9 +529,9 @@ export interface IEnvironment extends IResource, IEnvironmentRef {
    * Adds an extension defined by the action point and event destination and also
    * creates an extension association to the environment.
    *
-   * @param actionPoint The action point which triggers the event
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param actionPoint - The action point which triggers the event
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   on(actionPoint: ActionPoint, eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -539,8 +539,8 @@ export interface IEnvironment extends IResource, IEnvironmentRef {
    * Adds a PRE_CREATE_HOSTED_CONFIGURATION_VERSION extension with the provided event destination
    * and also creates an extension association to the environment.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   preCreateHostedConfigurationVersion(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -548,8 +548,8 @@ export interface IEnvironment extends IResource, IEnvironmentRef {
    * Adds a PRE_START_DEPLOYMENT extension with the provided event destination and also creates
    * an extension association to the environment.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   preStartDeployment(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -557,8 +557,8 @@ export interface IEnvironment extends IResource, IEnvironmentRef {
    * Adds an ON_DEPLOYMENT_START extension with the provided event destination and also creates
    * an extension association to the environment.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   onDeploymentStart(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -566,8 +566,8 @@ export interface IEnvironment extends IResource, IEnvironmentRef {
    * Adds an ON_DEPLOYMENT_STEP extension with the provided event destination and also
    * creates an extension association to the environment.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   onDeploymentStep(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -575,8 +575,8 @@ export interface IEnvironment extends IResource, IEnvironmentRef {
    * Adds an ON_DEPLOYMENT_BAKING extension with the provided event destination and
    * also creates an extension association to the environment.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   onDeploymentBaking(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -584,8 +584,8 @@ export interface IEnvironment extends IResource, IEnvironmentRef {
    * Adds an ON_DEPLOYMENT_COMPLETE extension with the provided event destination and
    * also creates an extension association to the environment.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   onDeploymentComplete(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -593,8 +593,8 @@ export interface IEnvironment extends IResource, IEnvironmentRef {
    * Adds an ON_DEPLOYMENT_ROLLED_BACK extension with the provided event destination and
    * also creates an extension association to the environment.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   onDeploymentRolledBack(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -602,23 +602,23 @@ export interface IEnvironment extends IResource, IEnvironmentRef {
    * Adds an AT_DEPLOYMENT_TICK extension with the provided event destination and
    * also creates an extension association to an application.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   atDeploymentTick(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
   /**
    * Adds an extension association to the environment.
    *
-   * @param extension The extension to create an association for
+   * @param extension - The extension to create an association for
    */
   addExtension(extension: IExtension): void;
 
   /**
    * Adds an IAM policy statement associated with this environment to an IAM principal's policy.
    *
-   * @param grantee the principal (no-op if undefined)
-   * @param actions the set of actions to allow (i.e., 'appconfig:GetLatestConfiguration', 'appconfig:StartConfigurationSession', etc.)
+   * @param grantee - the principal (no-op if undefined)
+   * @param actions - the set of actions to allow (i.e., 'appconfig:GetLatestConfiguration', 'appconfig:StartConfigurationSession', etc.)
    */
   grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant;
 
@@ -627,7 +627,7 @@ export interface IEnvironment extends IResource, IEnvironmentRef {
    *
    * Actions: GetLatestConfiguration, StartConfigurationSession.
    *
-   * @param grantee Principal to grant read rights to
+   * @param grantee - Principal to grant read rights to
    */
   grantReadConfig(grantee: iam.IGrantable): iam.Grant;
 }
