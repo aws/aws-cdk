@@ -1,30 +1,30 @@
 {
-  "version": "53.0.0",
+  "version": "55.0.0",
   "files": {
-    "55549d0bfa9628b306c349544b7d95017221e259e17875f3d38f2a3d2da5043f": {
+    "0da8d406958e7c266980ca7032e410d4199fcf21c1813889f7e0b5b31f50d418": {
       "displayName": "AlbTargetGroupIpAddressTypeTestStack/Custom::VpcRestrictDefaultSGCustomResourceProvider Code",
       "source": {
-        "path": "asset.55549d0bfa9628b306c349544b7d95017221e259e17875f3d38f2a3d2da5043f",
+        "path": "asset.0da8d406958e7c266980ca7032e410d4199fcf21c1813889f7e0b5b31f50d418",
         "packaging": "zip"
       },
       "destinations": {
-        "current_account-current_region-65a3ca72": {
+        "current_account-current_region-cf590011": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "55549d0bfa9628b306c349544b7d95017221e259e17875f3d38f2a3d2da5043f.zip",
+          "objectKey": "0da8d406958e7c266980ca7032e410d4199fcf21c1813889f7e0b5b31f50d418.zip",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
     },
-    "51470039d7fd0b7d3c201dd499edff56bce45f8c20437c8862b5e2ebcd935e92": {
+    "13ee20ef131f107e05e66d07f366fd2e12d015a357ae64003996a948105a56dc": {
       "displayName": "AlbTargetGroupIpAddressTypeTestStack Template",
       "source": {
         "path": "AlbTargetGroupIpAddressTypeTestStack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-df3eb529": {
+        "current_account-current_region-8fdb9864": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "51470039d7fd0b7d3c201dd499edff56bce45f8c20437c8862b5e2ebcd935e92.json",
+          "objectKey": "13ee20ef131f107e05e66d07f366fd2e12d015a357ae64003996a948105a56dc.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
