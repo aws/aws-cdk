@@ -587,6 +587,27 @@ describe('default tests', () => {
     );
   });
 
+  test('throws when awsSdkCredentials with TaskRole.fromRoleArnJsonPath is used in a JSONata state machine', () => {
+    // WHEN
+    const task = new tasks.CallAwsServiceCrossRegion(stack, 'GetObject', {
+      service: 's3',
+      action: 'getObject',
+      region: 'us-east-1',
+      iamResources: ['*'],
+      awsSdkCredentials: {
+        role: sfn.TaskRole.fromRoleArnJsonPath('$.Input.RoleArn'),
+      },
+    });
+
+    // THEN
+    expect(() => new sfn.StateMachine(stack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+      queryLanguage: sfn.QueryLanguage.JSONATA,
+    })).toThrow(
+      'awsSdkCredentials created with TaskRole.fromRoleArnJsonPath() cannot be used with the JSONata query language, use TaskRole.fromRole() instead',
+    );
+  });
+
   test('throws with invalid integration pattern', () => {
     expect(() => new tasks.CallAwsServiceCrossRegion(stack, 'GetObject', {
       integrationPattern: sfn.IntegrationPattern.RUN_JOB,
