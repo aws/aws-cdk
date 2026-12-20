@@ -52,7 +52,7 @@ experience across the entire AWS surface area.
     - [Events](#events)
     - [Connections](#connections)
     - [Integrations](#integrations)
-    - [State](#state)
+    - [Stateful resources](#stateful-resources)
     - [Physical Names - TODO](#physical-names---todo)
     - [Tags](#tags)
     - [Secrets](#secrets)
@@ -263,9 +263,10 @@ For detailed implementation guidelines, see the
 
 Facades are **resource-specific simplified interfaces that provide
 integrations** for a resource with external consumers. They are standalone
-classes with a static factory method (e.g., `fromBucket()` or `of()`) that
-accepts a resource reference interface. Facades are exposed as properties on the
-construct interface.
+classes with a static factory method that accepts a resource reference
+interface: `from<Resource>()` (e.g., `BucketGrants.fromBucket()`), or `of()`
+for Reflections (e.g., `BucketReflection.of()`). Facades are exposed as
+properties on the construct interface.
 
 The defining characteristic of a Facade is directionality: a Facade serves an
 *external consumer*, not the target resource. For example, `BucketGrants`
@@ -457,7 +458,7 @@ const IS_FOO = Symbol.for('@aws-cdk/aws-foo.Foo');
 
 export class Foo {
   public static isFoo(x: any): x is Foo {
-    return IS_FOO in x;
+    return x !== null && typeof x === 'object' && IS_FOO in x;
   }
 
   constructor(scope: Construct, id: string, props: FooProps) {
@@ -557,7 +558,7 @@ interface IBucket extends IResource, IBucketRef {
   /**
    * Grant permissions on this bucket
    */
-  readonly grant: BucketGrants;
+  readonly grants: BucketGrants;
 
   /**
    * Returns an ARN that represents an object in the bucket
@@ -578,7 +579,7 @@ Here is a (non-exhaustive) set:
 - Functions to calculate something (ex: `arnForObjects`)
 - Functions to create new constructs that relate to the given resource
   (ex: `addEventNotification`)
-- Functions to grant permissions to perform actions on the given resource (ex: `grantRead` or `grant.read`).
+- Functions to grant permissions to perform actions on the given resource (ex: `grantRead` or `grants.read`).
 - Functions to build metric objects based on metrics of the given resource (ex: `metricBucketSize` or `metrics.bucketSize`).
 
 Traditionally, we used to put all of these features directly on the L2 resource
@@ -629,7 +630,7 @@ export interface IBucket extends IResource, IBucketRef {
 
 // This class is handwritten.
 export class BucketHelpers {
-  public static of(bucket: IBucketRef) { /* ... */ }
+  public static fromBucket(bucket: IBucketRef) { /* ... */ }
 
   /**
    * Returns an ARN that represents an object in the bucket
@@ -640,13 +641,13 @@ export class BucketHelpers {
 // This class can be handwritten or generated (planned).
 // Generation should be preferred for simple resources.
 export class BucketCreateHelpers {
-  public static of(bucket: IBucketRef) { /* ... */ }
+  public static fromBucket(bucket: IBucketRef) { /* ... */ }
 }
 
 // This class can be handwritten or generated.
 // Generation should be preferred for simple resources.
 export class BucketGrants {
-  public static of(bucket: IBucketRef) { /* ... */ }
+  public static fromBucket(bucket: IBucketRef) { /* ... */ }
 
   /**
    * Grant read permissions for this bucket and it's contents to an IAM
@@ -657,7 +658,7 @@ export class BucketGrants {
 
 // This class is generated.
 export class BucketMetrics {
-  public static of(bucket: IBucketRef) { /* ... */ }
+  public static fromBucket(bucket: IBucketRef) { /* ... */ }
 
   /**
    * The size of this bucket
@@ -755,7 +756,7 @@ bucket.arnForObjects('file.zip')
 // ✅ Free helper function, just accessible to you, the construct author
 arnForObjects(bucketRef, 'file.zip')
 // ✅ Even better, a collection of helper functions to you and library customers
-BucketHelpers.for(bucketRef).arnForObjects('file.zip')
+BucketHelpers.fromBucket(bucketRef).arnForObjects('file.zip')
 ```
 
 **If the feature needs the object's cooperation**: if you want to layer on
@@ -1790,49 +1791,33 @@ that they are adding into a scope they don't fully control. This means they
 should find a way to ensure that construct IDs do not conflict. This is a
 domain-specific problem.
 
-### State
+### Stateful resources
 
 Persistent resources are AWS resource which hold persistent state, such as
 databases, tables, buckets, etc.
 
-To make sure stateful resources can be easily identified, all resource
-constructs must include the **@stateful** or **@stateless** JSDoc annotations at
-the class level _[awslint:state-annotation]_.
-
-This annotation enables the following linting rules.
-
-```ts
-/**
- * @stateful
- */
-export class Table { }
-```
-
-Persistent resources must have a **removalPolicy** prop, defaults to
-**Orphan** _[awslint:state-removal-policy-prop]_:
+Persistent resources must have a **removalPolicy** prop that defaults to
+**RemovalPolicy.RETAIN**, so data is kept when the resource is removed from the
+stack or replaced. Resources that support snapshots can default to
+**RemovalPolicy.SNAPSHOT** instead, as the RDS constructs do:
 
 ```ts
-import { RemovalPolicy } from '@aws-cdk/cdk';
+import { RemovalPolicy } from 'aws-cdk-lib';
 
 export interface TableProps {
   /**
-   * @default ORPHAN
+   * @default RemovalPolicy.RETAIN
    */
   readonly removalPolicy?: RemovalPolicy;
 }
 ```
 
-Removal policy is applied at the CFN resource level using the
-**RemovalPolicy.apply(resource)**:
+Removal policy is applied at the CFN resource level using
+**applyRemovalPolicy()**:
 
 ```ts
-RemovalPolicy.apply(cfnTable, props.removalPolicy);
+cfnTable.applyRemovalPolicy(props.removalPolicy ?? RemovalPolicy.RETAIN);
 ```
-
-The **IResource** interface requires that all resource constructs implement a
-property **stateful** which returns **true** or **false** to allow runtime
-checks query whether a resource is persistent
-_[awslint:state-stateful-property]_.
 
 ### Physical Names - TODO
 
@@ -1997,6 +1982,13 @@ if (!Token.isUnresolved(props.minCapacity) && props.minCapacity < 1) {
 
 All CDK errors are unrecoverable. If a method wishes to signal a recoverable
 error, this should be modeled in a return value and not through exceptions.
+
+Equally, don't `try`/`catch` a validation or parse error to treat malformed
+input as absent. When a value *self-identifies* as a type — for example a string
+that begins with `arn:` — a malformed instance is a caller error that should
+fail fast; branch on the discriminator up front (accounting for unresolved
+`Token`s) to decide whether the value is yours to parse, rather than
+parsing-and-catching.
 
 #### Attaching (lazy) Validators
 
@@ -2197,8 +2189,9 @@ Use the following JSDoc tags: **@param**, **@returns**, **@default**, **@see**,
 
 ### Integration tests
 
-* Integration tests should be under `test/integ.xxx.ts` and should basically
-  just be CDK apps that can be deployed using “cdk deploy” (in the meantime).
+* Integration tests are `integ.*.ts` CDK apps, and new ones use the `IntegTest`
+  construct. [INTEGRATION_TESTS.md](../INTEGRATION_TESTS.md) says where they live
+  and how to run and deploy them.
 
 ### Versioning
 

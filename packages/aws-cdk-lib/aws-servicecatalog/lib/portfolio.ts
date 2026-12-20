@@ -59,32 +59,32 @@ export interface IPortfolio extends cdk.IResource, IPortfolioRef {
 
   /**
    * Associate portfolio with an IAM Role.
-   * @param role an IAM role
+   * @param role - an IAM role
    */
   giveAccessToRole(role: iam.IRole): void;
 
   /**
    * Associate portfolio with an IAM User.
-   * @param user an IAM user
+   * @param user - an IAM user
    */
   giveAccessToUser(user: iam.IUser): void;
 
   /**
    * Associate portfolio with an IAM Group.
-   * @param group an IAM Group
+   * @param group - an IAM Group
    */
   giveAccessToGroup(group: iam.IGroup): void;
 
   /**
    * Initiate a portfolio share with another account.
-   * @param accountId AWS account to share portfolio with
-   * @param options Options for the initiate share
+   * @param accountId - AWS account to share portfolio with
+   * @param options - Options for the initiate share
    */
   shareWithAccount(accountId: string, options?: PortfolioShareOptions): void;
 
   /**
    * Associate portfolio with the given product.
-   * @param product A service catalog produt.
+   * @param product - A service catalog produt.
    */
   addProduct(product: IProduct): void;
 
@@ -102,15 +102,15 @@ export interface IPortfolio extends cdk.IResource, IPortfolioRef {
 
   /**
    * Add notifications for supplied topics on the provisioned product.
-   * @param product A service catalog product.
-   * @param topic A SNS Topic to receive notifications on events related to the provisioned product.
+   * @param product - A service catalog product.
+   * @param topic - A SNS Topic to receive notifications on events related to the provisioned product.
    */
   notifyOnStackEvents(product: IProduct, topic: sns.ITopic, options?: CommonConstraintOptions): void;
 
   /**
    * Set provisioning rules for the product.
-   * @param product A service catalog product.
-   * @param options options for the constraint.
+   * @param product - A service catalog product.
+   * @param options - options for the constraint.
    */
   constrainCloudFormationParameters(product: IProduct, options: CloudFormationRuleConstraintOptions): void;
 
@@ -120,9 +120,9 @@ export interface IPortfolio extends cdk.IResource, IPortfolioRef {
    * This is useful if you will be provisioning products from the account where this role exists.
    * If you intend to share the portfolio across accounts, use a local launch role.
    *
-   * @param product A service catalog product.
-   * @param launchRole The IAM role a user must assume when provisioning the product.
-   * @param options options for the constraint.
+   * @param product - A service catalog product.
+   * @param launchRole - The IAM role a user must assume when provisioning the product.
+   * @param options - options for the constraint.
    */
   setLaunchRole(product: IProduct, launchRole: iam.IRole, options?: CommonConstraintOptions): void;
 
@@ -132,9 +132,9 @@ export interface IPortfolio extends cdk.IResource, IPortfolioRef {
    * A role with this name will automatically be created and assumable by Service Catalog in this account.
    * This is useful when sharing the portfolio with multiple accounts.
    *
-   * @param product A service catalog product.
-   * @param launchRoleName The name of the IAM role a user must assume when provisioning the product. A role with this name must exist in the account where the portolio is created and the accounts it is shared with.
-   * @param options options for the constraint.
+   * @param product - A service catalog product.
+   * @param launchRoleName - The name of the IAM role a user must assume when provisioning the product. A role with this name must exist in the account where the portolio is created and the accounts it is shared with.
+   * @param options - options for the constraint.
    */
   setLocalLaunchRoleName(product: IProduct, launchRoleName: string, options?: CommonConstraintOptions): iam.IRole;
 
@@ -143,17 +143,17 @@ export interface IPortfolio extends cdk.IResource, IPortfolioRef {
    * The role name will be referenced by in the local account and must be set explicitly.
    * This is useful when sharing the portfolio with multiple accounts.
    *
-   * @param product A service catalog product.
-   * @param launchRole The IAM role a user must assume when provisioning the product. A role with this name must exist in the account where the portolio is created and the accounts it is shared with. The role name must be set explicitly.
-   * @param options options for the constraint.
+   * @param product - A service catalog product.
+   * @param launchRole - The IAM role a user must assume when provisioning the product. A role with this name must exist in the account where the portolio is created and the accounts it is shared with. The role name must be set explicitly.
+   * @param options - options for the constraint.
    */
   setLocalLaunchRole(product: IProduct, launchRole: iam.IRole, options?: CommonConstraintOptions): void;
 
   /**
    * Configure deployment options using AWS Cloudformation StackSets
    *
-   * @param product A service catalog product.
-   * @param options Configuration options for the constraint.
+   * @param product - A service catalog product.
+   * @param options - Configuration options for the constraint.
    */
   deployWithStackSets(product: IProduct, options: StackSetsConstraintOptions): void;
 }
@@ -324,9 +324,9 @@ export class Portfolio extends PortfolioBase {
   /**
    * Creates a Portfolio construct that represents an external portfolio.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param portfolioArn the Amazon Resource Name of the existing portfolio.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param portfolioArn - the Amazon Resource Name of the existing portfolio.
    */
   public static fromPortfolioArn(scope: Construct, id: string, portfolioArn: string): IPortfolio {
     const arn = cdk.Stack.of(scope).splitArn(portfolioArn, cdk.ArnFormat.SLASH_RESOURCE_NAME);

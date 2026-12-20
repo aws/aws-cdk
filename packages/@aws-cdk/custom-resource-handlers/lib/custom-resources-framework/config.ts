@@ -268,19 +268,9 @@ export const config: HandlerFrameworkConfig = {
         type: ComponentType.SINGLETON_FUNCTION,
         sourceCode: path.resolve(__dirname, '..', 'aws-events-targets', 'aws-api-handler', 'index.ts'),
       },
-    ],
-  },
-  'aws-glue-alpha': {
-    'partition-index-provider': [
       {
         type: ComponentType.FUNCTION,
-        sourceCode: path.resolve(__dirname, '..', 'aws-glue-alpha', 'partition-index-handler', 'index.ts'),
-        handler: 'index.onEvent',
-      },
-      {
-        type: ComponentType.FUNCTION,
-        sourceCode: path.resolve(__dirname, '..', 'aws-glue-alpha', 'partition-index-handler', 'index.ts'),
-        handler: 'index.isComplete',
+        sourceCode: path.resolve(__dirname, '..', 'aws-events-targets', 'aws-api-handler', 'index.ts'),
       },
     ],
   },
@@ -361,6 +351,18 @@ export const config: HandlerFrameworkConfig = {
         minifyAndBundle: false,
       },
     ],
+    'bucket-deployment-ts-provider': [
+      {
+        type: ComponentType.SINGLETON_FUNCTION,
+        sourceCode: path.resolve(__dirname, '..', 'aws-s3-deployment', 'bucket-deployment-ts-handler', 'index.ts'),
+      },
+    ],
+    's3-object-copy-provider': [
+      {
+        type: ComponentType.SINGLETON_FUNCTION,
+        sourceCode: path.resolve(__dirname, '..', 'aws-s3-deployment', 's3-object-copy-handler', 'index.ts'),
+      },
+    ],
   },
   'aws-ses': {
     'drop-spam-provider': [
@@ -376,10 +378,18 @@ export const config: HandlerFrameworkConfig = {
         type: ComponentType.SINGLETON_FUNCTION,
         sourceCode: path.resolve(__dirname, '..', 'aws-stepfunctions-tasks', 'cross-region-aws-sdk-handler', 'index.ts'),
       },
+      {
+        type: ComponentType.FUNCTION,
+        sourceCode: path.resolve(__dirname, '..', 'aws-stepfunctions-tasks', 'cross-region-aws-sdk-handler', 'index.ts'),
+      },
     ],
     'eval-nodejs-provider': [
       {
         type: ComponentType.SINGLETON_FUNCTION,
+        sourceCode: path.resolve(__dirname, '..', 'aws-stepfunctions-tasks', 'eval-nodejs-handler', 'index.ts'),
+      },
+      {
+        type: ComponentType.FUNCTION,
         sourceCode: path.resolve(__dirname, '..', 'aws-stepfunctions-tasks', 'eval-nodejs-handler', 'index.ts'),
       },
     ],

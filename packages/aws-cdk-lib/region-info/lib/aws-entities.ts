@@ -73,12 +73,13 @@ export const AWS_REGIONS_AND_RULES: readonly (string | symbol)[] = [
   'ap-southeast-6', // Asia Pacific (New Zealand)
   'us-isof-south-1', // US ISOF SOUTH
   'us-isof-east-1', // US ISOF EAST
+  'me-west-1', // Middle East (Saudi Arabia)
 ];
 
 /**
  * The names of all (known) AWS regions
  *
- * Not in the list ==> no built-in data for that region.
+ * Not in the list `==>` no built-in data for that region.
  */
 export const AWS_REGIONS = AWS_REGIONS_AND_RULES
   .filter((x) => typeof x === 'string')

@@ -1,15 +1,16 @@
 {
-  "version": "36.0.5",
+  "version": "54.0.0",
   "files": {
-    "c90004c06ea55b80615adcee62503527387532611c46abf829c3fb5713d940f6": {
+    "1374f21005ad45e4d124f313a6b7a1fe2ee6a01fa3bf21a06cac735cadc66928": {
+      "displayName": "aws-stepfunctions-statemachine-and-activity-with-cmk-encryptionconfig Template",
       "source": {
         "path": "aws-stepfunctions-statemachine-and-activity-with-cmk-encryptionconfig.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region": {
+        "current_account-current_region-b9a45b27": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "c90004c06ea55b80615adcee62503527387532611c46abf829c3fb5713d940f6.json",
+          "objectKey": "1374f21005ad45e4d124f313a6b7a1fe2ee6a01fa3bf21a06cac735cadc66928.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

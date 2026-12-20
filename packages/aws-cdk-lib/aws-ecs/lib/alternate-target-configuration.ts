@@ -82,7 +82,7 @@ export interface IAlternateTarget {
   /**
    * Bind this configuration to a service
    *
-   * @param scope The construct scope
+   * @param scope - The construct scope
    * @returns The configuration to apply to the service
    */
   bind(scope: IConstruct): AlternateTargetConfig;

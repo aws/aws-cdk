@@ -63,7 +63,7 @@ export abstract class VpcEndpoint extends Resource implements IVpcEndpoint {
    * Not all interface VPC endpoints support policy. For more information
    * see https://docs.aws.amazon.com/vpc/latest/userguide/vpce-interface.html
    *
-   * @param statement the IAM statement to add
+   * @param statement - the IAM statement to add
    */
   public addToPolicy(statement: iam.PolicyStatement) {
     if (!statement.hasPrincipal) {
@@ -557,6 +557,7 @@ export class InterfaceVpcEndpointAwsService implements IInterfaceVpcEndpointServ
   public static readonly ECS_TELEMETRY = new InterfaceVpcEndpointAwsService('ecs-telemetry');
   public static readonly EKS = new InterfaceVpcEndpointAwsService('eks');
   public static readonly EKS_AUTH = new InterfaceVpcEndpointAwsService('eks-auth');
+  public static readonly EKS_PROXY = new InterfaceVpcEndpointAwsService('eks-proxy');
   public static readonly ELASTIC_BEANSTALK = new InterfaceVpcEndpointAwsService('elasticbeanstalk');
   public static readonly ELASTIC_BEANSTALK_HEALTH = new InterfaceVpcEndpointAwsService('elasticbeanstalk-health');
   public static readonly ELASTIC_DISASTER_RECOVERY = new InterfaceVpcEndpointAwsService('drs');
@@ -608,6 +609,8 @@ export class InterfaceVpcEndpointAwsService implements IInterfaceVpcEndpointServ
   public static readonly HEALTHLAKE = new InterfaceVpcEndpointAwsService('healthlake');
   public static readonly IAM = new InterfaceVpcEndpointAwsService('iam', 'com.amazonaws', undefined, { global: true });
   public static readonly IAM_IDENTITY_CENTER = new InterfaceVpcEndpointAwsService('identitystore');
+  public static readonly IAM_IDENTITY_CENTER_SSO = new InterfaceVpcEndpointAwsService('sso');
+  public static readonly IAM_IDENTITY_CENTER_SSO_OAUTH = new InterfaceVpcEndpointAwsService('sso-oauth');
   public static readonly IAM_ROLES_ANYWHERE = new InterfaceVpcEndpointAwsService('rolesanywhere');
   public static readonly IMAGE_BUILDER = new InterfaceVpcEndpointAwsService('imagebuilder');
   public static readonly INSPECTOR = new InterfaceVpcEndpointAwsService('inspector2');
@@ -1066,15 +1069,11 @@ export class InterfaceVpcEndpoint extends VpcEndpoint implements IInterfaceVpcEn
    * Imports an existing interface VPC endpoint.
    */
   public static fromInterfaceVpcEndpointAttributes(scope: Construct, id: string, attrs: InterfaceVpcEndpointAttributes): IInterfaceVpcEndpoint {
-    const securityGroups = attrs.securityGroupId
-      ? [SecurityGroup.fromSecurityGroupId(scope, 'SecurityGroup', attrs.securityGroupId)]
-      : attrs.securityGroups;
-
     class Import extends Resource implements IInterfaceVpcEndpoint {
       public readonly vpcEndpointId = attrs.vpcEndpointId;
       public readonly connections = new Connections({
         defaultPort: Port.tcp(attrs.port),
-        securityGroups,
+        securityGroups: attrs.securityGroups,
       });
       public get vpcEndpointRef(): VPCEndpointReference {
         return {
@@ -1122,14 +1121,6 @@ export class InterfaceVpcEndpoint extends VpcEndpoint implements IInterfaceVpcEn
   public readonly vpcEndpointNetworkInterfaceIds: string[];
 
   /**
-   * The identifier of the first security group associated with this interface
-   * VPC endpoint.
-   *
-   * @deprecated use the `connections` object
-   */
-  public readonly securityGroupId: string;
-
-  /**
    * Access to network connections.
    */
   public readonly connections: Connections;
@@ -1143,7 +1134,6 @@ export class InterfaceVpcEndpoint extends VpcEndpoint implements IInterfaceVpcEn
       vpc: props.vpc,
     })];
 
-    this.securityGroupId = securityGroups[0].securityGroupId;
     this.connections = new Connections({
       defaultPort: Port.tcp(props.service.port),
       securityGroups,
@@ -1280,13 +1270,6 @@ export interface InterfaceVpcEndpointAttributes {
    * The interface VPC endpoint identifier.
    */
   readonly vpcEndpointId: string;
-
-  /**
-   * The identifier of the security group associated with the interface VPC endpoint.
-   *
-   * @deprecated use `securityGroups` instead
-   */
-  readonly securityGroupId?: string;
 
   /**
    * The security groups associated with the interface VPC endpoint.

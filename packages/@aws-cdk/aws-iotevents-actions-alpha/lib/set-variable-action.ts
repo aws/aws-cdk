@@ -6,8 +6,8 @@ import type { Construct } from 'constructs';
  */
 export class SetVariableAction implements iotevents.IAction {
   /**
-   * @param variableName the name of the variable
-   * @param value the new value of the variable
+   * @param variableName - the name of the variable
+   * @param value - the new value of the variable
    */
   constructor(private readonly variableName: string, private readonly value: iotevents.Expression) {
   }
