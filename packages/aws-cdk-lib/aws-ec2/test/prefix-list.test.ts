@@ -304,4 +304,37 @@ describe('prefix list', () => {
       ],
     });
   });
+
+  test.each([
+    '2001:db8::/32',
+    '2001:db8::1/128',
+    '2001:db8::1',
+    '::/0',
+  ])('prefixlist accepts valid IPv6 cidr %s', (cidr) => {
+    const stack = new Stack();
+    new PrefixList(stack, 'prefix-list', {
+      addressFamily: AddressFamily.IP_V6,
+      entries: [{ cidr }],
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::PrefixList', {
+      AddressFamily: 'IPv6',
+      Entries: [{ Cidr: cidr }],
+    });
+  });
+
+  test.each([
+    '2001:db8::/129',
+    '2001:db8::/32/64',
+    '2001:db8::/',
+    `::${'s'.repeat(10000)}`,
+  ])('prefixlist rejects invalid IPv6 cidr %s', (cidr) => {
+    const stack = new Stack();
+    expect(() => {
+      new PrefixList(stack, 'prefix-list', {
+        addressFamily: AddressFamily.IP_V6,
+        entries: [{ cidr }],
+      });
+    }).toThrow(`Invalid IPv6 address range: ${cidr}`);
+  });
 });
