@@ -28,7 +28,7 @@ export class LogType {
   /**
    * A custom log type value
    *
-   * @param value The log type value
+   * @param value - The log type value
    */
   public static of(value: string): LogType {
     return new LogType(value);
@@ -99,7 +99,7 @@ export abstract class LoggingDestination {
   /**
    * Create a logging destination that sends logs to a CloudWatch Log Group
    *
-   * @param logGroup The CloudWatch Log Group to send logs to
+   * @param logGroup - The CloudWatch Log Group to send logs to
    */
   public static cloudWatchLogs(logGroup: logs.ILogGroup): LoggingDestination {
     return new CloudWatchLogsDestination(logGroup);
@@ -108,7 +108,7 @@ export abstract class LoggingDestination {
   /**
    * Create a logging destination that sends logs to an S3 bucket
    *
-   * @param bucket The S3 bucket to send logs to
+   * @param bucket - The S3 bucket to send logs to
    */
   public static s3(bucket: s3.IBucket): LoggingDestination {
     return new S3Destination(bucket);
@@ -117,7 +117,7 @@ export abstract class LoggingDestination {
   /**
    * Create a logging destination that sends logs to a Kinesis Data Firehose delivery stream
    *
-   * @param stream The Firehose delivery stream to send logs to
+   * @param stream - The Firehose delivery stream to send logs to
    */
   public static firehose(stream: IDeliveryStream): LoggingDestination {
     return new FirehoseDestination(stream);
@@ -126,9 +126,9 @@ export abstract class LoggingDestination {
   /**
    * Bind this destination to a scope and create the delivery destination resource
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param options Observability options
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param options - Observability options
    * @internal
    */
   public abstract _bind(scope: Construct, id: string, options: RuntimeObservabilityOptions): LoggingDestinationBindConfig;
@@ -280,9 +280,9 @@ class XRayResourcePolicy extends Construct {
 /**
  * Configure X-Ray tracing delivery for a runtime
  *
- * @param scope The construct scope
- * @param sourceArn The ARN of the source resource (runtime)
- * @param options Observability options
+ * @param scope - The construct scope
+ * @param sourceArn - The ARN of the source resource (runtime)
+ * @param options - Observability options
  * @internal
  */
 export function configureTracingDelivery(
@@ -362,10 +362,10 @@ export function configureTracingDelivery(
 /**
  * Configure logging delivery for a runtime
  *
- * @param scope The construct scope
- * @param sourceArn The ARN of the source resource (runtime)
- * @param loggingConfigs Array of logging configurations
- * @param options Observability options
+ * @param scope - The construct scope
+ * @param sourceArn - The ARN of the source resource (runtime)
+ * @param loggingConfigs - Array of logging configurations
+ * @param options - Observability options
  * @internal
  */
 export function configureLoggingDelivery(

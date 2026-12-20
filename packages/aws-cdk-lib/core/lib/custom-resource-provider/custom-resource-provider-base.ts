@@ -12,7 +12,7 @@ import { ValidationError } from '../errors';
 import { FileSystem } from '../fs';
 import type { IArrayBox } from '../helpers-internal';
 import { Box, PolicySynthesizer, getPrecreatedRoleConfig } from '../helpers-internal';
-import { stackOf } from '../private/core-construct-finders';
+import { templateStackOf } from '../private/core-construct-finders';
 import { lit } from '../private/literal-string';
 import { Size } from '../size';
 import type { Stack } from '../stack';
@@ -70,7 +70,7 @@ export abstract class CustomResourceProviderBase extends Construct {
   protected constructor(scope: Construct, id: string, props: CustomResourceProviderBaseProps) {
     super(scope, id);
 
-    const stack = stackOf(scope);
+    const stack = templateStackOf(scope);
 
     // verify we have an index file there
     if (!fs.existsSync(path.join(props.codeDirectory, 'index.js'))) {
@@ -103,7 +103,7 @@ export abstract class CustomResourceProviderBase extends Construct {
           return [];
         },
       });
-      this._roleArn = stackOf(this).formatArn({
+      this._roleArn = templateStackOf(this).formatArn({
         region: '',
         service: 'iam',
         resource: 'role',

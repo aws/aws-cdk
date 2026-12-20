@@ -93,7 +93,7 @@ export abstract class Injector {
 
   /**
    * Inject ADOT SDK agent init container.
-   * @param taskDefinition The TaskDefinition to render
+   * @param taskDefinition - The TaskDefinition to render
    * @returns The created ContainerDefinition
    */
   public injectInitContainer(taskDefinition: ecs.TaskDefinition): ecs.ContainerDefinition {
@@ -115,7 +115,7 @@ export abstract class Injector {
 
   /**
    * Render the application container for SDK instrumentation.
-   * @param taskDefinition The TaskDefinition to render
+   * @param taskDefinition - The TaskDefinition to render
    */
   public renderDefaultContainer(taskDefinition: ecs.TaskDefinition): void {
     let container = taskDefinition.defaultContainer!;
