@@ -14,11 +14,11 @@ const loggingBucket = new s3.Bucket(stack, 'Bucket', {
 new cloudfront.CloudFrontWebDistribution(stack, 'AnAmazingWebsiteProbably', {
   originConfigs: [
     {
-      originHeaders: {
-        'X-Custom-Header': 'somevalue',
-      },
       customOriginSource: {
         domainName: 'brelandm.a2z.com',
+        originHeaders: {
+          'X-Custom-Header': 'somevalue',
+        },
       },
       behaviors: [
         {
@@ -42,11 +42,11 @@ const loggingBucket2 = new s3.Bucket(stack, 'LoggingBucket2', {
 new cloudfront.CloudFrontWebDistribution(stack, 'AnAmazingWebsiteProbably2', {
   originConfigs: [
     {
-      originHeaders: {
-        'X-Custom-Header': 'somevalue',
-      },
       customOriginSource: {
         domainName: 'brelandm.a2z.com',
+        originHeaders: {
+          'X-Custom-Header': 'somevalue',
+        },
       },
       behaviors: [
         {

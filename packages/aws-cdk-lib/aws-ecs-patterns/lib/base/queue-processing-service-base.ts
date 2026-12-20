@@ -10,9 +10,8 @@ import {
 } from '../../../aws-ecs';
 import type { IQueue } from '../../../aws-sqs';
 import { Queue } from '../../../aws-sqs';
-import { CfnOutput, Duration, FeatureFlags, Stack, ValidationError } from '../../../core';
+import { CfnOutput, Duration, Stack, ValidationError } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
-import * as cxapi from '../../../cx-api';
 
 /**
  * The properties for the base QueueProcessingEc2Service or QueueProcessingFargateService service.
@@ -59,15 +58,6 @@ export interface QueueProcessingServiceBaseProps {
    * @default - CMD value built into container image.
    */
   readonly command?: string[];
-
-  /**
-   * The desired number of instantiations of the task definition to keep running on the service.
-   *
-   * @default - The minScalingCapacity is 1 for all new services and uses the existing services desired count
-   * when updating an existing service.
-   * @deprecated - Use `minScalingCapacity` or a literal object instead.
-   */
-  readonly desiredTaskCount?: number;
 
   /**
    * Flag to indicate whether to enable logging.
@@ -292,12 +282,6 @@ export abstract class QueueProcessingServiceBase extends Construct {
   public readonly secrets?: { [key: string]: Secret };
 
   /**
-   * The minimum number of tasks to run.
-   * @deprecated - Use `minCapacity` instead.
-   */
-  public readonly desiredCount: number;
-
-  /**
    * The maximum number of instances for autoscaling to scale up to.
    */
   public readonly maxCapacity: number;
@@ -386,25 +370,9 @@ export abstract class QueueProcessingServiceBase extends Construct {
     this.disableCpuBasedScaling = props.disableCpuBasedScaling ?? false;
     this.cpuTargetUtilizationPercent = props.cpuTargetUtilizationPercent ?? 50;
 
-    this.desiredCount = props.desiredTaskCount ?? 1;
-
     // Determine the desired task count (minimum) and maximum scaling capacity
-    if (!FeatureFlags.of(this).isEnabled(cxapi.ECS_REMOVE_DEFAULT_DESIRED_COUNT)) {
-      this.minCapacity = props.minScalingCapacity ?? this.desiredCount;
-      this.maxCapacity = props.maxScalingCapacity || (2 * this.desiredCount);
-    } else {
-      if (props.desiredTaskCount != null) {
-        this.minCapacity = props.minScalingCapacity ?? this.desiredCount;
-        this.maxCapacity = props.maxScalingCapacity || (2 * this.desiredCount);
-      } else {
-        this.minCapacity = props.minScalingCapacity ?? 1;
-        this.maxCapacity = props.maxScalingCapacity || 2;
-      }
-    }
-
-    if (!this.desiredCount && !this.maxCapacity) {
-      throw new ValidationError(lit`MaxScalingCapacitySetGreater`, 'maxScalingCapacity must be set and greater than 0 if desiredCount is 0', this);
-    }
+    this.minCapacity = props.minScalingCapacity ?? 1;
+    this.maxCapacity = props.maxScalingCapacity || 2;
 
     new CfnOutput(this, 'SQSQueue', { value: this.sqsQueue.queueName });
     new CfnOutput(this, 'SQSQueueArn', { value: this.sqsQueue.queueArn });
@@ -413,7 +381,7 @@ export abstract class QueueProcessingServiceBase extends Construct {
   /**
    * Configure autoscaling based off of CPU utilization as well as the number of messages visible in the SQS queue
    *
-   * @param service the ECS/Fargate service for which to apply the autoscaling rules to
+   * @param service - the ECS/Fargate service for which to apply the autoscaling rules to
    */
   protected configureAutoscalingForService(service: BaseService) {
     const scalingTarget = service.autoScaleTaskCount({ maxCapacity: this.maxCapacity, minCapacity: this.minCapacity });
@@ -432,7 +400,7 @@ export abstract class QueueProcessingServiceBase extends Construct {
 
   /**
    * Grant SQS permissions to an ECS service.
-   * @param service the ECS/Fargate service to which to grant SQS permissions
+   * @param service - the ECS/Fargate service to which to grant SQS permissions
    */
   protected grantPermissionsToService(service: BaseService) {
     this.sqsQueue.grantConsumeMessages(service.taskDefinition.taskRole);
@@ -451,7 +419,7 @@ export abstract class QueueProcessingServiceBase extends Construct {
   /**
    * Create an AWS Log Driver with the provided streamPrefix
    *
-   * @param prefix the Cloudwatch logging prefix
+   * @param prefix - the Cloudwatch logging prefix
    */
   private createAWSLogDriver(prefix: string): AwsLogDriver {
     return new AwsLogDriver({ streamPrefix: prefix });

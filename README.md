@@ -1,7 +1,5 @@
 # AWS Cloud Development Kit (AWS CDK)
 
-![Build Status](https://codebuild.us-east-1.amazonaws.com/badges?uuid=eyJlbmNyeXB0ZWREYXRhIjoiSy9rWmVENzRDbXBoVlhYaHBsNks4OGJDRXFtV1IySmhCVjJoaytDU2dtVWhhVys3NS9Odk5DbC9lR2JUTkRvSWlHSXZrNVhYQ3ZsaUJFY3o4OERQY1pnPSIsIml2UGFyYW1ldGVyU3BlYyI6IlB3ODEyRW9KdU0yaEp6NDkiLCJtYXRlcmlhbFNldFNlcmlhbCI6MX0%3D&branch=main)
-[![Gitpod Ready-to-Code](https://img.shields.io/badge/Gitpod-ready--to--code-blue?logo=gitpod)](https://gitpod.io/#https://github.com/aws/aws-cdk)
 [![NPM version](https://badge.fury.io/js/aws-cdk.svg)](https://badge.fury.io/js/aws-cdk)
 [![PyPI version](https://badge.fury.io/py/aws-cdk-lib.svg)](https://badge.fury.io/py/aws-cdk-lib)
 [![NuGet version](https://badge.fury.io/nu/Amazon.CDK.Lib.svg)](https://badge.fury.io/nu/Amazon.CDK.Lib)
@@ -20,18 +18,18 @@ infrastructure definition and share it without worrying about boilerplate logic.
 
 The CDK is available in the following languages:
 
-* JavaScript, TypeScript ([Node.js >= 20.x](https://nodejs.org/en/download))
+* JavaScript, TypeScript ([Node.js >= 22.x](https://nodejs.org/en/download))
   * We recommend using a version in [Active LTS](https://nodejs.org/en/about/previous-releases)
-* Python ([Python ≥ 3.8](https://www.python.org/downloads/))
+* Python ([Python ≥ 3.10](https://www.python.org/downloads/))
 * Java ([Java ≥ 8](https://www.oracle.com/technetwork/java/javase/downloads/index.html) and [Maven ≥ 3.5.4](https://maven.apache.org/download.cgi))
 * .NET ([.NET ≥ 8.0](https://dotnet.microsoft.com/download))
-* Go ([Go ≥ 1.16.4](https://golang.org/))
+* Go ([Go ≥ 1.26](https://golang.org/))
 
 Third-party Language Deprecation: language version is only supported until its EOL (End Of Life) shared by the vendor or community and is subject to change with prior notice.
 
 \
 Jump To:
-[Developer Guide](https://docs.aws.amazon.com/cdk/latest/guide) |
+[Developer Guide](https://docs.aws.amazon.com/cdk/v2/guide/home.html) |
 [API Reference](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-construct-library.html) |
 [Getting Started](#getting-started) |
 [Getting Help](#getting-help) |
@@ -55,29 +53,28 @@ how to use AWS. The AWS Construct Library aims to reduce the complexity and
 glue-logic required when integrating various AWS services to achieve your goals
 on AWS.
 
-Modules in the AWS Construct Library are designated Experimental while we build
-them; experimental modules may have breaking API changes in any release.  After
-a module is designated Stable, it adheres to [semantic versioning](https://semver.org/),
-and only major releases can have breaking changes. Each module's stability designation
-is available on its Overview page in the [AWS CDK API Reference](https://docs.aws.amazon.com/cdk/api/latest/docs/aws-construct-library.html).
-For more information, see [Versioning](https://docs.aws.amazon.com/cdk/latest/guide/reference.html#versioning)
+This repository contains the AWS Construct Library (`aws-cdk-lib`), its `-alpha` modules and
+related packages; the AWS CDK CLI is developed in the
+[aws/aws-cdk-cli](https://github.com/aws/aws-cdk-cli) repository. For how stable and `-alpha`
+APIs are versioned, see
+[AWS CDK versioning and stability](https://docs.aws.amazon.com/cdk/v2/guide/versioning.html)
 in the CDK Developer Guide.
 
-[CDK framework]: https://docs.aws.amazon.com/cdk/latest/guide/home.html
-[constructs]: https://docs.aws.amazon.com/cdk/latest/guide/constructs.html
-[stacks]: https://docs.aws.amazon.com/cdk/latest/guide/stacks.html
-[apps]: https://docs.aws.amazon.com/cdk/latest/guide/apps.html
-[Developer Guide]: https://docs.aws.amazon.com/cdk/latest/guide
-[AWS CDK CLI]: https://docs.aws.amazon.com/cdk/latest/guide/tools.html
-[AWS Construct Library]: https://docs.aws.amazon.com/cdk/api/latest/docs/aws-construct-library.html
+[CDK framework]: https://docs.aws.amazon.com/cdk/v2/guide/home.html
+[constructs]: https://docs.aws.amazon.com/cdk/v2/guide/constructs.html
+[stacks]: https://docs.aws.amazon.com/cdk/v2/guide/stacks.html
+[apps]: https://docs.aws.amazon.com/cdk/v2/guide/apps.html
+[Developer Guide]: https://docs.aws.amazon.com/cdk/v2/guide/home.html
+[AWS CDK CLI]: https://docs.aws.amazon.com/cdk/v2/guide/cli.html
+[AWS Construct Library]: https://docs.aws.amazon.com/cdk/api/v2/docs/aws-construct-library.html
 
 ## Getting Started
 
-For a detailed walkthrough, see the [tutorial](https://docs.aws.amazon.com/cdk/latest/guide/getting_started.html#hello_world_tutorial) in the AWS CDK [Developer Guide](https://docs.aws.amazon.com/cdk/latest/guide/home.html).
+For a detailed walkthrough, see [Tutorial: Create your first AWS CDK app](https://docs.aws.amazon.com/cdk/v2/guide/hello-world.html) in the AWS CDK [Developer Guide](https://docs.aws.amazon.com/cdk/v2/guide/home.html).
 
 ### At a glance
 
-Install or update the [AWS CDK CLI] from npm (requires [Node.js ≥ 14.15.0](https://nodejs.org/download/release/latest-v14.x/)). We recommend using a version in [Active LTS](https://nodejs.org/en/about/previous-releases)
+Install or update the [AWS CDK CLI] from npm (requires [Node.js ≥ 22](https://nodejs.org/en/download)). We recommend using a version in [Active LTS](https://nodejs.org/en/about/previous-releases)
 
 ```sh
 npm i -g aws-cdk
@@ -97,7 +94,7 @@ This creates a sample project looking like this:
 
 ```ts
 export class HelloCdkStack extends cdk.Stack {
-  constructor(scope: cdk.App, id: string, props?: cdk.StackProps) {
+  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
     const queue = new sqs.Queue(this, 'HelloCdkQueue', {
@@ -111,6 +108,12 @@ export class HelloCdkStack extends cdk.Stack {
 }
 ```
 
+Before your first deployment, configure AWS credentials (see [Getting started with the AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/getting-started.html)), then bootstrap your AWS environment once, from the root of your project:
+
+```sh
+cdk bootstrap
+```
+
 Deploy this to your account:
 
 ```sh
@@ -122,6 +125,7 @@ Use the `cdk` command-line toolkit to interact with your project:
 * `cdk deploy`: deploys your app into an AWS account
 * `cdk synth`: synthesizes an AWS CloudFormation template for your app
 * `cdk diff`: compares your app with the deployed stack
+* `cdk destroy`: deletes the stacks of your app from your AWS account
 
 ## Getting Help
 
@@ -131,8 +135,8 @@ If you have a support plan with AWS Support, you can also create a new [support 
 
 You may also find help on these community resources:
 
-* Look through the [API Reference](https://docs.aws.amazon.com/cdk/api/latest/docs/aws-construct-library.html) or [Developer Guide](https://docs.aws.amazon.com/cdk/latest/guide)
-* The #aws-cdk Slack channel in [cdk.dev](https://cdk.dev)
+* Look through the [API Reference](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-construct-library.html) or [Developer Guide](https://docs.aws.amazon.com/cdk/v2/guide/home.html)
+* The #aws-cdk Slack channel in [cdk.dev](https://cdk.dev), a community-run workspace
 * Ask a question on [Stack Overflow](https://stackoverflow.com/questions/tagged/aws-cdk)
   and tag it with `aws-cdk`
 
@@ -159,7 +163,7 @@ this capability, please see the [developer guide](https://docs.aws.amazon.com/cd
 * [AWS CDK Immersion Day Workshop](https://catalog.us-east-1.prod.workshops.aws/workshops/10141411-0192-4021-afa8-2436f3c66bd8/en-US)
 * [Construct Hub](https://constructs.dev) - Find and use open-source Cloud Development Kit (CDK) libraries
 * Best Practices
-  * [Best practices for developing cloud applications with AWS CDK](https://aws.amazon.com/blogs/devops/best-practices-for-developing-cloud-applications-with-aws-cdk/)
+  * [Best practices for developing and deploying cloud infrastructure with the AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html)
   * [Align with best practices while creating infrastructure using cdk aspects](https://aws.amazon.com/blogs/devops/align-with-best-practices-while-creating-infrastructure-using-cdk-aspects/)
   * [Recommended AWS CDK project structure for Python applications](https://aws.amazon.com/blogs/developer/recommended-aws-cdk-project-structure-for-python-applications/)
   * [Best practices for discoverability of a construct library on Construct Hub](https://aws.amazon.com/blogs/opensource/best-practices-for-discoverability-of-a-construct-library-on-construct-hub/)
@@ -169,11 +173,11 @@ this capability, please see the [developer guide](https://docs.aws.amazon.com/cd
     * [S1E1](https://www.twitch.tv/videos/917691798): Triggers (part 1); **Participants:** @NetaNir, @eladb, @richardhboyd
     * [S1E2](https://www.twitch.tv/videos/925801382): Triggers (part 2); **Participants:** @NetaNir, @eladb, @iliapolo
     * [S1E3](https://www.twitch.tv/videos/944565768): Triggers (part 3); **Participants:** @NetaNir, @eladb, @iliapolo, @RomainMuller
-  * [S1E4](https://www.twitch.tv/aws/video/960287598): [Tokens](https://docs.aws.amazon.com/cdk/latest/guide/tokens.html) Deep Dive; **Participants:** @NetaNir,@rix0rrr, @iliapolo, @RomainMuller
-  * [S1E5](https://www.twitch.tv/videos/981481112): [Assets](https://docs.aws.amazon.com/cdk/latest/guide/assets.html) Deep Dive; **Participants:** @NetaNir, @eladb, @jogold
+  * [S1E4](https://www.twitch.tv/aws/video/960287598): [Tokens](https://docs.aws.amazon.com/cdk/v2/guide/tokens.html) Deep Dive; **Participants:** @NetaNir,@rix0rrr, @iliapolo, @RomainMuller
+  * [S1E5](https://www.twitch.tv/videos/981481112): [Assets](https://docs.aws.amazon.com/cdk/v2/guide/assets.html) Deep Dive; **Participants:** @NetaNir, @eladb, @jogold
   * [S1E6](https://www.twitch.tv/aws/video/1005334364): [Best Practices](https://aws.amazon.com/blogs/devops/best-practices-for-developing-cloud-applications-with-aws-cdk/); **Participants:** @skinny85, @eladb, @rix0rrr, @alexpulver
   * [S1E7](https://www.twitch.tv/videos/1019059654): Tips and Tricks From The CDK Team; **Participants:** All the CDK team!
 * [Examples](https://github.com/aws-samples/aws-cdk-examples)
-* [Changelog](./CHANGELOG.md)
+* [Changelog](./CHANGELOG.v2.md) (and the [changelog for alpha modules](./CHANGELOG.v2.alpha.md))
 * [NOTICE](./NOTICE)
 * [License](./LICENSE)

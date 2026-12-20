@@ -56,7 +56,7 @@ export interface ICredentialProviderConfig {
 
   /**
    * Grant the gateway's execution role the permissions needed for outbound authentication.
-   * @param gateway The gateway whose role needs outbound auth permissions [disable-awslint:prefer-ref-interface]
+   * @param gateway - The gateway whose role needs outbound auth permissions [disable-awslint:prefer-ref-interface]
    */
   grantNeededPermissionsToRole(gateway: IGateway): Grant | undefined;
 }

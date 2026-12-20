@@ -24,7 +24,7 @@ export abstract class StreamEncryption {
   /**
    * Configure server-side encryption using customer managed keys.
    *
-   * @param encryptionKey the KMS key for the delivery stream.
+   * @param encryptionKey - the KMS key for the delivery stream.
    */
   public static customerManagedKey(encryptionKey?: IKey): StreamEncryption {
     return new (class extends StreamEncryption {
@@ -35,8 +35,8 @@ export abstract class StreamEncryption {
   /**
    * Constructor for StreamEncryption.
    *
-   * @param type The type of server-side encryption for the Amazon Firehose delivery stream.
-   * @param encryptionKey Optional KMS key used for customer managed encryption.
+   * @param type - The type of server-side encryption for the Amazon Firehose delivery stream.
+   * @param encryptionKey - Optional KMS key used for customer managed encryption.
    */
   private constructor (
     public readonly type: StreamEncryptionType,

@@ -1,5 +1,6 @@
 import * as crypto from 'crypto';
 import * as path from 'path';
+import { performance } from 'perf_hooks';
 import { Construct } from 'constructs';
 import * as fs from 'fs-extra';
 import { Annotations } from './annotations';
@@ -15,9 +16,9 @@ import { Names } from './names';
 import { AssetBundlingVolumeCopy, AssetBundlingBindMount } from './private/asset-staging';
 import { clearKnownDockerImages } from './private/bundling';
 import { Cache } from './private/cache';
-import { stackOf, stageOf } from './private/core-construct-finders';
+import { templateStackOf, stageOf } from './private/core-construct-finders';
 import { lit } from './private/literal-string';
-import { profileSpan } from './private/perf';
+import { profileSpan, recordPerformanceEntry } from './private/perf';
 import type { Stack } from './stack';
 import * as cxapi from '../../cx-api';
 import { walkDirectory } from './fs/utils';
@@ -175,21 +176,6 @@ export class AssetStaging extends Construct {
    *
    * IMPORTANT: If you are going to call `addFileAsset()`, use
    * `relativeStagedPath()` instead.
-   *
-   * @deprecated - Use `absoluteStagedPath` instead.
-   */
-  public readonly stagedPath: string;
-
-  /**
-   * Absolute path to the asset data.
-   *
-   * If asset staging is disabled, this will just be the source path or
-   * a temporary directory used for bundling.
-   *
-   * If asset staging is enabled it will be the staged path.
-   *
-   * IMPORTANT: If you are going to call `addFileAsset()`, use
-   * `relativeStagedPath()` instead.
    */
   public readonly absoluteStagedPath: string;
 
@@ -274,11 +260,11 @@ export class AssetStaging extends Construct {
         Annotations.of(this).addWarningV2('@aws-cdk/core:meaninglessFollow', `On a bundled asset with assetHashType "${this.hashType}", only "follow: BLOCK_EXTERNAL" has an effect (got "${props.follow}")`);
       }
     }
-    if (!props.bundling && [AssetHashType.BUNDLE, AssetHashType.OUTPUT].includes(this.hashType)) {
+    if (!props.bundling && this.hashType === AssetHashType.OUTPUT) {
       throw new ValidationError(lit`CannotUseHashTypeWithoutBundling`, `Cannot use \`${this.hashType}\` hash type when \`bundling\` is not specified.`, this);
     }
 
-    const skip = props.bundling ? !stackOf(this).bundlingRequired : false;
+    const skip = props.bundling ? !templateStackOf(this).bundlingRequired : false;
 
     // Calculate a deduplication key from the props. This way we can check if we already
     // staged this asset and reuse the result (e.g. the same asset with the same
@@ -311,20 +297,10 @@ export class AssetStaging extends Construct {
       staged = AssetStaging.deduplicationCache.obtain(this.deduplicationKey, () => this.stageByCopying());
     }
 
-    this.stagedPath = staged.stagedPath;
     this.absoluteStagedPath = staged.stagedPath;
     this.assetHash = staged.assetHash;
     this.packaging = staged.packaging;
     this.isArchive = staged.isArchive;
-  }
-
-  /**
-   * A cryptographic hash of the asset.
-   *
-   * @deprecated see `assetHash`.
-   */
-  public get sourceHash(): string {
-    return this.assetHash;
   }
 
   /**
@@ -351,14 +327,14 @@ export class AssetStaging extends Construct {
    */
   public relativeStagedPath(stack: Stack) {
     const asmManifestDir = stageOf(stack)?.outdir;
-    if (!asmManifestDir) { return this.stagedPath; }
+    if (!asmManifestDir) { return this.absoluteStagedPath; }
 
-    const isOutsideAssetDir = path.relative(this.assetOutdir, this.stagedPath).startsWith('..');
+    const isOutsideAssetDir = path.relative(this.assetOutdir, this.absoluteStagedPath).startsWith('..');
     if (isOutsideAssetDir || this.stagingDisabled) {
-      return this.stagedPath;
+      return this.absoluteStagedPath;
     }
 
-    return path.relative(asmManifestDir, this.stagedPath);
+    return path.relative(asmManifestDir, this.absoluteStagedPath);
   }
 
   /**
@@ -410,6 +386,7 @@ export class AssetStaging extends Construct {
       hash.update(Names.uniqueId(this));
       const fakeAssetHash = hash.digest('hex');
 
+      countBundlingOutcome(bundling, 'skipped');
       return {
         assetHash: fakeAssetHash,
         stagedPath: this.sourcePath,
@@ -453,6 +430,8 @@ export class AssetStaging extends Construct {
       // Success, rename the tempDir into place (removing the old directory if it exists)
       FileSystem.rmrf(bundleDir);
       fs.renameSync(tempDir, bundleDir);
+    } else {
+      countBundlingOutcome(bundling, 'reused');
     }
 
     // Pick the asset from the bundling directory
@@ -533,8 +512,8 @@ export class AssetStaging extends Construct {
    * If the given directory already exists, assume that everything's already
    * in order and don't do anything.
    *
-   * @param options Bundling options
-   * @param bundleDir Where to create the bundle directory
+   * @param options - Bundling options
+   * @param bundleDir - Where to create the bundle directory
    * @returns The fully resolved bundle output directory.
    */
   private bundleToTempDir(options: BundlingOptions, assetHash: string | undefined): string {
@@ -552,6 +531,7 @@ export class AssetStaging extends Construct {
       process.stderr.write(`Bundling asset ${this.node.path}...\n`);
 
       using _span = timerSpanFromOptions(options);
+      const start = performance.now();
 
       localBundling = options.local?.tryBundle(tempDir, options);
       if (!localBundling) {
@@ -574,6 +554,8 @@ export class AssetStaging extends Construct {
             break;
         }
       }
+
+      timeBundlingMode(options, localBundling ? 'local' : 'docker', performance.now() - start);
     } catch (err) {
       throw new ValidationError(lit`FailedToBundleAsset`, `Failed to bundle asset ${this.node.path}, bundle output is located at ${tempDir}: ${err}`, this);
     }
@@ -589,7 +571,7 @@ export class AssetStaging extends Construct {
   /**
    * Calculate the asset hash as a source hash
    *
-   * Must not be called if the asset hash type is `AssetHashType.BUNDLE` or `AssetHashType.OUTPUT`.
+   * Must not be called if the asset hash type is `AssetHashType.OUTPUT`.
    */
   private calculateSourceHash(bundling: BundlingOptions | undefined): string {
     if (!this.calculateHashBeforehand) {
@@ -665,8 +647,8 @@ function renderAssetFilename(assetHash: string, extension = '') {
 /**
  * Determines the hash type from user-given prop values.
  *
- * @param assetHashType Asset hash type construct prop
- * @param customSourceFingerprint Asset hash seed given in the construct props
+ * @param assetHashType - Asset hash type construct prop
+ * @param customSourceFingerprint - Asset hash seed given in the construct props
  */
 function determineHashType(scope: Construct, assetHashType?: AssetHashType, customSourceFingerprint?: string) {
   const hashType = assetHashType ?? (customSourceFingerprint ? AssetHashType.CUSTOM : AssetHashType.SOURCE);
@@ -817,19 +799,33 @@ function getExtension(source: string): string {
   return path.extname(source);
 }
 
-function timerSpanFromOptions(x: any): Disposable | undefined {
-  const src = bundlingSourceFromOptions(x);
-  return src ? profileSpan(`bundle:${src}`, { telemetry: true }) : undefined;
+function timerSpanFromOptions(x: any): Disposable {
+  return profileSpan(`bundle:${bundlingSourceFromOptions(x)}`, { telemetry: true });
+}
+
+/**
+ * Record the time it took to bundle an asset locally or in Docker
+ */
+function timeBundlingMode(x: any, mode: 'local' | 'docker', durationMs: number) {
+  recordPerformanceEntry(`bundle:${bundlingSourceFromOptions(x)}:${mode}`, { durationMs, telemetry: true });
+}
+
+/**
+ * Count an asset whose bundling was skipped, or whose bundled output already existed
+ */
+function countBundlingOutcome(x: any, outcome: 'skipped' | 'reused') {
+  recordPerformanceEntry(`bundle:${bundlingSourceFromOptions(x)}:${outcome}`, { telemetry: true });
 }
 
 /**
  * Get the bundling source from the options object
  *
- * If this is a built-in CDK bundling source, it will have a value here we use to log a timer
+ * Built-in CDK bundlers set this to their construct name. All other bundling,
+ * such as `Code.fromAsset()` with bundling options, counts as `Custom`.
  */
-function bundlingSourceFromOptions(x: any): string | undefined {
+function bundlingSourceFromOptions(x: any): string {
   const value = x[PERF_BUNDLING_SRC_SYM];
-  return typeof value === 'string' ? value : undefined;
+  return typeof value === 'string' ? value : 'Custom';
 }
 
 /**

@@ -73,14 +73,6 @@ export interface AppProps {
   /**
    * Include runtime versioning information in the Stacks of this app
    *
-   * @deprecated use `analyticsReporting` instead
-   * @default Value of 'aws:cdk:version-reporting' context key
-   */
-  readonly runtimeInfo?: boolean;
-
-  /**
-   * Include runtime versioning information in the Stacks of this app
-   *
    * @default Value of 'aws:cdk:version-reporting' context key
    */
   readonly analyticsReporting?: boolean;
@@ -233,7 +225,7 @@ export class App extends Stage {
   /**
    * Checks if an object is an instance of the `App` class.
    * @returns `true` if `obj` is an `App`.
-   * @param obj The object to evaluate
+   * @param obj - The object to evaluate
    */
   public static isApp(obj: any): obj is App {
     return APP_TYPE.isMarked(obj);
@@ -267,7 +259,7 @@ export class App extends Stage {
 
   /**
    * Initializes a CDK application.
-   * @param props initialization properties
+   * @param props - initialization properties
    */
   constructor(props: AppProps = {}) {
     super(undefined as any, '', {
@@ -310,7 +302,7 @@ export class App extends Stage {
       this.node.setContext(PRIVATE_CONTEXT_DEFAULT_STACK_SYNTHESIZER, props.defaultStackSynthesizer);
     }
 
-    const analyticsReporting = props.analyticsReporting ?? props.runtimeInfo;
+    const analyticsReporting = props.analyticsReporting;
 
     if (analyticsReporting !== undefined) {
       this.node.setContext(cxapi.ANALYTICS_REPORTING_ENABLED_CONTEXT, analyticsReporting);

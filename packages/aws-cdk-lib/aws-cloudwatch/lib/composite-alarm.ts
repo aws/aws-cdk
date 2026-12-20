@@ -75,9 +75,9 @@ export class CompositeAlarm extends AlarmBase {
   /**
    * Import an existing CloudWatch composite alarm provided an Name.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param compositeAlarmName Composite Alarm Name
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param compositeAlarmName - Composite Alarm Name
    */
   public static fromCompositeAlarmName(scope: Construct, id: string, compositeAlarmName: string): IAlarm {
     const stack = Stack.of(scope);
@@ -93,9 +93,9 @@ export class CompositeAlarm extends AlarmBase {
   /**
    * Import an existing CloudWatch composite alarm provided an ARN.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param compositeAlarmArn Composite Alarm ARN (i.e. arn:aws:cloudwatch:<region>:<account-id>:alarm:CompositeAlarmName)
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param compositeAlarmArn - Composite Alarm ARN (i.e. arn:aws:cloudwatch:<region>:<account-id>:alarm:CompositeAlarmName)
    */
   public static fromCompositeAlarmArn(scope: Construct, id: string, compositeAlarmArn: string): IAlarm {
     class Import extends AlarmBase implements IAlarm {
