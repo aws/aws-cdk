@@ -6,7 +6,6 @@ import * as ecs from 'aws-cdk-lib/aws-ecs';
 import * as sfn from 'aws-cdk-lib/aws-stepfunctions';
 import * as cdk from 'aws-cdk-lib';
 import { BatchSubmitJob } from 'aws-cdk-lib/aws-stepfunctions-tasks';
-import { STEPFUNCTIONS_TASKS_FIX_BATCH_SUBMIT_JOB_POLICY } from 'aws-cdk-lib/cx-api';
 
 /*
  * Stack verification steps:
@@ -79,11 +78,7 @@ class RunBatchStack extends cdk.Stack {
   }
 }
 
-const app = new cdk.App({
-  context: {
-    [STEPFUNCTIONS_TASKS_FIX_BATCH_SUBMIT_JOB_POLICY]: true,
-  },
-});
+const app = new cdk.App();
 const stack = new RunBatchStack(app, 'aws-stepfunctions-integ');
 
 const integTest = new integ.IntegTest(app, 'SubmitJobIntegTest', {

@@ -7,14 +7,15 @@ import { Policy } from './policy';
 import type { PolicyStatement } from './policy-statement';
 import type { AddToPrincipalPolicyResult, IPrincipal, PrincipalPolicyFragment } from './principals';
 import { ArnPrincipal } from './principals';
-import { AttachedPolicies } from './private/util';
+import { AttachedPolicies, importedDefaultPolicyName } from './private/util';
 import type { IUser } from './user';
-import { Annotations, ArnFormat, Resource, Stack, Token } from '../../core';
+import { Annotations, ArnFormat, FeatureFlags, Resource, Stack, Token } from '../../core';
 import type { IArrayBox } from '../../core/lib/helpers-internal';
 import { Box, memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
+import { IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME } from '../../cx-api';
 
 /**
  * Represents an IAM Group.
@@ -99,7 +100,7 @@ abstract class GroupBase extends Resource implements IGroup {
 
   /**
    * Attaches a policy to this group.
-   * @param policy The policy to attach.
+   * @param policy - The policy to attach.
    */
   public attachInlinePolicy(policy: Policy) {
     this.attachedPolicies.attach(policy);
@@ -122,7 +123,7 @@ abstract class GroupBase extends Resource implements IGroup {
    */
   public addToPrincipalPolicy(statement: PolicyStatement): AddToPrincipalPolicyResult {
     if (!this.defaultPolicy) {
-      this.defaultPolicy = new Policy(this, 'DefaultPolicy');
+      this.defaultPolicy = new Policy(this, 'DefaultPolicy', { policyName: this._defaultPolicyName() });
       this.defaultPolicy.attachToGroup(this);
     }
 
@@ -130,8 +131,26 @@ abstract class GroupBase extends Resource implements IGroup {
     return { statementAdded: true, policyDependable: this.defaultPolicy };
   }
 
+  /**
+   * Add to the policy of this principal.
+   *
+   * @returns true if the statement was added, false if the principal in
+   * question does not have a policy document to add the statement to.
+   *
+   * @deprecated Use `addToPrincipalPolicy` instead.
+   */
   public addToPolicy(statement: PolicyStatement): boolean {
     return this.addToPrincipalPolicy(statement).statementAdded;
+  }
+
+  /**
+   * The physical name of the default policy.
+   *
+   * @returns `undefined` to let the policy generate its own name
+   * @internal
+   */
+  protected _defaultPolicyName(): string | undefined {
+    return undefined;
   }
 }
 
@@ -159,9 +178,9 @@ export class Group extends GroupBase {
    * expression. In this scenario the Group ARN should be supplied without the
    * `path` in order to resolve the correct group resource.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param groupArn the ARN of the group to import (e.g. `arn:aws:iam::account-id:group/group-name`)
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param groupArn - the ARN of the group to import (e.g. `arn:aws:iam::account-id:group/group-name`)
    */
   public static fromGroupArn(scope: Construct, id: string, groupArn: string): IGroup {
     const arnComponents = Stack.of(scope).splitArn(groupArn, ArnFormat.SLASH_RESOURCE_NAME);
@@ -170,6 +189,12 @@ export class Group extends GroupBase {
       public groupName = groupName;
       public groupArn = groupArn;
       public principalAccount = arnComponents.account;
+
+      /** @internal */
+      protected _defaultPolicyName(): string | undefined {
+        const isStackSafe = FeatureFlags.of(this).isEnabled(IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME);
+        return isStackSafe ? importedDefaultPolicyName(this, 'DefaultPolicy') : undefined;
+      }
     }
 
     return new Import(scope, id);
@@ -179,9 +204,9 @@ export class Group extends GroupBase {
    * Import an existing group by given name (with path).
    * This method has same caveats of `fromGroupArn`
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param groupName the groupName (path included) of the existing group to import
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param groupName - the groupName (path included) of the existing group to import
    */
   static fromGroupName(scope: Construct, id: string, groupName: string) {
     const groupArn = Stack.of(scope).formatArn({
@@ -240,7 +265,7 @@ export class Group extends GroupBase {
    * Attaches a managed policy to this group. See [IAM and AWS STS quotas, name requirements, and character limits]
    * (https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entities)
    * for quota of managed policies attached to an IAM group.
-   * @param policy The managed policy to attach.
+   * @param policy - The managed policy to attach.
    */
   @MethodMetadata()
   public addManagedPolicy(policy: IManagedPolicy) {

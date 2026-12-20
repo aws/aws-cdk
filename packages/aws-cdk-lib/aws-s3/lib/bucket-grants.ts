@@ -46,8 +46,8 @@ export class BucketGrants {
    * If encryption is used, permission to use the key to decrypt the contents
    * of the bucket will also be granted to the same principal.
    *
-   * @param identity The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
+   * @param identity - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
    */
   public read(identity: IGrantable, objectsKeyPattern: any = '*') {
     return this.actionsOnBucketAndObjectKeys(identity, objectsKeyPattern, ...perms.BUCKET_READ_ACTIONS, ...perms.KEY_READ_ACTIONS);
@@ -60,8 +60,8 @@ export class BucketGrants {
    * If encryption is used, permission to use the key to decrypt the contents
    * of the bucket will also be granted to the same principal.
    *
-   * @param identity The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
+   * @param identity - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
    */
   public write(identity: IGrantable, objectsKeyPattern: any = '*', allowedActionPatterns: string[] = []) {
     const grantedWriteActions = allowedActionPatterns.length > 0 ? allowedActionPatterns : this.writeActions;
@@ -72,8 +72,8 @@ export class BucketGrants {
    * Grants s3:DeleteObject* permission to an IAM principal for objects
    * in this bucket.
    *
-   * @param grantee The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
+   * @param grantee - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
    */
   public delete(grantee: IGrantable, objectsKeyPattern: any = '*'): Grant {
     return this.actionsOnObjectKeys(grantee, objectsKeyPattern, ...perms.BUCKET_DELETE_ACTIONS);
@@ -94,15 +94,17 @@ export class BucketGrants {
    * as needed. For example, you can add a condition that will restrict access only
    * to an IPv4 range like this:
    *
-   *     const grant = bucket.grantPublicAccess();
-   *     grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   * ```
+   * const grant = bucket.grantPublicAccess();
+   * grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   * ```
    *
    * Note that if this `IBucket` refers to an existing bucket, possibly not
    * managed by CloudFormation, this method will have no effect, since it's
    * impossible to modify the policy of an existing bucket.
    *
-   * @param keyPrefix the prefix of S3 object keys (e.g. `home/*`). Default is "*".
-   * @param allowedActions the set of S3 actions to allow. Default is "s3:GetObject".
+   * @param keyPrefix - the prefix of S3 object keys (e.g. `home/*`). Default is "*".
+   * @param allowedActions - the set of S3 actions to allow. Default is "s3:GetObject".
    */
   public publicAccess(keyPrefix = '*', ...allowedActions: string[]) {
     if (this.bucket.disallowPublicAccess) {
@@ -119,8 +121,8 @@ export class BucketGrants {
    *
    * If encryption is used, permission to use the key to encrypt the contents
    * of written files will also be granted to the same principal.
-   * @param identity The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
+   * @param identity - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
    */
   public put(identity: IGrantable, objectsKeyPattern: any = '*') {
     return this.actionsOnObjectKeys(identity, objectsKeyPattern, ...this.putActions, ...perms.KEY_WRITE_ACTIONS);
@@ -131,8 +133,8 @@ export class BucketGrants {
    *
    * If encryption is used, permission to use the key to encrypt the contents
    * of written files will also be granted to the same principal.
-   * @param identity The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
+   * @param identity - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
    */
   public putAcl(identity: IGrantable, objectsKeyPattern: string = '*') {
     return this.actionsOnObjectKeys(identity, objectsKeyPattern, ...perms.BUCKET_PUT_ACL_ACTIONS);
@@ -143,9 +145,9 @@ export class BucketGrants {
    *
    * KMS actions (prefixed with `kms:`) are automatically separated and granted on the encryption key.
    *
-   * @param identity The principal to grant permissions to.
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*').
-   * @param actions The S3 and/or KMS actions to grant.
+   * @param identity - The principal to grant permissions to.
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*').
+   * @param actions - The S3 and/or KMS actions to grant.
    */
   public actionsOnObjectKeys(identity: IGrantable, objectsKeyPattern: string = '*', ...actions: string[]) {
     return this.grantActions(identity, actions, this.arnForObjects(objectsKeyPattern));
@@ -156,9 +158,9 @@ export class BucketGrants {
    *
    * KMS actions (prefixed with `kms:`) are automatically separated and granted on the encryption key.
    *
-   * @param identity The principal to grant permissions to.
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*').
-   * @param actions The S3 and/or KMS actions to grant.
+   * @param identity - The principal to grant permissions to.
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*').
+   * @param actions - The S3 and/or KMS actions to grant.
    */
   public actionsOnBucketAndObjectKeys(identity: IGrantable, objectsKeyPattern: string = '*', ...actions: string[]) {
     return this.grantActions(identity, actions, this.bucket.bucketRef.bucketArn, this.arnForObjects(objectsKeyPattern));
@@ -171,8 +173,8 @@ export class BucketGrants {
    * If encryption is used, permission to use the key to decrypt the contents
    * of the bucket will also be granted to the same principal.
    *
-   * @param identity The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
+   * @param identity - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
    */
   public readWrite(identity: IGrantable, objectsKeyPattern: any = '*') {
     const bucketActions = perms.BUCKET_READ_ACTIONS.concat(this.writeActions);
@@ -202,8 +204,8 @@ export class BucketGrants {
    * Note that when calling this function for source or destination buckets that support KMS encryption,
    * you need to specify the KMS key for encryption and the KMS key for decryption, respectively.
    *
-   * @param identity The principal to grant replication permission to.
-   * @param props The properties of the replication source and destination buckets.
+   * @param identity - The principal to grant replication permission to.
+   * @param props - The properties of the replication source and destination buckets.
    */
   public replicationPermission(identity: IGrantable, props: GrantReplicationPermissionProps): iam.Grant {
     if (props.destinations.length === 0) {

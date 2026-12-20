@@ -139,7 +139,7 @@ export class BucketPolicy extends Resource implements IBucketPolicyRef {
 
   /**
    * Sets the removal policy for the BucketPolicy.
-   * @param removalPolicy the RemovalPolicy to set.
+   * @param removalPolicy - the RemovalPolicy to set.
    */
   @MethodMetadata()
   public applyRemovalPolicy(removalPolicy: RemovalPolicy) {

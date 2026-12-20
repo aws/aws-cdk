@@ -116,7 +116,7 @@ export class IamUser extends UserBase {
    * Grant connect permissions to the given IAM identity.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The IAM identity to grant permissions to.
+   * @param grantee - The IAM identity to grant permissions to.
    */
   @MethodMetadata()
   public grantConnect(grantee: iam.IGrantable): iam.Grant {
@@ -127,8 +127,8 @@ export class IamUser extends UserBase {
    * Grant the given identity custom permissions.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The IAM identity to grant permissions to.
-   * @param actions The actions to grant.
+   * @param grantee - The IAM identity to grant permissions to.
+   * @param actions - The actions to grant.
    */
   @MethodMetadata()
   public grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {

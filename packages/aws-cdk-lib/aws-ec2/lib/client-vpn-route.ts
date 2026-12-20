@@ -70,13 +70,6 @@ export interface ClientVpnRouteProps extends ClientVpnRouteOptions {
    * @default clientVpnEndpoint is required
    */
   readonly clientVpnEndpoint?: IClientVpnEndpoint;
-
-  /**
-   * The client VPN endpoint to which to add the route.
-   * @deprecated Use `clientVpnEndpoint` instead
-   * @default clientVpnEndpoint is required
-   */
-  readonly clientVpnEndoint?: IClientVpnEndpoint;
 }
 
 /**
@@ -88,32 +81,21 @@ export class ClientVpnRoute extends Resource {
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-ec2.ClientVpnRoute';
 
   constructor(scope: Construct, id: string, props: ClientVpnRouteProps) {
-    if (!props.clientVpnEndoint && !props.clientVpnEndpoint) {
-      throw new ValidationError(
-        lit`ClientVpnEndpointRequired`,
-        'ClientVpnRoute: either clientVpnEndpoint or clientVpnEndoint (deprecated) must be specified', scope,
-      );
+    if (!props.clientVpnEndpoint) {
+      throw new ValidationError(lit`ClientVpnEndpointRequired`, 'ClientVpnRoute: clientVpnEndpoint must be specified', scope);
     }
-    if (props.clientVpnEndoint && props.clientVpnEndpoint) {
-      throw new ValidationError(
-        lit`ClientVpnEndpointMutuallyExclusive`,
-        'ClientVpnRoute: either clientVpnEndpoint or clientVpnEndoint (deprecated) must be specified' +
-          ', but not both',
-        scope,
-      );
-    }
-    const clientVpnEndpoint = props.clientVpnEndoint || props.clientVpnEndpoint;
+    const clientVpnEndpoint = props.clientVpnEndpoint;
     super(scope, id);
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
     const route = new CfnClientVpnRoute(this, 'Resource', {
-      clientVpnEndpointId: clientVpnEndpoint!.endpointId,
+      clientVpnEndpointId: clientVpnEndpoint.endpointId,
       description: props.description,
       destinationCidrBlock: props.cidr,
       targetVpcSubnetId: props.target.subnetId,
     });
 
     // See https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-clientvpnroute.html
-    route.node.addDependency(clientVpnEndpoint!.targetNetworksAssociated);
+    route.node.addDependency(clientVpnEndpoint.targetNetworksAssociated);
   }
 }

@@ -1,0 +1,103 @@
+{
+  "/cdk-integ-lambda-nodejs-esbuild-version-range": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdk-integ-lambda-nodejs-esbuild-version-range.template.json"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esbuild-version-range/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "retention": 1,
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esbuild-version-range/Function": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "entry": "*",
+        "runtime": "*",
+        "bundling": {
+          "forceDockerBundling": true,
+          "esbuildVersion": "*"
+        },
+        "logGroup": "*",
+        "code": "*",
+        "handler": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "entry": "*",
+        "runtime": "*",
+        "bundling": {
+          "forceDockerBundling": true,
+          "esbuildVersion": "*"
+        },
+        "logGroup": "*"
+      }
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esbuild-version-range/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esbuild-version-range/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esbuild-version-range/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogGroupF5B46931"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esbuild-version-range/Function/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esbuild-version-range/Function/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Function76856677"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esbuild-version-range/Exports/Output{\"Ref\":\"Function76856677\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefFunction76856677C48862D5"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esbuild-version-range/Function/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FunctionServiceRole675BB04A"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esbuild-version-range/Function/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ]
+}

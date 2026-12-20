@@ -345,7 +345,7 @@ _cdk.json_
 
 When enabled, the default volume type of the EBS volume will be GP3.
 
-When this featuer flag is enabled, the default volume type of the EBS volume will be `EbsDeviceVolumeType.GENERAL_PURPOSE_SSD_GP3`
+When this feature flag is enabled, the default volume type of the EBS volume will be `EbsDeviceVolumeType.GENERAL_PURPOSE_SSD_GP3`
 
 _cdk.json_
 
@@ -361,7 +361,7 @@ _cdk.json_
 
 When enabled, remove default deployment alarm settings.
 
-When this featuer flag is enabled, remove the default deployment alarm settings when creating a AWS ECS service.
+When this feature flag is enabled, remove the default deployment alarm settings when creating a AWS ECS service.
 
 _cdk.json_
 
@@ -791,22 +791,6 @@ _cdk.json_
 {
   "context": {
     "@aws-cdk/aws-batch:defaultToAL2023": true
-  }
-}
-```
-
-* `@aws-cdk/aws-stepfunctions-tasks:fixBatchSubmitJobPolicy`
-
-When enabled, the policy grants `job-definition/<name>` and `job-definition/<name>:*` instead of `job-definition/*`. A JsonPath or JSONata job definition keeps `job-definition/*`, and a JsonPath or JSONata queue keeps `*`. A token must resolve to a job definition ARN, as `jobDefinition.jobDefinitionArn` does.
-
-It is not on by default because other states that share the role, and submit a different job definition, would get AccessDenied.
-
-_cdk.json_
-
-```json
-{
-  "context": {
-    "@aws-cdk/aws-stepfunctions-tasks:fixBatchSubmitJobPolicy": true
   }
 }
 ```
