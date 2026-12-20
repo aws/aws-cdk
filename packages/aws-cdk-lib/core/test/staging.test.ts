@@ -2,7 +2,6 @@
 import { spawnSync, execSync } from 'child_process';
 import * as os from 'os';
 import * as path from 'path';
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Construct } from 'constructs';
 import fs from 'fs-extra';
 import sinon from 'sinon';
@@ -10,6 +9,7 @@ import { FileAssetPackaging } from '../../cloud-assembly-schema';
 import * as cxapi from '../../cx-api';
 import type { AssetStagingProps, BundlingOptions } from '../lib';
 import { App, AssetHashType, AssetStaging, DockerImage, BundlingOutput, FileSystem, IgnoreMode, Stack, NestedStack, Stage, BundlingFileAccess, SymlinkFollowMode } from '../lib';
+import { readPerfCounters, resetCounters } from '../lib/private/perf';
 
 const STUB_INPUT_FILE = '/tmp/docker-stub.input';
 const STUB_INPUT_CONCAT_FILE = '/tmp/docker-stub.input.concat';
@@ -1002,30 +1002,6 @@ describe('staging', () => {
     );
   });
 
-  testDeprecated('bundling with BUNDLE asset hash type', () => {
-    // GIVEN
-    const app = new App();
-    const stack = new Stack(app, 'stack');
-    const directory = FIXTURE_TEST1_DIR;
-
-    // WHEN
-    const asset = new AssetStaging(stack, 'Asset', {
-      sourcePath: directory,
-      bundling: {
-        image: DockerImage.fromRegistry('alpine'),
-        command: [DockerStubCommand.SUCCESS],
-      },
-      assetHashType: AssetHashType.BUNDLE,
-    });
-
-    // THEN
-    expect(
-      readDockerStubInput()).toEqual(
-      `run --rm ${USER_ARG} -v /input:/asset-input:${delegated} -v /output:/asset-output:${delegated} -w /asset-input alpine DOCKER_STUB_SUCCESS`,
-    );
-    expect(asset.assetHash).toEqual(DOCKER_STUB_SUCCESS_HASH);
-  });
-
   test('bundling with docker security option', () => {
     // GIVEN
     const app = new App();
@@ -1040,7 +1016,7 @@ describe('staging', () => {
         command: [DockerStubCommand.SUCCESS],
         securityOpt: 'no-new-privileges',
       },
-      assetHashType: AssetHashType.BUNDLE,
+      assetHashType: AssetHashType.OUTPUT,
     });
 
     // THEN
@@ -1166,20 +1142,6 @@ describe('staging', () => {
       assetHash: 'my-custom-hash',
       assetHashType: AssetHashType.OUTPUT,
     })).toThrow(/Cannot specify `output` for `assetHashType`/);
-  });
-
-  testDeprecated('throws with BUNDLE hash type and no bundling', () => {
-    // GIVEN
-    const app = new App();
-    const stack = new Stack(app, 'stack');
-    const directory = FIXTURE_TEST1_DIR;
-
-    // THEN
-    expect(() => new AssetStaging(stack, 'Asset', {
-      sourcePath: directory,
-      assetHashType: AssetHashType.BUNDLE,
-    })).toThrow(/Cannot use `bundle` hash type when `bundling` is not specified/);
-    expect(fs.existsSync(STUB_INPUT_FILE)).toEqual(false);
   });
 
   test('throws with OUTPUT hash type and no bundling', () => {
@@ -1308,7 +1270,7 @@ describe('staging', () => {
 
     expect(() => readDockerStubInput()).toThrow(); // Bundling did not run
     expect(asset.sourcePath).toEqual(directory);
-    expect(asset.stagedPath).toEqual(directory);
+    expect(asset.absoluteStagedPath).toEqual(directory);
     expect(asset.relativeStagedPath(stack)).toEqual(directory);
     expect(asset.assetHash).toEqual('729a2fdb899011ee9f3f226f4cfc03b1c2a83b97ff9c4105192430e6bc18bff3');
   });
@@ -2606,6 +2568,58 @@ describe('staging with docker cp', () => {
     ]);
     expect(staging.packaging).toEqual(FileAssetPackaging.FILE);
     expect(staging.isArchive).toEqual(false);
+  });
+});
+
+describe('bundling telemetry', () => {
+  const bundling: BundlingOptions = {
+    image: DockerImage.fromRegistry('alpine'),
+    local: {
+      tryBundle(outputDir: string): boolean {
+        fs.writeFileSync(path.join(outputDir, 'hello.txt'), 'hello');
+        return true;
+      },
+    },
+  };
+
+  beforeEach(() => {
+    AssetStaging.clearAssetHashCache();
+    resetCounters();
+  });
+
+  test('bundling without a built-in bundler counts as custom', () => {
+    const stack = new Stack(new App(), 'Stack');
+    new AssetStaging(stack, 'Asset', { sourcePath: FIXTURE_TEST1_DIR, bundling });
+
+    expect(readPerfCounters({ telemetry: true })).toMatchObject({
+      'bundle:Custom': { count: 1 },
+      'bundle:Custom:local': { count: 1 },
+    });
+  });
+
+  test('skipped bundling is counted', () => {
+    const stack = new Stack(new App({ context: { [cxapi.BUNDLING_STACKS]: [] } }), 'Stack');
+    new AssetStaging(stack, 'Asset', { sourcePath: FIXTURE_TEST1_DIR, bundling });
+
+    expect(readPerfCounters({ telemetry: true })).toMatchObject({ 'bundle:Custom:skipped': { count: 1 } });
+  });
+
+  test('reusing bundled output from an earlier synth is counted', () => {
+    const outdir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-reuse-'));
+    try {
+      for (let i = 0; i < 2; i++) {
+        AssetStaging.clearAssetHashCache();
+        const stack = new Stack(new App({ outdir }), 'Stack');
+        new AssetStaging(stack, 'Asset', { sourcePath: FIXTURE_TEST1_DIR, assetHashType: AssetHashType.SOURCE, bundling });
+      }
+
+      expect(readPerfCounters({ telemetry: true })).toMatchObject({
+        'bundle:Custom:local': { count: 1 },
+        'bundle:Custom:reused': { count: 1 },
+      });
+    } finally {
+      fs.rmSync(outdir, { recursive: true, force: true });
+    }
   });
 });
 

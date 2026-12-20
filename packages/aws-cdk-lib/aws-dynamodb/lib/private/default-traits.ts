@@ -83,7 +83,6 @@ class CfnTableWithPolicy implements IResourceWithPolicyV2 {
  * automatically discover and grant permissions on KMS keys associated with encrypted
  * DynamoDB tables.
  *
- * @remarks
  * The factory converts `CfnTable` constructs into `IEncryptedResource` instances that can
  * handle KMS key grants for table encryption. This is used internally by the CDK's
  * grant methods to automatically add necessary KMS permissions when granting DynamoDB

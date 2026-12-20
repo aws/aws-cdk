@@ -67,7 +67,7 @@ const MEMORY_TAG_MAX_LENGTH = 256;
  * Minimum length for memory expiration days
  * @internal
  */
-const MEMORY_EXPIRATION_DAYS_MIN = 7;
+const MEMORY_EXPIRATION_DAYS_MIN = 3;
 /**
  * Maximum length for memory expiration days
  * @internal
@@ -144,8 +144,8 @@ export class StreamDeliveryResource {
    * The memory execution role is automatically granted write permissions to
    * the stream.
    *
-   * @param stream The Kinesis Data Stream to deliver memory record events to
-   * @param options What content to deliver to the stream
+   * @param stream - The Kinesis Data Stream to deliver memory record events to
+   * @param options - What content to deliver to the stream
    */
   public static kinesis(stream: kinesis.IStream, options: KinesisStreamDeliveryOptions): StreamDeliveryResource {
     return new StreamDeliveryResource(stream, options.contentConfigurations);
@@ -567,12 +567,12 @@ export interface MemoryProps {
    * The name of the memory
    * Valid characters are a-z, A-Z, 0-9, _ (underscore)
    * The name must start with a letter and can be up to 48 characters long
-   * Pattern: [a-zA-Z][a-zA-Z0-9_]{0,47}
+   * Pattern: `[a-zA-Z][a-zA-Z0-9_]{0,47}`
    * @default - auto generate
    */
   readonly memoryName?: string;
   /**
-   * Short-term memory expiration in days (between 7 and 365).
+   * Short-term memory expiration in days (between 3 and 365).
    * Sets the short-term (raw event) memory retention.
    * Events older than the specified duration will expire and no longer be stored.
    * @default - 90 days
@@ -978,7 +978,7 @@ export class Memory extends MemoryBase {
   // ------------------------------------------------------
   /**
    * Validates the memory tags format
-   * @param tags The tags object to validate
+   * @param tags - The tags object to validate
    * @returns Array of validation error messages, empty if valid
    */
   private _validateMemoryTags = (tags?: { [key: string]: string }, scope?: IConstruct): string[] => {
@@ -1023,7 +1023,7 @@ export class Memory extends MemoryBase {
 
   /**
    * Validates the memory name format
-   * @param name The memory name to validate
+   * @param name - The memory name to validate
    * @returns Array of validation error messages, empty if valid
    */
   private _validateMemoryName = (name: string, scope?: IConstruct): string[] => {
@@ -1046,7 +1046,7 @@ export class Memory extends MemoryBase {
 
   /**
    * Validates the memory expiration days
-   * @param expirationDays The memory expiration days to validate
+   * @param expirationDays - The memory expiration days to validate
    * @returns Array of validation error messages, empty if valid
    */
   private _validateMemoryExpirationDays = (expirationDays: number): string[] => {

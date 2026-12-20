@@ -40,13 +40,6 @@ export interface BundlingProps extends BundlingOptions {
   readonly architecture?: Architecture;
 
   /**
-   * Whether or not the bundling process should be skipped
-   *
-   * @default - Does not skip bundling
-   */
-  readonly skip?: boolean;
-
-  /**
    * Which option to use to copy the source files to the docker container and output files back
    * @default - BundlingFileAccess.BIND_MOUNT
    */
@@ -69,7 +62,8 @@ export class Bundling implements CdkBundlingOptions {
       assetHash: options.assetHash,
       assetHashType: options.assetHashType,
       exclude,
-      bundling: options.skip ? undefined : new Bundling(options),
+      // Asset staging skips bundling for stacks that don't need it. The bundling image is only built if it runs.
+      bundling: new Bundling(options),
     });
   }
 

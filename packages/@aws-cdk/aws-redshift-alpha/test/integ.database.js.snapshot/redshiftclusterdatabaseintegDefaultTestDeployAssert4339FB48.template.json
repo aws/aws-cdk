@@ -11,7 +11,7 @@
     },
     "service": "Lambda",
     "api": "invoke",
-    "expected": "{\"$ObjectLike\":{\"Payload\":\"[[true,true]]\"}}",
+    "expected": "{\"$ObjectLike\":{\"Payload\":\"[[true,true],[true,true,true,true,true,true],[true]]\"}}",
     "parameters": {
      "FunctionName": {
       "Fn::Join": [
@@ -27,7 +27,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1793189666678"
+    "salt": "1796903608996"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -127,7 +127,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "7da684c226ebca00954cc9d6f4447b2cc8c4cc7acd2f59a57cf31fda997a740d.zip"
+     "S3Key": "4ae632bdfcee714bca8c121720e41258f0980d706465393f9f9b92ec94130afc.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",

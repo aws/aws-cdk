@@ -33,7 +33,7 @@ import { ProfilingGroup, ComputePlatform } from '../../aws-codeguruprofiler';
 import * as ec2 from '../../aws-ec2';
 import * as efs from '../../aws-efs';
 import * as iam from '../../aws-iam';
-import type * as kms from '../../aws-kms';
+import * as kms from '../../aws-kms';
 import * as logs from '../../aws-logs';
 import { toILogGroup } from '../../aws-logs/lib/private/ref-utils';
 import type * as sns from '../../aws-sns';
@@ -41,7 +41,7 @@ import * as sqs from '../../aws-sqs';
 import type { IAspect, RemovalPolicy, Size } from '../../core';
 import {
   Annotations, ArnFormat, CfnResource, Duration, FeatureFlags, Fn,
-  Names, Stack, Token,
+  Names, Resource, Stack, Token,
 } from '../../core';
 import { UnscopedValidationError, ValidationError } from '../../core/lib/errors';
 import type { IArrayBox, IMapBox } from '../../core/lib/helpers-internal';
@@ -283,23 +283,6 @@ export interface FunctionOptions extends EventInvokeConfigOptions {
    * @default - the Vpc default strategy if not specified
    */
   readonly vpcSubnets?: ec2.SubnetSelection;
-
-  /**
-   * What security group to associate with the Lambda's network interfaces.
-   * This property is being deprecated, consider using securityGroups instead.
-   *
-   * Only used if 'vpc' is supplied.
-   *
-   * Use securityGroups property instead.
-   * Function constructor will throw an error if both are specified.
-   *
-   * @default - If the function is placed within a VPC and a security group is
-   * not specified, either by this or securityGroups prop, a dedicated security
-   * group will be created for this function.
-   *
-   * @deprecated - This property is deprecated, use securityGroups instead
-   */
-  readonly securityGroup?: ec2.ISecurityGroup;
 
   /**
    * The list of security groups to associate with the Lambda's network interfaces.
@@ -548,13 +531,6 @@ export interface FunctionOptions extends EventInvokeConfigOptions {
   readonly codeSigningConfig?: ICodeSigningConfigRef;
 
   /**
-   * DEPRECATED
-   * @default [Architecture.X86_64]
-   * @deprecated use `architecture`
-   */
-  readonly architectures?: Architecture[];
-
-  /**
    * The system architectures compatible with this lambda function.
    * @default Architecture.X86_64
    */
@@ -760,8 +736,8 @@ export class Function extends FunctionBase {
    * Record whether specific properties in the `AWS::Lambda::Function` resource should
    * also be associated to the Version resource.
    * See 'currentVersion' section in the module README for more details.
-   * @param propertyName The property to classify
-   * @param locked whether the property should be associated to the version or not.
+   * @param propertyName - The property to classify
+   * @param locked - whether the property should be associated to the version or not.
    */
   public static classifyVersionProperty(propertyName: string, locked: boolean) {
     this._VER_PROPS[propertyName] = locked;
@@ -799,9 +775,9 @@ export class Function extends FunctionBase {
    * For `Function.addPermissions()` to work on this imported lambda, set the sameEnvironment property to true
    * if this imported lambda is in the same account and region as the stack you are importing it into.
    *
-   * @param scope The parent construct
-   * @param id The name of the lambda construct
-   * @param attrs the attributes of the function to import
+   * @param scope - The parent construct
+   * @param id - The name of the lambda construct
+   * @param attrs - the attributes of the function to import
    */
   public static fromFunctionAttributes(scope: Construct, id: string, attrs: FunctionAttributes): IFunction {
     const functionArn = attrs.functionArn;
@@ -831,10 +807,6 @@ export class Function extends FunctionBase {
         if (attrs.securityGroup) {
           this._connections = new ec2.Connections({
             securityGroups: [attrs.securityGroup],
-          });
-        } else if (attrs.securityGroupId) {
-          this._connections = new ec2.Connections({
-            securityGroups: [ec2.SecurityGroup.fromSecurityGroupId(scope, 'SecurityGroup', attrs.securityGroupId)],
           });
         }
       }
@@ -1117,13 +1089,7 @@ export class Function extends FunctionBase {
       }];
     }
 
-    if (props.architecture && props.architectures !== undefined) {
-      throw new ValidationError(lit`ConflictingArchitectureOptions`, 'Either architecture or architectures must be specified but not both.', this);
-    }
-    if (props.architectures && props.architectures.length > 1) {
-      throw new ValidationError(lit`MultipleArchitecturesSpecified`, 'Only one architecture must be specified.', this);
-    }
-    this._architecture = props.architecture ?? (props.architectures && props.architectures[0]);
+    this._architecture = props.architecture;
 
     // Validated-and-rendered before the ephemeral-storage check below, which raises its ceiling on
     // the strength of acceleratorConfig merely being set. In this order a config that does not
@@ -1186,7 +1152,7 @@ export class Function extends FunctionBase {
       architectures: this._architecture ? [this._architecture.name] : undefined,
       runtimeManagementConfig: props.runtimeManagementMode?.runtimeManagementConfig,
       tenancyConfig: props.tenancyConfig?.tenancyConfigProperty,
-      durableConfig: props.durableConfig ? this.renderDurableConfig(props.durableConfig) : undefined,
+      durableConfig: props.durableConfig ? this.configureDurableConfig(props.durableConfig) : undefined,
       acceleratorConfig,
       snapStart: this.configureSnapStart(props),
       loggingConfig: this.getLoggingConfig(props),
@@ -1311,9 +1277,9 @@ export class Function extends FunctionBase {
   /**
    * Adds an environment variable to this Lambda function.
    * If this is a ref to a Lambda function, this operation results in a no-op.
-   * @param key The environment variable key.
-   * @param value The environment variable's value.
-   * @param options Environment variable options.
+   * @param key - The environment variable key.
+   * @param value - The environment variable's value.
+   * @param options - Environment variable options.
    */
   @MethodMetadata()
   public addEnvironment(key: string, value: string, options?: EnvironmentOptions): this {
@@ -1416,7 +1382,7 @@ export class Function extends FunctionBase {
   /**
    * Adds one or more Lambda Layers to this Lambda function.
    *
-   * @param layers the layers to be added.
+   * @param layers - the layers to be added.
    *
    * @throws if there are already 5 layers on this function, or the layer is incompatible with this function's runtime.
    */
@@ -1439,48 +1405,6 @@ export class Function extends FunctionBase {
   }
 
   /**
-   * Add a new version for this Lambda
-   *
-   * If you want to deploy through CloudFormation and use aliases, you need to
-   * add a new version (with a new name) to your Lambda every time you want to
-   * deploy an update. An alias can then refer to the newly created Version.
-   *
-   * All versions should have distinct names, and you should not delete versions
-   * as long as your Alias needs to refer to them.
-   *
-   * @param name A unique name for this version.
-   * @param codeSha256 The SHA-256 hash of the most recently deployed Lambda
-   *  source code, or omit to skip validation.
-   * @param description A description for this version.
-   * @param provisionedExecutions A provisioned concurrency configuration for a
-   * function's version.
-   * @param asyncInvokeConfig configuration for this version when it is invoked
-   * asynchronously.
-   * @returns A new Version object.
-   *
-   * @deprecated This method will create an AWS::Lambda::Version resource which
-   * snapshots the AWS Lambda function *at the time of its creation* and it
-   * won't get updated when the function changes. Instead, use
-   * `this.currentVersion` to obtain a reference to a version resource that gets
-   * automatically recreated when the function configuration (or code) changes.
-   */
-  @MethodMetadata()
-  public addVersion(
-    name: string,
-    codeSha256?: string,
-    description?: string,
-    provisionedExecutions?: number,
-    asyncInvokeConfig: EventInvokeConfigOptions = {}): Version {
-    return new Version(this, 'Version' + name, {
-      lambda: this,
-      codeSha256,
-      description,
-      provisionedConcurrentExecutions: provisionedExecutions,
-      ...asyncInvokeConfig,
-    });
-  }
-
-  /**
    * Defines an alias for this function.
    *
    * The alias will automatically be updated to point to the latest version of
@@ -1499,8 +1423,8 @@ export class Function extends FunctionBase {
    * });
    * ```
    *
-   * @param aliasName The name of the alias
-   * @param options Alias options
+   * @param aliasName - The name of the alias
+   * @param options - Alias options
    */
   @MethodMetadata()
   public addAlias(aliasName: string, options?: AliasOptions): Alias {
@@ -1568,7 +1492,7 @@ Environment variables can be marked for removal when used in Lambda@Edge by sett
   /**
    * Add an AWS Distro for OpenTelemetry Lambda layer.
    *
-   * @param props properties for the ADOT instrumentation
+   * @param props - properties for the ADOT instrumentation
    */
   private configureAdotInstrumentation(props: FunctionProps): void {
     if (props.adotInstrumentation === undefined) {
@@ -1642,17 +1566,10 @@ Environment variables can be marked for removal when used in Lambda@Edge by sett
    * Lambda creation properties.
    */
   private configureVpc(props: FunctionProps): CfnFunction.VpcConfigProperty | undefined {
-    if (props.securityGroup && props.securityGroups) {
-      throw new ValidationError(lit`ConflictingSecurityGroupProps`, 'Only one of the function props, securityGroup or securityGroups, is allowed', this);
-    }
-
     const hasSecurityGroups = props.securityGroups && props.securityGroups.length > 0;
     if (!props.vpc) {
       if (props.allowAllOutbound !== undefined) {
         throw new ValidationError(lit`AllowAllOutboundRequiresVpc`, 'Cannot configure \'allowAllOutbound\' without configuring a VPC', this);
-      }
-      if (props.securityGroup) {
-        throw new ValidationError(lit`SecurityGroupRequiresVpc`, 'Cannot configure \'securityGroup\' without configuring a VPC', this);
       }
       if (hasSecurityGroups) {
         throw new ValidationError(lit`SecurityGroupsRequireVpc`, 'Cannot configure \'securityGroups\' without configuring a VPC', this);
@@ -1670,18 +1587,12 @@ Environment variables can be marked for removal when used in Lambda@Edge by sett
     }
 
     if (props.allowAllOutbound !== undefined) {
-      if (props.securityGroup) {
-        throw new ValidationError(lit`ConfigureAllowAllOutboundOnSecurityGroup`, 'Configure \'allowAllOutbound\' directly on the supplied SecurityGroup.', this);
-      }
       if (hasSecurityGroups) {
         throw new ValidationError(lit`ConfigureAllowAllOutboundOnSecurityGroups`, 'Configure \'allowAllOutbound\' directly on the supplied SecurityGroups.', this);
       }
     }
 
     if (props.allowAllIpv6Outbound !== undefined) {
-      if (props.securityGroup) {
-        throw new ValidationError(lit`ConfigureAllowAllIpv6OutboundOnSecurityGroup`, 'Configure \'allowAllIpv6Outbound\' directly on the supplied SecurityGroup.', this);
-      }
       if (hasSecurityGroups) {
         throw new ValidationError(lit`ConfigureAllowAllIpv6OutboundOnSecurityGroups`, 'Configure \'allowAllIpv6Outbound\' directly on the supplied SecurityGroups.', this);
       }
@@ -1692,7 +1603,7 @@ Environment variables can be marked for removal when used in Lambda@Edge by sett
     if (hasSecurityGroups) {
       securityGroups = props.securityGroups;
     } else {
-      const securityGroup = props.securityGroup || new ec2.SecurityGroup(this, 'SecurityGroup', {
+      const securityGroup = new ec2.SecurityGroup(this, 'SecurityGroup', {
         vpc: props.vpc,
         description: 'Automatic security group for Lambda Function ' + Names.uniqueId(this),
         allowAllOutbound: props.allowAllOutbound,
@@ -1741,7 +1652,7 @@ Environment variables can be marked for removal when used in Lambda@Edge by sett
     }
   }
 
-  private renderDurableConfig(config: DurableConfig): CfnFunction.DurableConfigProperty {
+  private configureDurableConfig(config: DurableConfig): CfnFunction.DurableConfigProperty {
     Annotations.of(this).addInfoV2('aws-lambda:Function.DurableConfig', 'Modifying an existing lambda to use durability will trigger a resource replacement');
     if (!config.executionTimeout.isUnresolved() && (config.executionTimeout.toSeconds() < 1 || config.executionTimeout.toSeconds() > 31622400)) {
       throw new ValidationError(lit`ExecutionTimeoutSeconds`, `executionTimeout must be between 1 and 31622400 seconds, got ${config.executionTimeout.toSeconds()}`, this);
@@ -1755,10 +1666,82 @@ Environment variables can be marked for removal when used in Lambda@Edge by sett
       retentionDays = config.retentionPeriod.toDays();
     }
 
+    if (config.kmsKey) {
+      this.grantDurableExecutionKeyAccess(config.kmsKey);
+    }
+
     return {
       executionTimeout: config.executionTimeout.toSeconds(),
       retentionPeriodInDays: retentionDays,
+      kmsKeyArn: config.kmsKey?.keyRef.keyArn,
     };
+  }
+
+  /**
+   * Grants the execution role and the Lambda service principal the durable encryption permissions on the key.
+   */
+  private grantDurableExecutionKeyAccess(key: kms.IKeyRef) {
+    // An alias ARN never matches the key in a policy Resource, and the alias can be repointed to a key without these grants.
+    const keyArn = key.keyRef.keyArn;
+    if ('aliasName' in key || (!Token.isUnresolved(keyArn) && !keyArn.includes(':key/'))) {
+      throw new ValidationError(lit`DurableConfigKmsKeyIsAlias`, `durableConfig.kmsKey must be a KMS key, not an alias (${JSON.stringify(key.node.path)}); pass the key itself`, this);
+    }
+
+    const stack = Stack.of(this);
+    // Build the function ARN from the name: referencing the function would create a Key -> Function -> Key cycle.
+    const isWildcardFunctionArn = Token.isUnresolved(this.physicalName);
+    const functionArn = stack.formatArn({
+      service: 'lambda',
+      resource: 'function',
+      resourceName: isWildcardFunctionArn ? '*' : this.physicalName,
+      arnFormat: ArnFormat.COLON_RESOURCE_NAME,
+    });
+    if (isWildcardFunctionArn) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-lambda:durableConfigKmsKeyWildcardFunctionArn',
+        'durableConfig.kmsKey statements match every Lambda function in this account and Region. ' +
+        'Set functionName to a literal string to scope them to this function.');
+    }
+    const encryptionContext = { 'kms:EncryptionContext:aws:lambda:FunctionArn': functionArn };
+    const viaService = { 'kms:ViaService': `lambda.${stack.region}.amazonaws.com` };
+
+    iam.Grant.addToPrincipal({
+      grantee: this,
+      actions: ['kms:Decrypt'],
+      resourceArns: [keyArn],
+      conditions: isWildcardFunctionArn
+        ? { StringEquals: viaService, StringLike: encryptionContext }
+        : { StringEquals: { ...viaService, ...encryptionContext } },
+    });
+
+    // A CfnKey without a key policy would lose its default root statement, so only a JSON object policy is edited.
+    const isEditableCfnKey = kms.CfnKey.isCfnKey(key) && key.keyPolicy !== null && typeof key.keyPolicy === 'object'
+      && !Token.isUnresolved(key.keyPolicy);
+    // Key.fromCfnKey returns a child of the CfnKey, so look at the scope too.
+    const isEditableKey = isEditableCfnKey || (iam.ResourceWithPolicies.of(key) !== undefined
+      && (Resource.isOwnedResource(key) || kms.CfnKey.isCfnKey(key.node.scope)));
+    if (isEditableKey) {
+      kms.KeyGrants.fromKey(key).actions(
+        new iam.ServicePrincipal('lambda.amazonaws.com')
+          .withConditions({ StringEquals: { 'aws:SourceAccount': stack.account } })
+          .withConditions(isWildcardFunctionArn
+            ? { ArnLike: { 'aws:SourceArn': functionArn }, StringLike: encryptionContext }
+            : { StringEquals: { 'aws:SourceArn': functionArn, ...encryptionContext } }),
+        'kms:Decrypt',
+        'kms:GenerateDataKey',
+      );
+    }
+    if (!isEditableKey) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-lambda:durableConfigKmsKeyPolicyNotEditable',
+        'CDK cannot edit the durableConfig.kmsKey key policy. Add the Lambda service principal statement to it. ' +
+        'See https://docs.aws.amazon.com/lambda/latest/dg/durable-encryption.html.');
+    }
+    // IAM policies in the function's account cannot grant access to a key in another account on their own.
+    if (!Token.isUnresolved(key.env.account) && !Token.isUnresolved(stack.account) && key.env.account !== stack.account) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-lambda:durableConfigKmsKeyCrossAccount',
+        `durableConfig.kmsKey is in account ${key.env.account}. Its key policy must also allow the execution role, the identity ` +
+        'that deploys the function, and durable execution operators. ' +
+        'See https://docs.aws.amazon.com/lambda/latest/dg/durable-encryption.html.');
+    }
   }
 
   private validateAndRenderAcceleratorConfig(config: AcceleratorConfig, props: FunctionProps): CfnFunction.AcceleratorConfigProperty {
@@ -1922,7 +1905,7 @@ Environment variables can be marked for removal when used in Lambda@Edge by sett
  */
 export interface EnvironmentOptions {
   /**
-   * When used in Lambda@Edge via edgeArn() API, these environment
+   * When used in `Lambda@Edge` via edgeArn() API, these environment
    * variables will be removed. If not set, an error will be thrown.
    * @see https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-requirements-limits.html#lambda-requirements-lambda-function-configuration
    *

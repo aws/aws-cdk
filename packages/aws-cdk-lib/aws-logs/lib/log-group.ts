@@ -40,32 +40,32 @@ export interface ILogGroup extends iam.IResourceWithPolicy, ILogGroupRef {
   /**
    * Create a new Log Stream for this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the LogStream
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the LogStream
    */
   addStream(id: string, props?: StreamOptions): LogStream;
 
   /**
    * Create a new Subscription Filter on this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the SubscriptionFilter
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the SubscriptionFilter
    */
   addSubscriptionFilter(id: string, props: SubscriptionFilterOptions): SubscriptionFilter;
 
   /**
    * Create a new Metric Filter on this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the MetricFilter
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the MetricFilter
    */
   addMetricFilter(id: string, props: MetricFilterOptions): MetricFilter;
 
   /**
    * Create a new Transformer on this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the Transformer
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the Transformer
    */
   addTransformer(id: string, props: TransformerOptions): Transformer;
 
@@ -78,9 +78,9 @@ export interface ILogGroup extends iam.IResourceWithPolicy, ILogGroupRef {
    * The metric will be available in CloudWatch Metrics under the
    * indicated namespace and name.
    *
-   * @param jsonField JSON field to extract (example: '$.myfield')
-   * @param metricNamespace Namespace to emit the metric under
-   * @param metricName Name to emit the metric under
+   * @param jsonField - JSON field to extract (example: '$.myfield')
+   * @param metricNamespace - Namespace to emit the metric under
+   * @param metricName - Name to emit the metric under
    * @returns A Metric object representing the extracted metric
    */
   extractMetric(jsonField: string, metricNamespace: string, metricName: string): cloudwatch.Metric;
@@ -108,8 +108,8 @@ export interface ILogGroup extends iam.IResourceWithPolicy, ILogGroupRef {
   /**
    * Return the given named metric for this Log Group
    *
-   * @param metricName The name of the metric
-   * @param props Properties for the metric
+   * @param metricName - The name of the metric
+   * @param props - Properties for the metric
    */
   metric(metricName: string, props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -118,7 +118,7 @@ export interface ILogGroup extends iam.IResourceWithPolicy, ILogGroupRef {
    * When used with the LogGroupName dimension, this is the number of
    * log events uploaded to the log group.
    *
-   * @param props Properties for the Cloudwatch metric
+   * @param props - Properties for the Cloudwatch metric
    */
   metricIncomingLogEvents(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -127,7 +127,7 @@ export interface ILogGroup extends iam.IResourceWithPolicy, ILogGroupRef {
    * When used with the LogGroupName dimension, this is the volume of log events
    * in uncompressed bytes uploaded to the log group.
    *
-   * @param props Properties for the Cloudwatch metric
+   * @param props - Properties for the Cloudwatch metric
    */
   metricIncomingBytes(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 }
@@ -156,8 +156,8 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
   /**
    * Create a new Log Stream for this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the LogStream
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the LogStream
    */
   public addStream(id: string, props: StreamOptions = {}): LogStream {
     return new LogStream(this, id, {
@@ -176,8 +176,8 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
   /**
    * Create a new Subscription Filter on this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the SubscriptionFilter
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the SubscriptionFilter
    */
   public addSubscriptionFilter(id: string, props: SubscriptionFilterOptions): SubscriptionFilter {
     return new SubscriptionFilter(this, id, {
@@ -189,8 +189,8 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
   /**
    * Create a new Metric Filter on this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the MetricFilter
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the MetricFilter
    */
   public addMetricFilter(id: string, props: MetricFilterOptions): MetricFilter {
     return new MetricFilter(this, id, {
@@ -202,8 +202,8 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
   /**
    * Create a new Transformer on this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the Transformer
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the Transformer
    */
   public addTransformer(id: string, props: TransformerOptions): Transformer {
     return new Transformer(this, id, {
@@ -221,9 +221,9 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
    * The metric will be available in CloudWatch Metrics under the
    * indicated namespace and name.
    *
-   * @param jsonField JSON field to extract (example: '$.myfield')
-   * @param metricNamespace Namespace to emit the metric under
-   * @param metricName Name to emit the metric under
+   * @param jsonField - JSON field to extract (example: '$.myfield')
+   * @param metricNamespace - Namespace to emit the metric under
+   * @param metricName - Name to emit the metric under
    * @returns A Metric object representing the extracted metric
    */
   public extractMetric(jsonField: string, metricNamespace: string, metricName: string) {
@@ -286,7 +286,7 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
    * Any ARN Principals inside of the statement will be converted into AWS Account ID strings
    * because CloudWatch Logs Resource Policies do not accept ARN principals.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   public addToResourcePolicy(statement: iam.PolicyStatement): iam.AddToResourcePolicyResult {
     if (!this.policy) {
@@ -377,7 +377,6 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
    * Common metric names for log groups include:
    * - 'IncomingBytes': The volume of log data in bytes ingested into the log group.
    * - 'IncomingLogEvents': The number of log events ingested into the log group.
-   * ```
    */
   public metric(metricName: string, props?: cloudwatch.MetricOptions): cloudwatch.Metric {
     return new cloudwatch.Metric({
@@ -679,7 +678,9 @@ export class LogGroup extends LogGroupBase {
     return this.getResourceArnAttribute(this.resource.attrArn, {
       service: 'logs',
       resource: 'log-group',
-      resourceName: this.physicalName,
+      // The `Arn` attribute of AWS::Logs::LogGroup ends with ':*', so the ARN
+      // formatted for cross-environment references must match it.
+      resourceName: `${this.physicalName}:*`,
       arnFormat: ArnFormat.COLON_RESOURCE_NAME,
     });
   }
