@@ -409,10 +409,10 @@ describe('default image repository with the albControllerRegionalImageRepository
   });
 
   test.each([
-    ['the flag is disabled', undefined, false, undefined],
+    ['the flag is disabled', 'xx-unknown-1', false, undefined],
     ['the stack region has a known registry', 'us-east-2', true, undefined],
     ['the stack region is a token', undefined, true, undefined],
-    ['the repository is specified', undefined, true, 'custom'],
+    ['the repository is specified', 'xx-unknown-1', true, 'custom'],
   ])('does not warn about the repository when %s', (_, region, flag, repository) => {
     const stack = createStack(region, flag, repository);
 
