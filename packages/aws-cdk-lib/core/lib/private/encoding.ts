@@ -107,7 +107,7 @@ export function containsListTokenElement(xs: any[]) {
  * Returns true if obj is a token (i.e. has the resolve() method or is a string
  * that includes token markers), or it's a listifictaion of a Token string.
  *
- * @param obj The object to test.
+ * @param obj - The object to test.
  */
 export function unresolved(obj: any): boolean {
   if (typeof(obj) === 'string') {
@@ -158,7 +158,7 @@ const MAX_ENCODABLE_INTEGER = Math.pow(2, 48) - 1;
  * Necessary because in JavaScript, bit operations implicitly convert
  * to int32 and we need them to work on "int64"s.
  *
- * So instead of x >> 32, we do Math.floor(x / 2^32), and vice versa.
+ * So instead of x `>>` 32, we do Math.floor(x / 2^32), and vice versa.
  */
 const BITS32 = Math.pow(2, 32);
 

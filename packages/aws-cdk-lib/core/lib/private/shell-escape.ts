@@ -23,7 +23,7 @@ export function posixShellEscapeMinimal(arg: string): string {
  * Escape a single argument for safe inclusion in a PowerShell command.
  */
 export function powershellEscape(arg: string): string {
-  return "'" + arg.replace(/'/g, "''") + "'";
+  return "'" + arg.replace(/['‘’‚‛]/gu, '$&$&') + "'";
 }
 
 /**
