@@ -60,8 +60,8 @@ export class FirehosePutRecordAction implements iot.IAction {
   private readonly role?: iam.IRole;
 
   /**
-   * @param stream The Amazon Data Firehose stream to which to put records.
-   * @param props Optional properties to not use default
+   * @param stream - The Amazon Data Firehose stream to which to put records.
+   * @param props - Optional properties to not use default
    */
   constructor(private readonly stream: firehose.IDeliveryStream, props: FirehosePutRecordActionProps = {}) {
     this.batchMode = props.batchMode;

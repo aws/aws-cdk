@@ -37,7 +37,7 @@ export interface WebSocketMockIntegrationProps {
  */
 export class WebSocketMockIntegration extends WebSocketRouteIntegration {
   /**
-   * @param id id of the underlying integration construct
+   * @param id - id of the underlying integration construct
    */
   constructor(id: string, private readonly props: WebSocketMockIntegrationProps = {}) {
     super(id);

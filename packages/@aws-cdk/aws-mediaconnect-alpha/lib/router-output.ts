@@ -31,13 +31,13 @@ export class RouterOutputProtocolOptions {
 
   /**
    * Use a custom protocol value
-   * @param value The protocol string value
+   * @param value - The protocol string value
    */
   public static of(value: string): RouterOutputProtocolOptions {
     return new RouterOutputProtocolOptions(value);
   }
 
-  /** @param value The protocol string value */
+  /** @param value - The protocol string value */
   private constructor(public readonly value: string) {}
 
   /** Returns the string value */
@@ -60,13 +60,13 @@ export class RouterOutputTier {
 
   /**
    * Use a custom tier value
-   * @param value The tier string value
+   * @param value - The tier string value
    */
   public static of(value: string): RouterOutputTier {
     return new RouterOutputTier(value);
   }
 
-  /** @param value The tier string value */
+  /** @param value - The tier string value */
   private constructor(public readonly value: string) {}
 
   /** Returns the string value */
@@ -301,7 +301,7 @@ export class RouterOutputProtocol {
    *      port: 5000,
    *    });
    *
-   * @param props RTP protocol properties
+   * @param props - RTP protocol properties
    * @returns RouterOutputProtocol instance configured for RTP
    */
   public static rtp(props: RtpOutputProtocolProps): RouterOutputProtocol {
@@ -325,7 +325,7 @@ export class RouterOutputProtocol {
    *      port: 5000,
    *    });
    *
-   * @param props RIST protocol properties
+   * @param props - RIST protocol properties
    * @returns RouterOutputProtocol instance configured for RIST
    */
   public static rist(props: RistOutputProtocolProps): RouterOutputProtocol {
@@ -348,7 +348,7 @@ export class RouterOutputProtocol {
    *      minimumLatency: Duration.millis(125),
    *    });
    *
-   * @param props SRT Listener protocol properties
+   * @param props - SRT Listener protocol properties
    * @returns RouterOutputProtocol instance configured for SRT Listener
    */
   public static srtListener(props: SrtListenerOutputProtocolProps): RouterOutputProtocol {
@@ -372,7 +372,7 @@ export class RouterOutputProtocol {
    *      minimumLatency: Duration.millis(125),
    *    });
    *
-   * @param props SRT Caller protocol properties
+   * @param props - SRT Caller protocol properties
    * @returns RouterOutputProtocol instance configured for SRT Caller
    */
   public static srtCaller(props: SrtCallerOutputProtocolProps): RouterOutputProtocol {
@@ -423,8 +423,8 @@ export class RouterOutputProtocol {
    * Resolve this protocol to its CFN-ready form. Returns the protocol identifier
    * and the CFN configuration shape with SRT encryption auto-role materialized if needed.
    *
-   * @param scope             Construct that scopes the auto-created encryption role
-   * @param routerOutputArn   Optional ARN of the consuming router output — when provided,
+   * @param scope - Construct that scopes the auto-created encryption role
+   * @param routerOutputArn - Optional ARN of the consuming router output — when provided,
    *                          scopes the auto-created encryption role's trust policy.
    *
    * @internal
@@ -549,7 +549,7 @@ export abstract class RouterOutputConfiguration {
    *      }),
    *    });
    *
-   * @param props Standard configuration properties
+   * @param props - Standard configuration properties
    * @returns RouterOutputConfiguration instance for standard setup
    */
   public static standard(props: StandardOutputConfigurationProps): RouterOutputConfiguration {
@@ -561,7 +561,7 @@ export abstract class RouterOutputConfiguration {
    *
    * Use this when the MediaLive input already exists and you want to connect immediately.
    *
-   * @param props MediaLive input connection properties
+   * @param props - MediaLive input connection properties
    */
   public static mediaLiveInput(props: MediaLiveInputConnectionProps): RouterOutputConfiguration {
     return new MediaLiveInputRouterOutputConfig({
@@ -576,7 +576,7 @@ export abstract class RouterOutputConfiguration {
    *
    * Use this when you want to set up the router output before the MediaLive input exists.
    *
-   * @param props MediaLive no input connection properties
+   * @param props - MediaLive no input connection properties
    */
   public static mediaLiveInputWithoutConnection(props: MediaLiveNoInputConnectionProps): RouterOutputConfiguration {
     return new MediaLiveInputRouterOutputConfig(
@@ -598,7 +598,7 @@ export abstract class RouterOutputConfiguration {
    *      flow,
    *    });
    *
-   * @param props MediaConnect Flow connection properties
+   * @param props - MediaConnect Flow connection properties
    * @returns RouterOutputConfiguration instance for MediaConnect Flow setup with flow connection
    */
   public static mediaConnectFlow(props: MediaConnectFlowConnectionProps): RouterOutputConfiguration {
@@ -619,7 +619,7 @@ export abstract class RouterOutputConfiguration {
    *      availabilityZone: 'us-east-1a',
    *    });
    *
-   * @param props MediaConnect Flow no connection properties
+   * @param props - MediaConnect Flow no connection properties
    * @returns RouterOutputConfiguration instance for MediaConnect Flow setup without flow connection
    */
   public static mediaConnectFlowWithoutConnection(props: MediaConnectFlowNoConnectionProps): RouterOutputConfiguration {
@@ -834,9 +834,9 @@ export class RouterOutput extends RouterOutputBase implements IRouterOutput {
    * `routerOutputName` on an ARN import throws — use `fromRouterOutputAttributes()` to provide
    * the name explicitly.
    *
-   * @param scope The parent construct
-   * @param id The construct id
-   * @param routerOutputArn The ARN of the Router Output
+   * @param scope - The parent construct
+   * @param id - The construct id
+   * @param routerOutputArn - The ARN of the Router Output
    * @returns A Router Output construct
    */
   public static fromRouterOutputArn(scope: Construct, id: string, routerOutputArn: string): IRouterOutput {
@@ -848,9 +848,9 @@ export class RouterOutput extends RouterOutputBase implements IRouterOutput {
    *
    * Use this when you need to reference a router output by name.
    *
-   * @param scope The parent construct
-   * @param id The construct id
-   * @param attrs The Router Output attributes
+   * @param scope - The parent construct
+   * @param id - The construct id
+   * @param attrs - The Router Output attributes
    * @returns A Router Output construct
    */
   public static fromRouterOutputAttributes(scope: Construct, id: string, attrs: RouterOutputAttributes): IRouterOutput {

@@ -47,9 +47,9 @@ export class HttpUserPoolAuthorizer implements IHttpRouteAuthorizer {
   public readonly authorizationType = 'JWT';
   /**
    * Initialize a Cognito user pool authorizer to be bound with HTTP route.
-   * @param id The id of the underlying construct
-   * @param pool The user pool to use for authorization
-   * @param props Properties to configure the authorizer
+   * @param id - The id of the underlying construct
+   * @param pool - The user pool to use for authorization
+   * @param props - Properties to configure the authorizer
    */
   constructor(
     private readonly id: string,
