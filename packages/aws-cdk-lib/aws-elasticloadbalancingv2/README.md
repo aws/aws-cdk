@@ -289,7 +289,7 @@ lb.addListener('Listener', {
 ```
 
 By default, the URLs use Cognito's original issuer format (`https://cognito-idp.<region>.amazonaws.com/<userPoolId>`).
-If your user pool's issuer configuration uses the updated format (`https://issuer-cognito-idp.<region>.amazonaws.com/<userPoolId>`), set `issuerType` to `CognitoIssuerType.UPDATED`.
+If your user pool's issuer configuration uses the updated format (`https://issuer-cognito-idp.<region>.amazonaws.com/<userPoolId>`), set `issuerType` to `CognitoIssuerType.UPDATED`. The URLs use the Region of `userPool`, which must then be the user pool's primary Region: for a pool replicated to other Regions, import it with its primary Region's ARN.
 
 The listener accepts any valid token issued by the user pool, from every app client and of every token type.
 To accept only access tokens issued to a specific app client, validate additional claims with `additionalClaims`:
@@ -309,7 +309,6 @@ lb.addListener('Listener', {
   certificates: [certificate],
   defaultAction: elbv2.ListenerAction.authenticateJwtWithCognito({
     userPool,
-    issuerType: elbv2.CognitoIssuerType.UPDATED,
     additionalClaims: [
       { name: 'client_id', format: elbv2.JwtClaimFormat.SINGLE_STRING, values: [userPoolClient.userPoolClientId] },
       { name: 'token_use', format: elbv2.JwtClaimFormat.SINGLE_STRING, values: ['access'] },

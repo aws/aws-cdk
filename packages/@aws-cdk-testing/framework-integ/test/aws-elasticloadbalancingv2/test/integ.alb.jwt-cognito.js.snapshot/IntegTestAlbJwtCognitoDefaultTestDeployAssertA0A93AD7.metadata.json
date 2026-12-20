@@ -16,7 +16,7 @@
         "synthesize (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
         "App.synth (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
         "App.synth (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:234:27)",
-        "Object.<anonymous> (/home/claude/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-elasticloadbalancingv2/test/integ.alb.jwt-cognito.js:246:5)",
+        "Object.<anonymous> (/home/claude/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-elasticloadbalancingv2/test/integ.alb.jwt-cognito.js:251:5)",
         "Module._compile (node:internal/modules/cjs/loader:1781:14)",
         "Object..js (node:internal/modules/cjs/loader:1913:10)",
         "Module.load (node:internal/modules/cjs/loader:1505:32)",
@@ -133,6 +133,32 @@
       "data": "AssertionResultsLambdaInvoked1a578fe0f9b83ee711b642001754ebf"
     }
   ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke7273d2b63ed1b4e59a0a0e8bae1992dc/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke7273d2b63ed1b4e59a0a0e8bae1992dc/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke7273d2b63ed1b4e59a0a0e8bae1992dcInvokeC27B6899"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke7273d2b63ed1b4e59a0a0e8bae1992dc/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvoke7273d2b63ed1b4e59a0a0e8bae1992dc"
+    }
+  ],
   "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminGetUsercd0af199640a9a7c74928b3c52106837/Default": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -169,6 +195,12 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "LambdaInvoked1a578fe0f9b83ee711b642001754ebf"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke7273d2b63ed1b4e59a0a0e8bae1992dc/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke7273d2b63ed1b4e59a0a0e8bae1992dc"
     }
   ],
   "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminGetUsercd0af199640a9a7c74928b3c52106837/Default/Default": [

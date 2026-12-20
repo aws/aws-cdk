@@ -52,9 +52,12 @@ const handler = async (event) => {
                 PASSWORD: process.env.TEST_PASSWORD,
             },
         }));
-        const idToken = authResponse.AuthenticationResult.IdToken;
-        // Break the signature by dropping its last characters
-        const token = mode === 'invalid' ? `${idToken.slice(0, -8)}AAAAAAAA` : idToken;
+        const result = authResponse.AuthenticationResult;
+        let token = mode === 'wrong-claim' ? result.IdToken : result.AccessToken;
+        if (mode === 'invalid') {
+            // Break the signature by replacing its last characters
+            token = `${token.slice(0, -8)}AAAAAAAA`;
+        }
         headers.Authorization = `Bearer ${token}`;
     }
     // Make HTTPS request to ALB

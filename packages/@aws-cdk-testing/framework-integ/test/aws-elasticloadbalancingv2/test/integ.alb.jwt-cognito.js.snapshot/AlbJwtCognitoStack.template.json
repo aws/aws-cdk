@@ -740,6 +740,15 @@
     "DefaultActions": [
      {
       "JwtValidationConfig": {
+       "AdditionalClaims": [
+        {
+         "Format": "single-string",
+         "Name": "token_use",
+         "Values": [
+          "access"
+         ]
+        }
+       ],
        "Issuer": {
         "Fn::Join": [
          "",
@@ -1099,7 +1108,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "f1f39ac304c2711d57a7a61bd089a79e7e0292ed31c235ce7a87e0e50edf3d2e.zip"
+     "S3Key": "962bfc371c9238bb81fd7fba72cccb4ad7bc4538f748e42dfcd4856210ca1309.zip"
     },
     "Environment": {
      "Variables": {

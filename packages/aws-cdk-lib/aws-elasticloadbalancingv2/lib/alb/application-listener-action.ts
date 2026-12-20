@@ -57,8 +57,9 @@ export class ListenerAction implements IListenerAction {
    * Authenticate using JWT validation with an Amazon Cognito user pool
    *
    * This is a convenience method that builds the issuer and JWKS endpoint
-   * URLs from a Cognito user pool. The URLs use the user pool's own Region and
-   * the issuer format selected by `issuerType` (`CognitoIssuerType.ORIGINAL` by default).
+   * URLs from a Cognito user pool. The URLs use the Region of `userPool` (`userPool.env.region`)
+   * and the issuer format selected by `issuerType` (`CognitoIssuerType.ORIGINAL` by default).
+   * With `CognitoIssuerType.UPDATED`, that Region must be the user pool's primary Region.
    *
    * The listener accepts any valid token issued by the user pool, from every app client
    * and of every token type (ID and access tokens), unless you restrict them with `additionalClaims`.
@@ -558,6 +559,9 @@ export enum CognitoIssuerType {
   /**
    * The updated issuer format, `https://issuer-cognito-idp.<region>.amazonaws.com/<userPoolId>`,
    * where the Region is the primary Region of the user pool
+   *
+   * The Region is taken from `userPool.env.region`, so for a user pool replicated to other
+   * Regions, import the pool with its primary Region's ARN.
    */
   UPDATED = 'UPDATED',
 }

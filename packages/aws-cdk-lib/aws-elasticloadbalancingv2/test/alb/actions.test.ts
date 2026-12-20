@@ -759,6 +759,21 @@ describe('tests', () => {
     })).toThrow(`Claim 'aud' must have between 1 and 10 values, got ${count}`);
   });
 
+  test.each([
+    ['10 claims', Array.from({ length: 10 }, (_, i) => ({ name: `claim${i}`, format: elbv2.JwtClaimFormat.SINGLE_STRING, values: ['x'] }))],
+    ['10 values', [{ name: 'aud', format: elbv2.JwtClaimFormat.STRING_ARRAY, values: Array(10).fill('x') }]],
+    ['256-character value', [{ name: 'aud', format: elbv2.JwtClaimFormat.SINGLE_STRING, values: ['a'.repeat(256)] }]],
+    ['space in a single-string value', [{ name: 'note', format: elbv2.JwtClaimFormat.SINGLE_STRING, values: ['read write'] }]],
+    ['space in a string-array value', [{ name: 'groups', format: elbv2.JwtClaimFormat.STRING_ARRAY, values: ['team a'] }]],
+  ])('additional claims accept the upper limits (%s)', (_name, additionalClaims) => {
+    expect(() => elbv2.ListenerAction.authenticateJwt({
+      issuer: 'https://issuer.example.com',
+      jwksEndpoint: 'https://issuer.example.com/.well-known/jwks.json',
+      additionalClaims,
+      next: elbv2.ListenerAction.forward([group1]),
+    })).not.toThrow();
+  });
+
   test('at most 10 additional claims can be specified', () => {
     expect(() => elbv2.ListenerAction.authenticateJwt({
       issuer: 'https://issuer.example.com',

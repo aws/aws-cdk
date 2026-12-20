@@ -140,6 +140,10 @@ class AlbJwtCognitoStack extends Stack {
       certificates: [certificate],
       defaultAction: elbv2.ListenerAction.authenticateJwtWithCognito({
         userPool: this.userPool,
+        // Accept only access tokens, so that an ID token is rejected by the claim check
+        additionalClaims: [
+          { name: 'token_use', format: elbv2.JwtClaimFormat.SINGLE_STRING, values: ['access'] },
+        ],
         next: elbv2.ListenerAction.fixedResponse(200, {
           contentType: 'text/plain',
           messageBody: 'Authenticated',
@@ -208,7 +212,7 @@ signinFunction.addToRolePolicy(new iam.PolicyStatement({
   resources: [testCase.userPool.userPoolArn],
 }));
 
-// Assert: Lambda authenticates via Cognito, sends JWT to ALB, gets "Authenticated" response
+// Assert: Lambda authenticates via Cognito, sends an access token to ALB, gets "Authenticated" response
 const invoke = test.assertions.invokeFunction({
   functionName: signinFunction.functionName,
 });
@@ -216,8 +220,9 @@ invoke.expect(integ.ExpectedResult.objectLike({
   Payload: '"Authenticated"',
 }));
 
-// Assert: ALB rejects requests without a token or with a token whose signature is broken
-for (const token of ['missing', 'invalid']) {
+// Assert: ALB rejects requests without a token, with a token whose signature is broken,
+// and with an ID token that fails the token_use claim check
+for (const token of ['missing', 'invalid', 'wrong-claim']) {
   const rejected = test.assertions.invokeFunction({
     functionName: signinFunction.functionName,
     payload: JSON.stringify({ token }),
