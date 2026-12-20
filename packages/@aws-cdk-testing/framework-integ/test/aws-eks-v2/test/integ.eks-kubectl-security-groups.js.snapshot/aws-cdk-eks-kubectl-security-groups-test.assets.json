@@ -29,16 +29,16 @@
         }
       }
     },
-    "fa8e14e761e0a29058a42409f160eea065c3dd13909951db47e4a0f1c44f01aa": {
+    "5282dd8834f72989d02d8e1285759607802733a5bc576f84714b2e486d797fef": {
       "displayName": "Cluster1-MultipleSecurityGroups/KubectlProvider/AwsCliLayer/Code",
       "source": {
-        "path": "asset.fa8e14e761e0a29058a42409f160eea065c3dd13909951db47e4a0f1c44f01aa.zip",
+        "path": "asset.5282dd8834f72989d02d8e1285759607802733a5bc576f84714b2e486d797fef.zip",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-1c6b1ef8": {
+        "current_account-current_region-5b2031da": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "fa8e14e761e0a29058a42409f160eea065c3dd13909951db47e4a0f1c44f01aa.zip",
+          "objectKey": "5282dd8834f72989d02d8e1285759607802733a5bc576f84714b2e486d797fef.zip",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
@@ -57,16 +57,16 @@
         }
       }
     },
-    "853a663721e111009ddd7123d09240949ade9c939ed279925cb66063402156fe": {
+    "82a7e105e2dcfc45c1de031f2fdb121903b5c99bc191fedac050a4b97fc64aa4": {
       "displayName": "aws-cdk-eks-kubectl-security-groups-test Template",
       "source": {
         "path": "aws-cdk-eks-kubectl-security-groups-test.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-be120452": {
+        "current_account-current_region-796851f7": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "853a663721e111009ddd7123d09240949ade9c939ed279925cb66063402156fe.json",
+          "objectKey": "82a7e105e2dcfc45c1de031f2fdb121903b5c99bc191fedac050a4b97fc64aa4.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

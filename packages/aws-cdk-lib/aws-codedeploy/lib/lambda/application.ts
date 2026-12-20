@@ -54,9 +54,9 @@ export class LambdaApplication extends Resource implements ILambdaApplication {
    * The Application's account and region are assumed to be the same as the stack it is being imported
    * into. If not, use `fromLambdaApplicationArn`.
    *
-   * @param scope the parent Construct for this new Construct
-   * @param id the logical ID of this new Construct
-   * @param lambdaApplicationName the name of the application to import
+   * @param scope - the parent Construct for this new Construct
+   * @param id - the logical ID of this new Construct
+   * @param lambdaApplicationName - the name of the application to import
    * @returns a Construct representing a reference to an existing Application
    */
   public static fromLambdaApplicationName(scope: Construct, id: string, lambdaApplicationName: string): ILambdaApplication {
@@ -76,9 +76,9 @@ export class LambdaApplication extends Resource implements ILambdaApplication {
   /**
    * Import an Application defined either outside the CDK, or in a different CDK Stack, by ARN.
    *
-   * @param scope the parent Construct for this new Construct
-   * @param id the logical ID of this new Construct
-   * @param lambdaApplicationArn the ARN of the application to import
+   * @param scope - the parent Construct for this new Construct
+   * @param id - the logical ID of this new Construct
+   * @param lambdaApplicationArn - the ARN of the application to import
    * @returns a Construct representing a reference to an existing Application
    */
   public static fromLambdaApplicationArn(scope: Construct, id: string, lambdaApplicationArn: string): ILambdaApplication {

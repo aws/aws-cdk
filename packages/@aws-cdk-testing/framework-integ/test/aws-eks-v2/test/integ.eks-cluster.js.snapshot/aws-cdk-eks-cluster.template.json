@@ -1198,7 +1198,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1"
      },
-     "S3Key": "fa8e14e761e0a29058a42409f160eea065c3dd13909951db47e4a0f1c44f01aa.zip"
+     "S3Key": "5282dd8834f72989d02d8e1285759607802733a5bc576f84714b2e486d797fef.zip"
     },
     "Description": "/opt/awscli/aws"
    }

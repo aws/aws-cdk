@@ -9,11 +9,11 @@ const stack = new cdk.Stack(app, 'aws-cdk-cloudfront-custom');
 new cloudfront.CloudFrontWebDistribution(stack, 'AnAmazingWebsiteProbably', {
   originConfigs: [
     {
-      originHeaders: {
-        'X-Custom-Header': 'somevalue',
-      },
       customOriginSource: {
         domainName: 'brelandm.a2z.com',
+        originHeaders: {
+          'X-Custom-Header': 'somevalue',
+        },
       },
       behaviors: [
         {

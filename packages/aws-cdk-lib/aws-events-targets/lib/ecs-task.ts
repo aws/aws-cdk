@@ -111,16 +111,6 @@ export interface EcsTaskProps extends TargetBaseProps {
   readonly subnetSelection?: ec2.SubnetSelection;
 
   /**
-   * Existing security group to use for the task's ENIs
-   *
-   * (Only applicable in case the TaskDefinition is configured for AwsVpc networking)
-   *
-   * @default A new security group is created
-   * @deprecated use securityGroups instead
-   */
-  readonly securityGroup?: ec2.ISecurityGroup;
-
-  /**
    * Existing security groups to use for the task's ENIs
    *
    * (Only applicable in case the TaskDefinition is configured for AwsVpc networking)
@@ -193,14 +183,6 @@ export class EcsTask implements events.IRuleTarget {
   // Security group fields are public because we can generate a new security group if none is provided.
 
   /**
-   * The security group associated with the task. Only applicable with awsvpc network mode.
-   *
-   * @default - A new security group is created.
-   * @deprecated use securityGroups instead.
-   */
-  public readonly securityGroup?: ec2.ISecurityGroup;
-
-  /**
    * The security groups associated with the task. Only applicable with awsvpc network mode.
    *
    * @default - A new security group is created.
@@ -218,10 +200,6 @@ export class EcsTask implements events.IRuleTarget {
   private readonly launchType?: ecs.LaunchType;
 
   constructor(private readonly props: EcsTaskProps) {
-    if (props.securityGroup !== undefined && props.securityGroups !== undefined) {
-      throw new cdk.UnscopedValidationError(lit`OnlyOneOfSecurityGroupOrSecurityGroupsCanBePopulated`, 'Only one of SecurityGroup or SecurityGroups can be populated.');
-    }
-
     this.cluster = props.cluster;
     this.taskDefinition = props.taskDefinition;
     this.taskCount = props.taskCount ?? 1;
@@ -245,7 +223,7 @@ export class EcsTask implements events.IRuleTarget {
 
     // Security groups are only configurable with the "awsvpc" network mode.
     if (this.taskDefinition.networkMode !== ecs.NetworkMode.AWS_VPC) {
-      if (props.securityGroup !== undefined || props.securityGroups !== undefined) {
+      if (props.securityGroups !== undefined) {
         cdk.Annotations.of(this.taskDefinition).addWarningV2('@aws-cdk/aws-events-targets:ecsTaskSecurityGroupIgnored', 'security groups are ignored when network mode is not awsvpc');
       }
       return;
@@ -261,9 +239,8 @@ export class EcsTask implements events.IRuleTarget {
         'Please pass a taskDefinition as a Construct in EcsTaskProps.');
     }
 
-    let securityGroup = props.securityGroup || this.taskDefinition.node.tryFindChild('SecurityGroup') as ec2.ISecurityGroup;
-    securityGroup = securityGroup || new ec2.SecurityGroup(this.taskDefinition, 'SecurityGroup', { vpc: this.props.cluster.vpc });
-    this.securityGroup = securityGroup; // Maintain backwards-compatibility for customers that read the generated security group.
+    const securityGroup = this.taskDefinition.node.tryFindChild('SecurityGroup') as ec2.ISecurityGroup
+      ?? new ec2.SecurityGroup(this.taskDefinition, 'SecurityGroup', { vpc: this.props.cluster.vpc });
     this.securityGroups = [securityGroup];
   }
 

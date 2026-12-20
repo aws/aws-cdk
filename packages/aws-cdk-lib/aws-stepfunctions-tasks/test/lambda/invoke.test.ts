@@ -1,5 +1,6 @@
 import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import * as lambda from '../../../aws-lambda';
+import { TestFunction } from '../../../aws-lambda-event-sources/test/test-function';
 import * as sfn from '../../../aws-stepfunctions';
 import { Stack } from '../../../core';
 import { LambdaInvocationType, LambdaInvoke } from '../../lib';
@@ -439,5 +440,65 @@ describe('LambdaInvoke', () => {
         integrationPattern: sfn.IntegrationPattern.RUN_JOB,
       });
     }).toThrow(/Unsupported service integration pattern. Supported Patterns: REQUEST_RESPONSE,WAIT_FOR_TASK_TOKEN. Received: RUN_JOB/);
+  });
+
+  test('Lambda function is invoked with context object fields', () => {
+    const testFunction = new TestFunction(stack, 'TestFunction');
+    const task = new LambdaInvoke(stack, 'Task', {
+      lambdaFunction: testFunction,
+      payload: sfn.TaskInput.fromObject({
+        execId: sfn.JsonPath.executionId,
+        execInput: sfn.JsonPath.executionInput,
+        execName: sfn.JsonPath.executionName,
+        execRoleArn: sfn.JsonPath.executionRoleArn,
+        execStartTime: sfn.JsonPath.executionStartTime,
+        stateEnteredTime: sfn.JsonPath.stateEnteredTime,
+        stateName: sfn.JsonPath.stateName,
+        stateRetryCount: sfn.JsonPath.stateRetryCount,
+        stateMachineId: sfn.JsonPath.stateMachineId,
+        stateMachineName: sfn.JsonPath.stateMachineName,
+      }),
+      retryOnServiceExceptions: false,
+    });
+    new sfn.StateMachine(stack, 'StateMachine', {
+      definition: task,
+    });
+
+    expect(stack.resolve(task.toStateJson())).toEqual({
+      Type: 'Task',
+      Resource: {
+        'Fn::Join': [
+          '',
+          [
+            'arn:',
+            {
+              Ref: 'AWS::Partition',
+            },
+            ':states:::lambda:invoke',
+          ],
+        ],
+      },
+      End: true,
+      Parameters: {
+        FunctionName: {
+          'Fn::GetAtt': [
+            'TestFunction22AD90FC',
+            'Arn',
+          ],
+        },
+        Payload: {
+          'execId.$': '$$.Execution.Id',
+          'execInput.$': '$$.Execution.Input',
+          'execName.$': '$$.Execution.Name',
+          'execRoleArn.$': '$$.Execution.RoleArn',
+          'execStartTime.$': '$$.Execution.StartTime',
+          'stateEnteredTime.$': '$$.State.EnteredTime',
+          'stateName.$': '$$.State.Name',
+          'stateRetryCount.$': '$$.State.RetryCount',
+          'stateMachineId.$': '$$.StateMachine.Id',
+          'stateMachineName.$': '$$.StateMachine.Name',
+        },
+      },
+    });
   });
 });

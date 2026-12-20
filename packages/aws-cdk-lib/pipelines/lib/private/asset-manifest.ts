@@ -31,7 +31,7 @@ export class AssetManifestReader {
   /**
    * Load an asset manifest from the given file or directory
    * If the argument given is a directory, the default asset file name will be used.
-   * @param filePath Path to load an asset manifest from.
+   * @param filePath - Path to load an asset manifest from.
    */
   public static fromPath(filePath: string): AssetManifestReader {
     let st;
@@ -258,7 +258,7 @@ function filterDict<A>(xs: Record<string, A>, pred: (x: A, key: string) => boole
 export class DestinationPattern {
   /**
    * Parse a ':'-separated string into an asset/destination identifier
-   * @param s The ':'-separated string that is to be parsed.
+   * @param s - The ':'-separated string that is to be parsed.
    */
   public static parse(s: string): DestinationPattern {
     if (!s) { throw new UnscopedValidationError(lit`EmptyStringValidDestination`, 'Empty string is not a valid destination identifier'); }

@@ -41,11 +41,11 @@ describe('web distribution', () => {
     new CloudFrontWebDistribution(stack, 'AnAmazingWebsiteProbably', {
       originConfigs: [
         {
-          originHeaders: {
-            'X-Custom-Header': 'somevalue',
-          },
           customOriginSource: {
             domainName: 'myorigin.com',
+            originHeaders: {
+              'X-Custom-Header': 'somevalue',
+            },
           },
           originShieldRegion: 'us-east-1',
           behaviors: [
@@ -989,45 +989,6 @@ added the ellipsis so a user would know there was more to r...`,
     expect(distribution.node.defaultChild instanceof CfnDistribution).toEqual(true);
   });
 
-  testDeprecated('allows multiple aliasConfiguration CloudFrontWebDistribution per stack', () => {
-    const stack = new cdk.Stack();
-    const s3BucketSource = new s3.Bucket(stack, 'Bucket');
-
-    const originConfigs = [{
-      s3OriginSource: { s3BucketSource },
-      behaviors: [{ isDefaultBehavior: true }],
-    }];
-
-    new CloudFrontWebDistribution(stack, 'AnAmazingWebsiteProbably', {
-      originConfigs,
-      aliasConfiguration: { acmCertRef: 'acm_ref', names: ['www.example.com'] },
-    });
-    new CloudFrontWebDistribution(stack, 'AnotherAmazingWebsiteProbably', {
-      originConfigs,
-      aliasConfiguration: { acmCertRef: 'another_acm_ref', names: ['ftp.example.com'] },
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::CloudFront::Distribution', {
-      'DistributionConfig': {
-        'Aliases': ['www.example.com'],
-        'ViewerCertificate': {
-          'AcmCertificateArn': 'acm_ref',
-          'SslSupportMethod': 'sni-only',
-        },
-      },
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::CloudFront::Distribution', {
-      'DistributionConfig': {
-        'Aliases': ['ftp.example.com'],
-        'ViewerCertificate': {
-          'AcmCertificateArn': 'another_acm_ref',
-          'SslSupportMethod': 'sni-only',
-        },
-      },
-    });
-  });
-
   describe('viewerCertificate', () => {
     describe('acmCertificate', () => {
       test('base usage', () => {
@@ -1214,21 +1175,6 @@ added the ellipsis so a user would know there was more to r...`,
       });
     });
     describe('errors', () => {
-      testDeprecated('throws if both deprecated aliasConfiguration and viewerCertificate', () => {
-        const stack = new cdk.Stack();
-        const sourceBucket = new s3.Bucket(stack, 'Bucket');
-
-        expect(() => {
-          new CloudFrontWebDistribution(stack, 'AnAmazingWebsiteProbably', {
-            originConfigs: [{
-              s3OriginSource: { s3BucketSource: sourceBucket },
-              behaviors: [{ isDefaultBehavior: true }],
-            }],
-            aliasConfiguration: { acmCertRef: 'test', names: ['ftp.example.com'] },
-            viewerCertificate: ViewerCertificate.fromCloudFrontDefaultCertificate('example.com', 'www.example.com'),
-          });
-        }).toThrow(/You cannot set both aliasConfiguration and viewerCertificate properties/);
-      });
       test('throws if invalid security policy for SSL method', () => {
         const stack = new cdk.Stack();
         const sourceBucket = new s3.Bucket(stack, 'Bucket');
