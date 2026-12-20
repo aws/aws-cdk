@@ -15,21 +15,11 @@ export interface ApplicationListenerCertificateProps {
   readonly listener: elbv2.IListenerRef;
 
   /**
-   * ARNs of certificates to attach
-   *
-   * Duplicates are not allowed.
-   *
-   * @deprecated Use `certificates` instead.
-   * @default - One of 'certificates' and 'certificateArns' is required.
-   */
-  readonly certificateArns?: string[];
-
-  /**
    * Certificates to attach
    *
    * Duplicates are not allowed.
    *
-   * @default - One of 'certificates' and 'certificateArns' is required.
+   * @default - this property is required
    */
   readonly certificates?: IListenerCertificate[];
 }
@@ -41,14 +31,11 @@ export class ApplicationListenerCertificate extends Construct {
   constructor(scope: Construct, id: string, props: ApplicationListenerCertificateProps) {
     super(scope, id);
 
-    if (!props.certificateArns && !props.certificates) {
-      throw new ValidationError(lit`IsRequiredLeastCertificatearnsCertificates`, 'At least one of \'certificateArns\' or \'certificates\' is required', this);
+    if (!props.certificates) {
+      throw new ValidationError(lit`IsRequiredLeastCertificatearnsCertificates`, '\'certificates\' is required', this);
     }
 
-    const certificates = [
-      ...(props.certificates || []).map(c => ({ certificateArn: c.certificateArn })),
-      ...(props.certificateArns || []).map(certificateArn => ({ certificateArn })),
-    ];
+    const certificates = props.certificates.map(c => ({ certificateArn: c.certificateArn }));
 
     new CfnListenerCertificate(this, 'Resource', {
       listenerArn: props.listener.listenerRef.listenerArn,

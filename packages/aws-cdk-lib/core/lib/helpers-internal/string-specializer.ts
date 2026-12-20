@@ -33,9 +33,9 @@ export class StringSpecializer {
    * Function to replace placeholders in the input string as much as possible
    *
    * We replace:
-   * - ${Qualifier}: always
-   * - ${AWS::AccountId}, ${AWS::Region}: only if we have the actual values available
-   * - ${AWS::Partition}: never, since we never have the actual partition value.
+   * - `${Qualifier}`: always
+   * - `${AWS::AccountId}`, `${AWS::Region}`: only if we have the actual values available
+   * - `${AWS::Partition}`: never, since we never have the actual partition value.
    */
   public specialize(s: string): string {
     s = replaceAll(s, '${Qualifier}', this.qualifier);
@@ -74,7 +74,7 @@ const CFN_TOKENS = [Aws.PARTITION, Aws.REGION, Aws.ACCOUNT_ID];
 
 /**
  * Replaces CloudFormation Tokens (i.e. 'Aws.PARTITION') with corresponding
- * Asset Tokens (i.e. '${AWS::Partition}').
+ * Asset Tokens (i.e. `'${AWS::Partition}'`).
  */
 export function translateCfnTokenToAssetToken(arn: string) {
   for (let i = 0; i < CFN_TOKENS.length; i++) {
@@ -84,7 +84,7 @@ export function translateCfnTokenToAssetToken(arn: string) {
 }
 
 /**
- * Replaces Asset Tokens (i.e. '${AWS::Partition}') with corresponding
+ * Replaces Asset Tokens (i.e. `'${AWS::Partition}'`) with corresponding
  * CloudFormation Tokens (i.e. 'Aws.PARTITION').
  */
 export function translateAssetTokenToCfnToken(arn: string) {

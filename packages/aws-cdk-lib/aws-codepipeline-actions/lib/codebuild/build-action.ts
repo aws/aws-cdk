@@ -176,7 +176,7 @@ export class CodeBuildAction extends Action {
    * Variables in CodeBuild actions are defined using the 'exported-variables' subsection of the 'env'
    * section of the buildspec.
    *
-   * @param variableName the name of the variable to reference.
+   * @param variableName - the name of the variable to reference.
    *   A variable by this name must be present in the 'exported-variables' section of the buildspec
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html#build-spec-ref-syntax
@@ -203,7 +203,7 @@ export class CodeBuildAction extends Action {
     }
 
     // grant the Pipeline role the required permissions to this Project
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       resources: [this.props.project.projectArn],
       actions: [
         `codebuild:${this.props.executeBatchBuild ? 'BatchGetBuildBatches' : 'BatchGetBuilds'}`,

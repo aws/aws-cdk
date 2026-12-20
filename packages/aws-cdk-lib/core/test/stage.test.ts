@@ -177,7 +177,7 @@ describe('stage', () => {
     // WHEN
     expect(() => {
       stack2.addStackDependency(stack1);
-    }).toThrow(/dependency cannot cross stage boundaries/);
+    }).toThrow(/cannot cross stage boundaries/);
   });
 
   test('When we synth() a stage, aspects inside it must have been applied', () => {
@@ -467,7 +467,7 @@ describe('stage synthesis does not redo work across assembly boundaries', () => 
 
 describe('references and dependencies may not cross a Stage boundary', () => {
   const env = { account: '123456789012', region: 'us-east-1' };
-  const expected = /dependency cannot cross stage boundaries/;
+  const expected = /cannot cross stage boundaries/;
 
   test('fails for a reference from inside a Stage to a Stack in the App', () => {
     const app = new App();
@@ -515,6 +515,19 @@ describe('references and dependencies may not cross a Stage boundary', () => {
 
     // This one is caught eagerly, rather than during synthesis
     expect(() => consumer.addDependency(producer)).toThrow(expected);
+  });
+
+  test('fails for a cross-account reference between two different Stages', () => {
+    const app = new App();
+    const producer = new Stack(new Stage(app, 'Stage1', { env: { account: '111111111111', region: 'us-east-1' } }), 'Producer');
+    const resource = new CfnResource(producer, 'Resource', { type: 'AWS::SQS::Queue' });
+    const consumer = new Stack(new Stage(app, 'Stage2', { env: { account: '222222222222', region: 'us-east-1' } }), 'Consumer');
+    new CfnResource(consumer, 'Resource', {
+      type: 'AWS::SQS::Queue',
+      properties: { QueueName: resource.getAtt('QueueName').toString() },
+    });
+
+    expect(() => app.synth()).toThrow(expected);
   });
 
   test('a cross-stack reference within one Stage still resolves', () => {

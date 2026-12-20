@@ -24,8 +24,6 @@ import {
   NatTrafficDirection,
   NetworkAcl,
   NetworkAclEntry,
-  Peer,
-  Port,
   PrivateSubnet,
   PublicSubnet,
   RouterType,
@@ -107,67 +105,6 @@ describe('vpc', () => {
         ],
       });
 
-      const t1 = Template.fromStack(stack1);
-      const t2 = Template.fromStack(stack2);
-
-      expect(t1.toJSON()).toEqual(t2.toJSON());
-    });
-
-    testDeprecated('SubnetType.PRIVATE is equivalent to SubnetType.PRIVATE_WITH_NAT', () => {
-      const stack1 = getTestStack();
-      const stack2 = getTestStack();
-      new Vpc(stack1, 'TheVPC', {
-        subnetConfiguration: [
-          {
-            subnetType: SubnetType.PRIVATE,
-            name: 'subnet',
-          },
-          {
-            subnetType: SubnetType.PUBLIC,
-            name: 'public',
-          },
-        ],
-      });
-
-      new Vpc(stack2, 'TheVPC', {
-        subnetConfiguration: [
-          {
-            subnetType: SubnetType.PRIVATE_WITH_NAT,
-            name: 'subnet',
-          },
-          {
-            subnetType: SubnetType.PUBLIC,
-            name: 'public',
-          },
-        ],
-      });
-
-      const t1 = Template.fromStack(stack1);
-      const t2 = Template.fromStack(stack2);
-
-      expect(t1.toJSON()).toEqual(t2.toJSON());
-    });
-
-    testDeprecated('SubnetType.ISOLATED is equivalent to SubnetType.PRIVATE_ISOLATED', () => {
-      const stack1 = getTestStack();
-      const stack2 = getTestStack();
-      new Vpc(stack1, 'TheVPC', {
-        subnetConfiguration: [
-          {
-            subnetType: SubnetType.ISOLATED,
-            name: 'subnet',
-          },
-        ],
-      });
-
-      new Vpc(stack2, 'TheVPC', {
-        subnetConfiguration: [
-          {
-            subnetType: SubnetType.PRIVATE_ISOLATED,
-            name: 'subnet',
-          },
-        ],
-      });
       const t1 = Template.fromStack(stack1);
       const t2 = Template.fromStack(stack2);
 
@@ -2270,23 +2207,6 @@ describe('vpc', () => {
       });
     });
 
-    test('throws if both defaultAllowedTraffic and allowAllTraffic are set', () => {
-      // GIVEN
-      const stack = getTestStack();
-
-      // THEN
-      expect(() => {
-        new Vpc(stack, 'TheVPC', {
-          natGatewayProvider: NatProvider.instanceV2({
-            instanceType: InstanceType.of(InstanceClass.T3, InstanceSize.SMALL),
-            defaultAllowedTraffic: NatTrafficDirection.OUTBOUND_ONLY,
-            allowAllTraffic: true,
-          }),
-          natGateways: 1,
-        });
-      }).toThrow("Can not specify both of 'defaultAllowedTraffic' and 'defaultAllowedTraffic'; prefer 'defaultAllowedTraffic'");
-    });
-
     test('throws if both keyName and keyPair are set', () => {
       // GIVEN
       const stack = getTestStack();
@@ -2467,44 +2387,6 @@ describe('vpc', () => {
       // THEN
       expect(natGatewayProvider.gatewayInstances.length).toBe(1);
       Template.fromStack(stack).resourceCountIs('AWS::EC2::Instance', 1);
-    });
-
-    testDeprecated('can configure Security Groups of NAT instances with allowAllTraffic false', () => {
-      // GIVEN
-      const stack = getTestStack();
-
-      // WHEN
-      const provider = NatProvider.instance({
-        instanceType: new InstanceType('q86.mega'),
-        machineImage: new GenericLinuxImage({
-          'us-east-1': 'ami-1',
-        }),
-        allowAllTraffic: false,
-      });
-      new Vpc(stack, 'TheVPC', {
-        natGatewayProvider: provider,
-      });
-      provider.connections.allowFrom(Peer.ipv4('1.2.3.4/32'), Port.tcp(86));
-
-      // THEN
-      Template.fromStack(stack).hasResourceProperties('AWS::EC2::SecurityGroup', {
-        SecurityGroupEgress: [
-          {
-            CidrIp: '0.0.0.0/0',
-            Description: 'Allow all outbound traffic by default',
-            IpProtocol: '-1',
-          },
-        ],
-        SecurityGroupIngress: [
-          {
-            CidrIp: '1.2.3.4/32',
-            Description: 'from 1.2.3.4/32:86',
-            FromPort: 86,
-            IpProtocol: 'tcp',
-            ToPort: 86,
-          },
-        ],
-      });
     });
 
     test('can configure Security Groups of NAT instances with defaultAllowAll INBOUND_AND_OUTBOUND', () => {
@@ -2816,24 +2698,6 @@ describe('vpc', () => {
 
       // WHEN
       const { subnetIds } = vpc.selectSubnets({ subnetGroupName: 'DontTalkToMe' });
-
-      // THEN
-      expect(subnetIds).toEqual(vpc.privateSubnets.map(s => s.subnetId));
-    });
-
-    test('subnetName is an alias for subnetGroupName (backwards compat)', () => {
-      // GIVEN
-      const stack = getTestStack();
-      const vpc = new Vpc(stack, 'VPC', {
-        subnetConfiguration: [
-          { subnetType: SubnetType.PUBLIC, name: 'BlaBla' },
-          { subnetType: SubnetType.PRIVATE_WITH_EGRESS, name: 'DontTalkToMe' },
-          { subnetType: SubnetType.PRIVATE_ISOLATED, name: 'DontTalkAtAll' },
-        ],
-      });
-
-      // WHEN
-      const { subnetIds } = vpc.selectSubnets({ subnetName: 'DontTalkToMe' });
 
       // THEN
       expect(subnetIds).toEqual(vpc.privateSubnets.map(s => s.subnetId));
