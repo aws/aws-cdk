@@ -14,7 +14,7 @@ export abstract class Schedule {
   /**
    * Construct a schedule from a literal schedule expression
    *
-   * @param expression The expression to use. Must be in a format that EventBridge will recognize
+   * @param expression - The expression to use. Must be in a format that EventBridge will recognize
    */
   public static expression(expression: string): Schedule {
     return new LiteralSchedule(expression);
@@ -158,7 +158,7 @@ function maybeRate(interval: number, singular: string) {
 }
 
 /**
- * Return 'rate(${interval} ${singular}(s))` for the interval
+ * Return `rate(${interval} ${singular}(s))` for the interval
  */
 function makeRate(interval: number, singular: string) {
   return interval === 1 ? `rate(1 ${singular})` : `rate(${interval} ${singular}s)`;

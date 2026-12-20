@@ -28,15 +28,15 @@ export interface IInput extends IResource {
   /**
    * Grant write permissions on this input and its contents to an IAM principal (Role/Group/User).
    *
-   * @param grantee the principal
+   * @param grantee - the principal
    */
   grantWrite(grantee: iam.IGrantable): iam.Grant;
 
   /**
    * Grant the indicated permissions on this input to the given IAM principal (Role/Group/User).
    *
-   * @param grantee the principal
-   * @param actions the set of actions to allow (i.e. "iotevents:BatchPutMessage")
+   * @param grantee - the principal
+   * @param actions - the set of actions to allow (i.e. "iotevents:BatchPutMessage")
    */
   grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant;
 }

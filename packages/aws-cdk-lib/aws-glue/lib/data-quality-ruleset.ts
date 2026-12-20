@@ -15,8 +15,8 @@ export class DataQualityTargetTable {
   /**
    * Target an L2 table in a database.
    *
-   * @param database the database that holds the table.
-   * @param table the table to evaluate.
+   * @param database - the database that holds the table.
+   * @param table - the table to evaluate.
    */
   public static fromTable(database: IDatabaseRef, table: ITable): DataQualityTargetTable {
     return new DataQualityTargetTable(database.databaseRef.databaseName, table.tableName);
@@ -26,8 +26,8 @@ export class DataQualityTargetTable {
    * Target a table by name in a database. Use this when the table is not
    * modeled as an L2 construct (e.g. it is imported or created elsewhere).
    *
-   * @param database the database that holds the table.
-   * @param tableName the name of the table to evaluate.
+   * @param database - the database that holds the table.
+   * @param tableName - the name of the table to evaluate.
    */
   public static fromTableName(database: IDatabaseRef, tableName: string): DataQualityTargetTable {
     return new DataQualityTargetTable(database.databaseRef.databaseName, tableName);
@@ -61,7 +61,7 @@ export class Dqdl {
   /**
    * Create a `Dqdl` from a raw DQDL string.
    *
-   * @param dqdl the DQDL document, e.g. `Rules = [ RowCount > 100 ]`.
+   * @param dqdl - the DQDL document, e.g. `Rules = [ RowCount > 100 ]`.
    */
   public static fromString(dqdl: string): Dqdl {
     return new Dqdl(dqdl);

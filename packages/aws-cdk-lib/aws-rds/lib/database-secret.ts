@@ -47,7 +47,7 @@ export interface DatabaseSecretProps {
   /**
    * Characters to not include in the generated password.
    *
-   * @default " %+~`#$&*()|[]{}:;<>?!'/@\"\\"
+   * @default a space, a backtick and `%+~#$&*()|[]{}:;<>?!'/@"\`
    */
   readonly excludeCharacters?: string;
 
