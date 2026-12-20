@@ -174,8 +174,8 @@ export class Domain extends Resource {
   /**
    * Maps a branch to a sub domain
    *
-   * @param branch The branch
-   * @param prefix The prefix. Use '' to map to the root of the domain. Defaults to branch name.
+   * @param branch - The branch
+   * @param prefix - The prefix. Use '' to map to the root of the domain. Defaults to branch name.
    */
   @MethodMetadata()
   public mapSubDomain(branch: IBranch, prefix?: string) {

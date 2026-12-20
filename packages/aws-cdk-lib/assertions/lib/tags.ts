@@ -15,7 +15,7 @@ export class Tags {
   /**
    * Find tags associated with a synthesized CDK `Stack`.
    *
-   * @param stack the CDK Stack to find tags on.
+   * @param stack - the CDK Stack to find tags on.
    */
   public static fromStack(stack: Stack): Tags {
     return new Tags(getManifestTags(stack));
@@ -31,7 +31,7 @@ export class Tags {
    * Assert that the given Matcher or object matches the tags associated with
    * the synthesized CDK Stack's manifest.
    *
-   * @param tags the expected set of tags. This should be a
+   * @param tags - the expected set of tags. This should be a
    * string or Matcher object.
    */
   public hasValues(tags: any): void {
