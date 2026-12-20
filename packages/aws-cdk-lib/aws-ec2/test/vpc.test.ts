@@ -3897,7 +3897,7 @@ describe('Subnet', () => {
     })).toThrow(/Cannot specify both 'ipv6CidrBlock' and 'ipv6IpamAllocation'/);
   });
 
-  test.each([43, 65])('fails for ipv6IpamAllocation.netmaskLength /%d outside the /44-/64 subnet range', (netmaskLength) => {
+  test.each([43, 45, 50, 62, 65])('fails for ipv6IpamAllocation.netmaskLength /%d outside valid /44-/64 multiples of 4', (netmaskLength) => {
     // GIVEN
     const stack = new Stack();
     const pool = CfnIPAMPool.fromIpamPoolId(stack, 'Pool', ipamPoolId);
@@ -3908,10 +3908,10 @@ describe('Subnet', () => {
       availabilityZone: 'dummy1a',
       cidrBlock: '10.0.0.0/24',
       ipv6IpamAllocation: { ipamPool: pool, netmaskLength },
-    })).toThrow(/'ipv6IpamAllocation.netmaskLength' must be between 44 and 64/);
+    })).toThrow(/'ipv6IpamAllocation.netmaskLength' must be a multiple of 4 between 44 and 64 \(inclusive\)/);
   });
 
-  test.each([44, 64])('accepts ipv6IpamAllocation.netmaskLength /%d at the subnet range bounds', (netmaskLength) => {
+  test.each([44, 48, 52, 56, 60, 64])('accepts ipv6IpamAllocation.netmaskLength /%d as a valid multiple of 4 in /44-/64', (netmaskLength) => {
     // GIVEN
     const stack = new Stack();
     const pool = CfnIPAMPool.fromIpamPoolId(stack, 'Pool', ipamPoolId);

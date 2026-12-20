@@ -2126,6 +2126,10 @@ export interface SubnetIpv6IpamAllocation {
   /**
    * The IPAM pool from which the CIDR block is allocated at deploy time
    *
+   * The pool must be an IPv6 resource planning pool (`addressFamily: 'ipv6'`) for the
+   * VPC the subnet belongs to (its `sourceResource` is the VPC), and the allocated CIDR
+   * block must lie within an IPv6 CIDR of that VPC. Pools in a private scope require the
+   * IPAM Advanced Tier.
    * To reference a pool that is not defined in this app, use `CfnIPAMPool.fromIpamPoolId()`.
    */
   readonly ipamPool: IIPAMPoolRef;
@@ -2133,7 +2137,8 @@ export interface SubnetIpv6IpamAllocation {
   /**
    * The netmask length of the CIDR block to allocate from the pool
    *
-   * Must be between 44 and 64 (inclusive), the sizes allowed for an IPv6 subnet.
+   * Must be a multiple of 4 between 44 and 64 (inclusive) — i.e., `44`, `48`, `52`, `56`,
+   * `60`, or `64`.
    */
   readonly netmaskLength: number;
 }
@@ -2195,6 +2200,10 @@ export interface SubnetProps {
 
   /**
    * Allocate the IPv6 CIDR block of this subnet from an IPAM pool at deploy time
+   *
+   * Adding, removing, or updating `ipv6IpamAllocation` (changing the pool or netmask length,
+   * or switching between `ipv6CidrBlock` and `ipv6IpamAllocation`) on an existing subnet
+   * requires replacement of the subnet (unlike `ipv6CidrBlock`, which is associated in place).
    *
    * At most one of `ipv6CidrBlock` and `ipv6IpamAllocation` may be specified.
    *
@@ -2324,8 +2333,16 @@ export class Subnet extends Resource implements ISubnet {
       throw new ValidationError(lit`CannotSpecifyBothIpv6CidrBlockAndIpv6IpamAllocation`, 'Cannot specify both \'ipv6CidrBlock\' and \'ipv6IpamAllocation\'; supply at most one of them', this);
     }
     const ipv6NetmaskLength = props.ipv6IpamAllocation?.netmaskLength;
-    if (ipv6NetmaskLength !== undefined && !Token.isUnresolved(ipv6NetmaskLength) && (ipv6NetmaskLength < 44 || ipv6NetmaskLength > 64)) {
-      throw new ValidationError(lit`InvalidIpv6IpamAllocationNetmaskLength`, `'ipv6IpamAllocation.netmaskLength' must be between 44 and 64, got ${ipv6NetmaskLength}`, this);
+    if (
+      ipv6NetmaskLength !== undefined &&
+      !Token.isUnresolved(ipv6NetmaskLength) &&
+      (ipv6NetmaskLength < 44 || ipv6NetmaskLength > 64 || ipv6NetmaskLength % 4 !== 0)
+    ) {
+      throw new ValidationError(
+        lit`InvalidIpv6IpamAllocationNetmaskLength`,
+        `'ipv6IpamAllocation.netmaskLength' must be a multiple of 4 between 44 and 64 (inclusive), got ${ipv6NetmaskLength}`,
+        this,
+      );
     }
 
     Object.defineProperty(this, VPC_SUBNET_SYMBOL, { value: true });

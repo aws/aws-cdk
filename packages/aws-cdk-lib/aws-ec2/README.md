@@ -440,7 +440,12 @@ With this method of IP address management, no attempt is made to guess at subnet
 
 #### Allocating a subnet CIDR from AWS IPAM
 
-A standalone `Subnet` (or `PublicSubnet`/`PrivateSubnet`) can also have its IPv4 CIDR block allocated from an IPAM pool at deploy time instead of taking a concrete `cidrBlock`. Pass the pool and the netmask length of the block to allocate in `ipv4IpamAllocation`; exactly one of `cidrBlock` and `ipv4IpamAllocation` must be set:
+A standalone `Subnet` (or `PublicSubnet`/`PrivateSubnet`) can have its IPv4 or IPv6 CIDR block allocated from an IPAM pool at deploy time instead of taking a concrete `cidrBlock` or `ipv6CidrBlock`:
+
+* For IPv4, pass `ipv4IpamAllocation` (mutually exclusive with `cidrBlock`; exactly one of the two must be set).
+* For IPv6, pass `ipv6IpamAllocation` (mutually exclusive with `ipv6CidrBlock`; at most one may be set). `netmaskLength` must be a multiple of 4 between 44 and 64 (inclusive) — i.e., `44`, `48`, `52`, `56`, `60`, or `64`.
+
+IPv4 example:
 
 ```ts
 declare const vpc: ec2.Vpc;
@@ -469,11 +474,28 @@ const subnet = new ec2.Subnet(this, 'IpamSubnet', {
 });
 ```
 
-Similarly, a subnet can allocate its IPv6 CIDR block from an IPv6 IPAM pool at deploy time instead of specifying a concrete `ipv6CidrBlock`:
+The pool must be a resource planning pool for the subnet's VPC: its `sourceResource` is the VPC, and the CIDR block allocated from it must lie within the CIDR of the VPC. If the VPC's own IPv4 CIDR is allocated from IPAM (`IpAddresses.awsIpamAllocation()`), also set the planning pool's `sourceIpamPoolId` to the pool that the VPC's CIDR comes from (see [Use VPC IP Address Manager to manage subnet CIDRs](https://aws.amazon.com/blogs/networking-and-content-delivery/use-vpc-ip-address-manager-to-manage-subnet-cidrs/)). Pools in a private scope require the [IPAM Advanced Tier](https://docs.aws.amazon.com/vpc/latest/ipam/mod-ipam-tier.html). To use a pool that is not defined in your CDK app (for example one shared with your account through AWS RAM), reference it by ID with `ec2.CfnIPAMPool.fromIpamPoolId(this, 'Pool', 'ipam-pool-0123456789abcdef0')`. If the pool's address space is provisioned through separate `CfnIPAMPoolCidr` resources, add a dependency from the subnet on them so the pool has space to allocate from when the subnet is created.
+
+IPAM must discover the VPC before a planning pool can be created for it, and for a new VPC this takes several minutes. Creating a new VPC and its planning pool in the same deployment therefore fails with "The source resource ... is not monitored in the IPAM scope". Create the pool after IPAM has discovered the VPC, for example in a later deployment, once IPAM has discovered the VPC (a stack deployed right after the VPC's stack, such as by the same `cdk deploy --all`, can still start before discovery finishes), or make the pool depend on a custom resource that waits until `GetIpamResourceCidrs` lists the VPC in the pool's IPAM scope.
+
+IPv6 example (with a dual-stack VPC and an IPv6 resource planning pool):
 
 ```ts
-declare const vpc: ec2.Vpc;
-declare const ipv6Pool: ec2.CfnIPAMPool;
+declare const vpc: ec2.Vpc; // created with ipProtocol: ec2.IpProtocol.DUAL_STACK
+declare const ipam: ec2.CfnIPAM;
+
+const ipv6Pool = new ec2.CfnIPAMPool(this, 'Ipv6SubnetPool', {
+  addressFamily: 'ipv6',
+  ipamScopeId: ipam.attrPublicDefaultScopeId,
+  locale: this.region,
+  sourceResource: {
+    resourceId: vpc.vpcId,
+    resourceOwner: this.account,
+    resourceRegion: this.region,
+    resourceType: 'vpc',
+  },
+  provisionedCidrs: [{ cidr: Fn.select(0, vpc.vpcIpv6CidrBlocks) }],
+});
 
 const subnet = new ec2.Subnet(this, 'Ipv6IpamSubnet', {
   vpcId: vpc.vpcId,
@@ -487,11 +509,9 @@ const subnet = new ec2.Subnet(this, 'Ipv6IpamSubnet', {
 });
 ```
 
-The pool must be a resource planning pool for the subnet's VPC: its `sourceResource` is the VPC, and the CIDR block allocated from it must lie within the CIDR of the VPC. If the VPC's own CIDR is allocated from IPAM (`IpAddresses.awsIpamAllocation()`), also set the planning pool's `sourceIpamPoolId` to the pool that the VPC's CIDR comes from (see [Use VPC IP Address Manager to manage subnet CIDRs](https://aws.amazon.com/blogs/networking-and-content-delivery/use-vpc-ip-address-manager-to-manage-subnet-cidrs/)). Pools in a private scope require the [IPAM Advanced Tier](https://docs.aws.amazon.com/vpc/latest/ipam/mod-ipam-tier.html). To use a pool that is not defined in your CDK app (for example one shared with your account through AWS RAM), reference it by ID with `ec2.CfnIPAMPool.fromIpamPoolId(this, 'Pool', 'ipam-pool-0123456789abcdef0')`. If the pool's address space is provisioned through separate `CfnIPAMPoolCidr` resources, add a dependency from the subnet on them so the pool has space to allocate from when the subnet is created.
+The same VPC-scoped planning-pool, discovery-delay, and private-scope Advanced Tier notes apply to IPv6, except that a dual-stack VPC gets its IPv6 CIDR via `ipProtocol: ec2.IpProtocol.DUAL_STACK` rather than `IpAddresses`, and the allocated block must lie within one of the VPC's IPv6 CIDRs.
 
-IPAM must discover the VPC before a planning pool can be created for it, and for a new VPC this takes several minutes. Creating a new VPC and its planning pool in the same deployment therefore fails with "The source resource ... is not monitored in the IPAM scope". Create the pool after IPAM has discovered the VPC, for example in a later deployment, once IPAM has discovered the VPC (a stack deployed right after the VPC's stack, such as by the same `cdk deploy --all`, can still start before discovery finishes), or make the pool depend on a custom resource that waits until `GetIpamResourceCidrs` lists the VPC in the pool's IPAM scope.
-
-Because the CIDR block is only known at deploy time, `subnet.ipv4CidrBlock` is a CloudFormation attribute reference rather than a concrete string. Subnet filters that parse the CIDR (`SubnetFilter.byCidrMask()`, `SubnetFilter.byCidrRanges()` and `SubnetFilter.containsIpAddresses()`) therefore cannot be used with IPAM-allocated subnets. Subnets created by `Vpc` from `subnetConfiguration` are not affected by this option; they keep getting their CIDRs from the VPC's `IpAddresses` provider.
+Because the CIDR block is only known at deploy time, `subnet.ipv4CidrBlock` (for `ipv4IpamAllocation`) and `subnet.subnetIpv6CidrBlocks` (for `ipv6IpamAllocation`) are CloudFormation attribute references rather than concrete strings. Subnet filters that parse the CIDR (`SubnetFilter.byCidrMask()`, `SubnetFilter.byCidrRanges()` and `SubnetFilter.containsIpAddresses()`) therefore cannot be used with IPAM-allocated subnets. Subnets created by `Vpc` from `subnetConfiguration` are not affected by this option; they keep getting their CIDRs from the VPC's `IpAddresses` provider.
 
 ### Dual Stack configuration
 
