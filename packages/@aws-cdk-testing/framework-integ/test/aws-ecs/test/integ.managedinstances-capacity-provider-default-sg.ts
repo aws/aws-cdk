@@ -16,10 +16,9 @@ const cluster = new ecs.Cluster(stack, 'ManagedInstancesCluster', {
   enableFargateCapacityProviders: true,
 });
 
-// Create MI Capacity Provider without securityGroups — a default SG is auto-created from vpc
+// Create MI Capacity Provider with only vpc: subnets are selected from vpc and a default SG is auto-created
 const miCapacityProvider = new ecs.ManagedInstancesCapacityProvider(stack, 'ManagedInstancesCapacityProvider', {
   vpc,
-  subnets: vpc.privateSubnets,
   propagateTags: ecs.PropagateManagedInstancesTags.CAPACITY_PROVIDER,
   instanceRequirements: {
     vCpuCountMin: 1,

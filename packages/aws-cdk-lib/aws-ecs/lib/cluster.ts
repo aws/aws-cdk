@@ -1587,8 +1587,9 @@ export interface ManagedInstancesCapacityProviderProps {
   /**
    * The VPC where the EC2 instances are launched.
    *
-   * When `subnets` is not provided, the subnets are selected from this VPC with `vpcSubnets`.
-   * When `securityGroups` is not provided, a default security group is created in this VPC.
+   * The subnets are selected from this VPC with `vpcSubnets`, and when `securityGroups`
+   * is not provided, a default security group is created in this VPC.
+   * Can't be combined with `subnets`.
    *
    * @default - no VPC; `subnets` and `securityGroups` must then be provided
    */
@@ -1597,7 +1598,7 @@ export interface ManagedInstancesCapacityProviderProps {
   /**
    * Where to place the EC2 instances within the VPC.
    *
-   * Only used together with `vpc`, and can't be combined with `subnets`.
+   * Only used together with `vpc`.
    *
    * @default - the default subnet selection of the VPC (private subnets if available)
    */
@@ -1606,7 +1607,8 @@ export interface ManagedInstancesCapacityProviderProps {
   /**
    * The VPC subnets where EC2 instances will be launched.
    * This array must be non-empty and should contain subnets from the VPC where you want
-   * the managed instances to be deployed. If `vpc` is also specified, the subnets must belong to it.
+   * the managed instances to be deployed. Can't be combined with `vpc`; to use specific subnets
+   * of `vpc`, pass them with `vpcSubnets` instead.
    *
    * @default - subnets selected from `vpc` with `vpcSubnets`
    */
@@ -1726,8 +1728,12 @@ export class ManagedInstancesCapacityProvider extends Construct implements ec2.I
     if (props.vpcSubnets !== undefined && props.vpc === undefined) {
       throw new ValidationError(lit`VpcSubnetsRequiresVpc`, '`vpcSubnets` can only be used together with `vpc`.', this);
     }
-    if (props.vpcSubnets !== undefined && props.subnets !== undefined) {
-      throw new ValidationError(lit`VpcSubnetsWithSubnets`, 'Specify either `subnets` or `vpcSubnets`, not both.', this);
+    if (props.subnets !== undefined && props.vpc !== undefined) {
+      throw new ValidationError(
+        lit`SubnetsWithVpc`,
+        'Specify either `subnets` or `vpc`, not both. To use specific subnets of `vpc`, pass them with `vpcSubnets: { subnets: [...] }`.',
+        this,
+      );
     }
     if (props.subnets === undefined && props.vpc === undefined) {
       throw new ValidationError(lit`SubnetsOrVpcRequired`, 'Either subnets or vpc must be provided.', this);

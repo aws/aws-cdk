@@ -3434,7 +3434,6 @@ describe('cluster', () => {
         infrastructureRole,
         ec2InstanceProfile: instanceProfile,
         vpc,
-        subnets: vpc.privateSubnets,
       });
 
       // Use connections API to allow inbound traffic via auto-created SG
@@ -3488,7 +3487,6 @@ describe('cluster', () => {
         infrastructureRole,
         ec2InstanceProfile: instanceProfile,
         vpc,
-        subnets: vpc.privateSubnets,
         securityGroups: [securityGroup],
       });
 
@@ -3602,7 +3600,7 @@ describe('cluster', () => {
         })).toThrow('`vpcSubnets` can only be used together with `vpc`.');
       });
 
-      test('throws when both subnets and vpcSubnets are provided', () => {
+      test('throws when both subnets and vpc are provided', () => {
         // GIVEN
         const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
 
@@ -3612,8 +3610,31 @@ describe('cluster', () => {
           ec2InstanceProfile,
           vpc,
           subnets: vpc.privateSubnets,
-          vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
-        })).toThrow('Specify either `subnets` or `vpcSubnets`, not both.');
+        })).toThrow('Specify either `subnets` or `vpc`, not both.');
+      });
+
+      test('uses the explicit subnets given in vpcSubnets', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+
+        // WHEN
+        new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          vpc,
+          vpcSubnets: { subnets: [vpc.privateSubnets[0]] },
+        });
+
+        // THEN
+        Template.fromStack(stack).hasResourceProperties('AWS::ECS::CapacityProvider', {
+          ManagedInstancesProvider: {
+            InstanceLaunchTemplate: {
+              NetworkConfiguration: {
+                Subnets: subnetRefs(stack, [vpc.privateSubnets[0]]),
+              },
+            },
+          },
+        });
       });
     });
 

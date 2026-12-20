@@ -1888,8 +1888,8 @@ const miCapacityProvider = new ecs.ManagedInstancesCapacityProvider(this, 'MICap
 miCapacityProvider.connections.allowFrom(ec2.Peer.ipv4(vpc.vpcCidrBlock), ec2.Port.tcp(80));
 ```
 
-You can still pass `subnets` explicitly; they must then belong to `vpc` if you pass it too.
-Either `subnets` or `vpc`, and either `securityGroups` or `vpc`, must be provided. Passing an empty `securityGroups` array results in a synth-time validation error.
+To use specific subnets of the VPC, pass them with `vpcSubnets: { subnets: [...] }`.
+Without `vpc`, pass `subnets` and `securityGroups` explicitly. `subnets` can't be combined with `vpc`, and passing an empty `securityGroups` array results in a synth-time validation error.
 
 You can specify detailed instance requirements to control which types of instances are used:
 
