@@ -1714,7 +1714,7 @@ export abstract class BaseService extends Resource
     const connections = self.connections;
     return {
       attachToApplicationTargetGroup(targetGroup: elbv2.ApplicationTargetGroup): elbv2.LoadBalancerTargetProps {
-        // Type assertion is safe because we've already checked with isTaskDefinition at line 1464
+        // Type assertion is safe because we've already checked with isTaskDefinition above
         targetGroup.registerConnectable(self, (self.taskDefinition as TaskDefinition)._portRangeFromPortMapping(target.portMapping));
         return self.attachToELBv2(targetGroup, target.containerName, target.portMapping.containerPort!, options.alternateTarget);
       },
