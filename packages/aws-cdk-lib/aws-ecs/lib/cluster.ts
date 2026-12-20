@@ -1753,7 +1753,7 @@ export class ManagedInstancesCapacityProvider extends Construct implements ec2.I
     if (props.securityGroups === undefined && props.vpc === undefined) {
       throw new ValidationError(
         lit`SecurityGroupsOrVpcRequired`,
-        'Either securityGroups or vpc must be provided. If securityGroups is omitted, vpc must be specified to create a default security group.',
+        'Either provide securityGroups, or replace subnets with vpc (use vpcSubnets: { subnets: [...] } to pick specific subnets) to have a security group created automatically.',
         this,
       );
     }

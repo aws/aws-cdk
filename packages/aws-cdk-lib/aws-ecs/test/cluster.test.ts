@@ -3402,7 +3402,7 @@ describe('cluster', () => {
           ec2InstanceProfile: instanceProfile,
           subnets: vpc.privateSubnets,
         });
-      }).toThrow('Either securityGroups or vpc must be provided. If securityGroups is omitted, vpc must be specified to create a default security group.');
+      }).toThrow('Either provide securityGroups, or replace subnets with vpc (use vpcSubnets: { subnets: [...] } to pick specific subnets) to have a security group created automatically.');
     });
 
     test('auto-creates a default security group when vpc is provided but securityGroups is omitted', () => {
