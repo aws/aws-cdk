@@ -336,6 +336,20 @@ describe('Alert', () => {
       expect(template.findResources('AWS::CloudWatch::AccessGrant')[logicalId(scoped)].DependsOn).toBeUndefined();
     });
 
+    test('a grant from profile.addAccessGrant() scoped to the alert does not form a cycle', () => {
+      const alert = newAlert();
+      const grant = profile.addAccessGrant('ReadAlert', {
+        permission: cloudwatch.AccessGrantPermission.custom([{
+          actions: ['cloudwatch:GetAlert'],
+          resources: [{ resourceType: cloudwatch.ScopedResourceType.ALERT, resourceArns: [alert.alertArn] }],
+        }]),
+      });
+
+      const dependsOn = Template.fromStack(stack).findResources('AWS::CloudWatch::Alert')[logicalId(alert)].DependsOn;
+      expect(dependsOn).toContain(logicalId(profile));
+      expect(dependsOn).not.toContain(logicalId(grant));
+    });
+
     test('two alerts on one profile, each with a grant scoped to it, do not form a cycle', () => {
       const first = newAlert();
       const second = new cloudwatch.Alert(stack, 'Second', { space, profile, alertName: 'second', rule: telemetryRule() });

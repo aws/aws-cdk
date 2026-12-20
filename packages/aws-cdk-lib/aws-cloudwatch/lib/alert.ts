@@ -320,7 +320,11 @@ export class Alert extends cdk.Resource implements IAlert {
     }
 
     if (Construct.isConstruct(props.profile)) {
-      this.node.addDependency(props.profile);
+      // The profile's resource only: a dependency on the construct would also cover the grants under it.
+      const profileResource = cdk.CfnResource.isCfnResource(props.profile) ? props.profile : props.profile.node.defaultChild;
+      if (profileResource) {
+        this.node.addDependency(profileResource);
+      }
     }
     this.node.addDependency(accessProfileGrantsDependable(props.profile, this));
 
