@@ -94,7 +94,7 @@ export class LambdaInvokeAction extends Action {
    * Variables in Lambda invoke actions are defined by calling the PutJobSuccessResult CodePipeline API call
    * with the 'outputVariables' property filled.
    *
-   * @param variableName the name of the variable to reference.
+   * @param variableName - the name of the variable to reference.
    *   A variable by this name must be present in the 'outputVariables' section of the PutJobSuccessResult
    *   request that the Lambda function calls when the action is invoked
    *
@@ -107,7 +107,7 @@ export class LambdaInvokeAction extends Action {
   protected bound(scope: Construct, _stage: codepipeline.IStage, options: codepipeline.ActionBindOptions):
   codepipeline.ActionConfig {
     // allow pipeline to list functions
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       actions: ['lambda:ListFunctions'],
       resources: ['*'],
     }));

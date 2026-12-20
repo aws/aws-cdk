@@ -91,8 +91,8 @@ export interface IDatabaseInstance extends IResource, ec2.IConnectable, secretsm
   /**
    * Grant the given identity connection access to the database.
    *
-   * @param grantee the Principal to grant the permissions to
-   * @param dbUser the name of the database user to allow connecting as to the db instance
+   * @param grantee - the Principal to grant the permissions to
+   * @param dbUser - the name of the database user to allow connecting as to the db instance
    */
   grantConnect(grantee: iam.IGrantable, dbUser?: string): iam.Grant;
 
@@ -541,14 +541,6 @@ export interface DatabaseInstanceNewProps {
   /**
    * The type of subnets to add to the created DB subnet group.
    *
-   * @deprecated use `vpcSubnets`
-   * @default - private subnets
-   */
-  readonly vpcPlacement?: ec2.SubnetSelection;
-
-  /**
-   * The type of subnets to add to the created DB subnet group.
-   *
    * @default - private subnets
    */
   readonly vpcSubnets?: ec2.SubnetSelection;
@@ -648,7 +640,7 @@ export interface DatabaseInstanceNewProps {
   /**
    * Whether to enable Performance Insights for the DB instance.
    *
-   * @default - false, unless ``performanceInsightRetention`` or ``performanceInsightEncryptionKey`` is set.
+   * @default - false, unless `performanceInsightRetention` or `performanceInsightEncryptionKey` is set.
    */
   readonly enablePerformanceInsights?: boolean;
 
@@ -723,7 +715,7 @@ export interface DatabaseInstanceNewProps {
   /**
    * Indicates whether the DB instance should have deletion protection enabled.
    *
-   * @default - true if ``removalPolicy`` is RETAIN, false otherwise
+   * @default - true if `removalPolicy` is RETAIN, false otherwise
    */
   readonly deletionProtection?: boolean;
 
@@ -925,10 +917,7 @@ abstract class DatabaseInstanceNew extends DatabaseInstanceBase implements IData
     });
 
     this.vpc = props.vpc;
-    if (props.vpcSubnets && props.vpcPlacement) {
-      throw new ValidationError(lit`OnlySpecified`, 'Only one of `vpcSubnets` or `vpcPlacement` can be specified', this);
-    }
-    this.vpcPlacement = props.vpcSubnets ?? props.vpcPlacement;
+    this.vpcPlacement = props.vpcSubnets;
 
     if (props.multiAz === true && props.availabilityZone) {
       throw new ValidationError(lit`RequestingSpecificAvailabilityZoneValid`, 'Requesting a specific availability zone is not valid for Multi-AZ instances', this);
@@ -1216,7 +1205,7 @@ abstract class DatabaseInstanceSource extends DatabaseInstanceNew implements IDa
   /**
    * Adds the single user rotation of the master password to this instance.
    *
-   * @param options the options for the rotation,
+   * @param options - the options for the rotation,
    *                if you want to override the defaults
    */
   public addRotationSingleUser(options: RotationSingleUserOptions = {}): secretsmanager.SecretRotation {
@@ -1268,8 +1257,8 @@ abstract class DatabaseInstanceSource extends DatabaseInstanceNew implements IDa
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the Principal to grant the permissions to
-   * @param dbUser the name of the database user to allow connecting as to the db instance,
+   * @param grantee - the Principal to grant the permissions to
+   * @param dbUser - the name of the database user to allow connecting as to the db instance,
    * or the default database user, obtained from the Secret, if not specified
    */
   public grantConnect(grantee: iam.IGrantable, dbUser?: string): iam.Grant {
@@ -1686,7 +1675,7 @@ export class DatabaseInstanceReadReplica extends DatabaseInstanceNew implements 
 /**
  * Renders the processor features specifications
  *
- * @param features the processor features
+ * @param features - the processor features
  */
 function renderProcessorFeatures(features: ProcessorFeatures): CfnDBInstance.ProcessorFeatureProperty[] | undefined {
   const featuresList = Object.entries(features).map(([name, value]) => ({ name, value: value.toString() }));

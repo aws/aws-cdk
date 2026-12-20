@@ -63,7 +63,7 @@ const group1 = listener.addTargets('Target', {
 
 const group2 = listener.addTargets('ConditionalTarget', {
   priority: 10,
-  hostHeader: 'example.com',
+  conditions: [elbv2.ListenerCondition.hostHeaders(['example.com'])],
   port: 80,
   targets: [new IpTarget('10.0.128.5')],
 });
@@ -124,3 +124,4 @@ new integ.IntegTest(app, 'AlbDualstackWithoutPublicIpv4', {
   testCases: [stack],
 });
 
+app.synth();

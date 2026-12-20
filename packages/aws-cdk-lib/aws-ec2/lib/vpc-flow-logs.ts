@@ -218,10 +218,10 @@ export abstract class FlowLogDestination {
   /**
    * Use S3 as the destination
    *
-   * @param bucket optional s3 bucket to publish logs to. If one is not provided
+   * @param bucket - optional s3 bucket to publish logs to. If one is not provided
    * a default bucket will be created
-   * @param keyPrefix optional prefix within the bucket to write logs to
-   * @param options additional s3 destination options
+   * @param keyPrefix - optional prefix within the bucket to write logs to
+   * @param options - additional s3 destination options
    */
   public static toS3(bucket?: s3.IBucket, keyPrefix?: string, options?: S3DestinationOptions): FlowLogDestination {
     return new S3Destination({
@@ -235,7 +235,7 @@ export abstract class FlowLogDestination {
   /**
    * Use Amazon Data Firehose as the destination
    *
-   * @param deliveryStreamArn the ARN of Amazon Data Firehose delivery stream to publish logs to
+   * @param deliveryStreamArn - the ARN of Amazon Data Firehose delivery stream to publish logs to
    * @deprecated use `toFirehose`
    */
   public static toKinesisDataFirehoseDestination(deliveryStreamArn: string): FlowLogDestination {
@@ -250,8 +250,8 @@ export abstract class FlowLogDestination {
    *
    * If the delivery stream and the VPC are in different account, you must specify `iamRole`.
    *
-   * @param deliveryStream the Amazon Data Firehose delivery stream to publish logs to
-   * @param iamRole the IAM Role for cross account log delivery
+   * @param deliveryStream - the Amazon Data Firehose delivery stream to publish logs to
+   * @param iamRole - the IAM Role for cross account log delivery
    * @see https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-firehose.html
    */
   public static toFirehose(deliveryStream: firehose.IDeliveryStreamRef, iamRole?: iam.IRole): FlowLogDestination {

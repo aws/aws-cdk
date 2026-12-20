@@ -137,6 +137,7 @@ class ConditionExpression {
  *
  * Conditions define when a policy statement should apply or not apply.
  * Supports logical operators (AND, OR) and various comparison operators.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export class ConditionBuilder {
   private conditions: ConditionExpression[] = [];
@@ -229,6 +230,7 @@ export class ConditionBuilder {
  * This class allows chaining condition methods and returning to the parent
  * PolicyStatement when done. It proxies condition building methods from
  * ConditionBuilder.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export class ConditionalPolicyStatement {
   constructor(
@@ -301,6 +303,7 @@ export class ConditionalPolicyStatement {
  * Accessor for building type-safe attribute comparisons within conditional statements.
  *
  * Returns ConditionalPolicyStatement to allow chaining back to policy building.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export class ConditionalAttributeAccessor {
   constructor(
@@ -330,7 +333,7 @@ export class ConditionalAttributeAccessor {
   }
 
   /**
-   * Less than comparison (<)
+   * Less than comparison (`<`)
    */
   public lessThan(value: number): ConditionalPolicyStatement {
     this.conditionBuilder._addCondition(
@@ -340,7 +343,7 @@ export class ConditionalAttributeAccessor {
   }
 
   /**
-   * Less than or equals comparison (<=)
+   * Less than or equals comparison (`<=`)
    */
   public lessThanOrEqualTo(value: number): ConditionalPolicyStatement {
     this.conditionBuilder._addCondition(
@@ -350,7 +353,7 @@ export class ConditionalAttributeAccessor {
   }
 
   /**
-   * Greater than comparison (>)
+   * Greater than comparison (`>`)
    */
   public greaterThan(value: number): ConditionalPolicyStatement {
     this.conditionBuilder._addCondition(
@@ -360,7 +363,7 @@ export class ConditionalAttributeAccessor {
   }
 
   /**
-   * Greater than or equals comparison (>=)
+   * Greater than or equals comparison (`>=`)
    */
   public greaterThanOrEqualTo(value: number): ConditionalPolicyStatement {
     this.conditionBuilder._addCondition(
@@ -409,6 +412,7 @@ export class ConditionalAttributeAccessor {
  * Accessor for building type-safe attribute comparisons.
  *
  * Provides methods for common comparison operators with proper type checking.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export class AttributeAccessor {
   constructor(
@@ -435,7 +439,7 @@ export class AttributeAccessor {
   }
 
   /**
-   * Less than comparison (<)
+   * Less than comparison (`<`)
    */
   public lessThan(value: number): ConditionBuilder {
     return this.parent._addCondition(
@@ -444,7 +448,7 @@ export class AttributeAccessor {
   }
 
   /**
-   * Less than or equals comparison (<=)
+   * Less than or equals comparison (`<=`)
    */
   public lessThanOrEqualTo(value: number): ConditionBuilder {
     return this.parent._addCondition(
@@ -453,7 +457,7 @@ export class AttributeAccessor {
   }
 
   /**
-   * Greater than comparison (>)
+   * Greater than comparison (`>`)
    */
   public greaterThan(value: number): ConditionBuilder {
     return this.parent._addCondition(
@@ -462,7 +466,7 @@ export class AttributeAccessor {
   }
 
   /**
-   * Greater than or equals comparison (>=)
+   * Greater than or equals comparison (`>=`)
    */
   public greaterThanOrEqualTo(value: number): ConditionBuilder {
     return this.parent._addCondition(
@@ -615,6 +619,7 @@ export class AttributeAccessor {
  *     'forbid(principal, action, resource) when { resource.confidential == true };'
  *   ),
  * });
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export class PolicyStatement {
   /**

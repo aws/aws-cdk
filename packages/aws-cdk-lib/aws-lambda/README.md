@@ -810,7 +810,7 @@ By default, permissions are granted to the capacity provider to manage instances
 
 ### Configuring Scaling Policies
 
-You can configure target tracking scaling policies to automatically scale your capacity provider based on CPU utilization:
+You can configure target tracking scaling policies to automatically scale your capacity provider based on CPU utilization, or on GPU utilization for GPU instance types (`TargetTrackingScalingPolicy.gpuUtilization()`, see [Lambda with Accelerator Configuration](#lambda-with-accelerator-configuration)):
 
 ```ts
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
@@ -938,6 +938,55 @@ Note that once you use a capacity provider in a function, it cannot be removed, 
 | ------------------------ | ------ | -------- | ------------------------------------------------------------- |
 | minExecutionEnvironments | number | No       | Minimum execution environments for $LATEST.PUBLISHED version. |
 | maxExecutionEnvironments | number | No       | Maximum execution environments for $LATEST.PUBLISHED version. |
+
+### Lambda with Accelerator Configuration
+
+Lambda functions using [Capacity Providers](#capacity-providers) can be configured with accelerator resources,
+such as GPUs. The `acceleratorConfig` property specifies the minimum amount of memory of each accelerator device
+exposed to the execution environment. Lambda might allocate more, depending on the accelerator instance types available.
+
+The capacity provider must allow GPU instance types on x86_64. It can scale on GPU utilization:
+
+```ts
+import * as ec2 from 'aws-cdk-lib/aws-ec2';
+
+const vpc = new ec2.Vpc(this, 'MyVpc');
+const securityGroup = new ec2.SecurityGroup(this, 'SecurityGroup', { vpc });
+
+const gpuCapacityProvider = new lambda.CapacityProvider(this, 'GpuCapacityProvider', {
+  subnets: vpc.privateSubnets,
+  securityGroups: [securityGroup],
+  architectures: [lambda.Architecture.X86_64],
+  instanceTypeFilter: lambda.InstanceTypeFilter.allow([
+    ec2.InstanceType.of(ec2.InstanceClass.G6, ec2.InstanceSize.XLARGE),
+  ]),
+  scalingOptions: lambda.ScalingOptions.manual([
+    lambda.TargetTrackingScalingPolicy.gpuUtilization(60),
+  ]),
+});
+
+const fn = new lambda.Function(this, 'MyFunction', {
+  runtime: lambda.Runtime.FROM_IMAGE,
+  handler: lambda.Handler.FROM_IMAGE,
+  code: lambda.Code.fromAssetImage(path.join(__dirname, 'lambda-handler')),
+  memorySize: 2048,
+  acceleratorConfig: {
+    acceleratorMemorySize: lambda.AcceleratorMemorySize.GIB_24,
+  },
+});
+
+gpuCapacityProvider.addFunction(fn);
+```
+
+**Important considerations:**
+
+* **Requires Capacity Provider**: Accelerator configuration is only supported for functions using a capacity provider. Use `capacityProvider.addFunction(fn)` to attach the function.
+* **Valid accelerator memory sizes**: 3, 6, 12, 16, 24, 48 GiB.
+* **Minimum memory size**: `memorySize` must be at least 2048 MiB when `acceleratorConfig` is set.
+* **Image package type only**: Only container image functions (`Runtime.FROM_IMAGE`) are supported.
+* **x86_64 only**: ARM64 architecture is not supported for GPU functions.
+* **Ephemeral storage**: LMI functions with accelerator configuration can support up to 32 GiB ephemeral storage (vs 10 GiB for LMI function without the configuration).
+* **Updates cause interruption**: Changing `acceleratorConfig` on an existing function updates it in place with some interruption.
 
 ### Capacity Provider Versions
 
@@ -1581,12 +1630,63 @@ const fn = new lambda.Function(this, 'MyFunction', {
 });
 ```
 *Note:* If adding the `durableConfig` property to an existing lambda function, a resource replacement will be triggered.
-For the resource replacement to succeed, you cannot explicitly set the `functionName` parameter, or else it will
-result in CloudFormation deployment errors. Modifying the parameters within `durableConfig` will not trigger a resource replacement.
+For the resource replacement to succeed, you cannot keep the same explicitly set `functionName`. Use a new name or
+omit it, or else it will result in CloudFormation deployment errors. Modifying the parameters within `durableConfig` will not trigger a resource replacement.
 
 *Further Note:* Deletion for durable functions will wait for all running executions to complete. CloudFormation will wait up to 1 hour,
 after which the stack update or deletion will timeout. If you have functions that are stuck deleting, please check if there
 are any running executions for the function.
+
+Lambda encrypts durable execution data at rest by default. To use a
+customer managed key instead, pass it through `durableConfig.kmsKey`:
+
+```ts
+import * as kms from 'aws-cdk-lib/aws-kms';
+
+const kmsKey = new kms.Key(this, 'MyKey');
+const fn = new lambda.Function(this, 'MyFunction', {
+  functionName: 'my-durable-function',
+  runtime: lambda.Runtime.NODEJS_LATEST,
+  handler: 'index.handler',
+  code: lambda.Code.fromAsset(path.join(__dirname, 'lambda-handler')),
+  durableConfig: { executionTimeout: Duration.hours(1), retentionPeriod: Duration.days(30), kmsKey },
+});
+```
+
+The key must be a symmetric encryption key in the function's Region, not an alias. CDK grants the
+permissions from
+[Encrypting Lambda durable execution data](https://docs.aws.amazon.com/lambda/latest/dg/durable-encryption.html)
+in two places:
+
+- The execution role gets `kms:Decrypt` in its IAM policy, conditioned on `kms:ViaService` and the
+  function's encryption context. KMS applies this IAM policy only when the key policy has the default
+  root statement. A `kms.Key` has it unless you pass your own `policy` without it. CDK cannot add a
+  policy to a role imported with `mutable: false`, so grant that role `kms:Decrypt` yourself.
+- The key policy gets a statement for the Lambda service principal, with `kms:Decrypt` and
+  `kms:GenerateDataKey`, conditioned on `aws:SourceAccount`, `aws:SourceArn` and the encryption context.
+
+If the key is imported, or is a `kms.CfnKey` whose `keyPolicy` is not a JSON object, CDK cannot edit the
+key policy and emits the `durableConfigKmsKeyPolicyNotEditable` warning. Add the Lambda service principal
+statement to the key policy yourself.
+
+If the key is in another account, CDK emits the `durableConfigKmsKeyCrossAccount` warning. The key policy
+must then also allow the execution role, the identity that deploys the function, and durable execution
+operators. Add those statements yourself.
+
+CDK adds no statements for the function author or for durable execution operators. With the default root
+statement, the identity that deploys the function needs `kms:DescribeKey`, `kms:Decrypt` and
+`kms:GenerateDataKey` in its IAM policies, and operators need `kms:Decrypt` in theirs.
+
+Set `functionName` to a literal string to scope the statements to the function. Without it, they match
+every function in the account and Region, and CDK emits a warning. Adding `durableConfig` to an existing
+function replaces it, so you can set a new literal `functionName` in the same deployment. Don't keep an
+existing custom name, as the note above describes. If the function already has `durableConfig`, setting
+`functionName` replaces it.
+
+CDK adds these statements only for the key currently set in `durableConfig.kmsKey`. Removing or switching
+it removes them from the old key's policy and the role's policy on the next deployment, and running
+executions keep the key they started with. Before you do, grant the old key yourself, and keep the grant
+until running executions on it finish. Operators who read retained executions need their own `kms:Decrypt`.
 
 ## AutoScaling
 
@@ -1800,18 +1900,18 @@ const role = new iam.Role(this, 'S3FilesRole', {
 });
 
 // S3 permissions: read/write access to the bucket and objects
-role.addToPolicy(new iam.PolicyStatement({
+role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: ['s3:ListBucket*'],
   resources: [bucket.bucketArn],
 }));
-role.addToPolicy(new iam.PolicyStatement({
+role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: ['s3:AbortMultipartUpload', 's3:DeleteObject', 's3:GetObject*', 's3:List*', 's3:PutObject*'],
   resources: [bucket.arnForObjects('*')],
 }));
 
 // EventBridge permissions: S3 Files creates rules prefixed "DO-NOT-DELETE-S3-Files"
 // to detect S3 object changes and trigger data synchronization.
-role.addToPolicy(new iam.PolicyStatement({
+role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: [
     'events:DeleteRule', 'events:DisableRule', 'events:EnableRule',
     'events:PutRule', 'events:PutTargets', 'events:RemoveTargets',
@@ -1819,7 +1919,7 @@ role.addToPolicy(new iam.PolicyStatement({
   resources: [`arn:${cdk.Aws.PARTITION}:events:*:*:rule/DO-NOT-DELETE-S3-Files*`],
   conditions: { StringEquals: { 'events:ManagedBy': 'elasticfilesystem.amazonaws.com' } },
 }));
-role.addToPolicy(new iam.PolicyStatement({
+role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: ['events:DescribeRule', 'events:ListRuleNamesByTarget', 'events:ListRules', 'events:ListTargetsByRule'],
   resources: [`arn:${cdk.Aws.PARTITION}:events:*:*:rule/*`],
 }));

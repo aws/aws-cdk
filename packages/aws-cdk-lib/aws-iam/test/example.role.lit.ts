@@ -10,7 +10,7 @@ export class ExampleConstruct extends Construct {
       assumedBy: new ServicePrincipal('sns.amazonaws.com'),
     });
 
-    role.addToPolicy(new PolicyStatement({
+    role.addToPrincipalPolicy(new PolicyStatement({
       resources: ['*'],
       actions: ['lambda:InvokeFunction'],
     }));
