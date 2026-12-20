@@ -330,7 +330,7 @@ The role of that function then holds the permissions of every task.
 
 The target role's trust policy must allow the Lambda function's execution role (or its account) to call `sts:AssumeRole`, or the call fails at runtime rather than at synthesis time. The target role must itself grant the permissions for the API call; `iamResources`/`iamAction` are still applied to the Lambda function's own role, not to the assumed role.
 
-If the role is built with `TaskRole.fromRoleArnJsonPath()`, the target role ARN is only known at runtime, so the Lambda's execution role is granted `sts:AssumeRole` on all resources (`*`) instead of the specific role.
+If the role is built with `TaskRole.fromRoleArnJsonPath()`, the target role ARN is only known at runtime, so the Lambda's execution role is granted `sts:AssumeRole` on all resources (`*`) instead of the specific role. In that case, whoever starts the state machine execution effectively chooses which role is assumed, and synthesis emits a warning.
 
 ```ts
 declare const myBucket: s3.Bucket;

@@ -470,6 +470,41 @@ describe('default tests', () => {
     });
   });
 
+  test('warns when awsSdkCredentials role is resolved from the state input', () => {
+    // WHEN
+    new tasks.CallAwsServiceCrossRegion(stack, 'GetObject', {
+      service: 's3',
+      action: 'getObject',
+      region: 'us-east-1',
+      iamResources: ['*'],
+      awsSdkCredentials: {
+        role: sfn.TaskRole.fromRoleArnJsonPath('$.Input.RoleArn'),
+      },
+    });
+
+    // THEN
+    Annotations.fromStack(stack).hasWarning('/Default/GetObject', Match.stringLikeRegexp(
+      'controlled at runtime by whoever starts the execution, so they choose which role the Lambda assumes',
+    ));
+  });
+
+  test('does not warn when awsSdkCredentials role is a specific role', () => {
+    // WHEN
+    const role = iam.Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/example-role');
+    new tasks.CallAwsServiceCrossRegion(stack, 'GetObject', {
+      service: 's3',
+      action: 'getObject',
+      region: 'us-east-1',
+      iamResources: ['*'],
+      awsSdkCredentials: {
+        role: sfn.TaskRole.fromRole(role),
+      },
+    });
+
+    // THEN
+    Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('crossRegionAssumeRoleRuntimeRole'));
+  });
+
   test('with awsSdkCredentials of a specified role, using JSONata', () => {
     // WHEN
     const role = iam.Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/example-role');

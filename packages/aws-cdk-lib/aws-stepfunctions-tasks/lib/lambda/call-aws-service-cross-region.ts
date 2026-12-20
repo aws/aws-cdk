@@ -116,7 +116,9 @@ interface CallAwsServiceCrossRegionOptions {
    *
    * If `role` is built with `TaskRole.fromRoleArnJsonPath()`, the target role ARN
    * is only known at runtime, so the Lambda's execution role is granted
-   * `sts:AssumeRole` on all resources (`*`) instead of the specific role.
+   * `sts:AssumeRole` on all resources (`*`) instead of the specific role. In
+   * that case, whoever starts the state machine execution effectively chooses
+   * which role is assumed, and synthesis emits a warning.
    *
    * @default - None (the AWS SDK call is made using the Lambda's execution role)
    */
@@ -192,6 +194,16 @@ export class CallAwsServiceCrossRegion extends sfn.TaskStateBase {
         + 'This means the endpoint is controlled at runtime by whoever starts the execution. '
         + 'They could redirect the authenticated AWS API call to their own server, intercepting and replaying it. '
         + 'Only use a runtime-resolved endpoint if you trust all principals that can start executions of this state machine.',
+      );
+    }
+
+    if (props.awsSdkCredentials?.role.resource === '*') {
+      Annotations.of(this).addWarningV2(
+        '@aws-cdk/aws-stepfunctions-tasks:crossRegionAssumeRoleRuntimeRole',
+        'The awsSdkCredentials role is resolved from the Step Functions state input (TaskRole.fromRoleArnJsonPath). '
+        + 'This means the role is controlled at runtime by whoever starts the execution, so they choose which role the Lambda assumes, '
+        + 'and the grant widens to sts:AssumeRole on all resources (*). '
+        + 'Only use a runtime-resolved role if you trust all principals that can start executions of this state machine.',
       );
     }
 
