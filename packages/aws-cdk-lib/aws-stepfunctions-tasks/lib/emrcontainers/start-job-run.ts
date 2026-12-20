@@ -366,7 +366,7 @@ export class EmrContainersStartJobRun extends sfn.TaskStateBase implements iam.I
    *
    * The trust relationship can be created by updating the trust policy of the job execution role.
    *
-   * @param role the automatically generated job execution role
+   * @param role - the automatically generated job execution role
    */
   private updateRoleTrustPolicy(role: iam.Role) {
     const eksClusterInfo = new cr.AwsCustomResource(this, 'GetEksClusterInfo', {
@@ -492,7 +492,6 @@ export interface SparkSubmitJobDriver {
    * The arguments for a job application in a task input object containing an array of strings
    *
    * Length Constraints: Minimum length of 1. Maximum length of 10280.
-   * @type sfn.TaskInput which expects payload as an array of strings
    *
    * @default - No arguments defined
    */
@@ -577,7 +576,7 @@ export class Classification {
   /**
    * Creates a new Classification
    *
-   * @param classificationStatement A literal string in case a new EMR classification is released, if not already defined.
+   * @param classificationStatement - A literal string in case a new EMR classification is released, if not already defined.
    */
   constructor(public readonly classificationStatement: string) { }
 }
@@ -637,7 +636,7 @@ export interface Monitoring {
    *
    * You can configure your jobs to send log information to CloudWatch Logs.
    *
-   * @default - if `logging` is manually set to `true` and a `logGroup` is not provided, a `logGroup` will be automatically generated`.
+   * @default - if `logging` is manually set to `true` and a `logGroup` is not provided, a `logGroup` will be automatically generated.
    */
   readonly logGroup?: logs.ILogGroup;
 
@@ -653,7 +652,7 @@ export interface Monitoring {
    *
    * You can configure your jobs to send log information to Amazon S3.
    *
-   * @default - if `logging` is manually set to `true` and a `logBucket` is not provided, a `logBucket` will be automatically generated`.
+   * @default - if `logging` is manually set to `true` and a `logBucket` is not provided, a `logBucket` will be automatically generated.
    */
   readonly logBucket?: s3.IBucket;
 
@@ -696,7 +695,7 @@ export class ReleaseLabel {
   /**
    * Initializes the label string.
    *
-   * @param label A literal string that contains the release-version ex. 'emr-x.x.x-latest'
+   * @param label - A literal string that contains the release-version ex. 'emr-x.x.x-latest'
    */
   constructor(public readonly label: string) { }
 }
@@ -722,7 +721,7 @@ export class VirtualClusterInput {
   /**
    * Initializes the virtual cluster ID.
    *
-   * @param id The VirtualCluster Id
+   * @param id - The VirtualCluster Id
    */
   private constructor(public readonly id: string) { }
 }

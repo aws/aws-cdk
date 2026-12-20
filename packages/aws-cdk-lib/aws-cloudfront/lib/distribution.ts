@@ -57,14 +57,6 @@ export interface IDistribution extends IResource, IDistributionRef {
    * The domain name of the Distribution, such as d111111abcdef8.cloudfront.net.
    *
    * @attribute
-   * @deprecated - Use `distributionDomainName` instead.
-   */
-  readonly domainName: string;
-
-  /**
-   * The domain name of the Distribution, such as d111111abcdef8.cloudfront.net.
-   *
-   * @attribute
    */
   readonly distributionDomainName: string;
 
@@ -86,15 +78,15 @@ export interface IDistribution extends IResource, IDistributionRef {
    * Adds an IAM policy statement associated with this distribution to an IAM
    * principal's policy.
    *
-   * @param identity The principal
-   * @param actions The set of actions to allow (i.e. "cloudfront:ListInvalidations")
+   * @param identity - The principal
+   * @param actions - The set of actions to allow (i.e. "cloudfront:ListInvalidations")
    */
   grant(identity: iam.IGrantable, ...actions: string[]): iam.Grant;
 
   /**
    * Grant to create invalidations for this bucket to an IAM principal (Role/Group/User).
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantCreateInvalidation(identity: iam.IGrantable): iam.Grant;
 }
@@ -325,7 +317,6 @@ export class Distribution extends Resource implements IDistribution {
    */
   public static fromDistributionAttributes(scope: Construct, id: string, attrs: DistributionAttributes): IDistribution {
     return new class extends Resource implements IDistribution {
-      public readonly domainName: string;
       public readonly distributionDomainName: string;
       public readonly distributionId: string;
       public readonly distributionRef = {
@@ -334,7 +325,6 @@ export class Distribution extends Resource implements IDistribution {
 
       constructor() {
         super(scope, id);
-        this.domainName = attrs.domainName;
         this.distributionDomainName = attrs.domainName;
         this.distributionId = attrs.distributionId;
       }
@@ -362,6 +352,12 @@ export class Distribution extends Resource implements IDistribution {
     }();
   }
 
+  /**
+   * The domain name of the Distribution, such as d111111abcdef8.cloudfront.net.
+   *
+   * @attribute
+   * @deprecated - Use `distributionDomainName` instead.
+   */
   public readonly domainName: string;
   public readonly distributionDomainName: string;
   public readonly distributionId: string;
@@ -697,9 +693,9 @@ export class Distribution extends Resource implements IDistribution {
    * path pattern throws an error. CloudFront requires path patterns to be unique,
    * so this fails fast at synth time instead of at deploy time.
    *
-   * @param pathPattern the path pattern (e.g., 'images/*') that specifies which requests to apply the behavior to.
-   * @param origin the origin to use for this behavior
-   * @param behaviorOptions the options for the behavior at this path.
+   * @param pathPattern - the path pattern (e.g., 'images/*') that specifies which requests to apply the behavior to.
+   * @param origin - the origin to use for this behavior
+   * @param behaviorOptions - the options for the behavior at this path.
    */
   @MethodMetadata()
   public addBehavior(pathPattern: string, origin: IOrigin, behaviorOptions: AddBehaviorOptions = {}) {
@@ -724,8 +720,8 @@ export class Distribution extends Resource implements IDistribution {
    * principal's policy.
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
-   * @param actions The set of actions to allow (i.e. "cloudfront:ListInvalidations")
+   * @param identity - The principal
+   * @param actions - The set of actions to allow (i.e. "cloudfront:ListInvalidations")
    */
   @MethodMetadata()
   public grant(identity: iam.IGrantable, ...actions: string[]): iam.Grant {
@@ -736,7 +732,7 @@ export class Distribution extends Resource implements IDistribution {
    * Grant to create invalidations for this bucket to an IAM principal (Role/Group/User).
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   @MethodMetadata()
   public grantCreateInvalidation(identity: iam.IGrantable): iam.Grant {
@@ -748,7 +744,7 @@ export class Distribution extends Resource implements IDistribution {
    *
    * WebACL must be in the us-east-1 region
    *
-   * @param webAclId The WAF WebACL to associate with this distribution
+   * @param webAclId - The WAF WebACL to associate with this distribution
    */
   @MethodMetadata()
   public attachWebAclId(webAclId: string) {
@@ -1085,7 +1081,7 @@ export interface ErrorResponse {
 }
 
 /**
- * The type of events that a Lambda@Edge function can be invoked in response to.
+ * The type of events that a `Lambda@Edge` function can be invoked in response to.
  */
 export enum LambdaEdgeEventType {
   /**
@@ -1112,14 +1108,14 @@ export enum LambdaEdgeEventType {
 }
 
 /**
- * Represents a Lambda function version and event type when using Lambda@Edge.
+ * Represents a Lambda function version and event type when using `Lambda@Edge`.
  * The type of the `AddBehaviorOptions.edgeLambdas` property.
  */
 export interface EdgeLambda {
   /**
    * The version of the Lambda function that will be invoked.
    *
-   * **Note**: it's not possible to use the '$LATEST' function version for Lambda@Edge!
+   * **Note**: it's not possible to use the '$LATEST' function version for `Lambda@Edge`!
    */
   readonly functionVersion: lambda.IVersion;
 
@@ -1218,7 +1214,7 @@ export interface AddBehaviorOptions {
   readonly functionAssociations?: FunctionAssociation[];
 
   /**
-   * The Lambda@Edge functions to invoke before serving the contents.
+   * The `Lambda@Edge` functions to invoke before serving the contents.
    *
    * @default - no Lambda functions will be invoked
    * @see https://aws.amazon.com/lambda/edge
@@ -1239,7 +1235,7 @@ export interface AddBehaviorOptions {
    * If the `enableGrpc` is set to true, the following restrictions apply:
    * - The `allowedMethods` property must be `AllowedMethods.ALLOW_ALL` to include POST method because gRPC only supports POST method.
    * - The `httpVersion` property must be `HttpVersion.HTTP2` or `HttpVersion.HTTP2_AND_3` because gRPC only supports versions including HTTP/2.
-   * - The `edgeLambdas` property can't be specified because gRPC is not supported with Lambda@Edge.
+   * - The `edgeLambdas` property can't be specified because gRPC is not supported with `Lambda@Edge`.
    *
    * @default false
    * @see https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-using-grpc.html

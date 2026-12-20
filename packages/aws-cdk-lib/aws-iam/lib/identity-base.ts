@@ -12,13 +12,13 @@ export interface IIdentity extends IPrincipal, IResource {
   /**
    * Attaches an inline policy to this principal.
    * This is the same as calling `policy.addToXxx(principal)`.
-   * @param policy The policy resource to attach to this principal [disable-awslint:ref-via-interface]
+   * @param policy - The policy resource to attach to this principal [disable-awslint:ref-via-interface]
    */
   attachInlinePolicy(policy: Policy): void;
 
   /**
    * Attaches a managed policy to this principal.
-   * @param policy The managed policy
+   * @param policy - The managed policy
    */
   addManagedPolicy(policy: IManagedPolicy): void;
 }

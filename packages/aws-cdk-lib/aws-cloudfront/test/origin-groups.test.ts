@@ -11,14 +11,17 @@ describe('origin group', () => {
     new CloudFrontWebDistribution(stack, 'ADistribution', {
       originConfigs: [
         {
-          originHeaders: {
-            'X-Custom-Header': 'somevalue',
-          },
           customOriginSource: {
             domainName: 'myorigin.com',
+            originHeaders: {
+              'X-Custom-Header': 'somevalue',
+            },
           },
           failoverCustomOriginSource: {
             domainName: 'myoriginfallback.com',
+            originHeaders: {
+              'X-Custom-Header': 'somevalue',
+            },
           },
           behaviors: [
             {

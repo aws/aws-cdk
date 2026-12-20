@@ -14,8 +14,8 @@ import * as subs from '../../aws-sns-subscriptions';
  */
 export class FunctionHook implements autoscaling.ILifecycleHookTarget {
   /**
-   * @param fn Function to invoke in response to a lifecycle event
-   * @param encryptionKey If provided, this key is used to encrypt the contents of the SNS topic.
+   * @param fn - Function to invoke in response to a lifecycle event
+   * @param encryptionKey - If provided, this key is used to encrypt the contents of the SNS topic.
    */
   constructor(private readonly fn: lambda.IFunction, private readonly encryptionKey?: kms.IKey) {
   }

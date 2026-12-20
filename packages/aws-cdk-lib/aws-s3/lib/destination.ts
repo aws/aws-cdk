@@ -10,7 +10,7 @@ export interface IBucketNotificationDestination {
    * bucket. This method will only be called once for each destination/bucket
    * pair and the result will be cached, so there is no need to implement
    * idempotency in each destination.
-   * @param bucket The bucket object to bind to
+   * @param bucket - The bucket object to bind to
    */
   bind(scope: Construct, bucket: IBucketRef): BucketNotificationDestinationConfig;
 }
