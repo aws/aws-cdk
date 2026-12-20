@@ -6411,10 +6411,10 @@ describe('cluster', () => {
 
 test.each([
   [cdk.RemovalPolicy.RETAIN, 'Retain', 'Retain', 'Retain', 'Retain', 'Retain', 'Retain', true],
-  [cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE, 'RetainExceptOnCreate', 'Retain', 'RetainExceptOnCreate', 'Retain', 'RetainExceptOnCreate', 'Retain', true],
+  [cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE, 'RetainExceptOnCreate', 'Retain', 'RetainExceptOnCreate', 'Retain', 'RetainExceptOnCreate', 'Retain', Match.absent()],
   [cdk.RemovalPolicy.SNAPSHOT, 'Snapshot', 'Snapshot', 'Delete', 'Delete', Match.absent(), Match.absent(), Match.absent()],
   [cdk.RemovalPolicy.DESTROY, 'Delete', 'Delete', 'Delete', 'Delete', Match.absent(), Match.absent(), Match.absent()],
-])('if Cluster RemovalPolicy is \'%s\', the DBCluster has DeletionPolicy \'%s\', the DBInstance has \'%s\' and the DBSubnetGroup has \'%s\'', (clusterRemovalPolicy, clusterDeletionPolicy, clusterUpdateReplacePolicy, instanceDeletionPolicy, instanceUpdateReplacePolicy, subnetDeletionPolicy, subnetUpdateReplacePolicy, deletionProtectionValue) => {
+])('if Cluster RemovalPolicy is \'%s\', it propagates to the DBCluster, DBInstance and DBSubnetGroup', (clusterRemovalPolicy, clusterDeletionPolicy, clusterUpdateReplacePolicy, instanceDeletionPolicy, instanceUpdateReplacePolicy, subnetDeletionPolicy, subnetUpdateReplacePolicy, deletionProtectionValue) => {
   const stack = new cdk.Stack();
 
   // WHEN
@@ -6446,6 +6446,39 @@ test.each([
   Template.fromStack(stack).hasResource('AWS::RDS::DBSubnetGroup', {
     DeletionPolicy: subnetDeletionPolicy,
     UpdateReplacePolicy: subnetUpdateReplacePolicy,
+  });
+});
+
+test('Cluster with writer and readers propagates RETAIN_ON_UPDATE_OR_DELETE without enabling deletion protection', () => {
+  const stack = testStack();
+  const vpc = new ec2.Vpc(stack, 'Vpc');
+
+  // WHEN
+  new DatabaseCluster(stack, 'Cluster', {
+    engine: DatabaseClusterEngine.AURORA_MYSQL,
+    vpc,
+    writer: ClusterInstance.provisioned('writer'),
+    readers: [ClusterInstance.provisioned('reader')],
+    removalPolicy: cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE,
+  });
+
+  // THEN
+  const template = Template.fromStack(stack);
+  template.hasResourceProperties('AWS::RDS::DBCluster', {
+    DeletionProtection: Match.absent(),
+  });
+  template.hasResource('AWS::RDS::DBCluster', {
+    DeletionPolicy: 'RetainExceptOnCreate',
+    UpdateReplacePolicy: 'Retain',
+  });
+  template.resourceCountIs('AWS::RDS::DBInstance', 2);
+  template.allResources('AWS::RDS::DBInstance', {
+    DeletionPolicy: 'RetainExceptOnCreate',
+    UpdateReplacePolicy: 'Retain',
+  });
+  template.hasResource('AWS::RDS::DBSubnetGroup', {
+    DeletionPolicy: 'RetainExceptOnCreate',
+    UpdateReplacePolicy: 'Retain',
   });
 });
 

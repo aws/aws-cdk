@@ -596,8 +596,9 @@ class AuroraClusterInstance extends Resource implements IAuroraClusterInstance {
       });
     // For instances that are part of a cluster:
     //
-    //  Cluster DESTROY or SNAPSHOT -> DESTROY (snapshot is good enough to recreate)
-    //  Cluster RETAIN              -> RETAIN (otherwise cluster state will disappear)
+    //  Cluster DESTROY or SNAPSHOT        -> DESTROY (snapshot is good enough to recreate)
+    //  Cluster RETAIN                     -> RETAIN (otherwise cluster state will disappear)
+    //  Cluster RETAIN_ON_UPDATE_OR_DELETE -> RETAIN_ON_UPDATE_OR_DELETE
     instance.applyRemovalPolicy(helperRemovalPolicy(props.removalPolicy));
 
     // We must have a dependency on the NAT gateway provider here to create

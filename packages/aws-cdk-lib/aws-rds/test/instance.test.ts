@@ -2655,10 +2655,10 @@ describe('instance', () => {
 
 test.each([
   [cdk.RemovalPolicy.RETAIN, 'Retain', 'Retain', 'Retain', 'Retain', true],
-  [cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE, 'RetainExceptOnCreate', 'Retain', 'RetainExceptOnCreate', 'Retain', true],
+  [cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE, 'RetainExceptOnCreate', 'Retain', 'RetainExceptOnCreate', 'Retain', Match.absent()],
   [cdk.RemovalPolicy.SNAPSHOT, 'Snapshot', 'Snapshot', Match.absent(), Match.absent(), Match.absent()],
   [cdk.RemovalPolicy.DESTROY, 'Delete', 'Delete', Match.absent(), Match.absent(), Match.absent()],
-])('if Instance RemovalPolicy is \'%s\', the instance has DeletionPolicy \'%s\' and the DBSubnetGroup has \'%s\'', (instanceRemovalPolicy, instanceDeletionPolicy, instanceUpdateReplacePolicy, subnetDeletionPolicy, subnetUpdateReplacePolicy, deletionProtectionValue) => {
+])('if Instance RemovalPolicy is \'%s\', it propagates to the DBInstance and DBSubnetGroup', (instanceRemovalPolicy, instanceDeletionPolicy, instanceUpdateReplacePolicy, subnetDeletionPolicy, subnetUpdateReplacePolicy, deletionProtectionValue) => {
   // GIVEN
   stack = new cdk.Stack();
   vpc = new ec2.Vpc(stack, 'VPC');

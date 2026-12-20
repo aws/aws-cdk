@@ -80,10 +80,10 @@ const retentionPolicies = [RemovalPolicy.RETAIN, RemovalPolicy.RETAIN_ON_UPDATE_
 
 /**
  * By default, deletion protection is disabled.
- * Enable if explicitly provided or if the RemovalPolicy has been set to RETAIN or RETAIN_ON_UPDATE_OR_DELETE
+ * Enable if explicitly provided or if the RemovalPolicy has been set to RETAIN
  */
 export function defaultDeletionProtection(deletionProtection?: boolean, removalPolicy?: RemovalPolicy): boolean | undefined {
-  return deletionProtection ?? (removalPolicy && retentionPolicies.includes(removalPolicy) ? true : undefined);
+  return deletionProtection ?? (removalPolicy === RemovalPolicy.RETAIN ? true : undefined);
 }
 
 /**
