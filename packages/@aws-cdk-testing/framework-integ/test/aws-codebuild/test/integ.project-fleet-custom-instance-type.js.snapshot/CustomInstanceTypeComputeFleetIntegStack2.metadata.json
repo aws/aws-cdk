@@ -7,13 +7,13 @@
       },
       "trace": [
         "    at Validations.acknowledge (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
-        "    at FleetStack._silenceLiteralAzWarning (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:1503:47)",
-        "    at get availabilityZones (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:849:18)",
-        "    at new Vpc (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:818:48)",
-        "    at new FleetStack (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-fleet-custom-instance-type.js:85:19)",
-        "    at /home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-fleet-custom-instance-type.js:113: (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-fleet-custom-instance-type.js:113:5)",
+        "    at FleetStack._silenceLiteralAzWarning (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
+        "    at get availabilityZones (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
+        "    at new Vpc (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
+        "    at new FleetStack (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-fleet-custom-instance-type.js:86:19)",
+        "    at /home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-fleet-custom-instance-type.js:114: (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-fleet-custom-instance-type.js:114:5)",
         "    at Array.map (:)",
-        "    at <anonymous> (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-fleet-custom-instance-type.js:113:31)",
+        "    at <anonymous> (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-fleet-custom-instance-type.js:114:31)",
         "    ...node internals..."
       ]
     },
@@ -26,14 +26,9 @@
     {
       "type": "aws:cdk:analytics:construct",
       "data": {
-        "maxAzs": "*"
+        "maxAzs": "*",
+        "restrictDefaultSecurityGroup": false
       }
-    }
-  ],
-  "/CustomInstanceTypeComputeFleetIntegStack2/Custom::VpcRestrictDefaultSGCustomResourceProvider": [
-    {
-      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
-      "data": true
     }
   ],
   "/CustomInstanceTypeComputeFleetIntegStack2/MyFleet": [
@@ -166,24 +161,6 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "VpcVPCGWBF912B6E"
-    }
-  ],
-  "/CustomInstanceTypeComputeFleetIntegStack2/Vpc/RestrictDefaultSecurityGroupCustomResource": [
-    {
-      "type": "aws:cdk:analytics:construct",
-      "data": "*"
-    }
-  ],
-  "/CustomInstanceTypeComputeFleetIntegStack2/Custom::VpcRestrictDefaultSGCustomResourceProvider/Role": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0"
-    }
-  ],
-  "/CustomInstanceTypeComputeFleetIntegStack2/Custom::VpcRestrictDefaultSGCustomResourceProvider/Handler": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E"
     }
   ],
   "/CustomInstanceTypeComputeFleetIntegStack2/MyFleet/SecurityGroup": [
@@ -358,12 +335,6 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "VpcPrivateSubnet1DefaultRouteBE02A9ED"
-    }
-  ],
-  "/CustomInstanceTypeComputeFleetIntegStack2/Vpc/RestrictDefaultSecurityGroupCustomResource/Default": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "VpcRestrictDefaultSecurityGroupCustomResourceC73DA2BE"
     }
   ],
   "/CustomInstanceTypeComputeFleetIntegStack2/MyFleet/SecurityGroup/Resource": [

@@ -743,7 +743,7 @@ describe('vpc', () => {
       Match.stringLikeRegexp('Reserved capacity fleets support only one subnet'));
   });
 
-  test('auto-narrows and warns when subnetSelection uses subnetType filter', () => {
+  test('auto-narrows and emits info when subnetSelection uses subnetType filter', () => {
     // GIVEN
     const app = new cdk.App();
     const stack = new cdk.Stack(app);
@@ -777,7 +777,7 @@ describe('vpc', () => {
     ['subnetFilters byIds', (vpc: ec2.Vpc): ec2.SubnetSelection => ({
       subnetFilters: [ec2.SubnetFilter.byIds(vpc.privateSubnets.map(s => s.subnetId))],
     })],
-  ])('auto-narrows and warns when explicit %s selects multiple subnets', (_name, selection) => {
+  ])('auto-narrows and emits info when explicit %s selects multiple subnets', (_name, selection) => {
     // GIVEN
     const stack = new cdk.Stack();
     const vpc = new ec2.Vpc(stack, 'Vpc', { availabilityZones: ['us-east-1a', 'us-east-1b'] });

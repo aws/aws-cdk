@@ -28,6 +28,7 @@ const configurations: Array<StackConfiguration> = [
     },
     vpcProps: {
       maxAzs: 1,
+      restrictDefaultSecurityGroup: false,
     },
   },
   {
@@ -36,7 +37,7 @@ const configurations: Array<StackConfiguration> = [
     },
     vpcProps: {
       // VPC has 2 AZs with private subnets; the Fleet construct auto-narrows
-      // to a single subnet and emits a warning. This tests the auto-narrowing
+      // to a single subnet and emits an info message. This tests the auto-narrowing
       // behavior end-to-end.
       maxAzs: 2,
     },
