@@ -8,6 +8,16 @@ import { CrossRegionAwsSdkFunction, CrossRegionAwsSdkSingletonFunction } from '.
 import * as cxapi from '../../../cx-api';
 import { integrationResourceArn, isJsonPathOrJsonataExpression } from '../private/task-utils';
 
+/**
+ * Credentials the Lambda handler uses to assume a role for the AWS SDK call.
+ */
+export interface CallAwsServiceCrossRegionSdkCredentials {
+  /**
+   * The role the Lambda handler assumes to make the AWS SDK call.
+   */
+  readonly role: sfn.TaskRole;
+}
+
 interface CallAwsServiceCrossRegionOptions {
   /**
    * The AWS service to call in AWS SDK for JavaScript v3 format.
@@ -122,7 +132,7 @@ interface CallAwsServiceCrossRegionOptions {
    *
    * @default - None (the AWS SDK call is made using the Lambda's execution role)
    */
-  readonly awsSdkCredentials?: sfn.Credentials;
+  readonly awsSdkCredentials?: CallAwsServiceCrossRegionSdkCredentials;
 }
 
 /**
