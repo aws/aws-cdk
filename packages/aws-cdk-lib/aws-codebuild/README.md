@@ -735,13 +735,13 @@ VPC on the Project. Configure a VPC on the fleet instead.
 
 Reserved capacity fleets support only one subnet in a single Availability Zone.
 If your `subnetSelection` (or the default selection) resolves to multiple subnets,
-the construct uses the first subnet and emits the warning
+the construct uses the first subnet and emits the info message
 `@aws-cdk/aws-codebuild:fleetSubnetAutoNarrowed`. Pass a selection that resolves to a
 single subnet to choose it explicitly. If you pin the subnet with an L1 override of
-`FleetVpcConfig.Subnets` instead, suppress the warning with
-`Annotations.of(fleet).acknowledgeWarning('@aws-cdk/aws-codebuild:fleetSubnetAutoNarrowed')`.
-The construct cannot see L1 overrides, so apps that already pin the subnet this way also get the warning.
-Their template does not change, but `cdk synth --strict` and `cdk deploy --strict` fail until the warning is acknowledged.
+`FleetVpcConfig.Subnets` instead, suppress the message with
+`Annotations.of(fleet).acknowledgeInfo('@aws-cdk/aws-codebuild:fleetSubnetAutoNarrowed')`.
+The construct cannot see L1 overrides, so apps that already pin the subnet this way also get the message.
+Their template does not change, and because it is an info message, `cdk synth --strict` does not fail on it.
 
 The fleet's IAM policy restricts `ec2:CreateNetworkInterfacePermission` to all
 subnets of your selection, including the ones that are not used after narrowing.

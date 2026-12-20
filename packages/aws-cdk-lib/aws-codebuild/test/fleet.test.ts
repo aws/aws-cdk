@@ -685,7 +685,7 @@ describe('vpc', () => {
     // 'auto-narrowing keeps both subnet ARNs in IAM condition'.
   });
 
-  test('auto-narrow emits warning with subnet path when narrowing occurs', () => {
+  test('auto-narrow emits info with subnet path when narrowing occurs', () => {
     // GIVEN
     const app = new cdk.App();
     const stack = new cdk.Stack(app);
@@ -699,12 +699,12 @@ describe('vpc', () => {
       vpc,
     });
 
-    // THEN - warning should be emitted with the subnet path and warning ID
-    Annotations.fromStack(stack).hasWarning('/Default/Fleet',
+    // THEN - info should be emitted with the subnet path and ID
+    Annotations.fromStack(stack).hasInfo('/Default/Fleet',
       Match.stringLikeRegexp('using Default/Vpc/PrivateSubnet1.*Pass subnetSelection.*\\[ack: @aws-cdk/aws-codebuild:fleetSubnetAutoNarrowed\\]'));
   });
 
-  test('no warning emitted for single-AZ VPC', () => {
+  test('no info emitted for single-AZ VPC', () => {
     // GIVEN
     const app = new cdk.App();
     const stack = new cdk.Stack(app);
@@ -718,12 +718,12 @@ describe('vpc', () => {
       vpc,
     });
 
-    // THEN - no warning because only one subnet exists
-    Annotations.fromStack(stack).hasNoWarning('*',
+    // THEN - no info because only one subnet exists
+    Annotations.fromStack(stack).hasNoInfo('*',
       Match.stringLikeRegexp('Reserved capacity fleets support only one subnet'));
   });
 
-  test('no warning emitted for explicit single-subnet selection', () => {
+  test('no info emitted for explicit single-subnet selection', () => {
     // GIVEN
     const app = new cdk.App();
     const stack = new cdk.Stack(app);
@@ -738,8 +738,8 @@ describe('vpc', () => {
       subnetSelection: { subnets: [vpc.privateSubnets[0]] },
     });
 
-    // THEN - no warning because user explicitly selected one subnet
-    Annotations.fromStack(stack).hasNoWarning('*',
+    // THEN - no info because user explicitly selected one subnet
+    Annotations.fromStack(stack).hasNoInfo('*',
       Match.stringLikeRegexp('Reserved capacity fleets support only one subnet'));
   });
 
@@ -766,8 +766,8 @@ describe('vpc', () => {
       }),
     });
 
-    // THEN - warning should be emitted with the warning ID
-    Annotations.fromStack(stack).hasWarning('/Default/Fleet',
+    // THEN - info should be emitted with the ID
+    Annotations.fromStack(stack).hasInfo('/Default/Fleet',
       Match.stringLikeRegexp('using Default/Vpc/PrivateSubnet1.*Pass subnetSelection.*\\[ack: @aws-cdk/aws-codebuild:fleetSubnetAutoNarrowed\\]'));
   });
 
@@ -797,7 +797,7 @@ describe('vpc', () => {
         Subnets: [{ Ref: 'VpcPrivateSubnet1Subnet536B997A' }],
       }),
     });
-    Annotations.fromStack(stack).hasWarning('/Default/Fleet',
+    Annotations.fromStack(stack).hasInfo('/Default/Fleet',
       Match.stringLikeRegexp('but subnetSelection resolves to 2 subnets; using Default/Vpc/PrivateSubnet1.*\\[ack: @aws-cdk/aws-codebuild:fleetSubnetAutoNarrowed\\]'));
   });
 
@@ -865,8 +865,8 @@ describe('vpc', () => {
       }),
     });
 
-    // THEN - no warning during pending lookup
-    Annotations.fromStack(stack).hasNoWarning('*',
+    // THEN - no info during pending lookup
+    Annotations.fromStack(stack).hasNoInfo('*',
       Match.stringLikeRegexp('Reserved capacity fleets support only one subnet'));
   });
 
@@ -889,13 +889,13 @@ describe('vpc', () => {
       subnetSelection: selection(vpc),
     });
 
-    // THEN - both dummy subnets are kept and no warning is emitted
+    // THEN - both dummy subnets are kept and no info is emitted
     Template.fromStack(stack).hasResourceProperties('AWS::CodeBuild::Fleet', {
       FleetVpcConfig: Match.objectLike({
         Subnets: [Match.stringLikeRegexp('^p-'), Match.stringLikeRegexp('^p-')],
       }),
     });
-    Annotations.fromStack(stack).hasNoWarning('*',
+    Annotations.fromStack(stack).hasNoInfo('*',
       Match.stringLikeRegexp('Reserved capacity fleets support only one subnet'));
   });
 

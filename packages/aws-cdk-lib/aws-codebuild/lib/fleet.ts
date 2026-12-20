@@ -84,7 +84,7 @@ export interface FleetProps {
    *
    * Reserved capacity fleets support only one subnet in a single Availability Zone.
    * If the subnet selection resolves to multiple subnets, the construct uses the
-   * first subnet and emits a warning.
+   * first subnet and emits an info message.
    *
    * Cannot be combined with `proxyConfiguration`.
    *
@@ -102,9 +102,9 @@ export interface FleetProps {
    *
    * Reserved capacity fleets support only one subnet in a single Availability Zone.
    * If the selection resolves to multiple subnets, the construct uses the first
-   * subnet and emits the warning `@aws-cdk/aws-codebuild:fleetSubnetAutoNarrowed`.
+   * subnet and emits the info message `@aws-cdk/aws-codebuild:fleetSubnetAutoNarrowed`.
    * If you pin the subnet with an L1 override of `FleetVpcConfig.Subnets`, suppress it with
-   * `Annotations.of(fleet).acknowledgeWarning('@aws-cdk/aws-codebuild:fleetSubnetAutoNarrowed')`.
+   * `Annotations.of(fleet).acknowledgeInfo('@aws-cdk/aws-codebuild:fleetSubnetAutoNarrowed')`.
    * The `ec2:CreateNetworkInterfacePermission` grant still covers all selected subnets,
    * so select a single subnet for the narrowest grant.
    *
@@ -797,8 +797,8 @@ export class Fleet extends Resource implements IFleet {
     // Reserved capacity fleets support only one subnet in a single Availability Zone.
     // https://docs.aws.amazon.com/codebuild/latest/userguide/fleets.reserved-capacity-fleets.html
     //
-    // If the selection resolves to multiple subnets, we narrow to the first one and warn
-    // instead of throwing, so apps that pin a subnet via an L1 override of
+    // If the selection resolves to multiple subnets, we narrow to the first one and emit an
+    // info message instead of throwing, so apps that pin a subnet via an L1 override of
     // FleetVpcConfig.Subnets keep synthesizing.
 
     const originalSubnets = props.vpc.selectSubnets(props.subnetSelection);
@@ -808,9 +808,9 @@ export class Fleet extends Resource implements IFleet {
     // always has length 1, so the length check already excludes it.
     if (!selectedSubnets.isPendingLookup && selectedSubnets.subnetIds.length > 1) {
       const source = props.subnetSelection === undefined ? 'the default subnet selection' : 'subnetSelection';
-      Annotations.of(this).addWarningV2('@aws-cdk/aws-codebuild:fleetSubnetAutoNarrowed',
+      Annotations.of(this).addInfoV2('@aws-cdk/aws-codebuild:fleetSubnetAutoNarrowed',
         `Reserved capacity fleets support only one subnet, but ${source} resolves to ${selectedSubnets.subnetIds.length} subnets; ` +
-        `using ${selectedSubnets.subnets[0].node.path}. Pass subnetSelection with a single subnet to suppress this warning.`);
+        `using ${selectedSubnets.subnets[0].node.path}. Pass subnetSelection with a single subnet to suppress this message.`);
       selectedSubnets = props.vpc.selectSubnets({ subnets: [selectedSubnets.subnets[0]] });
     }
 
