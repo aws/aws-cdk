@@ -9,6 +9,7 @@ import { App, CfnParameter, Fn, NestedStack, Stack, Tags, Duration } from '../..
 import { ValidationError } from '../../core/lib/errors';
 import { lit } from '../../core/lib/private/literal-string';
 import { NetworkConnector, NetworkConnectorComputeType, NetworkConnectorConfiguration, NetworkConnectorProtocol } from '../lib/network-connector';
+import { RuntimeFamily } from '../lib/runtime';
 import { WebFunction } from '../lib/webfunction';
 import type { WebFunctionProps } from '../lib/webfunction';
 import { WebFunctionCode } from '../lib/webfunction-code';
@@ -691,7 +692,7 @@ describe('WebFunction template', () => {
       minimalProps({
         webFunctionName: 'my-python-func',
         runtime: WebFunctionRuntime.PYTHON_3_15,
-        entryPoint: 'main.py',
+        entryPoint: 'main:app',
         environment: { ENV: 'production' },
       }),
     );
@@ -701,7 +702,8 @@ describe('WebFunction template', () => {
       ServiceConfig: {
         EnvironmentVariables: {
           ENV: 'production',
-          AWS_LAMBDA_PYTHON_ENTRYPOINT: 'main.py',
+          AWS_LAMBDA_PYTHON_ENTRYPOINT: 'main:app',
+          AWS_LAMBDA_NODEJS_ENTRYPOINT: Match.absent(),
         },
       },
     });
@@ -710,12 +712,63 @@ describe('WebFunction template', () => {
   test('entryPoint is accepted for a Python runtime given with of()', () => {
     new WebFunction(stack, 'Test', minimalProps({
       runtime: WebFunctionRuntime.of('python3.14'),
-      entryPoint: 'server.py',
+      entryPoint: 'api:application',
     }));
     Template.fromStack(stack).hasResourceProperties('AWS::Lambda::WebFunctionRevision', {
       ServiceConfig: Match.objectLike({
-        EnvironmentVariables: Match.objectLike({ AWS_LAMBDA_PYTHON_ENTRYPOINT: 'server.py' }),
+        EnvironmentVariables: {
+          AWS_LAMBDA_PYTHON_ENTRYPOINT: 'api:application',
+          AWS_LAMBDA_NODEJS_ENTRYPOINT: Match.absent(),
+        },
       }),
+    });
+  });
+
+  test('entryPoint with a token runtime name is passed as AWS_LAMBDA_NODEJS_ENTRYPOINT', () => {
+    const runtimeName = new CfnParameter(stack, 'Runtime').valueAsString;
+    new WebFunction(stack, 'Test', minimalProps({
+      runtime: WebFunctionRuntime.of(runtimeName),
+      entryPoint: 'app.js',
+    }));
+    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::WebFunctionRevision', {
+      ServiceConfig: {
+        EnvironmentVariables: {
+          AWS_LAMBDA_NODEJS_ENTRYPOINT: 'app.js',
+          AWS_LAMBDA_PYTHON_ENTRYPOINT: Match.absent(),
+        },
+      },
+    });
+  });
+
+  test('entryPoint with of() accepts an explicit RuntimeFamily', () => {
+    const runtimeName = new CfnParameter(stack, 'Runtime').valueAsString;
+    new WebFunction(stack, 'Test', minimalProps({
+      runtime: WebFunctionRuntime.of(runtimeName, RuntimeFamily.PYTHON),
+      entryPoint: 'api:application',
+    }));
+    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::WebFunctionRevision', {
+      ServiceConfig: {
+        EnvironmentVariables: {
+          AWS_LAMBDA_PYTHON_ENTRYPOINT: 'api:application',
+          AWS_LAMBDA_NODEJS_ENTRYPOINT: Match.absent(),
+        },
+      },
+    });
+  });
+
+  test('entryPoint with a Python runtime allows AWS_LAMBDA_NODEJS_ENTRYPOINT in environment', () => {
+    new WebFunction(stack, 'Test', minimalProps({
+      runtime: WebFunctionRuntime.PYTHON_3_15,
+      entryPoint: 'main:app',
+      environment: { AWS_LAMBDA_NODEJS_ENTRYPOINT: 'ignored.js' },
+    }));
+    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::WebFunctionRevision', {
+      ServiceConfig: {
+        EnvironmentVariables: {
+          AWS_LAMBDA_PYTHON_ENTRYPOINT: 'main:app',
+          AWS_LAMBDA_NODEJS_ENTRYPOINT: 'ignored.js',
+        },
+      },
     });
   });
 
@@ -727,16 +780,16 @@ describe('WebFunction template', () => {
         minimalProps({
           webFunctionName: 'my-func',
           runtime: WebFunctionRuntime.PYTHON_3_15,
-          entryPoint: 'main.py',
-          environment: { AWS_LAMBDA_PYTHON_ENTRYPOINT: 'other.py' },
+          entryPoint: 'main:app',
+          environment: { AWS_LAMBDA_PYTHON_ENTRYPOINT: 'other:app' },
         }),
       );
     }).toThrow(/entryPoint cannot be used together with an AWS_LAMBDA_PYTHON_ENTRYPOINT environment variable/);
   });
 
-  test('WebFunctionRuntime defines Python 3.15 and latest', () => {
+  test('WebFunctionRuntime defines Python 3.15', () => {
     expect(WebFunctionRuntime.PYTHON_3_15.name).toEqual('python3.15');
-    expect(WebFunctionRuntime.PYTHON_LATEST.name).toEqual('python3.15');
+    expect(WebFunctionRuntime.PYTHON_3_15.family).toEqual(RuntimeFamily.PYTHON);
     expect(WebFunctionRuntime.PYTHON_3_15.toString()).toEqual('python3.15');
   });
 
