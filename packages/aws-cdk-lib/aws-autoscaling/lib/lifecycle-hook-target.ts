@@ -16,7 +16,7 @@ export interface BindHookTargetOptions {
   /**
    * The role to use when attaching to the lifecycle hook.
    * [disable-awslint:ref-via-interface]
-   * @default: a role is not created unless the target arn is specified
+   * @default a role is not created unless the target arn is specified
    */
   readonly role?: iam.IRole;
 }
@@ -41,7 +41,7 @@ export interface LifecycleHookTargetConfig {
 export interface ILifecycleHookTarget {
   /**
    * Called when this object is used as the target of a lifecycle hook
-   * @param options [disable-awslint:ref-via-interface] The lifecycle hook to attach to and a role to use
+   * @param options - [disable-awslint:ref-via-interface] The lifecycle hook to attach to and a role to use
    */
   bind(scope: constructs.Construct, options: BindHookTargetOptions): LifecycleHookTargetConfig;
 }

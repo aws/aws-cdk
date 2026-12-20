@@ -665,6 +665,23 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "CAPABILITY_NAMED_IAM",
     "CAPABILITY_AUTO_EXPAND"
   ],
+  "CfnContextMutability": [
+    "must-never-change",
+    "change-with-constraints",
+    "review-required",
+    "free-to-tune"
+  ],
+  "CfnContextTrustConfidence": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "CfnContextTrustSource": [
+    "authored",
+    "comment",
+    "commit",
+    "infer"
+  ],
   "CfnDeletionPolicy": [
     "Delete",
     "Retain",
@@ -2197,6 +2214,8 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "c7g",
     "compute8-graviton4",
     "c8g",
+    "compute9-graviton",
+    "c9g",
     "compute6-graviton2-nvme-drive",
     "c6gd",
     "compute7-graviton3-nvme-drive",
@@ -2894,6 +2913,12 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "kms.amazonaws.com",
     "rdsdata.amazonaws.com"
   ],
+  "MarkerEncoding": [
+    "LITERAL",
+    "UNQUOTED_JSON_VALUE",
+    "JSON_VALUE",
+    "YAML_STRING"
+  ],
   "MaxCapacity": [
     0.0625,
     1
@@ -3042,6 +3067,14 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "OUTBOUND_ONLY",
     "INBOUND_AND_OUTBOUND",
     "NONE"
+  ],
+  "NetworkConnectorComputeType": [
+    "WebFunction",
+    "MicroVm"
+  ],
+  "NetworkConnectorProtocol": [
+    "IPv4",
+    "DualStack"
   ],
   "NetworkLoadBalancedServiceRecordType": [
     0,
@@ -3775,6 +3808,11 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "RETRY",
     "SKIP"
   ],
+  "Retention": [
+    0,
+    1,
+    2
+  ],
   "RetentionDays": [
     1,
     3,
@@ -3965,6 +4003,11 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
   "SegmentTemplateFormat": [
     "NUMBER_WITH_TIMELINE"
   ],
+  "SelectionKind": [
+    "ALL",
+    "LOG_GROUPS",
+    "NAME_PREFIXES"
+  ],
   "ServerSideEncryption": [
     "AES256",
     "aws:kms",
@@ -4118,6 +4161,13 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "ELBSecurityPolicy-TLS13-1-2-Ext1-FIPS-PQ-2025-09",
     "ELBSecurityPolicy-TLS13-1-2-Ext2-FIPS-PQ-2025-09",
     "ELBSecurityPolicy-TLS13-1-0-FIPS-PQ-2025-09",
+    "ELBSecurityPolicy-TLS13-1-3-RFC9151-FIPS-2023-07",
+    "ELBSecurityPolicy-TLS13-1-2-RFC9151-FIPS-2023-07",
+    "ELBSecurityPolicy-TLS13-1-2-Ext0-RFC9151-FIPS-2023-07",
+    "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP1-FIPS-2023-07",
+    "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP2-FIPS-2023-07",
+    "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP3-FIPS-2023-07",
+    "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP4-FIPS-2023-07",
     "ELBSecurityPolicy-FS-1-2-Res-2020-10",
     "ELBSecurityPolicy-FS-1-2-Res-2019-08",
     "ELBSecurityPolicy-FS-1-2-2019-08",
@@ -4769,6 +4819,15 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
   "VpnPort": [
     443,
     1194
+  ],
+  "WebFunctionAuthType": [
+    "ApplicationManaged",
+    "IamAuth"
+  ],
+  "WebFunctionEndpointType": [
+    "HomeRegion",
+    "MultiRegion",
+    "PerRegion"
   ],
   "WebSocketAuthorizerType": [
     "REQUEST",

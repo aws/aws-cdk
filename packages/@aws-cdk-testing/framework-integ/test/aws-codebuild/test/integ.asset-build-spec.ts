@@ -32,7 +32,7 @@ const getBuildProjectBuildSpecArn = getBuildProject.getAttString('projects.0.sou
 
 // Assert that the buildspec for the project is in fact an S3 object arn
 // by parsing it and calling `getObject`.
-const { resource, resourceName } = cdk.Arn.parse(getBuildProjectBuildSpecArn);
+const { resource, resourceName } = cdk.Arn.split(getBuildProjectBuildSpecArn, cdk.ArnFormat.SLASH_RESOURCE_NAME);
 integ.assertions.awsApiCall('S3', 'getObject', {
   Bucket: resource,
   Key: resourceName,
@@ -53,3 +53,5 @@ integ.assertions.awsApiCall('CodeBuild', 'batchGetBuilds', {
   totalTimeout: cdk.Duration.minutes(5),
   interval: cdk.Duration.seconds(30),
 });
+
+app.synth();

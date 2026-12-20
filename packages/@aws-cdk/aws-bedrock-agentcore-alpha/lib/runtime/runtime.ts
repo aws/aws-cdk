@@ -58,7 +58,7 @@ export interface RuntimeProps {
    * The name of the agent runtime
    * Valid characters are a-z, A-Z, 0-9, _ (underscore)
    * Must start with a letter and can be up to 48 characters long
-   * Pattern: ^[a-zA-Z][a-zA-Z0-9_]{0,47}$
+   * Pattern: `^[a-zA-Z][a-zA-Z0-9_]{0,47}$`
    * @default - auto generate
    */
   readonly runtimeName?: string;
@@ -191,9 +191,9 @@ export class Runtime extends RuntimeBase {
    * Import an existing Agent Runtime using attributes
    * This allows you to reference an Agent Runtime that was created outside of CDK
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param attrs The attributes of the existing Agent Runtime
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param attrs - The attributes of the existing Agent Runtime
    * @returns An IBedrockAgentRuntime instance representing the imported runtime
    */
   public static fromAgentRuntimeAttributes(
@@ -593,7 +593,7 @@ export class Runtime extends RuntimeBase {
 
   /**
    * Validates the runtime name format
-   * Pattern: ^[a-zA-Z][a-zA-Z0-9_]{0,47}$
+   * Pattern: `^[a-zA-Z][a-zA-Z0-9_]{0,47}$`
    * @throws Error if validation fails
    */
   private validateRuntimeName(): void {
@@ -711,7 +711,7 @@ export class Runtime extends RuntimeBase {
 
   /**
    * Validates the tags format
-   * @param tags The tags object to validate
+   * @param tags - The tags object to validate
    * @throws Error if validation fails
    */
   private validateTags(tags: { [key: string]: string }): void {
@@ -869,8 +869,8 @@ export class Runtime extends RuntimeBase {
    * Add an endpoint to this runtime
    * This is a convenience method that creates a RuntimeEndpoint associated with this runtime
    *
-   * @param endpointName The name of the endpoint
-   * @param options Optional configuration for the endpoint
+   * @param endpointName - The name of the endpoint
+   * @param options - Optional configuration for the endpoint
    * @returns The created RuntimeEndpoint
    */
   @MethodMetadata()

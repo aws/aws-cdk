@@ -367,6 +367,8 @@ For example:
 - `ECS` service with `updateService` action → `ecs:UpdateService` permission
 - `RDS` service with `createDBSnapshot` action → `rds:CreateDBSnapshot` permission
 
+Each `AwsApi` target gets its own Lambda function and execution role. The role holds only that target's permission, and only the target's rule can invoke the function. After upgrading, the next deployment replaces the shared function with one function, role and policy per target. To keep one shared function for all `AwsApi` targets in a stack, set the `@aws-cdk/aws-events-targets:awsApiDedicatedFunction` feature flag to `false`.
+
 ### Custom IAM Policy
 
 In some cases, you may need to provide a custom IAM policy statement, especially when:
