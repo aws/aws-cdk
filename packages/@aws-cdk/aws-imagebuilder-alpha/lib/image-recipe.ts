@@ -187,8 +187,8 @@ abstract class ImageRecipeBase extends cdk.Resource implements IImageRecipe {
    * Grant custom actions to the given grantee for the image recipe
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
-   * @param actions The list of actions
+   * @param grantee - The principal
+   * @param actions - The list of actions
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -203,7 +203,7 @@ abstract class ImageRecipeBase extends cdk.Resource implements IImageRecipe {
    * Grant read permissions to the given grantee for the image recipe
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     return this.grant(grantee, 'imagebuilder:GetImageRecipe');
@@ -381,7 +381,7 @@ export class ImageRecipe extends ImageRecipeBase {
   /**
    * Adds block devices to attach to the instance used for building the image.
    *
-   * @param blockDevices The list of block devices to attach
+   * @param blockDevices - The list of block devices to attach
    */
   @MethodMetadata()
   public addBlockDevice(...blockDevices: ec2.BlockDevice[]): void {
@@ -392,8 +392,6 @@ export class ImageRecipe extends ImageRecipeBase {
    * Renders the input block devices, into the `BlockDeviceMapping[]` structure that CfnImageRecipe expects to receive.
    * This is rendered at synthesis time, as users can add additional block devices with `addBlockDevice`, after the
    * construct has been instantiated.
-   *
-   * @private
    */
   private renderBlockDevices(): CfnImageRecipe.InstanceBlockDeviceMappingProperty[] | undefined {
     const blockDevices = this.blockDevices.map((blockDevice): CfnImageRecipe.InstanceBlockDeviceMappingProperty => {
@@ -424,8 +422,7 @@ export class ImageRecipe extends ImageRecipeBase {
    * Generates the additional instance configuration property into the `AdditionalInstanceConfiguration` type in the
    * CloudFormation L1 definition.
    *
-   * @param props The props passed as input to the construct
-   * @private
+   * @param props - The props passed as input to the construct
    */
   private buildAdditionalInstanceConfiguration(
     props: ImageRecipeProps,

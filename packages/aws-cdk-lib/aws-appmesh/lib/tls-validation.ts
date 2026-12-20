@@ -185,7 +185,7 @@ export abstract class SubjectAlternativeNames {
   /**
    * The values of the SAN must match the specified values exactly.
    *
-   * @param names The exact values to test against.
+   * @param names - The exact values to test against.
    */
   public static matchingExactly(...names: string[]): SubjectAlternativeNames {
     return new SubjectAlternativeNamesImpl({ exact: names });

@@ -1,0 +1,20 @@
+{
+  "/userpool-domain-alias-target-integ/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "userpooldomainaliastargetintegDefaultTestDeployAssert300E1214.template.json"
+    }
+  ],
+  "/userpool-domain-alias-target-integ/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/userpool-domain-alias-target-integ/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

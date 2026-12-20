@@ -1,6 +1,6 @@
 import type { IDependable } from 'constructs';
 import { Construct, DependencyGroup } from 'constructs';
-import type { ITargetGroup, TargetGroupImportProps } from './base-target-group';
+import type { ITargetGroup, TargetGroupAttributes } from './base-target-group';
 import * as cdk from '../../../core';
 import type { aws_elasticloadbalancingv2 } from '../../../interfaces';
 
@@ -44,7 +44,7 @@ export abstract class ImportedTargetGroupBase extends Construct implements ITarg
    */
   public readonly loadBalancerAttached: IDependable = new DependencyGroup();
 
-  constructor(scope: Construct, id: string, props: TargetGroupImportProps) {
+  constructor(scope: Construct, id: string, props: TargetGroupAttributes) {
     super(scope, id);
 
     this.targetGroupArn = props.targetGroupArn;

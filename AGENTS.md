@@ -23,23 +23,25 @@ Principles:
 | Task | Command | Working Directory |
 |------|---------|-------------------|
 | Install dependencies | `yarn install` | repo root |
-| Build everything | `npx lerna run build --skip-nx-cache` | repo root |
-| Build aws-cdk-lib package only | `npx lerna run build --scope=aws-cdk-lib --stream` | repo root |
+| Build everything | `npx nx run-many -t build --skip-nx-cache` | repo root |
+| Build aws-cdk-lib package only | `npx nx run aws-cdk-lib:build` | repo root |
 | Build one module | `yarn build` | `packages/aws-cdk-lib/aws-{service}` or `packages/@aws-cdk/aws-{service}-alpha` |
-| Build stable module integ tests | `npx lerna run build --scope=@aws-cdk-testing/framework-integ --stream` | repo root |
+| Build stable module integ tests | `npx nx run @aws-cdk-testing/framework-integ:build` | repo root |
 | Test all in package | `yarn test` | `packages/aws-cdk-lib` |
 | Test one module | `yarn test aws-lambda` | `packages/aws-cdk-lib` |
 | Test one file | `npx jest aws-lambda/test/function.test.ts` | `packages/aws-cdk-lib` |
-| Lint | `npx lerna run lint` | repo root |
-| Lint with auto-fix | `yarn lint --fix` | repo root |
+| Lint | `npx nx run-many -t lint` | repo root |
+| Lint one package | `yarn lint` | `packages/aws-cdk-lib` (or any package with a `lint` script) |
+| Lint with auto-fix | `yarn lint --fix` | `packages/aws-cdk-lib` (or any package whose `lint` script is `cdk-lint`) |
 | Check skills | `node scripts/check-skills.js` | repo root |
 | Rosetta (README compile check) | `/bin/bash ./scripts/run-rosetta.sh` | repo root |
 | Run all integ snapshots | `yarn integ` | `packages/@aws-cdk-testing/framework-integ` |
 | Run integ snapshots in module | `yarn integ --directory test/aws-lambda/test` | `packages/@aws-cdk-testing/framework-integ` |
-| Update integ snapshots (no deploy) | `yarn integ --dry-run --update-on-failed` | `packages/@aws-cdk-testing/framework-integ` |
 | Run integ with deploy | `yarn integ test/aws-lambda/test/integ.lambda.js --update-on-failed` | `packages/@aws-cdk-testing/framework-integ` |
 
 > **Note:** All test, lint, integ, and rosetta commands require the project to be compiled first. Run the build command above before any of these.
+>
+> **Note:** `yarn build` does not run the linters (eslint, pkglint, markdownlint, awslint). Run `yarn lint` separately before submitting; PR builds run it.
 
 ## Codebase — Non-Obvious Locations
 
@@ -101,7 +103,7 @@ Standard constructor: `constructor(scope: Construct, id: string, props: FooProps
 |------|---------|-----------------|
 | `IFooRef` | Bare identifiers (ARN, name) — auto-generated | Default — when you only need IDs |
 | `IFoo` | Full interface + Facade properties | When you need convenience methods |
-| `FooBase` | Abstract base (exported, but treat as internal) | Never |
+| `FooBase` | Abstract base (internal by default) | Never |
 | `Foo` | Concrete class | Exceptional cases only |
 
 ### Static Type Check (never use `instanceof`)
@@ -109,11 +111,7 @@ Standard constructor: `constructor(scope: Construct, id: string, props: FooProps
 L1 `Cfn*` constructs have it auto-generated (via `spec2cdk`); some core classes, such as `App`,
 `Stack` and `Stage`, implement the same pattern by hand.
 
-```ts
-public static isFoo(x: any): x is Foo {
-  return x !== null && typeof x === 'object' && Symbol.for('@aws-cdk/aws-{service}.{Foo}') in x;
-}
-```
+See [`AGENTS_CONSTRUCT_IMPLEMENTATION.md § Static Type Check`](./docs/AGENTS_CONSTRUCT_IMPLEMENTATION.md#static-type-check) for the full pattern.
 
 ## Naming Conventions
 
@@ -225,7 +223,7 @@ this._alarmActionArns.push(newArn); // stack trace captured here
 
 - Use `Stack.of(scope).formatArn()` — never hardcode ARN strings
 - No `Fn::Sub` (FnSub) in CDK constructs
-- No `Lazy.string` for physical names — use `generatePhysicalName()` + `getResourceNameAttribute()`
+- Physical names: pass `physicalName` to `super()` and read names via `this.physicalName` / `getResourceNameAttribute()`, never `Lazy.string`. See [`AGENTS_CONSTRUCT_IMPLEMENTATION.md § Resource Name Generation`](./docs/AGENTS_CONSTRUCT_IMPLEMENTATION.md#resource-name-generation)
 
 ## Feature Flags
 
@@ -303,7 +301,7 @@ if (FeatureFlags.of(this).isEnabled(cxapi.MY_NEW_FLAG)) { ... }
 
 - Stable modules: `integ.*.ts` under `packages/@aws-cdk-testing/framework-integ/test/{module}/test/`
 - Alpha modules: `integ.*.ts` colocated in `packages/@aws-cdk/aws-{service}-alpha/test/`
-- Use `IntegTest` construct — do NOT include `app.synth()`:
+- Use `IntegTest` construct and end the test with `app.synth()`, after the `IntegTest` and its assertions (lint requires the call):
   ```ts
   const app = new cdk.App();
   const stack = new cdk.Stack(app, 'TestStack');
@@ -312,6 +310,8 @@ if (FeatureFlags.of(this).isEnabled(cxapi.MY_NEW_FLAG)) { ... }
   // Assertions — optional but preferred (required for custom resources)
   test.assertions.awsApiCall('S3', 'getBucketVersioning', { Bucket: bucket.bucketName })
     .expect(integ.ExpectedResult.objectLike({ Status: 'Enabled' }));
+
+  app.synth();
   ```
 - Assertions are preferred on all new integ tests; REQUIRED for custom resources
 - Avoid `ec2.Peer.anyIpv4()`/`anyIpv6()` and set ALB listener `open: false` unless testing open access
@@ -346,7 +346,10 @@ Required for: new CFN resource types, new CFN properties, cross-service integrat
 - **SHOULD NOT use fluent API patterns** (method chaining returning `this`) - this is a consistency rule, not a jsii limitation (chaining works in all jsii languages): the library configures through props objects, and returning `this` both hides mutation behind a return value and permanently reserves the method's return type. A fluent API that is present MUST come with a written justification, and accepting it is at the maintainer's discretion. When you find one, notify the human that it is present as a warning, not as a blocking issue. ([DESIGN_GUIDELINES.md#general-principles](./docs/DESIGN_GUIDELINES.md#general-principles))
 - **MUST NOT add speculative abstractions** — add what customers need today; unused abstractions become maintenance burden and API surface that can't be removed ([DESIGN_GUIDELINES.md#general-principles](./docs/DESIGN_GUIDELINES.md#general-principles))
 - **MUST NOT change construct IDs** — logical IDs derive from the full construct path; any change replaces all resources in scope, causing data loss ([DESIGN_GUIDELINES.md#construct-ids](./docs/DESIGN_GUIDELINES.md#construct-ids))
-- **MUST NOT leave commented-out code, dead code, or `eslint-disable` directives** — they rot, confuse future contributors, and mask real lint violations
+- **MUST NOT leave commented-out code or dead code** — they rot, confuse future contributors, and mask real lint violations
+- **MUST ask for user confirmation to add `eslint-disable` directives** - you should avoid using structures that lead to linting violations. If it is not possible to avoid (some
+rules are written such that they must be silenced explicitly), ask for user confirmation
+first.
 - **MUST NOT add validation to existing constructs without considering backwards compatibility** — adding validation that rejects previously accepted input is a breaking change. Two cases apply:
   - **Input that previously deployed successfully** → MUST gate behind a feature flag so existing apps continue to synthesize
   - **Input that was accepted by synth but always failed at deploy time** (e.g., invalid CFN property, service-rejected configuration) → feature flag NOT required; fail-fast synth-time validation is preferred. The PR MUST document why the breaking change is justified (e.g., "this input always caused CloudFormation error X")

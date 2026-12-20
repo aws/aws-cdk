@@ -172,8 +172,8 @@ export abstract class GatewayTargetBase extends Resource implements IGatewayTarg
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant permissions to
-   * @param actions The IAM actions to grant
+   * @param grantee - The principal to grant permissions to
+   * @param actions - The IAM actions to grant
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -188,7 +188,7 @@ export abstract class GatewayTargetBase extends Resource implements IGatewayTarg
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant read permissions to
+   * @param grantee - The principal to grant read permissions to
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     const resourceSpecificGrant = this.grant(grantee, 'bedrock-agentcore:GetGatewayTarget');
@@ -209,7 +209,7 @@ export abstract class GatewayTargetBase extends Resource implements IGatewayTarg
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant manage permissions to
+   * @param grantee - The principal to grant manage permissions to
    */
   public grantManage(grantee: iam.IGrantable): iam.Grant {
     return this.grant(
