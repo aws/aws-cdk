@@ -1262,7 +1262,7 @@ describe('image', () => {
         environmentType,
         image: codebuild.FleetImage.fromCodeBuildImageId('aws/codebuild/macos-arm-base:26'),
       });
-    }).toThrow(`image is only supported for EC2-based environment types (LINUX_EC2, ARM_EC2, WINDOWS_EC2, MAC_ARM), got: ${environmentType}`);
+    }).toThrow(`image is only supported for EC2-based environment types (LINUX_EC2, ARM_EC2, WINDOWS_EC2, MAC_ARM), got: ${JSON.stringify(environmentType)}`);
   });
 });
 
@@ -1402,7 +1402,7 @@ describe('scalingConfiguration', () => {
           targetTrackingScalingConfigs: [],
         },
       });
-    }).toThrow(/At least one targetTrackingScalingConfigs entry is required when scalingType is TARGET_TRACKING_SCALING/);
+    }).toThrow(/at least one targetTrackingScalingConfigs entry is required when scalingType is TARGET_TRACKING_SCALING/);
   });
 
   // Note: 'throws if targetTrackingScalingConfigs is omitted' test removed because
@@ -1756,7 +1756,7 @@ describe('proxyConfiguration', () => {
           }],
         },
       });
-    }).toThrow(/Each proxy rule must have at least one entity/);
+    }).toThrow(/each proxy rule must have at least one entity/);
   });
 
   test('tokenized orderedProxyRules reaches the template unchanged', () => {

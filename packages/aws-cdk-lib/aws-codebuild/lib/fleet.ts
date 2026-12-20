@@ -565,7 +565,7 @@ export class Fleet extends Resource implements IFleet {
     if (props.image !== undefined && !ec2EnvironmentTypes.includes(props.environmentType)) {
       throw new ValidationError(
         lit`ImageRequiresEc2Environment`,
-        `image is only supported for EC2-based environment types (LINUX_EC2, ARM_EC2, WINDOWS_EC2, MAC_ARM), got: ${props.environmentType}`,
+        `image is only supported for EC2-based environment types (LINUX_EC2, ARM_EC2, WINDOWS_EC2, MAC_ARM), got: ${JSON.stringify(props.environmentType)}`,
         this,
       );
     }
@@ -620,18 +620,18 @@ export class Fleet extends Resource implements IFleet {
 
     if (props.scalingConfiguration) {
       if (!Token.isUnresolved(props.scalingConfiguration.maxCapacity) && props.scalingConfiguration.maxCapacity < 1) {
-        throw new ValidationError(lit`ScalingMaxCapacityGreaterEqual`, 'scalingConfiguration.maxCapacity must be greater than or equal to 1', this);
+        throw new ValidationError(lit`ScalingMaxCapacityGreaterEqual`, `scalingConfiguration.maxCapacity must be greater than or equal to 1, got ${JSON.stringify(props.scalingConfiguration.maxCapacity)}`, this);
       }
       if (!Token.isUnresolved(props.scalingConfiguration.maxCapacity)
         && !Token.isUnresolved(props.baseCapacity)
         && props.scalingConfiguration.maxCapacity < props.baseCapacity) {
-        throw new ValidationError(lit`ScalingMaxCapacityGreaterEqualBase`, 'scalingConfiguration.maxCapacity must be greater than or equal to baseCapacity', this);
+        throw new ValidationError(lit`ScalingMaxCapacityGreaterEqualBase`, `scalingConfiguration.maxCapacity must be greater than or equal to baseCapacity (${JSON.stringify(props.baseCapacity)}), got ${JSON.stringify(props.scalingConfiguration.maxCapacity)}`, this);
       }
       const effectiveScalingType = props.scalingConfiguration.scalingType ?? FleetScalingType.TARGET_TRACKING_SCALING;
       if (effectiveScalingType === FleetScalingType.TARGET_TRACKING_SCALING
         && !Token.isUnresolved(props.scalingConfiguration.targetTrackingScalingConfigs)
         && props.scalingConfiguration.targetTrackingScalingConfigs.length === 0) {
-        throw new ValidationError(lit`TargetTrackingScalingConfigsRequired`, 'At least one targetTrackingScalingConfigs entry is required when scalingType is TARGET_TRACKING_SCALING', this);
+        throw new ValidationError(lit`TargetTrackingScalingConfigsRequired`, 'at least one targetTrackingScalingConfigs entry is required when scalingType is TARGET_TRACKING_SCALING', this);
       }
       // A tokenized list is a one-element marker array, so its entries cannot be validated.
       if (!Token.isUnresolved(props.scalingConfiguration.targetTrackingScalingConfigs)) {
@@ -640,7 +640,7 @@ export class Fleet extends Resource implements IFleet {
           // for FLEET_UTILIZATION_RATE (verified via CFN deploy: "Target value ... should be between 0 and 100").
           // Do not remove this check without re-verifying against the service.
           if (!Token.isUnresolved(config.targetValue) && (config.targetValue < 0 || config.targetValue > 100)) {
-            throw new ValidationError(lit`TargetValueOutOfRange`, `targetValue must be between 0 and 100 (inclusive), got: ${config.targetValue}`, this);
+            throw new ValidationError(lit`TargetValueOutOfRange`, `targetValue must be between 0 and 100 (inclusive), got: ${JSON.stringify(config.targetValue)}`, this);
           }
         }
       }
@@ -660,7 +660,7 @@ export class Fleet extends Resource implements IFleet {
       if (!proxyAllowedEnvironmentTypes.includes(props.environmentType)) {
         throw new ValidationError(
           lit`ProxyConfigurationRequiresLinuxContainer`,
-          `proxyConfiguration is only supported for Linux container environment types (LINUX_CONTAINER, ARM_CONTAINER, LINUX_GPU_CONTAINER), got: ${props.environmentType}`,
+          `proxyConfiguration is only supported for Linux container environment types (LINUX_CONTAINER, ARM_CONTAINER, LINUX_GPU_CONTAINER), got: ${JSON.stringify(props.environmentType)}`,
           this,
         );
       }
@@ -670,7 +670,7 @@ export class Fleet extends Resource implements IFleet {
       if (props.vpc) {
         throw new ValidationError(
           lit`ProxyConfigurationNotSupportedWithVpc`,
-          'proxyConfiguration is not supported when vpc is configured. The managed proxy feature requires fleets to run without VPC.',
+          'proxyConfiguration is not supported when vpc is configured; remove either vpc or proxyConfiguration',
           this,
         );
       }
@@ -679,7 +679,7 @@ export class Fleet extends Resource implements IFleet {
       if (orderedProxyRules !== undefined && !Token.isUnresolved(orderedProxyRules)) {
         for (const rule of orderedProxyRules) {
           if (!Token.isUnresolved(rule.entities) && rule.entities.length === 0) {
-            throw new ValidationError(lit`ProxyRuleEntitiesRequired`, 'Each proxy rule must have at least one entity', this);
+            throw new ValidationError(lit`ProxyRuleEntitiesRequired`, 'each proxy rule must have at least one entity', this);
           }
         }
       }
