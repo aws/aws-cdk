@@ -31,7 +31,7 @@ export interface IFileSystemLocation {
 export class FileSystemLocation {
   /**
    * EFS file system provider.
-   * @param props the EFS File System location property.
+   * @param props - the EFS File System location property.
    */
   public static efs(props: EfsFileSystemLocationProps): IFileSystemLocation {
     return new EfsFileSystemLocation(props);

@@ -12,7 +12,7 @@ import type { IInspectable } from '../tree';
 import { TreeInspector } from '../tree';
 import { iterateBfs } from './construct-iteration';
 import { AssumptionError } from '../errors';
-import { stackOf } from './core-construct-finders';
+import { templateStackOf } from './core-construct-finders';
 import { lit } from './literal-string';
 
 const FILE_PATH = 'tree.json';
@@ -74,7 +74,7 @@ export class TreeMetadata extends Construct {
     // get attributes from the inspector
     if (canInspect(construct)) {
       construct.inspect(inspector);
-      return stackOf(construct).resolve(inspector.attributes);
+      return templateStackOf(construct).resolve(inspector.attributes);
     }
     return undefined;
   }

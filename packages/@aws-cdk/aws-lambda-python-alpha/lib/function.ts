@@ -2,7 +2,6 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { FunctionOptions, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { Function, RuntimeFamily } from 'aws-cdk-lib/aws-lambda';
-import { Stack } from 'aws-cdk-lib/core';
 import { addConstructMetadata } from 'aws-cdk-lib/core/lib/metadata-resource';
 import { propertyInjectable } from 'aws-cdk-lib/core/lib/prop-injectable';
 import type { Construct } from 'constructs';
@@ -80,7 +79,6 @@ export class PythonFunction extends Function {
       code: Bundling.bundle({
         entry,
         runtime,
-        skip: !Stack.of(scope).bundlingRequired,
         // define architecture based on the target architecture of the function, possibly overridden in bundling options
         architecture: props.architecture,
         ...props.bundling,

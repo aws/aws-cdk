@@ -23,6 +23,21 @@ import { PhysicalName, Stack, ArnFormat, Names, RemovalPolicy, ValidationError }
 import * as mimeTypes from 'mime-types';
 import type { DeletionProtectionCheck } from './util';
 import { lit } from '../../core/lib/private/literal-string';
+import { dependOnInvokePermissions, grantAppConfigInvoke } from './private/invoke-permission';
+
+// The configuration that uses a validator grants its permission, so keep the function
+const validatorFunctions = new WeakMap<IValidator, lambda.IFunction>();
+
+/** Lets AWS AppConfig invoke the Lambda validators only for this configuration profile. */
+function grantValidatorsInvoke(configuration: Construct, validators: IValidator[] | undefined, configurationProfileArn: string) {
+  for (const validator of validators ?? []) {
+    const func = validatorFunctions.get(validator);
+    if (func) {
+      const id = `ValidatorPermission${Names.nodeUniqueId(func.permissionsNode)}`;
+      grantAppConfigInvoke(configuration, id, func, configurationProfileArn, 'validator');
+    }
+  }
+}
 
 /**
  * Options for the Configuration construct
@@ -234,9 +249,9 @@ abstract class ConfigurationBase extends Construct implements IConfiguration, IE
    * Adds an extension defined by the action point and event destination
    * and also creates an extension association to the configuration profile.
    *
-   * @param actionPoint The action point which triggers the event
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param actionPoint - The action point which triggers the event
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   public on(actionPoint: ActionPoint, eventDestination: IEventDestination, options?: ExtensionOptions) {
     this.extensible.on(actionPoint, eventDestination, options);
@@ -246,8 +261,8 @@ abstract class ConfigurationBase extends Construct implements IConfiguration, IE
    * Adds a PRE_CREATE_HOSTED_CONFIGURATION_VERSION extension with the
    * provided event destination and also creates an extension association to the configuration profile.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   public preCreateHostedConfigurationVersion(eventDestination: IEventDestination, options?: ExtensionOptions) {
     this.extensible.preCreateHostedConfigurationVersion(eventDestination, options);
@@ -257,8 +272,8 @@ abstract class ConfigurationBase extends Construct implements IConfiguration, IE
    * Adds a PRE_START_DEPLOYMENT extension with the provided event destination
    * and also creates an extension association to the configuration profile.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   public preStartDeployment(eventDestination: IEventDestination, options?: ExtensionOptions) {
     this.extensible.preStartDeployment(eventDestination, options);
@@ -268,8 +283,8 @@ abstract class ConfigurationBase extends Construct implements IConfiguration, IE
    * Adds an ON_DEPLOYMENT_START extension with the provided event destination
    * and also creates an extension association to the configuration profile.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   public onDeploymentStart(eventDestination: IEventDestination, options?: ExtensionOptions) {
     this.extensible.onDeploymentStart(eventDestination, options);
@@ -279,8 +294,8 @@ abstract class ConfigurationBase extends Construct implements IConfiguration, IE
    * Adds an ON_DEPLOYMENT_STEP extension with the provided event destination
    * and also creates an extension association to the configuration profile.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   public onDeploymentStep(eventDestination: IEventDestination, options?: ExtensionOptions) {
     this.extensible.onDeploymentStep(eventDestination, options);
@@ -290,8 +305,8 @@ abstract class ConfigurationBase extends Construct implements IConfiguration, IE
    * Adds an ON_DEPLOYMENT_BAKING extension with the provided event destination and
    * also creates an extension association to the configuration profile.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   public onDeploymentBaking(eventDestination: IEventDestination, options?: ExtensionOptions) {
     this.extensible.onDeploymentBaking(eventDestination, options);
@@ -301,8 +316,8 @@ abstract class ConfigurationBase extends Construct implements IConfiguration, IE
    * Adds an ON_DEPLOYMENT_COMPLETE extension with the provided event destination
    * and also creates an extension association to the configuration profile.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   public onDeploymentComplete(eventDestination: IEventDestination, options?: ExtensionOptions) {
     this.extensible.onDeploymentComplete(eventDestination, options);
@@ -312,8 +327,8 @@ abstract class ConfigurationBase extends Construct implements IConfiguration, IE
    * Adds an ON_DEPLOYMENT_ROLLED_BACK extension with the provided event destination
    * and also creates an extension association to the configuration profile.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   public onDeploymentRolledBack(eventDestination: IEventDestination, options?: ExtensionOptions) {
     this.extensible.onDeploymentRolledBack(eventDestination, options);
@@ -323,8 +338,8 @@ abstract class ConfigurationBase extends Construct implements IConfiguration, IE
    * Adds an AT_DEPLOYMENT_TICK extension with the provided event destination and
    * also creates an extension association to an application.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   public atDeploymentTick(eventDestination: IEventDestination, options?: ExtensionOptions) {
     this.extensible.atDeploymentTick(eventDestination, options);
@@ -333,7 +348,7 @@ abstract class ConfigurationBase extends Construct implements IConfiguration, IE
   /**
    * Adds an extension association to the configuration profile.
    *
-   * @param extension The extension to create an association for
+   * @param extension - The extension to create an association for
    */
   public addExtension(extension: IExtension) {
     this.extensible.addExtension(extension);
@@ -491,6 +506,7 @@ export class HostedConfiguration extends ConfigurationBase {
       resourceName: `${this.applicationId}/configurationprofile/${this.configurationProfileId}`,
     });
     this.extensible = new ExtensibleBase(this, this.configurationProfileArn, this.name);
+    grantValidatorsInvoke(this, this.validators, this.configurationProfileArn);
 
     this.content = props.content.content;
     this.contentType = props.content.contentType;
@@ -506,6 +522,8 @@ export class HostedConfiguration extends ConfigurationBase {
       versionLabel: this.versionLabel,
     });
     this._cfnHostedConfigurationVersion.applyRemovalPolicy(RemovalPolicy.RETAIN);
+    // Creating the version runs the extensions of the profile and the application
+    dependOnInvokePermissions(this._cfnHostedConfigurationVersion, 'extension', this, this.application);
 
     this.versionNumber = this._cfnHostedConfigurationVersion.ref;
     this.hostedConfigurationVersionArn = Stack.of(this).formatArn({
@@ -631,6 +649,7 @@ export class SourcedConfiguration extends ConfigurationBase {
       resourceName: `${this.applicationId}/configurationprofile/${this.configurationProfileId}`,
     });
     this.extensible = new ExtensibleBase(this, this.configurationProfileArn, this.name);
+    grantValidatorsInvoke(this, this.validators, this.configurationProfileArn);
 
     this.addExistingEnvironmentsToApplication();
     this.deployConfigToEnvironments();
@@ -807,7 +826,7 @@ export abstract class JsonSchemaValidator implements IValidator {
   /**
    * Defines a JSON Schema validator from a file.
    *
-   * @param inputPath The path to the file that defines the validator
+   * @param inputPath - The path to the file that defines the validator
    */
   public static fromFile(inputPath: string): JsonSchemaValidator {
     return {
@@ -819,7 +838,7 @@ export abstract class JsonSchemaValidator implements IValidator {
   /**
    * Defines a JSON Schema validator from inline code.
    *
-   * @param code The inline code that defines the validator
+   * @param code - The inline code that defines the validator
    */
   public static fromInline(code: string): JsonSchemaValidator {
     return {
@@ -837,21 +856,19 @@ export abstract class JsonSchemaValidator implements IValidator {
  */
 export abstract class LambdaValidator implements IValidator {
   /**
-   *  Defines an AWS Lambda validator from a Lambda function. This will call
-   * `addPermission` to your function to grant AWS AppConfig permissions.
+   * Defines an AWS Lambda validator from a Lambda function.
    *
-   * @param func The function that defines the validator
+   * The configuration that uses the validator lets AWS AppConfig invoke the function.
+   *
+   * @param func - The function that defines the validator
    */
   public static fromFunction(func: lambda.Function): LambdaValidator {
-    if (!func.permissionsNode.tryFindChild('AppConfigPermission')) {
-      func.addPermission('AppConfigPermission', {
-        principal: new iam.ServicePrincipal('appconfig.amazonaws.com'),
-      });
-    }
-    return {
+    const validator = {
       content: func.functionArn,
       type: ValidatorType.LAMBDA,
     };
+    validatorFunctions.set(validator, func);
+    return validator;
   }
 
   public abstract readonly content: string;
@@ -865,8 +882,8 @@ export abstract class ConfigurationContent {
   /**
    * Defines the hosted configuration content from a file.
    *
-   * @param inputPath The path to the file that defines configuration content
-   * @param contentType The configuration content type, specified as a standard MIME type.
+   * @param inputPath - The path to the file that defines configuration content
+   * @param contentType - The configuration content type, specified as a standard MIME type.
    * Supported examples include:
    * - `text/plain`
    * - `application/json`
@@ -886,8 +903,8 @@ export abstract class ConfigurationContent {
   /**
    * Defines the hosted configuration content from inline code.
    *
-   * @param content The inline code that defines the configuration content
-   * @param contentType The configuration content type, specified as a standard MIME type.
+   * @param content - The inline code that defines the configuration content
+   * @param contentType - The configuration content type, specified as a standard MIME type.
    * Supported examples include:
    * - `text/plain`
    * - `application/json`
@@ -907,8 +924,8 @@ export abstract class ConfigurationContent {
   /**
    * Defines the hosted configuration content as JSON from inline code.
    *
-   * @param content The inline code that defines the configuration content
-   * @param contentType The configuration content type, specified as a standard MIME type.
+   * @param content - The inline code that defines the configuration content
+   * @param contentType - The configuration content type, specified as a standard MIME type.
    * Supported examples include:
    * - `text/plain`
    * - `application/json`
@@ -928,7 +945,7 @@ export abstract class ConfigurationContent {
   /**
    * Defines the hosted configuration content as text from inline code.
    *
-   * @param content The inline code that defines the configuration content
+   * @param content - The inline code that defines the configuration content
    */
   public static fromInlineText(content: string): ConfigurationContent {
     return {
@@ -940,7 +957,7 @@ export abstract class ConfigurationContent {
   /**
    * Defines the hosted configuration content as YAML from inline code.
    *
-   * @param content The inline code that defines the configuration content
+   * @param content - The inline code that defines the configuration content
    */
   public static fromInlineYaml(content: string): ConfigurationContent {
     return {
@@ -975,9 +992,9 @@ export abstract class ConfigurationSource {
   /**
    * Defines configuration content from an Amazon S3 bucket.
    *
-   * @param bucket The S3 bucket where the configuration is stored
-   * @param objectKey The path to the configuration
-   * @param key The KMS Key that the bucket is encrypted with
+   * @param bucket - The S3 bucket where the configuration is stored
+   * @param objectKey - The path to the configuration
+   * @param key - The KMS Key that the bucket is encrypted with
    */
   public static fromBucket(bucket: s3.IBucket, objectKey: string, key?: kms.IKey): ConfigurationSource {
     return {
@@ -990,7 +1007,7 @@ export abstract class ConfigurationSource {
   /**
    * Defines configuration content from an AWS Secrets Manager secret.
    *
-   * @param secret The secret where the configuration is stored
+   * @param secret - The secret where the configuration is stored
    */
   public static fromSecret(secret: sm.ISecret): ConfigurationSource {
     return {
@@ -1003,8 +1020,8 @@ export abstract class ConfigurationSource {
   /**
    * Defines configuration content from a Systems Manager (SSM) Parameter Store parameter.
    *
-   * @param parameter The parameter where the configuration is stored
-   * @param key The KMS Key that the secure string is encrypted with
+   * @param parameter - The parameter where the configuration is stored
+   * @param key - The KMS Key that the secure string is encrypted with
    */
   public static fromParameter(parameter: ssm.IParameter, key?: kms.IKey): ConfigurationSource {
     return {
@@ -1017,7 +1034,7 @@ export abstract class ConfigurationSource {
   /**
    * Defines configuration content from a Systems Manager (SSM) document.
    *
-   * @param document The SSM document where the configuration is stored
+   * @param document - The SSM document where the configuration is stored
    */
   public static fromCfnDocument(document: ssm.CfnDocument): ConfigurationSource {
     return {
@@ -1029,7 +1046,7 @@ export abstract class ConfigurationSource {
   /**
    * Defines configuration content from AWS CodePipeline.
    *
-   * @param pipeline The pipeline where the configuration is stored
+   * @param pipeline - The pipeline where the configuration is stored
    */
   public static fromPipeline(pipeline: cp.IPipelineRef): ConfigurationSource {
     return {

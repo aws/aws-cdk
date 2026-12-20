@@ -62,7 +62,7 @@ export abstract class Capacity {
    *
    * Note: You cannot configure write capacity using fixed capacity mode.
    *
-   * @param iops the number of I/O operations per second.
+   * @param iops - the number of I/O operations per second.
    */
   public static fixed(iops: number): Capacity {
     return new (class extends Capacity {
@@ -82,7 +82,7 @@ export abstract class Capacity {
    * Dynamically adjusts provisioned throughput capacity on your behalf in response to actual
    * traffic patterns.
    *
-   * @param options options used to configure autoscaled capacity mode.
+   * @param options - options used to configure autoscaled capacity mode.
    */
   public static autoscaled(options: AutoscaledCapacityOptions): Capacity {
     return new (class extends Capacity {

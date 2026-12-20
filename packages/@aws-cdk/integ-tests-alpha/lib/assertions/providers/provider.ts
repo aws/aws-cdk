@@ -48,7 +48,7 @@ export interface LambdaFunctionProviderProps extends ProviderOptions {
 }
 
 /**
- * integ-tests can only depend on '@aws-cdk/core' so
+ * integ-tests can only depend on `'@aws-cdk/core'` so
  * this construct creates a lambda function provider using
  * only CfnResource
  */
@@ -163,7 +163,7 @@ interface SingletonFunctionProps extends LambdaFunctionProviderProps {
 }
 
 /**
- * Mimic the singletonfunction construct in '@aws-cdk/aws-lambda'
+ * Mimic the singletonfunction construct in `'@aws-cdk/aws-lambda'`
  */
 class SingletonFunction extends Construct {
   public readonly serviceToken: string;
@@ -197,11 +197,13 @@ class SingletonFunction extends Construct {
    * object like you will see in the rest of the CDK.
    *
    *
+   * ```
    * singleton.addToRolePolicy({
    *   Effect: 'Allow',
    *   Action: 's3:GetObject',
    *   Resources: '*',
    * });
+   * ```
    */
   public addToRolePolicy(statement: any): void {
     this.lambdaFunction.addPolicies([statement]);
@@ -325,7 +327,7 @@ export class AssertionsProvider extends Construct {
    * lambda function
    * [disable-awslint:no-grants]
    *
-   * @param principalArn the ARN of the principal that should be given
+   * @param principalArn - the ARN of the principal that should be given
    *  permission to invoke the assertion provider
    */
   public grantInvoke(principalArn: string): void {

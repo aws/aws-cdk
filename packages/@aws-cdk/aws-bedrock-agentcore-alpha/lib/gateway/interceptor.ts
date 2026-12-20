@@ -66,8 +66,8 @@ export interface IInterceptor {
    * 2. Perform any required setup
    * 3. Return the CloudFormation configuration
    *
-   * @param scope The construct scope for creating any required resources
-   * @param gateway The gateway this interceptor is being bound to [disable-awslint:prefer-ref-interface]
+   * @param scope - The construct scope for creating any required resources
+   * @param gateway - The gateway this interceptor is being bound to [disable-awslint:prefer-ref-interface]
    * @returns Configuration that will be rendered to CloudFormation
    */
   bind(scope: Construct, gateway: IGateway): InterceptorBindConfig;
@@ -105,8 +105,8 @@ export class LambdaInterceptor implements IInterceptor {
    * will automatically be granted `lambda:InvokeFunction` permission on the specified
    * Lambda function.
    *
-   * @param lambdaFunction The Lambda function to invoke
-   * @param options Optional configuration for the interceptor
+   * @param lambdaFunction - The Lambda function to invoke
+   * @param options - Optional configuration for the interceptor
    * @returns A configured LambdaInterceptor for request interception
    */
   public static forRequest(
@@ -127,8 +127,8 @@ export class LambdaInterceptor implements IInterceptor {
    * will automatically be granted `lambda:InvokeFunction` permission on the specified
    * Lambda function.
    *
-   * @param lambdaFunction The Lambda function to invoke
-   * @param options Optional configuration for the interceptor
+   * @param lambdaFunction - The Lambda function to invoke
+   * @param options - Optional configuration for the interceptor
    * @returns A configured LambdaInterceptor for response interception
    */
   public static forResponse(
@@ -176,8 +176,8 @@ export class LambdaInterceptor implements IInterceptor {
    * 1. Grants the Gateway's IAM role permission to invoke the Lambda function
    * 2. Returns the CloudFormation configuration for this interceptor
    *
-   * @param _scope The construct scope (currently unused, reserved for future extensions)
-   * @param gateway The gateway this interceptor is being bound to
+   * @param _scope - The construct scope (currently unused, reserved for future extensions)
+   * @param gateway - The gateway this interceptor is being bound to
    * @returns Configuration for CloudFormation rendering
    */
   public bind(_scope: Construct, gateway: IGateway): InterceptorBindConfig {

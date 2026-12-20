@@ -2,7 +2,7 @@ import * as path from 'path';
 
 /**
  * Transform SDK service/action to IAM action using metadata obtained from AWS SDK metadata.
- * Example: CloudWatchLogs with putRetentionPolicy => logs:PutRetentionPolicy
+ * Example: CloudWatchLogs with putRetentionPolicy `=>` logs:PutRetentionPolicy
  */
 export function awsSdkToIamAction(service: string, action: string): string {
   const v3Name = normalizeServiceName(service);

@@ -96,7 +96,7 @@ export class CfnResource extends CfnRefElement {
 
   /**
    * Creates a resource construct.
-   * @param cfnResourceType The CloudFormation type of this resource (e.g. AWS::DynamoDB::Table)
+   * @param cfnResourceType - The CloudFormation type of this resource (e.g. AWS::DynamoDB::Table)
    */
   constructor(scope: Construct, id: string, props: CfnResourceProps) {
     super(scope, id);
@@ -221,7 +221,7 @@ export class CfnResource extends CfnRefElement {
    * Returns a token for an runtime attribute of this resource.
    * Ideally, use generated attribute accessors (e.g. `resource.arn`), but this can be used for future compatibility
    * in case there is no generated attribute.
-   * @param attributeName The name of the attribute.
+   * @param attributeName - The name of the attribute.
    */
   public getAtt(attributeName: string, typeHint?: ResolutionTypeHint): Reference {
     return CfnReference.for(this, attributeName, undefined, typeHint);
@@ -298,7 +298,7 @@ export class CfnResource extends CfnRefElement {
 
   /**
    * Syntactic sugar for `addOverride(path, undefined)`.
-   * @param path The path of the value to delete
+   * @param path - The path of the value to delete
    */
   public addDeletionOverride(path: string) {
     this.addOverride(path, undefined);
@@ -309,8 +309,8 @@ export class CfnResource extends CfnRefElement {
    *
    * Syntactic sugar for `addOverride("Properties.<...>", value)`.
    *
-   * @param propertyPath The path of the property
-   * @param value The value
+   * @param propertyPath - The path of the property
+   * @param value - The value
    */
   public addPropertyOverride(propertyPath: string, value: any) {
     const parts = splitOnPeriods(propertyPath);
@@ -320,7 +320,7 @@ export class CfnResource extends CfnRefElement {
 
   /**
    * Adds an override that deletes the value of a property from the resource definition.
-   * @param propertyPath The path to the property.
+   * @param propertyPath - The path to the property.
    */
   public addPropertyDeletionOverride(propertyPath: string) {
     this.addPropertyOverride(propertyPath, undefined);
@@ -439,8 +439,8 @@ export class CfnResource extends CfnRefElement {
 
   /**
    * Replaces one dependency with another.
-   * @param target The dependency to replace
-   * @param newTarget The new dependency to add
+   * @param target - The dependency to replace
+   * @param newTarget - The new dependency to add
    */
   public replaceDependency(target: CfnResource, newTarget: CfnResource): void {
     if (this.obtainDependencies().includes(target)) {
@@ -737,7 +737,7 @@ export interface ICfnResourceOptions {
 }
 
 /**
- * Split on periods while processing escape characters \
+ * Split on periods while processing escape characters (`\`)
  */
 function splitOnPeriods(x: string): string[] {
   // Build this list in reverse because it's more convenient to get the "current"
@@ -768,8 +768,8 @@ function splitOnPeriods(x: string): string[] {
  *
  * This is a no-op when debug mode is not enabled.
  *
- * @param node the construct node to attach the metadata to.
- * @param propertyName the name of the property being assigned.
+ * @param node - the construct node to attach the metadata to.
+ * @param propertyName - the name of the property being assigned.
  */
 export function traceProperty(node: Node, propertyName: string) {
   if (debugModeEnabled()) {
