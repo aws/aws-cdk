@@ -320,6 +320,10 @@ describe('Cross-Region AWS SDK Handler - Lambda Payload Processing', () => {
 
       // THEN
       expect(mockSTSSend).not.toHaveBeenCalled();
+      expect(mockDynamoDBClient).toHaveBeenCalledWith({
+        region: 'us-west-2',
+        endpoint: 'https://dynamodb.us-west-2.amazonaws.com',
+      });
       expect(result.TableNames).toEqual(['table1']);
     });
   });
