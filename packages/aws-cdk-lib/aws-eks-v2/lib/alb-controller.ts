@@ -400,6 +400,9 @@ export interface AlbControllerOptions {
    * regions known to the CDK, so the deployment fails in a region that the CDK does not know.
    * When the `@aws-cdk/core:target-partitions` context value is set, the map only includes regions
    * in those partitions; if none of them has a known registry, the `us-west-2` repository is used.
+   * If every region in the map has a registry in the same account (for example, when the context
+   * value is `['aws-eusc']`), the repository is built from that account and the deployment region
+   * without a map, and the deployment does not fail in a region that the CDK does not know.
    *
    * When the feature flag is disabled, the default repository is always in `us-west-2`. It works
    * for most regions, but not all.

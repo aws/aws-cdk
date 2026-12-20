@@ -2135,7 +2135,9 @@ export const FLAGS: Record<string, FlagInfo> = {
       is looked up with \`Fn::FindInMap\` in a mapping of the regions known to the CDK, so the deployment fails in a
       region that the CDK does not know. When the \`@aws-cdk/core:target-partitions\` context value is set, the mapping
       only includes regions in those partitions, and if none of them has a known registry, the controller keeps using
-      the \`us-west-2\` repository.
+      the \`us-west-2\` repository. If every region in the mapping has a registry in the same account (for example,
+      when the context value is \`['aws-eusc']\`), the repository is built from that account and the deployment region
+      without a mapping, and the deployment does not fail in a region that the CDK does not know.
 
       Enabling this flag changes the Helm values of the controller, so the next deployment upgrades the Helm release
       and replaces the controller pods. The image itself is the same.`,

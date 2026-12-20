@@ -319,6 +319,31 @@ describe('default image repository with the albControllerRegionalImageRepository
     expect(regions).not.toContain('us-iso-east-1');
   });
 
+  test('looks up the repository in all known regions when the target partitions context value is the string \'undefined\'', () => {
+    const stack = createStack(undefined, true, undefined, { [cxapi.TARGET_PARTITIONS]: 'undefined' });
+
+    const mappings = Template.fromStack(stack).findMappings('AlbControllerRepositoryMap');
+    const regions = Object.keys(mappings.AlbControllerRepositoryMap);
+    expect(regions).toEqual(expect.arrayContaining(['us-east-1', 'cn-north-1', 'us-gov-west-1', 'us-iso-east-1']));
+  });
+
+  test('builds the repository from the deployment region without a mapping when the target partitions have a single registry', () => {
+    const stack = createStack(undefined, true, undefined, { [cxapi.TARGET_PARTITIONS]: ['aws-eusc'] });
+
+    const template = Template.fromStack(stack);
+    expectValues(template,
+      '","image":{"repository":"877088126301.dkr.ecr.',
+      { Ref: 'AWS::Region' },
+      `.amazonaws.eu/${IMAGE_NAME}","tag":"v2.8.2"}}`,
+    );
+    expect(template.findMappings('AlbControllerRepositoryMap')).toEqual({});
+  });
+
+  test.each(['aws', { aws: true }])('fails when the target partitions context value %p is not a list and the stack region is a token', (partitions) => {
+    expect(() => createStack(undefined, true, undefined, { [cxapi.TARGET_PARTITIONS]: partitions }))
+      .toThrow(/Context value '@aws-cdk\/core:target-partitions' should be a list of strings/);
+  });
+
   test('uses the specified repository when the flag is enabled', () => {
     const template = createController('us-east-2', true, 'custom');
 
