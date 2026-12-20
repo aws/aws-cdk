@@ -11,16 +11,21 @@ export class WebFunctionRuntime {
   public static readonly NODEJS_24_X = new WebFunctionRuntime('nodejs24.x', RuntimeFamily.NODEJS);
 
   /**
+   * Node.js 26.x runtime
+   */
+  public static readonly NODEJS_26_X = new WebFunctionRuntime('nodejs26.x', RuntimeFamily.NODEJS);
+
+  /**
    * The latest NodeJS version currently available in ALL regions (not necessarily the latest NodeJS version
    * available in YOUR region).
    *
    * This value changes as new Node.js runtimes become available; it currently resolves to
-   * Node.js 24.x. The runtime is part of a revision's build configuration, so when an
+   * Node.js 26.x. The runtime is part of a revision's build configuration, so when an
    * upgrade of the CDK library moves this to a newer runtime, the next deployment creates a
    * new revision on it and shifts the endpoint's traffic there — without any change to your
-   * code. Use a specific version such as `NODEJS_24_X` to control when that happens.
+   * code. Use a specific version such as `NODEJS_26_X` to control when that happens.
    */
-  public static readonly NODEJS_LATEST = new WebFunctionRuntime('nodejs24.x', RuntimeFamily.NODEJS);
+  public static readonly NODEJS_LATEST = new WebFunctionRuntime('nodejs26.x', RuntimeFamily.NODEJS);
 
   /**
    * Python 3.15 runtime.
@@ -37,8 +42,8 @@ export class WebFunctionRuntime {
    * This allows customers to use a newly released runtime without waiting
    * for a CDK library update.
    *
-   * @param name The runtime identifier (e.g. 'nodejs26.x')
-   * @param family Optional runtime family; inferred from `name` when omitted and `name` is not an unresolved token
+   * @param name - The runtime identifier (e.g. 'nodejs26.x')
+   * @param family - Optional runtime family; inferred from `name` when omitted and `name` is not an unresolved token
    */
   public static of(name: string, family?: RuntimeFamily): WebFunctionRuntime {
     let resolvedFamily = family;

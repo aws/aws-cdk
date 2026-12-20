@@ -34,8 +34,8 @@ export interface IEmailIdentity extends IResource, IEmailIdentityRef {
   /**
    * Adds an IAM policy statement associated with this email identity to an IAM principal's policy.
    *
-   * @param grantee the principal (no-op if undefined)
-   * @param actions the set of actions to allow
+   * @param grantee - the principal (no-op if undefined)
+   * @param actions - the set of actions to allow
    */
   grant(grantee: IGrantable, ...actions: string[]): Grant;
 
@@ -44,7 +44,7 @@ export interface IEmailIdentity extends IResource, IEmailIdentityRef {
    *
    * Actions: SendEmail.
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   grantSendEmail(grantee: IGrantable): Grant;
 }
@@ -122,7 +122,7 @@ export abstract class Identity {
    * Verify an email address
    *
    * To complete the verification process look for an email from
-   * no-reply-aws@amazon.com, open it and click the link.
+   * `no-reply-aws@amazon.com`, open it and click the link.
    */
   public static email(email: string): Identity {
     return { value: email };
@@ -216,7 +216,7 @@ export abstract class DkimIdentity {
   /**
    * Easy DKIM
    *
-   * @param signingKeyLength The length of the signing key. This can be changed at
+   * @param signingKeyLength - The length of the signing key. This can be changed at
    *   most once per day.
    *
    * @see https://docs.aws.amazon.com/ses/latest/dg/send-email-authentication-dkim-easy.html
@@ -228,7 +228,7 @@ export abstract class DkimIdentity {
   /**
    * Bring Your Own DKIM
    *
-   * @param options Options for BYO DKIM
+   * @param options - Options for BYO DKIM
    *
    * @see https://docs.aws.amazon.com/ses/latest/dg/send-email-authentication-dkim-bring-your-own.html
    */
@@ -365,8 +365,8 @@ abstract class EmailIdentityBase extends Resource implements IEmailIdentity {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal (no-op if undefined)
-   * @param actions the set of actions to allow
+   * @param grantee - the principal (no-op if undefined)
+   * @param actions - the set of actions to allow
    */
   public grant(grantee: IGrantable, ...actions: string[]): Grant {
     const resourceArns = [this.emailIdentityArn];
@@ -384,7 +384,7 @@ abstract class EmailIdentityBase extends Resource implements IEmailIdentity {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   public grantSendEmail(grantee: IGrantable): Grant {
     return this.grant(grantee, 'ses:SendEmail', 'ses:SendRawEmail');

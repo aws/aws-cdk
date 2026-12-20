@@ -33,8 +33,8 @@ export function clearLargeFileFingerprintCache() {
  * 1. An extra string if defined in `options.extra`.
  * 2. The symlink follow mode value.
  *
- * @param fileOrDirectory The directory or file to fingerprint
- * @param options Fingerprinting options
+ * @param fileOrDirectory - The directory or file to fingerprint
+ * @param options - Fingerprinting options
  */
 export function fingerprint(fileOrDirectory: string, options: FingerprintOptions = { }) {
   const hash = crypto.createHash('sha256');

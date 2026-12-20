@@ -64,7 +64,7 @@ export interface IDeploymentLifecycleHookTarget {
   /**
    * Bind this target to a deployment lifecycle hook
    *
-   * @param scope The construct scope
+   * @param scope - The construct scope
    */
   bind(scope: IConstruct): DeploymentLifecycleHookTargetConfig;
 }

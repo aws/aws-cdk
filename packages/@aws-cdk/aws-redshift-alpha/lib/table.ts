@@ -1,6 +1,7 @@
 
 import * as cdk from 'aws-cdk-lib/core';
-import { lit } from 'aws-cdk-lib/core/lib/helpers-internal';
+import type { LiteralString } from 'aws-cdk-lib/core/lib/helpers-internal';
+import { Box, lit, noBoxStackTraces } from 'aws-cdk-lib/core/lib/helpers-internal';
 import { REDSHIFT_COLUMN_ID } from 'aws-cdk-lib/cx-api';
 import type { IConstruct } from 'constructs';
 import { Construct } from 'constructs';
@@ -10,7 +11,8 @@ import type { DatabaseOptions } from './database-options';
 import { DatabaseQuery } from './private/database-query';
 import { HandlerName } from './private/database-query-provider/handler-name';
 import { getDistKeyColumn, getSortKeyColumns } from './private/database-query-provider/util';
-import type { TableHandlerProps } from './private/handler-props';
+import { COLUMN_DEFINITION_FORM, UNQUOTED_DEFAULT_FORM, isColumnDefinition, isUnquotedDefault } from './private/database-query-provider/validate';
+import type { HandlerColumn, TableHandlerProps } from './private/handler-props';
 import type { IUser } from './user';
 
 /**
@@ -55,6 +57,46 @@ export enum TableAction {
   ALL,
 }
 
+const COLUMN_DEFAULT_SYMBOL = Symbol.for('@aws-cdk/aws-redshift-alpha.ColumnDefault');
+
+/**
+ * A default for a column in a Redshift table.
+ */
+export class ColumnDefault {
+  /**
+   * Whether `x` is a ColumnDefault, also one made by another copy of this package.
+   */
+  public static isColumnDefault(x: any): x is ColumnDefault {
+    return x !== null && typeof x === 'object' && COLUMN_DEFAULT_SYMBOL in x;
+  }
+
+  /**
+   * A constant default, written to SQL as a quoted literal that Redshift converts to the column's type.
+   */
+  public static literal(value: string): ColumnDefault {
+    return new ColumnDefault(value, undefined);
+  }
+
+  /**
+   * A keyword, function or plain-number default, written to SQL as it is, such as `5`, `current_date` or `getdate()`.
+   */
+  public static unquoted(value: string): ColumnDefault {
+    return new ColumnDefault(undefined, value);
+  }
+
+  /** @internal */
+  public readonly _literal?: string;
+
+  /** @internal */
+  public readonly _unquoted?: string;
+
+  private constructor(literal: string | undefined, unquoted: string | undefined) {
+    this._literal = literal;
+    this._unquoted = unquoted;
+    Object.defineProperty(this, COLUMN_DEFAULT_SYMBOL, { value: true });
+  }
+}
+
 /**
  * A column in a Redshift table.
  */
@@ -76,9 +118,16 @@ export interface Column {
   readonly name: string;
 
   /**
-   * The data type of the column.
+   * The data type of the column, with optional keyword attributes, such as `varchar(20) NOT NULL`.
    */
   readonly dataType: string;
+
+  /**
+   * The default for the column.
+   *
+   * @default - no default
+   */
+  readonly defaultValue?: ColumnDefault;
 
   /**
    * Boolean value that indicates whether the column is to be configured as DISTKEY.
@@ -235,6 +284,7 @@ abstract class TableBase extends Construct implements ITable {
 /**
  * A table in a Redshift cluster.
  */
+@noBoxStackTraces
 export class Table extends TableBase {
   /**
    * Specify a Redshift table using a table name and schema that already exists.
@@ -262,6 +312,12 @@ export class Table extends TableBase {
       throw new cdk.ValidationError(lit`EmptyTableNameComponent`, `table name ${JSON.stringify(props.tableName)} must not contain empty components`, this);
     }
 
+    const [columnError] = this.columnDefinitionErrors(props.tableColumns);
+    if (columnError) {
+      throw new cdk.ValidationError(columnError[0], columnError[1], this);
+    }
+    // Checks again at synthesis, for a column pushed onto tableColumns after construction.
+    this.node.addValidation({ validate: () => this.columnDefinitionErrors(this.tableColumns).map(([, message]) => message) });
     this.validateDistKeyColumns(props.tableColumns);
     if (props.distStyle) {
       this.validateDistStyle(props.distStyle, props.tableColumns);
@@ -285,7 +341,8 @@ export class Table extends TableBase {
           prefix: props.tableName ?? cdk.Names.uniqueId(this),
           generateSuffix: (props.tableName == null).toString(),
         },
-        tableColumns: this.tableColumns,
+        // A Box over the same array as tableColumns, so a column pushed after construction is rendered.
+        tableColumns: cdk.Token.asAny(Box.fromArray(this.tableColumns, { omitEmpty: false }).map(handlerColumn)) as unknown as HandlerColumn[],
         distStyle: props.distStyle,
         sortStyle: props.sortStyle ?? this.getDefaultSortStyle(props.tableColumns),
         tableComment: props.tableComment,
@@ -315,6 +372,55 @@ export class Table extends TableBase {
    */
   public applyRemovalPolicy(policy: cdk.RemovalPolicy): void {
     this.resource.applyRemovalPolicy(policy);
+  }
+
+  /** Errors, as code and message, in each column's default and, by the query provider's rule, its data type; a token is checked at deployment. */
+  private columnDefinitionErrors(columns: Column[]): Array<[LiteralString, string]> {
+    const errors: Array<[LiteralString, string]> = [];
+    for (const column of columns) {
+      const defaultValue = column.defaultValue;
+      if (defaultValue !== undefined && !ColumnDefault.isColumnDefault(defaultValue)) {
+        errors.push([
+          lit`ColumnDefaultNotAccepted`,
+          `column ${JSON.stringify(column.name)} default value is not a ColumnDefault; use ColumnDefault.literal(...) or ColumnDefault.unquoted(...)`,
+        ]);
+        continue;
+      }
+      // The held value is the one the query provider receives; a token is a string.
+      if (defaultValue !== undefined && typeof (defaultValue._unquoted !== undefined ? defaultValue._unquoted : defaultValue._literal) !== 'string') {
+        errors.push([
+          lit`ColumnDefaultNotString`,
+          `column ${JSON.stringify(column.name)} default value is not a string; pass one to ColumnDefault.literal(...) or ColumnDefault.unquoted(...)`,
+        ]);
+        continue;
+      }
+      const unquoted = defaultValue?._unquoted;
+      if (unquoted !== undefined && !cdk.Token.isUnresolved(unquoted) && !isUnquotedDefault(unquoted)) {
+        errors.push([
+          lit`ColumnUnquotedDefaultNotAccepted`,
+          `column ${JSON.stringify(column.name)} default ${JSON.stringify(unquoted)} is not accepted: ${UNQUOTED_DEFAULT_FORM}`,
+        ]);
+        continue;
+      }
+      if (typeof column.dataType !== 'string' || cdk.Token.isUnresolved(column.dataType)) {
+        continue;
+      }
+      if (!isColumnDefinition(column.dataType)) {
+        errors.push([
+          lit`ColumnDataTypeNotAccepted`,
+          `column ${JSON.stringify(column.name)} data type ${JSON.stringify(column.dataType)} is not accepted: ${COLUMN_DEFINITION_FORM}`,
+        ]);
+        continue;
+      }
+      // A DEFAULT clause, not the word inside a double-quoted name or in GENERATED BY DEFAULT; the check above pairs quotes.
+      if (/(?<!\bBY +)\bDEFAULT\b/i.test(column.dataType.replace(/"[^"]+"/g, '""'))) {
+        errors.push([
+          lit`ColumnDataTypeDeclaresDefault`,
+          `column ${JSON.stringify(column.name)} data type ${JSON.stringify(column.dataType)} declares a DEFAULT; set it with defaultValue, as ColumnDefault.literal(...) or ColumnDefault.unquoted(...)`,
+        ]);
+      }
+    }
+    return errors;
   }
 
   private validateDistKeyColumns(columns: Column[]): void {
@@ -525,4 +631,15 @@ export enum ColumnEncoding {
    * @see https://docs.aws.amazon.com/redshift/latest/dg/zstd-encoding.html
    */
   ZSTD = 'ZSTD',
+}
+
+/** The column as the query provider receives it, with its default as plain data. */
+function handlerColumn(column: Column): HandlerColumn {
+  const { defaultValue, ...rest } = column;
+  if (defaultValue === undefined) {
+    return rest;
+  }
+  return defaultValue?._unquoted !== undefined
+    ? { ...rest, defaultUnquoted: defaultValue._unquoted }
+    : { ...column, defaultValue: defaultValue?._literal };
 }

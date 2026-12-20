@@ -94,8 +94,8 @@ export class SecretValue extends Intrinsic {
    * If you rotate the value in the Secret, you must also change at least one property
    * on the resource where you are using the secret, to force CloudFormation to re-read the secret.
    *
-   * @param secretId The ID or ARN of the secret
-   * @param options Options
+   * @param secretId - The ID or ARN of the secret
+   * @param options - Options
    */
   public static secretsManager(secretId: string, options: SecretsManagerSecretOptions = {}): SecretValue {
     const dyref = new CfnDynamicReference(CfnDynamicReferenceService.SECRETS_MANAGER, SecretValue.cfnDynamicReferenceKey(secretId, options));
@@ -108,8 +108,8 @@ export class SecretValue extends Intrinsic {
    *
    * @see https://docs.aws.amazon.com/secretsmanager/latest/userguide/cfn-example_reference-secret.html
    *
-   * @param secretId The ID or ARN of the secret
-   * @param options Options
+   * @param secretId - The ID or ARN of the secret
+   * @param options - Options
    */
   public static cfnDynamicReferenceKey(secretId: string, options: SecretsManagerSecretOptions = {}): string {
     if (!secretId) {
@@ -142,10 +142,10 @@ export class SecretValue extends Intrinsic {
    * properties. [Click here for the list of supported
    * properties](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html#template-parameters-dynamic-patterns-resources).
    *
-   * @param parameterName The name of the parameter in the Systems Manager
+   * @param parameterName - The name of the parameter in the Systems Manager
    * Parameter Store. The parameter name is case-sensitive.
    *
-   * @param version An integer that specifies the version of the parameter to
+   * @param version - An integer that specifies the version of the parameter to
    * use. If you don't specify the exact version, AWS CloudFormation uses the
    * latest version of the parameter.
    */
@@ -160,7 +160,7 @@ export class SecretValue extends Intrinsic {
    *
    * If possible, use `SecretValue.ssmSecure` or `SecretValue.secretsManager` directly.
    *
-   * @param ref The dynamic reference to use.
+   * @param ref - The dynamic reference to use.
    */
   public static cfnDynamicReference(ref: CfnDynamicReference) {
     return new SecretValue(ref);
@@ -172,7 +172,7 @@ export class SecretValue extends Intrinsic {
    * Generally, this is not a recommended approach. AWS Secrets Manager is the
    * recommended way to reference secrets.
    *
-   * @param param The CloudFormation parameter to use.
+   * @param param - The CloudFormation parameter to use.
    */
   public static cfnParameter(param: CfnParameter) {
     if (!param.noEcho) {

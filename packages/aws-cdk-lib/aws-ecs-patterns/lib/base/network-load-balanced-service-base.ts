@@ -320,12 +320,6 @@ export interface NetworkLoadBalancedTaskImageOptions {
 export abstract class NetworkLoadBalancedServiceBase extends Construct {
   /**
    * The desired number of instantiations of the task definition to keep running on the service.
-   * @deprecated - Use `internalDesiredCount` instead.
-   */
-  public readonly desiredCount: number;
-
-  /**
-   * The desired number of instantiations of the task definition to keep running on the service.
    * The default is 1 for all new services and uses the existing services desired count
    * when updating an existing service, if one is not provided.
    */
@@ -372,7 +366,6 @@ export abstract class NetworkLoadBalancedServiceBase extends Construct {
       throw new ValidationError(lit`SpecifyDesiredCountGreater`, 'You must specify a desiredCount greater than 0', this);
     }
 
-    this.desiredCount = props.desiredCount || 1;
     this.internalDesiredCount = props.desiredCount;
 
     const internetFacing = props.publicLoadBalancer ?? true;

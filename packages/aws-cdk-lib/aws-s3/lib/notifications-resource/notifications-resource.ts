@@ -68,9 +68,9 @@ export class BucketNotifications extends Construct {
    * Adds a notification subscription for this bucket.
    * If this is the first notification, a BucketNotification resource is added to the stack.
    *
-   * @param event The type of event
-   * @param target The target construct
-   * @param filters A set of S3 key filters
+   * @param event - The type of event
+   * @param target - The target construct
+   * @param filters - A set of S3 key filters
    */
   public addNotification(event: EventType, target: IBucketNotificationDestination, ...filters: NotificationKeyFilter[]) {
     const resource = this.createResourceOnce();
@@ -196,8 +196,8 @@ export class BucketNotifications extends Construct {
    * This implements the principle of least privilege by limiting the handler's access to only
    * the buckets it needs to manage.
    *
-   * @param handler The notifications resource handler
-   * @param managed Whether this is a managed (CDK-created) bucket
+   * @param handler - The notifications resource handler
+   * @param managed - Whether this is a managed (CDK-created) bucket
    */
   private addHandlerPermissions(handler: NotificationsResourceHandler, managed: boolean): iam.Policy {
     const statements = [
