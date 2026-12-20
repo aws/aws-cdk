@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "13c53d1af041ac32db1c99c5bae43b3bd7d29a12d9113921a925efd959ba10dc": {
+      "source": {
+        "path": "asset.13c53d1af041ac32db1c99c5bae43b3bd7d29a12d9113921a925efd959ba10dc.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-9d0eb085": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "13c53d1af041ac32db1c99c5bae43b3bd7d29a12d9113921a925efd959ba10dc.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "d625da95ab2b8014219cfd96955b6e6ef0df351652e05decd32b7040bfb70879": {
+      "displayName": "WebFunctionAllFieldsTestDefaultTestDeployAssert71A00EAB Template",
+      "source": {
+        "path": "WebFunctionAllFieldsTestDefaultTestDeployAssert71A00EAB.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-c8c565dc": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "d625da95ab2b8014219cfd96955b6e6ef0df351652e05decd32b7040bfb70879.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

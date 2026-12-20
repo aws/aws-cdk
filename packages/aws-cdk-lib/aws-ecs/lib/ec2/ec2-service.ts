@@ -56,16 +56,6 @@ export interface Ec2ServiceProps extends BaseServiceOptions {
    * This property is only used for tasks that use the awsvpc network mode.
    *
    * @default - A new security group is created.
-   * @deprecated use securityGroups instead.
-   */
-  readonly securityGroup?: ec2.ISecurityGroup;
-
-  /**
-   * The security groups to associate with the service. If you do not specify a security group, a new security group is created.
-   *
-   * This property is only used for tasks that use the awsvpc network mode.
-   *
-   * @default - A new security group is created.
    */
   readonly securityGroups?: ec2.ISecurityGroup[];
 
@@ -206,10 +196,6 @@ export class Ec2Service extends BaseService implements IEc2Service {
       }
     }
 
-    if (props.securityGroup !== undefined && props.securityGroups !== undefined) {
-      throw new ValidationError(lit`OneSecurityGroupSecurityGroups`, 'Only one of SecurityGroup or SecurityGroups can be populated.', scope);
-    }
-
     if (props.availabilityZoneRebalancing === AvailabilityZoneRebalancing.ENABLED) {
       if (props.daemon) {
         throw new ValidationError(lit`AvailabilityZoneRebalancing`, 'AvailabilityZoneRebalancing.ENABLED cannot be used with daemon mode', scope);
@@ -247,16 +233,9 @@ export class Ec2Service extends BaseService implements IEc2Service {
     this.daemon = props.daemon || false;
     this.availabilityZoneRebalancingEnabled = props.availabilityZoneRebalancing === AvailabilityZoneRebalancing.ENABLED;
 
-    let securityGroups;
-    if (props.securityGroup !== undefined) {
-      securityGroups = [props.securityGroup];
-    } else if (props.securityGroups !== undefined) {
-      securityGroups = props.securityGroups;
-    }
-
     if (TaskDefinition.isTaskDefinition(props.taskDefinition)) {
       if (props.taskDefinition.networkMode === NetworkMode.AWS_VPC) {
-        this.configureAwsVpcNetworkingWithSecurityGroups(props.cluster.vpc, props.assignPublicIp, props.vpcSubnets, securityGroups);
+        this.configureAwsVpcNetworkingWithSecurityGroups(props.cluster.vpc, props.assignPublicIp, props.vpcSubnets, props.securityGroups);
       } else {
         // Either None, Bridge or Host networking. Copy SecurityGroups from ASG.
         // We have to be smart here -- by default future Security Group rules would be created
@@ -273,13 +252,12 @@ export class Ec2Service extends BaseService implements IEc2Service {
       // For imported task definitions, networkMode cannot be determined.
       // If networking props are provided, assume awsvpc mode and configure VPC networking.
       // Otherwise, assume Bridge/Host/None mode and copy cluster security groups.
-      if (props.vpcSubnets !== undefined || props.securityGroup !== undefined ||
-          props.securityGroups !== undefined || props.assignPublicIp) {
+      if (props.vpcSubnets !== undefined || props.securityGroups !== undefined || props.assignPublicIp) {
         Annotations.of(this).addInfo(
           'Using an imported TaskDefinition with networking configuration. ' +
           'Assuming awsvpc network mode. Verify the task definition uses awsvpc mode.',
         );
-        this.configureAwsVpcNetworkingWithSecurityGroups(props.cluster.vpc, props.assignPublicIp, props.vpcSubnets, securityGroups);
+        this.configureAwsVpcNetworkingWithSecurityGroups(props.cluster.vpc, props.assignPublicIp, props.vpcSubnets, props.securityGroups);
       } else {
         this.connections.addSecurityGroup(...securityGroupsInThisStack(this, props.cluster.connections.securityGroups));
       }
@@ -374,8 +352,6 @@ export class Ec2Service extends BaseService implements IEc2Service {
    * Registers the service as a target of a Classic Load Balancer (CLB).
    *
    * Don't call this. Call `loadBalancer.addTarget()` instead.
-   *
-   * @override
    */
   @MethodMetadata()
   public attachToClassicLB(loadBalancer: elb.LoadBalancer): void {
@@ -391,7 +367,6 @@ export class Ec2Service extends BaseService implements IEc2Service {
  */
 function validateNoNetworkingProps(scope: Construct, props: Ec2ServiceProps) {
   if (props.vpcSubnets !== undefined
-    || props.securityGroup !== undefined
     || props.securityGroups !== undefined
     || props.assignPublicIp) {
     throw new ValidationError(lit`VpcSubnets`, 'vpcSubnets, securityGroup(s) and assignPublicIp can only be used in AwsVpc networking mode', scope);

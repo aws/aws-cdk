@@ -1903,7 +1903,7 @@ const customInfrastructureRole = new iam.Role(this, 'CustomInfrastructureRole', 
 });
 
 // Add PassRole permission to allow ECS to pass the instance role to EC2.
-customInfrastructureRole.addToPolicy(new iam.PolicyStatement({
+customInfrastructureRole.addToPrincipalPolicy(new iam.PolicyStatement({
   effect: iam.Effect.ALLOW,
   actions: ['iam:PassRole'],
   resources: [customInstanceRole.roleArn],

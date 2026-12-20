@@ -64,8 +64,8 @@ export abstract class ScheduleExpression {
   /**
    * Construct a one-time schedule from a date.
    *
-   * @param date The date and time to use. The millisecond part will be ignored.
-   * @param timeZone The time zone to use for interpreting the date. Default: - UTC
+   * @param date - The date and time to use. The millisecond part will be ignored.
+   * @param timeZone - The time zone to use for interpreting the date. Default: - UTC
    */
   public static at(date: CalendarDateTime, timeZone?: cdk.TimeZone): ScheduleExpression {
     const literal = formatDate(date);
@@ -74,8 +74,8 @@ export abstract class ScheduleExpression {
 
   /**
    * Construct a schedule from a literal schedule expression
-   * @param expression The expression to use. Must be in a format that CloudWatch will recognize
-   * @param timeZone The time zone to use for interpreting the expression. Default: - UTC
+   * @param expression - The expression to use. Must be in a format that CloudWatch will recognize
+   * @param timeZone - The time zone to use for interpreting the expression. Default: - UTC
    */
   public static expression(expression: string, timeZone?: cdk.TimeZone): ScheduleExpression {
     return new LiteralScheduleExpression(expression, timeZone);
@@ -249,9 +249,9 @@ export class AlarmMuteRule extends cdk.Resource implements IAlarmMuteRule {
   /**
    * Import an existing CloudWatch alarm mute rule provided an Name.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param alarmMuteRuleName Alarm Mute Rule Name
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param alarmMuteRuleName - Alarm Mute Rule Name
    */
   public static fromAlarmMuteRuleName(scope: Construct, id: string, alarmMuteRuleName: string): IAlarmMuteRule {
     return this.fromAlarmMuteRuleArn(scope, id, cdk.Stack.of(scope).formatArn({
@@ -265,9 +265,9 @@ export class AlarmMuteRule extends cdk.Resource implements IAlarmMuteRule {
   /**
    * Import an existing CloudWatch alarm mute rule provided an ARN.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param alarmMuteRuleArn Alarm Mute Rule ARN
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param alarmMuteRuleArn - Alarm Mute Rule ARN
    */
   public static fromAlarmMuteRuleArn(scope: Construct, id: string, alarmMuteRuleArn: string): IAlarmMuteRule {
     class Import extends cdk.Resource implements IAlarmMuteRule {

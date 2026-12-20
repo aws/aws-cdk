@@ -244,8 +244,8 @@ export class CloneRepository {
   /**
    * import repository to cloud9 environment from AWS CodeCommit
    *
-   * @param repository the codecommit repository to clone from
-   * @param path  the target path in cloud9 environment
+   * @param repository - the codecommit repository to clone from
+   * @param path - the target path in cloud9 environment
    */
   public static fromCodeCommit(repository: codecommit.IRepository, path: string): CloneRepository {
     return {
@@ -269,7 +269,7 @@ export class Owner {
    * User need to have AWSCloud9Administrator permissions
    * @see https://docs.aws.amazon.com/cloud9/latest/user-guide/share-environment.html#share-environment-about
    *
-   * @param user the User object to use as the environment owner
+   * @param user - the User object to use as the environment owner
    */
   public static user(user: IUser): Owner {
     return { ownerArn: user.userArn };
@@ -278,8 +278,8 @@ export class Owner {
   /**
    * Make an IAM assumed role the environment owner
    *
-   * @param accountId The account id of the target account
-   * @param roleName The name of the assumed role
+   * @param accountId - The account id of the target account
+   * @param roleName - The name of the assumed role
    */
   public static assumedRole(accountId: string, roleName: string): Owner {
     return { ownerArn: `arn:${cdk.Aws.PARTITION}:sts::${accountId}:assumed-role/${roleName}` };
@@ -288,8 +288,8 @@ export class Owner {
   /**
    * Make an IAM federated user the environment owner
    *
-   * @param accountId The AccountId of the target account
-   * @param userName The name of the federated user
+   * @param accountId - The AccountId of the target account
+   * @param userName - The name of the federated user
    */
   public static federatedUser(accountId: string, userName: string): Owner {
     return { ownerArn: `arn:${cdk.Aws.PARTITION}:sts::${accountId}:federated-user/${userName}` };
@@ -298,7 +298,7 @@ export class Owner {
   /**
    * Make the Account Root User the environment owner (not recommended)
    *
-   * @param accountId the AccountId to use as the environment owner.
+   * @param accountId - the AccountId to use as the environment owner.
    */
   public static accountRoot(accountId: string): Owner {
     return { ownerArn: `arn:${cdk.Aws.PARTITION}:iam::${accountId}:root` };
@@ -306,7 +306,7 @@ export class Owner {
 
   /**
    *
-   * @param ownerArn of environment owner.
+   * @param ownerArn - of environment owner.
    */
   private constructor(public readonly ownerArn: string) {}
 }

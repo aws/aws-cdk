@@ -213,9 +213,9 @@ export class EcsDeploymentGroup extends DeploymentGroupBase implements IEcsDeplo
    *
    * Account and region for the DeploymentGroup are taken from the application.
    *
-   * @param scope the parent Construct for this new Construct
-   * @param id the logical ID of this new Construct
-   * @param attrs the properties of the referenced Deployment Group
+   * @param scope - the parent Construct for this new Construct
+   * @param id - the logical ID of this new Construct
+   * @param attrs - the properties of the referenced Deployment Group
    * @returns a Construct representing a reference to an existing Deployment Group
    */
   public static fromEcsDeploymentGroupAttributes(
@@ -313,7 +313,7 @@ export class EcsDeploymentGroup extends DeploymentGroupBase implements IEcsDeplo
   /**
    * Associates an additional alarm with this Deployment Group.
    *
-   * @param alarm the alarm to associate with this Deployment Group
+   * @param alarm - the alarm to associate with this Deployment Group
    */
   @MethodMetadata()
   public addAlarm(alarm: IAlarmRef): void {

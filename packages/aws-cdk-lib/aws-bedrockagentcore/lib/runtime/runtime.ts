@@ -17,12 +17,13 @@ import type { AgentRuntimeArtifact } from './runtime-artifact';
 import type { IBedrockAgentRuntime, AgentRuntimeAttributes } from './runtime-base';
 import { RuntimeBase } from './runtime-base';
 import { RuntimeEndpoint } from './runtime-endpoint';
-import type { LifecycleConfiguration, PlatformVersion, RequestHeaderConfiguration } from './types';
+import type { BuildLifecycleHooks, LifecycleConfiguration, PlatformVersion, RequestHeaderConfiguration } from './types';
 import { ProtocolType } from './types';
 import * as bedrockagentcore from '../../../aws-bedrockagentcore';
 import * as ec2 from '../../../aws-ec2';
 import * as iam from '../../../aws-iam';
-import { Duration, Stack, Annotations, Token, Arn, ArnFormat, Lazy, Names } from '../../../core';
+import type { Size } from '../../../core';
+import { Duration, SizeRoundingBehavior, Stack, Annotations, Token, Arn, ArnFormat, Lazy, Names } from '../../../core';
 import { ValidationError } from '../../../core/lib/errors';
 import { lit } from '../../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../../core/lib/metadata-resource';
@@ -57,7 +58,7 @@ export interface RuntimeProps {
    * The name of the agent runtime
    * Valid characters are a-z, A-Z, 0-9, _ (underscore)
    * Must start with a letter and can be up to 48 characters long
-   * Pattern: ^[a-zA-Z][a-zA-Z0-9_]{0,47}$
+   * Pattern: `^[a-zA-Z][a-zA-Z0-9_]{0,47}$`
    * @default - auto generate
    */
   readonly runtimeName?: string;
@@ -140,10 +141,31 @@ export interface RuntimeProps {
   readonly lifecycleConfiguration?: LifecycleConfiguration;
 
   /**
+   * Hooks the AgentCore service calls on the agent's container while it builds the runtime.
+   *
+   * @default - no build hooks
+   */
+  readonly buildHooks?: BuildLifecycleHooks;
+
+  /**
+   * The minimum memory for each runtime session.
+   *
+   * Must be a whole number of MiB. The service validates which values are allowed.
+   *
+   * @default - the service default
+   */
+  readonly minimumMemory?: Size;
+
+  /**
    * Whether to enable X-Ray tracing for this runtime.
    * When enabled, traces will be delivered to AWS X-Ray.
    *
+   * Tracing requires CloudWatch Transaction Search to be enabled in the account and
+   * Region, so that the X-Ray trace segment destination is CloudWatch Logs.
+   * Without it the deploy fails. This is a one-time, account-wide setting.
+   *
    * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html
+   * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability-get-started.html
    * @default false
    */
   readonly tracingEnabled?: boolean;
@@ -218,9 +240,9 @@ export class Runtime extends RuntimeBase {
    * Import an existing Agent Runtime using attributes
    * This allows you to reference an Agent Runtime that was created outside of CDK
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param attrs The attributes of the existing Agent Runtime
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param attrs - The attributes of the existing Agent Runtime
    * @returns An IBedrockAgentRuntime instance representing the imported runtime
    */
   public static fromAgentRuntimeAttributes(
@@ -399,6 +421,8 @@ export class Runtime extends RuntimeBase {
       environmentVariables: Lazy.any({ produce: () => this.renderEnvironmentVariables(props.environmentVariables) }),
       tags: props.tags ?? {},
       lifecycleConfiguration: this.renderLifecycleConfiguration(),
+      hooksConfiguration: this.renderHooksConfiguration(props.buildHooks),
+      resourceConfigurations: this.renderResourceConfigurations(props.minimumMemory),
     };
     if (props.requestHeaderConfiguration) {
       cfnProps.requestHeaderConfiguration = this.renderRequestHeaderConfiguration(props.requestHeaderConfiguration);
@@ -560,6 +584,28 @@ export class Runtime extends RuntimeBase {
   }
 
   /**
+   * Renders the build hooks for CloudFormation
+   * @internal
+   */
+  private renderHooksConfiguration(buildHooks?: BuildLifecycleHooks): bedrockagentcore.CfnRuntime.RuntimeHooksConfigurationProperty | undefined {
+    if (!buildHooks?.warmup) {
+      return undefined;
+    }
+    return { buildProperty: { warmup: buildHooks.warmup._render() } };
+  }
+
+  /**
+   * Renders the minimum memory for CloudFormation
+   * @internal
+   */
+  private renderResourceConfigurations(minimumMemory?: Size): bedrockagentcore.CfnRuntime.ResourceConfigurationProperty[] | undefined {
+    if (!minimumMemory) {
+      return undefined;
+    }
+    return [{ minimumMemoryInMiB: minimumMemory.toMebibytes({ rounding: SizeRoundingBehavior.FAIL }) }];
+  }
+
+  /**
    * Validates the request header configuration
    * @throws Error if validation fails
    */
@@ -615,7 +661,7 @@ export class Runtime extends RuntimeBase {
 
   /**
    * Validates the runtime name format
-   * Pattern: ^[a-zA-Z][a-zA-Z0-9_]{0,47}$
+   * Pattern: `^[a-zA-Z][a-zA-Z0-9_]{0,47}$`
    * @throws Error if validation fails
    */
   private validateRuntimeName(): void {
@@ -733,7 +779,7 @@ export class Runtime extends RuntimeBase {
 
   /**
    * Validates the tags format
-   * @param tags The tags object to validate
+   * @param tags - The tags object to validate
    * @throws Error if validation fails
    */
   private validateTags(tags: { [key: string]: string }): void {
@@ -899,8 +945,8 @@ export class Runtime extends RuntimeBase {
    * Add an endpoint to this runtime
    * This is a convenience method that creates a RuntimeEndpoint associated with this runtime
    *
-   * @param endpointName The name of the endpoint
-   * @param options Optional configuration for the endpoint
+   * @param endpointName - The name of the endpoint
+   * @param options - Optional configuration for the endpoint
    * @returns The created RuntimeEndpoint
    */
   @MethodMetadata()

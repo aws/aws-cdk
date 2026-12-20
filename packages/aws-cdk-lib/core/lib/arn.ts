@@ -94,18 +94,8 @@ export interface ArnComponents {
   readonly resource: string;
 
   /**
-   * Separator between resource type and the resource.
-   *
-   * Can be either '/', ':' or an empty string. Will only be used if resourceName is defined.
-   * @default '/'
-   *
-   * @deprecated use arnFormat instead
-   */
-  readonly sep?: string;
-
-  /**
    * Resource name or path within the resource (i.e. S3 bucket object key) or
-   * a wildcard such as ``"*"``. This is service-dependent.
+   * a wildcard such as `"*"`. This is service-dependent.
    */
   readonly resourceName?: string;
 
@@ -113,7 +103,6 @@ export interface ArnComponents {
    * The specific ARN format to use for this ARN value.
    *
    * @default - ':' when `arnFormat` is `COLON_RESOURCE_NAME`, '/' otherwise.
-   *   The deprecated `sep` property takes precedence when specified.
    */
   readonly arnFormat?: ArnFormat;
 }
@@ -130,7 +119,7 @@ export class Arn {
    *
    * The ARN will be formatted as follows:
    *
-   *   arn:{partition}:{service}:{region}:{account}:{resource}{sep}{resource-name}
+   *   `arn:{partition}:{service}:{region}:{account}:{resource}{sep}{resource-name}`
    *
    * The required ARN pieces that are omitted will be taken from the stack that
    * the 'scope' is attached to. If all ARN pieces are supplied, the supplied scope
@@ -146,17 +135,13 @@ export class Arn {
       throw new UnscopedValidationError(lit`ArnFormatMissingStackInfo`, `Arn.format: partition (${partition}), region (${region}), and account (${account}) must all be passed if stack is not passed.`);
     }
 
-    const sep = components.sep ?? (components.arnFormat === ArnFormat.COLON_RESOURCE_NAME ? ':' : '/');
+    const sep = components.arnFormat === ArnFormat.COLON_RESOURCE_NAME ? ':' : '/';
 
     const values = [
       'arn', ':', partition, ':', components.service, ':', region, ':', account, ':',
       ...(components.arnFormat === ArnFormat.SLASH_RESOURCE_SLASH_RESOURCE_NAME ? ['/'] : []),
       components.resource,
     ];
-
-    if (sep !== '/' && sep !== ':' && sep !== '') {
-      throw new UnscopedValidationError(lit`InvalidResourcePathSeparator`, 'resourcePathSep may only be ":", "/" or an empty string');
-    }
 
     if (components.resourceName != null) {
       values.push(sep);
@@ -167,64 +152,20 @@ export class Arn {
   }
 
   /**
-   * Given an ARN, parses it and returns components.
-   *
-   * IF THE ARN IS A CONCRETE STRING...
-   *
-   * ...it will be parsed and validated. The separator (`sep`) will be set to '/'
-   * if the 6th component includes a '/', in which case, `resource` will be set
-   * to the value before the '/' and `resourceName` will be the rest. In case
-   * there is no '/', `resource` will be set to the 6th components and
-   * `resourceName` will be set to the rest of the string.
-   *
-   * IF THE ARN IS A TOKEN...
-   *
-   * ...it cannot be validated, since we don't have the actual value yet at the
-   * time of this function call. You will have to supply `sepIfToken` and
-   * whether or not ARNs of the expected format usually have resource names
-   * in order to parse it properly. The resulting `ArnComponents` object will
-   * contain tokens for the subexpressions of the ARN, not string literals.
-   *
-   * If the resource name could possibly contain the separator char, the actual
-   * resource name cannot be properly parsed. This only occurs if the separator
-   * char is '/', and happens for example for S3 object ARNs, IAM Role ARNs,
-   * IAM OIDC Provider ARNs, etc. To properly extract the resource name from a
-   * Tokenized ARN, you must know the resource type and call
-   * `Arn.extractResourceName`.
-   *
-   * @param arn The ARN to parse
-   * @param sepIfToken The separator used to separate resource from resourceName
-   * @param hasName Whether there is a name component in the ARN at all. For
-   * example, SNS Topics ARNs have the 'resource' component contain the topic
-   * name, and no 'resourceName' component.
-   *
-   * @returns an ArnComponents object which allows access to the various
-   * components of the ARN.
-   *
-   * @returns an ArnComponents object which allows access to the various
-   *      components of the ARN.
-   *
-   * @deprecated use split instead
-   */
-  public static parse(arn: string, sepIfToken: string = '/', hasName: boolean = true): ArnComponents {
-    let arnFormat: ArnFormat;
-    if (!hasName) {
-      arnFormat = ArnFormat.NO_RESOURCE_NAME;
-    } else {
-      arnFormat = sepIfToken === '/' ? ArnFormat.SLASH_RESOURCE_NAME : ArnFormat.COLON_RESOURCE_NAME;
-    }
-    return this.split(arn, arnFormat);
-  }
-
-  /**
    * Splits the provided ARN into its components.
    * Works both if 'arn' is a string like 'arn:aws:s3:::bucket',
    * and a Token representing a dynamic CloudFormation expression
    * (in which case the returned components will also be dynamic CloudFormation expressions,
    * encoded as Tokens).
    *
-   * @param arn the ARN to split into its components
-   * @param arnFormat the expected format of 'arn' - depends on what format the service 'arn' represents uses
+   * Throws on a malformed ARN — a concrete string that is not a valid ARN, or
+   * an `arn:`-prefixed string (even one that embeds tokens) missing a required
+   * component — rather than returning a partial result. To handle a value that
+   * may legitimately not be an ARN, branch it away up front (`startsWith('arn:')`
+   * / `Token.isUnresolved`) instead of catching the throw.
+   *
+   * @param arn - the ARN to split into its components
+   * @param arnFormat - the expected format of 'arn' - depends on what format the service 'arn' represents uses
    */
   public static split(arn: string, arnFormat: ArnFormat): ArnComponents {
     const components = parseArnShape(arn);
@@ -236,7 +177,6 @@ export class Arn {
 
     let resource: string;
     let resourceName: string | undefined;
-    let sep: string | undefined;
     let resourcePartStartIndex = 0;
     let detectedArnFormat: ArnFormat;
 
@@ -250,22 +190,18 @@ export class Arn {
     if (slashIndex !== -1) {
       // the slash is only a separator if ArnFormat is not NO_RESOURCE_NAME
       if (arnFormat === ArnFormat.NO_RESOURCE_NAME) {
-        sep = undefined;
         slashIndex = -1;
         detectedArnFormat = ArnFormat.NO_RESOURCE_NAME;
       } else {
-        sep = '/';
         detectedArnFormat = resourcePartStartIndex === 0
           ? ArnFormat.SLASH_RESOURCE_NAME
           // need to repeat this here, as otherwise the compiler thinks 'detectedArnFormat' is not initialized in all paths
           : ArnFormat.SLASH_RESOURCE_SLASH_RESOURCE_NAME;
       }
     } else if (rest.length > 0) {
-      sep = ':';
       slashIndex = -1;
       detectedArnFormat = ArnFormat.COLON_RESOURCE_NAME;
     } else {
-      sep = undefined;
       detectedArnFormat = ArnFormat.NO_RESOURCE_NAME;
     }
 
@@ -296,7 +232,6 @@ export class Arn {
       region,
       account,
       resourceName,
-      sep,
       arnFormat: detectedArnFormat,
     });
   }
@@ -351,8 +286,8 @@ export class Arn {
  * 'resourceName' part if it contains colons,
  * like 'arn:aws:cognito-sync:region:account:identitypool/us-east-1:1a1a1a1a-ffff-1111-9999-12345678:bla'.
  *
- * @param arnToken The input token that contains an ARN
- * @param arnFormat the expected format of 'arn' - depends on what format the service the ARN represents uses
+ * @param arnToken - The input token that contains an ARN
+ * @param arnFormat - the expected format of 'arn' - depends on what format the service the ARN represents uses
  */
 function parseTokenArn(arnToken: string, arnFormat: ArnFormat): ArnComponents {
   // ARN looks like:
@@ -369,17 +304,14 @@ function parseTokenArn(arnToken: string, arnFormat: ArnFormat): ArnComponents {
   const account = Fn.select(4, components).toString();
   let resource: string;
   let resourceName: string | undefined;
-  let sep: string | undefined;
 
   if (arnFormat === ArnFormat.NO_RESOURCE_NAME || arnFormat === ArnFormat.COLON_RESOURCE_NAME) {
     // we know that the 'resource' part will always be the 6th segment in this case
     resource = Fn.select(5, components);
     if (arnFormat === ArnFormat.COLON_RESOURCE_NAME) {
       resourceName = Fn.select(6, components);
-      sep = ':';
     } else {
       resourceName = undefined;
-      sep = undefined;
     }
   } else {
     // we know that the 'resource' and 'resourceName' parts are separated by slash here,
@@ -395,10 +327,9 @@ function parseTokenArn(arnToken: string, arnFormat: ArnFormat): ArnComponents {
       resource = Fn.select(1, lastComponents);
       resourceName = Fn.select(2, lastComponents);
     }
-    sep = '/';
   }
 
-  return { partition, service, region, account, resource, resourceName, sep, arnFormat };
+  return { partition, service, region, account, resource, resourceName, arnFormat };
 }
 
 /**
