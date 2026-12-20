@@ -68,7 +68,7 @@ export class Validations {
   /**
    * Returns the Validations for the given construct scope.
    *
-   * @param scope any construct
+   * @param scope - any construct
    */
   public static of(scope: IConstruct): Validations {
     return new Validations(scope);
@@ -83,7 +83,7 @@ export class Validations {
    * If any plugin reports a violation, synthesis will be interrupted and the
    * report displayed to the user.
    *
-   * @param plugins the validation plugins to add
+   * @param plugins - the validation plugins to add
    */
   public addPlugins(...plugins: IPolicyValidationPlugin[]): void {
     const stage = STAGE_TYPE.isMarked(this.scope) ? this.scope : stageOf(this.scope);
@@ -102,9 +102,9 @@ export class Validations {
    * The ID will be stored with the `annotation` prefix (e.g. `annotation::MyWarning`).
    * Use this prefixed ID when calling `acknowledge()` to suppress the warning.
    *
-   * @param id unique identifier for the warning, used for acknowledgement
-   * @param message the warning message
-   * @param options optional settings, including structured `context` for selective acknowledgement
+   * @param id - unique identifier for the warning, used for acknowledgement
+   * @param message - the warning message
+   * @param options - optional settings, including structured `context` for selective acknowledgement
    */
   public addWarning(id: string, message: string, options?: WarningOptions): void {
     id = normalizeValidationIdForAnnotations(id);
@@ -120,8 +120,8 @@ export class Validations {
    * recorded for identification purposes but `acknowledge()` will not
    * suppress errors added via this method.
    *
-   * @param id unique identifier for the error
-   * @param message the error message
+   * @param id - unique identifier for the error
+   * @param message - the error message
    */
   public addError(id: string, message: string): void {
     id = normalizeValidationIdForAnnotations(id);
@@ -140,7 +140,7 @@ export class Validations {
    * If an ID has no well-known prefix, it is assumed to be an annotation rule
    * for backwards compatibility.
    *
-   * @param rules the rules to acknowledge
+   * @param rules - the rules to acknowledge
    */
   public acknowledge(...rules: Acknowledgment[]): void {
     for (const rule of rules) {

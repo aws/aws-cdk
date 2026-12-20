@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Template } from '../../assertions';
 import { AmazonLinuxGeneration, Connections, Instance, InstanceClass, InstanceSize, InstanceType, MachineImage, Peer, SubnetType, Vpc } from '../../aws-ec2';
 import { Duration, Stack } from '../../core';
@@ -283,33 +282,6 @@ describe('tests', () => {
     });
   });
 
-  testDeprecated('does not fail when deprecated property sslCertificateId is used', () => {
-    // GIVEN
-    const sslCertificateArn = 'arn:aws:acm:us-east-1:12345:test/12345';
-    const stack = new Stack();
-    const vpc = new Vpc(stack, 'VCP');
-
-    // WHEN
-    const lb = new LoadBalancer(stack, 'LB', { vpc });
-
-    lb.addListener({
-      externalPort: 80,
-      internalPort: 8080,
-      sslCertificateId: sslCertificateArn,
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancing::LoadBalancer', {
-      Listeners: [{
-        InstancePort: '8080',
-        InstanceProtocol: 'http',
-        LoadBalancerPort: '80',
-        Protocol: 'http',
-        SSLCertificateId: sslCertificateArn,
-      }],
-    });
-  });
-
   test('does not fail when sslCertificateArn is used', () => {
     // GIVEN
     const sslCertificateArn = 'arn:aws:acm:us-east-1:12345:test/12345';
@@ -335,25 +307,6 @@ describe('tests', () => {
         SSLCertificateId: sslCertificateArn,
       }],
     });
-  });
-
-  testDeprecated('throws error when both sslCertificateId and sslCertificateArn are used', () => {
-    // GIVEN
-    const sslCertificateArn = 'arn:aws:acm:us-east-1:12345:test/12345';
-    const stack = new Stack();
-    const vpc = new Vpc(stack, 'VCP');
-
-    // WHEN
-    const lb = new LoadBalancer(stack, 'LB', { vpc });
-
-    // THEN
-    expect(() =>
-      lb.addListener({
-        externalPort: 80,
-        internalPort: 8080,
-        sslCertificateArn: sslCertificateArn,
-        sslCertificateId: sslCertificateArn,
-      })).toThrow(/"sslCertificateId" is deprecated, please use "sslCertificateArn" only./);
   });
 
   test('enable load balancer access logs', () => {

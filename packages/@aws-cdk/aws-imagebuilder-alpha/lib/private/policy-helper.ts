@@ -9,8 +9,8 @@ import type { WorkflowConfiguration } from '../workflow';
 /**
  * Returns the default execution role policy, for auto-generated execution roles.
  *
- * @param scope The construct scope
- * @param props Props input for the construct
+ * @param scope - The construct scope
+ * @param props - Props input for the construct
  *
  * @see https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AWSServiceRoleForImageBuilder.html
  */

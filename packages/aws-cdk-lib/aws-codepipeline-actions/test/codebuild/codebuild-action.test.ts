@@ -545,7 +545,8 @@ describe('CodeBuild Action', () => {
                 actionName: 'CodeBuild',
                 input: sourceOutput,
                 project,
-                serviceRoleOverride: iam.Role.fromRoleArn(projectStack, 'OverrideRole', ROLE_ARN),
+                // Needs to be immutable otherwise CDK would try to add permissions on the artifact bucket encryption key, which introduces a dependency cycle.
+                serviceRoleOverride: iam.Role.fromRoleArn(projectStack, 'OverrideRole', ROLE_ARN, { mutable: false }),
               })],
             },
           ],

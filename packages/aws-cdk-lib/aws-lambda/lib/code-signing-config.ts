@@ -86,9 +86,9 @@ export class CodeSigningConfig extends Resource implements ICodeSigningConfig {
   /**
    * Creates a Signing Profile construct that represents an external Signing Profile.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param codeSigningConfigArn The ARN of code signing config.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param codeSigningConfigArn - The ARN of code signing config.
    */
   public static fromCodeSigningConfigArn(scope: Construct, id: string, codeSigningConfigArn: string): ICodeSigningConfig {
     const codeSigningProfileId = Stack.of(scope).splitArn(codeSigningConfigArn, ArnFormat.SLASH_RESOURCE_NAME).resourceName;
