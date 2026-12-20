@@ -76,13 +76,13 @@ export class BridgeType {
 
   /**
    * Use a custom bridge type value
-   * @param value The bridge type string value
+   * @param value - The bridge type string value
    */
   public static of(value: string): BridgeType {
     return new BridgeType(value);
   }
 
-  /** @param value The bridge type string value */
+  /** @param value - The bridge type string value */
   private constructor(public readonly value: string) {}
 
   /** Returns the string value */
@@ -170,8 +170,8 @@ export interface IBridge extends IResource, IBridgeRef {
   /**
    * Add a network output to this bridge (for egress bridges only).
    *
-   * @param id Construct id for the new BridgeOutput
-   * @param networkOutput The named output to add. The `name` is the output's identity on the bridge and must be unique among outputs.
+   * @param id - Construct id for the new BridgeOutput
+   * @param networkOutput - The named output to add. The `name` is the output's identity on the bridge and must be unique among outputs.
    */
   addOutput(id: string, networkOutput: BridgeNetworkOutput): IBridgeOutput;
 
@@ -190,7 +190,7 @@ export interface IBridge extends IResource, IBridgeRef {
    * Uses `IngressBridgeSourceBitRate` for ingress bridges and
    * `EgressBridgeSourceBitRate` for egress bridges.
    *
-   * @param bridgeSourceName The name of the bridge source
+   * @param bridgeSourceName - The name of the bridge source
    * @default - average over 60 seconds
    */
   metricSourceBitrate(bridgeSourceName: string, props?: MetricOptions): Metric;
@@ -201,7 +201,7 @@ export interface IBridge extends IResource, IBridgeRef {
    * Uses `IngressBridgeSourcePacketLossPercent` for ingress bridges and
    * `EgressBridgeSourcePacketLossPercent` for egress bridges.
    *
-   * @param bridgeSourceName The name of the bridge source
+   * @param bridgeSourceName - The name of the bridge source
    * @default - average over 60 seconds
    */
   metricSourcePacketLossPercent(bridgeSourceName: string, props?: MetricOptions): Metric;
@@ -631,8 +631,8 @@ abstract class BridgeBase extends Resource implements IBridge {
   /**
    * Add a network output to this bridge (for egress bridges only).
    *
-   * @param id Construct id for the new BridgeOutput
-   * @param networkOutput The named output to add. The `name` is the output's identity on the bridge and must be unique among outputs.
+   * @param id - Construct id for the new BridgeOutput
+   * @param networkOutput - The named output to add. The `name` is the output's identity on the bridge and must be unique among outputs.
    */
   public addOutput(id: string, networkOutput: BridgeNetworkOutput): IBridgeOutput {
     if (this.bridgeType.value !== BridgeType.EGRESS_BRIDGE.value) {

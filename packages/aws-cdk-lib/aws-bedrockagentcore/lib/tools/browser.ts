@@ -133,7 +133,8 @@ export interface IBrowserCustom extends IResource, iam.IGrantable, ec2.IConnecta
    */
   grantRead(grantee: iam.IGrantable): iam.Grant;
   /**
-   * Grants `Invoke`, `Start`, and `Update` actions on the Browser
+   * Grants the actions needed to start a browser session, connect to its
+   * automation stream and stop it again
    */
   grantUse(grantee: iam.IGrantable): iam.Grant;
 
@@ -298,13 +299,18 @@ export abstract class BrowserCustomBase extends Resource implements IBrowserCust
   }
 
   /**
-   * Grant invoke permissions on this browser to an IAM principal.
+   * Grant permissions to use this browser to an IAM principal.
+   *
+   * This includes `ConnectBrowserAutomationStream`, which is required to connect
+   * to the automation stream of a session over the Chrome DevTools Protocol.
+   * Without it, `StartBrowserSession` succeeds but the subsequent connection to
+   * the returned stream endpoint is rejected.
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee - The IAM principal to grant invoke permissions to
+   * @param grantee - The IAM principal to grant use permissions to
    * @default - Default grant configuration:
-   * - actions: ['bedrock-agentcore:StartBrowserSession', 'bedrock-agentcore:UpdateBrowserStream', 'bedrock-agentcore:StopBrowserSession']
+   * - actions: ['bedrock-agentcore:StartBrowserSession', 'bedrock-agentcore:UpdateBrowserStream', 'bedrock-agentcore:ConnectBrowserAutomationStream', 'bedrock-agentcore:StopBrowserSession']
    * - resourceArns: [this.browserArn]
    * @returns An IAM Grant object representing the granted permissions
    */
@@ -532,7 +538,7 @@ export interface BrowserCustomProps {
    * The name of the browser custom tool
    * Valid characters are a-z, A-Z, 0-9, _ (underscore)
    * The name must start with a letter and can be up to 48 characters long
-   * Pattern: [a-zA-Z][a-zA-Z0-9_]{0,47}
+   * Pattern: `[a-zA-Z][a-zA-Z0-9_]{0,47}`
    * @default - auto generate
    */
   readonly browserCustomName?: string;
@@ -542,20 +548,17 @@ export interface BrowserCustomProps {
    * Valid characters are a-z, A-Z, 0-9, _ (underscore), - (hyphen) and spaces
    * The description can have up to 200 characters
    * @default - No description
-   * @required - No
    */
   readonly description?: string;
 
   /**
    * Network configuration for browser
-   * @required - No
    * @default - PUBLIC network mode
    */
   readonly networkConfiguration?: BrowserNetworkConfiguration;
 
   /**
    * Recording configuration for browser
-   * @required - No
    * @default - No recording configuration
    */
   readonly recordingConfig?: RecordingConfig;
@@ -563,7 +566,6 @@ export interface BrowserCustomProps {
   /**
    * The IAM role that provides permissions for the browser to access AWS services
    * @default - A new role will be created
-   * @required - No
    */
   readonly executionRole?: iam.IRole;
 
@@ -572,7 +574,6 @@ export interface BrowserCustomProps {
    * A list of key:value pairs of tags to apply to this Browser resource
    *
    * @default {} - no tags
-   * @required - No
    */
   readonly tags?: { [key: string]: string };
 
@@ -901,7 +902,7 @@ export class BrowserCustom extends BrowserCustomBase {
   // ------------------------------------------------------
   /**
    * Validates the browser name format
-   * @param name The browser name to validate
+   * @param name - The browser name to validate
    * @returns Array of validation error messages, empty if valid
    */
   private _validateBrowserName = (name: string): string[] => {
@@ -924,7 +925,7 @@ export class BrowserCustom extends BrowserCustomBase {
 
   /**
    * Validates the browser tags format
-   * @param tags The tags object to validate
+   * @param tags - The tags object to validate
    * @returns Array of validation error messages, empty if valid
    */
   private _validateBrowserTags = (tags?: { [key: string]: string }): string[] => {
@@ -969,7 +970,7 @@ export class BrowserCustom extends BrowserCustomBase {
 
   /**
    * Validates the recording configuration
-   * @param recordingConfig The recording configuration to validate
+   * @param recordingConfig - The recording configuration to validate
    * @returns Array of validation error messages, empty if valid
    */
   private _validateRecordingConfig = (recordingConfig?: RecordingConfig): string[] => {

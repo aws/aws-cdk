@@ -149,3 +149,55 @@ test('can convert string parameters to Uint8Array in arrays', async () => {
     ],
   });
 });
+
+describe('allowed call guard', () => {
+  const originalEnv = process.env;
+
+  beforeEach(() => {
+    ecsMock.reset();
+    ecsMock.on(UpdateServiceCommand).resolves({ service: { serviceName: 'cool-service' } });
+    process.env = { ...originalEnv, ALLOWED_SERVICE: 'ECS', ALLOWED_ACTION: 'updateService' };
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
+  test('calls the SDK when the service and action match', async () => {
+    await handler(event);
+
+    expect(ecsMock).toHaveReceivedCommandWith(UpdateServiceCommand, {
+      service: 'cool-service',
+      forceNewDeployment: true,
+    });
+  });
+
+  test('matches the action without regard to case', async () => {
+    await handler({ ...event, action: 'UpdateService' });
+
+    expect(ecsMock).toHaveReceivedCommandTimes(UpdateServiceCommand, 1);
+  });
+
+  test('rejects a different service', async () => {
+    await expect(handler({ ...event, service: 'IAM', action: 'putRolePolicy' }))
+      .rejects.toThrow('Service "IAM" is not allowed. This function only calls "ECS".');
+
+    expect(ecsMock).toHaveReceivedCommandTimes(UpdateServiceCommand, 0);
+  });
+
+  test('rejects a different action on the allowed service', async () => {
+    await expect(handler({ ...event, action: 'deleteService' }))
+      .rejects.toThrow('Action "deleteService" is not allowed. This function only calls "updateService".');
+
+    expect(ecsMock).toHaveReceivedCommandTimes(UpdateServiceCommand, 0);
+  });
+
+  test('does not restrict the call when the environment variables are not set', async () => {
+    delete process.env.ALLOWED_SERVICE;
+    delete process.env.ALLOWED_ACTION;
+
+    await handler(event);
+
+    expect(ecsMock).toHaveReceivedCommandTimes(UpdateServiceCommand, 1);
+  });
+});

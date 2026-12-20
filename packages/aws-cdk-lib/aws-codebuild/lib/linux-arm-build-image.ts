@@ -27,7 +27,7 @@ interface LinuxArmBuildImageProps {
  * You can also specify a custom image using the static method:
  *
  * - LinuxBuildImage.fromEcrRepository(repo[, tag])
- * - LinuxBuildImage.fromDockerRegistry(image[, { secretsManagerCredentials }])
+ * - LinuxBuildImage.fromDockerRegistry(image[, `{ secretsManagerCredentials }`])
  *
  *
  * @see https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref-available.html
@@ -47,6 +47,8 @@ export class LinuxArmBuildImage implements IBuildImage {
   public static readonly AMAZON_LINUX_2023_STANDARD_2_0 = LinuxArmBuildImage.fromCodeBuildImageId('aws/codebuild/amazonlinux-aarch64-standard:2.0');
   /** Image "aws/codebuild/amazonlinux-aarch64-standard:3.0" based on Amazon Linux 2023. */
   public static readonly AMAZON_LINUX_2023_STANDARD_3_0 = LinuxArmBuildImage.fromCodeBuildImageId('aws/codebuild/amazonlinux-aarch64-standard:3.0');
+  /** Image "aws/codebuild/amazonlinux-aarch64-standard:4.0" based on Amazon Linux 2023. */
+  public static readonly AMAZON_LINUX_2023_STANDARD_4_0 = LinuxArmBuildImage.fromCodeBuildImageId('aws/codebuild/amazonlinux-aarch64-standard:4.0');
 
   /**
    * @returns a aarch-64 Linux build image from a Docker Hub image.
@@ -67,8 +69,8 @@ export class LinuxArmBuildImage implements IBuildImage {
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/sample-ecr.html
    *
-   * @param repository The ECR repository
-   * @param tagOrDigest Image tag or digest (default "latest", digests must start with `sha256:`)
+   * @param repository - The ECR repository
+   * @param tagOrDigest - Image tag or digest (default "latest", digests must start with `sha256:`)
    * @returns An aarch64 Linux build image from an ECR repository.
    */
   public static fromEcrRepository(repository: ecr.IRepository, tagOrDigest: string = 'latest'): IBuildImage {
@@ -84,7 +86,7 @@ export class LinuxArmBuildImage implements IBuildImage {
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref-available.html
    *
-   * @param id The image identifier
+   * @param id - The image identifier
    * @example 'aws/codebuild/amazonlinux2-aarch64-standard:1.0'
    * @returns A Docker image provided by CodeBuild.
    */
@@ -111,7 +113,7 @@ export class LinuxArmBuildImage implements IBuildImage {
 
   /**
    * Validates by checking the BuildEnvironments' images are not Lambda ComputeTypes
-   * @param buildEnvironment BuildEnvironment
+   * @param buildEnvironment - BuildEnvironment
    */
   public validate(buildEnvironment: BuildEnvironment): string[] {
     const ret = [];

@@ -49,7 +49,7 @@ export class PropertyInjectors {
   /**
    * Returns the `PropertyInjectors` object associated with a construct scope.
    * If `PropertyInjectors` object doesn't exist on this scope, then it creates one and attaches it to scope.
-   * @param scope The scope for which these PropertyInjectors will apply.
+   * @param scope - The scope for which these PropertyInjectors will apply.
    */
   public static of(scope: IConstruct): PropertyInjectors {
     let propInjectors = (scope as any)[PROPERTY_INJECTORS_SYMBOL];

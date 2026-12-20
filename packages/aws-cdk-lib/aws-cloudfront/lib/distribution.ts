@@ -43,21 +43,16 @@ import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-re
 import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
-import { CLOUDFRONT_DEFAULT_SECURITY_POLICY_TLS_V1_2_2021 } from '../../cx-api';
+import {
+  CLOUDFRONT_DEFAULT_SECURITY_POLICY_TLS_V1_2_2021,
+  CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS,
+} from '../../cx-api';
 import type { ICertificateRef } from '../../interfaces/generated/aws-certificatemanager-interfaces.generated';
 
 /**
  * Interface for CloudFront distributions
  */
 export interface IDistribution extends IResource, IDistributionRef {
-  /**
-   * The domain name of the Distribution, such as d111111abcdef8.cloudfront.net.
-   *
-   * @attribute
-   * @deprecated - Use `distributionDomainName` instead.
-   */
-  readonly domainName: string;
-
   /**
    * The domain name of the Distribution, such as d111111abcdef8.cloudfront.net.
    *
@@ -83,15 +78,15 @@ export interface IDistribution extends IResource, IDistributionRef {
    * Adds an IAM policy statement associated with this distribution to an IAM
    * principal's policy.
    *
-   * @param identity The principal
-   * @param actions The set of actions to allow (i.e. "cloudfront:ListInvalidations")
+   * @param identity - The principal
+   * @param actions - The set of actions to allow (i.e. "cloudfront:ListInvalidations")
    */
   grant(identity: iam.IGrantable, ...actions: string[]): iam.Grant;
 
   /**
    * Grant to create invalidations for this bucket to an IAM principal (Role/Group/User).
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantCreateInvalidation(identity: iam.IGrantable): iam.Grant;
 }
@@ -322,7 +317,6 @@ export class Distribution extends Resource implements IDistribution {
    */
   public static fromDistributionAttributes(scope: Construct, id: string, attrs: DistributionAttributes): IDistribution {
     return new class extends Resource implements IDistribution {
-      public readonly domainName: string;
       public readonly distributionDomainName: string;
       public readonly distributionId: string;
       public readonly distributionRef = {
@@ -331,7 +325,6 @@ export class Distribution extends Resource implements IDistribution {
 
       constructor() {
         super(scope, id);
-        this.domainName = attrs.domainName;
         this.distributionDomainName = attrs.domainName;
         this.distributionId = attrs.distributionId;
       }
@@ -359,6 +352,12 @@ export class Distribution extends Resource implements IDistribution {
     }();
   }
 
+  /**
+   * The domain name of the Distribution, such as d111111abcdef8.cloudfront.net.
+   *
+   * @attribute
+   * @deprecated - Use `distributionDomainName` instead.
+   */
   public readonly domainName: string;
   public readonly distributionDomainName: string;
   public readonly distributionId: string;
@@ -414,7 +413,11 @@ export class Distribution extends Resource implements IDistribution {
     this.validateGrpc(props.defaultBehavior);
 
     const originId = this.addOrigin(props.defaultBehavior.origin);
-    this.defaultBehavior = new CacheBehavior(originId, { pathPattern: '*', ...props.defaultBehavior });
+    this.defaultBehavior = new CacheBehavior(originId, {
+      pathPattern: '*',
+      ...props.defaultBehavior,
+      viewerProtocolPolicy: this.resolveViewerProtocolPolicy(props.defaultBehavior.viewerProtocolPolicy),
+    });
     if (props.additionalBehaviors) {
       Object.entries(props.additionalBehaviors).forEach(([pathPattern, behaviorOptions]) => {
         this.addBehavior(pathPattern, behaviorOptions.origin, behaviorOptions);
@@ -685,9 +688,9 @@ export class Distribution extends Resource implements IDistribution {
   /**
    * Adds a new behavior to this distribution for the given pathPattern.
    *
-   * @param pathPattern the path pattern (e.g., 'images/*') that specifies which requests to apply the behavior to.
-   * @param origin the origin to use for this behavior
-   * @param behaviorOptions the options for the behavior at this path.
+   * @param pathPattern - the path pattern (e.g., 'images/*') that specifies which requests to apply the behavior to.
+   * @param origin - the origin to use for this behavior
+   * @param behaviorOptions - the options for the behavior at this path.
    */
   @MethodMetadata()
   public addBehavior(pathPattern: string, origin: IOrigin, behaviorOptions: AddBehaviorOptions = {}) {
@@ -696,7 +699,11 @@ export class Distribution extends Resource implements IDistribution {
     }
     this.validateGrpc(behaviorOptions);
     const originId = this.addOrigin(origin);
-    this.additionalBehaviors.push(new CacheBehavior(originId, { pathPattern, ...behaviorOptions }));
+    this.additionalBehaviors.push(new CacheBehavior(originId, {
+      pathPattern,
+      ...behaviorOptions,
+      viewerProtocolPolicy: this.resolveViewerProtocolPolicy(behaviorOptions.viewerProtocolPolicy),
+    }));
   }
 
   /**
@@ -704,8 +711,8 @@ export class Distribution extends Resource implements IDistribution {
    * principal's policy.
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
-   * @param actions The set of actions to allow (i.e. "cloudfront:ListInvalidations")
+   * @param identity - The principal
+   * @param actions - The set of actions to allow (i.e. "cloudfront:ListInvalidations")
    */
   @MethodMetadata()
   public grant(identity: iam.IGrantable, ...actions: string[]): iam.Grant {
@@ -716,7 +723,7 @@ export class Distribution extends Resource implements IDistribution {
    * Grant to create invalidations for this bucket to an IAM principal (Role/Group/User).
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   @MethodMetadata()
   public grantCreateInvalidation(identity: iam.IGrantable): iam.Grant {
@@ -728,7 +735,7 @@ export class Distribution extends Resource implements IDistribution {
    *
    * WebACL must be in the us-east-1 region
    *
-   * @param webAclId The WAF WebACL to associate with this distribution
+   * @param webAclId - The WAF WebACL to associate with this distribution
    */
   @MethodMetadata()
   public attachWebAclId(webAclId: string) {
@@ -889,6 +896,12 @@ export class Distribution extends Resource implements IDistribution {
       minimumProtocolVersion: minimumProtocolVersion,
       sslSupportMethod: sslSupportMethod,
     };
+  }
+
+  private resolveViewerProtocolPolicy(viewerProtocolPolicyProp?: ViewerProtocolPolicy): ViewerProtocolPolicy {
+    const defaultPolicy = FeatureFlags.of(this).isEnabled(CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS)
+      ? ViewerProtocolPolicy.REDIRECT_TO_HTTPS : ViewerProtocolPolicy.ALLOW_ALL;
+    return viewerProtocolPolicyProp ?? defaultPolicy;
   }
 
   private validateGrpc(behaviorOptions: AddBehaviorOptions) {
@@ -1059,7 +1072,7 @@ export interface ErrorResponse {
 }
 
 /**
- * The type of events that a Lambda@Edge function can be invoked in response to.
+ * The type of events that a `Lambda@Edge` function can be invoked in response to.
  */
 export enum LambdaEdgeEventType {
   /**
@@ -1086,14 +1099,14 @@ export enum LambdaEdgeEventType {
 }
 
 /**
- * Represents a Lambda function version and event type when using Lambda@Edge.
+ * Represents a Lambda function version and event type when using `Lambda@Edge`.
  * The type of the `AddBehaviorOptions.edgeLambdas` property.
  */
 export interface EdgeLambda {
   /**
    * The version of the Lambda function that will be invoked.
    *
-   * **Note**: it's not possible to use the '$LATEST' function version for Lambda@Edge!
+   * **Note**: it's not possible to use the '$LATEST' function version for `Lambda@Edge`!
    */
   readonly functionVersion: lambda.IVersion;
 
@@ -1178,7 +1191,9 @@ export interface AddBehaviorOptions {
   /**
    * The protocol that viewers can use to access the files controlled by this behavior.
    *
-   * @default ViewerProtocolPolicy.ALLOW_ALL
+   * @default - ViewerProtocolPolicy.REDIRECT_TO_HTTPS if the
+   * `@aws-cdk/aws-cloudfront:defaultViewerProtocolPolicyRedirectToHttps` feature flag is enabled,
+   * otherwise ViewerProtocolPolicy.ALLOW_ALL
    */
   readonly viewerProtocolPolicy?: ViewerProtocolPolicy;
 
@@ -1190,7 +1205,7 @@ export interface AddBehaviorOptions {
   readonly functionAssociations?: FunctionAssociation[];
 
   /**
-   * The Lambda@Edge functions to invoke before serving the contents.
+   * The `Lambda@Edge` functions to invoke before serving the contents.
    *
    * @default - no Lambda functions will be invoked
    * @see https://aws.amazon.com/lambda/edge
@@ -1211,7 +1226,7 @@ export interface AddBehaviorOptions {
    * If the `enableGrpc` is set to true, the following restrictions apply:
    * - The `allowedMethods` property must be `AllowedMethods.ALLOW_ALL` to include POST method because gRPC only supports POST method.
    * - The `httpVersion` property must be `HttpVersion.HTTP2` or `HttpVersion.HTTP2_AND_3` because gRPC only supports versions including HTTP/2.
-   * - The `edgeLambdas` property can't be specified because gRPC is not supported with Lambda@Edge.
+   * - The `edgeLambdas` property can't be specified because gRPC is not supported with `Lambda@Edge`.
    *
    * @default false
    * @see https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-using-grpc.html

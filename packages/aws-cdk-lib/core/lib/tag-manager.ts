@@ -4,6 +4,7 @@ import { UnscopedValidationError } from './errors';
 import { Lazy } from './lazy';
 import { lit } from './private/literal-string';
 import type { IResolvable } from './resolvable';
+import { isResolvableObject } from './token';
 
 const TAG_MANAGER_SYM = Symbol.for('@aws-cdk/core.TagManager');
 
@@ -64,7 +65,7 @@ interface ITagFormatter {
 }
 
 /**
- * Standard tags are a list of { key, value } objects
+ * Standard tags are a list of `{ key, value }` objects
  */
 class StandardFormatter implements ITagFormatter {
   public parseTags(cfnPropertyTags: any, priority: number): ParseTagsResult {
@@ -102,7 +103,7 @@ class StandardFormatter implements ITagFormatter {
 }
 
 /**
- * ASG tags are a list of { key, value, propagateAtLaunch } objects
+ * ASG tags are a list of `{ key, value, propagateAtLaunch }` objects
  */
 class AsgFormatter implements ITagFormatter {
   public parseTags(cfnPropertyTags: any, priority: number): ParseTagsResult {
@@ -145,7 +146,7 @@ class AsgFormatter implements ITagFormatter {
 }
 
 /**
- * Some CloudFormation constructs use a { key: value } map for tags
+ * Some CloudFormation constructs use a `{ key: value }` map for tags
  */
 class MapFormatter implements ITagFormatter {
   public parseTags(cfnPropertyTags: any, priority: number): ParseTagsResult {
@@ -175,7 +176,7 @@ class MapFormatter implements ITagFormatter {
 }
 
 /**
- * StackTags are of the format { Key: key, Value: value }
+ * StackTags are of the format `{ Key: key, Value: value }`
  */
 class KeyValueFormatter implements ITagFormatter {
   public parseTags(keyValueTags: any, priority: number): ParseTagsResult {
@@ -369,8 +370,8 @@ export class TagManager {
   /**
    * Removes the specified tag from the array if it exists
    *
-   * @param key The tag to remove
-   * @param priority The priority of the remove operation
+   * @param key - The tag to remove
+   * @param priority - The priority of the remove operation
    */
   public removeTag(key: string, priority: number): void {
     if (priority >= (this.priorities.get(key) || 0)) {
@@ -393,6 +394,17 @@ export class TagManager {
     }
     this.parseExternalTags(combineWithTags);
     const formattedTags = this.tagFormatter.formatTags(this.sortedTags);
+
+    if (isResolvableObject(this.dynamicTags)) {
+      if (this.tags.size > 0) {
+        throw new UnscopedValidationError(
+          lit`CombineTagsIntrinsicWithLiteral`,
+          'Cannot combine literal tags with a Tags property that is a single unresolved intrinsic (e.g. Fn::If). ' +
+          'Remove the literal tags or resolve the intrinsic at the property level.',
+        );
+      }
+      return this.dynamicTags;
+    }
 
     if (Array.isArray(formattedTags) || Array.isArray(this.dynamicTags)) {
       const ret = [...formattedTags ?? [], ...this.dynamicTags ?? []];
@@ -459,6 +471,10 @@ export class TagManager {
    */
   private parseExternalTags(initialTags: any) {
     if (initialTags !== undefined) {
+      if (isResolvableObject(initialTags)) {
+        this.dynamicTags = initialTags;
+        return;
+      }
       const parseTagsResult = this.tagFormatter.parseTags(initialTags, this.externalTagPriority);
       this.dynamicTags = parseTagsResult.dynamicTags;
       this._setTag(...parseTagsResult.tags);

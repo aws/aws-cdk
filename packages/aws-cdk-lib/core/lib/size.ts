@@ -14,7 +14,7 @@ export class Size {
   /**
    * Create a Storage representing an amount bytes.
    *
-   * @param amount the amount of bytes to be represented
+   * @param amount - the amount of bytes to be represented
    *
    * @returns a new `Size` instance
    */
@@ -26,7 +26,7 @@ export class Size {
    * Create a Storage representing an amount kibibytes.
    * 1 KiB = 1024 bytes
    *
-   * @param amount the amount of kibibytes to be represented
+   * @param amount - the amount of kibibytes to be represented
    *
    * @returns a new `Size` instance
    */
@@ -38,7 +38,7 @@ export class Size {
    * Create a Storage representing an amount mebibytes.
    * 1 MiB = 1024 KiB
    *
-   * @param amount the amount of mebibytes to be represented
+   * @param amount - the amount of mebibytes to be represented
    *
    * @returns a new `Size` instance
    */
@@ -50,7 +50,7 @@ export class Size {
    * Create a Storage representing an amount gibibytes.
    * 1 GiB = 1024 MiB
    *
-   * @param amount the amount of gibibytes to be represented
+   * @param amount - the amount of gibibytes to be represented
    *
    * @returns a new `Size` instance
    */
@@ -62,7 +62,7 @@ export class Size {
    * Create a Storage representing an amount tebibytes.
    * 1 TiB = 1024 GiB
    *
-   * @param amount the amount of tebibytes to be represented
+   * @param amount - the amount of tebibytes to be represented
    *
    * @returns a new `Size` instance
    */
@@ -74,17 +74,7 @@ export class Size {
    * Create a Storage representing an amount pebibytes.
    * 1 PiB = 1024 TiB
    *
-   * @deprecated use `pebibytes` instead
-   */
-  public static pebibyte(amount: number): Size {
-    return Size.pebibytes(amount);
-  }
-
-  /**
-   * Create a Storage representing an amount pebibytes.
-   * 1 PiB = 1024 TiB
-   *
-   * @param amount the amount of pebibytes to be represented
+   * @param amount - the amount of pebibytes to be represented
    *
    * @returns a new `Size` instance
    */
@@ -106,7 +96,7 @@ export class Size {
   /**
    * Return this storage as a total number of bytes.
    *
-   * @param opts the conversion options
+   * @param opts - the conversion options
    *
    * @returns the quantity expressed in bytes
    */
@@ -117,7 +107,7 @@ export class Size {
   /**
    * Return this storage as a total number of kibibytes.
    *
-   * @param opts the conversion options
+   * @param opts - the conversion options
    *
    * @returns the quantity of bytes expressed in kibibytes
    */
@@ -128,7 +118,7 @@ export class Size {
   /**
    * Return this storage as a total number of mebibytes.
    *
-   * @param opts the conversion options
+   * @param opts - the conversion options
    *
    * @returns the quantity of bytes expressed in mebibytes
    */
@@ -139,7 +129,7 @@ export class Size {
   /**
    * Return this storage as a total number of gibibytes.
    *
-   * @param opts the conversion options
+   * @param opts - the conversion options
    *
    * @returns the quantity of bytes expressed in gibibytes
    */
@@ -150,7 +140,7 @@ export class Size {
   /**
    * Return this storage as a total number of tebibytes.
    *
-   * @param opts the conversion options
+   * @param opts - the conversion options
    *
    * @returns the quantity of bytes expressed in tebibytes
    */
@@ -161,7 +151,7 @@ export class Size {
   /**
    * Return this storage as a total number of pebibytes.
    *
-   * @param opts the conversion options
+   * @param opts - the conversion options
    *
    * @returns the quantity of bytes expressed in pebibytes
    */
@@ -258,7 +248,9 @@ class StorageUnit {
 
 function convert(amount: number, fromUnit: StorageUnit, toUnit: StorageUnit, options: SizeConversionOptions = {}) {
   const rounding = options.rounding ?? SizeRoundingBehavior.FAIL;
-  if (fromUnit.inBytes === toUnit.inBytes) { return amount; }
+  if (fromUnit.inBytes === toUnit.inBytes && (options.rounding === undefined || rounding === SizeRoundingBehavior.NONE)) {
+    return amount;
+  }
   if (Token.isUnresolved(amount)) {
     throw new UnscopedValidationError(lit`MustBeSizeSpecifiedSize`, `Size must be specified as 'Size.${toUnit}()' here since its value comes from a token and cannot be converted (got Size.${fromUnit})`);
   }

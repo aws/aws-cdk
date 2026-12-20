@@ -211,3 +211,36 @@ describe('Cross-Region AWS SDK Handler - Lambda Payload Processing', () => {
     });
   });
 });
+
+describe('Cross-Region AWS SDK Handler - allowed call', () => {
+  const originalEnv = process.env;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    process.env = { ...originalEnv, ALLOWED_SERVICE: 'dynamodb', ALLOWED_ACTION: 'listTables' };
+    mockSend.mockResolvedValue({ TableNames: [] });
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
+  test('calls the service and action the function allows', async () => {
+    // WHEN
+    const result = await handler({ service: 'dynamodb', action: 'listTables', region: 'us-east-1', endpoint: 'https://dynamodb.us-east-1.amazonaws.com' });
+
+    // THEN
+    expect(result).toEqual({ TableNames: [] });
+    expect(mockSend).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    ['service', { service: 'lambda', action: 'listTables' }, /Service "lambda" is not allowed, this function only calls "dynamodb"/],
+    ['action', { service: 'dynamodb', action: 'deleteTable' }, /Action "deleteTable" is not allowed, this function only calls "listTables"/],
+    ['action in another case', { service: 'dynamodb', action: 'ListTables' }, /Action "ListTables" is not allowed/],
+  ])('fails for a different %s', async (_, call, error) => {
+    // WHEN / THEN
+    await expect(handler({ ...call, region: 'us-east-1', endpoint: 'https://dynamodb.us-east-1.amazonaws.com' })).rejects.toThrow(error);
+    expect(mockSend).not.toHaveBeenCalled();
+  });
+});
