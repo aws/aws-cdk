@@ -310,9 +310,9 @@ export class ScheduleGroup extends ScheduleGroupBase {
   /**
    * Import an external schedule group by ARN.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param scheduleGroupArn the ARN of the schedule group to import (e.g. `arn:aws:scheduler:region:account-id:schedule-group/group-name`)
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param scheduleGroupArn - the ARN of the schedule group to import (e.g. `arn:aws:scheduler:region:account-id:schedule-group/group-name`)
    */
   public static fromScheduleGroupArn(scope: Construct, id: string, scheduleGroupArn: string): IScheduleGroup {
     const arnComponents = Stack.of(scope).splitArn(scheduleGroupArn, ArnFormat.SLASH_RESOURCE_NAME);
@@ -327,8 +327,8 @@ export class ScheduleGroup extends ScheduleGroupBase {
   /**
    * Import a default schedule group.
    *
-   * @param scope construct scope
-   * @param id construct id
+   * @param scope - construct scope
+   * @param id - construct id
    */
   public static fromDefaultScheduleGroup(scope: Construct, id: string): IScheduleGroup {
     return ScheduleGroup.fromScheduleGroupName(scope, id, 'default');
@@ -337,9 +337,9 @@ export class ScheduleGroup extends ScheduleGroupBase {
   /**
    * Import an existing schedule group with a given name.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param scheduleGroupName the name of the existing schedule group to import
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param scheduleGroupName - the name of the existing schedule group to import
    */
   public static fromScheduleGroupName(scope: Construct, id: string, scheduleGroupName: string): IScheduleGroup {
     const groupArn = Stack.of(scope).formatArn({

@@ -634,7 +634,7 @@ export class FoundationModelIdentifier {
 
   /**
    * Constructor for foundation model identifier
-   * @param modelId the model identifier
+   * @param modelId - the model identifier
    */
   public constructor(public readonly modelId: string) { }
 }
@@ -659,9 +659,9 @@ export class FoundationModel implements IModel {
    *
    * @see https://docs.aws.amazon.com/bedrock/latest/userguide/model-ids-arns.html
    *
-   * @param scope The parent construct
-   * @param _id The name of the model construct
-   * @param foundationModelId The model identifier such as 'amazon.titan-text-express-v1'
+   * @param scope - The parent construct
+   * @param _id - The name of the model construct
+   * @param foundationModelId - The model identifier such as 'amazon.titan-text-express-v1'
    * @returns A Bedrock base foundation model.
    */
   public static fromFoundationModelId(scope: Construct, _id: string, foundationModelId: FoundationModelIdentifier): FoundationModel {

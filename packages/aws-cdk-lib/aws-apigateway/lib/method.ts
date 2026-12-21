@@ -328,9 +328,9 @@ export class Method extends Resource {
 
   /**
    * Get API Gateway Method's authorization type
-   * @param options API Gateway Method's options to use
-   * @param defaultMethodOptions API Gateway resource's default Method's options to use
-   * @param authorizer Authorizer used for API Gateway Method
+   * @param options - API Gateway Method's options to use
+   * @param defaultMethodOptions - API Gateway resource's default Method's options to use
+   * @param authorizer - Authorizer used for API Gateway Method
    * @returns API Gateway Method's authorizer type
    */
   private getMethodAuthorizationType(options: MethodOptions, defaultMethodOptions: MethodOptions, authorizer?: IAuthorizer): string {
@@ -537,7 +537,7 @@ export class Method extends Resource {
    * Grants an IAM principal permission to invoke this method.
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal
+   * @param grantee - the principal
    */
   @MethodMetadata()
   public grantExecute(grantee: iam.IGrantable): iam.Grant {

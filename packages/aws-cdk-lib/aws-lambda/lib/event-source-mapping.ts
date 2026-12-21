@@ -754,7 +754,7 @@ export class KafkaConsumptionMode {
   /**
    * A consumption mode that this library doesn't model.
    *
-   * @param mode The value of the `ConsumptionMode` property
+   * @param mode - The value of the `ConsumptionMode` property
    */
   public static of(mode: string): KafkaConsumptionMode {
     return new KafkaConsumptionMode(mode);

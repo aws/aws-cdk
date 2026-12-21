@@ -307,7 +307,7 @@ function parsePrefixEncodedList(data: string): Trie {
  *     13 - Acorn RISCOS
  *    255 - unknown
  *
- * @param gzipBuffer A gzip buffer
+ * @param gzipBuffer - A gzip buffer
  */
 function setGzipOperatingSystemToUnknown(gzipBuffer: Buffer) {
   // check that this is indeed a gzip buffer (https://datatracker.ietf.org/doc/html/rfc1952#page-6)

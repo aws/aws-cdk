@@ -45,7 +45,7 @@ export interface TrailProps {
    * Management events can also include non-API events that occur in your account.
    * For example, when a user logs in to your account, CloudTrail logs the ConsoleLogin event.
    *
-   * @param managementEvents the management configuration type to log
+   * @param managementEvents - the management configuration type to log
    *
    * @default ReadWriteType.ALL
    */
@@ -397,8 +397,8 @@ export class Trail extends Resource {
    * Data events: These events provide insight into the resource operations performed on or within a resource.
    * These are also known as data plane operations.
    *
-   * @param dataResourceValues the list of data resource ARNs to include in logging (maximum 250 entries).
-   * @param options the options to configure logging of management and data events.
+   * @param dataResourceValues - the list of data resource ARNs to include in logging (maximum 250 entries).
+   * @param options - the options to configure logging of management and data events.
    */
   @MethodMetadata()
   public addEventSelector(dataResourceType: DataResourceType, dataResourceValues: string[], options: AddEventSelectorOptions = {}) {
@@ -435,8 +435,8 @@ export class Trail extends Resource {
    * Data events: These events provide insight into the resource operations performed on or within a resource.
    * These are also known as data plane operations.
    *
-   * @param handlers the list of lambda function handlers whose data events should be logged (maximum 250 entries).
-   * @param options the options to configure logging of management and data events.
+   * @param handlers - the list of lambda function handlers whose data events should be logged (maximum 250 entries).
+   * @param options - the options to configure logging of management and data events.
    */
   @MethodMetadata()
   public addLambdaEventSelector(handlers: lambda.IFunction[], options: AddEventSelectorOptions = {}) {
@@ -464,8 +464,8 @@ export class Trail extends Resource {
    * Data events: These events provide insight into the resource operations performed on or within a resource.
    * These are also known as data plane operations.
    *
-   * @param s3Selector the list of S3 bucket with optional prefix to include in logging (maximum 250 entries).
-   * @param options the options to configure logging of management and data events.
+   * @param s3Selector - the list of S3 bucket with optional prefix to include in logging (maximum 250 entries).
+   * @param options - the options to configure logging of management and data events.
    */
   @MethodMetadata()
   public addS3EventSelector(s3Selector: S3EventSelector[], options: AddEventSelectorOptions = {}) {

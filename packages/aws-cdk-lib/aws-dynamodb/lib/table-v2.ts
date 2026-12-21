@@ -615,9 +615,9 @@ export class TableV2 extends TableBaseV2 {
   /**
    * Creates a Table construct that represents an external table via table name.
    *
-   * @param scope the parent creating construct (usually `this`)
-   * @param id the construct's name
-   * @param tableName the table's name
+   * @param scope - the parent creating construct (usually `this`)
+   * @param id - the construct's name
+   * @param tableName - the table's name
    */
   public static fromTableName(scope: Construct, id: string, tableName: string): ITableV2 {
     return TableV2.fromTableAttributes(scope, id, { tableName });
@@ -626,9 +626,9 @@ export class TableV2 extends TableBaseV2 {
   /**
    * Creates a Table construct that represents an external table via table ARN.
    *
-   * @param scope the parent creating construct (usually `this`)
-   * @param id the construct's name
-   * @param tableArn the table's ARN
+   * @param scope - the parent creating construct (usually `this`)
+   * @param id - the construct's name
+   * @param tableArn - the table's ARN
    */
   public static fromTableArn(scope: Construct, id: string, tableArn: string): ITableV2 {
     return TableV2.fromTableAttributes(scope, id, { tableArn });
@@ -637,9 +637,9 @@ export class TableV2 extends TableBaseV2 {
   /**
    * Creates a Table construct that represents an external table.
    *
-   * @param scope the parent creating construct (usually `this`)
-   * @param id the construct's name
-   * @param attrs attributes of the table
+   * @param scope - the parent creating construct (usually `this`)
+   * @param id - the construct's name
+   * @param attrs - attributes of the table
    */
   public static fromTableAttributes(scope: Construct, id: string, attrs: TableAttributesV2): ITableV2 {
     class Import extends TableBaseV2 {
@@ -685,7 +685,7 @@ export class TableV2 extends TableBaseV2 {
        *
        * Note: This is a no-op for imported tables since resource policies cannot be modified.
        *
-       * @param _statement The policy statement to add
+       * @param _statement - The policy statement to add
        */
       public addToResourcePolicy(_statement: PolicyStatement): AddToResourcePolicyResult {
         // No-op for imported tables - resource policies cannot be modified
@@ -894,7 +894,7 @@ export class TableV2 extends TableBaseV2 {
    *
    * Note that this does not work with imported tables.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   @MethodMetadata()
   public addToResourcePolicy(statement: PolicyStatement): AddToResourcePolicyResult {
@@ -917,7 +917,7 @@ export class TableV2 extends TableBaseV2 {
    *
    * Note that this does not work with imported tables.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   @MethodMetadata()
   public addToStreamResourcePolicy(statement: PolicyStatement): AddToResourcePolicyResult {
@@ -938,7 +938,7 @@ export class TableV2 extends TableBaseV2 {
    *
    * Note: Adding a replica table will allow you to use your table as a global table.
    *
-   * @param props the properties of the replica table to add
+   * @param props - the properties of the replica table to add
    */
   @MethodMetadata()
   public addReplica(props: ReplicaTableProps) {
@@ -963,7 +963,7 @@ export class TableV2 extends TableBaseV2 {
    *
    * Note: Global secondary indexes will be inherited by all replica tables.
    *
-   * @param props the properties of the global secondary index
+   * @param props - the properties of the global secondary index
    */
   @MethodMetadata()
   public addGlobalSecondaryIndex(props: GlobalSecondaryIndexPropsV2) {
@@ -977,7 +977,7 @@ export class TableV2 extends TableBaseV2 {
    *
    * Note: Local secondary indexes will be inherited by all replica tables.
    *
-   * @param props the properties of the local secondary index
+   * @param props - the properties of the local secondary index
    */
   @MethodMetadata()
   public addLocalSecondaryIndex(props: LocalSecondaryIndexProps) {
@@ -991,7 +991,7 @@ export class TableV2 extends TableBaseV2 {
    *
    * Note: Replica tables are not supported in a region agnostic stack.
    *
-   * @param region the region of the replica table
+   * @param region - the region of the replica table
    */
   @MethodMetadata()
   public replica(region: string): ITableV2 {
@@ -1043,7 +1043,7 @@ export class TableV2 extends TableBaseV2 {
     /*
     * Feature flag set as the following may be a breaking change.
     * @see https://github.com/aws/aws-cdk/pull/31097
-    * @see https://github.com/aws/aws-cdk/blob/main/packages/%40aws-cdk/cx-api/FEATURE_FLAGS.md
+    * @see https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/cx-api/FEATURE_FLAGS.md
     */
     const resourcePolicy = FeatureFlags.of(this).isEnabled(cxapi.DYNAMODB_TABLEV2_RESOURCE_POLICY_PER_REPLICA)
       ? (props.region === this.region ? this.resourcePolicy : props.resourcePolicy) || undefined

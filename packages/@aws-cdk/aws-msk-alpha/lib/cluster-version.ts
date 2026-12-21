@@ -250,7 +250,7 @@ export class KafkaVersion {
 
   /**
    * Custom cluster version
-   * @param version custom version number
+   * @param version - custom version number
    */
   public static of(version: string, features?: KafkaVersionFeatures) {
     return new KafkaVersion(version, features);
@@ -258,8 +258,8 @@ export class KafkaVersion {
 
   /**
    *
-   * @param version cluster version number
-   * @param features features for the cluster version
+   * @param version - cluster version number
+   * @param features - features for the cluster version
    */
   private constructor(public readonly version: string, public readonly features?: KafkaVersionFeatures) {}
 

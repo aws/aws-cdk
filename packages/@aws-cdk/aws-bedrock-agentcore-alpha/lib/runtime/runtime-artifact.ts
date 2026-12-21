@@ -90,8 +90,8 @@ export abstract class AgentRuntimeArtifact {
 
   /**
    * Reference an agent runtime artifact that's constructed directly from sources on disk
-   * @param directory The directory where the Dockerfile is stored
-   * @param options The options to further configure the selected image
+   * @param directory - The directory where the Dockerfile is stored
+   * @param options - The options to further configure the selected image
    */
   public static fromAsset(directory: string, options: assets.DockerImageAssetOptions = {}): AgentRuntimeArtifact {
     return new AssetImage(directory, options);
@@ -99,9 +99,9 @@ export abstract class AgentRuntimeArtifact {
 
   /**
    * Reference an agent runtime artifact that's constructed directly from an S3 object
-   * @param s3Location The source code location and configuration details.
-   * @param runtime The runtime environment for executing the code. Allowed values: PYTHON_3_10 | PYTHON_3_11 | PYTHON_3_12 | PYTHON_3_13 | PYTHON_3_14 | NODE_22
-   * @param entrypoint The entry point for the code execution, specifying the function or method that should be invoked when the code runs.
+   * @param s3Location - The source code location and configuration details.
+   * @param runtime - The runtime environment for executing the code. Allowed values: PYTHON_3_10 | PYTHON_3_11 | PYTHON_3_12 | PYTHON_3_13 | PYTHON_3_14 | NODE_22
+   * @param entrypoint - The entry point for the code execution, specifying the function or method that should be invoked when the code runs.
    */
   public static fromS3(s3Location: s3.Location, runtime: AgentCoreRuntime, entrypoint: string[]): AgentRuntimeArtifact {
     return new S3Image(s3Location, runtime, entrypoint);
@@ -109,7 +109,7 @@ export abstract class AgentRuntimeArtifact {
 
   /**
    * Reference an agent runtime artifact that's constructed from local code assets uploaded to a CDK-managed S3 bucket
-   * @param options The options for configuring the code asset
+   * @param options - The options for configuring the code asset
    */
   public static fromCodeAsset(options: CodeAssetOptions): AgentRuntimeArtifact {
     return new CodeAsset(options);
@@ -123,7 +123,7 @@ export abstract class AgentRuntimeArtifact {
    * **Note:** No IAM permissions are automatically granted. You must ensure the runtime has
    * ECR pull permissions for the repository.
    *
-   * @param containerUri The ECR container image URI (format: `{account}.dkr.ecr.{region}.amazonaws.com/{repository}:{tag}`)
+   * @param containerUri - The ECR container image URI (format: `{account}.dkr.ecr.{region}.amazonaws.com/{repository}:{tag}`)
    */
   public static fromImageUri(containerUri: string): AgentRuntimeArtifact {
     return new ImageUriArtifact(containerUri);
