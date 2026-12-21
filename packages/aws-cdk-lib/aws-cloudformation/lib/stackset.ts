@@ -50,7 +50,7 @@ export abstract class StackSetTemplate {
   /**
    * Uses a template that is already stored in Amazon S3
    *
-   * @param url the HTTPS URL of the template in Amazon S3, for example `https://s3.amazonaws.com/my-bucket/template.json`
+   * @param url - the HTTPS URL of the template in Amazon S3, for example `https://s3.amazonaws.com/my-bucket/template.json`
    * @returns StackSetTemplate
    */
   public static fromUrl(url: string): StackSetTemplate {
@@ -60,8 +60,8 @@ export abstract class StackSetTemplate {
   /**
    * Uses a local template file, uploaded as an asset of the stack that contains the StackSet
    *
-   * @param path the path to the template file
-   * @param options options for the asset
+   * @param path - the path to the template file
+   * @param options - options for the asset
    * @returns StackSetTemplate
    */
   public static fromAsset(path: string, options?: s3_assets.AssetOptions): StackSetTemplate {
@@ -71,8 +71,8 @@ export abstract class StackSetTemplate {
   /**
    * Binds the template to the StackSet that uses it
    *
-   * @param scope the scope of the StackSet, in the stack that contains the StackSet
-   * @param id the construct ID of the StackSet, prefixed to the IDs of constructs created in `scope`
+   * @param scope - the scope of the StackSet, in the stack that contains the StackSet
+   * @param id - the construct ID of the StackSet, prefixed to the IDs of constructs created in `scope`
    * @internal
    */
   public abstract _bind(scope: Construct, id: string): StackSetTemplateConfig;
@@ -152,7 +152,7 @@ export abstract class StackSetAccountFilter {
    * With automatic deployments on, accounts that join the organizational units later also get
    * the stack, see `accountFilter`.
    *
-   * @param accounts the AWS account IDs to deploy to
+   * @param accounts - the AWS account IDs to deploy to
    */
   public static intersection(accounts: string[]): StackSetAccountFilter {
     return new AccountFilter(AccountFilterType.INTERSECTION, accounts);
@@ -161,7 +161,7 @@ export abstract class StackSetAccountFilter {
   /**
    * Deploy to every account in the organizational units except the listed ones
    *
-   * @param accounts the AWS account IDs to skip
+   * @param accounts - the AWS account IDs to skip
    */
   public static difference(accounts: string[]): StackSetAccountFilter {
     return new AccountFilter(AccountFilterType.DIFFERENCE, accounts);
@@ -435,14 +435,14 @@ export class StackSetCallAs {
   /**
    * Use a custom call-as value
    *
-   * @param value the custom value of the call-as option
+   * @param value - the custom value of the call-as option
    */
   public static of(value: string): StackSetCallAs {
     return new StackSetCallAs(value);
   }
 
   /**
-   * @param value the value of the call-as option
+   * @param value - the value of the call-as option
    */
   private constructor(public readonly value: string) { }
 }
@@ -788,14 +788,14 @@ export class RegionConcurrencyType {
   /**
    * Use a custom region concurrency type
    *
-   * @param value the CloudFormation value of the region concurrency type
+   * @param value - the CloudFormation value of the region concurrency type
    */
   public static of(value: string): RegionConcurrencyType {
     return new RegionConcurrencyType(value);
   }
 
   /**
-   * @param value the CloudFormation value of the region concurrency type
+   * @param value - the CloudFormation value of the region concurrency type
    */
   private constructor(public readonly value: string) { }
 }
@@ -809,7 +809,7 @@ export class StackSetFailureTolerance {
    * The number of accounts per Region this operation can fail in before CloudFormation stops
    * the operation in that Region.
    *
-   * @param count the number of accounts, an integer greater than or equal to 0
+   * @param count - the number of accounts, an integer greater than or equal to 0
    */
   public static count(count: number): StackSetFailureTolerance {
     if (!isIntegerInRange(count, 0)) {
@@ -822,7 +822,7 @@ export class StackSetFailureTolerance {
    * The percentage of accounts per Region this stack operation can fail in before
    * CloudFormation stops the operation in that Region.
    *
-   * @param percentage the percentage of accounts, an integer from 0 to 100
+   * @param percentage - the percentage of accounts, an integer from 0 to 100
    */
   public static percentage(percentage: number): StackSetFailureTolerance {
     if (!isIntegerInRange(percentage, 0, 100)) {
@@ -849,7 +849,7 @@ export class StackSetMaxConcurrency {
   /**
    * The maximum number of accounts in which to perform this operation at one time.
    *
-   * @param count the number of accounts, an integer greater than or equal to 1
+   * @param count - the number of accounts, an integer greater than or equal to 1
    */
   public static count(count: number): StackSetMaxConcurrency {
     if (!isIntegerInRange(count, 1)) {
@@ -861,7 +861,7 @@ export class StackSetMaxConcurrency {
   /**
    * The maximum percentage of accounts in which to perform this operation at one time.
    *
-   * @param percentage the percentage of accounts, an integer from 1 to 100
+   * @param percentage - the percentage of accounts, an integer from 1 to 100
    */
   public static percentage(percentage: number): StackSetMaxConcurrency {
     if (!isIntegerInRange(percentage, 1, 100)) {
@@ -908,14 +908,14 @@ export class StackSetConcurrencyMode {
   /**
    * Use a custom concurrency mode
    *
-   * @param value the CloudFormation value of the concurrency mode
+   * @param value - the CloudFormation value of the concurrency mode
    */
   public static of(value: string): StackSetConcurrencyMode {
     return new StackSetConcurrencyMode(value);
   }
 
   /**
-   * @param value the CloudFormation value of the concurrency mode
+   * @param value - the CloudFormation value of the concurrency mode
    */
   private constructor(public readonly value: string) { }
 }
@@ -979,9 +979,9 @@ export class StackSet extends Stack implements IStackSet {
    *
    * The imported StackSet has no `adminRole`.
    *
-   * @param scope The parent creating construct
-   * @param id The construct's name.
-   * @param stackSetId The ID of the StackSet, in the form `<stack set name>:<unique ID>`.
+   * @param scope - The parent creating construct
+   * @param id - The construct's name.
+   * @param stackSetId - The ID of the StackSet, in the form `<stack set name>:<unique ID>`.
    */
   public static fromStackSetId(scope: Construct, id: string, stackSetId: string): IStackSet {
     return new ImportedStackSet(scope, id, stackSetId);
@@ -992,9 +992,9 @@ export class StackSet extends Stack implements IStackSet {
    *
    * The account and region of the imported StackSet are taken from the ARN. The imported StackSet has no `adminRole`.
    *
-   * @param scope The parent creating construct.
-   * @param id The construct's name.
-   * @param stackSetArn The ARN of the StackSet, in the form
+   * @param scope - The parent creating construct.
+   * @param id - The construct's name.
+   * @param stackSetArn - The ARN of the StackSet, in the form
    * `arn:<partition>:cloudformation:<region>:<account>:stackset/<stack set name>:<unique ID>`.
    */
   public static fromStackSetArn(scope: Construct, id: string, stackSetArn: string): IStackSet {
@@ -1047,9 +1047,9 @@ export class StackSet extends Stack implements IStackSet {
   /**
    * Creates a new StackSet.
    *
-   * @param scope The scope in which to define this StackSet. Must be within a Stack.
-   * @param id The ID of the StackSet.
-   * @param props The properties of the StackSet.
+   * @param scope - The scope in which to define this StackSet. Must be within a Stack.
+   * @param id - The ID of the StackSet.
+   * @param props - The properties of the StackSet.
    */
   constructor(scope: Construct, id: string, props: StackSetProps = {}) {
     const hostStack = findHostStack(scope);
@@ -1228,7 +1228,7 @@ export class StackSet extends Stack implements IStackSet {
   /**
    * Applies the given removal policy to the StackSet resource.
    *
-   * @param policy The removal policy
+   * @param policy - The removal policy
    */
   public applyRemovalPolicy(policy: RemovalPolicy): void {
     this.resource.applyRemovalPolicy(policy);
@@ -1241,7 +1241,7 @@ export class StackSet extends Stack implements IStackSet {
    * a self managed StackSet takes `StackSetTarget.fromAccounts()`,
    * a service managed StackSet takes `StackSetTarget.fromOrganizationalUnits()`.
    *
-   * @param target the target to add to the StackSet
+   * @param target - the target to add to the StackSet
    */
   @MethodMetadata()
   public addTarget(target: StackSetTarget) {
