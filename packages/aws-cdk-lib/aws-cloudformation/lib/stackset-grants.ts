@@ -11,7 +11,7 @@ export class StackSetGrants {
    *
    * For a referenced StackSet, the grant methods grant nothing.
    *
-   * @param stackSet the StackSet to grant access to
+   * @param stackSet - the StackSet to grant access to
    */
   public static fromStackSet(stackSet: IStackSetRef): StackSetGrants {
     return new StackSetGrants(stackSet);
@@ -27,7 +27,7 @@ export class StackSetGrants {
    * `kms:Decrypt` only through S3 in the region of the bucket (`kms:ViaService`). CDK can't change the
    * key policy of an imported key, so set it yourself, and don't use `aws/s3`.
    *
-   * @param grantee the principal to grant read access to
+   * @param grantee - the principal to grant read access to
    */
   public readAssets(grantee: iam.IGrantable): iam.Grant {
     const synthesizer = StackSetSynthesizer.of(this.stackSet);

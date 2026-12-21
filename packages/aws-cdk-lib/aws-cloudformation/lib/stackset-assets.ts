@@ -14,7 +14,7 @@ export abstract class StackSetAssetBuckets {
    * long as the StackSet uses them. A bucket defined in the app must be in the region it is keyed
    * by. A bucket for a region that the StackSet doesn't deploy to raises a warning.
    *
-   * @param buckets the bucket of each region, keyed by region name (for example `us-east-1`)
+   * @param buckets - the bucket of each region, keyed by region name (for example `us-east-1`)
    */
   public static fromRegionalBuckets(buckets: { [region: string]: s3.IBucket }): StackSetAssetBuckets {
     return new RegionalBuckets(buckets);
@@ -23,7 +23,7 @@ export abstract class StackSetAssetBuckets {
   /**
    * Binds the asset buckets to the StackSet that uses them
    *
-   * @param scope the StackSet
+   * @param scope - the StackSet
    * @internal
    */
   public abstract _bind(scope: Construct): StackSetAssetBucketsConfig;

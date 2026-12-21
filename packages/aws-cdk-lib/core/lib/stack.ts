@@ -1341,8 +1341,8 @@ export class Stack extends Construct implements ITaggable {
   /**
    * Sets a parameter of this stack's template, passed by its deploying resource.
    *
-   * @param name the logical ID of the parameter
-   * @param value the value, resolved in the stack of the deploying resource
+   * @param name - the logical ID of the parameter
+   * @param value - the value, resolved in the stack of the deploying resource
    * @internal
    */
   public _setTemplateParameter(_name: string, _value: string): void {

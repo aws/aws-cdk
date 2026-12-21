@@ -37,6 +37,7 @@ new MyStackSet(stack, 'MyStackSet', {
 A `StackSet` has a couple of special requirements and behaviors compared to a `Stack`:
 
 *Requirements*
+
 - Must be defined within the scope of a `Stack` (directly, through other constructs, or in a `NestedStack`).
   That stack contains the `AWS::CloudFormation::StackSet` resource, its administration role (self managed
   only), and uploads the template and its file assets. They are created next to the StackSet, with its ID as a
@@ -46,6 +47,7 @@ A `StackSet` has a couple of special requirements and behaviors compared to a `S
   and CloudFormation fails the deployment with an `InsufficientCapabilities` error without them
 
 *Behavior*
+
 - The resources of a `StackSet` are deployed to every account and region it targets, so the StackSet is
   always environment agnostic, even if the stack that contains it has an environment: `stackSet.account`
   and `stackSet.region` resolve to the account and region of each stack instance (`AWS::AccountId` and
