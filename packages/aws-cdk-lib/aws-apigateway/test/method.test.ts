@@ -1210,28 +1210,29 @@ describe('method', () => {
   });
 
   describe('authorizer without authorizationType', () => {
-    const WARNING = Match.stringLikeRegexp('\\[ack: @aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType\\]');
+    const MISSING = Match.stringLikeRegexp('\\[ack: @aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType\\]');
+    const DEFAULT_NONE = Match.stringLikeRegexp('\\[ack: @aws-cdk/aws-apigateway:authorizerWithDefaultNoneAuthorizationType\\]');
     const AUTH = { authorizerId: 'dummyauthorizer' };
 
     test.each([
       {
         name: 'inline authorizer with no type',
-        warns: true,
+        warns: 'missing',
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: AUTH }),
       },
       {
         name: 'typeless authorizer from defaultMethodOptions',
-        warns: true,
+        warns: 'missing',
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api', { defaultMethodOptions: { authorizer: AUTH } }).root.addMethod('GET'),
       },
       {
         name: 'NONE inherited from the API defaultMethodOptions',
-        warns: true,
+        warns: 'defaultNone',
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api', { defaultMethodOptions: { authorizationType: apigw.AuthorizationType.NONE } }).root.addMethod('GET', undefined, { authorizer: AUTH }),
       },
       {
         name: 'NONE inherited from a parent resource defaultMethodOptions',
-        warns: true,
+        warns: 'defaultNone',
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root
           .addResource('parent', { defaultMethodOptions: { authorizationType: apigw.AuthorizationType.NONE } })
           .addResource('child')
@@ -1239,50 +1240,50 @@ describe('method', () => {
       },
       {
         name: 'authorizer with an empty authorizationType',
-        warns: true,
+        warns: 'missing',
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: { ...AUTH, authorizationType: '' as any } }),
       },
       {
         name: 'authorizer with a null authorizationType',
-        warns: true,
+        warns: 'missing',
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: { ...AUTH, authorizationType: null as any } }),
       },
       {
         name: 'method sets authorizationType CUSTOM',
-        warns: false,
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: AUTH, authorizationType: apigw.AuthorizationType.CUSTOM }),
       },
       {
         name: 'method sets authorizationType NONE explicitly',
-        warns: false,
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: AUTH, authorizationType: apigw.AuthorizationType.NONE }),
       },
       {
         name: 'defaultMethodOptions sets authorizationType',
-        warns: false,
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api', { defaultMethodOptions: { authorizationType: apigw.AuthorizationType.CUSTOM } }).root.addMethod('GET', undefined, { authorizer: AUTH }),
       },
       {
         name: 'authorizer that sets its own authorizationType',
-        warns: false,
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: DUMMY_AUTHORIZER }),
       },
       {
         name: 'no authorizer',
-        warns: false,
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET'),
       },
-    ])('$name', ({ warns, setup }) => {
+    ] as Array<{ name: string; warns?: 'missing' | 'defaultNone'; setup: (s: cdk.Stack) => void }>)('$name', ({ warns, setup }) => {
       // GIVEN / WHEN
       const stack = new cdk.Stack();
       setup(stack);
 
       // THEN
       const annotations = Annotations.fromStack(stack);
-      if (warns) {
-        annotations.hasWarning('*', WARNING);
+      if (warns === 'missing') {
+        annotations.hasWarning('*', MISSING);
       } else {
-        annotations.hasNoWarning('*', WARNING);
+        annotations.hasNoWarning('*', MISSING);
+      }
+      if (warns === 'defaultNone') {
+        annotations.hasWarning('*', DEFAULT_NONE);
+      } else {
+        annotations.hasNoWarning('*', DEFAULT_NONE);
       }
     });
   });

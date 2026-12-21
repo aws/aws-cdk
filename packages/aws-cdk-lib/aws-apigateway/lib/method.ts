@@ -344,12 +344,19 @@ export class Method extends Resource {
         `which is different from what is required by the authorizer [${authorizerAuthType}]`, this);
     }
 
-    // An authorizer was supplied but neither it nor the method sets an authorization type,
-    // so authorizationType is NONE. Warn so this is visible to the user.
-    if (authorizer && !authorizerAuthType && !options.authorizationType && finalAuthType === AuthorizationType.NONE) {
-      Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType',
-        `${this.resource}/${this.httpMethod} - An authorizer was supplied but neither it nor the method sets authorizationType, so authorizationType is NONE. ` +
-        'Set authorizationType explicitly (e.g. AuthorizationType.CUSTOM), or use an Authorizer construct that sets it.');
+    if (authorizer && !authorizerAuthType && !options.authorizationType) {
+      if (!defaultMethodOptions.authorizationType) {
+        // An authorizer was supplied but its authorization type cannot be determined,
+        // so authorizationType defaults to NONE. Warn so this is visible to the user.
+        Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType',
+          `${this.resource}/${this.httpMethod} - An authorizer was supplied but its authorizationType could not be determined, so authorizationType defaults to NONE. ` +
+          'Set authorizationType explicitly (e.g. AuthorizationType.CUSTOM), or use an Authorizer construct that sets it.');
+      } else if (defaultMethodOptions.authorizationType === AuthorizationType.NONE) {
+        // An authorizer was supplied but authorizationType NONE is inherited from defaultMethodOptions.
+        Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:authorizerWithDefaultNoneAuthorizationType',
+          `${this.resource}/${this.httpMethod} - An authorizer was supplied but authorizationType NONE is inherited from defaultMethodOptions. ` +
+          'Set authorizationType on the method (e.g. AuthorizationType.CUSTOM), or use an Authorizer construct that sets it.');
+      }
     }
 
     return finalAuthType;
