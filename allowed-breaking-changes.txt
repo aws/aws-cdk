@@ -4197,6 +4197,10 @@ removed:@aws-cdk/cfn-property-mixins.aws_dms.CfnMigrationProjectMixinProps.migra
 weakened:aws-cdk-lib.aws_lambda_event_sources.StreamEventSourceProps
 removed:aws-cdk-lib.interfaces.aws_docdb.DBInstanceReference.dbInstanceId
 
+# The CloudFormation schema of AWS::DocDB::DBCluster changed its primary identifier from `Id` (which is removed)
+# to `DBClusterIdentifier`, so the generated reference field is renamed from `dbClusterId` to `dbClusterIdentifier`.
+removed:aws-cdk-lib.interfaces.aws_docdb.DBClusterReference.dbClusterId
+
 # Removing things from aws_cdk_lib that are also copied into a separate package.
 removed:@aws-cdk/cx-api.MetadataEntry
 removed:@aws-cdk/cx-api.MissingContext

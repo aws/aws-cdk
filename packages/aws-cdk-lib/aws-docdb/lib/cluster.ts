@@ -395,9 +395,15 @@ abstract class DatabaseClusterBase extends Resource implements IDatabaseCluster 
    * A reference to this cluster.
    */
   public get dbClusterRef(): DBClusterReference {
-    return {
+    // The CloudFormation schema changed the primary identifier of AWS::DocDB::DBCluster from
+    // `Id` to `DBClusterIdentifier`, which renames this field from `dbClusterId` to
+    // `dbClusterIdentifier`. Populate both so this compiles against either version of the
+    // generated `DBClusterReference`. Remove `dbClusterId` once @aws-cdk/aws-service-spec is upgraded.
+    const ref = {
       dbClusterId: this.clusterIdentifier,
+      dbClusterIdentifier: this.clusterIdentifier,
     };
+    return ref;
   }
 
   /**

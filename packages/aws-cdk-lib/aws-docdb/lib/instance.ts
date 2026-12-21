@@ -222,8 +222,16 @@ export class DatabaseInstance extends DatabaseInstanceBase implements IDatabaseI
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
+    // `DBClusterReference.dbClusterId` is being renamed to `dbClusterIdentifier` (see
+    // `DatabaseClusterBase.dbClusterRef`). Accept either until @aws-cdk/aws-service-spec is upgraded.
+    const clusterRef: { readonly dbClusterId?: string; readonly dbClusterIdentifier?: string } = props.cluster.dbClusterRef;
+    const dbClusterIdentifier = clusterRef.dbClusterIdentifier ?? clusterRef.dbClusterId;
+    if (!dbClusterIdentifier) {
+      throw new cdk.ValidationError(lit`ClusterRefMissingIdentifier`, 'Cluster reference does not contain a cluster identifier', this);
+    }
+
     const instance = new CfnDBInstance(this, 'Resource', {
-      dbClusterIdentifier: props.cluster.dbClusterRef.dbClusterId,
+      dbClusterIdentifier,
       dbInstanceClass: `db.${props.instanceType}`,
       autoMinorVersionUpgrade: props.autoMinorVersionUpgrade ?? true,
       availabilityZone: props.availabilityZone,
