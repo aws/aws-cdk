@@ -79,7 +79,7 @@ export const AWS_REGIONS_AND_RULES: readonly (string | symbol)[] = [
 /**
  * The names of all (known) AWS regions
  *
- * Not in the list ==> no built-in data for that region.
+ * Not in the list `==>` no built-in data for that region.
  */
 export const AWS_REGIONS = AWS_REGIONS_AND_RULES
   .filter((x) => typeof x === 'string')
