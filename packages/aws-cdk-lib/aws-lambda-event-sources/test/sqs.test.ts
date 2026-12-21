@@ -212,6 +212,10 @@ describe('SQSEventSource', () => {
     }));
 
     // THEN
+    cdk.Validations.of(stack).acknowledge({
+      id: 'CloudFormation-Validate::E3705',
+      reason: 'BatchSize > 10 is supported for SQS FIFO queues when ProvisionedPollerConfig and MaximumBatchingWindowInSeconds are configured',
+    });
     Template.fromStack(stack).hasResourceProperties('AWS::Lambda::EventSourceMapping', {
       'BatchSize': 1000,
       'MaximumBatchingWindowInSeconds': 5,
