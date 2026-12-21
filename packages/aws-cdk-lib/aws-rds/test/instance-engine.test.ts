@@ -331,5 +331,17 @@ describe('instance engine', () => {
         },
       });
     });
+
+    test.each([
+      ['12.3.2', rds.MariaDbEngineVersion.VER_12_3_2],
+      ['12.3.3', rds.MariaDbEngineVersion.VER_12_3_3],
+      ['12.3.4', rds.MariaDbEngineVersion.VER_12_3_4],
+    ])('parameterGroupFamily for MariaDB %s is mariadb12.3', (_, version) => {
+      // WHEN
+      const engine = rds.DatabaseInstanceEngine.mariaDb({ version });
+
+      // THEN
+      expect(engine.parameterGroupFamily).toEqual('mariadb12.3');
+    });
   });
 });
