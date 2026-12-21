@@ -67,10 +67,10 @@
       {
        "Action": "s3:PutObject",
        "Condition": {
-        "StringNotLike": {
+        "StringEquals": {
          "s3:x-amz-content-sha256": [
-          "[A-Fa-f0-9]{64}",
-          "STREAMING-*"
+          "UNSIGNED-PAYLOAD",
+          "STREAMING-UNSIGNED-PAYLOAD-TRAILER"
          ]
         }
        },

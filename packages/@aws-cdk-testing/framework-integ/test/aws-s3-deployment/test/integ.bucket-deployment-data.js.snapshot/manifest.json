@@ -18,7 +18,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/cb1dfe7736d5dc1c5b8d0f843ce754c37145cc222c9d7afe664bcffa6cba13fa.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/c1933c3d66bb9a5211fa2562347422e329bcf5d741de43314e26de99dfd20fbc.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -53,7 +53,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/4c70ba09f3a1efba7a7cf1e30777234a9def7c272d4230fc6f18e6c1fdbf6ec9.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/9c55d1028de7ec78e627112ac4280e7dbd0efc377d1aaf90df6b4bed0fb50498.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -640,24 +640,9 @@
           "@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName": {
             "recommendedValue": true,
             "explanation": "When enabled, the default policy of an imported user or group gets a name that includes the stack name"
-          },
-          "@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction": {
-            "recommendedValue": true,
-            "explanation": "When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role",
-            "unconfiguredBehavesLike": {
-              "v2": true
-            }
-          },
-          "@aws-cdk/aws-events-targets:awsApiDedicatedFunction": {
-            "recommendedValue": true,
-            "explanation": "When enabled, each AwsApi event rule target gets its own Lambda function and execution role",
-            "unconfiguredBehavesLike": {
-              "v2": true
-            }
           }
         }
       }
     }
-  },
-  "minimumCliVersion": "2.1149.0"
+  }
 }

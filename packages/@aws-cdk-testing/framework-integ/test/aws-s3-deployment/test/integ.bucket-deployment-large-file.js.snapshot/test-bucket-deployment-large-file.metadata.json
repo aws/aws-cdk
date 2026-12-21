@@ -20,25 +20,6 @@
       "data": true
     }
   ],
-  "/test-bucket-deployment-large-file/TestSecret": [
-    {
-      "type": "aws:cdk:analytics:construct",
-      "data": {
-        "generateSecretString": {
-          "secretStringTemplate": "*",
-          "generateStringKey": "*"
-        }
-      }
-    }
-  ],
-  "/test-bucket-deployment-large-file/SecretParam": [
-    {
-      "type": "aws:cdk:analytics:construct",
-      "data": {
-        "stringValue": "*"
-      }
-    }
-  ],
   "/test-bucket-deployment-large-file/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -138,18 +119,6 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F"
-    }
-  ],
-  "/test-bucket-deployment-large-file/TestSecret/Resource": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "TestSecret16AF87B1"
-    }
-  ],
-  "/test-bucket-deployment-large-file/SecretParam/Resource": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "SecretParam0C31D215"
     }
   ],
   "/test-bucket-deployment-large-file/DeployWithLargeFiles/CustomResourceHandler": [
@@ -254,22 +223,6 @@
           {}
         ]
       }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPrincipalPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPrincipalPolicy": [
-          {}
-        ]
-      }
     }
   ],
   "/test-bucket-deployment-large-file/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Resource": [
@@ -314,18 +267,6 @@
       "data": "*"
     }
   ],
-  "/test-bucket-deployment-large-file/DeployWithLargeFiles/Asset3/AssetBucket": [
-    {
-      "type": "aws:cdk:analytics:construct",
-      "data": "*"
-    }
-  ],
-  "/test-bucket-deployment-large-file/DeployWithLargeFiles/Asset4/AssetBucket": [
-    {
-      "type": "aws:cdk:analytics:construct",
-      "data": "*"
-    }
-  ],
   "/test-bucket-deployment-large-file/DeployWithLargeFiles/CustomResource/Default": [
     {
       "type": "aws:cdk:logicalId",
@@ -356,22 +297,6 @@
       "data": {
         "attachToRole": [
           "*"
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addStatements": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addStatements": [
-          {}
         ]
       }
     },

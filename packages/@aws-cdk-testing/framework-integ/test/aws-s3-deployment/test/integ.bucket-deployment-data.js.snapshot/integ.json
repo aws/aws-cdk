@@ -9,6 +9,5 @@
       "assertionStackName": "integtestbucketdeploymentdataDefaultTestDeployAssert6FF3075D"
     }
   },
-  "enableLookups": true,
-  "minimumCliVersion": "2.1149.0"
+  "enableLookups": true
 }
