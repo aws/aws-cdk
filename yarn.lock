@@ -66,19 +66,18 @@
     "@aws-cdk/service-spec-types" "^0.0.310"
     "@cdklabs/tskb" "^0.0.4"
 
-"@aws-cdk/cloud-assembly-api@^2.5.0":
-  version "2.5.0"
-  resolved "https://registry.npmjs.org/@aws-cdk/cloud-assembly-api/-/cloud-assembly-api-2.5.0.tgz#f63e0059da1ac948d9ab34b2b8c2f582c90c9030"
-  integrity sha512-cE19OP9Ad3f04wkvntxqMxwKXutvkVyymwiqHsvEnmBktXjdm6Ydjd2X7b9QcU3QvbL7Gdt4bc3d4STMROCjfg==
+"@aws-cdk/cloud-assembly-api@^3.1.1":
+  version "3.1.1"
+  resolved "https://registry.npmjs.org/@aws-cdk/cloud-assembly-api/-/cloud-assembly-api-3.1.1.tgz#56cda84dbbb2f44a99a25e6700bd3062dc4af382"
+  integrity sha512-MYhwNHn4vdBe/OqqOa1wuGq49EXrc5krgvsZ05LG4AaNfv5buGi0gDQlKrSTo8IuC4xMdxQ28ySJWLnoNvEdEg==
   dependencies:
-    json-source-map "^0.6.1"
     jsonschema "^1.5.0"
-    semver "^7.8.5"
+    semver "^7.8.6"
 
-"@aws-cdk/cloud-assembly-schema@^55.7.0":
-  version "55.7.0"
-  resolved "https://registry.npmjs.org/@aws-cdk/cloud-assembly-schema/-/cloud-assembly-schema-55.7.0.tgz#332ffc3ab935f9b094fca463d39cbf9ac410d8c0"
-  integrity sha512-sgGkFDggs9mKQgUrpnMgCDq/suZ6mVpT1925rpemR1M8wempVtVtbT6WeEWsS15jZoxKY9a9xqSQbyG+BdT5aA==
+"@aws-cdk/cloud-assembly-schema@^56", "@aws-cdk/cloud-assembly-schema@^56.0.0":
+  version "56.2.0"
+  resolved "https://registry.npmjs.org/@aws-cdk/cloud-assembly-schema/-/cloud-assembly-schema-56.2.0.tgz#40089db776d24c734413769acfad8a003a4547d8"
+  integrity sha512-3iI3YjS1uQgOX58XKEmw+8dqzEexX9tu7KsCifanUb8ZomAN26Yhg0JLaAjIed7YIkRAokBmE69ki3qTnR2OHw==
   dependencies:
     jsonschema "^1.5.0"
     semver "^7.8.6"
@@ -9069,11 +9068,6 @@ json-schema-traverse@^0.4.1:
   version "0.4.1"
   resolved "https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-0.4.1.tgz#69f6a87d9513ab8bb8fe63bdb0979c448e684660"
   integrity sha512-xbbCH5dCYU5T8LcEhhuh7HJ88HXuW3qsI3Y0zOZFKfZEHcpWiHU/Jxzk629Brsab/mMiHQti9wMP+845RPe3Vg==
-
-json-source-map@^0.6.1:
-  version "0.6.1"
-  resolved "https://registry.npmjs.org/json-source-map/-/json-source-map-0.6.1.tgz#e0b1f6f4ce13a9ad57e2ae165a24d06e62c79a0f"
-  integrity sha512-1QoztHPsMQqhDq0hlXY5ZqcEdUzxQEIxgFkKl4WUp2pgShObl+9ovi4kRh2TfvAfxAoHOJ9vIMEqk3k4iex7tg==
 
 json-stable-stringify-without-jsonify@^1.0.1:
   version "1.0.1"

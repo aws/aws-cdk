@@ -18,7 +18,7 @@
     "synthetic-examples": "cdk-generate-synthetic-examples"
   },
   "devDependencies": {
-    "@aws-cdk/cloud-assembly-schema": "^55.7.0",
+    "@aws-cdk/cloud-assembly-schema": "^56",
     "@nx/workspace": "^24",
     "@types/node": "^20",
     "@types/prettier": "2.6.0",
