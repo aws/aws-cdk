@@ -416,7 +416,7 @@ export class GameSessionQueue extends GameSessionQueueBase {
   /**
    * Adds a destination to fulfill requests for new game sessions
    *
-   * @param destination A destination to add
+   * @param destination - A destination to add
    */
   @MethodMetadata()
   public addDestination(destination: IGameSessionQueueDestination) {

@@ -62,7 +62,7 @@ export class LinuxArmLambdaBuildImage implements IBuildImage {
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref-available.html
    *
-   * @param id The image identifier
+   * @param id - The image identifier
    * @example 'aws/codebuild/amazonlinux-aarch64-lambda-standard:nodejs18'
    * @returns A Docker image provided by CodeBuild.
    */

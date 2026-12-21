@@ -373,8 +373,8 @@ class IpamPool extends Resource implements IIpamPool {
 
   /**
    * A CIDR provisioned to an IPAM pool.
-   * @param id Name of Resource
-   * @param options Either a CIDR or netmask length must be provided
+   * @param id - Name of Resource
+   * @param options - Either a CIDR or netmask length must be provided
    * @returns AWS::EC2::IPAMPoolCidr
    */
   @MethodMetadata()

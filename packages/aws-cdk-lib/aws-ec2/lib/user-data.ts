@@ -356,8 +356,8 @@ export abstract class MultipartBody {
    *
    * For more information about content types see `MultipartBodyOptions.contentType`.
    *
-   * @param userData user data to wrap into body part
-   * @param contentType optional content type, if default one should not be used
+   * @param userData - user data to wrap into body part
+   * @param contentType - optional content type, if default one should not be used
    */
   public static fromUserData(userData: UserData, contentType?: string): MultipartBody {
     return new MultipartBodyUserDataWrapper(userData, contentType);

@@ -49,8 +49,8 @@ export class Fact {
   /**
    * Retrieves a fact from this Fact database.
    *
-   * @param region the name of the region (e.g: `us-east-1`)
-   * @param name   the name of the fact being looked up (see the `FactName` class for details)
+   * @param region - the name of the region (e.g: `us-east-1`)
+   * @param name - the name of the fact being looked up (see the `FactName` class for details)
    *
    * @returns the fact value if it is known, and `undefined` otherwise.
    */
@@ -63,8 +63,8 @@ export class Fact {
    * Retrieve a fact from the Fact database. (retrieval will fail if the specified region or
    * fact name does not exist.)
    *
-   * @param region the name of the region (e.g: `us-east-1`)
-   * @param name the name of the fact being looked up (see the `FactName` class for details)
+   * @param region - the name of the region (e.g: `us-east-1`)
+   * @param name - the name of the fact being looked up (see the `FactName` class for details)
    */
   public static requireFact(region: string, name: string): string {
     const foundFact = this.find(region, name);
@@ -79,8 +79,8 @@ export class Fact {
   /**
    * Registers a new fact in this Fact database.
    *
-   * @param fact           the new fact to be registered.
-   * @param allowReplacing whether new facts can replace existing facts or not.
+   * @param fact - the new fact to be registered.
+   * @param allowReplacing - whether new facts can replace existing facts or not.
    */
   public static register(fact: IFact, allowReplacing = false): void {
     const regionFacts = this.database[fact.region] || (this.database[fact.region] = Object.create(null));
@@ -94,9 +94,9 @@ export class Fact {
 
   /**
    * Removes a fact from the database.
-   * @param region the region for which the fact is to be removed.
-   * @param name   the name of the fact to remove.
-   * @param value  the value that should be removed (removal will fail if the value is specified, but does not match the
+   * @param region - the region for which the fact is to be removed.
+   * @param name - the name of the fact to remove.
+   * @param value - the value that should be removed (removal will fail if the value is specified, but does not match the
    *               current stored value).
    */
   public static unregister(region: string, name: string, value?: string): void {
@@ -228,8 +228,8 @@ export class FactName {
 
   /**
    * The ARN of AppConfig Lambda Layer for a given version (e.g. 2.0.181)
-   * @param version The layer version.
-   * @param arch The architecture (optional), defaults to x86_64.
+   * @param version - The layer version.
+   * @param arch - The architecture (optional), defaults to x86_64.
    */
   public static appConfigLambdaLayerVersion(version: string, arch?: string) {
     const suffix = version.split('.').join('_') + `_${arch ?? 'x86_64'}`;
@@ -239,7 +239,7 @@ export class FactName {
   /**
    * The name of the regional service principal for a given service.
    *
-   * @param service the service name, either simple (e.g: `s3`, `codedeploy`) or qualified (e.g: `s3.amazonaws.com`).
+   * @param service - the service name, either simple (e.g: `s3`, `codedeploy`) or qualified (e.g: `s3.amazonaws.com`).
    *                The `.amazonaws.com` and `.amazonaws.com.cn` domains are stripped from service names, so they are
    *                canonicalized in that respect.
    *
@@ -252,9 +252,9 @@ export class FactName {
   /**
    * The ARN of Amazon Distro for OpenTelemetry (ADOT) Lambda layer for a given lambda type, version and architecture.
    *
-   * @param type the type of the ADOT lambda layer
-   * @param version the layer version.
-   * @param architecture the Lambda Function architecture (e.g. 'x86_64' or 'arm64')
+   * @param type - the type of the ADOT lambda layer
+   * @param version - the layer version.
+   * @param architecture - the Lambda Function architecture (e.g. 'x86_64' or 'arm64')
    */
   public static adotLambdaLayer(type: string, version: string, architecture: string): string {
     const suffix = type + '_' + version.split('.').join('_') + '_' + architecture;
@@ -264,8 +264,8 @@ export class FactName {
   /**
    * The ARN of Parameters and Secrets Lambda layer for a given lambda architecture.
    *
-   * @param version the layer version
-   * @param architecture the Lambda Function architecture (e.g. 'x86_64' or 'arm64')
+   * @param version - the layer version
+   * @param architecture - the Lambda Function architecture (e.g. 'x86_64' or 'arm64')
    */
   public static paramsAndSecretsLambdaLayer(version: string, architecture: string): string {
     const suffix = version.split('.').join('_') + `_${architecture}`;

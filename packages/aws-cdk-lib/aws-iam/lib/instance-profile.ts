@@ -123,9 +123,9 @@ export class InstanceProfile extends InstanceProfileBase {
   /**
    * Import an existing InstanceProfile from an InstanceProfile name.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param instanceProfileName the name of the existing InstanceProfile to import
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param instanceProfileName - the name of the existing InstanceProfile to import
    */
   public static fromInstanceProfileName(scope: Construct, id: string, instanceProfileName: string): IInstanceProfile {
     const instanceProfileArn = Stack.of(scope).formatArn({
@@ -143,9 +143,9 @@ export class InstanceProfile extends InstanceProfileBase {
    * If the ARN comes from a Token, the InstanceProfile cannot have a path; if so, any attempt
    * to reference its instanceProfileName will fail.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param instanceProfileArn the ARN of the exiting InstanceProfile to import
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param instanceProfileArn - the ARN of the exiting InstanceProfile to import
    */
   public static fromInstanceProfileArn(scope: Construct, id: string, instanceProfileArn: string): IInstanceProfile {
     return InstanceProfile.fromInstanceProfileAttributes(scope, id, { instanceProfileArn });
@@ -157,9 +157,9 @@ export class InstanceProfile extends InstanceProfileBase {
    * If the ARN comes from a Token, the InstanceProfile cannot have a path; if so, any attempt
    * to reference its instanceProfileName will fail.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param attrs the attributes of the InstanceProfile to import
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param attrs - the attributes of the InstanceProfile to import
    */
   public static fromInstanceProfileAttributes(scope: Construct, id: string, attrs: InstanceProfileAttributes): IInstanceProfile {
     class Import extends InstanceProfileBase {

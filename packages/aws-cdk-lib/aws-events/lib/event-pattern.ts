@@ -197,8 +197,8 @@ export class Match implements IResolvable {
    *
    *    Match.allOf(Match.greaterThanOrEqual(lower), Match.lessThanOrEqual(upper))
    *
-   * @param lower Lower bound (inclusive)
-   * @param upper Upper bound (inclusive)
+   * @param lower - Lower bound (inclusive)
+   * @param upper - Upper bound (inclusive)
    */
   public static interval(lower: number, upper: number): string[] {
     if (lower > upper) {

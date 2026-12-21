@@ -4,6 +4,7 @@ import { CfnDomainForOrganization } from './cloudwatch.generated';
 import type { DomainAccessGrantForOrganizationOptions } from './domain-access-grant-for-organization';
 import { DomainAccessGrantForOrganization } from './domain-access-grant-for-organization';
 import type { IdentityCenterInstance, IdentityProvider } from './identity-provider';
+import { validateIdentityCenterConfiguration } from './private/omni-identity';
 import * as iam from '../../aws-iam';
 import * as cdk from '../../core';
 import { lit } from '../../core/lib/helpers-internal';
@@ -123,8 +124,8 @@ export interface IDomainForOrganization extends cdk.IResource, IDomainForOrganiz
    * Gives a principal administrative access to this organization domain, with an organization access grant
    * defined as a child of the domain.
    *
-   * @param id The construct ID of the organization access grant
-   * @param options The principal and other properties of the organization access grant
+   * @param id - The construct ID of the organization access grant
+   * @param options - The principal and other properties of the organization access grant
    */
   addAccessGrant(id: string, options: DomainAccessGrantForOrganizationOptions): DomainAccessGrantForOrganization;
 }
@@ -146,13 +147,16 @@ export interface DomainForOrganizationProps {
 
   /**
    * How users sign in to the organization domain. One or two providers.
+   *
+   * A list that includes `IdentityProvider.IDC` requires `identityCenterInstance`.
    */
   readonly identityProviders: IdentityProvider[];
 
   /**
    * The IAM Identity Center instance users sign in through.
    *
-   * Required when `identityProviders` includes `IdentityProvider.IDC`.
+   * Required when `identityProviders` includes `IdentityProvider.IDC`. Without `IdentityProvider.IDC`, users
+   * cannot sign in through the instance, and synthesis adds a warning.
    *
    * @default - no Identity Center instance
    */
@@ -297,9 +301,9 @@ export class DomainForOrganization extends DomainForOrganizationBase {
    * The ARN of an organization domain referenced this way is not known, so `domainForOrganizationArn` throws.
    * Use `fromDomainForOrganizationArn` when the ARN is needed.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param domainForOrganizationId The ID of the organization domain, for example `d-abc456`
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param domainForOrganizationId - The ID of the organization domain, for example `d-abc456`
    */
   public static fromDomainForOrganizationId(scope: Construct, id: string, domainForOrganizationId: string): IDomainForOrganization {
     return new ImportedDomainForOrganization(scope, id, domainForOrganizationId);
@@ -308,9 +312,9 @@ export class DomainForOrganization extends DomainForOrganizationBase {
   /**
    * Reference an existing organization domain by its ARN.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param domainForOrganizationArn The ARN of the organization domain
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param domainForOrganizationArn - The ARN of the organization domain
    */
   public static fromDomainForOrganizationArn(scope: Construct, id: string, domainForOrganizationArn: string): IDomainForOrganization {
     const domainForOrganizationId = parseDomainForOrganizationId(scope, domainForOrganizationArn);
@@ -413,6 +417,8 @@ export class DomainForOrganization extends DomainForOrganizationBase {
     super(scope, id, { physicalName: props.domainName });
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
+
+    validateIdentityCenterConfiguration(this, props.identityProviders, props.identityCenterInstance);
 
     const removalPolicy = props.removalPolicy ?? cdk.RemovalPolicy.RETAIN;
     const domainAccessRole: iam.IRoleRef = props.domainAccessRole ?? this.createDomainAccessRole(removalPolicy);

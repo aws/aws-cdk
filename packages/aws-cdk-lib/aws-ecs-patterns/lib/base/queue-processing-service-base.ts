@@ -381,7 +381,7 @@ export abstract class QueueProcessingServiceBase extends Construct {
   /**
    * Configure autoscaling based off of CPU utilization as well as the number of messages visible in the SQS queue
    *
-   * @param service the ECS/Fargate service for which to apply the autoscaling rules to
+   * @param service - the ECS/Fargate service for which to apply the autoscaling rules to
    */
   protected configureAutoscalingForService(service: BaseService) {
     const scalingTarget = service.autoScaleTaskCount({ maxCapacity: this.maxCapacity, minCapacity: this.minCapacity });
@@ -400,7 +400,7 @@ export abstract class QueueProcessingServiceBase extends Construct {
 
   /**
    * Grant SQS permissions to an ECS service.
-   * @param service the ECS/Fargate service to which to grant SQS permissions
+   * @param service - the ECS/Fargate service to which to grant SQS permissions
    */
   protected grantPermissionsToService(service: BaseService) {
     this.sqsQueue.grantConsumeMessages(service.taskDefinition.taskRole);
@@ -419,7 +419,7 @@ export abstract class QueueProcessingServiceBase extends Construct {
   /**
    * Create an AWS Log Driver with the provided streamPrefix
    *
-   * @param prefix the Cloudwatch logging prefix
+   * @param prefix - the Cloudwatch logging prefix
    */
   private createAWSLogDriver(prefix: string): AwsLogDriver {
     return new AwsLogDriver({ streamPrefix: prefix });

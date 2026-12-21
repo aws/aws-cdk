@@ -615,9 +615,9 @@ export class MariaDbEngineVersion {
   /**
    * Create a new MariaDbEngineVersion with an arbitrary version.
    *
-   * @param mariaDbFullVersion the full version string,
+   * @param mariaDbFullVersion - the full version string,
    *   for example "10.5.28"
-   * @param mariaDbMajorVersion the major version of the engine,
+   * @param mariaDbMajorVersion - the major version of the engine,
    *   for example "10.5"
    */
   public static of(mariaDbFullVersion: string, mariaDbMajorVersion: string): MariaDbEngineVersion {
@@ -999,9 +999,9 @@ export class MysqlEngineVersion {
   /**
    * Create a new MysqlEngineVersion with an arbitrary version.
    *
-   * @param mysqlFullVersion the full version string,
+   * @param mysqlFullVersion - the full version string,
    *   for example "8.1.43"
-   * @param mysqlMajorVersion the major version of the engine,
+   * @param mysqlMajorVersion - the major version of the engine,
    *   for example "8.1"
    */
   public static of(mysqlFullVersion: string, mysqlMajorVersion: string): MysqlEngineVersion {
@@ -1772,9 +1772,9 @@ export class PostgresEngineVersion {
   /**
    * Create a new PostgresEngineVersion with an arbitrary version.
    *
-   * @param postgresFullVersion the full version string,
+   * @param postgresFullVersion - the full version string,
    *   for example "13.11"
-   * @param postgresMajorVersion the major version of the engine,
+   * @param postgresMajorVersion - the major version of the engine,
    *   for example "13"
    */
   public static of(postgresFullVersion: string, postgresMajorVersion: string, postgresFeatures?: PostgresEngineFeatures): PostgresEngineVersion {
@@ -2209,9 +2209,9 @@ export class OracleEngineVersion {
   /**
    * Creates a new OracleEngineVersion with an arbitrary version.
    *
-   * @param oracleFullVersion the full version string,
+   * @param oracleFullVersion - the full version string,
    *   for example "19.0.0.0.ru-2019-10.rur-2019-10.r1"
-   * @param oracleMajorVersion the major version of the engine,
+   * @param oracleMajorVersion - the major version of the engine,
    *   for example "19"
    */
   public static of(oracleFullVersion: string, oracleMajorVersion: string): OracleEngineVersion {
@@ -2753,9 +2753,9 @@ export class SqlServerEngineVersion {
   /**
    * Create a new SqlServerEngineVersion with an arbitrary version.
    *
-   * @param sqlServerFullVersion the full version string,
+   * @param sqlServerFullVersion - the full version string,
    *   for example "15.00.3049.1.v1"
-   * @param sqlServerMajorVersion the major version of the engine,
+   * @param sqlServerMajorVersion - the major version of the engine,
    *   for example "15.00"
    */
   public static of(sqlServerFullVersion: string, sqlServerMajorVersion: string): SqlServerEngineVersion {
