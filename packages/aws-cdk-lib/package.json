@@ -266,7 +266,6 @@
     "./aws-budgets": "./aws-budgets/index.js",
     "./aws-cases": "./aws-cases/index.js",
     "./aws-cassandra": "./aws-cassandra/index.js",
-    "./aws-cdk": "./aws-cdk/index.js",
     "./aws-ce": "./aws-ce/index.js",
     "./aws-certificatemanager": "./aws-certificatemanager/index.js",
     "./aws-chatbot": "./aws-chatbot/index.js",
