@@ -58,6 +58,42 @@ export interface AssetOptions extends cdk.FileCopyOptions, cdk.AssetOptions {
    * @default - Stack-relative construct path
    */
   readonly displayName?: string;
+
+  /**
+   * A strategy for how to handle symlinks during asset publishing
+   *
+   * Symlinks may be materialized or rejected.
+   *
+   * File assets go through 2 different operations before they end up in
+   * S3, staging and publishing, which do not necessarily happen on the
+   * same machine:
+   *
+   * ```text
+   * ┌──────────┐           ┌──────────┐            ┌──────────┐
+   * │          │  staging  │  Cloud   │ publishing │          │
+   * │  Source  │──────────▶│ Assembly │───────────▶│    S3    │
+   * │          │  (app)    │          │   (cli)    │          │
+   * └──────────┘           └──────────┘     ^      └──────────┘
+   *                                         |
+   *                                  allowExternalSymlinks
+   * ```
+   *
+   * The handling of symlinks during the publishg operation is controlled
+   * by the `allowExternalSymlinks` option.
+   *
+   * Handling of symlinks during the staging operation is controlled by the
+   * `followSymlinks` option.
+   *
+   * The default value of `allowExternalSymlinks` is `false`, unless the
+   * `followSymlinks` option is explicitly set to `SymlinkFollowMode.NEVER`.
+   * If `followSymlinks` is left unset, it behaves like "never" but it will
+   * NOT make `allowExternalSymlinks` true automatically.
+   *
+   * Explicitly setting this to `true` changes the asset hash.
+   *
+   * @default false, unless the `followSymlinks` option is explicitly set to `SymlinkFollowMode.NEVER`.
+   */
+  readonly allowExternalSymlinks?: boolean;
 }
 
 export interface AssetProps extends AssetOptions {
@@ -144,6 +180,8 @@ export class Asset extends Construct implements cdk.IAsset {
       ...props,
       sourcePath: path.resolve(props.path),
       follow: props.followSymlinks,
+      // Only salt when explicitly true, so existing asset hashes don't change
+      extraHash: props.allowExternalSymlinks === true ? 'allowExternalSymlinks' : undefined,
     });
 
     this.assetHash = staging.assetHash;
@@ -156,12 +194,16 @@ export class Asset extends Construct implements cdk.IAsset {
 
     this.isZipArchive = staging.isArchive;
 
+    const allowExternalSymlinks = props.allowExternalSymlinks ?? (props.followSymlinks === cdk.SymlinkFollowMode.NEVER);
+
+    // Add to the asset manifest so it will be published later.
     const location = stack.synthesizer.addFileAsset({
       packaging: staging.packaging,
       sourceHash: this.assetHash,
       fileName: this.assetPath,
       deployTime: props.deployTime,
       displayName: props.displayName ?? cdk.Names.stackRelativeConstructPath(this),
+      allowExternalSymlinks,
     });
 
     // Check the contract, because there are potentially multiple implementors of
