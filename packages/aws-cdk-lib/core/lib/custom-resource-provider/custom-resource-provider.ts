@@ -64,6 +64,11 @@ export enum CustomResourceProviderRuntime {
    * Node.js 24.x
    */
   NODEJS_24_X = 'nodejs24.x',
+
+  /**
+   * Node.js 26.x
+   */
+  NODEJS_26_X = 'nodejs26.x',
 }
 
 /**
@@ -94,10 +99,10 @@ export class CustomResourceProvider extends CustomResourceProviderBase {
    * Returns a stack-level singleton ARN (service token) for the custom resource
    * provider.
    *
-   * @param scope Construct scope
-   * @param uniqueid A globally unique id that will be used for the stack-level
+   * @param scope - Construct scope
+   * @param uniqueid - A globally unique id that will be used for the stack-level
    * construct.
-   * @param props Provider properties which will only be applied when the
+   * @param props - Provider properties which will only be applied when the
    * provider is first created.
    * @returns the service token of the custom resource provider, which should be
    * used when defining a `CustomResource`.
@@ -109,10 +114,10 @@ export class CustomResourceProvider extends CustomResourceProviderBase {
   /**
    * Returns a stack-level singleton for the custom resource provider.
    *
-   * @param scope Construct scope
-   * @param uniqueid A globally unique id that will be used for the stack-level
+   * @param scope - Construct scope
+   * @param uniqueid - A globally unique id that will be used for the stack-level
    * construct.
-   * @param props Provider properties which will only be applied when the
+   * @param props - Provider properties which will only be applied when the
    * provider is first created.
    * @returns the service token of the custom resource provider, which should be
    * used when defining a `CustomResource`.
@@ -149,6 +154,8 @@ function customResourceProviderRuntimeToString(x: CustomResourceProviderRuntime)
       return 'nodejs22.x';
     case CustomResourceProviderRuntime.NODEJS_24_X:
       return 'nodejs24.x';
+    case CustomResourceProviderRuntime.NODEJS_26_X:
+      return 'nodejs26.x';
   }
 }
 

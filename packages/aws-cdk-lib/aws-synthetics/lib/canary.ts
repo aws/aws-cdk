@@ -46,7 +46,7 @@ export class Test {
    * Specify a custom test with your own code
    *
    * @returns `Test` associated with the specified Code object
-   * @param options The configuration options
+   * @param options - The configuration options
    */
   public static custom(options: CustomTestOptions): Test {
     return new Test(options.code, options.handler);
@@ -55,8 +55,8 @@ export class Test {
   /**
    * Construct a Test property
    *
-   * @param code The code that the canary should run
-   * @param handler The handler of the canary
+   * @param code - The code that the canary should run
+   * @param handler - The handler of the canary
    */
   private constructor(public readonly code: Code, public readonly handler: string) {
   }
@@ -1020,7 +1020,7 @@ export class Canary extends cdk.Resource implements ec2.IConnectable, ICanary {
 /**
  * Take a hash of the given name.
  *
- * @param name the name to be hashed
+ * @param name - the name to be hashed
  */
 function nameHash(name: string): string {
   const md5 = crypto.createHash('sha256').update(name).digest('hex');

@@ -1,8 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 
-bail="--bail"
-runtarget="build,lint,verify"
+bail="--nxBail"
+# 'nxlint' is the 'lint' script of every package, in a way that works well with many tasks at a time (see tools/@aws-cdk/nx-test-groups)
+runtarget="build,nxlint,verify"
 run_tests="true"
 check_prereqs="true"
 check_compat="true"
@@ -16,7 +17,7 @@ while [[ "${1:-}" != "" ]]; do
             exit 1
             ;;
         --no-bail)
-            bail="--no-bail"
+            bail=""
             ;;
         -f|--force)
             export CDK_BUILD="--force"
@@ -105,9 +106,9 @@ if [ "$run_tests" == "true" ]; then
 fi
 
 if [[ "$concurrency" == "" ]]; then
-    # Run as many tasks at a time as we have memory for: total memory / 4GB
+    # Run as many tasks at a time as we have memory for: total memory / 3.5GB
     # (N.B: constant here may need to be tweaked, configurable with $CDKBUILD_MEM_PER_PROCESS)
-    mem_per_process=${CDKBUILD_MEM_PER_PROCESS:-4_000_000_000}
+    mem_per_process=${CDKBUILD_MEM_PER_PROCESS:-3_500_000_000}
     memory_bound="Math.round(require('os').totalmem() / $mem_per_process)"
 
     # ...but not more than we have cores for. A developer machine is also used for other things.
@@ -122,13 +123,14 @@ fi
 
 flags=""
 if [ "$ci" == "true" ]; then
-  flags="--no-progress --skip-nx-cache"
+  # Print the output of every task, not only of failed ones (the default in CI): GitHub reads annotations from it
+  flags="--skip-nx-cache --outputStyle=static"
   export FORCE_COLOR=false
 fi
 
 echo "============================================================================================="
 echo "building..."
-time npx lerna run $bail --concurrency=$concurrency $runtarget $flags || fail
+time npx nx run-many --targets=$runtarget --parallel=$concurrency $bail $flags || fail
 
 if [ "$check_compat" == "true" ]; then
   /bin/bash scripts/check-api-compatibility.sh

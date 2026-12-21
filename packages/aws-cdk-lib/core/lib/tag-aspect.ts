@@ -134,7 +134,7 @@ export class Tag extends TagBase {
 export class Tags {
   /**
    * Returns the tags API for this scope.
-   * @param scope The scope
+   * @param scope - The scope
    */
   public static of(scope: IConstruct): Tags {
     return new Tags(scope);

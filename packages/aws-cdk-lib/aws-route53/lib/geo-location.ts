@@ -7,7 +7,7 @@ import { lit } from '../../core/lib/private/literal-string';
 export class GeoLocation {
   /**
    * Geolocation resource record based on continent code.
-   * @param continentCode Continent.
+   * @param continentCode - Continent.
    * @returns Continent-based geolocation record
    */
   public static continent(continentCode: Continent) {
@@ -16,7 +16,7 @@ export class GeoLocation {
 
   /**
    * Geolocation resource record based on country code.
-   * @param countryCode Two-letter, uppercase country code for the country.
+   * @param countryCode - Two-letter, uppercase country code for the country.
    * See ISO 3166-1-alpha-2 code on the *International Organization for Standardization* website
    * @see https://docs.aws.amazon.com/Route53/latest/APIReference/API_GeoLocation.html#Route53-Type-GeoLocation-CountryCode
    * @see https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2
@@ -28,8 +28,8 @@ export class GeoLocation {
 
   /**
    * Geolocation resource record based on subdivision code (e.g. state of the United States).
-   * @param subdivisionCode Code of the subdivision (e.g. state of the United States)
-   * @param countryCode Country code (ISO 3166-1-alpha-2) of this record, by default US (United States).
+   * @param subdivisionCode - Code of the subdivision (e.g. state of the United States)
+   * @param countryCode - Country code (ISO 3166-1-alpha-2) of this record, by default US (United States).
    * @see https://pe.usps.com/text/pub28/28apb.htm
    * @see https://docs.aws.amazon.com/Route53/latest/APIReference/API_GeoLocation.html#Route53-Type-GeoLocation-SubdivisionCode
    */

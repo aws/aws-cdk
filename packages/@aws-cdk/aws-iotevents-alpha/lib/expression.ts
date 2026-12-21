@@ -154,7 +154,7 @@ export abstract class Expression {
   /**
    * This is called to evaluate the expression.
    *
-   * @param parentPriority priority of the parent of this expression,
+   * @param parentPriority - priority of the parent of this expression,
    *   used for determining whether or not to add parenthesis around the expression.
    *   This is intended to be set according to MDN rules, see
    *   https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Operator_Precedence#table

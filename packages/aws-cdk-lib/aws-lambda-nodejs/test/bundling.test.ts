@@ -10,6 +10,7 @@ import { App, AssetHashType, BundlingFileAccess, DockerImage, Stack } from '../.
 import { readPerfCounters, resetCounters } from '../../core/lib/private/perf';
 import { Bundling } from '../lib/bundling';
 import { PackageInstallation } from '../lib/package-installation';
+import { LockFile, PackageManager } from '../lib/package-manager';
 import { Charset, LogLevel, OutputFormat, SourceMapMode } from '../lib/types';
 import * as util from '../lib/util';
 
@@ -36,7 +37,7 @@ beforeEach(() => {
     version: '0.8.8',
   });
 
-  jest.spyOn(DockerImage, 'fromBuild').mockReturnValue({
+  jest.spyOn(DockerImage, 'fromBuildV2').mockReturnValue({
     image: 'built-image',
     buildImage: () => { },
     cp: () => 'dest-path',
@@ -82,7 +83,7 @@ test('esbuild bundling in Docker', () => {
     }),
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/aws-lambda-nodejs\/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/aws-lambda-nodejs\/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       IMAGE: expect.stringMatching(/build-nodejs/),
     }),
@@ -216,9 +217,9 @@ test('esbuild bundling with externals and dependencies', () => {
   });
 });
 
-test('logLevel argument is escaped in the install command', () => {
+describe('logLevel', () => {
   const packageLock = path.join(__dirname, '..', 'package-lock.json');
-  Bundling.bundle(stack, {
+  const props = {
     entry: __filename,
     projectRoot: path.dirname(packageLock),
     depsLockFilePath: packageLock,
@@ -226,17 +227,35 @@ test('logLevel argument is escaped in the install command', () => {
     architecture: Architecture.X86_64,
     nodeModules: ['delay'],
     forceDockerBundling: true,
-    logLevel: '; rm -rf /; #' as any,
+  };
+  const expectCommand = (pattern: RegExp) => expect(Code.fromAsset).toHaveBeenCalledWith(path.dirname(packageLock), expect.objectContaining({
+    bundling: expect.objectContaining({ command: ['bash', '-c', expect.stringMatching(pattern)] }),
+  }));
+
+  test('throws for a value that is not a LogLevel', () => {
+    expect(() => Bundling.bundle(stack, { ...props, logLevel: 'loud' as any }))
+      .toThrow('logLevel must be one of verbose, debug, info, warning, error, silent, got "loud"');
   });
 
-  expect(Code.fromAsset).toHaveBeenCalledWith(path.dirname(packageLock), expect.objectContaining({
-    bundling: expect.objectContaining({
-      command: [
-        'bash', '-c',
-        expect.stringContaining("cd '/asset-output' && npm ci --loglevel '; rm -rf /; #'"),
-      ],
-    }),
-  }));
+  test.each([null, ''])('%p is treated as not set', (logLevel) => {
+    Bundling.bundle(stack, { ...props, logLevel: logLevel as any });
+    expectCommand(/^(?!.*--log-level).*cd '\/asset-output' && npm ci$/);
+  });
+
+  test('is passed to the npm install command', () => {
+    Bundling.bundle(stack, { ...props, logLevel: LogLevel.ERROR });
+    expectCommand(/cd '\/asset-output' && npm ci --loglevel error$/);
+  });
+
+  test('install command arguments are escaped', () => {
+    jest.spyOn(PackageManager, 'fromLockFile').mockReturnValue(new PackageManager({
+      lockFile: LockFile.NPM,
+      installCommand: ['npm', 'ci', '--loglevel', 'silent; echo hello'],
+      runCommand: ['npx', '--no-install'],
+    }));
+    Bundling.bundle(stack, props);
+    expectCommand(/cd '\/asset-output' && npm ci --loglevel 'silent; echo hello'$/);
+  });
 });
 
 test('esbuild bundling with esbuild options', () => {
@@ -769,7 +788,7 @@ test('with Docker build args', () => {
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       HELLO: 'WORLD',
     }),
@@ -786,7 +805,7 @@ test('bundling image uses esbuild 0.21 by default', () => {
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       ESBUILD_VERSION: '0.21',
     }),
@@ -807,7 +826,7 @@ test('bundling image uses esbuildVersion over an ESBUILD_VERSION build arg', () 
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       ESBUILD_VERSION: '0.21.5',
     }),
@@ -851,7 +870,7 @@ test.each([
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       ESBUILD_VERSION: esbuildVersion,
     }),
@@ -872,7 +891,7 @@ test.each([
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       ESBUILD_VERSION: expected,
     }),
@@ -894,7 +913,7 @@ test.each([
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       ESBUILD_VERSION: '0.21',
     }),
@@ -930,7 +949,7 @@ test.each([
     forceDockerBundling: true,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       ESBUILD_VERSION: expected,
     }),
@@ -1060,7 +1079,7 @@ test.each([
     forceDockerBundling: true,
   })).toThrow(`esbuildVersion must be an npm version, version range or dist-tag without build metadata, such as "0.21.5", "^0.21" or "latest", got ${JSON.stringify(esbuildVersion)}; to install esbuild another way, use a custom dockerImage`);
 
-  expect(DockerImage.fromBuild).not.toHaveBeenCalled();
+  expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
 });
 
 test('esbuildVersion is not used with a custom Docker image', () => {
@@ -1080,7 +1099,7 @@ test('esbuildVersion is not used with a custom Docker image', () => {
   expect(Code.fromAsset).toHaveBeenCalledWith(projectRoot, expect.objectContaining({
     bundling: expect.objectContaining({ image: dockerImage }),
   }));
-  expect(DockerImage.fromBuild).not.toHaveBeenCalled();
+  expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
 });
 
 test('esbuildVersion is not used with local bundling', () => {
@@ -1094,7 +1113,7 @@ test('esbuildVersion is not used with local bundling', () => {
   });
 
   expect(bundler.local).toBeDefined();
-  expect(DockerImage.fromBuild).not.toHaveBeenCalled();
+  expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
 });
 
 test('Local bundling', () => {
@@ -1150,7 +1169,7 @@ test('Local bundling', () => {
   );
 
   // Docker image is not built
-  expect(DockerImage.fromBuild).not.toHaveBeenCalled();
+  expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
 
   spawnSyncMock.mockRestore();
 });

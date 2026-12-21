@@ -50,9 +50,6 @@ jobs:
           restore-keys: |
             yarn-${{ runner.os }}-
 
-      - name: Set up Docker
-        uses: docker/setup-buildx-action@v4
-
       - name: Restore build artifacts
         id: s3buildcache
         uses: actions/cache/restore@v6
@@ -72,11 +69,15 @@ jobs:
         env:
           # Nx writes a trace of task timings here, rendered to a Gantt chart below
           NX_PROFILE: nx-build-profile.json
-        run: /bin/bash ./build.sh --ci
+        run: |
+          # Sample CPU and memory usage during the build, drawn on top of the Gantt chart
+          node ./scripts/sample-resources.js nx-build-resources.jsonl &
+          trap "kill $!" EXIT
+          /bin/bash ./build.sh --ci
 
       - name: Render build Gantt chart
         if: always() && hashFiles('nx-build-profile.json') != ''
-        run: node ./scripts/nx-profile-to-svg.js nx-build-profile.json nx-build-gantt.svg
+        run: node ./scripts/nx-profile-to-svg.js nx-build-profile.json nx-build-gantt.svg nx-build-resources.jsonl
 
       - name: Upload build Gantt chart
         id: gantt
@@ -99,7 +100,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: nx-build-profile
-          path: nx-build-profile.json
+          path: |
+            nx-build-profile.json
+            nx-build-resources.jsonl
           if-no-files-found: ignore
 
       - name: Run Rosetta
