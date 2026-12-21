@@ -1,11 +1,12 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0": {
       "displayName": "AWS679f53fac002430cb0da5b7982bd2287/Code",
       "source": {
         "path": "asset.107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-67deae4d": {
@@ -19,7 +20,8 @@
       "displayName": "Signin/Code",
       "source": {
         "path": "asset.5630dddea01df446e7bfb15f6c335c43060ac31110774634ff6bf3f50d0fbad5",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-c9e051de": {
@@ -29,16 +31,16 @@
         }
       }
     },
-    "5aaf9ee2010084b68d0e026fce6a569ecf3f6aa728522b0c462333f46c81d8b5": {
+    "2c4e39adfe3e87752e494645360f1130707aefa2f734a9e14515d72600daaaf1": {
       "displayName": "integ-cognito Template",
       "source": {
         "path": "integ-cognito.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-56896123": {
+        "current_account-current_region-2c760ae8": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "5aaf9ee2010084b68d0e026fce6a569ecf3f6aa728522b0c462333f46c81d8b5.json",
+          "objectKey": "2c4e39adfe3e87752e494645360f1130707aefa2f734a9e14515d72600daaaf1.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

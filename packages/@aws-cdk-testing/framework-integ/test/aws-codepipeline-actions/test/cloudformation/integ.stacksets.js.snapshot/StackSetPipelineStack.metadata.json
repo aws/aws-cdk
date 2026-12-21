@@ -31,19 +31,19 @@
       "type": "aws:cdk:warning",
       "data": "V1 pipeline type is implicitly selected when `pipelineType` is not set. If you want to use V2 type, set `PipelineType.V2`. [ack: @aws-cdk/aws-codepipeline:unspecifiedPipelineType]",
       "trace": [
-        "Annotations.addMessage (/Users/huijbers/Workspaces/PublicCDK/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
-        "Annotations.addWarningV2 (/Users/huijbers/Workspaces/PublicCDK/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
-        "new Pipeline (/Users/huijbers/Workspaces/PublicCDK/aws-cdk/packages/aws-cdk-lib/aws-codepipeline/lib/pipeline.js:483:47)",
-        "new Pipeline (/Users/huijbers/Workspaces/PublicCDK/aws-cdk/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
-        "new Pipeline (/Users/huijbers/Workspaces/PublicCDK/aws-cdk/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
-        "new StackSetPipelineStack (/Users/huijbers/Workspaces/PublicCDK/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-codepipeline-actions/test/cloudformation/integ.stacksets.js:64:26)",
-        "Object.<anonymous> (/Users/huijbers/Workspaces/PublicCDK/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-codepipeline-actions/test/cloudformation/integ.stacksets.js:113:15)",
-        "Module._compile (node:internal/modules/cjs/loader:1968:14)",
-        "Object..js (node:internal/modules/cjs/loader:2108:10)",
-        "Module.load (node:internal/modules/cjs/loader:1690:32)",
-        "Module._load (node:internal/modules/cjs/loader:1480:12)",
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "new Pipeline (/workspace/packages/aws-cdk-lib/aws-codepipeline/lib/pipeline.js:483:47)",
+        "new Pipeline (/workspace/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
+        "new Pipeline (/workspace/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
+        "new StackSetPipelineStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-codepipeline-actions/test/cloudformation/integ.stacksets.js:64:26)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-codepipeline-actions/test/cloudformation/integ.stacksets.js:113:15)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
         "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
-        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
         "node:internal/main/run_main_module:33:47"
       ]
     },
@@ -346,14 +346,6 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addToPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
         "addToPrincipalPolicy": [
           {}
         ]
@@ -372,14 +364,6 @@
       "data": {
         "attachInlinePolicy": [
           "*"
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPolicy": [
-          {}
         ]
       }
     },
@@ -450,14 +434,6 @@
       "data": {
         "grantAssumeRole": [
           "*"
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPolicy": [
-          {}
         ]
       }
     },

@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "testCases": {
     "integ-test-bucket-deployment-vpc-security-groups/DefaultTest": {
       "stacks": [
@@ -10,5 +10,6 @@
       "assertionStackName": "integtestbucketdeploymentvpcsecuritygroupsDefaultTestDeployAssert9F968A00"
     }
   },
-  "enableLookups": true
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
 }

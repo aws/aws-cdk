@@ -520,13 +520,13 @@
       "data": "*"
     }
   ],
-  "/integ-servicecatalog-product/TestProduct/Template152d238fd871/AssetBucket": [
+  "/integ-servicecatalog-product/TestProduct/Templatec61256ebfcc6/AssetBucket": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": "*"
     }
   ],
-  "/integ-servicecatalog-product/TestProduct/Template2a18393e8a31/AssetBucket": [
+  "/integ-servicecatalog-product/TestProduct/Template145284a867e0/AssetBucket": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": "*"

@@ -1,11 +1,12 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "a26bd817a0dac44954b5caf83f5880a96f831e43b56157224e073b49f236eb4e": {
       "displayName": "LambdaFN/Code",
       "source": {
         "path": "../asset.a26bd817a0dac44954b5caf83f5880a96f831e43b56157224e073b49f236eb4e",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-us-east-1-65520044": {

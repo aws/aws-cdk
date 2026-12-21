@@ -9,9 +9,17 @@
     {
       "type": "aws:cdk:templateFile",
       "data": "MainStackResourceNestedStack3536D4FD.nested.template.json"
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "MainStackResourceNestedStack3536D4FD.nested.template.json"
     }
   ],
   "/MainStack/DeploymentNestedStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "MainStackDeploymentNestedStack458135C1.nested.template.json"
+    },
     {
       "type": "aws:cdk:templateFile",
       "data": "MainStackDeploymentNestedStack458135C1.nested.template.json"

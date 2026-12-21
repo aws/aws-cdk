@@ -1047,7 +1047,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/88abeaff31d959c2fdc3243d478afa20de2532f3b7b902d191ceb8afa8684d0b.json"
+       "/ff09d5a8719c56fb8c39d402551d04c6b1a1aed3a52f5bceb66593a05c2f68eb.json"
       ]
      ]
     }
@@ -1097,7 +1097,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/7d59a3792c93c7a169b30da0acd52b13b97f468de9a478ed4f39dd022eb58a0a.json"
+       "/cf3cf7a6746b8def759ce9d9e0f667a48160c573c0ab8ffd810ed411fca9af3f.json"
       ]
      ]
     }
@@ -1703,7 +1703,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x"
+    "Runtime": "nodejs26.x"
    },
    "DependsOn": [
     "AWSCDKCfnUtilsProviderCustomResourceProviderRoleFE0EE867"
@@ -1924,7 +1924,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe.zip"
+     "S3Key": "13e1d1463ac20b7efdb1a12bac8b303af888e253485a5b8d45da36173b78906a.zip"
     },
     "Description": "AWS CDK resource provider framework - onEvent (aws-cdk-eks-cluster-alb-controller/IngressPinger/Provider)",
     "Environment": {
@@ -1948,7 +1948,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Timeout": 900
    },
    "DependsOn": [

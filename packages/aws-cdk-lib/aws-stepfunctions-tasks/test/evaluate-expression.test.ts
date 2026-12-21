@@ -46,7 +46,7 @@ test('Eval with Node.js', () => {
   });
 
   Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
-    Runtime: 'nodejs24.x',
+    Runtime: 'nodejs26.x',
   });
 });
 
