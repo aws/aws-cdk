@@ -1,0 +1,26 @@
+diff --git a/node_modules/collect-v8-coverage/index.js b/node_modules/collect-v8-coverage/index.js
+index db9ea66..737f854 100644
+--- a/node_modules/collect-v8-coverage/index.js
++++ b/node_modules/collect-v8-coverage/index.js
+@@ -13,8 +13,10 @@ class CoverageInstrumenter {
+   async startInstrumenting() {
+     this.session.connect();
+ 
+-    await this.postSession('Debugger.enable');
+-
++    // PATCHED (aws-cdk, see patches/README.md): do not enable the Debugger
++    // domain. Precise coverage only needs the Profiler, and an attached
++    // debugger makes V8 run code significantly slower, which makes our
++    // test suite with coverage enabled a lot slower.
+     await this.postSession('Profiler.enable');
+ 
+     await this.postSession('Profiler.startPreciseCoverage', {
+@@ -32,8 +34,6 @@ class CoverageInstrumenter {
+ 
+     await this.postSession('Profiler.disable');
+ 
+-    await this.postSession('Debugger.disable');
+-
+     // When using networked filesystems on Windows, v8 sometimes returns URLs
+     // of the form file:////<host>/path. These URLs are not well understood
+     // by NodeJS (see https://github.com/nodejs/node/issues/48530).

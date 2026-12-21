@@ -6,6 +6,7 @@
     "include": "dependencies/node-version"
   },
   "scripts": {
+    "postinstall": "patch-package",
     "pkglint": "lerna run build --scope @aws-cdk/pkglint --include-dependencies && lerna run pkglint",
     "prebuild": "node ./scripts/check-yarn-lock.js",
     "build": "./build.sh",
@@ -36,6 +37,7 @@
     "jsii-rosetta": "~6.0.30",
     "lerna": "^8.2.4",
     "nx": "^24",
+    "patch-package": "^8",
     "semver": "^7.8.6",
     "standard-version": "^9.5.0",
     "ts-jest": "^29.4.15",
