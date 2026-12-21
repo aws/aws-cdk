@@ -21,3 +21,5 @@ distribution.addBehavior('/api/*', new TestOrigin('api.example.com'));
 new IntegTest(stack, 'distribution-behavior-path-patterns-test', {
   testCases: [stack],
 });
+
+app.synth();
