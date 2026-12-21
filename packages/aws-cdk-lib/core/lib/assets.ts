@@ -179,6 +179,19 @@ export interface FileAssetSource {
    * @default - The asset hash is used to display the asset
    */
   readonly displayName?: string;
+
+  /**
+   * Whether or not to allow external symlinks when packaging the asset.
+   *
+   * External symlinks are symlinks that point outside the directory
+   * represented by `fileName`.
+   *
+   * By default, external symlinks are not allowed, which means bundling
+   * the asset will fail.
+   *
+   * @default false
+   */
+  readonly allowExternalSymlinks?: boolean;
 }
 
 export interface DockerImageAssetSource {

@@ -374,6 +374,13 @@
       }
     ]
   },
+  "aws-cdk": {
+    "scopes": [
+      {
+        "namespace": "AWS::CDK"
+      }
+    ]
+  },
   "aws-ce": {
     "scopes": [
       {
