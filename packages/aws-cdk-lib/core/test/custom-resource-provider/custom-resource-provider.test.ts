@@ -482,6 +482,22 @@ describe('custom resource provider', () => {
   });
 });
 
+test('can use NODEJS_26_X runtime', () => {
+  // GIVEN
+  const stack = new Stack();
+
+  // WHEN
+  CustomResourceProvider.getOrCreate(stack, 'Custom:MyResourceType', {
+    codeDirectory: TEST_HANDLER,
+    runtime: CustomResourceProviderRuntime.NODEJS_26_X,
+  });
+
+  // THEN
+  const template = toCloudFormation(stack);
+  const lambda = template.Resources.CustomMyResourceTypeCustomResourceProviderHandler29FBDD2A;
+  expect(lambda.Properties.Runtime).toEqual('nodejs26.x');
+});
+
 describe('latest Lambda node runtime', () => {
   test('with region agnostic stack', () => {
     // GIVEN
