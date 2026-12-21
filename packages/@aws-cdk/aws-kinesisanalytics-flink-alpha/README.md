@@ -34,7 +34,13 @@ const flinkApp = new flink.Application(this, 'Application', {
 The `code` property can use `fromAsset` as shown above to reference a local jar
 file in s3 or `fromBucket` to reference a file in s3.
 
-[flink application using code from bucket](test/integ.application-code-from-bucket.lit.ts)
+```ts
+declare const bucket: s3.Bucket;
+new flink.Application(this, 'App', {
+  code: flink.ApplicationCode.fromBucket(bucket, 'my-app.jar'),
+  runtime: flink.Runtime.FLINK_2_2,
+});
+```
 
 The `propertyGroups` property provides a way of passing arbitrary runtime
 properties to your Flink application. You can use the
