@@ -357,7 +357,7 @@ export class Method extends Resource {
     // authorizationType NONE inherited from defaultMethodOptions
     if (authorizer && !methodAuthType && defaultAuthType === AuthorizationType.NONE) {
       Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:authorizerWithDefaultNoneAuthorizationType',
-        `${prefix} authorizationType NONE is inherited from defaultMethodOptions. ${fix}`);
+        `${prefix} authorizationType NONE is inherited from defaultMethodOptions. Set authorizationType on the method (e.g. AuthorizationType.CUSTOM) to override the inherited NONE.`);
     }
 
     return finalAuthType;

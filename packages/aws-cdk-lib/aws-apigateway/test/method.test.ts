@@ -1249,14 +1249,9 @@ describe('method', () => {
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: { ...AUTH, authorizationType: null as any } }),
       },
       {
-        name: 'authorizer with a false authorizationType',
+        name: 'defaultMethodOptions with an empty authorizationType',
         warns: 'missing',
-        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: { ...AUTH, authorizationType: false as any } }),
-      },
-      {
-        name: 'authorizer with a 0 authorizationType',
-        warns: 'missing',
-        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: { ...AUTH, authorizationType: 0 as any } }),
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api', { defaultMethodOptions: { authorizationType: '' as any } }).root.addMethod('GET', undefined, { authorizer: AUTH }),
       },
       {
         name: 'method sets authorizationType CUSTOM',
@@ -1265,6 +1260,10 @@ describe('method', () => {
       {
         name: 'method sets authorizationType NONE explicitly',
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: AUTH, authorizationType: apigw.AuthorizationType.NONE }),
+      },
+      {
+        name: 'method overrides NONE inherited from defaultMethodOptions',
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api', { defaultMethodOptions: { authorizationType: apigw.AuthorizationType.NONE } }).root.addMethod('GET', undefined, { authorizer: AUTH, authorizationType: apigw.AuthorizationType.CUSTOM }),
       },
       {
         name: 'defaultMethodOptions sets authorizationType',
