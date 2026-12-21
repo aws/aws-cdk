@@ -24,7 +24,12 @@ guide](https://docs.aws.amazon.com/kinesisanalytics/latest/java/).
 
 To create a new Flink application, use the `Application` construct:
 
-[simple flink application](test/integ.application.lit.ts)
+```ts
+const flinkApp = new flink.Application(this, 'Application', {
+  code: flink.ApplicationCode.fromAsset(path.join(__dirname, 'code-asset')),
+  runtime: flink.Runtime.FLINK_2_2,
+});
+```
 
 The `code` property can use `fromAsset` as shown above to reference a local jar
 file in s3 or `fromBucket` to reference a file in s3.
