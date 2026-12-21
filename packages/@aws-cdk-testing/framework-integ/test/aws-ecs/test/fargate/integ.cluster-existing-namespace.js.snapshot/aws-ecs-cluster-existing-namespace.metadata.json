@@ -1,4 +1,25 @@
 {
+  "/aws-ecs-cluster-existing-namespace": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at ExistingNamespaceStack._silenceLiteralAzWarning (/workspace/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
+        "    at get availabilityZones (/workspace/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
+        "    at new Vpc (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
+        "    at new ExistingNamespaceStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/fargate/integ.cluster-existing-namespace.js:50:21)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/fargate/integ.cluster-existing-namespace.js:104:15)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-ecs-cluster-existing-namespace.template.json"
+    }
+  ],
   "/aws-ecs-cluster-existing-namespace/Vpc": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -26,12 +47,32 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addDefaultCloudMapNamespace": [
+        "addExistingDefaultCloudMapNamespace": [
           {
+            "namespace": "*",
             "useForServiceConnect": true
           }
         ]
       }
+    },
+    {
+      "type": "aws:cdk:warning",
+      "data": "When using an existing PrivateDnsNamespace, ensure it is associated with the same VPC as this ECS cluster for service discovery to function correctly. [ack: @aws-cdk/aws-ecs:privateDnsNamespaceVpc]",
+      "trace": [
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "PropertyInjectable.addExistingDefaultCloudMapNamespace (/workspace/packages/aws-cdk-lib/aws-ecs/lib/cluster.js:588:47)",
+        "PropertyInjectable.<anonymous> (/workspace/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "new ExistingNamespaceStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/fargate/integ.cluster-existing-namespace.js:58:17)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/fargate/integ.cluster-existing-namespace.js:104:15)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
     }
   ],
   "/aws-ecs-cluster-existing-namespace/TaskDef": [
@@ -67,23 +108,22 @@
   "/aws-ecs-cluster-existing-namespace/Service": [
     {
       "type": "aws:cdk:warning",
-      "data": "Enable the 'circuitBreaker' property to trigger a quicker deployment failure if tasks are failing to come start (without this setting deployments may take up to 3 hours to fail). [ack: @aws-cdk/aws-ecs:shouldUseCircuitBreaker]",
+      "data": "Enable the 'circuitBreaker' property to trigger a quicker deployment failure if tasks are failing to start up (without this setting deployments may take up to 3 hours to fail). [ack: @aws-cdk/aws-ecs:shouldUseCircuitBreaker]",
       "trace": [
-        "Annotations.addMessage (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:244:29)",
-        "Annotations.addWarningV2 (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:113:18)",
-        "new BaseService (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/aws-ecs/lib/base/base-service.js:516:47)",
-        "new BaseService (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
-        "new FargateService (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/aws-ecs/lib/fargate/fargate-service.js:202:13)",
-        "new FargateService (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
-        "new ExistingNamespaceStack (/Users/syasoda/Develop/cdk/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/fargate/integ.cluster-existing-namespace.js:80:9)",
-        "Object.<anonymous> (/Users/syasoda/Develop/cdk/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/fargate/integ.cluster-existing-namespace.js:104:15)",
-        "Module._compile (node:internal/modules/cjs/loader:1734:14)",
-        "Object..js (node:internal/modules/cjs/loader:1899:10)",
-        "Module.load (node:internal/modules/cjs/loader:1469:32)",
-        "Module._load (node:internal/modules/cjs/loader:1286:12)",
-        "TracingChannel.traceSync (node:diagnostics_channel:322:14)",
-        "wrapModuleLoad (node:internal/modules/cjs/loader:235:24)",
-        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:152:5)",
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "new BaseService (/workspace/packages/aws-cdk-lib/aws-ecs/lib/base/base-service.js:517:47)",
+        "new BaseService (/workspace/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
+        "new FargateService (/workspace/packages/aws-cdk-lib/aws-ecs/lib/fargate/fargate-service.js:206:13)",
+        "new FargateService (/workspace/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
+        "new ExistingNamespaceStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/fargate/integ.cluster-existing-namespace.js:80:9)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/fargate/integ.cluster-existing-namespace.js:104:15)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
         "node:internal/main/run_main_module:33:47"
       ]
     },
@@ -91,21 +131,20 @@
       "type": "aws:cdk:warning",
       "data": "minHealthyPercent has not been configured so the default value of 50% is used. The number of running tasks will decrease below the desired count during deployments etc. See https://github.com/aws/aws-cdk/issues/31705 [ack: @aws-cdk/aws-ecs:minHealthyPercent]",
       "trace": [
-        "Annotations.addMessage (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:244:29)",
-        "Annotations.addWarningV2 (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:113:18)",
-        "new BaseService (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/aws-ecs/lib/base/base-service.js:541:47)",
-        "new BaseService (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
-        "new FargateService (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/aws-ecs/lib/fargate/fargate-service.js:202:13)",
-        "new FargateService (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
-        "new ExistingNamespaceStack (/Users/syasoda/Develop/cdk/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/fargate/integ.cluster-existing-namespace.js:80:9)",
-        "Object.<anonymous> (/Users/syasoda/Develop/cdk/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/fargate/integ.cluster-existing-namespace.js:104:15)",
-        "Module._compile (node:internal/modules/cjs/loader:1734:14)",
-        "Object..js (node:internal/modules/cjs/loader:1899:10)",
-        "Module.load (node:internal/modules/cjs/loader:1469:32)",
-        "Module._load (node:internal/modules/cjs/loader:1286:12)",
-        "TracingChannel.traceSync (node:diagnostics_channel:322:14)",
-        "wrapModuleLoad (node:internal/modules/cjs/loader:235:24)",
-        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:152:5)",
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "new BaseService (/workspace/packages/aws-cdk-lib/aws-ecs/lib/base/base-service.js:542:47)",
+        "new BaseService (/workspace/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
+        "new FargateService (/workspace/packages/aws-cdk-lib/aws-ecs/lib/fargate/fargate-service.js:206:13)",
+        "new FargateService (/workspace/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
+        "new ExistingNamespaceStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/fargate/integ.cluster-existing-namespace.js:80:9)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/fargate/integ.cluster-existing-namespace.js:104:15)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
         "node:internal/main/run_main_module:33:47"
       ]
     },
@@ -163,7 +202,10 @@
       "type": "aws:cdk:analytics:method",
       "data": {
         "addNatGateway": [
-          "*"
+          "*",
+          {
+            "maxDrainDuration": "*"
+          }
         ]
       }
     }
@@ -199,7 +241,10 @@
       "type": "aws:cdk:analytics:method",
       "data": {
         "addNatGateway": [
-          "*"
+          "*",
+          {
+            "maxDrainDuration": "*"
+          }
         ]
       }
     }

@@ -1,4 +1,10 @@
 {
+  "/aws-cdk-lambda-runtime-fromasset": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-lambda-runtime-fromasset.template.json"
+    }
+  ],
   "/aws-cdk-lambda-runtime-fromasset/MyFunction-java21": [
     {
       "type": "aws:cdk:analytics:construct",

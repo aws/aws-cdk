@@ -1,5 +1,5 @@
 {
-  "version": "54.0.0",
+  "version": "56.0.0",
   "files": {
     "c690e9bd82cbfb53291bf06182de11a7823cbe830c5a255f3e41b5c20d339441": {
       "displayName": "aws-stepfunctions-tasks-call-aws-service-logs-integ Template",
@@ -8,7 +8,7 @@
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-568ceb18": {
+        "current_account-current_region-c7e8d06c": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
           "objectKey": "c690e9bd82cbfb53291bf06182de11a7823cbe830c5a255f3e41b5c20d339441.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"

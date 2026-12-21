@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "db41b099c50e3b718bf4d534cc4f0313d722071a97bd40bbbf985922a3c13a07": {
       "displayName": "BedrockAgentCoreGatewayMcpProtocolVersionsIntegTest Template",

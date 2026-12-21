@@ -47,7 +47,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1791179732293"
+    "salt": "1797881955988"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -105,12 +105,12 @@
   "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Code": {
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "f6908d65aad9689b7f3773d17be62afe6e973baa92c16c8521798e925c3a6f3e.zip"
+     "S3Key": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -173,7 +173,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1791179732294"
+    "salt": "1797881955993"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

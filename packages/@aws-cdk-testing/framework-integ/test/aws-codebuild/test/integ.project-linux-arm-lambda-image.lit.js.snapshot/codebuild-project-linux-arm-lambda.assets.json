@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "6294d8218868566dca9bb15174337e4b49a3c245c7840008dbb5f888e5d9df4f": {
       "displayName": "codebuild-project-linux-arm-lambda Template",

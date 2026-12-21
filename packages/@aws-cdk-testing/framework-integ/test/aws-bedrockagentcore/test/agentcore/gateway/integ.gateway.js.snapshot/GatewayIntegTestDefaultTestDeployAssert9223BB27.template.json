@@ -16,7 +16,7 @@
      "FunctionName": "\"integ-test-gateway-lambda\""
     },
     "flattenResponse": "false",
-    "salt": "1793199158068"
+    "salt": "1797881950687"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -83,12 +83,12 @@
   "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Code": {
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "4d1beff472e07a26dfaf813313406139736086963641cef737a4628eabecdaa5.zip"
+     "S3Key": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -120,7 +120,7 @@
      "FunctionName": "\"integ-test-gateway-request-interceptor\""
     },
     "flattenResponse": "false",
-    "salt": "1793199158069"
+    "salt": "1797881950689"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -141,7 +141,7 @@
      "FunctionName": "\"integ-test-gateway-response-interceptor\""
     },
     "flattenResponse": "false",
-    "salt": "1793199158069"
+    "salt": "1797881950691"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

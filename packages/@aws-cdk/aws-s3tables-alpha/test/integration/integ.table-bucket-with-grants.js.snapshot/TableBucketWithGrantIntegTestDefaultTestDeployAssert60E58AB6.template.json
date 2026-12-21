@@ -50,7 +50,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1779368411421"
+    "salt": "1797882308619"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -144,12 +144,12 @@
   "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Code": {
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "b5c2a7158e57582e84496b24c0499302cec1fd88624535b3dfb629311b3fdc2a.zip"
+     "S3Key": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -158,6 +158,10 @@
       "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
       "Arn"
      ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
     }
    }
   },
@@ -211,7 +215,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1779368411423"
+    "salt": "1797882308622"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -266,7 +270,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1779368411423"
+    "salt": "1797882308623"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -321,7 +325,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1779368411424"
+    "salt": "1797882308625"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -376,7 +380,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1779368411425"
+    "salt": "1797882308626"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -431,7 +435,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1779368411425"
+    "salt": "1797882308628"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

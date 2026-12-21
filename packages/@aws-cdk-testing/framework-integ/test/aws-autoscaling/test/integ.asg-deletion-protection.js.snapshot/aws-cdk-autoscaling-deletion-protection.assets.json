@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "8dd8ebe4fd59679a225dea64863a7f7185f8de160a384cc89198cf1fe3abea3c": {
       "displayName": "aws-cdk-autoscaling-deletion-protection Template",

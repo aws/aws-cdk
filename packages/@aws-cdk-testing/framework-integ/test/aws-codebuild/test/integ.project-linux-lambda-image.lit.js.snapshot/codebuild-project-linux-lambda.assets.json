@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "ccc842c652dfa40a48764b627ccf998f991cc99c6184c0d13466cf5206e34d46": {
       "displayName": "codebuild-project-linux-lambda Template",

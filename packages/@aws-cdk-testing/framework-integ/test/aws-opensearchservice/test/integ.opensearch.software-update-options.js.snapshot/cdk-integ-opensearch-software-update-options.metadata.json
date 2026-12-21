@@ -1,4 +1,10 @@
 {
+  "/cdk-integ-opensearch-software-update-options": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdk-integ-opensearch-software-update-options.template.json"
+    }
+  ],
   "/cdk-integ-opensearch-software-update-options/Domain": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -6,6 +12,7 @@
         "version": "*",
         "removalPolicy": "destroy",
         "enableAutoSoftwareUpdate": true,
+        "useLatestServiceSoftwareForBlueGreen": true,
         "capacity": {
           "multiAzWithStandbyEnabled": false
         }

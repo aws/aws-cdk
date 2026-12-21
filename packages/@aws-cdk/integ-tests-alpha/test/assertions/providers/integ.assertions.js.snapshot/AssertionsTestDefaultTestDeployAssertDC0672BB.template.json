@@ -28,7 +28,7 @@
      "WithDecryption": "true"
     },
     "flattenResponse": "false",
-    "salt": "1779368627226"
+    "salt": "1797882332011"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -122,12 +122,12 @@
   "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Code": {
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "b5c2a7158e57582e84496b24c0499302cec1fd88624535b3dfb629311b3fdc2a.zip"
+     "S3Key": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -136,6 +136,10 @@
       "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
       "Arn"
      ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
     }
    }
   },
@@ -167,7 +171,7 @@
      "WithDecryption": "true"
     },
     "flattenResponse": "false",
-    "salt": "1779368627232"
+    "salt": "1797882332017"
    },
    "DependsOn": [
     "AwsApiCallSSMgetParametere2d1ba6ca5f8b296a8dfc6b4036a90f2"
@@ -203,7 +207,7 @@
      "WithDecryption": "true"
     },
     "flattenResponse": "false",
-    "salt": "1779368627244"
+    "salt": "1797882332018"
    },
    "DependsOn": [
     "AwsApiCallSSMgetParametere2d1ba6ca5f8b296a8dfc6b4036a90f21"
@@ -239,7 +243,7 @@
      "WithDecryption": "true"
     },
     "flattenResponse": "false",
-    "salt": "1779368627245"
+    "salt": "1797882332020"
    },
    "DependsOn": [
     "AwsApiCallawssdkclientssmGetParameterCommande2d1ba6ca5f8b296a8dfc6b4036a90f2"
@@ -247,7 +251,7 @@
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
-  "AwsApiCallCloudWatchgetMetricDataea0124ae3a62005231acf243424f2e0f": {
+  "AwsApiCallCloudWatchgetMetricData554af3454d3ea0175230a6d4150d1c10": {
    "Type": "Custom::DeployAssert@SdkCallCloudWatchgetMetricData",
    "Properties": {
     "ServiceToken": {
@@ -271,11 +275,11 @@
        ]
       ]
      },
-     "StartTime": "\"2026-05-20T13:03:47.245Z\"",
-     "EndTime": "\"2026-05-21T13:03:47.245Z\""
+     "StartTime": "\"2026-12-20T19:45:32.020Z\"",
+     "EndTime": "\"2026-12-21T19:45:32.020Z\""
     },
     "flattenResponse": "false",
-    "salt": "1779368627261"
+    "salt": "1797882332023"
    },
    "DependsOn": [
     "AwsApiCallssmGetParameterCommande2d1ba6ca5f8b296a8dfc6b4036a90f2"

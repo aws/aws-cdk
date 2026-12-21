@@ -1,4 +1,10 @@
 {
+  "/destination-bucket-stack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "destination-bucket-stack.template.json"
+    }
+  ],
   "/destination-bucket-stack/DestinationBucket": [
     {
       "type": "aws:cdk:analytics:construct",

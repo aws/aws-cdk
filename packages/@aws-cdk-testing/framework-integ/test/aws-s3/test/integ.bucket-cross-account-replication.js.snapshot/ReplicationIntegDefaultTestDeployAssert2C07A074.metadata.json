@@ -1,4 +1,10 @@
 {
+  "/ReplicationInteg/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ReplicationIntegDefaultTestDeployAssert2C07A074.template.json"
+    }
+  ],
   "/ReplicationInteg/DefaultTest/DeployAssert/BootstrapVersion": [
     {
       "type": "aws:cdk:logicalId",
