@@ -1,16 +1,18 @@
 import * as integ from '@aws-cdk/integ-tests-alpha';
 import { KubectlV33Layer } from '@aws-cdk/lambda-layer-kubectl-v33';
-import { App, Stack } from 'aws-cdk-lib';
+import { App, CfnJson, Stack } from 'aws-cdk-lib';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as eks from 'aws-cdk-lib/aws-eks-v2';
 
 class EksClusterStack extends Stack {
+  public readonly cluster: eks.Cluster;
+
   constructor(scope: App, id: string) {
     super(scope, id);
 
     const vpc = new ec2.Vpc(this, 'Vpc', { natGateways: 1 });
-    const cluster = new eks.Cluster(this, 'Cluster', {
+    const cluster = this.cluster = new eks.Cluster(this, 'Cluster', {
       vpc,
       version: eks.KubernetesVersion.V1_33,
       kubectlProviderOptions: {
@@ -27,7 +29,7 @@ class EksClusterStack extends Stack {
       },
     });
 
-    // test for additional Addon parameters(namespace, podIdentityAssociations, resolveConflicts, serviceAccountRole)
+    // test for additional Addon parameters (namespace, podIdentityAssociations, resolveConflicts) with EKS Pod Identity
     const testRole = new iam.Role(this, 'TestRole', {
       assumedBy: new iam.ServicePrincipal('pods.eks.amazonaws.com').withSessionTags(),
       managedPolicies: [
@@ -44,9 +46,31 @@ class EksClusterStack extends Stack {
         role: testRole,
         serviceAccount: 'ebs-csi-controller-sa',
       }],
-      // Prioritize Pod Identity.
-      serviceAccountRole: testRole,
       resolveConflicts: eks.ResolveConflictsType.NONE,
+    });
+
+    // test for serviceAccountRole with IAM roles for service accounts (IRSA)
+    const irsaServiceAccount = 'efs-csi-controller-sa';
+    const irsaConditions = new CfnJson(this, 'IrsaRoleConditions', {
+      value: {
+        [`${cluster.openIdConnectProvider.openIdConnectProviderIssuer}:aud`]: 'sts.amazonaws.com',
+        [`${cluster.openIdConnectProvider.openIdConnectProviderIssuer}:sub`]: `system:serviceaccount:kube-system:${irsaServiceAccount}`,
+      },
+    });
+    const irsaRole = new iam.Role(this, 'IrsaRole', {
+      assumedBy: new iam.OpenIdConnectPrincipal(cluster.openIdConnectProvider).withConditions({
+        StringEquals: irsaConditions,
+      }),
+      managedPolicies: [
+        iam.ManagedPolicy.fromAwsManagedPolicyName('service-role/AmazonEFSCSIDriverPolicy'),
+      ],
+    });
+
+    new eks.Addon(this, 'AddonServiceAccountRole', {
+      addonName: 'aws-efs-csi-driver',
+      cluster,
+      preserveOnDelete: false,
+      serviceAccountRole: irsaRole,
     });
   }
 }
@@ -59,8 +83,15 @@ const app = new App({
 });
 
 const stack = new EksClusterStack(app, 'EksClusterWithAddonStack');
-new integ.IntegTest(app, 'EksClusterwithAddon', {
+const test = new integ.IntegTest(app, 'EksClusterwithAddon', {
   testCases: [stack],
 });
+
+// EKS creates the Pod Identity association that the add-on owns
+test.assertions.awsApiCall('EKS', 'listPodIdentityAssociations', {
+  clusterName: stack.cluster.clusterName,
+  namespace: 'kube-system',
+  serviceAccount: 'ebs-csi-controller-sa',
+}).assertAtPath('associations.0.serviceAccount', integ.ExpectedResult.stringLikeRegexp('ebs-csi-controller-sa'));
 
 app.synth();

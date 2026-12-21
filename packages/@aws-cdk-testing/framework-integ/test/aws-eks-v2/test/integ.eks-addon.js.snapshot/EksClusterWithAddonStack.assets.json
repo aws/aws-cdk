@@ -71,16 +71,30 @@
         }
       }
     },
-    "1a95c41e1ff86e69e7ab493bac79658c4ac710507bb56b278da604771d3a73bf": {
+    "b1b9dd8ff4f08244835fc5c30cae3ca2112720b7d0c2ffd5e0a38b5086eddcb6": {
+      "displayName": "EksClusterWithAddonStack/AWSCDKCfnUtilsProviderCustomResourceProvider Code",
+      "source": {
+        "path": "asset.b1b9dd8ff4f08244835fc5c30cae3ca2112720b7d0c2ffd5e0a38b5086eddcb6",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-b6850cde": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "b1b9dd8ff4f08244835fc5c30cae3ca2112720b7d0c2ffd5e0a38b5086eddcb6.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "01dc4535fde169b4760338648c59c7ba5a9f247bd3996aee31e2c9f98e607254": {
       "displayName": "EksClusterWithAddonStack Template",
       "source": {
         "path": "EksClusterWithAddonStack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-840afaea": {
+        "current_account-current_region-02200615": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "1a95c41e1ff86e69e7ab493bac79658c4ac710507bb56b278da604771d3a73bf.json",
+          "objectKey": "01dc4535fde169b4760338648c59c7ba5a9f247bd3996aee31e2c9f98e607254.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

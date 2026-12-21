@@ -243,6 +243,49 @@ describe('Addon', () => {
       Match.stringLikeRegexp('Both podIdentityAssociations and serviceAccountRole are specified'));
   });
 
+  test('does not set new optional properties by default', () => {
+    // WHEN
+    new Addon(stack, 'TestAddon', {
+      addonName: 'test-addon',
+      cluster,
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::EKS::Addon', {
+      NamespaceConfig: Match.absent(),
+      PodIdentityAssociations: Match.absent(),
+      ResolveConflicts: Match.absent(),
+      ServiceAccountRoleArn: Match.absent(),
+    });
+    Annotations.fromStack(stack).hasNoWarning('/Stack/TestAddon',
+      Match.stringLikeRegexp('Both podIdentityAssociations and serviceAccountRole are specified'));
+  });
+
+  test('omits podIdentityAssociations and does not warn when an empty list is specified with serviceAccountRole', () => {
+    // GIVEN
+    const testRole = new iam.Role(stack, 'TestRole', {
+      assumedBy: new iam.ServicePrincipal('test.com'),
+    });
+
+    // WHEN
+    new Addon(stack, 'TestAddon', {
+      addonName: 'test-addon',
+      cluster,
+      podIdentityAssociations: [],
+      serviceAccountRole: testRole,
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::EKS::Addon', {
+      PodIdentityAssociations: Match.absent(),
+      ServiceAccountRoleArn: {
+        'Fn::GetAtt': ['TestRole6C9272DF', 'Arn'],
+      },
+    });
+    Annotations.fromStack(stack).hasNoWarning('/Stack/TestAddon',
+      Match.stringLikeRegexp('Both podIdentityAssociations and serviceAccountRole are specified'));
+  });
+
   test('creates an Addon from attributes', () => {
     // GIVEN
     const addonName = 'test-addon';
