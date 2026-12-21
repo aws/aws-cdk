@@ -1,0 +1,13 @@
+{
+  "targets": {
+    "java": {
+      "package": "software.amazon.awscdk.services.cdk"
+    },
+    "dotnet": {
+      "namespace": "Amazon.CDK.AWS.CDK"
+    },
+    "python": {
+      "module": "aws_cdk.aws_cdk"
+    }
+  }
+}
