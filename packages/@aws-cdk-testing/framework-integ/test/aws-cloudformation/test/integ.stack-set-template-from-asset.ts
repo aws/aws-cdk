@@ -164,3 +164,5 @@ integ.assertions.awsApiCall('SNS', 'listTagsForResource', {
 }).expect(ExpectedResult.objectLike({
   Tags: Match.arrayWith([tag]),
 }));
+
+app.synth();
