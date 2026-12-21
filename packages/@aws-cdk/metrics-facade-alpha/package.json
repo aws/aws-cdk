@@ -59,6 +59,7 @@
     "./aws-appstream": "./lib/services/aws-appstream/index.js",
     "./aws-appsync": "./lib/services/aws-appsync/index.js",
     "./aws-autoscaling": "./lib/services/aws-autoscaling/index.js",
+    "./aws-batch": "./lib/services/aws-batch/index.js",
     "./aws-bedrock": "./lib/services/aws-bedrock/index.js",
     "./aws-cloudfront": "./lib/services/aws-cloudfront/index.js",
     "./aws-cloudhsm": "./lib/services/aws-cloudhsm/index.js",
