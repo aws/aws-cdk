@@ -17,6 +17,8 @@ import * as cognito from '../../../aws-cognito';
 import * as iam from '../../../aws-iam';
 import type * as kms from '../../../aws-kms';
 import type { IPolicyEngine } from '../policy/policy-engine-base';
+import type { LoggingConfig } from '../runtime/observability';
+import { configureLoggingDelivery, configureTracingDelivery, LogType } from '../runtime/observability';
 import type { ApiSchema } from './targets/schema/api-schema';
 import type { ToolSchema } from './targets/schema/tool-schema';
 import { GatewayTarget } from './targets/target';
@@ -378,6 +380,45 @@ export interface GatewayProps {
    * @default - No policy engine (requests are not subject to Cedar policy authorization)
    */
   readonly policyEngineConfiguration?: GatewayPolicyEngineConfig;
+
+  /**
+   * Whether to enable X-Ray tracing for this gateway.
+   * When enabled, traces will be delivered to AWS X-Ray.
+   *
+   * Tracing requires CloudWatch Transaction Search to be enabled in the account and
+   * Region, so that the X-Ray trace segment destination is CloudWatch Logs.
+   * Without it the deploy fails. This is a one-time, account-wide setting.
+   *
+   * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability-configure.html
+   * @default false
+   */
+  readonly tracingEnabled?: boolean;
+
+  /**
+   * Logging configuration for the gateway.
+   * Allows sending APPLICATION_LOGS to CloudWatch Logs, S3, or Kinesis Data Firehose.
+   *
+   * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability-configure.html
+   * @default - No logging configured
+   */
+  readonly loggingConfigs?: LoggingConfig[];
+
+  /**
+   * Whether to create resource policies for log/trace delivery.
+   *
+   * When `false`, the `AWS::Logs::ResourcePolicy` and `AWS::XRay::ResourcePolicy`
+   * are not created. This is useful when deploying many gateways or runtimes per
+   * account/Region, as each resource policy consumes an account-level quota slot
+   * (CloudWatch Logs: 10, X-Ray: lower).
+   *
+   * Setting `false` means you are responsible for ensuring delivery permissions exist,
+   * for example by delivering to a `/aws/vendedlogs/` log group in the same account.
+   * Otherwise delivery silently fails.
+   *
+   * @see https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/cloudwatch_limits_cwl.html
+   * @default true
+   */
+  readonly manageDeliveryResourcePolicy?: boolean;
 }
 
 /**
@@ -692,6 +733,23 @@ export class Gateway extends GatewayBase {
     if (this.policyEngineConfiguration) {
       this.policyEngineConfiguration.policyEngine.grantEvaluateForGateway(this.role, this);
       _resource.node.addDependency(this.role);
+    }
+
+    // Configure observability (tracing and logging)
+    const observabilityOptions = {
+      manageDeliveryResourcePolicy: props.manageDeliveryResourcePolicy,
+    };
+
+    if (props.tracingEnabled) {
+      configureTracingDelivery(this, this.gatewayArn, observabilityOptions);
+    }
+
+    if (props.loggingConfigs && props.loggingConfigs.length > 0) {
+      // Gateway only vends APPLICATION_LOGS (and TRACES through tracingEnabled)
+      if (props.loggingConfigs.some(config => config.logType.value === LogType.USAGE_LOGS.value)) {
+        throw new ValidationError(lit`GatewayUsageLogsNotSupported`, 'Gateway does not support USAGE_LOGS. Use LogType.APPLICATION_LOGS instead.', this);
+      }
+      configureLoggingDelivery(this, this.gatewayArn, props.loggingConfigs, observabilityOptions);
     }
   }
 
