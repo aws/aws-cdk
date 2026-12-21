@@ -1,4 +1,4 @@
-import { Match, Template } from '../../assertions';
+import { Annotations, Match, Template } from '../../assertions';
 import * as sso from '../../aws-sso';
 import * as cdk from '../../core';
 import * as cloudwatch from '../lib';
@@ -69,6 +69,74 @@ describe('Domain', () => {
 
     const cfnDomain = domain.node.defaultChild as cloudwatch.CfnDomain;
     expect(cfnDomain.identityProviders).toEqual(['NEW_PROVIDER']);
+  });
+
+  describe('Identity Center configuration', () => {
+    const instance = cloudwatch.IdentityCenterInstance.fromInstanceArn('arn:aws:sso:::instance/ssoins-1a2b3c4d5e6f7a8b');
+
+    function createDomain(identityProviders: cloudwatch.IdentityProvider[], identityCenterInstance?: cloudwatch.IdentityCenterInstance, id = 'Domain') {
+      return new cloudwatch.Domain(stack, id, { domainName: 'observability', identityProviders, identityCenterInstance });
+    }
+
+    test('IDC with an instance adds no warning', () => {
+      createDomain([cloudwatch.IdentityProvider.IDC], instance);
+
+      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('identityCenterInstance'));
+    });
+
+    test('IAM without an instance adds no warning', () => {
+      createDomain([cloudwatch.IdentityProvider.IAM]);
+
+      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('identityCenterInstance'));
+    });
+
+    test('fails for IDC without an instance', () => {
+      expect(() => createDomain([cloudwatch.IdentityProvider.IDC, cloudwatch.IdentityProvider.IAM])).toThrow(
+        'identityCenterInstance is required when identityProviders includes IdentityProvider.IDC, got identityProviders ["IDC","IAM"] and no identityCenterInstance; set identityCenterInstance or remove IdentityProvider.IDC',
+      );
+    });
+
+    test('fails for IdentityProvider.of("IDC") without an instance', () => {
+      expect(() => createDomain([cloudwatch.IdentityProvider.of('IDC')])).toThrow(/identityCenterInstance is required/);
+    });
+
+    test('IdentityProvider.of("IDC") with an instance adds no warning', () => {
+      createDomain([cloudwatch.IdentityProvider.of('IDC')], instance);
+
+      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('identityCenterInstance'));
+    });
+
+    test('an instance without IDC adds a warning and is still rendered', () => {
+      createDomain([cloudwatch.IdentityProvider.IAM], instance);
+
+      Annotations.fromStack(stack).hasWarning('/Default/Domain', Match.stringLikeRegexp(
+        'identityCenterInstance is not used for sign-in unless identityProviders includes IdentityProvider.IDC, got identityProviders \\["IAM"\\].*\\[ack: aws-cdk-lib/aws-cloudwatch:identityCenterInstanceWithoutIdc\\]',
+      ));
+      Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Domain', {
+        IdentityProviders: ['IAM'],
+        IdentityProviderConfiguration: {
+          IdentityCenterConfiguration: { IdentityCenterInstanceArn: 'arn:aws:sso:::instance/ssoins-1a2b3c4d5e6f7a8b' },
+        },
+      });
+    });
+
+    test('a provider given as a token skips the warning', () => {
+      const provider = new cdk.CfnParameter(stack, 'Provider').valueAsString;
+
+      createDomain([cloudwatch.IdentityProvider.of(provider)]);
+      createDomain([cloudwatch.IdentityProvider.of(provider)], instance, 'WithInstance');
+      createDomain([cloudwatch.IdentityProvider.IAM, cloudwatch.IdentityProvider.of(provider)], instance, 'MixedWithInstance');
+
+      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('identityCenterInstance'));
+    });
+
+    test('fails for a literal IDC without an instance next to a token provider', () => {
+      const provider = new cdk.CfnParameter(stack, 'Provider').valueAsString;
+
+      expect(() => createDomain([cloudwatch.IdentityProvider.IDC, cloudwatch.IdentityProvider.of(provider)])).toThrow(
+        /identityCenterInstance is required when identityProviders includes IdentityProvider.IDC/,
+      );
+    });
   });
 
   test('tags', () => {

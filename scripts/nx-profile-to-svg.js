@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 // Render an Nx task profile (written when NX_PROFILE is set) as an SVG Gantt chart,
-// with the critical path highlighted.
+// with the critical path highlighted. If a resource samples file (written by
+// sample-resources.js) is given, CPU and memory usage are drawn above it on the same time scale.
 //
 // The task graph for the critical path is computed by asking Nx for the graph of the
 // targets found in the profile, so it always matches what was actually run.
 //
-// Usage: node scripts/nx-profile-to-svg.js <profile.json> <output.svg>
+// Usage: node scripts/nx-profile-to-svg.js <profile.json> <output.svg> [resources.jsonl]
 const fs = require('fs');
 const { execFileSync } = require('child_process');
 
-const [input, output] = process.argv.slice(2);
+const [input, output, resourcesFile] = process.argv.slice(2);
 if (!input || !output) {
-  console.error('Usage: nx-profile-to-svg.js <profile.json> <output.svg>');
+  console.error('Usage: nx-profile-to-svg.js <profile.json> <output.svg> [resources.jsonl]');
   process.exit(1);
 }
 
@@ -28,10 +29,19 @@ const critical = criticalPath(tasks, taskGraphFor(tasks));
 const start = tasks[0].ts;
 const totalSec = Math.max(...tasks.map((t) => t.ts + t.dur)) / 1e6 - start / 1e6;
 
+// Resource samples within the time range of the chart ({ ts: epoch ms, cpu: %, mem: % })
+const samples = resourcesFile && fs.existsSync(resourcesFile)
+  ? fs.readFileSync(resourcesFile, 'utf-8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+    .map((s) => ({ ...s, sec: s.ts / 1e3 - start / 1e6 }))
+    .filter((s) => s.sec >= 0 && s.sec <= totalSec)
+  : [];
+
 const ROW = 14;
 const LABEL_W = 420;
 const CHART_W = 1600;
-const HEADER = 45;
+const GRAPH_TOP = 30;
+const GRAPH_H = samples.length > 0 ? 100 : 0;
+const HEADER = 45 + (GRAPH_H > 0 ? GRAPH_H + 10 : 0);
 const pxPerSec = CHART_W / totalSec;
 const width = LABEL_W + CHART_W + 20;
 const height = HEADER + tasks.length * ROW + 10;
@@ -55,8 +65,25 @@ out.push(`<rect width="100%" height="100%" fill="white"/>`);
 const step = totalSec > 1800 ? 600 : 60;
 for (let s = 0; s <= totalSec; s += step) {
   const x = LABEL_W + s * pxPerSec;
-  out.push(`<line x1="${x}" y1="${HEADER - 5}" x2="${x}" y2="${height}" stroke="#ddd"/>`);
+  out.push(`<line x1="${x}" y1="${GRAPH_H > 0 ? GRAPH_TOP : HEADER - 5}" x2="${x}" y2="${height}" stroke="#ddd"/>`);
   out.push(`<text x="${x + 2}" y="${HEADER - 10}" fill="#666">${fmt(s)}</text>`);
+}
+
+// CPU and memory usage graph
+if (GRAPH_H > 0) {
+  const bottom = GRAPH_TOP + GRAPH_H;
+  for (const p of [0, 50, 100]) {
+    const y = bottom - (p / 100) * GRAPH_H;
+    out.push(`<line x1="${LABEL_W}" y1="${y}" x2="${LABEL_W + CHART_W}" y2="${y}" stroke="#ddd"/>`);
+    out.push(`<text x="${LABEL_W - 5}" y="${y + 4}" text-anchor="end" fill="#666">${p}%</text>`);
+  }
+  [['cpu', 'CPU', '#222'], ['mem', 'memory', '#9467bd']].forEach(([key, name, color], i) => {
+    const points = samples.map((s) => `${(LABEL_W + s.sec * pxPerSec).toFixed(1)},${(bottom - (s[key] / 100) * GRAPH_H).toFixed(1)}`);
+    const avg = samples.reduce((a, s) => a + s[key], 0) / samples.length;
+    const max = Math.max(...samples.map((s) => s[key]));
+    out.push(`<polyline points="${points.join(' ')}" fill="none" stroke="${color}" stroke-width="1.5"/>`);
+    out.push(`<text x="${LABEL_W - 40}" y="${GRAPH_TOP + 30 + i * 30}" text-anchor="end" fill="${color}" font-weight="bold">${name} % (avg ${Math.round(avg)}%, max ${Math.round(max)}%)</text>`);
+  });
 }
 
 tasks.forEach((t, i) => {

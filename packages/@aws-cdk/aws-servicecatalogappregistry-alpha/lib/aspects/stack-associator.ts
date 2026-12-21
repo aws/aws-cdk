@@ -55,7 +55,7 @@ abstract class StackAssociatorBase implements IAspect {
   /**
    * Associate a stage stack to the given application.
    *
-   * @param node A Stage stack.
+   * @param node - A Stage stack.
    */
   private associate(node: Stack): void {
     if (!isRegionUnresolved(this.application.env.region, node.region)
@@ -71,8 +71,8 @@ abstract class StackAssociatorBase implements IAspect {
   /**
    * Adds a warning annotation to a node.
    *
-   * @param node The scope to add the warning to.
-   * @param message The error message.
+   * @param node - The scope to add the warning to.
+   * @param message - The error message.
    */
   private warning(id: string, node: IConstruct, message: string): void {
     Annotations.of(node).addWarningV2(`@aws-cdk/servicecatalogappregistry:${id}`, message);
@@ -84,7 +84,7 @@ abstract class StackAssociatorBase implements IAspect {
    * If any stack is evaluated as cross-region than that of application,
    * we will throw an error.
    *
-   * @param node Cfn stack.
+   * @param node - Cfn stack.
    */
   private handleCrossRegionStack(node: Stack): void {
     if (isRegionUnresolved(this.application.env.region, node.region)) {
@@ -103,7 +103,7 @@ abstract class StackAssociatorBase implements IAspect {
    * If any stack is evaluated as cross-account than that of application, and cross-account option is enabled,
    * then we will share the application to the stack owning account.
    *
-   * @param node Cfn stack.
+   * @param node - Cfn stack.
    */
   private handleCrossAccountStack(node: Stack): void {
     if (isAccountUnresolved(this.application.env.account!, node.account)) {

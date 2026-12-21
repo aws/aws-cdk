@@ -76,8 +76,8 @@ export interface IAccessProfile extends cdk.IResource, IAccessProfileRef {
    *
    * Defines an `AccessGrant` whose principal is this profile, as a child of this construct.
    *
-   * @param id The construct ID of the access grant
-   * @param options The access grant options
+   * @param id - The construct ID of the access grant
+   * @param options - The access grant options
    */
   addAccessGrant(id: string, options: AccessProfileGrantOptions): AccessGrant;
 }
@@ -176,7 +176,6 @@ abstract class AccessProfileBase extends cdk.Resource implements IAccessProfile 
  * until the new grant exists.
  *
  * @resource AWS::CloudWatch::AccessProfile
- * @stateless
  */
 @propertyInjectable
 export class AccessProfile extends AccessProfileBase {
@@ -186,9 +185,9 @@ export class AccessProfile extends AccessProfileBase {
   /**
    * Reference an existing access profile by its space and ID.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param attrs The attributes of the access profile
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param attrs - The attributes of the access profile
    */
   public static fromAccessProfileAttributes(scope: Construct, id: string, attrs: AccessProfileAttributes): IAccessProfile {
     const spaceEnv = attrs.space.env;

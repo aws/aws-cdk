@@ -112,9 +112,9 @@ export abstract class MachineImage {
   /**
    * A Linux image where you specify the AMI ID for every region
    *
-   * @param amiMap For every region where you are deploying the stack,
+   * @param amiMap - For every region where you are deploying the stack,
    * specify the AMI ID for that region.
-   * @param props Customize the image by supplying additional props
+   * @param props - Customize the image by supplying additional props
    */
   public static genericLinux(amiMap: Record<string, string>, props?: GenericLinuxImageProps): IMachineImage {
     return new GenericLinuxImage(amiMap, props);
@@ -123,9 +123,9 @@ export abstract class MachineImage {
   /**
    * A Windows image where you specify the AMI ID for every region
    *
-   * @param amiMap For every region where you are deploying the stack,
+   * @param amiMap - For every region where you are deploying the stack,
    * specify the AMI ID for that region.
-   * @param props Customize the image by supplying additional props
+   * @param props - Customize the image by supplying additional props
    */
   public static genericWindows(amiMap: Record<string, string>, props?: GenericWindowsImageProps): IMachineImage {
     return new GenericWindowsImage(amiMap, props);
@@ -151,8 +151,8 @@ export abstract class MachineImage {
    *
    * The AMI ID will be resolved at instance launch time.
    *
-   * @param parameterName The name of SSM parameter containing the AMI ID
-   * @param options The parameter image options
+   * @param parameterName - The name of SSM parameter containing the AMI ID
+   * @param options - The parameter image options
    *
    * @see https://docs.aws.amazon.com/autoscaling/ec2/userguide/using-systems-manager-parameters.html
    *

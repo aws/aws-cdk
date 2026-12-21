@@ -3,7 +3,7 @@
  * and the ownership guard.
  */
 import { type Readable } from 'stream';
-import type { S3 } from '@aws-sdk/client-s3';
+import { S3 } from '@aws-sdk/client-s3';
 import pLimit from 'p-limit';
 import { rechunk } from './chunking';
 import { S3ObjectSet } from './file-set';
@@ -31,7 +31,14 @@ const OWNERSHIP_TAG = 'aws-cdk:cr-owned';
 const CONCURRENCY = 32;
 
 export class S3Deployment {
-  constructor(private readonly s3: S3) {}
+  /**
+   * The client in the handler's own region, for reading the sources and finding out where
+   * each destination bucket lives.
+   */
+  private readonly s3 = new S3({ followRegionRedirects: true });
+
+  /** The client for each destination bucket, in the bucket's own region. */
+  private readonly destinationClients = new Map<string, Promise<S3>>();
 
   /**
    * Make the destination mirror the sources.
@@ -151,13 +158,15 @@ export class S3Deployment {
       ContentType: action.putObjectSettings.ContentType ?? guessContentType(file.relativeKey, action.putObjectSettings.ContentEncoding),
     };
 
+    const s3 = await this.destinationClient(action.destination.bucketName);
+
     return retryWithS3Throttles(async () => {
       const { body, contentLength } = await file.openStream();
 
       if (hasMarkers(file.markers) || action.signContent) {
         const entireFile = await readEntireStream(body);
         const updatedBody = replaceMarkers(entireFile, file.markers, file.markersConfig);
-        const response = await this.s3.putObject({
+        const response = await s3.putObject({
           Bucket: action.destination.bucketName,
           Key: key,
           Body: updatedBody,
@@ -166,7 +175,7 @@ export class S3Deployment {
         return response.VersionId;
       }
 
-      const response = await this.s3.putObject({
+      const response = await s3.putObject({
         Bucket: action.destination.bucketName,
         Key: key,
         // Re-chunked because S3 refuses an `aws-chunked` frame under 8192 bytes, and the
@@ -219,7 +228,8 @@ export class S3Deployment {
 
     let tagKeys: string[];
     try {
-      const response = await this.s3.getBucketTagging({ Bucket: bucketName });
+      const s3 = await this.destinationClient(bucketName);
+      const response = await s3.getBucketTagging({ Bucket: bucketName });
       tagKeys = (response.TagSet ?? []).map((tag) => tag.Key ?? '');
     } catch (e: any) {
       if (e.name === 'NoSuchTagSet') { return false; }
@@ -236,12 +246,13 @@ export class S3Deployment {
     return tagKeys.some((key) => [...candidates].some((candidate) => key.startsWith(candidate)));
   }
 
-  /** Every key under a prefix. */
+  /** Every key under a prefix of a destination bucket. */
   private async* listPrefix(bucketName: string, prefix: string) {
+    const s3 = await this.destinationClient(bucketName);
     let continuationToken: string | undefined;
 
     do {
-      const page = await this.s3.listObjectsV2({
+      const page = await s3.listObjectsV2({
         Bucket: bucketName,
         Prefix: prefix,
         ContinuationToken: continuationToken,
@@ -258,9 +269,11 @@ export class S3Deployment {
   }
 
   private async deleteKeys(bucketName: string, keys: string[]): Promise<void> {
+    const s3 = await this.destinationClient(bucketName);
+
     for (let i = 0; i < keys.length; i += 1000) {
       const batch = keys.slice(i, i + 1000);
-      const response = await this.s3.deleteObjects({
+      const response = await s3.deleteObjects({
         Bucket: bucketName,
         Delete: { Objects: batch.map((Key) => ({ Key })), Quiet: true },
       });
@@ -275,6 +288,47 @@ export class S3Deployment {
         );
       }
     }
+  }
+
+  /**
+   * The client to address a destination bucket with.
+   *
+   * The default client follows region redirects, but only by sending the request again
+   * once S3 has answered from the wrong region with a 301. That is merely slow for most
+   * requests, and fatal for a streamed upload: the first attempt has already consumed the
+   * body, so the retry fails with "Unable to calculate hash for flowing readable stream".
+   * Every streamed upload to a bucket outside the handler's region would fail.
+   *
+   * So the bucket's region is asked for once, with `HeadBucket` (authorized by the
+   * `s3:ListBucket` permission the handler needs to list the destination anyway), and
+   * every request for that bucket goes to that region directly.
+   */
+  private destinationClient(bucketName: string): Promise<S3> {
+    let client = this.destinationClients.get(bucketName);
+    if (!client) {
+      client = this.clientInBucketRegion(bucketName);
+      this.destinationClients.set(bucketName, client);
+    }
+    return client;
+  }
+
+  private async clientInBucketRegion(bucketName: string): Promise<S3> {
+    let region: string | undefined;
+    try {
+      region = (await this.s3.headBucket({ Bucket: bucketName })).BucketRegion;
+    } catch (e: any) {
+      // Not knowing the region is no reason to fail the deployment: the handler's own
+      // client still reaches the bucket by following redirects, and whatever made
+      // `HeadBucket` fail surfaces again, with its own error, from the request that
+      // actually needs the bucket.
+      console.warn(`Cannot determine the region of s3://${bucketName} (${e.name}: ${e.message}); ` +
+        'addressing it from the handler\'s own region');
+      return this.s3;
+    }
+
+    return region && region !== await this.s3.config.region()
+      ? new S3({ region, followRegionRedirects: true })
+      : this.s3;
   }
 }
 
