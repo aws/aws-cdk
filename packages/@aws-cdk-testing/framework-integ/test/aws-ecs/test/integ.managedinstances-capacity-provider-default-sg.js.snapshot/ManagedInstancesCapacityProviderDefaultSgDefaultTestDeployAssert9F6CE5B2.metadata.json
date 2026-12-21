@@ -16,7 +16,7 @@
         "synthesize (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
         "App.synth (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
         "App.synth (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:234:27)",
-        "Object.<anonymous> (/home/claude/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/integ.managedinstances-capacity-provider-default-sg.js:134:5)",
+        "Object.<anonymous> (/home/claude/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/integ.managedinstances-capacity-provider-default-sg.js:156:5)",
         "Module._compile (node:internal/modules/cjs/loader:1781:14)",
         "Object..js (node:internal/modules/cjs/loader:1913:10)",
         "Module.load (node:internal/modules/cjs/loader:1505:32)",
@@ -75,10 +75,36 @@
       "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
     }
   ],
+  "/ManagedInstancesCapacityProviderDefaultSg/DefaultTest/DeployAssert/AwsApiCallEC2describeSecurityGroups4107077973d83814559cae52aa51a0ee/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/ManagedInstancesCapacityProviderDefaultSg/DefaultTest/DeployAssert/AwsApiCallEC2describeSecurityGroups4107077973d83814559cae52aa51a0ee/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallEC2describeSecurityGroups4107077973d83814559cae52aa51a0ee"
+    }
+  ],
   "/ManagedInstancesCapacityProviderDefaultSg/DefaultTest/DeployAssert/AwsApiCallEC2describeSecurityGroups0fd9a25b4fe71331a24736af4ba1071d/Default/Default": [
     {
       "type": "aws:cdk:logicalId",
       "data": "AwsApiCallEC2describeSecurityGroups0fd9a25b4fe71331a24736af4ba1071d"
+    }
+  ],
+  "/ManagedInstancesCapacityProviderDefaultSg/DefaultTest/DeployAssert/AwsApiCallEC2describeSecurityGroups4107077973d83814559cae52aa51a0ee/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallEC2describeSecurityGroups4107077973d83814559cae52aa51a0ee"
     }
   ]
 }

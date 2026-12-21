@@ -1869,7 +1869,7 @@ new ecs.FargateService(this, 'FargateService', {
 #### VPC and Security Groups
 
 Instead of passing `subnets` and `securityGroups`, you can pass the `vpc` where the instances run.
-The subnets are then selected from the VPC with `vpcSubnets` (private subnets by default), and if you omit `securityGroups`, a default security group is created in the VPC.
+If you omit `subnets`, the subnets are selected from the VPC with `vpcSubnets` (private subnets by default), and if you omit `securityGroups`, a default security group is created in the VPC.
 The auto-created security group has no ingress rules; use the `connections` API to add rules as needed.
 
 ```ts
@@ -1888,8 +1888,8 @@ const miCapacityProvider = new ecs.ManagedInstancesCapacityProvider(this, 'MICap
 miCapacityProvider.connections.allowFrom(ec2.Peer.ipv4(vpc.vpcCidrBlock), ec2.Port.tcp(80));
 ```
 
-To use specific subnets of the VPC, pass them with `vpcSubnets: { subnets: [...] }`.
-Without `vpc`, pass `subnets` and `securityGroups` explicitly. `subnets` can't be combined with `vpc`, and passing an empty `securityGroups` array results in a synth-time validation error.
+You can also keep passing `subnets` and add `vpc` only to get the default security group; `subnets` can't be combined with `vpcSubnets`.
+Without `vpc`, pass `subnets` and `securityGroups` explicitly. Passing an empty `securityGroups` array results in a synth-time validation error.
 
 You can specify detailed instance requirements to control which types of instances are used:
 

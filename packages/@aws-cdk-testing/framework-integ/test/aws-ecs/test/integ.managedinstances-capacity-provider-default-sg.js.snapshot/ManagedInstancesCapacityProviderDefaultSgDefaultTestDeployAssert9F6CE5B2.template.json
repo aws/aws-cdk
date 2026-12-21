@@ -42,7 +42,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1797732262763"
+    "salt": "1797825809608"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -81,6 +81,15 @@
          "Resource": [
           "*"
          ]
+        },
+        {
+         "Action": [
+          "ec2:DescribeSecurityGroups"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
         }
        ]
       }
@@ -111,6 +120,53 @@
      "ApplicationLogLevel": "FATAL"
     }
    }
+  },
+  "AwsApiCallEC2describeSecurityGroups4107077973d83814559cae52aa51a0ee": {
+   "Type": "Custom::DeployAssert@SdkCallEC2describeSecurityGroups",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "EC2",
+    "api": "describeSecurityGroups",
+    "expected": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"$ObjectLike\":{\"SecurityGroups\":[{\"GroupId\":\"",
+       {
+        "Fn::ImportValue": "integ-managedinstances-capacity-provider-default-sg:ExportsOutputFnGetAttManagedInstancesCapacityProviderWithSubnetsSecurityGroup3CE7508AGroupIdFE58AFB3"
+       },
+       "\",\"VpcId\":\"",
+       {
+        "Fn::ImportValue": "integ-managedinstances-capacity-provider-default-sg:ExportsOutputRefVpc8378EB38272D6E3A"
+       },
+       "\"}]}}"
+      ]
+     ]
+    },
+    "parameters": {
+     "GroupIds": {
+      "Fn::Join": [
+       "",
+       [
+        "[\"",
+        {
+         "Fn::ImportValue": "integ-managedinstances-capacity-provider-default-sg:ExportsOutputFnGetAttManagedInstancesCapacityProviderWithSubnetsSecurityGroup3CE7508AGroupIdFE58AFB3"
+        },
+        "\"]"
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1797825809611"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
   }
  },
  "Outputs": {
@@ -118,6 +174,14 @@
    "Value": {
     "Fn::GetAtt": [
      "AwsApiCallEC2describeSecurityGroups0fd9a25b4fe71331a24736af4ba1071d",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallEC2describeSecurityGroups4107077973d83814559cae52aa51a0ee": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallEC2describeSecurityGroups4107077973d83814559cae52aa51a0ee",
      "assertion"
     ]
    }

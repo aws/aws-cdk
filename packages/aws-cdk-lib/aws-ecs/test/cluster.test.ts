@@ -3402,7 +3402,7 @@ describe('cluster', () => {
           ec2InstanceProfile: instanceProfile,
           subnets: vpc.privateSubnets,
         });
-      }).toThrow('Either provide securityGroups, or replace subnets with vpc (use vpcSubnets: { subnets: [...] } to pick specific subnets) to have a security group created automatically.');
+      }).toThrow('Either provide securityGroups, or provide vpc to have a security group created automatically.');
     });
 
     test('auto-creates a default security group when vpc is provided but securityGroups is omitted', () => {
@@ -3600,7 +3600,37 @@ describe('cluster', () => {
         })).toThrow('`vpcSubnets` can only be used together with `vpc`.');
       });
 
-      test('throws when both subnets and vpc are provided', () => {
+      test('uses subnets for placement and vpc for the default security group when both are provided', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+
+        // WHEN
+        new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          vpc,
+          subnets: vpc.publicSubnets,
+        });
+
+        // THEN
+        const template = Template.fromStack(stack);
+        const sgIds = Object.keys(template.findResources('AWS::EC2::SecurityGroup', {
+          Properties: { GroupDescription: 'Security group for ECS Managed Instances capacity provider' },
+        }));
+        expect(sgIds).toHaveLength(1);
+        template.hasResourceProperties('AWS::ECS::CapacityProvider', {
+          ManagedInstancesProvider: {
+            InstanceLaunchTemplate: {
+              NetworkConfiguration: {
+                Subnets: subnetRefs(stack, vpc.publicSubnets),
+                SecurityGroups: [{ 'Fn::GetAtt': [sgIds[0], 'GroupId'] }],
+              },
+            },
+          },
+        });
+      });
+
+      test('throws when both subnets and vpcSubnets are provided', () => {
         // GIVEN
         const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
 
@@ -3610,7 +3640,8 @@ describe('cluster', () => {
           ec2InstanceProfile,
           vpc,
           subnets: vpc.privateSubnets,
-        })).toThrow('Specify either `subnets` or `vpc`, not both.');
+          vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
+        })).toThrow('Specify either `subnets` or `vpcSubnets`, not both.');
       });
 
       test('uses the explicit subnets given in vpcSubnets', () => {
