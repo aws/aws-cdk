@@ -233,7 +233,7 @@ export class Stack extends Construct implements ITaggable {
    *
    * Will return the closest containing `Stack` or `NestedStack`.
    *
-   * @param construct The construct to start the search from.
+   * @param construct - The construct to start the search from.
    */
   public static of(construct: IConstruct): Stack {
     return templateStackOf(construct);
@@ -261,8 +261,8 @@ export class Stack extends Construct implements ITaggable {
    * });
    * ```
    *
-   * @param value A tokenized string reference (e.g. `bucket.bucketArn`).
-   * @param strength The reference strength to use. Defaults to `BOTH`.
+   * @param value - A tokenized string reference (e.g. `bucket.bucketArn`).
+   * @param strength - The reference strength to use. Defaults to `BOTH`.
    * @returns A token that resolves to the same value but uses the overridden strength.
    */
   public static consumeReference(value: string, strength: ReferenceStrength = ReferenceStrength.BOTH): string {
@@ -274,8 +274,8 @@ export class Stack extends Construct implements ITaggable {
    *
    * This is the string list equivalent of `consumeReference`.
    *
-   * @param value A tokenized string list reference.
-   * @param strength The reference strength to use. Defaults to `BOTH`.
+   * @param value - A tokenized string list reference.
+   * @param strength - The reference strength to use. Defaults to `BOTH`.
    * @returns A token that resolves to the same value but uses the overridden strength.
    */
   public static consumeListReference(value: string[], strength: ReferenceStrength = ReferenceStrength.BOTH): string[] {
@@ -454,11 +454,11 @@ export class Stack extends Construct implements ITaggable {
   /**
    * Creates a new stack.
    *
-   * @param scope Parent of this stack, usually an `App` or a `Stage`, but could be any construct.
-   * @param id The construct ID of this stack. If `stackName` is not explicitly
+   * @param scope - Parent of this stack, usually an `App` or a `Stage`, but could be any construct.
+   * @param id - The construct ID of this stack. If `stackName` is not explicitly
    * defined, this id (and any parent IDs) will be used to determine the
    * physical ID of the stack.
-   * @param props Stack properties.
+   * @param props - Stack properties.
    */
   public constructor(scope?: Construct, id?: string, props: StackProps = {}) {
     // For unit test scope and id are optional for stacks, but we still want an App
@@ -576,17 +576,21 @@ export class Stack extends Construct implements ITaggable {
    *
    * For example:
    *
+   * ```
    * const stage = new Stage(app, 'stage', {
    *   permissionsBoundary: PermissionsBoundary.fromName('stage-pb'),
    * });
+   * ```
    *
+   * ```
    * const stack = new Stack(stage, 'Stack', {
    *   permissionsBoundary: PermissionsBoundary.fromName('some-other-pb'),
    * });
+   * ```
    *
-   *  Stack.permissionsBoundaryArn === 'arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/some-other-pb';
+   *  Stack.permissionsBoundaryArn === `'arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/some-other-pb'`;
    *
-   * @param scope the construct scope to retrieve the permissions boundary name from
+   * @param scope - the construct scope to retrieve the permissions boundary name from
    * @returns the name of the permissions boundary or undefined if not set
    */
   private get permissionsBoundaryArn(): string | undefined {
@@ -684,7 +688,7 @@ export class Stack extends Construct implements ITaggable {
    * Contains instructions which will be emitted into the cloud assembly on how
    * the key should be supplied.
    *
-   * @param report The set of parameters needed to obtain the context
+   * @param report - The set of parameters needed to obtain the context
    */
   public reportMissingContextKey(report: cxschema.MissingContext) {
     this._missingContext.push(report);
@@ -712,7 +716,7 @@ export class Stack extends Construct implements ITaggable {
    * logical ID for an element. To modify the naming scheme, extend the `Stack`
    * class and override this method.
    *
-   * @param element The CloudFormation element for which a logical identity is
+   * @param element - The CloudFormation element for which a logical identity is
    * needed.
    */
   public getLogicalId(element: CfnElement): string {
@@ -849,7 +853,7 @@ export class Stack extends Construct implements ITaggable {
    *
    * The ARN will be formatted as follows:
    *
-   *   arn:{partition}:{service}:{region}:{account}:{resource}{sep}{resource-name}
+   *   `arn:{partition}:{service}:{region}:{account}:{resource}{sep}{resource-name}`
    *
    * The required ARN pieces that are omitted will be taken from the stack that
    * the 'scope' is attached to. If all ARN pieces are supplied, the supplied scope
@@ -866,8 +870,8 @@ export class Stack extends Construct implements ITaggable {
    * (in which case the returned components will also be dynamic CloudFormation expressions,
    * encoded as Tokens).
    *
-   * @param arn the ARN to split into its components
-   * @param arnFormat the expected format of 'arn' - depends on what format the service 'arn' represents uses
+   * @param arn - the ARN to split into its components
+   * @param arnFormat - the expected format of 'arn' - depends on what format the service 'arn' represents uses
    */
   public splitArn(arn: string, arnFormat: ArnFormat): ArnComponents {
     return Arn.split(arn, arnFormat);
@@ -925,7 +929,7 @@ export class Stack extends Construct implements ITaggable {
    * Duplicate values are removed when stack is synthesized.
    *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/transform-section-structure.html
-   * @param transform The transform to add
+   * @param transform - The transform to add
    *
    * @example
    * declare const stack: Stack;
@@ -1310,7 +1314,7 @@ export class Stack extends Construct implements ITaggable {
    *
    * The result will be:
    *
-   *   <path.join('')><md5(path.join('/')>
+   *   `<path.join('')><md5(path.join('/')>`
    *     "human"      "hash"
    *
    * If the "human" part of the ID exceeds 240 characters, we simply trim it so
@@ -1336,7 +1340,7 @@ export class Stack extends Construct implements ITaggable {
    *   path, but included in the hash. This reduces visual noise in the human readable
    *   part of the identifier.
    *
-   * @param cfnElement The element for which the logical ID is allocated.
+   * @param cfnElement - The element for which the logical ID is allocated.
    */
   protected allocateLogicalId(cfnElement: CfnElement): string {
     const scopes = cfnElement.node.scopes;
@@ -1718,8 +1722,8 @@ export interface ITemplateOptions {
 /**
  * Collect all CfnElements from a Stack.
  *
- * @param node Root node to collect all CfnElements from
- * @param into Array to append CfnElements to
+ * @param node - Root node to collect all CfnElements from
+ * @param into - Array to append CfnElements to
  * @returns The same array as is being collected into
  */
 function cfnElements(node: IConstruct, into: CfnElement[] = []): CfnElement[] {

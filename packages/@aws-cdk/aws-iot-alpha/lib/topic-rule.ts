@@ -87,9 +87,9 @@ export class TopicRule extends Resource implements ITopicRule {
   /**
    * Import an existing AWS IoT Rule provided an ARN
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param topicRuleArn AWS IoT Rule ARN (i.e. arn:aws:iot:<region>:<account-id>:rule/MyRule).
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param topicRuleArn - AWS IoT Rule ARN (i.e. arn:aws:iot:<region>:<account-id>:rule/MyRule).
    */
   public static fromTopicRuleArn(scope: Construct, id: string, topicRuleArn: string): ITopicRule {
     const parts = Stack.of(scope).splitArn(topicRuleArn, ArnFormat.SLASH_RESOURCE_NAME);
@@ -166,7 +166,7 @@ export class TopicRule extends Resource implements ITopicRule {
   /**
    * Add a action to the topic rule.
    *
-   * @param action the action to associate with the topic rule.
+   * @param action - the action to associate with the topic rule.
    */
   @MethodMetadata()
   public addAction(action: IAction): void {

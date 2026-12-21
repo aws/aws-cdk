@@ -6,7 +6,7 @@ import * as semver from 'semver';
 import { PackageInstallation } from './package-installation';
 import { LockFile, PackageManager } from './package-manager';
 import type { BundlingOptions } from './types';
-import { OutputFormat, SourceMapMode } from './types';
+import { LogLevel, OutputFormat, SourceMapMode } from './types';
 import { exec, extractDependencies, findUp, getTsconfigCompilerOptionsArray, isSdkV2Runtime, tscRequiresIgnoreConfig } from './util';
 import type { Architecture, AssetCode } from '../../aws-lambda';
 import { Code, Runtime } from '../../aws-lambda';
@@ -189,6 +189,10 @@ export class Bundling implements cdk.BundlingOptions {
   private readonly packageManager: PackageManager;
 
   constructor(scope: IConstruct, private readonly props: BundlingProps) {
+    if (props.logLevel && !Object.values(LogLevel).includes(props.logLevel)) {
+      throw new ValidationError(lit`InvalidLogLevel`, `logLevel must be one of ${Object.values(LogLevel).join(', ')}, got ${JSON.stringify(props.logLevel)}`, scope);
+    }
+
     this.packageManager = PackageManager.fromLockFile(props.depsLockFilePath, props.logLevel);
 
     Bundling.esbuildInstallation = Bundling.esbuildInstallation ?? PackageInstallation.detect('esbuild');

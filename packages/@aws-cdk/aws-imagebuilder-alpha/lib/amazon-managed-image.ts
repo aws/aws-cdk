@@ -57,9 +57,9 @@ export class AmazonManagedImage {
   /**
    * Imports the Amazon Linux 2 Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://docs.aws.amazon.com/linux/al2/ug/index.html
    * @see https://gallery.ecr.aws/amazonlinux/amazonlinux
@@ -71,9 +71,9 @@ export class AmazonManagedImage {
   /**
    * Imports the Amazon Linux 2023 Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://docs.aws.amazon.com/linux/al2023/ug/what-is-amazon-linux.html
    * @see https://gallery.ecr.aws/amazonlinux/amazonlinux
@@ -85,9 +85,9 @@ export class AmazonManagedImage {
   /**
    * Imports the Red Hat Enterprise Linux 10 Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://aws.amazon.com/partners/redhat/faqs
    */
@@ -98,9 +98,9 @@ export class AmazonManagedImage {
   /**
    * Imports the SUSE Linux Enterprise Server 15 Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://aws.amazon.com/linux/commercial-linux/faqs/
    */
@@ -111,9 +111,9 @@ export class AmazonManagedImage {
   /**
    * Imports the Ubuntu 22.04 Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://documentation.ubuntu.com/aws
    * @see https://hub.docker.com/_/ubuntu
@@ -125,9 +125,9 @@ export class AmazonManagedImage {
   /**
    * Imports the Ubuntu 24.04 Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://documentation.ubuntu.com/aws
    * @see https://hub.docker.com/_/ubuntu
@@ -139,9 +139,9 @@ export class AmazonManagedImage {
   /**
    * Imports the Windows Server 2016 Core Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://docs.aws.amazon.com/ec2/latest/windows-ami-reference/index.html
    * @see https://hub.docker.com/r/microsoft/windows-servercore
@@ -153,9 +153,9 @@ export class AmazonManagedImage {
   /**
    * Imports the Windows Server 2016 Full Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://docs.aws.amazon.com/ec2/latest/windows-ami-reference/index.html
    */
@@ -166,9 +166,9 @@ export class AmazonManagedImage {
   /**
    * Imports the Windows Server 2019 Core Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://docs.aws.amazon.com/ec2/latest/windows-ami-reference/index.html
    * @see https://hub.docker.com/r/microsoft/windows-servercore
@@ -180,9 +180,9 @@ export class AmazonManagedImage {
   /**
    * Imports the Windows Server 2019 Full Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://docs.aws.amazon.com/ec2/latest/windows-ami-reference/index.html
    */
@@ -193,9 +193,9 @@ export class AmazonManagedImage {
   /**
    * Imports the Windows Server 2022 Core Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://docs.aws.amazon.com/ec2/latest/windows-ami-reference/index.html
    */
@@ -206,9 +206,9 @@ export class AmazonManagedImage {
   /**
    * Imports the Windows Server 2022 Full Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://docs.aws.amazon.com/ec2/latest/windows-ami-reference/index.html
    */
@@ -219,9 +219,9 @@ export class AmazonManagedImage {
   /**
    * Imports the Windows Server 2025 Core Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://docs.aws.amazon.com/ec2/latest/windows-ami-reference/index.html
    */
@@ -232,9 +232,9 @@ export class AmazonManagedImage {
   /**
    * Imports the Windows Server 2025 Full Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://docs.aws.amazon.com/ec2/latest/windows-ami-reference/index.html
    */
@@ -245,9 +245,9 @@ export class AmazonManagedImage {
   /**
    * Imports the macOS 14 Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-mac-instances.html
    */
@@ -258,9 +258,9 @@ export class AmazonManagedImage {
   /**
    * Imports the macOS 15 Amazon-managed image
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param opts The Amazon-managed image attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param opts - The Amazon-managed image attributes
    *
    * @see https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-mac-instances.html
    */
@@ -271,8 +271,8 @@ export class AmazonManagedImage {
   /**
    * Imports an Amazon-managed image from its attributes
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
    * @param attrs - The Amazon-managed image attributes
    */
   public static fromAmazonManagedImageAttributes(
@@ -295,8 +295,8 @@ export class AmazonManagedImage {
   /**
    * Imports an Amazon-managed image from its name
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
    * @param amazonManagedImageName - The name of the Amazon-managed image
    */
   public static fromAmazonManagedImageName(scope: Construct, id: string, amazonManagedImageName: string): IImage {

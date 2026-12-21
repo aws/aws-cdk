@@ -41,7 +41,7 @@ export interface BucketDeploymentProps {
   readonly destinationBucket: s3.IBucket;
 
   /**
-   * Key prefix in the destination bucket. Must be <=104 characters
+   * Key prefix in the destination bucket. Must be `<=`104 characters
    *
    * If it's set with prune: true, it will only prune files with the prefix.
    *
@@ -649,7 +649,6 @@ export class BucketDeployment extends Construct {
    * list is defined to be positionally aligned with `objectKeys`; reading it with
    * `outputObjectKeys` set to `false` throws.
    *
-   * @remarks
    * `objectVersionIds` is positionally aligned with `objectKeys`: the version ID at index `i`
    * corresponds to the object key at index `i`. The handler builds both lists in a single
    * deterministic pass over the sources, in `sources` order.
@@ -745,8 +744,8 @@ export class BucketDeployment extends Construct {
   /**
    * Function to get/create a stack singleton instance of EFS FileSystem per vpc.
    *
-   * @param scope Construct
-   * @param fileSystemProps EFS FileSystemProps
+   * @param scope - Construct
+   * @param fileSystemProps - EFS FileSystemProps
    */
   private getOrCreateEfsFileSystem(scope: Construct, fileSystemProps: efs.FileSystemProps): efs.FileSystem {
     const stack = cdk.Stack.of(scope);
@@ -777,7 +776,7 @@ export interface DeployTimeSubstitutedFileProps {
    * User-defined substitutions to make in the file.
    * Placeholders in the user's local file must be specified with double curly
    * brackets and spaces. For example, if you use the key 'xxxx' in the file,
-   * it must be written as: {{ xxxx }} to be recognized by the construct as a
+   * it must be written as: `{{ xxxx }}` to be recognized by the construct as a
    * substitution.
    */
   readonly substitutions: { [key: string]: string };
