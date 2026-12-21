@@ -59,6 +59,7 @@
     "./aws-budgets": "./lib/services/aws-budgets/index.js",
     "./aws-cases": "./lib/services/aws-cases/index.js",
     "./aws-cassandra": "./lib/services/aws-cassandra/index.js",
+    "./aws-cdk": "./lib/services/aws-cdk/index.js",
     "./aws-ce": "./lib/services/aws-ce/index.js",
     "./aws-certificatemanager": "./lib/services/aws-certificatemanager/index.js",
     "./aws-chatbot": "./lib/services/aws-chatbot/index.js",
