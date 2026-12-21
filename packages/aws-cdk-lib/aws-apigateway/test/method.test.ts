@@ -1249,6 +1249,16 @@ describe('method', () => {
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: { ...AUTH, authorizationType: null as any } }),
       },
       {
+        name: 'authorizer with a false authorizationType',
+        warns: 'missing',
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: { ...AUTH, authorizationType: false as any } }),
+      },
+      {
+        name: 'authorizer with a 0 authorizationType',
+        warns: 'missing',
+        setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: { ...AUTH, authorizationType: 0 as any } }),
+      },
+      {
         name: 'method sets authorizationType CUSTOM',
         setup: (s: cdk.Stack) => new apigw.RestApi(s, 'api').root.addMethod('GET', undefined, { authorizer: AUTH, authorizationType: apigw.AuthorizationType.CUSTOM }),
       },

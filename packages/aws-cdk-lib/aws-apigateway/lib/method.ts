@@ -344,19 +344,20 @@ export class Method extends Resource {
         `which is different from what is required by the authorizer [${authorizerAuthType}]`, this);
     }
 
-    if (authorizer && !authorizerAuthType && !options.authorizationType) {
-      if (!defaultMethodOptions.authorizationType) {
-        // An authorizer was supplied but its authorization type cannot be determined,
-        // so authorizationType defaults to NONE. Warn so this is visible to the user.
-        Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType',
-          `${this.resource}/${this.httpMethod} - An authorizer was supplied but its authorizationType could not be determined, so authorizationType defaults to NONE. ` +
-          'Set authorizationType explicitly (e.g. AuthorizationType.CUSTOM), or use an Authorizer construct that sets it.');
-      } else if (defaultMethodOptions.authorizationType === AuthorizationType.NONE) {
-        // An authorizer was supplied but authorizationType NONE is inherited from defaultMethodOptions.
-        Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:authorizerWithDefaultNoneAuthorizationType',
-          `${this.resource}/${this.httpMethod} - An authorizer was supplied but authorizationType NONE is inherited from defaultMethodOptions. ` +
-          'Set authorizationType on the method (e.g. AuthorizationType.CUSTOM), or use an Authorizer construct that sets it.');
-      }
+    const methodAuthType = authorizerAuthType || options.authorizationType;
+    const defaultAuthType = defaultMethodOptions.authorizationType;
+    const prefix = `${this.resource}/${this.httpMethod} - An authorizer was supplied but`;
+    const fix = 'Set authorizationType on the method (e.g. AuthorizationType.CUSTOM), or use an Authorizer construct that sets it.';
+
+    // No authorizationType set anywhere, or set to an empty value
+    if (authorizer && !methodAuthType && !defaultAuthType) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType',
+        `${prefix} its authorizationType could not be determined, so authorizationType defaults to NONE. ${fix}`);
+    }
+    // authorizationType NONE inherited from defaultMethodOptions
+    if (authorizer && !methodAuthType && defaultAuthType === AuthorizationType.NONE) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:authorizerWithDefaultNoneAuthorizationType',
+        `${prefix} authorizationType NONE is inherited from defaultMethodOptions. ${fix}`);
     }
 
     return finalAuthType;
