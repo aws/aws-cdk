@@ -65,7 +65,7 @@ interface ITagFormatter {
 }
 
 /**
- * Standard tags are a list of { key, value } objects
+ * Standard tags are a list of `{ key, value }` objects
  */
 class StandardFormatter implements ITagFormatter {
   public parseTags(cfnPropertyTags: any, priority: number): ParseTagsResult {
@@ -103,7 +103,7 @@ class StandardFormatter implements ITagFormatter {
 }
 
 /**
- * ASG tags are a list of { key, value, propagateAtLaunch } objects
+ * ASG tags are a list of `{ key, value, propagateAtLaunch }` objects
  */
 class AsgFormatter implements ITagFormatter {
   public parseTags(cfnPropertyTags: any, priority: number): ParseTagsResult {
@@ -146,7 +146,7 @@ class AsgFormatter implements ITagFormatter {
 }
 
 /**
- * Some CloudFormation constructs use a { key: value } map for tags
+ * Some CloudFormation constructs use a `{ key: value }` map for tags
  */
 class MapFormatter implements ITagFormatter {
   public parseTags(cfnPropertyTags: any, priority: number): ParseTagsResult {
@@ -176,7 +176,7 @@ class MapFormatter implements ITagFormatter {
 }
 
 /**
- * StackTags are of the format { Key: key, Value: value }
+ * StackTags are of the format `{ Key: key, Value: value }`
  */
 class KeyValueFormatter implements ITagFormatter {
   public parseTags(keyValueTags: any, priority: number): ParseTagsResult {
@@ -370,8 +370,8 @@ export class TagManager {
   /**
    * Removes the specified tag from the array if it exists
    *
-   * @param key The tag to remove
-   * @param priority The priority of the remove operation
+   * @param key - The tag to remove
+   * @param priority - The priority of the remove operation
    */
   public removeTag(key: string, priority: number): void {
     if (priority >= (this.priorities.get(key) || 0)) {

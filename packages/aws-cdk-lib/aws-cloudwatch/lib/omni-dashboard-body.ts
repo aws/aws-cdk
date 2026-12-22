@@ -23,7 +23,7 @@ export abstract class OmniDashboardBody {
   /**
    * A body given as a JSON string.
    *
-   * @param json The dashboard body as a JSON string
+   * @param json - The dashboard body as a JSON string
    */
   public static fromString(json: string): OmniDashboardBody {
     return new StringBody(json);
@@ -34,7 +34,7 @@ export abstract class OmniDashboardBody {
    *
    * Values in the object may be tokens, such as resource attributes.
    *
-   * @param body The dashboard body
+   * @param body - The dashboard body
    */
   public static fromObject(body: { [key: string]: any }): OmniDashboardBody {
     return new ObjectBody(body);
@@ -43,7 +43,7 @@ export abstract class OmniDashboardBody {
   /**
    * A body read from a JSON file when the dashboard is defined.
    *
-   * @param filePath The path of the file. A relative path is resolved from the current working
+   * @param filePath - The path of the file. A relative path is resolved from the current working
    * directory, so build it from `__dirname` to make it independent of where the app runs.
    */
   public static fromFile(filePath: string): OmniDashboardBody {
@@ -53,7 +53,7 @@ export abstract class OmniDashboardBody {
   /**
    * Produce the JSON string for a dashboard in the given scope.
    *
-   * @param scope The dashboard that uses the body
+   * @param scope - The dashboard that uses the body
    */
   public abstract bind(scope: Construct): OmniDashboardBodyConfig;
 }

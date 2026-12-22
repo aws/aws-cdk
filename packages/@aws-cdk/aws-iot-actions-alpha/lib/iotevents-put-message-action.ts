@@ -43,8 +43,8 @@ export class IotEventsPutMessageAction implements iot.IAction {
   private readonly role?: iam.IRole;
 
   /**
-   * @param input The IoT Events input to put messages.
-   * @param props Optional properties to not use default
+   * @param input - The IoT Events input to put messages.
+   * @param props - Optional properties to not use default
    */
   constructor(private readonly input: iotevents.IInput, props: IotEventsPutMessageActionProps = {}) {
     this.batchMode = props.batchMode;

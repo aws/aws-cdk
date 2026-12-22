@@ -302,7 +302,7 @@ describe('AccessGrant', () => {
             PrincipalId: { 'Fn::Select': [1, { 'Fn::Split': ['|', { Ref: 'Profile' }] }] },
           }),
         },
-        DependsOn: ['Profile'],
+        DependsOn: Match.absent(),
       });
     });
 

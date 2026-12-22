@@ -394,7 +394,7 @@ export interface Behavior {
   readonly maxTtl?: cdk.Duration;
 
   /**
-   * Declares associated lambda@edge functions for this distribution behaviour.
+   * Declares associated `lambda@edge` functions for this distribution behaviour.
    *
    * @default No lambda function associated
    */
@@ -472,9 +472,9 @@ export class ViewerCertificate {
   /**
    * Generate an AWS Certificate Manager (ACM) viewer certificate configuration
    *
-   * @param certificate AWS Certificate Manager (ACM) certificate.
+   * @param certificate - AWS Certificate Manager (ACM) certificate.
    *                    Your certificate must be located in the us-east-1 (US East (N. Virginia)) region to be accessed by CloudFront
-   * @param options certificate configuration options
+   * @param options - certificate configuration options
    */
   public static fromAcmCertificate(certificate: ICertificateRef, options: ViewerCertificateOptions = {}) {
     const {
@@ -491,8 +491,8 @@ export class ViewerCertificate {
   /**
    * Generate an IAM viewer certificate configuration
    *
-   * @param iamCertificateId Identifier of the IAM certificate
-   * @param options certificate configuration options
+   * @param iamCertificateId - Identifier of the IAM certificate
+   * @param options - certificate configuration options
    */
   public static fromIamCertificate(iamCertificateId: string, options: ViewerCertificateOptions = {}) {
     const {
@@ -511,7 +511,7 @@ export class ViewerCertificate {
    * the CloudFront default certificate (e.g. d111111abcdef8.cloudfront.net)
    * and a `SecurityPolicyProtocol.TLS_V1` security policy.
    *
-   * @param aliases Alternative CNAME aliases
+   * @param aliases - Alternative CNAME aliases
    *                You also must create a CNAME record with your DNS service to route queries
    */
   public static fromCloudFrontDefaultCertificate(...aliases: string[]) {
@@ -581,7 +581,7 @@ export interface CloudFrontWebDistributionProps {
 
   /**
    * Optional - if we should enable logging.
-   * You can pass an empty object ({}) to have us auto create a bucket for logging.
+   * You can pass an empty object `({})` to have us auto create a bucket for logging.
    * Omission of this property indicates no logging is to be enabled.
    *
    * @default - no logging is enabled by default.
@@ -949,8 +949,8 @@ export class CloudFrontWebDistribution extends cdk.Resource implements IDistribu
    * principal's policy.
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
-   * @param actions The set of actions to allow (i.e. "cloudfront:ListInvalidations")
+   * @param identity - The principal
+   * @param actions - The set of actions to allow (i.e. "cloudfront:ListInvalidations")
    */
   @MethodMetadata()
   public grant(identity: iam.IGrantable, ...actions: string[]): iam.Grant {
@@ -961,7 +961,7 @@ export class CloudFrontWebDistribution extends cdk.Resource implements IDistribu
    * Grant to create invalidations for this bucket to an IAM principal (Role/Group/User).
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantCreateInvalidation(identity: iam.IGrantable): iam.Grant {
     return this.grants.createInvalidation(identity);

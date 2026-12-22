@@ -33,8 +33,8 @@ export abstract class FileLocation {
   /**
    * Reference a file in an S3 bucket. Automatically grants the channel role read access.
    *
-   * @param bucket The S3 bucket containing the file.
-   * @param key The object key within the bucket (e.g. 'slates/offline.png').
+   * @param bucket - The S3 bucket containing the file.
+   * @param key - The object key within the bucket (e.g. 'slates/offline.png').
    */
   public static fromBucket(bucket: IBucket, key: string): FileLocation {
     return new S3FileLocation(bucket, key);
@@ -43,8 +43,8 @@ export abstract class FileLocation {
   /**
    * Reference a file by URL (e.g. an `https://` endpoint or an `s3ssl://` path).
    *
-   * @param url The URL MediaLive reads the file from.
-   * @param options Optional credentials.
+   * @param url - The URL MediaLive reads the file from.
+   * @param options - Optional credentials.
    */
   public static url(url: string, options?: FileLocationOptions): FileLocation {
     return new UrlFileLocation(url, options);
@@ -104,8 +104,8 @@ export abstract class Lut {
    * Reference a LUT file in an S3 bucket. Uses the secure `s3ssl://` form and automatically
    * grants the channel role read access.
    *
-   * @param bucket The S3 bucket containing the LUT file.
-   * @param key The object key within the bucket (e.g. 'luts/rec709.cube').
+   * @param bucket - The S3 bucket containing the LUT file.
+   * @param key - The object key within the bucket (e.g. 'luts/rec709.cube').
    */
   public static fromBucket(bucket: IBucket, key: string): Lut {
     return new S3Lut(bucket, key);
@@ -114,7 +114,7 @@ export abstract class Lut {
   /**
    * Reference a LUT file by S3 URL. The URL must use the `s3://` or `s3ssl://` protocol.
    *
-   * @param url The `s3://` or `s3ssl://` URL of the LUT file.
+   * @param url - The `s3://` or `s3ssl://` URL of the LUT file.
    */
   public static url(url: string): Lut {
     if (!Token.isUnresolved(url) && !url.startsWith('s3://') && !url.startsWith('s3ssl://')) {

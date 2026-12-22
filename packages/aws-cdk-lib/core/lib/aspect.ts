@@ -57,7 +57,7 @@ export interface AspectOptions {
 export class Aspects {
   /**
    * Returns the `Aspects` object associated with a construct scope.
-   * @param scope The scope for which these aspects will apply.
+   * @param scope - The scope for which these aspects will apply.
    */
   public static of(scope: IConstruct): Aspects {
     let aspects = (scope as any)[ASPECTS_SYMBOL];
@@ -83,8 +83,8 @@ export class Aspects {
 
   /**
    * Adds an aspect to apply this scope before synthesis.
-   * @param aspect The aspect to add.
-   * @param options Options to apply on this aspect.
+   * @param aspect - The aspect to add.
+   * @param options - Options to apply on this aspect.
    */
   public add(aspect: IAspect, options?: AspectOptions) {
     const newApplication = new AspectApplication(this._scope, aspect, options?.priority ?? AspectPriority.DEFAULT);

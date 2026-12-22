@@ -140,8 +140,8 @@ export class Activity extends Resource implements IActivity {
    *
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
-   * @param actions The list of desired actions
+   * @param identity - The principal
+   * @param actions - The list of desired actions
    */
   @MethodMetadata()
   public grant(identity: iam.IGrantable, ...actions: string[]) {
@@ -162,9 +162,9 @@ export class Activity extends Resource implements IActivity {
     return new cloudwatch.Metric({
       namespace: 'AWS/States',
       metricName,
-      dimensions: { ActivityArn: this.activityArn },
       statistic: 'sum',
       ...props,
+      dimensionsMap: props?.dimensionsMap ?? { ActivityArn: this.activityArn },
     }).attachTo(this);
   }
 

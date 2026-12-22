@@ -16,7 +16,7 @@ type ArbitraryConstructor = { new (...args: any[]): {} };
  *
  * ** Please make sure the Construct has PROPERTY_INJECTION_ID property.**
  *
- * @param constructor constructor of the Construct
+ * @param constructor - constructor of the Construct
  * @returns an instance of the class with Property Injection applied.
  */
 export function propertyInjectable<T extends PropertyInjectableConstructConstructor>(constructor: T): T {

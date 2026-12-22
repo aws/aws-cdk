@@ -1,6 +1,6 @@
 /**
  * Returns an ARN that represents all objects within the bucket that match
- * the key pattern specified. To represent all keys, specify ``"*"``.
+ * the key pattern specified. To represent all keys, specify `"*"`.
  *
  * Default implementation used in various places.
  */
