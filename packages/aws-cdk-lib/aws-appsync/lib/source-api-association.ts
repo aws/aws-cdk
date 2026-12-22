@@ -4,7 +4,7 @@ import type { IGraphqlApi } from './graphqlapi-base';
 import type { IRole } from '../../aws-iam';
 import { Effect, PolicyStatement } from '../../aws-iam';
 import type { IResource } from '../../core';
-import { Fn, Lazy, Resource } from '../../core';
+import { Fn, Resource } from '../../core';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import type { ISourceApiAssociationRef, SourceApiAssociationReference } from '../../interfaces/generated/aws-appsync-interfaces.generated';
@@ -119,9 +119,7 @@ export class SourceApiAssociation extends Resource implements ISourceApiAssociat
    */
   public static fromSourceApiAssociationAttributes(scope: Construct, id: string, attrs: SourceApiAssociationAttributes): ISourceApiAssociation {
     class Import extends Resource {
-      public readonly associationId = Lazy.stringValue({
-        produce: () => Fn.select(3, Fn.split('/', attrs.associationArn)),
-      });
+      public readonly associationId = Fn.select(3, Fn.split('/', attrs.associationArn));
 
       public readonly associationArn = attrs.associationArn;
       public readonly sourceApi = attrs.sourceApi;
@@ -216,8 +214,8 @@ export class SourceApiAssociation extends Resource implements ISourceApiAssociat
 /**
  * Adds an IAM permission to the Merged API execution role for GraphQL access on the source AppSync api.
  *
- * @param sourceApiAssociation The CfnSourceApiAssociation resource which to add a permission to access at runtime.
- * @param mergedApiExecutionRole The merged api execution role on which to add the permission.
+ * @param sourceApiAssociation - The CfnSourceApiAssociation resource which to add a permission to access at runtime.
+ * @param mergedApiExecutionRole - The merged api execution role on which to add the permission.
  */
 export function addSourceGraphQLPermission(sourceApiAssociation: CfnSourceApiAssociation, mergedApiExecutionRole: IRole) {
   return mergedApiExecutionRole.addToPrincipalPolicy(new PolicyStatement({
@@ -230,8 +228,8 @@ export function addSourceGraphQLPermission(sourceApiAssociation: CfnSourceApiAss
 /**
  * Adds an IAM permission to the Merged API execution role for automatically merging the source API metadata whenever
  * the source API is updated.
- * @param sourceApiAssociation The CfnSourceApiAssociation resource which to add permission to perform merge operations on.
- * @param mergedApiExecutionRole The merged api execution role on which to add the permission.
+ * @param sourceApiAssociation - The CfnSourceApiAssociation resource which to add permission to perform merge operations on.
+ * @param mergedApiExecutionRole - The merged api execution role on which to add the permission.
  */
 export function addSourceApiAutoMergePermission(sourceApiAssociation: CfnSourceApiAssociation, mergedApiExecutionRole: IRole) {
   return mergedApiExecutionRole.addToPrincipalPolicy(new PolicyStatement({

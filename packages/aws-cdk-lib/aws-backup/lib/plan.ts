@@ -218,7 +218,7 @@ export class BackupPlan extends Resource implements IBackupPlan {
   /**
    * Adds a rule to a plan
    *
-   * @param rule the rule to add
+   * @param rule - the rule to add
    */
   @MethodMetadata()
   public addRule(rule: BackupPlanRule) {

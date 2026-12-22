@@ -333,7 +333,7 @@ export class ConditionalAttributeAccessor {
   }
 
   /**
-   * Less than comparison (<)
+   * Less than comparison (`<`)
    */
   public lessThan(value: number): ConditionalPolicyStatement {
     this.conditionBuilder._addCondition(
@@ -343,7 +343,7 @@ export class ConditionalAttributeAccessor {
   }
 
   /**
-   * Less than or equals comparison (<=)
+   * Less than or equals comparison (`<=`)
    */
   public lessThanOrEqualTo(value: number): ConditionalPolicyStatement {
     this.conditionBuilder._addCondition(
@@ -353,7 +353,7 @@ export class ConditionalAttributeAccessor {
   }
 
   /**
-   * Greater than comparison (>)
+   * Greater than comparison (`>`)
    */
   public greaterThan(value: number): ConditionalPolicyStatement {
     this.conditionBuilder._addCondition(
@@ -363,7 +363,7 @@ export class ConditionalAttributeAccessor {
   }
 
   /**
-   * Greater than or equals comparison (>=)
+   * Greater than or equals comparison (`>=`)
    */
   public greaterThanOrEqualTo(value: number): ConditionalPolicyStatement {
     this.conditionBuilder._addCondition(
@@ -439,7 +439,7 @@ export class AttributeAccessor {
   }
 
   /**
-   * Less than comparison (<)
+   * Less than comparison (`<`)
    */
   public lessThan(value: number): ConditionBuilder {
     return this.parent._addCondition(
@@ -448,7 +448,7 @@ export class AttributeAccessor {
   }
 
   /**
-   * Less than or equals comparison (<=)
+   * Less than or equals comparison (`<=`)
    */
   public lessThanOrEqualTo(value: number): ConditionBuilder {
     return this.parent._addCondition(
@@ -457,7 +457,7 @@ export class AttributeAccessor {
   }
 
   /**
-   * Greater than comparison (>)
+   * Greater than comparison (`>`)
    */
   public greaterThan(value: number): ConditionBuilder {
     return this.parent._addCondition(
@@ -466,7 +466,7 @@ export class AttributeAccessor {
   }
 
   /**
-   * Greater than or equals comparison (>=)
+   * Greater than or equals comparison (`>=`)
    */
   public greaterThanOrEqualTo(value: number): ConditionBuilder {
     return this.parent._addCondition(

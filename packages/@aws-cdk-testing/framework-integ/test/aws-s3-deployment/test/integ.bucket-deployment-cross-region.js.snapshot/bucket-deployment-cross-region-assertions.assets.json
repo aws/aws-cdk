@@ -1,0 +1,35 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "801efa9ceb5e547293abc67fc79a362ee8af3abde1e07ee57baa142dc79a90df": {
+      "source": {
+        "path": "asset.801efa9ceb5e547293abc67fc79a362ee8af3abde1e07ee57baa142dc79a90df.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-us-west-2-0ad6d51d": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-west-2",
+          "objectKey": "801efa9ceb5e547293abc67fc79a362ee8af3abde1e07ee57baa142dc79a90df.zip",
+          "region": "us-west-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-west-2"
+        }
+      }
+    },
+    "ca227a9e71e20760389a37c76aac95f0c8522211b060719ca793494cbb7d508c": {
+      "displayName": "bucket-deployment-cross-region-assertions Template",
+      "source": {
+        "path": "bucket-deployment-cross-region-assertions.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-us-west-2-0c1bdbfa": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-west-2",
+          "objectKey": "ca227a9e71e20760389a37c76aac95f0c8522211b060719ca793494cbb7d508c.json",
+          "region": "us-west-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-west-2"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

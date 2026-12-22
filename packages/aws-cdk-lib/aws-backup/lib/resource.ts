@@ -56,7 +56,7 @@ export class BackupResource {
   /**
    * Adds all supported resources in a construct
    *
-   * @param construct The construct containing resources to backup
+   * @param construct - The construct containing resources to backup
    */
   public static fromConstruct(construct: Construct) {
     return new BackupResource(undefined, undefined, construct);

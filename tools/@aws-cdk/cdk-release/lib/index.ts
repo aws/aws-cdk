@@ -1,3 +1,6 @@
+import { execFileSync } from 'child_process';
+import * as path from 'path';
+import * as fs from 'fs-extra';
 import { getConventionalCommitsFromGitHistory } from './conventional-commits';
 import { defaults } from './defaults';
 import { bump } from './lifecycles/bump';
@@ -7,8 +10,6 @@ import { commit } from './lifecycles/commit';
 import { debug, debugObject } from './private/print';
 import type { PackageInfo, ReleaseOptions } from './types';
 import { readVersion } from './versions';
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const lerna_project = require('@lerna/project');
 
 export * from './release-notes';
 
@@ -33,7 +34,7 @@ export async function createRelease(opts: ReleaseOptions): Promise<void> {
   debug(args, 'Reading Git commits');
   const commits = await getConventionalCommitsFromGitHistory(args, `v${currentVersion.stableVersion}`);
 
-  const packages = getProjectPackageInfos();
+  const packages = getProjectPackageInfos(args.repoRoot);
 
   debug(args, 'Writing Changelog');
   const changelogResults = await writeChangelogs({ ...args, currentVersion, newVersion, commits, packages });
@@ -49,17 +50,19 @@ export async function createRelease(opts: ReleaseOptions): Promise<void> {
   ]);
 }
 
-function getProjectPackageInfos(): PackageInfo[] {
-  const packages = lerna_project.Project.getPackagesSync();
+function getProjectPackageInfos(repoRoot: string): PackageInfo[] {
+  const packages: Array<{ location: string }> = JSON.parse(execFileSync(process.execPath,
+    [path.join(repoRoot, 'scripts', 'list-workspace-packages.js'), '--all', '--json'],
+    { cwd: repoRoot, encoding: 'utf-8' }));
 
-  return packages.map((pkg: any) => {
-    const maturity = pkg.get('maturity');
+  return packages.map(({ location }) => {
+    const pkg = fs.readJsonSync(path.join(location, 'package.json'));
     const alpha = pkg.name.startsWith('@aws-cdk/')
-      && (maturity === 'experimental' || maturity === 'developer-preview');
+      && (pkg.maturity === 'experimental' || pkg.maturity === 'developer-preview');
 
     return {
       name: pkg.name,
-      location: pkg.location,
+      location,
       alpha,
     };
   });

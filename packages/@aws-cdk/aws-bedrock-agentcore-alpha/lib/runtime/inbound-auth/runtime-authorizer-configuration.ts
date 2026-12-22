@@ -38,11 +38,11 @@ export abstract class RuntimeAuthorizerConfiguration {
    * Use custom JWT authentication.
    * Validates JWT tokens against the specified OIDC provider.
    *
-   * @param discoveryUrl The OIDC discovery URL (must end with /.well-known/openid-configuration)
-   * @param allowedClients Optional array of allowed client IDs
-   * @param allowedAudience Optional array of allowed audiences
-   * @param allowedScopes Optional array of allowed scopes
-   * @param customClaims Optional array of custom claim validations
+   * @param discoveryUrl - The OIDC discovery URL (must end with /.well-known/openid-configuration)
+   * @param allowedClients - Optional array of allowed client IDs
+   * @param allowedAudience - Optional array of allowed audiences
+   * @param allowedScopes - Optional array of allowed scopes
+   * @param customClaims - Optional array of custom claim validations
    * @returns RuntimeAuthorizerConfiguration for JWT authentication
    */
   public static usingJWT(
@@ -62,11 +62,11 @@ export abstract class RuntimeAuthorizerConfiguration {
    * Use AWS Cognito User Pool authentication.
    * Validates Cognito-issued JWT tokens.
    *
-   * @param userPool The Cognito User Pool
-   * @param userPoolClients The Cognito User Pool App Clients
-   * @param allowedAudience Optional array of allowed audiences
-   * @param allowedScopes Optional array of allowed scopes
-   * @param customClaims Optional array of custom claim validations
+   * @param userPool - The Cognito User Pool
+   * @param userPoolClients - The Cognito User Pool App Clients
+   * @param allowedAudience - Optional array of allowed audiences
+   * @param allowedScopes - Optional array of allowed scopes
+   * @param customClaims - Optional array of custom claim validations
    * @returns RuntimeAuthorizerConfiguration for Cognito authentication
    */
   public static usingCognito(
@@ -83,11 +83,11 @@ export abstract class RuntimeAuthorizerConfiguration {
    * Use OAuth 2.0 authentication.
    * Supports various OAuth providers.
    *
-   * @param discoveryUrl The OIDC discovery URL (must end with /.well-known/openid-configuration)
-   * @param clientId OAuth client ID
-   * @param allowedAudience Optional array of allowed audiences
-   * @param allowedScopes Optional array of allowed scopes
-   * @param customClaims Optional array of custom claim validations
+   * @param discoveryUrl - The OIDC discovery URL (must end with /.well-known/openid-configuration)
+   * @param clientId - OAuth client ID
+   * @param allowedAudience - Optional array of allowed audiences
+   * @param allowedScopes - Optional array of allowed scopes
+   * @param customClaims - Optional array of custom claim validations
    * @returns RuntimeAuthorizerConfiguration for OAuth authentication
    */
   public static usingOAuth(

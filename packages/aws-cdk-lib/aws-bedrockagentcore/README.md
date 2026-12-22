@@ -240,8 +240,8 @@ const agentRuntimeArtifact = agentcore.AgentRuntimeArtifact.fromS3(
   {
     bucketName: codeBucket.bucketName,
     objectKey: 'deployment_package.zip',
-  }, 
-  agentcore.AgentCoreRuntime.PYTHON_3_12, 
+  },
+  agentcore.AgentCoreRuntime.PYTHON_3_12,
   ['opentelemetry-instrument', 'main.py']
 );
 
@@ -2091,7 +2091,7 @@ const target = gateway.addOpenApiTarget("MyTarget", {
   credentialProviderConfigurations: [
     agentcore.GatewayCredentialProvider.fromApiKeyIdentityArn({
       providerArn: apiKeyProviderArn,
-      secretArn: apiKeySecretArn, 
+      secretArn: apiKeySecretArn,
       credentialLocation: agentcore.ApiKeyCredentialLocation.header({
         credentialParameterName: "X-API-Key",
       }),
@@ -2220,7 +2220,7 @@ const lambdaFunction = new lambda.Function(this, "MyFunction", {
     `),
 });
 
-// Create a gateway target with Lambda and tool schema 
+// Create a gateway target with Lambda and tool schema
 const target = agentcore.GatewayTarget.forLambda(this, "MyLambdaTarget", {
   gatewayTargetName: "my-lambda-target",
   description: "Target for Lambda function integration",
@@ -2247,7 +2247,7 @@ const apiKeySecretArn = "arn:aws:secretsmanager:us-east-1:123456789012:secret:my
 const opneapiSchema = agentcore.ApiSchema.fromLocalAsset(path.join(__dirname, "mySchema.yml"));
 opneapiSchema.bind(this);
 
-// Create a gateway target with OpenAPI Schema 
+// Create a gateway target with OpenAPI Schema
 const target = agentcore.GatewayTarget.forOpenApi(this, "MyTarget", {
   gatewayTargetName: "my-api-target",
   description: "Target for external API integration",
@@ -2276,7 +2276,7 @@ const smithySchema = agentcore.ApiSchema.fromLocalAsset(
 );
 smithySchema.bind(this);
 
-// Create a gateway target with Smithy Model and OAuth 
+// Create a gateway target with Smithy Model and OAuth
 const target = agentcore.GatewayTarget.forSmithy(this, "MySmithyTarget", {
   gatewayTargetName: "my-smithy-target",
   description: "Target for Smithy model integration",
@@ -2534,7 +2534,7 @@ const smithySchema = agentcore.ApiSchema.fromLocalAsset(
 );
 smithySchema.bind(this);
 
-// Create a gateway target with Smithy Model and OAuth 
+// Create a gateway target with Smithy Model and OAuth
 const target = agentcore.GatewayTarget.forSmithy(this, "MySmithyTarget", {
   gatewayTargetName: "my-smithy-target",
   description: "Target for Smithy model integration",
@@ -2668,7 +2668,7 @@ Extracted memory example: User first asked about pricing on Monday, then request
 
    - Captures event sequences and temporal relationships
    - Namespace: `/strategy/{memoryStrategyId}/actor/{actorId}/session/{sessionId}`
-   - Reflections: `/strategy/{memoryStrategyId}/actor/{actorId}` 
+   - Reflections: `/strategy/{memoryStrategyId}/actor/{actorId}`
 
 ```typescript fixture=default
 // Create memory with built-in strategies
@@ -3032,7 +3032,7 @@ When associating a policy engine with a gateway, you can control the enforcement
 
 ```typescript fixture=default
 
-// Create a Policy engine  
+// Create a Policy engine
 const policyEngine = new agentcore.PolicyEngine(this, "MyPolicyEngine", {
   policyEngineName: "my_policy_engine",
   description: "Policy engine for access control",
@@ -3416,10 +3416,10 @@ const lambdaRole = new iam.Role(this, "LambdaRole", {
   assumedBy: new iam.ServicePrincipal("lambda.amazonaws.com"),
 });
 
-// Grant read permissions 
+// Grant read permissions
 policyEngine.grantRead(lambdaRole);
 
-// Grant evaluation permissions 
+// Grant evaluation permissions
 policyEngine.grantEvaluate(lambdaRole);
 
 ```
@@ -3741,7 +3741,7 @@ const executionRole = new iam.Role(this, 'EvaluationRole', {
 });
 
 // Add required permissions
-executionRole.addToPolicy(new iam.PolicyStatement({
+executionRole.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: [
     'logs:DescribeLogGroups',
     'logs:GetQueryResults',

@@ -1,5 +1,4 @@
 import * as fs from 'fs';
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import type { IConstruct } from 'constructs';
 import { Construct, Node } from 'constructs';
 import { flattenMeta, getWarnings, toCloudFormation } from './util';
@@ -8,7 +7,7 @@ import * as cxapi from '../../cx-api';
 import { Fact, RegionInfo } from '../../region-info';
 import type { ITaggableV2 } from '../lib';
 import {
-  App, CfnCondition, CfnInclude, CfnOutput, CfnParameter,
+  App, CfnCondition, CfnOutput, CfnParameter,
   CfnResource, CrossStackReferences, ReferenceStrength, Lazy, ScopedAws, Stack, validateString,
   Tags, LegacyStackSynthesizer, DefaultStackSynthesizer,
   NestedStack,
@@ -192,7 +191,6 @@ describe('stack', () => {
 
     stack.templateOptions.description = 'StackDescription';
     stack.templateOptions.templateFormatVersion = 'TemplateVersion';
-    stack.templateOptions.transform = 'DeprecatedField';
     stack.templateOptions.transforms = ['Transform'];
     stack.templateOptions.metadata = {
       MetadataKey: 'MetadataValue',
@@ -200,7 +198,7 @@ describe('stack', () => {
 
     expect(toCloudFormation(stack)).toEqual({
       Description: 'StackDescription',
-      Transform: ['Transform', 'DeprecatedField'],
+      Transform: 'Transform',
       AWSTemplateFormatVersion: 'TemplateVersion',
       Metadata: { MetadataKey: 'MetadataValue' },
     });
@@ -302,20 +300,6 @@ describe('stack', () => {
      aliquam malesuada bibendum arcu vitae. Augue neque gravida in fermentum et sollicitudin ac orci phasellus.
      Ultrices tincidunt arcu non sodales neque sodales.`;
     expect(() => new Stack(new App(), 'MyStack', { description: desc }));
-  });
-
-  testDeprecated('Include should support non-hash top-level template elements like "Description"', () => {
-    const stack = new Stack();
-
-    const template = {
-      Description: 'hello, world',
-    };
-
-    new CfnInclude(stack, 'Include', { template });
-
-    const output = toCloudFormation(stack);
-
-    expect(typeof output.Description).toEqual('string');
   });
 
   test('Pseudo values attached to one stack can be referenced in another stack', () => {
@@ -1289,6 +1273,71 @@ describe('stack', () => {
       (r: any) => r.Type === 'Custom::CrossRegionExportReader',
     );
     expect(customResources2).toHaveLength(0);
+  });
+
+  test('cross-region strong reference consumed in a nested stack goes through an ExportReader in the top-level stack', () => {
+    // GIVEN
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'strong' });
+    const stack1 = new Stack(app, 'Stack1', { env: { account: '111111111111', region: 'us-east-1' }, crossRegionReferences: true });
+    const exportResource = new CfnResource(stack1, 'SomeResourceExport', { type: 'AWS::S3::Bucket' });
+    const stack2 = new Stack(app, 'Stack2', { env: { account: '111111111111', region: 'us-east-2' }, crossRegionReferences: true });
+    const nested = new NestedStack(stack2, 'Nested');
+
+    // WHEN
+    new CfnResource(nested, 'SomeResource', {
+      type: 'AWS::S3::Bucket',
+      properties: { Name: exportResource.getAtt('name') },
+    });
+
+    // THEN
+    const assembly = app.synth();
+    Template.fromJSON(assembly.getStackByName(stack2.stackName).template).resourceCountIs('Custom::CrossRegionExportReader', 1);
+    Template.fromJSON(assembly.getStackByName(stack1.stackName).template).hasResourceProperties('Custom::CrossRegionExportWriter', {
+      WriterProps: { exports: { [`/cdk/exports/${stack2.stackName}/Stack1useast1FnGetAttSomeResourceExportname47AD304F`]: { 'Fn::GetAtt': ['SomeResourceExport', 'name'] } } },
+    });
+  });
+
+  test('cross-account weak reference consumed in a nested stack uses Fn::GetStackOutput of the producing stack', () => {
+    // GIVEN
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' });
+    const stack1 = new Stack(app, 'Stack1', { env: { account: '111111111111', region: 'us-east-1' } });
+    const exportResource = new CfnResource(stack1, 'SomeResourceExport', { type: 'AWS::S3::Bucket' });
+    const stack2 = new Stack(app, 'Stack2', { env: { account: '222222222222', region: 'us-east-1' } });
+    const nested = new NestedStack(stack2, 'Nested');
+
+    // WHEN
+    new CfnResource(nested, 'SomeResource', {
+      type: 'AWS::S3::Bucket',
+      properties: { Name: exportResource.getAtt('name') },
+    });
+
+    // THEN
+    const assembly = app.synth();
+    const nestedTemplate = JSON.parse(fs.readFileSync(`${assembly.directory}/${nested.templateFile}`, 'utf-8'));
+    expect(nestedTemplate.Resources.SomeResource.Properties.Name).toEqual({
+      'Fn::GetStackOutput': expect.objectContaining({ StackName: 'Stack1', Region: 'us-east-1' }),
+    });
+  });
+
+  test('cross-account weak reference produced in a nested stack uses Fn::GetStackOutput of the top-level stack', () => {
+    // GIVEN
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' });
+    const stack1 = new Stack(app, 'Stack1', { env: { account: '111111111111', region: 'us-east-1' } });
+    const nested = new NestedStack(stack1, 'Nested');
+    const exportResource = new CfnResource(nested, 'SomeResourceExport', { type: 'AWS::S3::Bucket' });
+    const stack2 = new Stack(app, 'Stack2', { env: { account: '222222222222', region: 'us-east-1' } });
+
+    // WHEN
+    new CfnResource(stack2, 'SomeResource', {
+      type: 'AWS::S3::Bucket',
+      properties: { Name: exportResource.getAtt('name') },
+    });
+
+    // THEN
+    const template2 = app.synth().getStackByName(stack2.stackName).template;
+    expect(template2.Resources.SomeResource.Properties.Name).toEqual({
+      'Fn::GetStackOutput': expect.objectContaining({ StackName: 'Stack1', Region: 'us-east-1' }),
+    });
   });
 
   test('cross-region weak references serialize STRING_LIST with Fn::Join and deserialize with Fn::Split', () => {
