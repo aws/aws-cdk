@@ -1163,7 +1163,7 @@ export class Channel extends ChannelBase {
       inferenceSettings: props.inferenceFeedArn ? {
         feedArn: props.inferenceFeedArn,
       } : undefined,
-      tags: props.tags ? Object.entries(props.tags).map(([key, value]) => ({ key, value })) : undefined,
+      tags: props.tags,
       maintenance: props.maintenance ? {
         maintenanceDay: props.maintenance.day.value,
         maintenanceStartTime: props.maintenance.time ?? '02:00',
