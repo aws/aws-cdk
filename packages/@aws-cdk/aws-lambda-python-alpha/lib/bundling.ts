@@ -4,7 +4,7 @@ import { Architecture, Code } from 'aws-cdk-lib/aws-lambda';
 import type { BundlingFileAccess, BundlingOptions as CdkBundlingOptions, DockerVolume } from 'aws-cdk-lib/core';
 import { AssetHashType, AssetStaging, DockerImage, PERF_BUNDLING_SRC_SYM } from 'aws-cdk-lib/core';
 import { UnscopedValidationError } from 'aws-cdk-lib/core/lib/errors';
-import { lit, posixShellEscape, recordPerformanceEntry } from 'aws-cdk-lib/core/lib/helpers-internal';
+import { lit, posixShellEscape } from 'aws-cdk-lib/core/lib/helpers-internal';
 import { Packaging, DependenciesFile } from './packaging';
 import type { BundlingOptions, ICommandHooks } from './types';
 
@@ -40,13 +40,6 @@ export interface BundlingProps extends BundlingOptions {
   readonly architecture?: Architecture;
 
   /**
-   * Whether or not the bundling process should be skipped
-   *
-   * @default - Does not skip bundling
-   */
-  readonly skip?: boolean;
-
-  /**
    * Which option to use to copy the source files to the docker container and output files back
    * @default - BundlingFileAccess.BIND_MOUNT
    */
@@ -65,16 +58,12 @@ export class Bundling implements CdkBundlingOptions {
       exclude.push(...DEPENDENCY_EXCLUDES);
     }
 
-    if (options.skip) {
-      // Skipped assets are staged without bundling options, so asset staging can't count them
-      recordPerformanceEntry('bundle:PythonFunction:skipped', { telemetry: true });
-    }
-
     return Code.fromAsset(options.entry, {
       assetHash: options.assetHash,
       assetHashType: options.assetHashType,
       exclude,
-      bundling: options.skip ? undefined : new Bundling(options),
+      // Asset staging skips bundling for stacks that don't need it. The bundling image is only built if it runs.
+      bundling: new Bundling(options),
     });
   }
 

@@ -8,11 +8,11 @@ import type { Timers } from './timer';
 export async function lintCurrentPackage(
   options: CDKBuildOptions,
   timers: Timers,
-  compilers: CompilerOverrides & { fix?: boolean } = {}): Promise<void> {
+  compilers: CompilerOverrides & { fix?: boolean; skipEslint?: boolean } = {}): Promise<void> {
   const env = options.env;
   const fixOption = compilers.fix ? ['--fix'] : [];
 
-  if (!options.eslint?.disable) {
+  if (!options.eslint?.disable && !compilers.skipEslint) {
     let eslintPath = compilers.eslint;
     if (!eslintPath) {
       const eslintPj = require.resolve('eslint/package.json');

@@ -17,12 +17,17 @@ async function main() {
       desc: 'Fix the found issues',
       default: false,
     })
+    .option('skip-eslint', {
+      type: 'boolean',
+      desc: 'Do everything except running eslint, for when eslint runs in another way (see tools/@aws-cdk/nx-test-groups)',
+      default: false,
+    })
     .strict()
     .argv;
 
   const options = cdkBuildOptions();
 
-  await lintCurrentPackage(options, timers, { eslint: args.eslint, fix: args.fix });
+  await lintCurrentPackage(options, timers, { eslint: args.eslint, fix: args.fix, skipEslint: args['skip-eslint'] });
 }
 
 const timers = new Timers();

@@ -97,7 +97,7 @@ export class ProxyTarget {
   /**
    * From instance
    *
-   * @param instance RDS database instance
+   * @param instance - RDS database instance
    */
   public static fromInstance(instance: IDatabaseInstance): ProxyTarget {
     return new ProxyTarget(instance, undefined);
@@ -106,7 +106,7 @@ export class ProxyTarget {
   /**
    * From cluster
    *
-   * @param cluster RDS database cluster
+   * @param cluster - RDS database cluster
    */
   public static fromCluster(cluster: IDatabaseCluster): ProxyTarget {
     return new ProxyTarget(undefined, cluster);
@@ -400,8 +400,8 @@ export interface IDatabaseProxy extends cdk.IResource, aws_rds.IDBProxyRef {
   /**
    * Grant the given identity connection access to the proxy.
    *
-   * @param grantee the Principal to grant the permissions to
-   * @param dbUser the name of the database user to allow connecting as to the proxy
+   * @param grantee - the Principal to grant the permissions to
+   * @param dbUser - the name of the database user to allow connecting as to the proxy
    *
    * @default - if the Proxy had been provided a single Secret value,
    *   the user will be taken from that Secret
@@ -692,7 +692,7 @@ export class DatabaseProxy extends DatabaseProxyBase
 }
 
 /**
- * ConnectionPoolConfiguration (L2 => L1)
+ * ConnectionPoolConfiguration (L2 `=>` L1)
  */
 function toConnectionPoolConfigurationInfo(
   props: DatabaseProxyProps,

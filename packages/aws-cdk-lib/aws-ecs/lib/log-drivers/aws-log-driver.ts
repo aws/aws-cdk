@@ -114,7 +114,7 @@ export class AwsLogDriver extends LogDriver {
   /**
    * Constructs a new instance of the AwsLogDriver class.
    *
-   * @param props the awslogs log driver configuration options.
+   * @param props - the awslogs log driver configuration options.
    */
   constructor(private readonly props: AwsLogDriverProps) {
     super();

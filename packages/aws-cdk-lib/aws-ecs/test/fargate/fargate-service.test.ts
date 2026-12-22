@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Annotations, Match, Template } from '../../../assertions';
 import * as appscaling from '../../../aws-applicationautoscaling';
 import * as batch from '../../../aws-batch';
@@ -18,7 +17,7 @@ import * as cxapi from '../../../cx-api';
 import { ECS_ARN_FORMAT_INCLUDES_CLUSTER_NAME } from '../../../cx-api';
 import * as ecs from '../../lib';
 import type { ServiceConnectProps } from '../../lib/base/base-service';
-import { DeploymentControllerType, LaunchType, PropagatedTagSource } from '../../lib/base/base-service';
+import { DeploymentControllerType, LaunchType } from '../../lib/base/base-service';
 import { ServiceManagedVolume } from '../../lib/base/service-managed-volume';
 import { acknowledgeTestValidationRules, addDefaultCapacityProvider } from '../util';
 
@@ -122,94 +121,6 @@ describe('fargate service', () => {
       });
 
       // THEN -- did not throw
-    });
-
-    testDeprecated('does not set launchType when capacity provider strategies specified (deprecated)', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      acknowledgeTestValidationRules(stack);
-      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
-      const cluster = new ecs.Cluster(stack, 'EcsCluster', {
-        vpc,
-        capacityProviders: ['FARGATE', 'FARGATE_SPOT'],
-      });
-      const taskDefinition = new ecs.FargateTaskDefinition(stack, 'FargateTaskDef');
-
-      const container = taskDefinition.addContainer('web', {
-        image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
-        memoryLimitMiB: 512,
-      });
-      container.addPortMappings({ containerPort: 8000 });
-
-      new ecs.FargateService(stack, 'FargateService', {
-        cluster,
-        taskDefinition,
-        capacityProviderStrategies: [
-          {
-            capacityProvider: 'FARGATE_SPOT',
-            weight: 2,
-          },
-          {
-            capacityProvider: 'FARGATE',
-            weight: 1,
-          },
-        ],
-      });
-
-      // THEN
-      Template.fromStack(stack).hasResourceProperties('AWS::ECS::Cluster', {
-        CapacityProviders: Match.absent(),
-      });
-
-      Template.fromStack(stack).hasResourceProperties('AWS::ECS::ClusterCapacityProviderAssociations', {
-        CapacityProviders: ['FARGATE', 'FARGATE_SPOT'],
-      });
-
-      Template.fromStack(stack).hasResourceProperties('AWS::ECS::Service', {
-        TaskDefinition: {
-          Ref: 'FargateTaskDefC6FB60B4',
-        },
-        Cluster: {
-          Ref: 'EcsCluster97242B84',
-        },
-        DeploymentConfiguration: {
-          MaximumPercent: 200,
-          MinimumHealthyPercent: 50,
-        },
-        // no launch type
-        CapacityProviderStrategy: [
-          {
-            CapacityProvider: 'FARGATE_SPOT',
-            Weight: 2,
-          },
-          {
-            CapacityProvider: 'FARGATE',
-            Weight: 1,
-          },
-        ],
-        EnableECSManagedTags: false,
-        NetworkConfiguration: {
-          AwsvpcConfiguration: {
-            AssignPublicIp: 'DISABLED',
-            SecurityGroups: [
-              {
-                'Fn::GetAtt': [
-                  'FargateServiceSecurityGroup0A0E79CB',
-                  'GroupId',
-                ],
-              },
-            ],
-            Subnets: [
-              {
-                Ref: 'MyVpcPrivateSubnet1Subnet5057CF7E',
-              },
-              {
-                Ref: 'MyVpcPrivateSubnet2Subnet0040C983',
-              },
-            ],
-          },
-        },
-      });
     });
 
     [false, undefined].forEach((value) => {
@@ -1219,41 +1130,6 @@ describe('fargate service', () => {
           'FargateTaskDefTaskRole0B257552',
         ],
       });
-    });
-
-    testDeprecated('throws when securityGroup and securityGroups are supplied', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      acknowledgeTestValidationRules(stack);
-      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
-      const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
-      const taskDefinition = new ecs.FargateTaskDefinition(stack, 'FargateTaskDef');
-      const securityGroup1 = new ec2.SecurityGroup(stack, 'SecurityGroup1', {
-        allowAllOutbound: true,
-        description: 'Example',
-        securityGroupName: 'Bingo',
-        vpc,
-      });
-      const securityGroup2 = new ec2.SecurityGroup(stack, 'SecurityGroup2', {
-        allowAllOutbound: false,
-        description: 'Example',
-        securityGroupName: 'Rolly',
-        vpc,
-      });
-
-      taskDefinition.addContainer('web', {
-        image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
-      });
-
-      // THEN
-      expect(() => {
-        new ecs.FargateService(stack, 'FargateService', {
-          cluster,
-          taskDefinition,
-          securityGroup: securityGroup1,
-          securityGroups: [securityGroup2],
-        });
-      }).toThrow(/Only one of SecurityGroup or SecurityGroups can be populated./);
     });
 
     test('with multiple securty groups, it correctly updates cloudformation template', () => {
@@ -5163,30 +5039,6 @@ describe('fargate service', () => {
           Version: '2012-10-17',
         },
       });
-    });
-
-    testDeprecated('with both propagateTags and propagateTaskTagsFrom defined', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      acknowledgeTestValidationRules(stack);
-      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
-      const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
-      const taskDefinition = new ecs.FargateTaskDefinition(stack, 'FargateTaskDef');
-
-      taskDefinition.addContainer('web', {
-        image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
-        memoryLimitMiB: 512,
-      });
-
-      // THEN
-      expect(() => {
-        new ecs.FargateService(stack, 'FargateService', {
-          cluster,
-          taskDefinition,
-          propagateTags: PropagatedTagSource.SERVICE,
-          propagateTaskTagsFrom: PropagatedTagSource.SERVICE,
-        });
-      }).toThrow(/You can only specify either propagateTags or propagateTaskTagsFrom. Alternatively, you can leave both blank/);
     });
   });
 });

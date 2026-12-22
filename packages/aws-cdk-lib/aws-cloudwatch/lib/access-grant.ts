@@ -76,16 +76,11 @@ export interface IAccessGrant extends cdk.IResource, IAccessGrantRef {
 }
 
 /**
- * The properties of a CloudWatch Omni access grant other than its space, for `Space.addAccessGrant()`.
+ * Access grant properties other than the space and principal.
+ *
+ * Has no `principal` because `AccessProfile.addAccessGrant()` sets the profile as the principal.
  */
-export interface AccessGrantOptions {
-  /**
-   * Who receives access.
-   *
-   * Create-only. A change to it replaces the grant.
-   */
-  readonly principal: AccessGrantPrincipal;
-
+export interface AccessGrantCommonOptions {
   /**
    * What the principal can do in the space.
    *
@@ -123,6 +118,18 @@ export interface AccessGrantOptions {
 }
 
 /**
+ * Options for `Space.addAccessGrant()`: the common options plus the principal.
+ */
+export interface AccessGrantOptions extends AccessGrantCommonOptions {
+  /**
+   * Who receives access.
+   *
+   * Create-only. A change to it replaces the grant.
+   */
+  readonly principal: AccessGrantPrincipal;
+}
+
+/**
  * Properties for a CloudWatch Omni access grant.
  */
 export interface AccessGrantProps extends AccessGrantOptions {
@@ -147,7 +154,6 @@ export interface AccessGrantProps extends AccessGrantOptions {
  * a space, so replacing or removing that grant fails until another Space Admin grant exists.
  *
  * @resource AWS::CloudWatch::AccessGrant
- * @stateless
  */
 @propertyInjectable
 export class AccessGrant extends cdk.Resource implements IAccessGrant {
@@ -157,9 +163,9 @@ export class AccessGrant extends cdk.Resource implements IAccessGrant {
   /**
    * Reference an existing access grant by its ARN.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param accessGrantArn The ARN of the access grant
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param accessGrantArn - The ARN of the access grant
    */
   public static fromAccessGrantArn(scope: Construct, id: string, accessGrantArn: string): IAccessGrant {
     const arn = cdk.Arn.split(accessGrantArn, cdk.ArnFormat.SLASH_RESOURCE_NAME);

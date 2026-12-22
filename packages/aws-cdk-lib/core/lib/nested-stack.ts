@@ -201,8 +201,8 @@ export class NestedStack extends Stack {
 
   /**
    * Assign a value to one of the nested stack parameters.
-   * @param name The parameter name (ID)
-   * @param value The value to assign
+   * @param name - The parameter name (ID)
+   * @param value - The value to assign
    */
   public setParameter(name: string, value: string) {
     this.parameters[name] = value;
@@ -289,7 +289,7 @@ export class NestedStack extends Stack {
    *
    * @internal
    */
-  public get _isTopLevelStack(): boolean {
+  public get _producesArtifact(): boolean {
     return false;
   }
 }

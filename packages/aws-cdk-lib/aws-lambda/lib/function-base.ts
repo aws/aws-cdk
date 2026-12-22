@@ -90,15 +90,15 @@ export interface IFunction extends IResource, ec2.IConnectable, iam.IGrantable, 
 
   /**
    * Adds an event source that maps to this AWS Lambda function.
-   * @param id construct ID
-   * @param options mapping options
+   * @param id - construct ID
+   * @param options - mapping options
    */
   addEventSourceMapping(id: string, options: EventSourceMappingOptions): EventSourceMapping;
 
   /**
    * Adds a permission to the Lambda resource policy.
-   * @param id The id for the permission construct
-   * @param permission The permission to grant to this Lambda function. @see Permission for details.
+   * @param id - The id for the permission construct
+   * @param permission - The permission to grant to this Lambda function. @see Permission for details.
    */
   addPermission(id: string, permission: Permission): void;
 
@@ -391,8 +391,8 @@ export abstract class FunctionBase extends Resource implements IFunction, ec2.IC
 
   /**
    * Adds a permission to the Lambda resource policy.
-   * @param id The id for the permission construct
-   * @param permission The permission to grant to this Lambda function. @see Permission for details.
+   * @param id - The id for the permission construct
+   * @param permission - The permission to grant to this Lambda function. @see Permission for details.
    */
   public addPermission(id: string, permission: Permission) {
     if (!this.canCreatePermissions) {

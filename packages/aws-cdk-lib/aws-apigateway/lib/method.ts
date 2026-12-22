@@ -289,11 +289,11 @@ export class Method extends Resource {
   /**
    * Returns an execute-api ARN for this method:
    *
-   *   arn:aws:execute-api:{region}:{account}:{restApiId}/{stage}/{method}/{path}
+   *   `arn:aws:execute-api:{region}:{account}:{restApiId}/{stage}/{method}/{path}`
    *
-   * NOTE: {stage} will refer to the `restApi.deploymentStage`, which will
+   * NOTE: `{stage}` will refer to the `restApi.deploymentStage`, which will
    * automatically set if auto-deploy is enabled, or can be explicitly assigned.
-   * When not configured, {stage} will be set to '*', as a shorthand for 'all stages'.
+   * When not configured, `{stage}` will be set to '*', as a shorthand for 'all stages'.
    *
    * @attribute
    */
@@ -328,9 +328,9 @@ export class Method extends Resource {
 
   /**
    * Get API Gateway Method's authorization type
-   * @param options API Gateway Method's options to use
-   * @param defaultMethodOptions API Gateway resource's default Method's options to use
-   * @param authorizer Authorizer used for API Gateway Method
+   * @param options - API Gateway Method's options to use
+   * @param defaultMethodOptions - API Gateway resource's default Method's options to use
+   * @param authorizer - Authorizer used for API Gateway Method
    * @returns API Gateway Method's authorizer type
    */
   private getMethodAuthorizationType(options: MethodOptions, defaultMethodOptions: MethodOptions, authorizer?: IAuthorizer): string {
@@ -342,6 +342,22 @@ export class Method extends Resource {
     if (authorizerAuthType && optionsAuthType && authorizerAuthType !== optionsAuthType) {
       throw new ValidationError(lit`AuthorizationTypeMismatch`, `${this.resource}/${this.httpMethod} - Authorization type is set to ${optionsAuthType} ` +
         `which is different from what is required by the authorizer [${authorizerAuthType}]`, this);
+    }
+
+    const methodAuthType = authorizerAuthType || options.authorizationType;
+    const defaultAuthType = defaultMethodOptions.authorizationType;
+    const prefix = `${this.resource}/${this.httpMethod} - An authorizer was supplied but`;
+    const fix = 'Set authorizationType on the method (e.g. AuthorizationType.CUSTOM), or use an Authorizer construct that sets it.';
+
+    // No authorizationType set anywhere, or set to an empty value
+    if (authorizer && !methodAuthType && !defaultAuthType) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:authorizerWithoutAuthorizationType',
+        `${prefix} its authorizationType could not be determined, so authorizationType defaults to NONE. ${fix}`);
+    }
+    // authorizationType NONE inherited from defaultMethodOptions
+    if (authorizer && !methodAuthType && defaultAuthType === AuthorizationType.NONE) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-apigateway:authorizerWithDefaultNoneAuthorizationType',
+        `${prefix} authorizationType NONE is inherited from defaultMethodOptions. Set authorizationType on the method (e.g. AuthorizationType.CUSTOM) to override the inherited NONE.`);
     }
 
     return finalAuthType;
@@ -529,7 +545,7 @@ export class Method extends Resource {
    * Grants an IAM principal permission to invoke this method.
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal
+   * @param grantee - the principal
    */
   @MethodMetadata()
   public grantExecute(grantee: iam.IGrantable): iam.Grant {

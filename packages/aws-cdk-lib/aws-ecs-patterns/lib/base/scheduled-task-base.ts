@@ -236,7 +236,7 @@ export abstract class ScheduledTaskBase extends Construct {
   /**
    * Create an ECS task using the task definition provided and add it to the scheduled event rule.
    *
-   * @param taskDefinition the TaskDefinition to add to the event rule
+   * @param taskDefinition - the TaskDefinition to add to the event rule
    */
   protected addTaskDefinitionToEventTarget(taskDefinition: TaskDefinition): EcsTask {
     // Use the EcsTask as the target of the EventRule
@@ -259,7 +259,7 @@ export abstract class ScheduledTaskBase extends Construct {
   /**
    * Adds task as a target of the scheduled event rule.
    *
-   * @param ecsTaskTarget the EcsTask to add to the event rule
+   * @param ecsTaskTarget - the EcsTask to add to the event rule
    */
   protected addTaskAsTarget(ecsTaskTarget: EcsTask) {
     this.eventRule.addTarget(ecsTaskTarget);
@@ -278,7 +278,7 @@ export abstract class ScheduledTaskBase extends Construct {
   /**
    * Create an AWS Log Driver with the provided streamPrefix
    *
-   * @param prefix the Cloudwatch logging prefix
+   * @param prefix - the Cloudwatch logging prefix
    */
   protected createAWSLogDriver(prefix: string): AwsLogDriver {
     return new AwsLogDriver({ streamPrefix: prefix });

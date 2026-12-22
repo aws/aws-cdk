@@ -53,7 +53,7 @@ export interface SubscriptionOptions {
 
   /**
    * The region where the topic resides, in the case of cross-region subscriptions
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-sns-subscription.html#cfn-sns-subscription-region
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-sns-subscription.html#cfn-sns-subscription-region
    * @default - the region where the CloudFormation stack is being deployed.
    */
   readonly region?: string;
@@ -417,7 +417,7 @@ export class Filter extends FilterOrPolicy {
   public readonly type = FilterOrPolicyType.FILTER;
   /**
    * Policy constructor
-   * @param filterDoc filter argument to construct
+   * @param filterDoc - filter argument to construct
    */
   public constructor(public readonly filterDoc: SubscriptionFilter) {
     super();
@@ -434,7 +434,7 @@ export class Policy extends FilterOrPolicy {
   public readonly type = FilterOrPolicyType.POLICY;
   /**
    * Policy constructor
-   * @param policyDoc policy argument to construct
+   * @param policyDoc - policy argument to construct
    */
   public constructor(public readonly policyDoc: { [attribute: string]: FilterOrPolicy }) {
     super();
