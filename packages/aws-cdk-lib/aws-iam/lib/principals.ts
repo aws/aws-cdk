@@ -803,7 +803,9 @@ export class SamlPrincipal extends FederatedPrincipal {
  */
 export class SamlConsolePrincipal extends SamlPrincipal {
   constructor(samlProvider: ISamlProvider, conditions: Conditions = {}) {
-    const { StringEquals: stringEquals = {}, ...otherConditions } = conditions;
+    // A null StringEquals (for example, from jsii languages) means no conditions, like undefined.
+    const { StringEquals: rawStringEquals, ...otherConditions } = conditions;
+    const stringEquals = rawStringEquals ?? {};
     if (cdk.Token.isUnresolved(stringEquals)) {
       throw new UnscopedValidationError(lit`SamlConsoleStringEqualsUnresolved`, 'the StringEquals condition of a SamlConsolePrincipal cannot be a token, because it must be merged with the SAML:aud condition; pass a plain object of condition keys to values instead (the values can be tokens)');
     }

@@ -243,6 +243,19 @@ describe('SamlConsolePrincipal conditions', () => {
   test.each([
     ['undefined', undefined],
     ['null', null],
+  ])('StringEquals that is %s gets the default sign-in URL', (_, stringEquals) => {
+    expect(samlConsoleTrustCondition({
+      StringLike: { 'SAML:sub': 'alice*' },
+      StringEquals: stringEquals,
+    })).toEqual({
+      StringLike: { 'SAML:sub': 'alice*' },
+      StringEquals: { 'SAML:aud': 'https://signin.aws.amazon.com/saml' },
+    });
+  });
+
+  test.each([
+    ['undefined', undefined],
+    ['null', null],
     ['an empty list', []],
   ])('SAML:aud from the caller that is %s keeps the default sign-in URL', (_, audience) => {
     expect(samlConsoleTrustCondition({
@@ -275,7 +288,6 @@ describe('SamlConsolePrincipal conditions', () => {
   test.each([
     ['a string', 'SAML:sub=alice'],
     ['an array', ['SAML:sub', 'alice']],
-    ['null', null],
   ])('fails when StringEquals is %s', (_, stringEquals) => {
     expect(() => samlConsoleTrustCondition({ StringEquals: stringEquals }))
       .toThrow(/the StringEquals condition of a SamlConsolePrincipal must be a map of condition keys to values, got /);
