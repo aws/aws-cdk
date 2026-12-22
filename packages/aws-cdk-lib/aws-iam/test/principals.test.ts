@@ -240,9 +240,13 @@ describe('SamlConsolePrincipal conditions', () => {
     });
   });
 
-  test('SAML:aud from the caller that is undefined keeps the default sign-in URL', () => {
+  test.each([
+    ['undefined', undefined],
+    ['null', null],
+    ['an empty list', []],
+  ])('SAML:aud from the caller that is %s keeps the default sign-in URL', (_, audience) => {
     expect(samlConsoleTrustCondition({
-      StringEquals: { 'SAML:aud': undefined, 'SAML:sub': 'alice' },
+      StringEquals: { 'SAML:aud': audience, 'SAML:sub': 'alice' },
     })).toEqual({
       StringEquals: {
         'SAML:aud': 'https://signin.aws.amazon.com/saml',

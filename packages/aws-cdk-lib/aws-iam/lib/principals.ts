@@ -811,10 +811,11 @@ export class SamlConsolePrincipal extends SamlPrincipal {
       throw new UnscopedValidationError(lit`SamlConsoleStringEqualsNotObject`, `the StringEquals condition of a SamlConsolePrincipal must be a map of condition keys to values, got ${JSON.stringify(stringEquals)}`);
     }
 
-    // Undefined values are dropped when the policy is rendered, so ignore them
-    // here. Otherwise, 'SAML:aud': undefined would remove the audience check.
+    // Ignore keys with no value: undefined is dropped when the policy is
+    // rendered, and IAM treats null or an empty list as always true. Otherwise,
+    // 'SAML:aud': [] (or null, or undefined) would remove the audience check.
     const callerStringEquals = Object.fromEntries(
-      Object.entries(stringEquals).filter(([, value]) => value !== undefined),
+      Object.entries(stringEquals).filter(([, value]) => value != null && !(Array.isArray(value) && value.length === 0)),
     );
     // Condition key names are not case-sensitive, so any spelling of SAML:aud
     // from the caller replaces the default audience.
