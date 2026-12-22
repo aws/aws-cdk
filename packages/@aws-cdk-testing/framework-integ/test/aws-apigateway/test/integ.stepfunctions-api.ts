@@ -226,11 +226,26 @@ invokeQuoted.expect(ExpectedResult.objectLike({
     message: `Hello, ${quoted}!`,
     querystring: { q: quoted, [quoted]: 'named' },
     displayName: quoted,
-    // API Gateway already escapes the User-Agent, so the template must not escape it again.
+    // The template must not escape the User-Agent a second time.
     userAgent: quoted,
     caller: quoted,
     principalId: quoted,
   }),
+}));
+
+// The quoted value above arrives intact whether or not API Gateway escapes the User-Agent before
+// the template reads it. This value tells the two apart: its literal text is made only of valid JSON
+// escape sequences, so it arrives intact only if API Gateway escapes it first. Otherwise the template
+// would use it as it is and the workflow would read a newline, a quote and an `A` instead.
+const escapesOnly = 'C:\\new \\"x\\" \\u0041';
+const invokeEscapes = integ.assertions.httpApiCall(url, {
+  method: 'POST',
+  body: JSON.stringify({ name: 'escapes' }),
+  headers: { 'Content-Type': 'application/json', 'x-display-name': 'heidi', 'User-Agent': escapesOnly },
+});
+invokeEscapes.expect(ExpectedResult.objectLike({
+  status: 200,
+  body: Match.objectLike({ userAgent: escapesOnly }),
 }));
 
 // A path parameter takes the path branch of the workflow.
@@ -260,6 +275,6 @@ invokeFail.expect(ExpectedResult.objectLike({
 }));
 
 // Run the calls one after another. Sent together, they can go over an account's Lambda concurrency limit.
-invoke.next(invokeNested).next(invokeDecimal).next(invokeEmpty).next(invokePlain).next(invokeQuoted).next(invokePath).next(invokeFail);
+invoke.next(invokeNested).next(invokeDecimal).next(invokeEmpty).next(invokePlain).next(invokeQuoted).next(invokeEscapes).next(invokePath).next(invokeFail);
 
 app.synth();
