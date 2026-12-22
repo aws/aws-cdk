@@ -463,6 +463,8 @@ class MyResource extends Resource {
 
 // Parameter id of a plain string attribute. Changing it would replace the parameter in already-deployed nested stacks.
 const STRING_ATTRIBUTE_PARAM_ID = 'referencetoParentAvailabilityZoneMapper68D8BED0Value';
+// Parameter id when the attribute name is Fn.ref('AWS::Region').
+const TOKEN_ATTRIBUTE_PARAM_ID = 'FnJoinreferencetoParentAvailabilityZoneMapper68D8BED0RefAWSRegion';
 
 describe('nested stack consuming a custom resource attribute', () => {
   const EXPECTED_REGION_GETATT = { 'Fn::GetAtt': ['AvailabilityZoneMapper', { Ref: 'AWS::Region' }] };
@@ -478,7 +480,7 @@ describe('nested stack consuming a custom resource attribute', () => {
       type: 'AWS::SQS::Queue',
       properties: { QueueName: mapper.getAttString(attr) },
     }));
-    return { app, stack };
+    return { app, stack, nested };
   };
 
   const nestedStackParameters = (stack: Stack) => {
@@ -489,10 +491,14 @@ describe('nested stack consuming a custom resource attribute', () => {
   };
 
   test('a nested stack can reference getAttString of a custom resource through an Fn', () => {
-    const { app, stack } = buildApp([Fn.ref('AWS::Region')]);
+    const { app, stack, nested } = buildApp([Fn.ref('AWS::Region')]);
 
-    expect(() => app.synth()).not.toThrow();
-    expect(Object.values(nestedStackParameters(stack))).toEqual([EXPECTED_REGION_GETATT]);
+    const assembly = app.synth();
+    expect(nestedStackParameters(stack)).toEqual({ [TOKEN_ATTRIBUTE_PARAM_ID]: EXPECTED_REGION_GETATT });
+
+    const nestedTemplate = JSON.parse(readFileSync(path.join(assembly.directory, nested.templateFile), 'utf8'));
+    expect(nestedTemplate.Parameters).toEqual({ [TOKEN_ATTRIBUTE_PARAM_ID]: { Type: 'String' } });
+    expect(nestedTemplate.Resources.Queue0.Properties.QueueName).toEqual({ Ref: TOKEN_ATTRIBUTE_PARAM_ID });
   });
 
   test('two different token attributes on the same custom resource get two parameters', () => {
