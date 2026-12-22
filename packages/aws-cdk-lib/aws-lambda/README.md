@@ -374,13 +374,14 @@ that accesses the function or layer).
 
 **Important**: what `fn.grantInvoke()` covers depends on the principal:
 
-- IAM identities such as roles get an identity-based policy. It covers the function and all
-  of its versions and aliases, including past ones.
-- AWS services, other AWS accounts and organizations get a resource-based permission on the
-  unqualified function ARN. It does not cover invocations of a version or alias.
+- IAM identities in the same account, such as roles, get an identity-based policy. It covers
+  the function and all of its versions and aliases, including past ones.
+- AWS services, organizations, other AWS accounts and roles in other accounts need a
+  resource-based permission, which is added on the unqualified function ARN. It does not
+  cover invocations of a version or alias.
 
-To let an AWS service, another account or an organization invoke a version or alias, call
-`grantInvoke()` on that version or alias:
+To let a principal from the second group invoke a version or alias, call `grantInvoke()` on
+that version or alias:
 
 ```ts
 const principal = new iam.ServicePrincipal('my-service');
@@ -391,7 +392,12 @@ version.grantInvoke(principal);
 alias.grantInvoke(principal);
 ```
 
-For IAM identities, you can limit the grant to the latest version or to a specific version:
+This does not work for `$LATEST`, because Lambda does not support resource-based permissions
+on it: `fn.latestVersion.grantInvoke()` fails for these principals. Use `fn.grantInvoke()`
+and invoke the unqualified function instead.
+
+For IAM identities in the same account, you can limit the grant to the latest version or to a
+specific version:
 
 ```ts
 declare const fn: lambda.Function;
@@ -405,7 +411,7 @@ fn.grantInvokeLatestVersion(role);
 fn.grantInvokeVersion(role, version);
 ```
 
-With an AWS service, another account or an organization, `grantInvokeLatestVersion()` and
+For principals that need a resource-based permission, `grantInvokeLatestVersion()` and
 `grantInvokeVersion()` add the same permission as `grantInvoke()`, on the unqualified
 function ARN.
 
