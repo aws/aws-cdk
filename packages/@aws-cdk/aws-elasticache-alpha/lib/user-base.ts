@@ -11,7 +11,7 @@ export abstract class AccessControl {
   /**
    * Create access control from an access string.
    *
-   * @param accessString The access string defining user permissions.
+   * @param accessString - The access string defining user permissions.
    */
   public static fromAccessString(accessString: string): AccessControl {
     return new AccessControlString(accessString);
@@ -127,9 +127,9 @@ export abstract class UserBase extends Resource implements IUser {
   /**
    * Import an existing user by ID.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param userId The ID of the existing user.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param userId - The ID of the existing user.
    */
   public static fromUserId(scope: Construct, id: string, userId: string): IUser {
     return UserBase.fromUserAttributes(scope, id, { userId });
@@ -138,9 +138,9 @@ export abstract class UserBase extends Resource implements IUser {
   /**
    * Import an existing user by ARN.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param userArn The ARN of the existing user.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param userArn - The ARN of the existing user.
    */
   public static fromUserArn(scope: Construct, id: string, userArn: string): IUser {
     return UserBase.fromUserAttributes(scope, id, { userArn });
@@ -149,9 +149,9 @@ export abstract class UserBase extends Resource implements IUser {
   /**
    * Import an existing user using attributes.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param attrs A `UserBaseAttributes` object.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param attrs - A `UserBaseAttributes` object.
    */
   public static fromUserAttributes(scope: Construct, id: string, attrs: UserBaseAttributes): IUser {
     let userId: string;

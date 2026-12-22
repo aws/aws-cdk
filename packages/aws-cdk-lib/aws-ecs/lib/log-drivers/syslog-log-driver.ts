@@ -78,7 +78,7 @@ export class SyslogLogDriver extends LogDriver {
   /**
    * Constructs a new instance of the SyslogLogDriver class.
    *
-   * @param props the syslog log driver configuration options.
+   * @param props - the syslog log driver configuration options.
    */
   constructor(private readonly props: SyslogLogDriverProps = {}) {
     super();

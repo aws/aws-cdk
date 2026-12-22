@@ -209,9 +209,9 @@ export abstract class TableBase extends Resource implements ITable {
   /**
    * Creates a Table construct that represents an external table.
    *
-   * @param scope The scope creating construct (usually `this`).
-   * @param id The construct's id.
-   * @param attrs Import attributes
+   * @param scope - The scope creating construct (usually `this`).
+   * @param id - The construct's id.
+   * @param attrs - Import attributes
    */
   public static fromTableAttributes(scope: Construct, id: string, attrs: TableAttributes): ITable {
     class Import extends Resource implements ITable {
@@ -530,8 +530,8 @@ export abstract class TableBase extends Resource implements ITable {
    * actions the grantee needs - avoid service wildcards such as `glue:*`.
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal
-   * @param actions the set of Glue actions to allow (for example `glue:GetTable`)
+   * @param grantee - the principal
+   * @param actions - the set of Glue actions to allow (for example `glue:GetTable`)
    */
   public grant(grantee: iam.IGrantable, actions: string[]) {
     return iam.Grant.addToPrincipal({
@@ -554,8 +554,8 @@ export abstract class TableBase extends Resource implements ITable {
    * every resource in the catalog and database.
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal
-   * @param actions the set of Glue actions to allow (for example `glue:GetTable`)
+   * @param grantee - the principal
+   * @param actions - the set of Glue actions to allow (for example `glue:GetTable`)
    */
   public grantToUnderlyingResources(grantee: iam.IGrantable, actions: string[]) {
     return iam.Grant.addToPrincipal({
