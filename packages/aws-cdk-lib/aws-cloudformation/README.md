@@ -189,8 +189,8 @@ There are two ways to provide the template of a `StackSet`:
    }
    ```
 
-2. To use an existing CloudFormation template, pass it with `StackSetTemplate`. A `StackSet` with a
-   `template` must not contain resources:
+2. To use an existing CloudFormation template, pass it with `StackSetTemplate`. You can't combine the
+   two: when you pass a `template`, don't define resources in the `StackSet`.
    - `StackSetTemplate.fromUrl(url)` uses a template that is already stored in Amazon S3.
    - `StackSetTemplate.fromAsset(path)` uses a local template file, which is uploaded as an asset of the
      stack that contains the StackSet.
