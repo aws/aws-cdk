@@ -271,6 +271,29 @@ nested stack and referenced using `Fn::GetAtt "Outputs.Xxx"` from the parent.
 
 Nested stacks also support the use of Docker image and file assets.
 
+### Tagging nested stacks
+
+With `@aws-cdk/core:explicitStackTags` enabled, `Tags.of(nestedStack)` tags the
+resources in the nested stack. Use `nestedStack.addStackTag()` to tag the stack
+itself, just as you use the `tags` property on a top-level stack.
+
+```ts
+const parent = new Stack(app, 'Parent', {
+  tags: { environment: 'parent' },
+});
+
+const nested = new cfn.NestedStack(parent, 'Nested');
+nested.addStackTag('environment', 'nested');
+new sqs.Queue(nested, 'Queue');
+```
+
+CDK sets nested stack tags on the `AWS::CloudFormation::Stack` resource in the
+parent template. At deployment, CloudFormation propagates those tags to
+supported resources in the nested stack. An aspect tag added through
+`Tags.of(parent).add(...)` also applies to the `AWS::CloudFormation::Stack`
+resource in the parent and takes precedence over `addStackTag()` for the same key
+at the default priority.
+
 ## Accessing resources in a different stack
 
 You can pass resource references between stacks freely, including across regions and
