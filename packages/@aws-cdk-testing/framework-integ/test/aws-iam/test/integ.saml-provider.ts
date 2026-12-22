@@ -44,11 +44,12 @@ class TestStack extends Stack {
 
 /**
  * Matches a value in the URL-encoded trust policy that GetRole returns.
- * IAM may or may not encode ':' and '/', so both forms are accepted.
+ * Escapes regex metacharacters in the value. IAM may or may not encode ':',
+ * '/' and '"', so both forms are accepted.
  */
 function encoded(value: string): string {
   return value
-    .replace(/\./g, '\\.')
+    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     .replace(/:/g, '(%3A|:)')
     .replace(/\//g, '(%2F|/)')
     .replace(/"/g, '(%22|")');
