@@ -51,6 +51,7 @@ import {
   Mixin,
   Mixins,
   MissingRemovalPolicies,
+  NestedStack,
   Resource,
   SecretValue,
   Size,

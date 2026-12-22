@@ -279,20 +279,42 @@ itself, just as you use the `tags` property on a top-level stack.
 
 ```ts
 const parent = new Stack(app, 'Parent', {
-  tags: { environment: 'parent' },
+  tags: { costCenter: '1234' },
 });
 
-const nested = new cfn.NestedStack(parent, 'Nested');
-nested.addStackTag('environment', 'nested');
+const nested = new NestedStack(parent, 'Nested');
+// Tags the nested stack itself; CloudFormation propagates it to the queue
+nested.addStackTag('component', 'queue');
 new sqs.Queue(nested, 'Queue');
 ```
 
 CDK sets nested stack tags on the `AWS::CloudFormation::Stack` resource in the
 parent template. At deployment, CloudFormation propagates those tags to
-supported resources in the nested stack. An aspect tag added through
-`Tags.of(parent).add(...)` also applies to the `AWS::CloudFormation::Stack`
-resource in the parent and takes precedence over `addStackTag()` for the same key
-at the default priority.
+supported resources in the nested stack.
+
+A tag added with `Tags.of(parent).add(...)` applies to every resource under
+`parent`: the resources inside the nested stack and the nested stack's
+`AWS::CloudFormation::Stack` resource in the parent template. On the stack
+resource it takes precedence over `addStackTag()` for the same key.
+
+To give a nested stack a different value for a key that the parent also tags,
+exclude the stack resource from the parent tag, and override the value for the
+nested resources with a higher priority:
+
+```ts
+declare const parent: Stack;
+declare const nested: NestedStack;
+
+Tags.of(parent).add('environment', 'parent', {
+  excludeResourceTypes: ['AWS::CloudFormation::Stack'],
+});
+nested.addStackTag('environment', 'nested');
+Tags.of(nested).add('environment', 'nested', { priority: 200 });
+```
+
+Without the feature flag, `Tags.of(nestedStack)` also copies its tags to the
+`AWS::CloudFormation::Stack` resource, but a tag set from the parent scope for
+the same key still wins on that resource.
 
 ## Accessing resources in a different stack
 
