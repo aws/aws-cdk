@@ -19,7 +19,7 @@ export abstract class Match {
   /**
    * Matches the specified pattern with the array found in the same relative path of the target.
    * The set of elements (or matchers) must be in the same order as would be found.
-   * @param pattern the pattern to match
+   * @param pattern - the pattern to match
    */
   public static arrayWith(pattern: any[]): Matcher {
     return new ArrayMatch('arrayWith', pattern);
@@ -28,7 +28,7 @@ export abstract class Match {
   /**
    * Matches the specified pattern with the array found in the same relative path of the target.
    * The set of elements (or matchers) must match exactly and in order.
-   * @param pattern the pattern to match
+   * @param pattern - the pattern to match
    */
   public static arrayEquals(pattern: any[]): Matcher {
     return new ArrayMatch('arrayEquals', pattern, { subsequence: false });
@@ -36,7 +36,7 @@ export abstract class Match {
 
   /**
    * Deep exact matching of the specified pattern to the target.
-   * @param pattern the pattern to match
+   * @param pattern - the pattern to match
    */
   public static exact(pattern: any): Matcher {
     return new LiteralMatch('exact', pattern, { partialObjects: false });
@@ -45,7 +45,7 @@ export abstract class Match {
   /**
    * Matches the specified pattern to an object found in the same relative path of the target.
    * The keys and their values (or matchers) must be present in the target but the target can be a superset.
-   * @param pattern the pattern to match
+   * @param pattern - the pattern to match
    */
   public static objectLike(pattern: {[key: string]: any}): Matcher {
     return new ObjectMatch('objectLike', pattern);
@@ -54,7 +54,7 @@ export abstract class Match {
   /**
    * Matches the specified pattern to an object found in the same relative path of the target.
    * The keys and their values (or matchers) must match exactly with the target.
-   * @param pattern the pattern to match
+   * @param pattern - the pattern to match
    */
   public static objectEquals(pattern: {[key: string]: any}): Matcher {
     return new ObjectMatch('objectEquals', pattern, { partial: false });
@@ -62,7 +62,7 @@ export abstract class Match {
 
   /**
    * Matches any target which does NOT follow the specified pattern.
-   * @param pattern the pattern to NOT match
+   * @param pattern - the pattern to NOT match
    */
   public static not(pattern: any): Matcher {
     return new NotMatch('not', pattern);
@@ -70,7 +70,7 @@ export abstract class Match {
 
   /**
    * Matches any string-encoded JSON and applies the specified pattern after parsing it.
-   * @param pattern the pattern to match after parsing the encoded JSON.
+   * @param pattern - the pattern to match after parsing the encoded JSON.
    */
   public static serializedJson(pattern: any): Matcher {
     return new SerializedJson('serializedJson', pattern);

@@ -95,7 +95,7 @@ export interface ArnComponents {
 
   /**
    * Resource name or path within the resource (i.e. S3 bucket object key) or
-   * a wildcard such as ``"*"``. This is service-dependent.
+   * a wildcard such as `"*"`. This is service-dependent.
    */
   readonly resourceName?: string;
 
@@ -119,7 +119,7 @@ export class Arn {
    *
    * The ARN will be formatted as follows:
    *
-   *   arn:{partition}:{service}:{region}:{account}:{resource}{sep}{resource-name}
+   *   `arn:{partition}:{service}:{region}:{account}:{resource}{sep}{resource-name}`
    *
    * The required ARN pieces that are omitted will be taken from the stack that
    * the 'scope' is attached to. If all ARN pieces are supplied, the supplied scope
@@ -164,8 +164,8 @@ export class Arn {
    * may legitimately not be an ARN, branch it away up front (`startsWith('arn:')`
    * / `Token.isUnresolved`) instead of catching the throw.
    *
-   * @param arn the ARN to split into its components
-   * @param arnFormat the expected format of 'arn' - depends on what format the service 'arn' represents uses
+   * @param arn - the ARN to split into its components
+   * @param arnFormat - the expected format of 'arn' - depends on what format the service 'arn' represents uses
    */
   public static split(arn: string, arnFormat: ArnFormat): ArnComponents {
     const components = parseArnShape(arn);
@@ -286,8 +286,8 @@ export class Arn {
  * 'resourceName' part if it contains colons,
  * like 'arn:aws:cognito-sync:region:account:identitypool/us-east-1:1a1a1a1a-ffff-1111-9999-12345678:bla'.
  *
- * @param arnToken The input token that contains an ARN
- * @param arnFormat the expected format of 'arn' - depends on what format the service the ARN represents uses
+ * @param arnToken - The input token that contains an ARN
+ * @param arnFormat - the expected format of 'arn' - depends on what format the service the ARN represents uses
  */
 function parseTokenArn(arnToken: string, arnFormat: ArnFormat): ArnComponents {
   // ARN looks like:

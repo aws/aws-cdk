@@ -416,10 +416,7 @@
       "SpaceId"
      ]
     }
-   },
-   "DependsOn": [
-    "AlertsProfile"
-   ]
+   }
   }
  },
  "Parameters": {

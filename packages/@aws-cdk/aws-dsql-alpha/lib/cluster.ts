@@ -69,8 +69,8 @@ export interface ICluster extends IResource {
 
   /**
    * Grant the given identity the specified actions
-   * @param grantee the identity to be granted the actions
-   * @param actions the data-access actions
+   * @param grantee - the identity to be granted the actions
+   * @param actions - the data-access actions
    *
    * @see https://docs.aws.amazon.com/aurora-dsql/latest/userguide/authentication-authorization.html
    *

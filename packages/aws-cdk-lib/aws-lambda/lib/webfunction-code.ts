@@ -1004,7 +1004,7 @@ function validateBucketEncryption(bucket: s3.IBucket, factory: string): string[]
  * is only enforced at deployment time, where WebFunction rejects a bucket that
  * reports no object version.
  *
- * @param factory the `WebFunctionCode` factory to name in the error message
+ * @param factory - the `WebFunctionCode` factory to name in the error message
  */
 function validateBucketVersioned(bucket: s3.IBucket, factory: string): string[] {
   const cfnBucket = bucket.node.defaultChild;
