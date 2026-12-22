@@ -130,7 +130,7 @@ export class ScopedResourceType {
   /**
    * A resource type without a static member, such as `Alert`.
    *
-   * @param value the CloudFormation `ResourceType` value
+   * @param value - the CloudFormation `ResourceType` value
    */
   public static of(value: string): ScopedResourceType {
     return new ScopedResourceType(value);
@@ -161,7 +161,7 @@ export class SignalType {
   /**
    * A signal type without a static member.
    *
-   * @param value the CloudFormation `SignalTypes` value
+   * @param value - the CloudFormation `SignalTypes` value
    */
   public static of(value: string): SignalType {
     return new SignalType(value);

@@ -60,7 +60,7 @@ export interface ManagedPolicyProps {
   /**
    * The path for the policy. This parameter allows (through its regex pattern) a string of characters
    * consisting of either a forward slash (/) by itself or a string that must begin and end with forward slashes.
-   * In addition, it can contain any ASCII character from the ! (\u0021) through the DEL character (\u007F),
+   * In addition, it can contain any ASCII character from the ! (`\u0021`) through the DEL character (`\u007F`),
    * including most punctuation characters, digits, and upper and lowercased letters.
    *
    * For more information about paths, see IAM Identifiers in the IAM User Guide.
@@ -160,9 +160,9 @@ export class ManagedPolicy extends Resource implements IManagedPolicy, IGrantabl
    * expression. In this scenario the Managed Policy ARN should be supplied without the
    * `path` in order to resolve the correct managed policy resource.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param managedPolicyArn the ARN of the managed policy to import
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param managedPolicyArn - the ARN of the managed policy to import
    */
   public static fromManagedPolicyArn(scope: Construct, id: string, managedPolicyArn: string): IManagedPolicy {
     class Import extends Resource implements IManagedPolicy {

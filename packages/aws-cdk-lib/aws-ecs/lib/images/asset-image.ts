@@ -18,7 +18,7 @@ export class AssetImage extends ContainerImage {
   /**
    * Constructs a new instance of the AssetImage class.
    *
-   * @param directory The directory containing the Dockerfile
+   * @param directory - The directory containing the Dockerfile
    */
   constructor(private readonly directory: string, private readonly props: AssetImageProps = {}) {
     super();

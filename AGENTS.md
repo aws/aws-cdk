@@ -23,14 +23,14 @@ Principles:
 | Task | Command | Working Directory |
 |------|---------|-------------------|
 | Install dependencies | `yarn install` | repo root |
-| Build everything | `npx lerna run build --skip-nx-cache` | repo root |
-| Build aws-cdk-lib package only | `npx lerna run build --scope=aws-cdk-lib --stream` | repo root |
+| Build everything | `npx nx run-many -t build --skip-nx-cache` | repo root |
+| Build aws-cdk-lib package only | `npx nx run aws-cdk-lib:build` | repo root |
 | Build one module | `yarn build` | `packages/aws-cdk-lib/aws-{service}` or `packages/@aws-cdk/aws-{service}-alpha` |
-| Build stable module integ tests | `npx lerna run build --scope=@aws-cdk-testing/framework-integ --stream` | repo root |
+| Build stable module integ tests | `npx nx run @aws-cdk-testing/framework-integ:build` | repo root |
 | Test all in package | `yarn test` | `packages/aws-cdk-lib` |
 | Test one module | `yarn test aws-lambda` | `packages/aws-cdk-lib` |
 | Test one file | `npx jest aws-lambda/test/function.test.ts` | `packages/aws-cdk-lib` |
-| Lint | `npx lerna run lint` | repo root |
+| Lint | `npx nx run-many -t lint` | repo root |
 | Lint one package | `yarn lint` | `packages/aws-cdk-lib` (or any package with a `lint` script) |
 | Lint with auto-fix | `yarn lint --fix` | `packages/aws-cdk-lib` (or any package whose `lint` script is `cdk-lint`) |
 | Check skills | `node scripts/check-skills.js` | repo root |
@@ -111,11 +111,7 @@ Standard constructor: `constructor(scope: Construct, id: string, props: FooProps
 L1 `Cfn*` constructs have it auto-generated (via `spec2cdk`); some core classes, such as `App`,
 `Stack` and `Stage`, implement the same pattern by hand.
 
-```ts
-public static isFoo(x: any): x is Foo {
-  return x !== null && typeof x === 'object' && Symbol.for('@aws-cdk/aws-{service}.{Foo}') in x;
-}
-```
+See [`AGENTS_CONSTRUCT_IMPLEMENTATION.md § Static Type Check`](./docs/AGENTS_CONSTRUCT_IMPLEMENTATION.md#static-type-check) for the full pattern.
 
 ## Naming Conventions
 
@@ -227,7 +223,7 @@ this._alarmActionArns.push(newArn); // stack trace captured here
 
 - Use `Stack.of(scope).formatArn()` — never hardcode ARN strings
 - No `Fn::Sub` (FnSub) in CDK constructs
-- No `Lazy.string` for physical names — use `generatePhysicalName()` + `getResourceNameAttribute()`
+- Physical names: pass `physicalName` to `super()` and read names via `this.physicalName` / `getResourceNameAttribute()`, never `Lazy.string`. See [`AGENTS_CONSTRUCT_IMPLEMENTATION.md § Resource Name Generation`](./docs/AGENTS_CONSTRUCT_IMPLEMENTATION.md#resource-name-generation)
 
 ## Feature Flags
 

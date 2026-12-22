@@ -535,6 +535,8 @@ enum OutputLockingMode {
   PIPELINE_LOCKING = 'PIPELINE_LOCKING',
   /** Synchronise pipelines to the Unix epoch */
   EPOCH_LOCKING = 'EPOCH_LOCKING',
+  /** Do not synchronise pipelines */
+  DISABLED = 'DISABLED',
 }
 
 /**
@@ -678,7 +680,12 @@ export interface PipelineOutputLockingProps {
  * @see https://docs.aws.amazon.com/medialive/latest/ug/pipeline-lock.html
  */
 export abstract class OutputLocking {
-  /** Disable output locking (optionally with a custom epoch). */
+  /**
+   * Disable output locking (optionally with a custom epoch). MediaLive will not attempt to
+   * synchronise the output of pipelines.
+   *
+   * AWS advises against disabling output locking, as it has negative side effects in most workflows.
+   */
   public static disabled(customEpoch?: string): OutputLocking {
     return new DisabledOutputLocking(customEpoch);
   }
@@ -695,11 +702,12 @@ export abstract class OutputLocking {
   public abstract _bind(): CfnChannel.OutputLockingSettingsProperty;
 
   /**
-   * The legacy `OutputLockingMode` wire value implied by this strategy, or `undefined` for
-   * disabled (which has no legacy mode value — it's expressed only via the settings block).
+   * The `OutputLockingMode` wire value for this strategy. MediaLive selects the locking behaviour
+   * from this field and reads the matching block from `OutputLockingSettings`, so it must be set
+   * for every strategy — omitting it leaves the service to apply its own default.
    * @internal
    */
-  public abstract _mode(): OutputLockingMode | undefined;
+  public abstract _mode(): OutputLockingMode;
 }
 
 /** @internal */
@@ -708,8 +716,8 @@ class DisabledOutputLocking extends OutputLocking {
   public _bind(): CfnChannel.OutputLockingSettingsProperty {
     return { disabledLockingSettings: { customEpoch: this.customEpoch } };
   }
-  public _mode(): OutputLockingMode | undefined {
-    return undefined;
+  public _mode(): OutputLockingMode {
+    return OutputLockingMode.DISABLED;
   }
 }
 
@@ -719,7 +727,7 @@ class EpochOutputLocking extends OutputLocking {
   public _bind(): CfnChannel.OutputLockingSettingsProperty {
     return { epochLockingSettings: { customEpoch: this.props.customEpoch, jamSyncTime: this.props.jamSyncTime } };
   }
-  public _mode(): OutputLockingMode | undefined {
+  public _mode(): OutputLockingMode {
     return OutputLockingMode.EPOCH_LOCKING;
   }
 }
@@ -730,7 +738,7 @@ class PipelineOutputLocking extends OutputLocking {
   public _bind(): CfnChannel.OutputLockingSettingsProperty {
     return { pipelineLockingSettings: { customEpoch: this.props.customEpoch, pipelineLockingMethod: this.props.method?.value } };
   }
-  public _mode(): OutputLockingMode | undefined {
+  public _mode(): OutputLockingMode {
     return OutputLockingMode.PIPELINE_LOCKING;
   }
 }
@@ -863,7 +871,7 @@ export abstract class LinkedChannelSettings {
   /**
    * Configure this channel as a follower of a primary channel.
    *
-   * @param primaryChannel The primary channel this channel follows. Use a `Channel`
+   * @param primaryChannel - The primary channel this channel follows. Use a `Channel`
    * instance or import one with `Channel.fromChannelArn()`.
    */
   public static follower(primaryChannel: IChannel): LinkedChannelSettings {
