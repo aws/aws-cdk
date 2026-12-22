@@ -348,11 +348,9 @@ function describeStage(assembly: Stage | undefined): string {
  * @returns A unique id
  */
 function generateUniqueId(stack: Stack, ref: Reference, prefix = '') {
-  // we call "resolve()" so that the display name's tokens are resolved (for example, if the reference display name includes tokens)
+  // A token in the display name (for example a GetAtt attribute name like Ref AWS::Region) resolves
+  // to an intrinsic object, not a string. Its JSON is stable and unique per token, so use that as the id.
   const resolved = stack.resolve(`${prefix}${Names.nodeUniqueId(ref.target.node)}${ref.displayName}`);
-  // if the display name embeds a token (e.g. a GetAtt attribute name that is an intrinsic), resolve()
-  // returns an intrinsic object instead of a string. Its JSON form is deterministic and distinct per
-  // token, so it can serve as a construct id. String names are unchanged, so existing ids do not move.
   return typeof resolved === 'string' ? resolved : JSON.stringify(resolved);
 }
 
