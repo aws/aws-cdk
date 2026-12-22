@@ -28,19 +28,11 @@ fi
 echo "Collecting package list..." >&2
 scripts/list-packages $TMPDIR/jsii.txt $TMPDIR/nonjsii.txt
 
-# Return lerna scopes from a package list
-function lerna_scopes() {
-  while [[ "${1:-}" != "" ]]; do
-    echo "--scope $1 "
-    shift
-  done
-}
-
 scripts/run-rosetta.sh --infuse --pkgs-from $TMPDIR/jsii.txt
 
 # Execute any pre-package steps for the jsii modules here:
 echo "Running aws-cdk-lib pre-package"
-npx lerna run --scope aws-cdk-lib package -- --pre-only
+npx nx run aws-cdk-lib:package --outputStyle=stream -- --pre-only
 
 # Jsii packaging (all at once using jsii-pacmak)
 # jsii-pacmak loads every assembly and its translations into one process. With about 28,000 types
@@ -52,12 +44,12 @@ NODE_OPTIONS="${NODE_OPTIONS} --max-old-space-size=32768" $PACMAK \
 
 # Execute any post-package steps for the jsii modules here:
 echo "Running aws-cdk-lib post-package"
-npx lerna run --scope aws-cdk-lib package -- --post-only
+npx nx run aws-cdk-lib:package --outputStyle=stream -- --post-only
 
 # Non-jsii packaging, which means running 'package' in every individual
 # module
 echo "Packaging non-jsii modules" >&2
-npx lerna run $(lerna_scopes $(cat $TMPDIR/nonjsii.txt)) --sort --concurrency=1 --stream package
+npx nx run-many --targets=package --projects=$(paste -sd, $TMPDIR/nonjsii.txt) --parallel=1 --outputStyle=stream
 
 # Finally rsync all 'dist' directories together into a global 'dist' directory
 for dir in $(find packages -name dist | grep -v node_modules | grep -v run-wrappers); do
@@ -70,8 +62,8 @@ done
 #
 # Manually sort 'aws-cdk' to the end, as the 'cdk init' command has implicit dependencies
 # on other packages (that should not appear in 'package.json' and so
-# there is no way to tell lerna about these).
-for dir in $(lerna ls --toposort -p | grep -v packages/aws-cdk) $PWD/packages/aws-cdk; do
+# there is no way to tell Nx about these).
+for dir in $(node scripts/list-workspace-packages.js | grep -v packages/aws-cdk) $PWD/packages/aws-cdk; do
   (cd $dir/dist/js && ls >> ${distdir}/js/npm-publish-order.txt) || true
 done
 

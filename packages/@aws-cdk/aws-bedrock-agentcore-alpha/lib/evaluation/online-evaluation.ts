@@ -52,8 +52,7 @@ export interface OnlineEvaluationConfigProps extends OnlineEvaluationBaseProps {
    *
    * Can include both built-in evaluators and custom evaluators.
    *
-   * @minimum 1
-   * @maximum 10
+   * Must contain between 1 and 10 items.
    */
   readonly evaluators: EvaluatorReference[];
 
@@ -357,7 +356,7 @@ export class OnlineEvaluationConfig extends OnlineEvaluationBase {
     // logs:DescribeLogGroups does not support resource-level permissions.
     // The resource must be '*' per the IAM service authorization reference.
     // See: https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazoncloudwatchlogs.html
-    role.addToPolicy(
+    role.addToPrincipalPolicy(
       new iam.PolicyStatement({
         sid: 'CloudWatchLogDescribeStatement',
         actions: EVALUATION_CLOUDWATCH_LOGS_DESCRIBE_PERMS,
@@ -365,7 +364,7 @@ export class OnlineEvaluationConfig extends OnlineEvaluationBase {
       }),
     );
 
-    role.addToPolicy(
+    role.addToPrincipalPolicy(
       new iam.PolicyStatement({
         sid: 'CloudWatchLogQueryStatement',
         actions: EVALUATION_CLOUDWATCH_LOGS_QUERY_PERMS,
@@ -373,7 +372,7 @@ export class OnlineEvaluationConfig extends OnlineEvaluationBase {
       }),
     );
 
-    role.addToPolicy(
+    role.addToPrincipalPolicy(
       new iam.PolicyStatement({
         sid: 'CloudWatchLogWriteStatement',
         actions: EVALUATION_CLOUDWATCH_LOGS_WRITE_PERMS,
@@ -391,7 +390,7 @@ export class OnlineEvaluationConfig extends OnlineEvaluationBase {
       }),
     );
 
-    role.addToPolicy(
+    role.addToPrincipalPolicy(
       new iam.PolicyStatement({
         sid: 'CloudWatchIndexPolicyStatement',
         actions: EVALUATION_CLOUDWATCH_INDEX_POLICY_PERMS,
@@ -418,7 +417,7 @@ export class OnlineEvaluationConfig extends OnlineEvaluationBase {
       }),
     );
 
-    role.addToPolicy(
+    role.addToPrincipalPolicy(
       new iam.PolicyStatement({
         sid: 'BedrockInvokeStatement',
         actions: EVALUATION_BEDROCK_MODEL_PERMS,

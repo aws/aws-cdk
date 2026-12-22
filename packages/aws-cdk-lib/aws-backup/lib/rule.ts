@@ -164,7 +164,7 @@ export class IndexActionResourceType {
   /**
    * A custom resource type not yet supported as a static member of this class.
    *
-   * @param value the resource type string value, e.g. `S3` or `EBS`
+   * @param value - the resource type string value, e.g. `S3` or `EBS`
    */
   public constructor(public readonly value: string) {}
 
@@ -267,7 +267,7 @@ export class BackupPlanRule {
    */
   public readonly props: BackupPlanRuleProps;
 
-  /** @param props Rule properties */
+  /** @param props - Rule properties */
   constructor(props: BackupPlanRuleProps) {
     if (props.deleteAfter && !props.deleteAfter.isUnresolved() &&
       props.moveToColdStorageAfter && !props.moveToColdStorageAfter.isUnresolved() &&

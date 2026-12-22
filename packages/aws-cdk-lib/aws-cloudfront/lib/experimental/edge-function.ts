@@ -20,11 +20,11 @@ import { propertyInjectable } from '../../../core/lib/prop-injectable';
 import { CrossRegionStringParamReaderProvider } from '../../../custom-resource-handlers/dist/aws-cloudfront/cross-region-string-param-reader-provider.generated';
 
 /**
- * Properties for creating a Lambda@Edge function
+ * Properties for creating a `Lambda@Edge` function
  */
 export interface EdgeFunctionProps extends lambda.FunctionProps {
   /**
-   * The stack ID of Lambda@Edge function.
+   * The stack ID of `Lambda@Edge` function.
    *
    * @default - `edge-lambda-stack-${region}`
    */
@@ -32,10 +32,10 @@ export interface EdgeFunctionProps extends lambda.FunctionProps {
 }
 
 /**
- * A Lambda@Edge function.
+ * A `Lambda@Edge` function.
  *
- * Convenience resource for requesting a Lambda function in the 'us-east-1' region for use with Lambda@Edge.
- * Implements several restrictions enforced by Lambda@Edge.
+ * Convenience resource for requesting a Lambda function in the 'us-east-1' region for use with `Lambda@Edge`.
+ * Implements several restrictions enforced by `Lambda@Edge`.
  *
  * Note that this construct requires that the 'us-east-1' region has been bootstrapped.
  * See https://docs.aws.amazon.com/cdk/latest/guide/bootstrapping.html or 'cdk bootstrap --help' for options.
