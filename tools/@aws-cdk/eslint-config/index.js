@@ -9,6 +9,7 @@ import jsdoc from 'eslint-plugin-jsdoc';
 import path from 'path';
 import fs from 'fs';
 import { makeIntegTestRules, makeRules, makeTestRules } from './rules.js';
+import { tsdocSyntax } from './tsdoc-syntax.js';
 
 // The node resolver reads and parses a handful of package.json files from disk for every
 // import it resolves, which made `import/no-extraneous-dependencies` the slowest rule we have.
@@ -34,6 +35,7 @@ export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ 
 
   const currentPackageJson = JSON.parse(fs.readFileSync(`${tsconfigRootDir}/package.json`, 'utf-8'));
   const isConstructLibrary = currentPackageJson.name === 'aws-cdk-lib' || ('aws-cdk-lib' in (currentPackageJson.peerDependencies ?? {}));
+  const isJsiiPackage = currentPackageJson.jsii !== undefined;
 
   for (let i = 0; i < exclude.length; i++) {
     if (isDirectory(exclude[i])) {
@@ -107,7 +109,8 @@ export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ 
 
   return defineConfig(
     // Ignores must be an object by itself and apply to all rules, otherwise it won't work.
-    { ignores: ['**/*.js'] },
+    // Also ignore the directories that tests write while they run: a concurrent lint can pick up (or lose) files in them.
+    { ignores: ['**/*.js', '**/cdk.out/', '**/cdk-integ.out.*/', '**/.cdk.staging/', '**/*.ts.snapshot/'] },
     { ...prodConfig, rules },
     // Apply some more rules to test files (used to switch some rules off again)
     isConstructLibrary ? { ...testConfig, rules: testRules } : {},
@@ -118,6 +121,15 @@ export function makeConfig(/** @type{string} */ tsconfigFile, /** @type{any} */ 
       ignores: exclude,
       rules: makeIntegTestRules(rules),
     },
+    // Doc comments of jsii packages must be valid TSDoc. The provider framework runtime is skipped:
+    // its compiled .js files are the Lambda asset, so any comment change there changes the asset hash.
+    isJsiiPackage ? {
+      name: 'aws-cdk/eslint-config/tsdoc',
+      files: include,
+      ignores: [...exclude, '**/test/**', '**/*.test.ts', '**/integ.*.ts', '**/build-tools/**', '**/scripts/**', '**/provider-framework/runtime/**'],
+      plugins: { 'aws-cdk': { rules: { 'tsdoc-syntax': tsdocSyntax } } },
+      rules: { 'aws-cdk/tsdoc-syntax': ['error'] },
+    } : {},
     isConstructLibrary ? {
       name: 'aws-cdk/eslint-config/tests/integ-tests',
       files: onlyIntegTests(testConfig.files),

@@ -126,7 +126,7 @@ export interface IEndpointInstanceProductionVariant extends IEndpointProductionV
   /**
    * Enable autoscaling for SageMaker Endpoint production variant
    *
-   * @param scalingProps EnableScalingProps
+   * @param scalingProps - EnableScalingProps
    */
   autoScaleInstanceCount(scalingProps: appscaling.EnableScalingProps): ScalableInstanceCount;
 }
@@ -298,7 +298,7 @@ abstract class EndpointBase extends cdk.Resource implements IEndpoint {
   /**
    * Permits an IAM principal to invoke this endpoint
    * [disable-awslint:no-grants]
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantInvoke(grantee: iam.IGrantable) {
     return iam.Grant.addToPrincipal({
@@ -358,9 +358,9 @@ export class Endpoint extends EndpointBase {
 
   /**
    * Imports an Endpoint defined either outside the CDK or in a different CDK stack.
-   * @param scope the Construct scope.
-   * @param id the resource id.
-   * @param endpointArn the ARN of the endpoint.
+   * @param scope - the Construct scope.
+   * @param id - the resource id.
+   * @param endpointArn - the ARN of the endpoint.
    */
   public static fromEndpointArn(scope: Construct, id: string, endpointArn: string): IEndpoint {
     return Endpoint.fromEndpointAttributes(scope, id, { endpointArn });
@@ -368,9 +368,9 @@ export class Endpoint extends EndpointBase {
 
   /**
    * Imports an Endpoint defined either outside the CDK or in a different CDK stack.
-   * @param scope the Construct scope.
-   * @param id the resource id.
-   * @param endpointName the name of the endpoint.
+   * @param scope - the Construct scope.
+   * @param id - the resource id.
+   * @param endpointName - the name of the endpoint.
    */
   public static fromEndpointName(scope: Construct, id: string, endpointName: string): IEndpoint {
     const endpointArn = cdk.Stack.of(scope).formatArn({
@@ -383,9 +383,9 @@ export class Endpoint extends EndpointBase {
 
   /**
    * Imports an Endpoint defined either outside the CDK or in a different CDK stack.
-   * @param scope the Construct scope.
-   * @param id the resource id.
-   * @param attrs the attributes of the endpoint to import.
+   * @param scope - the Construct scope.
+   * @param id - the resource id.
+   * @param attrs - the attributes of the endpoint to import.
    */
   public static fromEndpointAttributes(scope: Construct, id: string, attrs: EndpointAttributes): IEndpoint {
     const endpointArn = attrs.endpointArn;
@@ -470,7 +470,7 @@ export class Endpoint extends EndpointBase {
 
   /**
    * Find instance production variant based on variant name
-   * @param name Variant name from production variant
+   * @param name - Variant name from production variant
    */
   @MethodMetadata()
   public findInstanceProductionVariant(name: string): IEndpointInstanceProductionVariant {

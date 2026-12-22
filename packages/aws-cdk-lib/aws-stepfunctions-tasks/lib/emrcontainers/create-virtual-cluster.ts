@@ -37,7 +37,7 @@ export class EksClusterInput {
   /**
    * Initializes the clusterName
    *
-   * @param clusterName The name of the EKS Cluster
+   * @param clusterName - The name of the EKS Cluster
    */
   private constructor(readonly clusterName: string) { }
 }

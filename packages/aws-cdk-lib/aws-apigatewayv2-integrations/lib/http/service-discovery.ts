@@ -16,9 +16,9 @@ export interface HttpServiceDiscoveryIntegrationProps extends HttpPrivateIntegra
  */
 export class HttpServiceDiscoveryIntegration extends HttpPrivateIntegration {
   /**
-   * @param id id of the underlying integration construct
-   * @param service the service discovery resource to integrate with
-   * @param props properties to configure the integration
+   * @param id - id of the underlying integration construct
+   * @param service - the service discovery resource to integrate with
+   * @param props - properties to configure the integration
    */
   constructor(
     id: string,

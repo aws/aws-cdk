@@ -28,7 +28,7 @@ export interface IApiCall extends IConstruct {
    * type. Attributes are returned from the custom resource provider through the
    * `Data` map where the key is the attribute name.
    *
-   * @param attributeName the name of the attribute
+   * @param attributeName - the name of the attribute
    * @returns a token for `Fn::GetAtt`. Use `Token.asXxx` to encode the returned `Reference` as a specific type or
    * use the convenience `getAttString` for string attributes.
    */
@@ -39,7 +39,7 @@ export interface IApiCall extends IConstruct {
    * Attributes are returned from the custom resource provider through the
    * `Data` map where the key is the attribute name.
    *
-   * @param attributeName the name of the attribute
+   * @param attributeName - the name of the attribute
    * @returns a token for `Fn::GetAtt` encoded as a string.
    */
   getAttString(attributeName: string): string;

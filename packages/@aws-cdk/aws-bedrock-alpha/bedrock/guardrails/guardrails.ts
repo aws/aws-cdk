@@ -636,7 +636,7 @@ export class Guardrail extends GuardrailBase {
   // ------------------------------------------------------
   /**
    * Adds a content filter to the guardrail.
-   * @param filter The content filter to add.
+   * @param filter - The content filter to add.
    */
   @MethodMetadata()
   public addContentFilter(filter: filters.ContentFilter): void {
@@ -646,7 +646,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Adds a PII filter to the guardrail.
-   * @param filter The PII filter to add.
+   * @param filter - The PII filter to add.
    */
   @MethodMetadata()
   public addPIIFilter(filter: filters.PIIFilter): void {
@@ -656,7 +656,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Adds a regex filter to the guardrail.
-   * @param filter The regex filter to add.
+   * @param filter - The regex filter to add.
    */
   @MethodMetadata()
   public addRegexFilter(filter: filters.RegexFilter): void {
@@ -666,7 +666,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Adds a denied topic filter to the guardrail.
-   * @param filter The denied topic filter to add.
+   * @param filter - The denied topic filter to add.
    */
   @MethodMetadata()
   public addDeniedTopicFilter(filter: filters.Topic): void {
@@ -676,7 +676,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Adds a contextual grounding filter to the guardrail.
-   * @param filter The contextual grounding filter to add.
+   * @param filter - The contextual grounding filter to add.
    */
   @MethodMetadata()
   public addContextualGroundingFilter(filter: filters.ContextualGroundingFilter): void {
@@ -686,7 +686,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Adds a word filter to the guardrail.
-   * @param filter The word filter to add.
+   * @param filter - The word filter to add.
    */
   @MethodMetadata()
   public addWordFilter(filter: filters.WordFilter): void {
@@ -696,7 +696,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Adds a word filter to the guardrail.
-   * @param filePath The location of the word filter file.
+   * @param filePath - The location of the word filter file.
    */
   @MethodMetadata()
   public addWordFilterFromFile(filePath: string,
@@ -711,7 +711,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Adds a managed word list filter to the guardrail.
-   * @param filter The managed word list filter to add.
+   * @param filter - The managed word list filter to add.
    */
   @MethodMetadata()
   public addManagedWordListFilter(filter: filters.ManagedWordFilter): void {
@@ -721,7 +721,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Create a version for the guardrail.
-   * @param description The description of the version.
+   * @param description - The description of the version.
    * @returns The guardrail version.
    */
   @MethodMetadata()
@@ -981,8 +981,8 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates a RegexFilter object and applies default values for optional properties.
-   * @param filter The regex filter to validate.
-   * @param index Optional index for error messages when validating arrays.
+   * @param filter - The regex filter to validate.
+   * @param index - Optional index for error messages when validating arrays.
    */
   private validateRegexFilter(filter: filters.RegexFilter, index?: number): void {
     const prefix = index !== undefined ? `Invalid RegexFilter at index ${index}` : 'Invalid RegexFilter';
@@ -1064,8 +1064,8 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates a messaging property (blockedInputMessaging or blockedOutputsMessaging).
-   * @param value The messaging value to validate.
-   * @param propertyName The name of the property being validated.
+   * @param value - The messaging value to validate.
+   * @param propertyName - The name of the property being validated.
    */
   private validateMessagingProperty(value: string | undefined, propertyName: string): void {
     if (value !== undefined && !Token.isUnresolved(value)) {
@@ -1080,7 +1080,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates that cross-region configuration is provided when STANDARD tier is used.
-   * @param props The guardrail properties to validate.
+   * @param props - The guardrail properties to validate.
    */
   private validateTierConfiguration(props: GuardrailProps): void {
     const contentTierConfig = props.contentFiltersTierConfig ?? filters.TierConfig.CLASSIC;
@@ -1110,7 +1110,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates content filters array and applies default values for optional properties.
-   * @param contentFilters The content filters to validate.
+   * @param contentFilters - The content filters to validate.
    */
   private validateContentFilters(contentFilters?: filters.ContentFilter[]): void {
     if (!contentFilters) return;
@@ -1201,7 +1201,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates PII filters array and applies default values for optional properties.
-   * @param piiFilters The PII filters to validate.
+   * @param piiFilters - The PII filters to validate.
    */
   private validatePiiFilters(piiFilters?: filters.PIIFilter[]): void {
     if (!piiFilters) return;
@@ -1267,7 +1267,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates regex filters array.
-   * @param regexFilters The regex filters to validate.
+   * @param regexFilters - The regex filters to validate.
    */
   private validateRegexFilters(regexFilters?: filters.RegexFilter[]): void {
     if (!regexFilters) return;
@@ -1279,7 +1279,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates denied topics array and applies default values for optional properties.
-   * @param deniedTopics The denied topics to validate.
+   * @param deniedTopics - The denied topics to validate.
    */
   private validateDeniedTopics(deniedTopics?: filters.Topic[]): void {
     if (!deniedTopics) return;
@@ -1375,7 +1375,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates contextual grounding filters array and applies default values for optional properties.
-   * @param contextualGroundingFilters The contextual grounding filters to validate.
+   * @param contextualGroundingFilters - The contextual grounding filters to validate.
    */
   private validateContextualGroundingFilters(contextualGroundingFilters?: filters.ContextualGroundingFilter[]): void {
     if (!contextualGroundingFilters) return;
@@ -1430,7 +1430,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates word filters array and applies default values for optional properties.
-   * @param wordFilters The word filters to validate.
+   * @param wordFilters - The word filters to validate.
    */
   private validateWordFilters(wordFilters?: filters.WordFilter[]): void {
     if (!wordFilters) return;
@@ -1494,7 +1494,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates managed word list filters array and applies default values for optional properties.
-   * @param managedWordListFilters The managed word list filters to validate.
+   * @param managedWordListFilters - The managed word list filters to validate.
    */
   private validateManagedWordListFilters(managedWordListFilters?: filters.ManagedWordFilter[]): void {
     if (!managedWordListFilters) return;
@@ -1556,7 +1556,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates a single content filter and applies default values for optional properties.
-   * @param filter The content filter to validate.
+   * @param filter - The content filter to validate.
    */
   private validateSingleContentFilter(filter: filters.ContentFilter): void {
     // Use the existing validation logic but catch and re-throw with a clearer error message
@@ -1574,7 +1574,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates a single PII filter and applies default values for optional properties.
-   * @param filter The PII filter to validate.
+   * @param filter - The PII filter to validate.
    */
   private validateSinglePiiFilter(filter: filters.PIIFilter): void {
     // Use the existing validation logic but catch and re-throw with a clearer error message
@@ -1592,7 +1592,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates a single regex filter and applies default values for optional properties.
-   * @param filter The regex filter to validate.
+   * @param filter - The regex filter to validate.
    */
   private validateSingleRegexFilter(filter: filters.RegexFilter): void {
     // Use the existing validation logic but catch and re-throw with a clearer error message
@@ -1610,7 +1610,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates a single denied topic and applies default values for optional properties.
-   * @param filter The denied topic to validate.
+   * @param filter - The denied topic to validate.
    */
   private validateSingleDeniedTopic(filter: filters.Topic): void {
     // Use the existing validation logic but catch and re-throw with a clearer error message
@@ -1628,7 +1628,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates a single contextual grounding filter and applies default values for optional properties.
-   * @param filter The contextual grounding filter to validate.
+   * @param filter - The contextual grounding filter to validate.
    */
   private validateSingleContextualGroundingFilter(filter: filters.ContextualGroundingFilter): void {
     // Use the existing validation logic but catch and re-throw with a clearer error message
@@ -1646,7 +1646,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates a single word filter and applies default values for optional properties.
-   * @param filter The word filter to validate.
+   * @param filter - The word filter to validate.
    */
   private validateSingleWordFilter(filter: filters.WordFilter): void {
     // Use the existing validation logic but catch and re-throw with a clearer error message
@@ -1664,7 +1664,7 @@ export class Guardrail extends GuardrailBase {
 
   /**
    * Validates a single managed word list filter and applies default values for optional properties.
-   * @param filter The managed word list filter to validate.
+   * @param filter - The managed word list filter to validate.
    */
   private validateSingleManagedWordListFilter(filter: filters.ManagedWordFilter): void {
     // Use the existing validation logic but catch and re-throw with a clearer error message

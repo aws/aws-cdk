@@ -19,6 +19,8 @@ import type {
   GetBucketTaggingCommandOutput,
   GetObjectCommandInput,
   GetObjectCommandOutput,
+  HeadBucketCommandInput,
+  HeadBucketCommandOutput,
   HeadObjectCommandInput,
   HeadObjectCommandOutput,
   ListObjectsV2CommandInput,
@@ -33,6 +35,7 @@ import {
   DeleteObjectsCommand,
   GetBucketTaggingCommand,
   GetObjectCommand,
+  HeadBucketCommand,
   HeadObjectCommand,
   ListObjectsV2Command,
   PutObjectCommand,
@@ -90,7 +93,21 @@ export interface FakeBucketOptions {
    * against the effective value will never see a match for a request that asks for none.
    */
   readonly defaultEncryption?: string | false;
+
+  /**
+   * The region the bucket lives in.
+   *
+   * A request from a client configured for another region is answered the way the SDK's
+   * `followRegionRedirects` handles a 301 from real S3: sent again to the right region,
+   * which works for every request except one whose body is a stream.
+   *
+   * @default FAKE_DEFAULT_REGION
+   */
+  readonly region?: string;
 }
+
+/** The region of a bucket created without one, and of a client configured without one. */
+export const FAKE_DEFAULT_REGION = 'us-east-1';
 
 interface StoredObject extends FakeObject {
   deleted?: boolean;
@@ -102,9 +119,11 @@ class FakeBucket {
   public tags: Record<string, string> | undefined;
   public readonly versioned: boolean;
   public readonly defaultEncryption: string | undefined;
+  public readonly region: string;
 
   constructor(public readonly name: string, options: FakeBucketOptions = {}) {
     this.versioned = options.versioned ?? false;
+    this.region = options.region ?? FAKE_DEFAULT_REGION;
     this.tags = options.tags;
     this.defaultEncryption = options.defaultEncryption === false
       ? undefined
@@ -159,6 +178,7 @@ export class FakeS3 {
 
   public failures: {
     getBucketTagging?: { name: string; message: string };
+    headBucket?: { name: string; message: string };
     putObject?: (key: string) => { name: string; message: string } | undefined;
   } = {};
 
@@ -247,12 +267,38 @@ export class FakeS3 {
   public installUsingAwsMock(
     mock: AwsStub<ServiceInputTypes, ServiceOutputTypes, S3ClientResolvedConfig>,
   ): void {
-    mock.on(GetObjectCommand).callsFake(this.getObject.bind(this));
-    mock.on(PutObjectCommand).callsFake(this.putObject.bind(this));
-    mock.on(HeadObjectCommand).callsFake(this.headObject.bind(this));
-    mock.on(ListObjectsV2Command).callsFake(this.listObjectsV2.bind(this));
-    mock.on(DeleteObjectsCommand).callsFake(this.deleteObjects.bind(this));
-    mock.on(GetBucketTaggingCommand).callsFake(this.getBucketTagging.bind(this));
+    const regional = <I extends { Bucket?: string }, O>(operation: (input: I) => Promise<O>) =>
+      async (input: I, getClient: () => { config: { region: () => Promise<string> } }) => {
+        await this.redirectIfInOtherRegion(input, await clientRegion(getClient));
+        return operation(input);
+      };
+
+    mock.on(GetObjectCommand).callsFake(regional(this.getObject.bind(this)));
+    mock.on(PutObjectCommand).callsFake(regional(this.putObject.bind(this)));
+    mock.on(HeadObjectCommand).callsFake(regional(this.headObject.bind(this)));
+    mock.on(HeadBucketCommand).callsFake(regional(this.headBucket.bind(this)));
+    mock.on(ListObjectsV2Command).callsFake(regional(this.listObjectsV2.bind(this)));
+    mock.on(DeleteObjectsCommand).callsFake(regional(this.deleteObjects.bind(this)));
+    mock.on(GetBucketTaggingCommand).callsFake(regional(this.getBucketTagging.bind(this)));
+  }
+
+  /**
+   * What `followRegionRedirects` makes of a request to a bucket in another region.
+   *
+   * S3 answers with a 301 naming the bucket's region, and the SDK sends the same request
+   * again there. Nothing is cached, so this happens on every request. The retry reuses the
+   * request's body, which is fine for one held in memory, but a stream has already been
+   * read by the first attempt and the SDK cannot hash it again.
+   */
+  private async redirectIfInOtherRegion(input: { Bucket?: string; Body?: unknown }, region: string): Promise<void> {
+    const bucket = input.Bucket === undefined ? undefined : this.buckets.get(input.Bucket);
+    if (!bucket || bucket.region === region) { return; }
+
+    this.count('RegionRedirect');
+    if (isStream(input.Body)) {
+      await drain(input.Body as PutObjectCommandInput['Body']);
+      throw new Error('Unable to calculate hash for flowing readable stream');
+    }
   }
 
   // -----------------------------------------------------------------------
@@ -313,11 +359,7 @@ export class FakeS3 {
     if (input.ChecksumAlgorithm !== undefined && input.ChecksumAlgorithm !== 'SHA256') {
       s3Error('InvalidRequest', `FakeS3 only models the SHA256 checksum algorithm, got ${input.ChecksumAlgorithm}`);
     }
-    const streamed = input.Body !== undefined
-      && !Buffer.isBuffer(input.Body)
-      && typeof input.Body !== 'string'
-      && !(input.Body instanceof Uint8Array);
-    if (streamed) {
+    if (isStream(input.Body)) {
       this.streamedKeys.add(`${input.Bucket}/${input.Key}`);
     } else {
       this.streamedKeys.delete(`${input.Bucket}/${input.Key}`);
@@ -376,6 +418,17 @@ export class FakeS3 {
       // Only disclosed when the caller opts in, exactly as S3 does.
       ChecksumSHA256: input.ChecksumMode === 'ENABLED' ? object.checksumSha256 : undefined,
     } as HeadObjectCommandOutput;
+  }
+
+  public async headBucket(input: HeadBucketCommandInput): Promise<HeadBucketCommandOutput> {
+    this.count('HeadBucket');
+    const failure = this.failures.headBucket;
+    if (failure) {
+      s3Error(failure.name, failure.message, 403);
+    }
+
+    const bucket = this.requireBucket(input.Bucket!);
+    return { $metadata: { httpStatusCode: 200 }, BucketRegion: bucket.region };
   }
 
   /**
@@ -506,6 +559,23 @@ export class FakeS3 {
       s3Error('NoSuchBucket', `The specified bucket does not exist: ${name}`, 404);
     }
     return bucket;
+  }
+}
+
+/** Whether a request body is a stream rather than something held in memory. */
+function isStream(body: unknown): boolean {
+  return body !== undefined
+    && !Buffer.isBuffer(body)
+    && typeof body !== 'string'
+    && !(body instanceof Uint8Array);
+}
+
+async function clientRegion(getClient: () => { config: { region: () => Promise<string> } }): Promise<string> {
+  try {
+    return await getClient().config.region();
+  } catch {
+    // A client configured without a region, as a test may construct one.
+    return FAKE_DEFAULT_REGION;
   }
 }
 
