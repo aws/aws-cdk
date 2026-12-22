@@ -372,26 +372,42 @@ You can also restrict permissions given to AWS services by providing
 a source account or ARN (representing the account and identifier of the resource
 that accesses the function or layer).
 
-**Important**:
-> By default `fn.grantInvoke()` grants permission to the principal to invoke any version of the function, including all past ones. If you only want the principal to be granted permission to invoke the latest version or the unqualified Lambda ARN, use `grantInvokeLatestVersion(grantee)`.
+**Important**: what `fn.grantInvoke()` covers depends on the principal:
+
+- IAM identities such as roles get an identity-based policy. It covers the function and all
+  of its versions and aliases, including past ones.
+- AWS services, other AWS accounts and organizations get a resource-based permission on the
+  unqualified function ARN. It does not cover invocations of a version or alias.
+
+To let an AWS service, another account or an organization invoke a version or alias, call
+`grantInvoke()` on that version or alias:
 
 ```ts
-declare const fn: lambda.Function;
-const principal = new iam.ServicePrincipal('my-service');
-// Grant invoke only to latest version and unqualified lambda arn
-fn.grantInvokeLatestVersion(principal);
-
-```
-
-If you want to grant access for invoking a specific version of Lambda function, you can use `fn.grantInvokeVersion(grantee, version)`
-
-```ts
-declare const fn: lambda.Function;
 const principal = new iam.ServicePrincipal('my-service');
 declare const version: lambda.IVersion;
-// Grant invoke only to the specific version
-fn.grantInvokeVersion(principal, version);
+declare const alias: lambda.IAlias;
+
+version.grantInvoke(principal);
+alias.grantInvoke(principal);
 ```
+
+For IAM identities, you can limit the grant to the latest version or to a specific version:
+
+```ts
+declare const fn: lambda.Function;
+declare const role: iam.Role;
+declare const version: lambda.IVersion;
+
+// Grant invoke only to $LATEST and the unqualified function ARN
+fn.grantInvokeLatestVersion(role);
+
+// Grant invoke only to the specific version
+fn.grantInvokeVersion(role, version);
+```
+
+With an AWS service, another account or an organization, `grantInvokeLatestVersion()` and
+`grantInvokeVersion()` add the same permission as `grantInvoke()`, on the unqualified
+function ARN.
 
 For more information, see
 [Granting function access to AWS services](https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html#permissions-resource-serviceinvoke)

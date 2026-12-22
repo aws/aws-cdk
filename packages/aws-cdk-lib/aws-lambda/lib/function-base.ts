@@ -109,6 +109,12 @@ export interface IFunction extends IResource, ec2.IConnectable, iam.IGrantable, 
 
   /**
    * Grant the given identity permissions to invoke this Lambda
+   *
+   * On a function, IAM identities such as roles are also granted access to all of
+   * its versions and aliases. Principals that need a resource-based permission,
+   * such as AWS services, other accounts and organizations, are only granted access
+   * to the unqualified function. To let them invoke a version or alias, call
+   * `grantInvoke()` on that version or alias.
    */
   grantInvoke(identity: iam.IGrantable): iam.Grant;
 
@@ -120,6 +126,11 @@ export interface IFunction extends IResource, ec2.IConnectable, iam.IGrantable, 
 
   /**
    * Grant the given identity permissions to invoke the given version of this Lambda
+   *
+   * The version only applies to IAM identities such as roles. Principals that need a
+   * resource-based permission, such as AWS services, other accounts and organizations,
+   * are granted access to the unqualified function instead. To let them invoke the
+   * version, call `version.grantInvoke()`.
    */
   grantInvokeVersion(identity: iam.IGrantable, version: IVersion): iam.Grant;
 
@@ -496,6 +507,12 @@ export abstract class FunctionBase extends Resource implements IFunction, ec2.IC
   /**
    * Grant the given identity permissions to invoke this Lambda
    *
+   * On a function, IAM identities such as roles are also granted access to all of
+   * its versions and aliases. Principals that need a resource-based permission,
+   * such as AWS services, other accounts and organizations, are only granted access
+   * to the unqualified function. To let them invoke a version or alias, call
+   * `grantInvoke()` on that version or alias.
+   *
    * [disable-awslint:no-grants]
    */
   public grantInvoke(grantee: iam.IGrantable): iam.Grant {
@@ -528,6 +545,11 @@ export abstract class FunctionBase extends Resource implements IFunction, ec2.IC
 
   /**
    * Grant the given identity permissions to invoke the given version of this Lambda
+   *
+   * The version only applies to IAM identities such as roles. Principals that need a
+   * resource-based permission, such as AWS services, other accounts and organizations,
+   * are granted access to the unqualified function instead. To let them invoke the
+   * version, call `version.grantInvoke()`.
    *
    * [disable-awslint:no-grants]
    */
