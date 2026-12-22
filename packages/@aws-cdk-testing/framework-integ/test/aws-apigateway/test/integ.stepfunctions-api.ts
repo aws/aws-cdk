@@ -275,6 +275,14 @@ invokeFail.expect(ExpectedResult.objectLike({
 }));
 
 // Run the calls one after another. Sent together, they can go over an account's Lambda concurrency limit.
-invoke.next(invokeNested).next(invokeDecimal).next(invokeEmpty).next(invokePlain).next(invokeQuoted).next(invokeEscapes).next(invokePath).next(invokeFail);
+invoke
+  .next(invokeNested)
+  .next(invokeDecimal)
+  .next(invokeEmpty)
+  .next(invokePlain)
+  .next(invokeQuoted)
+  .next(invokeEscapes)
+  .next(invokePath)
+  .next(invokeFail);
 
 app.synth();
