@@ -796,13 +796,37 @@ export class SamlPrincipal extends FederatedPrincipal {
 /**
  * Principal entity that represents a SAML federated identity provider for
  * programmatic and AWS Management Console access.
+ *
+ * By default, the trust policy requires the `SAML:aud` condition key to match
+ * the AWS sign-in URL for the stack's partition. To use a different audience, such as a
+ * Regional sign-in endpoint, set `SAML:aud` in the `StringEquals` conditions.
  */
 export class SamlConsolePrincipal extends SamlPrincipal {
   constructor(samlProvider: ISamlProvider, conditions: Conditions = {}) {
+    const { StringEquals: stringEquals = {}, ...otherConditions } = conditions;
+    if (cdk.Token.isUnresolved(stringEquals)) {
+      throw new UnscopedValidationError(lit`SamlConsoleStringEqualsUnresolved`, 'the StringEquals condition of a SamlConsolePrincipal cannot be a token, because it must be merged with the SAML:aud condition; pass a plain object of condition keys to values instead (the values can be tokens)');
+    }
+    if (!stringEquals || typeof stringEquals !== 'object' || Array.isArray(stringEquals)) {
+      throw new UnscopedValidationError(lit`SamlConsoleStringEqualsNotObject`, `the StringEquals condition of a SamlConsolePrincipal must be a map of condition keys to values, got ${JSON.stringify(stringEquals)}`);
+    }
+
+    // Undefined values are dropped when the policy is rendered, so ignore them
+    // here. Otherwise, 'SAML:aud': undefined would remove the audience check.
+    const callerStringEquals = Object.fromEntries(
+      Object.entries(stringEquals).filter(([, value]) => value !== undefined),
+    );
+    // Condition key names are not case-sensitive, so any spelling of SAML:aud
+    // from the caller replaces the default audience.
+    const callerSetsAudience = Object.keys(callerStringEquals).some(key => key.toLowerCase() === 'saml:aud');
+
     super(samlProvider, {
-      ...conditions,
+      ...otherConditions,
       StringEquals: {
-        'SAML:aud': RegionInfo.get(cdk.Stack.of(samlProvider).region).samlSignOnUrl ?? 'https://signin.aws.amazon.com/saml',
+        ...(callerSetsAudience ? {} : {
+          'SAML:aud': RegionInfo.get(cdk.Stack.of(samlProvider).region).samlSignOnUrl ?? 'https://signin.aws.amazon.com/saml',
+        }),
+        ...callerStringEquals,
       },
     });
   }

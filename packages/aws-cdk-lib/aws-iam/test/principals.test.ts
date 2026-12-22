@@ -1,5 +1,5 @@
 import { Template } from '../../assertions';
-import { App, CfnOutput, Stack } from '../../core';
+import { App, CfnOutput, Lazy, Stack } from '../../core';
 import * as iam from '../lib';
 import { ServicePrincipal } from '../lib';
 
@@ -187,6 +187,94 @@ test.each([
       ],
       Version: '2012-10-17',
     },
+  });
+});
+
+describe('SamlConsolePrincipal conditions', () => {
+  function samlConsoleTrustCondition(conditions?: iam.Conditions) {
+    const stack = new Stack(undefined, 'TestStack', { env: { region: 'us-east-1' } });
+    const provider = new iam.SamlProvider(stack, 'MyProvider', {
+      metadataDocument: iam.SamlMetadataDocument.fromXml(dummySamlMetadata),
+    });
+    new iam.Role(stack, 'Role', {
+      assumedBy: new iam.SamlConsolePrincipal(provider, conditions),
+    });
+    const roles = Template.fromStack(stack).findResources('AWS::IAM::Role');
+    return Object.values(roles)[0].Properties.AssumeRolePolicyDocument.Statement[0].Condition;
+  }
+
+  test('keeps StringEquals conditions passed by the caller', () => {
+    expect(samlConsoleTrustCondition({
+      StringEquals: { 'SAML:sub': 'alice' },
+    })).toEqual({
+      StringEquals: {
+        'SAML:sub': 'alice',
+        'SAML:aud': 'https://signin.aws.amazon.com/saml',
+      },
+    });
+  });
+
+  test('keeps conditions under other operators', () => {
+    expect(samlConsoleTrustCondition({
+      StringLike: { 'SAML:sub': 'alice*' },
+    })).toEqual({
+      StringLike: { 'SAML:sub': 'alice*' },
+      StringEquals: { 'SAML:aud': 'https://signin.aws.amazon.com/saml' },
+    });
+  });
+
+  test('SAML:aud from the caller replaces the default sign-in URL', () => {
+    const audiences = ['https://us-east-1.signin.aws.amazon.com/saml', 'https://signin.aws.amazon.com/saml'];
+    expect(samlConsoleTrustCondition({
+      StringEquals: { 'SAML:aud': audiences, 'SAML:sub': 'alice' },
+    })).toEqual({
+      StringEquals: { 'SAML:aud': audiences, 'SAML:sub': 'alice' },
+    });
+  });
+
+  test('SAML:aud from the caller in another case replaces the default sign-in URL', () => {
+    expect(samlConsoleTrustCondition({
+      StringEquals: { 'saml:aud': 'https://us-east-1.signin.aws.amazon.com/saml' },
+    })).toEqual({
+      StringEquals: { 'saml:aud': 'https://us-east-1.signin.aws.amazon.com/saml' },
+    });
+  });
+
+  test('SAML:aud from the caller that is undefined keeps the default sign-in URL', () => {
+    expect(samlConsoleTrustCondition({
+      StringEquals: { 'SAML:aud': undefined, 'SAML:sub': 'alice' },
+    })).toEqual({
+      StringEquals: {
+        'SAML:aud': 'https://signin.aws.amazon.com/saml',
+        'SAML:sub': 'alice',
+      },
+    });
+  });
+
+  test('keeps StringEquals values that are tokens', () => {
+    expect(samlConsoleTrustCondition({
+      StringEquals: { 'SAML:sub': Lazy.string({ produce: () => 'alice' }) },
+    })).toEqual({
+      StringEquals: {
+        'SAML:aud': 'https://signin.aws.amazon.com/saml',
+        'SAML:sub': 'alice',
+      },
+    });
+  });
+
+  test('fails when StringEquals is an unresolved token', () => {
+    expect(() => samlConsoleTrustCondition({
+      StringEquals: Lazy.any({ produce: () => ({ 'SAML:sub': 'alice' }) }),
+    })).toThrow(/the StringEquals condition of a SamlConsolePrincipal cannot be a token/);
+  });
+
+  test.each([
+    ['a string', 'SAML:sub=alice'],
+    ['an array', ['SAML:sub', 'alice']],
+    ['null', null],
+  ])('fails when StringEquals is %s', (_, stringEquals) => {
+    expect(() => samlConsoleTrustCondition({ StringEquals: stringEquals }))
+      .toThrow(/the StringEquals condition of a SamlConsolePrincipal must be a map of condition keys to values, got /);
   });
 });
 

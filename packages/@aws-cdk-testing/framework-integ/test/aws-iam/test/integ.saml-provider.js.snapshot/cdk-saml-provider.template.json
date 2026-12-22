@@ -29,6 +29,69 @@
      "Version": "2012-10-17"
     }
    }
+  },
+  "RoleWithStringEqualsF2E4910D": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRoleWithSAML",
+       "Condition": {
+        "StringEquals": {
+         "SAML:aud": "https://signin.aws.amazon.com/saml",
+         "SAML:sub": "alice"
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Federated": {
+         "Ref": "Provider2281708E"
+        }
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "RoleWithRegionalAudience1C193533": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRoleWithSAML",
+       "Condition": {
+        "StringEquals": {
+         "SAML:aud": [
+          {
+           "Fn::Join": [
+            "",
+            [
+             "https://",
+             {
+              "Ref": "AWS::Region"
+             },
+             ".signin.aws.amazon.com/saml"
+            ]
+           ]
+          },
+          "https://signin.aws.amazon.com/saml"
+         ]
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Federated": {
+         "Ref": "Provider2281708E"
+        }
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
   }
  },
  "Parameters": {

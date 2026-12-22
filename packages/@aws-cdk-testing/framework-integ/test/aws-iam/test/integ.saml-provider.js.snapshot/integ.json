@@ -1,5 +1,5 @@
 {
-  "version": "30.1.0",
+  "version": "56.0.0",
   "testCases": {
     "saml-provider-test/DefaultTest": {
       "stacks": [
@@ -8,5 +8,7 @@
       "assertionStack": "saml-provider-test/DefaultTest/DeployAssert",
       "assertionStackName": "samlprovidertestDefaultTestDeployAssert29A1AF64"
     }
-  }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
 }

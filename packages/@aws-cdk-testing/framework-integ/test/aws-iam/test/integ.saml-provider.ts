@@ -17,6 +17,25 @@ class TestStack extends Stack {
     new iam.Role(this, 'Role', {
       assumedBy: new iam.SamlConsolePrincipal(provider),
     });
+
+    // StringEquals keys from the caller are kept next to the default SAML:aud
+    new iam.Role(this, 'RoleWithStringEquals', {
+      assumedBy: new iam.SamlConsolePrincipal(provider, {
+        StringEquals: { 'SAML:sub': 'alice' },
+      }),
+    });
+
+    // SAML:aud from the caller replaces the default sign-in URL
+    new iam.Role(this, 'RoleWithRegionalAudience', {
+      assumedBy: new iam.SamlConsolePrincipal(provider, {
+        StringEquals: {
+          'SAML:aud': [
+            `https://${this.region}.signin.aws.amazon.com/saml`,
+            'https://signin.aws.amazon.com/saml',
+          ],
+        },
+      }),
+    });
   }
 }
 
