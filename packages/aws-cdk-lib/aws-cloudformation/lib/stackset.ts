@@ -609,9 +609,12 @@ export interface StackSetProps {
   readonly targets?: StackSetTarget[];
 
   /**
-   * If you already have an existing CloudFormation template that you would like to use, you can pass the template defined in S3 or a local file
+   * An existing CloudFormation template to deploy, stored in Amazon S3 or in a local file.
    *
-   * @default - the template will be generated from the resources added to this StackSet
+   * When you pass a template, don't define resources in this StackSet construct (for example, in a
+   * subclass of `StackSet`).
+   *
+   * @default - the template is generated from the resources defined in this StackSet
    */
   readonly template?: StackSetTemplate;
 
