@@ -277,7 +277,7 @@ const subnet = new SubnetV2(this, 'Subnet', {
   vpc: myVpc,
   availabilityZone: 'eu-west-2a',
   ipv4CidrBlock: new IpCidr('10.0.0.0/24'),
-  subnetType: SubnetType.PRIVATE });
+  subnetType: SubnetType.PRIVATE_WITH_EGRESS });
 
 const dynamoEndpoint = new ec2.GatewayVpcEndpoint(this, 'DynamoEndpoint', {
   service: ec2.GatewayVpcEndpointAwsService.DYNAMODB,
@@ -468,10 +468,10 @@ const subnet = new SubnetV2(this, 'Subnet', {
   availabilityZone: 'eu-west-2a',
   ipv4CidrBlock: new IpCidr('10.0.0.0/24'),
   ipv6CidrBlock: new IpCidr('2001:db8:1::/64'),
-  subnetType: SubnetType.PRIVATE });
+  subnetType: SubnetType.PRIVATE_WITH_EGRESS });
 
 myVpc.addEgressOnlyInternetGateway({
-  subnets: [{subnetType: SubnetType.PRIVATE}],
+  subnets: [{subnetType: SubnetType.PRIVATE_WITH_EGRESS}],
   destination: '::/60',
 })
 ```

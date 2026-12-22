@@ -24,7 +24,7 @@ export interface IEksJobDefinition extends IJobDefinition {
    *
    * @see https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/#pod-s-dns-policy
    *
-   * @default `DnsPolicy.CLUSTER_FIRST`
+   * @default DnsPolicy.CLUSTER_FIRST
    */
   readonly dnsPolicy?: DnsPolicy;
 
@@ -68,7 +68,7 @@ export interface EksJobDefinitionProps extends JobDefinitionProps {
    *
    * @see https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/#pod-s-dns-policy
    *
-   * @default `DnsPolicy.CLUSTER_FIRST`
+   * @default DnsPolicy.CLUSTER_FIRST
    */
   readonly dnsPolicy?: DnsPolicy;
 

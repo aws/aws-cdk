@@ -382,8 +382,8 @@ class IpamPool extends Resource implements IIpamPool {
 
   /**
    * A CIDR provisioned to an IPAM pool.
-   * @param id Name of Resource
-   * @param options Either a CIDR or netmask length must be provided
+   * @param id - Name of Resource
+   * @param options - Either a CIDR or netmask length must be provided
    * @returns AWS::EC2::IPAMPoolCidr
    */
   @MethodMetadata()
@@ -449,7 +449,6 @@ class IpamScope extends Resource implements IIpamScopeBase {
 
   /**
    * Adds a pool to the IPAM scope.
-   * @external
    */
   addPool(id: string, options: PoolOptions): IIpamPool {
     return createIpamPool(this.scope, id, this.props, options, this.scopeId);
@@ -476,7 +475,6 @@ class IpamScopeBase implements IIpamScopeBase {
 
   /**
    * Adds a pool to the IPAM scope.
-   * @external
    */
   addPool(id: string, options: PoolOptions): IIpamPool {
     return createIpamPool(this.scope, id, this.props, options, this.scopeId);

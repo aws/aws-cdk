@@ -206,7 +206,7 @@ export interface VpcV2Props {
   /**
    * The secondary CIDR blocks associated with the VPC.
    * Can be  IPv4 or IPv6, two IPv4 ranges must follow RFC#1918 convention
-   * For more information, @see https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html#vpc-resize}.
+   * For more information, @see https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html#vpc-resize.
    *
    * @default - No secondary IP address
    */
@@ -936,8 +936,8 @@ function rfc1918Range(ip: IPaddressConfig): string | undefined {
 /**
  * Validates whether a secondary IPv4 CIDR block can be associated with a VPC that has the given primary IPv4 CIDR block.
  *
- * @param cidr1 The secondary IPv4 CIDR block to be validated.
- * @param cidr2 The primary IPv4 CIDR block to validate against.
+ * @param cidr1 - The secondary IPv4 CIDR block to be validated.
+ * @param cidr2 - The primary IPv4 CIDR block to validate against.
  * @returns True if the association is permitted, false otherwise.
  * @internal
  * Follows the IPv4 CIDR block association restrictions in the Amazon VPC User Guide:
