@@ -94,10 +94,6 @@ if [ "${PR_BUILD:-}" == "true" ]; then
   node ./scripts/check-skills.js
 fi
 
-# Prepare for build with references
-/bin/bash scripts/generate-aggregate-tsconfig.sh > tsconfig.json.tmp
-mv tsconfig.json.tmp tsconfig.json
-
 BUILD_INDICATOR=".BUILD_COMPLETED"
 rm -rf $BUILD_INDICATOR
 
