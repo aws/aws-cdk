@@ -161,7 +161,7 @@ The construct sets up an API endpoint and maps the `ANY` HTTP method and any cal
 
 Invoking the endpoint with any HTTP method (`GET`, `POST`, `PUT`, `DELETE`, ...) in the example below will send the request to the state machine as a new execution. On success, an HTTP code `200` is returned with the execution output as the Response Body.
 
-If the execution fails, an HTTP `500` response is returned with the `error` and `cause` from the execution output as the Response Body. If `StartSyncExecution` returns a 4xx response, for example when the execution input is over the size limit, the integration returns HTTP code `400`.
+If the execution fails, an HTTP `500` response is returned with the `error` and `cause` from the execution output as the Response Body. Both are escaped, so the response stays valid JSON when they contain quotes, backslashes, or newlines. If `StartSyncExecution` returns a 4xx response, for example when the execution input is over the size limit, the integration returns HTTP code `400`.
 
 To disable default response models generation use the `useDefaultMethodResponses` property:
 

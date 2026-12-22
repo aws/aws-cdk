@@ -113,6 +113,16 @@ class StepFunctionsRestApiDeploymentStack extends cdk.Stack {
       },
     });
     api.root.addResource('{name}').addMethod('POST', apigw.StepFunctionsIntegration.startExecution(stateMachine, { path: true }));
+
+    // A workflow that fails on a field the request does not have. The States.Runtime cause quotes
+    // the state input, which carries the caller's body, so the error response must escape it.
+    const failingStateMachine = new sfn.StateMachine(this, 'FailingStateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(new sfn.Pass(this, 'ReadMissing', {
+        parameters: { missing: sfn.JsonPath.stringAt('$.body.missing') },
+      })),
+      stateMachineType: sfn.StateMachineType.EXPRESS,
+    });
+    api.root.addResource('fail').addMethod('POST', apigw.StepFunctionsIntegration.startExecution(failingStateMachine));
     this.stage = api.deploymentStage;
 
     new cdk.CfnOutput(this, 'ApiEndpoint', {
@@ -200,14 +210,15 @@ invokePlain.expect(ExpectedResult.objectLike({
   body: Match.objectLike({ message: 'Hello, stranger! You sent "just plain text"' }),
 }));
 
-// These values arrive unchanged through the body, query string, header, authorizer and request context.
+// These values arrive unchanged through the body, query string, header, authorizer and request context
+// (both the principal ID and the User-Agent).
 // The authorizer copies the header into the principal ID, so the same value also goes through the request context.
 // The value is also sent as a query string name, the one parameter name a caller fully controls.
 const quoted = 'O\'Brien says "hi" \\ bye';
 const invokeQuoted = integ.assertions.httpApiCall(`${url}?q=${encodeURIComponent(quoted)}&${encodeURIComponent(quoted)}=named`, {
   method: 'POST',
   body: JSON.stringify({ name: quoted }),
-  headers: { 'Content-Type': 'application/json', 'x-display-name': quoted },
+  headers: { 'Content-Type': 'application/json', 'x-display-name': quoted, 'User-Agent': quoted },
 });
 invokeQuoted.expect(ExpectedResult.objectLike({
   status: 200,
@@ -215,6 +226,8 @@ invokeQuoted.expect(ExpectedResult.objectLike({
     message: `Hello, ${quoted}!`,
     querystring: { q: quoted, [quoted]: 'named' },
     displayName: quoted,
+    // API Gateway already escapes the User-Agent, so the template must not escape it again.
+    userAgent: quoted,
     caller: quoted,
     principalId: quoted,
   }),
@@ -231,7 +244,22 @@ invokePath.expect(ExpectedResult.objectLike({
   body: Match.objectLike({ message: 'Oh, you are trying a new path scenic-route, eh?' }),
 }));
 
+// A failed execution returns its error and cause as valid JSON, even when the cause quotes a body
+// value with quotes and backslashes in it.
+const invokeFail = integ.assertions.httpApiCall(testCase.stage.urlForPath('/fail'), {
+  method: 'POST',
+  body: JSON.stringify({ name: quoted }),
+  headers: { 'Content-Type': 'application/json', 'x-display-name': 'grace' },
+});
+invokeFail.expect(ExpectedResult.objectLike({
+  status: 500,
+  body: Match.objectLike({
+    error: 'States.Runtime',
+    cause: Match.stringLikeRegexp('could not be found in the input .*O\'Brien says \\\\"hi\\\\" '),
+  }),
+}));
+
 // Run the calls one after another. Sent together, they can go over an account's Lambda concurrency limit.
-invoke.next(invokeNested).next(invokeDecimal).next(invokeEmpty).next(invokePlain).next(invokeQuoted).next(invokePath);
+invoke.next(invokeNested).next(invokeDecimal).next(invokeEmpty).next(invokePlain).next(invokeQuoted).next(invokePath).next(invokeFail);
 
 app.synth();

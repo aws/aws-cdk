@@ -226,9 +226,12 @@ function integrationResponse() {
       selectionPattern: '5\\d{2}',
       statusCode: '500',
       responseTemplates: {
-        'application/json': `{
-          "error": "$input.path('$.error')"
-        }`,
+        'application/json': [
+          ...escapedResponseFields('error'),
+          '{',
+          '"error": "$error"',
+          '}',
+        ].join('\n'),
       },
     },
   ];
@@ -242,9 +245,10 @@ function integrationResponse() {
           '#set($inputRoot = $input.path(\'$\'))',
           '#if($input.path(\'$.status\').toString().equals("FAILED"))',
             '#set($context.responseOverride.status = 500)',
+            ...escapedResponseFields('error', 'cause'),
             '{',
-              '"error": "$input.path(\'$.error\')",',
-              '"cause": "$input.path(\'$.cause\')"',
+              '"error": "$error",',
+              '"cause": "$cause"',
             '}',
           '#else',
             '$input.path(\'$.output\')',
@@ -257,6 +261,22 @@ function integrationResponse() {
   ];
 
   return integResponse;
+}
+
+/**
+ * VTL lines that set a variable for each given field of the response (for example `$error` for
+ * `$.error`), escaped for use inside a JSON string.
+ *
+ * The execution's `error` and `cause` can carry caller input (a `States.Runtime` cause echoes the
+ * state input, and a `Fail` state can read them from the input), so they are escaped rather than
+ * inserted raw. Each variable is reset first because Velocity's `#set` skips a null right-hand side,
+ * and an absent field must render as an empty string.
+ */
+function escapedResponseFields(...fields: string[]): string[] {
+  return fields.flatMap((field) => [
+    `#set($${field} = '')`,
+    `#set($${field} = $util.escapeJavaScript($input.path('$.${field}')).replaceAll("\\\\'","'"))`,
+  ]);
 }
 
 /**

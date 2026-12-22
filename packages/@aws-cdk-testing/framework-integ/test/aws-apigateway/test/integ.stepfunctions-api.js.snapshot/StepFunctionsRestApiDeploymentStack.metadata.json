@@ -74,6 +74,15 @@
       }
     }
   ],
+  "/StepFunctionsRestApiDeploymentStack/FailingStateMachine": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "definitionBody": "*",
+        "stateMachineType": "EXPRESS"
+      }
+    }
+  ],
   "/StepFunctionsRestApiDeploymentStack/ApiEndpoint": [
     {
       "type": "aws:cdk:logicalId",
@@ -235,6 +244,30 @@
           {}
         ]
       }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToLogicalId": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToLogicalId": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToLogicalId": [
+          {}
+        ]
+      }
     }
   ],
   "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/DeploymentStage.prod": [
@@ -255,6 +288,23 @@
     {
       "type": "aws:cdk:analytics:construct",
       "data": "*"
+    }
+  ],
+  "/StepFunctionsRestApiDeploymentStack/FailingStateMachine/Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    }
+  ],
+  "/StepFunctionsRestApiDeploymentStack/FailingStateMachine/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FailingStateMachine67AC65F6"
     }
   ],
   "/StepFunctionsRestApiDeploymentStack/Exports/Output{\"Ref\":\"StepFunctionsRestApiC6E3E883\"}": [
@@ -296,7 +346,7 @@
   "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/Deployment/Resource": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "StepFunctionsRestApiDeployment8FF8D52A51299b97605efd44f61dd75cf21f3300"
+      "data": "StepFunctionsRestApiDeployment8FF8D52A7b210b157f373c1b4ecd3c2a78521e4d"
     }
   ],
   "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/DeploymentStage.prod/Resource": [
@@ -358,6 +408,21 @@
       }
     }
   ],
+  "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/Default/fail": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "parent": "*",
+        "pathPart": "*"
+      }
+    }
+  ],
+  "/StepFunctionsRestApiDeploymentStack/FailingStateMachine/Role/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FailingStateMachineRole70B5DA86"
+    }
+  ],
   "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/Default/ANY/StartSyncExecutionRole": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -406,6 +471,56 @@
     }
   ],
   "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/Default/{name}/POST": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "resource": "*",
+        "httpMethod": "*",
+        "integration": "*",
+        "options": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMethodResponse": [
+          {
+            "statusCode": "*",
+            "responseModels": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMethodResponse": [
+          {
+            "statusCode": "*",
+            "responseModels": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMethodResponse": [
+          {
+            "statusCode": "*",
+            "responseModels": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/Default/fail/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "StepFunctionsRestApifail9FFFBCB5"
+    }
+  ],
+  "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/Default/fail/POST": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": {
@@ -526,6 +641,47 @@
       "data": "StepFunctionsRestApinamePOST0707AF84"
     }
   ],
+  "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/Default/fail/POST/StartSyncExecutionRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/Default/fail/POST/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "StepFunctionsRestApifailPOST0EF14A48"
+    }
+  ],
   "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/Default/ANY/StartSyncExecutionRole/DefaultPolicy/Resource": [
     {
       "type": "aws:cdk:logicalId",
@@ -568,10 +724,52 @@
       }
     }
   ],
+  "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/Default/fail/POST/StartSyncExecutionRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "StepFunctionsRestApifailPOSTStartSyncExecutionRole20EF2F85"
+    }
+  ],
+  "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/Default/fail/POST/StartSyncExecutionRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
   "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/Default/{name}/POST/StartSyncExecutionRole/DefaultPolicy/Resource": [
     {
       "type": "aws:cdk:logicalId",
       "data": "StepFunctionsRestApinamePOSTStartSyncExecutionRoleDefaultPolicy7115BE57"
+    }
+  ],
+  "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/Default/fail/POST/StartSyncExecutionRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "StepFunctionsRestApifailPOSTStartSyncExecutionRoleDefaultPolicyED294D4A"
     }
   ]
 }

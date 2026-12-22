@@ -46,7 +46,7 @@
     },
     "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, there!\",\"body\":{\"name\":\"there\"},\"querystring\":{\"q\":\"hello\"},\"displayName\":\"alice\",\"userAgent\":\"integ-test/1.0\",\"caller\":\"alice\",\"principalId\":\"alice\",\"requestedBy\":\"integ-test/1.0 as [] in account []\"}}}}",
     "flattenResponse": "false",
-    "salt": "1796952379359"
+    "salt": "1797946860006"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -81,7 +81,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "bfe807f40ea627e59ebea0df776d75ca99f42b9ecb5cb2c332ab03a343d055f3.zip"
+     "S3Key": "66efb9a98318f7ca4623cda991d36623acaf4b9c1ffd4352587acb351590076e.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -142,7 +142,7 @@
     },
     "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, who dis?!\",\"body\":{\"name\":\"who dis?\",\"details\":{\"team\":\"cdk\"}},\"caller\":\"bob\"}}}}",
     "flattenResponse": "false",
-    "salt": "1796952379361"
+    "salt": "1797946860007"
    },
    "DependsOn": [
     "HttpApiCalla1d646846ae845127a93d37383e0e762"
@@ -195,7 +195,7 @@
     },
     "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"body\":{\"name\":\"n\",\"whole\":10,\"zeros\":10,\"cents\":10.01}}}}}",
     "flattenResponse": "false",
-    "salt": "1796952379363"
+    "salt": "1797946860007"
    },
    "DependsOn": [
     "HttpApiCalle460c48493104c74deefd14919c4e056"
@@ -247,7 +247,7 @@
     },
     "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, stranger! You sent {}\"}}}}",
     "flattenResponse": "false",
-    "salt": "1796952379366"
+    "salt": "1797946860008"
    },
    "DependsOn": [
     "HttpApiCalladcbba8a6ff180523d4d9e01a0ca04f4"
@@ -300,7 +300,7 @@
     },
     "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, stranger! You sent \\\"just plain text\\\"\"}}}}",
     "flattenResponse": "false",
-    "salt": "1796952379367"
+    "salt": "1797946860008"
    },
    "DependsOn": [
     "HttpApiCall9b633f505c5294d05c2ad16d5fb3d32e"
@@ -308,7 +308,7 @@
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
-  "HttpApiCalla8f61010bd7d2d71b112c75954c4b2b8": {
+  "HttpApiCallf5f64e5ecda798781f128b144881b336": {
    "Type": "Custom::DeployAssert@HttpCall",
    "Properties": {
     "ServiceToken": {
@@ -347,13 +347,14 @@
       "body": "{\"name\":\"O'Brien says \\\"hi\\\" \\\\ bye\"}",
       "headers": {
        "Content-Type": "application/json",
-       "x-display-name": "O'Brien says \"hi\" \\ bye"
+       "x-display-name": "O'Brien says \"hi\" \\ bye",
+       "User-Agent": "O'Brien says \"hi\" \\ bye"
       }
      }
     },
-    "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, O'Brien says \\\"hi\\\" \\\\ bye!\",\"querystring\":{\"q\":\"O'Brien says \\\"hi\\\" \\\\ bye\",\"O'Brien says \\\"hi\\\" \\\\ bye\":\"named\"},\"displayName\":\"O'Brien says \\\"hi\\\" \\\\ bye\",\"caller\":\"O'Brien says \\\"hi\\\" \\\\ bye\",\"principalId\":\"O'Brien says \\\"hi\\\" \\\\ bye\"}}}}",
+    "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Hello, O'Brien says \\\"hi\\\" \\\\ bye!\",\"querystring\":{\"q\":\"O'Brien says \\\"hi\\\" \\\\ bye\",\"O'Brien says \\\"hi\\\" \\\\ bye\":\"named\"},\"displayName\":\"O'Brien says \\\"hi\\\" \\\\ bye\",\"userAgent\":\"O'Brien says \\\"hi\\\" \\\\ bye\",\"caller\":\"O'Brien says \\\"hi\\\" \\\\ bye\",\"principalId\":\"O'Brien says \\\"hi\\\" \\\\ bye\"}}}}",
     "flattenResponse": "false",
-    "salt": "1796952379368"
+    "salt": "1797946860008"
    },
    "DependsOn": [
     "HttpApiCall27a94f53f7a3d6ca5182a6328f04272c"
@@ -405,10 +406,63 @@
     },
     "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"message\":\"Oh, you are trying a new path scenic-route, eh?\"}}}}",
     "flattenResponse": "false",
-    "salt": "1796952379368"
+    "salt": "1797946860008"
    },
    "DependsOn": [
-    "HttpApiCalla8f61010bd7d2d71b112c75954c4b2b8"
+    "HttpApiCallf5f64e5ecda798781f128b144881b336"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "HttpApiCall9f4d807705bf84cec2ebeb26317bd62e": {
+   "Type": "Custom::DeployAssert@HttpCall",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "parameters": {
+     "url": {
+      "Fn::Join": [
+       "",
+       [
+        "https://",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiC6E3E88314479B64"
+        },
+        ".execute-api.",
+        {
+         "Ref": "AWS::Region"
+        },
+        ".",
+        {
+         "Ref": "AWS::URLSuffix"
+        },
+        "/",
+        {
+         "Fn::ImportValue": "StepFunctionsRestApiDeploymentStack:ExportsOutputRefStepFunctionsRestApiDeploymentStageprodE1E3545E4DD42A8F"
+        },
+        "/fail"
+       ]
+      ]
+     },
+     "fetchOptions": {
+      "method": "POST",
+      "body": "{\"name\":\"O'Brien says \\\"hi\\\" \\\\ bye\"}",
+      "headers": {
+       "Content-Type": "application/json",
+       "x-display-name": "grace"
+      }
+     }
+    },
+    "expected": "{\"$ObjectLike\":{\"status\":500,\"body\":{\"$ObjectLike\":{\"error\":\"States.Runtime\",\"cause\":{\"$StringLike\":\"could not be found in the input .*O'Brien says \\\\\\\\\\\"hi\\\\\\\\\\\" \"}}}}}",
+    "flattenResponse": "false",
+    "salt": "1797946860008"
+   },
+   "DependsOn": [
+    "HttpApiCallf39682463c508c3ed8cf86e1590f1c93"
    ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -455,10 +509,10 @@
     ]
    }
   },
-  "AssertionResultsHttpApiCalla8f61010bd7d2d71b112c75954c4b2b8": {
+  "AssertionResultsHttpApiCallf5f64e5ecda798781f128b144881b336": {
    "Value": {
     "Fn::GetAtt": [
-     "HttpApiCalla8f61010bd7d2d71b112c75954c4b2b8",
+     "HttpApiCallf5f64e5ecda798781f128b144881b336",
      "assertion"
     ]
    }
@@ -467,6 +521,14 @@
    "Value": {
     "Fn::GetAtt": [
      "HttpApiCallf39682463c508c3ed8cf86e1590f1c93",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsHttpApiCall9f4d807705bf84cec2ebeb26317bd62e": {
+   "Value": {
+    "Fn::GetAtt": [
+     "HttpApiCall9f4d807705bf84cec2ebeb26317bd62e",
      "assertion"
     ]
    }
