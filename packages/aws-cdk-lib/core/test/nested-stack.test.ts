@@ -6,6 +6,7 @@ import * as cxapi from '../../cx-api';
 import type { CfnStack } from '../lib';
 import {
   Stack, NestedStack, Resource, CfnResource, App, CfnOutput, FileAssetPackaging, LegacyStackSynthesizer,
+  CustomResource, Fn,
 } from '../lib';
 import { memoizedGetter } from '../lib/helpers-internal/memoize';
 import { CfnReference } from '../lib/private/cfn-reference';
@@ -459,3 +460,57 @@ class MyResource extends Resource {
     });
   }
 }
+
+// Parameter id of a plain string attribute. Changing it would replace the parameter in already-deployed nested stacks.
+const STRING_ATTRIBUTE_PARAM_ID = 'referencetoParentAvailabilityZoneMapper68D8BED0Value';
+
+describe('nested stack consuming a custom resource attribute', () => {
+  const EXPECTED_REGION_GETATT = { 'Fn::GetAtt': ['AvailabilityZoneMapper', { Ref: 'AWS::Region' }] };
+
+  const buildApp = (attributes: string[]) => {
+    const app = new App();
+    const stack = new Stack(app, 'Parent');
+    const mapper = new CustomResource(stack, 'AvailabilityZoneMapper', {
+      serviceToken: 'arn:aws:lambda:us-east-1:123456789012:function:handler',
+    });
+    const nested = new NestedStack(stack, 'NestedStack');
+    attributes.forEach((attr, i) => new CfnResource(nested, `Queue${i}`, {
+      type: 'AWS::SQS::Queue',
+      properties: { QueueName: mapper.getAttString(attr) },
+    }));
+    return { app, stack };
+  };
+
+  const nestedStackParameters = (stack: Stack) => {
+    const nestedResource: any = Object.values(toCloudFormation(stack).Resources)
+      .find((r: any) => r.Type === 'AWS::CloudFormation::Stack');
+    expect(nestedResource).toBeDefined();
+    return nestedResource.Properties.Parameters;
+  };
+
+  test('a nested stack can reference getAttString of a custom resource through an Fn', () => {
+    const { app, stack } = buildApp([Fn.ref('AWS::Region')]);
+
+    expect(() => app.synth()).not.toThrow();
+    expect(Object.values(nestedStackParameters(stack))).toEqual([EXPECTED_REGION_GETATT]);
+  });
+
+  test('two different token attributes on the same custom resource get two parameters', () => {
+    const { app, stack } = buildApp([Fn.ref('AWS::Region'), Fn.ref('AWS::AccountId')]);
+
+    expect(() => app.synth()).not.toThrow();
+    const params = nestedStackParameters(stack);
+    expect(Object.keys(params)).toHaveLength(2);
+    expect(Object.values(params)).toEqual(expect.arrayContaining([
+      EXPECTED_REGION_GETATT,
+      { 'Fn::GetAtt': ['AvailabilityZoneMapper', { Ref: 'AWS::AccountId' }] },
+    ]));
+  });
+
+  test('a string attribute keeps its existing parameter id', () => {
+    const { app, stack } = buildApp(['Value']);
+
+    app.synth();
+    expect(Object.keys(nestedStackParameters(stack))).toEqual([STRING_ATTRIBUTE_PARAM_ID]);
+  });
+});
