@@ -1384,7 +1384,9 @@ export class Stack extends Construct implements ITaggable {
       Description: this.templateOptions.description,
       Transform: transform,
       AWSTemplateFormatVersion: this.templateOptions.templateFormatVersion,
-      Metadata: this.templateOptions.metadata,
+      // copy, because merging fragments below writes into this object and NestedStack
+      // calls this method more than once per synthesis
+      Metadata: this.templateOptions.metadata && { ...this.templateOptions.metadata },
     };
 
     const elements = cfnElements(this);
