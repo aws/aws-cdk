@@ -123,6 +123,13 @@ class StepFunctionsRestApiDeploymentStack extends cdk.Stack {
       stateMachineType: sfn.StateMachineType.EXPRESS,
     });
     api.root.addResource('fail').addMethod('POST', apigw.StepFunctionsIntegration.startExecution(failingStateMachine));
+
+    // A Fail state with no cause, so the error response has to render the missing cause as an empty string.
+    const noCauseStateMachine = new sfn.StateMachine(this, 'NoCauseStateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(new sfn.Fail(this, 'FailWithoutCause', { error: 'NoCause' })),
+      stateMachineType: sfn.StateMachineType.EXPRESS,
+    });
+    api.root.addResource('fail-no-cause').addMethod('POST', apigw.StepFunctionsIntegration.startExecution(noCauseStateMachine));
     this.stage = api.deploymentStage;
 
     new cdk.CfnOutput(this, 'ApiEndpoint', {
@@ -274,6 +281,17 @@ invokeFail.expect(ExpectedResult.objectLike({
   }),
 }));
 
+// A failed execution without a cause still returns valid JSON, with an empty cause.
+const invokeFailNoCause = integ.assertions.httpApiCall(testCase.stage.urlForPath('/fail-no-cause'), {
+  method: 'POST',
+  body: JSON.stringify({ name: 'nocause' }),
+  headers: { 'Content-Type': 'application/json', 'x-display-name': 'ivan' },
+});
+invokeFailNoCause.expect(ExpectedResult.objectLike({
+  status: 500,
+  body: Match.objectLike({ error: 'NoCause', cause: '' }),
+}));
+
 // Run the calls one after another. Sent together, they can go over an account's Lambda concurrency limit.
 invoke
   .next(invokeNested)
@@ -283,6 +301,7 @@ invoke
   .next(invokeQuoted)
   .next(invokeEscapes)
   .next(invokePath)
-  .next(invokeFail);
+  .next(invokeFail)
+  .next(invokeFailNoCause);
 
 app.synth();
