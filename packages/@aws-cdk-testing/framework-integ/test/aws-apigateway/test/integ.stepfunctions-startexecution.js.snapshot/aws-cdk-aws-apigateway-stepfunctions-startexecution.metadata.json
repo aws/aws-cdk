@@ -116,7 +116,7 @@
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/Deployment/Resource": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "myrestapiDeployment010A9D4F6cdf839ac9060d7caa02c0a546612ce1"
+      "data": "myrestapiDeployment010A9D4F1af16176bbce6474ec44e3c8e725579e"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/DeploymentStage.prod/Resource": [

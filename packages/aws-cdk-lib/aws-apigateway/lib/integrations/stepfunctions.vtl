@@ -18,8 +18,9 @@
 ## A map of the enabled request context names to their $context values, filled in at synth time.
 ## https://velocity.apache.org/engine/1.7/user-guide.html#set
 #set($rcFields = %REQUESTCONTEXT%)
-## The request context fields whose $context values API Gateway has already escaped.
-#set($preEscapedFields = ['userAgent', 'apiKey'])
+## The request context fields whose $context values API Gateway has already escaped. Only fields
+## that a deployed integration test shows API Gateway escaping belong here.
+#set($preEscapedFields = ['userAgent'])
 ## Matches text that can go between JSON double-quotes as it is: no control characters, and no
 ## " or \ other than as part of a JSON escape sequence.
 #set($jsonStringContent = '^(?:[^"\\\p{Cntrl}]|\\["\\/bfnrt]|\\u[0-9a-fA-F]{4})*$')
@@ -101,7 +102,7 @@
         #foreach($key in $rcFields.keySet())
             #set($escapedVal = '')
             #set($escapedVal = $util.escapeJavaScript($rcFields.get($key)).replaceAll("\\'","'"))
-            ## API Gateway already escapes some values (such as userAgent and apiKey), and escaping
+            ## API Gateway already escapes some values (such as userAgent), and escaping
             ## is not idempotent, so escaping those again would add a backslash before each escaped
             ## character. Such a value is used as it is, but only when it is already safe JSON string
             ## content: every " and \ belongs to a JSON escape sequence and there are no control

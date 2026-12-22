@@ -1,16 +1,16 @@
 {
   "version": "56.0.0",
   "files": {
-    "9e4e43369df68d82758c0946b8dce7928abed922a796264506b2e62817903dba": {
+    "a192edb94978a7801db7fa6b75ebba5cbfbda52ca89542fea1fe806775d739b6": {
       "displayName": "aws-cdk-aws-apigateway-stepfunctions-startexecution Template",
       "source": {
         "path": "aws-cdk-aws-apigateway-stepfunctions-startexecution.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-c031925b": {
+        "current_account-current_region-2ef3bbf2": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "9e4e43369df68d82758c0946b8dce7928abed922a796264506b2e62817903dba.json",
+          "objectKey": "a192edb94978a7801db7fa6b75ebba5cbfbda52ca89542fea1fe806775d739b6.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

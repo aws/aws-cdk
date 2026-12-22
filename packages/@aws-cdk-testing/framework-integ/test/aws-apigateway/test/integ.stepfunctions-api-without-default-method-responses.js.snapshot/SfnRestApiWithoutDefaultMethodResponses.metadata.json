@@ -118,7 +118,7 @@
   "/SfnRestApiWithoutDefaultMethodResponses/StepFunctionsRestApi/Deployment/Resource": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "StepFunctionsRestApiDeployment8FF8D52Ad63b4b1b000c0760e03f719fda062c47"
+      "data": "StepFunctionsRestApiDeployment8FF8D52A242d4c5ba7ecf48b674c183d299215f0"
     }
   ],
   "/SfnRestApiWithoutDefaultMethodResponses/StepFunctionsRestApi/DeploymentStage.prod/Resource": [

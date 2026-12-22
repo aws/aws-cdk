@@ -346,7 +346,7 @@
   "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/Deployment/Resource": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "StepFunctionsRestApiDeployment8FF8D52A7b210b157f373c1b4ecd3c2a78521e4d"
+      "data": "StepFunctionsRestApiDeployment8FF8D52A42411bf8676f612b0be61f054e031c29"
     }
   ],
   "/StepFunctionsRestApiDeploymentStack/StepFunctionsRestApi/DeploymentStage.prod/Resource": [

@@ -96,7 +96,7 @@
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution-without-default-method-responses/my-rest-api/Deployment/Resource": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "myrestapiDeployment010A9D4F7b934475b492cd15f675583050dc3672"
+      "data": "myrestapiDeployment010A9D4Fae5f923b4a5f84e0ba19a8ae2a97d0c3"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution-without-default-method-responses/my-rest-api/DeploymentStage.prod/Resource": [
