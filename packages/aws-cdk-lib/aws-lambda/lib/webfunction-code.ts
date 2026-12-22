@@ -389,7 +389,7 @@ abstract class StagedAssetCode extends WebFunctionCode {
       sourceKey: this.asset.s3ObjectKey,
       destinationKeyPrefix: functionPrefix,
       contentHash: this.asset.assetHash,
-      configuration: cdk.Token.asAny(revisionBox.derive((revision) => revision && revisionConfiguration(revision))),
+      configuration: cdk.Token.asAny(revisionBox.derive((revision) => revision && revisionConfiguration(revision as cdk.CfnResource))),
     });
     this.pending = { copy, revisionBox };
 
