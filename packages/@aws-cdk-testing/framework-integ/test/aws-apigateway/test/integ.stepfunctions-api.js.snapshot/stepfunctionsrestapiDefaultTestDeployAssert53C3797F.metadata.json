@@ -16,7 +16,7 @@
         "synthesize (/Users/otaviom/projects/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
         "App.synth (/Users/otaviom/projects/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
         "App.synth (/Users/otaviom/projects/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:234:27)",
-        "Object.<anonymous> (/Users/otaviom/projects/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.stepfunctions-api.js:270:5)",
+        "Object.<anonymous> (/Users/otaviom/projects/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.stepfunctions-api.js:284:5)",
         "Module._compile (node:internal/modules/cjs/loader:1730:14)",
         "Object..js (node:internal/modules/cjs/loader:1895:10)",
         "Module.load (node:internal/modules/cjs/loader:1465:32)",
@@ -176,6 +176,26 @@
       "data": "AssertionResultsHttpApiCallf5f64e5ecda798781f128b144881b336"
     }
   ],
+  "/step-functions-restapi/DefaultTest/DeployAssert/HttpApiCall22342be6381cf806ab79e155fc9f3d79/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/step-functions-restapi/DefaultTest/DeployAssert/HttpApiCall22342be6381cf806ab79e155fc9f3d79/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsHttpApiCall22342be6381cf806ab79e155fc9f3d79"
+    }
+  ],
   "/step-functions-restapi/DefaultTest/DeployAssert/HttpApiCallf39682463c508c3ed8cf86e1590f1c93/Default": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -250,6 +270,12 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "HttpApiCallf5f64e5ecda798781f128b144881b336"
+    }
+  ],
+  "/step-functions-restapi/DefaultTest/DeployAssert/HttpApiCall22342be6381cf806ab79e155fc9f3d79/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HttpApiCall22342be6381cf806ab79e155fc9f3d79"
     }
   ],
   "/step-functions-restapi/DefaultTest/DeployAssert/HttpApiCallf39682463c508c3ed8cf86e1590f1c93/Default/Default": [
