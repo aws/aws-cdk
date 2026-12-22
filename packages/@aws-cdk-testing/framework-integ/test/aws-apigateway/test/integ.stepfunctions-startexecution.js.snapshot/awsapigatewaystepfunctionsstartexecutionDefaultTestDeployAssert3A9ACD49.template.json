@@ -44,7 +44,7 @@
     },
     "expected": "{\"$ObjectLike\":{\"status\":200,\"body\":{\"$ObjectLike\":{\"status\":\"SUCCEEDED\",\"output\":\"\\\"hello\\\"\"}}}}",
     "flattenResponse": "false",
-    "salt": "1797946859153"
+    "salt": "1797951431045"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
