@@ -1,24 +1,46 @@
 diff --git a/node_modules/collect-v8-coverage/index.js b/node_modules/collect-v8-coverage/index.js
-index db9ea66..737f854 100644
+index db9ea66..0231a21 100644
 --- a/node_modules/collect-v8-coverage/index.js
 +++ b/node_modules/collect-v8-coverage/index.js
-@@ -13,8 +13,10 @@ class CoverageInstrumenter {
+@@ -3,17 +3,27 @@
+ const { Session } = require('inspector');
+ const { promisify } = require('util');
+ 
++// PATCHED (aws-cdk, see patches/README.md): one inspector session per process,
++// shared by all test files, that keeps precise coverage on. And no Debugger.
++let sharedSession;
++let started = false;
++
+ class CoverageInstrumenter {
+   constructor() {
+-    this.session = new Session();
++    this.session = sharedSession ??= new Session();
+ 
+     this.postSession = promisify(this.session.post.bind(this.session));
+   }
+ 
    async startInstrumenting() {
-     this.session.connect();
+-    this.session.connect();
++    if (started) {
++      // Reset the counters, so that this test file only gets what runs from here on
++      await this.postSession('Profiler.takePreciseCoverage');
++      return;
++    }
++    started = true;
  
 -    await this.postSession('Debugger.enable');
--
-+    // PATCHED (aws-cdk, see patches/README.md): do not enable the Debugger
-+    // domain. Precise coverage only needs the Profiler, and an attached
-+    // debugger makes V8 run code significantly slower, which makes our
-+    // test suite with coverage enabled a lot slower.
++    this.session.connect();
+ 
      await this.postSession('Profiler.enable');
  
-     await this.postSession('Profiler.startPreciseCoverage', {
-@@ -32,8 +34,6 @@ class CoverageInstrumenter {
+@@ -28,12 +38,6 @@ class CoverageInstrumenter {
+       'Profiler.takePreciseCoverage',
+     );
  
-     await this.postSession('Profiler.disable');
- 
+-    await this.postSession('Profiler.stopPreciseCoverage');
+-
+-    await this.postSession('Profiler.disable');
+-
 -    await this.postSession('Debugger.disable');
 -
      // When using networked filesystems on Windows, v8 sometimes returns URLs
