@@ -1380,9 +1380,8 @@ export class Stack extends Construct implements ITaggable {
       }
     }
 
-    // copy, because merging fragments below writes into this object and NestedStack
-    // calls this method more than once per synthesis. A token is passed through as is,
-    // because spreading it would drop its resolve().
+    // Copy, since the fragment merge below writes into it and NestedStack renders twice.
+    // A token is passed as is, because spreading it would drop its resolve().
     const metadata = this.templateOptions.metadata;
 
     const template: any = {

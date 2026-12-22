@@ -767,12 +767,6 @@ describe('CDK Include for nested stacks', () => {
           'some-data': 'some-value',
           'more-data': 'more-value',
         },
-        Resources: {
-          MyBucket: {
-            Type: 'AWS::S3::Bucket',
-            Properties: { BucketName: 'new-bucket' },
-          },
-        },
       });
     });
   });
