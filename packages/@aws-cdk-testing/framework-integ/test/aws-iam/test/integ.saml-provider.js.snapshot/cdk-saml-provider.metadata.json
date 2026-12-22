@@ -8,42 +8,25 @@
   "/cdk-saml-provider/Provider": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "metadataDocument": "*"
-      }
+      "data": "*"
     }
   ],
   "/cdk-saml-provider/Role": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "assumedBy": {
-          "principalAccount": "*",
-          "assumeRoleAction": "*"
-        }
-      }
+      "data": "*"
     }
   ],
   "/cdk-saml-provider/RoleWithStringEquals": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "assumedBy": {
-          "principalAccount": "*",
-          "assumeRoleAction": "*"
-        }
-      }
+      "data": "*"
     }
   ],
   "/cdk-saml-provider/RoleWithRegionalAudience": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "assumedBy": {
-          "principalAccount": "*",
-          "assumeRoleAction": "*"
-        }
-      }
+      "data": "*"
     }
   ],
   "/cdk-saml-provider/BootstrapVersion": [
@@ -80,6 +63,18 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "RoleWithRegionalAudience1C193533"
+    }
+  ],
+  "/cdk-saml-provider/Exports/Output{\"Ref\":\"RoleWithStringEqualsF2E4910D\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefRoleWithStringEqualsF2E4910D6E30DB25"
+    }
+  ],
+  "/cdk-saml-provider/Exports/Output{\"Ref\":\"RoleWithRegionalAudience1C193533\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefRoleWithRegionalAudience1C1935339D743550"
     }
   ]
 }

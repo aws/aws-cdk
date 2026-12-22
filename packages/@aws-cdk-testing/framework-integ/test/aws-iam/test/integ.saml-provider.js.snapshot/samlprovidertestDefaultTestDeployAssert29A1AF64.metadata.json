@@ -1,6 +1,33 @@
 {
   "/saml-provider-test/DefaultTest/DeployAssert": [
     {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/Users/otaviom/pr469/repo/packages/aws-cdk-lib/core/lib/annotations.js:259:29)",
+        "Annotations.addWarningV2 (/Users/otaviom/pr469/repo/packages/aws-cdk-lib/core/lib/annotations.js:125:18)",
+        "emitRefStrengthHint (/Users/otaviom/pr469/repo/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:307:56)",
+        "Object.consumeOuterValue (/Users/otaviom/pr469/repo/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:119:13)",
+        "transportExpression (/Users/otaviom/pr469/repo/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/Users/otaviom/pr469/repo/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/Users/otaviom/pr469/repo/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/Users/otaviom/pr469/repo/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/Users/otaviom/pr469/repo/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:34)",
+        "synthesize (/Users/otaviom/pr469/repo/packages/aws-cdk-lib/core/lib/private/synthesis.js:64:34)",
+        "App.synth (/Users/otaviom/pr469/repo/packages/aws-cdk-lib/core/lib/stage.js:192:92)",
+        "App.synth (/Users/otaviom/pr469/repo/packages/aws-cdk-lib/core/lib/app.js:205:27)",
+        "Object.<anonymous> (/Users/otaviom/pr469/repo/packages/@aws-cdk-testing/framework-integ/test/aws-iam/test/integ.saml-provider.js:104:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1760:14)",
+        "Object..js (node:internal/modules/cjs/loader:1893:10)",
+        "Module.load (node:internal/modules/cjs/loader:1480:32)",
+        "Module._load (node:internal/modules/cjs/loader:1299:12)",
+        "TracingChannel.traceSync (node:diagnostics_channel:328:14)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:244:24)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    },
+    {
       "type": "aws:cdk:templateFile",
       "data": "samlprovidertestDefaultTestDeployAssert29A1AF64.template.json"
     }
@@ -15,6 +42,70 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/saml-provider-test/DefaultTest/DeployAssert/AwsApiCallIAMgetRole1c9d170da6f0df078b227a271da2f742/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/saml-provider-test/DefaultTest/DeployAssert/AwsApiCallIAMgetRole1c9d170da6f0df078b227a271da2f742/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallIAMgetRole1c9d170da6f0df078b227a271da2f742"
+    }
+  ],
+  "/saml-provider-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/saml-provider-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/saml-provider-test/DefaultTest/DeployAssert/AwsApiCallIAMgetRole5f28c1af7b85292a91b204e63ef07d09/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/saml-provider-test/DefaultTest/DeployAssert/AwsApiCallIAMgetRole5f28c1af7b85292a91b204e63ef07d09/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallIAMgetRole5f28c1af7b85292a91b204e63ef07d09"
+    }
+  ],
+  "/saml-provider-test/DefaultTest/DeployAssert/AwsApiCallIAMgetRole1c9d170da6f0df078b227a271da2f742/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallIAMgetRole1c9d170da6f0df078b227a271da2f742"
+    }
+  ],
+  "/saml-provider-test/DefaultTest/DeployAssert/AwsApiCallIAMgetRole5f28c1af7b85292a91b204e63ef07d09/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallIAMgetRole5f28c1af7b85292a91b204e63ef07d09"
     }
   ]
 }

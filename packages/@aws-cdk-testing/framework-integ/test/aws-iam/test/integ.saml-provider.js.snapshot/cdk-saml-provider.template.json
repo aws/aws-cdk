@@ -94,6 +94,24 @@
    }
   }
  },
+ "Outputs": {
+  "ExportsOutputRefRoleWithStringEqualsF2E4910D6E30DB25": {
+   "Value": {
+    "Ref": "RoleWithStringEqualsF2E4910D"
+   },
+   "Export": {
+    "Name": "cdk-saml-provider:ExportsOutputRefRoleWithStringEqualsF2E4910D6E30DB25"
+   }
+  },
+  "ExportsOutputRefRoleWithRegionalAudience1C1935339D743550": {
+   "Value": {
+    "Ref": "RoleWithRegionalAudience1C193533"
+   },
+   "Export": {
+    "Name": "cdk-saml-provider:ExportsOutputRefRoleWithRegionalAudience1C1935339D743550"
+   }
+  }
+ },
  "Parameters": {
   "BootstrapVersion": {
    "Type": "AWS::SSM::Parameter::Value<String>",
