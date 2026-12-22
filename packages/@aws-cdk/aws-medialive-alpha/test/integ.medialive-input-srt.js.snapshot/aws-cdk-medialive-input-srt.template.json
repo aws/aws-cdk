@@ -32,6 +32,9 @@
       }
      ]
     },
+    "Tags": {
+     "purpose": "integ"
+    },
     "Type": "SRT_CALLER"
    }
   },

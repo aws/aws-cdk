@@ -65,7 +65,7 @@ export class PolicyStatement {
   /**
    * Creates a new PolicyStatement based on the object provided.
    * This will accept an object created from the `.toJSON()` call
-   * @param obj the PolicyStatement in object form.
+   * @param obj - the PolicyStatement in object form.
    */
   public static fromJson(obj: any) {
     const ret = new PolicyStatement({
@@ -159,7 +159,7 @@ export class PolicyStatement {
    *
    * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_action.html
    *
-   * @param actions actions that will be allowed.
+   * @param actions - actions that will be allowed.
    */
   public addActions(...actions: string[]) {
     this.assertNotFrozen('addActions');
@@ -176,7 +176,7 @@ export class PolicyStatement {
    *
    * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_notaction.html
    *
-   * @param notActions actions that will be denied. All other actions will be permitted.
+   * @param notActions - actions that will be denied. All other actions will be permitted.
    */
   public addNotActions(...notActions: string[]) {
     this.assertNotFrozen('addNotActions');
@@ -203,7 +203,7 @@ export class PolicyStatement {
    *
    * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html
    *
-   * @param principals IAM principals that will be added
+   * @param principals - IAM principals that will be added
    */
   public addPrincipals(...principals: IPrincipal[]) {
     this.assertNotFrozen('addPrincipals');
@@ -228,7 +228,7 @@ export class PolicyStatement {
    *
    * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_notprincipal.html
    *
-   * @param notPrincipals IAM principals that will be denied access
+   * @param notPrincipals - IAM principals that will be denied access
    */
   public addNotPrincipals(...notPrincipals: IPrincipal[]) {
     this.assertNotFrozen('addNotPrincipals');
@@ -274,7 +274,7 @@ export class PolicyStatement {
    * Specify a principal using the ARN  identifier of the principal.
    * You cannot specify IAM groups and instance profiles as principals.
    *
-   * @param arn ARN identifier of AWS account, IAM user, or IAM role (i.e. arn:aws:iam::123456789012:user/user-name)
+   * @param arn - ARN identifier of AWS account, IAM user, or IAM role (i.e. arn:aws:iam::123456789012:user/user-name)
    */
   public addArnPrincipal(arn: string) {
     this.addPrincipals(new ArnPrincipal(arn));
@@ -283,8 +283,8 @@ export class PolicyStatement {
   /**
    * Adds a service principal to this policy statement.
    *
-   * @param service the service name for which a service principal is requested (e.g: `s3.amazonaws.com`).
-   * @param opts    options for adding the service principal (such as specifying a principal in a different region)
+   * @param service - the service name for which a service principal is requested (e.g: `s3.amazonaws.com`).
+   * @param opts - options for adding the service principal (such as specifying a principal in a different region)
    */
   public addServicePrincipal(service: string, opts?: ServicePrincipalOpts) {
     this.addPrincipals(new ServicePrincipal(service, opts));
@@ -293,8 +293,8 @@ export class PolicyStatement {
   /**
    * Adds a federated identity provider such as Amazon Cognito to this policy statement.
    *
-   * @param federated federated identity provider (i.e. 'cognito-identity.amazonaws.com')
-   * @param conditions The conditions under which the policy is in effect.
+   * @param federated - federated identity provider (i.e. 'cognito-identity.amazonaws.com')
+   * @param conditions - The conditions under which the policy is in effect.
    *   See [the IAM documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_condition.html).
    */
   public addFederatedPrincipal(federated: any, conditions: Conditions) {
@@ -311,7 +311,7 @@ export class PolicyStatement {
   /**
    * Adds a canonical user ID principal to this policy document
    *
-   * @param canonicalUserId unique identifier assigned by AWS for every account
+   * @param canonicalUserId - unique identifier assigned by AWS for every account
    */
   public addCanonicalUserPrincipal(canonicalUserId: string) {
     this.addPrincipals(new CanonicalUserPrincipal(canonicalUserId));
@@ -334,7 +334,7 @@ export class PolicyStatement {
    *
    * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_resource.html
    *
-   * @param arns Amazon Resource Names (ARNs) of the resources that this policy statement applies to
+   * @param arns - Amazon Resource Names (ARNs) of the resources that this policy statement applies to
    */
   public addResources(...arns: string[]) {
     this.assertNotFrozen('addResources');
@@ -350,7 +350,7 @@ export class PolicyStatement {
    *
    * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_notresource.html
    *
-   * @param arns Amazon Resource Names (ARNs) of the resources that this policy statement does not apply to
+   * @param arns - Amazon Resource Names (ARNs) of the resources that this policy statement does not apply to
    */
   public addNotResources(...arns: string[]) {
     this.assertNotFrozen('addNotResources');
@@ -361,7 +361,7 @@ export class PolicyStatement {
   }
 
   /**
-   * Adds a ``"*"`` resource to this statement.
+   * Adds a `"*"` resource to this statement.
    */
   public addAllResources() {
     this.addResources('*');
@@ -555,7 +555,7 @@ export class PolicyStatement {
   /**
    * Validate that the policy statement satisfies all requirements for a resource-based policy.
    *
-   * @param options Optional validation options
+   * @param options - Optional validation options
    * @returns An array of validation error messages, or an empty array if the statement is valid.
    */
   public validateForResourcePolicy(options?: ResourcePolicyValidationOptions): string[] {
@@ -915,7 +915,7 @@ class OrderedSet<A> {
   /**
    * Add new elements to the set
    *
-   * @param xs the elements to be added
+   * @param xs - the elements to be added
    *
    * @returns the elements actually added
    */

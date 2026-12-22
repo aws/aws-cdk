@@ -65,7 +65,7 @@ export class Cpu {
    *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-apprunner-service-instanceconfiguration.html#cfn-apprunner-service-instanceconfiguration-cpu
    *
-   * @param unit custom CPU unit
+   * @param unit - custom CPU unit
    */
   public static of(unit: string): Cpu {
     const numericPatterns = ['256', '512', '1024', '2048', '4096'];
@@ -83,7 +83,7 @@ export class Cpu {
 
   /**
    *
-   * @param unit The unit of CPU.
+   * @param unit - The unit of CPU.
    */
   private constructor(public readonly unit: string) { }
 }
@@ -140,7 +140,7 @@ export class Memory {
   /**
    * Custom Memory unit
    *
-   * @param unit custom Memory unit
+   * @param unit - custom Memory unit
    *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-apprunner-service-instanceconfiguration.html#cfn-apprunner-service-instanceconfiguration-memory
    */
@@ -160,7 +160,7 @@ export class Memory {
 
   /**
    *
-   * @param unit The unit of memory.
+   * @param unit - The unit of memory.
    */
   private constructor(public readonly unit: string) { }
 }
@@ -239,14 +239,14 @@ export class Runtime {
    *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-apprunner-service-codeconfigurationvalues.html#cfn-apprunner-service-codeconfigurationvalues-runtime for all available runtimes.
    *
-   * @param name runtime name
+   * @param name - runtime name
    *
    */
   public static of(name: string) { return new Runtime(name); }
 
   /**
    *
-   * @param name The runtime name.
+   * @param name - The runtime name.
    */
   private constructor(public readonly name: string) { }
 }
@@ -904,7 +904,7 @@ export interface CodeConfigurationValues {
 export class GitHubConnection {
   /**
    * Using existing App Runner connection by specifying the connection ARN.
-   * @param arn connection ARN
+   * @param arn - connection ARN
    * @returns Connection
    */
   public static fromConnectionArn(arn: string): GitHubConnection {
@@ -1134,8 +1134,8 @@ export abstract class Secret {
    * Creates a environment variable value from a secret stored in AWS Secrets
    * Manager.
    *
-   * @param secret the secret stored in AWS Secrets Manager
-   * @param field the name of the field with the value that you want to set as
+   * @param secret - the secret stored in AWS Secrets Manager
+   * @param field - the name of the field with the value that you want to set as
    * the environment variable value. Only values in JSON format are supported.
    * If you do not specify a JSON field, then the full content of the secret is
    * used.
@@ -1152,9 +1152,9 @@ export abstract class Secret {
    * Creates a environment variable value from a secret stored in AWS Secrets
    * Manager.
    *
-   * @param secret the secret stored in AWS Secrets Manager
-   * @param versionInfo the version information to reference the secret
-   * @param field the name of the field with the value that you want to set as
+   * @param secret - the secret stored in AWS Secrets Manager
+   * @param versionInfo - the version information to reference the secret
+   * @param field - the name of the field with the value that you want to set as
    * the environment variable value. Only values in JSON format are supported.
    * If you do not specify a JSON field, then the full content of the secret is
    * used.

@@ -1572,6 +1572,10 @@ new cloudwatch.Domain(this, 'Domain', {
 
 `IdentityProvider.of()` names a provider that has no static member yet.
 
+`identityProviders` that include `IdentityProvider.IDC` require `identityCenterInstance`, and a domain without one fails
+synthesis. Without `IdentityProvider.IDC`, users cannot sign in through an `identityCenterInstance`, and synthesis
+adds a warning.
+
 By default the domain is retained when it is removed from the stack. Set `removalPolicy: RemovalPolicy.DESTROY` to delete it
 with the stack.
 
@@ -1604,7 +1608,8 @@ const space = new cloudwatch.Space(this, 'Space', {
 
 In a member account of an organization, the space belongs to the organization domain that the management account created.
 That domain is defined in another app, so use its ID. `DomainIdentifier.fromDomainForOrganization()` takes an organization
-domain defined in the same app, such as a `CfnDomainForOrganization`. The management account itself cannot create a space
+domain defined in the same app or referenced, such as a `DomainForOrganization` (see
+[Organization domains](#organization-domains)). The management account itself cannot create a space
 in its organization domain.
 
 ```ts
@@ -2061,4 +2066,132 @@ const profile = cloudwatch.AccessProfile.fromAccessProfileAttributes(this, 'Prof
   accessProfileId: 'cw-ap-123456789012-use1-readers-a1b2c3d4',
 });
 profile.addAccessGrant('View', { permission: cloudwatch.AccessGrantPermission.READ });
+```
+
+### Organization domains
+
+An organization in AWS Organizations that uses CloudWatch Omni in many accounts can configure sign-in once, with an
+organization domain, instead of a domain in each account. The organization domain is defined in the management account,
+the spaces of the member accounts belong to it, and organization access grants give principals administrative access to
+it. Before you create an organization domain, enable trusted access for CloudWatch in AWS Organizations. See
+[Set up CloudWatch Omni for your organization](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-set-up-omni-for-your-organization.html).
+
+Deploy this stack to the management account:
+
+```ts
+const orgDomain = new cloudwatch.DomainForOrganization(this, 'OrgDomain', {
+  domainName: 'org-observability',
+  identityProviders: [cloudwatch.IdentityProvider.IDC],
+  identityCenterInstance: cloudwatch.IdentityCenterInstance.fromInstanceArn(
+    'arn:aws:sso:::instance/ssoins-1a2b3c4d5e6f7a8b'),
+});
+
+orgDomain.addAccessGrant('PlatformAdmins', {
+  accessGrantName: 'platform-admins',
+  principal: cloudwatch.DomainAccessGrantForOrganizationPrincipal.identityCenterGroup('a1b2c3d4-e5f6-7a8b-9c0d-e1f2a3b4c5d6'),
+});
+```
+
+When the organization domain uses IAM Identity Center, deploy it in the primary Region of the Identity Center instance.
+The Region of an organization domain cannot change after it is created. As with an account domain, `IdentityProvider.IDC`
+requires `identityCenterInstance`, and an `identityCenterInstance` without `IdentityProvider.IDC` produces a warning.
+
+A member account creates its spaces in its own stacks and names the organization domain by ID (see [Spaces](#spaces)).
+`DomainForOrganization.fromDomainForOrganizationId()` and `DomainForOrganization.fromDomainForOrganizationArn()` reference
+an existing organization domain:
+
+```ts
+const orgDomain = cloudwatch.DomainForOrganization.fromDomainForOrganizationId(this, 'OrgDomain', 'd-abc456');
+
+new cloudwatch.Space(this, 'Space', {
+  domain: cloudwatch.DomainIdentifier.fromDomainForOrganization(orgDomain),
+  spaceName: 'payments',
+});
+```
+
+An organization domain referenced by ID has no known ARN, and reading its `domainForOrganizationArn` throws.
+
+Creating an organization access grant requires a domain admin: a principal with an `ADMIN` organization access grant on
+the domain. When the stack creates the organization domain, the service gives the deployment role that grant. For a
+referenced organization domain that was created elsewhere, such as on the CloudWatch Omni setup page, a domain admin in
+the management account must first add an `ADMIN` organization access grant for the stack's CloudFormation execution role
+before `addAccessGrant()` or `DomainAccessGrantForOrganization` can deploy.
+
+#### Organization domain rules
+
+- An organization has at most one organization domain. It is created, updated and deleted from the management account.
+- The management account cannot create an organization domain while it has an account `Domain`, and an account cannot
+  create its own `Domain` while an organization domain governs it. The management account cannot create a space in the
+  organization domain.
+- The service gives an `ADMIN` grant to the identity that creates the organization domain. Under CloudFormation that is
+  the deployment role, not a person, so add organization access grants for the people who administer the domain.
+- By default the organization domain, and the domain access role the construct creates for it, are retained when they are
+  removed from the stack. Set `removalPolicy: RemovalPolicy.DESTROY` to delete both with the stack.
+- `domainAccessRole` is create-only. CloudFormation replaces a resource by creating the new one before it deletes the old
+  one, and an organization has at most one organization domain, so a change to the role, including between the default
+  role and a supplied one, fails the deployment. To change the role, delete the organization domain and create it again:
+  deploy `removalPolicy: RemovalPolicy.DESTROY` first, then remove the domain in one deployment and add it back with the
+  new role in the next.
+
+#### Domain access role
+
+CloudWatch Omni assumes the domain access role to manage the organization domain. When `domainAccessRole` is omitted, the
+construct creates a role that trusts `cloudwatch.amazonaws.com` for `sts:AssumeRole`, `sts:TagSession` and
+`sts:SetContext`, on the conditions that `aws:SourceAccount` is the stack's account and `aws:SourceArn` matches
+`arn:<partition>:cloudwatch:*:<account>:organization-domain/*`, and attaches the AWS managed policy
+`CloudWatchOmniDomainAccessPolicy`. The source ARN is a pattern because the ID of the organization domain is not known
+when the role is created. A role you supply needs the same trust and permissions: the service checks that it can assume
+the role when it creates the organization domain, and the deployment fails if it cannot. The role is available as
+`orgDomain.domainAccessRole`.
+
+```ts
+new cloudwatch.DomainForOrganization(this, 'OrgDomain', {
+  domainName: 'org-observability',
+  identityProviders: [cloudwatch.IdentityProvider.IAM],
+  domainAccessRole: iam.Role.fromRoleArn(this, 'DomainAccessRole', 'arn:aws:iam::123456789012:role/MyOmniDomainAccessRole'),
+});
+```
+
+The identity that deploys the stack passes the domain access role to the service, so it needs `iam:PassRole` on the
+role, with `iam:PassedToService` equal to `cloudwatch.amazonaws.com`. The default CDK bootstrap execution role already
+allows this.
+
+#### Organization access grants
+
+An organization access grant gives a principal administrative access to the organization domain. It always confers the
+`ADMIN` permission, so it has no `permission` property. `DomainAccessGrantForOrganizationPrincipal` sends the identifier
+that the service expects:
+
+| Factory | Principal type | Principal ID |
+| --- | --- | --- |
+| `iamRole(role)` | `IAM_ROLE` | The role ARN |
+| `iamUser(user)` | `IAM_USER` | The user ARN |
+| `accountRoot()` | `IAM_ROOT` | `arn:<partition>:iam::<account>:root` of the account the grant is deployed in |
+| `identityCenterUser(options)` | `IDC_USER` | The Identity Store user ID, and optionally user attributes |
+| `identityCenterGroup(groupId)` | `IDC_GROUP` | The Identity Store group ID |
+| `of(principalType, principalId)` | as given | as given |
+
+An IAM principal must be in the management account or a delegated administrator account. An Identity Center user is
+selected as for an access grant (see [Access grants](#access-grants)).
+
+```ts
+declare const orgDomain: cloudwatch.DomainForOrganization;
+declare const platformAdmins: iam.IRole;
+
+new cloudwatch.DomainAccessGrantForOrganization(this, 'PlatformAdmins', {
+  domain: orgDomain,
+  principal: cloudwatch.DomainAccessGrantForOrganizationPrincipal.iamRole(platformAdmins),
+});
+```
+
+Every property of an organization access grant is create-only, and the resource type declares the replacement strategy
+`delete_then_create`, so any change replaces the grant and the principal has no access in between. This includes tags,
+and tags added with `Tags.of()` to a scope that contains the grant. When `accessGrantName` is omitted, the construct
+generates a name from the construct path.
+
+To reference an existing organization access grant, use `DomainAccessGrantForOrganization.fromDomainAccessGrantForOrganizationArn()`:
+
+```ts
+const grant = cloudwatch.DomainAccessGrantForOrganization.fromDomainAccessGrantForOrganizationArn(this, 'Grant',
+  'arn:aws:cloudwatch:us-east-1:123456789012:organization-access-grant/0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d');
 ```

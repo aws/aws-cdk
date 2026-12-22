@@ -16,12 +16,12 @@ import type { IAgent } from './agent';
 export interface IAgentAlias extends IResource {
   /**
    * The unique identifier of the agent alias.
-   * @attributes
+   * @attribute
    */
   readonly aliasId: string;
   /**
    * The ARN of the agent alias.
-   * @attributes
+   * @attribute
    */
   readonly aliasArn: string;
   /**
@@ -50,8 +50,8 @@ export interface IAgentAlias extends IResource {
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   onCloudTrailEvent(id: string, options?: events.OnEventOptions): events.Rule;
 }
@@ -108,8 +108,8 @@ export abstract class AgentAliasBase extends Resource implements IAgentAlias {
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   public onCloudTrailEvent(id: string, options: events.OnEventOptions = {}): events.Rule {
     const rule = new events.Rule(this, id, options);
