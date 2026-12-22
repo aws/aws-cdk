@@ -6645,6 +6645,7 @@ describe('Global configuration and avail', () => {
     Template.fromStack(stack).hasResourceProperties('AWS::MediaLive::Channel', {
       EncoderSettings: Match.objectLike({
         GlobalConfiguration: Match.objectLike({
+          OutputLockingMode: 'DISABLED',
           OutputLockingSettings: { DisabledLockingSettings: { CustomEpoch: '2024-01-01T00:00:00Z' } },
         }),
       }),
