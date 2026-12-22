@@ -568,7 +568,7 @@
     ]
    }
   },
-  "ManagedInstancesCapacityProviderSecurityGroupBED83423": {
+  "ManagedInstancesCapacityProviderManagedInstancesCapacityProviderSecurityGroupDBACC16D": {
    "Type": "AWS::EC2::SecurityGroup",
    "Properties": {
     "GroupDescription": "Security group for ECS Managed Instances capacity provider",
@@ -651,7 +651,7 @@
        "SecurityGroups": [
         {
          "Fn::GetAtt": [
-          "ManagedInstancesCapacityProviderSecurityGroupBED83423",
+          "ManagedInstancesCapacityProviderManagedInstancesCapacityProviderSecurityGroupDBACC16D",
           "GroupId"
          ]
         }
@@ -667,226 +667,6 @@
       }
      },
      "PropagateTags": "CAPACITY_PROVIDER"
-    }
-   }
-  },
-  "ManagedInstancesCapacityProviderWithSubnetsManagedInstancesCapacityProviderWithSubnetsRoleE43ADF7E": {
-   "Type": "AWS::IAM::Role",
-   "Properties": {
-    "AssumeRolePolicyDocument": {
-     "Statement": [
-      {
-       "Action": "sts:AssumeRole",
-       "Effect": "Allow",
-       "Principal": {
-        "Service": "ecs.amazonaws.com"
-       }
-      }
-     ],
-     "Version": "2012-10-17"
-    },
-    "ManagedPolicyArns": [
-     {
-      "Fn::Join": [
-       "",
-       [
-        "arn:",
-        {
-         "Ref": "AWS::Partition"
-        },
-        ":iam::aws:policy/AmazonECSInfrastructureRolePolicyForManagedInstances"
-       ]
-      ]
-     }
-    ]
-   }
-  },
-  "ManagedInstancesCapacityProviderWithSubnetsInstanceRoleEAF9C9F3": {
-   "Type": "AWS::IAM::Role",
-   "Properties": {
-    "AssumeRolePolicyDocument": {
-     "Statement": [
-      {
-       "Action": "sts:AssumeRole",
-       "Effect": "Allow",
-       "Principal": {
-        "Service": "ec2.amazonaws.com"
-       }
-      }
-     ],
-     "Version": "2012-10-17"
-    },
-    "Policies": [
-     {
-      "PolicyDocument": {
-       "Statement": [
-        {
-         "Action": "ecs:DiscoverPollEndpoint",
-         "Effect": "Allow",
-         "Resource": "*",
-         "Sid": "ECSAgentDiscoverPollEndpointPermissions"
-        },
-        {
-         "Action": "ecs:RegisterContainerInstance",
-         "Effect": "Allow",
-         "Resource": {
-          "Fn::GetAtt": [
-           "ManagedInstancesClusterDC139296",
-           "Arn"
-          ]
-         },
-         "Sid": "ECSAgentRegisterPermissions"
-        },
-        {
-         "Action": "ecs:Poll",
-         "Effect": "Allow",
-         "Resource": {
-          "Fn::Join": [
-           "",
-           [
-            "arn:",
-            {
-             "Ref": "AWS::Partition"
-            },
-            ":ecs:",
-            {
-             "Ref": "AWS::Region"
-            },
-            ":",
-            {
-             "Ref": "AWS::AccountId"
-            },
-            ":container-instance/*"
-           ]
-          ]
-         },
-         "Sid": "ECSAgentPollPermissions"
-        },
-        {
-         "Action": [
-          "ecs:PutSystemLogEvents",
-          "ecs:StartTelemetrySession"
-         ],
-         "Effect": "Allow",
-         "Resource": {
-          "Fn::Join": [
-           "",
-           [
-            "arn:",
-            {
-             "Ref": "AWS::Partition"
-            },
-            ":ecs:",
-            {
-             "Ref": "AWS::Region"
-            },
-            ":",
-            {
-             "Ref": "AWS::AccountId"
-            },
-            ":container-instance/*"
-           ]
-          ]
-         },
-         "Sid": "ECSAgentTelemetryPermissions"
-        },
-        {
-         "Action": [
-          "ecs:SubmitAttachmentStateChanges",
-          "ecs:SubmitTaskStateChange"
-         ],
-         "Effect": "Allow",
-         "Resource": {
-          "Fn::GetAtt": [
-           "ManagedInstancesClusterDC139296",
-           "Arn"
-          ]
-         },
-         "Sid": "ECSAgentStateChangePermissions"
-        }
-       ],
-       "Version": "2012-10-17"
-      },
-      "PolicyName": "ECSInstancePolicy"
-     }
-    ],
-    "RoleName": "ecsInstanceRoleintegmanagedinstanceyProviderWithSubnets99770BBA"
-   }
-  },
-  "ManagedInstancesCapacityProviderWithSubnetsInstanceProfile475B1CD8": {
-   "Type": "AWS::IAM::InstanceProfile",
-   "Properties": {
-    "InstanceProfileName": "ecsInstanceRoleintegmanagedinstanceyProviderWithSubnets99770BBA",
-    "Roles": [
-     {
-      "Ref": "ManagedInstancesCapacityProviderWithSubnetsInstanceRoleEAF9C9F3"
-     }
-    ]
-   }
-  },
-  "ManagedInstancesCapacityProviderWithSubnetsSecurityGroup3CE7508A": {
-   "Type": "AWS::EC2::SecurityGroup",
-   "Properties": {
-    "GroupDescription": "Security group for ECS Managed Instances capacity provider",
-    "SecurityGroupEgress": [
-     {
-      "CidrIp": "0.0.0.0/0",
-      "Description": "Allow all outbound traffic by default",
-      "IpProtocol": "-1"
-     }
-    ],
-    "VpcId": {
-     "Ref": "Vpc8378EB38"
-    }
-   }
-  },
-  "ManagedInstancesCapacityProviderWithSubnets5E8F2DA6": {
-   "Type": "AWS::ECS::CapacityProvider",
-   "Properties": {
-    "ClusterName": {
-     "Ref": "ManagedInstancesClusterDC139296"
-    },
-    "ManagedInstancesProvider": {
-     "InfrastructureRoleArn": {
-      "Fn::GetAtt": [
-       "ManagedInstancesCapacityProviderWithSubnetsManagedInstancesCapacityProviderWithSubnetsRoleE43ADF7E",
-       "Arn"
-      ]
-     },
-     "InstanceLaunchTemplate": {
-      "Ec2InstanceProfileArn": {
-       "Fn::GetAtt": [
-        "ManagedInstancesCapacityProviderWithSubnetsInstanceProfile475B1CD8",
-        "Arn"
-       ]
-      },
-      "InstanceRequirements": {
-       "MemoryMiB": {
-        "Min": 2048
-       },
-       "VCpuCount": {
-        "Min": 1
-       }
-      },
-      "NetworkConfiguration": {
-       "SecurityGroups": [
-        {
-         "Fn::GetAtt": [
-          "ManagedInstancesCapacityProviderWithSubnetsSecurityGroup3CE7508A",
-          "GroupId"
-         ]
-        }
-       ],
-       "Subnets": [
-        {
-         "Ref": "VpcPrivateSubnet1Subnet536B997A"
-        },
-        {
-         "Ref": "VpcPrivateSubnet2Subnet3788AAA1"
-        }
-       ]
-      }
-     }
     }
    }
   },
@@ -1014,15 +794,15 @@
   }
  },
  "Outputs": {
-  "ExportsOutputFnGetAttManagedInstancesCapacityProviderSecurityGroupBED83423GroupIdFE0AA75F": {
+  "ExportsOutputFnGetAttManagedInstancesCapacityProviderManagedInstancesCapacityProviderSecurityGroupDBACC16DGroupIdEC7F22C8": {
    "Value": {
     "Fn::GetAtt": [
-     "ManagedInstancesCapacityProviderSecurityGroupBED83423",
+     "ManagedInstancesCapacityProviderManagedInstancesCapacityProviderSecurityGroupDBACC16D",
      "GroupId"
     ]
    },
    "Export": {
-    "Name": "integ-managedinstances-capacity-provider-default-sg:ExportsOutputFnGetAttManagedInstancesCapacityProviderSecurityGroupBED83423GroupIdFE0AA75F"
+    "Name": "integ-managedinstances-capacity-provider-default-sg:ExportsOutputFnGetAttManagedInstancesCapacityProviderManagedInstancesCapacityProviderSecurityGroupDBACC16DGroupIdEC7F22C8"
    }
   },
   "ExportsOutputFnGetAttVpc8378EB38CidrBlock14DD2396": {
@@ -1034,25 +814,6 @@
    },
    "Export": {
     "Name": "integ-managedinstances-capacity-provider-default-sg:ExportsOutputFnGetAttVpc8378EB38CidrBlock14DD2396"
-   }
-  },
-  "ExportsOutputFnGetAttManagedInstancesCapacityProviderWithSubnetsSecurityGroup3CE7508AGroupIdFE58AFB3": {
-   "Value": {
-    "Fn::GetAtt": [
-     "ManagedInstancesCapacityProviderWithSubnetsSecurityGroup3CE7508A",
-     "GroupId"
-    ]
-   },
-   "Export": {
-    "Name": "integ-managedinstances-capacity-provider-default-sg:ExportsOutputFnGetAttManagedInstancesCapacityProviderWithSubnetsSecurityGroup3CE7508AGroupIdFE58AFB3"
-   }
-  },
-  "ExportsOutputRefVpc8378EB38272D6E3A": {
-   "Value": {
-    "Ref": "Vpc8378EB38"
-   },
-   "Export": {
-    "Name": "integ-managedinstances-capacity-provider-default-sg:ExportsOutputRefVpc8378EB38272D6E3A"
    }
   }
  },

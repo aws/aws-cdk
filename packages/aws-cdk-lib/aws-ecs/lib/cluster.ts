@@ -1587,17 +1587,19 @@ export interface ManagedInstancesCapacityProviderProps {
   /**
    * The VPC where the EC2 instances are launched.
    *
-   * When `subnets` is not provided, the subnets are selected from this VPC with `vpcSubnets`.
-   * When `securityGroups` is not provided, a default security group is created in this VPC.
+   * The subnets are selected from this VPC with `vpcSubnets`, and when `securityGroups`
+   * is not provided, a default security group is created in this VPC.
+   * Can't be combined with the deprecated `subnets`.
    *
-   * @default - no VPC; `subnets` and `securityGroups` must then be provided
+   * @default - no VPC; the deprecated `subnets` and `securityGroups` must then be provided
    */
   readonly vpc?: ec2.IVpc;
 
   /**
    * Where to place the EC2 instances within the VPC.
    *
-   * Only used together with `vpc`, and can't be combined with `subnets`.
+   * Only used together with `vpc`. To use specific subnets, pass them with
+   * `vpcSubnets: { subnets: [...] }`.
    *
    * @default - the default subnet selection of the VPC (private subnets if available)
    */
@@ -1606,10 +1608,11 @@ export interface ManagedInstancesCapacityProviderProps {
   /**
    * The VPC subnets where EC2 instances will be launched.
    * This array must be non-empty and should contain subnets from the VPC where you want
-   * the managed instances to be deployed. Can be combined with `vpc` to have a default
-   * security group created in that VPC, but not with `vpcSubnets`.
+   * the managed instances to be deployed. Can't be combined with `vpc`.
    *
    * @default - subnets selected from `vpc` with `vpcSubnets`
+   * @deprecated - Use `vpc` and `vpcSubnets` instead. To use specific subnets, pass them with
+   * `vpcSubnets: { subnets: [...] }`.
    */
   readonly subnets?: ec2.ISubnet[];
 
@@ -1727,8 +1730,12 @@ export class ManagedInstancesCapacityProvider extends Construct implements ec2.I
     if (props.vpcSubnets !== undefined && props.vpc === undefined) {
       throw new ValidationError(lit`VpcSubnetsRequiresVpc`, '`vpcSubnets` can only be used together with `vpc`.', this);
     }
-    if (props.subnets !== undefined && props.vpcSubnets !== undefined) {
-      throw new ValidationError(lit`SubnetsWithVpcSubnets`, 'Specify either `subnets` or `vpcSubnets`, not both.', this);
+    if (props.subnets !== undefined && props.vpc !== undefined) {
+      throw new ValidationError(
+        lit`SubnetsWithVpc`,
+        'Specify either `subnets` or `vpc`, not both. `subnets` is deprecated; to use specific subnets of `vpc`, pass them with `vpcSubnets: { subnets: [...] }`.',
+        this,
+      );
     }
     if (props.subnets === undefined && props.vpc === undefined) {
       throw new ValidationError(lit`SubnetsOrVpcRequired`, 'Either subnets or vpc must be provided.', this);
@@ -1748,7 +1755,7 @@ export class ManagedInstancesCapacityProvider extends Construct implements ec2.I
     if (props.securityGroups === undefined && props.vpc === undefined) {
       throw new ValidationError(
         lit`SecurityGroupsOrVpcRequired`,
-        'Either provide securityGroups, or provide vpc to have a security group created automatically.',
+        'Either provide securityGroups, or use vpc (with vpcSubnets instead of the deprecated subnets) to have a security group created automatically.',
         this,
       );
     }
@@ -1781,7 +1788,7 @@ export class ManagedInstancesCapacityProvider extends Construct implements ec2.I
     }
 
     const effectiveSecurityGroups: ec2.ISecurityGroup[] = props.securityGroups ?? [
-      new ec2.SecurityGroup(this, 'SecurityGroup', {
+      new ec2.SecurityGroup(this, `${id}SecurityGroup`, {
         vpc: props.vpc!,
         description: 'Security group for ECS Managed Instances capacity provider',
       }),

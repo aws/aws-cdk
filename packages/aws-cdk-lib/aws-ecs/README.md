@@ -1750,7 +1750,7 @@ const securityGroup = new ec2.SecurityGroup(this, 'SecurityGroup', {
 
 const miCapacityProvider = new ecs.ManagedInstancesCapacityProvider(this, 'MICapacityProvider', {
   capacityOptionType: ecs.CapacityOptionType.SPOT,
-  subnets: vpc.privateSubnets,
+  vpc,
   securityGroups: [securityGroup],
   instanceRequirements: {
     vCpuCountMin: 1,
@@ -1832,7 +1832,7 @@ const securityGroup = new ec2.SecurityGroup(this, 'SecurityGroup', {
 const miCapacityProviderCustom = new ecs.ManagedInstancesCapacityProvider(this, 'MICapacityProviderCustomRoles', {
   infrastructureRole: customInfrastructureRole,
   ec2InstanceProfile: customInstanceProfile,
-  subnets: vpc.privateSubnets,
+  vpc,
   securityGroups: [securityGroup],
 });
 
@@ -1868,8 +1868,7 @@ new ecs.FargateService(this, 'FargateService', {
 
 #### VPC and Security Groups
 
-Instead of passing `subnets` and `securityGroups`, you can pass the `vpc` where the instances run.
-If you omit `subnets`, the subnets are selected from the VPC with `vpcSubnets` (private subnets by default), and if you omit `securityGroups`, a default security group is created in the VPC.
+Pass the `vpc` where the instances run. The subnets are selected from the VPC with `vpcSubnets` (private subnets by default), and if you omit `securityGroups`, a default security group is created in the VPC.
 The auto-created security group has no ingress rules; use the `connections` API to add rules as needed.
 
 ```ts
@@ -1888,8 +1887,9 @@ const miCapacityProvider = new ecs.ManagedInstancesCapacityProvider(this, 'MICap
 miCapacityProvider.connections.allowFrom(ec2.Peer.ipv4(vpc.vpcCidrBlock), ec2.Port.tcp(80));
 ```
 
-You can also keep passing `subnets` and add `vpc` only to get the default security group; `subnets` can't be combined with `vpcSubnets`.
-Without `vpc`, pass `subnets` and `securityGroups` explicitly. Passing an empty `securityGroups` array results in a synth-time validation error.
+To use specific subnets of the VPC, pass them with `vpcSubnets: { subnets: [...] }`.
+The `subnets` property is deprecated in favour of `vpc` and `vpcSubnets`; it still works together with `securityGroups`, but can't be combined with `vpc`.
+Passing an empty `securityGroups` array results in a synth-time validation error.
 
 You can specify detailed instance requirements to control which types of instances are used:
 
@@ -1902,7 +1902,7 @@ const securityGroup = new ec2.SecurityGroup(this, 'SecurityGroup', {
 });
 
 const miCapacityProvider = new ecs.ManagedInstancesCapacityProvider(this, 'MICapacityProvider', {
-  subnets: vpc.privateSubnets,
+  vpc,
   securityGroups: [securityGroup],
   instanceRequirements: {
     // Required: CPU and memory constraints

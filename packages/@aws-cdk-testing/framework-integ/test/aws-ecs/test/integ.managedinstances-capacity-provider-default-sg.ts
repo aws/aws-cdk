@@ -36,20 +36,8 @@ miCapacityProvider.connections.securityGroups.forEach(sg => {
   });
 });
 
-// Create MI Capacity Provider with explicit subnets and vpc: subnets are used for placement
-// and vpc only hosts the auto-created default SG
-const miCapacityProviderWithSubnets = new ecs.ManagedInstancesCapacityProvider(stack, 'ManagedInstancesCapacityProviderWithSubnets', {
-  vpc,
-  subnets: vpc.privateSubnets,
-  instanceRequirements: {
-    vCpuCountMin: 1,
-    memoryMin: cdk.Size.gibibytes(2),
-  },
-});
-
-// Add capacity providers to cluster
+// Add capacity provider to cluster
 cluster.addManagedInstancesCapacityProvider(miCapacityProvider);
-cluster.addManagedInstancesCapacityProvider(miCapacityProviderWithSubnets);
 cluster.addDefaultCapacityProviderStrategy([
   {
     capacityProvider: miCapacityProvider.capacityProviderName,
@@ -117,19 +105,6 @@ describeSg.expect(integ.ExpectedResult.objectLike({
           IpRanges: [{ CidrIp: vpc.vpcCidrBlock }],
         },
       ],
-    },
-  ],
-}));
-
-const [subnetsProviderSg] = miCapacityProviderWithSubnets.connections.securityGroups;
-
-integTest.assertions.awsApiCall('EC2', 'describeSecurityGroups', {
-  GroupIds: [subnetsProviderSg.securityGroupId],
-}).expect(integ.ExpectedResult.objectLike({
-  SecurityGroups: [
-    {
-      GroupId: subnetsProviderSg.securityGroupId,
-      VpcId: vpc.vpcId,
     },
   ],
 }));
