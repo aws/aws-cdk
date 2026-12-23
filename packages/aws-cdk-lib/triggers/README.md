@@ -50,6 +50,29 @@ The `timeout` property can be used to determine how long the invocation of the f
 The `invocationType` property can be used to change the invocation type of the function.
 This might be useful in scenarios where a fire-and-forget strategy for invoking the function is sufficient.
 
+### Handlers that run longer than 15 minutes
+
+The trigger invokes the handler from a separate AWS Lambda function, which
+waits for the handler to finish. This function has a timeout of 15 minutes by
+default. To wait for a handler that runs longer, set `providerTimeout` as well
+as `timeout`:
+
+```ts
+import * as triggers from 'aws-cdk-lib/triggers';
+
+declare const func: lambda.Function;
+
+new triggers.Trigger(this, 'MyTrigger', {
+  handler: func,
+  timeout: Duration.minutes(30),
+  providerTimeout: Duration.minutes(30),
+});
+```
+
+All triggers in a stack share this function, so the largest `providerTimeout`
+among them is used. A trigger that doesn't set `providerTimeout` counts as 15
+minutes.
+
 ## Trigger Failures
 
 If the trigger handler fails (e.g. an exception is raised), the CloudFormation

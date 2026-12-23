@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "TriggerProviderTimeoutTest/DefaultTest": {
+      "stacks": [
+        "TriggerProviderTimeoutStack"
+      ],
+      "assertionStack": "TriggerProviderTimeoutTest/DefaultTest/DeployAssert",
+      "assertionStackName": "TriggerProviderTimeoutTestDefaultTestDeployAssert0F82BDA2"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

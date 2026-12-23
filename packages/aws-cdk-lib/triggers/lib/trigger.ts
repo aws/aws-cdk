@@ -1,8 +1,19 @@
 import type { IConstruct } from 'constructs';
 import { Construct, Node } from 'constructs';
 import type * as lambda from '../../aws-lambda';
-import { CustomResource, Duration } from '../../core';
+import { CustomResource, Duration, Token } from '../../core';
+import { ValidationError } from '../../core/lib/errors';
+import type { IArrayBox } from '../../core/lib/helpers-internal';
+import { Box, noBoxStackTraces } from '../../core/lib/helpers-internal';
+import { lit } from '../../core/lib/private/literal-string';
 import { TriggerProvider } from '../../custom-resource-handlers/dist/triggers/trigger-provider.generated';
+
+const DEFAULT_PROVIDER_TIMEOUT = Duration.minutes(15);
+
+/**
+ * The `providerTimeout` values in seconds set by the triggers that share each provider.
+ */
+const providerTimeouts = new WeakMap<TriggerProvider, IArrayBox<number>>();
 
 /**
  * Interface for triggers.
@@ -60,6 +71,19 @@ export interface TriggerOptions {
    * @default true
    */
   readonly executeOnHandlerChange?: boolean;
+
+  /**
+   * The timeout of the AWS Lambda function that invokes the handler.
+   *
+   * This function is shared by all triggers in the stack, so the largest value
+   * among them is used. A trigger that doesn't set this counts as 15 minutes.
+   *
+   * To wait for a handler that runs longer than 15 minutes, set this and
+   * `timeout` to at least how long the handler runs.
+   *
+   * @default Duration.minutes(15)
+   */
+  readonly providerTimeout?: Duration;
 }
 
 /**
@@ -111,11 +135,28 @@ export interface TriggerProps extends TriggerOptions {
 /**
  * Triggers an AWS Lambda function during deployment.
  */
+@noBoxStackTraces
 export class Trigger extends Construct implements ITrigger {
   constructor(scope: Construct, id: string, props: TriggerProps) {
     super(scope, id);
 
-    const provider = TriggerProvider.getOrCreateProvider(this, 'AWSCDK.TriggerCustomResourceProvider');
+    if (props.providerTimeout?.isUnresolved()) {
+      throw new ValidationError(lit`TriggerProviderTimeoutUnresolved`, 'providerTimeout cannot be a token because the largest value across the triggers in the stack is used; use a concrete Duration', this);
+    }
+
+    // The provider is shared by all triggers in the stack, and only the first call creates it.
+    // Its timeout is the largest providerTimeout of the triggers, where a trigger that doesn't
+    // set it counts as the default.
+    const newTimeouts = Box.fromArray<number>([]);
+    const provider = TriggerProvider.getOrCreateProvider(this, 'AWSCDK.TriggerCustomResourceProvider', {
+      timeout: Duration.seconds(Token.asNumber(newTimeouts.derive(seconds => Math.max(...seconds)))),
+    });
+    let timeouts = providerTimeouts.get(provider);
+    if (timeouts === undefined) {
+      timeouts = newTimeouts;
+      providerTimeouts.set(provider, timeouts);
+    }
+    timeouts.push((props.providerTimeout ?? DEFAULT_PROVIDER_TIMEOUT).toSeconds());
 
     provider.addToRolePolicy({
       Effect: 'Allow',

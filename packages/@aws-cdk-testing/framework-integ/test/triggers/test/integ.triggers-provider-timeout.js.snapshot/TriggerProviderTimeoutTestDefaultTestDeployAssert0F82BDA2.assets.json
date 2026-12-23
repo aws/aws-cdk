@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "ad864c15253385ec333a203ccff9cc70a0a5de25cc6bd031fd35c12c0387a476": {
+      "source": {
+        "path": "asset.ad864c15253385ec333a203ccff9cc70a0a5de25cc6bd031fd35c12c0387a476.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-780de395": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "ad864c15253385ec333a203ccff9cc70a0a5de25cc6bd031fd35c12c0387a476.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "6f44f169a2cd45e53ed7d15efe5fea992d95f46cb06d3e5707c5243dca90e4de": {
+      "displayName": "TriggerProviderTimeoutTestDefaultTestDeployAssert0F82BDA2 Template",
+      "source": {
+        "path": "TriggerProviderTimeoutTestDefaultTestDeployAssert0F82BDA2.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-f1e04fb8": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "6f44f169a2cd45e53ed7d15efe5fea992d95f46cb06d3e5707c5243dca90e4de.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
