@@ -114,6 +114,32 @@ new VpcV2(this, 'Vpc', {
 });
 ```
 
+Alternatively, for `secondaryAddressBlocks`, you can specify an explicit `cidr` block from the IPAM pool instead of `netmaskLength` (the two options cannot be combined):
+
+```ts
+const ipam = new Ipam(this, 'ExplicitCidrIpam', {
+  operatingRegions: ['us-west-1'],
+});
+const ipamPublicPool = ipam.publicScope.addPool('PublicPool', {
+  addressFamily: AddressFamily.IP_V6,
+  awsService: AwsServiceName.EC2,
+  locale: 'us-west-1',
+  publicIpSource: IpamPoolPublicIpSource.AMAZON,
+});
+ipamPublicPool.provisionCidr('PublicPoolCidr', { cidr: '2001:db8::/52' });
+
+new VpcV2(this, 'VpcWithExplicitIpamCidr', {
+  primaryAddressBlock: IpAddresses.ipv4('10.0.0.0/24'),
+  secondaryAddressBlocks: [
+    IpAddresses.ipv6Ipam({
+      ipamPool: ipamPublicPool,
+      cidr: '2001:db8::/56',
+      cidrBlockName: 'ipv6Ipam',
+    }),
+  ],
+});
+```
+
 ### Bring your own IPv6 addresses (BYOIP) 
 
 If you have your own IP address that you would like to use with EC2, you can set up an IPv6 pool via the AWS CLI, and use that pool ID in your application.

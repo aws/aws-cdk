@@ -263,6 +263,15 @@ export interface IpamOptions {
   readonly netmaskLength?: number;
 
   /**
+   * Explicit CIDR block to allocate from the IPAM pool.
+   * Cannot be specified together with `netmaskLength`.
+   * Only supported when used in `secondaryAddressBlocks` (`AWS::EC2::VPCCidrBlock`).
+   *
+   * @default - allocate CIDR block automatically using `netmaskLength`
+   */
+  readonly cidr?: string;
+
+  /**
    * Ipv4 or an Ipv6 IPAM pool
    * Only required when using AWS Ipam
    *
