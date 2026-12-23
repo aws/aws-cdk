@@ -29,6 +29,16 @@ export interface PipelineGraphProps {
   readonly singlePublisherPerAssetType?: boolean;
 
   /**
+   * The maximum number of asset publishing steps that may run at the same time
+   *
+   * Asset publishing steps beyond this number are made to wait for earlier
+   * ones, so that they run in later batches.
+   *
+   * @default - no limit
+   */
+  readonly maxAssetPublishingConcurrency?: number;
+
+  /**
    * Add a "prepare" step for each stack which can be used to create the change
    * set. If this is disabled, only the "execute" step will be included.
    *
@@ -55,6 +65,8 @@ export class PipelineGraph {
   private readonly added = new Map<Step, AGraphNode>();
   private readonly assetNodes = new Map<string, AGraphNode>();
   private readonly assetNodesByType = new Map<AssetType, AGraphNode>();
+  /** All asset publishing nodes, in the order they were created */
+  private readonly assetNodesInOrder = new Array<AGraphNode>();
   private readonly synthNode?: AGraphNode;
   private readonly selfMutateNode?: AGraphNode;
   private readonly stackOutputDependencies = new DependencyBuilders<StackDeployment>();
@@ -63,6 +75,7 @@ export class PipelineGraph {
   private readonly publishTemplate: boolean;
   private readonly prepareStep: boolean;
   private readonly singlePublisher: boolean;
+  private readonly maxAssetPublishingConcurrency?: number;
 
   private lastPreparationNode?: AGraphNode;
   private _fileAssetCtr = 0;
@@ -72,6 +85,7 @@ export class PipelineGraph {
     this.publishTemplate = props.publishTemplate ?? false;
     this.prepareStep = props.prepareStep ?? true;
     this.singlePublisher = props.singlePublisherPerAssetType ?? false;
+    this.maxAssetPublishingConcurrency = props.maxAssetPublishingConcurrency;
 
     this.queries = new PipelineQueries(pipeline);
 
@@ -353,6 +367,15 @@ export class PipelineGraph {
       assetNode = aGraphNode(id, { type: 'publish-assets', assets: [] }, displayName);
       assetsGraph.add(assetNode);
       assetNode.dependOn(this.lastPreparationNode);
+
+      // Limit how many publishing steps can run at the same time: the Nth step
+      // after the first batch waits for the step N places before it, which puts
+      // at most N steps in each batch.
+      const limit = this.maxAssetPublishingConcurrency;
+      if (limit !== undefined && this.assetNodesInOrder.length >= limit) {
+        assetNode.dependOn(this.assetNodesInOrder[this.assetNodesInOrder.length - limit]);
+      }
+      this.assetNodesInOrder.push(assetNode);
 
       this.assetNodesByType.set(stackAsset.assetType, assetNode);
       this.assetNodes.set(stackAsset.assetId, assetNode);

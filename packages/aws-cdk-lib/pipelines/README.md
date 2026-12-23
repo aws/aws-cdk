@@ -1380,6 +1380,36 @@ const pipeline = new pipelines.CodePipeline(this, 'Pipeline', {
 });
 ```
 
+### Limiting concurrent asset publishing
+
+By default every asset is published by its own CodeBuild action, and all of
+them start at the same time. Your account has a quota on how many CodeBuild
+builds can run concurrently, and a new account may only be allowed one build at
+a time. CodePipeline fails builds above that quota instead of queueing them,
+with an error like `Cannot have more than 1 builds in queue for the account`.
+
+Set `maxAssetPublishingConcurrency` to stay within the quota. Actions beyond the
+limit wait for earlier ones to finish:
+
+```ts
+const pipeline = new pipelines.CodePipeline(this, 'Pipeline', {
+  synth: new pipelines.ShellStep('Synth', {
+    input: pipelines.CodePipelineSource.connection('my-org/my-app', 'main', {
+      connectionArn: 'arn:aws:codestar-connections:us-east-1:222222222222:connection/7d2469ff-514a-4e4f-9003-5ca4a43cdc41',
+    }),
+    commands: ['npm ci', 'npm run build', 'npx cdk synth'],
+  }),
+
+  // Publish at most 5 assets at a time
+  maxAssetPublishingConcurrency: 5,
+});
+```
+
+The limit applies across file and Docker image assets. To use as few builds as
+possible, combine it with `publishAssetsInParallel: false`, which publishes all
+assets of one type in a single action: with `maxAssetPublishingConcurrency: 1`,
+the pipeline publishes all file assets and then all Docker image assets.
+
 ## Context Lookups
 
 You might be using CDK constructs that need to look up [runtime
