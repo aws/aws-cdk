@@ -8,6 +8,8 @@ import * as s3_assets from '../../aws-s3-assets';
 import * as cdk from '../../core';
 import { S3ObjectCopy, copyFunctionIdentity } from './private/s3-object-copy';
 import { ValidationError } from '../../core/lib/errors';
+import type { IBox } from '../../core/lib/helpers-internal';
+import { Box } from '../../core/lib/helpers-internal';
 import { lit } from '../../core/lib/private/literal-string';
 
 /**
@@ -336,7 +338,7 @@ abstract class StagedAssetCode extends WebFunctionCode {
    * The holder belongs to that one copy, not to this code object: one code object can be bound to
    * several functions, and each copy has to read its own function's revision.
    */
-  private pending?: { readonly copy: S3ObjectCopy; readonly holder: { revision?: cdk.CfnResource } };
+  private pending?: { readonly copy: S3ObjectCopy; readonly revisionBox: IBox<cdk.CfnResource | undefined> };
 
   constructor(private readonly path: string, private readonly options: WebFunctionAssetOptions) {
     super();
@@ -375,7 +377,7 @@ abstract class StagedAssetCode extends WebFunctionCode {
     // The construct id depends on the copy function only, not on the content: a resource's
     // ServiceToken cannot change, so a copy that needs another function has to be a new
     // resource, while a code change updates this one.
-    const holder: { revision?: cdk.CfnResource } = {};
+    const revisionBox = Box.fromValue<cdk.CfnResource | undefined>(undefined);
     const copyProps = {
       destinationBucket: destination,
       destinationKeyPattern: `${prefix}*`,
@@ -387,9 +389,9 @@ abstract class StagedAssetCode extends WebFunctionCode {
       sourceKey: this.asset.s3ObjectKey,
       destinationKeyPrefix: functionPrefix,
       contentHash: this.asset.assetHash,
-      configuration: cdk.Lazy.any({ produce: () => holder.revision && revisionConfiguration(holder.revision) }),
+      configuration: cdk.Token.asAny(revisionBox.derive((revision) => revision && revisionConfiguration(revision as cdk.CfnResource))),
     });
-    this.pending = { copy, holder };
+    this.pending = { copy, revisionBox };
 
     return {
       // The full address comes from the copy's outputs — what was actually written — rather
@@ -413,7 +415,7 @@ abstract class StagedAssetCode extends WebFunctionCode {
       return;
     }
     const copy = pending.copy;
-    pending.holder.revision = resource;
+    pending.revisionBox.set(resource);
     // The copy's policies follow the revision's. They are resolved at synthesis, after every
     // aspect has run and wherever the revision's policy was set: an aspect visits one node at a
     // time, in tree order, and the copy is visited before the revision it belongs to.
