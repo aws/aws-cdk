@@ -2024,6 +2024,30 @@ export interface SubnetIpv4IpamAllocation {
 }
 
 /**
+ * Allocation of a subnet's IPv6 CIDR block from an Amazon VPC IP Address Manager (IPAM) pool
+ */
+export interface SubnetIpv6IpamAllocation {
+  /**
+   * The IPAM pool from which the CIDR block is allocated at deploy time
+   *
+   * The pool must be an IPv6 resource planning pool (`addressFamily: 'ipv6'`) for the
+   * VPC the subnet belongs to (its `sourceResource` is the VPC), and the allocated CIDR
+   * block must lie within an IPv6 CIDR of that VPC. Pools in a private scope require the
+   * IPAM Advanced Tier.
+   * To reference a pool that is not defined in this app, use `CfnIPAMPool.fromIpamPoolId()`.
+   */
+  readonly ipamPool: IIPAMPoolRef;
+
+  /**
+   * The netmask length of the CIDR block to allocate from the pool
+   *
+   * Must be a multiple of 4 between 44 and 64 (inclusive) — i.e., `44`, `48`, `52`, `56`,
+   * `60`, or `64`.
+   */
+  readonly netmaskLength: number;
+}
+
+/**
  * Specify configuration parameters for a VPC subnet
  */
 export interface SubnetProps {
@@ -2070,16 +2094,31 @@ export interface SubnetProps {
   /**
    * The IPv6 CIDR block.
    *
-   * If you specify AssignIpv6AddressOnCreation, you must also specify Ipv6CidrBlock.
+   * If you specify AssignIpv6AddressOnCreation, you must also specify Ipv6CidrBlock or ipv6IpamAllocation.
+   *
+   * At most one of `ipv6CidrBlock` and `ipv6IpamAllocation` may be specified.
    *
    * @default - no IPv6 CIDR block.
    */
   readonly ipv6CidrBlock?: string;
 
   /**
+   * Allocate the IPv6 CIDR block of this subnet from an IPAM pool at deploy time
+   *
+   * Adding, removing, or updating `ipv6IpamAllocation` (changing the pool or netmask length,
+   * or switching between `ipv6CidrBlock` and `ipv6IpamAllocation`) on an existing subnet
+   * requires replacement of the subnet (unlike `ipv6CidrBlock`, which is associated in place).
+   *
+   * At most one of `ipv6CidrBlock` and `ipv6IpamAllocation` may be specified.
+   *
+   * @default - no IPv6 IPAM allocation
+   */
+  readonly ipv6IpamAllocation?: SubnetIpv6IpamAllocation;
+
+  /**
    * Indicates whether a network interface created in this subnet receives an IPv6 address.
    *
-   * If you specify AssignIpv6AddressOnCreation, you must also specify Ipv6CidrBlock.
+   * If you specify AssignIpv6AddressOnCreation, you must also specify Ipv6CidrBlock or ipv6IpamAllocation.
    *
    * @default false
    */
@@ -2194,6 +2233,21 @@ export class Subnet extends Resource implements ISubnet {
     if (netmaskLength !== undefined && !Token.isUnresolved(netmaskLength) && (netmaskLength < 16 || netmaskLength > 28)) {
       throw new ValidationError(lit`InvalidIpv4IpamAllocationNetmaskLength`, `'ipv4IpamAllocation.netmaskLength' must be between 16 and 28, got ${netmaskLength}`, this);
     }
+    if (props.ipv6CidrBlock !== undefined && props.ipv6IpamAllocation !== undefined) {
+      throw new ValidationError(lit`CannotSpecifyBothIpv6CidrBlockAndIpv6IpamAllocation`, 'Cannot specify both \'ipv6CidrBlock\' and \'ipv6IpamAllocation\'; supply at most one of them', this);
+    }
+    const ipv6NetmaskLength = props.ipv6IpamAllocation?.netmaskLength;
+    if (
+      ipv6NetmaskLength !== undefined &&
+      !Token.isUnresolved(ipv6NetmaskLength) &&
+      (ipv6NetmaskLength < 44 || ipv6NetmaskLength > 64 || ipv6NetmaskLength % 4 !== 0)
+    ) {
+      throw new ValidationError(
+        lit`InvalidIpv6IpamAllocationNetmaskLength`,
+        `'ipv6IpamAllocation.netmaskLength' must be a multiple of 4 between 44 and 64 (inclusive), got ${ipv6NetmaskLength}`,
+        this,
+      );
+    }
 
     Object.defineProperty(this, VPC_SUBNET_SYMBOL, { value: true });
 
@@ -2208,6 +2262,8 @@ export class Subnet extends Resource implements ISubnet {
       availabilityZone: props.availabilityZone,
       mapPublicIpOnLaunch: props.mapPublicIpOnLaunch,
       ipv6CidrBlock: props.ipv6CidrBlock,
+      ipv6IpamPoolId: props.ipv6IpamAllocation?.ipamPool.ipamPoolRef.ipamPoolId,
+      ipv6NetmaskLength: ipv6NetmaskLength,
       assignIpv6AddressOnCreation: props.assignIpv6AddressOnCreation,
     });
     // With IPAM the CIDR block is only known at deploy time
