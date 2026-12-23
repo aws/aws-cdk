@@ -6,6 +6,7 @@ import type { IApplicationLoadBalancer } from './application-load-balancer';
 import type { IApplicationLoadBalancerTarget, IApplicationTargetGroup } from './application-target-group';
 import { ApplicationTargetGroup } from './application-target-group';
 import type { ListenerCondition } from './conditions';
+import type { ListenerTransform } from './transforms';
 
 import * as ec2 from '../../../aws-ec2';
 import * as cxschema from '../../../cloud-assembly-schema';
@@ -390,7 +391,7 @@ export class ApplicationListener extends BaseListener implements IApplicationLis
    */
   @MethodMetadata()
   public addAction(id: string, props: AddApplicationActionProps): void {
-    checkAddRuleProps(this, props);
+    checkAddActionProps(this, props);
 
     if (props.priority !== undefined) {
       // New rule
@@ -813,6 +814,13 @@ export interface AddApplicationActionProps extends AddRuleProps {
    * @default - use standard logicalId with the `Rule` suffix
    */
   readonly removeSuffix?: boolean;
+
+  /**
+   * Transforms to apply to requests
+   *
+   * @default - No transforms are applied
+   */
+  readonly transforms?: ListenerTransform[];
 }
 
 /**
@@ -937,6 +945,23 @@ function checkAddRuleProps(scope: Construct, props: AddRuleProps) {
   const hasPriority = props.priority !== undefined;
   if (hasAnyConditions !== hasPriority) {
     throw new ValidationError(lit`SettingConditions`, 'Setting \'conditions\' also requires \'priority\', and vice versa', scope);
+  }
+}
+
+/**
+ * Validate AddApplicationActionProps
+ * Checks the relationship between priority, conditions, and transforms
+ */
+function checkAddActionProps(scope: Construct, props: AddApplicationActionProps) {
+  checkAddRuleProps(scope, props);
+  // after checkAddRuleProps, priority is set if and only if conditions are set
+  const hasTransforms = props.transforms !== undefined && props.transforms.length > 0;
+  if (hasTransforms && props.priority === undefined) {
+    throw new ValidationError(
+      lit`TransformRequiresPriorityAndConditions`,
+      'Setting \'transforms\' requires \'priority\' and \'conditions\'; transforms cannot be added to the default action',
+      scope,
+    );
   }
 }
 
