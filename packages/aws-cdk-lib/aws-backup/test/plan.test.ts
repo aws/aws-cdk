@@ -1,6 +1,8 @@
+import { Construct } from 'constructs';
 import { Match, Template } from '../../assertions';
 import * as events from '../../aws-events';
 import { App, CfnParameter, Duration, Lazy, Stack, TimeZone } from '../../core';
+import * as cxapi from '../../cx-api';
 import { BackupPlan, IndexActionResourceType, BackupPlanRule, BackupVault } from '../lib';
 
 let stack: Stack;
@@ -600,5 +602,120 @@ test('renders a lifecycle that references a CloudFormation parameter', () => {
         }),
       ],
     },
+  });
+});
+
+describe('generated backupPlanName', () => {
+  const getPlanName = (targetStack: Stack): string => {
+    const resources = Template.fromStack(targetStack).findResources('AWS::Backup::BackupPlan');
+    const keys = Object.keys(resources);
+    expect(keys).toHaveLength(1);
+    return resources[keys[0]].Properties.BackupPlan.BackupPlanName;
+  };
+
+  test('uses construct id verbatim when the feature flag is unset or false', () => {
+    new BackupPlan(stack, 'MyPlan', {
+      backupPlanRules: [BackupPlanRule.daily()],
+    });
+    Template.fromStack(stack).hasResourceProperties('AWS::Backup::BackupPlan', {
+      BackupPlan: {
+        BackupPlanName: 'MyPlan',
+      },
+    });
+
+    const disabledApp = new App({
+      context: { [cxapi.BACKUP_PLAN_UNIQUE_GENERATED_NAME]: false },
+    });
+    const disabledStack = new Stack(disabledApp, 'DisabledStack');
+    new BackupPlan(disabledStack, 'MyPlan', {
+      backupPlanRules: [BackupPlanRule.daily()],
+    });
+    expect(getPlanName(disabledStack)).toBe('MyPlan');
+  });
+
+  test('generates distinct names across stacks and nested scopes when enabled', () => {
+    const app = new App({
+      context: { [cxapi.BACKUP_PLAN_UNIQUE_GENERATED_NAME]: true },
+    });
+    const stackA = new Stack(app, 'StackA');
+    const stackB = new Stack(app, 'StackB');
+
+    new BackupPlan(stackA, 'MyPlan', { backupPlanRules: [BackupPlanRule.daily()] });
+    new BackupPlan(stackB, 'MyPlan', { backupPlanRules: [BackupPlanRule.daily()] });
+
+    const nameA = getPlanName(stackA);
+    const nameB = getPlanName(stackB);
+    expect(nameA).not.toBe('MyPlan');
+    expect(nameA).not.toBe(nameB);
+    expect(nameA).toMatch(/^[A-Za-z0-9\-_.]{1,50}$/);
+    expect(nameB).toMatch(/^[A-Za-z0-9\-_.]{1,50}$/);
+
+    const sameStackApp = new App({
+      context: { [cxapi.BACKUP_PLAN_UNIQUE_GENERATED_NAME]: true },
+    });
+    const sameStack = new Stack(sameStackApp, 'SharedStack');
+    const scopeOne = new Construct(sameStack, 'ScopeOne');
+    const scopeTwo = new Construct(sameStack, 'ScopeTwo');
+    new BackupPlan(scopeOne, 'MyPlan', { backupPlanRules: [BackupPlanRule.daily()] });
+    new BackupPlan(scopeTwo, 'MyPlan', { backupPlanRules: [BackupPlanRule.daily()] });
+
+    const plans = Object.values(Template.fromStack(sameStack).findResources('AWS::Backup::BackupPlan'))
+      .map((resource) => resource.Properties.BackupPlan.BackupPlanName);
+    expect(plans).toHaveLength(2);
+    expect(plans[0]).not.toBe(plans[1]);
+    plans.forEach((planName) => expect(planName).toMatch(/^[A-Za-z0-9\-_.]{1,50}$/));
+  });
+
+  test('sanitizes special characters and truncates long paths while staying unique', () => {
+    const app = new App({
+      context: { [cxapi.BACKUP_PLAN_UNIQUE_GENERATED_NAME]: true },
+    });
+    const longStack = new Stack(app, 'LongStackWithVeryDescriptivePrefixNameForBackupPlans');
+    const firstParent = new Construct(longStack, 'Parent With Spaces:And/Special@Chars#1');
+    const secondParent = new Construct(longStack, 'Parent With Spaces:And/Special@Chars#2');
+
+    new BackupPlan(firstParent, 'My Backup Plan', { backupPlanRules: [BackupPlanRule.daily()] });
+    new BackupPlan(secondParent, 'My Backup Plan', { backupPlanRules: [BackupPlanRule.daily()] });
+
+    const plans = Object.values(Template.fromStack(longStack).findResources('AWS::Backup::BackupPlan'))
+      .map((resource) => resource.Properties.BackupPlan.BackupPlanName);
+    expect(plans).toHaveLength(2);
+    expect(plans[0]).not.toBe(plans[1]);
+    plans.forEach((planName) => {
+      expect(planName.length).toBeLessThanOrEqual(50);
+      expect(planName).toMatch(/^[A-Za-z0-9\-_.]{1,50}$/);
+    });
+  });
+
+  test('applies unique generated names to preset factory methods when enabled', () => {
+    const app = new App({
+      context: { [cxapi.BACKUP_PLAN_UNIQUE_GENERATED_NAME]: true },
+    });
+    const stackA = new Stack(app, 'StackA');
+    const stackB = new Stack(app, 'StackB');
+
+    BackupPlan.daily35DayRetention(stackA, 'DailyPlan');
+    BackupPlan.daily35DayRetention(stackB, 'DailyPlan');
+
+    expect(getPlanName(stackA)).not.toBe('DailyPlan');
+    expect(getPlanName(stackA)).not.toBe(getPlanName(stackB));
+  });
+
+  test('preserves explicit backupPlanName when the feature flag is enabled', () => {
+    const app = new App({
+      context: { [cxapi.BACKUP_PLAN_UNIQUE_GENERATED_NAME]: true },
+    });
+    const flaggedStack = new Stack(app, 'MyStack');
+
+    new BackupPlan(flaggedStack, 'MyPlan', {
+      backupPlanName: 'explicit-plan-name',
+      backupPlanRules: [BackupPlanRule.daily()],
+    });
+
+    Template.fromStack(flaggedStack).hasResourceProperties('AWS::Backup::BackupPlan', {
+      BackupPlan: {
+        BackupPlanName: 'explicit-plan-name',
+      },
+    });
   });
 });

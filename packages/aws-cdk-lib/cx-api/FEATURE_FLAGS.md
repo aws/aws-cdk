@@ -126,6 +126,7 @@ Flags come in three types:
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
+| [@aws-cdk/aws-backup:generateUniqueBackupPlanName](#aws-cdkaws-backupgenerateuniquebackupplanname) | Generate a unique BackupPlanName when none is provided, instead of using the construct id verbatim | V2NEXT | new default |
 
 <!-- END table -->
 
@@ -145,6 +146,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-appsync:appSyncGraphQLAPIScopeLambdaPermission": true,
     "@aws-cdk/aws-appsync:useArnForSourceApiAssociationIdentifier": true,
     "@aws-cdk/aws-autoscaling:generateLaunchTemplateInsteadOfLaunchConfig": true,
+    "@aws-cdk/aws-backup:generateUniqueBackupPlanName": true,
     "@aws-cdk/aws-batch:defaultToAL2023": true,
     "@aws-cdk/aws-cloudfront:defaultFunctionRuntimeV2_0": true,
     "@aws-cdk/aws-cloudfront:defaultViewerProtocolPolicyRedirectToHttps": true,
@@ -2780,6 +2782,29 @@ deployment, so let running executions finish first.
 | 2.279.0 | `true` | `true` |
 
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
+
+
+### @aws-cdk/aws-backup:generateUniqueBackupPlanName
+
+*Generate a unique BackupPlanName when none is provided, instead of using the construct id verbatim*
+
+Flag type: New default behavior
+
+When enabled, `BackupPlan` generates a unique `BackupPlanName` derived from the
+construct path (via `Names.uniqueResourceName`) when `backupPlanName` is not supplied.
+This prevents `AlreadyExistsException` errors when the same construct id is used to
+create backup plans in multiple stacks within the same account and region.
+
+When disabled, `BackupPlan` falls back to using the raw construct id as the plan name,
+which can collide when the same id is reused across stacks.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
+
+**Compatibility with old behavior:** Pass an explicit `backupPlanName` to the `BackupPlan` constructor to preserve the existing plan name and avoid a resource replacement.
 
 
 <!-- END details -->
