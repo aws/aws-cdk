@@ -1,7 +1,8 @@
+import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Annotations, Match, Template } from '../../assertions';
 import { ArnPrincipal, PolicyDocument, PolicyStatement } from '../../aws-iam';
 import * as iam from '../../aws-iam';
-import { Stream } from '../../aws-kinesis';
+import { CfnStream, Stream } from '../../aws-kinesis';
 import { Key } from '../../aws-kms';
 import { App, CfnDeletionPolicy, Fn, Lazy, RemovalPolicy, Stack, Tags, Token } from '../../core';
 import type {
@@ -9,6 +10,7 @@ import type {
   LocalSecondaryIndexProps,
 } from '../lib';
 import {
+  ApproximateCreationDateTimePrecision,
   AttributeType,
   Billing,
   Capacity,
@@ -283,7 +285,7 @@ describe('table', () => {
     });
   });
 
-  test('with kinesis stream', () => {
+  testDeprecated('with kinesis stream', () => {
     // GIVEN
     const stack = new Stack(undefined, 'Stack');
     const kinesisStream = new Stream(stack, 'Stream');
@@ -301,17 +303,127 @@ describe('table', () => {
           Region: {
             Ref: 'AWS::Region',
           },
-          KinesisStreamSpecification: {
+          KinesisStreamSpecification: Match.objectEquals({
             StreamArn: {
               'Fn::GetAtt': [
                 'Stream790BDEE4',
                 'Arn',
               ],
             },
-          },
+          }),
         },
       ],
     });
+  });
+
+  test('with kinesis stream specification', () => {
+    // GIVEN
+    const stack = new Stack(undefined, 'Stack');
+    const stream = new Stream(stack, 'Stream');
+
+    // WHEN
+    new TableV2(stack, 'Table', {
+      partitionKey: { name: 'pk', type: AttributeType.STRING },
+      kinesisStreamSpecification: {
+        stream,
+        approximateCreationDateTimePrecision: ApproximateCreationDateTimePrecision.MILLISECOND,
+      },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::DynamoDB::GlobalTable', {
+      Replicas: [
+        {
+          Region: {
+            Ref: 'AWS::Region',
+          },
+          KinesisStreamSpecification: Match.objectEquals({
+            StreamArn: {
+              'Fn::GetAtt': [
+                'Stream790BDEE4',
+                'Arn',
+              ],
+            },
+            ApproximateCreationDateTimePrecision: 'MILLISECOND',
+          }),
+        },
+      ],
+    });
+  });
+
+  test('with kinesis stream specification that takes a CfnStream', () => {
+    // GIVEN
+    const stack = new Stack(undefined, 'Stack');
+    const stream = new CfnStream(stack, 'Stream', { shardCount: 1 });
+
+    // WHEN
+    new TableV2(stack, 'Table', {
+      partitionKey: { name: 'pk', type: AttributeType.STRING },
+      kinesisStreamSpecification: { stream },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::DynamoDB::GlobalTable', {
+      Replicas: [
+        {
+          Region: {
+            Ref: 'AWS::Region',
+          },
+          KinesisStreamSpecification: Match.objectEquals({
+            StreamArn: {
+              'Fn::GetAtt': [
+                'Stream',
+                'Arn',
+              ],
+            },
+          }),
+        },
+      ],
+    });
+  });
+
+  test('with kinesis stream specification and no precision renders only the stream ARN', () => {
+    // GIVEN
+    const stack = new Stack(undefined, 'Stack');
+    const stream = new Stream(stack, 'Stream');
+
+    // WHEN
+    new TableV2(stack, 'Table', {
+      partitionKey: { name: 'pk', type: AttributeType.STRING },
+      kinesisStreamSpecification: { stream },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::DynamoDB::GlobalTable', {
+      Replicas: [
+        {
+          Region: {
+            Ref: 'AWS::Region',
+          },
+          KinesisStreamSpecification: Match.objectEquals({
+            StreamArn: {
+              'Fn::GetAtt': [
+                'Stream790BDEE4',
+                'Arn',
+              ],
+            },
+          }),
+        },
+      ],
+    });
+  });
+
+  testDeprecated('fails when kinesis stream and kinesis stream specification are both set', () => {
+    // GIVEN
+    const stack = new Stack(undefined, 'Stack');
+    const stream = new Stream(stack, 'Stream');
+
+    // WHEN / THEN
+    expect(() => new TableV2(stack, 'Table', {
+      partitionKey: { name: 'pk', type: AttributeType.STRING },
+      kinesisStream: stream,
+      kinesisStreamSpecification: { stream },
+    })).toThrow('`kinesisStreamSpecification` and `kinesisStream` are set. Use `kinesisStreamSpecification` only.');
   });
 
   test('with table name', () => {
@@ -657,7 +769,7 @@ describe('table', () => {
     });
   });
 
-  test('with all properties configured', () => {
+  testDeprecated('with all properties configured', () => {
     // GIVEN
     const stack = new Stack(undefined, 'Stack', { env: { region: 'us-west-2' } });
     const stream = new Stream(stack, 'Stream');
@@ -924,14 +1036,14 @@ describe('table', () => {
               },
             },
           ],
-          KinesisStreamSpecification: {
+          KinesisStreamSpecification: Match.objectEquals({
             StreamArn: {
               'Fn::GetAtt': [
                 'Stream790BDEE4',
                 'Arn',
               ],
             },
-          },
+          }),
           PointInTimeRecoverySpecification: {
             PointInTimeRecoveryEnabled: true,
           },
@@ -1721,7 +1833,7 @@ describe('replica tables', () => {
     });
   });
 
-  test('with per-replica kinesis stream', () => {
+  testDeprecated('with per-replica kinesis stream', () => {
     // GIVEN
     const stack = new Stack(undefined, 'Stack', { env: { region: 'us-west-2' } });
     const kinesisStream1 = new Stream(stack, 'Stream1');
@@ -1747,9 +1859,9 @@ describe('replica tables', () => {
       Replicas: [
         {
           Region: 'us-east-1',
-          KinesisStreamSpecification: {
+          KinesisStreamSpecification: Match.objectEquals({
             StreamArn: 'arn:aws:kinesis:us-east-1:123456789012:stream/my-stream',
-          },
+          }),
         },
         {
           Region: 'us-east-2',
@@ -1757,14 +1869,151 @@ describe('replica tables', () => {
         },
         {
           Region: 'us-west-2',
-          KinesisStreamSpecification: {
+          KinesisStreamSpecification: Match.objectEquals({
             StreamArn: {
               'Fn::GetAtt': [
                 'Stream16C8F97AF',
                 'Arn',
               ],
             },
+          }),
+        },
+      ],
+    });
+  });
+
+  test('with per-replica kinesis stream specification', () => {
+    // GIVEN
+    const stack = new Stack(undefined, 'Stack', { env: { region: 'us-west-2' } });
+    const stream1 = new Stream(stack, 'Stream1');
+    const stream2 = Stream.fromStreamArn(stack, 'Stream2', 'arn:aws:kinesis:us-east-1:123456789012:stream/my-stream');
+
+    // WHEN
+    new TableV2(stack, 'GlobalTable', {
+      partitionKey: { name: 'pk', type: AttributeType.STRING },
+      kinesisStreamSpecification: {
+        stream: stream1,
+        approximateCreationDateTimePrecision: ApproximateCreationDateTimePrecision.MICROSECOND,
+      },
+      replicas: [
+        {
+          region: 'us-east-1',
+          kinesisStreamSpecification: {
+            stream: stream2,
+            approximateCreationDateTimePrecision: ApproximateCreationDateTimePrecision.MILLISECOND,
           },
+        },
+        {
+          region: 'us-east-2',
+        },
+      ],
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::DynamoDB::GlobalTable', {
+      Replicas: [
+        {
+          Region: 'us-east-1',
+          KinesisStreamSpecification: Match.objectEquals({
+            StreamArn: 'arn:aws:kinesis:us-east-1:123456789012:stream/my-stream',
+            ApproximateCreationDateTimePrecision: 'MILLISECOND',
+          }),
+        },
+        {
+          Region: 'us-east-2',
+          KinesisStreamSpecification: Match.absent(),
+        },
+        {
+          Region: 'us-west-2',
+          KinesisStreamSpecification: Match.objectEquals({
+            StreamArn: {
+              'Fn::GetAtt': [
+                'Stream16C8F97AF',
+                'Arn',
+              ],
+            },
+            ApproximateCreationDateTimePrecision: 'MICROSECOND',
+          }),
+        },
+      ],
+    });
+  });
+
+  testDeprecated('fails when a replica sets kinesis stream and kinesis stream specification', () => {
+    // GIVEN
+    const stack = new Stack(undefined, 'Stack', { env: { region: 'us-west-2' } });
+    const stream = Stream.fromStreamArn(stack, 'Stream', 'arn:aws:kinesis:us-east-1:123456789012:stream/my-stream');
+
+    // WHEN / THEN
+    expect(() => new TableV2(stack, 'GlobalTable', {
+      partitionKey: { name: 'pk', type: AttributeType.STRING },
+      replicas: [
+        {
+          region: 'us-east-1',
+          kinesisStream: stream,
+          kinesisStreamSpecification: { stream },
+        },
+      ],
+    })).toThrow('`kinesisStreamSpecification` and `kinesisStream` are set on the replica table in us-east-1. Use `kinesisStreamSpecification` only.');
+  });
+
+  testDeprecated('fails when a replica added with addReplica sets kinesis stream and kinesis stream specification', () => {
+    // GIVEN
+    const stack = new Stack(undefined, 'Stack', { env: { region: 'us-west-2' } });
+    const stream = Stream.fromStreamArn(stack, 'Stream', 'arn:aws:kinesis:us-east-1:123456789012:stream/my-stream');
+    const table = new TableV2(stack, 'GlobalTable', {
+      partitionKey: { name: 'pk', type: AttributeType.STRING },
+    });
+
+    // WHEN / THEN
+    expect(() => table.addReplica({
+      region: 'us-east-1',
+      kinesisStream: stream,
+      kinesisStreamSpecification: { stream },
+    })).toThrow('`kinesisStreamSpecification` and `kinesisStream` are set on the replica table in us-east-1. Use `kinesisStreamSpecification` only.');
+  });
+
+  testDeprecated('with deprecated kinesis stream on the primary table and kinesis stream specification on a replica', () => {
+    // GIVEN
+    const stack = new Stack(undefined, 'Stack', { env: { region: 'us-west-2' } });
+    const stream1 = new Stream(stack, 'Stream1');
+    const stream2 = Stream.fromStreamArn(stack, 'Stream2', 'arn:aws:kinesis:us-east-1:123456789012:stream/my-stream');
+
+    // WHEN
+    new TableV2(stack, 'GlobalTable', {
+      partitionKey: { name: 'pk', type: AttributeType.STRING },
+      kinesisStream: stream1,
+      replicas: [
+        {
+          region: 'us-east-1',
+          kinesisStreamSpecification: {
+            stream: stream2,
+            approximateCreationDateTimePrecision: ApproximateCreationDateTimePrecision.MILLISECOND,
+          },
+        },
+      ],
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::DynamoDB::GlobalTable', {
+      Replicas: [
+        {
+          Region: 'us-east-1',
+          KinesisStreamSpecification: Match.objectEquals({
+            StreamArn: 'arn:aws:kinesis:us-east-1:123456789012:stream/my-stream',
+            ApproximateCreationDateTimePrecision: 'MILLISECOND',
+          }),
+        },
+        {
+          Region: 'us-west-2',
+          KinesisStreamSpecification: Match.objectEquals({
+            StreamArn: {
+              'Fn::GetAtt': [
+                'Stream16C8F97AF',
+                'Arn',
+              ],
+            },
+          }),
         },
       ],
     });
@@ -4394,7 +4643,7 @@ test('TableV2MultiAccountReplica throws error when replica is in same region', (
   }).toThrow(/Multi-account replica must be in a different region/);
 });
 
-test('TableV2MultiAccountReplica with all optional parameters', () => {
+testDeprecated('TableV2MultiAccountReplica with all optional parameters', () => {
   const app = new App();
   const sourceStack = new Stack(app, 'SourceStack', { env: { account: '111111111111', region: 'us-east-2' } });
   const replicaStack = new Stack(app, 'ReplicaStack', { env: { account: '222222222222', region: 'us-east-1' } });
@@ -4428,15 +4677,63 @@ test('TableV2MultiAccountReplica with all optional parameters', () => {
         GlobalTableSettingsReplicationMode: 'ENABLED',
         DeletionProtectionEnabled: true,
         TableClass: 'STANDARD_INFREQUENT_ACCESS',
-        KinesisStreamSpecification: {
+        KinesisStreamSpecification: Match.objectEquals({
           StreamArn: 'arn:aws:kinesis:us-east-1:222222222222:stream/MyStream',
-        },
+        }),
         ContributorInsightsSpecification: { Enabled: true },
         PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true },
         Tags: [{ Key: 'Environment', Value: 'Test' }],
       }),
     ],
   });
+});
+
+test('TableV2MultiAccountReplica with kinesis stream specification', () => {
+  const app = new App();
+  const sourceStack = new Stack(app, 'SourceStack', { env: { account: '111111111111', region: 'us-east-2' } });
+  const replicaStack = new Stack(app, 'ReplicaStack', { env: { account: '222222222222', region: 'us-east-1' } });
+
+  const sourceTable = new TableV2(sourceStack, 'SourceTable', {
+    partitionKey: { name: 'pk', type: AttributeType.STRING },
+  });
+  const stream = Stream.fromStreamArn(replicaStack, 'Stream', 'arn:aws:kinesis:us-east-1:222222222222:stream/MyStream');
+
+  new TableV2MultiAccountReplica(replicaStack, 'ReplicaTable', {
+    replicaSourceTable: sourceTable,
+    kinesisStreamSpecification: {
+      stream,
+      approximateCreationDateTimePrecision: ApproximateCreationDateTimePrecision.MILLISECOND,
+    },
+  });
+
+  Template.fromStack(replicaStack).hasResourceProperties('AWS::DynamoDB::GlobalTable', {
+    Replicas: [
+      Match.objectLike({
+        Region: 'us-east-1',
+        KinesisStreamSpecification: Match.objectEquals({
+          StreamArn: 'arn:aws:kinesis:us-east-1:222222222222:stream/MyStream',
+          ApproximateCreationDateTimePrecision: 'MILLISECOND',
+        }),
+      }),
+    ],
+  });
+});
+
+testDeprecated('TableV2MultiAccountReplica fails when kinesis stream and kinesis stream specification are both set', () => {
+  const app = new App();
+  const sourceStack = new Stack(app, 'SourceStack', { env: { account: '111111111111', region: 'us-east-2' } });
+  const replicaStack = new Stack(app, 'ReplicaStack', { env: { account: '222222222222', region: 'us-east-1' } });
+
+  const sourceTable = new TableV2(sourceStack, 'SourceTable', {
+    partitionKey: { name: 'pk', type: AttributeType.STRING },
+  });
+  const stream = Stream.fromStreamArn(replicaStack, 'Stream', 'arn:aws:kinesis:us-east-1:222222222222:stream/MyStream');
+
+  expect(() => new TableV2MultiAccountReplica(replicaStack, 'ReplicaTable', {
+    replicaSourceTable: sourceTable,
+    kinesisStream: stream,
+    kinesisStreamSpecification: { stream },
+  })).toThrow('`kinesisStreamSpecification` and `kinesisStream` are set. Use `kinesisStreamSpecification` only.');
 });
 
 test('TableV2MultiAccountReplica throws when replicaSourceTable is missing', () => {
