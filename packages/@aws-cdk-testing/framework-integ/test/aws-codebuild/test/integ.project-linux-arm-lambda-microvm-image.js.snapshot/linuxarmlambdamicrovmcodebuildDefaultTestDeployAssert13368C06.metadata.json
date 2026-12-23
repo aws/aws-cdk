@@ -1,0 +1,178 @@
+{
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "emitRefStrengthHint (/workspace/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:315:58)",
+        "Object.consumeOuterValue (/workspace/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:127:13)",
+        "transportExpression (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/workspace/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-linux-arm-lambda-microvm-image.js:74:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1781:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:1913:10)",
+        "Module.load (node:internal/modules/cjs/loader:1505:32)",
+        "Module._load (node:internal/modules/cjs/loader:1309:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "linuxarmlambdamicrovmcodebuildDefaultTestDeployAssert13368C06.template.json"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/AwsApiCallCodeBuildbatchGetProjectse4e70f538ace0b5aacdb4877f40690e5/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/AwsApiCallCodeBuildbatchGetProjectse4e70f538ace0b5aacdb4877f40690e5/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCodeBuildbatchGetProjectse4e70f538ace0b5aacdb4877f40690e5"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/AwsApiCallCodeBuildstartBuildfc0255f6d5bad26a40ca46ab53b0ce62/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/AwsApiCallCodeBuildbatchGetBuildsceed028a83078cf7ae679e1d52a3961c/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/AwsApiCallCodeBuildbatchGetBuildsceed028a83078cf7ae679e1d52a3961c/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCodeBuildbatchGetBuildsceed028a83078cf7ae679e1d52a3961c"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/SingletonFunction76b3e830a873425f8453eddd85c86925/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction76b3e830a873425f8453eddd85c86925Role918961BB"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/SingletonFunction76b3e830a873425f8453eddd85c86925/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction76b3e830a873425f8453eddd85c86925Handler81461ECE"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aRoleB84BD8CE"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aHandlerADF3E6EA"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/AwsApiCallCodeBuildbatchGetProjectse4e70f538ace0b5aacdb4877f40690e5/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCodeBuildbatchGetProjectse4e70f538ace0b5aacdb4877f40690e5"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/AwsApiCallCodeBuildstartBuildfc0255f6d5bad26a40ca46ab53b0ce62/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCodeBuildstartBuildfc0255f6d5bad26a40ca46ab53b0ce62"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/AwsApiCallCodeBuildbatchGetBuildsceed028a83078cf7ae679e1d52a3961c/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCodeBuildbatchGetBuildsceed028a83078cf7ae679e1d52a3961c"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/AwsApiCallCodeBuildbatchGetBuildsceed028a83078cf7ae679e1d52a3961c/WaitFor/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCodeBuildbatchGetBuildsceed028a83078cf7ae679e1d52a3961cWaitForRole755D6EC3"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/AwsApiCallCodeBuildbatchGetBuildsceed028a83078cf7ae679e1d52a3961c/WaitFor/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCodeBuildbatchGetBuildsceed028a83078cf7ae679e1d52a3961cWaitForEABFE599"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/AwsApiCallCodeBuildbatchGetBuildsceed028a83078cf7ae679e1d52a3961c/WaitFor/IsCompleteProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCodeBuildbatchGetBuildsceed028a83078cf7ae679e1d52a3961cWaitForIsCompleteProviderInvokeA895084C"
+    }
+  ],
+  "/linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert/AwsApiCallCodeBuildbatchGetBuildsceed028a83078cf7ae679e1d52a3961c/WaitFor/TimeoutProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCodeBuildbatchGetBuildsceed028a83078cf7ae679e1d52a3961cWaitForTimeoutProviderInvokeC4B68BD5"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import type { IFleet } from './fleet';
 import type { HostKernel } from './host-kernel';
 import { ImagePullPrincipalType } from './image-pull-principal-type';
 import { isLambdaComputeType } from './is-lambda-compute-type';
+import { isMicrovmComputeType } from './is-microvm-compute-type';
 import { LinuxArmLambdaBuildImage } from './linux-arm-lambda-build-image';
 import { LinuxLambdaBuildImage } from './linux-lambda-build-image';
 import { NoArtifacts } from './no-artifacts';
@@ -1353,6 +1354,14 @@ export class Project extends ProjectBase {
           "Use the CodeBuild Pipeline Actions' `outputs` property instead");
       }
     }
+    if (this.isMicrovmBuildImage(this.buildImage)) {
+      if (this._fileSystemLocations.length > 0) {
+        ret.push('Cannot specify fileSystemLocations for Lambda MicroVM compute');
+      }
+      if (this._batchServiceRole.get()) {
+        ret.push('Cannot enable batch builds for Lambda MicroVM compute');
+      }
+    }
     return ret;
   }
 
@@ -1399,12 +1408,15 @@ export class Project extends ProjectBase {
     const errors = this.buildImage.validate(env);
 
     errors.push(...this.validateLambdaBuildImage(this.buildImage, props));
+    errors.push(...this.validateMicrovmBuildImage(this.buildImage, props));
 
     if (errors.length > 0) {
       throw new ValidationError(lit`InvalidCodeBuildEnvironment`, 'Invalid CodeBuild environment: ' + errors.join('\n'), this);
     }
 
-    const imagePullPrincipalType = this.isLambdaBuildImage(this.buildImage) ? undefined :
+    // Lambda and Lambda MicroVM compute do not support pulling images with the `SERVICE_ROLE` principal,
+    // and CodeBuild picks the principal itself.
+    const imagePullPrincipalType = this.isLambdaBuildImage(this.buildImage) || this.isMicrovmBuildImage(this.buildImage) ? undefined :
       this.buildImage.imagePullPrincipalType === ImagePullPrincipalType.CODEBUILD
         ? ImagePullPrincipalType.CODEBUILD
         : ImagePullPrincipalType.SERVICE_ROLE;
@@ -1619,6 +1631,42 @@ export class Project extends ProjectBase {
   }
 
   /**
+   * Whether the build image uses Lambda MicroVM compute.
+   *
+   * This compares the environment type instead of using `instanceof`, so that the checks also apply
+   * to build images that come from another copy of the library or that are implemented by the user.
+   */
+  private isMicrovmBuildImage(buildImage: IBuildImage): boolean {
+    return buildImage.type === 'ARM_LAMBDA_MICROVM';
+  }
+
+  /**
+   * Validates a Lambda MicroVM build image given the project properties.
+   *
+   * Limitations that depend on resources added after construction (file systems and batch builds)
+   * are checked in `validateProject()`.
+   *
+   * @see https://docs.aws.amazon.com/codebuild/latest/userguide/lambda-microvm.html#lambda-microvm.limitations
+   */
+  private validateMicrovmBuildImage(buildImage: IBuildImage, props: ProjectProps): string[] {
+    if (!this.isMicrovmBuildImage(buildImage)) return [];
+    const errors = [];
+    if (props.vpc) {
+      errors.push('Cannot specify vpc for Lambda MicroVM compute');
+    }
+    if (props.cache?._toCloudFormation()?.type === 'LOCAL') {
+      errors.push('Cannot specify local cache for Lambda MicroVM compute');
+    }
+    if (props.timeout) {
+      const timeoutInMinutes = props.timeout.toMinutes();
+      if (!Token.isUnresolved(timeoutInMinutes) && (timeoutInMinutes < 5 || timeoutInMinutes > 480)) {
+        errors.push(`timeout must be between 5 and 480 minutes for Lambda MicroVM compute, got ${timeoutInMinutes} minutes`);
+      }
+    }
+    return errors;
+  }
+
+  /**
    * Validates a Lambda build image given the project properties.
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/lambda.html#lambda.limitations
    */
@@ -1687,7 +1735,7 @@ export interface BuildEnvironment {
    * which is determined by the `buildImage`.
    *
    * Only supported by the `LINUX_CONTAINER`, `ARM_CONTAINER`, `LINUX_EC2` and `ARM_EC2`
-   * environment types. Not supported by Windows, Lambda or Mac build images.
+   * environment types. Not supported by Windows, Lambda, Lambda MicroVM or Mac build images.
    *
    * @default - the default host kernel chosen by CodeBuild for the build image
    * @see https://docs.aws.amazon.com/codebuild/latest/APIReference/API_ProjectEnvironment.html#CodeBuild-Type-ProjectEnvironment-hostKernel
@@ -2012,6 +2060,10 @@ export class LinuxBuildImage implements IBuildImage {
       errors.push('x86-64 images do not support Lambda compute types');
     }
 
+    if (env.computeType && isMicrovmComputeType(env.computeType)) {
+      errors.push('x86-64 images do not support Lambda MicroVM compute types');
+    }
+
     return errors;
   }
 
@@ -2208,6 +2260,10 @@ export class WindowsBuildImage implements IBuildImage {
       errors.push('Windows images do not support Lambda compute types');
     }
 
+    if (buildEnvironment.computeType && isMicrovmComputeType(buildEnvironment.computeType)) {
+      errors.push('Windows images do not support Lambda MicroVM compute types');
+    }
+
     if (buildEnvironment.hostKernel) {
       errors.push('Windows images do not support host kernel selection');
     }
@@ -2349,6 +2405,10 @@ export class MacBuildImage implements IBuildImage {
 
     if (buildEnvironment.computeType && isLambdaComputeType(buildEnvironment.computeType)) {
       errors.push('Mac images do not support Lambda compute types');
+    }
+
+    if (buildEnvironment.computeType && isMicrovmComputeType(buildEnvironment.computeType)) {
+      errors.push('Mac images do not support Lambda MicroVM compute types');
     }
 
     if (!buildEnvironment.fleet) {

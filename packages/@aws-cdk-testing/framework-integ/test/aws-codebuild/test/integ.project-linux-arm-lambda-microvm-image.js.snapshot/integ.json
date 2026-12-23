@@ -1,0 +1,21 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "linux-arm-lambda-microvm-codebuild/DefaultTest": {
+      "stacks": [
+        "codebuild-project-linux-arm-lambda-microvm"
+      ],
+      "regions": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-2",
+        "ap-southeast-2",
+        "eu-central-1"
+      ],
+      "assertionStack": "linux-arm-lambda-microvm-codebuild/DefaultTest/DeployAssert",
+      "assertionStackName": "linuxarmlambdamicrovmcodebuildDefaultTestDeployAssert13368C06"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
+}

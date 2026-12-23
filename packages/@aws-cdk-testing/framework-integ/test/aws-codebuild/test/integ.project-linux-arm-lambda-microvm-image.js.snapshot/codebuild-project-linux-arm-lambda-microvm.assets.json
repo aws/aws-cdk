@@ -1,0 +1,20 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "364151e4989d4635e368773eda778c738e4353aa622cdd75cb25b4110c579996": {
+      "displayName": "codebuild-project-linux-arm-lambda-microvm Template",
+      "source": {
+        "path": "codebuild-project-linux-arm-lambda-microvm.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-1a956641": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "364151e4989d4635e368773eda778c738e4353aa622cdd75cb25b4110c579996.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

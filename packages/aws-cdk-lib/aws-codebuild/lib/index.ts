@@ -15,6 +15,7 @@ export * from './linux-arm-build-image';
 export * from './image-pull-principal-type';
 export * from './linux-lambda-build-image';
 export * from './linux-arm-lambda-build-image';
+export * from './linux-arm-lambda-microvm-build-image';
 export * from './compute-type';
 export * from './environment-type';
 export * from './host-kernel';
