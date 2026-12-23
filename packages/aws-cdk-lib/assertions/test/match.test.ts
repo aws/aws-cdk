@@ -80,6 +80,24 @@ describe('Matchers', () => {
     test('absent', () => {
       expect(() => Match.exact(Match.absent())).toThrow(/cannot directly contain another matcher/);
     });
+
+    test('null', () => {
+      matcher = Match.exact(null);
+      expectPass(matcher, null);
+      expectFailure(matcher, { foo: 'bar' }, [/Expected type null but received object/]);
+      expectFailure(matcher, 'null', [/Expected type null but received string/]);
+
+      matcher = Match.exact({ foo: null });
+      expectPass(matcher, { foo: null });
+      expectFailure(matcher, { foo: 'bar' }, [/Expected type null but received string at \/foo/]);
+
+      matcher = Match.exact([null, 'foo']);
+      expectPass(matcher, [null, 'foo']);
+      expectFailure(matcher, ['foo', 'foo'], [/Expected type null but received string at \/0/]);
+
+      matcher = Match.exact('foo');
+      expectFailure(matcher, null, [/Expected type string but received null/]);
+    });
   });
 
   describe('arrayWith()', () => {
@@ -112,6 +130,9 @@ describe('Matchers', () => {
       matcher = Match.arrayWith([3]);
       expectFailure(matcher, 3, [/Expected type array but received number/]);
       expectFailure(matcher, { val: 3 }, [/Expected type array but received object/]);
+      expectFailure(matcher, null, [/Expected type array but received null/]);
+
+      expectPass(Match.arrayWith([null]), ['foo', null]);
     });
 
     test('out of order', () => {
@@ -167,6 +188,10 @@ describe('Matchers', () => {
 
       matcher = Match.objectLike({ foo: Match.objectLike({ baz: 'qux' }) });
       expectFailure(matcher, { foo: 'baz' }, [/Expected type object but received string at \/foo/]);
+      expectFailure(matcher, { foo: null }, [/Expected type object but received null at \/foo/]);
+      expectFailure(matcher, null, [/Expected type object but received null/]);
+
+      expectFailure(Match.objectLike({}), null, [/Expected type object but received null/]);
     });
 
     test('partial', () => {
@@ -349,6 +374,7 @@ describe('Matchers', () => {
     test('all types', () => {
       matcher = Match.serializedJson({ Foo: 'Bar', Baz: 3, Boo: true, Fred: [1, 2] });
       expectPass(matcher, '{ "Foo": "Bar", "Baz": 3, "Boo": true, "Fred": [1, 2] }');
+      expectFailure(matcher, null, [/Expected JSON as a string but found null/]);
     });
 
     test('simple match', () => {
@@ -411,6 +437,7 @@ describe('Matchers', () => {
       matcher = Match.stringLikeRegexp('.*includeHeaders = true.*');
       expectFailure(matcher, 'const includeHeaders = false;', [/did not match pattern/]);
       expectPass(matcher, 'const includeHeaders = true;');
+      expectFailure(matcher, null, [/Expected a string, but got 'null'/]);
     });
 
     test('nested in object', () => {
