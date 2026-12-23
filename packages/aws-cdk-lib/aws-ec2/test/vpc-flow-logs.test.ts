@@ -4,7 +4,8 @@ import * as firehose from '../../aws-kinesisfirehose';
 import * as logs from '../../aws-logs';
 import * as s3 from '../../aws-s3';
 import { RemovalPolicy, Stack } from '../../core';
-import { FlowLog, FlowLogDestination, FlowLogResourceType, FlowLogMaxAggregationInterval, LogFormat, Vpc, FlowLogTrafficType } from '../lib';
+import { EC2_FLOW_LOG_PASCAL_CASE_DESTINATION_OPTIONS } from '../../cx-api';
+import { FlowLog, FlowLogDestination, FlowLogFileFormat, FlowLogResourceType, FlowLogMaxAggregationInterval, LogFormat, Vpc, FlowLogTrafficType } from '../lib';
 
 describe('vpc flow logs', () => {
   test('with defaults set, it successfully creates with cloudwatch logs destination', () => {
@@ -231,6 +232,55 @@ describe('vpc flow logs', () => {
         ],
       },
       LogDestinationType: 's3',
+    });
+  });
+
+  test.each([
+    {
+      enabled: true,
+      expected: {
+        FileFormat: 'parquet',
+        HiveCompatiblePartitions: true,
+        PerHourPartition: false,
+      },
+    },
+    {
+      enabled: false,
+      expected: {
+        fileFormat: 'parquet',
+        hiveCompatiblePartitions: true,
+        perHourPartition: false,
+      },
+    },
+  ])('destination options casing with PascalCase feature flag set to $enabled', ({ enabled, expected }) => {
+    const stack = getTestStack();
+    stack.node.setContext(EC2_FLOW_LOG_PASCAL_CASE_DESTINATION_OPTIONS, enabled);
+
+    new FlowLog(stack, 'FlowLogs', {
+      resourceType: FlowLogResourceType.fromTransitGatewayId('tgw-123456'),
+      destination: FlowLogDestination.toS3(undefined, undefined, {
+        fileFormat: FlowLogFileFormat.PARQUET,
+        hiveCompatiblePartitions: true,
+        perHourPartition: false,
+      }),
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::FlowLog', {
+      DestinationOptions: Match.objectEquals(expected),
+    });
+  });
+
+  test('omits destination options when the PascalCase feature flag is enabled without options', () => {
+    const stack = getTestStack();
+    stack.node.setContext(EC2_FLOW_LOG_PASCAL_CASE_DESTINATION_OPTIONS, true);
+
+    new FlowLog(stack, 'FlowLogs', {
+      resourceType: FlowLogResourceType.fromNetworkInterfaceId('eni-123456'),
+      destination: FlowLogDestination.toS3(),
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::FlowLog', {
+      DestinationOptions: Match.absent(),
     });
   });
 

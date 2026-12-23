@@ -4,6 +4,25 @@ This module is part of the [AWS Cloud Development Kit](https://github.com/aws/aw
 
 ## V2 Feature Flags
 
+* `@aws-cdk/aws-ec2:flowLogPascalCaseDestinationOptions`
+
+Enable this flag to use the CloudFormation property names `FileFormat`,
+`HiveCompatiblePartitions`, and `PerHourPartition` for VPC flow logs delivered
+to Amazon S3. If the flag is disabled or unset, CDK keeps the camelCase names.
+
+Enabling this flag can cause CloudFormation to replace existing flow logs
+with destination options configured.
+
+_cdk.json_
+
+```json
+{
+  "context": {
+    "@aws-cdk/aws-ec2:flowLogPascalCaseDestinationOptions": true
+  }
+}
+```
+
 * `@aws-cdk/aws-s3:createDefaultLoggingPolicy`
 
 Enable this feature flag to create an S3 bucket policy by default in cases where
