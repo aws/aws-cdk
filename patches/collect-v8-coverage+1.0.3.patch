@@ -1,0 +1,48 @@
+diff --git a/node_modules/collect-v8-coverage/index.js b/node_modules/collect-v8-coverage/index.js
+index db9ea66..0231a21 100644
+--- a/node_modules/collect-v8-coverage/index.js
++++ b/node_modules/collect-v8-coverage/index.js
+@@ -3,17 +3,27 @@
+ const { Session } = require('inspector');
+ const { promisify } = require('util');
+ 
++// PATCHED (aws-cdk, see patches/README.md): one inspector session per process,
++// shared by all test files, that keeps precise coverage on. And no Debugger.
++let sharedSession;
++let started = false;
++
+ class CoverageInstrumenter {
+   constructor() {
+-    this.session = new Session();
++    this.session = sharedSession ??= new Session();
+ 
+     this.postSession = promisify(this.session.post.bind(this.session));
+   }
+ 
+   async startInstrumenting() {
+-    this.session.connect();
++    if (started) {
++      // Reset the counters, so that this test file only gets what runs from here on
++      await this.postSession('Profiler.takePreciseCoverage');
++      return;
++    }
++    started = true;
+ 
+-    await this.postSession('Debugger.enable');
++    this.session.connect();
+ 
+     await this.postSession('Profiler.enable');
+ 
+@@ -28,12 +38,6 @@ class CoverageInstrumenter {
+       'Profiler.takePreciseCoverage',
+     );
+ 
+-    await this.postSession('Profiler.stopPreciseCoverage');
+-
+-    await this.postSession('Profiler.disable');
+-
+-    await this.postSession('Debugger.disable');
+-
+     // When using networked filesystems on Windows, v8 sometimes returns URLs
+     // of the form file:////<host>/path. These URLs are not well understood
+     // by NodeJS (see https://github.com/nodejs/node/issues/48530).
