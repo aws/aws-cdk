@@ -1058,7 +1058,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe.zip"
+     "S3Key": "13e1d1463ac20b7efdb1a12bac8b303af888e253485a5b8d45da36173b78906a.zip"
     },
     "Description": "AWS CDK resource provider framework - onEvent (EksClusterWithAddonStack/Cluster/KubectlProvider/Provider)",
     "Environment": {
@@ -1177,6 +1177,20 @@
     }
    }
   },
+  "ClusterOidcProviderNativeBAC9C7E2": {
+   "Type": "AWS::IAM::OIDCProvider",
+   "Properties": {
+    "ClientIdList": [
+     "sts.amazonaws.com"
+    ],
+    "Url": {
+     "Fn::GetAtt": [
+      "ClusterEB0386A7",
+      "OpenIdConnectIssuerUrl"
+     ]
+    }
+   }
+  },
   "AddonF8C56F86": {
    "Type": "AWS::EKS::Addon",
    "Properties": {
@@ -1186,6 +1200,217 @@
     },
     "ConfigurationValues": "{\"replicaCount\":2}",
     "PreserveOnDelete": true
+   }
+  },
+  "TestRole6C9272DF": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "sts:AssumeRole",
+        "sts:TagSession"
+       ],
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "pods.eks.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "AddonPodIdentityAssociationB5DD097E": {
+   "Type": "AWS::EKS::Addon",
+   "Properties": {
+    "AddonName": "aws-ebs-csi-driver",
+    "ClusterName": {
+     "Ref": "ClusterEB0386A7"
+    },
+    "NamespaceConfig": {
+     "Namespace": "kube-system"
+    },
+    "PodIdentityAssociations": [
+     {
+      "RoleArn": {
+       "Fn::GetAtt": [
+        "TestRole6C9272DF",
+        "Arn"
+       ]
+      },
+      "ServiceAccount": "ebs-csi-controller-sa"
+     }
+    ],
+    "PreserveOnDelete": true,
+    "ResolveConflicts": "NONE"
+   }
+  },
+  "IrsaRoleConditionsC416606C": {
+   "Type": "Custom::AWSCDKCfnJson",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "AWSCDKCfnUtilsProviderCustomResourceProviderHandlerCF82AA57",
+      "Arn"
+     ]
+    },
+    "Value": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"",
+       {
+        "Fn::Select": [
+         1,
+         {
+          "Fn::Split": [
+           ":oidc-provider/",
+           {
+            "Ref": "ClusterOidcProviderNativeBAC9C7E2"
+           }
+          ]
+         }
+        ]
+       },
+       ":aud\":\"sts.amazonaws.com\",\"",
+       {
+        "Fn::Select": [
+         1,
+         {
+          "Fn::Split": [
+           ":oidc-provider/",
+           {
+            "Ref": "ClusterOidcProviderNativeBAC9C7E2"
+           }
+          ]
+         }
+        ]
+       },
+       ":sub\":\"system:serviceaccount:kube-system:efs-csi-controller-sa\"}"
+      ]
+     ]
+    }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AWSCDKCfnUtilsProviderCustomResourceProviderRoleFE0EE867": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ]
+   }
+  },
+  "AWSCDKCfnUtilsProviderCustomResourceProviderHandlerCF82AA57": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "b1b9dd8ff4f08244835fc5c30cae3ca2112720b7d0c2ffd5e0a38b5086eddcb6.zip"
+    },
+    "Timeout": 900,
+    "MemorySize": 128,
+    "Handler": "__entrypoint__.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "AWSCDKCfnUtilsProviderCustomResourceProviderRoleFE0EE867",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs24.x"
+   },
+   "DependsOn": [
+    "AWSCDKCfnUtilsProviderCustomResourceProviderRoleFE0EE867"
+   ]
+  },
+  "IrsaRoleEF0CCB7B": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRoleWithWebIdentity",
+       "Condition": {
+        "StringEquals": {
+         "Fn::GetAtt": [
+          "IrsaRoleConditionsC416606C",
+          "Value"
+         ]
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Federated": {
+         "Ref": "ClusterOidcProviderNativeBAC9C7E2"
+        }
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AmazonEFSCSIDriverPolicy"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "AddonServiceAccountRoleE34AA183": {
+   "Type": "AWS::EKS::Addon",
+   "Properties": {
+    "AddonName": "aws-efs-csi-driver",
+    "ClusterName": {
+     "Ref": "ClusterEB0386A7"
+    },
+    "PreserveOnDelete": false,
+    "ServiceAccountRoleArn": {
+     "Fn::GetAtt": [
+      "IrsaRoleEF0CCB7B",
+      "Arn"
+     ]
+    }
    }
   }
  },
@@ -1197,6 +1422,16 @@
     },
     "aws"
    ]
+  }
+ },
+ "Outputs": {
+  "ExportsOutputRefClusterEB0386A796A0E3FE": {
+   "Value": {
+    "Ref": "ClusterEB0386A7"
+   },
+   "Export": {
+    "Name": "EksClusterWithAddonStack:ExportsOutputRefClusterEB0386A796A0E3FE"
+   }
   }
  },
  "Parameters": {

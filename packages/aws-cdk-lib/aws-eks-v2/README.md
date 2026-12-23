@@ -1550,6 +1550,7 @@ const loadBalancerAddress = cluster.getServiceLoadBalancerAddress('my-service');
 
 ```ts
 declare const cluster: eks.Cluster;
+declare const role: iam.IRole;
 
 new eks.Addon(this, 'Addon', {
   cluster,
@@ -1560,8 +1561,32 @@ new eks.Addon(this, 'Addon', {
   configurationValues: {
     replicaCount: 2,
   },
+  namespace: 'kube-system',
+  resolveConflicts: eks.ResolveConflictsType.NONE,
 });
 ```
+
+To give an add-on IAM permissions with [EKS Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/add-ons-iam.html),
+associate an IAM role with the add-on's service account. The cluster must have the EKS Pod Identity Agent,
+which you can install with `cluster.eksPodIdentityAgent`. The role must trust `pods.eks.amazonaws.com`.
+
+```ts
+declare const cluster: eks.Cluster;
+declare const role: iam.IRole;
+
+new eks.Addon(this, 'EbsCsiDriverAddon', {
+  cluster,
+  addonName: 'aws-ebs-csi-driver',
+  podIdentityAssociations: [{
+    role,
+    serviceAccount: 'ebs-csi-controller-sa',
+  }],
+});
+```
+
+Alternatively, you can use IAM roles for service accounts (IRSA) by passing the role as `serviceAccountRole`.
+The cluster must have an IAM OpenID Connect (OIDC) provider, for example by referencing
+`cluster.openIdConnectProvider`. Use either Pod Identity or IRSA for an add-on, not both.
 
 ## Using existing clusters
 

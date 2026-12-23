@@ -1,4 +1,119 @@
 {
+ "Resources": {
+  "AwsApiCallEKSlistPodIdentityAssociations0dd888ba52ee9b3439e826eb860b302d": {
+   "Type": "Custom::DeployAssert@SdkCallEKSlistPodIdentityAssociations",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "EKS",
+    "api": "listPodIdentityAssociations",
+    "expected": "{\"$StringLike\":\"ebs-csi-controller-sa\"}",
+    "actualPath": "associations.0.serviceAccount",
+    "parameters": {
+     "clusterName": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "EksClusterWithAddonStack:ExportsOutputRefClusterEB0386A796A0E3FE"
+        },
+        "\""
+       ]
+      ]
+     },
+     "namespace": "\"kube-system\"",
+     "serviceAccount": "\"ebs-csi-controller-sa\""
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "associations.0.serviceAccount"
+    ],
+    "salt": "1797859835212"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyName": "Inline",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Action": [
+          "eks:ListPodIdentityAssociations"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Runtime": "nodejs24.x",
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "973f231c78305cf0a6e1a0ef90250f27487f90b44809d153437daf11d34b71cb.zip"
+    },
+    "Timeout": 120,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
+    }
+   }
+  }
+ },
+ "Outputs": {
+  "AssertionResultsAwsApiCallEKSlistPodIdentityAssociations0dd888ba52ee9b3439e826eb860b302d": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallEKSlistPodIdentityAssociations0dd888ba52ee9b3439e826eb860b302d",
+     "assertion"
+    ]
+   }
+  }
+ },
  "Parameters": {
   "BootstrapVersion": {
    "Type": "AWS::SSM::Parameter::Value<String>",
