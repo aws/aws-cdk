@@ -109,6 +109,50 @@ for different instances of your application.
 You can define a custom subclass of `Stage`, holding one or more
 `Stack`s, to represent a single logical instance of your application.
 
+A stage can be used directly with the CDK CLI, without CDK Pipelines.
+Instantiate the same stage for each environment and specify its account and region.
+Stacks in the stage inherit that environment unless they override it.
+For example, this app creates two stacks in each of two environments:
+
+```ts nofixture
+import { App, Stack, Stage, StageProps } from 'aws-cdk-lib';
+import { Bucket } from 'aws-cdk-lib/aws-s3';
+import { Queue } from 'aws-cdk-lib/aws-sqs';
+import { Construct } from 'constructs';
+
+class ApplicationStage extends Stage {
+  constructor(scope: Construct, id: string, props: StageProps) {
+    super(scope, id, props);
+
+    const storage = new Stack(this, 'Storage');
+    new Bucket(storage, 'Bucket');
+
+    const messaging = new Stack(this, 'Messaging');
+    new Queue(messaging, 'Queue');
+  }
+}
+
+const app = new App();
+new ApplicationStage(app, 'Dev', {
+  env: { account: '111111111111', region: 'us-west-2' },
+});
+new ApplicationStage(app, 'Prod', {
+  env: { account: '222222222222', region: 'us-east-1' },
+});
+```
+
+Replace the example account IDs and regions with your own environments.
+Use `cdk list` to see the hierarchical stack IDs, such as `Dev/Storage` and `Prod/Messaging`.
+You can preview the stacks selected by a pattern before deploying them into an appropriately bootstrapped environment:
+
+```sh
+cdk list 'Dev/**'
+cdk deploy 'Dev/**'
+cdk deploy 'Prod/Storage'
+```
+
+The first deployment selects all stacks under `Dev`; the second selects just the `Storage` stack under `Prod` (and its dependencies). Quote wildcard patterns to prevent the shell from expanding them.
+
 As a final note: `Stack`s are not a unit of reuse. They describe physical
 deployment layouts, and as such are best left to application builders to
 organize their deployments with. If you want to vend a reusable construct,
