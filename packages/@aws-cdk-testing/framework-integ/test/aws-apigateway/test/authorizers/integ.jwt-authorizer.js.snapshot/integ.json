@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "jwt-authorizer/DefaultTest": {
+      "stacks": [
+        "JwtAuthorizerInteg"
+      ],
+      "assertionStack": "jwt-authorizer/DefaultTest/DeployAssert",
+      "assertionStackName": "jwtauthorizerDefaultTestDeployAssertCF8CA678"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}
