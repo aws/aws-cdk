@@ -20,7 +20,7 @@ export abstract class ContainerImage {
   /**
    * Reference an image in an ECR repository
    *
-   * @param tag - If you don't specify this parameter, `latest` is used as default.
+   * @param tag The image tag or digest (for example, `sha256:...`). Defaults to `latest` if omitted.
    */
   public static fromEcrRepository(repository: ecr.IRepository, tag: string = 'latest') {
     return new EcrImage(repository, tag);
