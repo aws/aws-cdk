@@ -1380,11 +1380,15 @@ export class Stack extends Construct implements ITaggable {
       }
     }
 
+    // Copy, since the fragment merge below writes into it and NestedStack renders twice.
+    // A token is passed as is, because spreading it would drop its resolve().
+    const metadata = this.templateOptions.metadata;
+
     const template: any = {
       Description: this.templateOptions.description,
       Transform: transform,
       AWSTemplateFormatVersion: this.templateOptions.templateFormatVersion,
-      Metadata: this.templateOptions.metadata,
+      Metadata: metadata && !Token.isUnresolved(metadata) ? { ...metadata } : metadata,
     };
 
     const elements = cfnElements(this);
