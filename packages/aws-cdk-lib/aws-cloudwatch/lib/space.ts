@@ -1,6 +1,8 @@
 import type { Construct } from 'constructs';
 import type { AccessGrantOptions } from './access-grant';
 import { AccessGrant } from './access-grant';
+import type { AlertOptions } from './alert';
+import { Alert } from './alert';
 import type { ISpaceRef, SpaceReference } from './cloudwatch.generated';
 import { CfnSpace } from './cloudwatch.generated';
 import type { DomainIdentifier } from './domain-identifier';
@@ -111,6 +113,14 @@ export interface ISpace extends cdk.IResource, ISpaceRef {
    * @param options - The dashboard options
    */
   addOmniDashboard(id: string, options: OmniDashboardOptions): OmniDashboard;
+
+  /**
+   * Add an alert to this space.
+   *
+   * @param id - The construct ID of the alert
+   * @param options - The alert options
+   */
+  addAlert(id: string, options: AlertOptions): Alert;
 }
 
 /**
@@ -137,6 +147,11 @@ abstract class SpaceBase extends cdk.Resource implements ISpace {
   @MethodMetadata()
   public addOmniDashboard(id: string, options: OmniDashboardOptions): OmniDashboard {
     return new OmniDashboard(this, id, { ...options, space: this });
+  }
+
+  @MethodMetadata()
+  public addAlert(id: string, options: AlertOptions): Alert {
+    return new Alert(this, id, { ...options, space: this });
   }
 }
 

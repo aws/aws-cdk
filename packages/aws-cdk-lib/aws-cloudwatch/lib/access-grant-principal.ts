@@ -36,7 +36,7 @@ export class AccessGrantPrincipal {
    * @param role - the role
    */
   public static iamRole(role: iam.IRoleRef): AccessGrantPrincipal {
-    return new AccessGrantPrincipal('IAM_ROLE', role.roleRef.roleArn, undefined, role);
+    return new AccessGrantPrincipal('IAM_ROLE', role.roleRef.roleArn, { dependable: role });
   }
 
   /**
@@ -45,7 +45,7 @@ export class AccessGrantPrincipal {
    * @param user - the user
    */
   public static iamUser(user: iam.IUserRef): AccessGrantPrincipal {
-    return new AccessGrantPrincipal('IAM_USER', user.userRef.userArn, undefined, user);
+    return new AccessGrantPrincipal('IAM_USER', user.userRef.userArn, { dependable: user });
   }
 
   /**
@@ -65,7 +65,7 @@ export class AccessGrantPrincipal {
    * @param options - the user ID, the attributes, or both
    */
   public static identityCenterUser(options: IdentityCenterUserPrincipalOptions): AccessGrantPrincipal {
-    return new AccessGrantPrincipal('IDC_USER', options.userId, options.attributes);
+    return new AccessGrantPrincipal('IDC_USER', options.userId, { principalAttributes: options.attributes });
   }
 
   /**
@@ -85,7 +85,7 @@ export class AccessGrantPrincipal {
    * @param profile - the access profile
    */
   public static accessProfile(profile: IAccessProfileRef): AccessGrantPrincipal {
-    return new AccessGrantPrincipal('ACCESS_PROFILE', profile.accessProfileRef.profileId);
+    return new AccessGrantPrincipal('ACCESS_PROFILE', profile.accessProfileRef.profileId, { accessProfile: profile });
   }
 
   /**
@@ -116,25 +116,43 @@ export class AccessGrantPrincipal {
    */
   public readonly _dependable?: IConstruct;
 
-  private constructor(
-    /**
-     * The CloudFormation `PrincipalType` value.
-     */
-    public readonly principalType: string,
-    /**
-     * The CloudFormation `PrincipalId` value.
-     *
-     * Undefined for an Identity Center user selected by attributes only.
-     */
-    public readonly principalId?: string,
-    /**
-     * The attributes that the CloudFormation `PrincipalAttributes` value is rendered from.
-     *
-     * Only set for an Identity Center user.
-     */
-    public readonly principalAttributes?: { [key: string]: string },
-    dependable?: IConstruct,
-  ) {
-    this._dependable = dependable;
+  /**
+   * The access profile that the principal is.
+   *
+   * @internal
+   */
+  public readonly _accessProfile?: IAccessProfileRef;
+
+  /**
+   * The CloudFormation `PrincipalType` value.
+   */
+  public readonly principalType: string;
+
+  /**
+   * The CloudFormation `PrincipalId` value.
+   *
+   * Undefined for an Identity Center user selected by attributes only.
+   */
+  public readonly principalId?: string;
+
+  /**
+   * The attributes that the CloudFormation `PrincipalAttributes` value is rendered from.
+   *
+   * Only set for an Identity Center user.
+   */
+  public readonly principalAttributes?: { [key: string]: string };
+
+  private constructor(principalType: string, principalId?: string, props: PrincipalProps = {}) {
+    this.principalType = principalType;
+    this.principalId = principalId;
+    this.principalAttributes = props.principalAttributes;
+    this._dependable = props.dependable;
+    this._accessProfile = props.accessProfile;
   }
+}
+
+interface PrincipalProps {
+  readonly principalAttributes?: { [key: string]: string };
+  readonly dependable?: IConstruct;
+  readonly accessProfile?: IAccessProfileRef;
 }

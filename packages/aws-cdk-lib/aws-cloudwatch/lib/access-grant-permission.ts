@@ -44,14 +44,21 @@ export class AccessGrantPermission {
    * @param profile - the access profile
    */
   public static assumeAccessProfile(profile: IAccessProfileRef): AccessGrantPermission {
-    return AccessGrantPermission.custom([{
+    return new AccessGrantPermission('CUSTOM', [{
       actions: ['cloudwatch:AssumeAccessProfile'],
       resources: [{
         resourceType: ScopedResourceType.ACCESS_PROFILE,
         resourceArns: [profile.accessProfileRef.accessProfileArn],
       }],
-    }]);
+    }], profile);
   }
+
+  /**
+   * The access profile that the permission lets the principal run as.
+   *
+   * @internal
+   */
+  public readonly _accessProfile?: IAccessProfileRef;
 
   private constructor(
     /**
@@ -62,7 +69,10 @@ export class AccessGrantPermission {
      * The scoped actions that the CloudFormation `ScopedActions` value is rendered from.
      */
     public readonly scopedActions?: ScopedAction[],
-  ) {}
+    accessProfile?: IAccessProfileRef,
+  ) {
+    this._accessProfile = accessProfile;
+  }
 
   /**
    * The same built-in level, with the given actions limited to resources or context conditions.
