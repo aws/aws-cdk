@@ -647,6 +647,22 @@ new cloudfront.Distribution(this, 'Distribution', {
 
 The `responseCompletionTimeout` property specifies the time that a request from CloudFront to the origin can stay open and wait for a response. If the complete response isn't received from the origin by this time, CloudFront ends the connection. Valid values are 1-3600 seconds, and if set, the value must be equal to or greater than the `readTimeout` value.
 
+### Origin HTTP version
+
+By default CloudFront connects to custom origins with HTTP/1.1. Set `originHttpVersion` to `OriginHttpVersion.HTTP2` to let CloudFront use HTTP/2 with the origin, so that requests share origin connections:
+
+```ts
+new cloudfront.Distribution(this, 'Distribution', {
+  defaultBehavior: {
+    origin: new origins.HttpOrigin('api.example.com', {
+      originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+    }),
+  },
+});
+```
+
+CloudFront falls back to HTTP/1.1 if the origin doesn't support HTTP/2. CloudFront uses HTTP/2 only over TLS 1.2 or later, so the CDK adds a warning when `originHttpVersion` is `HTTP2` and `protocolPolicy` is `HTTP_ONLY` or `originSslProtocols` doesn't include `TLSv1.2`. With `MATCH_VIEWER`, requests from HTTP viewers reach the origin over HTTP/1.1. The prop is also available on `LoadBalancerV2Origin` and on VPC origins (see below). `S3StaticWebsiteOrigin` connects over HTTP only, so `HTTP2` has no effect there.
+
 See the documentation of `aws-cdk-lib/aws-cloudfront` for more information.
 
 ## VPC origins
@@ -717,6 +733,25 @@ new cloudfront.Distribution(this, 'myDist', {
   defaultBehavior: { origin: origins.VpcOrigin.withEc2Instance(instance) },
 });
 ```
+
+### HTTP/2 to the VPC origin
+
+VPC origins also take `originHttpVersion`:
+
+``` ts
+declare const alb: elbv2.ApplicationLoadBalancer;
+
+new cloudfront.Distribution(this, 'myDist', {
+  defaultBehavior: {
+    origin: origins.VpcOrigin.withApplicationLoadBalancer(alb, {
+      protocolPolicy: cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
+      originHttpVersion: cloudfront.OriginHttpVersion.HTTP2,
+    }),
+  },
+});
+```
+
+The protocol policy and TLS versions of a VPC origin are set on the `AWS::CloudFront::VpcOrigin` resource. The HTTP/2 warning described above is added only when the CDK creates that resource (`withApplicationLoadBalancer`, `withNetworkLoadBalancer`, `withEc2Instance`), not for `withVpcOrigin`.
 
 ### Restrict traffic coming to the VPC origin
 

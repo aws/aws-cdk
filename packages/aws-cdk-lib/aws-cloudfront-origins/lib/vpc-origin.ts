@@ -3,7 +3,7 @@ import * as cloudfront from '../../aws-cloudfront';
 import type { IInstance } from '../../aws-ec2';
 import type { IApplicationLoadBalancer, INetworkLoadBalancer } from '../../aws-elasticloadbalancingv2';
 import * as cdk from '../../core';
-import { validateMinimumSeconds } from './private/utils';
+import { validateMinimumSeconds, warnIfOriginHttp2Unusable } from './private/utils';
 import { lit } from '../../core/lib/private/literal-string';
 
 /**
@@ -39,6 +39,19 @@ export interface VpcOriginProps extends cloudfront.OriginProps {
    * @default Duration.seconds(5)
    */
   readonly keepaliveTimeout?: cdk.Duration;
+
+  /**
+   * The HTTP version that CloudFront uses to connect to the VPC origin.
+   *
+   * With `OriginHttpVersion.HTTP2`, CloudFront tries HTTP/2 and falls back to HTTP/1.1 if the origin
+   * does not support it. CloudFront uses HTTP/2 only over TLS 1.2 or later. When the VPC origin is
+   * created from an endpoint, a warning is added if `protocolPolicy` is `HTTP_ONLY` or
+   * `originSslProtocols` does not include `TLSv1.2`. With an existing VPC origin
+   * (`VpcOrigin.withVpcOrigin`) these settings are not checked.
+   *
+   * @default undefined - CloudFront uses HTTP/1.1
+   */
+  readonly originHttpVersion?: cloudfront.OriginHttpVersion;
 }
 
 /**
@@ -97,6 +110,7 @@ export abstract class VpcOrigin extends cloudfront.OriginBase {
       vpcOriginId: this.vpcOrigin.vpcOriginId,
       originReadTimeout: this.props.readTimeout?.toSeconds(),
       originKeepaliveTimeout: this.props.keepaliveTimeout?.toSeconds(),
+      originHttpVersion: this.props.originHttpVersion,
     };
   }
 }
@@ -121,6 +135,12 @@ class VpcOriginWithEndpoint extends VpcOrigin {
   }
 
   public bind(_scope: Construct, options: cloudfront.OriginBindOptions): cloudfront.OriginBindConfig {
+    warnIfOriginHttp2Unusable(
+      _scope,
+      this.props.originHttpVersion,
+      this.props.protocolPolicy,
+      this.props.originSslProtocols,
+    );
     this.vpcOrigin ??= new cloudfront.VpcOrigin(_scope, 'VpcOrigin', {
       endpoint: this.vpcOriginEndpoint,
       vpcOriginName: this.props.vpcOriginName,

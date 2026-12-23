@@ -1,0 +1,20 @@
+{
+  "/cloudfront-origin-http-version-integ/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cloudfrontoriginhttpversionintegDefaultTestDeployAssert60AC29E8.template.json"
+    }
+  ],
+  "/cloudfront-origin-http-version-integ/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cloudfront-origin-http-version-integ/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}
