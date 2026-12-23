@@ -26,8 +26,13 @@ export function allMetricsGraphJson(left: IMetric[], right: IMetric[]): any[] {
   mset.addTopLevel('left', ...left);
   mset.addTopLevel('right', ...right);
 
+  // Render visible metrics before hidden ones
+  const visible = mset.entries.filter(entry => entry.tag !== undefined);
+  const hidden = mset.entries.filter(entry => entry.tag === undefined);
+  const entries = [...visible, ...hidden];
+
   // Render all metrics from the set.
-  return mset.entries.map(entry => new DropEmptyObjectAtTheEndOfAnArray(metricGraphJson(entry.metric, entry.tag, entry.id)));
+  return entries.map(entry => new DropEmptyObjectAtTheEndOfAnArray(metricGraphJson(entry.metric, entry.tag, entry.id)));
 }
 
 // The options for both search expression and math expression are same. Thus, can be handled by a common function.
