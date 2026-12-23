@@ -177,6 +177,8 @@ If `cluster` and `vpc` are omitted, the CDK creates a new VPC with subnets in tw
 
 If you specify the option `recordType` you can decide if you want the construct to use CNAME or Route53-Aliases as record sets.
 
+When supplying an existing network load balancer through `loadBalancer`, create or import it in the same stack as the service pattern. The pattern calls `loadBalancer.addListener()` and then creates a target group under that listener. Passing a load balancer construct from another stack places both resources in that other stack, which can lead to cross-stack dependencies. To reuse an existing load balancer, import it in the service stack using `NetworkLoadBalancer.fromNetworkLoadBalancerAttributes()` with the VPC specified.
+
 Additionally, if more than one network target group is needed, instantiate one of the following:
 
 * NetworkMultipleTargetGroupsEc2Service
