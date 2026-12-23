@@ -630,9 +630,13 @@ export class EventBusPolicy extends Resource {
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
+    // Callers have historically passed the output of `PolicyStatement.toJSON()` here
+    // to work around this construct not rendering the statement, so accept both forms.
+    const statement: any = props.statement;
+
     new CfnEventBusPolicy(this, 'Resource', {
       statementId: props.statementId!,
-      statement: props.statement,
+      statement: typeof statement?.toStatementJson === 'function' ? statement.toStatementJson() : statement,
       eventBusName: props.eventBus.eventBusName,
     });
   }
