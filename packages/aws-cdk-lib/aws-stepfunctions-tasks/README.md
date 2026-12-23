@@ -744,6 +744,24 @@ new tasks.DynamoUpdateItem(this, 'UpdateItem', {
 });
 ```
 
+To set a String Set attribute from the state at run time, use `DynamoAttributeValue.stringSetFromJsonPath()` in a state
+that uses JSONPath. It takes a JSON path or an intrinsic function. For a JSON path,
+`DynamoAttributeValue.fromStringSet(sfn.JsonPath.listAt(...))` renders the same field. In a state that uses JSONata, use
+`DynamoAttributeValue.stringSetFromJsonata()` for a set from one JSONata expression. The following task deletes the ID of
+the current execution from the `workflows` String Set:
+
+```ts
+declare const myTable: dynamodb.Table;
+new tasks.DynamoUpdateItem(this, 'ReleaseSlot', {
+  key: { pk: tasks.DynamoAttributeValue.fromString('slots') },
+  table: myTable,
+  updateExpression: 'DELETE workflows :ids',
+  expressionAttributeValues: {
+    ':ids': tasks.DynamoAttributeValue.stringSetFromJsonPath(sfn.JsonPath.array(sfn.JsonPath.executionId)),
+  },
+});
+```
+
 ## ECS
 
 Step Functions supports [ECS/Fargate](https://docs.aws.amazon.com/step-functions/latest/dg/connect-ecs.html) through the service integration pattern.
