@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "47b34b5ea9468675585d0a613b383cac98058c9f36f272ea0a4ff37000b6c55b": {
+      "displayName": "aws-stepfunctions-tasks-lambda-invoke-payload-json-path-integ Template",
+      "source": {
+        "path": "aws-stepfunctions-tasks-lambda-invoke-payload-json-path-integ.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-79db4c21": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "47b34b5ea9468675585d0a613b383cac98058c9f36f272ea0a4ff37000b6c55b.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
