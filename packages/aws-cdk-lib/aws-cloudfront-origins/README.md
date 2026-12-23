@@ -782,13 +782,18 @@ You can set up CloudFront with origin failover for scenarios that require high a
 To get started, you create an origin group with two origins: a primary and a secondary.
 If the primary origin is unavailable, or returns specific HTTP response status codes that indicate a failure,
 CloudFront automatically switches to the secondary origin.
-You achieve that behavior in the CDK using the `OriginGroup` class:
+
+Use `OriginGroup` to configure failover in the CDK. To give the group a readable
+identifier in CloudFront, set `originGroupId`. It must be unique among the origins
+and origin groups in the distribution. Configure member IDs on the primary and
+fallback origins.
 
 ```ts
 const myBucket = new s3.Bucket(this, 'myBucket');
 new cloudfront.Distribution(this, 'myDist', {
   defaultBehavior: {
     origin: new origins.OriginGroup({
+      originGroupId: 'application-failover',
       primaryOrigin: origins.S3BucketOrigin.withOriginAccessControl(myBucket),
       fallbackOrigin: new origins.HttpOrigin('www.example.com'),
       // optional, defaults to: 500, 502, 503 and 504
