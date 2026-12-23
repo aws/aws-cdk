@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "IntegTestAlbJwtCognito/DefaultTest": {
+      "stacks": [
+        "AlbJwtCognitoStack"
+      ],
+      "assertionStack": "IntegTestAlbJwtCognito/DefaultTest/DeployAssert",
+      "assertionStackName": "IntegTestAlbJwtCognitoDefaultTestDeployAssertA0A93AD7"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
+}

@@ -198,9 +198,11 @@ Balancer that the other two convenience methods don't:
 * **Redirects**: use `ListenerAction.redirect()` to serve an HTTP
   redirect response (ALB only).
 * **Authentication**: use `ListenerAction.authenticateOidc()` to
-  perform OpenID authentication before serving a request, or
+  perform OpenID authentication before serving a request,
   `ListenerAction.authenticateJwt()` to verify JSON Web Tokens (JWT)
-  for secure service-to-service communications (see the
+  for secure service-to-service communications, or
+  `ListenerAction.authenticateJwtWithCognito()` to verify JWTs using
+  Amazon Cognito User Pool (see the
   `aws-cdk-lib/aws-elasticloadbalancingv2-actions` package for direct authentication
   integration with Cognito) (ALB only).
 
@@ -260,6 +262,79 @@ const listener = lb.addListener('Listener', {
   defaultAction: elbv2.ListenerAction.authenticateJwt({
     issuer: 'https://issuer.example.com',
     jwksEndpoint: 'https://issuer.example.com/.well-known/jwks.json',
+    next: elbv2.ListenerAction.forward([myTargetGroup]),
+  }),
+});
+```
+
+If you are using Amazon Cognito as the IdP, you can use `ListenerAction.authenticateJwtWithCognito()`, which builds the issuer and JWKS endpoint URLs from the user pool. It also adds an outbound HTTPS (port 443) rule to the load balancer's security group so that the load balancer can reach the JWKS endpoint (set `allowHttpsOutbound: false` to manage outbound traffic yourself):
+
+```ts
+import * as cognito from 'aws-cdk-lib/aws-cognito';
+
+declare const lb: elbv2.ApplicationLoadBalancer;
+declare const certificate: elbv2.IListenerCertificate;
+declare const userPool: cognito.UserPool;
+declare const myTargetGroup: elbv2.ApplicationTargetGroup;
+
+lb.addListener('Listener', {
+  protocol: elbv2.ApplicationProtocol.HTTPS,
+  port: 443,
+  certificates: [certificate],
+  defaultAction: elbv2.ListenerAction.authenticateJwtWithCognito({
+    userPool,
+    next: elbv2.ListenerAction.forward([myTargetGroup]),
+  }),
+});
+```
+
+By default, the URLs use Cognito's original issuer format (`https://cognito-idp.<region>.amazonaws.com/<userPoolId>`).
+If your user pool's issuer configuration uses the updated format (`https://issuer-cognito-idp.<region>.amazonaws.com/<userPoolId>`), set `issuerType` to `CognitoIssuerType.UPDATED`. The URLs use the Region of `userPool`, which must then be the user pool's primary Region: for a pool replicated to other Regions, import it with its primary Region's ARN.
+
+The listener accepts any valid token issued by the user pool, from every app client and of every token type.
+To accept only access tokens issued to a specific app client, validate additional claims with `additionalClaims`:
+
+```ts
+import * as cognito from 'aws-cdk-lib/aws-cognito';
+
+declare const lb: elbv2.ApplicationLoadBalancer;
+declare const certificate: elbv2.IListenerCertificate;
+declare const userPool: cognito.UserPool;
+declare const userPoolClient: cognito.UserPoolClient;
+declare const myTargetGroup: elbv2.ApplicationTargetGroup;
+
+lb.addListener('Listener', {
+  protocol: elbv2.ApplicationProtocol.HTTPS,
+  port: 443,
+  certificates: [certificate],
+  defaultAction: elbv2.ListenerAction.authenticateJwtWithCognito({
+    userPool,
+    additionalClaims: [
+      { name: 'client_id', format: elbv2.JwtClaimFormat.SINGLE_STRING, values: [userPoolClient.userPoolClientId] },
+      { name: 'token_use', format: elbv2.JwtClaimFormat.SINGLE_STRING, values: ['access'] },
+    ],
+    next: elbv2.ListenerAction.forward([myTargetGroup]),
+  }),
+});
+```
+
+`additionalClaims` is also available on `ListenerAction.authenticateJwt()`.
+
+The JWKS endpoint must be publicly accessible. `ListenerAction.authenticateJwt()` doesn't change the load balancer's security group by default. If the security group doesn't allow all outbound traffic, set `allowHttpsOutbound` to `true` to add an outbound HTTPS (port 443) rule for the JWKS endpoint:
+
+```ts
+declare const lb: elbv2.ApplicationLoadBalancer;
+declare const certificate: elbv2.IListenerCertificate;
+declare const myTargetGroup: elbv2.ApplicationTargetGroup;
+
+lb.addListener('Listener', {
+  protocol: elbv2.ApplicationProtocol.HTTPS,
+  port: 443,
+  certificates: [certificate],
+  defaultAction: elbv2.ListenerAction.authenticateJwt({
+    issuer: 'https://issuer.example.com',
+    jwksEndpoint: 'https://issuer.example.com/.well-known/jwks.json',
+    allowHttpsOutbound: true,
     next: elbv2.ListenerAction.forward([myTargetGroup]),
   }),
 });

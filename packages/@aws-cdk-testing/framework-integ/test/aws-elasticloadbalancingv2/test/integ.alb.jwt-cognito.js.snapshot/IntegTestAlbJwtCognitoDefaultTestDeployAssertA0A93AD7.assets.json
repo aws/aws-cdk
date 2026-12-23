@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "a0c11347af33b71e372b145790cbecb93b359cec3aa3f19daf954a97d2c7aa25": {
+      "source": {
+        "path": "asset.a0c11347af33b71e372b145790cbecb93b359cec3aa3f19daf954a97d2c7aa25.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-92877a5f": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "a0c11347af33b71e372b145790cbecb93b359cec3aa3f19daf954a97d2c7aa25.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "804b46739c510e27c403e69598927fbb0d4b5459c0b45db73eff06893f2f2a3d": {
+      "displayName": "IntegTestAlbJwtCognitoDefaultTestDeployAssertA0A93AD7 Template",
+      "source": {
+        "path": "IntegTestAlbJwtCognitoDefaultTestDeployAssertA0A93AD7.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-46a4bb32": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "804b46739c510e27c403e69598927fbb0d4b5459c0b45db73eff06893f2f2a3d.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
