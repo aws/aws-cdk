@@ -111,8 +111,8 @@ export interface IChannel extends IResource, IChannelRef {
   /**
    * Create a CloudWatch metric.
    *
-   * @param metricName name of the metric
-   * @param props metric options.
+   * @param metricName - name of the metric
+   * @param props - metric options.
    */
   metric(metricName: string, props?: MetricOptions): Metric;
 
@@ -255,7 +255,7 @@ export class InputConfiguration {
   /**
    * Create a CMAF input configuration
    *
-   * @param props CMAF-specific configuration including input switching and output headers
+   * @param props - CMAF-specific configuration including input switching and output headers
    */
   public static cmaf(props?: CmafInputProps): InputConfiguration {
     return new InputConfiguration(
@@ -504,8 +504,8 @@ abstract class ChannelBase extends Resource implements IChannel {
   /**
    * Create a CloudWatch metric.
    *
-   * @param metricName name of the metric
-   * @param options metric options.
+   * @param metricName - name of the metric
+   * @param options - metric options.
    */
   public metric(metricName: string, options?: MetricOptions): Metric {
     return new Metric({

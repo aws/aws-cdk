@@ -1,9 +1,10 @@
-import { describeDeprecated, testDeprecated } from '@aws-cdk/cdk-build-tools';
+import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import type * as constructs from 'constructs';
 import { Annotations, Match, Template } from '../../../assertions';
 import * as acm from '../../../aws-certificatemanager';
 import type { Metric } from '../../../aws-cloudwatch';
 import * as ec2 from '../../../aws-ec2';
+import * as targets from '../../../aws-elasticloadbalancingv2-targets';
 import * as s3 from '../../../aws-s3';
 import * as cdk from '../../../core';
 import { SecretValue } from '../../../core';
@@ -409,13 +410,13 @@ describe('tests', () => {
     // WHEN
     listener.addTargets('Targets', {
       port: 80,
-      targets: [new elbv2.InstanceTarget('i-12345')],
+      targets: [new targets.InstanceIdTarget('i-12345')],
     });
     listener.addTargets('WithPath', {
       priority: 10,
       conditions: [elbv2.ListenerCondition.pathPatterns(['/hello'])],
       port: 80,
-      targets: [new elbv2.InstanceTarget('i-5678')],
+      targets: [new targets.InstanceIdTarget('i-5678')],
     });
 
     // THEN
@@ -462,7 +463,7 @@ describe('tests', () => {
 
     // WHEN
     listener.addCertificates('Certs', [importedCertificate(stack, 'cert')]);
-    listener.addTargets('Targets', { port: 8080, targets: [new elbv2.IpTarget('1.2.3.4')] });
+    listener.addTargets('Targets', { port: 8080, targets: [new targets.IpTarget('1.2.3.4')] });
 
     // THEN
     Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::Listener', {
@@ -960,57 +961,6 @@ describe('tests', () => {
     }).toThrow(/priority must be set for actions added to an imported listener/);
   });
 
-  testDeprecated('Can add redirect responses', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'VPC');
-    const lb = new elbv2.ApplicationLoadBalancer(stack, 'LoadBalancer', {
-      vpc,
-    });
-    const listener = lb.addListener('Listener', {
-      port: 80,
-    });
-
-    // WHEN
-    listener.addRedirectResponse('Default', {
-      statusCode: 'HTTP_301',
-      port: '443',
-      protocol: 'HTTPS',
-    });
-    listener.addRedirectResponse('Hello', {
-      priority: 10,
-      conditions: [elbv2.ListenerCondition.pathPatterns(['/hello'])],
-      path: '/new/#{path}',
-      statusCode: 'HTTP_302',
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::Listener', {
-      DefaultActions: [
-        {
-          RedirectConfig: {
-            Port: '443',
-            Protocol: 'HTTPS',
-            StatusCode: 'HTTP_301',
-          },
-          Type: 'redirect',
-        },
-      ],
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::ListenerRule', {
-      Actions: [
-        {
-          RedirectConfig: {
-            Path: '/new/#{path}',
-            StatusCode: 'HTTP_302',
-          },
-          Type: 'redirect',
-        },
-      ],
-    });
-  });
-
   test('Can add simple redirect responses', () => {
     // GIVEN
     const stack = new cdk.Stack();
@@ -1154,80 +1104,6 @@ describe('tests', () => {
     });
   });
 
-  describeDeprecated('Throws with bad fixed responses', () => {
-    test('status code', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      const vpc = new ec2.Vpc(stack, 'VPC');
-      const lb = new elbv2.ApplicationLoadBalancer(stack, 'LoadBalancer', {
-        vpc,
-      });
-      const listener = lb.addListener('Listener', {
-        port: 80,
-      });
-
-      // THEN
-      expect(() => listener.addFixedResponse('Default', {
-        statusCode: '301',
-      })).toThrow(/`statusCode`/);
-    });
-
-    test('message body', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      const vpc = new ec2.Vpc(stack, 'VPC');
-      const lb = new elbv2.ApplicationLoadBalancer(stack, 'LoadBalancer', {
-        vpc,
-      });
-      const listener = lb.addListener('Listener', {
-        port: 80,
-      });
-
-      // THEN
-      expect(() => listener.addFixedResponse('Default', {
-        messageBody: 'a'.repeat(1025),
-        statusCode: '500',
-      })).toThrow(/`messageBody`/);
-    });
-  });
-
-  describeDeprecated('Throws with bad redirect responses', () => {
-    test('status code', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      const vpc = new ec2.Vpc(stack, 'VPC');
-      const lb = new elbv2.ApplicationLoadBalancer(stack, 'LoadBalancer', {
-        vpc,
-      });
-      const listener = lb.addListener('Listener', {
-        port: 80,
-      });
-
-      // THEN
-      expect(() => listener.addRedirectResponse('Default', {
-        statusCode: '301',
-      })).toThrow(/`statusCode`/);
-    });
-
-    test('protocol', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      const vpc = new ec2.Vpc(stack, 'VPC');
-      const lb = new elbv2.ApplicationLoadBalancer(stack, 'LoadBalancer', {
-        vpc,
-      });
-      const listener = lb.addListener('Listener', {
-        port: 80,
-      });
-
-      // THEN
-      expect(() => listener.addRedirectResponse('Default', {
-        protocol: 'tcp',
-        statusCode: 'HTTP_301',
-      })).toThrow(/`protocol`/);
-    });
-  });
-
   test('Throws when specifying both target groups and an action', () => {
     // GIVEN
     const stack = new cdk.Stack();
@@ -1285,46 +1161,8 @@ describe('tests', () => {
       listener,
       priority: new cdk.CfnParameter(stack, 'PriorityParam', { type: 'Number' }).valueAsNumber,
       conditions: [elbv2.ListenerCondition.pathPatterns(['/hello'])],
-      fixedResponse: {
-        statusCode: '500',
-      },
+      action: elbv2.ListenerAction.fixedResponse(500),
     })).not.toThrow('Priority must have value greater than or equal to 1');
-  });
-
-  testDeprecated('Throws when specifying both target groups and redirect response', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'VPC');
-    const lb = new elbv2.ApplicationLoadBalancer(stack, 'LoadBalancer', {
-      vpc,
-    });
-    const listener = lb.addListener('Listener', {
-      port: 80,
-    });
-
-    // THEN
-    expect(() => new elbv2.ApplicationListenerRule(stack, 'Rule', {
-      listener,
-      priority: 10,
-      conditions: [elbv2.ListenerCondition.pathPatterns(['/hello'])],
-      targetGroups: [new elbv2.ApplicationTargetGroup(stack, 'TargetGroup', { vpc, port: 80 })],
-      redirectResponse: {
-        statusCode: 'HTTP_301',
-      },
-    })).toThrow(/'targetGroups,redirectResponse'.*/);
-
-    expect(() => new elbv2.ApplicationListenerRule(stack, 'Rule2', {
-      listener,
-      priority: 10,
-      conditions: [elbv2.ListenerCondition.pathPatterns(['/hello'])],
-      targetGroups: [new elbv2.ApplicationTargetGroup(stack, 'TargetGroup2', { vpc, port: 80 })],
-      fixedResponse: {
-        statusCode: '500',
-      },
-      redirectResponse: {
-        statusCode: 'HTTP_301',
-      },
-    })).toThrow(/'targetGroups,fixedResponse,redirectResponse'.*/);
   });
 
   test('Imported listener with imported security group and allowAllOutbound set to false', () => {
@@ -1396,35 +1234,6 @@ describe('tests', () => {
     });
   });
 
-  testDeprecated('Can add additional certificates via addCertificateArns to application listener', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'Stack');
-    const lb = new elbv2.ApplicationLoadBalancer(stack, 'LB', { vpc });
-
-    // WHEN
-    const listener = lb.addListener('Listener', {
-      port: 443,
-      certificateArns: ['cert1', 'cert2'],
-      defaultTargetGroups: [new elbv2.ApplicationTargetGroup(stack, 'Group', { vpc, port: 80 })],
-    });
-
-    listener.addCertificateArns('ListenerCertificateX', ['cert3']);
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::Listener', {
-      Protocol: 'HTTPS',
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::ListenerCertificate', {
-      Certificates: [{ CertificateArn: 'cert2' }],
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::ListenerCertificate', {
-      Certificates: [{ CertificateArn: 'cert3' }],
-    });
-  });
-
   test('Can add multiple path patterns to listener rule', () => {
     // GIVEN
     const stack = new cdk.Stack();
@@ -1453,27 +1262,6 @@ describe('tests', () => {
         },
       ],
     });
-  });
-
-  testDeprecated('Cannot add pathPattern and pathPatterns to listener rule', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'Stack');
-    const lb = new elbv2.ApplicationLoadBalancer(stack, 'LB', { vpc });
-
-    // WHEN
-    const listener = lb.addListener('Listener', {
-      port: 443,
-      certificates: [importedCertificate(stack, 'cert1'), importedCertificate(stack, 'cert2')],
-      defaultTargetGroups: [new elbv2.ApplicationTargetGroup(stack, 'Group', { vpc, port: 80 })],
-    });
-
-    // THEN
-    expect(() => listener.addTargets('Target1', {
-      priority: 10,
-      pathPatterns: ['/test/path/1', '/test/path/2'],
-      pathPattern: '/test/path/3',
-    })).toThrow('Both `pathPatterns` and `pathPattern` are specified, specify only one');
   });
 
   test('Add additional condition to listener rule', () => {
@@ -1670,52 +1458,6 @@ describe('tests', () => {
     });
   });
 
-  testDeprecated('Can exist together legacy style conditions and modern style conditions', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'Stack');
-    const lb = new elbv2.ApplicationLoadBalancer(stack, 'LB', { vpc });
-    const group1 = new elbv2.ApplicationTargetGroup(stack, 'Group1', { vpc, port: 80 });
-    const group2 = new elbv2.ApplicationTargetGroup(stack, 'Group2', { vpc, port: 81, protocol: elbv2.ApplicationProtocol.HTTP });
-
-    // WHEN
-    const listener = lb.addListener('Listener', {
-      port: 443,
-      certificates: [importedCertificate(stack, 'cert1')],
-      defaultTargetGroups: [group2],
-    });
-    listener.addTargetGroups('TargetGroup1', {
-      hostHeader: 'app.test',
-      pathPattern: '/test',
-      conditions: [
-        elbv2.ListenerCondition.sourceIps(['192.0.2.0/24']),
-      ],
-      priority: 10,
-      targetGroups: [group1],
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::ListenerRule', {
-      Priority: 10,
-      Conditions: [
-        {
-          Field: 'host-header',
-          Values: ['app.test'],
-        },
-        {
-          Field: 'path-pattern',
-          Values: ['/test'],
-        },
-        {
-          Field: 'source-ip',
-          SourceIpConfig: {
-            Values: ['192.0.2.0/24'],
-          },
-        },
-      ],
-    });
-  });
-
   test('Add condition to imported application listener', () => {
     // GIVEN
     const stack = new cdk.Stack();
@@ -1744,34 +1486,6 @@ describe('tests', () => {
         },
       ],
     });
-  });
-
-  testDeprecated('not allowed to combine action specifiers when instantiating a Rule directly', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'Stack');
-    const group = new elbv2.ApplicationTargetGroup(stack, 'TargetGroup', { vpc, port: 80 });
-    const lb = new elbv2.ApplicationLoadBalancer(stack, 'LB', { vpc });
-    const listener = lb.addListener('Listener', { port: 80 });
-
-    const baseProps = { listener, priority: 1, pathPatterns: ['/path1', '/path2'] };
-
-    // WHEN
-    expect(() => {
-      new elbv2.ApplicationListenerRule(stack, 'Rule1', {
-        ...baseProps,
-        fixedResponse: { statusCode: '200' },
-        action: elbv2.ListenerAction.fixedResponse(200),
-      });
-    }).toThrow(/specify only one/);
-
-    expect(() => {
-      new elbv2.ApplicationListenerRule(stack, 'Rule2', {
-        ...baseProps,
-        targetGroups: [group],
-        action: elbv2.ListenerAction.fixedResponse(200),
-      });
-    }).toThrow(/specify only one/);
   });
 
   test('not allowed to specify defaultTargetGroups and defaultAction together', () => {

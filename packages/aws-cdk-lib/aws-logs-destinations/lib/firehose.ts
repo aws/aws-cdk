@@ -22,8 +22,8 @@ export interface FirehoseDestinationProps {
  */
 export class FirehoseDestination implements logs.ILogSubscriptionDestination {
   /**
-   * @param stream The Data Firehose delivery stream to use as destination
-   * @param props The Data Firehose Destination properties
+   * @param stream - The Data Firehose delivery stream to use as destination
+   * @param props - The Data Firehose Destination properties
    *
    */
   constructor(private readonly stream: firehose.IDeliveryStream, private readonly props: FirehoseDestinationProps = {}) {
