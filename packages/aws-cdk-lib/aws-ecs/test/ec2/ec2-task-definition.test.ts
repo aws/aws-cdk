@@ -3,6 +3,7 @@ import { Annotations, Match, Template } from '../../../assertions';
 import { Protocol } from '../../../aws-ec2';
 import { Repository } from '../../../aws-ecr';
 import * as iam from '../../../aws-iam';
+import * as s3files from '../../../aws-s3files';
 import * as secretsmanager from '../../../aws-secretsmanager';
 import * as ssm from '../../../aws-ssm';
 import * as cdk from '../../../core';
@@ -1135,6 +1136,41 @@ describe('ec2 task definition', () => {
           Name: 'scratch',
           EFSVolumeConfiguration: {
             FilesystemId: 'local',
+          },
+        }],
+      });
+    });
+
+    test('correctly sets s3FilesVolumeConfiguration', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const fileSystem = new s3files.CfnFileSystem(stack, 'FileSystem', {
+        bucket: 'arn:aws:s3:::my-bucket',
+        roleArn: 'arn:aws:iam::123456789012:role/S3FilesRole',
+      });
+      const volume = {
+        name: 'scratch',
+        s3FilesVolumeConfiguration: {
+          fileSystem,
+        },
+      };
+
+      const taskDefinition = new ecs.Ec2TaskDefinition(stack, 'Ec2TaskDef', {
+        volumes: [volume],
+      });
+
+      taskDefinition.addContainer('web', {
+        image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
+        memoryLimitMiB: 512,
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+        Family: 'Ec2TaskDef',
+        Volumes: [{
+          Name: 'scratch',
+          S3FilesVolumeConfiguration: {
+            FileSystemArn: { Ref: 'FileSystem' },
           },
         }],
       });
