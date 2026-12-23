@@ -1,12 +1,13 @@
 import * as fs from 'fs';
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
+import type { IConstruct } from 'constructs';
 import { Construct, Node } from 'constructs';
 import { flattenMeta, getWarnings, toCloudFormation } from './util';
+import { Template } from '../../assertions';
 import * as cxapi from '../../cx-api';
 import { Fact, RegionInfo } from '../../region-info';
 import type { ITaggableV2 } from '../lib';
 import {
-  App, CfnCondition, CfnInclude, CfnOutput, CfnParameter,
+  App, CfnCondition, CfnOutput, CfnParameter,
   CfnResource, CrossStackReferences, ReferenceStrength, Lazy, ScopedAws, Stack, validateString,
   Tags, LegacyStackSynthesizer, DefaultStackSynthesizer,
   NestedStack,
@@ -17,12 +18,26 @@ import {
   Stage,
   TagManager,
   TagType,
+  Validations,
 } from '../lib';
 import { Intrinsic } from '../lib/private/intrinsic';
+import { prepareApp } from '../lib/private/prepare-app';
 import { resolveReferences } from '../lib/private/refs';
 import { PostResolveToken } from '../lib/util';
 
 describe('stack', () => {
+  function makeCrossStackApp(context?: Record<string, unknown>): App {
+    const app = new App({ context });
+    Validations.of(app).acknowledge(
+      { id: 'CloudFormation-Validate::F3002', reason: "For cross-stack tests, we don't care about property names being valid" },
+      { id: 'CloudFormation-Validate::F3003', reason: "For cross-stack tests, we don't care about property names being valid" },
+      { id: 'CloudFormation-Validate::E9004', reason: 'We are using non-existing property names' },
+      { id: 'CloudFormation-Validate::F6101', reason: 'We are doing nonsensical type manipulations in these tests' },
+      { id: 'CloudFormation-Validate::E2001', reason: 'We are using Fn::ImportValue where they are not allowed' },
+    );
+    return app;
+  }
+
   test('a stack can be serialized into a CloudFormation template, initially it\'s empty', () => {
     const stack = new Stack();
     expect(toCloudFormation(stack)).toEqual({ });
@@ -71,6 +86,20 @@ describe('stack', () => {
     expect(stack.artifactId).toBe(expected);
   });
 
+  test('getter values involving tokens return the same value every invocation', () => {
+    const app = new App({});
+
+    // WHEN
+    const stack = new Stack(app, 'Stack');
+
+    // THEN
+    expect(stack.availabilityZones).toEqual(stack.availabilityZones);
+    expect(stack.partition).toEqual(stack.partition);
+    expect(stack.urlSuffix).toEqual(stack.urlSuffix);
+    expect(stack.stackId).toEqual(stack.stackId);
+    expect(stack.notificationArns).toEqual(stack.notificationArns);
+  });
+
   test('stack objects have some template-level properties, such as Description, Version, Transform', () => {
     const stack = new Stack();
     stack.templateOptions.templateFormatVersion = 'MyTemplateVersion';
@@ -100,6 +129,10 @@ describe('stack', () => {
   test('when stackResourceLimit is default, should give error', () => {
     // GIVEN
     const app = new App({});
+    Validations.of(app).acknowledge({
+      id: 'CloudFormation-Validate::F0007',
+      reason: 'We have our own validator',
+    });
 
     const stack = new Stack(app, 'MyStack');
 
@@ -135,10 +168,10 @@ describe('stack', () => {
 
   test('when stackResourceLimit is 0, should not give error', () => {
     // GIVEN
-    const app = new App({
-      context: {
-        '@aws-cdk/core:stackResourceLimit': 0,
-      },
+    const app = makeCrossStackApp({ '@aws-cdk/core:stackResourceLimit': 0 });
+    Validations.of(app).acknowledge({
+      id: 'CloudFormation-Validate::F0007',
+      reason: 'The point of this test is exercising stacks with more than 500 resources',
     });
 
     const stack = new Stack(app, 'MyStack');
@@ -158,7 +191,6 @@ describe('stack', () => {
 
     stack.templateOptions.description = 'StackDescription';
     stack.templateOptions.templateFormatVersion = 'TemplateVersion';
-    stack.templateOptions.transform = 'DeprecatedField';
     stack.templateOptions.transforms = ['Transform'];
     stack.templateOptions.metadata = {
       MetadataKey: 'MetadataValue',
@@ -166,7 +198,7 @@ describe('stack', () => {
 
     expect(toCloudFormation(stack)).toEqual({
       Description: 'StackDescription',
-      Transform: ['Transform', 'DeprecatedField'],
+      Transform: 'Transform',
       AWSTemplateFormatVersion: 'TemplateVersion',
       Metadata: { MetadataKey: 'MetadataValue' },
     });
@@ -270,23 +302,9 @@ describe('stack', () => {
     expect(() => new Stack(new App(), 'MyStack', { description: desc }));
   });
 
-  testDeprecated('Include should support non-hash top-level template elements like "Description"', () => {
-    const stack = new Stack();
-
-    const template = {
-      Description: 'hello, world',
-    };
-
-    new CfnInclude(stack, 'Include', { template });
-
-    const output = toCloudFormation(stack);
-
-    expect(typeof output.Description).toEqual('string');
-  });
-
   test('Pseudo values attached to one stack can be referenced in another stack', () => {
     // GIVEN
-    const app = new App({ context: { [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false } });
+    const app = makeCrossStackApp({ [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false });
     const stack1 = new Stack(app, 'Stack1');
     const account1 = new ScopedAws(stack1).accountId;
     const stack2 = new Stack(app, 'Stack2');
@@ -320,7 +338,7 @@ describe('stack', () => {
 
   test('Cross-stack references are detected in resource properties', () => {
     // GIVEN
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1');
     const resource1 = new CfnResource(stack1, 'Resource', { type: 'BLA' });
     const stack2 = new Stack(app, 'Stack2');
@@ -349,7 +367,7 @@ describe('stack', () => {
 
   test('Cross-stack export names account for stack name lengths', () => {
     // GIVEN
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1', {
       stackName: 'SoThisCouldPotentiallyBeAVeryLongStackName',
     });
@@ -381,10 +399,8 @@ describe('stack', () => {
 
   test('Cross-stack reference export names are relative to the stack (when the flag is set)', () => {
     // GIVEN
-    const app = new App({
-      context: {
-        '@aws-cdk/core:stackRelativeExports': 'true',
-      },
+    const app = makeCrossStackApp({
+      '@aws-cdk/core:stackRelativeExports': 'true',
     });
     const indifferentScope = new Construct(app, 'ExtraScope');
 
@@ -418,7 +434,7 @@ describe('stack', () => {
 
   test('cross-stack references in lazy tokens work', () => {
     // GIVEN
-    const app = new App({ context: { [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false } });
+    const app = makeCrossStackApp({ [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false });
     const stack1 = new Stack(app, 'Stack1');
     const account1 = new ScopedAws(stack1).accountId;
     const stack2 = new Stack(app, 'Stack2');
@@ -452,7 +468,7 @@ describe('stack', () => {
 
   test('Cross-stack use of Region and account returns nonscoped intrinsic because the two stacks must be in the same region anyway', () => {
     // GIVEN
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1');
     const stack2 = new Stack(app, 'Stack2');
 
@@ -476,7 +492,7 @@ describe('stack', () => {
 
   test('cross-stack references in strings work', () => {
     // GIVEN
-    const app = new App({ context: { [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false } });
+    const app = makeCrossStackApp({ [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false });
     const stack1 = new Stack(app, 'Stack1');
     const account1 = new ScopedAws(stack1).accountId;
     const stack2 = new Stack(app, 'Stack2');
@@ -500,7 +516,7 @@ describe('stack', () => {
 
   test('cross-stack references of lists returned from Fn::GetAtt work', () => {
     // GIVEN
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1');
     const exportResource = new CfnResource(stack1, 'exportedResource', {
       type: 'BLA',
@@ -561,7 +577,7 @@ describe('stack', () => {
 
   test('cross-stack references of nested stack lists returned from Fn::GetAtt work', () => {
     // GIVEN
-    const app = new App();
+    const app = makeCrossStackApp();
     const producer = new Stack(app, 'Producer');
     const nested = new NestedStack(producer, 'Nestor');
     const exportResource = new CfnResource(nested, 'exportedResource', {
@@ -619,7 +635,7 @@ describe('stack', () => {
 
   test('cross-stack references of lists returned from Fn::GetAtt can be used with CFN intrinsics', () => {
     // GIVEN
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1');
     const exportResource = new CfnResource(stack1, 'exportedResource', {
       type: 'BLA',
@@ -685,7 +701,7 @@ describe('stack', () => {
 
   test('cross-stack references of lists returned from Fn::Ref work', () => {
     // GIVEN
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1');
     const param = new CfnParameter(stack1, 'magicParameter', {
       default: 'BLAT,BLAH',
@@ -742,7 +758,7 @@ describe('stack', () => {
 
   test('cross-region stack references, crossRegionReferences=true', () => {
     // GIVEN
-    const app = new App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' } });
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' });
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1' }, crossRegionReferences: true });
     const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
       type: 'AWS::S3::Bucket',
@@ -800,7 +816,7 @@ describe('stack', () => {
 
   test('cross-region stack references work without crossRegionReferences prop', () => {
     // GIVEN - no crossRegionReferences on consumer, strong flag (default)
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1' } });
     const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
       type: 'AWS::S3::Bucket',
@@ -827,7 +843,7 @@ describe('stack', () => {
 
   test('cross region stack references with multiple stacks, crossRegionReferences=true', () => {
     // GIVEN
-    const app = new App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' } });
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' });
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1' }, crossRegionReferences: true });
     const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
       type: 'AWS::S3::Bucket',
@@ -930,7 +946,7 @@ describe('stack', () => {
 
   test('cross region stack references with multiple stacks and multiple regions, crossRegionReferences=true', () => {
     // GIVEN
-    const app = new App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' } });
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' });
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1' }, crossRegionReferences: true });
     const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
       type: 'AWS::S3::Bucket',
@@ -1040,7 +1056,7 @@ describe('stack', () => {
 
   test('cross-region references default to strong (ExportWriter/ExportReader) when flag is unset', () => {
     // GIVEN - no crossStackReferenceStrength context set
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1' } });
     const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
       type: 'AWS::S3::Bucket',
@@ -1076,7 +1092,7 @@ describe('stack', () => {
 
   test('emits a single warning per app when cross-stack reference flag is unset', () => {
     // GIVEN - no context flag set, multiple consumer stacks
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1');
     const resource1 = new CfnResource(stack1, 'Resource1', { type: 'AWS::S3::Bucket' });
     const resource2 = new CfnResource(stack1, 'Resource2', { type: 'AWS::SNS::Topic' });
@@ -1105,7 +1121,7 @@ describe('stack', () => {
 
   test('no warning when cross-stack reference flag is explicitly set', () => {
     // GIVEN - context flag explicitly set to 'strong'
-    const app = new App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'strong' } });
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'strong' });
     const stack1 = new Stack(app, 'Stack1');
     const resource1 = new CfnResource(stack1, 'Resource1', { type: 'AWS::S3::Bucket' });
     const stack2 = new Stack(app, 'Stack2');
@@ -1128,7 +1144,7 @@ describe('stack', () => {
 
   test('emits transitional warning when cross-stack reference flag is set to both', () => {
     // GIVEN - context flag set to 'both'
-    const app = new App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'both' } });
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'both' });
     const stack1 = new Stack(app, 'Stack1');
     const resource1 = new CfnResource(stack1, 'Resource1', { type: 'AWS::S3::Bucket' });
     const stack2 = new Stack(app, 'Stack2');
@@ -1150,9 +1166,40 @@ describe('stack', () => {
     expect(relevantWarnings[0].path).toContain('Stack2');
   });
 
+  test.each(['up', 'down'])('no cross-stack reference flag warning when referencing %s across nested stacks', (direction) => {
+    // GIVEN - context flag explicitly set to 'strong'
+    const app = makeCrossStackApp();
+    const stack1 = new Stack(app, 'Stack1');
+    const stack2 = new NestedStack(stack1, 'Stack2');
+
+    // WHEN
+    if (direction === 'up') {
+      const resource1 = new CfnResource(stack1, 'Resource1', { type: 'AWS::S3::Bucket' });
+      new CfnResource(stack2, 'Resource2', {
+        type: 'AWS::S3::Bucket',
+        properties: { Prop1: resource1.getAtt('Arn') },
+      });
+    } else {
+      const resource2 = new CfnResource(stack2, 'Resource2', { type: 'AWS::S3::Bucket' });
+      new CfnResource(stack1, 'Resource1', {
+        type: 'AWS::S3::Bucket',
+        properties: { Prop1: resource2.getAtt('Arn') },
+      });
+    }
+
+    const assembly = app.synth();
+    const warnings = getWarnings(assembly);
+
+    // THEN - no warning because nested stacks are not cross-stack references
+    const relevantWarnings = warnings.filter(w =>
+      w.message.includes('@aws-cdk/core:crossStackReferencesDefaultStrong'),
+    );
+    expect(relevantWarnings).toHaveLength(0);
+  });
+
   test('cross-region strong references use ExportWriter/ExportReader', () => {
     // GIVEN - strength is explicitly 'strong'
-    const app = new App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'strong' } });
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'strong' });
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1' }, crossRegionReferences: true });
     const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
       type: 'AWS::S3::Bucket',
@@ -1188,7 +1235,7 @@ describe('stack', () => {
 
   test('cross-region both references generate ExportWriter AND Fn::GetStackOutput', () => {
     // GIVEN
-    const app = new App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'both' } });
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'both' });
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1' }, crossRegionReferences: true });
     const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
       type: 'AWS::S3::Bucket',
@@ -1228,9 +1275,108 @@ describe('stack', () => {
     expect(customResources2).toHaveLength(0);
   });
 
+  test('cross-region strong reference consumed in a nested stack goes through an ExportReader in the top-level stack', () => {
+    // GIVEN
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'strong' });
+    const stack1 = new Stack(app, 'Stack1', { env: { account: '111111111111', region: 'us-east-1' }, crossRegionReferences: true });
+    const exportResource = new CfnResource(stack1, 'SomeResourceExport', { type: 'AWS::S3::Bucket' });
+    const stack2 = new Stack(app, 'Stack2', { env: { account: '111111111111', region: 'us-east-2' }, crossRegionReferences: true });
+    const nested = new NestedStack(stack2, 'Nested');
+
+    // WHEN
+    new CfnResource(nested, 'SomeResource', {
+      type: 'AWS::S3::Bucket',
+      properties: { Name: exportResource.getAtt('name') },
+    });
+
+    // THEN
+    const assembly = app.synth();
+    Template.fromJSON(assembly.getStackByName(stack2.stackName).template).resourceCountIs('Custom::CrossRegionExportReader', 1);
+    Template.fromJSON(assembly.getStackByName(stack1.stackName).template).hasResourceProperties('Custom::CrossRegionExportWriter', {
+      WriterProps: { exports: { [`/cdk/exports/${stack2.stackName}/Stack1useast1FnGetAttSomeResourceExportname47AD304F`]: { 'Fn::GetAtt': ['SomeResourceExport', 'name'] } } },
+    });
+  });
+
+  test('cross-account weak reference consumed in a nested stack uses Fn::GetStackOutput of the producing stack', () => {
+    // GIVEN
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' });
+    const stack1 = new Stack(app, 'Stack1', { env: { account: '111111111111', region: 'us-east-1' } });
+    const exportResource = new CfnResource(stack1, 'SomeResourceExport', { type: 'AWS::S3::Bucket' });
+    const stack2 = new Stack(app, 'Stack2', { env: { account: '222222222222', region: 'us-east-1' } });
+    const nested = new NestedStack(stack2, 'Nested');
+
+    // WHEN
+    new CfnResource(nested, 'SomeResource', {
+      type: 'AWS::S3::Bucket',
+      properties: { Name: exportResource.getAtt('name') },
+    });
+
+    // THEN
+    const assembly = app.synth();
+    const nestedTemplate = JSON.parse(fs.readFileSync(`${assembly.directory}/${nested.templateFile}`, 'utf-8'));
+    expect(nestedTemplate.Resources.SomeResource.Properties.Name).toEqual({
+      'Fn::GetStackOutput': expect.objectContaining({ StackName: 'Stack1', Region: 'us-east-1' }),
+    });
+  });
+
+  test('cross-account weak reference produced in a nested stack uses Fn::GetStackOutput of the top-level stack', () => {
+    // GIVEN
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' });
+    const stack1 = new Stack(app, 'Stack1', { env: { account: '111111111111', region: 'us-east-1' } });
+    const nested = new NestedStack(stack1, 'Nested');
+    const exportResource = new CfnResource(nested, 'SomeResourceExport', { type: 'AWS::S3::Bucket' });
+    const stack2 = new Stack(app, 'Stack2', { env: { account: '222222222222', region: 'us-east-1' } });
+
+    // WHEN
+    new CfnResource(stack2, 'SomeResource', {
+      type: 'AWS::S3::Bucket',
+      properties: { Name: exportResource.getAtt('name') },
+    });
+
+    // THEN
+    const template2 = app.synth().getStackByName(stack2.stackName).template;
+    expect(template2.Resources.SomeResource.Properties.Name).toEqual({
+      'Fn::GetStackOutput': expect.objectContaining({ StackName: 'Stack1', Region: 'us-east-1' }),
+    });
+  });
+
+  test('cross-region weak references serialize STRING_LIST with Fn::Join and deserialize with Fn::Split', () => {
+    // GIVEN
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' });
+    const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1' }, crossRegionReferences: true });
+    const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
+      type: 'AWS::S3::Bucket',
+    });
+    (exportResource as any).attrDnsEntries = ['entry1', 'entry2'];
+    const stack2 = new Stack(app, 'Stack2', { env: { region: 'us-east-2' }, crossRegionReferences: true });
+
+    // WHEN
+    new CfnResource(stack2, 'SomeResource', {
+      type: 'AWS::S3::Bucket',
+      properties: { Name: exportResource.getAtt('DnsEntries', ResolutionTypeHint.STRING_LIST) },
+    });
+
+    const assembly = app.synth();
+    const template1 = assembly.getStackByName(stack1.stackName).template;
+    const template2 = assembly.getStackByName(stack2.stackName).template;
+
+    // THEN - producer output wraps list with Fn::Join
+    const outputKeys = Object.keys(template1.Outputs ?? {});
+    expect(outputKeys.length).toBeGreaterThan(0);
+    const output = template1.Outputs[outputKeys[0]];
+    expect(output.Value).toEqual({
+      'Fn::Join': ['||', { 'Fn::GetAtt': ['SomeResourceExport', 'DnsEntries'] }],
+    });
+
+    // THEN - consumer uses Fn::Split around Fn::GetStackOutput
+    expect(template2.Resources.SomeResource.Properties.Name).toEqual({
+      'Fn::Split': ['||', { 'Fn::GetStackOutput': expect.objectContaining({ OutputName: outputKeys[0] }) }],
+    });
+  });
+
   test('cross-account strong references emit warning and use Fn::GetStackOutput', () => {
     // GIVEN
-    const app = new App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'strong' } });
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'strong' });
     const producer = new Stack(app, 'Stack1', {
       env: { region: 'us-east-1', account: '111111111111' },
     });
@@ -1260,7 +1406,7 @@ describe('stack', () => {
 
   test('cross-account references from multiple consumers share a single role with multiple principals', () => {
     // GIVEN
-    const app = new App();
+    const app = makeCrossStackApp();
     const producer = new Stack(app, 'Producer', {
       env: { region: 'us-east-1', account: '111111111111' },
     });
@@ -1309,7 +1455,7 @@ describe('stack', () => {
 
   test('cross-account references from a single consumer produce a single principal string', () => {
     // GIVEN
-    const app = new App();
+    const app = makeCrossStackApp();
     const producer = new Stack(app, 'Producer', {
       env: { region: 'us-east-1', account: '111111111111' },
     });
@@ -1346,7 +1492,7 @@ describe('stack', () => {
 
   test('same-region weak references use Fn::GetStackOutput', () => {
     // GIVEN
-    const app = new App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' } });
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' });
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
     const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
       type: 'AWS::S3::Bucket',
@@ -1376,7 +1522,7 @@ describe('stack', () => {
 
   test('same-region both references generate Export AND Fn::GetStackOutput', () => {
     // GIVEN
-    const app = new App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'both' } });
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'both' });
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
     const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
       type: 'AWS::S3::Bucket',
@@ -1410,9 +1556,89 @@ describe('stack', () => {
     expect(template2.Resources.SomeResource.Properties.Name).not.toHaveProperty('Fn::ImportValue');
   });
 
+  test('same-region weak references serialize STRING_LIST with Fn::Join and deserialize with Fn::Split', () => {
+    // GIVEN
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' });
+    const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
+    const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
+      type: 'AWS::S3::Bucket',
+    });
+    (exportResource as any).attrDnsEntries = ['entry1', 'entry2'];
+    const stack2 = new Stack(app, 'Stack2', { env: { region: 'us-east-1', account: '111111111111' } });
+
+    // WHEN
+    new CfnResource(stack2, 'SomeResource', {
+      type: 'AWS::S3::Bucket',
+      properties: { Name: exportResource.getAtt('DnsEntries', ResolutionTypeHint.STRING_LIST) },
+    });
+
+    const assembly = app.synth();
+    const template1 = assembly.getStackByName(stack1.stackName).template;
+    const template2 = assembly.getStackByName(stack2.stackName).template;
+
+    // THEN - producer output wraps list with Fn::Join
+    const outputKeys = Object.keys(template1.Outputs);
+    const output = template1.Outputs[outputKeys[0]];
+    expect(output.Value).toEqual({
+      'Fn::Join': ['||', { 'Fn::GetAtt': ['SomeResourceExport', 'DnsEntries'] }],
+    });
+    expect(output.Export).toBeUndefined();
+
+    // THEN - consumer uses Fn::Split around Fn::GetStackOutput
+    expect(template2.Resources.SomeResource.Properties.Name).toEqual({
+      'Fn::Split': ['||', { 'Fn::GetStackOutput': expect.objectContaining({ OutputName: outputKeys[0] }) }],
+    });
+  });
+
+  test('same-region both references serialize STRING_LIST with Fn::Join for publish output', () => {
+    // GIVEN
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'both' });
+    const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
+    const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
+      type: 'AWS::S3::Bucket',
+    });
+    (exportResource as any).attrDnsEntries = ['entry1', 'entry2'];
+    const stack2 = new Stack(app, 'Stack2', { env: { region: 'us-east-1', account: '111111111111' } });
+
+    // WHEN
+    new CfnResource(stack2, 'SomeResource', {
+      type: 'AWS::S3::Bucket',
+      properties: { Name: exportResource.getAtt('DnsEntries', ResolutionTypeHint.STRING_LIST) },
+    });
+
+    const assembly = app.synth();
+    const template1 = assembly.getStackByName(stack1.stackName).template;
+    const template2 = assembly.getStackByName(stack2.stackName).template;
+
+    // THEN - producer has a publish output (no Export) with Fn::Join
+    const publishOutputs = Object.entries(template1.Outputs ?? {}).filter(
+      ([_, o]: [string, any]) => o.Export === undefined,
+    );
+    expect(publishOutputs.length).toBeGreaterThan(0);
+    const [publishKey, publishOutput] = publishOutputs[0] as [string, any];
+    expect(publishOutput.Value).toEqual({
+      'Fn::Join': ['||', { 'Fn::GetAtt': ['SomeResourceExport', 'DnsEntries'] }],
+    });
+
+    // THEN - producer also has a strong export output with Fn::Join
+    const exportOutputs = Object.entries(template1.Outputs ?? {}).filter(
+      ([_, o]: [string, any]) => o.Export !== undefined,
+    );
+    expect(exportOutputs.length).toBeGreaterThan(0);
+    const exportOutput = exportOutputs[0][1] as any;
+    expect(exportOutput.Value).toEqual({
+      'Fn::Join': ['||', { 'Fn::GetAtt': ['SomeResourceExport', 'DnsEntries'] }],
+    });
+
+    // THEN - consumer uses Fn::Split around Fn::GetStackOutput (weak path)
+    expect(template2.Resources.SomeResource.Properties.Name).toEqual({
+      'Fn::Split': ['||', { 'Fn::GetStackOutput': expect.objectContaining({ OutputName: publishKey }) }],
+    });
+  });
+
   test('invalid cross stack reference strength throws', () => {
     // GIVEN
-    const app = new App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'invalid' } });
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'invalid' });
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1' } });
     const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
       type: 'AWS::S3::Bucket',
@@ -1431,7 +1657,7 @@ describe('stack', () => {
 
   test('per-resource weak override uses Fn::GetStackOutput when global is strong (same region)', () => {
     // GIVEN - global default is strong (no context set)
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
     const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
       type: 'AWS::S3::Bucket',
@@ -1463,7 +1689,7 @@ describe('stack', () => {
 
   test('per-resource strong override uses Fn::ImportValue when global is weak (same region)', () => {
     // GIVEN - global default is weak
-    const app = new App({ context: { [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' } });
+    const app = makeCrossStackApp({ [cxapi.DEFAULT_CROSS_STACK_REFERENCES]: 'weak' });
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
     const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
       type: 'AWS::S3::Bucket',
@@ -1487,7 +1713,7 @@ describe('stack', () => {
 
   test('per-resource override only affects the overridden resource', () => {
     // GIVEN - global default is strong
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
     const weakResource = new CfnResource(stack1, 'WeakResource', {
       type: 'AWS::S3::Bucket',
@@ -1520,7 +1746,7 @@ describe('stack', () => {
 
   test('per-resource weak override works for cross-region references', () => {
     // GIVEN - global default is strong
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1' } });
     const exportResource = new CfnResource(stack1, 'SomeResourceExport', {
       type: 'AWS::S3::Bucket',
@@ -1578,7 +1804,7 @@ describe('stack', () => {
   });
 
   test('CrossStackReferences.of().consume() sets context on the scope', () => {
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack = new Stack(app, 'Stack1');
 
     // WHEN
@@ -1590,7 +1816,7 @@ describe('stack', () => {
 
   test('consumeReference weakens a single reference usage (same region)', () => {
     // GIVEN - global default is strong
-    const app = new App();
+    const app = makeCrossStackApp();
     const producerStack = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
     const resource = new CfnResource(producerStack, 'MyResource', { type: 'AWS::S3::Bucket' });
 
@@ -1628,7 +1854,7 @@ describe('stack', () => {
 
   test('consumeReference with explicit WEAK strength (same region)', () => {
     // GIVEN
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
     const resource = new CfnResource(stack1, 'MyResource', { type: 'AWS::S3::Bucket' });
 
@@ -1657,13 +1883,46 @@ describe('stack', () => {
     expect(() => Stack.consumeReference('just-a-string')).toThrow(/consumeReference: the value must be a resource attribute reference/);
   });
 
+  test('consumeReference called again during resolution renders the consumer-side expression', () => {
+    const app = makeCrossStackApp();
+    const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
+    const resource = new CfnResource(stack1, 'MyResource', { type: 'AWS::S3::Bucket' });
+    const stack2 = new Stack(app, 'Stack2', { env: { region: 'us-east-1', account: '111111111111' } });
+
+    // A fresh consumeReference() on every resolve, so prepare and render see different calls
+    new CfnResource(stack2, 'Consumer', {
+      type: 'AWS::Lambda::Function',
+      properties: {
+        Description: Lazy.uncachedString({ produce: () => Stack.consumeReference(resource.getAtt('Arn').toString(), ReferenceStrength.WEAK) }),
+      },
+    });
+
+    const template2 = app.synth().getStackByName(stack2.stackName).template;
+    expect(template2.Resources.Consumer.Properties.Description).toHaveProperty('Fn::GetStackOutput');
+  });
+
+  test('consumeReference of an already tagged value replaces its strength', () => {
+    const app = makeCrossStackApp();
+    const stack1 = new Stack(app, 'Stack1', { env: { region: 'us-east-1', account: '111111111111' } });
+    const resource = new CfnResource(stack1, 'MyResource', { type: 'AWS::S3::Bucket' });
+    const stack2 = new Stack(app, 'Stack2', { env: { region: 'us-east-1', account: '111111111111' } });
+
+    const strong = Stack.consumeReference(resource.getAtt('Arn').toString(), ReferenceStrength.STRONG);
+    new CfnResource(stack2, 'Consumer', {
+      type: 'AWS::Lambda::Function',
+      properties: { Description: Stack.consumeReference(strong, ReferenceStrength.WEAK) },
+    });
+
+    const assembly = app.synth();
+    expect(assembly.getStackByName(stack2.stackName).template.Resources.Consumer.Properties.Description).toHaveProperty('Fn::GetStackOutput');
+    expect(Object.values(assembly.getStackByName(stack1.stackName).template.Outputs ?? {}).some((o: any) => o.Export)).toBe(false);
+  });
+
   test('cross stack references and dependencies work within child stacks (non-nested)', () => {
     // GIVEN
-    const app = new App({
-      context: {
-        '@aws-cdk/core:stackRelativeExports': true,
-        [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false,
-      },
+    const app = makeCrossStackApp({
+      '@aws-cdk/core:stackRelativeExports': true,
+      [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false,
     });
     const parent = new Stack(app, 'Parent');
     const child1 = new Stack(parent, 'Child1');
@@ -1678,7 +1937,7 @@ describe('stack', () => {
         RefToResource1: resourceA.ref,
       },
     });
-    resource2.addDependency(resourceB);
+    resource2.addResourceDependency(resourceB);
 
     // THEN
     const assembly = app.synth();
@@ -1714,13 +1973,8 @@ describe('stack', () => {
     expect(assembly.getStackArtifact(child2.artifactId).dependencies.map((x: { id: any }) => x.id)).toEqual(['ParentChild18FAEF419']);
   });
 
-  test('_addAssemblyDependency adds to _stackDependencies', () => {
-    const app = new App({
-      context: {
-        '@aws-cdk/core:stackRelativeExports': true,
-        [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false,
-      },
-    });
+  test('cross-stack dependencies can be queried with _stackDependenciesCausedBy', () => {
+    const app = makeCrossStackApp({ '@aws-cdk/core:stackRelativeExports': true, [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false });
     const parent = new Stack(app, 'Parent');
     const child1 = new Stack(parent, 'Child1');
     const childA = new Stack(parent, 'ChildA');
@@ -1728,11 +1982,11 @@ describe('stack', () => {
     const resource2 = new CfnResource(child1, 'Resource2', { type: 'R2' });
     const resourceA = new CfnResource(childA, 'ResourceA', { type: 'RA' });
 
-    childA._addAssemblyDependency(child1, { source: resourceA, target: resource1 });
-    childA._addAssemblyDependency(child1, { source: resourceA, target: resource2 });
+    resourceA.addResourceDependency(resource1);
+    resourceA.addResourceDependency(resource2);
 
-    expect(childA._obtainAssemblyDependencies({ source: resourceA }))
-      .toEqual([resource1, resource2]);
+    expect(paths(childA._stackDependenciesCausedBy(resourceA)))
+      .toEqual(paths([resource1, resource2]));
 
     const assembly = app.synth();
 
@@ -1740,21 +1994,16 @@ describe('stack', () => {
     expect(assembly.getStackArtifact(childA.artifactId).dependencies.map((x: { id: any }) => x.id)).toEqual(['ParentChild18FAEF419']);
   });
 
-  test('_addAssemblyDependency adds one StackDependencyReason with defaults', () => {
-    const app = new App({
-      context: {
-        '@aws-cdk/core:stackRelativeExports': true,
-        [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false,
-      },
-    });
+  test('addStackDependency adds one StackDependencyReason with defaults', () => {
+    const app = makeCrossStackApp({ '@aws-cdk/core:stackRelativeExports': true, [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false });
     const parent = new Stack(app, 'Parent');
     const child1 = new Stack(parent, 'Child1');
     const childA = new Stack(parent, 'ChildA');
 
-    childA._addAssemblyDependency(child1);
+    childA.addStackDependency(child1, 'reason');
 
-    expect(childA._obtainAssemblyDependencies({ source: childA }))
-      .toEqual([child1]);
+    expect(paths(childA._stackDependenciesCausedBy(childA)))
+      .toEqual(paths([child1]));
 
     const assembly = app.synth();
 
@@ -1762,59 +2011,30 @@ describe('stack', () => {
     expect(assembly.getStackArtifact(childA.artifactId).dependencies.map((x: { id: any }) => x.id)).toEqual(['ParentChild18FAEF419']);
   });
 
-  test('_addAssemblyDependency raises error on cycle', () => {
-    const app = new App({
-      context: {
-        '@aws-cdk/core:stackRelativeExports': true,
-        [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false,
-      },
-    });
+  test('addStackDependency raises error on cycle', () => {
+    const app = makeCrossStackApp({ '@aws-cdk/core:stackRelativeExports': true, [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false });
     const parent = new Stack(app, 'Parent');
     const child1 = new Stack(parent, 'Child1');
     const child2 = new Stack(parent, 'Child2');
 
-    child2._addAssemblyDependency(child1);
-    expect(() => child1._addAssemblyDependency(child2)).toThrow("'Parent/Child2' depends on");
+    child2.addStackDependency(child1);
+    expect(() => child1.addStackDependency(child2)).toThrow("'Parent/Child2' depends on");
   });
 
-  test('_addAssemblyDependency raises error for nested stacks', () => {
-    const app = new App({
-      context: {
-        '@aws-cdk/core:stackRelativeExports': true,
-        [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false,
-      },
-    });
-    const parent = new Stack(app, 'Parent');
-    const child1 = new NestedStack(parent, 'Child1');
-    const child2 = new NestedStack(parent, 'Child2');
-
-    expect(() => child1._addAssemblyDependency(child2)).toThrow('Cannot add assembly-level');
-  });
-
-  test('_addAssemblyDependency handles duplicate dependency reasons', () => {
-    const app = new App({
-      context: {
-        '@aws-cdk/core:stackRelativeExports': true,
-        [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false,
-      },
-    });
+  test('addStackDependency handles duplicate dependency reasons', () => {
+    const app = makeCrossStackApp({ '@aws-cdk/core:stackRelativeExports': true, [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false });
     const parent = new Stack(app, 'Parent');
     const child1 = new Stack(parent, 'Child1');
     const child2 = new Stack(parent, 'Child2');
 
-    child2._addAssemblyDependency(child1);
-    const depsBefore = child2._obtainAssemblyDependencies({ source: child2 });
-    child2._addAssemblyDependency(child1);
-    expect(depsBefore).toEqual(child2._obtainAssemblyDependencies({ source: child2 }));
+    child2.addStackDependency(child1);
+    const depsBefore = child2._stackDependenciesCausedBy(child2);
+    child2.addStackDependency(child1);
+    expect(depsBefore).toEqual(child2._stackDependenciesCausedBy(child2));
   });
 
   test('_removeAssemblyDependency removes one StackDependencyReason of two from _stackDependencies', () => {
-    const app = new App({
-      context: {
-        '@aws-cdk/core:stackRelativeExports': true,
-        [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false,
-      },
-    });
+    const app = makeCrossStackApp({ '@aws-cdk/core:stackRelativeExports': true, [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false });
     const parent = new Stack(app, 'Parent');
     const child1 = new Stack(parent, 'Child1');
     const childA = new Stack(parent, 'ChildA');
@@ -1822,11 +2042,11 @@ describe('stack', () => {
     const resource2 = new CfnResource(child1, 'Resource2', { type: 'R2' });
     const resourceA = new CfnResource(childA, 'ResourceA', { type: 'RA' });
 
-    childA._addAssemblyDependency(child1, { source: resourceA, target: resource1 });
-    childA._addAssemblyDependency(child1, { source: resourceA, target: resource2 });
-    childA._removeAssemblyDependency(child1, { source: resourceA, target: resource1 });
+    resourceA.addResourceDependency(resource1);
+    resourceA.addResourceDependency(resource2);
+    resourceA.removeResourceDependency(resource1);
 
-    expect(childA._obtainAssemblyDependencies({ source: resourceA })).toEqual([resource2]);
+    expect(paths(childA._stackDependenciesCausedBy(resourceA))).toEqual(paths([resource2]));
 
     const assembly = app.synth();
 
@@ -1835,12 +2055,7 @@ describe('stack', () => {
   });
 
   test('_removeAssemblyDependency removes a StackDependency from _stackDependencies with the last reason', () => {
-    const app = new App({
-      context: {
-        '@aws-cdk/core:stackRelativeExports': true,
-        [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false,
-      },
-    });
+    const app = makeCrossStackApp({ '@aws-cdk/core:stackRelativeExports': true, [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false });
     const parent = new Stack(app, 'Parent');
     const child1 = new Stack(parent, 'Child1');
     const childA = new Stack(parent, 'Child2');
@@ -1848,82 +2063,29 @@ describe('stack', () => {
     const resource2 = new CfnResource(child1, 'Resource2', { type: 'R2' });
     const resourceA = new CfnResource(childA, 'ResourceA', { type: 'RA' });
 
-    childA._addAssemblyDependency(child1, { source: resourceA, target: resource1 });
-    childA._addAssemblyDependency(child1, { source: resourceA, target: resource2 });
-    childA._removeAssemblyDependency(child1, { source: resourceA, target: resource1 });
-    childA._removeAssemblyDependency(child1, { source: resourceA, target: resource2 });
+    resourceA.addResourceDependency(resource1);
+    resourceA.addResourceDependency(resource2);
+    resourceA.removeResourceDependency(resource1);
+    resourceA.removeResourceDependency(resource2);
 
-    expect(childA._obtainAssemblyDependencies({ source: childA })).toEqual([]);
-
-    const assembly = app.synth();
-
-    expect(assembly.getStackArtifact(child1.artifactId).dependencies.map((x: { id: any }) => x.id)).toEqual([]);
-    expect(assembly.getStackArtifact(childA.artifactId).dependencies.map((x: { id: any }) => x.id)).toEqual([]);
-  });
-
-  test('_removeAssemblyDependency removes a StackDependency with default reason', () => {
-    const app = new App({
-      context: {
-        '@aws-cdk/core:stackRelativeExports': true,
-        [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false,
-      },
-    });
-    const parent = new Stack(app, 'Parent');
-    const child1 = new Stack(parent, 'Child1');
-    const childA = new Stack(parent, 'Child2');
-
-    childA._addAssemblyDependency(child1);
-    childA._removeAssemblyDependency(child1);
-
-    expect(childA._obtainAssemblyDependencies({ source: childA })).toEqual([]);
+    expect(childA._stackDependenciesCausedBy(childA)).toEqual([]);
 
     const assembly = app.synth();
 
     expect(assembly.getStackArtifact(child1.artifactId).dependencies.map((x: { id: any }) => x.id)).toEqual([]);
     expect(assembly.getStackArtifact(childA.artifactId).dependencies.map((x: { id: any }) => x.id)).toEqual([]);
-  });
-
-  test('_removeAssemblyDependency raises an error for nested stacks', () => {
-    const app = new App({
-      context: {
-        '@aws-cdk/core:stackRelativeExports': true,
-        [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false,
-      },
-    });
-    const parent = new Stack(app, 'Parent');
-    const child1 = new NestedStack(parent, 'Child1');
-    const childA = new NestedStack(parent, 'Child2');
-
-    expect(() => childA._removeAssemblyDependency(child1)).toThrow('There cannot be assembly-level');
-  });
-
-  test('_removeAssemblyDependency handles a non-matching dependency reason', () => {
-    const app = new App({
-      context: {
-        '@aws-cdk/core:stackRelativeExports': true,
-        [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false,
-      },
-    });
-    const parent = new Stack(app, 'Parent');
-    const child1 = new Stack(parent, 'Child1');
-    const childA = new Stack(parent, 'Child2');
-    const resource1 = new CfnResource(child1, 'Resource1', { type: 'R1' });
-    const resourceA = new CfnResource(childA, 'ResourceA', { type: 'RA' });
-
-    childA._addAssemblyDependency(child1);
-    childA._removeAssemblyDependency(child1, { source: resourceA, target: resource1 });
   });
 
   test('automatic cross-stack references and manual exports look the same', () => {
     // GIVEN: automatic
-    const appA = new App({ context: { '@aws-cdk/core:stackRelativeExports': true } });
+    const appA = makeCrossStackApp({ '@aws-cdk/core:stackRelativeExports': true });
     const producerA = new Stack(appA, 'Producer');
     const consumerA = new Stack(appA, 'Consumer');
     const resourceA = new CfnResource(producerA, 'Resource', { type: 'AWS::Resource' });
     new CfnOutput(consumerA, 'SomeOutput', { value: `${resourceA.getAtt('Att')}` });
 
     // GIVEN: manual
-    const appM = new App();
+    const appM = makeCrossStackApp();
     const producerM = new Stack(appM, 'Producer');
     const resourceM = new CfnResource(producerM, 'Resource', { type: 'AWS::Resource' });
     producerM.exportValue(resourceM.getAtt('Att'));
@@ -1937,7 +2099,7 @@ describe('stack', () => {
 
   test('automatic cross-stack references and manual list exports look the same', () => {
     // GIVEN: automatic
-    const appA = new App({ context: { '@aws-cdk/core:stackRelativeExports': true } });
+    const appA = makeCrossStackApp({ '@aws-cdk/core:stackRelativeExports': true });
     const producerA = new Stack(appA, 'Producer');
     const consumerA = new Stack(appA, 'Consumer');
     const resourceA = new CfnResource(producerA, 'Resource', { type: 'AWS::Resource' });
@@ -1945,7 +2107,7 @@ describe('stack', () => {
     new CfnOutput(consumerA, 'SomeOutput', { value: `${resourceA.getAtt('Att', ResolutionTypeHint.STRING_LIST)}` });
 
     // GIVEN: manual
-    const appM = new App();
+    const appM = makeCrossStackApp();
     const producerM = new Stack(appM, 'Producer');
     const resourceM = new CfnResource(producerM, 'Resource', { type: 'AWS::Resource' });
     (resourceM as any).attrAtt = ['Foo', 'Bar'];
@@ -1961,6 +2123,10 @@ describe('stack', () => {
   test('throw error if overrideLogicalId is used and logicalId is locked', () => {
     // GIVEN: manual
     const appM = new App();
+    Validations.of(appM).acknowledge({
+      id: 'CloudFormation-Validate::F0006',
+      reason: 'Yes this is an invalid logical ID',
+    });
     const producerM = new Stack(appM, 'Producer');
     const resourceM = new CfnResource(producerM, 'ResourceXXX', { type: 'AWS::Resource' });
     producerM.exportValue(resourceM.getAtt('Att'));
@@ -1973,31 +2139,31 @@ describe('stack', () => {
 
   test('do not throw error if overrideLogicalId is used and logicalId is not locked', () => {
     // GIVEN: manual
-    const appM = new App();
+    const appM = makeCrossStackApp();
     const producerM = new Stack(appM, 'Producer');
     const resourceM = new CfnResource(producerM, 'ResourceXXX', { type: 'AWS::Resource' });
 
     // THEN - producers are the same
-    resourceM.overrideLogicalId('OVERRIDE_LOGICAL_ID');
+    resourceM.overrideLogicalId('banana');
     producerM.exportValue(resourceM.getAtt('Att'));
 
     const template = appM.synth().getStackByName(producerM.stackName).template;
     expect(template).toMatchObject({
       Outputs: {
-        ExportsOutputFnGetAttOVERRIDELOGICALIDAtt2DD28019: {
+        ExportsOutputFnGetAttbananaAttF2F2ECCE: {
           Export: {
-            Name: 'Producer:ExportsOutputFnGetAttOVERRIDELOGICALIDAtt2DD28019',
+            Name: 'Producer:ExportsOutputFnGetAttbananaAttF2F2ECCE',
           },
           Value: {
             'Fn::GetAtt': [
-              'OVERRIDE_LOGICAL_ID',
+              'banana',
               'Att',
             ],
           },
         },
       },
       Resources: {
-        OVERRIDE_LOGICAL_ID: {
+        banana: {
           Type: 'AWS::Resource',
         },
       },
@@ -2006,7 +2172,7 @@ describe('stack', () => {
 
   test('automatic cross-stack references and manual exports look the same: nested stack edition', () => {
     // GIVEN: automatic
-    const appA = new App();
+    const appA = makeCrossStackApp();
     const producerA = new Stack(appA, 'Producer');
     const nestedA = new NestedStack(producerA, 'Nestor');
     const resourceA = new CfnResource(nestedA, 'Resource', { type: 'AWS::Resource' });
@@ -2015,7 +2181,7 @@ describe('stack', () => {
     new CfnOutput(consumerA, 'SomeOutput', { value: `${resourceA.getAtt('Att')}` });
 
     // GIVEN: manual
-    const appM = new App();
+    const appM = makeCrossStackApp();
     const producerM = new Stack(appM, 'Producer');
     const nestedM = new NestedStack(producerM, 'Nestor');
     const resourceM = new CfnResource(nestedM, 'Resource', { type: 'AWS::Resource' });
@@ -2083,6 +2249,20 @@ describe('stack', () => {
           },
         },
       },
+    });
+  });
+
+  test('manual exports can have a tokenized name', () => {
+    const app = new App();
+    const stack = new Stack(app, 'Stack');
+    const name = Fn.join('-', [Aws.STACK_NAME, 'Export']);
+
+    const importV = stack.exportValue('someValue', { name });
+    const importL = stack.exportStringListValue(['a', 'b'], { name: Fn.join('-', [Aws.STACK_NAME, 'ListExport']) });
+
+    expect(stack.resolve(importV)).toEqual({ 'Fn::ImportValue': { 'Fn::Join': ['-', [{ Ref: 'AWS::StackName' }, 'Export']] } });
+    expect(stack.resolve(importL)).toEqual({
+      'Fn::Split': ['||', { 'Fn::ImportValue': { 'Fn::Join': ['-', [{ Ref: 'AWS::StackName' }, 'ListExport']] } }],
     });
   });
 
@@ -2160,6 +2340,34 @@ describe('stack', () => {
           Description: 'This is a description',
         },
       },
+    });
+  });
+
+  test.each([
+    ['exportValue', (stack: Stack, resource: CfnResource) => stack.exportValue(resource.ref, { name: 'MyExport' })],
+    ['exportStringListValue', (stack: Stack, resource: CfnResource) =>
+      stack.exportStringListValue(resource.getAtt('List', ResolutionTypeHint.STRING_LIST), { name: 'MyExport' })],
+  ])('fails to %s a value from another stack, even with a name', (_, doExport) => {
+    const app = new App();
+    const other = new Stack(app, 'Other');
+    const resource = new CfnResource(other, 'Resource', { type: 'AWS::Resource' });
+    const stack = new Stack(app, 'Stack');
+
+    expect(() => doExport(stack, resource)).toThrow(/'Stack' cannot export value from 'Other\/Resource': it must be under the exporting stack/);
+  });
+
+  test('named export of a value in a nested stack exports it through the nested stack output', () => {
+    const app = new App();
+    const stack = new Stack(app, 'Stack');
+    const nested = new NestedStack(stack, 'Nested');
+    const resource = new CfnResource(nested, 'Resource', { type: 'AWS::Resource' });
+
+    const importV = stack.exportValue(resource.ref, { name: 'MyExport' });
+
+    expect(stack.resolve(importV)).toEqual({ 'Fn::ImportValue': 'MyExport' });
+    expect(app.synth().getStackByName(stack.stackName).template.Outputs.ExportMyExport).toEqual({
+      Value: { 'Fn::GetAtt': [expect.stringMatching(/^NestedNestedStackNestedNestedStackResource/), expect.stringMatching(/^Outputs\.StackNested.*Ref/)] },
+      Export: { Name: 'MyExport' },
     });
   });
 
@@ -2244,7 +2452,7 @@ describe('stack', () => {
 
   test('cross-stack reference (substack references parent stack)', () => {
     // GIVEN
-    const app = new App({ context: { [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false } });
+    const app = makeCrossStackApp({ [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false });
     const parentStack = new Stack(app, 'parent');
     const childStack = new Stack(parentStack, 'child');
 
@@ -2284,11 +2492,9 @@ describe('stack', () => {
 
   test('cross-stack reference (parent stack references substack)', () => {
     // GIVEN
-    const app = new App({
-      context: {
-        '@aws-cdk/core:stackRelativeExports': true,
-        [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false,
-      },
+    const app = makeCrossStackApp({
+      '@aws-cdk/core:stackRelativeExports': true,
+      [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false,
     });
 
     const parentStack = new Stack(app, 'parent');
@@ -2341,12 +2547,12 @@ describe('stack', () => {
 
     expect(() => {
       app.synth();
-    }).toThrow("'Stack1' depends on 'Stack2' (Stack1 -> Stack2.AWS::AccountId). Adding this dependency (Stack2 -> Stack1.AWS::AccountId) would create a cyclic reference.");
+    }).toThrow("'Stack1' depends on 'Stack2' (Stack1/SomeParameter -> Stack2.AWS::AccountId). Adding this dependency (Stack2/SomeParameter -> Stack1.AWS::AccountId) would create a cyclic reference.");
   });
 
   test('stacks know about their dependencies', () => {
     // GIVEN
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1');
     const account1 = new ScopedAws(stack1).accountId;
     const stack2 = new Stack(app, 'Stack2');
@@ -2362,10 +2568,10 @@ describe('stack', () => {
 
   test('cross-account references with strong flag emit warning but still synth', () => {
     // GIVEN
-    const app = new App();
+    const app = makeCrossStackApp();
     const stack1 = new Stack(app, 'Stack1', { env: { account: '123456789012', region: 'es-norst-1' } });
     const account1 = new ScopedAws(stack1).accountId;
-    const stack2 = new Stack(app, 'Stack2', { env: { account: '11111111111', region: 'es-norst-2' } });
+    const stack2 = new Stack(app, 'Stack2', { env: { account: '111111111111', region: 'es-norst-2' } });
 
     // WHEN
     new CfnParameter(stack2, 'SomeParameter', { type: 'String', default: account1 });
@@ -2929,7 +3135,7 @@ describe('stack', () => {
   test('account id passed in stack environment must be a string', () => {
     // GIVEN
     const envConfig: any = {
-      account: 11111111111,
+      account: 111111111111,
     };
 
     // WHEN
@@ -3013,6 +3219,41 @@ describe('stack', () => {
     // THEN
     const metadata = res.node.metadata.find(m => m.type === 'aws:cdk:creationStack');
     expect(metadata).toBeDefined();
+  });
+
+  test('stack adds template-producer metadata to the cloud assembly', () => {
+    // GIVEN
+    const app = new App({ stackTraces: false });
+    const stack = new Stack(app, 'MyStack');
+
+    // WHEN
+    const assembly = app.synth();
+
+    // THEN
+    const artifact = assembly.getStackArtifact(stack.artifactId);
+    const templateProducerEntries = artifact.findMetadataByType(cxapi.CDK_TEMPLATE_FILE_KEY);
+    expect(templateProducerEntries).toEqual([
+      { path: '/MyStack', type: cxapi.CDK_TEMPLATE_FILE_KEY, data: stack.templateFile },
+    ]);
+  });
+
+  test('stack inside a Stage has a nested-assembly-relative template path in template-producer metadata', () => {
+    // GIVEN
+    const app = new App({ stackTraces: false });
+    const stage = new Stage(app, 'MyStage');
+    const stack = new Stack(stage, 'MyStack');
+
+    // WHEN
+    const rootAssembly = app.synth();
+    const stageAssembly = rootAssembly.getNestedAssembly(stage.artifactId);
+    const artifact = stageAssembly.getStackArtifact(stack.artifactId);
+
+    // THEN — templateFile is just the filename, relative to the nested assembly directory
+    const templateProducerEntries = artifact.findMetadataByType(cxapi.CDK_TEMPLATE_FILE_KEY);
+    expect(templateProducerEntries).toEqual([
+      { path: '/MyStage/MyStack', type: cxapi.CDK_TEMPLATE_FILE_KEY, data: stack.templateFile },
+    ]);
+    expect(stack.templateFile).not.toContain('/');
   });
 });
 
@@ -3175,6 +3416,125 @@ describe('regionalFact', () => {
   });
 });
 
+describe('changed behavior in refactoring', () => {
+  test('fails with a clear error if a resource references itself', () => {
+    // This didn't use to fail, but it doesn't deploy so it makes sense to fail now.
+    //
+    // Old behavior was incorrect, new is correct.
+    const app = new App();
+    const stack = new Stack(app, 'Stack');
+    const resource = new CfnResource(stack, 'Resource', { type: 'Test::Resource' });
+    resource.addPropertyOverride('Self', resource.ref);
+
+    expect(() => prepareApp(app)).toThrow(/'Stack\/Resource' cannot reference itself/);
+  });
+
+  test('a cross-account reference makes the consuming stack depend on the producing stack', () => {
+    // This didn't use to be the case, but that was an oversight. It does make sense for that dependency
+    // to exist.
+    //
+    // Old behavior was broken, new is correct.
+    const app = new App();
+    const producer = new Stack(app, 'Producer', { env: { account: '111111111111', region: 'us-east-1' } });
+    const consumer = new Stack(app, 'Consumer', { env: { account: '222222222222', region: 'us-east-1' } });
+    const resource = new CfnResource(producer, 'Resource', { type: 'Test::Resource' });
+    new CfnResource(consumer, 'Consumer', { type: 'Test::Consumer', properties: { Value: resource.ref } });
+
+    prepareApp(app);
+
+    expect(consumer.dependencies.map(s => s.node.path)).toEqual(['Producer']);
+  });
+
+  test('a list from a parent stack into a nested stack is stringified first', () => {
+    // This used to move the string list into the nested stack as-is, which didn't
+    // work properly. Now it is first joined and splitted in the nesteds stack.
+    //
+    // Old behavior was broken, new is correct.
+    const app = new App();
+    const parent = new Stack(app, 'Parent');
+    const resource = new CfnResource(parent, 'Resource', { type: 'Test::Resource' });
+    const nested = new NestedStack(parent, 'Nested');
+    new CfnResource(nested, 'Consumer', {
+      type: 'Test::Consumer',
+      properties: { Value: resource.getAtt('List', ResolutionTypeHint.STRING_LIST) },
+    });
+
+    prepareApp(app);
+
+    const template = Template.fromStack(nested).toJSON();
+    expect(template.Resources.Consumer.Properties).toEqual({
+      Value: { 'Fn::Split': ['||', { Ref: 'referencetoParent8B210403List' }] },
+    });
+    expect(parent.resolve((nested.nestedStackResource as CfnResource)._toCloudFormation()).Resources).toEqual({
+      NestedNestedStackNestedNestedStackResourceDEFDAA4D: expect.objectContaining({
+        Properties: expect.objectContaining({
+          Parameters: {
+            referencetoParent8B210403List:
+            { 'Fn::Join': ['||', { 'Fn::GetAtt': ['Resource', 'List'] }] },
+          },
+        }),
+      }),
+    });
+  });
+
+  test('stack.resolve() *after* prepareApp() used to return the cached result, now no longer does', () => {
+    // This test demonstrates the change in behavior of stack.resolve() after prepareApp() is called.
+    //
+    //                                        OLD BEHAVIOR             NEW BEHAVIOR
+    //                                        --------------           --------------
+    // 1. consumer.resolve(...)               { Ref: ... }             { Ref: ... }
+    // 2. prepareApp(app)
+    // 3. consumer.resolve(...) again         { Fn::ImportValue }[1]   { Ref: ... }
+    //
+    // [1] The old behavior used to hit the per-stack cached result here and return the import value.
+    //
+    // Neither a regression nor a fix, the behavior was never reliable and it still isn't.
+    const app = new App();
+    const producer = new Stack(app, 'Producer');
+    const resource = new CfnResource(producer, 'Resource', { type: 'Test::Resource' });
+    const consumer = new Stack(app, 'Consumer');
+    new CfnResource(consumer, 'Consumer', { type: 'Test::Consumer', properties: { Value: resource.ref } });
+
+    prepareApp(app);
+
+    // Explicitly: don't care about what this returns
+    expect(consumer.resolve(resource.ref)).toEqual(expect.anything());
+  });
+});
+
+describe('uncovered behavior that regressed during refactoring', () => {
+  // Render a (nested) stack's template after preparing the app, without template validation getting in the way
+  function templateOf(stack: Stack): any {
+    return Template.fromStack(stack).toJSON();
+    // return (stack as any)._toCloudFormation();
+  }
+
+  test('exportStringListValue of a list in a nested stack keeps its export name and value', () => {
+    const app = new App();
+    const producer = new Stack(app, 'Producer');
+    const nested = new NestedStack(producer, 'Nested');
+    const resource = new CfnResource(nested, 'Resource', { type: 'Test::Resource' });
+
+    const imported = producer.exportStringListValue(resource.getAtt('List', ResolutionTypeHint.STRING_LIST));
+    prepareApp(app);
+
+    const exportName = 'Producer:ExportsOutputFnSplitFnGetAttNestedNestedStackNestedNestedStackResourceDEFDAA4DOutputsProducerNestedC1FFC01AListF79BD528';
+    expect(producer.resolve(imported)).toEqual({ 'Fn::Split': ['||', { 'Fn::ImportValue': exportName }] });
+    expect(templateOf(producer).Outputs).toEqual({
+      ExportsOutputFnSplitFnGetAttNestedNestedStackNestedNestedStackResourceDEFDAA4DOutputsProducerNestedC1FFC01AListF79BD528: {
+        Value: {
+          'Fn::Join': ['||', {
+            'Fn::Split': ['||', {
+              'Fn::GetAtt': ['NestedNestedStackNestedNestedStackResourceDEFDAA4D', 'Outputs.ProducerNestedC1FFC01AList'],
+            }],
+          }],
+        },
+        Export: { Name: exportName },
+      },
+    });
+  });
+});
+
 class StackWithPostProcessor extends Stack {
   public _toCloudFormation() {
     const template = super._toCloudFormation();
@@ -3202,4 +3562,8 @@ class TaggableResource extends CfnResource implements ITaggableV2 {
       },
     });
   }
+}
+
+function paths(xs: IConstruct[]): string[] {
+  return xs.map(x => x.node.path);
 }

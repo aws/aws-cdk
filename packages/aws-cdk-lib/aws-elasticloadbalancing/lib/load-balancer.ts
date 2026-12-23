@@ -163,7 +163,7 @@ export interface HealthCheck {
 export interface ILoadBalancerTarget extends IConnectable {
   /**
    * Attach load-balanced target to a classic ELB
-   * @param loadBalancer [disable-awslint:ref-via-interface] The load balancer to attach the target to
+   * @param loadBalancer - [disable-awslint:ref-via-interface] The load balancer to attach the target to
    */
   attachToClassicLB(loadBalancer: LoadBalancer): void;
 }
@@ -212,12 +212,6 @@ export interface LoadBalancerListener {
    * SSL policy names
    */
   readonly policyNames?: string[];
-
-  /**
-   * the ARN of the SSL certificate
-   * @deprecated - use sslCertificateArn instead
-   */
-  readonly sslCertificateId?: string;
 
   /**
    * the ARN of the SSL certificate
@@ -278,6 +272,7 @@ export class LoadBalancer extends Resource implements ILoadBalancer, IConnectabl
 
   constructor(scope: Construct, id: string, props: LoadBalancerProps) {
     super(scope, id);
+
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
@@ -317,12 +312,8 @@ export class LoadBalancer extends Resource implements ILoadBalancer, IConnectabl
    */
   @MethodMetadata()
   public addListener(listener: LoadBalancerListener): ListenerPort {
-    if (listener.sslCertificateArn && listener.sslCertificateId) {
-      throw new ValidationError(lit`SslCertificateIdDeprecatedSsl`, '"sslCertificateId" is deprecated, please use "sslCertificateArn" only.', this);
-    }
     const protocol = ifUndefinedLazy(listener.externalProtocol, () => wellKnownProtocol(this, listener.externalPort));
     const instancePort = listener.internalPort || listener.externalPort;
-    const sslCertificateArn = listener.sslCertificateArn || listener.sslCertificateId;
     const instanceProtocol = ifUndefined(listener.internalProtocol,
       ifUndefined(tryWellKnownProtocol(instancePort),
         isHttpProtocol(protocol) ? LoadBalancingProtocol.HTTP : LoadBalancingProtocol.TCP));
@@ -332,7 +323,7 @@ export class LoadBalancer extends Resource implements ILoadBalancer, IConnectabl
       protocol,
       instancePort: instancePort.toString(),
       instanceProtocol,
-      sslCertificateId: sslCertificateArn,
+      sslCertificateId: listener.sslCertificateArn,
       policyNames: listener.policyNames,
     });
 
@@ -456,7 +447,7 @@ export class InstanceTarget implements ILoadBalancerTarget {
   /**
    * Create a new Instance target.
    *
-   * @param instance Instance to register to.
+   * @param instance - Instance to register to.
    */
   constructor(public readonly instance: Instance) {
     this.connections = instance.connections;

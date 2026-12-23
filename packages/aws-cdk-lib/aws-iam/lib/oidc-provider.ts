@@ -117,7 +117,7 @@ export interface OpenIdConnectProviderProps {
  * 2. Discuss with the CDK team before proceeding
  * 3. Ensure any changes maintain strict backward compatibility
  *
- * @see http://openid.net/connect
+ * @see https://openid.net/connect
  * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_oidc.html
  *
  * @resource AWS::CloudFormation::CustomResource
@@ -129,9 +129,9 @@ export class OpenIdConnectProvider extends Resource implements IOpenIdConnectPro
 
   /**
    * Imports an Open ID connect provider from an ARN.
-   * @param scope The definition scope
-   * @param id ID of the construct
-   * @param openIdConnectProviderArn the ARN to import
+   * @param scope - The definition scope
+   * @param id - ID of the construct
+   * @param openIdConnectProviderArn - the ARN to import
    */
   public static fromOpenIdConnectProviderArn(scope: Construct, id: string, openIdConnectProviderArn: string): IOpenIdConnectProvider {
     const resourceName = Arn.extractResourceName(openIdConnectProviderArn, 'oidc-provider');
@@ -153,9 +153,9 @@ export class OpenIdConnectProvider extends Resource implements IOpenIdConnectPro
 
   /**
    * Defines an OpenID Connect provider.
-   * @param scope The definition scope
-   * @param id Construct ID
-   * @param props Initialization properties
+   * @param scope - The definition scope
+   * @param id - Construct ID
+   * @param props - Initialization properties
    */
   public constructor(scope: Construct, id: string, props: OpenIdConnectProviderProps) {
     super(scope, id);

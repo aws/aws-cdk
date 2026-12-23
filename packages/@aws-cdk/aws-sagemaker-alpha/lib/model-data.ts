@@ -26,8 +26,8 @@ export interface ModelDataConfig {
 export abstract class ModelData {
   /**
    * Constructs model data which is already available within S3.
-   * @param bucket The S3 bucket within which the model artifacts are stored
-   * @param objectKey The S3 object key at which the model artifacts are stored
+   * @param bucket - The S3 bucket within which the model artifacts are stored
+   * @param objectKey - The S3 object key at which the model artifacts are stored
    */
   public static fromBucket(bucket: s3.IBucket, objectKey: string): ModelData {
     return new S3ModelData(bucket, objectKey);
@@ -35,8 +35,8 @@ export abstract class ModelData {
 
   /**
    * Constructs model data that will be uploaded to S3 as part of the CDK app deployment.
-   * @param path The local path to a model artifact file as a gzipped tar file
-   * @param options The options to further configure the selected asset
+   * @param path - The local path to a model artifact file as a gzipped tar file
+   * @param options - The options to further configure the selected asset
    */
   public static fromAsset(path: string, options: assets.AssetOptions = {}): ModelData {
     return new AssetModelData(path, options);
@@ -45,8 +45,8 @@ export abstract class ModelData {
   /**
    * This method is invoked by the SageMaker Model construct when it needs to resolve the model
    * data to a URI.
-   * @param scope The scope within which the model data is resolved
-   * @param model The Model construct performing the URI resolution
+   * @param scope - The scope within which the model data is resolved
+   * @param model - The Model construct performing the URI resolution
    */
   public abstract bind(scope: Construct, model: IModel): ModelDataConfig;
 }

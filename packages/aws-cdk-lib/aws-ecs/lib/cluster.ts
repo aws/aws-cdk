@@ -1,6 +1,6 @@
 import type { IConstruct } from 'constructs';
 import { Construct } from 'constructs';
-import { BottleRocketImage, EcsOptimizedAmi } from './amis';
+import { BottleRocketImage, EcsOptimizedImage } from './amis';
 import { ClusterGrants } from './cluster-grants';
 import { InstanceDrainHook } from './drain-hook/instance-drain-hook';
 import { ECSMetrics } from './ecs-canned-metrics.generated';
@@ -81,14 +81,6 @@ export interface ClusterProps {
    * @default - no EC2 capacity will be added, you can use `addCapacity` to add capacity later.
    */
   readonly capacity?: AddCapacityOptions;
-
-  /**
-   * The capacity providers to add to the cluster
-   *
-   * @default - None. Currently only FARGATE and FARGATE_SPOT are supported.
-   * @deprecated Use `ClusterProps.enableFargateCapacityProviders` instead.
-   */
-  readonly capacityProviders?: string[];
 
   /**
    * Whether to enable Fargate Capacity Providers
@@ -257,7 +249,6 @@ export class Cluster extends Resource implements ICluster {
 
   /**
    * The configuration for ECS managed Storage
-   * @private
    */
   private _managedStorageConfiguration?: ManagedStorageConfiguration;
 
@@ -312,7 +303,7 @@ export class Cluster extends Resource implements ICluster {
       }];
     }
 
-    this._capacityProviderNames = props.capacityProviders ?? [];
+    this._capacityProviderNames = [];
     if (props.enableFargateCapacityProviders) {
       this.enableFargateCapacityProviders();
     }
@@ -413,9 +404,10 @@ export class Cluster extends Resource implements ICluster {
   /**
    * Add default capacity provider strategy for this cluster.
    *
-   * @param defaultCapacityProviderStrategy cluster default capacity provider strategy. This takes the form of a list of CapacityProviderStrategy objects.
+   * @param defaultCapacityProviderStrategy - cluster default capacity provider strategy. This takes the form of a list of CapacityProviderStrategy objects.
    *
    * For example
+   * ```
    * [
    *   {
    *     capacityProvider: 'FARGATE',
@@ -423,6 +415,7 @@ export class Cluster extends Resource implements ICluster {
    *     weight: 50
    *   }
    * ]
+   * ```
    */
   @MethodMetadata()
   public addDefaultCapacityProviderStrategy(defaultCapacityProviderStrategy: CapacityProviderStrategy[]) {
@@ -527,6 +520,61 @@ export class Cluster extends Resource implements ICluster {
   }
 
   /**
+   * Use an existing AWS Cloud Map namespace as the default namespace for this cluster.
+   *
+   * Unlike `addDefaultCloudMapNamespace`, this method does not create a new namespace;
+   * it registers a namespace that already exists (created elsewhere in the app or
+   * imported) as the cluster's default namespace.
+   */
+  @MethodMetadata()
+  public addExistingDefaultCloudMapNamespace(options: ExistingCloudMapNamespaceOptions): cloudmap.INamespace {
+    if (this._defaultCloudMapNamespace !== undefined) {
+      throw new ValidationError(lit`OnlyDefaultNamespaceOnce`, 'Can only add default namespace once.', this);
+    }
+
+    // Cross-region validation (catches when namespace is defined in a different CDK stack)
+    const clusterStack = Stack.of(this);
+    const nsStack = Stack.of(options.namespace);
+    if (!Token.isUnresolved(clusterStack.region) && !Token.isUnresolved(nsStack.region)
+        && clusterStack.region !== nsStack.region) {
+      throw new ValidationError(lit`CrossRegionNamespace`,
+        `Cloud Map namespace must be in the same region as the ECS cluster, got cluster region ${JSON.stringify(clusterStack.region)} and namespace region ${JSON.stringify(nsStack.region)}`, this);
+    }
+
+    // Cross-account warning — valid but requires AWS RAM sharing
+    if (!Token.isUnresolved(clusterStack.account) && !Token.isUnresolved(nsStack.account)
+        && clusterStack.account !== nsStack.account) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-ecs:crossAccountNamespace',
+        'The provided Cloud Map namespace belongs to a different account. ' +
+        'Ensure AWS Resource Access Manager (RAM) sharing is configured. ' +
+        'See https://docs.aws.amazon.com/cloud-map/latest/dg/sharing.html');
+    }
+
+    // Private DNS namespaces are VPC-bound — warn about potential VPC mismatch
+    if (options.namespace.type === cloudmap.NamespaceType.DNS_PRIVATE) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-ecs:privateDnsNamespaceVpc',
+        'When using an existing PrivateDnsNamespace, ensure it is associated with the ' +
+        'same VPC as this ECS cluster for service discovery to function correctly.');
+    }
+
+    this._defaultCloudMapNamespace = options.namespace;
+    if (options.useForServiceConnect) {
+      // Validate ARN is well-formed for imported namespaces
+      const nsArn = options.namespace.namespaceArn;
+      if (!Token.isUnresolved(nsArn) && !nsArn.startsWith('arn:')) {
+        throw new ValidationError(lit`InvalidNamespaceArn`,
+          `The imported namespace does not have a valid ARN, got ${JSON.stringify(nsArn)}. ` +
+          'Ensure it is imported with a full ARN when used for Service Connect', this);
+      }
+      this._cfnCluster.serviceConnectDefaults = {
+        namespace: nsArn,
+      };
+    }
+
+    return options.namespace;
+  }
+
+  /**
    * Getter for _defaultCapacityProviderStrategy. This is necessary to correctly create Capacity Provider Associations.
    */
   public get defaultCapacityProviderStrategy() {
@@ -569,7 +617,7 @@ export class Cluster extends Resource implements ICluster {
     const machineImage = options.machineImage ??
       (options.machineImageType === MachineImageType.BOTTLEROCKET ? new BottleRocketImage({
         architecture: options.instanceType.architecture,
-      }) : new EcsOptimizedAmi());
+      }) : EcsOptimizedImage.amazonLinux2());
 
     const machineImageType = options.machineImageType ??
       (BottleRocketImage.isBottleRocketImage(machineImage) ? MachineImageType.BOTTLEROCKET : MachineImageType.AMAZON_LINUX_2);
@@ -577,11 +625,13 @@ export class Cluster extends Resource implements ICluster {
     const autoScalingGroup = new autoscaling.AutoScalingGroup(this, id, {
       vpc: this.vpc,
       machineImage,
-      updateType: !!options.updatePolicy ? undefined : options.updateType || autoscaling.UpdateType.REPLACING_UPDATE,
       ...options,
+      updatePolicy: options.updatePolicy ?? autoscaling.UpdatePolicy.replacingUpdate(),
     });
 
-    this.addAutoScalingGroup(autoScalingGroup, {
+    this._hasEc2Capacity = true;
+    this.connections.connections.addSecurityGroup(...autoScalingGroup.connections.securityGroups);
+    this.configureAutoScalingGroup(autoScalingGroup, {
       machineImageType: machineImageType,
       ...options,
     });
@@ -592,7 +642,7 @@ export class Cluster extends Resource implements ICluster {
   /**
    * This method adds an Auto Scaling Group Capacity Provider to a cluster.
    *
-   * @param provider the capacity provider to add to this cluster.
+   * @param provider - the capacity provider to add to this cluster.
    */
   @MethodMetadata()
   public addAsgCapacityProvider(provider: AsgCapacityProvider, options: AddAutoScalingGroupCapacityOptions = {}) {
@@ -604,9 +654,9 @@ export class Cluster extends Resource implements ICluster {
     this.configureAutoScalingGroup(provider.autoScalingGroup, {
       ...options,
       machineImageType: provider.machineImageType,
-      // Don't enable the instance-draining lifecycle hook if managed termination protection or managed draining is enabled
-      taskDrainTime: (provider.enableManagedTerminationProtection || provider.enableManagedDraining) ? Duration.seconds(0) : options.taskDrainTime,
-    });
+    },
+    // Don't enable the instance-draining lifecycle hook if managed termination protection or managed draining is enabled
+    (provider.enableManagedTerminationProtection || provider.enableManagedDraining) ? Duration.seconds(0) : undefined);
 
     this._capacityProviderNames.push(provider.capacityProviderName);
   }
@@ -614,7 +664,7 @@ export class Cluster extends Resource implements ICluster {
   /**
    * This method adds a Managed Instances Capacity Provider to a cluster.
    *
-   * @param provider the capacity provider to add to this cluster.
+   * @param provider - the capacity provider to add to this cluster.
    */
   @MethodMetadata()
   public addManagedInstancesCapacityProvider(provider: ManagedInstancesCapacityProvider) {
@@ -628,21 +678,13 @@ export class Cluster extends Resource implements ICluster {
   }
 
   /**
-   * This method adds compute capacity to a cluster using the specified AutoScalingGroup.
-   *
-   * @deprecated Use `Cluster.addAsgCapacityProvider` instead.
-   * @param autoScalingGroup the ASG to add to this cluster.
-   * [disable-awslint:ref-via-interface] is needed in order to install the ECS
-   * agent by updating the ASGs user data.
+   * @param taskDrainTime - The time to wait for tasks to drain from instances before terminating them. 0 disables task draining.
    */
-  @MethodMetadata()
-  public addAutoScalingGroup(autoScalingGroup: autoscaling.AutoScalingGroup, options: AddAutoScalingGroupCapacityOptions = {}) {
-    this._hasEc2Capacity = true;
-    this.connections.connections.addSecurityGroup(...autoScalingGroup.connections.securityGroups);
-    this.configureAutoScalingGroup(autoScalingGroup, options);
-  }
-
-  private configureAutoScalingGroup(autoScalingGroup: autoscaling.AutoScalingGroup, options: AddAutoScalingGroupCapacityOptions = {}) {
+  private configureAutoScalingGroup(
+    autoScalingGroup: autoscaling.AutoScalingGroup,
+    options: AddAutoScalingGroupCapacityOptions = {},
+    taskDrainTime?: Duration,
+  ) {
     // mutating the original options may cause unexpected behavioral change, hence, creating a clone here to avoid mutation
     const optionsClone: AddAutoScalingGroupCapacityOptions = {
       ...options,
@@ -733,39 +775,21 @@ export class Cluster extends Resource implements ICluster {
     }));
 
     // 0 disables, otherwise forward to underlying implementation which picks the sane default
-    if (!options.taskDrainTime || options.taskDrainTime.toSeconds() !== 0) {
+    if (!taskDrainTime || taskDrainTime.toSeconds() !== 0) {
       new InstanceDrainHook(autoScalingGroup, 'DrainECSHook', {
         autoScalingGroup,
         cluster: this,
-        drainTime: options.taskDrainTime,
+        drainTime: taskDrainTime,
         topicEncryptionKey: options.topicEncryptionKey,
       });
     }
   }
 
   /**
-   * This method enables the Fargate or Fargate Spot capacity providers on the cluster.
-   *
-   * @param provider the capacity provider to add to this cluster.
-   * @deprecated Use `enableFargateCapacityProviders` instead.
-   * @see `addAsgCapacityProvider` to add an Auto Scaling Group capacity provider to the cluster.
-   */
-  @MethodMetadata()
-  public addCapacityProvider(provider: string) {
-    if (!(provider === 'FARGATE' || provider === 'FARGATE_SPOT')) {
-      throw new ValidationError(lit`CapacityProviderSupported`, 'CapacityProvider not supported', this);
-    }
-
-    if (!this._capacityProviderNames.includes(provider)) {
-      this._capacityProviderNames.push(provider);
-    }
-  }
-
-  /**
    * Returns an ARN that represents all tasks within the cluster that match
-   * the task pattern specified. To represent all tasks, specify ``"*"``.
+   * the task pattern specified. To represent all tasks, specify `"*"`.
    *
-   * @param keyPattern Task id pattern
+   * @param keyPattern - Task id pattern
    */
   @MethodMetadata()
   public arnForTasks(keyPattern: string): string {
@@ -783,7 +807,7 @@ export class Cluster extends Resource implements ICluster {
    * permission, enabling the grantee to manage task protection in the ECS cluster.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The entity (e.g., IAM role or user) to grant the permissions to.
+   * @param grantee - The entity (e.g., IAM role or user) to grant the permissions to.
    */
   @MethodMetadata()
   public grantTaskProtection(grantee: iam.IGrantable): iam.Grant {
@@ -1098,20 +1122,6 @@ class ImportedCluster extends Resource implements ICluster {
 export interface AddAutoScalingGroupCapacityOptions {
 
   /**
-   * The time period to wait before force terminating an instance that is draining.
-   *
-   * This creates a Lambda function that is used by a lifecycle hook for the
-   * AutoScalingGroup that will delay instance termination until all ECS tasks
-   * have drained from the instance. Set to 0 to disable task draining.
-   *
-   * Set to 0 to disable task draining.
-   *
-   * @deprecated The lifecycle draining hook is not configured if using the EC2 Capacity Provider. Enable managed termination protection instead.
-   * @default Duration.minutes(5)
-   */
-  readonly taskDrainTime?: Duration;
-
-  /**
    * Specify whether to enable Automated Draining for Spot Instances running Amazon ECS Services.
    * For more information, see [Using Spot Instances](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/container-instance-spot.html).
    *
@@ -1181,9 +1191,21 @@ export interface AddCapacityOptions extends AddAutoScalingGroupCapacityOptions, 
 }
 
 /**
+ * Options shared by all ways of setting the default AWS Cloud Map namespace of a cluster.
+ */
+export interface CloudMapNamespaceOptionsBase {
+  /**
+   * This property specifies whether to set the provided namespace as the service connect default in the cluster properties.
+   *
+   * @default false
+   */
+  readonly useForServiceConnect?: boolean;
+}
+
+/**
  * The options for creating an AWS Cloud Map namespace.
  */
-export interface CloudMapNamespaceOptions {
+export interface CloudMapNamespaceOptions extends CloudMapNamespaceOptionsBase {
   /**
    * The name of the namespace, such as example.com.
    */
@@ -1202,14 +1224,21 @@ export interface CloudMapNamespaceOptions {
    * @default VPC of the cluster for Private DNS Namespace, otherwise none
    */
   readonly vpc?: ec2.IVpc;
+}
 
+/**
+ * The options for using an existing AWS Cloud Map namespace as the default namespace of a cluster.
+ */
+export interface ExistingCloudMapNamespaceOptions extends CloudMapNamespaceOptionsBase {
   /**
-   * This property specifies whether to set the provided namespace as the service connect default in the cluster properties.
+   * The existing Cloud Map namespace to use as the cluster's default namespace.
    *
-   * @default false
+   * The full `INamespace` is required (rather than a ref) because the cluster needs the
+   * namespace name, ARN and type to wire up Service Discovery and Service Connect.
+   *
+   * [disable-awslint:prefer-ref-interface]
    */
-  readonly useForServiceConnect?: boolean;
-
+  readonly namespace: cloudmap.INamespace;
 }
 
 /**
@@ -1402,10 +1431,13 @@ export interface AsgCapacityProviderProps extends AddAutoScalingGroupCapacityOpt
   /**
    * Managed instance draining facilitates graceful termination of Amazon ECS instances.
    * This allows your service workloads to stop safely and be rescheduled to non-terminating instances.
-   * Infrastructure maintenance and updates are preformed without disruptions to workloads.
-   * To use managed instance draining, set enableManagedDraining to true.
+   * Infrastructure maintenance and updates are performed without disruptions to workloads.
    *
-   * @default true
+   * When undefined (recommended), CloudFormation will implicitly enable managed draining.
+   * Set to true for explicit enablement or false to explicitly disable this feature.
+   *
+   * @default - CloudFormation implicitly enables managed draining when not specified.
+   * @see https://docs.aws.amazon.com/AmazonECS/latest/developerguide/enable-managed-instance-draining.html
    */
   readonly enableManagedDraining?: boolean;
 

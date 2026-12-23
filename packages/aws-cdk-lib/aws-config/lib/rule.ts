@@ -57,7 +57,7 @@ export class EvaluationMode {
   public static readonly DETECTIVE_AND_PROACTIVE = new EvaluationMode(['DETECTIVE', 'PROACTIVE']);
 
   /**
-   * @param modes The modes of evaluation for the rule
+   * @param modes - The modes of evaluation for the rule
    */
   protected constructor(public readonly modes: string[]) {}
 }
@@ -122,7 +122,7 @@ abstract class RuleNew extends RuleBase {
   /**
    * Imports an existing rule.
    *
-   * @param configRuleName the name of the rule
+   * @param configRuleName - the name of the rule
    */
   public static fromConfigRuleName(scope: Construct, id: string, configRuleName: string): IRule {
     class Import extends RuleBase {
@@ -819,7 +819,7 @@ export class ManagedRuleIdentifiers {
   public static readonly CLB_MULTIPLE_AZ = 'CLB_MULTIPLE_AZ';
   /**
    * Checks whether an AWS CloudFormation stack's actual configuration differs, or has drifted,
-   * from it's expected configuration.
+   * from its expected configuration.
    * @see https://docs.aws.amazon.com/config/latest/developerguide/cloudformation-stack-drift-detection-check.html
    */
   public static readonly CLOUDFORMATION_STACK_DRIFT_DETECTION_CHECK = 'CLOUDFORMATION_STACK_DRIFT_DETECTION_CHECK';

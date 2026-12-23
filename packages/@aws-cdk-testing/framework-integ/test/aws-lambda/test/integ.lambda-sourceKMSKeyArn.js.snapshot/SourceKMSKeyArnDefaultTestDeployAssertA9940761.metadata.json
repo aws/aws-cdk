@@ -1,0 +1,20 @@
+{
+  "/SourceKMSKeyArn/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "SourceKMSKeyArnDefaultTestDeployAssertA9940761.template.json"
+    }
+  ],
+  "/SourceKMSKeyArn/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/SourceKMSKeyArn/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

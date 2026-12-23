@@ -1,5 +1,6 @@
 export * from './aspect';
 export * from './tag-aspect';
+export * from './metadata-context';
 
 export * from './mixins';
 
@@ -17,7 +18,6 @@ export * from './cfn-condition';
 export * from './cfn-fn';
 export * from './cfn-hook';
 export * from './cfn-codedeploy-blue-green-hook';
-export * from './cfn-include';
 export * from './cfn-mapping';
 export * from './cfn-output';
 export * from './cfn-parameter';
@@ -39,8 +39,6 @@ export * from './duration';
 export * from './bitrate';
 export * from './expiration';
 export * from './size';
-export * from './stack-trace';
-export type { Element } from './deps';
 export * from './errors';
 
 export * from './app';

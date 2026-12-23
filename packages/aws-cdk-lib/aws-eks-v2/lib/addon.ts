@@ -1,12 +1,12 @@
 import type { Construct } from 'constructs';
 import type { ICluster } from './cluster';
-import type { AddonReference, IAddonRef } from '../../aws-eks';
-import { CfnAddon } from '../../aws-eks';
+import { CfnAddon } from './eks.generated';
 import type { IResource, RemovalPolicy } from '../../core';
 import { ArnFormat, Resource, Stack, Fn } from '../../core';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
+import type { AddonReference, IAddonRef } from '../../interfaces/generated/aws-eks-interfaces.generated';
 
 /**
  * Represents an Amazon EKS Add-On.
@@ -35,8 +35,7 @@ export interface AddonProps {
   /**
    * Version of the Add-On. You can check all available versions with describe-addon-versions.
    * For example, this lists all available versions for the `eks-pod-identity-agent` addon:
-   * $ aws eks describe-addon-versions --addon-name eks-pod-identity-agent \
-   * --query 'addons[*].addonVersions[*].addonVersion'
+   * `$ aws eks describe-addon-versions --addon-name eks-pod-identity-agent --query 'addons[*].addonVersions[*].addonVersion'`
    *
    * @default the latest version.
    */
@@ -162,9 +161,9 @@ export class Addon extends Resource implements IAddon {
 
   /**
    * Creates a new Amazon EKS Add-On.
-   * @param scope The parent construct.
-   * @param id The construct ID.
-   * @param props The properties for the Add-On.
+   * @param scope - The parent construct.
+   * @param id - The construct ID.
+   * @param props - The properties for the Add-On.
    */
   constructor(scope: Construct, id: string, props: AddonProps) {
     super(scope, id, {

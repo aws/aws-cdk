@@ -1,6 +1,6 @@
 {
  "Resources": {
-  "AwsApiCallEventBridgeputEventse338e945a0754ad606930750c433e620": {
+  "AwsApiCallEventBridgeputEventsc211a8adaf322d5e45777cc4aeafb7b4": {
    "Type": "Custom::DeployAssert@SdkCallEventBridgeputEvents",
    "Properties": {
     "ServiceToken": {
@@ -12,10 +12,10 @@
     "service": "EventBridge",
     "api": "putEvents",
     "parameters": {
-     "Entries": "[{\"Detail\":\"{\\\"date\\\":\\\"abc1780423232315\\\"}\",\"DetailType\":\"cdk-integ-custom-rule\",\"Source\":\"cdk-integ\"}]"
+     "Entries": "[{\"Detail\":\"{\\\"date\\\":\\\"abc1795081996640\\\"}\",\"DetailType\":\"cdk-integ-custom-rule\",\"Source\":\"cdk-integ\"}]"
     },
     "flattenResponse": "false",
-    "salt": "1780423232325"
+    "salt": "1795081996694"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -82,12 +82,12 @@
   "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
-    "Runtime": "nodejs22.x",
+    "Runtime": "nodejs24.x",
     "Code": {
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "6611813c56ee5ec64f812f46caf03748d8b30fea6e344cc7ac25035891a6dfe8.zip"
+     "S3Key": "946e68b30ce47876cc0267eb782ca51cf0f3d2de245858fb06b24c45a00afb3e.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -103,7 +103,7 @@
     }
    }
   },
-  "AwsApiCallCloudWatchLogsfilterLogEvents68efa05e857774e808848a193b26c0d4": {
+  "AwsApiCallCloudWatchLogsfilterLogEvents806df75d3f2072eb05baa3b227933931": {
    "Type": "Custom::DeployAssert@SdkCallCloudWatchLogsfilterLogEvents",
    "Properties": {
     "ServiceToken": {
@@ -114,7 +114,7 @@
     },
     "service": "CloudWatchLogs",
     "api": "filterLogEvents",
-    "expected": "{\"$StringLike\":\"abc1780423232315\"}",
+    "expected": "{\"$StringLike\":\"abc1795081996640\"}",
     "actualPath": "events.0.message",
     "parameters": {
      "logGroupName": {
@@ -129,27 +129,27 @@
        ]
       ]
      },
-     "startTime": "1780423232315",
+     "startTime": "1795081996640",
      "limit": "1"
     },
     "flattenResponse": "true",
     "outputPaths": [
      "events.0.message"
     ],
-    "salt": "1780423232325"
+    "salt": "1795081996695"
    },
    "DependsOn": [
-    "AwsApiCallEventBridgeputEventse338e945a0754ad606930750c433e620"
+    "AwsApiCallEventBridgeputEventsc211a8adaf322d5e45777cc4aeafb7b4"
    ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   }
  },
  "Outputs": {
-  "AssertionResultsAwsApiCallCloudWatchLogsfilterLogEvents68efa05e857774e808848a193b26c0d4": {
+  "AssertionResultsAwsApiCallCloudWatchLogsfilterLogEvents806df75d3f2072eb05baa3b227933931": {
    "Value": {
     "Fn::GetAtt": [
-     "AwsApiCallCloudWatchLogsfilterLogEvents68efa05e857774e808848a193b26c0d4",
+     "AwsApiCallCloudWatchLogsfilterLogEvents806df75d3f2072eb05baa3b227933931",
      "assertion"
     ]
    }

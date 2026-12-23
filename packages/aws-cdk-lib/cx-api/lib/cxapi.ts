@@ -49,7 +49,7 @@ export const CLI_VERSION_ENV = 'CDK_CLI_VERSION';
 /**
  * Package & version of the CDK Toolkit running the app.
  *
- * In the format "<package>@x.y.z", e.g  "aws-cdk@2.1006.0" or "@aws-cdk/toolkit-lib@1.0.0"
+ * In the format `"<package>@x.y.z"`, e.g  `"aws-cdk@2.1006.0"` or `"@aws-cdk/toolkit-lib@1.0.0"`
  */
 export const TOOLKIT_VERSION_ENV = 'CDK_TOOLKIT_VERSION';
 
@@ -83,3 +83,40 @@ export const LEGACY_VALIDATION_REPORT_FILE = 'policy-validation-report.json';
  */
 export const VALIDATION_REPORT_JSON_CONTEXT = '@aws-cdk/core:validationReportJson';
 
+/**
+ * Context key to opt-in to strict CloudFormation validation errors.
+ *
+ * Set to `true` to fail synthesis even if CloudFormation validation produces as
+ * much as warnings. We set this during testing, so that the default infrastructure
+ * we ship doesn't produce warnings.
+ *
+ * If the tests produce unavaidable warnings, the test should explicitly acknowledge
+ * the warnings.
+ */
+export const STRICT_CFN_VALIDATE_ERRORS = '@aws-cdk/core:strictCfnValidateErrors';
+
+/**
+ * Environment variable set by the CLI to indicate that the CDK app is running as a subprocess of the CLI, or not.
+ *
+ * Valid values: 'process' | 'inmemory'
+ *
+ * The app may make use this to producer nicer output for the given environment.
+ * For example, in a subprocess, print a nice error message and exit with a
+ * non-zero code, instead of throwing an exception.
+ */
+export const CDK_APP_MODE_ENV = 'CDK_APP_MODE';
+
+/**
+ * App mode, but configured via context
+ */
+export const CDK_APP_MODE_CONTEXT = '@aws-cdk/core:appMode';
+
+/**
+ * Indicates that all CloudFormation resources at this scope and below are part of the specified template file.
+ *
+ * May be overwritten with different values at lower scopes.
+ *
+ * The file name is relative to the containing assembly's output directory,
+ * which may be a nested assembly.
+ */
+export const CDK_TEMPLATE_FILE_KEY = 'aws:cdk:templateFile';

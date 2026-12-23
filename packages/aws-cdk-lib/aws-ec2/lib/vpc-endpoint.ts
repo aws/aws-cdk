@@ -63,7 +63,7 @@ export abstract class VpcEndpoint extends Resource implements IVpcEndpoint {
    * Not all interface VPC endpoints support policy. For more information
    * see https://docs.aws.amazon.com/vpc/latest/userguide/vpce-interface.html
    *
-   * @param statement the IAM statement to add
+   * @param statement - the IAM statement to add
    */
   public addToPolicy(statement: iam.PolicyStatement) {
     if (!statement.hasPrincipal) {
@@ -252,6 +252,20 @@ export interface GatewayVpcEndpointOptions {
    *
    */
   readonly subnets?: SubnetSelection[];
+
+  /**
+   * The IP address type for the endpoint.
+   *
+   * @default not specified
+   */
+  readonly ipAddressType?: VpcEndpointIpAddressType;
+
+  /**
+   * Type of DNS records created for the VPC endpoint.
+   *
+   * @default not specified
+   */
+  readonly dnsRecordIpType?: VpcEndpointDnsRecordIpType;
 }
 
 /**
@@ -317,12 +331,18 @@ export class GatewayVpcEndpoint extends VpcEndpoint implements IGatewayVpcEndpoi
       throw new ValidationError(lit`CanTGatewayEndpointVpc`, 'Can\'t add a gateway endpoint to VPC; route table IDs are not available', this);
     }
 
+    const dnsOptions = props.dnsRecordIpType !== undefined
+      ? { dnsRecordIpType: props.dnsRecordIpType }
+      : undefined;
+
     const endpoint = new CfnVPCEndpoint(this, 'Resource', {
       policyDocument: this._policyDocumentToken(),
       routeTableIds,
       serviceName: props.service.name,
       vpcEndpointType: VpcEndpointType.GATEWAY,
       vpcId: props.vpc.vpcId,
+      ipAddressType: props.ipAddressType,
+      dnsOptions,
     });
 
     this.vpcEndpointId = endpoint.ref;
@@ -491,6 +511,8 @@ export class InterfaceVpcEndpointAwsService implements IInterfaceVpcEndpointServ
   public static readonly CODE_CONNECTIONS = new InterfaceVpcEndpointAwsService('codeconnections.api');
   public static readonly COGNITO_IDP = new InterfaceVpcEndpointAwsService('cognito-idp');
   public static readonly COGNITO_IDP_FIPS = new InterfaceVpcEndpointAwsService('cognito-idp-fips');
+  public static readonly COGNITO_IDENTITY = new InterfaceVpcEndpointAwsService('cognito-identity');
+  public static readonly COGNITO_IDENTITY_FIPS = new InterfaceVpcEndpointAwsService('cognito-identity-fips');
   public static readonly COMPREHEND = new InterfaceVpcEndpointAwsService('comprehend');
   public static readonly COMPREHEND_MEDICAL = new InterfaceVpcEndpointAwsService('comprehendmedical');
   public static readonly COMPUTE_OPTIMIZER = new InterfaceVpcEndpointAwsService('compute-optimizer');
@@ -535,6 +557,7 @@ export class InterfaceVpcEndpointAwsService implements IInterfaceVpcEndpointServ
   public static readonly ECS_TELEMETRY = new InterfaceVpcEndpointAwsService('ecs-telemetry');
   public static readonly EKS = new InterfaceVpcEndpointAwsService('eks');
   public static readonly EKS_AUTH = new InterfaceVpcEndpointAwsService('eks-auth');
+  public static readonly EKS_PROXY = new InterfaceVpcEndpointAwsService('eks-proxy');
   public static readonly ELASTIC_BEANSTALK = new InterfaceVpcEndpointAwsService('elasticbeanstalk');
   public static readonly ELASTIC_BEANSTALK_HEALTH = new InterfaceVpcEndpointAwsService('elasticbeanstalk-health');
   public static readonly ELASTIC_DISASTER_RECOVERY = new InterfaceVpcEndpointAwsService('drs');
@@ -586,6 +609,8 @@ export class InterfaceVpcEndpointAwsService implements IInterfaceVpcEndpointServ
   public static readonly HEALTHLAKE = new InterfaceVpcEndpointAwsService('healthlake');
   public static readonly IAM = new InterfaceVpcEndpointAwsService('iam', 'com.amazonaws', undefined, { global: true });
   public static readonly IAM_IDENTITY_CENTER = new InterfaceVpcEndpointAwsService('identitystore');
+  public static readonly IAM_IDENTITY_CENTER_SSO = new InterfaceVpcEndpointAwsService('sso');
+  public static readonly IAM_IDENTITY_CENTER_SSO_OAUTH = new InterfaceVpcEndpointAwsService('sso-oauth');
   public static readonly IAM_ROLES_ANYWHERE = new InterfaceVpcEndpointAwsService('rolesanywhere');
   public static readonly IMAGE_BUILDER = new InterfaceVpcEndpointAwsService('imagebuilder');
   public static readonly INSPECTOR = new InterfaceVpcEndpointAwsService('inspector2');
@@ -1044,15 +1069,11 @@ export class InterfaceVpcEndpoint extends VpcEndpoint implements IInterfaceVpcEn
    * Imports an existing interface VPC endpoint.
    */
   public static fromInterfaceVpcEndpointAttributes(scope: Construct, id: string, attrs: InterfaceVpcEndpointAttributes): IInterfaceVpcEndpoint {
-    const securityGroups = attrs.securityGroupId
-      ? [SecurityGroup.fromSecurityGroupId(scope, 'SecurityGroup', attrs.securityGroupId)]
-      : attrs.securityGroups;
-
     class Import extends Resource implements IInterfaceVpcEndpoint {
       public readonly vpcEndpointId = attrs.vpcEndpointId;
       public readonly connections = new Connections({
         defaultPort: Port.tcp(attrs.port),
-        securityGroups,
+        securityGroups: attrs.securityGroups,
       });
       public get vpcEndpointRef(): VPCEndpointReference {
         return {
@@ -1100,14 +1121,6 @@ export class InterfaceVpcEndpoint extends VpcEndpoint implements IInterfaceVpcEn
   public readonly vpcEndpointNetworkInterfaceIds: string[];
 
   /**
-   * The identifier of the first security group associated with this interface
-   * VPC endpoint.
-   *
-   * @deprecated use the `connections` object
-   */
-  public readonly securityGroupId: string;
-
-  /**
    * Access to network connections.
    */
   public readonly connections: Connections;
@@ -1121,7 +1134,6 @@ export class InterfaceVpcEndpoint extends VpcEndpoint implements IInterfaceVpcEn
       vpc: props.vpc,
     })];
 
-    this.securityGroupId = securityGroups[0].securityGroupId;
     this.connections = new Connections({
       defaultPort: Port.tcp(props.service.port),
       securityGroups,
@@ -1258,13 +1270,6 @@ export interface InterfaceVpcEndpointAttributes {
    * The interface VPC endpoint identifier.
    */
   readonly vpcEndpointId: string;
-
-  /**
-   * The identifier of the security group associated with the interface VPC endpoint.
-   *
-   * @deprecated use `securityGroups` instead
-   */
-  readonly securityGroupId?: string;
 
   /**
    * The security groups associated with the interface VPC endpoint.

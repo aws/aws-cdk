@@ -7,7 +7,7 @@ import type { IInstanceEngine } from './instance-engine';
 import type { IOptionGroup } from './option-group';
 import type { IParameterGroup } from './parameter-group';
 import { ParameterGroup } from './parameter-group';
-import { applyDefaultRotationOptions, defaultDeletionProtection, engineDescription, renderCredentials, setupS3ImportExport, helperRemovalPolicy, renderUnless } from './private/util';
+import { applyDefaultRotationOptions, defaultDeletionProtection, engineDescription, renderCredentials, setupS3ImportExport, helperRemovalPolicy, renderUnless, validateManagedPasswordCredentials } from './private/util';
 import type { Credentials, EngineLifecycleSupport, RotationMultiUserOptions, RotationSingleUserOptions, SnapshotCredentials } from './props';
 import { PerformanceInsightRetention } from './props';
 import type { DatabaseProxyOptions } from './proxy';
@@ -91,8 +91,8 @@ export interface IDatabaseInstance extends IResource, ec2.IConnectable, secretsm
   /**
    * Grant the given identity connection access to the database.
    *
-   * @param grantee the Principal to grant the permissions to
-   * @param dbUser the name of the database user to allow connecting as to the db instance
+   * @param grantee - the Principal to grant the permissions to
+   * @param dbUser - the name of the database user to allow connecting as to the db instance
    */
   grantConnect(grantee: iam.IGrantable, dbUser?: string): iam.Grant;
 
@@ -541,14 +541,6 @@ export interface DatabaseInstanceNewProps {
   /**
    * The type of subnets to add to the created DB subnet group.
    *
-   * @deprecated use `vpcSubnets`
-   * @default - private subnets
-   */
-  readonly vpcPlacement?: ec2.SubnetSelection;
-
-  /**
-   * The type of subnets to add to the created DB subnet group.
-   *
    * @default - private subnets
    */
   readonly vpcSubnets?: ec2.SubnetSelection;
@@ -648,7 +640,7 @@ export interface DatabaseInstanceNewProps {
   /**
    * Whether to enable Performance Insights for the DB instance.
    *
-   * @default - false, unless ``performanceInsightRetention`` or ``performanceInsightEncryptionKey`` is set.
+   * @default - false, unless `performanceInsightRetention` or `performanceInsightEncryptionKey` is set.
    */
   readonly enablePerformanceInsights?: boolean;
 
@@ -723,7 +715,7 @@ export interface DatabaseInstanceNewProps {
   /**
    * Indicates whether the DB instance should have deletion protection enabled.
    *
-   * @default - true if ``removalPolicy`` is RETAIN, false otherwise
+   * @default - true if `removalPolicy` is RETAIN, false otherwise
    */
   readonly deletionProtection?: boolean;
 
@@ -925,10 +917,7 @@ abstract class DatabaseInstanceNew extends DatabaseInstanceBase implements IData
     });
 
     this.vpc = props.vpc;
-    if (props.vpcSubnets && props.vpcPlacement) {
-      throw new ValidationError(lit`OnlySpecified`, 'Only one of `vpcSubnets` or `vpcPlacement` can be specified', this);
-    }
-    this.vpcPlacement = props.vpcSubnets ?? props.vpcPlacement;
+    this.vpcPlacement = props.vpcSubnets;
 
     if (props.multiAz === true && props.availabilityZone) {
       throw new ValidationError(lit`RequestingSpecificAvailabilityZoneValid`, 'Requesting a specific availability zone is not valid for Multi-AZ instances', this);
@@ -1140,6 +1129,8 @@ abstract class DatabaseInstanceSource extends DatabaseInstanceNew implements IDa
   protected readonly sourceCfnProps: CfnDBInstanceProps;
   protected readonly instanceType: ec2.InstanceType;
 
+  protected manageMasterUserPassword?: boolean;
+
   private readonly singleUserRotationApplication: secretsmanager.SecretRotationApplication;
   private readonly multiUserRotationApplication: secretsmanager.SecretRotationApplication;
 
@@ -1214,10 +1205,13 @@ abstract class DatabaseInstanceSource extends DatabaseInstanceNew implements IDa
   /**
    * Adds the single user rotation of the master password to this instance.
    *
-   * @param options the options for the rotation,
+   * @param options - the options for the rotation,
    *                if you want to override the defaults
    */
   public addRotationSingleUser(options: RotationSingleUserOptions = {}): secretsmanager.SecretRotation {
+    if (this.manageMasterUserPassword) {
+      throw new ValidationError(lit`CannotAddRotationWithManageMasterUserPassword`, 'Cannot add rotation when `manageMasterUserPassword` is enabled. RDS automatically rotates the master password when it manages the secret.', this);
+    }
     if (!this.secret) {
       throw new ValidationError(lit`CannotAddSingleUserRotation`, 'Cannot add single user rotation for an instance without secret.', this);
     }
@@ -1241,6 +1235,9 @@ abstract class DatabaseInstanceSource extends DatabaseInstanceNew implements IDa
    * Adds the multi user rotation to this instance.
    */
   public addRotationMultiUser(id: string, options: RotationMultiUserOptions): secretsmanager.SecretRotation {
+    if (this.manageMasterUserPassword) {
+      throw new ValidationError(lit`CannotAddRotationWithManageMasterUserPassword`, 'Cannot add rotation when `manageMasterUserPassword` is enabled. RDS automatically rotates the master password when it manages the secret.', this);
+    }
     if (!this.secret) {
       throw new ValidationError(lit`CannotAddMultiUserRotation`, 'Cannot add multi user rotation for an instance without secret.', this);
     }
@@ -1260,8 +1257,8 @@ abstract class DatabaseInstanceSource extends DatabaseInstanceNew implements IDa
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the Principal to grant the permissions to
-   * @param dbUser the name of the database user to allow connecting as to the db instance,
+   * @param grantee - the Principal to grant the permissions to
+   * @param dbUser - the name of the database user to allow connecting as to the db instance,
    * or the default database user, obtained from the Secret, if not specified
    */
   public grantConnect(grantee: iam.IGrantable, dbUser?: string): iam.Grant {
@@ -1297,6 +1294,17 @@ export interface DatabaseInstanceProps extends DatabaseInstanceSourceProps {
    * @default - A username of 'admin' (or 'postgres' for PostgreSQL) and SecretsManager-generated password
    */
   readonly credentials?: Credentials;
+
+  /**
+   * Whether to use RDS native integration with AWS Secrets Manager for master user password management.
+   *
+   * When enabled, RDS generates and manages the master user password in Secrets Manager.
+   * Cannot be used together with credentials containing a password.
+   *
+   * @default false
+   * @see https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html
+   */
+  readonly manageMasterUserPassword?: boolean;
 
   /**
    * For supported engines, specifies the character set to associate with the
@@ -1354,15 +1362,43 @@ export class DatabaseInstance extends DatabaseInstanceSource implements IDatabas
     // Validate database instance props
     validateDatabaseInstanceProps(this, props);
 
-    const credentials = renderCredentials(this, props.engine, props.credentials);
-    const secret = credentials.secret;
+    // Validate manageMasterUserPassword conflicts with unsupported credential properties
+    if (props.manageMasterUserPassword) {
+      validateManagedPasswordCredentials(this, props.credentials);
+    }
+
+    this.manageMasterUserPassword = props.manageMasterUserPassword;
+
+    // Prepare credential-specific configuration
+    let secret: secretsmanager.ISecret | undefined;
+    let masterUsername: string | undefined;
+    let masterUserPassword: string | undefined;
+    let manageMasterUserPassword: boolean | undefined;
+    let masterUserSecret: { kmsKeyId: string } | undefined;
+
+    if (props.manageMasterUserPassword) {
+      // RDS-managed approach: RDS creates and manages the Secret automatically
+      masterUsername = props.credentials?.username ?? props.engine.defaultUsername ?? 'admin';
+      manageMasterUserPassword = props.manageMasterUserPassword;
+      masterUserSecret = props.credentials?.encryptionKey
+        ? { kmsKeyId: props.credentials.encryptionKey.keyArn }
+        : undefined;
+    } else {
+      // Standard approach: CDK creates and manages the Secret via DatabaseSecret
+      const credentials = renderCredentials(this, props.engine, props.credentials);
+      secret = credentials.secret;
+      masterUsername = credentials.username;
+      masterUserPassword = credentials.password?.unsafeUnwrap();
+    }
 
     const instance = new CfnDBInstance(this, 'Resource', {
       ...this.sourceCfnProps,
       characterSetName: props.characterSetName,
       kmsKeyId: props.storageEncryptionKey && props.storageEncryptionKey.keyRef.keyArn,
-      masterUsername: credentials.username,
-      masterUserPassword: credentials.password?.unsafeUnwrap(),
+      masterUsername,
+      masterUserPassword,
+      manageMasterUserPassword,
+      masterUserSecret,
       storageEncrypted: props.storageEncryptionKey ? true : props.storageEncrypted,
     });
 
@@ -1371,15 +1407,21 @@ export class DatabaseInstance extends DatabaseInstanceSource implements IDatabas
     this.dbInstanceEndpointPort = instance.attrEndpointPort;
     this.instanceResourceId = instance.attrDbiResourceId;
 
+    // Set up the secret reference
+    if (props.manageMasterUserPassword) {
+      this.secret = secretsmanager.Secret.fromSecretAttributes(this, 'ManagedSecret', {
+        secretCompleteArn: instance.attrMasterUserSecretSecretArn,
+        encryptionKey: props.credentials?.encryptionKey,
+      });
+    } else if (secret) {
+      this.secret = secret.attach(this);
+    }
+
     // create a number token that represents the port of the instance
     const portAttribute = Token.asNumber(instance.attrEndpointPort);
     this.instanceEndpoint = new Endpoint(instance.attrEndpointAddress, portAttribute);
 
     instance.applyRemovalPolicy(props.removalPolicy ?? RemovalPolicy.SNAPSHOT);
-
-    if (secret) {
-      this.secret = secret.attach(this);
-    }
 
     this.setLogRetention();
   }
@@ -1633,7 +1675,7 @@ export class DatabaseInstanceReadReplica extends DatabaseInstanceNew implements 
 /**
  * Renders the processor features specifications
  *
- * @param features the processor features
+ * @param features - the processor features
  */
 function renderProcessorFeatures(features: ProcessorFeatures): CfnDBInstance.ProcessorFeatureProperty[] | undefined {
   const featuresList = Object.entries(features).map(([name, value]) => ({ name, value: value.toString() }));

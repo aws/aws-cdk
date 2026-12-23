@@ -11,6 +11,19 @@ import * as cdk from '../../core';
 import { UnscopedValidationError } from '../../core';
 import { lit } from '../../core/lib/private/literal-string';
 
+/**
+ * Options for resource-based policy validation
+ */
+export interface ResourcePolicyValidationOptions {
+  /**
+   * Whether to skip resource validation for policies where resources are implicit
+   * (e.g., ECR repository policies where the resource is the repository itself)
+   *
+   * @default false
+   */
+  readonly skipResourceValidation?: boolean;
+}
+
 const ensureArrayOrUndefined = (field: any) => {
   if (field === undefined) {
     return undefined;
@@ -52,7 +65,7 @@ export class PolicyStatement {
   /**
    * Creates a new PolicyStatement based on the object provided.
    * This will accept an object created from the `.toJSON()` call
-   * @param obj the PolicyStatement in object form.
+   * @param obj - the PolicyStatement in object form.
    */
   public static fromJson(obj: any) {
     const ret = new PolicyStatement({
@@ -82,7 +95,7 @@ export class PolicyStatement {
   private readonly _notPrincipal: { [key: string]: any[] } = {};
   private readonly _resource = new OrderedSet<string>();
   private readonly _notResource = new OrderedSet<string>();
-  private readonly _condition: { [key: string]: any } = { };
+  private readonly _condition: { [key: string]: any } = {};
   private _sid?: string;
   private _effect: Effect;
   private principalConditionsJson?: string;
@@ -146,7 +159,7 @@ export class PolicyStatement {
    *
    * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_action.html
    *
-   * @param actions actions that will be allowed.
+   * @param actions - actions that will be allowed.
    */
   public addActions(...actions: string[]) {
     this.assertNotFrozen('addActions');
@@ -163,7 +176,7 @@ export class PolicyStatement {
    *
    * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_notaction.html
    *
-   * @param notActions actions that will be denied. All other actions will be permitted.
+   * @param notActions - actions that will be denied. All other actions will be permitted.
    */
   public addNotActions(...notActions: string[]) {
     this.assertNotFrozen('addNotActions');
@@ -190,7 +203,7 @@ export class PolicyStatement {
    *
    * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html
    *
-   * @param principals IAM principals that will be added
+   * @param principals - IAM principals that will be added
    */
   public addPrincipals(...principals: IPrincipal[]) {
     this.assertNotFrozen('addPrincipals');
@@ -215,7 +228,7 @@ export class PolicyStatement {
    *
    * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_notprincipal.html
    *
-   * @param notPrincipals IAM principals that will be denied access
+   * @param notPrincipals - IAM principals that will be denied access
    */
   public addNotPrincipals(...notPrincipals: IPrincipal[]) {
     this.assertNotFrozen('addNotPrincipals');
@@ -261,7 +274,7 @@ export class PolicyStatement {
    * Specify a principal using the ARN  identifier of the principal.
    * You cannot specify IAM groups and instance profiles as principals.
    *
-   * @param arn ARN identifier of AWS account, IAM user, or IAM role (i.e. arn:aws:iam::123456789012:user/user-name)
+   * @param arn - ARN identifier of AWS account, IAM user, or IAM role (i.e. arn:aws:iam::123456789012:user/user-name)
    */
   public addArnPrincipal(arn: string) {
     this.addPrincipals(new ArnPrincipal(arn));
@@ -270,8 +283,8 @@ export class PolicyStatement {
   /**
    * Adds a service principal to this policy statement.
    *
-   * @param service the service name for which a service principal is requested (e.g: `s3.amazonaws.com`).
-   * @param opts    options for adding the service principal (such as specifying a principal in a different region)
+   * @param service - the service name for which a service principal is requested (e.g: `s3.amazonaws.com`).
+   * @param opts - options for adding the service principal (such as specifying a principal in a different region)
    */
   public addServicePrincipal(service: string, opts?: ServicePrincipalOpts) {
     this.addPrincipals(new ServicePrincipal(service, opts));
@@ -280,8 +293,8 @@ export class PolicyStatement {
   /**
    * Adds a federated identity provider such as Amazon Cognito to this policy statement.
    *
-   * @param federated federated identity provider (i.e. 'cognito-identity.amazonaws.com')
-   * @param conditions The conditions under which the policy is in effect.
+   * @param federated - federated identity provider (i.e. 'cognito-identity.amazonaws.com')
+   * @param conditions - The conditions under which the policy is in effect.
    *   See [the IAM documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_condition.html).
    */
   public addFederatedPrincipal(federated: any, conditions: Conditions) {
@@ -298,7 +311,7 @@ export class PolicyStatement {
   /**
    * Adds a canonical user ID principal to this policy document
    *
-   * @param canonicalUserId unique identifier assigned by AWS for every account
+   * @param canonicalUserId - unique identifier assigned by AWS for every account
    */
   public addCanonicalUserPrincipal(canonicalUserId: string) {
     this.addPrincipals(new CanonicalUserPrincipal(canonicalUserId));
@@ -321,7 +334,7 @@ export class PolicyStatement {
    *
    * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_resource.html
    *
-   * @param arns Amazon Resource Names (ARNs) of the resources that this policy statement applies to
+   * @param arns - Amazon Resource Names (ARNs) of the resources that this policy statement applies to
    */
   public addResources(...arns: string[]) {
     this.assertNotFrozen('addResources');
@@ -337,7 +350,7 @@ export class PolicyStatement {
    *
    * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_notresource.html
    *
-   * @param arns Amazon Resource Names (ARNs) of the resources that this policy statement does not apply to
+   * @param arns - Amazon Resource Names (ARNs) of the resources that this policy statement does not apply to
    */
   public addNotResources(...arns: string[]) {
     this.assertNotFrozen('addNotResources');
@@ -348,7 +361,7 @@ export class PolicyStatement {
   }
 
   /**
-   * Adds a ``"*"`` resource to this statement.
+   * Adds a `"*"` resource to this statement.
    */
   public addAllResources() {
     this.addResources('*');
@@ -542,13 +555,34 @@ export class PolicyStatement {
   /**
    * Validate that the policy statement satisfies all requirements for a resource-based policy.
    *
+   * @param options - Optional validation options
    * @returns An array of validation error messages, or an empty array if the statement is valid.
    */
-  public validateForResourcePolicy(): string[] {
+  public validateForResourcePolicy(options?: ResourcePolicyValidationOptions): string[] {
     const errors = this.validateForAnyPolicy();
     if (this._principals.length === 0 && this._notPrincipals.length === 0) {
       errors.push('A PolicyStatement used in a resource-based policy must specify at least one IAM principal.');
     }
+    // Only validate resources if not explicitly skipped (for services like ECR where resources are implicit)
+    if (!options?.skipResourceValidation && this._resource.length === 0 && this._notResource.length === 0) {
+      errors.push('A PolicyStatement used in a resource-based policy must specify at least one resource.');
+    }
+    return errors;
+  }
+
+  /**
+   * Validate that the policy statement satisfies all requirements for a trust policy (assume role policy).
+   *
+   * Trust policies are a special type of resource-based policy where the resource is implicit (the role itself).
+   *
+   * @returns An array of validation error messages, or an empty array if the statement is valid.
+   */
+  public validateForTrustPolicy(): string[] {
+    const errors = this.validateForAnyPolicy();
+    if (this._principals.length === 0 && this._notPrincipals.length === 0) {
+      errors.push('A PolicyStatement used in a trust policy must specify at least one IAM principal.');
+    }
+    // Note: Trust policies do not require resources because the resource is implicit (the role itself)
     return errors;
   }
 
@@ -795,7 +829,7 @@ export interface PolicyStatementProps {
    *
    * @default - no condition
    */
-  readonly conditions?: {[key: string]: any};
+  readonly conditions?: { [key: string]: any };
 
   /**
    * Whether to allow or deny the actions in this statement
@@ -808,12 +842,12 @@ export interface PolicyStatementProps {
 class JsonPrincipal extends PrincipalBase {
   public readonly policyFragment: PrincipalPolicyFragment;
 
-  constructor(json: any = { }) {
+  constructor(json: any = {}) {
     super();
 
     // special case: if principal is a string, turn it into a "LiteralString" principal,
     // so we render the exact same string back out.
-    if (typeof(json) === 'string') {
+    if (typeof (json) === 'string') {
       json = { [LITERAL_STRING_KEY]: [json] };
     }
     if (typeof(json) !== 'object') {
@@ -881,7 +915,7 @@ class OrderedSet<A> {
   /**
    * Add new elements to the set
    *
-   * @param xs the elements to be added
+   * @param xs - the elements to be added
    *
    * @returns the elements actually added
    */

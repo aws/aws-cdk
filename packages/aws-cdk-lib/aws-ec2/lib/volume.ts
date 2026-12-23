@@ -104,6 +104,18 @@ export interface EbsDeviceOptionsBase {
    * @default - 125 MiB/s.
    */
   readonly throughput?: number;
+
+  /**
+   * The Amazon EBS Provisioned Rate for Volume Initialization, at which to download
+   * the snapshot blocks from Amazon S3 to the volume.
+   *
+   * Valid range is between 100 and 300 MiB/s.
+   * This parameter is supported only for volumes created from snapshots.
+   *
+   * @see https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html#volume-initialization-rate
+   * @default undefined - The volume initialization rate is not set.
+   */
+  readonly volumeInitializationRate?: Size;
 }
 
 /**
@@ -165,8 +177,8 @@ export class BlockDeviceVolume {
   /**
    * Creates a new Elastic Block Storage device
    *
-   * @param volumeSize The volume size, in Gibibytes (GiB)
-   * @param options additional device options
+   * @param volumeSize - The volume size, in Gibibytes (GiB)
+   * @param options - additional device options
    */
   public static ebs(volumeSize: number, options: EbsDeviceOptions = {}): BlockDeviceVolume {
     return new this({ ...options, volumeSize });
@@ -175,8 +187,8 @@ export class BlockDeviceVolume {
   /**
    * Creates a new Elastic Block Storage device from an existing snapshot
    *
-   * @param snapshotId The snapshot ID of the volume to use
-   * @param options additional device options
+   * @param snapshotId - The snapshot ID of the volume to use
+   * @param options - additional device options
    */
   public static ebsFromSnapshot(snapshotId: string, options: EbsDeviceSnapshotOptions = {}): BlockDeviceVolume {
     return new this({ ...options, snapshotId });
@@ -184,9 +196,9 @@ export class BlockDeviceVolume {
 
   /**
    * Creates a virtual, ephemeral device.
-   * The name will be in the form ephemeral{volumeIndex}.
+   * The name will be in the form `ephemeral{volumeIndex}`.
    *
-   * @param volumeIndex the volume index. Must be equal or greater than 0
+   * @param volumeIndex - the volume index. Must be equal or greater than 0
    */
   public static ephemeral(volumeIndex: number) {
     if (volumeIndex < 0) {
@@ -197,8 +209,8 @@ export class BlockDeviceVolume {
   }
 
   /**
-   * @param ebsDevice EBS device info
-   * @param virtualName Virtual device name
+   * @param ebsDevice - EBS device info
+   * @param virtualName - Virtual device name
    */
   protected constructor(public readonly ebsDevice?: EbsDeviceProps, public readonly virtualName?: string) {
   }
@@ -206,6 +218,8 @@ export class BlockDeviceVolume {
 
 /**
  * Supported EBS volume types for blockDevices
+ *
+ * @jsii suppress JSII1013 The alias members are kept for backwards compatibility
  */
 export enum EbsDeviceVolumeType {
   /**
@@ -307,11 +321,11 @@ export interface IVolume extends IResource, IVolumeRef {
    * Grants permission to attach this Volume to an instance.
    * CAUTION: Granting an instance permission to attach to itself using this method will lead to
    * an unresolvable circular reference between the instance role and the instance.
-   * Use `IVolume.grantAttachVolumeToSelf` to grant an instance permission to attach this
+   * Use `IVolume.grantAttachVolumeByResourceTag` to grant an instance permission to attach this
    * volume to itself.
    *
-   * @param grantee  the principal being granted permission.
-   * @param instances the instances to which permission is being granted to attach this
+   * @param grantee - the principal being granted permission.
+   * @param instances - the instances to which permission is being granted to attach this
    *                 volume to. If not specified, then permission is granted to attach
    *                 to all instances in this account.
    */
@@ -327,9 +341,9 @@ export interface IVolume extends IResource, IVolumeRef {
    * given the ability to AttachVolume if both the Volume and the destination Instance have that
    * tag applied to them.
    *
-   * @param grantee    the principal being granted permission.
-   * @param constructs The list of constructs that will have the generated resource tag applied to them.
-   * @param tagKeySuffix A suffix to use on the generated Tag key in place of the generated hash value.
+   * @param grantee - the principal being granted permission.
+   * @param constructs - The list of constructs that will have the generated resource tag applied to them.
+   * @param tagKeySuffix - A suffix to use on the generated Tag key in place of the generated hash value.
    *                     Defaults to a hash calculated from this volume and list of constructs. (DEPRECATED)
    */
   grantAttachVolumeByResourceTag(grantee: IGrantable, constructs: Construct[], tagKeySuffix?: string): Grant;
@@ -338,11 +352,11 @@ export interface IVolume extends IResource, IVolumeRef {
    * Grants permission to detach this Volume from an instance
    * CAUTION: Granting an instance permission to detach from itself using this method will lead to
    * an unresolvable circular reference between the instance role and the instance.
-   * Use `IVolume.grantDetachVolumeFromSelf` to grant an instance permission to detach this
+   * Use `IVolume.grantDetachVolumeByResourceTag` to grant an instance permission to detach this
    * volume from itself.
    *
-   * @param grantee  the principal being granted permission.
-   * @param instances the instances to which permission is being granted to detach this
+   * @param grantee - the principal being granted permission.
+   * @param instances - the instances to which permission is being granted to detach this
    *                 volume from. If not specified, then permission is granted to detach
    *                 from all instances in this account.
    */
@@ -354,9 +368,9 @@ export interface IVolume extends IResource, IVolumeRef {
    * This is implemented via the same mechanism as `IVolume.grantAttachVolumeByResourceTag`,
    * and is subject to the same conditions.
    *
-   * @param grantee    the principal being granted permission.
-   * @param constructs The list of constructs that will have the generated resource tag applied to them.
-   * @param tagKeySuffix A suffix to use on the generated Tag key in place of the generated hash value.
+   * @param grantee - the principal being granted permission.
+   * @param constructs - The list of constructs that will have the generated resource tag applied to them.
+   * @param tagKeySuffix - A suffix to use on the generated Tag key in place of the generated hash value.
    *                     Defaults to a hash calculated from this volume and list of constructs. (DEPRECATED)
    */
   grantDetachVolumeByResourceTag(grantee: IGrantable, constructs: Construct[], tagKeySuffix?: string): Grant;
@@ -424,6 +438,7 @@ export interface VolumeProps {
    * then the KMS key **must** have the following in its Key policy; otherwise, the Volume
    * will fail to create.
    *
+   * ```
    *     {
    *       "Effect": "Allow",
    *       "Principal": { "AWS": "<arn for your account-user> ex: arn:aws:iam::00000000000:root" },
@@ -439,6 +454,7 @@ export interface VolumeProps {
    *         }
    *       }
    *     }
+   * ```
    *
    * @default - The default KMS key for the account, region, and EC2 service is used.
    */
@@ -456,7 +472,7 @@ export interface VolumeProps {
   /**
    * The type of the volume; what type of storage to use to form the EBS Volume.
    *
-   * @default `EbsDeviceVolumeType.GENERAL_PURPOSE_SSD`
+   * @default EbsDeviceVolumeType.GENERAL_PURPOSE_SSD
    */
   readonly volumeType?: EbsDeviceVolumeType;
 
@@ -525,7 +541,7 @@ export interface VolumeAttributes {
 }
 
 /**
- * Common behavior of Volumes. Users should not use this class directly, and instead use ``Volume``.
+ * Common behavior of Volumes. Users should not use this class directly, and instead use `Volume`.
  */
 abstract class VolumeBase extends Resource implements IVolume {
   public abstract readonly volumeId: string;
@@ -657,9 +673,9 @@ export class Volume extends VolumeBase {
   /**
    * Import an existing EBS Volume into the Stack.
    *
-   * @param scope the scope of the import.
-   * @param id    the ID of the imported Volume in the construct tree.
-   * @param attrs the attributes of the imported Volume
+   * @param scope - the scope of the import.
+   * @param id - the ID of the imported Volume in the construct tree.
+   * @param attrs - the attributes of the imported Volume
    */
   public static fromVolumeAttributes(scope: Construct, id: string, attrs: VolumeAttributes): IVolume {
     class Import extends VolumeBase {
@@ -824,9 +840,9 @@ export class Volume extends VolumeBase {
       // https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-volume.html
       const sizeRanges: { [key: string]: { Min: number; Max: number } } = {};
       sizeRanges[EbsDeviceVolumeType.GENERAL_PURPOSE_SSD] = { Min: 1, Max: 16384 };
-      sizeRanges[EbsDeviceVolumeType.GENERAL_PURPOSE_SSD_GP3] = { Min: 1, Max: 16384 };
+      sizeRanges[EbsDeviceVolumeType.GENERAL_PURPOSE_SSD_GP3] = { Min: 1, Max: 65536 };
       sizeRanges[EbsDeviceVolumeType.PROVISIONED_IOPS_SSD] = { Min: 4, Max: 16384 };
-      sizeRanges[EbsDeviceVolumeType.PROVISIONED_IOPS_SSD_IO2] = { Min: 4, Max: 16384 };
+      sizeRanges[EbsDeviceVolumeType.PROVISIONED_IOPS_SSD_IO2] = { Min: 4, Max: 65536 };
       sizeRanges[EbsDeviceVolumeType.THROUGHPUT_OPTIMIZED_HDD] = { Min: 125, Max: 16384 };
       sizeRanges[EbsDeviceVolumeType.COLD_HDD] = { Min: 125, Max: 16384 };
       sizeRanges[EbsDeviceVolumeType.MAGNETIC] = { Min: 1, Max: 1024 };

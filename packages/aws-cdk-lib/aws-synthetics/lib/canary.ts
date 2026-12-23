@@ -46,7 +46,7 @@ export class Test {
    * Specify a custom test with your own code
    *
    * @returns `Test` associated with the specified Code object
-   * @param options The configuration options
+   * @param options - The configuration options
    */
   public static custom(options: CustomTestOptions): Test {
     return new Test(options.code, options.handler);
@@ -55,8 +55,8 @@ export class Test {
   /**
    * Construct a Test property
    *
-   * @param code The code that the canary should run
-   * @param handler The handler of the canary
+   * @param code - The code that the canary should run
+   * @param handler - The handler of the canary
    */
   private constructor(public readonly code: Code, public readonly handler: string) {
   }
@@ -338,6 +338,17 @@ export interface CanaryProps {
   readonly artifactS3KmsKey?: kms.IKey;
 
   /**
+   * The customer-managed KMS key used to encrypt the canary's Lambda function
+   * environment variables at rest.
+   *
+   * This mirrors `lambda.Function.environmentEncryption`, since a canary runs as
+   * a managed Lambda function.
+   *
+   * @default - Lambda uses an AWS managed key to encrypt the environment variables at rest.
+   */
+  readonly environmentEncryption?: kms.IKeyRef;
+
+  /**
    * Specifies whether to perform a dry run before updating the canary.
    *
    * If set to true, CDK will execute a dry run to validate the changes before applying them to the canary.
@@ -586,8 +597,17 @@ export class Canary extends cdk.Resource implements ec2.IConnectable, ICanary {
         browserType,
       })),
       resourcesToReplicateTags: props.resourcesToReplicateTags,
+      kmsKeyArn: props.environmentEncryption?.keyRef.keyArn,
     });
     this._resource = resource;
+
+    if (props.resourcesToReplicateTags?.length === 0) {
+      // Silence a CloudFormation-Validate warning that it would emit about an empty array here
+      cdk.Validations.of(resource).acknowledge({
+        id: 'CloudFormation-Validate::F3032',
+        reason: 'An empty list of resources to replicate tags is historically supported by this construct.',
+      });
+    }
 
     this.canaryArn = cdk.Stack.of(this).formatArn({
       service: 'synthetics',
@@ -1000,7 +1020,7 @@ export class Canary extends cdk.Resource implements ec2.IConnectable, ICanary {
 /**
  * Take a hash of the given name.
  *
- * @param name the name to be hashed
+ * @param name - the name to be hashed
  */
 function nameHash(name: string): string {
   const md5 = crypto.createHash('sha256').update(name).digest('hex');

@@ -55,8 +55,8 @@ export abstract class CfnElement extends Construct {
    * Creates an entity and binds it to a tree.
    * Note that the root of the tree must be a Stack object (not just any Root).
    *
-   * @param scope The parent construct
-   * @param props Construct properties
+   * @param scope - The parent construct
+   * @param props - Construct properties
    */
   constructor(scope: Construct, id: string) {
     super(scope, id);
@@ -84,7 +84,7 @@ export abstract class CfnElement extends Construct {
 
   /**
    * Overrides the auto-generated logical ID with a specific ID.
-   * @param newLogicalId The new logical ID to use for this stack element.
+   * @param newLogicalId - The new logical ID to use for this stack element.
    */
   public overrideLogicalId(newLogicalId: string) {
     if (this._logicalIdLocked) {
@@ -107,8 +107,8 @@ export abstract class CfnElement extends Construct {
    * For example:
    *
    * const bucket = new Bucket(stack, 'Bucket');
-   * stack.exportValue(bucket.bucketArn) <--- consuming the logicalId
-   * bucket.overrideLogicalId('NewLogicalId') <--- updating logicalId
+   * stack.exportValue(bucket.bucketArn) `<---` consuming the logicalId
+   * bucket.overrideLogicalId('NewLogicalId') `<---` updating logicalId
    *
    * You should most likely never need to use this method, and if
    * you are implementing a feature that requires this, make sure
@@ -135,6 +135,7 @@ export abstract class CfnElement extends Construct {
    * Returns the CloudFormation 'snippet' for this entity. The snippet will only be merged
    * at the root level to ensure there are no identity conflicts.
    *
+   * ```
    * For example, a Resource class will return something like:
    * {
    *   Resources: {
@@ -145,6 +146,7 @@ export abstract class CfnElement extends Construct {
    *     }
    *   }
    * }
+   * ```
    *
    * @internal
    */
@@ -196,10 +198,11 @@ function notTooLong(x: string) {
 // These imports have to be at the end to prevent circular imports
 import { CfnReference } from './private/cfn-reference';
 import { Stack } from './stack';
-import { Token } from './token';import { ValidationError } from './errors';
+import { Token } from './token';
+import { ValidationError } from './errors';
 import type { IConstruct, IMixin } from 'constructs';
 import { withMixins } from './mixins/private/mixin-metadata';
 import { lit } from './private/literal-string';
-import { captureStackTrace } from './stack-trace';
+import { captureStackTrace } from './private/stack-trace';
 import { debugModeEnabled } from './debug';
 

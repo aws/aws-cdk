@@ -17,14 +17,14 @@ export class CpuArchitecture {
    *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-ecs-taskdefinition-runtimeplatform.html#cfn-ecs-taskdefinition-runtimeplatform-cpuarchitecture for all available cpu architecture.
    *
-   * @param cpuArchitecture cpu architecture.
+   * @param cpuArchitecture - cpu architecture.
    *
    */
   public static of(cpuArchitecture: string) { return new CpuArchitecture(cpuArchitecture); }
 
   /**
    *
-   * @param _cpuArchitecture The CPU architecture.
+   * @param _cpuArchitecture - The CPU architecture.
    */
   private constructor(public readonly _cpuArchitecture: string) { }
 }
@@ -86,14 +86,14 @@ export class OperatingSystemFamily {
    *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-ecs-taskdefinition-runtimeplatform.html#cfn-ecs-taskdefinition-runtimeplatform-operatingsystemfamily for all available operating system family.
    *
-   * @param family operating system family.
+   * @param family - operating system family.
    *
    */
   public static of(family: string) { return new OperatingSystemFamily(family); }
 
   /**
    *
-   * @param _operatingSystemFamily The operating system family.
+   * @param _operatingSystemFamily - The operating system family.
    */
   private constructor(public readonly _operatingSystemFamily: string) { }
 

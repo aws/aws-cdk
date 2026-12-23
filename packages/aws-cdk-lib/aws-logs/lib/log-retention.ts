@@ -97,7 +97,7 @@ export class LogRetention extends Construct {
       provider.grantDeleteLogGroup(props.logGroupName);
     }
 
-    // Need to use a CfnResource here to prevent lerna dependency cycles
+    // Need to use a CfnResource here to prevent package dependency cycles
     // aws-cdk-lib/aws-cloudformation -> aws-cdk-lib/aws-lambda -> aws-cdk-lib/aws-cloudformation
     const retryOptions = props.logRetentionRetryOptions;
     const resource = new cdk.CfnResource(this, 'Resource', {
@@ -193,10 +193,10 @@ class LogRetentionFunction extends Construct implements cdk.ITaggable {
     // Function dependencies
     role.node.children.forEach((child) => {
       if (cdk.CfnResource.isCfnResource(child)) {
-        resource.addDependency(child);
+        resource.addResourceDependency(child);
       }
       if (Construct.isConstruct(child) && child.node.defaultChild && cdk.CfnResource.isCfnResource(child.node.defaultChild)) {
-        resource.addDependency(child.node.defaultChild);
+        resource.addResourceDependency(child.node.defaultChild);
       }
     });
   }

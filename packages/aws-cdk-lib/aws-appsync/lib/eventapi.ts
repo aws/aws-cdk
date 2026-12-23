@@ -153,8 +153,8 @@ export interface IEventApi extends IApi {
 
   /**
    * add a new channel namespace.
-   * @param id the id of the channel namespace
-   * @param options the options for the channel namespace
+   * @param id - the id of the channel namespace
+   * @param options - the options for the channel namespace
    * @returns the channel namespace
    */
   addChannelNamespace(id: string, options?: ChannelNamespaceOptions): ChannelNamespace;
@@ -162,46 +162,46 @@ export interface IEventApi extends IApi {
   /**
    * Add a new DynamoDB data source to this API
    *
-   * @param id The data source's id
-   * @param table The DynamoDB table backing this data source
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param table - The DynamoDB table backing this data source
+   * @param options - The optional configuration for this data source
    */
   addDynamoDbDataSource(id: string, table: ITable, options?: AppSyncDataSourceOptions): AppSyncDynamoDbDataSource;
 
   /**
    * add a new http data source to this API
    *
-   * @param id The data source's id
-   * @param endpoint The http endpoint
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param endpoint - The http endpoint
+   * @param options - The optional configuration for this data source
    */
   addHttpDataSource(id: string, endpoint: string, options?: AppSyncHttpDataSourceOptions): AppSyncHttpDataSource;
 
   /**
    * Add an EventBridge data source to this api
-   * @param id The data source's id
-   * @param eventBus The EventBridge EventBus on which to put events
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param eventBus - The EventBridge EventBus on which to put events
+   * @param options - The optional configuration for this data source
    */
   addEventBridgeDataSource(id: string, eventBus: IEventBus, options?: AppSyncDataSourceOptions): AppSyncEventBridgeDataSource;
 
   /**
    * add a new Lambda data source to this API
    *
-   * @param id The data source's id
-   * @param lambdaFunction The Lambda function to call to interact with this data source
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param lambdaFunction - The Lambda function to call to interact with this data source
+   * @param options - The optional configuration for this data source
    */
   addLambdaDataSource(id: string, lambdaFunction: IFunction, options?: AppSyncDataSourceOptions): AppSyncLambdaDataSource;
 
   /**
    * add a new Rds data source to this API
    *
-   * @param id The data source's id
-   * @param serverlessCluster The database cluster to interact with this data source
-   * @param secretStore The secret store that contains the username and password for the database cluster
-   * @param databaseName The optional name of the database to use within the cluster
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param serverlessCluster - The database cluster to interact with this data source
+   * @param secretStore - The secret store that contains the username and password for the database cluster
+   * @param databaseName - The optional name of the database to use within the cluster
+   * @param options - The optional configuration for this data source
    */
   addRdsDataSource(
     id: string,
@@ -214,9 +214,9 @@ export interface IEventApi extends IApi {
   /**
    * Add a new OpenSearch data source to this API
    *
-   * @param id The data source's id
-   * @param domain The OpenSearch domain for this data source
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param domain - The OpenSearch domain for this data source
+   * @param options - The optional configuration for this data source
    */
   addOpenSearchDataSource(id: string, domain: IDomain, options?: AppSyncDataSourceOptions): AppSyncOpenSearchDataSource;
 
@@ -224,9 +224,9 @@ export interface IEventApi extends IApi {
    * Adds an IAM policy statement associated with this Event API to an IAM
    * principal's policy.
    *
-   * @param grantee The principal
-   * @param resources The set of resources to allow (i.e. ...:[region]:[accountId]:apis/EventApiId/...)
-   * @param actions The actions that should be granted to the principal (i.e. appsync:EventPublish )
+   * @param grantee - The principal
+   * @param resources - The set of resources to allow (i.e. ...:[region]:[accountId]:apis/EventApiId/...)
+   * @param actions - The actions that should be granted to the principal (i.e. appsync:EventPublish )
    */
   grant(grantee: IGrantable, resources: AppSyncEventResource, ...actions: string[]): Grant;
 
@@ -234,7 +234,7 @@ export interface IEventApi extends IApi {
    * Adds an IAM policy statement for EventPublish access to this EventApi to an IAM
    * principal's policy.
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   grantPublish(grantee: IGrantable): Grant;
 
@@ -242,21 +242,21 @@ export interface IEventApi extends IApi {
    * Adds an IAM policy statement for EventSubscribe access to this EventApi to an IAM
    * principal's policy.
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   grantSubscribe(grantee: IGrantable): Grant;
 
   /**
    * Adds an IAM policy statement to publish and subscribe to this API for an IAM principal's policy.
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   grantPublishAndSubscribe(grantee: IGrantable): Grant;
 
   /**
    * Adds an IAM policy statement for EventConnect access to this EventApi to an IAM principal's policy.
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   grantConnect(grantee: IGrantable): Grant;
 }
@@ -294,9 +294,9 @@ export abstract class EventApiBase extends ApiBase implements IEventApi {
   /**
    * add a new DynamoDB data source to this API
    *
-   * @param id The data source's id
-   * @param table The DynamoDB table backing this data source
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param table - The DynamoDB table backing this data source
+   * @param options - The optional configuration for this data source
    */
   public addDynamoDbDataSource(id: string, table: ITable, options?: AppSyncDataSourceOptions): AppSyncDynamoDbDataSource {
     return new AppSyncDynamoDbDataSource(this, id, {
@@ -310,9 +310,9 @@ export abstract class EventApiBase extends ApiBase implements IEventApi {
   /**
    * add a new http data source to this API
    *
-   * @param id The data source's id
-   * @param endpoint The http endpoint
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param endpoint - The http endpoint
+   * @param options - The optional configuration for this data source
    */
   public addHttpDataSource(id: string, endpoint: string, options?: AppSyncHttpDataSourceOptions): AppSyncHttpDataSource {
     return new AppSyncHttpDataSource(this, id, {
@@ -327,9 +327,9 @@ export abstract class EventApiBase extends ApiBase implements IEventApi {
   /**
    * add a new Lambda data source to this API
    *
-   * @param id The data source's id
-   * @param lambdaFunction The Lambda function to call to interact with this data source
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param lambdaFunction - The Lambda function to call to interact with this data source
+   * @param options - The optional configuration for this data source
    */
   public addLambdaDataSource(id: string, lambdaFunction: IFunction, options?: AppSyncDataSourceOptions): AppSyncLambdaDataSource {
     return new AppSyncLambdaDataSource(this, id, {
@@ -342,11 +342,11 @@ export abstract class EventApiBase extends ApiBase implements IEventApi {
 
   /**
    * add a new Rds data source to this API
-   * @param id The data source's id
-   * @param serverlessCluster The database cluster to interact with this data source
-   * @param secretStore The secret store that contains the username and password for the database cluster
-   * @param databaseName The optional name of the database to use within the cluster
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param serverlessCluster - The database cluster to interact with this data source
+   * @param secretStore - The secret store that contains the username and password for the database cluster
+   * @param databaseName - The optional name of the database to use within the cluster
+   * @param options - The optional configuration for this data source
    */
   public addRdsDataSource(
     id: string,
@@ -367,9 +367,9 @@ export abstract class EventApiBase extends ApiBase implements IEventApi {
 
   /**
    * Add an EventBridge data source to this api
-   * @param id The data source's id
-   * @param eventBus The EventBridge EventBus on which to put events
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param eventBus - The EventBridge EventBus on which to put events
+   * @param options - The optional configuration for this data source
    */
   addEventBridgeDataSource(id: string, eventBus: IEventBus, options?: AppSyncDataSourceOptions): AppSyncEventBridgeDataSource {
     return new AppSyncEventBridgeDataSource(this, id, {
@@ -383,9 +383,9 @@ export abstract class EventApiBase extends ApiBase implements IEventApi {
   /**
    * add a new OpenSearch data source to this API
    *
-   * @param id The data source's id
-   * @param domain The OpenSearch domain for this data source
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param domain - The OpenSearch domain for this data source
+   * @param options - The optional configuration for this data source
    */
   public addOpenSearchDataSource(id: string, domain: IDomain, options?: AppSyncDataSourceOptions): AppSyncOpenSearchDataSource {
     return new AppSyncOpenSearchDataSource(this, id, {
@@ -401,9 +401,9 @@ export abstract class EventApiBase extends ApiBase implements IEventApi {
    * principal's policy.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
-   * @param resources The set of resources to allow (i.e. ...:[region]:[accountId]:apis/EventApiId/...)
-   * @param actions The actions that should be granted to the principal (i.e. appsync:EventPublish )
+   * @param grantee - The principal
+   * @param resources - The set of resources to allow (i.e. ...:[region]:[accountId]:apis/EventApiId/...)
+   * @param actions - The actions that should be granted to the principal (i.e. appsync:EventPublish )
    */
   public grant(grantee: IGrantable, resources: AppSyncEventResource, ...actions: string[]): Grant {
     if (!this.authProviderTypes.includes(AppSyncAuthorizationType.IAM)) {
@@ -421,7 +421,7 @@ export abstract class EventApiBase extends ApiBase implements IEventApi {
    * principal's policy. This grants publish permission for all channels within the API.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantPublish(grantee: IGrantable): Grant {
     return this.grant(grantee, AppSyncEventResource.allChannelNamespaces(), 'appsync:EventPublish');
@@ -432,7 +432,7 @@ export abstract class EventApiBase extends ApiBase implements IEventApi {
    * principal's policy. This grants subscribe permission for all channels within the API.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantSubscribe(grantee: IGrantable): Grant {
     return this.grant(grantee, AppSyncEventResource.allChannelNamespaces(), 'appsync:EventSubscribe');
@@ -443,7 +443,7 @@ export abstract class EventApiBase extends ApiBase implements IEventApi {
    * This grants publish & subscribe permission for all channels within the API.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantPublishAndSubscribe(grantee: IGrantable): Grant {
     return this.grant(grantee, AppSyncEventResource.allChannelNamespaces(), 'appsync:EventPublish', 'appsync:EventSubscribe');
@@ -453,7 +453,7 @@ export abstract class EventApiBase extends ApiBase implements IEventApi {
    * Adds an IAM policy statement for EventConnect access to this EventApi to an IAM principal's policy.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantConnect(grantee: IGrantable): Grant {
     return this.grant(grantee, AppSyncEventResource.forAPI(), 'appsync:EventConnect');
@@ -514,7 +514,7 @@ export interface EventApiAttributes {
   readonly apiName?: string;
 
   /**
-   * an unique AWS AppSync Event API identifier
+   * a unique AWS AppSync Event API identifier
    * i.e. 'lxz775lwdrgcndgz3nurvac7oa'
    */
   readonly apiId: string;
@@ -557,9 +557,9 @@ export class EventApi extends EventApiBase {
   /**
    * Import a Event API through this function
    *
-   * @param scope scope
-   * @param id id
-   * @param attrs Event API Attributes of an API
+   * @param scope - scope
+   * @param id - id
+   * @param attrs - Event API Attributes of an API
    */
   public static fromEventApiAttributes(scope: Construct, id: string, attrs: EventApiAttributes): IEventApi {
     const arn =
@@ -580,7 +580,7 @@ export class EventApi extends EventApiBase {
   }
 
   /**
-   * an unique AWS AppSync Event API identifier
+   * a unique AWS AppSync Event API identifier
    * i.e. 'lxz775lwdrgcndgz3nurvac7oa'
    */
   public readonly apiId: string;
@@ -715,7 +715,7 @@ export class EventApi extends EventApiBase {
     if (props.domainName) {
       this.domainNameResource = new CfnDomainName(this, 'DomainName', {
         domainName: props.domainName.domainName,
-        certificateArn: props.domainName.certificate.certificateRef.certificateId,
+        certificateArn: props.domainName.certificate.certificateRef.certificateArn,
         description: `domain for ${props.apiName} Event API`,
       });
       const domainNameAssociation = new CfnDomainNameApiAssociation(this, 'DomainAssociation', {
@@ -723,7 +723,7 @@ export class EventApi extends EventApiBase {
         apiId: this.apiId,
       });
 
-      domainNameAssociation.addDependency(this.domainNameResource);
+      domainNameAssociation.addResourceDependency(this.domainNameResource);
     }
 
     const logGroupName = `/aws/appsync/apis/${this.apiId}`;

@@ -13,7 +13,7 @@ import { Credentials, SnapshotCredentials } from '../props';
 /**
  * The default set of characters we exclude from generated passwords for database users.
  * It's a combination of characters that have a tendency to cause problems in shell scripts,
- * some engine-specific characters (for example, Oracle doesn't like '@' in its passwords),
+ * some engine-specific characters (for example, Oracle doesn't like `'@'` in its passwords),
  * and some that trip up other services, like DMS.
  *
  * This constant is private to the RDS module.
@@ -85,6 +85,54 @@ export function defaultDeletionProtection(deletionProtection?: boolean, removalP
 }
 
 /**
+ * Validates that credentials used with manageMasterUserPassword don't include unsupported properties.
+ * When RDS manages the master password, only 'username' and 'encryptionKey' are allowed.
+ */
+export function validateManagedPasswordCredentials(scope: Construct, credentials?: Credentials): void {
+  const unsupportedProps = [
+    credentials?.excludeCharacters && 'excludeCharacters',
+    credentials?.password && 'password',
+    credentials?.replicaRegions && 'replicaRegions',
+    credentials?.secret && 'secret',
+    credentials?.secretName && 'secretName',
+    credentials?.usernameAsString && 'usernameAsString',
+  ].filter(Boolean);
+
+  if (unsupportedProps.length > 0) {
+    throw new ValidationError(
+      lit`ManagedPasswordUnsupportedCredentialProperties`,
+      'When manageMasterUserPassword is enabled, only \'username\' and \'encryptionKey\' are allowed in credentials. ' +
+      `Found unsupported properties: ${unsupportedProps.join(', ')}.`,
+      scope,
+    );
+  }
+}
+
+/**
+ * Validates that snapshot credentials used with manageMasterUserPassword don't include unsupported properties.
+ * When RDS manages the master password, only 'username' and 'encryptionKey' are allowed.
+ */
+export function validateManagedPasswordSnapshotCredentials(scope: Construct, snapshotCredentials?: SnapshotCredentials): void {
+  const unsupportedProps = [
+    snapshotCredentials?.excludeCharacters && 'excludeCharacters',
+    snapshotCredentials?.generatePassword && 'generatePassword',
+    snapshotCredentials?.password && 'password',
+    snapshotCredentials?.replaceOnPasswordCriteriaChanges && 'replaceOnPasswordCriteriaChanges',
+    snapshotCredentials?.replicaRegions && 'replicaRegions',
+    snapshotCredentials?.secret && 'secret',
+  ].filter(Boolean);
+
+  if (unsupportedProps.length > 0) {
+    throw new ValidationError(
+      lit`ManagedPasswordUnsupportedSnapshotCredentialProperties`,
+      'When manageMasterUserPassword is enabled, only \'username\' and \'encryptionKey\' are allowed in snapshotCredentials. ' +
+      `Found unsupported properties: ${unsupportedProps.join(', ')}.`,
+      scope,
+    );
+  }
+}
+
+/**
  * Renders the credentials for an instance or cluster
  */
 export function renderCredentials(scope: Construct, engine: IEngine, credentials?: Credentials): Credentials {
@@ -144,9 +192,9 @@ export function renderSnapshotCredentials(scope: Construct, credentials?: Snapsh
  *
  * If the basePolicy is:
  *
- *  DESTROY or SNAPSHOT -> DESTROY (snapshot is good enough to recreate)
- *  RETAIN              -> RETAIN  (anything else will lose data or fail to deploy)
- *  (undefined)         -> DESTROY (base policy is assumed to be SNAPSHOT)
+ *  DESTROY or SNAPSHOT `->` DESTROY (snapshot is good enough to recreate)
+ *  RETAIN              `->` RETAIN  (anything else will lose data or fail to deploy)
+ *  (undefined)         `->` DESTROY (base policy is assumed to be SNAPSHOT)
  */
 export function helperRemovalPolicy(basePolicy?: RemovalPolicy): RemovalPolicy {
   return basePolicy === RemovalPolicy.RETAIN

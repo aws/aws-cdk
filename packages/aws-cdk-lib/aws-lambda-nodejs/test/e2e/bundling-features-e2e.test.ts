@@ -89,7 +89,7 @@ describeDockerSuite((forceDockerBundling) => {
     // Add tsconfig.json
     fs.writeFileSync(path.join(project.dir, 'tsconfig.json'), JSON.stringify({
       compilerOptions: {
-        target: 'ES2022',
+        target: 'ES2020',
         module: 'CommonJS',
         strict: true,
         outDir: './',
@@ -209,16 +209,18 @@ describeDockerSuite((forceDockerBundling) => {
         expect(counters).toMatchObject({
           'bundle:NodejsFunction': expect.anything(),
           'bundle:NodejsFunction(cnt)': 1,
-          'DockerImage.fromBuild': expect.anything(),
+          'bundle:NodejsFunction:docker(cnt)': 1,
+          'DockerImage.buildIfMissing': expect.anything(),
           'AssetBundlingBindMount.run': expect.anything(),
         });
 
-        expect(counters['bundle:NodejsFunction']).toBeGreaterThanOrEqual(counters['DockerImage.fromBuild'] + counters['AssetBundlingBindMount.run']);
+        expect(counters['bundle:NodejsFunction']).toBeGreaterThanOrEqual(counters['DockerImage.buildIfMissing'] + counters['AssetBundlingBindMount.run']);
       } else {
         // Local bundling has 1 counter: do the bundling
         expect(counters).toMatchObject({
           'bundle:NodejsFunction': expect.anything(),
           'bundle:NodejsFunction(cnt)': 1,
+          'bundle:NodejsFunction:local(cnt)': 1,
           'NodejsFunction#tryBundle': expect.anything(),
         });
 

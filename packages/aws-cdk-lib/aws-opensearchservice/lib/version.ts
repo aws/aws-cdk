@@ -120,20 +120,23 @@ export class EngineVersion {
   /** AWS OpenSearch 3.5 */
   public static readonly OPENSEARCH_3_5 = EngineVersion.openSearch('3.5');
 
+  /** AWS OpenSearch 3.7 */
+  public static readonly OPENSEARCH_3_7 = EngineVersion.openSearch('3.7');
+
   /**
    * Custom ElasticSearch version
-   * @param version custom version number
+   * @param version - custom version number
    */
   public static elasticsearch(version: string) { return new EngineVersion(`Elasticsearch_${version}`); }
 
   /**
    * Custom OpenSearch version
-   * @param version custom version number
+   * @param version - custom version number
    */
   public static openSearch(version: string) { return new EngineVersion(`OpenSearch_${version}`); }
 
   /**
-   * @param version engine version identifier
+   * @param version - engine version identifier
    */
   private constructor(public readonly version: string) { }
 }

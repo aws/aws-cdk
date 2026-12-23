@@ -1,4 +1,5 @@
 import type { IConstruct } from 'constructs';
+import type { ResourcePolicyValidationOptions } from './policy-statement';
 import { PolicyStatement, deriveEstimateSizeOptions } from './policy-statement';
 import { mergeStatements } from './private/merge-statements';
 import { PostProcessPolicyDocument } from './private/postprocess-policy-document';
@@ -50,7 +51,7 @@ export class PolicyDocument implements cdk.IResolvable {
   /**
    * Creates a new PolicyDocument based on the object provided.
    * This will accept an object created from the `.toJSON()` call
-   * @param obj the PolicyDocument in object form.
+   * @param obj - the PolicyDocument in object form.
    */
   public static fromJson(obj: any): PolicyDocument {
     const newPolicyDocument = new PolicyDocument();
@@ -110,7 +111,7 @@ export class PolicyDocument implements cdk.IResolvable {
   /**
    * Adds a statement to the policy document.
    *
-   * @param statement the statement to add.
+   * @param statement - the statement to add.
    */
   public addStatements(...statement: PolicyStatement[]) {
     this.statements.push(...statement);
@@ -156,12 +157,31 @@ export class PolicyDocument implements cdk.IResolvable {
    *
    * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#access_policies-json
    *
+   * @param options - Optional validation options
    * @returns An array of validation error messages, or an empty array if the document is valid.
    */
-  public validateForResourcePolicy(): string[] {
+  public validateForResourcePolicy(options?: ResourcePolicyValidationOptions): string[] {
     const errors = new Array<string>();
     for (const statement of this.statements) {
-      errors.push(...statement.validateForResourcePolicy());
+      errors.push(...statement.validateForResourcePolicy(options));
+    }
+    return errors;
+  }
+
+  /**
+   * Validate that all policy statements in the policy document satisfies the
+   * requirements for a trust policy (assume role policy).
+   *
+   * Trust policies are a special type of resource-based policy where the resource is implicit (the role itself).
+   *
+   * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html
+   *
+   * @returns An array of validation error messages, or an empty array if the document is valid.
+   */
+  public validateForTrustPolicy(): string[] {
+    const errors = new Array<string>();
+    for (const statement of this.statements) {
+      errors.push(...statement.validateForTrustPolicy());
     }
     return errors;
   }

@@ -1,16 +1,16 @@
 {
-  "version": "53.0.0",
+  "version": "54.0.0",
   "files": {
-    "a7f7da9aae14011f3098fb26344eab1ff93ee527099d4353ceb69135aa79850d": {
+    "2b5b30336657708a34d31dce9196ce2d7a0be19627c75e4f03c857d2f51c8afd": {
       "displayName": "aws-sfn-tasks-ecs-fargate-task Template",
       "source": {
         "path": "aws-sfn-tasks-ecs-fargate-task.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-b0cbbb5a": {
+        "current_account-current_region-c6b76753": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "a7f7da9aae14011f3098fb26344eab1ff93ee527099d4353ceb69135aa79850d.json",
+          "objectKey": "2b5b30336657708a34d31dce9196ce2d7a0be19627c75e4f03c857d2f51c8afd.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

@@ -151,7 +151,7 @@ export class CrossRegionInferenceProfile implements IBedrockInvokable, IInferenc
 
   /**
    * The unique identifier of the inference profile.
-   * Format: {geoRegion}.{modelId}
+   * Format: `{geoRegion}.{modelId}`
    */
   public readonly inferenceProfileId: string;
 

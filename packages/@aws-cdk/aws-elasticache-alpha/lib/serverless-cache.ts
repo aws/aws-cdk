@@ -254,9 +254,9 @@ export class ServerlessCache extends ServerlessCacheBase {
   /**
    * Import an existing serverless cache by name
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param serverlessCacheName The name of the existing serverless cache
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param serverlessCacheName - The name of the existing serverless cache
    */
   public static fromServerlessCacheName(scope: Construct, id: string, serverlessCacheName: string): IServerlessCache {
     return ServerlessCache.fromServerlessCacheAttributes(scope, id, { serverlessCacheName });
@@ -265,9 +265,9 @@ export class ServerlessCache extends ServerlessCacheBase {
   /**
    * Import an existing serverless cache by ARN
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param serverlessCacheArn The ARN of the existing serverless cache
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param serverlessCacheArn - The ARN of the existing serverless cache
    */
   public static fromServerlessCacheArn(scope: Construct, id: string, serverlessCacheArn: string): IServerlessCache {
     return ServerlessCache.fromServerlessCacheAttributes(scope, id, { serverlessCacheArn });
@@ -276,9 +276,9 @@ export class ServerlessCache extends ServerlessCacheBase {
   /**
    * Import an existing serverless cache using attributes
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param attrs A `ServerlessCacheAttributes` object
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param attrs - A `ServerlessCacheAttributes` object
    */
   public static fromServerlessCacheAttributes(scope: Construct, id: string, attrs: ServerlessCacheAttributes): IServerlessCache {
     let name: string;
@@ -456,7 +456,7 @@ export class ServerlessCache extends ServerlessCacheBase {
 
     if (props.userGroup) {
       const userGroupResource = props.userGroup.node.findChild('Resource') as CfnUserGroup;
-      resource.addDependency(userGroupResource);
+      resource.addResourceDependency(userGroupResource);
     }
 
     this.backupArnsToRestore = resource.snapshotArnsToRestore;
@@ -478,7 +478,7 @@ export class ServerlessCache extends ServerlessCacheBase {
   /**
    * Validate description meets AWS requirements
    *
-   * @param description The description to validate
+   * @param description - The description to validate
    */
   private validateDescription(description?: string): void {
     if (!description || Token.isUnresolved(description)) return;
@@ -495,7 +495,7 @@ export class ServerlessCache extends ServerlessCacheBase {
   /**
    * Validate data storage size limits
    *
-   * @param limits The usage limits containing data storage settings
+   * @param limits - The usage limits containing data storage settings
    */
   private validateDataStorageLimits(limits?: CacheUsageLimitsProperty): void {
     if (!limits) return;
@@ -519,7 +519,7 @@ export class ServerlessCache extends ServerlessCacheBase {
   /**
    * Validate request rate limits
    *
-   * @param limits The usage limits containing request rate settings
+   * @param limits - The usage limits containing request rate settings
    */
   private validateRequestRateLimits(limits?: CacheUsageLimitsProperty): void {
     if (!limits) return;
@@ -543,7 +543,7 @@ export class ServerlessCache extends ServerlessCacheBase {
   /**
    * Validate backup settings meet AWS requirements
    *
-   * @param backup The backup settings to validate
+   * @param backup - The backup settings to validate
    */
   private validateBackupSettings(backup?: BackupSettings): void {
     if (!Token.isUnresolved(backup?.backupRetentionLimit) && backup?.backupRetentionLimit !== undefined) {
@@ -577,8 +577,8 @@ export class ServerlessCache extends ServerlessCacheBase {
   /**
    * Validate user group compatibility with cache engine
    *
-   * @param engine The cache engine
-   * @param userGroup The user group to validate
+   * @param engine - The cache engine
+   * @param userGroup - The user group to validate
    */
   private validateUserGroupCompatibility(engine: CacheEngine, userGroup?: IUserGroup): void {
     if (!userGroup) return;
@@ -595,7 +595,7 @@ export class ServerlessCache extends ServerlessCacheBase {
   /**
    * Render cache usage limits for CloudFormation
    *
-   * @param limits The usage limits to render
+   * @param limits - The usage limits to render
    * @returns CloudFormation-compatible usage limits object or undefined
    */
   private renderCacheUsageLimits(limits?: CacheUsageLimitsProperty): any {
@@ -624,7 +624,7 @@ export class ServerlessCache extends ServerlessCacheBase {
   /**
    * Configure subnets for the cache
    *
-   * @param props The ServerlessCache properties
+   * @param props - The ServerlessCache properties
    * @returns Object containing subnet IDs and subnet objects
    */
   private configureSubnets(props: ServerlessCacheProps): { subnetIds: string[] | undefined; subnets: ec2.ISubnet[] | undefined } {
@@ -646,7 +646,7 @@ export class ServerlessCache extends ServerlessCacheBase {
   /**
    * Configure security groups for the cache
    *
-   * @param props The ServerlessCache properties
+   * @param props - The ServerlessCache properties
    * @returns Object containing security group IDs and security group objects
    */
   private configureSecurityGroups(props: ServerlessCacheProps): { securityGroupIds: string[]; securityGroups: ec2.ISecurityGroup[] } {
@@ -670,7 +670,7 @@ export class ServerlessCache extends ServerlessCacheBase {
   /**
    * Format schedule to HH:MM format for daily backups
    *
-   * @param schedule The schedule to format
+   * @param schedule - The schedule to format
    * @returns Time string in HH:MM format
    */
   private formatBackupTime(schedule: events.Schedule): string {

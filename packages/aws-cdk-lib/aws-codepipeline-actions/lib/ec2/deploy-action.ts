@@ -116,7 +116,7 @@ export abstract class Ec2DeploySpecifications {
   /**
    * The callback invoked when this deploy specifications is bound to an action.
    *
-   * @param scope the Construct tree scope
+   * @param scope - the Construct tree scope
    * @returns the action configurations
    */
   abstract bind(scope: Construct): any;

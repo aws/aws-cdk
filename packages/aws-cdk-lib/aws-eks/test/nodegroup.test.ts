@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { KubectlV31Layer } from '@aws-cdk/lambda-layer-kubectl-v31';
 import { testFixture } from './util';
 import { Annotations, Match, Template } from '../../assertions';
@@ -635,6 +634,32 @@ describe('node group', () => {
         new ec2.InstanceType('g6e.large'),
         new ec2.InstanceType('g5.large'),
       ],
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::EKS::Nodegroup', {
+      AmiType: 'AL2_x86_64_GPU',
+    });
+  });
+
+  /**
+   * g7e instances (NVIDIA Blackwell B200) should be recognised as GPU and select
+   * AL2_x86_64_GPU automatically, matching the behaviour of g6e instances.
+   */
+  test('amiType should be AL2_x86_64_GPU with g7e instanceType', () => {
+    // GIVEN
+    const { stack, vpc } = testFixture();
+
+    // WHEN
+    const cluster = new eks.Cluster(stack, 'Cluster', {
+      vpc,
+      defaultCapacity: 0,
+      version: CLUSTER_VERSION,
+      kubectlLayer: new KubectlV31Layer(stack, 'KubectlLayer'),
+    });
+    new eks.Nodegroup(stack, 'Nodegroup', {
+      cluster,
+      instanceTypes: [new ec2.InstanceType('g7e.2xlarge')],
     });
 
     // THEN
@@ -1442,29 +1467,6 @@ describe('node group', () => {
     });
   });
 
-  testDeprecated('throws when both instanceTypes and instanceType defined', () => {
-    // GIVEN
-    const { stack, vpc } = testFixture();
-
-    // WHEN
-    const cluster = new eks.Cluster(stack, 'Cluster', {
-      vpc,
-      defaultCapacity: 0,
-      version: CLUSTER_VERSION,
-      kubectlLayer: new KubectlV31Layer(stack, 'KubectlLayer'),
-    });
-    // THEN
-    expect(() => cluster.addNodegroupCapacity('ng', {
-      instanceType: new ec2.InstanceType('m5.large'),
-      instanceTypes: [
-        new ec2.InstanceType('m5.large'),
-        new ec2.InstanceType('t3.large'),
-        new ec2.InstanceType('c5.large'),
-      ],
-      capacityType: eks.CapacityType.SPOT,
-    })).toThrow(/"instanceType is deprecated, please use "instanceTypes" only/);
-  });
-
   test('create nodegroup with neither instanceTypes nor instanceType defined', () => {
     // GIVEN
     const { stack, vpc } = testFixture();
@@ -1997,6 +1999,7 @@ describe('isGpuInstanceType', () => {
       ec2.InstanceType.of(ec2.InstanceClass.P4D, ec2.InstanceSize.LARGE),
       ec2.InstanceType.of(ec2.InstanceClass.G6, ec2.InstanceSize.MEDIUM),
       ec2.InstanceType.of(ec2.InstanceClass.G6E, ec2.InstanceSize.XLARGE2),
+      ec2.InstanceType.of(ec2.InstanceClass.G7E, ec2.InstanceSize.XLARGE2),
       ec2.InstanceType.of(ec2.InstanceClass.INF1, ec2.InstanceSize.XLARGE),
       ec2.InstanceType.of(ec2.InstanceClass.INF2, ec2.InstanceSize.XLARGE),
       ec2.InstanceType.of(ec2.InstanceClass.P3, ec2.InstanceSize.XLARGE),

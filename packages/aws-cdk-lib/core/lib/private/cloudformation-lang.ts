@@ -4,13 +4,14 @@ import * as yaml_cfn from './yaml-cfn';
 import { Lazy } from '../lazy';
 import type { IFragmentConcatenator, IResolveContext } from '../resolvable';
 import { DefaultTokenResolver } from '../resolvable';
-import { Stack } from '../stack';
+import type { Stack } from '../stack';
 import { Token } from '../token';
 import { ResolutionTypeHint } from '../type-hints';
 import { makeUniqueId } from './uniqueid';
 import { UnscopedValidationError } from '../errors';
 import { lit } from './literal-string';
 import { Box } from '../helpers-internal';
+import { templateStackOf } from './core-construct-finders';
 
 /**
  * Routines that know how to do operations at the CloudFormation document language level
@@ -26,8 +27,8 @@ export class CloudFormationLang {
    * All Tokens substituted in this way must return strings, or the evaluation
    * in CloudFormation will fail.
    *
-   * @param obj The object to stringify
-   * @param space Indentation to use (default: no pretty-printing)
+   * @param obj - The object to stringify
+   * @param space - Indentation to use (default: no pretty-printing)
    */
   public static toJSON(obj: any, space?: number): string {
     // eslint-disable-next-line no-restricted-syntax
@@ -49,7 +50,7 @@ export class CloudFormationLang {
    * All Tokens substituted in this way must return strings, or the evaluation
    * in CloudFormation will fail.
    *
-   * @param obj The object to stringify
+   * @param obj - The object to stringify
    */
   public static toYAML(obj: any): string {
     return Token.asString(Box.fromValue(obj).derive((data) => yaml_cfn.serialize(data)));
@@ -99,12 +100,12 @@ function fnJoinConcat(parts: any[]) {
  *
  * The following structure:
  *
- *    { SomeAttr: resource.someAttr }
+ *    `{ SomeAttr: resource.someAttr }`
  *
  * Will JSONify to either:
  *
- *    '{ "SomeAttr": "' ++ { Fn::GetAtt: [Resource, SomeAttr] } ++ '" }'
- * or '{ "SomeAttr": ' ++ { Fn::GetAtt: [Resource, SomeAttr] } ++ ' }'
+ *    `'{ "SomeAttr": "' ++ { Fn::GetAtt: [Resource, SomeAttr] } ++ '" }'`
+ * or `'{ "SomeAttr": ' ++ { Fn::GetAtt: [Resource, SomeAttr] } ++ ' }'`
  *
  * Depending on whether `someAttr` is type-hinted to be a string or not.
  *
@@ -119,8 +120,8 @@ function fnJoinConcat(parts: any[]) {
  *   deploy time, and from the value alone there's no way to know which. We need
  *   to know the type to know whether to JSONify this reference to:
  *
- *      '{ "referencedValue": "' ++ { Ref: XYZ } ++ '"}'
- *   or '{ "referencedValue": ' ++ { Ref: XYZ } ++ '}'
+ *      `'{ "referencedValue": "' ++ { Ref: XYZ } ++ '"}'`
+ *   or `'{ "referencedValue": ' ++ { Ref: XYZ } ++ '}'`
  *
  *   I.e., whether or not we need to enclose the reference in quotes or not.
  *
@@ -155,13 +156,13 @@ function fnJoinConcat(parts: any[]) {
  *   And example will quickly show the point:
  *
  *    User writes:
- *       { [resource.resourceName]: 'SomeValue' }
- *    ------ string actually looks like ------>
- *       { '${Token[1234]}': 'SomeValue' }
- *    ------ resolve ------->
- *       { '$IntrinsicKey$0': [ {Ref: Resource}, 'SomeValue' ] }
- *    ------ tokenAwareStringify ------->
- *       '{ "' ++ { Ref: Resource } ++ '": "SomeValue" }'
+ *       `{ [resource.resourceName]: 'SomeValue' }`
+ *    ------ string actually looks like `------>`
+ *       `{ '${Token[1234]}': 'SomeValue' }`
+ *    ------ resolve `------->`
+ *       `{ '$IntrinsicKey$0': [ {Ref: Resource}, 'SomeValue' ] }`
+ *    ------ tokenAwareStringify `------->`
+ *       `'{ "' ++ { Ref: Resource } ++ '": "SomeValue" }'`
  */
 function tokenAwareStringify(root: any, space: number, ctx: IResolveContext) {
   let indent = 0;
@@ -257,7 +258,7 @@ function tokenAwareStringify(root: any, space: number, ctx: IResolveContext) {
         //
         // Therefore, if we encounter lists we need to defer to a custom resource to handle
         // them properly at deploy time.
-        const stack = Stack.of(ctx.scope);
+        const stack = templateStackOf(ctx.scope);
 
         // Because this will be called twice (once during `prepare`, once during `resolve`),
         // we need to make sure to be idempotent, so use a cache.

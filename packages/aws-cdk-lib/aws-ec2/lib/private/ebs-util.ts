@@ -1,5 +1,5 @@
 import type { Construct } from 'constructs';
-import { Annotations, ValidationError } from '../../../core';
+import { Annotations, SizeRoundingBehavior, ValidationError } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
 import type { CfnInstance, CfnLaunchTemplate } from '../ec2.generated';
 import type { BlockDevice } from '../volume';
@@ -13,6 +13,11 @@ export function instanceBlockDeviceMappings(construct: Construct, blockDevices: 
           'See https://github.com/aws/aws-cdk/issues/34033 for more information.',
       );
     }
+    if (blockDevice.volume.ebsDevice?.volumeInitializationRate !== undefined) {
+      Annotations.of(construct).addWarningV2('@aws-cdk/aws-ec2:volumeInitializationRateNotSupported',
+        'The volumeInitializationRate is not supported on EC2 instances. Use a Launch Template instead.',
+      );
+    }
   }
   return synthesizeBlockDeviceMappings<CfnInstance.BlockDeviceMappingProperty, object>(construct, blockDevices, {});
 }
@@ -24,8 +29,8 @@ export function launchTemplateBlockDeviceMappings(construct: Construct, blockDev
 /**
  * Synthesize an array of block device mappings from a list of block device
  *
- * @param construct the instance/asg construct, used to host any warning
- * @param blockDevices list of block devices
+ * @param construct - the instance/asg construct, used to host any warning
+ * @param blockDevices - list of block devices
  */
 function synthesizeBlockDeviceMappings<RT, NDT>(construct: Construct, blockDevices: BlockDevice[], noDeviceValue: NDT): RT[] {
   return blockDevices.map<RT>(({ deviceName, volume, mappingEnabled }): RT => {
@@ -34,7 +39,7 @@ function synthesizeBlockDeviceMappings<RT, NDT>(construct: Construct, blockDevic
     let finalEbs: CfnLaunchTemplate.EbsProperty | CfnInstance.EbsProperty | undefined;
 
     if (ebs) {
-      const { iops, throughput, volumeType, kmsKey, ...rest } = ebs;
+      const { iops, throughput, volumeType, kmsKey, volumeInitializationRate, ...rest } = ebs;
 
       if (throughput) {
         if (volumeType !== EbsDeviceVolumeType.GP3) {
@@ -58,6 +63,13 @@ function synthesizeBlockDeviceMappings<RT, NDT>(construct: Construct, blockDevic
         }
       }
 
+      if (volumeInitializationRate !== undefined && !volumeInitializationRate.isUnresolved()) {
+        const rateMiBs = volumeInitializationRate.toMebibytes({ rounding: SizeRoundingBehavior.NONE });
+        if (rateMiBs < 100 || rateMiBs > 300) {
+          throw new ValidationError(lit`VolumeInitializationRateOutOfRange`, `volumeInitializationRate must be between 100 and 300 MiB/s, got: ${rateMiBs} MiB/s`, construct);
+        }
+      }
+
       if (!iops) {
         if (volumeType === EbsDeviceVolumeType.IO1 || volumeType === EbsDeviceVolumeType.IO2) {
           throw new ValidationError(lit`IopsPropertyRequiredVolumeType`, 'iops property is required with volumeType: EbsDeviceVolumeType.IO1 and EbsDeviceVolumeType.IO2', construct);
@@ -75,6 +87,7 @@ function synthesizeBlockDeviceMappings<RT, NDT>(construct: Construct, blockDevic
         ...rest,
         iops,
         throughput,
+        volumeInitializationRate: volumeInitializationRate?.toMebibytes(),
         volumeType,
         kmsKeyId: kmsKey?.keyArn,
       };

@@ -2,6 +2,7 @@ import type { Construct } from 'constructs';
 import { QueuePolicy } from './policy';
 import { QueueGrants } from './sqs-grants.generated';
 import type { IQueueRef, QueueReference } from './sqs.generated';
+import * as cloudwatch from '../../aws-cloudwatch';
 import * as iam from '../../aws-iam';
 import type { GrantOnKeyResult, IEncryptedResource, IGrantable } from '../../aws-iam';
 import type * as kms from '../../aws-kms';
@@ -65,7 +66,7 @@ export interface IQueue extends IResource, IQueueRef {
    *   - sqs:GetQueueAttributes
    *   - sqs:GetQueueUrl
    *
-   * @param grantee Principal to grant consume rights to
+   * @param grantee - Principal to grant consume rights to
    */
   grantConsumeMessages(grantee: iam.IGrantable): iam.Grant;
 
@@ -78,7 +79,7 @@ export interface IQueue extends IResource, IQueueRef {
    *  - sqs:GetQueueAttributes
    *  - sqs:GetQueueUrl
    *
-   * @param grantee Principal to grant send rights to
+   * @param grantee - Principal to grant send rights to
    */
   grantSendMessages(grantee: iam.IGrantable): iam.Grant;
 
@@ -91,7 +92,7 @@ export interface IQueue extends IResource, IQueueRef {
    *  - sqs:GetQueueAttributes
    *  - sqs:GetQueueUrl
    *
-   * @param grantee Principal to grant send rights to
+   * @param grantee - Principal to grant send rights to
    */
   grantPurge(grantee: iam.IGrantable): iam.Grant;
 
@@ -99,10 +100,25 @@ export interface IQueue extends IResource, IQueueRef {
    * Grant the actions defined in queueActions to the identity Principal given
    * on this SQS queue resource.
    *
-   * @param grantee Principal to grant right to
-   * @param queueActions The actions to grant
+   * @param grantee - Principal to grant right to
+   * @param queueActions - The actions to grant
    */
   grant(grantee: iam.IGrantable, ...queueActions: string[]): iam.Grant;
+
+  /**
+   * The number of messages waiting to be picked up plus the number in flight
+   *
+   * `ApproximateNumberOfMessagesVisible + ApproximateNumberOfMessagesNotVisible`, as a metric math
+   * expression. Prefer this over `metricApproximateNumberOfMessagesVisible` when scaling consumers
+   * in: receiving a message lowers `Visible`, so a policy watching only `Visible` cannot tell a
+   * consumer that just picked up work from one that finished it.
+   *
+   * `statistic`, `unit` and dimensions apply to both underlying metrics, `label`, `color` and
+   * `period` to the expression.
+   *
+   * Maximum over 5 minutes
+   */
+  metricApproximateNumberOfMessagesOutstanding(props?: cloudwatch.MetricOptions): cloudwatch.MathExpression;
 }
 
 /**
@@ -215,7 +231,7 @@ export abstract class QueueBase extends Resource implements IQueue, IEncryptedRe
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant consume rights to
+   * @param grantee - Principal to grant consume rights to
    */
   public grantConsumeMessages(grantee: iam.IGrantable) {
     return this.grants.consumeMessages(grantee);
@@ -244,7 +260,7 @@ export abstract class QueueBase extends Resource implements IQueue, IEncryptedRe
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant send rights to
+   * @param grantee - Principal to grant send rights to
    */
   public grantSendMessages(grantee: iam.IGrantable) {
     return this.grants.sendMessages(grantee);
@@ -264,7 +280,7 @@ export abstract class QueueBase extends Resource implements IQueue, IEncryptedRe
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant send rights to
+   * @param grantee - Principal to grant send rights to
    */
   public grantPurge(grantee: iam.IGrantable) {
     return this.grants.purge(grantee);
@@ -276,8 +292,8 @@ export abstract class QueueBase extends Resource implements IQueue, IEncryptedRe
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant right to
-   * @param actions The actions to grant
+   * @param grantee - Principal to grant right to
+   * @param actions - The actions to grant
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]) {
     return iam.Grant.addToPrincipalOrResource({
@@ -285,6 +301,19 @@ export abstract class QueueBase extends Resource implements IQueue, IEncryptedRe
       actions,
       resourceArns: [this.queueArn],
       resource: this,
+    });
+  }
+
+  public metricApproximateNumberOfMessagesOutstanding(props?: cloudwatch.MetricOptions): cloudwatch.MathExpression {
+    return new cloudwatch.MathExpression({
+      expression: 'visible + notVisible',
+      usingMetrics: {
+        visible: this.metricApproximateNumberOfMessagesVisible(props),
+        notVisible: this.metricApproximateNumberOfMessagesNotVisible(props),
+      },
+      label: props?.label ?? 'Approximate number of messages outstanding',
+      color: props?.color,
+      period: props?.period,
     });
   }
 }

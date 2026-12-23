@@ -1,6 +1,7 @@
+/* eslint-disable @typescript-eslint/unbound-method */
 import { debugModeEnabled } from '../debug';
+import { captureStackTrace } from '../private/stack-trace';
 import type { IResolvable, IResolveContext } from '../resolvable';
-import { captureStackTrace } from '../stack-trace';
 
 const BOX_SYM = Symbol.for('@aws-cdk/core.Box');
 
@@ -45,7 +46,7 @@ export interface IReadableBox<A> extends IResolvable {
    * this box are correctly attributed to all CloudFormation properties that
    * consume the derived value.
    *
-   * @param fn a pure transformation function.
+   * @param fn - a pure transformation function.
    * @returns a new read-only box that recomputes on every `get()` / `resolve()`.
    */
   derive<B>(fn: (a: MakeReadonly<A>) => B): IReadableBox<B>;
@@ -75,7 +76,7 @@ export interface IBox<A> extends IReadableBox<A> {
    * by the custom `equals` function provided at construction), this is a no-op
    * and no stack trace is captured.
    *
-   * @param a the new value.
+   * @param a - the new value.
    */
   set(a: A): void;
 
@@ -85,7 +86,7 @@ export interface IBox<A> extends IReadableBox<A> {
    * Equivalent to `box.set(fn(box.getMutable()))`. The same equality check
    * and stack trace capture rules as `set` apply.
    *
-   * @param fn a function that receives the current value and returns the new value.
+   * @param fn - a function that receives the current value and returns the new value.
    */
   update(fn: (a: A) => A): void;
 }
@@ -107,7 +108,7 @@ export interface IArrayBox<A> extends IBox<Array<A>>, Iterable<A> {
   /**
    * Appends one or more elements to the array and captures a stack trace for this addition.
    *
-   * @param items the elements to append.
+   * @param items - the elements to append.
    */
   push(...items: A[]): void;
 
@@ -123,7 +124,7 @@ export interface IArrayBox<A> extends IBox<Array<A>>, Iterable<A> {
    *
    * Delegates to `Array.prototype.findIndex` on the underlying array.
    *
-   * @param predicate a function called for each element.
+   * @param predicate - a function called for each element.
    * @returns the index of the first matching element, or -1.
    */
   findIndex(predicate: (value: A, index: number, obj: Array<A>) => unknown): number;
@@ -133,7 +134,7 @@ export interface IArrayBox<A> extends IBox<Array<A>>, Iterable<A> {
    *
    * Delegates to `Array.prototype.find` on the underlying array.
    *
-   * @param predicate a function called for each element.
+   * @param predicate - a function called for each element.
    * @returns the first matching element, or `undefined`.
    */
   find(predicate: (value: A, index: number, obj: Array<A>) => unknown): A | undefined;
@@ -143,9 +144,9 @@ export interface IArrayBox<A> extends IBox<Array<A>>, Iterable<A> {
    *
    * Delegates to `Array.prototype.splice` on the underlying array.
    *
-   * @param start the zero-based index at which to start changing the array.
-   * @param deleteCount the number of elements to remove.
-   * @param items elements to insert at `start`.
+   * @param start - the zero-based index at which to start changing the array.
+   * @param deleteCount - the number of elements to remove.
+   * @param items - elements to insert at `start`.
    * @returns an array of the removed elements.
    */
   splice(start: number, deleteCount: number, ...items: A[]): A[];
@@ -155,7 +156,7 @@ export interface IArrayBox<A> extends IBox<Array<A>>, Iterable<A> {
    *
    * Delegates to `Array.prototype.some` on the underlying array.
    *
-   * @param predicate a function called for each element.
+   * @param predicate - a function called for each element.
    * @returns `true` if the predicate returns a truthy value for at least one element, otherwise `false`.
    */
   some(predicate: (value: A, index: number, obj: Array<A>) => unknown): boolean;
@@ -165,7 +166,7 @@ export interface IArrayBox<A> extends IBox<Array<A>>, Iterable<A> {
    *
    * Delegates to `Array.prototype.includes` on the underlying array.
    *
-   * @param searchElement the element to search for.
+   * @param searchElement - the element to search for.
    * @returns `true` if the element is found, `false` otherwise.
    */
   includes(searchElement: A): boolean;
@@ -175,7 +176,7 @@ export interface IArrayBox<A> extends IBox<Array<A>>, Iterable<A> {
    *
    * Shorthand for `this.derive(a => a.map(fn))`.
    *
-   * @param fn a pure transformation applied to each element.
+   * @param fn - a pure transformation applied to each element.
    * @returns a new read-only box holding the mapped array.
    */
   map<B>(fn: (a: A) => B): IReadableBox<Array<B>>;
@@ -185,7 +186,7 @@ export interface IArrayBox<A> extends IBox<Array<A>>, Iterable<A> {
    *
    * Shorthand for `this.derive(a => a.filter(fn))`.
    *
-   * @param fn a predicate function called for each element.
+   * @param fn - a predicate function called for each element.
    * @returns a new read-only box holding the filtered array.
    */
   filter(fn: (a: A) => boolean): IReadableBox<Array<A>>;
@@ -207,15 +208,15 @@ export interface IMapBox<K, V> extends IBox<Map<K, V>>, Iterable<[K, V]> {
   /**
    * Sets a key-value pair in the map and captures a stack trace for this mutation.
    *
-   * @param key the key.
-   * @param value the value.
+   * @param key - the key.
+   * @param value - the value.
    */
   put(key: K, value: V): void;
 
   /**
    * Removes a key from the map and captures a stack trace for this mutation.
    *
-   * @param key the key to remove.
+   * @param key - the key to remove.
    * @returns `true` if the key existed and was removed, `false` otherwise.
    */
   delete(key: K): boolean;
@@ -223,14 +224,14 @@ export interface IMapBox<K, V> extends IBox<Map<K, V>>, Iterable<[K, V]> {
   /**
    * Returns whether the map contains the given key.
    *
-   * @param key the key to check.
+   * @param key - the key to check.
    */
   has(key: K): boolean;
 
   /**
    * Returns the value associated with the given key, or `undefined`.
    *
-   * @param key the key to look up.
+   * @param key - the key to look up.
    */
   getEntry(key: K): V | undefined;
 
@@ -252,7 +253,7 @@ export interface IMapBox<K, V> extends IBox<Map<K, V>>, Iterable<[K, V]> {
   /**
    * Executes a callback for each entry in the map.
    *
-   * @param callbackfn a function called for each entry.
+   * @param callbackfn - a function called for each entry.
    */
   forEach(callbackfn: (value: V, key: K, map: Map<K, V>) => void): void;
 }
@@ -273,14 +274,14 @@ export interface ISetBox<A> extends IBox<Set<A>>, Iterable<A> {
   /**
    * Adds a value to the set and captures a stack trace for this mutation.
    *
-   * @param value the value to add.
+   * @param value - the value to add.
    */
   add(value: A): void;
 
   /**
    * Removes a value from the set and captures a stack trace for this mutation.
    *
-   * @param value the value to remove.
+   * @param value - the value to remove.
    * @returns `true` if the value existed and was removed, `false` otherwise.
    */
   delete(value: A): boolean;
@@ -288,7 +289,7 @@ export interface ISetBox<A> extends IBox<Set<A>>, Iterable<A> {
   /**
    * Returns whether the set contains the given value.
    *
-   * @param value the value to check.
+   * @param value - the value to check.
    */
   has(value: A): boolean;
 
@@ -305,7 +306,7 @@ export interface ISetBox<A> extends IBox<Set<A>>, Iterable<A> {
   /**
    * Executes a callback for each value in the set.
    *
-   * @param callbackfn a function called for each value.
+   * @param callbackfn - a function called for each value.
    */
   forEach(callbackfn: (value: A, value2: A, set: Set<A>) => void): void;
 }
@@ -350,9 +351,9 @@ export class Box {
   /**
    * Creates a mutable box holding a single value.
    *
-   * @param value the initial value.
-   * @param options.equals optional equality function used to skip no-op `set` calls.
-   *   Defaults to reference equality (`===`).
+   * @param value - the initial value.
+   * @param options - optional settings. `options.equals` is an equality function used to skip no-op
+   *   `set` calls. It defaults to reference equality (`===`).
    * @returns a new `Box<A>`.
    */
   public static fromValue<A>(value: A, options?: { equals?: (a: A, b: A) => boolean }): IBox<A> {
@@ -366,8 +367,8 @@ export class Box {
    * the global mutation order. This is useful when a single CloudFormation
    * property depends on multiple pieces of L2 state.
    *
-   * @param boxes a record of named source boxes.
-   * @param fn a pure function that receives the unwrapped values and produces the result.
+   * @param boxes - a record of named source boxes.
+   * @param fn - a pure function that receives the unwrapped values and produces the result.
    * @returns a new read-only `IReadableBox<R>`.
    * @example
    *   const a = Boxes.fromValue(10);
@@ -395,11 +396,11 @@ export class Box {
   /**
    * Creates a mutable array box.
    *
-   * @param as the initial array contents.
-   * @param options.omitEmpty if true (the default), the box resolves to `undefined` when the
-   *   array is empty. This behavior propagates through `map`, `derive`, and
-   *   `reduce`, so derived boxes also resolve to `undefined` when the source
-   *   array is empty. Set to `false` to resolve to an empty array instead.
+   * @param as - the initial array contents.
+   * @param options - optional settings. If `options.omitEmpty` is true (the default), the box
+   *   resolves to `undefined` when the array is empty. This behavior propagates through
+   *   `map`, `derive`, and `reduce`, so derived boxes also resolve to `undefined` when the
+   *   source array is empty. Set it to `false` to resolve to an empty array instead.
    * @returns a new `ArrayBox<A>`.
    */
   public static fromArray<A>(as: Array<A> = [], options?: { omitEmpty?: boolean }): IArrayBox<A> {
@@ -409,7 +410,7 @@ export class Box {
   /**
    * Creates a mutable map box.
    *
-   * @param map the initial map contents.
+   * @param map - the initial map contents.
    * @returns a new `MapBox<K, V>`.
    */
   public static fromMap<K, V>(map: Map<K, V> = new Map()): IMapBox<K, V> {
@@ -419,7 +420,7 @@ export class Box {
   /**
    * Creates a mutable set box.
    *
-   * @param set the initial set contents.
+   * @param set - the initial set contents.
    * @returns a new `SetBox<A>`.
    */
   public static fromSet<A>(set: Set<A> = new Set()): ISetBox<A> {
@@ -582,7 +583,7 @@ class State<A> extends ReadonlyState<A> implements IBox<A> {
       return;
     }
     if (debugModeEnabled() && stackTraceCollectionEnabled) {
-      this.orderedTraces = [{ trace: captureStackTrace(this.set.bind(this)), seq: globalSeq++ }];
+      this.orderedTraces = [{ trace: captureStackTrace(State.prototype.set), seq: globalSeq++ }];
     }
     this.value = value;
   }
@@ -611,12 +612,12 @@ class ArrayState<A> extends State<Array<A>> implements IArrayBox<A> {
 
   public push(...items: A[]): void {
     this.array.push(...items);
-    this.appendTrace(() => captureStackTrace(this.push.bind(this)));
+    this.appendTrace(() => captureStackTrace(ArrayState.prototype.push));
   }
 
   public pop(): A | undefined {
     const result = this.array.pop();
-    this.appendTrace(() => captureStackTrace(this.pop.bind(this)));
+    this.appendTrace(() => captureStackTrace(ArrayState.prototype.pop));
     return result;
   }
 
@@ -634,7 +635,7 @@ class ArrayState<A> extends State<Array<A>> implements IArrayBox<A> {
 
   public splice(start: number, deleteCount: number, ...items: A[]): A[] {
     const result = this.array.splice(start, deleteCount, ...items);
-    this.appendTrace(() => captureStackTrace(this.splice.bind(this)));
+    this.appendTrace(() => captureStackTrace(ArrayState.prototype.splice));
     return result;
   }
 
@@ -681,12 +682,12 @@ class MapState<K, V> extends State<Map<K, V>> implements IMapBox<K, V> {
 
   public put(key: K, value: V): void {
     this.map.set(key, value);
-    this.appendTrace(() => captureStackTrace(this.put.bind(this)));
+    this.appendTrace(() => captureStackTrace(MapState.prototype.put));
   }
 
   public delete(key: K): boolean {
     const result = this.map.delete(key);
-    this.appendTrace(() => captureStackTrace(this.delete.bind(this)));
+    this.appendTrace(() => captureStackTrace(MapState.prototype.delete));
     return result;
   }
 
@@ -741,12 +742,12 @@ class SetState<A> extends State<Set<A>> implements ISetBox<A> {
 
   public add(value: A): void {
     this._set.add(value);
-    this.appendTrace(() => captureStackTrace(this.add.bind(this)));
+    this.appendTrace(() => captureStackTrace(SetState.prototype.add));
   }
 
   public delete(value: A): boolean {
     const result = this._set.delete(value);
-    this.appendTrace(() => captureStackTrace(this.delete.bind(this)));
+    this.appendTrace(() => captureStackTrace(SetState.prototype.delete));
     return result;
   }
 

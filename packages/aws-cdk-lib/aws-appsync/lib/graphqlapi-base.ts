@@ -71,7 +71,7 @@ export class IamResource {
   /**
    * Generate the resource names given custom arns
    *
-   * @param arns The custom arns that need to be permissioned
+   * @param arns - The custom arns that need to be permissioned
    *
    * Example: custom('/types/Query/fields/getExample')
    */
@@ -85,8 +85,8 @@ export class IamResource {
   /**
    * Generate the resource names given a type and fields
    *
-   * @param type The type that needs to be allowed
-   * @param fields The fields that need to be allowed, if empty grant permissions to ALL fields
+   * @param type - The type that needs to be allowed
+   * @param fields - The fields that need to be allowed, if empty grant permissions to ALL fields
    *
    * Example: ofType('Query', 'GetExample')
    */
@@ -111,7 +111,7 @@ export class IamResource {
   /**
    * Return the Resource ARN
    *
-   * @param api The GraphQL API to give permissions
+   * @param api - The GraphQL API to give permissions
    */
   public resourceArns(api: GraphqlApiBase): string[] {
     return this.arns.map((arn) =>
@@ -172,7 +172,7 @@ export enum AuthorizationType {
 export interface IGraphqlApi extends IResource, IGraphQLApiRef {
 
   /**
-   * an unique AWS AppSync GraphQL API identifier
+   * a unique AWS AppSync GraphQL API identifier
    * i.e. 'lxz775lwdrgcndgz3nurvac7oa'
    *
    * @attribute
@@ -205,54 +205,54 @@ export interface IGraphqlApi extends IResource, IGraphQLApiRef {
    * add a new dummy data source to this API. Useful for pipeline resolvers
    * and for backend changes that don't require a data source.
    *
-   * @param id The data source's id
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param options - The optional configuration for this data source
    */
   addNoneDataSource(id: string, options?: DataSourceOptions): NoneDataSource;
 
   /**
    * add a new DynamoDB data source to this API
    *
-   * @param id The data source's id
-   * @param table The DynamoDB table backing this data source
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param table - The DynamoDB table backing this data source
+   * @param options - The optional configuration for this data source
    */
   addDynamoDbDataSource(id: string, table: ITable, options?: DataSourceOptions): DynamoDbDataSource;
 
   /**
    * add a new http data source to this API
    *
-   * @param id The data source's id
-   * @param endpoint The http endpoint
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param endpoint - The http endpoint
+   * @param options - The optional configuration for this data source
    */
   addHttpDataSource(id: string, endpoint: string, options?: HttpDataSourceOptions): HttpDataSource;
 
   /**
    * Add an EventBridge data source to this api
-   * @param id The data source's id
-   * @param eventBus The EventBridge EventBus on which to put events
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param eventBus - The EventBridge EventBus on which to put events
+   * @param options - The optional configuration for this data source
    */
   addEventBridgeDataSource(id: string, eventBus: IEventBus, options?: DataSourceOptions): EventBridgeDataSource;
 
   /**
    * add a new Lambda data source to this API
    *
-   * @param id The data source's id
-   * @param lambdaFunction The Lambda function to call to interact with this data source
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param lambdaFunction - The Lambda function to call to interact with this data source
+   * @param options - The optional configuration for this data source
    */
   addLambdaDataSource(id: string, lambdaFunction: IFunction, options?: DataSourceOptions): LambdaDataSource;
 
   /**
    * add a new Rds data source to this API
    *
-   * @param id The data source's id
-   * @param serverlessCluster The serverless cluster to interact with this data source
-   * @param secretStore The secret store that contains the username and password for the serverless cluster
-   * @param databaseName The optional name of the database to use within the cluster
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param serverlessCluster - The serverless cluster to interact with this data source
+   * @param secretStore - The secret store that contains the username and password for the serverless cluster
+   * @param databaseName - The optional name of the database to use within the cluster
+   * @param options - The optional configuration for this data source
    */
   addRdsDataSource(
     id: string,
@@ -265,11 +265,11 @@ export interface IGraphqlApi extends IResource, IGraphQLApiRef {
   /**
    * add a new Rds Serverless V2 data source to this API
    *
-   * @param id The data source's id
-   * @param serverlessCluster The serverless V2 cluster to interact with this data source
-   * @param secretStore The secret store that contains the username and password for the serverless cluster
-   * @param databaseName The optional name of the database to use within the cluster
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param serverlessCluster - The serverless V2 cluster to interact with this data source
+   * @param secretStore - The secret store that contains the username and password for the serverless cluster
+   * @param databaseName - The optional name of the database to use within the cluster
+   * @param options - The optional configuration for this data source
    */
   addRdsDataSourceV2(
     id: string,
@@ -283,18 +283,18 @@ export interface IGraphqlApi extends IResource, IGraphQLApiRef {
    * add a new elasticsearch data source to this API
    *
    * @deprecated - use `addOpenSearchDataSource`
-   * @param id The data source's id
-   * @param domain The elasticsearch domain for this data source
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param domain - The elasticsearch domain for this data source
+   * @param options - The optional configuration for this data source
    */
   addElasticsearchDataSource(id: string, domain: IElasticsearchDomain, options?: DataSourceOptions): ElasticsearchDataSource;
 
   /**
    * Add a new OpenSearch data source to this API
    *
-   * @param id The data source's id
-   * @param domain The OpenSearch domain for this data source
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param domain - The OpenSearch domain for this data source
+   * @param options - The optional configuration for this data source
    */
   addOpenSearchDataSource(id: string, domain: IOpenSearchDomain, options?: DataSourceOptions): OpenSearchDataSource;
 
@@ -306,7 +306,7 @@ export interface IGraphqlApi extends IResource, IGraphQLApiRef {
   /**
    * Add schema dependency if not imported
    *
-   * @param construct the dependee
+   * @param construct - the dependee
    */
   addSchemaDependency(construct: CfnResource): boolean;
 
@@ -314,9 +314,9 @@ export interface IGraphqlApi extends IResource, IGraphQLApiRef {
    * Adds an IAM policy statement associated with this GraphQLApi to an IAM
    * principal's policy.
    *
-   * @param grantee The principal
-   * @param resources The set of resources to allow (i.e. ...:[region]:[accountId]:apis/GraphQLId/...)
-   * @param actions The actions that should be granted to the principal (i.e. appsync:graphql )
+   * @param grantee - The principal
+   * @param resources - The set of resources to allow (i.e. ...:[region]:[accountId]:apis/GraphQLId/...)
+   * @param actions - The actions that should be granted to the principal (i.e. appsync:graphql )
    */
   grant(grantee: IGrantable, resources: IamResource, ...actions: string[]): Grant;
 
@@ -324,8 +324,8 @@ export interface IGraphqlApi extends IResource, IGraphQLApiRef {
    * Adds an IAM policy statement for Mutation access to this GraphQLApi to an IAM
    * principal's policy.
    *
-   * @param grantee The principal
-   * @param fields The fields to grant access to that are Mutations (leave blank for all)
+   * @param grantee - The principal
+   * @param fields - The fields to grant access to that are Mutations (leave blank for all)
    */
   grantMutation(grantee: IGrantable, ...fields: string[]): Grant;
 
@@ -333,8 +333,8 @@ export interface IGraphqlApi extends IResource, IGraphQLApiRef {
    * Adds an IAM policy statement for Query access to this GraphQLApi to an IAM
    * principal's policy.
    *
-   * @param grantee The principal
-   * @param fields The fields to grant access to that are Queries (leave blank for all)
+   * @param grantee - The principal
+   * @param fields - The fields to grant access to that are Queries (leave blank for all)
    */
   grantQuery(grantee: IGrantable, ...fields: string[]): Grant;
 
@@ -342,8 +342,8 @@ export interface IGraphqlApi extends IResource, IGraphQLApiRef {
    * Adds an IAM policy statement for Subscription access to this GraphQLApi to an IAM
    * principal's policy.
    *
-   * @param grantee The principal
-   * @param fields The fields to grant access to that are Subscriptions (leave blank for all)
+   * @param grantee - The principal
+   * @param fields - The fields to grant access to that are Subscriptions (leave blank for all)
    */
   grantSubscription(grantee: IGrantable, ...fields: string[]): Grant;
 }
@@ -353,7 +353,7 @@ export interface IGraphqlApi extends IResource, IGraphQLApiRef {
  */
 export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
   /**
-   * an unique AWS AppSync GraphQL API identifier
+   * a unique AWS AppSync GraphQL API identifier
    * i.e. 'lxz775lwdrgcndgz3nurvac7oa'
    */
   public abstract readonly apiId: string;
@@ -382,8 +382,8 @@ export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
    * add a new dummy data source to this API. Useful for pipeline resolvers
    * and for backend changes that don't require a data source.
    *
-   * @param id The data source's id
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param options - The optional configuration for this data source
    */
   public addNoneDataSource(id: string, options?: DataSourceOptions): NoneDataSource {
     return new NoneDataSource(this, id, {
@@ -397,9 +397,9 @@ export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
   /**
    * add a new DynamoDB data source to this API
    *
-   * @param id The data source's id
-   * @param table The DynamoDB table backing this data source
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param table - The DynamoDB table backing this data source
+   * @param options - The optional configuration for this data source
    */
   public addDynamoDbDataSource(id: string, table: ITable, options?: DataSourceOptions): DynamoDbDataSource {
     return new DynamoDbDataSource(this, id, {
@@ -414,9 +414,9 @@ export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
   /**
    * add a new http data source to this API
    *
-   * @param id The data source's id
-   * @param endpoint The http endpoint
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param endpoint - The http endpoint
+   * @param options - The optional configuration for this data source
    */
   public addHttpDataSource(id: string, endpoint: string, options?: HttpDataSourceOptions): HttpDataSource {
     return new HttpDataSource(this, id, {
@@ -432,9 +432,9 @@ export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
   /**
    * add a new Lambda data source to this API
    *
-   * @param id The data source's id
-   * @param lambdaFunction The Lambda function to call to interact with this data source
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param lambdaFunction - The Lambda function to call to interact with this data source
+   * @param options - The optional configuration for this data source
    */
   public addLambdaDataSource(id: string, lambdaFunction: IFunction, options?: DataSourceOptions): LambdaDataSource {
     return new LambdaDataSource(this, id, {
@@ -448,11 +448,11 @@ export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
 
   /**
    * add a new Rds data source to this API
-   * @param id The data source's id
-   * @param serverlessCluster The serverless cluster to interact with this data source
-   * @param secretStore The secret store that contains the username and password for the serverless cluster
-   * @param databaseName The optional name of the database to use within the cluster
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param serverlessCluster - The serverless cluster to interact with this data source
+   * @param secretStore - The secret store that contains the username and password for the serverless cluster
+   * @param databaseName - The optional name of the database to use within the cluster
+   * @param options - The optional configuration for this data source
    */
   public addRdsDataSource(
     id: string,
@@ -474,11 +474,11 @@ export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
 
   /**
    * add a new Rds data source to this API
-   * @param id The data source's id
-   * @param serverlessCluster The serverless V2 cluster to interact with this data source
-   * @param secretStore The secret store that contains the username and password for the serverless cluster
-   * @param databaseName The optional name of the database to use within the cluster
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param serverlessCluster - The serverless V2 cluster to interact with this data source
+   * @param secretStore - The secret store that contains the username and password for the serverless cluster
+   * @param databaseName - The optional name of the database to use within the cluster
+   * @param options - The optional configuration for this data source
    */
   public addRdsDataSourceV2(
     id: string,
@@ -502,9 +502,9 @@ export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
    * add a new elasticsearch data source to this API
    *
    * @deprecated - use `addOpenSearchDataSource`
-   * @param id The data source's id
-   * @param domain The elasticsearch domain for this data source
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param domain - The elasticsearch domain for this data source
+   * @param options - The optional configuration for this data source
    */
   public addElasticsearchDataSource(id: string, domain: IElasticsearchDomain, options?: DataSourceOptions): ElasticsearchDataSource {
     return new ElasticsearchDataSource(this, id, {
@@ -518,9 +518,9 @@ export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
 
   /**
    * Add an EventBridge data source to this api
-   * @param id The data source's id
-   * @param eventBus The EventBridge EventBus on which to put events
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param eventBus - The EventBridge EventBus on which to put events
+   * @param options - The optional configuration for this data source
    */
   addEventBridgeDataSource(id: string, eventBus: IEventBus, options?: DataSourceOptions): EventBridgeDataSource {
     return new EventBridgeDataSource(this, id, {
@@ -535,9 +535,9 @@ export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
   /**
    * add a new OpenSearch data source to this API
    *
-   * @param id The data source's id
-   * @param domain The OpenSearch domain for this data source
-   * @param options The optional configuration for this data source
+   * @param id - The data source's id
+   * @param domain - The OpenSearch domain for this data source
+   * @param options - The optional configuration for this data source
    */
   public addOpenSearchDataSource(id: string, domain: IOpenSearchDomain, options?: DataSourceOptions): OpenSearchDataSource {
     return new OpenSearchDataSource(this, id, {
@@ -562,7 +562,7 @@ export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
   /**
    * Add schema dependency if not imported
    *
-   * @param construct the dependee
+   * @param construct - the dependee
    */
   public addSchemaDependency(construct: CfnResource): boolean {
     construct;
@@ -575,9 +575,9 @@ export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
-   * @param resources The set of resources to allow (i.e. ...:[region]:[accountId]:apis/GraphQLId/...)
-   * @param actions The actions that should be granted to the principal (i.e. appsync:graphql )
+   * @param grantee - The principal
+   * @param resources - The set of resources to allow (i.e. ...:[region]:[accountId]:apis/GraphQLId/...)
+   * @param actions - The actions that should be granted to the principal (i.e. appsync:graphql )
    */
   public grant(grantee: IGrantable, resources: IamResource, ...actions: string[]): Grant {
     return Grant.addToPrincipal({
@@ -593,8 +593,8 @@ export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
-   * @param fields The fields to grant access to that are Mutations (leave blank for all)
+   * @param grantee - The principal
+   * @param fields - The fields to grant access to that are Mutations (leave blank for all)
    */
   public grantMutation(grantee: IGrantable, ...fields: string[]): Grant {
     return this.grant(grantee, IamResource.ofType('Mutation', ...fields), 'appsync:GraphQL');
@@ -606,8 +606,8 @@ export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
-   * @param fields The fields to grant access to that are Queries (leave blank for all)
+   * @param grantee - The principal
+   * @param fields - The fields to grant access to that are Queries (leave blank for all)
    */
   public grantQuery(grantee: IGrantable, ...fields: string[]): Grant {
     return this.grant(grantee, IamResource.ofType('Query', ...fields), 'appsync:GraphQL');
@@ -619,8 +619,8 @@ export abstract class GraphqlApiBase extends Resource implements IGraphqlApi {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
-   * @param fields The fields to grant access to that are Subscriptions (leave blank for all)
+   * @param grantee - The principal
+   * @param fields - The fields to grant access to that are Subscriptions (leave blank for all)
    */
   public grantSubscription(grantee: IGrantable, ...fields: string[]): Grant {
     return this.grant(grantee, IamResource.ofType('Subscription', ...fields), 'appsync:GraphQL');

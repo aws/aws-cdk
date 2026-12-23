@@ -11,6 +11,9 @@ import type * as kms from '../../../aws-kms';
 import { Resource } from '../../../core';
 import type { IResource, ResourceProps } from '../../../core';
 
+/** The operation dimension value for AgentCore Gateway invocation metrics. */
+const INVOKE_OPERATION = 'InvokeGateway';
+
 /******************************************************************************
  *                                 Enums
  *****************************************************************************/
@@ -27,7 +30,7 @@ export class GatewayExceptionLevel {
 
   /**
    * Use a custom exception level not yet defined in this class.
-   * @param value The exception level string value
+   * @param value - The exception level string value
    */
   public static of(value: string): GatewayExceptionLevel {
     return new GatewayExceptionLevel(value);
@@ -156,8 +159,8 @@ export interface IGateway extends IResource, IGatewayRef {
   /**
    * Return the given named metric for this gateway.
    *
-   * @param metricName The name of the metric
-   * @param props Optional metric configuration
+   * @param metricName - The name of the metric
+   * @param props - Optional metric configuration
    */
   metric(metricName: string, props?: MetricOptions): Metric;
 
@@ -166,7 +169,7 @@ export interface IGateway extends IResource, IGatewayRef {
    *
    * This metric tracks all successful invocations of the gateway.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    * @default - Sum statistic over 5 minutes
    */
   metricInvocations(props?: MetricOptions): Metric;
@@ -176,7 +179,7 @@ export interface IGateway extends IResource, IGatewayRef {
    *
    * This metric helps identify when the gateway is rate limiting requests.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    * @default - Sum statistic over 5 minutes
    */
   metricThrottles(props?: MetricOptions): Metric;
@@ -186,7 +189,7 @@ export interface IGateway extends IResource, IGatewayRef {
    *
    * This metric tracks internal server errors and system failures.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    * @default - Sum statistic over 5 minutes
    */
   metricSystemErrors(props?: MetricOptions): Metric;
@@ -196,7 +199,7 @@ export interface IGateway extends IResource, IGatewayRef {
    *
    * This metric tracks client errors like bad requests, unauthorized access, etc.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    * @default - Sum statistic over 5 minutes
    */
   metricUserErrors(props?: MetricOptions): Metric;
@@ -207,7 +210,7 @@ export interface IGateway extends IResource, IGatewayRef {
    * The latency metric represents the time elapsed between when the service receives
    * the request and when it begins sending the first response token.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    * @default - Average statistic over 5 minutes
    */
   metricLatency(props?: MetricOptions): Metric;
@@ -218,7 +221,7 @@ export interface IGateway extends IResource, IGatewayRef {
    * The duration metric represents the total time elapsed between receiving the request
    * and sending the final response token, representing complete end-to-end processing time.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    * @default - Average statistic over 5 minutes
    */
   metricDuration(props?: MetricOptions): Metric;
@@ -229,7 +232,7 @@ export interface IGateway extends IResource, IGatewayRef {
    * This metric helps determine the contribution of the target (Lambda, OpenAPI, etc.)
    * to the total latency.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    * @default - Average statistic over 5 minutes
    */
   metricTargetExecutionTime(props?: MetricOptions): Metric;
@@ -237,8 +240,8 @@ export interface IGateway extends IResource, IGatewayRef {
   /**
    * Return a metric containing the number of requests served by each target type for this gateway.
    *
-   * @param targetType The type of target (e.g., 'Lambda', 'OpenAPI', 'Smithy')
-   * @param props Optional metric configuration
+   * @param targetType - The type of target (e.g., 'Lambda', 'OpenAPI', 'Smithy')
+   * @param props - Optional metric configuration
    * @default - Sum statistic over 5 minutes
    */
   metricTargetType(targetType: string, props?: MetricOptions): Metric;
@@ -286,8 +289,8 @@ export abstract class GatewayBase extends Resource implements IGateway {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant permissions to
-   * @param actions The actions to grant
+   * @param grantee - The principal to grant permissions to
+   * @param actions - The actions to grant
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -302,7 +305,7 @@ export abstract class GatewayBase extends Resource implements IGateway {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant read permissions to
+   * @param grantee - The principal to grant read permissions to
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     const resourceSpecificGrant = this.grant(grantee, ...GATEWAY_GET_PERMS);
@@ -323,7 +326,7 @@ export abstract class GatewayBase extends Resource implements IGateway {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant manage permissions to
+   * @param grantee - The principal to grant manage permissions to
    */
   public grantManage(grantee: iam.IGrantable): iam.Grant {
     return this.grant(grantee, ...GATEWAY_MANAGE_PERMS);
@@ -334,7 +337,7 @@ export abstract class GatewayBase extends Resource implements IGateway {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant invoke permissions to
+   * @param grantee - The principal to grant invoke permissions to
    */
   public grantInvoke(grantee: iam.IGrantable): iam.Grant {
     return this.grant(grantee, ...GATEWAY_INVOKE_PERMS);
@@ -346,18 +349,28 @@ export abstract class GatewayBase extends Resource implements IGateway {
   /**
    * Return the given named metric for this gateway.
    *
-   * By default, the metric will be calculated as a sum over a period of 5 minutes.
-   * You can customize this by using the `statistic` and `period` properties.
+   * The metric is scoped to this gateway. By default, the metric will be calculated
+   * as a sum over a period of 5 minutes. You can customize this by using the `statistic`
+   * and `period` properties.
    *
-   * @param metricName The name of the metric
-   * @param props Optional metric configuration
+   * By default this emits the `Operation`, `Protocol`, and `Resource` dimensions. To target a
+   * different dimension combination, override or extend them via `props.dimensionsMap`; any
+   * dimensions you supply are merged on top of the defaults.
+   *
+   * @param metricName - The name of the metric
+   * @param props - Optional metric configuration
    */
   public metric(metricName: string, props?: MetricOptions): Metric {
     const metricProps: MetricProps = {
       namespace: 'AWS/Bedrock-AgentCore',
       metricName,
       ...props,
-      dimensionsMap: { Resource: this.gatewayRef.gatewayArn, ...props?.dimensionsMap },
+      dimensionsMap: {
+        Operation: INVOKE_OPERATION,
+        Protocol: this.protocolConfiguration.protocolType,
+        Resource: this.gatewayRef.gatewayArn,
+        ...props?.dimensionsMap,
+      },
     };
     return this.configureMetric(metricProps);
   }
@@ -422,9 +435,13 @@ export abstract class GatewayBase extends Resource implements IGateway {
 
   /**
    * Return a metric containing the number of requests served by each target type for this gateway.
+   *
+   * By default this emits the `TargetType` and `Resource` dimensions. Any dimensions
+   * supplied via `props.dimensionsMap` are spread last, so a caller MAY add extra
+   * dimensions or override any default (including `TargetType`) by reusing its key.
    */
   public metricTargetType(targetType: string, props?: MetricOptions): Metric {
-    return this.metric('TargetType', { dimensionsMap: { TargetType: targetType }, statistic: Stats.SUM, ...props });
+    return this.metric('TargetType', { statistic: Stats.SUM, ...props, dimensionsMap: { TargetType: targetType, ...props?.dimensionsMap } });
   }
 
   /**

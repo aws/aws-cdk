@@ -152,7 +152,7 @@
    "Properties": {
     "Code": {
      "S3Bucket": {
-      "Ref": "AssetParameters8b1c21efe0e24332f92ed71e98107d8a27ee1544c62b7b191805e0913fcfdf0fS3Bucket5925A2C0"
+      "Ref": "AssetParameters107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0S3Bucket81BFED7F"
      },
      "S3Key": {
       "Fn::Join": [
@@ -165,7 +165,7 @@
            "Fn::Split": [
             "||",
             {
-             "Ref": "AssetParameters8b1c21efe0e24332f92ed71e98107d8a27ee1544c62b7b191805e0913fcfdf0fS3VersionKey3BAC1810"
+             "Ref": "AssetParameters107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0S3VersionKey310A9DEE"
             }
            ]
           }
@@ -178,7 +178,7 @@
            "Fn::Split": [
             "||",
             {
-             "Ref": "AssetParameters8b1c21efe0e24332f92ed71e98107d8a27ee1544c62b7b191805e0913fcfdf0fS3VersionKey3BAC1810"
+             "Ref": "AssetParameters107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0S3VersionKey310A9DEE"
             }
            ]
           }
@@ -195,7 +195,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs22.x",
+    "Runtime": "nodejs24.x",
     "Timeout": 120
    },
    "DependsOn": [
@@ -204,17 +204,17 @@
   }
  },
  "Parameters": {
-  "AssetParameters8b1c21efe0e24332f92ed71e98107d8a27ee1544c62b7b191805e0913fcfdf0fS3Bucket5925A2C0": {
+  "AssetParameters107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0S3Bucket81BFED7F": {
    "Type": "String",
-   "Description": "S3 bucket for asset \"8b1c21efe0e24332f92ed71e98107d8a27ee1544c62b7b191805e0913fcfdf0f\""
+   "Description": "S3 bucket for asset \"107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0\""
   },
-  "AssetParameters8b1c21efe0e24332f92ed71e98107d8a27ee1544c62b7b191805e0913fcfdf0fS3VersionKey3BAC1810": {
+  "AssetParameters107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0S3VersionKey310A9DEE": {
    "Type": "String",
-   "Description": "S3 key for asset version \"8b1c21efe0e24332f92ed71e98107d8a27ee1544c62b7b191805e0913fcfdf0f\""
+   "Description": "S3 key for asset version \"107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0\""
   },
-  "AssetParameters8b1c21efe0e24332f92ed71e98107d8a27ee1544c62b7b191805e0913fcfdf0fArtifactHash6449FA76": {
+  "AssetParameters107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0ArtifactHash9FA00F51": {
    "Type": "String",
-   "Description": "Artifact hash for asset \"8b1c21efe0e24332f92ed71e98107d8a27ee1544c62b7b191805e0913fcfdf0f\""
+   "Description": "Artifact hash for asset \"107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0\""
   }
  }
 }

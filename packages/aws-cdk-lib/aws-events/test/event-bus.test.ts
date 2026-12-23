@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Template } from '../../assertions';
 import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
@@ -331,36 +330,6 @@ describe('event bus', () => {
     }).toThrow('description must be less than or equal to 512 characters, got 513');
   });
 
-  testDeprecated('can grant PutEvents', () => {
-    // GIVEN
-    const stack = new Stack();
-    const role = new iam.Role(stack, 'Role', {
-      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
-    });
-
-    // WHEN
-    EventBus.grantPutEvents(role);
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
-      PolicyDocument: {
-        Statement: [
-          {
-            Action: 'events:PutEvents',
-            Effect: 'Allow',
-            Resource: '*',
-          },
-        ],
-        Version: '2012-10-17',
-      },
-      Roles: [
-        {
-          Ref: 'Role1ABCC5F0',
-        },
-      ],
-    });
-  });
-
   test('can grant PutEvents using grantAllPutEvents', () => {
     // GIVEN
     const stack = new Stack();
@@ -558,13 +527,13 @@ describe('event bus', () => {
     const app = new App();
     const stack1 = new Stack(app, 'Stack1', {
       env: {
-        account: '11111111111',
+        account: '111111111111',
         region: 'us-east-1',
       },
     });
     const stack2 = new Stack(app, 'Stack2', {
       env: {
-        account: '22222222222',
+        account: '222222222222',
         region: 'us-east-1',
       },
     });
@@ -578,7 +547,7 @@ describe('event bus', () => {
 
     // THEN
     Template.fromStack(stack1).hasResourceProperties('AWS::Events::EventBus', {
-      Name: 'stack1stack1busca19bdf8ab2e51b62a5a',
+      Name: 'stack1stack1busca19bdf823d8f39f1c0f',
     });
   });
 
@@ -591,7 +560,7 @@ describe('event bus', () => {
     // WHEN
     bus.addToResourcePolicy(new iam.PolicyStatement({
       effect: iam.Effect.ALLOW,
-      principals: [new iam.AccountPrincipal('111111111111111')],
+      principals: [new iam.AccountPrincipal('111111111111')],
       actions: ['events:PutEvents'],
       sid: '123',
       resources: [bus.eventBusArn],
@@ -615,7 +584,7 @@ describe('event bus', () => {
                 {
                   Ref: 'AWS::Partition',
                 },
-                ':iam::111111111111111:root',
+                ':iam::111111111111:root',
               ],
             ],
           },

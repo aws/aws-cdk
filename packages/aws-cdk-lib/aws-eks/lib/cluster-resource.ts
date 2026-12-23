@@ -32,6 +32,7 @@ export interface ClusterResourceProps {
   readonly remoteNetworkConfig?: CfnCluster.RemoteNetworkConfigProperty;
   readonly bootstrapSelfManagedAddons?: boolean;
   readonly deletionProtection?: boolean;
+  readonly controlPlaneScalingConfig?: CfnCluster.ControlPlaneScalingConfigProperty;
 }
 
 /**
@@ -93,6 +94,7 @@ export class ClusterResource extends Construct {
           remoteNetworkConfig: props.remoteNetworkConfig,
           bootstrapSelfManagedAddons: props.bootstrapSelfManagedAddons,
           deletionProtection: props.deletionProtection,
+          controlPlaneScalingConfig: props.controlPlaneScalingConfig,
         },
         AssumeRoleArn: this.adminRole.roleArn,
 
@@ -151,7 +153,7 @@ export class ClusterResource extends Construct {
 
     // the CreateCluster API will allow the cluster to assume this role, so we
     // need to allow the lambda execution role to pass it.
-    creationRole.addToPolicy(new iam.PolicyStatement({
+    creationRole.addToPrincipalPolicy(new iam.PolicyStatement({
       actions: ['iam:PassRole'],
       resources: [props.roleArn],
     }));
@@ -176,7 +178,7 @@ export class ClusterResource extends Construct {
         : '*',
     });
 
-    creationRole.addToPolicy(new iam.PolicyStatement({
+    creationRole.addToPrincipalPolicy(new iam.PolicyStatement({
       actions: [
         'eks:CreateCluster',
         'eks:DescribeCluster',
@@ -191,17 +193,17 @@ export class ClusterResource extends Construct {
       resources: resourceArns,
     }));
 
-    creationRole.addToPolicy(new iam.PolicyStatement({
+    creationRole.addToPrincipalPolicy(new iam.PolicyStatement({
       actions: ['eks:DescribeFargateProfile', 'eks:DeleteFargateProfile'],
       resources: [fargateProfileResourceArn],
     }));
 
-    creationRole.addToPolicy(new iam.PolicyStatement({
+    creationRole.addToPrincipalPolicy(new iam.PolicyStatement({
       actions: ['iam:GetRole', 'iam:listAttachedRolePolicies'],
       resources: ['*'],
     }));
 
-    creationRole.addToPolicy(new iam.PolicyStatement({
+    creationRole.addToPrincipalPolicy(new iam.PolicyStatement({
       actions: ['iam:CreateServiceLinkedRole'],
       resources: ['*'],
     }));
@@ -209,7 +211,7 @@ export class ClusterResource extends Construct {
     // see https://github.com/aws/aws-cdk/issues/9027
     // these actions are the combined 'ec2:Describe*' actions taken from the EKS SLR policies.
     // (AWSServiceRoleForAmazonEKS, AWSServiceRoleForAmazonEKSForFargate, AWSServiceRoleForAmazonEKSNodegroup)
-    creationRole.addToPolicy(new iam.PolicyStatement({
+    creationRole.addToPrincipalPolicy(new iam.PolicyStatement({
       actions: [
         'ec2:DescribeInstances',
         'ec2:DescribeNetworkInterfaces',
@@ -225,7 +227,7 @@ export class ClusterResource extends Construct {
     // grant cluster creation role sufficient permission to access the specified key
     // see https://docs.aws.amazon.com/eks/latest/userguide/create-cluster.html
     if (props.secretsEncryptionKey) {
-      creationRole.addToPolicy(new iam.PolicyStatement({
+      creationRole.addToPrincipalPolicy(new iam.PolicyStatement({
         actions: [
           'kms:Encrypt',
           'kms:Decrypt',

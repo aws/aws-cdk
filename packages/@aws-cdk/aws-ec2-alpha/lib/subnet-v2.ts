@@ -284,9 +284,9 @@ export class SubnetV2 extends Resource implements ISubnetV2 {
 
   /**
    * Constructs a new SubnetV2 instance.
-   * @param scope The parent Construct that this resource will be part of.
-   * @param id The unique identifier for this resource.
-   * @param props The configuration properties for the subnet.
+   * @param scope - The parent Construct that this resource will be part of.
+   * @param id - The unique identifier for this resource.
+   * @param props - The configuration properties for the subnet.
    */
   constructor(scope: Construct, id: string, props: SubnetV2Props) {
     super(scope, id, {
@@ -379,8 +379,8 @@ export class SubnetV2 extends Resource implements ISubnetV2 {
   /**
    * Associate a Network ACL with this subnet
    *
-   * @param id The unique identifier for this association.
-   * @param networkAcl The Network ACL to associate with this subnet.
+   * @param id - The unique identifier for this association.
+   * @param networkAcl - The Network ACL to associate with this subnet.
    * This allows controlling inbound and outbound traffic for instances in this subnet.
    */
   @MethodMetadata()
@@ -475,9 +475,9 @@ const subnetTypeMap: { [key in SubnetType | DeprecatedSubnetType]: (vpc: IVpcV2,
 /**
  * Stores the provided subnet in the VPC's collection of subnets based on the specified subnet type.
  *
- * @param vpc The VPC instance to which the subnet belongs.
- * @param subnet The subnet instance to be stored.
- * @param type The type of the subnet (e.g., public, private, isolated).
+ * @param vpc - The VPC instance to which the subnet belongs.
+ * @param subnet - The subnet instance to be stored.
+ * @param type - The type of the subnet (e.g., public, private, isolated).
  * @internal
  */
 function storeSubnetToVpcByType(vpc: IVpcV2, subnet: SubnetV2, type: SubnetType) {
@@ -502,7 +502,7 @@ function storeSubnetToVpcByType(vpc: IVpcV2, subnet: SubnetV2, type: SubnetType)
 /**
  * Validates whether the provided VPC supports IPv6 addresses.
  *
- * @param vpc The VPC instance to be validated.
+ * @param vpc - The VPC instance to be validated.
  * @throws ValidationError if the VPC does not support IPv6 addresses.
  * @returns True if the VPC supports IPv6 addresses, false otherwise.
  * @internal
@@ -521,8 +521,8 @@ function validateSupportIpv6(vpc: IVpcV2) {
 /**
  * Checks if the provided CIDR range falls within the IP address ranges of the given VPC.
  *
- * @param vpc The VPC instance to check against.
- * @param cidrRange The CIDR range to be checked.
+ * @param vpc - The VPC instance to check against.
+ * @param cidrRange - The CIDR range to be checked.
  * @returns True if the CIDR range falls within the VPC's IP address ranges, false otherwise.
  * @internal
  */
@@ -531,7 +531,7 @@ function checkCidrRanges(vpc: IVpcV2, cidrRange: string) {
   const subnetCidrBlock = new CidrBlock(cidrRange);
   const allCidrs: CidrBlock[] = [];
 
-  // Secondary IP addresses assoicated using user defined IPv4 range
+  // Secondary IP addresses associated using user defined IPv4 range
   if (vpc.secondaryCidrBlock) {
     for (const ipAddress of vpc.secondaryCidrBlock) {
       if (ipAddress.cidrBlock) {
@@ -542,7 +542,7 @@ function checkCidrRanges(vpc: IVpcV2, cidrRange: string) {
     allCidrs.push(...cidrs);
   }
 
-  // Secondary IP addresses assoicated using IPAM IPv4 range
+  // Secondary IP addresses associated using IPAM IPv4 range
   if (vpc.ipv4IpamProvisionedCidrs) {
     const cidrs = vpc.ipv4IpamProvisionedCidrs.map(cidr => new CidrBlock(cidr));
     allCidrs.push(...cidrs);
@@ -559,8 +559,8 @@ function checkCidrRanges(vpc: IVpcV2, cidrRange: string) {
 /**
  * Validates if the provided IPv4 CIDR block overlaps with existing subnet CIDR blocks within the given VPC.
  *
- * @param vpc The VPC instance to check against.
- * @param ipv4CidrBlock The IPv4 CIDR block to be validated.
+ * @param vpc - The VPC instance to check against.
+ * @param ipv4CidrBlock - The IPv4 CIDR block to be validated.
  * @returns True if the IPv4 CIDR block overlaps with existing subnet CIDR blocks, false otherwise.
  * @internal
  */
@@ -597,8 +597,8 @@ function validateOverlappingCidrRanges(vpc: IVpcV2, ipv4CidrBlock: string): bool
 /**
  * Validates if the provided IPv6 CIDR block overlaps with existing subnet CIDR blocks within the given VPC.
  *
- * @param vpc The VPC instance to check against.
- * @param ipv6CidrBlock The IPv6 CIDR block to be validated.
+ * @param vpc - The VPC instance to check against.
+ * @param ipv6CidrBlock - The IPv6 CIDR block to be validated.
  * @returns True if the IPv6 CIDR block overlaps with existing subnet CIDR blocks, false otherwise.
  * @throws ValidationError if no subnets are found in the VPC.
  * @internal

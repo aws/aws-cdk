@@ -57,10 +57,10 @@ interface AdotLambdaLayerBindConfig {
  * at synthesis time, it will generate a map in the CloudFormation template and perform the look
  * up at deployment time.
  *
- * @param scope the parent Construct that will use the imported layer.
- * @param type the type of the ADOT Lambda layer
- * @param version The version of the ADOT Lambda layer
- * @param architecture the architecture of the Lambda layer ('amd64' or 'arm64')
+ * @param scope - the parent Construct that will use the imported layer.
+ * @param type - the type of the ADOT Lambda layer
+ * @param version - The version of the ADOT Lambda layer
+ * @param architecture - the architecture of the Lambda layer ('amd64' or 'arm64')
  */
 function getLayerArn(scope: IConstruct, type: string, version: string, architecture: string): string {
   const scopeStack = Stack.of(scope);
@@ -83,7 +83,14 @@ function getLayerArn(scope: IConstruct, type: string, version: string, architect
 }
 
 /**
- * Properties for an ADOT instrumentation in Lambda
+ * Properties for an ADOT instrumentation in Lambda.
+ *
+ * **Note:** This uses the legacy ADOT Lambda layers that bundle an embedded collector.
+ * For the recommended optimized ADOT Lambda layers (the `AWSOpenTelemetryDistro*` family),
+ * add the layer via `Function.addLayers()` and set the `AWS_LAMBDA_EXEC_WRAPPER`
+ * environment variable to `/opt/otel-instrument` instead.
+ *
+ * @see https://aws-otel.github.io/docs/getting-started/lambda
  */
 export interface AdotInstrumentationConfig {
   /**
@@ -99,12 +106,16 @@ export interface AdotInstrumentationConfig {
 
 /**
  * An ADOT Lambda layer version that's specific to a lambda layer type and an architecture.
+ *
+ * **Note:** These resolve to the legacy ADOT Lambda layers with an embedded collector.
+ * For the recommended optimized layers, use `LayerVersion.fromLayerVersionArn()` with
+ * an `AWSOpenTelemetryDistro*` layer ARN instead.
  */
 export abstract class AdotLayerVersion {
   /**
    * The ADOT Lambda layer for Java SDK
    *
-   * @param version The version of the Lambda layer to use
+   * @param version - The version of the Lambda layer to use
    */
   public static fromJavaSdkLayerVersion(version: AdotLambdaLayerJavaSdkVersion): AdotLayerVersion {
     return AdotLayerVersion.fromAdotVersion(version);
@@ -113,7 +124,7 @@ export abstract class AdotLayerVersion {
   /**
    * The ADOT Lambda layer for Java auto instrumentation
    *
-   * @param version The version of the Lambda layer to use
+   * @param version - The version of the Lambda layer to use
    */
   public static fromJavaAutoInstrumentationLayerVersion(
     version: AdotLambdaLayerJavaAutoInstrumentationVersion,
@@ -124,7 +135,7 @@ export abstract class AdotLayerVersion {
   /**
    * The ADOT Lambda layer for JavaScript SDK
    *
-   * @param version The version of the Lambda layer to use
+   * @param version - The version of the Lambda layer to use
    */
   public static fromJavaScriptSdkLayerVersion(version: AdotLambdaLayerJavaScriptSdkVersion): AdotLayerVersion {
     return AdotLayerVersion.fromAdotVersion(version);
@@ -133,7 +144,7 @@ export abstract class AdotLayerVersion {
   /**
    * The ADOT Lambda layer for Python SDK
    *
-   * @param version The version of the Lambda layer to use
+   * @param version - The version of the Lambda layer to use
    */
   public static fromPythonSdkLayerVersion(version: AdotLambdaLayerPythonSdkVersion): AdotLayerVersion {
     return AdotLayerVersion.fromAdotVersion(version);
@@ -142,7 +153,7 @@ export abstract class AdotLayerVersion {
   /**
    * The ADOT Lambda layer for generic use cases
    *
-   * @param version The version of the Lambda layer to use
+   * @param version - The version of the Lambda layer to use
    */
   public static fromGenericLayerVersion(version: AdotLambdaLayerGenericVersion): AdotLayerVersion {
     return AdotLayerVersion.fromAdotVersion(version);
@@ -169,6 +180,10 @@ export abstract class AdotLayerVersion {
 /**
  * The wrapper script to be used for the Lambda function in order to enable auto instrumentation
  * with ADOT.
+ *
+ * **Note:** These wrappers are for the legacy ADOT Lambda layers with an embedded collector.
+ * The recommended optimized ADOT Lambda layers use `/opt/otel-instrument` set via the
+ * `AWS_LAMBDA_EXEC_WRAPPER` environment variable directly.
  */
 export enum AdotLambdaExecWrapper {
   /**
@@ -205,8 +220,8 @@ abstract class AdotLambdaLayerVersion {
   /**
    * The ARN of the Lambda layer
    *
-   * @param scope The binding scope. Usually this is the stack where the Lambda layer is bound to
-   * @param architecture The architecture of the Lambda layer (either X86_64 or ARM_64)
+   * @param scope - The binding scope. Usually this is the stack where the Lambda layer is bound to
+   * @param architecture - The architecture of the Lambda layer (either X86_64 or ARM_64)
    */
   public layerArn(scope: IConstruct, architecture: Architecture): string {
     return getLayerArn(scope, this.type, this.version, architecture.name);
@@ -214,7 +229,9 @@ abstract class AdotLambdaLayerVersion {
 }
 
 /**
- * The collection of versions of the ADOT Lambda Layer for Java SDK
+ * The collection of versions of the ADOT Lambda Layer for Java SDK.
+ *
+ * **Note:** These are legacy ADOT Lambda layers with an embedded collector.
  */
 export class AdotLambdaLayerJavaSdkVersion extends AdotLambdaLayerVersion {
   /**
@@ -259,7 +276,9 @@ export class AdotLambdaLayerJavaSdkVersion extends AdotLambdaLayerVersion {
 }
 
 /**
- * The collection of versions of the ADOT Lambda Layer for Java auto-instrumentation
+ * The collection of versions of the ADOT Lambda Layer for Java auto-instrumentation.
+ *
+ * **Note:** These are legacy ADOT Lambda layers with an embedded collector.
  */
 export class AdotLambdaLayerJavaAutoInstrumentationVersion extends AdotLambdaLayerVersion {
   /**
@@ -304,7 +323,9 @@ export class AdotLambdaLayerJavaAutoInstrumentationVersion extends AdotLambdaLay
 }
 
 /**
- * The collection of versions of the ADOT Lambda Layer for Python SDK
+ * The collection of versions of the ADOT Lambda Layer for Python SDK.
+ *
+ * **Note:** These are legacy ADOT Lambda layers with an embedded collector.
  */
 export class AdotLambdaLayerPythonSdkVersion extends AdotLambdaLayerVersion {
   /**
@@ -384,7 +405,9 @@ export class AdotLambdaLayerPythonSdkVersion extends AdotLambdaLayerVersion {
 }
 
 /**
- * The collection of versions of the ADOT Lambda Layer for JavaScript SDK
+ * The collection of versions of the ADOT Lambda Layer for JavaScript SDK.
+ *
+ * **Note:** These are legacy ADOT Lambda layers with an embedded collector.
  */
 export class AdotLambdaLayerJavaScriptSdkVersion extends AdotLambdaLayerVersion {
   /**
@@ -429,7 +452,9 @@ export class AdotLambdaLayerJavaScriptSdkVersion extends AdotLambdaLayerVersion 
 }
 
 /**
- * The collection of versions of the ADOT Lambda Layer for generic purpose
+ * The collection of versions of the ADOT Lambda Layer for generic purpose.
+ *
+ * **Note:** These are legacy ADOT Lambda layers with an embedded collector.
  */
 export class AdotLambdaLayerGenericVersion extends AdotLambdaLayerVersion {
   /**

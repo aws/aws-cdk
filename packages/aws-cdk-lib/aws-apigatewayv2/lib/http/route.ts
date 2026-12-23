@@ -86,7 +86,7 @@ export class HttpRouteKey {
 
   /**
    * Create a route key with the combination of the path and the method.
-   * @param method default is 'ANY'
+   * @param method - default is 'ANY'
    */
   public static with(path: string, method?: HttpMethod) {
     if (path !== '/' && (!path.startsWith('/') || path.endsWith('/'))) {
