@@ -47,6 +47,38 @@ def get_private_ecr_region(host):
         return None
     return match[1]
 
+# Time reserved for everything that happens after helm returns (logging, cleanup and
+# responding to CloudFormation), so helm gives up before the Lambda function times out.
+# If the Lambda function is killed while helm is still running, the release is left in a
+# pending state ("pending-install"/"pending-upgrade") that must be fixed by hand.
+LAMBDA_TIMEOUT_BUFFER_SECONDS = 30
+
+_DURATION_UNITS = {'h': 3600, 'm': 60, 's': 1, 'ms': 0.001}
+
+
+def parse_duration_seconds(duration):
+    """Parse a Go duration string as accepted by helm (e.g. "900s", "15m", "1h2m3s").
+
+    Returns None if the string cannot be parsed."""
+    parts = re.findall(r'(\d+(?:\.\d+)?)(ms|h|m|s)', duration)
+    if not parts or ''.join(n + u for n, u in parts) != duration:
+        return None
+    return sum(float(n) * _DURATION_UNITS[u] for n, u in parts)
+
+
+def cap_timeout(timeout, context):
+    """Cap the helm timeout so that helm finishes before the Lambda function times out."""
+    if timeout is None or context is None or not hasattr(context, 'get_remaining_time_in_millis'):
+        return timeout
+    requested = parse_duration_seconds(timeout)
+    if requested is None:
+        return timeout
+    available = int(context.get_remaining_time_in_millis() / 1000) - LAMBDA_TIMEOUT_BUFFER_SECONDS
+    if available <= 0 or requested <= available:
+        return timeout
+    logger.warning("Helm timeout %s exceeds the remaining Lambda execution time, capping it to %ss", timeout, available)
+    return f'{available}s'
+
 def helm_handler(event, context):
     logger.info(json.dumps(dict(event, ResponseURL='...')))
 
@@ -61,7 +93,7 @@ def helm_handler(event, context):
     version          = props.get('Version', None)
     wait             = props.get('Wait', False)
     atomic           = props.get('Atomic', False)
-    timeout          = props.get('Timeout', None)
+    timeout          = cap_timeout(props.get('Timeout', None), context)
     namespace        = props.get('Namespace', None)
     create_namespace = props.get('CreateNamespace', None)
     repository       = props.get('Repository', None)
