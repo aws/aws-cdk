@@ -1,5 +1,5 @@
 import type { Construct } from 'constructs';
-import { DynamoMethod, getDynamoResourceArn, transformAttributeValueMap } from './private/utils';
+import { DynamoMethod, getDynamoResourceArn, transformAttributeValueMap, validateDynamoIntegrationPattern } from './private/utils';
 import type { DynamoAttributeValue, DynamoConsumedCapacity, DynamoItemCollectionMetrics, DynamoReturnValues } from './shared-types';
 import type * as ddb from '../../../aws-dynamodb';
 import * as iam from '../../../aws-iam';
@@ -106,6 +106,12 @@ export interface DynamoUpdateItemProps extends sfn.TaskStateBaseProps, DynamoUpd
 
 /**
  * A StepFunctions task to call DynamoUpdateItem
+ *
+ * The task uses the Step Functions optimized integration for DynamoDB, which only supports the
+ * `IntegrationPattern.REQUEST_RESPONSE` integration pattern. To write a task token to an item and wait for
+ * the callback, use `CallAwsService` with `service: 'dynamodb'` and the `putItem` or `updateItem` action.
+ *
+ * @see https://docs.aws.amazon.com/step-functions/latest/dg/connect-ddb.html
  */
 export class DynamoUpdateItem extends sfn.TaskStateBase {
   /**
@@ -127,6 +133,7 @@ export class DynamoUpdateItem extends sfn.TaskStateBase {
 
   constructor(scope: Construct, id: string, private readonly props: DynamoUpdateItemProps) {
     super(scope, id, props);
+    validateDynamoIntegrationPattern(this, props.integrationPattern);
 
     this.taskPolicies = [
       new iam.PolicyStatement({

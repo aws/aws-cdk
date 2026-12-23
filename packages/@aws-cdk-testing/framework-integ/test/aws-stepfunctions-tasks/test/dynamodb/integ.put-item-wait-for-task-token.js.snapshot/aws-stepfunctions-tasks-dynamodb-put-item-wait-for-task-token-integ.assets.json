@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "ab1d60265572f76583131ca78cb0e97f65fa86ae381e320aa7cadbf82774a89c": {
+      "displayName": "aws-stepfunctions-tasks-dynamodb-put-item-wait-for-task-token-integ Template",
+      "source": {
+        "path": "aws-stepfunctions-tasks-dynamodb-put-item-wait-for-task-token-integ.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-dd509df7": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "ab1d60265572f76583131ca78cb0e97f65fa86ae381e320aa7cadbf82774a89c.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
