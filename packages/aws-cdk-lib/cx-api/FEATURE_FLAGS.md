@@ -126,6 +126,7 @@ Flags come in three types:
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
+| [@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaError](#aws-cdkaws-dynamodbreplicahandlerrolemanagedpolicymaximumquotaerror) | When enabled, the 25th and each later Table with replicas in a stack get a synth error in place of a warning | V2NEXT | fix |
 
 <!-- END table -->
 
@@ -154,6 +155,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-codepipeline:crossAccountKeyAliasStackSafeResourceName": true,
     "@aws-cdk/aws-codepipeline:crossAccountKeysDefaultValueToFalse": true,
     "@aws-cdk/aws-codepipeline:defaultPipelineTypeToV2": true,
+    "@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaError": true,
     "@aws-cdk/aws-dynamodb:resourcePolicyPerReplica": true,
     "@aws-cdk/aws-dynamodb:retainTableReplica": true,
     "@aws-cdk/aws-ec2:bastionHostUseAmazonLinux2023ByDefault": true,
@@ -2780,6 +2782,34 @@ deployment, so let running executions finish first.
 | 2.279.0 | `true` | `true` |
 
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
+
+
+### @aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaError
+
+*When enabled, the 25th and each later Table with replicas in a stack get a synth error in place of a warning*
+
+Flag type: Backwards incompatible bugfix
+
+All tables with a non-empty `replicationRegions` in a stack share one replica provider. Each such table
+attaches one managed policy to each of the two handler roles of the provider. Each role also has
+`AWSLambdaBasicExecutionRole`. A table counts only when CDK attaches its two managed policies to the handler
+roles. IAM allows at most 25 managed policies per role, so from the 25th counted table on, the deployment fails
+at any quota.
+
+When this feature flag is enabled, CDK adds an error to the 25th counted table of a stack and to each later one.
+
+When this feature flag is disabled, CDK adds the warning
+`@aws-cdk/aws-dynamodb:replicaHandlerRoleManagedPolicyMaximumQuotaExceeded` to these tables instead. An app
+that detaches some of these managed policies with an escape hatch can deploy 25 or more such tables in a stack.
+With the flag disabled, it keeps synthesizing and can acknowledge the warning by its `requiredQuota`.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
+
+**Compatibility with old behavior:** Disable the feature flag to get the warning in place of the error, for example when an escape hatch detaches handler role policies.
 
 
 <!-- END details -->
