@@ -1,0 +1,35 @@
+{
+  "Parameters": {
+    "TopicDisplayName": {
+      "Type": "String"
+    },
+    "referencetointegstacksettestStackSetAdminRoleC0FA4E9ARef": {
+      "Type": "String"
+    },
+    "referencetointegstacksettestStackSetAdminRoleC0FA4E9AArn": {
+      "Type": "String"
+    }
+  },
+  "Resources": {
+    "IntegStackSetSNSTopic360B333E": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {
+        "DisplayName": {
+          "Ref": "TopicDisplayName"
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "AdminRoleName": {
+      "Value": {
+        "Ref": "referencetointegstacksettestStackSetAdminRoleC0FA4E9ARef"
+      }
+    },
+    "AdminRoleArn": {
+      "Value": {
+        "Ref": "referencetointegstacksettestStackSetAdminRoleC0FA4E9AArn"
+      }
+    }
+  }
+}

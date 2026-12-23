@@ -1,0 +1,36 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4": {
+      "displayName": "integ-stackset-assets-bucket/Custom::S3AutoDeleteObjectsCustomResourceProvider Code",
+      "source": {
+        "path": "asset.721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "12345678-us-west-2-9f8489be": {
+          "bucketName": "cdk-hnb659fds-assets-12345678-us-west-2",
+          "objectKey": "721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4.zip",
+          "region": "us-west-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-us-west-2"
+        }
+      }
+    },
+    "53cd966a04cf63ce63bb50d387293642e034bfd9cef5cb11565f2bfc0bdcf964": {
+      "displayName": "integ-stackset-assets-bucket Template",
+      "source": {
+        "path": "integ-stackset-assets-bucket.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "12345678-us-west-2-16157b6c": {
+          "bucketName": "cdk-hnb659fds-assets-12345678-us-west-2",
+          "objectKey": "53cd966a04cf63ce63bb50d387293642e034bfd9cef5cb11565f2bfc0bdcf964.json",
+          "region": "us-west-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-us-west-2"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

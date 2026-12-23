@@ -1,0 +1,190 @@
+{
+ "Resources": {
+  "StackSetAdminRole60BC89F6": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Condition": {
+        "StringEquals": {
+         "aws:SourceAccount": "12345678"
+        },
+        "ArnLike": {
+         "aws:SourceArn": {
+          "Fn::Join": [
+           "",
+           [
+            "arn:",
+            {
+             "Ref": "AWS::Partition"
+            },
+            ":cloudformation:*:12345678:stackset/integ-stackset-test:*"
+           ]
+          ]
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "cloudformation.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "StackSetAdminRoleDefaultPolicyA86F14C6": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::Join": [
+         "",
+         [
+          "arn:",
+          {
+           "Ref": "AWS::Partition"
+          },
+          ":iam::*:role/AWSCloudFormationStackSetExecutionRole-integ-test"
+         ]
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "StackSetAdminRoleDefaultPolicyA86F14C6",
+    "Roles": [
+     {
+      "Ref": "StackSetAdminRole60BC89F6"
+     }
+    ]
+   }
+  },
+  "StackSetResource": {
+   "Type": "AWS::CloudFormation::StackSet",
+   "Properties": {
+    "AdministrationRoleARN": {
+     "Fn::GetAtt": [
+      "StackSetAdminRole60BC89F6",
+      "Arn"
+     ]
+    },
+    "ExecutionRoleName": "AWSCloudFormationStackSetExecutionRole-integ-test",
+    "ManagedExecution": {
+     "Active": true
+    },
+    "OperationPreferences": {
+     "ConcurrencyMode": "SOFT_FAILURE_TOLERANCE",
+     "FailureToleranceCount": 1,
+     "MaxConcurrentCount": 2
+    },
+    "Parameters": [
+     {
+      "ParameterKey": "TopicDisplayName",
+      "ParameterValue": "integ-stackset-topic"
+     },
+     {
+      "ParameterKey": "referencetointegstacksettestStackSetAdminRoleC0FA4E9ARef",
+      "ParameterValue": {
+       "Ref": "StackSetAdminRole60BC89F6"
+      }
+     },
+     {
+      "ParameterKey": "referencetointegstacksettestStackSetAdminRoleC0FA4E9AArn",
+      "ParameterValue": {
+       "Fn::GetAtt": [
+        "StackSetAdminRole60BC89F6",
+        "Arn"
+       ]
+      }
+     }
+    ],
+    "PermissionModel": "SELF_MANAGED",
+    "StackInstancesGroup": [
+     {
+      "DeploymentTargets": {
+       "Accounts": [
+        "12345678"
+       ]
+      },
+      "Regions": [
+       "us-east-1"
+      ]
+     },
+     {
+      "DeploymentTargets": {
+       "Accounts": [
+        "12345678"
+       ]
+      },
+      "ParameterOverrides": [
+       {
+        "ParameterKey": "TopicDisplayName",
+        "ParameterValue": "integ-stackset-topic-second-region"
+       }
+      ],
+      "Regions": [
+       "us-west-2"
+      ]
+     }
+    ],
+    "StackSetName": "integ-stackset-test",
+    "Tags": [
+     {
+      "Key": "integ:stackset",
+      "Value": "tagged"
+     }
+    ],
+    "TemplateURL": {
+     "Fn::Sub": "https://s3.test-region.${AWS::URLSuffix}/cdk-hnb659fds-assets-12345678-test-region/6e5932033109c96cd51d4b41092bec9d0c64dd3a81cda07194b9d39ada862bf1.json"
+    }
+   },
+   "DependsOn": [
+    "StackSetAdminRoleDefaultPolicyA86F14C6",
+    "StackSetAdminRole60BC89F6"
+   ]
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

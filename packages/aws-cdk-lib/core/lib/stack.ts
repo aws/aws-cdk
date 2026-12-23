@@ -1269,6 +1269,11 @@ export class Stack extends Construct implements ITaggable {
   /**
    * Returns `true` if this stack is a top-level stack (i.e., not a nested stack).
    *
+   * A stack that returns `false` is deployed through another stack and has no stack
+   * artifact of its own: its template is written to `templateFile` in the cloud assembly
+   * (`Template.fromStack()` reads it from there), and its metadata is reported on the
+   * artifact of the nearest top-level stack that contains it.
+   *
    * For better or worse, `Stack` is being subclassed by other constructs to mean "template producer".
    * For example, `NestedStack` is a subclass of `Stack` but is not a top-level stack, and so
    * is `CloudFormationProduct`.
@@ -1300,6 +1305,48 @@ export class Stack extends Construct implements ITaggable {
    */
   public get _producesArtifact(): boolean {
     return true;
+  }
+
+  /**
+   * The resource of another stack that deploys this stack's template, if any.
+   *
+   * For example the `AWS::CloudFormation::Stack` resource of a nested stack, or the
+   * `AWS::CloudFormation::StackSet` resource of a StackSet. Dependencies on this stack
+   * are dependencies on that resource, and values that this stack references from other
+   * stacks are passed to its template as parameters, resolved in the stack of that resource.
+   *
+   * Only nested stacks pass values out of their template (through the outputs of the
+   * `AWS::CloudFormation::Stack` resource); other stacks deployed by a resource can't
+   * be referenced by other stacks.
+   *
+   * @internal
+   */
+  public get _deployingResource(): CfnResource | undefined {
+    return undefined;
+  }
+
+  /**
+   * Registers this stack's template as an asset of the stack that deploys it.
+   *
+   * Called while the app is prepared, children first, so a template is registered
+   * before the templates of the stacks that contain it are hashed.
+   *
+   * @returns the resource that consumes the template asset, if any
+   * @internal
+   */
+  public _prepareTemplateAsset(): CfnResource | undefined {
+    return undefined;
+  }
+
+  /**
+   * Sets a parameter of this stack's template, passed by its deploying resource.
+   *
+   * @param name - the logical ID of the parameter
+   * @param value - the value, resolved in the stack of the deploying resource
+   * @internal
+   */
+  public _setTemplateParameter(_name: string, _value: string): void {
+    throw new AssumptionError(lit`StackHasNoDeployingResource`, `stack "${this.node.path}" is not deployed by a resource of another stack`);
   }
 
   /**

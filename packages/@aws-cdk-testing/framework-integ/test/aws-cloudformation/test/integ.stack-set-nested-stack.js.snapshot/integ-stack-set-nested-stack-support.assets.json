@@ -1,0 +1,21 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "b244c94806c35a3d223aa588820960aa81cf451a6106636def1823887993a9e3": {
+      "displayName": "integ-stack-set-nested-stack-support Template",
+      "source": {
+        "path": "integ-stack-set-nested-stack-support.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "12345678-us-east-1-8d2bcc49": {
+          "bucketName": "cdk-hnb659fds-assets-12345678-us-east-1",
+          "objectKey": "b244c94806c35a3d223aa588820960aa81cf451a6106636def1823887993a9e3.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

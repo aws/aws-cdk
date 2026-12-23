@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "integ-stack-set-service-managed-test/DefaultTest": {
+      "stacks": [
+        "integ-stack-set-service-managed"
+      ],
+      "assertionStack": "integ-stack-set-service-managed-assertions",
+      "assertionStackName": "integ-stack-set-service-managed-assertions"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}
