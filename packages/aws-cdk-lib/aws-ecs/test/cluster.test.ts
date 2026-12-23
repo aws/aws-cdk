@@ -3629,6 +3629,19 @@ describe('cluster', () => {
         }, 1);
       });
 
+      test('throws when vpcSubnets selects no subnets', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+
+        // THEN
+        expect(() => new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          vpc,
+          vpcSubnets: { subnets: [] },
+        })).toThrow('Subnets are required and should be non-empty.');
+      });
+
       test('uses the explicit subnets given in vpcSubnets', () => {
         // GIVEN
         const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
