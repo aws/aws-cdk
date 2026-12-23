@@ -1411,7 +1411,7 @@ This will grant the IAM principal the specified actions onto the activity.
 to create an alarm on a particular task failing:
 
 ```ts
-declare const task: sfn.Task;
+declare const task: sfn.TaskStateBase;
 new cloudwatch.Alarm(this, 'TaskAlarm', {
   metric: task.metricFailed(),
   threshold: 1,
@@ -1518,7 +1518,7 @@ logGroupKey.addToResourcePolicy(new cdk.aws_iam.PolicyStatement({
       'kms:EncryptionContext:aws:logs:arn': cdk.Stack.of(this).formatArn({
         service: 'logs',
         resource: 'log-group',
-        sep: ':',
+        arnFormat: cdk.ArnFormat.COLON_RESOURCE_NAME,
         resourceName: '/aws/vendedlogs/states/MyLogGroup',
       }),
     },
