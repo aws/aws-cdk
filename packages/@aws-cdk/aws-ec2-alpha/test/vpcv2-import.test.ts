@@ -1,7 +1,7 @@
 import * as cdk from 'aws-cdk-lib';
 import type { Stack } from 'aws-cdk-lib';
-import { Template } from 'aws-cdk-lib/assertions';
-import { InterfaceVpcEndpointAwsService, SubnetType } from 'aws-cdk-lib/aws-ec2';
+import { Annotations, Match, Template } from 'aws-cdk-lib/assertions';
+import { InterfaceVpcEndpointAwsService, SubnetFilter, SubnetType } from 'aws-cdk-lib/aws-ec2';
 import { testStack } from './test-stack';
 import { IpCidr, NatGateway, SubnetV2, VpcV2Base } from '../lib/';
 import { VpcV2 } from '../lib/vpc-v2';
@@ -306,5 +306,57 @@ describe('Vpc V2 with full control', () => {
     expect(vpc.privateSubnets).toHaveLength(0);
     expect(vpc.publicSubnets).toHaveLength(0);
     expect(vpc.isolatedSubnets).toHaveLength(0);
+  });
+});
+
+describe('SubnetFilter.byIds without a subnetType', () => {
+  function importVpc() {
+    const subnet = (subnetId: string, subnetType: SubnetType, i: number) => ({
+      subnetId,
+      subnetName: subnetId,
+      subnetType,
+      availabilityZone: 'us-east-1a',
+      ipv4CidrBlock: `10.0.${i}.0/24`,
+      routeTableId: 'mockRouteTableId',
+    });
+    return VpcV2.fromVpcV2Attributes(stack, 'ImportedVpc', {
+      vpcId: 'vpc-12345',
+      vpcCidrBlock: '10.0.0.0/16',
+      subnets: [
+        subnet('pub-1', SubnetType.PUBLIC, 0),
+        subnet('priv-1', SubnetType.PRIVATE_WITH_EGRESS, 1),
+        subnet('iso-1', SubnetType.PRIVATE_ISOLATED, 2),
+      ],
+    });
+  }
+
+  beforeEach(() => {
+    stack = testStack();
+  });
+
+  test('asks to confirm the use of public subnets', () => {
+    const { subnetIds } = importVpc().selectSubnets({ subnetFilters: [SubnetFilter.byIds(['pub-1', 'priv-1'])] });
+
+    expect(subnetIds).toEqual(['priv-1']);
+    Annotations.fromStack(stack).hasWarning('*',
+      "Public subnets must be requested explicitly, so these were not selected: 'pub-1'. If you intend to use public subnets, set 'subnetType' to 'SubnetType.PUBLIC' in addition to 'SubnetFilter.byIds()'. [ack: @aws-cdk/aws-ec2:publicSubnetRequiresSubnetType]");
+  });
+
+  test('asks for a subnetType to use isolated subnets', () => {
+    const { subnetIds } = importVpc().selectSubnets({ subnetFilters: [SubnetFilter.byIds(['iso-1'])] });
+
+    expect(subnetIds).toEqual([]);
+    Annotations.fromStack(stack).hasWarning('*',
+      "Private subnets are used by default, so these isolated subnets were not selected: 'iso-1'. To use isolated subnets, set 'subnetType' to 'SubnetType.PRIVATE_ISOLATED' in addition to 'SubnetFilter.byIds()'. [ack: @aws-cdk/aws-ec2:isolatedSubnetRequiresSubnetType]");
+  });
+
+  test('does not warn when the subnetType is given', () => {
+    const { subnetIds } = importVpc().selectSubnets({
+      subnetType: SubnetType.PUBLIC,
+      subnetFilters: [SubnetFilter.byIds(['pub-1'])],
+    });
+
+    expect(subnetIds).toEqual(['pub-1']);
+    Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('RequiresSubnetType'));
   });
 });
