@@ -105,16 +105,15 @@ test('calls create resource record set with DELETE for Delete event', async () =
   });
 });
 
-test('calls listHostedZonesByName to get public zoneId if ParentZoneId is not provided', async () => {
+test.each(['some.zone', 'some.zone.'])('selects the public hosted zone for %s when ParentZoneId is omitted', async (parentZoneName) => {
   // GIVEN
-  const parentZoneName = 'some.zone';
   const parentZoneId = 'zone-id';
 
   mockStsClient.assumeRole.mockResolvedValueOnce({ Credentials: { AccessKeyId: 'K', SecretAccessKey: 'S', SessionToken: 'T' } });
   mockRoute53Client.listHostedZonesByName.mockResolvedValueOnce({
     HostedZones: [
-      { Name: `${parentZoneName}.`, Id: parentZoneId },
-      { Name: `${parentZoneName}.`, Id: parentZoneId, Config: { PrivateZone: true } },
+      { Name: 'some.zone.', Id: 'private-zone-id', Config: { PrivateZone: true } },
+      { Name: 'some.zone.', Id: parentZoneId },
     ],
   });
   mockRoute53Client.changeResourceRecordSets.mockResolvedValueOnce({});
@@ -128,7 +127,7 @@ test('calls listHostedZonesByName to get public zoneId if ParentZoneId is not pr
 
   // THEN
   expect(mockRoute53Client.listHostedZonesByName).toHaveBeenCalledTimes(1);
-  expect(mockRoute53Client.listHostedZonesByName).toHaveBeenCalledWith({ DNSName: parentZoneName });
+  expect(mockRoute53Client.listHostedZonesByName).toHaveBeenCalledWith({ DNSName: 'some.zone' });
 
   expect(mockRoute53Client.changeResourceRecordSets).toHaveBeenCalledTimes(1);
   expect(mockRoute53Client.changeResourceRecordSets).toHaveBeenCalledWith({
@@ -147,16 +146,13 @@ test('calls listHostedZonesByName to get public zoneId if ParentZoneId is not pr
   });
 });
 
-test('throws if more than one HostedZones are returned for the provided ParentHostedZone', async () => {
+test.each(['some.zone', 'some.zone.'])('fails when %s matches multiple public hosted zones', async (parentZoneName) => {
   // GIVEN
-  const parentZoneName = 'some.zone';
-  const parentZoneId = 'zone-id';
-
   mockStsClient.assumeRole.mockResolvedValueOnce({ Credentials: { AccessKeyId: 'K', SecretAccessKey: 'S', SessionToken: 'T' } });
   mockRoute53Client.listHostedZonesByName.mockResolvedValueOnce({
     HostedZones: [
-      { Name: `${parentZoneName}.`, Id: parentZoneId },
-      { Name: `${parentZoneName}.`, Id: parentZoneId },
+      { Name: 'some.zone.', Id: 'zone-id-1' },
+      { Name: 'some.zone.', Id: 'zone-id-2' },
     ],
   });
 
@@ -169,7 +165,8 @@ test('throws if more than one HostedZones are returned for the provided ParentHo
   // THEN
   await expect(invokeHandler(event)).rejects.toThrow(/Expected one hosted zone to match the given name but found 2/);
   expect(mockRoute53Client.listHostedZonesByName).toHaveBeenCalledTimes(1);
-  expect(mockRoute53Client.listHostedZonesByName).toHaveBeenCalledWith({ DNSName: parentZoneName });
+  expect(mockRoute53Client.listHostedZonesByName).toHaveBeenCalledWith({ DNSName: 'some.zone' });
+  expect(mockRoute53Client.changeResourceRecordSets).not.toHaveBeenCalled();
 });
 
 function getCfnEvent(
