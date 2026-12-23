@@ -1,4 +1,4 @@
-import { App, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
+import { App, Duration, RemovalPolicy, Stack, Validations } from 'aws-cdk-lib';
 import { BuildSpec, Cache, ComputeType, LinuxArmLambdaMicrovmBuildImage, Project } from 'aws-cdk-lib/aws-codebuild';
 import { Bucket } from 'aws-cdk-lib/aws-s3';
 import type { Construct } from 'constructs';
@@ -9,6 +9,12 @@ class LinuxArmLambdaMicrovmImageTestStack extends Stack {
 
   constructor(scope: Construct, id: string) {
     super(scope, id);
+
+    // The bundled CloudFormation validator does not know the Lambda MicroVM environment and compute types yet.
+    Validations.of(this).acknowledge({
+      id: 'CloudFormation-Validate::W3030',
+      reason: 'Lambda MicroVM values are not in the validator schema yet',
+    });
 
     const cacheBucket = new Bucket(this, 'CacheBucket', {
       removalPolicy: RemovalPolicy.DESTROY,

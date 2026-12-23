@@ -4,9 +4,19 @@ import * as s3 from '../../aws-s3';
 import * as cdk from '../../core';
 import * as codebuild from '../lib';
 
+// The bundled CloudFormation validator does not know the Lambda MicroVM environment and compute types yet.
+function newMicrovmStack(): cdk.Stack {
+  const stack = new cdk.Stack();
+  cdk.Validations.of(stack).acknowledge({
+    id: 'CloudFormation-Validate::W3030',
+    reason: 'Lambda MicroVM values are not in the validator schema yet',
+  });
+  return stack;
+}
+
 describe('Linux ARM Lambda MicroVM build image', () => {
   test('has type ARM_LAMBDA_MICROVM and default ComputeType MICROVM_BASE_2GB', () => {
-    const stack = new cdk.Stack();
+    const stack = newMicrovmStack();
     new codebuild.PipelineProject(stack, 'Project', {
       environment: {
         buildImage: codebuild.LinuxArmLambdaMicrovmBuildImage.AMAZON_LINUX_2023_NODE_26,
@@ -31,7 +41,7 @@ describe('Linux ARM Lambda MicroVM build image', () => {
     [codebuild.ComputeType.MICROVM_BASE_4GB, 'BUILD_MICROVM_BASE_4GB'],
     [codebuild.ComputeType.MICROVM_BASE_8GB, 'BUILD_MICROVM_BASE_8GB'],
   ])('can be used with ComputeType %s', (computeType, expected) => {
-    const stack = new cdk.Stack();
+    const stack = newMicrovmStack();
     new codebuild.PipelineProject(stack, 'Project', {
       environment: {
         computeType,
@@ -74,7 +84,7 @@ describe('Linux ARM Lambda MicroVM build image', () => {
   });
 
   test('can be used in conjunction with privileged, a long timeout, a queued timeout and an S3 cache', () => {
-    const stack = new cdk.Stack();
+    const stack = newMicrovmStack();
     new codebuild.PipelineProject(stack, 'Project', {
       timeout: cdk.Duration.hours(8),
       queuedTimeout: cdk.Duration.minutes(30),
@@ -98,7 +108,7 @@ describe('Linux ARM Lambda MicroVM build image', () => {
 
   describe('timeout', () => {
     test.each([5, 60, 480])('can be set to %d minutes', (minutes) => {
-      const stack = new cdk.Stack();
+      const stack = newMicrovmStack();
       new codebuild.PipelineProject(stack, 'Project', {
         timeout: cdk.Duration.minutes(minutes),
         environment: {
@@ -125,7 +135,7 @@ describe('Linux ARM Lambda MicroVM build image', () => {
     });
 
     test('is not validated when it is a token', () => {
-      const stack = new cdk.Stack();
+      const stack = newMicrovmStack();
       const timeoutParameter = new cdk.CfnParameter(stack, 'Timeout', { type: 'Number' });
 
       new codebuild.PipelineProject(stack, 'Project', {
