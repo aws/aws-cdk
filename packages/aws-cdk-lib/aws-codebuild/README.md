@@ -405,7 +405,7 @@ determined by the `buildImage`. Use `HostKernel.LINUX_KERNEL_LATEST` to always r
 on the latest supported host kernel.
 
 This setting only applies to the `LINUX_CONTAINER`, `ARM_CONTAINER`, `LINUX_EC2` and
-`ARM_EC2` environment types. Specifying it with a Windows, Lambda or Mac build image
+`ARM_EC2` environment types. Specifying it with a Windows, Lambda, Lambda MicroVM or Mac build image
 results in a validation error at synthesis time.
 
 ## Images
@@ -413,7 +413,8 @@ results in a validation error at synthesis time.
 The CodeBuild library supports Linux, Windows, and Mac images via the
 `LinuxBuildImage` (or `LinuxArmBuildImage`), `WindowsBuildImage`, and `MacBuildImage` classes, respectively.
 With the introduction of Lambda compute support, the `LinuxLambdaBuildImage ` (or `LinuxArmLambdaBuildImage`) class
-is available for specifying Lambda-compatible images.
+is available for specifying Lambda-compatible images. The `LinuxArmLambdaMicrovmBuildImage` class
+is available for specifying Lambda MicroVM-compatible images.
 
 You can specify one of the predefined Windows/Linux images by using one
 of the constants such as `WindowsBuildImage.WIN_SERVER_CORE_2019_BASE`,
@@ -448,7 +449,7 @@ or one of the corresponding methods on `LinuxArmBuildImage`:
 * `LinuxArmBuildImage.fromDockerRegistry(image[, { secretsManagerCredentials }])`
 * `LinuxArmBuildImage.fromEcrRepository(repo[, tag])`
 
-**Note:** You cannot specify custom images on `LinuxLambdaBuildImage` or `LinuxArmLambdaBuildImage` images.
+**Note:** You cannot specify custom images on `LinuxLambdaBuildImage`, `LinuxArmLambdaBuildImage` or `LinuxArmLambdaMicrovmBuildImage` images.
 
 Note that the `WindowsBuildImage` version of the static methods accepts an optional parameter of type `WindowsImageType`,
 which can be either `WindowsImageType.STANDARD`, the default, or `WindowsImageType.SERVER_2019`:
@@ -532,6 +533,50 @@ new codebuild.Project(this, 'Project', {
 ```
 
 > Visit [AWS Lambda compute in AWS CodeBuild](https://docs.aws.amazon.com/codebuild/latest/userguide/lambda.html) for more details.
+
+### Lambda MicroVM images
+
+The `LinuxArmLambdaMicrovmBuildImage` class contains constants for working with
+Lambda MicroVM compute. Each build runs in its own isolated virtual machine on ARM (`ARM_LAMBDA_MICROVM`).
+In contrast to Lambda compute, Lambda MicroVM compute supports Docker (use `privileged`)
+and build timeouts of up to 8 hours:
+
+```ts
+new codebuild.Project(this, 'Project', {
+  timeout: Duration.hours(2),
+  environment: {
+    buildImage: codebuild.LinuxArmLambdaMicrovmBuildImage.AMAZON_LINUX_2023_NODE_26,
+    computeType: codebuild.ComputeType.MICROVM_BASE_4GB,
+    privileged: true,
+  },
+  // ...
+})
+```
+
+The compute type must be one of `ComputeType.MICROVM_BASE_512MB`, `MICROVM_BASE_1GB`, `MICROVM_BASE_2GB`,
+`MICROVM_BASE_4GB` or `MICROVM_BASE_8GB`. If you do not specify a compute type, `MICROVM_BASE_2GB` is used.
+The compute type names the base memory of the build. A build starts at the base size and scales up
+while it needs more vCPU and memory. See [About on-demand environment types](https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref-compute-types.html#environment.types)
+for the vCPUs, peak memory and disk space of each compute type.
+
+Only the images provided as constants on `LinuxArmLambdaMicrovmBuildImage` can be used.
+You cannot specify custom images or images from private registries.
+
+The following limitations of Lambda MicroVM compute result in a validation error at synthesis time:
+
+* A compute type other than `ComputeType.MICROVM_BASE_*`
+* `hostKernel`, `fleet` and `dockerServer` in the build environment
+* `vpc` and `fileSystemLocations`
+* Local caching (`Cache.local()`). Use `Cache.bucket()` or no cache instead.
+* Batch builds (`enableBatchBuilds()`)
+* A `timeout` shorter than 5 minutes or longer than 480 minutes (8 hours)
+
+> Visit [Run builds on Lambda MicroVM compute](https://docs.aws.amazon.com/codebuild/latest/userguide/lambda-microvm.html)
+> for more details, including the supported Regions.
+
+> **Note:** The CloudFormation validation that runs during synthesis does not know the Lambda MicroVM values yet.
+> You may see a `CloudFormation-Validate::W3030` warning for the environment type and compute type of
+> a project that uses Lambda MicroVM compute. CloudFormation itself accepts them, so you can acknowledge the warning.
 
 ## Fleet
 
