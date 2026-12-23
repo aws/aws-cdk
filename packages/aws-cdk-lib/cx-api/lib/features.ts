@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
+export const EC2_VALIDATE_VPC_CIDR_ALIGNMENT = '@aws-cdk/aws-ec2:validateVpcCidrAlignment';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2113,6 +2114,27 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [EC2_VALIDATE_VPC_CIDR_ALIGNMENT]: {
+    type: FlagType.BugFix,
+    summary: 'Throw an error when the VPC CIDR block is not aligned to its prefix length',
+    detailsMd: `
+      When a \`Vpc\` is given a CIDR block through \`IpAddresses.cidr()\` (or the deprecated \`cidr\`
+      property) whose base address is not aligned to its prefix length, such as \`10.0.40.0/19\`,
+      the CDK silently rounds the block up to the next aligned block (\`10.0.64.0/19\`) and deploys
+      a VPC with an address range that differs from the one that was requested.
+
+      When this flag is enabled, \`Vpc\` throws a validation error for a misaligned CIDR block
+      instead of rounding it.
+
+      When disabled, the misaligned CIDR block keeps being rounded up to the next aligned block.
+    `,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Disable this flag to keep rounding a misaligned CIDR block up to the next aligned block, or pass the aligned CIDR block that is currently being deployed.',
   },
 };
 
