@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "d964fa8d21b6d4240bec7efdce56f8dc4f844160d60a4ee7388b53b115bb08e2": {
+      "displayName": "aws-cdk-s3-default-storage-class Template",
+      "source": {
+        "path": "aws-cdk-s3-default-storage-class.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-7cd09b98": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "d964fa8d21b6d4240bec7efdce56f8dc4f844160d60a4ee7388b53b115bb08e2.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
