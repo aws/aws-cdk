@@ -126,6 +126,7 @@ Flags come in three types:
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
+| [@aws-cdk/aws-efs:explicitBackupPolicy](#aws-cdkaws-efsexplicitbackuppolicy) | Explicitly configure the EFS automatic backup policy when backups are disabled | V2NEXT | fix |
 
 <!-- END table -->
 
@@ -171,6 +172,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-ecs:removeDefaultDeploymentAlarm": true,
     "@aws-cdk/aws-ecs:removeEmptyLoadBalancers": true,
     "@aws-cdk/aws-efs:denyAnonymousAccess": true,
+    "@aws-cdk/aws-efs:explicitBackupPolicy": true,
     "@aws-cdk/aws-efs:mountTargetOrderInsensitiveLogicalId": true,
     "@aws-cdk/aws-eks:defaultToAL2023": true,
     "@aws-cdk/aws-eks:nodegroupNameAttribute": true,
@@ -2780,6 +2782,30 @@ deployment, so let running executions finish first.
 | 2.279.0 | `true` | `true` |
 
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
+
+
+### @aws-cdk/aws-efs:explicitBackupPolicy
+
+*Explicitly configure the EFS automatic backup policy when backups are disabled*
+
+Flag type: Backwards incompatible bugfix
+
+When enabled, `FileSystem` sets the backup policy to `DISABLED` when
+`enableAutomaticBackups` is false or omitted, and to `ENABLED` when it is true.
+Without this flag, false and omitted values leave the backup policy unconfigured,
+which can leave automatic backups enabled by the service.
+
+Enabling this flag can disable automatic backups for existing file systems.
+Set `enableAutomaticBackups: true` before enabling the flag if backups
+should remain enabled.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
+
+**Compatibility with old behavior:** Set this flag to `false` to preserve the existing backup policy when `enableAutomaticBackups` is false or omitted.
 
 
 <!-- END details -->
