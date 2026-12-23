@@ -574,9 +574,20 @@ The following limitations of Lambda MicroVM compute result in a validation error
 > Visit [Run builds on Lambda MicroVM compute](https://docs.aws.amazon.com/codebuild/latest/userguide/lambda-microvm.html)
 > for more details, including the supported Regions.
 
-> **Note:** The CloudFormation validation that runs during synthesis does not know the Lambda MicroVM values yet.
-> You may see a `CloudFormation-Validate::W3030` warning for the environment type and compute type of
-> a project that uses Lambda MicroVM compute. CloudFormation itself accepts them, so you can acknowledge the warning.
+The CloudFormation validation that runs during synthesis does not know the Lambda MicroVM values yet.
+You may see a `CloudFormation-Validate::W3030` warning for the environment type and compute type of
+a project that uses Lambda MicroVM compute. CloudFormation itself accepts these values, so you can acknowledge the warning:
+
+```ts
+import { Validations } from 'aws-cdk-lib';
+
+declare const project: codebuild.Project;
+
+Validations.of(project).acknowledge({
+  id: 'CloudFormation-Validate::W3030',
+  reason: 'Lambda MicroVM values are not in the validator schema yet',
+});
+```
 
 ## Fleet
 

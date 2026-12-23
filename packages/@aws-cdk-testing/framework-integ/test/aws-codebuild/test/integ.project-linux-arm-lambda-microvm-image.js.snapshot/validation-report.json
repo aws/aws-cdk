@@ -32,7 +32,7 @@
           "acknowledgedId": "CloudFormation-Validate::W3030",
           "reason": "Lambda MicroVM values are not in the validator schema yet",
           "acknowledgedAt": "codebuild-project-linux-arm-lambda-microvm",
-          "acknowledgedStackTrace": "    at Validations.acknowledge (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at new LinuxArmLambdaMicrovmImageTestStack (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-linux-arm-lambda-microvm-image.js:12:44)\n    at <anonymous> (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-linux-arm-lambda-microvm-image.js:44:37)\n    ...node internals..."
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at new LinuxArmLambdaMicrovmImageTestStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-linux-arm-lambda-microvm-image.js:12:44)\n    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-linux-arm-lambda-microvm-image.js:44:37)\n    ...node internals..."
         },
         {
           "ruleName": "W3030",
@@ -58,7 +58,7 @@
           "acknowledgedId": "CloudFormation-Validate::W3030",
           "reason": "Lambda MicroVM values are not in the validator schema yet",
           "acknowledgedAt": "codebuild-project-linux-arm-lambda-microvm",
-          "acknowledgedStackTrace": "    at Validations.acknowledge (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at new LinuxArmLambdaMicrovmImageTestStack (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-linux-arm-lambda-microvm-image.js:12:44)\n    at <anonymous> (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-linux-arm-lambda-microvm-image.js:44:37)\n    ...node internals..."
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at new LinuxArmLambdaMicrovmImageTestStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-linux-arm-lambda-microvm-image.js:12:44)\n    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-linux-arm-lambda-microvm-image.js:44:37)\n    ...node internals..."
         }
       ]
     }
