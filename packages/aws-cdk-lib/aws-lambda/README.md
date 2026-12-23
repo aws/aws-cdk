@@ -2683,20 +2683,30 @@ declare const fn: lambda.WebFunction;
 new CfnOutput(this, 'LogGroupName', { value: fn.logGroup.logGroupRef.logGroupName });
 ```
 
-By default the runtime executes `index.js` at the root of the deployment
-package. Use `entryPoint` to point it at a different file (surfaced to the
-runtime via the reserved `AWS_LAMBDA_NODEJS_ENTRYPOINT` environment variable):
+By default, Node.js runtimes execute `index.js` at the root of the deployment package, and Python
+runtimes load `main:app`. Use `entryPoint` to override the default (a file path for Node.js via
+`AWS_LAMBDA_NODEJS_ENTRYPOINT`, or `[asgi:|wsgi:]module:callable` without the `.py` extension for
+Python via `AWS_LAMBDA_PYTHON_ENTRYPOINT`):
 
 ```ts
 import * as s3 from 'aws-cdk-lib/aws-s3';
 
 declare const codeBucket: s3.IBucket;
 
-new lambda.WebFunction(this, 'MyWebFunction', {
+// Node.js entry point (file path)
+new lambda.WebFunction(this, 'MyNodeWebFunction', {
   code: lambda.WebFunctionCode.fromBucket(codeBucket, 'app.zip', 'version-id'),
   runtime: lambda.WebFunctionRuntime.NODEJS_24_X,
   defaultEndpointAuth: lambda.WebFunctionAuthType.IAM_AUTH,
   entryPoint: 'src/server.js',
+});
+
+// Python entry point (module:callable without .py)
+new lambda.WebFunction(this, 'MyPythonWebFunction', {
+  code: lambda.WebFunctionCode.fromBucket(codeBucket, 'python-app.zip', 'version-id'),
+  runtime: lambda.WebFunctionRuntime.PYTHON_3_15,
+  defaultEndpointAuth: lambda.WebFunctionAuthType.IAM_AUTH,
+  entryPoint: 'api:application',
 });
 ```
 

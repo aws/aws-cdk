@@ -10,6 +10,7 @@ import type { IWebFunctionRef, WebFunctionReference } from './lambda.generated';
 import { NetworkConnectorComputeType } from './network-connector';
 import type { INetworkConnector } from './network-connector';
 import { endpointShapeHash, FUNCTIONS_WITH_EGRESS_CONNECTOR, hasTokens, validateResourceName } from './private/webfunction-util';
+import { RuntimeFamily } from './runtime';
 import type { WebFunctionCode } from './webfunction-code';
 import { WebFunctionEndpoint, WebFunctionEndpointLocation, WebFunctionEndpointType, WebFunctionTraffic } from './webfunction-endpoint';
 import type { WebFunctionAuthType, WebFunctionDefaultEndpointOptions, WebFunctionEndpointOptions } from './webfunction-endpoint';
@@ -110,14 +111,22 @@ export interface WebFunctionProps {
   readonly runtime: WebFunctionRuntime;
 
   /**
-   * The entry file the runtime executes, relative to the root of the deployment
+   * The entry point the runtime executes, relative to the root of the deployment
    * package.
    *
-   * Only supported for Node.js runtimes. When set, it is passed to the runtime via the reserved
-   * `AWS_LAMBDA_NODEJS_ENTRYPOINT` environment variable. Do not set that
-   * variable through `environment` as well.
+   * Only supported for Node.js and Python runtimes:
+   * - Node.js: a file path (e.g., `src/server.js`), passed via `AWS_LAMBDA_NODEJS_ENTRYPOINT`.
+   * - Python: `[asgi:|wsgi:]module:callable` without the `.py` extension (e.g., `api:application`),
+   *   passed via `AWS_LAMBDA_PYTHON_ENTRYPOINT`.
    *
-   * @default - the runtime's default entry point, `index.js`
+   * Do not set the corresponding `AWS_LAMBDA_NODEJS_ENTRYPOINT` or `AWS_LAMBDA_PYTHON_ENTRYPOINT`
+   * environment variable through `environment` as well.
+   *
+   * When `runtime` has an unresolved token name without an explicit `family`, this value is passed
+   * to `AWS_LAMBDA_NODEJS_ENTRYPOINT`; Python users in that case should pass `RuntimeFamily.PYTHON`
+   * to `WebFunctionRuntime.of()` or set `AWS_LAMBDA_PYTHON_ENTRYPOINT` through `environment`.
+   *
+   * @default - the runtime's default entry point: `index.js` for Node.js, `main:app` for Python
    */
   readonly entryPoint?: string;
 
@@ -557,24 +566,28 @@ export class WebFunction extends WebFunctionBase {
     const environment = { ...props.environment };
 
     // `entryPoint` is surfaced to the runtime through the reserved
-    // AWS_LAMBDA_NODEJS_ENTRYPOINT env var. Reject setting it both ways.
+    // AWS_LAMBDA_NODEJS_ENTRYPOINT or AWS_LAMBDA_PYTHON_ENTRYPOINT env var. Reject setting it both ways.
     if (props.entryPoint !== undefined) {
-      const runtimeName = props.runtime.name;
-      if (!Token.isUnresolved(runtimeName) && !runtimeName.startsWith('nodejs')) {
+      const family = props.runtime.family;
+      if (family !== undefined && family !== RuntimeFamily.NODEJS && family !== RuntimeFamily.PYTHON) {
         throw new ValidationError(
-          lit`WebFunctionEntryPointRequiresNode`,
-          `entryPoint is only supported for Node.js runtimes, got '${runtimeName}'`,
+          lit`WebFunctionEntryPointRequiresNodeOrPython`,
+          `entryPoint is only supported for Node.js and Python runtimes, got '${props.runtime.name}'`,
           this,
         );
       }
-      if (environment.AWS_LAMBDA_NODEJS_ENTRYPOINT !== undefined) {
+
+      const entryPointEnvVar = family === RuntimeFamily.PYTHON
+        ? 'AWS_LAMBDA_PYTHON_ENTRYPOINT'
+        : 'AWS_LAMBDA_NODEJS_ENTRYPOINT';
+      if (environment[entryPointEnvVar] !== undefined) {
         throw new ValidationError(
           lit`WebFunctionEntryPointConflict`,
-          'entryPoint cannot be used together with an AWS_LAMBDA_NODEJS_ENTRYPOINT environment variable; set only one',
+          `entryPoint cannot be used together with an ${entryPointEnvVar} environment variable; set only one`,
           this,
         );
       }
-      environment.AWS_LAMBDA_NODEJS_ENTRYPOINT = props.entryPoint;
+      environment[entryPointEnvVar] = props.entryPoint;
     }
 
     const logGroup = props.logGroup ?? new logs.LogGroup(this, 'LogGroup');
