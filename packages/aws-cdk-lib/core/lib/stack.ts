@@ -1083,13 +1083,21 @@ export class Stack extends Construct implements ITaggable {
     const indent = this._suppressTemplateIndentation ? undefined : 1;
     const templateData = JSON.stringify(template, undefined, indent);
 
-    if (templateData.length > (TEMPLATE_BODY_MAXIMUM_SIZE * 0.8)) {
-      const verb = templateData.length > TEMPLATE_BODY_MAXIMUM_SIZE ? 'exceeds' : 'is approaching';
+    // CloudFormation measures the template in bytes, not in characters
+    const templateSize = Buffer.byteLength(templateData, 'utf8');
+
+    if (templateSize > (TEMPLATE_BODY_MAXIMUM_SIZE * 0.8)) {
+      const isOverLimit = templateSize > TEMPLATE_BODY_MAXIMUM_SIZE;
       const advice = this._suppressTemplateIndentation ?
         'Split resources into multiple stacks to reduce template size' :
         'Split resources into multiple stacks or set suppressTemplateIndentation to reduce template size';
 
-      const message = `Template size ${verb} limit: ${templateData.length}/${TEMPLATE_BODY_MAXIMUM_SIZE}. ${advice}.`;
+      if (isOverLimit && FeatureFlags.of(this).isEnabled(cxapi.ERROR_ON_TEMPLATE_SIZE_EXCEEDED)) {
+        throw new ValidationError(lit`TemplateSizeExceedsLimit`, `template of stack '${this.node.path}' is ${templateSize} bytes, which exceeds the CloudFormation limit of ${TEMPLATE_BODY_MAXIMUM_SIZE} bytes. ${advice}`, this);
+      }
+
+      const verb = isOverLimit ? 'exceeds' : 'is approaching';
+      const message = `Template size ${verb} limit: ${templateSize}/${TEMPLATE_BODY_MAXIMUM_SIZE}. ${advice}.`;
 
       Annotations.of(this).addWarningV2('@aws-cdk/core:Stack.templateSize', message);
     }
