@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "4ae632bdfcee714bca8c121720e41258f0980d706465393f9f9b92ec94130afc": {
+      "source": {
+        "path": "asset.4ae632bdfcee714bca8c121720e41258f0980d706465393f9f9b92ec94130afc.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-caf2fd29": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "4ae632bdfcee714bca8c121720e41258f0980d706465393f9f9b92ec94130afc.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "4196a6a089d71df88bb5835d69714d0712604dd440d36bfb1c22bd44b1c1aafa": {
+      "displayName": "EmailIdentityConfigurationSetGrantIntegDefaultTestDeployAssertE9F0B5BD Template",
+      "source": {
+        "path": "EmailIdentityConfigurationSetGrantIntegDefaultTestDeployAssertE9F0B5BD.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-2e6d58d7": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "4196a6a089d71df88bb5835d69714d0712604dd440d36bfb1c22bd44b1c1aafa.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
