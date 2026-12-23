@@ -441,6 +441,66 @@ describe('Alert', () => {
       expect(grantStack.dependencies).toContain(alertStack);
       expect(alertStack.dependencies).not.toContain(grantStack);
     });
+
+    test('an alert in another stack waits for the grants in the profile stack', () => {
+      const app = new cdk.App();
+      const env = { account: '123456789012', region: 'us-east-1' };
+      const profileStack = new cdk.Stack(app, 'ProfileStack', { env });
+      const alertStack = new cdk.Stack(app, 'AlertStack', { env });
+      const crossSpace = cloudwatch.Space.fromSpaceAttributes(profileStack, 'Space', {
+        spaceArn: `arn:aws:cloudwatch:us-east-1:123456789012:space/${SPACE_ID}`,
+        domainId: 'd-abc456',
+      });
+      const crossProfile = new cloudwatch.AccessProfile(profileStack, 'Profile', { space: crossSpace, accessProfileName: 'alerts' });
+      crossProfile.addAccessGrant('Read', { permission: cloudwatch.AccessGrantPermission.READ });
+      new cloudwatch.Alert(alertStack, 'Alert', {
+        space: crossSpace,
+        profile: crossProfile,
+        alertName: 'targets-down',
+        rule: telemetryRule(),
+      });
+
+      expect(() => app.synth()).not.toThrow();
+      expect(alertStack.dependencies).toContain(profileStack);
+      expect(profileStack.dependencies).not.toContain(alertStack);
+    });
+
+    test('does not wait for a grant in the alert stack when the profile is in another stack', () => {
+      const app = new cdk.App();
+      const env = { account: '123456789012', region: 'us-east-1' };
+      const profileStack = new cdk.Stack(app, 'ProfileStack', { env });
+      const alertStack = new cdk.Stack(app, 'AlertStack', { env });
+      const crossSpace = cloudwatch.Space.fromSpaceAttributes(profileStack, 'Space', {
+        spaceArn: `arn:aws:cloudwatch:us-east-1:123456789012:space/${SPACE_ID}`,
+        domainId: 'd-abc456',
+      });
+      const crossProfile = new cloudwatch.AccessProfile(profileStack, 'Profile', { space: crossSpace, accessProfileName: 'alerts' });
+      new cloudwatch.AccessGrant(alertStack, 'AlertsAssume', {
+        space: crossSpace,
+        principal: cloudwatch.AccessGrantPrincipal.allAlerts(),
+        permission: cloudwatch.AccessGrantPermission.assumeAccessProfile(crossProfile),
+      });
+      new cloudwatch.Alert(alertStack, 'Alert', {
+        space: crossSpace,
+        profile: crossProfile,
+        alertName: 'targets-down',
+        rule: telemetryRule(),
+      });
+
+      Template.fromStack(alertStack).hasResource('AWS::CloudWatch::Alert', { DependsOn: Match.absent() });
+    });
+
+    test('does not wait for grants that name a CfnAccessProfile', () => {
+      const cfnProfile = new cloudwatch.CfnAccessProfile(stack, 'CfnProfile', { spaceId: SPACE_ID, name: 'alerts' });
+      new cloudwatch.AccessGrant(stack, 'AlertsAssume', {
+        space,
+        principal: cloudwatch.AccessGrantPrincipal.allAlerts(),
+        permission: cloudwatch.AccessGrantPermission.assumeAccessProfile(cfnProfile),
+      });
+      newAlert({ profile: cfnProfile });
+
+      Template.fromStack(stack).hasResource('AWS::CloudWatch::Alert', { DependsOn: ['CfnProfile'] });
+    });
   });
 
   describe('notifications', () => {

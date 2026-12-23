@@ -1,4 +1,5 @@
-import type { Construct } from 'constructs';
+import type { Construct, IConstruct, IDependable } from 'constructs';
+import { DependencyGroup } from 'constructs';
 import type { AccessGrantCommonOptions } from './access-grant';
 import { AccessGrant } from './access-grant';
 import { AccessGrantPrincipal } from './access-grant-principal';
@@ -153,6 +154,8 @@ abstract class AccessProfileBase extends cdk.Resource implements IAccessProfile 
   public abstract readonly space: ISpaceRef;
   public abstract readonly accessProfileRef: AccessProfileReference;
 
+  private readonly alertGrants = new DependencyGroup();
+
   @MethodMetadata()
   public addAccessGrant(id: string, options: AccessProfileGrantOptions): AccessGrant {
     return new AccessGrant(this, id, {
@@ -160,6 +163,24 @@ abstract class AccessProfileBase extends cdk.Resource implements IAccessProfile 
       space: this.space,
       principal: AccessGrantPrincipal.accessProfile(this),
     });
+  }
+
+  /**
+   * Adds an access grant that alerts on this profile are created after.
+   *
+   * @internal
+   */
+  public _registerAlertGrant(grant: IConstruct): void {
+    this.alertGrants.add(grant);
+  }
+
+  /**
+   * The access grants that alerts on this profile are created after.
+   *
+   * @internal
+   */
+  public get _alertGrants(): IDependable {
+    return this.alertGrants;
   }
 }
 

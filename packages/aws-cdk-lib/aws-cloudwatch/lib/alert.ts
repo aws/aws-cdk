@@ -3,7 +3,7 @@ import type { AlertNotificationRule } from './alert-target';
 import type { AlertReference, IAccessProfileRef, IAlertRef, ISpaceRef } from './cloudwatch.generated';
 import { CfnAlert } from './cloudwatch.generated';
 import type { AlertRule } from './omni-alert-rule';
-import { accessProfileGrantsDependable } from './private/access-profile-dependencies';
+import { tracksAlertGrants } from './private/access-profile-grants';
 import { spaceIdFromRef } from './private/omni-ids';
 import * as cdk from '../../core';
 import type { IArrayBox } from '../../core/lib/helpers-internal';
@@ -79,7 +79,7 @@ export interface AlertOptions {
    * Alerts and the identity that deploys the alert must be allowed to assume the profile. The
    * profile needs read access to the data that the query references when the alert is evaluated;
    * the service does not check this when it creates or updates the alert. The alert depends on the
-   * profile and on the access grants in its stack that name the profile.
+   * profile and on the access grants in the profile's stack that name the profile.
    *
    * Updatable in place.
    */
@@ -153,8 +153,8 @@ export interface AlertAttributes {
  * the identity deploying the alert can assume the profile, and that the profile can invoke the
  * integrations the alert notifies. It does not check that the profile can read the data that the
  * query references: without that access the alert is created, then fails or reports `NODATA` when it
- * is evaluated. The alert depends on the profile and on every access grant in its stack that names
- * the profile, as its principal or through `AccessGrantPermission.assumeAccessProfile()`.
+ * is evaluated. The alert depends on the profile and on every access grant in the profile's stack that
+ * names the profile, as its principal or through `AccessGrantPermission.assumeAccessProfile()`.
  *
  * @resource AWS::CloudWatch::Alert
  */
@@ -310,11 +310,12 @@ export class Alert extends cdk.Resource implements IAlert {
       profileId: props.profile.accessProfileRef.profileId,
       rule: props.rule._render(this),
       description: props.description,
-      notificationRules: cdk.Token.asAny(this.notificationRules),
+      notificationRules: this.notificationRules,
       notificationsEnabled: props.notificationsEnabled,
       tags: props.tags ? Object.entries(props.tags).map(([key, value]) => ({ key, value })) : undefined,
     });
 
+    // The rules from the prop take the same path as rules added later, so each target is bound once.
     for (const rule of props.notificationRules ?? []) {
       this.addNotification(rule);
     }
@@ -326,7 +327,11 @@ export class Alert extends cdk.Resource implements IAlert {
         this.node.addDependency(profileResource);
       }
     }
-    this.node.addDependency(accessProfileGrantsDependable(props.profile, this));
+    // The service checks at create time that the alert may use its profile, so the alert waits for the profile's
+    // grants. The group is read at synthesis, so grants defined after the alert count too.
+    if (tracksAlertGrants(props.profile)) {
+      this.node.addDependency(props.profile._alertGrants);
+    }
 
     this.alertArn = this.resource.attrArn;
     this.alertId = this.resource.attrAlertId;

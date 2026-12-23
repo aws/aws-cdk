@@ -1920,19 +1920,20 @@ When it creates or updates an alert, the service checks that alerts can assume t
 the alert can assume the profile, and that the profile can invoke the integrations the alert notifies, and rejects the
 alert otherwise. It does not check that the profile can read the data the query references: without that access the
 alert is created, then fails or reports `NODATA` when it is evaluated. The alert depends on the
-profile and on every access grant in its stack that names the profile, as its principal or through
+profile and on every access grant in the profile's stack that names the profile, as its principal or through
 `assumeAccessProfile()`, so CloudFormation creates those grants before the alert without an explicit `addDependency()`.
+This holds for an `AccessProfile` and for a profile referenced with `AccessProfile.fromAccessProfileAttributes()`.
 A grant with a scoped action limited to `ScopedResourceType.ALERT` resources is the exception: it can reference an
 alert on the profile, and the service does not need it to create the alert, so the alert does not depend on it. This
 applies to the whole grant, so keep alert resources and other resources in separate grants when the alert must wait
 for the others.
-CDK cannot see grants that are defined as `CfnAccessGrant` or outside the app; add a dependency on them with
-`alert.node.addDependency(...)`. A grant in another stack is not a dependency of the alert either. When the profile is
-outside the alert's stack, make the alert's stack depend on the grant's stack, for example
-`alertStack.addDependency(grantStack)`. When the profile is in the
-alert's stack, define its grants in that stack too: the grant's stack already depends on the alert's stack through the
-profile, so a dependency the other way would be a cycle. A deploy role with least privilege also needs
-`cloudwatch:AssumeAccessProfile` on the profile.
+CDK cannot see grants that are defined as `CfnAccessGrant` or outside the app, or grants that name a
+`CfnAccessProfile`; add a dependency on them with `alert.node.addDependency(...)`. A grant in another stack than the
+profile is not a dependency of the alert either. When that grant is in the alert's stack, add the dependency with
+`alert.node.addDependency(grant)`; otherwise make the alert's stack depend on the grant's stack, for example
+`alertStack.addDependency(grantStack)`. When the profile is in the alert's stack, define its grants in that stack too:
+a grant in another stack already depends on the alert's stack through the profile, so a dependency the other way would
+be a cycle. A deploy role with least privilege also needs `cloudwatch:AssumeAccessProfile` on the profile.
 
 `space.addAlert()` defines an alert in the space, as a child of the space, and takes the same options without `space`.
 
