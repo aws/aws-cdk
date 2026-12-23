@@ -1,11 +1,34 @@
+import { FieldUtils } from './fields';
 import type { StateMachine } from './state-machine';
 import { DistributedMap } from './states/distributed-map';
 import type { State } from './states/state';
-import type { QueryLanguage } from './types';
+import { QueryLanguage } from './types';
 import * as iam from '../../aws-iam';
 import type { Duration } from '../../core';
-import { Arn, ArnFormat, Stack, UnscopedValidationError } from '../../core';
+import { Annotations, Arn, ArnFormat, Stack, UnscopedValidationError, ValidationError } from '../../core';
 import { lit } from '../../core/lib/private/literal-string';
+
+/**
+ * State fields that Step Functions rejects if the query language is JSONata
+ */
+const JSON_PATH_ONLY_FIELDS = [
+  'InputPath',
+  'Parameters',
+  'Result',
+  'ResultSelector',
+  'ResultPath',
+  'OutputPath',
+  'ItemsPath',
+  'MaxConcurrencyPath',
+  'ToleratedFailurePercentagePath',
+  'ToleratedFailureCountPath',
+  'SecondsPath',
+  'TimestampPath',
+  'TimeoutSecondsPath',
+  'HeartbeatSecondsPath',
+  'ErrorPath',
+  'CausePath',
+];
 
 /**
  * A collection of connected states
@@ -111,7 +134,11 @@ export class StateGraph {
   public toGraphJson(queryLanguage?: QueryLanguage): object {
     const states: any = {};
     for (const state of this.allStates) {
-      states[state.stateId] = state.toStateJson(queryLanguage);
+      const stateJson = state.toStateJson(queryLanguage);
+      if (queryLanguage === QueryLanguage.JSONATA) {
+        checkJsonPathInJsonata(state, stateJson);
+      }
+      states[state.stateId] = stateJson;
     }
 
     return {
@@ -229,5 +256,28 @@ export class StateGraph {
 
     return Array.from(discoveredStateGraphs)
       .flatMap(stateGraph => Array.from(stateGraph.allStates));
+  }
+}
+
+/**
+ * Check that a state does not rely on JSONPath, if the state machine uses JSONata
+ *
+ * Fields that only exist for JSONPath always fail to deploy. A path inside of a JSONata field
+ * can be deployed, but it is used as a literal string.
+ */
+function checkJsonPathInJsonata(state: State, stateJson: { [field: string]: any }) {
+  const jsonPathFields = JSON_PATH_ONLY_FIELDS.filter(field => stateJson[field] !== undefined);
+  if (jsonPathFields.length > 0) {
+    throw new ValidationError(lit`JsonPathFieldsInJsonataStateMachine`,
+      `'${state.node.path}' uses fields that are only supported for JSONPath (${jsonPathFields.map(field => `'${field}'`).join(', ')}), but the state machine uses JSONata. ` +
+      'Use the JSONata alternatives for this state, or remove \'queryLanguage\' from the state machine and select JSONata for individual states instead', state);
+  }
+
+  for (const field of ['Arguments', 'Output', 'Assign']) {
+    for (const path of FieldUtils.findReferencedPaths({ [field]: stateJson[field] })) {
+      const expression = path.replace(/^\$\$/, '$states.context').replace(/^\$(?=\.|$)/, '$states.input');
+      Annotations.of(state).addWarningV2('@aws-cdk/aws-stepfunctions:jsonPathInJsonataState',
+        `The JSONPath '${path}' in '${field}' is not evaluated but used as a literal string, because the state machine uses JSONata. Use a JSONata expression such as '{% ${expression} %}' instead.`);
+    }
   }
 }
