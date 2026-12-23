@@ -1,11 +1,10 @@
 import type { Construct } from 'constructs';
-import type { BundlingDockerImage } from '../../core';
 import { DockerImage, Stack } from '../../core';
 import { FactName } from '../../region-info';
 
 export interface LambdaRuntimeProps {
   /**
-   * Whether the ``ZipFile`` (aka inline code) property can be used with this runtime.
+   * Whether the `ZipFile` (aka inline code) property can be used with this runtime.
    * @default false
    */
   readonly supportsInlineCode?: boolean;
@@ -430,7 +429,7 @@ export class Runtime {
   public readonly name: string;
 
   /**
-   * Whether the ``ZipFile`` (aka inline code) property can be used with this
+   * Whether the `ZipFile` (aka inline code) property can be used with this
    * runtime.
    */
   public readonly supportsInlineCode: boolean;
@@ -451,12 +450,6 @@ export class Runtime {
   public readonly family?: RuntimeFamily;
 
   /**
-   * DEPRECATED
-   * @deprecated use `bundlingImage`
-   */
-  public readonly bundlingDockerImage: BundlingDockerImage;
-
-  /**
    * The bundling Docker image for this runtime.
    *
    * Unless the runtime was created with the `bundlingDockerImage` prop of
@@ -468,8 +461,8 @@ export class Runtime {
    * this runtime's image (for example `NodejsFunction`) do not run it directly;
    * when bundling runs in Docker (for example with `forceDockerBundling: true`),
    * pin the base image for them by creating a runtime with a pinned image, e.g.
-   * `new Runtime('nodejs20.x', RuntimeFamily.NODEJS, { supportsInlineCode: true,
-   * bundlingDockerImage: 'public.ecr.aws/sam/build-nodejs20.x:<tag>' })`. Copy
+   * `new Runtime('nodejs20.x', RuntimeFamily.NODEJS, { supportsInlineCode: true, ... })` with
+   * `bundlingDockerImage: 'public.ecr.aws/sam/build-nodejs20.x:<tag>'`. Copy
    * any other props the predefined runtime sets, such as `supportsSnapStart`,
    * so that the custom runtime stays equivalent to it.
    *
@@ -489,8 +482,7 @@ export class Runtime {
     this.isVariable = !!props.isVariable;
 
     const imageName = props.bundlingDockerImage ?? `public.ecr.aws/sam/build-${name}`;
-    this.bundlingDockerImage = DockerImage.fromRegistry(imageName);
-    this.bundlingImage = this.bundlingDockerImage;
+    this.bundlingImage = DockerImage.fromRegistry(imageName);
     this.supportsCodeGuruProfiling = props.supportsCodeGuruProfiling ?? false;
     this.supportsSnapStart = props.supportsSnapStart ?? false;
 

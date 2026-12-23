@@ -74,8 +74,6 @@ export function addPropsAsMetadata(construct: Construct, type: MetadataType, pro
 
 /**
  * Redact values from dictionary values other than Boolean and ENUM-type values.
- * @TODO we will build a JSON blueprint of ENUM-type values in the codebase and
- * do not redact the ENUM-type values if it match any key in the blueprint.
  */
 export function redactMetadata(fqn: string, data: any): any {
   // A valid fqn is consists of 3 parts, i.e. `aws-cdk-lib.aws-lambda.Function`.

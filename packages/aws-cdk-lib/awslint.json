@@ -85,6 +85,8 @@
     "props-physical-name:aws-cdk-lib.aws_cloudfront.OriginAccessIdentityProps",
     "resource-interface-extends-resource:aws-cdk-lib.aws_cloudfront.IOriginRequestPolicy",
     "resource-interface-extends-resource:aws-cdk-lib.aws_cloudfront.IResponseHeadersPolicy",
+    "props-physical-name:aws-cdk-lib.aws_cloudwatch.DomainForOrganizationProps",
+    "props-physical-name:aws-cdk-lib.aws_cloudwatch.DomainAccessGrantForOrganizationProps",
     "props-physical-name:aws-cdk-lib.aws_codebuild.BitBucketSourceCredentialsProps",
     "props-physical-name:aws-cdk-lib.aws_codebuild.GitHubEnterpriseSourceCredentialsProps",
     "props-physical-name:aws-cdk-lib.aws_codebuild.GitHubSourceCredentialsProps",
@@ -2078,6 +2080,7 @@
     "interface-extends-ref:aws-cdk-lib.aws_glue.ITable",
     "interface-extends-ref:aws-cdk-lib.aws_glue.IWorkflow",
     "prefer-ref-interface:aws-cdk-lib.aws_glue.DatabaseProps.catalog",
-    "prefer-ref-interface:aws-cdk-lib.aws_glue.ConnectionProps.vpc"
+    "prefer-ref-interface:aws-cdk-lib.aws_glue.ConnectionProps.vpc",
+    "props-physical-name:aws-cdk-lib.aws_cloudwatch.LogAlarmProps"
   ]
 }

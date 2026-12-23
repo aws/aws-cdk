@@ -828,7 +828,7 @@ export class TaskDefinition extends TaskDefinitionBase {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant consume rights to
+   * @param grantee - Principal to grant consume rights to
    */
   @MethodMetadata()
   public grantRun(grantee: iam.IGrantable) {
@@ -924,7 +924,7 @@ export class TaskDefinition extends TaskDefinitionBase {
 
   /**
    * Determine the existing port mapping for the provided name.
-   * @param name: port mapping name
+   * @param name - port mapping name
    * @returns PortMapping for the provided name, if it exists.
    */
   @MethodMetadata()
@@ -1293,8 +1293,9 @@ export interface DockerVolumeConfiguration {
 export interface AuthorizationConfig {
   /**
    * The access point ID to use.
-   * If an access point is specified, the root directory value will be
-   * relative to the directory set for the access point.
+   * If an access point is specified, the root directory value specified in the
+   * EFSVolumeConfiguration must either be omitted or set to `/` which will enforce
+   * the path set on the EFS access point.
    * If specified, transit encryption must be enabled in the EFSVolumeConfiguration.
    *
    * @default No id
@@ -1427,7 +1428,7 @@ export interface ITaskDefinitionExtension {
   /**
    * Apply the extension to the given TaskDefinition
    *
-   * @param taskDefinition [disable-awslint:ref-via-interface]
+   * @param taskDefinition - [disable-awslint:ref-via-interface]
    */
   extend(taskDefinition: TaskDefinition): void;
 }
