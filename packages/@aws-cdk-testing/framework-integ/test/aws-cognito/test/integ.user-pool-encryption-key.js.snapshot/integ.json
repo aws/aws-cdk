@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "user-pool-encryption-key-test/DefaultTest": {
+      "stacks": [
+        "integ-user-pool-encryption-key"
+      ],
+      "assertionStack": "user-pool-encryption-key-test/DefaultTest/DeployAssert",
+      "assertionStackName": "userpoolencryptionkeytestDefaultTestDeployAssert06DB3A74"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}
