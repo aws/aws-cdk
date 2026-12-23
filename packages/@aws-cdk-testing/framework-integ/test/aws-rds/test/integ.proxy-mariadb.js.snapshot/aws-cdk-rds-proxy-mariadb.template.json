@@ -668,7 +668,7 @@
      "Ref": "mariaDBInstanceSubnetGroupA17E5651"
     },
     "Engine": "mariadb",
-    "EngineVersion": "11.8.6",
+    "EngineVersion": "12.3.4",
     "MasterUserPassword": {
      "Fn::Join": [
       "",

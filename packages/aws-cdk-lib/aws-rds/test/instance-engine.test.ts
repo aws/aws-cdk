@@ -280,6 +280,8 @@ describe('instance engine', () => {
       ['10.6.21', rds.MariaDbEngineVersion.VER_10_6_21],
       ['10.6.22', rds.MariaDbEngineVersion.VER_10_6_22],
       ['10.6.23', rds.MariaDbEngineVersion.VER_10_6_23],
+      ['10.6.27', rds.MariaDbEngineVersion.VER_10_6_27],
+      ['10.6.28', rds.MariaDbEngineVersion.VER_10_6_28],
       ['10.11', rds.MariaDbEngineVersion.VER_10_11],
       ['10.11.4', rds.MariaDbEngineVersion.VER_10_11_4],
       ['10.11.5', rds.MariaDbEngineVersion.VER_10_11_5],
@@ -291,13 +293,25 @@ describe('instance engine', () => {
       ['10.11.11', rds.MariaDbEngineVersion.VER_10_11_11],
       ['10.11.13', rds.MariaDbEngineVersion.VER_10_11_13],
       ['10.11.14', rds.MariaDbEngineVersion.VER_10_11_14],
+      ['10.11.18', rds.MariaDbEngineVersion.VER_10_11_18],
+      ['10.11.19', rds.MariaDbEngineVersion.VER_10_11_19],
+      ['10.11.20', rds.MariaDbEngineVersion.VER_10_11_20],
       ['11.4.3', rds.MariaDbEngineVersion.VER_11_4_3],
       ['11.4.4', rds.MariaDbEngineVersion.VER_11_4_4],
       ['11.4.5', rds.MariaDbEngineVersion.VER_11_4_5],
       ['11.4.7', rds.MariaDbEngineVersion.VER_11_4_7],
       ['11.4.8', rds.MariaDbEngineVersion.VER_11_4_8],
+      ['11.4.12', rds.MariaDbEngineVersion.VER_11_4_12],
+      ['11.4.13', rds.MariaDbEngineVersion.VER_11_4_13],
+      ['11.4.14', rds.MariaDbEngineVersion.VER_11_4_14],
       ['11.8.3', rds.MariaDbEngineVersion.VER_11_8_3],
       ['11.8.5', rds.MariaDbEngineVersion.VER_11_8_5],
+      ['11.8.8', rds.MariaDbEngineVersion.VER_11_8_8],
+      ['11.8.9', rds.MariaDbEngineVersion.VER_11_8_9],
+      ['11.8.10', rds.MariaDbEngineVersion.VER_11_8_10],
+      ['12.3.2', rds.MariaDbEngineVersion.VER_12_3_2],
+      ['12.3.3', rds.MariaDbEngineVersion.VER_12_3_3],
+      ['12.3.4', rds.MariaDbEngineVersion.VER_12_3_4],
     ])('is passed correctly for %s', (engineVersion, version) => {
       // WHEN
       const stack = new cdk.Stack();
@@ -316,6 +330,18 @@ describe('instance engine', () => {
           EngineVersion: engineVersion,
         },
       });
+    });
+
+    test.each([
+      ['12.3.2', rds.MariaDbEngineVersion.VER_12_3_2],
+      ['12.3.3', rds.MariaDbEngineVersion.VER_12_3_3],
+      ['12.3.4', rds.MariaDbEngineVersion.VER_12_3_4],
+    ])('parameterGroupFamily for MariaDB %s is mariadb12.3', (_, version) => {
+      // WHEN
+      const engine = rds.DatabaseInstanceEngine.mariaDb({ version });
+
+      // THEN
+      expect(engine.parameterGroupFamily).toEqual('mariadb12.3');
     });
   });
 });

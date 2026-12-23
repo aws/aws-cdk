@@ -547,6 +547,10 @@ export class MariaDbEngineVersion {
   public static readonly VER_10_6_24 = MariaDbEngineVersion.of('10.6.24', '10.6');
   /** Version "10.6.25". */
   public static readonly VER_10_6_25 = MariaDbEngineVersion.of('10.6.25', '10.6');
+  /** Version "10.6.27". */
+  public static readonly VER_10_6_27 = MariaDbEngineVersion.of('10.6.27', '10.6');
+  /** Version "10.6.28". */
+  public static readonly VER_10_6_28 = MariaDbEngineVersion.of('10.6.28', '10.6');
 
   /** Version "10.11" (only a major version, without a specific minor version). */
   public static readonly VER_10_11 = MariaDbEngineVersion.of('10.11', '10.11');
@@ -589,6 +593,12 @@ export class MariaDbEngineVersion {
   public static readonly VER_10_11_15 = MariaDbEngineVersion.of('10.11.15', '10.11');
   /** Version "10.11.16". */
   public static readonly VER_10_11_16 = MariaDbEngineVersion.of('10.11.16', '10.11');
+  /** Version "10.11.18". */
+  public static readonly VER_10_11_18 = MariaDbEngineVersion.of('10.11.18', '10.11');
+  /** Version "10.11.19". */
+  public static readonly VER_10_11_19 = MariaDbEngineVersion.of('10.11.19', '10.11');
+  /** Version "10.11.20". */
+  public static readonly VER_10_11_20 = MariaDbEngineVersion.of('10.11.20', '10.11');
 
   /** Version "11.4.3". */
   public static readonly VER_11_4_3 = MariaDbEngineVersion.of('11.4.3', '11.4');
@@ -604,6 +614,12 @@ export class MariaDbEngineVersion {
   public static readonly VER_11_4_9 = MariaDbEngineVersion.of('11.4.9', '11.4');
   /** Version "11.4.10". */
   public static readonly VER_11_4_10 = MariaDbEngineVersion.of('11.4.10', '11.4');
+  /** Version "11.4.12". */
+  public static readonly VER_11_4_12 = MariaDbEngineVersion.of('11.4.12', '11.4');
+  /** Version "11.4.13". */
+  public static readonly VER_11_4_13 = MariaDbEngineVersion.of('11.4.13', '11.4');
+  /** Version "11.4.14". */
+  public static readonly VER_11_4_14 = MariaDbEngineVersion.of('11.4.14', '11.4');
 
   /** Version "11.8.3". */
   public static readonly VER_11_8_3 = MariaDbEngineVersion.of('11.8.3', '11.8');
@@ -611,6 +627,19 @@ export class MariaDbEngineVersion {
   public static readonly VER_11_8_5 = MariaDbEngineVersion.of('11.8.5', '11.8');
   /** Version "11.8.6". */
   public static readonly VER_11_8_6 = MariaDbEngineVersion.of('11.8.6', '11.8');
+  /** Version "11.8.8". */
+  public static readonly VER_11_8_8 = MariaDbEngineVersion.of('11.8.8', '11.8');
+  /** Version "11.8.9". */
+  public static readonly VER_11_8_9 = MariaDbEngineVersion.of('11.8.9', '11.8');
+  /** Version "11.8.10". */
+  public static readonly VER_11_8_10 = MariaDbEngineVersion.of('11.8.10', '11.8');
+
+  /** Version "12.3.2". */
+  public static readonly VER_12_3_2 = MariaDbEngineVersion.of('12.3.2', '12.3');
+  /** Version "12.3.3". */
+  public static readonly VER_12_3_3 = MariaDbEngineVersion.of('12.3.3', '12.3');
+  /** Version "12.3.4". */
+  public static readonly VER_12_3_4 = MariaDbEngineVersion.of('12.3.4', '12.3');
 
   /**
    * Create a new MariaDbEngineVersion with an arbitrary version.
