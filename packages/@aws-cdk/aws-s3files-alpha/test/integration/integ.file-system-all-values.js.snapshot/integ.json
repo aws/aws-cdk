@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "S3FilesAllValuesIntegTest/DefaultTest": {
+      "stacks": [
+        "S3FilesAllValuesStack"
+      ],
+      "assertionStack": "S3FilesAllValuesIntegTest/DefaultTest/DeployAssert",
+      "assertionStackName": "S3FilesAllValuesIntegTestDefaultTestDeployAssertDF9419D8"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "S3FilesMountIntegTest/DefaultTest": {
+      "stacks": [
+        "S3FilesMountStack"
+      ],
+      "assertionStack": "S3FilesMountIntegTest/DefaultTest/DeployAssert",
+      "assertionStackName": "S3FilesMountIntegTestDefaultTestDeployAssert699B1A40"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}
