@@ -794,3 +794,22 @@ _cdk.json_
   }
 }
 ```
+
+* `@aws-cdk/aws-eks:albControllerRegionalImageRepository`
+
+When enabled, an `AlbController` (in `aws-eks` and `aws-eks-v2`) that does not specify a `repository` pulls the AWS Load
+Balancer Controller image from the Amazon EKS add-on image registry of the stack's region instead of `us-west-2`. This works
+in clusters that reach Amazon ECR only through VPC endpoints and in partitions other than `aws`. In a region that has no
+registry known to the CDK, the `us-west-2` repository is still used.
+
+When disabled, the image is always pulled from `us-west-2`.
+
+_cdk.json_
+
+```json
+{
+  "context": {
+    "@aws-cdk/aws-eks:albControllerRegionalImageRepository": true
+  }
+}
+```

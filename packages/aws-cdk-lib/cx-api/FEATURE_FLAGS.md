@@ -126,6 +126,7 @@ Flags come in three types:
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
+| [@aws-cdk/aws-eks:albControllerRegionalImageRepository](#aws-cdkaws-eksalbcontrollerregionalimagerepository) | Use the Amazon EKS add-on image registry of the stack region as the default image repository of the AWS Load Balancer Controller | V2NEXT | new default |
 
 <!-- END table -->
 
@@ -172,6 +173,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-ecs:removeEmptyLoadBalancers": true,
     "@aws-cdk/aws-efs:denyAnonymousAccess": true,
     "@aws-cdk/aws-efs:mountTargetOrderInsensitiveLogicalId": true,
+    "@aws-cdk/aws-eks:albControllerRegionalImageRepository": true,
     "@aws-cdk/aws-eks:defaultToAL2023": true,
     "@aws-cdk/aws-eks:nodegroupNameAttribute": true,
     "@aws-cdk/aws-eks:useNativeOidcProvider": true,
@@ -2780,6 +2782,42 @@ deployment, so let running executions finish first.
 | 2.279.0 | `true` | `true` |
 
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
+
+
+### @aws-cdk/aws-eks:albControllerRegionalImageRepository
+
+*Use the Amazon EKS add-on image registry of the stack region as the default image repository of the AWS Load Balancer Controller*
+
+Flag type: New default behavior
+
+When enabled, an `AlbController` that does not specify a `repository` pulls the AWS Load Balancer
+Controller image from the Amazon EKS add-on image registry of the region the stack is deployed to
+(for example `602401143452.dkr.ecr.us-east-2.amazonaws.com` or `918309763551.dkr.ecr.cn-north-1.amazonaws.com.cn`),
+instead of always pulling it from `us-west-2`.
+
+Pulling from the same region works in clusters that reach Amazon ECR only through VPC endpoints, which do
+not support cross-region requests, and in partitions other than `aws` (China, AWS GovCloud (US), AWS European
+Sovereign Cloud), which cannot pull from `us-west-2` at all.
+
+In a region that has no Amazon EKS add-on image registry known to the CDK, the controller keeps using the
+`us-west-2` repository. If the region is not known at synthesis time (the stack has no `env`), the repository
+is looked up with `Fn::FindInMap` in a mapping of the regions known to the CDK, so the deployment fails in a
+region that the CDK does not know. When the `@aws-cdk/core:target-partitions` context value is set, the mapping
+only includes regions in those partitions, and if none of them has a known registry, the controller keeps using
+the `us-west-2` repository. If every region in the mapping has a registry in the same account (for example,
+when the context value is `['aws-eusc']`), the repository is built from that account and the deployment region
+without a mapping, and the deployment does not fail in a region that the CDK does not know.
+
+Enabling this flag changes the Helm values of the controller, so the next deployment upgrades the Helm release
+and replaces the controller pods. The image itself is the same.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
+
+**Compatibility with old behavior:** Explicitly set `repository` to `602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller` in the `AlbController` options.
 
 
 <!-- END details -->
