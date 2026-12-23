@@ -3,6 +3,20 @@
   "description": "Integration tests for aws-cdk-lib",
   "private": true,
   "version": "0.0.0",
+  "nx": {
+    "targets": {
+      "build": {
+        "metadata": {
+          "priority": 100
+        }
+      },
+      "nxtest--integ": {
+        "metadata": {
+          "priority": 100
+        }
+      }
+    }
+  },
   "scripts": {
     "build": "env NODE_OPTIONS=\"--max-old-space-size=8192\" cdk-build",
     "watch": "cdk-watch",

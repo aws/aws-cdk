@@ -6,6 +6,7 @@
     "include": "dependencies/node-version"
   },
   "scripts": {
+    "postinstall": "patch-package",
     "pkglint": "nx run @aws-cdk/pkglint:build && nx run-many -t pkglint",
     "prebuild": "node ./scripts/check-yarn-lock.js",
     "build": "./build.sh",
@@ -35,6 +36,7 @@
     "jsii-reflect": "1.501.0",
     "jsii-rosetta": "~7.1.2",
     "nx": "^24",
+    "patch-package": "^8.0.1",
     "semver": "^7.8.6",
     "standard-version": "^9.5.0",
     "ts-jest": "^29.4.15",

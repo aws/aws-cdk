@@ -16,6 +16,9 @@ tests of a package:
 
 The snapshot tests of a `cdk-test` package (its `integ.*.ts` files) are a task of their
 own, `nxtest--integ`, so that they run at the same time as jest. `nxtest` depends on it.
+The one of `framework-integ` is on the critical path of the build, so it (and the build of
+`framework-integ`) has a priority that makes Nx start it before other ready tasks (see
+`patches/README.md`).
 If such a package has too few test files for groups, its unit tests are still a task of
 their own, `nxtest--1`, which runs the `test` script without the snapshot tests, and
 `nxtest` does nothing but depend on both.
