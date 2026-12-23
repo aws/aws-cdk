@@ -415,16 +415,16 @@ describe('Memory expiration duration validation tests', () => {
         memoryName: 'short_expiry_memory',
         expirationDuration: Duration.days(0),
       });
-    }).toThrow('Memory expiration days must be between 3 and 365');
+    }).toThrow('Memory expiration days must be between 3 and 3650');
   });
 
-  test('Should throw error for expiration more than 365 days', () => {
+  test('Should throw error for expiration more than 3650 days', () => {
     expect(() => {
       new Memory(stack, 'long-expiry', {
         memoryName: 'long_expiry_memory',
-        expirationDuration: Duration.days(366),
+        expirationDuration: Duration.days(3651),
       });
-    }).toThrow('Memory expiration days must be between 3 and 365');
+    }).toThrow('Memory expiration days must be between 3 and 3650');
   });
 
   test('Should accept minimum valid expiration (3 days)', () => {
@@ -436,11 +436,11 @@ describe('Memory expiration duration validation tests', () => {
     }).not.toThrow();
   });
 
-  test('Should accept maximum valid expiration (365 days)', () => {
+  test('Should accept maximum valid expiration (3650 days)', () => {
     expect(() => {
       new Memory(stack, 'max-expiry', {
         memoryName: 'max_expiry_memory',
-        expirationDuration: Duration.days(365),
+        expirationDuration: Duration.days(3650),
       });
     }).not.toThrow();
   });
