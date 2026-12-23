@@ -47,6 +47,9 @@ export async function handler(event: AWSLambda.CloudFormationCustomResourceEvent
 
 /**
  * Add tag to parameters for existing exports
+ *
+ * Parameters that no longer exist are skipped with a warning, for example
+ * an export the producer already deleted when an update rolls back.
  */
 async function addTags(ssm: SSM, parameters: string[], keyName: string): Promise<void> {
   const limit = pLimit(10);
@@ -61,7 +64,11 @@ async function addTags(ssm: SSM, parameters: string[], keyName: string): Promise
           Value: 'true',
         }],
       });
-    } catch (e) {
+    } catch (e: any) {
+      if (e.name === 'InvalidResourceId') {
+        console.warn(`SSM parameter ${name} no longer exists, skipping tagging`);
+        return;
+      }
       throw new Error(`Error importing ${name}: ${e}`);
     }
   })));
