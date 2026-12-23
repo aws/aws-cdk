@@ -16,6 +16,14 @@ describe('Condition Variables', () => {
   test('Condition variables can reference the state input $', () => {
     expect(() => stepfunctions.Condition.stringEquals('$', 'a')).not.toThrow();
   }),
+  test('Condition variables can reference the context object with $$.', () => {
+    expect(() => stepfunctions.Condition.stringEquals('$$.Execution.Id', 'a')).not.toThrow();
+  }),
+  test('Condition variables must not contain $. or $[ after other characters', () => {
+    expect(() => stepfunctions.Condition.stringEquals('a$.b', 'c')).toThrow(/Variable reference must/);
+    expect(() => stepfunctions.Condition.isPresent('States.ArrayLength($.items)')).toThrow(/Variable reference must/);
+    expect(() => stepfunctions.Condition.numberEquals('items$[0]', 1)).toThrow(/Variable reference must/);
+  }),
   test('NotConditon must render properly', () => {
     assertRendersTo(stepfunctions.Condition.not(stepfunctions.Condition.stringEquals('$.a', 'b')), { Not: { Variable: '$.a', StringEquals: 'b' } });
   }),
