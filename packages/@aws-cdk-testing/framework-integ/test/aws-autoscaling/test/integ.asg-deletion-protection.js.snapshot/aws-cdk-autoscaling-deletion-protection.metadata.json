@@ -6,11 +6,11 @@
         "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
       },
       "trace": [
-        "    at Validations.acknowledge (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
-        "    at Stack._silenceLiteralAzWarning (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/stack.js:1524:49)",
-        "    at get availabilityZones (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/stack.js:870:18)",
-        "    at new Vpc (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:839:48)",
-        "    at <anonymous> (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/@aws-cdk-testing/framework-integ/test/aws-autoscaling/test/integ.asg-deletion-protection.js:42:13)",
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at Stack._silenceLiteralAzWarning (/workspace/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
+        "    at get availabilityZones (/workspace/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
+        "    at new Vpc (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-autoscaling/test/integ.asg-deletion-protection.js:42:13)",
         "    ...node internals..."
       ]
     },
@@ -46,17 +46,17 @@
       "type": "aws:cdk:warning",
       "data": "desiredCapacity has been configured. Be aware this will reset the size of your AutoScalingGroup on every deployment. See https://github.com/aws/aws-cdk/issues/5215 [ack: @aws-cdk/aws-autoscaling:desiredCapacitySet]",
       "trace": [
-        "Annotations.addMessage (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
-        "Annotations.addWarningV2 (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
-        "new AutoScalingGroup (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/aws-autoscaling/lib/auto-scaling-group.js:971:47)",
-        "new AutoScalingGroup (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
-        "new AutoScalingGroup (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
-        "Object.<anonymous> (/workplace/ozelali/worktrees/aws-cdk/fix-asg-deletion-protection-integ/packages/@aws-cdk-testing/framework-integ/test/aws-autoscaling/test/integ.asg-deletion-protection.js:43:13)",
-        "Module._compile (node:internal/modules/cjs/loader:1871:14)",
-        "Object..js (node:internal/modules/cjs/loader:2002:10)",
-        "Module.load (node:internal/modules/cjs/loader:1594:32)",
-        "Module._load (node:internal/modules/cjs/loader:1396:12)",
-        "wrapModuleLoad (node:internal/modules/cjs/loader:255:19)",
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "new AutoScalingGroup (/workspace/packages/aws-cdk-lib/aws-autoscaling/lib/auto-scaling-group.js:963:47)",
+        "new AutoScalingGroup (/workspace/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
+        "new AutoScalingGroup (/workspace/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-autoscaling/test/integ.asg-deletion-protection.js:43:13)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
         "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
         "node:internal/main/run_main_module:33:47"
       ]

@@ -1,4 +1,10 @@
 {
+  "/integ-distribution-default-viewer-protocol-policy": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integ-distribution-default-viewer-protocol-policy.template.json"
+    }
+  ],
   "/integ-distribution-default-viewer-protocol-policy/Distribution": [
     {
       "type": "aws:cdk:analytics:construct",

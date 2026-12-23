@@ -6,13 +6,13 @@
         "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
       },
       "trace": [
-        "    at Validations.acknowledge (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
-        "    at EksFargateClusterStack._silenceLiteralAzWarning (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/stack.js:1524:49)",
-        "    at get availabilityZones (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/stack.js:870:18)",
-        "    at new Vpc (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:839:48)",
-        "    at EksFargateClusterStack.createDummyVpc (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.fargate-cluster.js:56:16)",
-        "    at new EksFargateClusterStack (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.fargate-cluster.js:47:39)",
-        "    at <anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.fargate-cluster.js:66:16)",
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at EksFargateClusterStack._silenceLiteralAzWarning (/workspace/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
+        "    at get availabilityZones (/workspace/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
+        "    at new Vpc (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
+        "    at EksFargateClusterStack.createDummyVpc (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.fargate-cluster.js:56:16)",
+        "    at new EksFargateClusterStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.fargate-cluster.js:47:39)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.fargate-cluster.js:66:16)",
         "    ...node internals..."
       ]
     },
@@ -68,9 +68,17 @@
     {
       "type": "aws:cdk:templateFile",
       "data": "awscdkeksfargateclusterteststack1awscdkawseksClusterResourceProvider9F167F67.nested.template.json"
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkeksfargateclusterteststack1awscdkawseksClusterResourceProvider9F167F67.nested.template.json"
     }
   ],
   "/aws-cdk-eks-fargate-cluster-test-stack1/@aws-cdk--aws-eks.KubectlProvider": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkeksfargateclusterteststack1awscdkawseksKubectlProvider4DD4F494.nested.template.json"
+    },
     {
       "type": "aws:cdk:templateFile",
       "data": "awscdkeksfargateclusterteststack1awscdkawseksKubectlProvider4DD4F494.nested.template.json"
@@ -782,14 +790,6 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addToPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
         "addToPrincipalPolicy": [
           {}
         ]
@@ -814,7 +814,7 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addToPolicy": [
+        "addToPrincipalPolicy": [
           {}
         ]
       }
@@ -830,14 +830,6 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addToPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
         "addToPrincipalPolicy": [
           {}
         ]
@@ -846,39 +838,7 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addToPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
         "addToPrincipalPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPrincipalPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPolicy": [
           {}
         ]
       }

@@ -1,16 +1,17 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
-    "a99a19974707f69ec1fcc8c3de916795ee4cf5b9d411eafa6690c09ccef25dec": {
+    "c2abf0b5d9c19d434fc72113acb694bdf0b56a575a95b4f6365ba3531019afe3": {
       "displayName": "Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Code",
       "source": {
-        "path": "asset.a99a19974707f69ec1fcc8c3de916795ee4cf5b9d411eafa6690c09ccef25dec",
-        "packaging": "zip"
+        "path": "asset.c2abf0b5d9c19d434fc72113acb694bdf0b56a575a95b4f6365ba3531019afe3",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
-        "current_account-current_region-6bf4f264": {
+        "current_account-current_region-91069d6a": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "a99a19974707f69ec1fcc8c3de916795ee4cf5b9d411eafa6690c09ccef25dec.zip",
+          "objectKey": "c2abf0b5d9c19d434fc72113acb694bdf0b56a575a95b4f6365ba3531019afe3.zip",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
@@ -19,7 +20,8 @@
       "displayName": "DeployWithDestinationKey/Asset1",
       "source": {
         "path": "asset.6cfa09e00e5e8a829a71681ab28861d9caeb568ac262b31f182bcbd4c760fd99",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-cf960cae": {
@@ -29,16 +31,16 @@
         }
       }
     },
-    "16186fc12fc2db4339fa3adb9fe6f5db13a93988e2944e911cd3b7589cf147b7": {
+    "910d85de34f146a3d2e51fdeb503dbb1d9f1f8b0d9db56012b60d21cff83960c": {
       "displayName": "test-bucket-deployment-substitution-with-destination-key Template",
       "source": {
         "path": "test-bucket-deployment-substitution-with-destination-key.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-50213768": {
+        "current_account-current_region-0d4bac99": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "16186fc12fc2db4339fa3adb9fe6f5db13a93988e2944e911cd3b7589cf147b7.json",
+          "objectKey": "910d85de34f146a3d2e51fdeb503dbb1d9f1f8b0d9db56012b60d21cff83960c.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

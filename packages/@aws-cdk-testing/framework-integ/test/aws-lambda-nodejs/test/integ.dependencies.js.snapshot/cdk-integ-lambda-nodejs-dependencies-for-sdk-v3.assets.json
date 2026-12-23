@@ -1,11 +1,12 @@
 {
-  "version": "53.0.0",
+  "version": "56.0.0",
   "files": {
     "c46b90b3424f50a27aa24f1460102bd87d1223bb01f7f6bf13bc50b977ec916e": {
       "displayName": "external-sdk-v3/Code",
       "source": {
         "path": "asset.c46b90b3424f50a27aa24f1460102bd87d1223bb01f7f6bf13bc50b977ec916e",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-bb68c629": {

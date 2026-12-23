@@ -32,6 +32,10 @@
     {
       "type": "aws:cdk:templateFile",
       "data": "cdkdynamodbglobal20191121awscdkawsdynamodbReplicaProviderB281C954.nested.template.json"
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdkdynamodbglobal20191121awscdkawsdynamodbReplicaProviderB281C954.nested.template.json"
     }
   ],
   "/cdk-dynamodb-global-20191121/BootstrapVersion": [

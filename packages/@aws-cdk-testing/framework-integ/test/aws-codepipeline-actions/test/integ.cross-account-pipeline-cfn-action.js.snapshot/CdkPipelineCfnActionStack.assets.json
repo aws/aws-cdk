@@ -1,11 +1,12 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4": {
       "displayName": "CdkPipelineCfnActionStack/Custom::S3AutoDeleteObjectsCustomResourceProvider Code",
       "source": {
         "path": "asset.721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "12345678-test-region-59628e51": {
@@ -20,7 +21,8 @@
       "displayName": "Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Code",
       "source": {
         "path": "asset.c2abf0b5d9c19d434fc72113acb694bdf0b56a575a95b4f6365ba3531019afe3",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "12345678-test-region-220a0dfe": {
@@ -35,7 +37,8 @@
       "displayName": "BucketDeployment/Asset1",
       "source": {
         "path": "asset.5bcf205623ea5b34a1944fea4c9982e835555e710235ae6f60172097737302e2",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "12345678-test-region-ff41ed57": {
@@ -46,16 +49,16 @@
         }
       }
     },
-    "24d4d9ba42fd9ba21b103ddf6be70c1d80ec10dc4c58ce8950e881aba194a709": {
+    "61f644b69e500b439427cbe4fd2de823dbc2b14e89bea4110e68d9bb73059114": {
       "displayName": "CdkPipelineCfnActionStack Template",
       "source": {
         "path": "CdkPipelineCfnActionStack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "12345678-test-region-fb403441": {
+        "12345678-test-region-898492f3": {
           "bucketName": "cdk-hnb659fds-assets-12345678-test-region",
-          "objectKey": "24d4d9ba42fd9ba21b103ddf6be70c1d80ec10dc4c58ce8950e881aba194a709.json",
+          "objectKey": "61f644b69e500b439427cbe4fd2de823dbc2b14e89bea4110e68d9bb73059114.json",
           "region": "test-region",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-test-region"
         }

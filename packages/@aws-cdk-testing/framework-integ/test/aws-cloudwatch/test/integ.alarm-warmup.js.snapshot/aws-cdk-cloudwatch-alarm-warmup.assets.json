@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "9e2480c9dd97e23a3ea8ea8808de18b04a71d648ad83cf10d44de6605bc09cc9": {
       "displayName": "aws-cdk-cloudwatch-alarm-warmup Template",

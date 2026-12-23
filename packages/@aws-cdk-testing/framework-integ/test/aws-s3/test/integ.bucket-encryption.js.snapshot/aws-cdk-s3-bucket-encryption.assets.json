@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "3d4cf2e46be61818ea8b0ad84a37330ff2a63490b4816c2ebfc8ed100e7976b0": {
       "displayName": "aws-cdk-s3-bucket-encryption Template",

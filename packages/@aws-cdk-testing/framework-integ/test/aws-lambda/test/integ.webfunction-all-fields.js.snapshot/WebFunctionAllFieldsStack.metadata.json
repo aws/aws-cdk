@@ -111,7 +111,27 @@
   "/WebFunctionAllFieldsStack/AllFields": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "code": "*",
+        "runtime": "*",
+        "timeout": "*",
+        "maxConcurrencyPerEnvironment": "*",
+        "environment": "*",
+        "revisionDescription": "*",
+        "defaultEndpointAuth": "IamAuth",
+        "defaultEndpoint": {
+          "endpointLocation": "*",
+          "endpointName": "*",
+          "endpointDescription": "*",
+          "maxEnvironments": "*",
+          "rateLimit": "*"
+        },
+        "role": "*",
+        "kmsKey": "*",
+        "applicationLogLevel": "INFO",
+        "systemLogLevel": "WARN",
+        "logGroup": "*"
+      }
     }
   ],
   "/WebFunctionAllFieldsStack/BootstrapVersion": [
@@ -329,7 +349,16 @@
   "/WebFunctionAllFieldsStack/AllFields/Endpoint": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "endpointLocation": "*",
+        "endpointName": "*",
+        "endpointDescription": "*",
+        "maxEnvironments": "*",
+        "rateLimit": "*",
+        "authType": "IamAuth",
+        "webFunction": "*",
+        "traffic": "*"
+      }
     }
   ],
   "/WebFunctionAllFieldsStack/Exports/Output{\"Fn::GetAtt\":[\"AllFieldsEndpoint1B3E2E37\",\"DomainName\"]}": [

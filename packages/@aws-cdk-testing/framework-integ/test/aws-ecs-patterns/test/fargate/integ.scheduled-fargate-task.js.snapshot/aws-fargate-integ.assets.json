@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "1d883b5e82c7146ce2dda3ee4dc4a1fd6d2b5c6fab263e997542a9dc9f3ade84": {
       "displayName": "aws-fargate-integ Template",

@@ -1,8 +1,8 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "986ba659d2bd7adfcf9b77065f593411e332e26d4e2ee706f1d83b9f41d7da7c": {
-      "displayName": "TestGateway/SmithyTarget/Schema03bdf0a531d5562070a8e010cc24529c",
+      "displayName": "TestGateway/SmithyTarget/Schema3015a4a8e3cefdb8a9283e81c6d92979",
       "source": {
         "path": "asset.986ba659d2bd7adfcf9b77065f593411e332e26d4e2ee706f1d83b9f41d7da7c.json",
         "packaging": "file"

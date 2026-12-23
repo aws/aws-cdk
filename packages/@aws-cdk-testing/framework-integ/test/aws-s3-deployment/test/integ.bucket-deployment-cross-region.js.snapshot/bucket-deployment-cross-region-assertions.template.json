@@ -28,7 +28,7 @@
      "Prefix": "\"whole/\""
     },
     "flattenResponse": "false",
-    "salt": "1797596178806"
+    "salt": "1797876876360"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -125,12 +125,12 @@
   "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Code": {
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-us-west-2"
      },
-     "S3Key": "801efa9ceb5e547293abc67fc79a362ee8af3abde1e07ee57baa142dc79a90df.zip"
+     "S3Key": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -174,7 +174,7 @@
      "Key": "\"extracted/index.html\""
     },
     "flattenResponse": "false",
-    "salt": "1797596178808"
+    "salt": "1797876876361"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -207,7 +207,7 @@
      "Key": "\"extracted/rabir2v.gif\""
     },
     "flattenResponse": "false",
-    "salt": "1797596178808"
+    "salt": "1797876876362"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

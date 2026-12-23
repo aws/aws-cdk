@@ -1,11 +1,12 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "4d2c2c30987e559ad00cb6dfc2aae9a6cc6a9174835e3ff830903eefe6346e1c": {
       "displayName": "@aws-cdk--aws-dynamodb.ReplicaProvider/OnEventHandler/Code",
       "source": {
         "path": "asset.4d2c2c30987e559ad00cb6dfc2aae9a6cc6a9174835e3ff830903eefe6346e1c",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-b32873df": {
@@ -19,7 +20,8 @@
       "displayName": "@aws-cdk--aws-dynamodb.ReplicaProvider/Provider/framework-onEvent/Code",
       "source": {
         "path": "asset.13e1d1463ac20b7efdb1a12bac8b303af888e253485a5b8d45da36173b78906a",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-91f361b4": {
@@ -29,30 +31,30 @@
         }
       }
     },
-    "012e6fac14edc4183cbf0ca0ec09218e265b54477f9339af82178c9ad4466a34": {
+    "ad2c8c1d668ef7d995a41ab356b1921abc532e0199a6392ed3c8dc95786990a2": {
       "displayName": "@aws-cdk--aws-dynamodb.ReplicaProvider Nested Stack Template",
       "source": {
         "path": "awscdkdynamodbglobalreplicasprovisionedawscdkawsdynamodbReplicaProviderEA32CB30.nested.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-926d6f79": {
+        "current_account-current_region-816a2cab": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "012e6fac14edc4183cbf0ca0ec09218e265b54477f9339af82178c9ad4466a34.json",
+          "objectKey": "ad2c8c1d668ef7d995a41ab356b1921abc532e0199a6392ed3c8dc95786990a2.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
     },
-    "8f8fe3eb626dde26bc96c6f3db8755118f3b1fc46adcd1ab2b92168a7b7f189e": {
+    "92be6548d8a1bc4b065262bc279697a57576f5fbb692b12c70d0436c3feb1da0": {
       "displayName": "aws-cdk-dynamodb-global-replicas-provisioned Template",
       "source": {
         "path": "aws-cdk-dynamodb-global-replicas-provisioned.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-87434470": {
+        "current_account-current_region-c9cab49e": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "8f8fe3eb626dde26bc96c6f3db8755118f3b1fc46adcd1ab2b92168a7b7f189e.json",
+          "objectKey": "92be6548d8a1bc4b065262bc279697a57576f5fbb692b12c70d0436c3feb1da0.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

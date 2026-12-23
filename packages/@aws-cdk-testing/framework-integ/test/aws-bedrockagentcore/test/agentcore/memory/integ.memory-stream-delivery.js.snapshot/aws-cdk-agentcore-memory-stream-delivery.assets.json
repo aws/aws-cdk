@@ -1,5 +1,5 @@
 {
-  "version": "54.0.0",
+  "version": "56.0.0",
   "files": {
     "c88ec386e6d28491f8c3195242d5a504f32b1ea1ac9a4a9cd352d7ed8f491381": {
       "displayName": "aws-cdk-agentcore-memory-stream-delivery Template",

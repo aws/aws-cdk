@@ -69,13 +69,21 @@
   "/WebFunctionMinimalStack/MinimalBucket": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "code": "*",
+        "runtime": "*",
+        "defaultEndpointAuth": "IamAuth"
+      }
     }
   ],
   "/WebFunctionMinimalStack/NodeJs26": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "code": "*",
+        "runtime": "*",
+        "defaultEndpointAuth": "IamAuth"
+      }
     }
   ],
   "/WebFunctionMinimalStack/BootstrapVersion": [
@@ -291,7 +299,12 @@
   "/WebFunctionMinimalStack/MinimalBucket/Endpoint": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "authType": "IamAuth",
+        "endpointName": "*",
+        "webFunction": "*",
+        "traffic": "*"
+      }
     }
   ],
   "/WebFunctionMinimalStack/NodeJs26/ServiceRole": [
@@ -331,7 +344,12 @@
   "/WebFunctionMinimalStack/NodeJs26/Endpoint": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "authType": "IamAuth",
+        "endpointName": "*",
+        "webFunction": "*",
+        "traffic": "*"
+      }
     }
   ],
   "/WebFunctionMinimalStack/Exports/Output{\"Fn::GetAtt\":[\"MinimalBucketEndpoint910239E5\",\"DomainName\"]}": [

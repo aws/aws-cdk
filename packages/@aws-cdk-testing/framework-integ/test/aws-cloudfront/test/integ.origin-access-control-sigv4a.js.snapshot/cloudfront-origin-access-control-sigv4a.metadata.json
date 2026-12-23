@@ -1,4 +1,10 @@
 {
+  "/cloudfront-origin-access-control-sigv4a": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cloudfront-origin-access-control-sigv4a.template.json"
+    }
+  ],
   "/cloudfront-origin-access-control-sigv4a/OriginAccessControl": [
     {
       "type": "aws:cdk:analytics:construct",

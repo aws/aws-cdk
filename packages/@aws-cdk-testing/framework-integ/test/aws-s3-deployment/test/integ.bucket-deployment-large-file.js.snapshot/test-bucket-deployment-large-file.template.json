@@ -128,7 +128,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Description": {
      "Fn::Join": [
       "",
@@ -164,7 +164,7 @@
      }
     ],
     "SourceObjectKeys": [
-     "676db8d9e79867dd7030b0efed5c50293e559480570d5a72249b08fed25bfd08.zip",
+     "c95eca3349cb41907a524ed4f9acbf95d501f275f3c1c121454cdf2def9e1585.zip",
      "cbc7dae5477d6aa98463e36140d5833273cc3caca06c731d848799f30237fefe.zip"
     ],
     "DestinationBucketName": {
@@ -313,7 +313,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "7db460b95fd54adb1eb23ef14727c072b8db6906ac87f78f7796d4e936c1671f.zip"
+     "S3Key": "c2abf0b5d9c19d434fc72113acb694bdf0b56a575a95b4f6365ba3531019afe3.zip"
     },
     "Environment": {
      "Variables": {
@@ -328,7 +328,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Timeout": 900
    },
    "DependsOn": [

@@ -105,7 +105,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "9445f6ac8b879fff010b111c455489557d6e196c7277a9846ad15ee16feb8e09.zip"
+     "S3Key": "c7a1236e90064062365e0dadbcd752840420a6423fd24a4c7a15ff03aaf78ae4.zip"
     },
     "Environment": {
      "Variables": {

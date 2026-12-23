@@ -1,8 +1,8 @@
 {
-  "version": "53.0.0",
+  "version": "56.0.0",
   "files": {
     "126d48fa0e32fbef5078b9d88658b35ad29d4291eb86675a64c75fa4f1338916": {
-      "displayName": "ModelWithArtifactAndVpc/ModelData38c7c5c5963da0c10a83dcb3e491a9da",
+      "displayName": "ModelWithArtifactAndVpc/ModelDataaefdc8d7b0a9fc8cb20b6408c522a801",
       "source": {
         "path": "asset.126d48fa0e32fbef5078b9d88658b35ad29d4291eb86675a64c75fa4f1338916.tar.gz",
         "packaging": "file"
@@ -32,7 +32,7 @@
   },
   "dockerImages": {
     "98e27853307092de1d03c86e89a5ead7aab9f8ea8f6722e4f113f04f34a329fd": {
-      "displayName": "ModelWithArtifactAndVpc/ModelImage6883c8284b27dcf6c0fc8b061887997e",
+      "displayName": "ModelWithArtifactAndVpc/ModelImage4f9d0da7ae67ee71165959ecdf11fa5a",
       "source": {
         "directory": "asset.98e27853307092de1d03c86e89a5ead7aab9f8ea8f6722e4f113f04f34a329fd"
       },

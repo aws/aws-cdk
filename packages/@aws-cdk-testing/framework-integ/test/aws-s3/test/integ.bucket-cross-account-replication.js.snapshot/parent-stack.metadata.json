@@ -1,4 +1,10 @@
 {
+  "/parent-stack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "parent-stack.template.json"
+    }
+  ],
   "/parent-stack/DestinationBucketnew": [
     {
       "type": "aws:cdk:analytics:construct",
