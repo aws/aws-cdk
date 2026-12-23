@@ -239,7 +239,9 @@ export class Duration {
    */
   private components(combineMillisWithSeconds: boolean): Array<[number, TimeUnit]> {
     const ret = new Array<[number, TimeUnit]>();
-    let millis = convert(this.amount, this.unit, TimeUnit.Milliseconds, { integral: false });
+    // Round away the floating-point error of the unit conversion (1.1 hours is 3960000.0000000005 ms),
+    // keeping microsecond precision, so that it does not show up as a fraction of a second.
+    let millis = roundToMicros(convert(this.amount, this.unit, TimeUnit.Milliseconds, { integral: false }));
 
     for (const unit of [TimeUnit.Days, TimeUnit.Hours, TimeUnit.Minutes, TimeUnit.Seconds]) {
       const count = convert(millis, TimeUnit.Milliseconds, unit, { integral: false });
@@ -247,7 +249,7 @@ export class Duration {
       const wholeCount = unit === TimeUnit.Seconds && combineMillisWithSeconds ? count : Math.floor(count);
       if (wholeCount > 0) {
         ret.push([wholeCount, unit]);
-        millis -= wholeCount * unit.inMillis;
+        millis = roundToMicros(millis - wholeCount * unit.inMillis);
       }
     }
 
@@ -327,6 +329,13 @@ function convert(amount: number, fromUnit: TimeUnit, toUnit: TimeUnit, { integra
     throw new UnscopedValidationError(lit`CannotConvertedIntoWhole`, `'${amount} ${fromUnit}' cannot be converted into a whole number of ${toUnit}.`);
   }
   return value;
+}
+
+/**
+ * Round an amount of milliseconds to whole microseconds
+ */
+function roundToMicros(millis: number): number {
+  return Math.round(millis * 1000) / 1000;
 }
 
 /**
