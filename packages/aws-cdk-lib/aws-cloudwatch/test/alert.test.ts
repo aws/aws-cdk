@@ -452,8 +452,8 @@ describe('Alert', () => {
         domainId: 'd-abc456',
       });
       const crossProfile = new cloudwatch.AccessProfile(profileStack, 'Profile', { space: crossSpace, accessProfileName: 'alerts' });
-      crossProfile.addAccessGrant('Read', { permission: cloudwatch.AccessGrantPermission.READ });
-      new cloudwatch.Alert(alertStack, 'Alert', {
+      const read = crossProfile.addAccessGrant('Read', { permission: cloudwatch.AccessGrantPermission.READ });
+      const alert = new cloudwatch.Alert(alertStack, 'Alert', {
         space: crossSpace,
         profile: crossProfile,
         alertName: 'targets-down',
@@ -461,8 +461,33 @@ describe('Alert', () => {
       });
 
       expect(() => app.synth()).not.toThrow();
-      expect(alertStack.dependencies).toContain(profileStack);
+      expect(alert.node.dependencies).toContain(read);
       expect(profileStack.dependencies).not.toContain(alertStack);
+    });
+
+    test('does not wait for the grants of a referenced profile in another stack', () => {
+      const app = new cdk.App();
+      const env = { account: '123456789012', region: 'us-east-1' };
+      const alertStack = new cdk.Stack(app, 'AlertStack', { env });
+      const permStack = new cdk.Stack(app, 'PermStack', { env });
+      const crossDomain = new cloudwatch.Domain(alertStack, 'Domain', {
+        domainName: 'alerts-domain',
+        identityProviders: [cloudwatch.IdentityProvider.IAM],
+      });
+      const crossSpace = new cloudwatch.Space(alertStack, 'Space', {
+        domain: cloudwatch.DomainIdentifier.fromDomain(crossDomain),
+        spaceName: 'alerts-space',
+      });
+      const imported = cloudwatch.AccessProfile.fromAccessProfileAttributes(permStack, 'Profile', {
+        space: crossSpace,
+        accessProfileId: 'cw-ap-123456789012-use1-alerts-a1b2c3d4',
+      });
+      imported.addAccessGrant('Read', { permission: cloudwatch.AccessGrantPermission.READ });
+      new cloudwatch.Alert(alertStack, 'Alert', { space: crossSpace, profile: imported, alertName: 'alerts', rule: telemetryRule() });
+
+      expect(() => app.synth()).not.toThrow();
+      expect(permStack.dependencies).toContain(alertStack);
+      expect(alertStack.dependencies).not.toContain(permStack);
     });
 
     test('does not wait for a grant in the alert stack when the profile is in another stack', () => {

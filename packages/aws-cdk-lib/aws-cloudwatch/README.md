@@ -1922,7 +1922,9 @@ alert otherwise. It does not check that the profile can read the data the query 
 alert is created, then fails or reports `NODATA` when it is evaluated. The alert depends on the
 profile and on every access grant in the profile's stack that names the profile, as its principal or through
 `assumeAccessProfile()`, so CloudFormation creates those grants before the alert without an explicit `addDependency()`.
-This holds for an `AccessProfile` and for a profile referenced with `AccessProfile.fromAccessProfileAttributes()`.
+This holds for an `AccessProfile`, and for a profile referenced with `AccessProfile.fromAccessProfileAttributes()` in the
+alert's stack. A referenced profile in another stack adds no dependency on its grants, because that stack can depend on
+the alert's stack.
 A grant with a scoped action limited to `ScopedResourceType.ALERT` resources is the exception: it can reference an
 alert on the profile, and the service does not need it to create the alert, so the alert does not depend on it. This
 applies to the whole grant, so keep alert resources and other resources in separate grants when the alert must wait

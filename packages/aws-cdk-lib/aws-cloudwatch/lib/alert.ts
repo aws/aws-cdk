@@ -79,7 +79,8 @@ export interface AlertOptions {
    * Alerts and the identity that deploys the alert must be allowed to assume the profile. The
    * profile needs read access to the data that the query references when the alert is evaluated;
    * the service does not check this when it creates or updates the alert. The alert depends on the
-   * profile and on the access grants in the profile's stack that name the profile.
+   * profile and on the access grants in the profile's stack that name the profile; see the `Alert`
+   * class for the exceptions.
    *
    * Updatable in place.
    */
@@ -153,8 +154,10 @@ export interface AlertAttributes {
  * the identity deploying the alert can assume the profile, and that the profile can invoke the
  * integrations the alert notifies. It does not check that the profile can read the data that the
  * query references: without that access the alert is created, then fails or reports `NODATA` when it
- * is evaluated. The alert depends on the profile and on every access grant in the profile's stack that
- * names the profile, as its principal or through `AccessGrantPermission.assumeAccessProfile()`.
+ * is evaluated. The alert depends on the profile and, for an `AccessProfile` or a profile referenced with
+ * `AccessProfile.fromAccessProfileAttributes()` in the alert's stack, on the access grants in the profile's
+ * stack that name the profile, as its principal or through `AccessGrantPermission.assumeAccessProfile()`,
+ * except grants on alert resources. Add any other dependency with `alert.node.addDependency()`.
  *
  * @resource AWS::CloudWatch::Alert
  */
@@ -320,16 +323,16 @@ export class Alert extends cdk.Resource implements IAlert {
       this.addNotification(rule);
     }
 
-    if (Construct.isConstruct(props.profile)) {
-      // The profile's resource only: a dependency on the construct would also cover the grants under it.
-      const profileResource = cdk.CfnResource.isCfnResource(props.profile) ? props.profile : props.profile.node.defaultChild;
-      if (profileResource) {
-        this.node.addDependency(profileResource);
-      }
+    // The profile's resource only: a dependency on the construct would also cover the grants under it.
+    const profileResource = !Construct.isConstruct(props.profile) ? undefined
+      : cdk.CfnResource.isCfnResource(props.profile) ? props.profile : props.profile.node.defaultChild;
+    if (profileResource) {
+      this.node.addDependency(profileResource);
     }
     // The service checks at create time that the alert may use its profile, so the alert waits for the profile's
-    // grants. The group is read at synthesis, so grants defined after the alert count too.
-    if (tracksAlertGrants(props.profile)) {
+    // grants. The group is read at synthesis, so grants defined after the alert count too. A referenced profile in
+    // another stack is left out: the alert's stack does not depend on that stack, which may depend on the alert's.
+    if (tracksAlertGrants(props.profile) && (profileResource || cdk.Stack.of(props.profile) === cdk.Stack.of(this))) {
       this.node.addDependency(props.profile._alertGrants);
     }
 
