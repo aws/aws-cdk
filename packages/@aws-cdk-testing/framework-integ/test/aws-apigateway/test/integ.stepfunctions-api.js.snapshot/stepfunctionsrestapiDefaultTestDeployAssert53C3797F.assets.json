@@ -1,29 +1,30 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
-    "bfe807f40ea627e59ebea0df776d75ca99f42b9ecb5cb2c332ab03a343d055f3": {
+    "66efb9a98318f7ca4623cda991d36623acaf4b9c1ffd4352587acb351590076e": {
       "source": {
-        "path": "asset.bfe807f40ea627e59ebea0df776d75ca99f42b9ecb5cb2c332ab03a343d055f3.bundle",
-        "packaging": "zip"
+        "path": "asset.66efb9a98318f7ca4623cda991d36623acaf4b9c1ffd4352587acb351590076e.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
-        "current_account-current_region-8c7bc8ce": {
+        "current_account-current_region-6c059ca9": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "bfe807f40ea627e59ebea0df776d75ca99f42b9ecb5cb2c332ab03a343d055f3.zip",
+          "objectKey": "66efb9a98318f7ca4623cda991d36623acaf4b9c1ffd4352587acb351590076e.zip",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
     },
-    "ad09e7ef609ad7e3e4de1ca912d6810f317a141e9943c992f6dab268f6c0862e": {
+    "3e1826aac0a254adde5dcbeb3f89c6ed78c82f5bc33c500e42449d8b1c9cc55f": {
       "displayName": "stepfunctionsrestapiDefaultTestDeployAssert53C3797F Template",
       "source": {
         "path": "stepfunctionsrestapiDefaultTestDeployAssert53C3797F.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-864d42d6": {
+        "current_account-current_region-c6b2c25a": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "ad09e7ef609ad7e3e4de1ca912d6810f317a141e9943c992f6dab268f6c0862e.json",
+          "objectKey": "3e1826aac0a254adde5dcbeb3f89c6ed78c82f5bc33c500e42449d8b1c9cc55f.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

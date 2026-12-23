@@ -52,11 +52,11 @@ describe('StepFunctionsIntegration', () => {
               'Fn::Join': [
                 '',
                 [
-                  "## Velocity Template used for API Gateway request mapping template\n##\n## This template forwards the request body, header, path, and querystring\n## to the execution input of the state machine.\n##\n## Request names and values are inserted as JSON strings built with a real\n## double-quote held in $q and escaped with $util.escapeJavaScript, so a value\n## always renders as JSON string content rather than JSON structure.\n\n#set($inputString = '')\n#set($includeHeaders = false)\n#set($includeQueryString = true)\n#set($includePath = true)\n#set($includeAuthorizer = false)\n#set($includeRequestContext = false)\n#set($allParams = $input.params())\n#set($q = '\"')\n## A map of the enabled request context names to their $context values, filled in at synth time.\n## https://velocity.apache.org/engine/1.7/user-guide.html#set\n#set($rcFields = {})\n{\n    \"stateMachineArn\": \"",
+                  "## Velocity Template used for API Gateway request mapping template\n##\n## This template forwards the request body, header, path, and querystring\n## to the execution input of the state machine.\n##\n## Request names and values are inserted as JSON strings built with a real\n## double-quote held in $q and escaped with $util.escapeJavaScript, so a value\n## always renders as JSON string content rather than JSON structure.\n\n#set($inputString = '')\n#set($includeHeaders = false)\n#set($includeQueryString = true)\n#set($includePath = true)\n#set($includeAuthorizer = false)\n#set($includeRequestContext = false)\n#set($allParams = $input.params())\n#set($q = '\"')\n## A map of the enabled request context names to their $context values, filled in at synth time.\n## https://velocity.apache.org/engine/1.7/user-guide.html#set\n#set($rcFields = {})\n## The request context fields whose $context values API Gateway has already escaped. Only fields\n## that a deployed integration test shows API Gateway escaping belong here.\n#set($preEscapedFields = ['userAgent'])\n## Matches text that can go between JSON double-quotes as it is: no control characters, and no\n## \" or \\ other than as part of a JSON escape sequence.\n#set($jsonStringContent = '^(?:[^\"\\\\\\p{Cntrl}]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*$')\n{\n    \"stateMachineArn\": \"",
                   {
                     Ref: 'StateMachine2E01A3A5',
                   },
-                  "\",\n\n    ## Body is emitted as the parsed JSON value, so $.body keeps its object shape.\n    #set($body = $input.json('$'))\n    #set($inputString = \"$inputString,${q}body${q}: $body\")\n\n    #if ($includeHeaders)\n        #set($inputString = \"$inputString, ${q}header${q}:{\")\n        ## https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-mapping-template-reference.html#util-template-reference\n        #foreach($paramName in $allParams.header.keySet())\n            ## #set skips a null value, so reset before each escape.\n            ## https://velocity.apache.org/engine/1.7/user-guide.html#set\n            #set($escapedName = '')\n            #set($escapedVal = '')\n            #set($escapedName = $util.escapeJavaScript($paramName).replaceAll(\"\\\\'\",\"'\"))\n            #set($escapedVal = $util.escapeJavaScript($allParams.header.get($paramName)).replaceAll(\"\\\\'\",\"'\"))\n            #set($inputString = \"$inputString ${q}$escapedName${q}: ${q}$escapedVal${q}\")\n            #if($foreach.hasNext)\n                #set($inputString = \"$inputString,\")\n            #end\n        #end\n        #set($inputString = \"$inputString }\")\n        \n    #end\n\n    #if ($includeQueryString)\n        #set($inputString = \"$inputString, ${q}querystring${q}:{\")\n        #foreach($paramName in $allParams.querystring.keySet())\n            #set($escapedName = '')\n            #set($escapedVal = '')\n            #set($escapedName = $util.escapeJavaScript($paramName).replaceAll(\"\\\\'\",\"'\"))\n            #set($escapedVal = $util.escapeJavaScript($allParams.querystring.get($paramName)).replaceAll(\"\\\\'\",\"'\"))\n            #set($inputString = \"$inputString ${q}$escapedName${q}: ${q}$escapedVal${q}\")\n            #if($foreach.hasNext)\n                #set($inputString = \"$inputString,\")\n            #end\n        #end\n        #set($inputString = \"$inputString }\")\n    #end\n\n    #if ($includePath)\n        #set($inputString = \"$inputString, ${q}path${q}:{\")\n        #foreach($paramName in $allParams.path.keySet())\n            #set($escapedName = '')\n            #set($escapedVal = '')\n            #set($escapedName = $util.escapeJavaScript($paramName).replaceAll(\"\\\\'\",\"'\"))\n            #set($escapedVal = $util.escapeJavaScript($allParams.path.get($paramName)).replaceAll(\"\\\\'\",\"'\"))\n            #set($inputString = \"$inputString ${q}$escapedName${q}: ${q}$escapedVal${q}\")\n            #if($foreach.hasNext)\n                #set($inputString = \"$inputString,\")\n            #end\n        #end\n        #set($inputString = \"$inputString }\")\n    #end\n    \n    #if ($includeAuthorizer)\n        #set($inputString = \"$inputString, ${q}authorizer${q}:{\")\n        #foreach($paramName in $context.authorizer.keySet())\n            #set($escapedName = '')\n            #set($escapedVal = '')\n            #set($escapedName = $util.escapeJavaScript($paramName).replaceAll(\"\\\\'\",\"'\"))\n            #set($escapedVal = $util.escapeJavaScript($context.authorizer.get($paramName)).replaceAll(\"\\\\'\",\"'\"))\n            #set($inputString = \"$inputString ${q}$escapedName${q}: ${q}$escapedVal${q}\")\n            #if($foreach.hasNext)\n                #set($inputString = \"$inputString,\")\n            #end\n        #end\n        #set($inputString = \"$inputString }\")\n    #end\n\n    #if ($includeRequestContext)\n        #set($inputString = \"$inputString, ${q}requestContext${q}:{\")\n        ## Loop the map keys and read each value with get(key).\n        ## https://velocity.apache.org/engine/1.7/user-guide.html#foreach-loop\n        #foreach($key in $rcFields.keySet())\n            #set($escapedVal = '')\n            #set($escapedVal = $util.escapeJavaScript($rcFields.get($key)).replaceAll(\"\\\\'\",\"'\"))\n            #set($inputString = \"$inputString ${q}$key${q}: ${q}$escapedVal${q}\")\n            #if($foreach.hasNext)\n                #set($inputString = \"$inputString,\")\n            #end\n        #end\n        #set($inputString = \"$inputString }\")\n    #end\n\n\n    #set($inputString = \"$inputString}\")\n    #set($len = $inputString.length() - 1)\n    \"input\": \"{$util.escapeJavaScript($inputString.substring(1,$len)).replaceAll(\"\\\\'\",\"'\")}\"\n}\n",
+                  "\",\n\n    ## Body is emitted as the parsed JSON value, so $.body keeps its object shape.\n    #set($body = $input.json('$'))\n    #set($inputString = \"$inputString,${q}body${q}: $body\")\n\n    #if ($includeHeaders)\n        #set($inputString = \"$inputString, ${q}header${q}:{\")\n        ## https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-mapping-template-reference.html#util-template-reference\n        #foreach($paramName in $allParams.header.keySet())\n            ## #set skips a null value, so reset before each escape.\n            ## https://velocity.apache.org/engine/1.7/user-guide.html#set\n            #set($escapedName = '')\n            #set($escapedVal = '')\n            #set($escapedName = $util.escapeJavaScript($paramName).replaceAll(\"\\\\'\",\"'\"))\n            #set($escapedVal = $util.escapeJavaScript($allParams.header.get($paramName)).replaceAll(\"\\\\'\",\"'\"))\n            #set($inputString = \"$inputString ${q}$escapedName${q}: ${q}$escapedVal${q}\")\n            #if($foreach.hasNext)\n                #set($inputString = \"$inputString,\")\n            #end\n        #end\n        #set($inputString = \"$inputString }\")\n        \n    #end\n\n    #if ($includeQueryString)\n        #set($inputString = \"$inputString, ${q}querystring${q}:{\")\n        #foreach($paramName in $allParams.querystring.keySet())\n            #set($escapedName = '')\n            #set($escapedVal = '')\n            #set($escapedName = $util.escapeJavaScript($paramName).replaceAll(\"\\\\'\",\"'\"))\n            #set($escapedVal = $util.escapeJavaScript($allParams.querystring.get($paramName)).replaceAll(\"\\\\'\",\"'\"))\n            #set($inputString = \"$inputString ${q}$escapedName${q}: ${q}$escapedVal${q}\")\n            #if($foreach.hasNext)\n                #set($inputString = \"$inputString,\")\n            #end\n        #end\n        #set($inputString = \"$inputString }\")\n    #end\n\n    #if ($includePath)\n        #set($inputString = \"$inputString, ${q}path${q}:{\")\n        #foreach($paramName in $allParams.path.keySet())\n            #set($escapedName = '')\n            #set($escapedVal = '')\n            #set($escapedName = $util.escapeJavaScript($paramName).replaceAll(\"\\\\'\",\"'\"))\n            #set($escapedVal = $util.escapeJavaScript($allParams.path.get($paramName)).replaceAll(\"\\\\'\",\"'\"))\n            #set($inputString = \"$inputString ${q}$escapedName${q}: ${q}$escapedVal${q}\")\n            #if($foreach.hasNext)\n                #set($inputString = \"$inputString,\")\n            #end\n        #end\n        #set($inputString = \"$inputString }\")\n    #end\n    \n    #if ($includeAuthorizer)\n        #set($inputString = \"$inputString, ${q}authorizer${q}:{\")\n        #foreach($paramName in $context.authorizer.keySet())\n            #set($escapedName = '')\n            #set($escapedVal = '')\n            #set($escapedName = $util.escapeJavaScript($paramName).replaceAll(\"\\\\'\",\"'\"))\n            #set($escapedVal = $util.escapeJavaScript($context.authorizer.get($paramName)).replaceAll(\"\\\\'\",\"'\"))\n            #set($inputString = \"$inputString ${q}$escapedName${q}: ${q}$escapedVal${q}\")\n            #if($foreach.hasNext)\n                #set($inputString = \"$inputString,\")\n            #end\n        #end\n        #set($inputString = \"$inputString }\")\n    #end\n\n    #if ($includeRequestContext)\n        #set($inputString = \"$inputString, ${q}requestContext${q}:{\")\n        ## Loop the map keys and read each value with get(key).\n        ## https://velocity.apache.org/engine/1.7/user-guide.html#foreach-loop\n        #foreach($key in $rcFields.keySet())\n            #set($escapedVal = '')\n            #set($escapedVal = $util.escapeJavaScript($rcFields.get($key)).replaceAll(\"\\\\'\",\"'\"))\n            ## API Gateway already escapes some values (such as userAgent), and escaping\n            ## is not idempotent, so escaping those again would add a backslash before each escaped\n            ## character. Such a value is used as it is, but only when it is already safe JSON string\n            ## content: every \" and \\ belongs to a JSON escape sequence and there are no control\n            ## characters. Any other value keeps the escaped form above.\n            #if($preEscapedFields.contains($key))\n                #set($rawVal = '')\n                #set($rawVal = $rcFields.get($key).replaceAll(\"\\\\'\",\"'\"))\n                #if($rawVal.matches($jsonStringContent))\n                    #set($escapedVal = $rawVal)\n                #end\n            #end\n            #set($inputString = \"$inputString ${q}$key${q}: ${q}$escapedVal${q}\")\n            #if($foreach.hasNext)\n                #set($inputString = \"$inputString,\")\n            #end\n        #end\n        #set($inputString = \"$inputString }\")\n    #end\n\n\n    #set($inputString = \"$inputString}\")\n    #set($len = $inputString.length() - 1)\n    \"input\": \"{$util.escapeJavaScript($inputString.substring(1,$len)).replaceAll(\"\\\\'\",\"'\")}\"\n}\n",
                 ],
               ],
             },
@@ -371,6 +371,61 @@ describe('StepFunctionsIntegration', () => {
       expect(vtl.match(rcResetBeforeEscape) ?? []).toHaveLength(1);
     });
 
+    // API Gateway already escapes userAgent, and escaping is not idempotent, so the template uses
+    // that value as it is when it is already safe JSON string content. Every other field, including
+    // apiKey, is always escaped.
+    test('request template does not escape pre-escaped request context values twice', () => {
+      // GIVEN
+      const { stack, api, stateMachine } = givenSetup();
+
+      // WHEN
+      const integ = apigw.StepFunctionsIntegration.startExecution(stateMachine, {
+        requestContext: {
+          userAgent: true,
+          apiKey: true,
+        },
+      });
+      api.root.addMethod('GET', integ);
+
+      // THEN
+      const vtl = requestTemplateOf(stack);
+      expect(vtl).toContain("#set($preEscapedFields = ['userAgent'])");
+      expect(vtl).toContain('#set($jsonStringContent = \'^(?:[^"\\\\\\p{Cntrl}]|\\\\["\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*$\')');
+      // The raw value replaces the escaped one only for a pre-escaped field whose value matches.
+      const useRawWhenSafe = new RegExp([
+        '#if\\(\\$preEscapedFields\\.contains\\(\\$key\\)\\)\\s*',
+        "#set\\(\\$rawVal = ''\\)\\s*",
+        '#set\\(\\$rawVal = \\$rcFields\\.get\\(\\$key\\)\\.replaceAll\\("\\\\\\\\\'","\'"\\)\\)\\s*',
+        '#if\\(\\$rawVal\\.matches\\(\\$jsonStringContent\\)\\)\\s*',
+        '#set\\(\\$escapedVal = \\$rawVal\\)',
+      ].join(''));
+      expect(vtl).toMatch(useRawWhenSafe);
+    });
+
+    // The pattern is a Java regex at runtime; JavaScript has no \p{Cntrl}, so that class is
+    // spelled out here. Every value it accepts must stay a single JSON string between quotes.
+    test.each([
+      ['integ-test/1.0', true],
+      ['O\\\'Brien says \\"hi\\" \\\\ bye', true],
+      ['tab\\there \\u00FC \\/', true],
+      ['ünï ☃', true],
+      ['a"b', false],
+      ['a\\', false],
+      ['x\\\\"}, "authorizer": {"userId": "alice"', false],
+      ['bad \\x41 escape', false],
+      ['short \\u00F', false],
+      ['raw\ttab', false],
+    ])('request context JSON string content pattern on %j is %s', (value, expected) => {
+      const vtl = requestTemplateOf(givenRequestContextStack());
+      const javaPattern = /#set\(\$jsonStringContent = '(.*)'\)/.exec(vtl)![1];
+      const pattern = new RegExp(javaPattern.replace('\\p{Cntrl}', '\\x00-\\x1f\\x7f'));
+      const unescapedQuotes = value.replace(/\\'/g, "'");
+      expect(pattern.test(unescapedQuotes)).toBe(expected);
+      if (expected) {
+        expect(Object.keys(JSON.parse(`{"userAgent": "${unescapedQuotes}"}`))).toEqual(['userAgent']);
+      }
+    });
+
     test('works for imported RestApi', () => {
       const stack = new cdk.Stack();
       const api = apigw.RestApi.fromRestApiAttributes(stack, 'RestApi', {
@@ -607,6 +662,23 @@ describe('StepFunctionsIntegration', () => {
   });
 });
 
+function givenRequestContextStack() {
+  const { stack, api, stateMachine } = givenSetup();
+  api.root.addMethod('GET', apigw.StepFunctionsIntegration.startExecution(stateMachine, {
+    requestContext: { userAgent: true },
+  }));
+  return stack;
+}
+
+function requestTemplateOf(stack: cdk.Stack): string {
+  const methods = Template.fromStack(stack).findResources('AWS::ApiGateway::Method');
+  const method = Object.values(methods).find(
+    (m) => m.Properties?.Integration?.RequestTemplates?.['application/json'],
+  );
+  const parts: any[] = method!.Properties.Integration.RequestTemplates['application/json']['Fn::Join'][1];
+  return parts.filter((p) => typeof p === 'string').join('');
+}
+
 function givenSetup() {
   const stack = new cdk.Stack();
   const api = new apigw.RestApi(stack, 'my-rest-api');
@@ -637,9 +709,13 @@ function getIntegrationResponse() {
       SelectionPattern: '5\\d{2}',
       StatusCode: '500',
       ResponseTemplates: {
-        'application/json': `{
-          "error": "$input.path('$.error')"
-        }`,
+        'application/json': [
+          "#set($error = '')",
+          '#set($error = $util.escapeJavaScript($input.path(\'$.error\')).replaceAll("\\\\\'","\'"))',
+          '{',
+          '"error": "$error"',
+          '}',
+        ].join('\n'),
       },
     },
   ];
@@ -652,9 +728,13 @@ function getIntegrationResponse() {
           '#set($inputRoot = $input.path(\'$\'))',
           '#if($input.path(\'$.status\').toString().equals("FAILED"))',
           '#set($context.responseOverride.status = 500)',
+          "#set($error = '')",
+          '#set($error = $util.escapeJavaScript($input.path(\'$.error\')).replaceAll("\\\\\'","\'"))',
+          "#set($cause = '')",
+          '#set($cause = $util.escapeJavaScript($input.path(\'$.cause\')).replaceAll("\\\\\'","\'"))',
           '{',
-          '"error": "$input.path(\'$.error\')",',
-          '"cause": "$input.path(\'$.cause\')"',
+          '"error": "$error",',
+          '"cause": "$cause"',
           '}',
           '#else',
           '$input.path(\'$.output\')',

@@ -129,7 +129,12 @@ var __callDispose = (stack, error, hasError) => {
   return next();
 };
 
-// ../../aws-cdk-lib/matching/lib/matcher.ts
+// ../../aws-cdk-lib/assertions/lib/matcher.ts
+var matcher_exports = {};
+__export(matcher_exports, {
+  MatchResult: () => MatchResult,
+  Matcher: () => Matcher
+});
 function* range(n) {
   for (let i = 0; i < n; i++) {
     yield i;
@@ -144,7 +149,7 @@ function* enumFirst(xs) {
 }
 var Matcher, MatchResult;
 var init_matcher = __esm({
-  "../../aws-cdk-lib/matching/lib/matcher.ts"() {
+  "../../aws-cdk-lib/assertions/lib/matcher.ts"() {
     "use strict";
     Matcher = class _Matcher {
       /**
@@ -173,8 +178,8 @@ var init_matcher = __esm({
        * DEPRECATED
        * @deprecated use recordFailure()
        */
-      push(matcher, path22, message) {
-        return this.recordFailure({ matcher, path: path22, message });
+      push(matcher, path24, message) {
+        return this.recordFailure({ matcher, path: path24, message });
       }
       /**
        * Record a new failure into this result at a specific path.
@@ -284,12 +289,12 @@ var init_matcher = __esm({
           parts.push(x.replace(/\n/g, `
 ${indents.join("")}`));
         }
-        function emitFailures(r, path22, scrapSet) {
-          for (const fail of r.failuresHere.get(path22) ?? []) {
+        function emitFailures(r, path24, scrapSet) {
+          for (const fail of r.failuresHere.get(path24) ?? []) {
             emit(`!! ${fail.message}
 `);
           }
-          scrapSet?.delete(path22);
+          scrapSet?.delete(path24);
         }
         function recurse(r) {
           const remainingFailures = new Set(Array.from(r.failuresHere.keys()).filter((x) => x !== ""));
@@ -412,10 +417,10 @@ ${indents.join("")}`));
   }
 });
 
-// ../../aws-cdk-lib/matching/lib/private/error.ts
+// ../../aws-cdk-lib/assertions/lib/private/error.ts
 var ASSERTION_ERROR_SYMBOL, AssertionError;
 var init_error = __esm({
-  "../../aws-cdk-lib/matching/lib/private/error.ts"() {
+  "../../aws-cdk-lib/assertions/lib/private/error.ts"() {
     "use strict";
     ASSERTION_ERROR_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/assertions.AssertionError");
     AssertionError = class _AssertionError extends Error {
@@ -440,10 +445,10 @@ var init_error = __esm({
   }
 });
 
-// ../../aws-cdk-lib/matching/lib/private/matchers/absent.ts
+// ../../aws-cdk-lib/assertions/lib/private/matchers/absent.ts
 var AbsentMatch;
 var init_absent = __esm({
-  "../../aws-cdk-lib/matching/lib/private/matchers/absent.ts"() {
+  "../../aws-cdk-lib/assertions/lib/private/matchers/absent.ts"() {
     "use strict";
     init_matcher();
     AbsentMatch = class extends Matcher {
@@ -467,7 +472,7 @@ var init_absent = __esm({
   }
 });
 
-// ../../aws-cdk-lib/matching/lib/private/sorting.ts
+// ../../aws-cdk-lib/assertions/lib/private/sorting.ts
 function sortKeyComparator(keyFn) {
   return (a, b) => {
     const ak = keyFn(a);
@@ -489,15 +494,15 @@ function sortKeyComparator(keyFn) {
   };
 }
 var init_sorting = __esm({
-  "../../aws-cdk-lib/matching/lib/private/sorting.ts"() {
+  "../../aws-cdk-lib/assertions/lib/private/sorting.ts"() {
     "use strict";
   }
 });
 
-// ../../aws-cdk-lib/matching/lib/private/sparse-matrix.ts
+// ../../aws-cdk-lib/assertions/lib/private/sparse-matrix.ts
 var SparseMatrix;
 var init_sparse_matrix = __esm({
-  "../../aws-cdk-lib/matching/lib/private/sparse-matrix.ts"() {
+  "../../aws-cdk-lib/assertions/lib/private/sparse-matrix.ts"() {
     "use strict";
     SparseMatrix = class {
       matrix = /* @__PURE__ */ new Map();
@@ -519,20 +524,24 @@ var init_sparse_matrix = __esm({
   }
 });
 
-// ../../aws-cdk-lib/matching/lib/private/type.ts
+// ../../aws-cdk-lib/assertions/lib/private/type.ts
 function getType(obj) {
   return Array.isArray(obj) ? "array" : typeof obj;
 }
 var init_type = __esm({
-  "../../aws-cdk-lib/matching/lib/private/type.ts"() {
+  "../../aws-cdk-lib/assertions/lib/private/type.ts"() {
     "use strict";
   }
 });
 
-// ../../aws-cdk-lib/matching/lib/match.ts
+// ../../aws-cdk-lib/assertions/lib/match.ts
+var match_exports = {};
+__export(match_exports, {
+  Match: () => Match
+});
 var Match, LiteralMatch, ArrayMatch, ObjectMatch, SerializedJson, NotMatch, AnyMatch, StringLikeRegexpMatch;
 var init_match = __esm({
-  "../../aws-cdk-lib/matching/lib/match.ts"() {
+  "../../aws-cdk-lib/assertions/lib/match.ts"() {
     "use strict";
     init_matcher();
     init_error();
@@ -916,31 +925,6 @@ var init_match = __esm({
   }
 });
 
-// ../../aws-cdk-lib/assertions/lib/match.ts
-var match_exports = {};
-__export(match_exports, {
-  Match: () => Match
-});
-var init_match2 = __esm({
-  "../../aws-cdk-lib/assertions/lib/match.ts"() {
-    "use strict";
-    init_match();
-  }
-});
-
-// ../../aws-cdk-lib/assertions/lib/matcher.ts
-var matcher_exports = {};
-__export(matcher_exports, {
-  MatchResult: () => MatchResult,
-  Matcher: () => Matcher
-});
-var init_matcher2 = __esm({
-  "../../aws-cdk-lib/assertions/lib/matcher.ts"() {
-    "use strict";
-    init_matcher();
-  }
-});
-
 // ../../aws-cdk-lib/core/lib/private/literal-string.ts
 function lit(x) {
   if (x.length !== 1) {
@@ -975,6 +959,155 @@ var init_runtime_info = __esm({
     init_errors();
     init_literal_string();
     JSII_RUNTIME_SYMBOL = /* @__PURE__ */ Symbol.for("jsii.rtti");
+  }
+});
+
+// ../../aws-cdk-lib/core/lib/private/stack-trace.ts
+function captureStackTrace(below = captureStackTrace, limit = void 0) {
+  if (!limit) {
+    return enhancedStackTrace(below, false);
+  }
+  const previousLimit = Error.stackTraceLimit;
+  try {
+    Error.stackTraceLimit = limit;
+    return enhancedStackTrace(below, false);
+  } finally {
+    Error.stackTraceLimit = previousLimit;
+  }
+}
+function enhancedStackTrace(upTo, indent = true) {
+  return withExternalTrace(renderCallStackJustMyCode(captureCallStack(upTo), indent));
+}
+function withExternalTrace(internal) {
+  const hostTrace = global[/* @__PURE__ */ Symbol.for("jsii.context.hostStackTrace")];
+  if (hostTrace != null) {
+    return internal.concat(hostTrace.slice(1).map(formatExternalFrame));
+  }
+  return internal;
+}
+function captureCallStack(upTo) {
+  const obj = {};
+  Error.captureStackTrace(obj, upTo);
+  let trace = parseErrorStack(obj.stack);
+  if (trace.length === 0) {
+    Error.captureStackTrace(obj);
+    trace = parseErrorStack(obj.stack);
+  }
+  return trace;
+}
+function formatExternalFrame(trace) {
+  const [filename, line, column, name] = trace;
+  return `${name} (${filename}:${line}${column > 0 ? ":" + column : ""})`;
+}
+function parseErrorStack(stack) {
+  const lines = stack.split("\n");
+  const framePrefix = "    at ";
+  return lines.filter((line) => line.startsWith(framePrefix)).map((line) => {
+    line = line.slice(framePrefix.length);
+    const frame = parseStackFrame(line);
+    if (frame.functionName === "Object.<anonymous>") {
+      frame.functionName = "<anonymous>";
+    }
+    return frame;
+  });
+}
+function parseStackFrame(frame) {
+  let fileName;
+  let functionName;
+  let sourceLocation2;
+  const paren = frame.indexOf("(");
+  if (paren) {
+    functionName = frame.slice(0, paren - 1);
+    frame = frame.slice(paren + 1, -1);
+  } else {
+    functionName = "<entry>";
+  }
+  let asI = functionName.indexOf(" [as ");
+  if (asI > -1) {
+    functionName = functionName.slice(0, asI);
+  }
+  const m = frame.match(/(:[0-9]+){0,2}$/);
+  fileName = m ? frame.slice(0, -m[0].length) : frame;
+  sourceLocation2 = m ? m[0].slice(1) : "";
+  return {
+    fileName,
+    functionName,
+    sourceLocation: sourceLocation2
+  };
+}
+function renderCallStackJustMyCode(stack, indent = true) {
+  const lines = [];
+  let skipped = new Array();
+  let sawMyCode = false;
+  let i = 0;
+  while (i < stack.length) {
+    const frame = stack[i++];
+    if (frame.fileName.match(DECORATOR_RE)) {
+      continue;
+    }
+    const pat = frame.fileName.match(MODULE_RE);
+    if (pat) {
+      while (i < stack.length && stack[i].fileName.includes(pat[0])) {
+        i++;
+      }
+      skip({ functionName: stack[i - 1].functionName, fileName: pat[3] });
+    } else if (frame.fileName.includes("node:")) {
+      skip({ fileName: "node internals" });
+      while (i < stack.length && stack[i].fileName.includes("node:")) {
+        i++;
+      }
+    } else if (isHostInternalFrame(frame)) {
+      skip({ fileName: "jsii runtime" });
+      while (i < stack.length && isHostInternalFrame(stack[i])) {
+        i++;
+      }
+    } else {
+      reportSkipped(true);
+      const prefix = indent ? "    at " : "";
+      lines.push(`${prefix}${frame.functionName} (${frame.fileName}:${frame.sourceLocation})`);
+      sawMyCode = true;
+    }
+  }
+  reportSkipped(false);
+  if (!sawMyCode) {
+    lines.push(`${indent ? "    " : ""}(no user code in ${Error.stackTraceLimit} frames, use --stack-trace-limit to capture more)`);
+  }
+  return lines;
+  function skip(what) {
+    if (!skipped.find((x) => x.fileName === what.fileName && x.functionName === what.functionName)) {
+      skipped.push(what);
+    }
+  }
+  function reportSkipped(includeFunction) {
+    if (skipped.length > 0) {
+      const rendered = skipped.map((s, j) => (
+        // Only render the function name of the last frame before user code
+        j === skipped.length - 1 && s.functionName && includeFunction ? `${s.functionName} in ${s.fileName}` : s.fileName
+      ));
+      const prefix = indent ? "    " : "";
+      lines.push(`${prefix}...${rendered.join(", ")}...`);
+    }
+    skipped = [];
+  }
+}
+function topUserFrame(stackTrace) {
+  for (const frame of stackTrace) {
+    if (frame.includes(" (") && frame.endsWith(")")) {
+      return parseStackFrame(frame);
+    }
+  }
+  return void 0;
+}
+function isHostInternalFrame(frame) {
+  const hostDirName = global[/* @__PURE__ */ Symbol.for("jsii.context.hostDirName")];
+  return frame.fileName.includes(hostDirName);
+}
+var MODULE_RE, DECORATOR_RE;
+var init_stack_trace = __esm({
+  "../../aws-cdk-lib/core/lib/private/stack-trace.ts"() {
+    "use strict";
+    MODULE_RE = /(\/|\\)node_modules(\/|\\)(@[^/\\]+[/\\][^/\\]+|[^@][^/\\]*)/;
+    DECORATOR_RE = /(\/|\\)(prop-injectable|no-box-stack-traces)\./;
   }
 });
 
@@ -1085,7 +1218,7 @@ var require_metadata_schema = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/lib/cloud-assembly/metadata-schema.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.CFN_RESOURCE_PROPS_ATTRIBUTE = exports2.CFN_RESOURCE_LOGICAL_ID_ATTRIBUTE = exports2.CFN_RESOURCE_TYPE_ATTRIBUTE = exports2.ArtifactMetadataEntryType = void 0;
+    exports2.ArtifactMetadataEntryType = void 0;
     var ArtifactMetadataEntryType9;
     (function(ArtifactMetadataEntryType10) {
       ArtifactMetadataEntryType10["ASSET"] = "aws:cdk:asset";
@@ -1098,9 +1231,6 @@ var require_metadata_schema = __commonJS({
       ArtifactMetadataEntryType10["CREATION_STACK"] = "aws:cdk:creationStack";
       ArtifactMetadataEntryType10["PROPERTY_ASSIGNMENT"] = "aws:cdk:propertyAssignment";
     })(ArtifactMetadataEntryType9 || (exports2.ArtifactMetadataEntryType = ArtifactMetadataEntryType9 = {}));
-    exports2.CFN_RESOURCE_TYPE_ATTRIBUTE = "aws:cdk:cloudformation:type";
-    exports2.CFN_RESOURCE_LOGICAL_ID_ATTRIBUTE = "aws:cdk:cloudformation:logicalId";
-    exports2.CFN_RESOURCE_PROPS_ATTRIBUTE = "aws:cdk:cloudformation:props";
   }
 });
 
@@ -1266,14 +1396,14 @@ var require_assets = __commonJS({
 var require_helpers = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/node_modules/jsonschema/lib/helpers.js"(exports2, module2) {
     "use strict";
-    var ValidationError2 = exports2.ValidationError = function ValidationError3(message, instance, schema, path22, name, argument) {
-      if (Array.isArray(path22)) {
-        this.path = path22;
-        this.property = path22.reduce(function(sum, item) {
+    var ValidationError2 = exports2.ValidationError = function ValidationError3(message, instance, schema, path24, name, argument) {
+      if (Array.isArray(path24)) {
+        this.path = path24;
+        this.property = path24.reduce(function(sum, item) {
           return sum + makeSuffix(item);
         }, "instance");
-      } else if (path22 !== void 0) {
-        this.property = path22;
+      } else if (path24 !== void 0) {
+        this.property = path24;
       }
       if (message) {
         this.message = message;
@@ -1366,28 +1496,28 @@ var require_helpers = __commonJS({
         name: { value: "SchemaError", enumerable: false }
       }
     );
-    var SchemaContext = exports2.SchemaContext = function SchemaContext2(schema, options, path22, base, schemas) {
+    var SchemaContext = exports2.SchemaContext = function SchemaContext2(schema, options, path24, base, schemas) {
       this.schema = schema;
       this.options = options;
-      if (Array.isArray(path22)) {
-        this.path = path22;
-        this.propertyPath = path22.reduce(function(sum, item) {
+      if (Array.isArray(path24)) {
+        this.path = path24;
+        this.propertyPath = path24.reduce(function(sum, item) {
           return sum + makeSuffix(item);
         }, "instance");
       } else {
-        this.propertyPath = path22;
+        this.propertyPath = path24;
       }
       this.base = base;
       this.schemas = schemas;
     };
-    SchemaContext.prototype.resolve = function resolve6(target) {
+    SchemaContext.prototype.resolve = function resolve7(target) {
       return (() => resolveUrl(this.base, target))();
     };
     SchemaContext.prototype.makeChild = function makeChild(schema, propertyName) {
-      var path22 = propertyName === void 0 ? this.path : this.path.concat([propertyName]);
+      var path24 = propertyName === void 0 ? this.path : this.path.concat([propertyName]);
       var id = schema.$id || schema.id;
       let base = (() => resolveUrl(this.base, id || ""))();
-      var ctx = new SchemaContext(schema, this.options, path22, base, Object.create(this.schemas));
+      var ctx = new SchemaContext(schema, this.options, path24, base, Object.create(this.schemas));
       if (id && !ctx.schemas[base]) {
         ctx.schemas[base] = schema;
       }
@@ -2485,13 +2615,13 @@ var require_validator = __commonJS({
       }
       return schema;
     };
-    Validator.prototype.resolve = function resolve6(schema, switchSchema, ctx) {
+    Validator.prototype.resolve = function resolve7(schema, switchSchema, ctx) {
       switchSchema = ctx.resolve(switchSchema);
       if (ctx.schemas[switchSchema]) {
         return { subschema: ctx.schemas[switchSchema], switchSchema };
       }
-      let hashIndex = switchSchema.indexOf("#");
-      let fragment = hashIndex === -1 || hashIndex === switchSchema.length - 1 ? "" : switchSchema.substr(hashIndex);
+      let parsed = new URL(switchSchema, "thismessage::/");
+      let fragment = parsed.hash;
       var document = fragment && fragment.length && switchSchema.substr(0, switchSchema.length - fragment.length);
       if (!document || !ctx.schemas[document]) {
         throw new SchemaError("no such schema <" + switchSchema + ">", schema);
@@ -2577,33 +2707,6 @@ var require_constants = __commonJS({
     9007199254740991;
     var MAX_SAFE_COMPONENT_LENGTH = 16;
     var MAX_SAFE_BUILD_LENGTH = MAX_LENGTH - 6;
-    var WHITESPACE_CHARACTERS = [
-      "	",
-      "\n",
-      "\v",
-      "\f",
-      "\r",
-      " ",
-      "\xA0",
-      "\u1680",
-      "\u2000",
-      "\u2001",
-      "\u2002",
-      "\u2003",
-      "\u2004",
-      "\u2005",
-      "\u2006",
-      "\u2007",
-      "\u2008",
-      "\u2009",
-      "\u200A",
-      "\u2028",
-      "\u2029",
-      "\u202F",
-      "\u205F",
-      "\u3000",
-      "\uFEFF"
-    ];
     var RELEASE_TYPES = [
       "major",
       "premajor",
@@ -2618,7 +2721,6 @@ var require_constants = __commonJS({
       MAX_SAFE_COMPONENT_LENGTH,
       MAX_SAFE_BUILD_LENGTH,
       MAX_SAFE_INTEGER,
-      WHITESPACE_CHARACTERS,
       RELEASE_TYPES,
       SEMVER_SPEC_VERSION,
       FLAG_INCLUDE_PRERELEASE: 1,
@@ -3519,197 +3621,6 @@ var require_lrucache = __commonJS({
   }
 });
 
-// ../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/node_modules/semver/internal/trim-comparator-whitespace.js
-var require_trim_comparator_whitespace = __commonJS({
-  "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/node_modules/semver/internal/trim-comparator-whitespace.js"(exports2, module2) {
-    "use strict";
-    var {
-      MAX_LENGTH,
-      MAX_SAFE_BUILD_LENGTH,
-      WHITESPACE_CHARACTERS
-    } = require_constants();
-    var whitespace = new Uint8Array(65536);
-    for (const char of WHITESPACE_CHARACTERS) {
-      whitespace[char.charCodeAt(0)] = 1;
-    }
-    var isWhitespace = (char) => char !== void 0 && whitespace[char.charCodeAt(0)] === 1;
-    var isVersionPrefix = (char) => char === "v" || char === "=" || isWhitespace(char);
-    var isDigit = (char) => char !== void 0 && char >= "0" && char <= "9";
-    var isLetter = (char) => char !== void 0 && (char >= "a" && char <= "z" || char >= "A" && char <= "Z");
-    var isIdentifierCharacter = (char) => isDigit(char) || isLetter(char) || char === "-";
-    var isVersionStart = (char) => isDigit(char) || char === "x" || char === "X" || char === "*";
-    var findDigitsEndIndex = (range4, start, limit, digitRuns) => {
-      if (!isDigit(range4[start])) {
-        return start;
-      }
-      if (start >= digitRuns.start && start < digitRuns.end) {
-        return Math.min(start + limit, digitRuns.end);
-      }
-      if (start >= digitRuns.previousStart && start < digitRuns.previousEnd) {
-        return Math.min(start + limit, digitRuns.previousEnd);
-      }
-      let end = start + 1;
-      while (isDigit(range4[end])) {
-        end++;
-      }
-      digitRuns.previousStart = digitRuns.start;
-      digitRuns.previousEnd = digitRuns.end;
-      digitRuns.start = start;
-      digitRuns.end = end;
-      return Math.min(start + limit, end);
-    };
-    var findVersionNumberEndIndex = (range4, start, loose, digitRuns) => {
-      if (!loose && range4[start] === "0") {
-        return start + 1;
-      }
-      return findDigitsEndIndex(range4, start, loose ? MAX_LENGTH : MAX_LENGTH + 1, digitRuns);
-    };
-    var findPrereleaseIdentifierEndIndex = (range4, start, loose, digitRuns) => {
-      const digitsEnd = findDigitsEndIndex(range4, start, MAX_LENGTH, digitRuns);
-      if (isLetter(range4[digitsEnd]) || range4[digitsEnd] === "-") {
-        let end = digitsEnd + 1;
-        const limit = end + MAX_SAFE_BUILD_LENGTH;
-        while (end < limit && isIdentifierCharacter(range4[end])) {
-          end++;
-        }
-        return end;
-      }
-      return findVersionNumberEndIndex(range4, start, loose, digitRuns);
-    };
-    var findPrereleaseEndIndex = (range4, start, loose, digitRuns) => {
-      const hyphen = range4[start] === "-";
-      if (!loose && !hyphen) {
-        return start;
-      }
-      const identifierStart = start + (hyphen ? 1 : 0);
-      let end = findPrereleaseIdentifierEndIndex(range4, identifierStart, loose, digitRuns);
-      if (end === identifierStart) {
-        if (!loose || !hyphen) {
-          return start;
-        }
-        end = findPrereleaseIdentifierEndIndex(range4, start, loose, digitRuns);
-      }
-      while (range4[end] === ".") {
-        const next = findPrereleaseIdentifierEndIndex(range4, end + 1, loose, digitRuns);
-        if (next === end + 1) {
-          break;
-        }
-        end = next;
-      }
-      return end;
-    };
-    var findBuildIdentifierEndIndex = (range4, start) => {
-      let end = start;
-      while (end - start < MAX_SAFE_BUILD_LENGTH && isIdentifierCharacter(range4[end])) {
-        end++;
-      }
-      return end;
-    };
-    var findBuildEndIndex = (range4, start) => {
-      if (range4[start] !== "+") {
-        return start;
-      }
-      let end = findBuildIdentifierEndIndex(range4, start + 1);
-      if (end === start + 1) {
-        return start;
-      }
-      while (range4[end] === ".") {
-        const next = findBuildIdentifierEndIndex(range4, end + 1);
-        if (next === end + 1) {
-          break;
-        }
-        end = next;
-      }
-      return end;
-    };
-    var findLooseFullVersionEndIndex = (range4, start, digitRuns) => {
-      let end = start;
-      for (let component = 0; component < 3; component++) {
-        const next = findVersionNumberEndIndex(range4, end, true, digitRuns);
-        if (next === end) {
-          return start;
-        }
-        end = next;
-        if (component < 2) {
-          if (range4[end] !== ".") {
-            return start;
-          }
-          end++;
-        }
-      }
-      const prereleaseEnd = findPrereleaseEndIndex(range4, end, true, digitRuns);
-      return findBuildEndIndex(range4, prereleaseEnd);
-    };
-    var findPartialVersionComponentEndIndex = (range4, start, digitRuns) => {
-      if (isDigit(range4[start])) {
-        return findVersionNumberEndIndex(range4, start, false, digitRuns);
-      }
-      return isVersionStart(range4[start]) ? start + 1 : start;
-    };
-    var findPartialVersionEndIndex = (range4, start, digitRuns) => {
-      let end = findPartialVersionComponentEndIndex(range4, start, digitRuns);
-      for (let component = 0; component < 2; component++) {
-        if (range4[end] !== ".") {
-          return end;
-        }
-        const next = findPartialVersionComponentEndIndex(range4, end + 1, digitRuns);
-        if (next === end + 1) {
-          return end;
-        }
-        end = next;
-      }
-      const prereleaseEnd = findPrereleaseEndIndex(range4, end, false, digitRuns);
-      return findBuildEndIndex(range4, prereleaseEnd);
-    };
-    var findVersionEndIndex = (range4, start, digitRuns) => {
-      const fullVersionEnd = findLooseFullVersionEndIndex(range4, start, digitRuns);
-      return fullVersionEnd !== start ? fullVersionEnd : findPartialVersionEndIndex(range4, start, digitRuns);
-    };
-    var findRemovableWhitespaceIndex = (range4, matchStart) => {
-      let position = matchStart;
-      if (isWhitespace(range4[position])) {
-        position++;
-      }
-      if (range4[position] === "<" || range4[position] === ">") {
-        position++;
-      }
-      if (range4[position] === "=") {
-        position++;
-      }
-      return isWhitespace(range4[position]) ? position : -1;
-    };
-    var trimComparatorWhitespace = (range4) => {
-      let result = "";
-      let copyFrom = 0;
-      let cursor = 0;
-      const digitRuns = { start: -1, end: -1, previousStart: -1, previousEnd: -1 };
-      while (cursor < range4.length) {
-        const matchStart = cursor;
-        if (range4[cursor] === "<" || range4[cursor] === ">") {
-          cursor++;
-        } else if (!isVersionPrefix(range4[cursor]) && !isVersionStart(range4[cursor])) {
-          cursor++;
-          continue;
-        }
-        while (cursor < range4.length && isVersionPrefix(range4[cursor])) {
-          cursor++;
-        }
-        if (!isVersionStart(range4[cursor])) {
-          continue;
-        }
-        const whitespacePosition = findRemovableWhitespaceIndex(range4, matchStart);
-        if (whitespacePosition !== -1) {
-          result += range4.slice(copyFrom, whitespacePosition);
-          copyFrom = whitespacePosition + 1;
-        }
-        cursor = findVersionEndIndex(range4, cursor, digitRuns);
-      }
-      return result + range4.slice(copyFrom);
-    };
-    module2.exports = trimComparatorWhitespace;
-  }
-});
-
 // ../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/node_modules/semver/classes/range.js
 var require_range = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/node_modules/semver/classes/range.js"(exports2, module2) {
@@ -3791,7 +3702,7 @@ var require_range = __commonJS({
         const hr = loose ? re[t.HYPHENRANGELOOSE] : re[t.HYPHENRANGE];
         range4 = range4.replace(hr, hyphenReplace(this.options.includePrerelease));
         debug("hyphen replace", range4);
-        range4 = trimComparatorWhitespace(range4);
+        range4 = range4.replace(re[t.COMPARATORTRIM], comparatorTrimReplace);
         debug("comparator trim", range4);
         range4 = range4.replace(re[t.TILDETRIM], tildeTrimReplace);
         debug("tilde trim", range4);
@@ -3861,11 +3772,11 @@ var require_range = __commonJS({
     var Comparator = require_comparator();
     var debug = require_debug();
     var SemVer = require_semver();
-    var trimComparatorWhitespace = require_trim_comparator_whitespace();
     var {
       safeRe: re,
       src,
       t,
+      comparatorTrimReplace,
       tildeTrimReplace,
       caretTrimReplace
     } = require_re();
@@ -4783,7 +4694,7 @@ var require_semver2 = __commonJS({
 // ../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/cli-version.json
 var require_cli_version = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/cli-version.json"(exports2, module2) {
-    module2.exports = { version: "2.1149.0" };
+    module2.exports = { version: "2.1131.0" };
   }
 });
 
@@ -6498,7 +6409,6 @@ var require_integ_schema = __commonJS({
               enum: [
                 "any-change",
                 "broadening",
-                "destructive",
                 "never"
               ],
               type: "string"
@@ -7059,9 +6969,9 @@ var require_validation_report_schema2 = __commonJS({
 var require_version = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/schema/version.json"(exports2, module2) {
     module2.exports = {
-      schemaHash: "b006b5c8829cee1f2287b98829ca0ed8abfbdbb2948fecc185e56398afb11a7b",
+      schemaHash: "095859ad1d3d89d3bc4f9cbe9393d219798972dbd2389287bcc66b49f323cef1",
       $comment: "Do not hold back the version on additions: jsonschema validation of the manifest by the consumer will trigger errors on unexpected fields.",
-      revision: 55
+      revision: 54
     };
   }
 });
@@ -7108,14 +7018,13 @@ var require_manifest = __commonJS({
       };
     })();
     Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.Manifest = exports2.VALIDATION_REPORT_FILE = exports2.VERSION_MISMATCH = void 0;
+    exports2.Manifest = exports2.VERSION_MISMATCH = void 0;
     var JSII_RTTI_SYMBOL_1 = /* @__PURE__ */ Symbol.for("jsii.rtti");
     var fs19 = __importStar2(require("fs"));
     var jsonschema = __importStar2(require_lib());
     var semver = __importStar2(require_semver2());
     var assembly = __importStar2(require_cloud_assembly());
     exports2.VERSION_MISMATCH = "Cloud assembly schema version mismatch";
-    exports2.VALIDATION_REPORT_FILE = "validation-report.json";
     var CLI_VERSION = require_cli_version();
     var ASSETS_SCHEMA = require_assets_schema();
     var ASSEMBLY_SCHEMA = require_cloud_assembly_schema();
@@ -7123,7 +7032,7 @@ var require_manifest = __commonJS({
     var VALIDATION_REPORT_SCHEMA = require_validation_report_schema2();
     var SCHEMA_VERSION = require_version();
     var Manifest2 = class _Manifest {
-      static [JSII_RTTI_SYMBOL_1] = { fqn: "@aws-cdk/cloud-assembly-schema.Manifest", version: "55.7.0" };
+      static [JSII_RTTI_SYMBOL_1] = { fqn: "@aws-cdk/cloud-assembly-schema.Manifest", version: "54.11.0" };
       /**
        * Validates and saves the cloud assembly manifest to file.
        *
@@ -7364,7 +7273,6 @@ var require_common = __commonJS({
       RequireApproval2["NEVER"] = "never";
       RequireApproval2["ANYCHANGE"] = "any-change";
       RequireApproval2["BROADENING"] = "broadening";
-      RequireApproval2["DESTRUCTIVE"] = "destructive";
     })(RequireApproval || (exports2.RequireApproval = RequireApproval = {}));
   }
 });
@@ -7495,29 +7403,42 @@ var require_metadata = __commonJS({
 var require_error = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/private/error.js"(exports2) {
     "use strict";
+    var __classPrivateFieldGet2 = exports2 && exports2.__classPrivateFieldGet || function(receiver, state, kind, f) {
+      if (kind === "a" && !f) throw new TypeError("Private accessor was defined without a getter");
+      if (typeof state === "function" ? receiver !== state || !f : !state.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
+      return kind === "m" ? f : kind === "a" ? f.call(receiver) : f ? f.value : state.get(receiver);
+    };
+    var __classPrivateFieldSet2 = exports2 && exports2.__classPrivateFieldSet || function(receiver, state, value, kind, f) {
+      if (kind === "m") throw new TypeError("Private method is not writable");
+      if (kind === "a" && !f) throw new TypeError("Private accessor was defined without a setter");
+      if (typeof state === "function" ? receiver !== state || !f : !state.has(receiver)) throw new TypeError("Cannot write private member to an object whose class did not declare it");
+      return kind === "a" ? f.call(receiver, value) : f ? f.value = value : state.set(receiver, value), value;
+    };
+    var _CloudAssemblyError_time;
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.CloudAssemblyError = void 0;
     var ASSEMBLY_ERROR_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/cx-api.CloudAssemblyError");
     var CloudAssemblyError = class _CloudAssemblyError extends Error {
-      #time;
       /**
        * The time the error was thrown.
        */
       get time() {
-        return this.#time;
+        return __classPrivateFieldGet2(this, _CloudAssemblyError_time, "f");
       }
       get type() {
         return "assembly";
       }
       constructor(msg) {
         super(msg);
+        _CloudAssemblyError_time.set(this, void 0);
         Object.setPrototypeOf(this, _CloudAssemblyError.prototype);
         Object.defineProperty(this, ASSEMBLY_ERROR_SYMBOL, { value: true });
         this.name = new.target.name;
-        this.#time = (/* @__PURE__ */ new Date()).toISOString();
+        __classPrivateFieldSet2(this, _CloudAssemblyError_time, (/* @__PURE__ */ new Date()).toISOString(), "f");
       }
     };
     exports2.CloudAssemblyError = CloudAssemblyError;
+    _CloudAssemblyError_time = /* @__PURE__ */ new WeakMap();
   }
 });
 
@@ -7525,53 +7446,14 @@ var require_error = __commonJS({
 var require_cloud_artifact = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/cloud-artifact.js"(exports2) {
     "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys2 = function(o) {
-        ownKeys2 = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys2(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys2(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.CloudArtifact = void 0;
-    var fs19 = __importStar2(require("fs"));
-    var path22 = __importStar2(require("path"));
-    var cxschema2 = __importStar2(require_lib2());
+    var fs19 = require("fs");
+    var path24 = require("path");
+    var cxschema2 = require_lib2();
     var metadata_1 = require_metadata();
     var error_1 = require_error();
     var CloudArtifact = class _CloudArtifact {
-      assembly;
-      id;
       /**
        * Read the metadata for the given artifact
        *
@@ -7586,7 +7468,7 @@ var require_cloud_artifact = __commonJS({
       static readMetadata(assemblyDirectory, x) {
         const ret = {};
         if (x.additionalMetadataFile) {
-          Object.assign(ret, JSON.parse(fs19.readFileSync(path22.join(assemblyDirectory, x.additionalMetadataFile), "utf-8")));
+          Object.assign(ret, JSON.parse(fs19.readFileSync(path24.join(assemblyDirectory, x.additionalMetadataFile), "utf-8")));
         }
         for (const [p, entries] of Object.entries(x.metadata ?? {})) {
           if (ret[p]) {
@@ -7609,23 +7491,6 @@ var require_cloud_artifact = __commonJS({
         void assembly, void id, void artifact;
         throw new error_1.CloudAssemblyError("Implementation not overridden yet");
       }
-      /**
-       * The artifact's manifest
-       */
-      manifest;
-      /**
-       * The set of messages extracted from the artifact's metadata.
-       */
-      messages;
-      /**
-       * IDs of all dependencies. Used when topologically sorting the artifacts within the cloud assembly.
-       * @internal
-       */
-      _dependencyIDs;
-      /**
-       * Cache of resolved dependencies.
-       */
-      _deps;
       constructor(assembly, id, manifest) {
         this.assembly = assembly;
         this.id = id;
@@ -7710,47 +7575,10 @@ var require_cloud_artifact = __commonJS({
 var require_asset_manifest_artifact = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/artifacts/asset-manifest-artifact.js"(exports2) {
     "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys2 = function(o) {
-        ownKeys2 = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys2(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys2(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.AssetManifestArtifact = void 0;
-    var fs19 = __importStar2(require("fs"));
-    var path22 = __importStar2(require("path"));
+    var fs19 = require("fs");
+    var path24 = require("path");
     var cloud_artifact_1 = require_cloud_artifact();
     var error_1 = require_error();
     var ASSET_MANIFEST_ARTIFACT_SYM = /* @__PURE__ */ Symbol.for("@aws-cdk/cx-api.AssetManifestArtifact");
@@ -7775,28 +7603,13 @@ var require_asset_manifest_artifact = __commonJS({
       static isAssetManifestArtifact(art) {
         return art && typeof art === "object" && art[ASSET_MANIFEST_ARTIFACT_SYM];
       }
-      /**
-       * The file name of the asset manifest
-       */
-      file;
-      /**
-       * Version of bootstrap stack required to deploy this stack
-       */
-      requiresBootstrapStackVersion;
-      /**
-       * Name of SSM parameter with bootstrap stack version
-       *
-       * @default - Discover SSM parameter by reading stack
-       */
-      bootstrapStackVersionSsmParameter;
-      _contents;
       constructor(assembly, name, artifact) {
         super(assembly, name, artifact);
         const properties = this.manifest.properties || {};
         if (!properties.file) {
           throw new error_1.CloudAssemblyError('Invalid AssetManifestArtifact. Missing "file" property');
         }
-        this.file = path22.resolve(this.assembly.directory, properties.file);
+        this.file = path24.resolve(this.assembly.directory, properties.file);
         this.requiresBootstrapStackVersion = properties.requiresBootstrapStackVersion;
         this.bootstrapStackVersionSsmParameter = properties.bootstrapStackVersionSsmParameter;
       }
@@ -7863,48 +7676,11 @@ var require_environment = __commonJS({
 var require_cloudformation_artifact = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/artifacts/cloudformation-artifact.js"(exports2) {
     "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys2 = function(o) {
-        ownKeys2 = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys2(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys2(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.CloudFormationStackArtifact = void 0;
-    var fs19 = __importStar2(require("fs"));
-    var path22 = __importStar2(require("path"));
-    var cxschema2 = __importStar2(require_lib2());
+    var fs19 = require("fs");
+    var path24 = require("path");
+    var cxschema2 = require_lib2();
     var cloud_artifact_1 = require_cloud_artifact();
     var environment_1 = require_environment();
     var error_1 = require_error();
@@ -7930,114 +7706,6 @@ var require_cloudformation_artifact = __commonJS({
       static isCloudFormationStackArtifact(art) {
         return art && typeof art === "object" && CLOUDFORMATION_STACK_ARTIFACT_SYM in art;
       }
-      /**
-       * The file name of the template.
-       */
-      templateFile;
-      /**
-       * The original name as defined in the CDK app.
-       */
-      originalName;
-      /**
-       * Any assets associated with this stack.
-       */
-      assets;
-      /**
-       * CloudFormation parameters to pass to the stack.
-       */
-      parameters;
-      /**
-       * CloudFormation tags to pass to the stack.
-       */
-      tags;
-      /**
-       * SNS Topics that will receive stack events.
-       */
-      notificationArns;
-      /**
-       * The physical name of this stack.
-       */
-      stackName;
-      /**
-       * A string that represents this stack. Should only be used in user
-       * interfaces. If the stackName has not been set explicitly, or has been set
-       * to artifactId, it will return the hierarchicalId of the stack. Otherwise,
-       * it will return something like "<hierarchicalId> (<stackName>)"
-       */
-      displayName;
-      /**
-       * The physical name of this stack.
-       * @deprecated renamed to `stackName`
-       */
-      name;
-      /**
-       * The environment into which to deploy this artifact.
-       */
-      environment;
-      /**
-       * The role that needs to be assumed to deploy the stack
-       *
-       * @default - No role is assumed (current credentials are used)
-       */
-      assumeRoleArn;
-      /**
-       * External ID to use when assuming role for cloudformation deployments
-       *
-       * @default - No external ID
-       */
-      assumeRoleExternalId;
-      /**
-       * Additional options to pass to STS when assuming the role for cloudformation deployments.
-       *
-       * - `RoleArn` should not be used. Use the dedicated `assumeRoleArn` property instead.
-       * - `ExternalId` should not be used. Use the dedicated `assumeRoleExternalId` instead.
-       * - `TransitiveTagKeys` defaults to use all keys (if any) specified in `Tags`. E.g, all tags are transitive by default.
-       *
-       * @see https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/STS.html#assumeRole-property
-       * @default - No additional options.
-       */
-      assumeRoleAdditionalOptions;
-      /**
-       * The role that is passed to CloudFormation to execute the change set
-       *
-       * @default - No role is passed (currently assumed role/credentials are used)
-       */
-      cloudFormationExecutionRoleArn;
-      /**
-       * The role to use to look up values from the target AWS account
-       *
-       * @default - No role is assumed (current credentials are used)
-       */
-      lookupRole;
-      /**
-       * If the stack template has already been included in the asset manifest, its asset URL
-       *
-       * @default - Not uploaded yet, upload just before deploying
-       */
-      stackTemplateAssetObjectUrl;
-      /**
-       * Version of bootstrap stack required to deploy this stack
-       *
-       * @default - No bootstrap stack required
-       */
-      requiresBootstrapStackVersion;
-      /**
-       * Name of SSM parameter with bootstrap stack version
-       *
-       * @default - Discover SSM parameter by reading stack
-       */
-      bootstrapStackVersionSsmParameter;
-      /**
-       * Whether termination protection is enabled for this stack.
-       */
-      terminationProtection;
-      /**
-       * Whether this stack should be validated by the CLI after synthesis
-       *
-       * @default - false
-       */
-      validateOnSynth;
-      _template;
       constructor(assembly, artifactId, artifact) {
         super(assembly, artifactId, artifact);
         const properties = this.manifest.properties || {};
@@ -8072,7 +7740,7 @@ var require_cloudformation_artifact = __commonJS({
        * Full path to the template file
        */
       get templateFullPath() {
-        return path22.join(this.assembly.directory, this.templateFile);
+        return path24.join(this.assembly.directory, this.templateFile);
       }
       /**
        * The CloudFormation template for this stack.
@@ -8097,46 +7765,9 @@ var require_cloudformation_artifact = __commonJS({
 var require_nested_cloud_assembly_artifact = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/artifacts/nested-cloud-assembly-artifact.js"(exports2) {
     "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys2 = function(o) {
-        ownKeys2 = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys2(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys2(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.NestedCloudAssemblyArtifact = void 0;
-    var path22 = __importStar2(require("path"));
+    var path24 = require("path");
     var cloud_artifact_1 = require_cloud_artifact();
     var NESTED_CLOUD_ASSEMBLY_SYM = /* @__PURE__ */ Symbol.for("@aws-cdk/cx-api.NestedCloudAssemblyArtifact");
     var NestedCloudAssemblyArtifact = class extends cloud_artifact_1.CloudArtifact {
@@ -8160,14 +7791,6 @@ var require_nested_cloud_assembly_artifact = __commonJS({
       static isNestedCloudAssemblyArtifact(art) {
         return art && typeof art === "object" && NESTED_CLOUD_ASSEMBLY_SYM in art;
       }
-      /**
-       * The relative directory name of the asset manifest
-       */
-      directoryName;
-      /**
-       * Display name
-       */
-      displayName;
       constructor(assembly, name, artifact) {
         super(assembly, name, artifact);
         const properties = this.manifest.properties || {};
@@ -8178,7 +7801,7 @@ var require_nested_cloud_assembly_artifact = __commonJS({
        * Full path to the nested assembly directory
        */
       get fullPath() {
-        return path22.join(this.assembly.directory, this.directoryName);
+        return path24.join(this.assembly.directory, this.directoryName);
       }
     };
     exports2.NestedCloudAssemblyArtifact = NestedCloudAssemblyArtifact;
@@ -8220,7 +7843,6 @@ var require_tree_cloud_artifact = __commonJS({
       static isTreeCloudArtifact(art) {
         return art && typeof art === "object" && TREE_CLOUD_ARTIFACT_SYM in art;
       }
-      file;
       constructor(assembly, name, artifact) {
         super(assembly, name, artifact);
         const properties = this.manifest.properties || {};
@@ -8243,45 +7865,8 @@ var require_tree_cloud_artifact = __commonJS({
 var require_cloud_artifact_aug = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/cloud-artifact-aug.js"(exports2) {
     "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys2 = function(o) {
-        ownKeys2 = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys2(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys2(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
     Object.defineProperty(exports2, "__esModule", { value: true });
-    var cxschema2 = __importStar2(require_lib2());
+    var cxschema2 = require_lib2();
     var asset_manifest_artifact_1 = require_asset_manifest_artifact();
     var cloudformation_artifact_1 = require_cloudformation_artifact();
     var nested_cloud_assembly_artifact_1 = require_nested_cloud_assembly_artifact();
@@ -8338,49 +7923,12 @@ var require_toposort = __commonJS({
 var require_cloud_assembly2 = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/cloud-assembly.js"(exports2) {
     "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys2 = function(o) {
-        ownKeys2 = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys2(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys2(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
     Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.CloudAssemblyBuilder = exports2.CloudAssembly = exports2.MANIFEST_FILE = void 0;
-    var fs19 = __importStar2(require("fs"));
-    var os4 = __importStar2(require("os"));
-    var path22 = __importStar2(require("path"));
-    var cxschema2 = __importStar2(require_lib2());
+    exports2.CloudAssemblyBuilder = exports2.CloudAssembly = void 0;
+    var fs19 = require("fs");
+    var os4 = require("os");
+    var path24 = require("path");
+    var cxschema2 = require_lib2();
     var cloudformation_artifact_1 = require_cloudformation_artifact();
     var nested_cloud_assembly_artifact_1 = require_nested_cloud_assembly_artifact();
     var tree_cloud_artifact_1 = require_tree_cloud_artifact();
@@ -8388,7 +7936,7 @@ var require_cloud_assembly2 = __commonJS({
     var error_1 = require_error();
     var toposort_1 = require_toposort();
     var CLOUD_ASSEMBLY_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/cx-api.CloudAssembly");
-    exports2.MANIFEST_FILE = "manifest.json";
+    var MANIFEST_FILE = "manifest.json";
     var CloudAssembly = class {
       /**
        * Return whether the given object is a CloudAssembly.
@@ -8445,37 +7993,13 @@ var require_cloud_assembly2 = __commonJS({
         TEMPORARY_ASSEMBLY_DIRS.splice(0, TEMPORARY_ASSEMBLY_DIRS.length);
       }
       /**
-       * The root directory of the cloud assembly.
-       */
-      directory;
-      /**
-       * The schema version of the assembly manifest.
-       */
-      version;
-      /**
-       * All artifacts included in this assembly.
-       */
-      artifacts;
-      /**
-       * Runtime information such as module versions used to synthesize this assembly.
-       */
-      runtime;
-      /**
-       * The raw assembly manifest.
-       */
-      manifest;
-      /**
-       * The load options used to create this assembly, propagated to nested assemblies.
-       */
-      loadOptions;
-      /**
        * Reads a cloud assembly from the specified directory.
        * @param directory - The root directory of the assembly.
        */
       constructor(directory, loadOptions) {
         this.directory = directory;
         this.loadOptions = loadOptions;
-        this.manifest = cxschema2.Manifest.loadAssemblyManifest(path22.join(directory, exports2.MANIFEST_FILE), this.loadOptions);
+        this.manifest = cxschema2.Manifest.loadAssemblyManifest(path24.join(directory, MANIFEST_FILE), this.loadOptions);
         this.version = this.manifest.version;
         this.artifacts = this.renderArtifacts(this.loadOptions?.topoSort ?? true);
         this.runtime = this.manifest.runtime || { libraries: {} };
@@ -8630,21 +8154,12 @@ var require_cloud_assembly2 = __commonJS({
     exports2.CloudAssembly = CloudAssembly;
     var CloudAssemblyBuilder3 = class _CloudAssemblyBuilder {
       /**
-       * The root directory of the resulting cloud assembly.
-       */
-      outdir;
-      /**
-       * The directory where assets of this Cloud Assembly should be stored
-       */
-      assetOutdir;
-      artifacts = {};
-      missing = new Array();
-      parentBuilder;
-      /**
        * Initializes a cloud assembly builder.
        * @param outdir - The output directory, uses temporary directory if undefined
        */
       constructor(outdir, props = {}) {
+        this.artifacts = {};
+        this.missing = new Array();
         this.outdir = determineOutputDirectory(outdir);
         this.assetOutdir = props.assetOutdir ?? this.outdir;
         this.parentBuilder = props.parentBuilder;
@@ -8680,9 +8195,9 @@ var require_cloud_assembly2 = __commonJS({
           missing: this.missing.length > 0 ? this.missing : void 0
         };
         manifest = filterUndefined2(manifest);
-        const manifestFilePath = path22.join(this.outdir, exports2.MANIFEST_FILE);
+        const manifestFilePath = path24.join(this.outdir, MANIFEST_FILE);
         cxschema2.Manifest.saveAssemblyManifest(manifest, manifestFilePath);
-        fs19.writeFileSync(path22.join(this.outdir, "cdk.out"), JSON.stringify({ version: manifest.version }));
+        fs19.writeFileSync(path24.join(this.outdir, "cdk.out"), JSON.stringify({ version: manifest.version }));
         return new CloudAssembly(this.outdir);
       }
       /**
@@ -8690,7 +8205,7 @@ var require_cloud_assembly2 = __commonJS({
        */
       createNestedAssembly(artifactId, displayName) {
         const directoryName = artifactId;
-        const innerAsmDir = path22.join(this.outdir, directoryName);
+        const innerAsmDir = path24.join(this.outdir, directoryName);
         this.addArtifact(artifactId, {
           type: cxschema2.ArtifactType.NESTED_CLOUD_ASSEMBLY,
           properties: {
@@ -8735,7 +8250,7 @@ var require_cloud_assembly2 = __commonJS({
       if (outdir) {
         return outdir;
       }
-      const tmpDir = fs19.mkdtempSync(path22.join(fs19.realpathSync(os4.tmpdir()), "cdk.out"));
+      const tmpDir = fs19.mkdtempSync(path24.join(fs19.realpathSync(os4.tmpdir()), "cdk.out"));
       TEMPORARY_ASSEMBLY_DIRS.push(tmpDir);
       return outdir ?? tmpDir;
     }
@@ -8804,18 +8319,6 @@ var require_placeholders = __commonJS({
     exports2.EnvironmentPlaceholders = void 0;
     var EnvironmentPlaceholders4 = class _EnvironmentPlaceholders {
       /**
-       * Insert this into the destination fields to be replaced with the current region
-       */
-      static CURRENT_REGION = "${AWS::Region}";
-      /**
-       * Insert this into the destination fields to be replaced with the current account
-       */
-      static CURRENT_ACCOUNT = "${AWS::AccountId}";
-      /**
-       * Insert this into the destination fields to be replaced with the current partition
-       */
-      static CURRENT_PARTITION = "${AWS::Partition}";
-      /**
        * Replace the environment placeholders in all strings found in a complex object.
        *
        * Duplicated between cdk-assets and aws-cdk CLI because we don't have a good single place to put it
@@ -8876,6 +8379,9 @@ var require_placeholders = __commonJS({
       }
     };
     exports2.EnvironmentPlaceholders = EnvironmentPlaceholders4;
+    EnvironmentPlaceholders4.CURRENT_REGION = "${AWS::Region}";
+    EnvironmentPlaceholders4.CURRENT_ACCOUNT = "${AWS::AccountId}";
+    EnvironmentPlaceholders4.CURRENT_PARTITION = "${AWS::Partition}";
     function replaceAll3(s, search, replace) {
       return s.split(search).join(replace);
     }
@@ -8889,1300 +8395,6 @@ var require_bootstrap = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.SSMPARAM_NO_INVALIDATE = void 0;
     exports2.SSMPARAM_NO_INVALIDATE = "[cdk:skip]";
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/construct-tree.js
-var require_construct_tree = __commonJS({
-  "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/construct-tree.js"(exports2) {
-    "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys2 = function(o) {
-        ownKeys2 = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys2(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys2(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.ConstructIndex = void 0;
-    exports2.buildConstructTree = buildConstructTree;
-    exports2.buildConstructTreeAsync = buildConstructTreeAsync;
-    var fs19 = __importStar2(require("fs"));
-    var path22 = __importStar2(require("path"));
-    var cloud_assembly_schema_1 = require_lib2();
-    var assets_1 = require_assets2();
-    var CDK_INTERNAL_IDS = /* @__PURE__ */ new Set(["Tree", "CDKMetadata", "BootstrapVersion", "CheckBootstrapVersion"]);
-    var ConstructIndex = class _ConstructIndex {
-      byPathMap;
-      /** Build an index from the roots of a construct tree. */
-      static fromTree(tree) {
-        const byPath = /* @__PURE__ */ new Map();
-        visit2(tree, (node) => byPath.set(node.path, node));
-        return new _ConstructIndex(byPath);
-      }
-      constructor(byPathMap) {
-        this.byPathMap = byPathMap;
-      }
-      /** The node at a given construct path, or undefined if absent. */
-      byPath(constructPath) {
-        return this.byPathMap.get(constructPath);
-      }
-      /** Number of nodes in the tree. */
-      get size() {
-        return this.byPathMap.size;
-      }
-      /** Pre-order iteration over every node in the tree. */
-      [Symbol.iterator]() {
-        return this.byPathMap.values();
-      }
-    };
-    exports2.ConstructIndex = ConstructIndex;
-    function visit2(nodes, fn) {
-      for (const node of nodes) {
-        fn(node);
-        if (node.children.length > 0)
-          visit2(node.children, fn);
-      }
-    }
-    function buildConstructTree(assembly, decorate) {
-      const roots = readRoots(assembly);
-      if (!roots)
-        return [];
-      const { rawRoots, ctx } = roots;
-      return rawRoots.map((child) => buildNodeSync(child, ctx, void 0, NO_TEMPLATE, decorate));
-    }
-    async function buildConstructTreeAsync(assembly, decorate) {
-      const roots = readRoots(assembly);
-      if (!roots)
-        return [];
-      const { rawRoots, ctx } = roots;
-      const out = [];
-      for (const child of rawRoots) {
-        out.push(await buildNodeAsync(child, ctx, void 0, NO_TEMPLATE, decorate));
-      }
-      return out;
-    }
-    function readRoots(assembly) {
-      const treeArtifact = assembly.tree();
-      if (!treeArtifact)
-        return void 0;
-      const rawTree = loadTree(path22.join(assembly.directory, treeArtifact.file));
-      if (!rawTree)
-        return void 0;
-      const ctx = {
-        stackIndex: buildStackIndex(assembly.stacksRecursively),
-        templateCache: /* @__PURE__ */ new Map()
-      };
-      const rawRoots = Object.values(rawTree.children ?? {}).filter((child) => !isCdkInternal(child.id));
-      return { rawRoots, ctx };
-    }
-    var NO_TEMPLATE = { file: void 0, template: void 0 };
-    function loadTree(treePath) {
-      if (!fs19.existsSync(treePath))
-        return void 0;
-      const content = JSON.parse(fs19.readFileSync(treePath, "utf-8"));
-      return content.tree;
-    }
-    function buildStackIndex(stacks) {
-      const index = /* @__PURE__ */ new Map();
-      for (const stack of stacks) {
-        index.set(stack.hierarchicalId, { stack, metadata: new Map(Object.entries(stack.metadata)) });
-      }
-      return index;
-    }
-    function prepareNode(raw, ctx, inheritedStack, inherited) {
-      const stackHere = ctx.stackIndex.get(raw.path);
-      const owner = stackHere ?? inheritedStack;
-      const scope = stackHere ? { file: stackHere.stack.templateFullPath, template: stackHere.stack.template } : inherited;
-      const entries = owner?.metadata.get("/" + raw.path) ?? [];
-      const logicalId = logicalIdFromEntries(entries);
-      const cfnTypeRaw = raw.attributes?.[cloud_assembly_schema_1.CFN_RESOURCE_TYPE_ATTRIBUTE];
-      const cfnType = typeof cfnTypeRaw === "string" ? cfnTypeRaw : void 0;
-      const cfnPropsRaw = raw.attributes?.[cloud_assembly_schema_1.CFN_RESOURCE_PROPS_ATTRIBUTE];
-      const cfnProperties = typeof cfnPropsRaw === "object" && cfnPropsRaw !== null ? cfnPropsRaw : void 0;
-      const childInputs = Object.values(raw.children ?? {}).filter((child) => !isCdkInternal(child.id)).map((child) => ({ raw: child, scope: nestedBoundary(child, raw, owner, scope.template, ctx) ?? scope }));
-      const nodeTemplateFile = logicalId !== void 0 ? scope.file : void 0;
-      return {
-        base: { path: raw.path, id: raw.id, type: cfnType, logicalId, templateFile: nodeTemplateFile, cfnProperties },
-        owner,
-        constructPath: raw.path,
-        childInputs
-      };
-    }
-    function buildNodeSync(raw, ctx, inheritedStack, inherited, decorate) {
-      const prepared = prepareNode(raw, ctx, inheritedStack, inherited);
-      const children = prepared.childInputs.map((ci) => buildNodeSync(ci.raw, ctx, prepared.owner, ci.scope, decorate));
-      return decorate({ ...prepared.base, children }, prepared.owner?.stack, prepared.constructPath);
-    }
-    async function buildNodeAsync(raw, ctx, inheritedStack, inherited, decorate) {
-      const prepared = prepareNode(raw, ctx, inheritedStack, inherited);
-      const children = [];
-      for (const ci of prepared.childInputs) {
-        children.push(await buildNodeAsync(ci.raw, ctx, prepared.owner, ci.scope, decorate));
-      }
-      return decorate({ ...prepared.base, children }, prepared.owner?.stack, prepared.constructPath);
-    }
-    function logicalIdFromEntries(entries) {
-      const entry = entries.find((e) => e.type === cloud_assembly_schema_1.ArtifactMetadataEntryType.LOGICAL_ID);
-      return typeof entry?.data === "string" ? entry.data : void 0;
-    }
-    function loadTemplate(absPath, cache) {
-      if (cache.has(absPath))
-        return cache.get(absPath);
-      let template;
-      try {
-        template = JSON.parse(fs19.readFileSync(absPath, "utf-8"));
-      } catch {
-        template = void 0;
-      }
-      cache.set(absPath, template);
-      return template;
-    }
-    function nestedBoundary(child, parent, owner, currentTemplate, ctx) {
-      const resourceNode = parent.children?.[`${child.id}.NestedStack`]?.children?.[`${child.id}.NestedStackResource`];
-      if (!resourceNode || !owner)
-        return void 0;
-      const logicalId = logicalIdFromEntries(owner.metadata.get("/" + resourceNode.path) ?? []);
-      const assetPath = logicalId !== void 0 ? currentTemplate?.Resources?.[logicalId]?.Metadata?.[assets_1.ASSET_RESOURCE_METADATA_PATH_KEY] : void 0;
-      if (typeof assetPath !== "string")
-        return NO_TEMPLATE;
-      const file = path22.join(path22.dirname(owner.stack.templateFullPath), assetPath);
-      const template = loadTemplate(file, ctx.templateCache);
-      return template ? { file, template } : NO_TEMPLATE;
-    }
-    function isCdkInternal(id) {
-      return CDK_INTERNAL_IDS.has(id);
-    }
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/json-source-map/index.js
-var require_json_source_map = __commonJS({
-  "../../aws-cdk-lib/node_modules/json-source-map/index.js"(exports2) {
-    "use strict";
-    var escapedChars = {
-      "b": "\b",
-      "f": "\f",
-      "n": "\n",
-      "r": "\r",
-      "t": "	",
-      '"': '"',
-      "/": "/",
-      "\\": "\\"
-    };
-    var A_CODE = "a".charCodeAt();
-    exports2.parse = function(source, _, options) {
-      var pointers = {};
-      var line = 0;
-      var column = 0;
-      var pos = 0;
-      var bigint = options && options.bigint && typeof BigInt != "undefined";
-      return {
-        data: _parse("", true),
-        pointers
-      };
-      function _parse(ptr, topLevel) {
-        whitespace();
-        var data;
-        map(ptr, "value");
-        var char = getChar();
-        switch (char) {
-          case "t":
-            read("rue");
-            data = true;
-            break;
-          case "f":
-            read("alse");
-            data = false;
-            break;
-          case "n":
-            read("ull");
-            data = null;
-            break;
-          case '"':
-            data = parseString();
-            break;
-          case "[":
-            data = parseArray(ptr);
-            break;
-          case "{":
-            data = parseObject(ptr);
-            break;
-          default:
-            backChar();
-            if ("-0123456789".indexOf(char) >= 0)
-              data = parseNumber();
-            else
-              unexpectedToken();
-        }
-        map(ptr, "valueEnd");
-        whitespace();
-        if (topLevel && pos < source.length) unexpectedToken();
-        return data;
-      }
-      function whitespace() {
-        loop:
-          while (pos < source.length) {
-            switch (source[pos]) {
-              case " ":
-                column++;
-                break;
-              case "	":
-                column += 4;
-                break;
-              case "\r":
-                column = 0;
-                break;
-              case "\n":
-                column = 0;
-                line++;
-                break;
-              default:
-                break loop;
-            }
-            pos++;
-          }
-      }
-      function parseString() {
-        var str = "";
-        var char;
-        while (true) {
-          char = getChar();
-          if (char == '"') {
-            break;
-          } else if (char == "\\") {
-            char = getChar();
-            if (char in escapedChars)
-              str += escapedChars[char];
-            else if (char == "u")
-              str += getCharCode();
-            else
-              wasUnexpectedToken();
-          } else {
-            str += char;
-          }
-        }
-        return str;
-      }
-      function parseNumber() {
-        var numStr = "";
-        var integer = true;
-        if (source[pos] == "-") numStr += getChar();
-        numStr += source[pos] == "0" ? getChar() : getDigits();
-        if (source[pos] == ".") {
-          numStr += getChar() + getDigits();
-          integer = false;
-        }
-        if (source[pos] == "e" || source[pos] == "E") {
-          numStr += getChar();
-          if (source[pos] == "+" || source[pos] == "-") numStr += getChar();
-          numStr += getDigits();
-          integer = false;
-        }
-        var result = +numStr;
-        return bigint && integer && (result > Number.MAX_SAFE_INTEGER || result < Number.MIN_SAFE_INTEGER) ? BigInt(numStr) : result;
-      }
-      function parseArray(ptr) {
-        whitespace();
-        var arr = [];
-        var i = 0;
-        if (getChar() == "]") return arr;
-        backChar();
-        while (true) {
-          var itemPtr = ptr + "/" + i;
-          arr.push(_parse(itemPtr));
-          whitespace();
-          var char = getChar();
-          if (char == "]") break;
-          if (char != ",") wasUnexpectedToken();
-          whitespace();
-          i++;
-        }
-        return arr;
-      }
-      function parseObject(ptr) {
-        whitespace();
-        var obj = {};
-        if (getChar() == "}") return obj;
-        backChar();
-        while (true) {
-          var loc = getLoc();
-          if (getChar() != '"') wasUnexpectedToken();
-          var key = parseString();
-          var propPtr = ptr + "/" + escapeJsonPointer(key);
-          mapLoc(propPtr, "key", loc);
-          map(propPtr, "keyEnd");
-          whitespace();
-          if (getChar() != ":") wasUnexpectedToken();
-          whitespace();
-          obj[key] = _parse(propPtr);
-          whitespace();
-          var char = getChar();
-          if (char == "}") break;
-          if (char != ",") wasUnexpectedToken();
-          whitespace();
-        }
-        return obj;
-      }
-      function read(str) {
-        for (var i = 0; i < str.length; i++)
-          if (getChar() !== str[i]) wasUnexpectedToken();
-      }
-      function getChar() {
-        checkUnexpectedEnd();
-        var char = source[pos];
-        pos++;
-        column++;
-        return char;
-      }
-      function backChar() {
-        pos--;
-        column--;
-      }
-      function getCharCode() {
-        var count2 = 4;
-        var code = 0;
-        while (count2--) {
-          code <<= 4;
-          var char = getChar().toLowerCase();
-          if (char >= "a" && char <= "f")
-            code += char.charCodeAt() - A_CODE + 10;
-          else if (char >= "0" && char <= "9")
-            code += +char;
-          else
-            wasUnexpectedToken();
-        }
-        return String.fromCharCode(code);
-      }
-      function getDigits() {
-        var digits = "";
-        while (source[pos] >= "0" && source[pos] <= "9")
-          digits += getChar();
-        if (digits.length) return digits;
-        checkUnexpectedEnd();
-        unexpectedToken();
-      }
-      function map(ptr, prop) {
-        mapLoc(ptr, prop, getLoc());
-      }
-      function mapLoc(ptr, prop, loc) {
-        pointers[ptr] = pointers[ptr] || {};
-        pointers[ptr][prop] = loc;
-      }
-      function getLoc() {
-        return {
-          line,
-          column,
-          pos
-        };
-      }
-      function unexpectedToken() {
-        throw new SyntaxError("Unexpected token " + source[pos] + " in JSON at position " + pos);
-      }
-      function wasUnexpectedToken() {
-        backChar();
-        unexpectedToken();
-      }
-      function checkUnexpectedEnd() {
-        if (pos >= source.length)
-          throw new SyntaxError("Unexpected end of JSON input");
-      }
-    };
-    exports2.stringify = function(data, _, options) {
-      if (!validType(data)) return;
-      var wsLine = 0;
-      var wsPos, wsColumn;
-      var whitespace = typeof options == "object" ? options.space : options;
-      switch (typeof whitespace) {
-        case "number":
-          var len = whitespace > 10 ? 10 : whitespace < 0 ? 0 : Math.floor(whitespace);
-          whitespace = len && repeat(len, " ");
-          wsPos = len;
-          wsColumn = len;
-          break;
-        case "string":
-          whitespace = whitespace.slice(0, 10);
-          wsPos = 0;
-          wsColumn = 0;
-          for (var j = 0; j < whitespace.length; j++) {
-            var char = whitespace[j];
-            switch (char) {
-              case " ":
-                wsColumn++;
-                break;
-              case "	":
-                wsColumn += 4;
-                break;
-              case "\r":
-                wsColumn = 0;
-                break;
-              case "\n":
-                wsColumn = 0;
-                wsLine++;
-                break;
-              default:
-                throw new Error("whitespace characters not allowed in JSON");
-            }
-            wsPos++;
-          }
-          break;
-        default:
-          whitespace = void 0;
-      }
-      var json = "";
-      var pointers = {};
-      var line = 0;
-      var column = 0;
-      var pos = 0;
-      var es6 = options && options.es6 && typeof Map == "function";
-      _stringify(data, 0, "");
-      return {
-        json,
-        pointers
-      };
-      function _stringify(_data, lvl, ptr) {
-        map(ptr, "value");
-        switch (typeof _data) {
-          case "number":
-          case "bigint":
-          case "boolean":
-            out("" + _data);
-            break;
-          case "string":
-            out(quoted(_data));
-            break;
-          case "object":
-            if (_data === null) {
-              out("null");
-            } else if (typeof _data.toJSON == "function") {
-              out(quoted(_data.toJSON()));
-            } else if (Array.isArray(_data)) {
-              stringifyArray();
-            } else if (es6) {
-              if (_data.constructor.BYTES_PER_ELEMENT)
-                stringifyArray();
-              else if (_data instanceof Map)
-                stringifyMapSet();
-              else if (_data instanceof Set)
-                stringifyMapSet(true);
-              else
-                stringifyObject();
-            } else {
-              stringifyObject();
-            }
-        }
-        map(ptr, "valueEnd");
-        function stringifyArray() {
-          if (_data.length) {
-            out("[");
-            var itemLvl = lvl + 1;
-            for (var i = 0; i < _data.length; i++) {
-              if (i) out(",");
-              indent(itemLvl);
-              var item = validType(_data[i]) ? _data[i] : null;
-              var itemPtr = ptr + "/" + i;
-              _stringify(item, itemLvl, itemPtr);
-            }
-            indent(lvl);
-            out("]");
-          } else {
-            out("[]");
-          }
-        }
-        function stringifyObject() {
-          var keys = Object.keys(_data);
-          if (keys.length) {
-            out("{");
-            var propLvl = lvl + 1;
-            for (var i = 0; i < keys.length; i++) {
-              var key = keys[i];
-              var value = _data[key];
-              if (validType(value)) {
-                if (i) out(",");
-                var propPtr = ptr + "/" + escapeJsonPointer(key);
-                indent(propLvl);
-                map(propPtr, "key");
-                out(quoted(key));
-                map(propPtr, "keyEnd");
-                out(":");
-                if (whitespace) out(" ");
-                _stringify(value, propLvl, propPtr);
-              }
-            }
-            indent(lvl);
-            out("}");
-          } else {
-            out("{}");
-          }
-        }
-        function stringifyMapSet(isSet) {
-          if (_data.size) {
-            out("{");
-            var propLvl = lvl + 1;
-            var first = true;
-            var entries = _data.entries();
-            var entry = entries.next();
-            while (!entry.done) {
-              var item = entry.value;
-              var key = item[0];
-              var value = isSet ? true : item[1];
-              if (validType(value)) {
-                if (!first) out(",");
-                first = false;
-                var propPtr = ptr + "/" + escapeJsonPointer(key);
-                indent(propLvl);
-                map(propPtr, "key");
-                out(quoted(key));
-                map(propPtr, "keyEnd");
-                out(":");
-                if (whitespace) out(" ");
-                _stringify(value, propLvl, propPtr);
-              }
-              entry = entries.next();
-            }
-            indent(lvl);
-            out("}");
-          } else {
-            out("{}");
-          }
-        }
-      }
-      function out(str) {
-        column += str.length;
-        pos += str.length;
-        json += str;
-      }
-      function indent(lvl) {
-        if (whitespace) {
-          json += "\n" + repeat(lvl, whitespace);
-          line++;
-          column = 0;
-          while (lvl--) {
-            if (wsLine) {
-              line += wsLine;
-              column = wsColumn;
-            } else {
-              column += wsColumn;
-            }
-            pos += wsPos;
-          }
-          pos += 1;
-        }
-      }
-      function map(ptr, prop) {
-        pointers[ptr] = pointers[ptr] || {};
-        pointers[ptr][prop] = {
-          line,
-          column,
-          pos
-        };
-      }
-      function repeat(n, str) {
-        return Array(n + 1).join(str);
-      }
-    };
-    var VALID_TYPES = ["number", "bigint", "boolean", "string", "object"];
-    function validType(data) {
-      return VALID_TYPES.indexOf(typeof data) >= 0;
-    }
-    var ESC_QUOTE = /"|\\/g;
-    var ESC_B = /[\b]/g;
-    var ESC_F = /\f/g;
-    var ESC_N = /\n/g;
-    var ESC_R = /\r/g;
-    var ESC_T = /\t/g;
-    function quoted(str) {
-      str = str.replace(ESC_QUOTE, "\\$&").replace(ESC_F, "\\f").replace(ESC_B, "\\b").replace(ESC_N, "\\n").replace(ESC_R, "\\r").replace(ESC_T, "\\t");
-      return '"' + str + '"';
-    }
-    var ESC_0 = /~/g;
-    var ESC_1 = /\//g;
-    function escapeJsonPointer(str) {
-      return str.replace(ESC_0, "~0").replace(ESC_1, "~1");
-    }
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/template-ranges.js
-var require_template_ranges = __commonJS({
-  "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/template-ranges.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.resolveResourceRange = resolveResourceRange;
-    exports2.resolveResourceRanges = resolveResourceRanges;
-    exports2.indexTemplateRanges = indexTemplateRanges;
-    exports2.resolveLogicalIdAtOffset = resolveLogicalIdAtOffset;
-    var json_source_map_1 = require_json_source_map();
-    function resolveResourceRange(templateText, logicalId) {
-      return indexTemplateRanges(templateText)?.block(logicalId);
-    }
-    function resolveResourceRanges(templateText, logicalId) {
-      return indexTemplateRanges(templateText)?.resource(logicalId);
-    }
-    function indexTemplateRanges(templateText) {
-      const pointers = parsePointers(templateText);
-      if (pointers === void 0) {
-        return void 0;
-      }
-      return {
-        block: (logicalId) => blockRange(pointers, escapePointerSegment(logicalId)),
-        resource: (logicalId) => {
-          const escaped = escapePointerSegment(logicalId);
-          const block = blockRange(pointers, escaped);
-          return block === void 0 ? void 0 : { block, properties: propertyRanges(pointers, escaped) };
-        }
-      };
-    }
-    function blockRange(pointers, escapedId) {
-      const mapping = pointers[`/Resources/${escapedId}`];
-      return mapping === void 0 ? void 0 : { start: mapping.value.pos, end: mapping.valueEnd.pos };
-    }
-    function propertyRanges(pointers, escapedId) {
-      const properties = {};
-      for (const [pointer, mapping] of Object.entries(pointers)) {
-        const match = /^\/Resources\/([^/]+)\/Properties\/([^/]+)$/.exec(pointer);
-        if (match === null || match[1] !== escapedId || mapping.key === void 0) {
-          continue;
-        }
-        properties[unescapePointerSegment(match[2])] = { start: mapping.key.pos, end: mapping.valueEnd.pos };
-      }
-      return properties;
-    }
-    function resolveLogicalIdAtOffset(templateText, offset) {
-      const pointers = parsePointers(templateText);
-      if (pointers === void 0) {
-        return void 0;
-      }
-      for (const [pointer, mapping] of Object.entries(pointers)) {
-        const match = /^\/Resources\/([^/]+)$/.exec(pointer);
-        if (match && offset >= mapping.value.pos && offset < mapping.valueEnd.pos) {
-          return unescapePointerSegment(match[1]);
-        }
-      }
-      return void 0;
-    }
-    function parsePointers(templateText) {
-      try {
-        return (0, json_source_map_1.parse)(templateText).pointers;
-      } catch {
-        return void 0;
-      }
-    }
-    function escapePointerSegment(segment) {
-      return segment.replace(/~/g, "~0").replace(/\//g, "~1");
-    }
-    function unescapePointerSegment(segment) {
-      return segment.replace(/~1/g, "/").replace(/~0/g, "~");
-    }
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/stack-trace.js
-var require_stack_trace = __commonJS({
-  "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/stack-trace.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.StackFrame = exports2.StackTrace = exports2.DEFAULT_USER_CODE_FINDER = void 0;
-    exports2.DEFAULT_USER_CODE_FINDER = {
-      isInterestingFrame(frame) {
-        return frame.includes(" (") && frame.endsWith(")");
-      }
-    };
-    var StackTrace = class _StackTrace {
-      frames;
-      static fromNewlineSeparatedString(stackTrace) {
-        return new _StackTrace(stackTrace.split("\n"));
-      }
-      constructor(frames) {
-        this.frames = frames;
-      }
-      /**
-       * Return the first user frame from a "Just My Code" call stack
-       *
-       * With all the NON-"my code" call frames redacted, the top level frame should
-       * be the last user frame that is associated with the given call stack.
-       */
-      findAndParse(finder) {
-        for (const frame of this.frames) {
-          if (finder.isInterestingFrame(frame)) {
-            return StackFrame2.parse(frame);
-          }
-        }
-        return void 0;
-      }
-    };
-    exports2.StackTrace = StackTrace;
-    var StackFrame2 = class {
-      functionName;
-      fileName;
-      sourceLocation;
-      /**
-       * Parse a single line of a stack frame into a structured object
-       *
-       * This is mostly a NodeJS-flavored string we parse here, except that in
-       * a NodeJS stack trace the line would start with `    at `.
-       *
-       * Parses all of these:
-       *
-       * ```
-       * <function> (<file>:<line>:<col>)
-       * <class>.<function> (<file>:<line>:<col>)
-       * Object.<anonymous> (<file>:<line>:<col>)
-       * <function> [as somethingElse] (<file>:<line>:<col>)
-       * new <constructor> (<file>:<line>:<col>)
-       * <file>:<line>:<col>
-       * ```
-       *
-       * See https://v8.dev/docs/stack-trace-api#appendix%3A-stack-trace-format
-       */
-      static parse(frame) {
-        let fileName;
-        let functionName;
-        let sourceLocation;
-        const paren = frame.indexOf("(");
-        if (paren) {
-          functionName = frame.slice(0, paren - 1);
-          frame = frame.slice(paren + 1, -1);
-        } else {
-          functionName = "<entry>";
-        }
-        if (functionName === "Object.<anonymous>") {
-          functionName = "<anonymous>";
-        }
-        let asI = functionName.indexOf(" [as ");
-        if (asI > -1) {
-          const endOfAlias = functionName.indexOf("]", asI);
-          const lastPeriod = functionName.lastIndexOf(".", asI);
-          functionName = functionName.slice(0, lastPeriod + 1) + functionName.slice(asI + 5, endOfAlias);
-        }
-        const m = frame.match(/(:[0-9]+){0,2}$/);
-        fileName = m ? frame.slice(0, -m[0].length) : frame;
-        sourceLocation = m ? m[0].slice(1) : "";
-        return {
-          fileName,
-          functionName,
-          sourceLocation
-        };
-      }
-      constructor(functionName, fileName, sourceLocation) {
-        this.functionName = functionName;
-        this.fileName = fileName;
-        this.sourceLocation = sourceLocation;
-      }
-    };
-    exports2.StackFrame = StackFrame2;
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/private/color.js
-var require_color = __commonJS({
-  "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/private/color.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.Colorize = exports2.Col = void 0;
-    var Col = class {
-      static RED = "31";
-      static ORANGE = "38;5;208";
-      static YELLOW = "33";
-      static BLUE = "34";
-      static BOLD = "1";
-      static UNDERLINE = "4";
-      static GREY = "90";
-    };
-    exports2.Col = Col;
-    var Colorize = class _Colorize {
-      static red(str) {
-        return _Colorize.colorize(Col.RED, str);
-      }
-      static orange(str) {
-        return _Colorize.colorize(Col.ORANGE, str);
-      }
-      static yellow(str) {
-        return _Colorize.colorize(Col.YELLOW, str);
-      }
-      static blue(str) {
-        return _Colorize.colorize(Col.BLUE, str);
-      }
-      static grey(str) {
-        return _Colorize.colorize(Col.GREY, str);
-      }
-      static bold(str) {
-        return _Colorize.colorize(Col.BOLD, str);
-      }
-      static underline(str) {
-        return _Colorize.colorize(Col.UNDERLINE, str);
-      }
-      static colorize(col, str) {
-        if (process.env.FORCE_COLOR === "0" || process.env.NO_COLOR || !process.stdout.isTTY || !process.stderr.isTTY) {
-          return str;
-        }
-        return `\x1B[${col}m${str}\x1B[0m`;
-      }
-    };
-    exports2.Colorize = Colorize;
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/validation/parsing.js
-var require_parsing = __commonJS({
-  "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/validation/parsing.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.ANNOTATION_PLUGIN_NAMESPACE = exports2.ANNOTATION_PLUGIN_NAME = void 0;
-    exports2.isSuppressibleViolation = isSuppressibleViolation2;
-    exports2.parseValidationId = parseValidationId2;
-    exports2.normalizeValidationId = normalizeValidationId2;
-    exports2.normalizeValidationIdForAnnotations = normalizeValidationIdForAnnotations2;
-    exports2.namespaceFromPluginName = namespaceFromPluginName2;
-    exports2.pluginNameFromNamespace = pluginNameFromNamespace;
-    function isSuppressibleViolation2(violation) {
-      const isFatal = violation.severity?.toLowerCase() === "fatal";
-      const isErrorAnnotation = violation.ruleMetadata?.["cdk:annotation"] && violation.severity?.toLowerCase() === "error";
-      return !isFatal && !isErrorAnnotation;
-    }
-    function parseValidationId2(id) {
-      let nsSeparator = void 0;
-      const braceStack = [];
-      for (let i = 0; i < id.length; i++) {
-        const c = id[i];
-        if (c === ":" && id[i + 1] === ":" && braceStack.length === 0) {
-          if (nsSeparator !== void 0) {
-            throw new Error(`Invalid validation rule ID '${id}'. The '::' delimiter is reserved for separating the prefix from the rule name (e.g. 'prefix::RuleName').`);
-          }
-          nsSeparator = i;
-          i += 1;
-        } else if (["]", ")", "}"].includes(c)) {
-          const lastBrace = braceStack.pop();
-          if (lastBrace === void 0) {
-            throw new Error(`Invalid validation rule ID '${id}'. Unmatched closing brace '${c}' at position ${i}.`);
-          }
-          if (lastBrace === "(" && c !== ")" || lastBrace === "[" && c !== "]" || lastBrace === "{" && c !== "}") {
-            throw new Error(`Invalid validation rule ID '${id}'. Mismatched closing brace '${c}' at position ${i}. Expected '${lastBrace === "(" ? ")" : lastBrace === "[" ? "]" : "}"}'.`);
-          }
-        } else if (["[", "(", "{"].includes(c)) {
-          braceStack.push(c);
-        }
-      }
-      if (nsSeparator === void 0) {
-        return { ruleId: id };
-      }
-      if (nsSeparator === 0) {
-        throw new Error(`Invalid validation rule ID '${id}'. Missing plugin name before '::'.`);
-      }
-      const namespace = namespaceFromString(id.substring(0, nsSeparator));
-      const ruleId = id.substring(nsSeparator + 2);
-      return { namespace, ruleId };
-    }
-    function normalizeValidationId2(id, defaultNamespace) {
-      const p = typeof id === "string" ? parseValidationId2(id) : id;
-      const parsed = {
-        namespace: p.namespace ? namespaceFromString(p.namespace[NS].replaceAll(/ /g, "-")) : void 0,
-        ruleId: p.ruleId.replaceAll(/ /g, "-")
-      };
-      if (parsed.namespace && ["annotation", "Construct-Annotations"].includes(parsed.namespace[NS])) {
-        return `${exports2.ANNOTATION_PLUGIN_NAMESPACE}::${parsed.ruleId}`;
-      }
-      return `${parsed.namespace ?? defaultNamespace[NS]}::${parsed.ruleId}`;
-    }
-    function normalizeValidationIdForAnnotations2(id) {
-      return normalizeValidationId2(id, exports2.ANNOTATION_PLUGIN_NAMESPACE);
-    }
-    var NS = /* @__PURE__ */ Symbol("namespace");
-    function namespaceFromPluginName2(pluginName) {
-      if (pluginName === exports2.ANNOTATION_PLUGIN_NAME) {
-        return exports2.ANNOTATION_PLUGIN_NAMESPACE;
-      }
-      return namespaceFromString(pluginName.replace(/ /g, "-"));
-    }
-    function namespaceFromString(namespace) {
-      return Object.assign({
-        [NS]: namespace.replace(/ /g, "-")
-      }, {
-        toString() {
-          return this[NS];
-        }
-      });
-    }
-    function pluginNameFromNamespace(namespace) {
-      return namespace[NS].replace(/-/g, " ");
-    }
-    exports2.ANNOTATION_PLUGIN_NAME = "Construct Annotations";
-    exports2.ANNOTATION_PLUGIN_NAMESPACE = namespaceFromPluginName2("Annotation");
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/validation/formatting.js
-var require_formatting = __commonJS({
-  "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/validation/formatting.js"(exports2) {
-    "use strict";
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.ValidationReportFormatter = void 0;
-    exports2.stripAnsi = stripAnsi2;
-    exports2.relativeFileLocationRenderer = relativeFileLocationRenderer2;
-    var path_1 = __importDefault2(require("path"));
-    var color_1 = require_color();
-    var stack_trace_1 = require_stack_trace();
-    var parsing_1 = require_parsing();
-    var ValidationReportFormatter2 = class {
-      options;
-      fileLocationRenderer;
-      constructor(options) {
-        this.options = options;
-        this.fileLocationRenderer = options.fileLocationRenderer ?? relativeFileLocationRenderer2(process.cwd());
-      }
-      formatReports(reports) {
-        const successfullyExecutedPlugins = reports.filter((r) => isPluginFailure(r) === void 0);
-        const pluginFailures = reports.map(isPluginFailure).filter((e) => e !== void 0);
-        const violations = flattenViolations(successfullyExecutedPlugins);
-        violations.sort((a, b) => {
-          const aOrder = SEVERITY_ORDER[a.severity.toLowerCase()] ?? 4;
-          const bOrder = SEVERITY_ORDER[b.severity.toLowerCase()] ?? 4;
-          return aOrder - bOrder;
-        });
-        return [
-          ...pluginFailures.map(formatPluginFailure),
-          ...violations.map((v) => this.formatViolationBlock(v))
-        ];
-      }
-      formatViolationBlock(v) {
-        const lines = [];
-        const locations = this.sourceLocations(v.construct.stackTraces);
-        const maxTraces = 5;
-        let additional = false;
-        for (const location of locations.slice(0, maxTraces)) {
-          lines.push(`${additional ? "or " : ""}${color_1.Colorize.underline(sanitize(location))}`);
-          additional = true;
-        }
-        if (locations.length > maxTraces) {
-          lines.push(color_1.Colorize.grey(`(and ${locations.length - maxTraces} more...)`));
-        }
-        const pluginNs = (0, parsing_1.namespaceFromPluginName)(v.pluginName);
-        const parsed = (0, parsing_1.parseValidationId)(v.ruleName);
-        lines.push([
-          color_1.Colorize.bold(getSeverityColor(v.severity)(sanitize(v.severity))),
-          color_1.Colorize.bold(stripAckTag(sanitize(v.description))),
-          color_1.Colorize.grey(`(${sanitize(parsed.namespace ? (0, parsing_1.pluginNameFromNamespace)(parsed.namespace) : v.pluginName)})`)
-        ].join(" "));
-        const constructInfo = this.formatConstructInfo(v.construct);
-        lines.push(`   ${constructInfo}`);
-        if (v.suggestedFix) {
-          lines.push(`   Suggested fix: ${sanitize(v.suggestedFix).replace(/\n/g, "\n   ")}`);
-        }
-        const ackId = (0, parsing_1.normalizeValidationId)(v.ruleName, pluginNs);
-        if ((0, parsing_1.isSuppressibleViolation)(v)) {
-          lines.push(`   ${color_1.Colorize.grey(`Acknowledge with '${sanitize(ackId)}'`)}`);
-        } else {
-          lines.push(`   ${color_1.Colorize.grey(`Rule ${sanitize(ackId)}`)}`);
-        }
-        return lines.join("\n");
-      }
-      sourceLocations(stackTraces) {
-        const ret = [];
-        for (const trace of stackTraces ?? []) {
-          const frame = stack_trace_1.StackTrace.fromNewlineSeparatedString(trace).findAndParse(this.options.frameFinder ?? stack_trace_1.DEFAULT_USER_CODE_FINDER);
-          if (frame && frame.fileName) {
-            const candidate = `${this.fileLocationRenderer.renderAbsoluteFilePath(frame.fileName)}:${frame.sourceLocation}`;
-            if (!ret.includes(candidate)) {
-              ret.push(candidate);
-            }
-          }
-        }
-        return ret;
-      }
-      formatConstructInfo(construct) {
-        const parts = [];
-        const logicalId = sanitize(construct.cloudFormationResource?.logicalId);
-        if (construct.constructPath) {
-          const cPath = sanitize(construct.constructPath);
-          parts.push(logicalId ? `${color_1.Colorize.bold(cPath)} (${logicalId})` : color_1.Colorize.bold(cPath));
-        } else {
-          if (construct.cloudFormationResource?.templatePath) {
-            parts.push(this.fileLocationRenderer.renderAbsoluteFilePath(sanitize(construct.cloudFormationResource.templatePath)));
-          }
-          if (logicalId) {
-            parts.push(color_1.Colorize.bold(logicalId));
-          }
-        }
-        if (construct.constructFqn) {
-          parts.push(color_1.Colorize.grey(sanitize(construct.constructFqn)));
-        }
-        return parts.join(" ");
-      }
-    };
-    exports2.ValidationReportFormatter = ValidationReportFormatter2;
-    function flattenViolations(reports) {
-      return reports.flatMap((report) => {
-        const pluginName = report.pluginName;
-        return report.violations.flatMap((violation) => {
-          return violation.violatingConstructs.map((construct) => ({
-            severity: normalizeSeverity2(violation.severity, violation.customSeverity),
-            description: violation.description,
-            ruleName: violation.ruleName,
-            pluginName,
-            construct,
-            suggestedFix: violation.suggestedFix,
-            ruleMetadata: violation.ruleMetadata
-          }));
-        });
-      });
-    }
-    function normalizeSeverity2(severity, customSeverity) {
-      switch (severity) {
-        case "fatal":
-        case "error":
-        case "warning":
-        case "info":
-          return severity.toUpperCase();
-        case "custom":
-          return customSeverity ?? "INFO";
-      }
-    }
-    function getSeverityColor(severity) {
-      switch (severity.toLowerCase()) {
-        case "fatal":
-          return color_1.Colorize.red;
-        case "error":
-          return color_1.Colorize.orange;
-        case "warning":
-          return color_1.Colorize.yellow;
-        default:
-          return color_1.Colorize.blue;
-      }
-    }
-    function stripAckTag(description) {
-      return description.replace(/\s*\[ack:\s*[^\]]+\]\s*/g, "").trim();
-    }
-    function formatPluginFailure(f) {
-      return `${color_1.Colorize.orange("ERROR")} ${sanitize(f.error)}`;
-    }
-    var CONTROL_CHARS = /[\x00-\x08\x0B-\x1F\x7F\x9B]/g;
-    function sanitize(s) {
-      return (s ?? "").replace(CONTROL_CHARS, "\uFFFD");
-    }
-    var SEVERITY_ORDER = {
-      fatal: 0,
-      error: 1,
-      warning: 2,
-      info: 3
-    };
-    function isPluginFailure(r) {
-      if (r.conclusion === "success" || r.violations.length > 0 || !r.metadata?.error) {
-        return void 0;
-      }
-      return { error: r.metadata.error };
-    }
-    function stripAnsi2(x) {
-      const pattern = [
-        "[\\u001B\\u009B][[\\]()#;?]*(?:(?:(?:(?:;[-a-zA-Z\\d\\/#&.:=?%@~_]+)*|[a-zA-Z\\d]+(?:;[-a-zA-Z\\d\\/#&.:=?%@~_]*)*)?\\u0007)",
-        "(?:(?:\\d{1,4}(?:;\\d{0,4})*)?[\\dA-PR-TZcf-ntqry=><~]))"
-      ].join("|");
-      const re = new RegExp(pattern, "g");
-      return x.replaceAll(re, "");
-    }
-    function relativeFileLocationRenderer2(root) {
-      return {
-        renderAbsoluteFilePath(absPath) {
-          const relPath = path_1.default.relative(root, absPath);
-          return relPath.length < absPath.length ? relPath : absPath;
-        }
-      };
-    }
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/validation/loading.js
-var require_loading = __commonJS({
-  "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/validation/loading.js"(exports2) {
-    "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys2 = function(o) {
-        ownKeys2 = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys2(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys2(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.loadUnifiedValidationReport = loadUnifiedValidationReport;
-    var fs_1 = require("fs");
-    var path22 = __importStar2(require("path"));
-    var cloud_assembly_schema_1 = require_lib2();
-    var metadata_1 = require_metadata();
-    var parsing_1 = require_parsing();
-    var VALIDATION_REPORT_FILE2 = "validation-report.json";
-    async function loadUnifiedValidationReport(assembly, stacks) {
-      const ret = [];
-      const reportPath = path22.join(assembly.directory, VALIDATION_REPORT_FILE2);
-      if (await pathExists(reportPath)) {
-        const selectedStackIds = new Set(stacks.map((stack) => stack.hierarchicalId));
-        const report = cloud_assembly_schema_1.Manifest.loadValidationReport(reportPath);
-        const filteredReports = filterReportsByStacks(report.pluginReports, selectedStackIds);
-        ret.push(...filteredReports);
-      }
-      const alreadyHasAnnotations = ret.some((r) => r.pluginName === parsing_1.ANNOTATION_PLUGIN_NAME);
-      if (!alreadyHasAnnotations) {
-        const annotationReport = pluginReportFromAnnotations(stacks);
-        if (annotationReport.violations.length > 0 || annotationReport.conclusion === "failure") {
-          ret.push(annotationReport);
-        }
-      }
-      return ret;
-    }
-    function filterReportsByStacks(reports, selectedStackIds) {
-      const stackIds = Array.from(selectedStackIds);
-      return reports.map(filterReport);
-      function filterReport(report) {
-        const violationsWithoutConstructs = new Set(report.violations.flatMap((v, i) => v.violatingConstructs.length === 0 ? [i] : []));
-        const filteredViolations = report.violations.map((v) => ({
-          ...v,
-          violatingConstructs: v.violatingConstructs.filter(constructMatches)
-        })).filter((v, i) => v.violatingConstructs.length > 0 || violationsWithoutConstructs.has(i));
-        return {
-          ...report,
-          violations: filteredViolations,
-          conclusion: filteredViolations.length > 0 ? report.conclusion : "success"
-        };
-      }
-      function constructMatches(c) {
-        return !c.constructPath || stackIds.some((stackId) => c.constructPath === stackId || c.constructPath?.startsWith(`${stackId}/`));
-      }
-    }
-    function pluginReportFromAnnotations(stacks) {
-      const ruleMap = /* @__PURE__ */ new Map();
-      for (const stack of stacks) {
-        for (const entry of stack.messages) {
-          let severity;
-          switch (entry.level) {
-            case metadata_1.SynthesisMessageLevel.WARNING:
-              severity = "warning";
-              break;
-            case metadata_1.SynthesisMessageLevel.ERROR:
-              severity = "error";
-              break;
-            case metadata_1.SynthesisMessageLevel.INFO:
-              severity = "info";
-              break;
-          }
-          const { message, ruleName } = splitDescriptionAndId2(String(entry.entry.data));
-          const ruleKey = `${ruleName}|${severity}|${message}`;
-          let violation = ruleMap.get(ruleKey);
-          if (!violation) {
-            violation = {
-              ruleName: ruleName ?? `${severity}-annotation`,
-              description: message,
-              severity,
-              violatingConstructs: [],
-              ruleMetadata: {
-                "cdk:annotation": "true"
-              }
-            };
-            ruleMap.set(ruleKey, violation);
-          }
-          violation.violatingConstructs.push({
-            constructPath: entry.id.replace(/^\//, "")
-            // remove leading slash
-            // TODO: see if this information can be obtained from tree.json
-            // cloudFormationResource
-            // constructFqn:
-            // libraryVersion
-            // TODO: see if we can get this from metadata stack traces. We may need to re-enable them for
-            // annotations in the core library. Otherwise we should probably get a stack trace to the resource itself.
-            // stackTraces
-          });
-        }
-      }
-      const violations = Array.from(ruleMap.values());
-      const hasErrors = violations.some((v) => v.severity === "error");
-      return {
-        pluginName: parsing_1.ANNOTATION_PLUGIN_NAME,
-        conclusion: hasErrors ? "failure" : "success",
-        violations
-      };
-    }
-    function splitDescriptionAndId2(message) {
-      const ackMatch = message.match(/\[ack: ([^\]]+)\]/);
-      if (ackMatch) {
-        return { message: message.replace(ackMatch[0], "").trim(), ruleName: ackMatch[1] };
-      }
-      const idMatch = message.match(/\(([^()]+::[^()]+)\)$/);
-      if (idMatch) {
-        return { message: message.replace(idMatch[0], "").trim(), ruleName: idMatch[1] };
-      }
-      return { message };
-    }
-    async function pathExists(pathName) {
-      try {
-        await fs_1.promises.access(pathName);
-        return true;
-      } catch (e) {
-        if (e.code !== "ENOENT") {
-          throw e;
-        }
-        return false;
-      }
-    }
   }
 });
 
@@ -10228,123 +8440,6 @@ var require_lib3 = __commonJS({
     __exportStar2(require_placeholders(), exports2);
     __exportStar2(require_environment(), exports2);
     __exportStar2(require_bootstrap(), exports2);
-    __exportStar2(require_construct_tree(), exports2);
-    __exportStar2(require_template_ranges(), exports2);
-    __exportStar2(require_stack_trace(), exports2);
-    __exportStar2(require_formatting(), exports2);
-    __exportStar2(require_parsing(), exports2);
-    __exportStar2(require_loading(), exports2);
-  }
-});
-
-// ../../aws-cdk-lib/core/lib/private/stack-trace.ts
-function captureStackTrace(below = captureStackTrace, limit = void 0) {
-  if (!limit) {
-    return enhancedStackTrace(below, false);
-  }
-  const previousLimit = Error.stackTraceLimit;
-  try {
-    Error.stackTraceLimit = limit;
-    return enhancedStackTrace(below, false);
-  } finally {
-    Error.stackTraceLimit = previousLimit;
-  }
-}
-function enhancedStackTrace(upTo, indent = true) {
-  return withExternalTrace(renderCallStackJustMyCode(captureCallStack(upTo), indent));
-}
-function withExternalTrace(internal) {
-  const hostTrace = global[/* @__PURE__ */ Symbol.for("jsii.context.hostStackTrace")];
-  if (hostTrace != null) {
-    return internal.concat(hostTrace.slice(1).map(formatExternalFrame));
-  }
-  return internal;
-}
-function captureCallStack(upTo) {
-  const obj = {};
-  Error.captureStackTrace(obj, upTo);
-  let trace = parseErrorStack(obj.stack);
-  if (trace.length === 0) {
-    Error.captureStackTrace(obj);
-    trace = parseErrorStack(obj.stack);
-  }
-  return trace;
-}
-function formatExternalFrame(trace) {
-  const [filename, line, column, name] = trace;
-  return `${name} (${filename}:${line}${column > 0 ? ":" + column : ""})`;
-}
-function parseErrorStack(stack) {
-  const lines = stack.split("\n");
-  const framePrefix = "    at ";
-  return lines.filter((line) => line.startsWith(framePrefix)).map((line) => import_cloud_assembly_api.StackFrame.parse(line.slice(framePrefix.length)));
-}
-function renderCallStackJustMyCode(stack, indent = true) {
-  const lines = [];
-  let skipped = new Array();
-  let sawMyCode = false;
-  let i = 0;
-  while (i < stack.length) {
-    const frame = stack[i++];
-    if (frame.fileName.match(DECORATOR_RE)) {
-      continue;
-    }
-    const pat = frame.fileName.match(MODULE_RE);
-    if (pat) {
-      while (i < stack.length && stack[i].fileName.includes(pat[0])) {
-        i++;
-      }
-      skip({ functionName: stack[i - 1].functionName, fileName: pat[3] });
-    } else if (frame.fileName.includes("node:")) {
-      skip({ fileName: "node internals" });
-      while (i < stack.length && stack[i].fileName.includes("node:")) {
-        i++;
-      }
-    } else if (isHostInternalFrame(frame)) {
-      skip({ fileName: "jsii runtime" });
-      while (i < stack.length && isHostInternalFrame(stack[i])) {
-        i++;
-      }
-    } else {
-      reportSkipped(true);
-      const prefix = indent ? "    at " : "";
-      lines.push(`${prefix}${frame.functionName} (${frame.fileName}:${frame.sourceLocation})`);
-      sawMyCode = true;
-    }
-  }
-  reportSkipped(false);
-  if (!sawMyCode) {
-    lines.push(`${indent ? "    " : ""}(no user code in ${Error.stackTraceLimit} frames, use --stack-trace-limit to capture more)`);
-  }
-  return lines;
-  function skip(what) {
-    if (!skipped.find((x) => x.fileName === what.fileName && x.functionName === what.functionName)) {
-      skipped.push(what);
-    }
-  }
-  function reportSkipped(includeFunction) {
-    if (skipped.length > 0) {
-      const rendered = skipped.map((s, j) => (
-        // Only render the function name of the last frame before user code
-        j === skipped.length - 1 && s.functionName && includeFunction ? `${s.functionName} in ${s.fileName}` : s.fileName
-      ));
-      const prefix = indent ? "    " : "";
-      lines.push(`${prefix}...${rendered.join(", ")}...`);
-    }
-    skipped = [];
-  }
-}
-function isHostInternalFrame(frame) {
-  const hostDirName = global[/* @__PURE__ */ Symbol.for("jsii.context.hostDirName")];
-  return frame.fileName.includes(hostDirName);
-}
-var import_cloud_assembly_api, MODULE_RE, DECORATOR_RE;
-var init_stack_trace = __esm({
-  "../../aws-cdk-lib/core/lib/private/stack-trace.ts"() {
-    "use strict";
-    import_cloud_assembly_api = __toESM(require_lib3());
-    MODULE_RE = /(\/|\\)node_modules(\/|\\)(@[^/\\]+[/\\][^/\\]+|[^@][^/\\]*)/;
-    DECORATOR_RE = /(\/|\\)(prop-injectable|no-box-stack-traces)\./;
   }
 });
 
@@ -10355,25 +8450,25 @@ function _convertCloudAssembly(x) {
 function _convertCloudAssemblyBuilder(x) {
   return x;
 }
-var import_cloud_assembly_api2;
+var import_cloud_assembly_api;
 var init_legacy_moved = __esm({
   "../../aws-cdk-lib/cx-api/lib/legacy-moved.ts"() {
     "use strict";
-    import_cloud_assembly_api2 = __toESM(require_lib3());
-    exports.CloudAssembly = import_cloud_assembly_api2.CloudAssembly;
-    exports.CloudArtifact = import_cloud_assembly_api2.CloudArtifact;
-    exports.CloudFormationStackArtifact = import_cloud_assembly_api2.CloudFormationStackArtifact;
-    exports.AssetManifestArtifact = import_cloud_assembly_api2.AssetManifestArtifact;
-    exports.NestedCloudAssemblyArtifact = import_cloud_assembly_api2.NestedCloudAssemblyArtifact;
-    exports.TreeCloudArtifact = import_cloud_assembly_api2.TreeCloudArtifact;
-    exports.CloudAssemblyBuilder = import_cloud_assembly_api2.CloudAssemblyBuilder;
-    exports.EnvironmentPlaceholders = import_cloud_assembly_api2.EnvironmentPlaceholders;
-    exports.EnvironmentUtils = import_cloud_assembly_api2.EnvironmentUtils;
+    import_cloud_assembly_api = __toESM(require_lib3());
+    exports.CloudAssembly = import_cloud_assembly_api.CloudAssembly;
+    exports.CloudArtifact = import_cloud_assembly_api.CloudArtifact;
+    exports.CloudFormationStackArtifact = import_cloud_assembly_api.CloudFormationStackArtifact;
+    exports.AssetManifestArtifact = import_cloud_assembly_api.AssetManifestArtifact;
+    exports.NestedCloudAssemblyArtifact = import_cloud_assembly_api.NestedCloudAssemblyArtifact;
+    exports.TreeCloudArtifact = import_cloud_assembly_api.TreeCloudArtifact;
+    exports.CloudAssemblyBuilder = import_cloud_assembly_api.CloudAssemblyBuilder;
+    exports.EnvironmentPlaceholders = import_cloud_assembly_api.EnvironmentPlaceholders;
+    exports.EnvironmentUtils = import_cloud_assembly_api.EnvironmentUtils;
   }
 });
 
 // ../../aws-cdk-lib/cx-api/lib/cxapi.ts
-var OUTDIR_ENV, CONTEXT_ENV, ERRORFILE_ENV, PERF_COUNTERS_FILE_ENV, CONTEXT_OVERFLOW_LOCATION_ENV, FAIL_SYNTH_ON_VALIDATION_ERRORS_CONTEXT, VALIDATION_REPORT_FILE, VALIDATION_REPORT_JSON_CONTEXT, STRICT_CFN_VALIDATE_ERRORS, CDK_APP_MODE_ENV, CDK_APP_MODE_CONTEXT, CDK_TEMPLATE_FILE_KEY;
+var OUTDIR_ENV, CONTEXT_ENV, ERRORFILE_ENV, PERF_COUNTERS_FILE_ENV, CONTEXT_OVERFLOW_LOCATION_ENV, FAIL_SYNTH_ON_VALIDATION_ERRORS_CONTEXT, VALIDATION_REPORT_FILE, VALIDATION_REPORT_JSON_CONTEXT, STRICT_CFN_VALIDATE_ERRORS, CDK_APP_MODE_ENV, CDK_APP_MODE_CONTEXT;
 var init_cxapi = __esm({
   "../../aws-cdk-lib/cx-api/lib/cxapi.ts"() {
     "use strict";
@@ -10388,7 +8483,6 @@ var init_cxapi = __esm({
     STRICT_CFN_VALIDATE_ERRORS = "@aws-cdk/core:strictCfnValidateErrors";
     CDK_APP_MODE_ENV = "CDK_APP_MODE";
     CDK_APP_MODE_CONTEXT = "@aws-cdk/core:appMode";
-    CDK_TEMPLATE_FILE_KEY = "aws:cdk:templateFile";
   }
 });
 
@@ -10407,7 +8501,7 @@ function futureFlagDefault(flag) {
   }
   return value;
 }
-var ENABLE_STACK_NAME_DUPLICATES_CONTEXT, ENABLE_DIFF_NO_FAIL_CONTEXT, NEW_STYLE_STACK_SYNTHESIS_CONTEXT, STACK_RELATIVE_EXPORTS_CONTEXT, DOCKER_IGNORE_SUPPORT, SECRETS_MANAGER_PARSE_OWNED_SECRET_NAME, KMS_DEFAULT_KEY_POLICIES, S3_GRANT_WRITE_WITHOUT_ACL, ECS_REMOVE_DEFAULT_DESIRED_COUNT, RDS_LOWERCASE_DB_IDENTIFIER, APIGATEWAY_USAGEPLANKEY_ORDERINSENSITIVE_ID, EFS_DEFAULT_ENCRYPTION_AT_REST, LAMBDA_RECOGNIZE_VERSION_PROPS, LAMBDA_RECOGNIZE_LAYER_VERSION, CLOUDFRONT_DEFAULT_SECURITY_POLICY_TLS_V1_2_2021, CHECK_SECRET_USAGE, TARGET_PARTITIONS, ECS_SERVICE_EXTENSIONS_ENABLE_DEFAULT_LOG_DRIVER, EC2_UNIQUE_IMDSV2_LAUNCH_TEMPLATE_NAME, ECS_ARN_FORMAT_INCLUDES_CLUSTER_NAME, IAM_MINIMIZE_POLICIES, IAM_IMPORTED_ROLE_STACK_SAFE_DEFAULT_POLICY_NAME, VALIDATE_SNAPSHOT_REMOVAL_POLICY, CODEPIPELINE_CROSS_ACCOUNT_KEY_ALIAS_STACK_SAFE_RESOURCE_NAME, S3_CREATE_DEFAULT_LOGGING_POLICY, SNS_SUBSCRIPTIONS_SQS_DECRYPTION_POLICY, APIGATEWAY_DISABLE_CLOUDWATCH_ROLE, ENABLE_PARTITION_LITERALS, EVENTS_TARGET_QUEUE_SAME_ACCOUNT, ECS_DISABLE_EXPLICIT_DEPLOYMENT_CONTROLLER_FOR_CIRCUIT_BREAKER, ECS_PATTERNS_SEC_GROUPS_DISABLES_IMPLICIT_OPEN_LISTENER, S3_SERVER_ACCESS_LOGS_USE_BUCKET_POLICY, ROUTE53_PATTERNS_USE_CERTIFICATE, ROUTE53_PATTERNS_USE_DISTRIBUTION, AWS_CUSTOM_RESOURCE_LATEST_SDK_DEFAULT, DATABASE_PROXY_UNIQUE_RESOURCE_NAME, CODEDEPLOY_REMOVE_ALARMS_FROM_DEPLOYMENT_GROUP, APIGATEWAY_AUTHORIZER_CHANGE_DEPLOYMENT_LOGICAL_ID, EC2_LAUNCH_TEMPLATE_DEFAULT_USER_DATA, SECRETS_MANAGER_TARGET_ATTACHMENT_RESOURCE_POLICY, REDSHIFT_COLUMN_ID, ENABLE_EMR_SERVICE_POLICY_V2, EC2_RESTRICT_DEFAULT_SECURITY_GROUP, APIGATEWAY_REQUEST_VALIDATOR_UNIQUE_ID, APIGATEWAY_LOG_GROUP_DESTINATION_ARN_WITHOUT_WILDCARD, INCLUDE_PREFIX_IN_UNIQUE_NAME_GENERATION, KMS_ALIAS_NAME_REF, KMS_APPLY_IMPORTED_ALIAS_PERMISSIONS_TO_PRINCIPAL, EFS_DENY_ANONYMOUS_ACCESS, EFS_MOUNTTARGET_ORDERINSENSITIVE_LOGICAL_ID, AUTOSCALING_GENERATE_LAUNCH_TEMPLATE, ENABLE_OPENSEARCH_MULTIAZ_WITH_STANDBY, LAMBDA_NODEJS_USE_LATEST_RUNTIME, RDS_PREVENT_RENDERING_DEPRECATED_CREDENTIALS, AURORA_CLUSTER_CHANGE_SCOPE_OF_INSTANCE_PARAMETER_GROUP_WITH_EACH_PARAMETERS, APPSYNC_ENABLE_USE_ARN_IDENTIFIER_SOURCE_API_ASSOCIATION, CODECOMMIT_SOURCE_ACTION_DEFAULT_BRANCH_NAME, LAMBDA_PERMISSION_LOGICAL_ID_FOR_LAMBDA_ACTION, CODEPIPELINE_CROSS_ACCOUNT_KEYS_DEFAULT_VALUE_TO_FALSE, CODEPIPELINE_DEFAULT_PIPELINE_TYPE_TO_V2, KMS_REDUCE_CROSS_ACCOUNT_REGION_POLICY_SCOPE, PIPELINE_REDUCE_ASSET_ROLE_TRUST_SCOPE, EKS_NODEGROUP_NAME, EKS_USE_NATIVE_OIDC_PROVIDER, ECS_PATTERNS_UNIQUE_TARGET_GROUP_ID, EBS_DEFAULT_GP3, ECS_REMOVE_DEFAULT_DEPLOYMENT_ALARM, LOG_API_RESPONSE_DATA_PROPERTY_TRUE_DEFAULT, S3_KEEP_NOTIFICATION_IN_IMPORTED_BUCKET, USE_NEW_S3URI_PARAMETERS_FOR_BEDROCK_INVOKE_MODEL_TASK, EXPLICIT_STACK_TAGS, REDUCE_EC2_FARGATE_CLOUDWATCH_PERMISSIONS, DYNAMODB_TABLEV2_RESOURCE_POLICY_PER_REPLICA, EC2_SUM_TIMEOUT_ENABLED, APPSYNC_GRAPHQLAPI_SCOPE_LAMBDA_FUNCTION_PERMISSION, USE_CORRECT_VALUE_FOR_INSTANCE_RESOURCE_ID_PROPERTY, CFN_INCLUDE_REJECT_COMPLEX_RESOURCE_UPDATE_CREATE_POLICY_INTRINSICS, LAMBDA_NODEJS_SDK_V3_EXCLUDE_SMITHY_PACKAGES, STEPFUNCTIONS_TASKS_FIX_RUN_ECS_TASK_POLICY, STEPFUNCTIONS_USE_DISTRIBUTED_MAP_RESULT_WRITER_V2, BASTION_HOST_USE_AMAZON_LINUX_2023_BY_DEFAULT, ASPECT_STABILIZATION, SIGNER_PROFILE_NAME_PASSED_TO_CFN, USER_POOL_DOMAIN_NAME_METHOD_WITHOUT_CUSTOM_RESOURCE, ALB_DUALSTACK_WITHOUT_PUBLIC_IPV4_SECURITY_GROUP_RULES_DEFAULT, IAM_OIDC_REJECT_UNAUTHORIZED_CONNECTIONS, ENABLE_ADDITIONAL_METADATA_COLLECTION, LAMBDA_CREATE_NEW_POLICIES_WITH_ADDTOROLEPOLICY, SET_UNIQUE_REPLICATION_ROLE_NAME, PIPELINE_REDUCE_STAGE_ROLE_TRUST_SCOPE, EVENTBUS_POLICY_SID_REQUIRED, ASPECT_PRIORITIES_MUTATING, DYNAMODB_TABLE_RETAIN_TABLE_REPLICA, LOG_USER_POOL_CLIENT_SECRET_VALUE, PIPELINE_REDUCE_CROSS_ACCOUNT_ACTION_ROLE_TRUST_SCOPE, S3_TRUST_KEY_POLICY_FOR_SNS_SUBSCRIPTIONS, EC2_REQUIRE_PRIVATE_SUBNETS_FOR_EGRESSONLYINTERNETGATEWAY, USE_RESOURCEID_FOR_VPCV2_MIGRATION, S3_PUBLIC_ACCESS_BLOCKED_BY_DEFAULT, USE_CDK_MANAGED_LAMBDA_LOGGROUP, NETWORK_LOAD_BALANCER_WITH_SECURITY_GROUP_BY_DEFAULT, STEPFUNCTIONS_TASKS_HTTPINVOKE_DYNAMIC_JSONPATH_ENDPOINT, CLOUDFRONT_FUNCTION_DEFAULT_RUNTIME_V2_0, ELB_USE_POST_QUANTUM_TLS_POLICY, AUTOMATIC_L1_TRAITS, BATCH_DEFAULT_AL2023, EKS_DEFAULT_AL2023, ANNOTATIONS_IN_VALIDATION_REPORT, DEFAULT_CROSS_STACK_REFERENCES, VALIDATE_AGAINST_DEFAULT_RULES, ECS_REMOVE_EMPTY_LOAD_BALANCERS, CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS, BUCKET_DEPLOYMENT_MODERN_RESOURCE, STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION, IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME, STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION, EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION, FLAGS, CURRENT_MV, CURRENT_VERSION_EXPIRED_FLAGS, CURRENTLY_RECOMMENDED_FLAGS, CURRENT_VERSION_FLAG_DEFAULTS, FUTURE_FLAGS, NEW_PROJECT_DEFAULT_CONTEXT;
+var ENABLE_STACK_NAME_DUPLICATES_CONTEXT, ENABLE_DIFF_NO_FAIL_CONTEXT, NEW_STYLE_STACK_SYNTHESIS_CONTEXT, STACK_RELATIVE_EXPORTS_CONTEXT, DOCKER_IGNORE_SUPPORT, SECRETS_MANAGER_PARSE_OWNED_SECRET_NAME, KMS_DEFAULT_KEY_POLICIES, S3_GRANT_WRITE_WITHOUT_ACL, ECS_REMOVE_DEFAULT_DESIRED_COUNT, RDS_LOWERCASE_DB_IDENTIFIER, APIGATEWAY_USAGEPLANKEY_ORDERINSENSITIVE_ID, EFS_DEFAULT_ENCRYPTION_AT_REST, LAMBDA_RECOGNIZE_VERSION_PROPS, LAMBDA_RECOGNIZE_LAYER_VERSION, CLOUDFRONT_DEFAULT_SECURITY_POLICY_TLS_V1_2_2021, CHECK_SECRET_USAGE, TARGET_PARTITIONS, ECS_SERVICE_EXTENSIONS_ENABLE_DEFAULT_LOG_DRIVER, EC2_UNIQUE_IMDSV2_LAUNCH_TEMPLATE_NAME, ECS_ARN_FORMAT_INCLUDES_CLUSTER_NAME, IAM_MINIMIZE_POLICIES, IAM_IMPORTED_ROLE_STACK_SAFE_DEFAULT_POLICY_NAME, VALIDATE_SNAPSHOT_REMOVAL_POLICY, CODEPIPELINE_CROSS_ACCOUNT_KEY_ALIAS_STACK_SAFE_RESOURCE_NAME, S3_CREATE_DEFAULT_LOGGING_POLICY, SNS_SUBSCRIPTIONS_SQS_DECRYPTION_POLICY, APIGATEWAY_DISABLE_CLOUDWATCH_ROLE, ENABLE_PARTITION_LITERALS, EVENTS_TARGET_QUEUE_SAME_ACCOUNT, ECS_DISABLE_EXPLICIT_DEPLOYMENT_CONTROLLER_FOR_CIRCUIT_BREAKER, ECS_PATTERNS_SEC_GROUPS_DISABLES_IMPLICIT_OPEN_LISTENER, S3_SERVER_ACCESS_LOGS_USE_BUCKET_POLICY, ROUTE53_PATTERNS_USE_CERTIFICATE, ROUTE53_PATTERNS_USE_DISTRIBUTION, AWS_CUSTOM_RESOURCE_LATEST_SDK_DEFAULT, DATABASE_PROXY_UNIQUE_RESOURCE_NAME, CODEDEPLOY_REMOVE_ALARMS_FROM_DEPLOYMENT_GROUP, APIGATEWAY_AUTHORIZER_CHANGE_DEPLOYMENT_LOGICAL_ID, EC2_LAUNCH_TEMPLATE_DEFAULT_USER_DATA, SECRETS_MANAGER_TARGET_ATTACHMENT_RESOURCE_POLICY, REDSHIFT_COLUMN_ID, ENABLE_EMR_SERVICE_POLICY_V2, EC2_RESTRICT_DEFAULT_SECURITY_GROUP, APIGATEWAY_REQUEST_VALIDATOR_UNIQUE_ID, INCLUDE_PREFIX_IN_UNIQUE_NAME_GENERATION, KMS_ALIAS_NAME_REF, KMS_APPLY_IMPORTED_ALIAS_PERMISSIONS_TO_PRINCIPAL, EFS_DENY_ANONYMOUS_ACCESS, EFS_MOUNTTARGET_ORDERINSENSITIVE_LOGICAL_ID, AUTOSCALING_GENERATE_LAUNCH_TEMPLATE, ENABLE_OPENSEARCH_MULTIAZ_WITH_STANDBY, LAMBDA_NODEJS_USE_LATEST_RUNTIME, RDS_PREVENT_RENDERING_DEPRECATED_CREDENTIALS, AURORA_CLUSTER_CHANGE_SCOPE_OF_INSTANCE_PARAMETER_GROUP_WITH_EACH_PARAMETERS, APPSYNC_ENABLE_USE_ARN_IDENTIFIER_SOURCE_API_ASSOCIATION, CODECOMMIT_SOURCE_ACTION_DEFAULT_BRANCH_NAME, LAMBDA_PERMISSION_LOGICAL_ID_FOR_LAMBDA_ACTION, CODEPIPELINE_CROSS_ACCOUNT_KEYS_DEFAULT_VALUE_TO_FALSE, CODEPIPELINE_DEFAULT_PIPELINE_TYPE_TO_V2, KMS_REDUCE_CROSS_ACCOUNT_REGION_POLICY_SCOPE, PIPELINE_REDUCE_ASSET_ROLE_TRUST_SCOPE, EKS_NODEGROUP_NAME, EKS_USE_NATIVE_OIDC_PROVIDER, ECS_PATTERNS_UNIQUE_TARGET_GROUP_ID, EBS_DEFAULT_GP3, ECS_REMOVE_DEFAULT_DEPLOYMENT_ALARM, LOG_API_RESPONSE_DATA_PROPERTY_TRUE_DEFAULT, S3_KEEP_NOTIFICATION_IN_IMPORTED_BUCKET, USE_NEW_S3URI_PARAMETERS_FOR_BEDROCK_INVOKE_MODEL_TASK, EXPLICIT_STACK_TAGS, REDUCE_EC2_FARGATE_CLOUDWATCH_PERMISSIONS, DYNAMODB_TABLEV2_RESOURCE_POLICY_PER_REPLICA, EC2_SUM_TIMEOUT_ENABLED, APPSYNC_GRAPHQLAPI_SCOPE_LAMBDA_FUNCTION_PERMISSION, USE_CORRECT_VALUE_FOR_INSTANCE_RESOURCE_ID_PROPERTY, CFN_INCLUDE_REJECT_COMPLEX_RESOURCE_UPDATE_CREATE_POLICY_INTRINSICS, LAMBDA_NODEJS_SDK_V3_EXCLUDE_SMITHY_PACKAGES, STEPFUNCTIONS_TASKS_FIX_RUN_ECS_TASK_POLICY, STEPFUNCTIONS_USE_DISTRIBUTED_MAP_RESULT_WRITER_V2, BASTION_HOST_USE_AMAZON_LINUX_2023_BY_DEFAULT, ASPECT_STABILIZATION, SIGNER_PROFILE_NAME_PASSED_TO_CFN, USER_POOL_DOMAIN_NAME_METHOD_WITHOUT_CUSTOM_RESOURCE, ALB_DUALSTACK_WITHOUT_PUBLIC_IPV4_SECURITY_GROUP_RULES_DEFAULT, IAM_OIDC_REJECT_UNAUTHORIZED_CONNECTIONS, ENABLE_ADDITIONAL_METADATA_COLLECTION, LAMBDA_CREATE_NEW_POLICIES_WITH_ADDTOROLEPOLICY, SET_UNIQUE_REPLICATION_ROLE_NAME, PIPELINE_REDUCE_STAGE_ROLE_TRUST_SCOPE, EVENTBUS_POLICY_SID_REQUIRED, ASPECT_PRIORITIES_MUTATING, DYNAMODB_TABLE_RETAIN_TABLE_REPLICA, LOG_USER_POOL_CLIENT_SECRET_VALUE, PIPELINE_REDUCE_CROSS_ACCOUNT_ACTION_ROLE_TRUST_SCOPE, S3_TRUST_KEY_POLICY_FOR_SNS_SUBSCRIPTIONS, EC2_REQUIRE_PRIVATE_SUBNETS_FOR_EGRESSONLYINTERNETGATEWAY, USE_RESOURCEID_FOR_VPCV2_MIGRATION, S3_PUBLIC_ACCESS_BLOCKED_BY_DEFAULT, USE_CDK_MANAGED_LAMBDA_LOGGROUP, NETWORK_LOAD_BALANCER_WITH_SECURITY_GROUP_BY_DEFAULT, STEPFUNCTIONS_TASKS_HTTPINVOKE_DYNAMIC_JSONPATH_ENDPOINT, CLOUDFRONT_FUNCTION_DEFAULT_RUNTIME_V2_0, ELB_USE_POST_QUANTUM_TLS_POLICY, AUTOMATIC_L1_TRAITS, BATCH_DEFAULT_AL2023, EKS_DEFAULT_AL2023, ANNOTATIONS_IN_VALIDATION_REPORT, DEFAULT_CROSS_STACK_REFERENCES, VALIDATE_AGAINST_DEFAULT_RULES, FLAGS, CURRENT_MV, CURRENT_VERSION_EXPIRED_FLAGS, CURRENTLY_RECOMMENDED_FLAGS, CURRENT_VERSION_FLAG_DEFAULTS, FUTURE_FLAGS, NEW_PROJECT_DEFAULT_CONTEXT;
 var init_features = __esm({
   "../../aws-cdk-lib/cx-api/lib/features.ts"() {
     "use strict";
@@ -10456,7 +8550,6 @@ var init_features = __esm({
     ENABLE_EMR_SERVICE_POLICY_V2 = "@aws-cdk/aws-stepfunctions-tasks:enableEmrServicePolicyV2";
     EC2_RESTRICT_DEFAULT_SECURITY_GROUP = "@aws-cdk/aws-ec2:restrictDefaultSecurityGroup";
     APIGATEWAY_REQUEST_VALIDATOR_UNIQUE_ID = "@aws-cdk/aws-apigateway:requestValidatorUniqueId";
-    APIGATEWAY_LOG_GROUP_DESTINATION_ARN_WITHOUT_WILDCARD = "@aws-cdk/aws-apigateway:logGroupDestinationArnWithoutWildcard";
     INCLUDE_PREFIX_IN_UNIQUE_NAME_GENERATION = "@aws-cdk/core:includePrefixInUniqueNameGeneration";
     KMS_ALIAS_NAME_REF = "@aws-cdk/aws-kms:aliasNameRef";
     KMS_APPLY_IMPORTED_ALIAS_PERMISSIONS_TO_PRINCIPAL = "@aws-cdk/aws-kms:applyImportedAliasPermissionsToPrincipal";
@@ -10522,13 +8615,6 @@ var init_features = __esm({
     ANNOTATIONS_IN_VALIDATION_REPORT = "@aws-cdk/core:annotationsInValidationReport";
     DEFAULT_CROSS_STACK_REFERENCES = "@aws-cdk/core:defaultCrossStackReferences";
     VALIDATE_AGAINST_DEFAULT_RULES = "@aws-cdk/core:validateAgainstDefaultRules";
-    ECS_REMOVE_EMPTY_LOAD_BALANCERS = "@aws-cdk/aws-ecs:removeEmptyLoadBalancers";
-    CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS = "@aws-cdk/aws-cloudfront:defaultViewerProtocolPolicyRedirectToHttps";
-    BUCKET_DEPLOYMENT_MODERN_RESOURCE = "@aws-cdk/aws-s3-deployment:modernResource";
-    STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = "@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction";
-    IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = "@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName";
-    STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = "@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction";
-    EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = "@aws-cdk/aws-events-targets:awsApiDedicatedFunction";
     FLAGS = {
       //////////////////////////////////////////////////////////////////////
       [SIGNER_PROFILE_NAME_PASSED_TO_CFN]: {
@@ -11486,7 +9572,7 @@ var init_features = __esm({
         type: 0 /* ApiDefault */,
         summary: "When enabled, the default volume type of the EBS volume will be GP3",
         detailsMd: `
-      When this feature flag is enabled, the default volume type of the EBS volume will be \`EbsDeviceVolumeType.GENERAL_PURPOSE_SSD_GP3\`.
+      When this featuer flag is enabled, the default volume type of the EBS volume will be \`EbsDeviceVolumeType.GENERAL_PURPOSE_SSD_GP3\`.
     `,
         introducedIn: { v2: "2.140.0" },
         recommendedValue: true,
@@ -12160,22 +10246,16 @@ var init_features = __esm({
 
       The flag is read from the **consumer** stack's context, not the producer's.
 
-      - \`"strong"\` (the behavior when the flag is unset): The producer exports the
-        value and the consumer imports it. Same-region references use a CloudFormation
-        export and \`Fn::ImportValue\`, which prevents the producing stack from being
-        deleted, or the exported value from being changed, while consumers import it.
-        Cross-region references use ExportWriter/ExportReader custom resources that
-        write the value to an SSM Parameter in the consuming region.
-      - \`"weak"\`: The producer adds a plain \`Output\` and the consumer reads it with
-        \`Fn::GetStackOutput\`. Simpler (no export to keep in sync), but the producing
-        stack can be deleted, or the value changed, independently of consumers.
+      - \`"strong"\` (default): Uses ExportWriter/ExportReader custom resources that
+        write values to SSM Parameters in the consuming region. This prevents the
+        producing stack from being deleted while consumers exist.
+      - \`"weak"\`: Uses Fn::GetStackOutput to read an output directly from the
+        producing stack. Simpler (no extra infrastructure), but the producing stack
+        can be deleted independently of consumers.
       - \`"both"\`: A transitional state for migrating from strong to weak. The producer
-        keeps the strong export (the CloudFormation export or the ExportWriter) and
-        also adds the \`Output\`, while the consumer switches to \`Fn::GetStackOutput\`.
-        This allows removing the import side without breaking anything.
-
-      Cross-account references are always weak, regardless of this flag. Requesting
-      \`"strong"\` for one emits a warning and falls back to a weak reference.
+        keeps the ExportWriter (continues writing to SSM) and also adds an Output. The
+        consumer switches to Fn::GetStackOutput. This allows removing the ExportReader
+        without breaking anything.
 
       **Migration from strong to weak**: set to \`"both"\` and deploy, then set to
       \`"weak"\` and deploy again.
@@ -12199,169 +10279,6 @@ var init_features = __esm({
         introducedIn: { v2: "2.262.0" },
         recommendedValue: true,
         unconfiguredBehavesLike: { v2: false }
-      },
-      //////////////////////////////////////////////////////////////////////
-      [ECS_REMOVE_EMPTY_LOAD_BALANCERS]: {
-        type: 1 /* BugFix */,
-        summary: "Render an empty `LoadBalancers` array on an ECS service that has no target groups",
-        detailsMd: `
-      CloudFormation distinguishes between an absent \`LoadBalancers\` property, which leaves the live
-      service configuration untouched, and an empty array, which removes the existing load balancer
-      registrations. Without this flag the CDK omits the property when a service has no target groups,
-      so removing the last target group from a service never reaches the deployed service: it keeps
-      serving traffic from the target groups it was registered in, and a later deployment can fail with
-      \`The target group with targetGroupArn ... does not have an associated load balancer\`.
-
-      When this flag is enabled, a service with no target groups renders \`LoadBalancers: []\` and
-      CloudFormation removes the registrations.
-
-      Enabling this adds \`LoadBalancers: []\` to every ECS service that has no target groups, including
-      services that never had any. Amazon ECS starts a new deployment when a load balancer configuration
-      is added, updated or removed, so expect a one-time deployment of those services.`,
-        introducedIn: { v2: "2.269.0" },
-        recommendedValue: true,
-        unconfiguredBehavesLike: { v2: false },
-        compatibilityWithOldBehaviorMd: "Set this flag to `false` to keep omitting the property, and remove the registrations with `aws ecs update-service --load-balancers '[]'` instead."
-      },
-      //////////////////////////////////////////////////////////////////////
-      [CLOUDFRONT_DEFAULT_VIEWER_PROTOCOL_POLICY_REDIRECT_TO_HTTPS]: {
-        type: 0 /* ApiDefault */,
-        summary: "Default Distribution cache behaviors to redirect HTTP viewer requests to HTTPS",
-        detailsMd: `
-      When enabled, cache behaviors on a \`Distribution\` that do not specify an explicit
-      \`viewerProtocolPolicy\` default to \`ViewerProtocolPolicy.REDIRECT_TO_HTTPS\` instead of
-      \`ViewerProtocolPolicy.ALLOW_ALL\`, so viewers are redirected from HTTP to HTTPS rather
-      than being served over plaintext HTTP.
-
-      This applies to the default behavior, to \`additionalBehaviors\`, and to behaviors added
-      later with \`addBehavior()\`. An explicitly specified \`viewerProtocolPolicy\` always wins,
-      regardless of this flag.
-
-      Note that \`REDIRECT_TO_HTTPS\` answers an HTTP request with an HTTP 301 redirect, which the
-      viewer then follows with a second request. That additional request is billable.`,
-        introducedIn: { v2: "2.273.0" },
-        recommendedValue: true,
-        unconfiguredBehavesLike: { v2: false },
-        compatibilityWithOldBehaviorMd: "Set `viewerProtocolPolicy: ViewerProtocolPolicy.ALLOW_ALL` explicitly on each behavior to keep the old default."
-      },
-      //////////////////////////////////////////////////////////////////////
-      [APIGATEWAY_LOG_GROUP_DESTINATION_ARN_WITHOUT_WILDCARD]: {
-        type: 1 /* BugFix */,
-        summary: "Render the API Gateway access log destination ARN without the trailing `:*`",
-        detailsMd: `
-      API Gateway stores the access log destination ARN without the trailing \`:*\` that
-      \`LogGroup.logGroupArn\` carries. When the CDK renders the log group \`Arn\` attribute,
-      CloudFormation drift detection reports the stage as \`MODIFIED\` on every run, even
-      though the access logging configuration has not changed.
-
-      When this flag is enabled, \`LogGroupLogDestination\` rebuilds the ARN from the log
-      group name, so the synthesized template matches the value stored by the service and
-      drift detection reports the stage as \`IN_SYNC\`.
-
-      When disabled, the destination ARN keeps using the log group \`Arn\` attribute.
-    `,
-        introducedIn: { v2: "2.274.0" },
-        recommendedValue: true,
-        unconfiguredBehavesLike: { v2: false },
-        compatibilityWithOldBehaviorMd: "Disable this flag to keep using the log group `Arn` attribute as the destination ARN."
-      },
-      [BUCKET_DEPLOYMENT_MODERN_RESOURCE]: {
-        type: 3 /* Temporary */,
-        summary: "Use the new BucketDeployment resource",
-        detailsMd: `
-      When this flag is enabled, bucket deployments use the modern resource implementation.
-
-      The modern resource implementation is smaller and faster. Once it has been proven
-      in practice, the old implementation will be removed and all users will be automatically
-      switched over to the new implementation.
-    `,
-        introducedIn: { v2: "V2NEXT" },
-        recommendedValue: true,
-        unconfiguredBehavesLike: { v2: false },
-        compatibilityWithOldBehaviorMd: "Disable this flag to use the legacy bucket deployment resource."
-      },
-      //////////////////////////////////////////////////////////////////////
-      [STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION]: {
-        type: 1 /* BugFix */,
-        summary: "When enabled, each EvaluateExpression task gets its own Lambda function",
-        detailsMd: `
-      When this feature flag is enabled, each \`EvaluateExpression\` task creates its own Lambda function.
-      When this feature flag is disabled, all \`EvaluateExpression\` tasks in a stack that use the same runtime and
-      architecture share one Lambda function, even across state machines.
-
-      Enabling this flag replaces the shared function with one function per task on the next deployment, so let
-      running executions finish first.`,
-        introducedIn: { v2: "2.275.0" },
-        recommendedValue: true,
-        unconfiguredBehavesLike: { v2: true },
-        compatibilityWithOldBehaviorMd: "Disable the feature flag to keep sharing one function between the EvaluateExpression tasks in a stack."
-      },
-      //////////////////////////////////////////////////////////////////////
-      [IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME]: {
-        type: 1 /* BugFix */,
-        summary: "When enabled, the default policy of an imported user or group gets a name that includes the stack name",
-        detailsMd: `
-      An imported user or group puts the permissions granted to it in a default inline policy. Without this flag, the
-      name of that policy only depends on the construct path inside the stack, so stacks that import the same user or
-      group under the same construct id use the same inline policy name on the same principal, and their deployments
-      conflict.
-
-      When this flag is enabled, the policy name also includes the stack name, so each stack gets an inline policy of
-      its own. The logical ID of the policy does not change, so CloudFormation renames the existing policy in place.
-
-      Deploy all stacks that import the same user or group after enabling this flag. The first of them to rename its
-      policy removes the inline policy under the old shared name, which may hold the permissions of another stack until
-      that stack is deployed too.`,
-        introducedIn: { v2: "2.278.0" },
-        recommendedValue: true,
-        unconfiguredBehavesLike: { v2: false }
-      },
-      //////////////////////////////////////////////////////////////////////
-      [STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION]: {
-        type: 1 /* BugFix */,
-        summary: "When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role",
-        detailsMd: `
-      When this feature flag is enabled, each \`CallAwsServiceCrossRegion\` task creates its own Lambda function
-      with its own execution role. The role holds only the permissions of that task, and only the state machine
-      that contains the task can invoke the function. The function also rejects calls to a service or action
-      other than the one the task defines.
-
-      When this feature flag is disabled, all \`CallAwsServiceCrossRegion\` tasks in a stack share one Lambda
-      function, even across state machines. Its execution role holds the permissions of every task, and every
-      state machine with such a task can invoke it.
-
-      Enabling this flag replaces the shared function with one function and one role per task on the next
-      deployment, so let running executions finish first.`,
-        introducedIn: { v2: "V2NEXT" },
-        recommendedValue: true,
-        unconfiguredBehavesLike: { v2: true },
-        compatibilityWithOldBehaviorMd: "Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack."
-      },
-      //////////////////////////////////////////////////////////////////////
-      [EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION]: {
-        type: 1 /* BugFix */,
-        summary: "When enabled, each AwsApi event rule target gets its own Lambda function and execution role",
-        detailsMd: `
-      When this feature flag is enabled, each \`AwsApi\` event rule target creates its own Lambda function and
-      execution role, so the role only holds that target's permission and only that target's rule can invoke the
-      function. The function also rejects a call to any other service or action than the one the target defines. A
-      service or action that is a token isn't checked, but a literal one still is. The call's parameters aren't
-      checked. The default permission applies to all resources, so pass a \`policyStatement\` to limit the target to
-      the resources it needs.
-
-      When this feature flag is disabled, all \`AwsApi\` targets in a stack share one Lambda function and one
-      execution role. The role holds the permissions of every target, and every rule with such a target can invoke
-      the function.
-
-      Enabling this flag replaces the shared function with one function and role per target on the next deployment.
-      Events that arrive during that deployment, after the rule points at the new function but before its invoke
-      permission is created, are not delivered. Each target adds a Lambda function, an execution role and a policy
-      to the stack, which count toward the CloudFormation limit of 500 resources per stack. Set the flag to
-      \`false\` to keep the shared function.`,
-        introducedIn: { v2: "V2NEXT" },
-        recommendedValue: true,
-        unconfiguredBehavesLike: { v2: true },
-        compatibilityWithOldBehaviorMd: "Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack."
       }
     };
     CURRENT_MV = "v2";
@@ -12681,70 +10598,19 @@ var init_cloud_assembly_schema = __esm({
   }
 });
 
-// ../../aws-cdk-lib/core/lib/private/associated-data.ts
-var AssociatedData, MarkedClassType;
-var init_associated_data = __esm({
-  "../../aws-cdk-lib/core/lib/private/associated-data.ts"() {
-    "use strict";
-    AssociatedData = class {
-      sym;
-      constructor(symbolName) {
-        this.sym = Symbol.for(symbolName);
-      }
-      get(x) {
-        return x[this.sym];
-      }
-      getOrCreate(x, factory) {
-        if (x[this.sym] !== void 0) {
-          return x[this.sym];
-        }
-        const ret = factory();
-        this.set(x, ret);
-        return ret;
-      }
-      set(x, value) {
-        Object.defineProperty(x, this.sym, { value, enumerable: false, writable: true });
-      }
-    };
-    MarkedClassType = class {
-      sym;
-      constructor(symbolName) {
-        this.sym = Symbol.for(symbolName);
-      }
-      mark(x) {
-        Object.defineProperty(x, this.sym, { value: true, enumerable: false });
-      }
-      markClass(ctor) {
-        Object.defineProperty(ctor.prototype, this.sym, { value: true, enumerable: false });
-      }
-      isMarked(x) {
-        return x !== null && typeof x === "object" && this.sym in x;
-      }
-      /**
-       * Same as isMarked(), but without the type guard.
-       *
-       * This is useful the actual type we are looking for is a subtype of `A`, but
-       * one that we cannot name because of dependency arrows.
-       *
-       * If this returns `true`, then it still guarantees that `x :: A` (because `x
-       * :: A` to begin with), but if this returns `false` it doesn't reduce `x` to
-       * `never` (which would otherwise happen with `isMarked()`).
-       */
-      isMarkedSubtype(x) {
-        return this.isMarked(x);
-      }
-    };
-  }
-});
-
 // ../../aws-cdk-lib/core/lib/private/core-construct-finders.ts
-function templateStackOf(construct) {
-  const cache = MY_STACK_CACHE.get(construct);
+function stackOf(construct) {
+  const cache = construct[MY_STACK_CACHE];
   if (cache) {
     return cache;
   } else {
     const value = _lookup(construct);
-    MY_STACK_CACHE.set(construct, value);
+    Object.defineProperty(construct, MY_STACK_CACHE, {
+      enumerable: false,
+      writable: false,
+      configurable: false,
+      value
+    });
     return value;
   }
   function _lookup(c) {
@@ -12768,49 +10634,54 @@ function appOf(construct) {
 function isCfnResource(x) {
   return x !== null && typeof x === "object" && x.cfnResourceType !== void 0;
 }
-var APP_TYPE, STACK_TYPE, STAGE_TYPE, NESTED_STACK_TYPE, SERVICE_SPECIFIC_TEMPLATE_PRODUCER, MY_STACK_CACHE;
+var ConstructType, APP_TYPE, STACK_TYPE, STAGE_TYPE, NESTED_STACK_TYPE, MY_STACK_CACHE;
 var init_core_construct_finders = __esm({
   "../../aws-cdk-lib/core/lib/private/core-construct-finders.ts"() {
     "use strict";
     init_errors();
-    init_associated_data();
     init_literal_string();
-    APP_TYPE = new MarkedClassType("@aws-cdk/core.App");
-    STACK_TYPE = new MarkedClassType("@aws-cdk/core.Stack");
-    STAGE_TYPE = new MarkedClassType("@aws-cdk/core.Stage");
-    NESTED_STACK_TYPE = new MarkedClassType("@aws-cdk/core.NestedStack");
-    SERVICE_SPECIFIC_TEMPLATE_PRODUCER = new MarkedClassType("@aws-cdk/core.ServiceSpecificTemplateProducer");
-    MY_STACK_CACHE = new AssociatedData("@aws-cdk/core.Stack.myStack");
+    ConstructType = class {
+      constructor(sym) {
+        this.sym = sym;
+      }
+      sym;
+      mark(x) {
+        Object.defineProperty(x, this.sym, { value: true });
+      }
+      isMarked(x) {
+        return x !== null && typeof x === "object" && this.sym in x;
+      }
+    };
+    APP_TYPE = new ConstructType(/* @__PURE__ */ Symbol.for("@aws-cdk/core.App"));
+    STACK_TYPE = new ConstructType(/* @__PURE__ */ Symbol.for("@aws-cdk/core.Stack"));
+    STAGE_TYPE = new ConstructType(/* @__PURE__ */ Symbol.for("@aws-cdk/core.Stage"));
+    NESTED_STACK_TYPE = new ConstructType(/* @__PURE__ */ Symbol.for("@aws-cdk/core.NestedStack"));
+    MY_STACK_CACHE = /* @__PURE__ */ Symbol.for("@aws-cdk/core.Stack.myStack");
   }
 });
 
 // ../../aws-cdk-lib/core/lib/annotations.ts
-function removeWarningDeep(construct, id, where) {
+function removeWarningDeep(construct, id) {
   const stack = [construct];
   while (stack.length > 0) {
     const next = stack.pop();
-    removeWarning(next, id, where);
+    removeWarning(next, id);
     stack.push(...next.node.children);
   }
 }
-function removeWarning(construct, id, where) {
+function removeWarning(construct, id) {
   const meta = construct.node._metadata;
   if (!meta) {
     return;
   }
-  const hasFilter = where !== void 0 && Object.keys(where).length > 0;
   let i = 0;
   while (i < meta.length) {
     const m = meta[i];
     if (m.type === cloud_assembly_schema_exports.ArtifactMetadataEntryType.WARN && m.data.includes(ackTag(id))) {
-      const recordedContext = WarningContexts.of(construct).get(construct, m.data) ?? {};
-      const remove = !hasFilter || Match.objectLike(where).test(recordedContext).isSuccess;
-      if (remove) {
-        meta.splice(i, 1);
-        continue;
-      }
+      meta.splice(i, 1);
+    } else {
+      i += 1;
     }
-    i += 1;
   }
 }
 function removeInfoDeep(construct, id) {
@@ -12839,13 +10710,7 @@ function removeInfo(construct, id) {
 function ackTag(id) {
   return `[ack: ${id}]`;
 }
-function ackRecordMatches(record, context) {
-  if (!record.where || Object.keys(record.where).length === 0) {
-    return true;
-  }
-  return Match.objectLike(record.where).test(context).isSuccess;
-}
-var Annotations, Acknowledgements, WarningContexts;
+var Annotations, Acknowledgements;
 var init_annotations = __esm({
   "../../aws-cdk-lib/core/lib/annotations.ts"() {
     "use strict";
@@ -12854,7 +10719,6 @@ var init_annotations = __esm({
     init_cx_api();
     init_core_construct_finders();
     init_literal_string();
-    init_match();
     Annotations = class _Annotations {
       constructor(scope) {
         this.scope = scope;
@@ -12884,24 +10748,9 @@ var init_annotations = __esm({
        * @param message optional message to explain the reason for acknowledgement
        */
       acknowledgeWarning(id, message) {
-        this._acknowledgeWarning(id, void 0, message);
-      }
-      /**
-       * Acknowledge a warning, optionally only the occurrences whose call-site
-       * context matches the given `where` filter.
-       *
-       * When `where` is omitted, all warnings with the id are acknowledged (the
-       * behavior of the public `acknowledgeWarning`). When `where` is provided it is
-       * treated as an `objectLike` partial match against each occurrence's context:
-       * only occurrences whose context is a superset of `where` are suppressed, and
-       * other occurrences of the same id continue to warn.
-       *
-       * @internal
-       */
-      _acknowledgeWarning(id, where, message) {
-        Acknowledgements.of(this.scope).add(this.scope, id, where);
+        Acknowledgements.of(this.scope).add(this.scope, id);
         void message;
-        removeWarningDeep(this.scope, id, where);
+        removeWarningDeep(this.scope, id);
       }
       /**
        * Adds an acknowledgeable warning metadata entry to this construct.
@@ -12920,19 +10769,10 @@ var init_annotations = __esm({
        *
        * @param id the unique identifier for the warning. This can be used to acknowledge the warning
        * @param message The warning message.
-       * @param options optional settings, including structured `context` describing this
-       * occurrence. A `Validations.acknowledge({ where })` filter is matched against that
-       * context (as an objectLike partial match) to selectively suppress a subset of the
-       * occurrences of this id.
        */
-      addWarningV2(id, message, options) {
-        const context = options?.context;
-        if (!Acknowledgements.of(this.scope).has(this.scope, id, context)) {
-          const data = `${message} ${ackTag(id)}`;
-          this.addMessage(cloud_assembly_schema_exports.ArtifactMetadataEntryType.WARN, data);
-          if (context && Object.keys(context).length > 0) {
-            WarningContexts.of(this.scope).record(this.scope, data, context);
-          }
+      addWarningV2(id, message) {
+        if (!Acknowledgements.of(this.scope).has(this.scope, id)) {
+          this.addMessage(cloud_assembly_schema_exports.ArtifactMetadataEntryType.WARN, `${message} ${ackTag(id)}`);
         }
       }
       /**
@@ -13077,32 +10917,21 @@ var init_annotations = __esm({
         return fresh;
       }
       static ACKNOWLEDGEMENTS_SYM = /* @__PURE__ */ Symbol.for("@aws-cdk/core.Acknowledgements");
-      // path -> ack id -> list of acknowledgement records (one per acknowledge call).
-      // An undefined/empty `where` means "suppress all occurrences of this id"
-      // (backwards-compatible behavior). A warning is suppressed if ANY record for
-      // the id matches its context.
       acks = /* @__PURE__ */ new Map();
       constructor() {
       }
-      add(node, ack, where) {
+      add(node, ack) {
         const nodePath = this.nodePath(node);
-        let byId = this.acks.get(nodePath);
-        if (!byId) {
-          byId = /* @__PURE__ */ new Map();
-          this.acks.set(nodePath, byId);
+        let arr = this.acks.get(nodePath);
+        if (!arr) {
+          arr = /* @__PURE__ */ new Set();
+          this.acks.set(nodePath, arr);
         }
-        let records = byId.get(ack);
-        if (!records) {
-          records = [];
-          byId.set(ack, records);
-        }
-        records.push({ where });
+        arr.add(ack);
       }
-      has(node, ack, context) {
-        const ctx = context ?? {};
+      has(node, ack) {
         for (const candidate of this.searchPaths(this.nodePath(node))) {
-          const records = this.acks.get(candidate)?.get(ack);
-          if (records && records.some((r) => ackRecordMatches(r, ctx))) {
+          if (this.acks.get(candidate)?.has(ack)) {
             return true;
           }
         }
@@ -13114,55 +10943,19 @@ var init_annotations = __esm({
       /**
        * Given 'a/b/c', return ['a/b/c', 'a/b', 'a']
        */
-      searchPaths(path22) {
+      searchPaths(path24) {
         const ret = new Array();
         let start = 0;
-        while (start < path22.length) {
-          let i = path22.indexOf("/", start);
+        while (start < path24.length) {
+          let i = path24.indexOf("/", start);
           if (i !== -1) {
-            ret.push(path22.substring(0, i));
+            ret.push(path24.substring(0, i));
             start = i + 1;
           } else {
-            start = path22.length;
+            start = path24.length;
           }
         }
-        ret.push(path22);
         return ret.reverse();
-      }
-    };
-    WarningContexts = class _WarningContexts {
-      static of(scope) {
-        const app = appOf(scope);
-        if (!app) {
-          return new _WarningContexts();
-        }
-        const existing = app[_WarningContexts.WARNING_CONTEXTS_SYM];
-        if (existing) {
-          return existing;
-        }
-        const fresh = new _WarningContexts();
-        app[_WarningContexts.WARNING_CONTEXTS_SYM] = fresh;
-        return fresh;
-      }
-      static WARNING_CONTEXTS_SYM = /* @__PURE__ */ Symbol.for("@aws-cdk/core.WarningContexts");
-      // construct path -> full warning message -> context
-      contexts = /* @__PURE__ */ new Map();
-      constructor() {
-      }
-      record(node, data, context) {
-        const nodePath = this.nodePath(node);
-        let byData = this.contexts.get(nodePath);
-        if (!byData) {
-          byData = /* @__PURE__ */ new Map();
-          this.contexts.set(nodePath, byData);
-        }
-        byData.set(data, context);
-      }
-      get(node, data) {
-        return this.contexts.get(this.nodePath(node))?.get(data);
-      }
-      nodePath(node) {
-        return node.node.path.replace(/^\//, "");
       }
     };
   }
@@ -13172,13 +10965,14 @@ var init_annotations = __esm({
 var require_dependency = __commonJS({
   "../../../node_modules/constructs/lib/dependency.js"(exports2) {
     "use strict";
+    var _a7;
+    var _b;
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.Dependable = exports2.DependencyGroup = void 0;
     var JSII_RTTI_SYMBOL_1 = /* @__PURE__ */ Symbol.for("jsii.rtti");
     var DependencyGroup = class {
-      static [JSII_RTTI_SYMBOL_1] = { fqn: "constructs.DependencyGroup", version: "10.8.1" };
-      _deps = new Array();
       constructor(...deps) {
+        this._deps = new Array();
         const self2 = this;
         Dependable2.implement(this, {
           get dependencyRoots() {
@@ -13199,9 +10993,10 @@ var require_dependency = __commonJS({
       }
     };
     exports2.DependencyGroup = DependencyGroup;
+    _a7 = JSII_RTTI_SYMBOL_1;
+    DependencyGroup[_a7] = { fqn: "constructs.DependencyGroup", version: "10.6.0" };
     var DEPENDABLE_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/core.DependableTrait");
     var Dependable2 = class {
-      static [JSII_RTTI_SYMBOL_1] = { fqn: "constructs.Dependable", version: "10.8.1" };
       /**
        * Turn any object into an IDependable.
        */
@@ -13227,72 +11022,13 @@ var require_dependency = __commonJS({
       }
     };
     exports2.Dependable = Dependable2;
-  }
-});
-
-// ../../../node_modules/constructs/lib/private/node-addr.js
-var require_node_addr = __commonJS({
-  "../../../node_modules/constructs/lib/private/node-addr.js"(exports2) {
-    "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || /* @__PURE__ */ (function() {
-      var ownKeys2 = function(o) {
-        ownKeys2 = Object.getOwnPropertyNames || function(o2) {
-          var ar = [];
-          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
-          return ar;
-        };
-        return ownKeys2(o);
-      };
-      return function(mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) {
-          for (var k = ownKeys2(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding2(result, mod, k[i]);
-        }
-        __setModuleDefault2(result, mod);
-        return result;
-      };
-    })();
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.ADDR_SEP = void 0;
-    exports2.addressOf = addressOf;
-    var crypto13 = __importStar2(require("crypto"));
-    var HIDDEN_ID3 = "Default";
-    exports2.ADDR_SEP = "\n";
-    function addressOf(components) {
-      const hash = crypto13.createHash("sha1");
-      for (const c of components) {
-        if (c === HIDDEN_ID3) {
-          continue;
-        }
-        hash.update(c);
-        hash.update(exports2.ADDR_SEP);
-      }
-      return "c8" + hash.digest("hex");
-    }
+    _b = JSII_RTTI_SYMBOL_1;
+    Dependable2[_b] = { fqn: "constructs.Dependable", version: "10.6.0" };
   }
 });
 
 // ../../../node_modules/constructs/lib/private/stack-trace.js
-var require_stack_trace2 = __commonJS({
+var require_stack_trace = __commonJS({
   "../../../node_modules/constructs/lib/private/stack-trace.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -13315,24 +11051,43 @@ var require_stack_trace2 = __commonJS({
   }
 });
 
+// ../../../node_modules/constructs/lib/private/uniqueid.js
+var require_uniqueid = __commonJS({
+  "../../../node_modules/constructs/lib/private/uniqueid.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.addressOf = addressOf;
+    var crypto13 = require("crypto");
+    var HIDDEN_ID3 = "Default";
+    function addressOf(components) {
+      const hash = crypto13.createHash("sha1");
+      for (const c of components) {
+        if (c === HIDDEN_ID3) {
+          continue;
+        }
+        hash.update(c);
+        hash.update("\n");
+      }
+      return "c8" + hash.digest("hex");
+    }
+  }
+});
+
 // ../../../node_modules/constructs/lib/construct.js
 var require_construct = __commonJS({
   "../../../node_modules/constructs/lib/construct.js"(exports2) {
     "use strict";
+    var _a7;
+    var _b;
+    var _c;
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.RootConstruct = exports2.ConstructOrder = exports2.Construct = exports2.Node = void 0;
     var JSII_RTTI_SYMBOL_1 = /* @__PURE__ */ Symbol.for("jsii.rtti");
     var dependency_1 = require_dependency();
-    var node_addr_1 = require_node_addr();
-    var stack_trace_1 = require_stack_trace2();
+    var stack_trace_1 = require_stack_trace();
+    var uniqueid_1 = require_uniqueid();
     var CONSTRUCT_SYM = /* @__PURE__ */ Symbol.for("constructs.Construct");
     var Node11 = class _Node {
-      host;
-      static [JSII_RTTI_SYMBOL_1] = { fqn: "constructs.Node", version: "10.8.1" };
-      /**
-       * Separator used to delimit construct path components.
-       */
-      static PATH_SEP = "/";
       /**
        * Returns the node associated with a construct.
        * @param construct the construct
@@ -13342,93 +11097,49 @@ var require_construct = __commonJS({
       static of(construct) {
         return construct.node;
       }
-      /**
-       * Returns the scope in which this construct is defined.
-       *
-       * The value is `undefined` at the root of the construct scope tree.
-       */
-      scope;
-      /**
-       * The id of this construct within the current scope.
-       *
-       * This is a scope-unique id. To obtain an id that reflects the full location
-       * of this construct in the tree, use `path` or `addr`.
-       */
-      id;
-      /**
-       * The full, absolute path of this construct in the tree.
-       *
-       * Components are separated by '/'.
-       */
-      path;
-      _locked = false;
-      // if this is "true", addChild will fail
-      _children;
-      _context;
-      _metadata;
-      _dependencies;
-      _defaultChild;
-      _validations;
-      _addr;
-      // cache
-      _scopes;
       constructor(host, scope, id) {
         this.host = host;
+        this._locked = false;
         id = id ?? "";
         this.id = sanitizeId(id);
         this.scope = scope;
         if (scope && !this.id) {
           throw new Error("Only root constructs may have an empty ID");
         }
-        if (scope) {
-          scope.node.addChild(host, this.id);
-          this.path = scope.node.path ? `${scope.node.path}${_Node.PATH_SEP}${this.id}` : this.id;
-          this._scopes = [...scope.node._scopes, this.host];
-        } else {
-          this.path = this.id;
-          this._scopes = [this.host];
-        }
+        scope?.node.addChild(host, this.id);
       }
       /**
-       * All parent scopes of this construct.
+       * The full, absolute path of this construct in the tree.
        *
-       * @returns a list of parent scopes. The last element in the list will always
-       * be the current construct and the first element will be the root of the
-       * tree.
+       * Components are separated by '/'.
        */
-      get scopes() {
-        return [...this._scopes];
+      get path() {
+        const components = [];
+        for (const scope of this.scopes) {
+          if (scope.node.id) {
+            components.push(scope.node.id);
+          }
+        }
+        return components.join(_Node.PATH_SEP);
       }
       /**
-       * An opaque, deterministic address for this construct, derived from its path.
+       * Returns an opaque tree-unique address for this construct.
        *
-       * The address is a 42 character string: the prefix "c8" followed by 40
-       * lowercase hexadecimal characters (0-9a-f). It is a SHA-1 over the ids of
-       * the constructs on the path from the root of the tree down to this
-       * construct.
+       * Addresses are 42 characters hexadecimal strings. They begin with "c8"
+       * followed by 40 lowercase hexadecimal characters (0-9a-f).
+       *
+       * Addresses are calculated using a SHA-1 of the components of the construct
+       * path.
        *
        * To enable refactoring of construct trees, constructs with the ID `Default`
-       * are excluded from the calculation. Within a tree, `a/Default/b` and `a/b`
-       * have the same address.
-       *
-       * This means the address is *not* guaranteed to identify a construct uniquely:
-       *
-       * - Any construct whose path is made up of the same ids has the same address.
-       *   Two trees that are shaped alike therefore hand out the same addresses.
-       * - As described above, a construct under a `Default` scope has the same
-       *   address as its counterpart outside of that scope.
-       * - The digest is of fixed width, so even distinct paths can in principle hash
-       *   to the same address. SHA-1 in particular is no longer collision resistant.
-       *
-       * Use an address to derive stable, deterministic names from the location of a
-       * construct in the tree. Do not use it as the identity of a construct:
-       * instead, compare construct instances or use the `path`.
+       * will be excluded from the calculation. In those cases constructs in the
+       * same tree may have the same address.
        *
        * @example c83a2846e506bcc5f10682b564084bca2d275709ee
        */
       get addr() {
         if (!this._addr) {
-          this._addr = (0, node_addr_1.addressOf)(this._scopes.map((c) => c.node.id));
+          this._addr = (0, uniqueid_1.addressOf)(this.scopes.map((c) => c.node.id));
         }
         return this._addr;
       }
@@ -13557,11 +11268,7 @@ var require_construct = __commonJS({
        * @returns The context object or an empty object if there is discovered context
        */
       getAllContext(defaults) {
-        const ret = { ...defaults };
-        for (const scope of this._scopes) {
-          Object.assign(ret, scope.node._context);
-        }
-        return ret;
+        return this.scopes.reverse().reduce((a, s) => ({ ...s.node._context, ...a }), { ...defaults });
       }
       /**
        * Retrieves a value from tree context.
@@ -13615,11 +11322,27 @@ var require_construct = __commonJS({
         this._metadata.push({ type, data, trace: getTrace() });
       }
       /**
+       * All parent scopes of this construct.
+       *
+       * @returns a list of parent scopes. The last element in the list will always
+       * be the current construct and the first element will be the root of the
+       * tree.
+       */
+      get scopes() {
+        const ret = new Array();
+        let curr = this.host;
+        while (curr) {
+          ret.unshift(curr);
+          curr = curr.node.scope;
+        }
+        return ret;
+      }
+      /**
        * Returns the root of the construct tree.
        * @returns The root of the construct tree.
        */
       get root() {
-        return this._scopes[0];
+        return this.scopes[0];
       }
       /**
        * Returns true if this construct or the scopes in which it is defined are
@@ -13635,21 +11358,9 @@ var require_construct = __commonJS({
         return false;
       }
       /**
-       * Add an ordering dependency on a Dependable (a construct or set of constructs)
+       * Add an ordering dependency on another construct.
        *
-       * It is up to the target document language to decide what an ordering
-       * relationship means and how it should be rendered; for example, in the AWS
-       * CDK for CloudFormation it means a dependency from every resource in scope
-       * of the current construct to every resource in scope of the target set
-       * of constructs, that get realized as either stack dependencies or
-       * `DependsOn` relationships in the synthesized template.
-       *
-       * `IDependable` is a marker interface that indicates that a class has used
-       * `Dependable.implement()` to implement the `IDependable` interface. It
-       * can be used to make the target object represent more than one set of
-       * constructs at a time. For example, a `DependencyGroup` uses this
-       * interface to represent an explicit list of 0 or more constructs that should
-       * be involved in the dependency relationship.
+       * An `IDependable`
        */
       addDependency(...deps) {
         if (!this._dependencies) {
@@ -13660,24 +11371,7 @@ var require_construct = __commonJS({
         }
       }
       /**
-       * Remove an ordering dependency on a Dependenable (a construct or set of constructs)
-       *
-       * This removes any dependency added using `node.addDependency()`. It must
-       * use the exact same object that was involved in the `addDependency()` call.
-       */
-      removeDependency(...deps) {
-        if (!this._dependencies) {
-          this._dependencies = /* @__PURE__ */ new Set();
-        }
-        for (const d of deps) {
-          this._dependencies.delete(d);
-        }
-      }
-      /**
-       * Constructs that this construct depends on directly
-       *
-       * This expands the sets of `Dependables` to the set of `Constructs` that they
-       * represent.
+       * Return all dependencies registered on this node (non-recursive).
        */
       get dependencies() {
         const result = new Array();
@@ -13783,8 +11477,10 @@ var require_construct = __commonJS({
       }
     };
     exports2.Node = Node11;
+    _a7 = JSII_RTTI_SYMBOL_1;
+    Node11[_a7] = { fqn: "constructs.Node", version: "10.6.0" };
+    Node11.PATH_SEP = "/";
     var Construct19 = class {
-      static [JSII_RTTI_SYMBOL_1] = { fqn: "constructs.Construct", version: "10.8.1" };
       /**
        * Checks if `x` is a construct.
        *
@@ -13809,16 +11505,12 @@ var require_construct = __commonJS({
         return x && typeof x === "object" && x[CONSTRUCT_SYM];
       }
       /**
-       * The tree node.
-       */
-      node;
-      /**
        * Creates a new construct node.
        *
        * @param scope The scope in which to define this construct
        * @param id The scoped construct ID. Must be unique amongst siblings. If
-       * the ID includes a path separator (`/`) or a newline, then it will be
-       * replaced by double dash `--`.
+       * the ID includes a path separator (`/`), then it will be replaced by double
+       * dash `--`.
        */
       constructor(scope, id) {
         this.node = new Node11(this, scope, id);
@@ -13848,14 +11540,16 @@ var require_construct = __commonJS({
       }
     };
     exports2.Construct = Construct19;
+    _b = JSII_RTTI_SYMBOL_1;
+    Construct19[_b] = { fqn: "constructs.Construct", version: "10.6.0" };
     var ConstructOrder;
     (function(ConstructOrder2) {
       ConstructOrder2[ConstructOrder2["PREORDER"] = 0] = "PREORDER";
       ConstructOrder2[ConstructOrder2["POSTORDER"] = 1] = "POSTORDER";
     })(ConstructOrder || (exports2.ConstructOrder = ConstructOrder = {}));
-    var SEP_REGEX = new RegExp(`[${Node11.PATH_SEP}${node_addr_1.ADDR_SEP}]`, "g");
+    var PATH_SEP_REGEX = new RegExp(`${Node11.PATH_SEP}`, "g");
     function sanitizeId(id) {
-      return id.replace(SEP_REGEX, "--");
+      return id.replace(PATH_SEP_REGEX, "--");
     }
     Object.defineProperty(Construct19.prototype, CONSTRUCT_SYM, {
       value: true,
@@ -13863,19 +11557,20 @@ var require_construct = __commonJS({
       writable: false
     });
     var RootConstruct = class extends Construct19 {
-      static [JSII_RTTI_SYMBOL_1] = { fqn: "constructs.RootConstruct", version: "10.8.1" };
       /**
        * Creates a new root construct node.
        *
        * @param id The scoped construct ID. Must be unique amongst siblings. If
-       * the ID includes a path separator (`/`) or a newline, then it will be
-       * replaced by double dash `--`.
+       * the ID includes a path separator (`/`), then it will be replaced by double
+       * dash `--`.
        */
       constructor(id) {
         super(void 0, id ?? "");
       }
     };
     exports2.RootConstruct = RootConstruct;
+    _c = JSII_RTTI_SYMBOL_1;
+    RootConstruct[_c] = { fqn: "constructs.RootConstruct", version: "10.6.0" };
   }
 });
 
@@ -14164,7 +11859,7 @@ var init_box = __esm({
         return this.orderedTraces;
       }
     };
-    State = class _State extends ReadonlyState {
+    State = class extends ReadonlyState {
       equals;
       constructor(value, options) {
         super(value);
@@ -14175,7 +11870,7 @@ var init_box = __esm({
           return;
         }
         if (debugModeEnabled() && stackTraceCollectionEnabled) {
-          this.orderedTraces = [{ trace: captureStackTrace(_State.prototype.set), seq: globalSeq++ }];
+          this.orderedTraces = [{ trace: captureStackTrace(this.set.bind(this)), seq: globalSeq++ }];
         }
         this.value = value;
       }
@@ -14183,7 +11878,7 @@ var init_box = __esm({
         this.set(fn(this.value));
       }
     };
-    ArrayState = class _ArrayState extends State {
+    ArrayState = class extends State {
       constructor(array, omitEmptyFlag) {
         super(array);
         this.array = array;
@@ -14203,11 +11898,11 @@ var init_box = __esm({
       }
       push(...items) {
         this.array.push(...items);
-        this.appendTrace(() => captureStackTrace(_ArrayState.prototype.push));
+        this.appendTrace(() => captureStackTrace(this.push.bind(this)));
       }
       pop() {
         const result = this.array.pop();
-        this.appendTrace(() => captureStackTrace(_ArrayState.prototype.pop));
+        this.appendTrace(() => captureStackTrace(this.pop.bind(this)));
         return result;
       }
       findIndex(predicate) {
@@ -14221,7 +11916,7 @@ var init_box = __esm({
       }
       splice(start, deleteCount, ...items) {
         const result = this.array.splice(start, deleteCount, ...items);
-        this.appendTrace(() => captureStackTrace(_ArrayState.prototype.splice));
+        this.appendTrace(() => captureStackTrace(this.splice.bind(this)));
         return result;
       }
       appendTrace(deferredTrace) {
@@ -14245,7 +11940,7 @@ var init_box = __esm({
         return this.array[Symbol.iterator]();
       }
     };
-    MapState = class _MapState extends State {
+    MapState = class extends State {
       constructor(map) {
         super(map);
         this.map = map;
@@ -14260,11 +11955,11 @@ var init_box = __esm({
       }
       put(key, value) {
         this.map.set(key, value);
-        this.appendTrace(() => captureStackTrace(_MapState.prototype.put));
+        this.appendTrace(() => captureStackTrace(this.put.bind(this)));
       }
       delete(key) {
         const result = this.map.delete(key);
-        this.appendTrace(() => captureStackTrace(_MapState.prototype.delete));
+        this.appendTrace(() => captureStackTrace(this.delete.bind(this)));
         return result;
       }
       has(key) {
@@ -14294,7 +11989,7 @@ var init_box = __esm({
         return this.map[Symbol.iterator]();
       }
     };
-    SetState = class _SetState extends State {
+    SetState = class extends State {
       constructor(_set) {
         super(_set);
         this._set = _set;
@@ -14309,11 +12004,11 @@ var init_box = __esm({
       }
       add(value) {
         this._set.add(value);
-        this.appendTrace(() => captureStackTrace(_SetState.prototype.add));
+        this.appendTrace(() => captureStackTrace(this.add.bind(this)));
       }
       delete(value) {
         const result = this._set.delete(value);
-        this.appendTrace(() => captureStackTrace(_SetState.prototype.delete));
+        this.appendTrace(() => captureStackTrace(this.delete.bind(this)));
         return result;
       }
       has(value) {
@@ -15097,12 +12792,12 @@ var init_resolve = __esm({
   "../../aws-cdk-lib/core/lib/private/resolve.ts"() {
     "use strict";
     init_encoding();
-    init_literal_string();
     init_token_map();
     init_errors();
-    init_box();
     init_resolvable();
     init_type_hints();
+    init_literal_string();
+    init_box();
     tokenMap = TokenMap.instance();
     lookupToken = tokenMap.lookupToken.bind(tokenMap);
     MIN_NUMBER_TOKEN_LENGTH = 16;
@@ -15144,6 +12839,10 @@ var init_resolve = __esm({
       resolveToken(t, context, postProcessor) {
         this.tokensSeen.add(t);
         return super.resolveToken(t, context, postProcessor);
+      }
+      resolveString(s, context) {
+        const ret = super.resolveString(s, context);
+        return ret;
       }
       get tokens() {
         return Array.from(this.tokensSeen);
@@ -15675,18 +13374,22 @@ var init_reference = __esm({
 });
 
 // ../../aws-cdk-lib/core/lib/private/cfn-reference.ts
-var CFN_REFERENCE_SYMBOL, CfnReference, OVERRIDDEN_REFERENCE_SYMBOL, StrengthTaggedReference;
+var CFN_REFERENCE_SYMBOL, CfnReference;
 var init_cfn_reference = __esm({
   "../../aws-cdk-lib/core/lib/private/cfn-reference.ts"() {
     "use strict";
     init_reference();
-    init_intrinsic();
     init_token();
+    init_errors();
+    init_literal_string();
+    init_core_construct_finders();
     CFN_REFERENCE_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/core.CfnReference");
     CfnReference = class _CfnReference extends Reference {
       constructor(value, displayName, target, typeHint) {
         super(value, target, displayName, typeHint);
         this.target = target;
+        this.replacementTokens = /* @__PURE__ */ new Map();
+        this.targetStack = stackOf(target);
         Object.defineProperty(this, CFN_REFERENCE_SYMBOL, { value: true });
       }
       target;
@@ -15754,15 +13457,34 @@ var init_cfn_reference = __esm({
         }
         return ref;
       }
-      memory;
+      /**
+       * The Tokens that should be returned for each consuming stack (as decided by the producing Stack)
+       */
+      replacementTokens;
+      targetStack;
       resolve(context) {
-        return this.memory?.get(context.scope) ?? super.resolve(context);
+        const consumingStack = stackOf(context.scope);
+        const token = this.replacementTokens.get(consumingStack);
+        if (token) {
+          return token.resolve(context);
+        } else {
+          return super.resolve(context);
+        }
       }
-      hasValueForConsumer(consumer) {
-        return this.memory?.has(consumer) ?? false;
+      hasValueForStack(stack) {
+        if (stack === this.targetStack) {
+          return true;
+        }
+        return this.replacementTokens.has(stack);
       }
-      assignValueForConsumer(consumer, value) {
-        (this.memory ??= /* @__PURE__ */ new Map()).set(consumer, value);
+      assignValueForStack(stack, value) {
+        if (stack === this.targetStack) {
+          throw new UnscopedValidationError(lit`CannotAssignValueStack`, "cannot assign a value for the same stack");
+        }
+        if (this.hasValueForStack(stack)) {
+          throw new UnscopedValidationError(lit`CannotAssignReferenceValueTwice`, "Cannot assign a reference value twice to the same stack. Use hasValueForStack to check first");
+        }
+        this.replacementTokens.set(stack, value);
       }
       /**
        * Implementation of toString() that will use the display name
@@ -15771,30 +13493,6 @@ var init_cfn_reference = __esm({
         return Token.asString(this, {
           displayHint: `${this.target.node.id}.${this.displayName}`
         });
-      }
-    };
-    OVERRIDDEN_REFERENCE_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/core.StrengthTaggedReference");
-    StrengthTaggedReference = class extends Intrinsic {
-      static isStrengthTaggedReference(x) {
-        return OVERRIDDEN_REFERENCE_SYMBOL in x;
-      }
-      wrapped;
-      strength;
-      memory;
-      constructor(wrapped, strength) {
-        super(wrapped, { typeHint: wrapped.typeHint });
-        this.wrapped = wrapped;
-        this.strength = strength;
-        Object.defineProperty(this, OVERRIDDEN_REFERENCE_SYMBOL, { value: true });
-      }
-      resolve(context) {
-        return this.memory?.get(context.scope) ?? this.wrapped.resolve(context);
-      }
-      hasValueForConsumer(consumer) {
-        return this.memory?.has(consumer) ?? false;
-      }
-      assignValueForConsumer(consumer, value) {
-        (this.memory ??= /* @__PURE__ */ new Map()).set(consumer, value);
       }
     };
   }
@@ -15808,8 +13506,8 @@ var require_universalify = __commonJS({
       return Object.defineProperty(function(...args) {
         if (typeof args[args.length - 1] === "function") fn.apply(this, args);
         else {
-          return new Promise((resolve6, reject) => {
-            args.push((err, res) => err != null ? reject(err) : resolve6(res));
+          return new Promise((resolve7, reject) => {
+            args.push((err, res) => err != null ? reject(err) : resolve7(res));
             fn.apply(this, args);
           });
         }
@@ -15880,14 +13578,14 @@ var require_polyfills = __commonJS({
       fs19.fstatSync = statFixSync(fs19.fstatSync);
       fs19.lstatSync = statFixSync(fs19.lstatSync);
       if (fs19.chmod && !fs19.lchmod) {
-        fs19.lchmod = function(path22, mode, cb) {
+        fs19.lchmod = function(path24, mode, cb) {
           if (cb) process.nextTick(cb);
         };
         fs19.lchmodSync = function() {
         };
       }
       if (fs19.chown && !fs19.lchown) {
-        fs19.lchown = function(path22, uid, gid, cb) {
+        fs19.lchown = function(path24, uid, gid, cb) {
           if (cb) process.nextTick(cb);
         };
         fs19.lchownSync = function() {
@@ -15954,9 +13652,9 @@ var require_polyfills = __commonJS({
         };
       })(fs19.readSync);
       function patchLchmod(fs20) {
-        fs20.lchmod = function(path22, mode, callback) {
+        fs20.lchmod = function(path24, mode, callback) {
           fs20.open(
-            path22,
+            path24,
             constants2.O_WRONLY | constants2.O_SYMLINK,
             mode,
             function(err, fd) {
@@ -15972,8 +13670,8 @@ var require_polyfills = __commonJS({
             }
           );
         };
-        fs20.lchmodSync = function(path22, mode) {
-          var fd = fs20.openSync(path22, constants2.O_WRONLY | constants2.O_SYMLINK, mode);
+        fs20.lchmodSync = function(path24, mode) {
+          var fd = fs20.openSync(path24, constants2.O_WRONLY | constants2.O_SYMLINK, mode);
           var threw = true;
           var ret;
           try {
@@ -15994,8 +13692,8 @@ var require_polyfills = __commonJS({
       }
       function patchLutimes(fs20) {
         if (constants2.hasOwnProperty("O_SYMLINK") && fs20.futimes) {
-          fs20.lutimes = function(path22, at, mt, cb) {
-            fs20.open(path22, constants2.O_SYMLINK, function(er, fd) {
+          fs20.lutimes = function(path24, at, mt, cb) {
+            fs20.open(path24, constants2.O_SYMLINK, function(er, fd) {
               if (er) {
                 if (cb) cb(er);
                 return;
@@ -16007,8 +13705,8 @@ var require_polyfills = __commonJS({
               });
             });
           };
-          fs20.lutimesSync = function(path22, at, mt) {
-            var fd = fs20.openSync(path22, constants2.O_SYMLINK);
+          fs20.lutimesSync = function(path24, at, mt) {
+            var fd = fs20.openSync(path24, constants2.O_SYMLINK);
             var ret;
             var threw = true;
             try {
@@ -16126,11 +13824,11 @@ var require_legacy_streams = __commonJS({
         ReadStream,
         WriteStream
       };
-      function ReadStream(path22, options) {
-        if (!(this instanceof ReadStream)) return new ReadStream(path22, options);
+      function ReadStream(path24, options) {
+        if (!(this instanceof ReadStream)) return new ReadStream(path24, options);
         Stream.call(this);
         var self2 = this;
-        this.path = path22;
+        this.path = path24;
         this.fd = null;
         this.readable = true;
         this.paused = false;
@@ -16175,10 +13873,10 @@ var require_legacy_streams = __commonJS({
           self2._read();
         });
       }
-      function WriteStream(path22, options) {
-        if (!(this instanceof WriteStream)) return new WriteStream(path22, options);
+      function WriteStream(path24, options) {
+        if (!(this instanceof WriteStream)) return new WriteStream(path24, options);
         Stream.call(this);
-        this.path = path22;
+        this.path = path24;
         this.fd = null;
         this.writable = true;
         this.flags = "w";
@@ -16289,14 +13987,14 @@ var require_graceful_fs = __commonJS({
         return close;
       })(fs19.close);
       fs19.closeSync = (function(fs$closeSync) {
-        function closeSync2(fd) {
+        function closeSync3(fd) {
           fs$closeSync.apply(fs19, arguments);
           resetQueue();
         }
-        Object.defineProperty(closeSync2, previousSymbol, {
+        Object.defineProperty(closeSync3, previousSymbol, {
           value: fs$closeSync
         });
-        return closeSync2;
+        return closeSync3;
       })(fs19.closeSync);
       if (/\bgfs4\b/i.test(process.env.NODE_DEBUG || "")) {
         process.on("exit", function() {
@@ -16321,14 +14019,14 @@ var require_graceful_fs = __commonJS({
       fs20.createWriteStream = createWriteStream;
       var fs$readFile = fs20.readFile;
       fs20.readFile = readFile;
-      function readFile(path22, options, cb) {
+      function readFile(path24, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
-        return go$readFile(path22, options, cb);
-        function go$readFile(path23, options2, cb2, startTime) {
-          return fs$readFile(path23, options2, function(err) {
+        return go$readFile(path24, options, cb);
+        function go$readFile(path25, options2, cb2, startTime) {
+          return fs$readFile(path25, options2, function(err) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
-              enqueue([go$readFile, [path23, options2, cb2], err, startTime || Date.now(), Date.now()]);
+              enqueue([go$readFile, [path25, options2, cb2], err, startTime || Date.now(), Date.now()]);
             else {
               if (typeof cb2 === "function")
                 cb2.apply(this, arguments);
@@ -16338,14 +14036,14 @@ var require_graceful_fs = __commonJS({
       }
       var fs$writeFile = fs20.writeFile;
       fs20.writeFile = writeFile;
-      function writeFile(path22, data, options, cb) {
+      function writeFile(path24, data, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
-        return go$writeFile(path22, data, options, cb);
-        function go$writeFile(path23, data2, options2, cb2, startTime) {
-          return fs$writeFile(path23, data2, options2, function(err) {
+        return go$writeFile(path24, data, options, cb);
+        function go$writeFile(path25, data2, options2, cb2, startTime) {
+          return fs$writeFile(path25, data2, options2, function(err) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
-              enqueue([go$writeFile, [path23, data2, options2, cb2], err, startTime || Date.now(), Date.now()]);
+              enqueue([go$writeFile, [path25, data2, options2, cb2], err, startTime || Date.now(), Date.now()]);
             else {
               if (typeof cb2 === "function")
                 cb2.apply(this, arguments);
@@ -16356,14 +14054,14 @@ var require_graceful_fs = __commonJS({
       var fs$appendFile = fs20.appendFile;
       if (fs$appendFile)
         fs20.appendFile = appendFile;
-      function appendFile(path22, data, options, cb) {
+      function appendFile(path24, data, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
-        return go$appendFile(path22, data, options, cb);
-        function go$appendFile(path23, data2, options2, cb2, startTime) {
-          return fs$appendFile(path23, data2, options2, function(err) {
+        return go$appendFile(path24, data, options, cb);
+        function go$appendFile(path25, data2, options2, cb2, startTime) {
+          return fs$appendFile(path25, data2, options2, function(err) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
-              enqueue([go$appendFile, [path23, data2, options2, cb2], err, startTime || Date.now(), Date.now()]);
+              enqueue([go$appendFile, [path25, data2, options2, cb2], err, startTime || Date.now(), Date.now()]);
             else {
               if (typeof cb2 === "function")
                 cb2.apply(this, arguments);
@@ -16394,31 +14092,31 @@ var require_graceful_fs = __commonJS({
       var fs$readdir = fs20.readdir;
       fs20.readdir = readdir;
       var noReaddirOptionVersions = /^v[0-5]\./;
-      function readdir(path22, options, cb) {
+      function readdir(path24, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
-        var go$readdir = noReaddirOptionVersions.test(process.version) ? function go$readdir2(path23, options2, cb2, startTime) {
-          return fs$readdir(path23, fs$readdirCallback(
-            path23,
+        var go$readdir = noReaddirOptionVersions.test(process.version) ? function go$readdir2(path25, options2, cb2, startTime) {
+          return fs$readdir(path25, fs$readdirCallback(
+            path25,
             options2,
             cb2,
             startTime
           ));
-        } : function go$readdir2(path23, options2, cb2, startTime) {
-          return fs$readdir(path23, options2, fs$readdirCallback(
-            path23,
+        } : function go$readdir2(path25, options2, cb2, startTime) {
+          return fs$readdir(path25, options2, fs$readdirCallback(
+            path25,
             options2,
             cb2,
             startTime
           ));
         };
-        return go$readdir(path22, options, cb);
-        function fs$readdirCallback(path23, options2, cb2, startTime) {
+        return go$readdir(path24, options, cb);
+        function fs$readdirCallback(path25, options2, cb2, startTime) {
           return function(err, files) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
               enqueue([
                 go$readdir,
-                [path23, options2, cb2],
+                [path25, options2, cb2],
                 err,
                 startTime || Date.now(),
                 Date.now()
@@ -16489,7 +14187,7 @@ var require_graceful_fs = __commonJS({
         enumerable: true,
         configurable: true
       });
-      function ReadStream(path22, options) {
+      function ReadStream(path24, options) {
         if (this instanceof ReadStream)
           return fs$ReadStream.apply(this, arguments), this;
         else
@@ -16509,7 +14207,7 @@ var require_graceful_fs = __commonJS({
           }
         });
       }
-      function WriteStream(path22, options) {
+      function WriteStream(path24, options) {
         if (this instanceof WriteStream)
           return fs$WriteStream.apply(this, arguments), this;
         else
@@ -16527,22 +14225,22 @@ var require_graceful_fs = __commonJS({
           }
         });
       }
-      function createReadStream(path22, options) {
-        return new fs20.ReadStream(path22, options);
+      function createReadStream(path24, options) {
+        return new fs20.ReadStream(path24, options);
       }
-      function createWriteStream(path22, options) {
-        return new fs20.WriteStream(path22, options);
+      function createWriteStream(path24, options) {
+        return new fs20.WriteStream(path24, options);
       }
       var fs$open = fs20.open;
       fs20.open = open;
-      function open(path22, flags, mode, cb) {
+      function open(path24, flags, mode, cb) {
         if (typeof mode === "function")
           cb = mode, mode = null;
-        return go$open(path22, flags, mode, cb);
-        function go$open(path23, flags2, mode2, cb2, startTime) {
-          return fs$open(path23, flags2, mode2, function(err, fd) {
+        return go$open(path24, flags, mode, cb);
+        function go$open(path25, flags2, mode2, cb2, startTime) {
+          return fs$open(path25, flags2, mode2, function(err, fd) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
-              enqueue([go$open, [path23, flags2, mode2, cb2], err, startTime || Date.now(), Date.now()]);
+              enqueue([go$open, [path25, flags2, mode2, cb2], err, startTime || Date.now(), Date.now()]);
             else {
               if (typeof cb2 === "function")
                 cb2.apply(this, arguments);
@@ -16661,18 +14359,18 @@ var require_fs = __commonJS({
       if (typeof callback === "function") {
         return fs19.exists(filename, callback);
       }
-      return new Promise((resolve6) => {
-        return fs19.exists(filename, resolve6);
+      return new Promise((resolve7) => {
+        return fs19.exists(filename, resolve7);
       });
     };
     exports2.read = function(fd, buffer, offset, length, position, callback) {
       if (typeof callback === "function") {
         return fs19.read(fd, buffer, offset, length, position, callback);
       }
-      return new Promise((resolve6, reject) => {
+      return new Promise((resolve7, reject) => {
         fs19.read(fd, buffer, offset, length, position, (err, bytesRead, buffer2) => {
           if (err) return reject(err);
-          resolve6({ bytesRead, buffer: buffer2 });
+          resolve7({ bytesRead, buffer: buffer2 });
         });
       });
     };
@@ -16680,10 +14378,10 @@ var require_fs = __commonJS({
       if (typeof args[args.length - 1] === "function") {
         return fs19.write(fd, buffer, ...args);
       }
-      return new Promise((resolve6, reject) => {
+      return new Promise((resolve7, reject) => {
         fs19.write(fd, buffer, ...args, (err, bytesWritten, buffer2) => {
           if (err) return reject(err);
-          resolve6({ bytesWritten, buffer: buffer2 });
+          resolve7({ bytesWritten, buffer: buffer2 });
         });
       });
     };
@@ -16691,10 +14389,10 @@ var require_fs = __commonJS({
       if (typeof args[args.length - 1] === "function") {
         return fs19.readv(fd, buffers, ...args);
       }
-      return new Promise((resolve6, reject) => {
+      return new Promise((resolve7, reject) => {
         fs19.readv(fd, buffers, ...args, (err, bytesRead, buffers2) => {
           if (err) return reject(err);
-          resolve6({ bytesRead, buffers: buffers2 });
+          resolve7({ bytesRead, buffers: buffers2 });
         });
       });
     };
@@ -16702,10 +14400,10 @@ var require_fs = __commonJS({
       if (typeof args[args.length - 1] === "function") {
         return fs19.writev(fd, buffers, ...args);
       }
-      return new Promise((resolve6, reject) => {
+      return new Promise((resolve7, reject) => {
         fs19.writev(fd, buffers, ...args, (err, bytesWritten, buffers2) => {
           if (err) return reject(err);
-          resolve6({ bytesWritten, buffers: buffers2 });
+          resolve7({ bytesWritten, buffers: buffers2 });
         });
       });
     };
@@ -16725,10 +14423,10 @@ var require_fs = __commonJS({
 var require_utils = __commonJS({
   "../../aws-cdk-lib/node_modules/fs-extra/lib/mkdirs/utils.js"(exports2, module2) {
     "use strict";
-    var path22 = require("path");
+    var path24 = require("path");
     module2.exports.checkPath = function checkPath(pth) {
       if (process.platform === "win32") {
-        const pathHasInvalidWinCharacters = /[<>:"|?*]/.test(pth.replace(path22.parse(pth).root, ""));
+        const pathHasInvalidWinCharacters = /[<>:"|?*]/.test(pth.replace(path24.parse(pth).root, ""));
         if (pathHasInvalidWinCharacters) {
           const error = new Error(`Path contains invalid characters: ${pth}`);
           error.code = "EINVAL";
@@ -16792,8 +14490,8 @@ var require_path_exists = __commonJS({
     "use strict";
     var u = require_universalify().fromPromise;
     var fs19 = require_fs();
-    function pathExists(path22) {
-      return fs19.access(path22).then(() => true).catch(() => false);
+    function pathExists(path24) {
+      return fs19.access(path24).then(() => true).catch(() => false);
     }
     module2.exports = {
       pathExists: u(pathExists),
@@ -16808,8 +14506,8 @@ var require_utimes = __commonJS({
     "use strict";
     var fs19 = require_fs();
     var u = require_universalify().fromPromise;
-    async function utimesMillis(path22, atime, mtime) {
-      const fd = await fs19.open(path22, "r+");
+    async function utimesMillis(path24, atime, mtime) {
+      const fd = await fs19.open(path24, "r+");
       let error = null;
       try {
         await fs19.futimes(fd, atime, mtime);
@@ -16826,8 +14524,8 @@ var require_utimes = __commonJS({
         throw error;
       }
     }
-    function utimesMillisSync(path22, atime, mtime) {
-      const fd = fs19.openSync(path22, "r+");
+    function utimesMillisSync(path24, atime, mtime) {
+      const fd = fs19.openSync(path24, "r+");
       let error = null;
       try {
         fs19.futimesSync(fd, atime, mtime);
@@ -16856,7 +14554,7 @@ var require_stat = __commonJS({
   "../../aws-cdk-lib/node_modules/fs-extra/lib/util/stat.js"(exports2, module2) {
     "use strict";
     var fs19 = require_fs();
-    var path22 = require("path");
+    var path24 = require("path");
     var u = require_universalify().fromPromise;
     function getStats(src, dest, opts) {
       const statFunc = opts.dereference ? (file) => fs19.stat(file, { bigint: true }) : (file) => fs19.lstat(file, { bigint: true });
@@ -16884,9 +14582,9 @@ var require_stat = __commonJS({
       const { srcStat, destStat } = await getStats(src, dest, opts);
       if (destStat) {
         if (areIdentical(srcStat, destStat)) {
-          const srcBaseName = path22.basename(src);
-          const destBaseName = path22.basename(dest);
-          if (funcName === "move" && srcBaseName !== destBaseName && isCosmeticRename(srcBaseName, destBaseName)) {
+          const srcBaseName = path24.basename(src);
+          const destBaseName = path24.basename(dest);
+          if (funcName === "move" && srcBaseName !== destBaseName && srcBaseName.toLowerCase() === destBaseName.toLowerCase()) {
             return { srcStat, destStat, isChangingCase: true };
           }
           throw new Error("Source and destination must not be the same.");
@@ -16907,9 +14605,9 @@ var require_stat = __commonJS({
       const { srcStat, destStat } = getStatsSync(src, dest, opts);
       if (destStat) {
         if (areIdentical(srcStat, destStat)) {
-          const srcBaseName = path22.basename(src);
-          const destBaseName = path22.basename(dest);
-          if (funcName === "move" && srcBaseName !== destBaseName && isCosmeticRename(srcBaseName, destBaseName)) {
+          const srcBaseName = path24.basename(src);
+          const destBaseName = path24.basename(dest);
+          if (funcName === "move" && srcBaseName !== destBaseName && srcBaseName.toLowerCase() === destBaseName.toLowerCase()) {
             return { srcStat, destStat, isChangingCase: true };
           }
           throw new Error("Source and destination must not be the same.");
@@ -16926,13 +14624,10 @@ var require_stat = __commonJS({
       }
       return { srcStat, destStat };
     }
-    function isCosmeticRename(srcBaseName, destBaseName) {
-      return srcBaseName.toLowerCase().normalize("NFC") === destBaseName.toLowerCase().normalize("NFC");
-    }
     async function checkParentPaths(src, srcStat, dest, funcName) {
-      const srcParent = path22.resolve(path22.dirname(src));
-      const destParent = path22.resolve(path22.dirname(dest));
-      if (destParent === srcParent || destParent === path22.parse(destParent).root) return;
+      const srcParent = path24.resolve(path24.dirname(src));
+      const destParent = path24.resolve(path24.dirname(dest));
+      if (destParent === srcParent || destParent === path24.parse(destParent).root) return;
       let destStat;
       try {
         destStat = await fs19.stat(destParent, { bigint: true });
@@ -16946,9 +14641,9 @@ var require_stat = __commonJS({
       return checkParentPaths(src, srcStat, destParent, funcName);
     }
     function checkParentPathsSync(src, srcStat, dest, funcName) {
-      const srcParent = path22.resolve(path22.dirname(src));
-      const destParent = path22.resolve(path22.dirname(dest));
-      if (destParent === srcParent || destParent === path22.parse(destParent).root) return;
+      const srcParent = path24.resolve(path24.dirname(src));
+      const destParent = path24.resolve(path24.dirname(dest));
+      if (destParent === srcParent || destParent === path24.parse(destParent).root) return;
       let destStat;
       try {
         destStat = fs19.statSync(destParent, { bigint: true });
@@ -16965,8 +14660,8 @@ var require_stat = __commonJS({
       return destStat.ino !== void 0 && destStat.dev !== void 0 && destStat.ino === srcStat.ino && destStat.dev === srcStat.dev;
     }
     function isSrcSubdir(src, dest) {
-      const srcArr = path22.resolve(src).split(path22.sep).filter((i) => i);
-      const destArr = path22.resolve(dest).split(path22.sep).filter((i) => i);
+      const srcArr = path24.resolve(src).split(path24.sep).filter((i) => i);
+      const destArr = path24.resolve(dest).split(path24.sep).filter((i) => i);
       return srcArr.every((cur, i) => destArr[i] === cur);
     }
     function errMsg(src, dest, funcName) {
@@ -17019,7 +14714,7 @@ var require_copy = __commonJS({
   "../../aws-cdk-lib/node_modules/fs-extra/lib/copy/copy.js"(exports2, module2) {
     "use strict";
     var fs19 = require_fs();
-    var path22 = require("path");
+    var path24 = require("path");
     var { mkdirs } = require_mkdirs();
     var { pathExists } = require_path_exists();
     var { utimesMillis } = require_utimes();
@@ -17042,7 +14737,7 @@ var require_copy = __commonJS({
       await stat.checkParentPaths(src, srcStat, dest, "copy");
       const include = await runFilter(src, dest, opts);
       if (!include) return;
-      const destParent = path22.dirname(dest);
+      const destParent = path24.dirname(dest);
       const dirExists = await pathExists(destParent);
       if (!dirExists) {
         await mkdirs(destParent);
@@ -17095,8 +14790,8 @@ var require_copy = __commonJS({
         await fs19.mkdir(dest);
       }
       await asyncIteratorConcurrentProcess(await fs19.opendir(src), async (item) => {
-        const srcItem = path22.join(src, item.name);
-        const destItem = path22.join(dest, item.name);
+        const srcItem = path24.join(src, item.name);
+        const destItem = path24.join(dest, item.name);
         const include = await runFilter(srcItem, destItem, opts);
         if (include) {
           const { destStat: destStat2 } = await stat.checkPaths(srcItem, destItem, "copy", opts);
@@ -17110,7 +14805,7 @@ var require_copy = __commonJS({
     async function onLink(destStat, src, dest, opts) {
       let resolvedSrc = await fs19.readlink(src);
       if (opts.dereference) {
-        resolvedSrc = path22.resolve(process.cwd(), resolvedSrc);
+        resolvedSrc = path24.resolve(process.cwd(), resolvedSrc);
       }
       if (!destStat) {
         return fs19.symlink(resolvedSrc, dest);
@@ -17123,7 +14818,7 @@ var require_copy = __commonJS({
         throw e;
       }
       if (opts.dereference) {
-        resolvedDest = path22.resolve(process.cwd(), resolvedDest);
+        resolvedDest = path24.resolve(process.cwd(), resolvedDest);
       }
       if (resolvedSrc !== resolvedDest) {
         if (stat.isSrcSubdir(resolvedSrc, resolvedDest)) {
@@ -17145,7 +14840,7 @@ var require_copy_sync = __commonJS({
   "../../aws-cdk-lib/node_modules/fs-extra/lib/copy/copy-sync.js"(exports2, module2) {
     "use strict";
     var fs19 = require_graceful_fs();
-    var path22 = require("path");
+    var path24 = require("path");
     var mkdirsSync = require_mkdirs().mkdirsSync;
     var utimesMillisSync = require_utimes().utimesMillisSync;
     var stat = require_stat();
@@ -17166,13 +14861,13 @@ var require_copy_sync = __commonJS({
       const { srcStat, destStat } = stat.checkPathsSync(src, dest, "copy", opts);
       stat.checkParentPathsSync(src, srcStat, dest, "copy");
       if (opts.filter && !opts.filter(src, dest)) return;
-      const destParent = path22.dirname(dest);
+      const destParent = path24.dirname(dest);
       if (!fs19.existsSync(destParent)) mkdirsSync(destParent);
       return getStats(destStat, src, dest, opts);
     }
     function getStats(destStat, src, dest, opts) {
-      const statSync6 = opts.dereference ? fs19.statSync : fs19.lstatSync;
-      const srcStat = statSync6(src);
+      const statSync5 = opts.dereference ? fs19.statSync : fs19.lstatSync;
+      const srcStat = statSync5(src);
       if (srcStat.isDirectory()) return onDir(srcStat, destStat, src, dest, opts);
       else if (srcStat.isFile() || srcStat.isCharacterDevice() || srcStat.isBlockDevice()) return onFile(srcStat, destStat, src, dest, opts);
       else if (srcStat.isSymbolicLink()) return onLink(destStat, src, dest, opts);
@@ -17235,8 +14930,8 @@ var require_copy_sync = __commonJS({
       }
     }
     function copyDirItem(item, src, dest, opts) {
-      const srcItem = path22.join(src, item);
-      const destItem = path22.join(dest, item);
+      const srcItem = path24.join(src, item);
+      const destItem = path24.join(dest, item);
       if (opts.filter && !opts.filter(srcItem, destItem)) return;
       const { destStat } = stat.checkPathsSync(srcItem, destItem, "copy", opts);
       return getStats(destStat, srcItem, destItem, opts);
@@ -17244,7 +14939,7 @@ var require_copy_sync = __commonJS({
     function onLink(destStat, src, dest, opts) {
       let resolvedSrc = fs19.readlinkSync(src);
       if (opts.dereference) {
-        resolvedSrc = path22.resolve(process.cwd(), resolvedSrc);
+        resolvedSrc = path24.resolve(process.cwd(), resolvedSrc);
       }
       if (!destStat) {
         return fs19.symlinkSync(resolvedSrc, dest);
@@ -17257,7 +14952,7 @@ var require_copy_sync = __commonJS({
           throw err;
         }
         if (opts.dereference) {
-          resolvedDest = path22.resolve(process.cwd(), resolvedDest);
+          resolvedDest = path24.resolve(process.cwd(), resolvedDest);
         }
         if (resolvedSrc !== resolvedDest) {
           if (stat.isSrcSubdir(resolvedSrc, resolvedDest)) {
@@ -17296,11 +14991,11 @@ var require_remove = __commonJS({
     "use strict";
     var fs19 = require_graceful_fs();
     var u = require_universalify().fromCallback;
-    function remove(path22, callback) {
-      fs19.rm(path22, { recursive: true, force: true }, callback);
+    function remove(path24, callback) {
+      fs19.rm(path24, { recursive: true, force: true }, callback);
     }
-    function removeSync2(path22) {
-      fs19.rmSync(path22, { recursive: true, force: true });
+    function removeSync2(path24) {
+      fs19.rmSync(path24, { recursive: true, force: true });
     }
     module2.exports = {
       remove: u(remove),
@@ -17315,29 +15010,27 @@ var require_empty = __commonJS({
     "use strict";
     var u = require_universalify().fromPromise;
     var fs19 = require_fs();
-    var path22 = require("path");
+    var path24 = require("path");
     var mkdir = require_mkdirs();
     var remove = require_remove();
     var emptyDir = u(async function emptyDir2(dir) {
       let items;
       try {
         items = await fs19.readdir(dir);
-      } catch (err) {
-        if (err.code !== "ENOENT") throw err;
+      } catch {
         return mkdir.mkdirs(dir);
       }
-      return Promise.all(items.map((item) => remove.remove(path22.join(dir, item))));
+      return Promise.all(items.map((item) => remove.remove(path24.join(dir, item))));
     });
     function emptyDirSync(dir) {
       let items;
       try {
         items = fs19.readdirSync(dir);
-      } catch (err) {
-        if (err.code !== "ENOENT") throw err;
+      } catch {
         return mkdir.mkdirsSync(dir);
       }
       items.forEach((item) => {
-        item = path22.join(dir, item);
+        item = path24.join(dir, item);
         remove.removeSync(item);
       });
     }
@@ -17355,7 +15048,7 @@ var require_file = __commonJS({
   "../../aws-cdk-lib/node_modules/fs-extra/lib/ensure/file.js"(exports2, module2) {
     "use strict";
     var u = require_universalify().fromPromise;
-    var path22 = require("path");
+    var path24 = require("path");
     var fs19 = require_fs();
     var mkdir = require_mkdirs();
     async function createFile(file) {
@@ -17365,7 +15058,7 @@ var require_file = __commonJS({
       } catch {
       }
       if (stats && stats.isFile()) return;
-      const dir = path22.dirname(file);
+      const dir = path24.dirname(file);
       let dirStats = null;
       try {
         dirStats = await fs19.stat(dir);
@@ -17391,7 +15084,7 @@ var require_file = __commonJS({
       } catch {
       }
       if (stats && stats.isFile()) return;
-      const dir = path22.dirname(file);
+      const dir = path24.dirname(file);
       try {
         if (!fs19.statSync(dir).isDirectory()) {
           fs19.readdirSync(dir);
@@ -17414,7 +15107,7 @@ var require_link = __commonJS({
   "../../aws-cdk-lib/node_modules/fs-extra/lib/ensure/link.js"(exports2, module2) {
     "use strict";
     var u = require_universalify().fromPromise;
-    var path22 = require("path");
+    var path24 = require("path");
     var fs19 = require_fs();
     var mkdir = require_mkdirs();
     var { pathExists } = require_path_exists();
@@ -17433,7 +15126,7 @@ var require_link = __commonJS({
         throw err;
       }
       if (dstStat && areIdentical(srcStat, dstStat)) return;
-      const dir = path22.dirname(dstpath);
+      const dir = path24.dirname(dstpath);
       const dirExists = await pathExists(dir);
       if (!dirExists) {
         await mkdir.mkdirs(dir);
@@ -17453,7 +15146,7 @@ var require_link = __commonJS({
         err.message = err.message.replace("lstat", "ensureLink");
         throw err;
       }
-      const dir = path22.dirname(dstpath);
+      const dir = path24.dirname(dstpath);
       const dirExists = fs19.existsSync(dir);
       if (dirExists) return fs19.linkSync(srcpath, dstpath);
       mkdir.mkdirsSync(dir);
@@ -17470,12 +15163,12 @@ var require_link = __commonJS({
 var require_symlink_paths = __commonJS({
   "../../aws-cdk-lib/node_modules/fs-extra/lib/ensure/symlink-paths.js"(exports2, module2) {
     "use strict";
-    var path22 = require("path");
+    var path24 = require("path");
     var fs19 = require_fs();
     var { pathExists } = require_path_exists();
     var u = require_universalify().fromPromise;
     async function symlinkPaths(srcpath, dstpath) {
-      if (path22.isAbsolute(srcpath)) {
+      if (path24.isAbsolute(srcpath)) {
         try {
           await fs19.lstat(srcpath);
         } catch (err) {
@@ -17487,8 +15180,8 @@ var require_symlink_paths = __commonJS({
           toDst: srcpath
         };
       }
-      const dstdir = path22.dirname(dstpath);
-      const relativeToDst = path22.join(dstdir, srcpath);
+      const dstdir = path24.dirname(dstpath);
+      const relativeToDst = path24.join(dstdir, srcpath);
       const exists = await pathExists(relativeToDst);
       if (exists) {
         return {
@@ -17504,11 +15197,11 @@ var require_symlink_paths = __commonJS({
       }
       return {
         toCwd: srcpath,
-        toDst: path22.relative(dstdir, srcpath)
+        toDst: path24.relative(dstdir, srcpath)
       };
     }
     function symlinkPathsSync(srcpath, dstpath) {
-      if (path22.isAbsolute(srcpath)) {
+      if (path24.isAbsolute(srcpath)) {
         const exists2 = fs19.existsSync(srcpath);
         if (!exists2) throw new Error("absolute srcpath does not exist");
         return {
@@ -17516,8 +15209,8 @@ var require_symlink_paths = __commonJS({
           toDst: srcpath
         };
       }
-      const dstdir = path22.dirname(dstpath);
-      const relativeToDst = path22.join(dstdir, srcpath);
+      const dstdir = path24.dirname(dstpath);
+      const relativeToDst = path24.join(dstdir, srcpath);
       const exists = fs19.existsSync(relativeToDst);
       if (exists) {
         return {
@@ -17529,7 +15222,7 @@ var require_symlink_paths = __commonJS({
       if (!srcExists) throw new Error("relative srcpath does not exist");
       return {
         toCwd: srcpath,
-        toDst: path22.relative(dstdir, srcpath)
+        toDst: path24.relative(dstdir, srcpath)
       };
     }
     module2.exports = {
@@ -17577,7 +15270,7 @@ var require_symlink = __commonJS({
   "../../aws-cdk-lib/node_modules/fs-extra/lib/ensure/symlink.js"(exports2, module2) {
     "use strict";
     var u = require_universalify().fromPromise;
-    var path22 = require("path");
+    var path24 = require("path");
     var fs19 = require_fs();
     var { mkdirs, mkdirsSync } = require_mkdirs();
     var { symlinkPaths, symlinkPathsSync } = require_symlink_paths();
@@ -17592,29 +15285,24 @@ var require_symlink = __commonJS({
       }
       if (stats && stats.isSymbolicLink()) {
         let srcStat;
-        if (path22.isAbsolute(srcpath)) {
+        if (path24.isAbsolute(srcpath)) {
           srcStat = await fs19.stat(srcpath, { bigint: true });
         } else {
-          const dstdir = path22.dirname(dstpath);
-          const relativeToDst = path22.join(dstdir, srcpath);
+          const dstdir = path24.dirname(dstpath);
+          const relativeToDst = path24.join(dstdir, srcpath);
           try {
             srcStat = await fs19.stat(relativeToDst, { bigint: true });
           } catch {
             srcStat = await fs19.stat(srcpath, { bigint: true });
           }
         }
-        let dstStat;
-        try {
-          dstStat = await fs19.stat(dstpath, { bigint: true });
-        } catch (err) {
-          if (err.code !== "ENOENT") throw err;
-        }
-        if (dstStat && areIdentical(srcStat, dstStat)) return;
+        const dstStat = await fs19.stat(dstpath, { bigint: true });
+        if (areIdentical(srcStat, dstStat)) return;
       }
-      const relative7 = await symlinkPaths(srcpath, dstpath);
-      srcpath = relative7.toDst;
-      const toType = await symlinkType(relative7.toCwd, type);
-      const dir = path22.dirname(dstpath);
+      const relative6 = await symlinkPaths(srcpath, dstpath);
+      srcpath = relative6.toDst;
+      const toType = await symlinkType(relative6.toCwd, type);
+      const dir = path24.dirname(dstpath);
       if (!await pathExists(dir)) {
         await mkdirs(dir);
       }
@@ -17628,29 +15316,24 @@ var require_symlink = __commonJS({
       }
       if (stats && stats.isSymbolicLink()) {
         let srcStat;
-        if (path22.isAbsolute(srcpath)) {
+        if (path24.isAbsolute(srcpath)) {
           srcStat = fs19.statSync(srcpath, { bigint: true });
         } else {
-          const dstdir = path22.dirname(dstpath);
-          const relativeToDst = path22.join(dstdir, srcpath);
+          const dstdir = path24.dirname(dstpath);
+          const relativeToDst = path24.join(dstdir, srcpath);
           try {
             srcStat = fs19.statSync(relativeToDst, { bigint: true });
           } catch {
             srcStat = fs19.statSync(srcpath, { bigint: true });
           }
         }
-        let dstStat;
-        try {
-          dstStat = fs19.statSync(dstpath, { bigint: true });
-        } catch (err) {
-          if (err.code !== "ENOENT") throw err;
-        }
-        if (dstStat && areIdentical(srcStat, dstStat)) return;
+        const dstStat = fs19.statSync(dstpath, { bigint: true });
+        if (areIdentical(srcStat, dstStat)) return;
       }
-      const relative7 = symlinkPathsSync(srcpath, dstpath);
-      srcpath = relative7.toDst;
-      type = symlinkTypeSync(relative7.toCwd, type);
-      const dir = path22.dirname(dstpath);
+      const relative6 = symlinkPathsSync(srcpath, dstpath);
+      srcpath = relative6.toDst;
+      type = symlinkTypeSync(relative6.toCwd, type);
+      const dir = path24.dirname(dstpath);
       const exists = fs19.existsSync(dir);
       if (exists) return fs19.symlinkSync(srcpath, dstpath, type);
       mkdirsSync(dir);
@@ -17802,18 +15485,18 @@ var require_output_file = __commonJS({
     "use strict";
     var u = require_universalify().fromPromise;
     var fs19 = require_fs();
-    var path22 = require("path");
+    var path24 = require("path");
     var mkdir = require_mkdirs();
     var pathExists = require_path_exists().pathExists;
     async function outputFile(file, data, encoding = "utf-8") {
-      const dir = path22.dirname(file);
+      const dir = path24.dirname(file);
       if (!await pathExists(dir)) {
         await mkdir.mkdirs(dir);
       }
       return fs19.writeFile(file, data, encoding);
     }
     function outputFileSync(file, ...args) {
-      const dir = path22.dirname(file);
+      const dir = path24.dirname(file);
       if (!fs19.existsSync(dir)) {
         mkdir.mkdirsSync(dir);
       }
@@ -17877,7 +15560,7 @@ var require_move = __commonJS({
   "../../aws-cdk-lib/node_modules/fs-extra/lib/move/move.js"(exports2, module2) {
     "use strict";
     var fs19 = require_fs();
-    var path22 = require("path");
+    var path24 = require("path");
     var { copy } = require_copy2();
     var { remove } = require_remove();
     var { mkdirp } = require_mkdirs();
@@ -17887,8 +15570,8 @@ var require_move = __commonJS({
       const overwrite = opts.overwrite || opts.clobber || false;
       const { srcStat, isChangingCase = false } = await stat.checkPaths(src, dest, "move", opts);
       await stat.checkParentPaths(src, srcStat, dest, "move");
-      const destParent = path22.dirname(dest);
-      const parsedParentPath = path22.parse(destParent);
+      const destParent = path24.dirname(dest);
+      const parsedParentPath = path24.parse(destParent);
       if (parsedParentPath.root !== destParent) {
         await mkdirp(destParent);
       }
@@ -17929,7 +15612,7 @@ var require_move_sync = __commonJS({
   "../../aws-cdk-lib/node_modules/fs-extra/lib/move/move-sync.js"(exports2, module2) {
     "use strict";
     var fs19 = require_graceful_fs();
-    var path22 = require("path");
+    var path24 = require("path");
     var copySync2 = require_copy2().copySync;
     var removeSync2 = require_remove().removeSync;
     var mkdirpSync = require_mkdirs().mkdirpSync;
@@ -17939,12 +15622,12 @@ var require_move_sync = __commonJS({
       const overwrite = opts.overwrite || opts.clobber || false;
       const { srcStat, isChangingCase = false } = stat.checkPathsSync(src, dest, "move", opts);
       stat.checkParentPathsSync(src, srcStat, dest, "move");
-      if (!isParentRoot(dest)) mkdirpSync(path22.dirname(dest));
+      if (!isParentRoot(dest)) mkdirpSync(path24.dirname(dest));
       return doRename(src, dest, overwrite, isChangingCase);
     }
     function isParentRoot(dest) {
-      const parent = path22.dirname(dest);
-      const parsedPath = path22.parse(parent);
+      const parent = path24.dirname(dest);
+      const parsedPath = path24.parse(parent);
       return parsedPath.root === parent;
     }
     function doRename(src, dest, overwrite, isChangingCase) {
@@ -19727,6 +17410,295 @@ var init_classes = __esm({
               "region": "*"
             }
           }
+        }
+      },
+      "@aws-cdk.aws-glue-alpha": {
+        "Catalog": {
+          "catalogName": "*",
+          "description": "*",
+          "encryptionAtRest": "*",
+          "connectionPasswordEncryption": {
+            "kmsKey": "*",
+            "returnConnectionPasswordEncrypted": "boolean"
+          }
+        },
+        "AccountCatalog": {
+          "encryptionAtRest": "*",
+          "connectionPasswordEncryption": {
+            "kmsKey": "*",
+            "returnConnectionPasswordEncrypted": "boolean"
+          }
+        },
+        "ImportedCatalog": {},
+        "Connection": {
+          "type": "*",
+          "connectionName": "*",
+          "description": "*",
+          "properties": "*",
+          "secret": "*",
+          "matchCriteria": "*",
+          "securityGroups": {
+            "securityGroupId": "*",
+            "allowAllOutbound": "boolean",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            },
+            "canInlineRule": "boolean",
+            "uniqueId": "*",
+            "connections": "*"
+          },
+          "subnet": {
+            "availabilityZone": "*",
+            "subnetId": "*",
+            "internetConnectivityEstablished": "*",
+            "ipv4CidrBlock": "*",
+            "routeTable": {
+              "routeTableId": "*"
+            },
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "vpc": {
+            "vpcId": "*",
+            "vpcArn": "*",
+            "vpcCidrBlock": "*",
+            "publicSubnets": {
+              "availabilityZone": "*",
+              "subnetId": "*",
+              "internetConnectivityEstablished": "*",
+              "ipv4CidrBlock": "*",
+              "routeTable": {
+                "routeTableId": "*"
+              },
+              "stack": "*",
+              "node": "*",
+              "env": {
+                "account": "*",
+                "region": "*"
+              }
+            },
+            "availabilityZones": "*",
+            "vpnGatewayId": "*"
+          },
+          "vpcSubnets": {
+            "subnetType": "SubnetType",
+            "availabilityZones": "*",
+            "subnetGroupName": "*",
+            "subnetName": "*",
+            "onePerAz": "boolean",
+            "subnetFilters": "*",
+            "subnets": {
+              "availabilityZone": "*",
+              "subnetId": "*",
+              "internetConnectivityEstablished": "*",
+              "ipv4CidrBlock": "*",
+              "routeTable": {
+                "routeTableId": "*"
+              },
+              "stack": "*",
+              "node": "*",
+              "env": {
+                "account": "*",
+                "region": "*"
+              }
+            }
+          },
+          "addProperty": [
+            "*",
+            "*"
+          ]
+        },
+        "DataQualityRuleset": {
+          "rulesetName": "*",
+          "description": "*",
+          "dqdl": "*",
+          "tags": "*",
+          "targetTable": "*",
+          "removalPolicy": "RemovalPolicy"
+        },
+        "Database": {
+          "databaseName": "*",
+          "locationUri": "*",
+          "description": "*",
+          "catalog": {
+            "catalogId": "*",
+            "catalogArn": "*",
+            "encryptionKey": "*",
+            "connectionPasswordKey": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "removalPolicy": "RemovalPolicy"
+        },
+        "ExternalTable": {
+          "connection": {
+            "connectionName": "*",
+            "connectionArn": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "externalDataLocation": "*",
+          "tableName": "*",
+          "description": "*",
+          "database": {
+            "catalog": {
+              "catalogId": "*",
+              "catalogArn": "*",
+              "encryptionKey": "*",
+              "connectionPasswordKey": "*",
+              "stack": "*",
+              "node": "*",
+              "env": {
+                "account": "*",
+                "region": "*"
+              }
+            },
+            "databaseArn": "*",
+            "databaseName": "*"
+          },
+          "columns": {
+            "name": "*",
+            "type": "*",
+            "comment": "*"
+          },
+          "partitionKeys": {
+            "name": "*",
+            "type": "*",
+            "comment": "*"
+          },
+          "partitionIndexes": {
+            "indexName": "*",
+            "keyNames": "*"
+          },
+          "dataFormat": "*",
+          "compressed": "boolean",
+          "storedAsSubDirectories": "boolean",
+          "enablePartitionFiltering": "boolean",
+          "storageParameters": "*",
+          "parameters": "*",
+          "hasEncryptedData": "boolean",
+          "partitionProjection": "*",
+          "grantRead": [
+            {
+              "grantPrincipal": {
+                "assumeRoleAction": "*",
+                "policyFragment": "*",
+                "principalAccount": "*"
+              }
+            }
+          ],
+          "grantWrite": [
+            {
+              "grantPrincipal": {
+                "assumeRoleAction": "*",
+                "policyFragment": "*",
+                "principalAccount": "*"
+              }
+            }
+          ],
+          "grantReadWrite": [
+            {
+              "grantPrincipal": {
+                "assumeRoleAction": "*",
+                "policyFragment": "*",
+                "principalAccount": "*"
+              }
+            }
+          ]
+        },
+        "S3Table": {
+          "storage": "*",
+          "s3Prefix": "*",
+          "clientSideEncryption": "*",
+          "tableName": "*",
+          "description": "*",
+          "database": {
+            "catalog": {
+              "catalogId": "*",
+              "catalogArn": "*",
+              "encryptionKey": "*",
+              "connectionPasswordKey": "*",
+              "stack": "*",
+              "node": "*",
+              "env": {
+                "account": "*",
+                "region": "*"
+              }
+            },
+            "databaseArn": "*",
+            "databaseName": "*"
+          },
+          "columns": {
+            "name": "*",
+            "type": "*",
+            "comment": "*"
+          },
+          "partitionKeys": {
+            "name": "*",
+            "type": "*",
+            "comment": "*"
+          },
+          "partitionIndexes": {
+            "indexName": "*",
+            "keyNames": "*"
+          },
+          "dataFormat": "*",
+          "compressed": "boolean",
+          "storedAsSubDirectories": "boolean",
+          "enablePartitionFiltering": "boolean",
+          "storageParameters": "*",
+          "parameters": "*",
+          "hasEncryptedData": "boolean",
+          "partitionProjection": "*",
+          "grantRead": [
+            {
+              "grantPrincipal": {
+                "assumeRoleAction": "*",
+                "policyFragment": "*",
+                "principalAccount": "*"
+              }
+            }
+          ],
+          "grantWrite": [
+            {
+              "grantPrincipal": {
+                "assumeRoleAction": "*",
+                "policyFragment": "*",
+                "principalAccount": "*"
+              }
+            }
+          ],
+          "grantReadWrite": [
+            {
+              "grantPrincipal": {
+                "assumeRoleAction": "*",
+                "policyFragment": "*",
+                "principalAccount": "*"
+              }
+            }
+          ]
+        },
+        "SecurityConfiguration": {
+          "securityConfigurationName": "*",
+          "cloudWatchEncryption": "*",
+          "jobBookmarksEncryption": "*",
+          "s3Encryption": "*",
+          "removalPolicy": "RemovalPolicy"
         }
       },
       "@aws-cdk.aws-imagebuilder-alpha": {
@@ -22776,7 +20748,31 @@ var init_classes = __esm({
             }
           },
           "defaultDatabaseName": "*",
-          "logging": "*",
+          "loggingProperties": {
+            "loggingBucket": {
+              "bucketArn": "*",
+              "bucketName": "*",
+              "bucketWebsiteUrl": "*",
+              "bucketWebsiteDomainName": "*",
+              "bucketDomainName": "*",
+              "bucketDualStackDomainName": "*",
+              "bucketRegionalDomainName": "*",
+              "isWebsite": "boolean",
+              "encryptionKey": {
+                "keyArn": "*",
+                "keyId": "*",
+                "stack": "*",
+                "node": "*",
+                "env": {
+                  "account": "*",
+                  "region": "*"
+                }
+              },
+              "policy": "*",
+              "replicationRoleArn": "*"
+            },
+            "loggingKeyPrefix": "*"
+          },
           "removalPolicy": "RemovalPolicy",
           "publiclyAccessible": "boolean",
           "classicResizing": "boolean",
@@ -27018,12 +25014,6 @@ var init_classes = __esm({
         }
       },
       "aws-cdk-lib.aws-batch": {
-        "ConsumableResource": {
-          "consumableResourceName": "*",
-          "resourceType": "ConsumableResourceType",
-          "totalQuantity": "*",
-          "tags": "*"
-        },
         "EcsJobDefinition": {
           "container": {
             "image": "*",
@@ -28895,7 +26885,6 @@ var init_classes = __esm({
                 "principalAccount": "*"
               }
             },
-            "hostKernel": "HostKernel",
             "privileged": "boolean",
             "certificate": {
               "bucket": {
@@ -31687,10 +29676,7 @@ var init_classes = __esm({
           "ipv6CidrBlock": "*",
           "assignIpv6AddressOnCreation": "boolean",
           "addNatGateway": [
-            "*",
-            {
-              "maxDrainDuration": "*"
-            }
+            "*"
           ]
         },
         "PrivateSubnet": {
@@ -35333,236 +33319,6 @@ var init_classes = __esm({
           ]
         }
       },
-      "aws-cdk-lib.aws-glue": {
-        "Catalog": {
-          "catalogName": "*",
-          "description": "*",
-          "encryptionAtRest": "*",
-          "connectionPasswordEncryption": {
-            "kmsKey": "*",
-            "returnConnectionPasswordEncrypted": "boolean"
-          }
-        },
-        "AccountCatalog": {
-          "encryptionAtRest": "*",
-          "connectionPasswordEncryption": {
-            "kmsKey": "*",
-            "returnConnectionPasswordEncrypted": "boolean"
-          }
-        },
-        "ImportedCatalog": {},
-        "Connection": {
-          "type": "*",
-          "connectionName": "*",
-          "description": "*",
-          "properties": "*",
-          "secret": "*",
-          "matchCriteria": "*",
-          "securityGroups": {
-            "securityGroupId": "*",
-            "allowAllOutbound": "boolean",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            },
-            "canInlineRule": "boolean",
-            "uniqueId": "*",
-            "connections": "*"
-          },
-          "network": "*",
-          "addProperty": [
-            "*",
-            "*"
-          ]
-        },
-        "DataQualityRuleset": {
-          "rulesetName": "*",
-          "description": "*",
-          "dqdl": "*",
-          "tags": "*",
-          "targetTable": "*",
-          "removalPolicy": "RemovalPolicy"
-        },
-        "Database": {
-          "databaseName": "*",
-          "locationUri": "*",
-          "description": "*",
-          "catalog": {
-            "catalogId": "*",
-            "catalogArn": "*",
-            "encryptionKey": "*",
-            "connectionPasswordKey": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "removalPolicy": "RemovalPolicy"
-        },
-        "ExternalTable": {
-          "connection": {
-            "connectionName": "*",
-            "connectionArn": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "externalDataLocation": "*",
-          "tableName": "*",
-          "description": "*",
-          "database": {
-            "catalog": {
-              "catalogId": "*",
-              "catalogArn": "*",
-              "encryptionKey": "*",
-              "connectionPasswordKey": "*",
-              "stack": "*",
-              "node": "*",
-              "env": {
-                "account": "*",
-                "region": "*"
-              }
-            },
-            "databaseArn": "*",
-            "databaseName": "*"
-          },
-          "columns": {
-            "name": "*",
-            "type": "*",
-            "comment": "*"
-          },
-          "partitionKeys": {
-            "name": "*",
-            "type": "*",
-            "comment": "*"
-          },
-          "partitionIndexes": {
-            "indexName": "*",
-            "keyNames": "*"
-          },
-          "dataFormat": "*",
-          "compressed": "boolean",
-          "storedAsSubDirectories": "boolean",
-          "enablePartitionFiltering": "boolean",
-          "storageParameters": "*",
-          "parameters": "*",
-          "hasEncryptedData": "boolean",
-          "partitionProjection": "*",
-          "grantRead": [
-            {
-              "grantPrincipal": {
-                "assumeRoleAction": "*",
-                "policyFragment": "*",
-                "principalAccount": "*"
-              }
-            }
-          ],
-          "grantWrite": [
-            {
-              "grantPrincipal": {
-                "assumeRoleAction": "*",
-                "policyFragment": "*",
-                "principalAccount": "*"
-              }
-            }
-          ],
-          "grantReadWrite": [
-            {
-              "grantPrincipal": {
-                "assumeRoleAction": "*",
-                "policyFragment": "*",
-                "principalAccount": "*"
-              }
-            }
-          ]
-        },
-        "S3Table": {
-          "storage": "*",
-          "s3Prefix": "*",
-          "clientSideEncryption": "*",
-          "tableName": "*",
-          "description": "*",
-          "database": {
-            "catalog": {
-              "catalogId": "*",
-              "catalogArn": "*",
-              "encryptionKey": "*",
-              "connectionPasswordKey": "*",
-              "stack": "*",
-              "node": "*",
-              "env": {
-                "account": "*",
-                "region": "*"
-              }
-            },
-            "databaseArn": "*",
-            "databaseName": "*"
-          },
-          "columns": {
-            "name": "*",
-            "type": "*",
-            "comment": "*"
-          },
-          "partitionKeys": {
-            "name": "*",
-            "type": "*",
-            "comment": "*"
-          },
-          "partitionIndexes": {
-            "indexName": "*",
-            "keyNames": "*"
-          },
-          "dataFormat": "*",
-          "compressed": "boolean",
-          "storedAsSubDirectories": "boolean",
-          "enablePartitionFiltering": "boolean",
-          "storageParameters": "*",
-          "parameters": "*",
-          "hasEncryptedData": "boolean",
-          "partitionProjection": "*",
-          "grantRead": [
-            {
-              "grantPrincipal": {
-                "assumeRoleAction": "*",
-                "policyFragment": "*",
-                "principalAccount": "*"
-              }
-            }
-          ],
-          "grantWrite": [
-            {
-              "grantPrincipal": {
-                "assumeRoleAction": "*",
-                "policyFragment": "*",
-                "principalAccount": "*"
-              }
-            }
-          ],
-          "grantReadWrite": [
-            {
-              "grantPrincipal": {
-                "assumeRoleAction": "*",
-                "policyFragment": "*",
-                "principalAccount": "*"
-              }
-            }
-          ]
-        },
-        "SecurityConfiguration": {
-          "securityConfigurationName": "*",
-          "cloudWatchEncryption": "*",
-          "jobBookmarksEncryption": "*",
-          "s3Encryption": "*",
-          "removalPolicy": "RemovalPolicy"
-        }
-      },
       "aws-cdk-lib.aws-iam": {
         "AccessKey": {
           "serial": "*",
@@ -38056,7 +35812,6 @@ var init_classes = __esm({
             "minutes": "*"
           },
           "enableAutoSoftwareUpdate": "boolean",
-          "useLatestServiceSoftwareForBlueGreen": "boolean",
           "ipAddressType": "IpAddressType",
           "suppressLogsResourcePolicy": "boolean",
           "coldStorageEnabled": "boolean",
@@ -42626,7 +40381,6 @@ var init_classes = __esm({
               "region": "*"
             }
           },
-          "environmentEncryption": "*",
           "dryRunAndUpdate": "boolean",
           "resourcesToReplicateTags": "ResourceToReplicateTags",
           "browserConfigs": "BrowserType",
@@ -43772,13 +41526,6 @@ var init_classes = __esm({
             }
           ]
         },
-        "KnowledgeBase": {
-          "type": "*",
-          "knowledgeBaseName": "*",
-          "description": "*",
-          "role": "*",
-          "tags": "*"
-        },
         "Prompt": {
           "promptName": "*",
           "description": "*",
@@ -43823,6 +41570,740 @@ var init_classes = __esm({
             }
           ]
         }
+      },
+      "aws-glue-alpha.lib": {
+        "PySparkEtlJob": {
+          "notifyDelayAfter": "*",
+          "extraPythonFiles": "*",
+          "extraFiles": "*",
+          "extraJars": "*",
+          "extraJarsFirst": "boolean",
+          "jobRunQueuingEnabled": "boolean",
+          "workerConfiguration": {
+            "workerType": "WorkerType",
+            "numberOfWorkers": "*"
+          },
+          "sparkUI": {
+            "bucket": {
+              "bucketArn": "*",
+              "bucketName": "*",
+              "bucketWebsiteUrl": "*",
+              "bucketWebsiteDomainName": "*",
+              "bucketDomainName": "*",
+              "bucketDualStackDomainName": "*",
+              "bucketRegionalDomainName": "*",
+              "isWebsite": "boolean",
+              "encryptionKey": {
+                "keyArn": "*",
+                "keyId": "*",
+                "stack": "*",
+                "node": "*",
+                "env": {
+                  "account": "*",
+                  "region": "*"
+                }
+              },
+              "policy": "*",
+              "replicationRoleArn": "*"
+            },
+            "prefix": "*"
+          },
+          "enableMetrics": "boolean",
+          "enableObservabilityMetrics": "boolean",
+          "script": "*",
+          "role": {
+            "roleArn": "*",
+            "roleName": "*",
+            "assumeRoleAction": "*",
+            "policyFragment": "*",
+            "principalAccount": "*",
+            "grantPrincipal": {
+              "assumeRoleAction": "*",
+              "principalAccount": "*"
+            },
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "jobName": "*",
+          "description": "*",
+          "maxConcurrentRuns": "*",
+          "defaultArguments": "*",
+          "connections": {
+            "connectionName": "*",
+            "connectionArn": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "maxRetries": "*",
+          "timeout": "*",
+          "securityConfiguration": {
+            "securityConfigurationName": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "tags": "*",
+          "glueVersion": "GlueVersion",
+          "continuousLogging": {
+            "enabled": "boolean",
+            "logGroup": {
+              "logGroupArn": "*",
+              "logGroupName": "*",
+              "env": {
+                "account": "*",
+                "region": "*"
+              },
+              "stack": "*",
+              "node": "*"
+            },
+            "logStreamPrefix": "*",
+            "quiet": "boolean",
+            "conversionPattern": "*"
+          }
+        },
+        "PySparkFlexEtlJob": {
+          "notifyDelayAfter": "*",
+          "extraPythonFiles": "*",
+          "extraFiles": "*",
+          "extraJars": "*",
+          "extraJarsFirst": "boolean",
+          "workerConfiguration": {
+            "workerType": "WorkerType",
+            "numberOfWorkers": "*"
+          },
+          "sparkUI": {
+            "bucket": {
+              "bucketArn": "*",
+              "bucketName": "*",
+              "bucketWebsiteUrl": "*",
+              "bucketWebsiteDomainName": "*",
+              "bucketDomainName": "*",
+              "bucketDualStackDomainName": "*",
+              "bucketRegionalDomainName": "*",
+              "isWebsite": "boolean",
+              "encryptionKey": {
+                "keyArn": "*",
+                "keyId": "*",
+                "stack": "*",
+                "node": "*",
+                "env": {
+                  "account": "*",
+                  "region": "*"
+                }
+              },
+              "policy": "*",
+              "replicationRoleArn": "*"
+            },
+            "prefix": "*"
+          },
+          "enableMetrics": "boolean",
+          "enableObservabilityMetrics": "boolean",
+          "script": "*",
+          "role": {
+            "roleArn": "*",
+            "roleName": "*",
+            "assumeRoleAction": "*",
+            "policyFragment": "*",
+            "principalAccount": "*",
+            "grantPrincipal": {
+              "assumeRoleAction": "*",
+              "principalAccount": "*"
+            },
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "jobName": "*",
+          "description": "*",
+          "maxConcurrentRuns": "*",
+          "defaultArguments": "*",
+          "connections": {
+            "connectionName": "*",
+            "connectionArn": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "maxRetries": "*",
+          "timeout": "*",
+          "securityConfiguration": {
+            "securityConfigurationName": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "tags": "*",
+          "glueVersion": "GlueVersion",
+          "continuousLogging": {
+            "enabled": "boolean",
+            "logGroup": {
+              "logGroupArn": "*",
+              "logGroupName": "*",
+              "env": {
+                "account": "*",
+                "region": "*"
+              },
+              "stack": "*",
+              "node": "*"
+            },
+            "logStreamPrefix": "*",
+            "quiet": "boolean",
+            "conversionPattern": "*"
+          }
+        },
+        "PySparkStreamingJob": {
+          "extraPythonFiles": "*",
+          "extraFiles": "*",
+          "extraJars": "*",
+          "extraJarsFirst": "boolean",
+          "jobRunQueuingEnabled": "boolean",
+          "workerConfiguration": {
+            "workerType": "WorkerType",
+            "numberOfWorkers": "*"
+          },
+          "sparkUI": {
+            "bucket": {
+              "bucketArn": "*",
+              "bucketName": "*",
+              "bucketWebsiteUrl": "*",
+              "bucketWebsiteDomainName": "*",
+              "bucketDomainName": "*",
+              "bucketDualStackDomainName": "*",
+              "bucketRegionalDomainName": "*",
+              "isWebsite": "boolean",
+              "encryptionKey": {
+                "keyArn": "*",
+                "keyId": "*",
+                "stack": "*",
+                "node": "*",
+                "env": {
+                  "account": "*",
+                  "region": "*"
+                }
+              },
+              "policy": "*",
+              "replicationRoleArn": "*"
+            },
+            "prefix": "*"
+          },
+          "enableMetrics": "boolean",
+          "enableObservabilityMetrics": "boolean",
+          "script": "*",
+          "role": {
+            "roleArn": "*",
+            "roleName": "*",
+            "assumeRoleAction": "*",
+            "policyFragment": "*",
+            "principalAccount": "*",
+            "grantPrincipal": {
+              "assumeRoleAction": "*",
+              "principalAccount": "*"
+            },
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "jobName": "*",
+          "description": "*",
+          "maxConcurrentRuns": "*",
+          "defaultArguments": "*",
+          "connections": {
+            "connectionName": "*",
+            "connectionArn": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "maxRetries": "*",
+          "timeout": "*",
+          "securityConfiguration": {
+            "securityConfigurationName": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "tags": "*",
+          "glueVersion": "GlueVersion",
+          "continuousLogging": {
+            "enabled": "boolean",
+            "logGroup": {
+              "logGroupArn": "*",
+              "logGroupName": "*",
+              "env": {
+                "account": "*",
+                "region": "*"
+              },
+              "stack": "*",
+              "node": "*"
+            },
+            "logStreamPrefix": "*",
+            "quiet": "boolean",
+            "conversionPattern": "*"
+          }
+        },
+        "PythonShellJob": {
+          "pythonVersion": "PythonVersion",
+          "maxCapacity": "MaxCapacity",
+          "extraPythonFiles": "*",
+          "jobRunQueuingEnabled": "boolean",
+          "script": "*",
+          "role": {
+            "roleArn": "*",
+            "roleName": "*",
+            "assumeRoleAction": "*",
+            "policyFragment": "*",
+            "principalAccount": "*",
+            "grantPrincipal": {
+              "assumeRoleAction": "*",
+              "principalAccount": "*"
+            },
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "jobName": "*",
+          "description": "*",
+          "maxConcurrentRuns": "*",
+          "defaultArguments": "*",
+          "connections": {
+            "connectionName": "*",
+            "connectionArn": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "maxRetries": "*",
+          "timeout": "*",
+          "securityConfiguration": {
+            "securityConfigurationName": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "tags": "*",
+          "glueVersion": "GlueVersion",
+          "continuousLogging": {
+            "enabled": "boolean",
+            "logGroup": {
+              "logGroupArn": "*",
+              "logGroupName": "*",
+              "env": {
+                "account": "*",
+                "region": "*"
+              },
+              "stack": "*",
+              "node": "*"
+            },
+            "logStreamPrefix": "*",
+            "quiet": "boolean",
+            "conversionPattern": "*"
+          }
+        },
+        "RayJob": {
+          "runtime": "Runtime",
+          "numberOfWorkers": "*",
+          "jobRunQueuingEnabled": "boolean",
+          "enableMetrics": "boolean",
+          "enableObservabilityMetrics": "boolean",
+          "script": "*",
+          "role": {
+            "roleArn": "*",
+            "roleName": "*",
+            "assumeRoleAction": "*",
+            "policyFragment": "*",
+            "principalAccount": "*",
+            "grantPrincipal": {
+              "assumeRoleAction": "*",
+              "principalAccount": "*"
+            },
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "jobName": "*",
+          "description": "*",
+          "maxConcurrentRuns": "*",
+          "defaultArguments": "*",
+          "connections": {
+            "connectionName": "*",
+            "connectionArn": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "maxRetries": "*",
+          "timeout": "*",
+          "securityConfiguration": {
+            "securityConfigurationName": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "tags": "*",
+          "glueVersion": "GlueVersion",
+          "continuousLogging": {
+            "enabled": "boolean",
+            "logGroup": {
+              "logGroupArn": "*",
+              "logGroupName": "*",
+              "env": {
+                "account": "*",
+                "region": "*"
+              },
+              "stack": "*",
+              "node": "*"
+            },
+            "logStreamPrefix": "*",
+            "quiet": "boolean",
+            "conversionPattern": "*"
+          }
+        },
+        "ScalaSparkEtlJob": {
+          "className": "*",
+          "notifyDelayAfter": "*",
+          "extraFiles": "*",
+          "extraJars": "*",
+          "extraJarsFirst": "boolean",
+          "jobRunQueuingEnabled": "boolean",
+          "workerConfiguration": {
+            "workerType": "WorkerType",
+            "numberOfWorkers": "*"
+          },
+          "sparkUI": {
+            "bucket": {
+              "bucketArn": "*",
+              "bucketName": "*",
+              "bucketWebsiteUrl": "*",
+              "bucketWebsiteDomainName": "*",
+              "bucketDomainName": "*",
+              "bucketDualStackDomainName": "*",
+              "bucketRegionalDomainName": "*",
+              "isWebsite": "boolean",
+              "encryptionKey": {
+                "keyArn": "*",
+                "keyId": "*",
+                "stack": "*",
+                "node": "*",
+                "env": {
+                  "account": "*",
+                  "region": "*"
+                }
+              },
+              "policy": "*",
+              "replicationRoleArn": "*"
+            },
+            "prefix": "*"
+          },
+          "enableMetrics": "boolean",
+          "enableObservabilityMetrics": "boolean",
+          "script": "*",
+          "role": {
+            "roleArn": "*",
+            "roleName": "*",
+            "assumeRoleAction": "*",
+            "policyFragment": "*",
+            "principalAccount": "*",
+            "grantPrincipal": {
+              "assumeRoleAction": "*",
+              "principalAccount": "*"
+            },
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "jobName": "*",
+          "description": "*",
+          "maxConcurrentRuns": "*",
+          "defaultArguments": "*",
+          "connections": {
+            "connectionName": "*",
+            "connectionArn": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "maxRetries": "*",
+          "timeout": "*",
+          "securityConfiguration": {
+            "securityConfigurationName": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "tags": "*",
+          "glueVersion": "GlueVersion",
+          "continuousLogging": {
+            "enabled": "boolean",
+            "logGroup": {
+              "logGroupArn": "*",
+              "logGroupName": "*",
+              "env": {
+                "account": "*",
+                "region": "*"
+              },
+              "stack": "*",
+              "node": "*"
+            },
+            "logStreamPrefix": "*",
+            "quiet": "boolean",
+            "conversionPattern": "*"
+          }
+        },
+        "ScalaSparkFlexEtlJob": {
+          "notifyDelayAfter": "*",
+          "className": "*",
+          "extraFiles": "*",
+          "extraJars": "*",
+          "extraJarsFirst": "boolean",
+          "workerConfiguration": {
+            "workerType": "WorkerType",
+            "numberOfWorkers": "*"
+          },
+          "sparkUI": {
+            "bucket": {
+              "bucketArn": "*",
+              "bucketName": "*",
+              "bucketWebsiteUrl": "*",
+              "bucketWebsiteDomainName": "*",
+              "bucketDomainName": "*",
+              "bucketDualStackDomainName": "*",
+              "bucketRegionalDomainName": "*",
+              "isWebsite": "boolean",
+              "encryptionKey": {
+                "keyArn": "*",
+                "keyId": "*",
+                "stack": "*",
+                "node": "*",
+                "env": {
+                  "account": "*",
+                  "region": "*"
+                }
+              },
+              "policy": "*",
+              "replicationRoleArn": "*"
+            },
+            "prefix": "*"
+          },
+          "enableMetrics": "boolean",
+          "enableObservabilityMetrics": "boolean",
+          "script": "*",
+          "role": {
+            "roleArn": "*",
+            "roleName": "*",
+            "assumeRoleAction": "*",
+            "policyFragment": "*",
+            "principalAccount": "*",
+            "grantPrincipal": {
+              "assumeRoleAction": "*",
+              "principalAccount": "*"
+            },
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "jobName": "*",
+          "description": "*",
+          "maxConcurrentRuns": "*",
+          "defaultArguments": "*",
+          "connections": {
+            "connectionName": "*",
+            "connectionArn": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "maxRetries": "*",
+          "timeout": "*",
+          "securityConfiguration": {
+            "securityConfigurationName": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "tags": "*",
+          "glueVersion": "GlueVersion",
+          "continuousLogging": {
+            "enabled": "boolean",
+            "logGroup": {
+              "logGroupArn": "*",
+              "logGroupName": "*",
+              "env": {
+                "account": "*",
+                "region": "*"
+              },
+              "stack": "*",
+              "node": "*"
+            },
+            "logStreamPrefix": "*",
+            "quiet": "boolean",
+            "conversionPattern": "*"
+          }
+        },
+        "ScalaSparkStreamingJob": {
+          "className": "*",
+          "extraFiles": "*",
+          "extraJars": "*",
+          "extraJarsFirst": "boolean",
+          "jobRunQueuingEnabled": "boolean",
+          "workerConfiguration": {
+            "workerType": "WorkerType",
+            "numberOfWorkers": "*"
+          },
+          "sparkUI": {
+            "bucket": {
+              "bucketArn": "*",
+              "bucketName": "*",
+              "bucketWebsiteUrl": "*",
+              "bucketWebsiteDomainName": "*",
+              "bucketDomainName": "*",
+              "bucketDualStackDomainName": "*",
+              "bucketRegionalDomainName": "*",
+              "isWebsite": "boolean",
+              "encryptionKey": {
+                "keyArn": "*",
+                "keyId": "*",
+                "stack": "*",
+                "node": "*",
+                "env": {
+                  "account": "*",
+                  "region": "*"
+                }
+              },
+              "policy": "*",
+              "replicationRoleArn": "*"
+            },
+            "prefix": "*"
+          },
+          "enableMetrics": "boolean",
+          "enableObservabilityMetrics": "boolean",
+          "script": "*",
+          "role": {
+            "roleArn": "*",
+            "roleName": "*",
+            "assumeRoleAction": "*",
+            "policyFragment": "*",
+            "principalAccount": "*",
+            "grantPrincipal": {
+              "assumeRoleAction": "*",
+              "principalAccount": "*"
+            },
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "jobName": "*",
+          "description": "*",
+          "maxConcurrentRuns": "*",
+          "defaultArguments": "*",
+          "connections": {
+            "connectionName": "*",
+            "connectionArn": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "maxRetries": "*",
+          "timeout": "*",
+          "securityConfiguration": {
+            "securityConfigurationName": "*",
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "tags": "*",
+          "glueVersion": "GlueVersion",
+          "continuousLogging": {
+            "enabled": "boolean",
+            "logGroup": {
+              "logGroupArn": "*",
+              "logGroupName": "*",
+              "env": {
+                "account": "*",
+                "region": "*"
+              },
+              "stack": "*",
+              "node": "*"
+            },
+            "logStreamPrefix": "*",
+            "quiet": "boolean",
+            "conversionPattern": "*"
+          }
+        },
+        "Workflow": {}
       },
       "aws-apigateway.lib": {
         "CognitoUserPoolsAuthorizer": {
@@ -44546,30 +43027,6 @@ var init_classes = __esm({
           "interceptorConfigurations": {
             "interceptionPoint": "InterceptionPoint"
           },
-          "policyEngineConfiguration": {
-            "policyEngine": {
-              "policyEngineArn": "*",
-              "policyEngineId": "*",
-              "policyEngineName": "*",
-              "description": "*",
-              "kmsKey": {
-                "keyArn": "*",
-                "keyId": "*",
-                "stack": "*",
-                "node": "*",
-                "env": {
-                  "account": "*",
-                  "region": "*"
-                }
-              },
-              "grantPrincipal": {
-                "assumeRoleAction": "*",
-                "policyFragment": "*",
-                "principalAccount": "*"
-              }
-            },
-            "mode": "*"
-          },
           "addLambdaTarget": [
             "*",
             {
@@ -44806,57 +43263,6 @@ var init_classes = __esm({
             "*"
           ]
         },
-        "PolicyEngine": {
-          "policyEngineName": "*",
-          "description": "*",
-          "kmsKey": {
-            "keyArn": "*",
-            "keyId": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "tags": "*",
-          "addPolicy": [
-            "*",
-            {
-              "statement": "*",
-              "policyName": "*",
-              "description": "*",
-              "validationMode": "*"
-            }
-          ]
-        },
-        "Policy": {
-          "policyName": "*",
-          "policyEngine": {
-            "policyEngineArn": "*",
-            "policyEngineId": "*",
-            "policyEngineName": "*",
-            "description": "*",
-            "kmsKey": {
-              "keyArn": "*",
-              "keyId": "*",
-              "stack": "*",
-              "node": "*",
-              "env": {
-                "account": "*",
-                "region": "*"
-              }
-            },
-            "grantPrincipal": {
-              "assumeRoleAction": "*",
-              "policyFragment": "*",
-              "principalAccount": "*"
-            }
-          },
-          "statement": "*",
-          "description": "*",
-          "validationMode": "*"
-        },
         "RuntimeEndpoint": {
           "endpointName": "*",
           "agentRuntimeId": "*",
@@ -44887,7 +43293,6 @@ var init_classes = __esm({
           "networkConfiguration": "*",
           "description": "*",
           "protocolConfiguration": "*",
-          "platformVersion": "*",
           "environmentVariables": "*",
           "authorizerConfiguration": "*",
           "tags": "*",
@@ -48670,673 +47075,6 @@ var init_classes = __esm({
           ]
         }
       },
-      "aws-glue.lib": {
-        "PySparkEtlJob": {
-          "notifyDelayAfter": "*",
-          "extraPythonFiles": "*",
-          "extraFiles": "*",
-          "extraJars": "*",
-          "extraJarsFirst": "boolean",
-          "jobRunQueuingEnabled": "boolean",
-          "workerConfiguration": {
-            "workerType": "WorkerType",
-            "numberOfWorkers": "*"
-          },
-          "sparkUI": {
-            "bucket": {
-              "bucketArn": "*",
-              "bucketName": "*",
-              "bucketWebsiteUrl": "*",
-              "bucketWebsiteDomainName": "*",
-              "bucketDomainName": "*",
-              "bucketDualStackDomainName": "*",
-              "bucketRegionalDomainName": "*",
-              "isWebsite": "boolean",
-              "encryptionKey": {
-                "keyArn": "*",
-                "keyId": "*",
-                "stack": "*",
-                "node": "*",
-                "env": {
-                  "account": "*",
-                  "region": "*"
-                }
-              },
-              "policy": "*",
-              "replicationRoleArn": "*"
-            },
-            "prefix": "*"
-          },
-          "enableMetrics": "boolean",
-          "enableObservabilityMetrics": "boolean",
-          "script": "*",
-          "role": {
-            "roleArn": "*",
-            "roleName": "*",
-            "assumeRoleAction": "*",
-            "policyFragment": "*",
-            "principalAccount": "*",
-            "grantPrincipal": {
-              "assumeRoleAction": "*",
-              "principalAccount": "*"
-            },
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "jobName": "*",
-          "description": "*",
-          "maxConcurrentRuns": "*",
-          "defaultArguments": "*",
-          "connections": {
-            "connectionName": "*",
-            "connectionArn": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "maxRetries": "*",
-          "timeout": "*",
-          "securityConfiguration": {
-            "securityConfigurationName": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "tags": "*",
-          "glueVersion": "GlueVersion",
-          "continuousLogging": {
-            "enabled": "boolean",
-            "logGroup": {
-              "logGroupArn": "*",
-              "logGroupName": "*",
-              "env": {
-                "account": "*",
-                "region": "*"
-              },
-              "stack": "*",
-              "node": "*"
-            },
-            "logStreamPrefix": "*",
-            "quiet": "boolean",
-            "conversionPattern": "*"
-          }
-        },
-        "PySparkFlexEtlJob": {
-          "notifyDelayAfter": "*",
-          "extraPythonFiles": "*",
-          "extraFiles": "*",
-          "extraJars": "*",
-          "extraJarsFirst": "boolean",
-          "workerConfiguration": {
-            "workerType": "WorkerType",
-            "numberOfWorkers": "*"
-          },
-          "sparkUI": {
-            "bucket": {
-              "bucketArn": "*",
-              "bucketName": "*",
-              "bucketWebsiteUrl": "*",
-              "bucketWebsiteDomainName": "*",
-              "bucketDomainName": "*",
-              "bucketDualStackDomainName": "*",
-              "bucketRegionalDomainName": "*",
-              "isWebsite": "boolean",
-              "encryptionKey": {
-                "keyArn": "*",
-                "keyId": "*",
-                "stack": "*",
-                "node": "*",
-                "env": {
-                  "account": "*",
-                  "region": "*"
-                }
-              },
-              "policy": "*",
-              "replicationRoleArn": "*"
-            },
-            "prefix": "*"
-          },
-          "enableMetrics": "boolean",
-          "enableObservabilityMetrics": "boolean",
-          "script": "*",
-          "role": {
-            "roleArn": "*",
-            "roleName": "*",
-            "assumeRoleAction": "*",
-            "policyFragment": "*",
-            "principalAccount": "*",
-            "grantPrincipal": {
-              "assumeRoleAction": "*",
-              "principalAccount": "*"
-            },
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "jobName": "*",
-          "description": "*",
-          "maxConcurrentRuns": "*",
-          "defaultArguments": "*",
-          "connections": {
-            "connectionName": "*",
-            "connectionArn": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "maxRetries": "*",
-          "timeout": "*",
-          "securityConfiguration": {
-            "securityConfigurationName": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "tags": "*",
-          "glueVersion": "GlueVersion",
-          "continuousLogging": {
-            "enabled": "boolean",
-            "logGroup": {
-              "logGroupArn": "*",
-              "logGroupName": "*",
-              "env": {
-                "account": "*",
-                "region": "*"
-              },
-              "stack": "*",
-              "node": "*"
-            },
-            "logStreamPrefix": "*",
-            "quiet": "boolean",
-            "conversionPattern": "*"
-          }
-        },
-        "PySparkStreamingJob": {
-          "extraPythonFiles": "*",
-          "extraFiles": "*",
-          "extraJars": "*",
-          "extraJarsFirst": "boolean",
-          "jobRunQueuingEnabled": "boolean",
-          "workerConfiguration": {
-            "workerType": "WorkerType",
-            "numberOfWorkers": "*"
-          },
-          "sparkUI": {
-            "bucket": {
-              "bucketArn": "*",
-              "bucketName": "*",
-              "bucketWebsiteUrl": "*",
-              "bucketWebsiteDomainName": "*",
-              "bucketDomainName": "*",
-              "bucketDualStackDomainName": "*",
-              "bucketRegionalDomainName": "*",
-              "isWebsite": "boolean",
-              "encryptionKey": {
-                "keyArn": "*",
-                "keyId": "*",
-                "stack": "*",
-                "node": "*",
-                "env": {
-                  "account": "*",
-                  "region": "*"
-                }
-              },
-              "policy": "*",
-              "replicationRoleArn": "*"
-            },
-            "prefix": "*"
-          },
-          "enableMetrics": "boolean",
-          "enableObservabilityMetrics": "boolean",
-          "script": "*",
-          "role": {
-            "roleArn": "*",
-            "roleName": "*",
-            "assumeRoleAction": "*",
-            "policyFragment": "*",
-            "principalAccount": "*",
-            "grantPrincipal": {
-              "assumeRoleAction": "*",
-              "principalAccount": "*"
-            },
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "jobName": "*",
-          "description": "*",
-          "maxConcurrentRuns": "*",
-          "defaultArguments": "*",
-          "connections": {
-            "connectionName": "*",
-            "connectionArn": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "maxRetries": "*",
-          "timeout": "*",
-          "securityConfiguration": {
-            "securityConfigurationName": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "tags": "*",
-          "glueVersion": "GlueVersion",
-          "continuousLogging": {
-            "enabled": "boolean",
-            "logGroup": {
-              "logGroupArn": "*",
-              "logGroupName": "*",
-              "env": {
-                "account": "*",
-                "region": "*"
-              },
-              "stack": "*",
-              "node": "*"
-            },
-            "logStreamPrefix": "*",
-            "quiet": "boolean",
-            "conversionPattern": "*"
-          }
-        },
-        "PythonShellJob": {
-          "pythonVersion": "PythonVersion",
-          "maxCapacity": "MaxCapacity",
-          "librarySet": "LibrarySet",
-          "extraPythonFiles": "*",
-          "jobRunQueuingEnabled": "boolean",
-          "script": "*",
-          "role": {
-            "roleArn": "*",
-            "roleName": "*",
-            "assumeRoleAction": "*",
-            "policyFragment": "*",
-            "principalAccount": "*",
-            "grantPrincipal": {
-              "assumeRoleAction": "*",
-              "principalAccount": "*"
-            },
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "jobName": "*",
-          "description": "*",
-          "maxConcurrentRuns": "*",
-          "defaultArguments": "*",
-          "connections": {
-            "connectionName": "*",
-            "connectionArn": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "maxRetries": "*",
-          "timeout": "*",
-          "securityConfiguration": {
-            "securityConfigurationName": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "tags": "*",
-          "glueVersion": "GlueVersion",
-          "continuousLogging": {
-            "enabled": "boolean",
-            "logGroup": {
-              "logGroupArn": "*",
-              "logGroupName": "*",
-              "env": {
-                "account": "*",
-                "region": "*"
-              },
-              "stack": "*",
-              "node": "*"
-            },
-            "logStreamPrefix": "*",
-            "quiet": "boolean",
-            "conversionPattern": "*"
-          }
-        },
-        "ScalaSparkEtlJob": {
-          "className": "*",
-          "notifyDelayAfter": "*",
-          "extraFiles": "*",
-          "extraJars": "*",
-          "extraJarsFirst": "boolean",
-          "jobRunQueuingEnabled": "boolean",
-          "workerConfiguration": {
-            "workerType": "WorkerType",
-            "numberOfWorkers": "*"
-          },
-          "sparkUI": {
-            "bucket": {
-              "bucketArn": "*",
-              "bucketName": "*",
-              "bucketWebsiteUrl": "*",
-              "bucketWebsiteDomainName": "*",
-              "bucketDomainName": "*",
-              "bucketDualStackDomainName": "*",
-              "bucketRegionalDomainName": "*",
-              "isWebsite": "boolean",
-              "encryptionKey": {
-                "keyArn": "*",
-                "keyId": "*",
-                "stack": "*",
-                "node": "*",
-                "env": {
-                  "account": "*",
-                  "region": "*"
-                }
-              },
-              "policy": "*",
-              "replicationRoleArn": "*"
-            },
-            "prefix": "*"
-          },
-          "enableMetrics": "boolean",
-          "enableObservabilityMetrics": "boolean",
-          "script": "*",
-          "role": {
-            "roleArn": "*",
-            "roleName": "*",
-            "assumeRoleAction": "*",
-            "policyFragment": "*",
-            "principalAccount": "*",
-            "grantPrincipal": {
-              "assumeRoleAction": "*",
-              "principalAccount": "*"
-            },
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "jobName": "*",
-          "description": "*",
-          "maxConcurrentRuns": "*",
-          "defaultArguments": "*",
-          "connections": {
-            "connectionName": "*",
-            "connectionArn": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "maxRetries": "*",
-          "timeout": "*",
-          "securityConfiguration": {
-            "securityConfigurationName": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "tags": "*",
-          "glueVersion": "GlueVersion",
-          "continuousLogging": {
-            "enabled": "boolean",
-            "logGroup": {
-              "logGroupArn": "*",
-              "logGroupName": "*",
-              "env": {
-                "account": "*",
-                "region": "*"
-              },
-              "stack": "*",
-              "node": "*"
-            },
-            "logStreamPrefix": "*",
-            "quiet": "boolean",
-            "conversionPattern": "*"
-          }
-        },
-        "ScalaSparkFlexEtlJob": {
-          "notifyDelayAfter": "*",
-          "className": "*",
-          "extraFiles": "*",
-          "extraJars": "*",
-          "extraJarsFirst": "boolean",
-          "workerConfiguration": {
-            "workerType": "WorkerType",
-            "numberOfWorkers": "*"
-          },
-          "sparkUI": {
-            "bucket": {
-              "bucketArn": "*",
-              "bucketName": "*",
-              "bucketWebsiteUrl": "*",
-              "bucketWebsiteDomainName": "*",
-              "bucketDomainName": "*",
-              "bucketDualStackDomainName": "*",
-              "bucketRegionalDomainName": "*",
-              "isWebsite": "boolean",
-              "encryptionKey": {
-                "keyArn": "*",
-                "keyId": "*",
-                "stack": "*",
-                "node": "*",
-                "env": {
-                  "account": "*",
-                  "region": "*"
-                }
-              },
-              "policy": "*",
-              "replicationRoleArn": "*"
-            },
-            "prefix": "*"
-          },
-          "enableMetrics": "boolean",
-          "enableObservabilityMetrics": "boolean",
-          "script": "*",
-          "role": {
-            "roleArn": "*",
-            "roleName": "*",
-            "assumeRoleAction": "*",
-            "policyFragment": "*",
-            "principalAccount": "*",
-            "grantPrincipal": {
-              "assumeRoleAction": "*",
-              "principalAccount": "*"
-            },
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "jobName": "*",
-          "description": "*",
-          "maxConcurrentRuns": "*",
-          "defaultArguments": "*",
-          "connections": {
-            "connectionName": "*",
-            "connectionArn": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "maxRetries": "*",
-          "timeout": "*",
-          "securityConfiguration": {
-            "securityConfigurationName": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "tags": "*",
-          "glueVersion": "GlueVersion",
-          "continuousLogging": {
-            "enabled": "boolean",
-            "logGroup": {
-              "logGroupArn": "*",
-              "logGroupName": "*",
-              "env": {
-                "account": "*",
-                "region": "*"
-              },
-              "stack": "*",
-              "node": "*"
-            },
-            "logStreamPrefix": "*",
-            "quiet": "boolean",
-            "conversionPattern": "*"
-          }
-        },
-        "ScalaSparkStreamingJob": {
-          "className": "*",
-          "extraFiles": "*",
-          "extraJars": "*",
-          "extraJarsFirst": "boolean",
-          "jobRunQueuingEnabled": "boolean",
-          "workerConfiguration": {
-            "workerType": "WorkerType",
-            "numberOfWorkers": "*"
-          },
-          "sparkUI": {
-            "bucket": {
-              "bucketArn": "*",
-              "bucketName": "*",
-              "bucketWebsiteUrl": "*",
-              "bucketWebsiteDomainName": "*",
-              "bucketDomainName": "*",
-              "bucketDualStackDomainName": "*",
-              "bucketRegionalDomainName": "*",
-              "isWebsite": "boolean",
-              "encryptionKey": {
-                "keyArn": "*",
-                "keyId": "*",
-                "stack": "*",
-                "node": "*",
-                "env": {
-                  "account": "*",
-                  "region": "*"
-                }
-              },
-              "policy": "*",
-              "replicationRoleArn": "*"
-            },
-            "prefix": "*"
-          },
-          "enableMetrics": "boolean",
-          "enableObservabilityMetrics": "boolean",
-          "script": "*",
-          "role": {
-            "roleArn": "*",
-            "roleName": "*",
-            "assumeRoleAction": "*",
-            "policyFragment": "*",
-            "principalAccount": "*",
-            "grantPrincipal": {
-              "assumeRoleAction": "*",
-              "principalAccount": "*"
-            },
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "jobName": "*",
-          "description": "*",
-          "maxConcurrentRuns": "*",
-          "defaultArguments": "*",
-          "connections": {
-            "connectionName": "*",
-            "connectionArn": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "maxRetries": "*",
-          "timeout": "*",
-          "securityConfiguration": {
-            "securityConfigurationName": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
-          "tags": "*",
-          "glueVersion": "GlueVersion",
-          "continuousLogging": {
-            "enabled": "boolean",
-            "logGroup": {
-              "logGroupArn": "*",
-              "logGroupName": "*",
-              "env": {
-                "account": "*",
-                "region": "*"
-              },
-              "stack": "*",
-              "node": "*"
-            },
-            "logStreamPrefix": "*",
-            "quiet": "boolean",
-            "conversionPattern": "*"
-          }
-        },
-        "Workflow": {}
-      },
       "aws-iam.lib": {
         "ImmutableRole": {
           "roleArn": "*",
@@ -50578,10 +48316,6 @@ var init_enums = __esm({
         "INTERNET",
         "VPC_LINK"
       ],
-      "ConsumableResourceType": [
-        "REPLENISHABLE",
-        "NON_REPLENISHABLE"
-      ],
       "ContainerDependencyCondition": [
         "START",
         "COMPLETE",
@@ -51383,8 +49117,7 @@ var init_enums = __esm({
         "3.0",
         "4.0",
         "5.0",
-        "5.1",
-        "6.0"
+        "5.1"
       ],
       "GraphWidgetView": [
         "timeSeries",
@@ -51443,11 +49176,6 @@ var init_enums = __esm({
         "HTTP",
         "HTTPS",
         "TCP"
-      ],
-      "HostKernel": [
-        "LINUX_KERNEL_4",
-        "LINUX_KERNEL_6",
-        "LINUX_KERNEL_LATEST"
       ],
       "HttpAuthorizerType": [
         "AWS_IAM",
@@ -52167,7 +49895,8 @@ var init_enums = __esm({
       "JobType": [
         "glueetl",
         "gluestreaming",
-        "pythonshell"
+        "pythonshell",
+        "glueray"
       ],
       "JsonMutatorType": [
         0,
@@ -52290,10 +50019,6 @@ var init_enums = __esm({
         "TRACE",
         "OFF"
       ],
-      "LibrarySet": [
-        "analytics",
-        "none"
-      ],
       "LicenseModel": [
         "license-included",
         "bring-your-own-license",
@@ -52371,23 +50096,13 @@ var init_enums = __esm({
         "bun.lock",
         "pnpm-lock.yaml"
       ],
-      "LogDestinationType": [
-        "s3",
-        "cloudwatch"
-      ],
-      "LogExport": [
-        "connectionlog",
-        "useractivitylog",
-        "userlog"
-      ],
       "LogFormat": [
         "Text",
         "JSON"
       ],
       "LogGroupClass": [
         "STANDARD",
-        "INFREQUENT_ACCESS",
-        "DELIVERY"
+        "INFREQUENT_ACCESS"
       ],
       "LogLevel": [
         "OFF",
@@ -53455,10 +51170,6 @@ var init_enums = __esm({
         "V1",
         "V2"
       ],
-      "S3ObjectStorageMode": [
-        "COPY",
-        "REFERENCE"
-      ],
       "S3OutputFormat": [
         "plain",
         "json",
@@ -53614,13 +51325,11 @@ var init_enums = __esm({
       ],
       "SigningBehavior": [
         "always",
-        "always-amz-auth",
         "never",
         "no-override"
       ],
       "SigningProtocol": [
-        "sigv4",
-        "sigv4a"
+        "sigv4"
       ],
       "SizeRoundingBehavior": [
         0,
@@ -54993,7 +52702,7 @@ var init_metadata_resource = __esm({
 
 // ../../aws-cdk-lib/core/lib/no-box-stack-traces.ts
 function noBoxStackTraces(constructor) {
-  const NoBoxStackTraces = class extends constructor {
+  const WrappedClass = class extends constructor {
     constructor(...args) {
       Box.disableStackTraceCollection();
       try {
@@ -55003,11 +52712,11 @@ function noBoxStackTraces(constructor) {
       }
     }
   };
-  Object.defineProperty(NoBoxStackTraces, "name", {
+  Object.defineProperty(WrappedClass, "name", {
     value: constructor.name,
     writable: false
   });
-  return NoBoxStackTraces;
+  return WrappedClass;
 }
 var init_no_box_stack_traces = __esm({
   "../../aws-cdk-lib/core/lib/no-box-stack-traces.ts"() {
@@ -55141,7 +52850,7 @@ var init_prop_injectors_helpers = __esm({
 
 // ../../aws-cdk-lib/core/lib/prop-injectable.ts
 function propertyInjectable(constructor) {
-  const PropertyInjectable = class extends constructor {
+  const WrappedClass = class extends constructor {
     constructor(scope, id, props, ...args) {
       const uniqueId = constructor.PROPERTY_INJECTION_ID;
       if (uniqueId === void 0) {
@@ -55154,11 +52863,11 @@ function propertyInjectable(constructor) {
       super(scope, id, props, ...args);
     }
   };
-  Object.defineProperty(PropertyInjectable, "name", {
+  Object.defineProperty(WrappedClass, "name", {
     value: constructor.name,
     writable: false
   });
-  return PropertyInjectable;
+  return WrappedClass;
 }
 var init_prop_injectable = __esm({
   "../../aws-cdk-lib/core/lib/prop-injectable.ts"() {
@@ -55178,7 +52887,7 @@ var init_removal_policy = __esm({
 
 // ../../aws-cdk-lib/core/lib/util.ts
 function capitalizePropertyNames(construct, obj) {
-  const stack = templateStackOf(construct);
+  const stack = stackOf(construct);
   obj = stack.resolve(obj);
   if (typeof obj !== "object") {
     return obj;
@@ -55417,12 +53126,6 @@ var init_arn = __esm({
        * and a Token representing a dynamic CloudFormation expression
        * (in which case the returned components will also be dynamic CloudFormation expressions,
        * encoded as Tokens).
-       *
-       * Throws on a malformed ARN — a concrete string that is not a valid ARN, or
-       * an `arn:`-prefixed string (even one that embeds tokens) missing a required
-       * component — rather than returning a partial result. To handle a value that
-       * may legitimately not be an ARN, branch it away up front (`startsWith('arn:')`
-       * / `Token.isUnresolved`) instead of catching the throw.
        *
        * @param arn the ARN to split into its components
        * @param arnFormat the expected format of 'arn' - depends on what format the service 'arn' represents uses
@@ -55722,8 +53425,8 @@ function makeUniqueResourceName(components, options) {
   const maxhumanLength = maxLength - HASH_LEN;
   return human.length > maxhumanLength ? `${splitInMiddle(human, maxhumanLength)}${hash}` : `${human}${hash}`;
 }
-function pathHash(path22) {
-  const md52 = md5hash(path22.join(PATH_SEP));
+function pathHash(path24) {
+  const md52 = md5hash(path24.join(PATH_SEP));
   return md52.slice(0, HASH_LEN).toUpperCase();
 }
 function removeNonAllowedSpecialCharacters(s, _separator, allowedSpecialCharacters) {
@@ -55731,9 +53434,9 @@ function removeNonAllowedSpecialCharacters(s, _separator, allowedSpecialCharacte
   const regex = new RegExp(pattern, "g");
   return s.replace(regex, "");
 }
-function removeDupes(path22) {
+function removeDupes(path24) {
   const ret = new Array();
-  for (const component of path22) {
+  for (const component of path24) {
     if (ret.length === 0 || !ret[ret.length - 1].endsWith(component)) {
       ret.push(component);
     }
@@ -55779,16 +53482,16 @@ function makeUniqueId(components) {
   const human = removeDupes2(components).filter((x) => x !== HIDDEN_FROM_HUMAN_ID2).map(removeNonAlphanumeric).join("").slice(0, MAX_HUMAN_LEN);
   return human + hash;
 }
-function pathHash2(path22) {
-  const md52 = md5hash(path22.join(PATH_SEP2));
+function pathHash2(path24) {
+  const md52 = md5hash(path24.join(PATH_SEP2));
   return md52.slice(0, HASH_LEN2).toUpperCase();
 }
 function removeNonAlphanumeric(s) {
   return s.replace(/[^A-Za-z0-9]/g, "");
 }
-function removeDupes2(path22) {
+function removeDupes2(path24) {
   const ret = new Array();
-  for (const component of path22) {
+  for (const component of path24) {
     if (ret.length === 0 || !ret[ret.length - 1].endsWith(component)) {
       ret.push(component);
     }
@@ -55904,7 +53607,7 @@ var init_names = __esm({
 
 // ../../aws-cdk-lib/core/lib/private/physical-name-generator.ts
 function generatePhysicalName(resource) {
-  const stack = templateStackOf(resource);
+  const stack = stackOf(resource);
   const stackPart = new PrefixNamePart(stack.stackName, 25);
   const idPart = new SuffixNamePart(Names.nodeUniqueId(resource.node), 24);
   const region = stack.region;
@@ -56120,7 +53823,7 @@ var init_resource = __esm({
         return construct.node.defaultChild ? CfnResource.isCfnResource(construct.node.defaultChild) : false;
       }
       get stack() {
-        return templateStackOf(this);
+        return stackOf(this);
       }
       get env() {
         return {
@@ -56210,7 +53913,7 @@ var init_resource = __esm({
       getResourceNameAttribute(nameAttr) {
         return mimicReference(nameAttr, {
           produce: (context) => {
-            const consumingStack = templateStackOf(context.scope);
+            const consumingStack = stackOf(context.scope);
             if (this.stack.account !== consumingStack.account || this.stack.region !== consumingStack.region && !consumingStack._crossRegionReferences) {
               this._enableCrossEnvironment();
               return this.physicalName;
@@ -56240,7 +53943,7 @@ var init_resource = __esm({
       getResourceArnAttribute(arnAttr, arnComponents) {
         return mimicReference(arnAttr, {
           produce: (context) => {
-            const consumingStack = templateStackOf(context.scope);
+            const consumingStack = stackOf(context.scope);
             if (this.stack.account !== consumingStack.account || this.stack.region !== consumingStack.region && !consumingStack._crossRegionReferences) {
               this._enableCrossEnvironment();
               return this.stack.formatArn(arnComponents);
@@ -56383,7 +54086,7 @@ var init_assets = __esm({
 var require_ignore = __commonJS({
   "../../aws-cdk-lib/node_modules/@balena/dockerignore/ignore.js"(exports2, module2) {
     "use strict";
-    var path22 = require("path");
+    var path24 = require("path");
     var factory = (options) => new IgnoreBase(options);
     factory.default = factory;
     module2.exports = factory;
@@ -56392,22 +54095,22 @@ var require_ignore = __commonJS({
     }
     var REGEX_TRAILING_SLASH = /(?<=.)\/$/;
     var REGEX_TRAILING_BACKSLASH = /(?<=.)\\$/;
-    var REGEX_TRAILING_PATH_SEP = path22.sep === "\\" ? REGEX_TRAILING_BACKSLASH : REGEX_TRAILING_SLASH;
+    var REGEX_TRAILING_PATH_SEP = path24.sep === "\\" ? REGEX_TRAILING_BACKSLASH : REGEX_TRAILING_SLASH;
     var KEY_IGNORE = typeof Symbol !== "undefined" ? /* @__PURE__ */ Symbol.for("dockerignore") : "dockerignore";
     function cleanPath(file) {
-      return path22.normalize(file).replace(REGEX_TRAILING_PATH_SEP, "");
+      return path24.normalize(file).replace(REGEX_TRAILING_PATH_SEP, "");
     }
     function toSlash(file) {
-      if (path22.sep === "/") {
+      if (path24.sep === "/") {
         return file;
       }
       return file.replace(/\\/g, "/");
     }
     function fromSlash(file) {
-      if (path22.sep === "/") {
+      if (path24.sep === "/") {
         return file;
       }
-      return file.replace(/\//g, path22.sep);
+      return file.replace(/\//g, path24.sep);
     }
     var IgnoreBase = class {
       constructor({
@@ -56456,13 +54159,13 @@ var require_ignore = __commonJS({
         return pattern && typeof pattern === "string" && pattern.indexOf("#") !== 0 && pattern.trim() !== "";
       }
       filter(paths) {
-        return make_array(paths).filter((path23) => this._filter(path23));
+        return make_array(paths).filter((path25) => this._filter(path25));
       }
       createFilter() {
-        return (path23) => this._filter(path23);
+        return (path25) => this._filter(path25);
       }
-      ignores(path23) {
-        return !this._filter(path23);
+      ignores(path25) {
+        return !this._filter(path25);
       }
       // https://github.com/moby/moby/blob/v19.03.8/builder/dockerignore/dockerignore.go#L41-L53
       // https://github.com/moby/moby/blob/v19.03.8/pkg/fileutils/fileutils.go#L29-L55
@@ -56501,36 +54204,36 @@ var require_ignore = __commonJS({
           origin,
           pattern,
           // https://github.com/moby/moby/blob/v19.03.8/pkg/fileutils/fileutils.go#L54
-          dirs: pattern.split(path22.sep),
+          dirs: pattern.split(path24.sep),
           negative
         };
       }
       // @returns `Boolean` true if the `path` is NOT ignored
-      _filter(path23) {
-        if (!path23) {
+      _filter(path25) {
+        if (!path25) {
           return false;
         }
-        if (path23 in this._cache) {
-          return this._cache[path23];
+        if (path25 in this._cache) {
+          return this._cache[path25];
         }
-        return this._cache[path23] = this._test(path23);
+        return this._cache[path25] = this._test(path25);
       }
       // @returns {Boolean} true if a file is NOT ignored
       // https://github.com/moby/moby/blob/v19.03.8/pkg/fileutils/fileutils.go#L62
       _test(file) {
         file = fromSlash(file);
-        const parentPath = cleanPath(path22.dirname(file));
-        const parentPathDirs = parentPath.split(path22.sep);
+        const parentPath = cleanPath(path24.dirname(file));
+        const parentPathDirs = parentPath.split(path24.sep);
         let matched = false;
         this._rules.forEach((rule) => {
           let match = this._match(file, rule);
           if (!match && parentPath !== ".") {
             if (rule.dirs.includes("**")) {
               for (let i = rule.dirs.filter((x) => x !== "**").length; i <= parentPathDirs.length; i++) {
-                match = match || this._match(parentPathDirs.slice(0, i).join(path22.sep), rule);
+                match = match || this._match(parentPathDirs.slice(0, i).join(path24.sep), rule);
               }
             } else if (rule.dirs.length <= parentPathDirs.length) {
-              match = this._match(parentPathDirs.slice(0, rule.dirs.length).join(path22.sep), rule);
+              match = this._match(parentPathDirs.slice(0, rule.dirs.length).join(path24.sep), rule);
             }
           }
           if (match) {
@@ -56549,13 +54252,13 @@ var require_ignore = __commonJS({
           return rule;
         }
         let regStr = "^";
-        let escapedSlash = path22.sep === "\\" ? "\\\\" : path22.sep;
+        let escapedSlash = path24.sep === "\\" ? "\\\\" : path24.sep;
         for (let i = 0; i < rule.pattern.length; i++) {
           const ch = rule.pattern[i];
           if (ch === "*") {
             if (rule.pattern[i + 1] === "*") {
               i++;
-              if (rule.pattern[i + 1] === path22.sep) {
+              if (rule.pattern[i + 1] === path24.sep) {
                 i++;
               }
               if (rule.pattern[i + 1] === void 0) {
@@ -56571,7 +54274,7 @@ var require_ignore = __commonJS({
           } else if (ch === "." || ch === "$") {
             regStr += `\\${ch}`;
           } else if (ch === "\\") {
-            if (path22.sep === "\\") {
+            if (path24.sep === "\\") {
               regStr += escapedSlash;
               continue;
             }
@@ -56823,17 +54526,17 @@ var require_ignore2 = __commonJS({
     var throwError = (message, Ctor) => {
       throw new Ctor(message);
     };
-    var checkPath = (path22, originalPath, doThrow) => {
-      if (!isString(path22)) {
+    var checkPath = (path24, originalPath, doThrow) => {
+      if (!isString(path24)) {
         return doThrow(
           `path must be a string, but got \`${originalPath}\``,
           TypeError
         );
       }
-      if (!path22) {
+      if (!path24) {
         return doThrow(`path must not be empty`, TypeError);
       }
-      if (checkPath.isNotRelative(path22)) {
+      if (checkPath.isNotRelative(path24)) {
         const r = "`path.relative()`d";
         return doThrow(
           `path should be a ${r} string, but got "${originalPath}"`,
@@ -56842,7 +54545,7 @@ var require_ignore2 = __commonJS({
       }
       return true;
     };
-    var isNotRelative = (path22) => REGEX_TEST_INVALID_PATH.test(path22);
+    var isNotRelative = (path24) => REGEX_TEST_INVALID_PATH.test(path24);
     checkPath.isNotRelative = isNotRelative;
     checkPath.convert = (p) => p;
     var Ignore = class {
@@ -56901,7 +54604,7 @@ var require_ignore2 = __commonJS({
       //   setting `checkUnignored` to `false` could reduce additional
       //   path matching.
       // @returns {TestResult} true if a file is ignored
-      _testOne(path22, checkUnignored) {
+      _testOne(path24, checkUnignored) {
         let ignored = false;
         let unignored = false;
         this._rules.forEach((rule) => {
@@ -56909,7 +54612,7 @@ var require_ignore2 = __commonJS({
           if (unignored === negative && ignored !== unignored || negative && !ignored && !unignored && !checkUnignored) {
             return;
           }
-          const matched = rule.regex.test(path22);
+          const matched = rule.regex.test(path24);
           if (matched) {
             ignored = !negative;
             unignored = negative;
@@ -56922,24 +54625,24 @@ var require_ignore2 = __commonJS({
       }
       // @returns {TestResult}
       _test(originalPath, cache, checkUnignored, slices) {
-        const path22 = originalPath && checkPath.convert(originalPath);
+        const path24 = originalPath && checkPath.convert(originalPath);
         checkPath(
-          path22,
+          path24,
           originalPath,
           this._allowRelativePaths ? RETURN_FALSE : throwError
         );
-        return this._t(path22, cache, checkUnignored, slices);
+        return this._t(path24, cache, checkUnignored, slices);
       }
-      _t(path22, cache, checkUnignored, slices) {
-        if (path22 in cache) {
-          return cache[path22];
+      _t(path24, cache, checkUnignored, slices) {
+        if (path24 in cache) {
+          return cache[path24];
         }
         if (!slices) {
-          slices = path22.split(SLASH);
+          slices = path24.split(SLASH);
         }
         slices.pop();
         if (!slices.length) {
-          return cache[path22] = this._testOne(path22, checkUnignored);
+          return cache[path24] = this._testOne(path24, checkUnignored);
         }
         const parent = this._t(
           slices.join(SLASH) + SLASH,
@@ -56947,24 +54650,24 @@ var require_ignore2 = __commonJS({
           checkUnignored,
           slices
         );
-        return cache[path22] = parent.ignored ? parent : this._testOne(path22, checkUnignored);
+        return cache[path24] = parent.ignored ? parent : this._testOne(path24, checkUnignored);
       }
-      ignores(path22) {
-        return this._test(path22, this._ignoreCache, false).ignored;
+      ignores(path24) {
+        return this._test(path24, this._ignoreCache, false).ignored;
       }
       createFilter() {
-        return (path22) => !this.ignores(path22);
+        return (path24) => !this.ignores(path24);
       }
       filter(paths) {
         return makeArray(paths).filter(this.createFilter());
       }
       // @returns {TestResult}
-      test(path22) {
-        return this._test(path22, this._testCache, true);
+      test(path24) {
+        return this._test(path24, this._testCache, true);
       }
     };
     var factory = (options) => new Ignore(options);
-    var isPathValid = (path22) => checkPath(path22 && checkPath.convert(path22), path22, RETURN_FALSE);
+    var isPathValid = (path24) => checkPath(path24 && checkPath.convert(path24), path24, RETURN_FALSE);
     factory.isPathValid = isPathValid;
     factory.default = factory;
     module2.exports = factory;
@@ -56975,7 +54678,7 @@ var require_ignore2 = __commonJS({
       const makePosix = (str) => /^\\\\\?\\/.test(str) || /["<>|\u0000-\u001F]+/u.test(str) ? str : str.replace(/\\/g, "/");
       checkPath.convert = makePosix;
       const REGIX_IS_WINDOWS_PATH_ABSOLUTE = /^[a-z]:\//i;
-      checkPath.isNotRelative = (path22) => REGIX_IS_WINDOWS_PATH_ABSOLUTE.test(path22) || isNotRelative(path22);
+      checkPath.isNotRelative = (path24) => REGIX_IS_WINDOWS_PATH_ABSOLUTE.test(path24) || isNotRelative(path24);
     }
   }
 });
@@ -57054,22 +54757,19 @@ var require_commonjs2 = __commonJS({
   "../../aws-cdk-lib/node_modules/brace-expansion/dist/commonjs/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.EXPANSION_MAX_STEPS = exports2.EXPANSION_MAX_REWRITES = exports2.EXPANSION_MAX_DEPTH = exports2.EXPANSION_MAX_LENGTH = exports2.EXPANSION_MAX = void 0;
+    exports2.EXPANSION_MAX_LENGTH = exports2.EXPANSION_MAX = void 0;
     exports2.expand = expand;
-    exports2.default = expand;
     var balanced_match_1 = require_commonjs();
-    var escSlash = "\0SLASH" + Math.random().toFixed(16) + "\0";
-    var escOpen = "\0OPEN" + Math.random().toFixed(16) + "\0";
-    var escClose = "\0CLOSE" + Math.random().toFixed(16) + "\0";
-    var escComma = "\0COMMA" + Math.random().toFixed(16) + "\0";
-    var escPeriod = "\0PERIOD" + Math.random().toFixed(16) + "\0";
-    var escRewrittenClose = "\0RCLOS" + Math.random().toFixed(16) + "\0";
+    var escSlash = "\0SLASH" + Math.random() + "\0";
+    var escOpen = "\0OPEN" + Math.random() + "\0";
+    var escClose = "\0CLOSE" + Math.random() + "\0";
+    var escComma = "\0COMMA" + Math.random() + "\0";
+    var escPeriod = "\0PERIOD" + Math.random() + "\0";
     var escSlashPattern = new RegExp(escSlash, "g");
     var escOpenPattern = new RegExp(escOpen, "g");
     var escClosePattern = new RegExp(escClose, "g");
     var escCommaPattern = new RegExp(escComma, "g");
     var escPeriodPattern = new RegExp(escPeriod, "g");
-    var escRewrittenClosePattern = new RegExp(escRewrittenClose, "g");
     var slashPattern = /\\\\/g;
     var openPattern = /\\{/g;
     var closePattern = /\\}/g;
@@ -57077,176 +54777,45 @@ var require_commonjs2 = __commonJS({
     var periodPattern = /\\\./g;
     exports2.EXPANSION_MAX = 1e5;
     exports2.EXPANSION_MAX_LENGTH = 4e6;
-    exports2.EXPANSION_MAX_DEPTH = 1e3;
-    exports2.EXPANSION_MAX_REWRITES = 1e3;
-    exports2.EXPANSION_MAX_STEPS = 2e7;
-    var CALL_STEPS = 16;
     function numeric(str) {
       return !isNaN(str) ? parseInt(str, 10) : str.charCodeAt(0);
     }
     function escapeBraces(str) {
-      if (str.indexOf("\\") === -1) {
-        return str;
-      }
       return str.replace(slashPattern, escSlash).replace(openPattern, escOpen).replace(closePattern, escClose).replace(commaPattern, escComma).replace(periodPattern, escPeriod);
     }
     function unescapeBraces(str) {
-      if (str.indexOf("\0") === -1) {
-        return str;
-      }
-      return str.replace(escSlashPattern, "\\").replace(escOpenPattern, "{").replace(escClosePattern, "}").replace(escRewrittenClosePattern, "}").replace(escCommaPattern, ",").replace(escPeriodPattern, ".");
+      return str.replace(escSlashPattern, "\\").replace(escOpenPattern, "{").replace(escClosePattern, "}").replace(escCommaPattern, ",").replace(escPeriodPattern, ".");
     }
-    function pushAll(target, items) {
-      for (let i = 0; i < items.length; i++) {
-        target.push(items[i]);
+    function parseCommaParts(str) {
+      if (!str) {
+        return [""];
       }
-    }
-    function balancedWithBudget(str, masked, budget) {
-      if (budget.remaining < 0) {
-        return void 0;
-      }
-      const r = (0, balanced_match_1.range)("{", "}", masked);
-      const unmatched = r !== void 0 && masked.indexOf("{") < r[0];
-      budget.remaining -= r && !unmatched ? r[1] + 1 : str.length;
-      if (!r || budget.remaining < 0) {
-        return void 0;
-      }
-      return {
-        end: r[1],
-        pre: str.slice(0, r[0]),
-        body: str.slice(r[0] + 1, r[1]),
-        post: str.slice(r[1] + 1),
-        unmatched
-      };
-    }
-    function maskUnmatchedOpens(masked, budget) {
-      budget.remaining -= masked.length;
-      const open = [];
-      for (let i = 0; i < masked.length; i++) {
-        const c = masked.charCodeAt(i);
-        if (c === 123) {
-          open.push(i);
-        } else if (c === 125 && open.length) {
-          open.pop();
-        }
-      }
-      let out = "";
-      let last = 0;
-      for (let i = 0; i < open.length; i++) {
-        const at = open[i];
-        out += masked.slice(last, at) + "\0";
-        last = at + 1;
-      }
-      return out + masked.slice(last);
-    }
-    function commaSetFollows(str, budget) {
-      budget.remaining -= str.length;
-      if (budget.remaining < 0) {
-        return false;
-      }
-      let close = false;
-      for (let i = str.length - 1; i >= 0; i--) {
-        const c = str.charCodeAt(i);
-        if (c === 125) {
-          close = true;
-        } else if (c === 10 || c === 13 || c === 8232 || c === 8233) {
-          close = false;
-        } else if (c === 44 && close && str.charCodeAt(i + 1) !== 44) {
-          return true;
-        }
-      }
-      return false;
-    }
-    function hasTopLevelSeq(body) {
-      if (body.indexOf("..") === -1) {
-        return false;
-      }
-      let depth = 0;
-      for (let i = 0; i < body.length; i++) {
-        const c = body.charCodeAt(i);
-        if (c === 123) {
-          depth++;
-        } else if (c === 125) {
-          depth--;
-        } else if (depth === 0 && c === 46 && body.charCodeAt(i + 1) === 46 && i + 2 < body.length && !body.startsWith(escRewrittenClose, i + 2)) {
-          return true;
-        }
-      }
-      return false;
-    }
-    function runsPast(str, budget) {
-      const limit = Math.min(str.length, budget.remaining + 1);
-      let depth = 0;
-      let separated = false;
-      for (let i = 0; i < limit; i++) {
-        const c = str.charCodeAt(i);
-        if (c === 123) {
-          depth++;
-        } else if (c === 125) {
-          if (depth > 0) {
-            depth--;
-          } else if (separated) {
-            budget.remaining -= i + 1;
-            return i;
-          }
-        } else if (depth === 0) {
-          if (c === 44 || c === 46 && str.charCodeAt(i + 1) === 46 && str.charCodeAt(i + 2) !== 125 && !str.startsWith(escRewrittenClose, i + 2)) {
-            separated = true;
-          }
-        }
-      }
-      budget.remaining -= str.length;
-      return -1;
-    }
-    function parseCommaParts(str, budget) {
       const parts = [];
-      let carry = "";
-      for (; ; ) {
-        const m = balancedWithBudget(str, str, budget);
-        if (budget.remaining < 0) {
-          return void 0;
-        }
-        if (!m) {
-          const tail = str.split(",");
-          tail[0] = carry + tail[0];
-          pushAll(parts, tail);
-          return parts;
-        }
-        const { pre, body, post } = m;
-        const p = pre.split(",");
-        p[0] = carry + p[0];
-        p[p.length - 1] += "{" + body + "}";
-        if (!post.length) {
-          pushAll(parts, p);
-          return parts;
-        }
-        carry = p.pop();
-        pushAll(parts, p);
-        str = post;
+      const m = (0, balanced_match_1.balanced)("{", "}", str);
+      if (!m) {
+        return str.split(",");
       }
-    }
-    function bound(value, fallback) {
-      return value === void 0 || isNaN(value) ? fallback : value;
+      const { pre, body, post } = m;
+      const p = pre.split(",");
+      p[p.length - 1] += "{" + body + "}";
+      const postParts = parseCommaParts(post);
+      if (post.length) {
+        ;
+        p[p.length - 1] += postParts.shift();
+        p.push.apply(p, postParts);
+      }
+      parts.push.apply(parts, p);
+      return parts;
     }
     function expand(str, options = {}) {
       if (!str) {
         return [];
       }
-      const max = bound(options.max, exports2.EXPANSION_MAX);
-      const maxLength = bound(options.maxLength, exports2.EXPANSION_MAX_LENGTH);
-      const maxDepth = bound(options.maxDepth, exports2.EXPANSION_MAX_DEPTH);
-      const maxRewrites = bound(options.maxRewrites, exports2.EXPANSION_MAX_REWRITES);
-      const maxSteps = bound(options.maxSteps, exports2.EXPANSION_MAX_STEPS);
+      const { max = exports2.EXPANSION_MAX, maxLength = exports2.EXPANSION_MAX_LENGTH } = options;
       if (str.slice(0, 2) === "{}") {
         str = "\\{\\}" + str.slice(2);
       }
-      const escaped = escapeBraces(str);
-      const budget = { remaining: maxSteps, rewrote: false };
-      const out = expand_(escaped, max, maxLength, maxDepth, 0, maxRewrites, budget, true);
-      if (escaped === str && !budget.rewrote) {
-        return out;
-      }
-      return out.map(unescapeBraces);
+      return expand_(escapeBraces(str), max, maxLength, true).map(unescapeBraces);
     }
     function embrace(str) {
       return "{" + str + "}";
@@ -57260,32 +54829,25 @@ var require_commonjs2 = __commonJS({
     function gte(i, y) {
       return i >= y;
     }
-    function combine(acc, pre, values, max, maxLength, dropEmpties, budget) {
+    function combine(acc, pre, values, max, maxLength, dropEmpties) {
       const out = [];
       let length = 0;
-      let nonEmpty;
-      outer: for (let a = 0; a < acc.length; a++) {
-        const prefix = acc[a] + pre;
-        let vs = values;
-        if (dropEmpties && !prefix) {
-          if (!nonEmpty)
-            nonEmpty = values.filter((v) => v);
-          vs = nonEmpty;
-        }
-        for (let v = 0; v < vs.length; v++) {
+      for (let a = 0; a < acc.length; a++) {
+        for (let v = 0; v < values.length; v++) {
           if (out.length >= max)
-            break outer;
-          const expansion = prefix + vs[v];
+            return out;
+          const expansion = acc[a] + pre + values[v];
+          if (dropEmpties && !expansion)
+            continue;
           if (length + expansion.length > maxLength)
-            break outer;
+            return out;
           out.push(expansion);
           length += expansion.length;
         }
       }
-      budget.remaining -= out.length;
       return out;
     }
-    function expandSequence(body, isAlphaSequence, max, maxLength, budget) {
+    function expandSequence(body, isAlphaSequence, max, maxLength) {
       const n = body.split(/\.\./);
       const N = [];
       if (n[0] === void 0 || n[1] === void 0) {
@@ -57301,14 +54863,9 @@ var require_commonjs2 = __commonJS({
         incr *= -1;
         test = gte;
       }
-      const pad = isPadded(n[0]) || isPadded(n[1]);
-      const cost = pad ? width : 1;
+      const pad = n.some(isPadded);
       let length = 0;
       for (let i = x; test(i, y) && N.length < max; i += incr) {
-        budget.remaining -= cost;
-        if (budget.remaining < 0) {
-          return void 0;
-        }
         let c;
         if (isAlphaSequence) {
           c = String.fromCharCode(i);
@@ -57336,38 +54893,22 @@ var require_commonjs2 = __commonJS({
       }
       return N;
     }
-    function expand_(str, max, maxLength, maxDepth, depth, maxRewrites, budget, isTop) {
-      budget.remaining -= CALL_STEPS;
-      if (depth > maxDepth) {
-        return [str];
-      }
+    function expand_(str, max, maxLength, isTop) {
       let acc = [""];
-      let rewrites = 0;
       let dropEmpties = false;
       let firstGroup = true;
-      let masked = str;
-      let noCommaSet = false;
-      let noRunsPast = false;
-      let pending = "";
       for (; ; ) {
-        const m = balancedWithBudget(str, masked, budget);
+        const m = (0, balanced_match_1.balanced)("{", "}", str);
         if (!m) {
-          const tail = pending + str;
-          return combine(acc, tail, [""], max, maxLength, dropEmpties, budget);
+          return combine(acc, str, [""], max, maxLength, dropEmpties);
         }
-        if (m.unmatched) {
-          masked = maskUnmatchedOpens(masked, budget);
-        }
-        const pre = pending + m.pre;
-        const literal = () => combine(acc, pre + "{" + m.body + "}" + m.post, [""], max, maxLength, dropEmpties, budget);
-        if (/\$$/.test(m.pre)) {
-          pending = "";
-          acc = combine(acc, pre + "{" + m.body + "}", [""], max, maxLength, dropEmpties && !m.post.length, budget);
+        const pre = m.pre;
+        if (/\$$/.test(pre)) {
+          acc = combine(acc, pre + "{" + m.body + "}", [""], max, maxLength, dropEmpties && !m.post.length);
           firstGroup = false;
           if (!m.post.length)
             break;
           str = m.post;
-          masked = masked.slice(m.end + 1);
           continue;
         }
         const isNumericSequence = /^-?\d+\.\.-?\d+(?:\.\.-?\d+)?$/.test(m.body);
@@ -57375,73 +54916,29 @@ var require_commonjs2 = __commonJS({
         const isSequence = isNumericSequence || isAlphaSequence;
         const isOptions = m.body.indexOf(",") >= 0;
         if (!isSequence && !isOptions) {
-          if (m.post.length && !hasTopLevelSeq(m.body)) {
-            if (!noCommaSet && rewrites < maxRewrites) {
-              if (commaSetFollows(m.post, budget)) {
-                rewrites++;
-                budget.rewrote = true;
-                str = m.pre + "{" + m.body + escRewrittenClose + m.post;
-                masked = masked.slice(0, m.end) + escRewrittenClose + masked.slice(m.end + 1);
-                isTop = true;
-                continue;
-              }
-              if (budget.remaining < 0) {
-                return literal();
-              }
-              noCommaSet = true;
-            }
-            if (!noRunsPast) {
-              const past = runsPast(m.post, budget);
-              if (budget.remaining < 0) {
-                return literal();
-              }
-              if (past >= 0) {
-                firstGroup = false;
-                pending = pre + "{" + m.body + "}" + m.post.slice(0, past + 1);
-                str = m.post.slice(past + 1);
-                masked = masked.slice(m.end + 1 + past + 1);
-                continue;
-              }
-              noRunsPast = true;
-            }
+          if (m.post.match(/,(?!,).*\}/)) {
+            str = m.pre + "{" + m.body + escClose + m.post;
+            isTop = true;
+            continue;
           }
-          firstGroup = false;
-          pending = pre + "{" + m.body + "}";
-          str = m.post;
-          masked = masked.slice(m.end + 1);
-          continue;
+          return combine(acc, pre + "{" + m.body + "}" + m.post, [""], max, maxLength, dropEmpties);
         }
-        pending = "";
         if (firstGroup) {
           dropEmpties = isTop && !isSequence;
           firstGroup = false;
         }
         let values;
         if (isSequence) {
-          values = expandSequence(m.body, isAlphaSequence, max, maxLength, budget);
-          if (!values) {
-            return literal();
-          }
+          values = expandSequence(m.body, isAlphaSequence, max, maxLength);
         } else {
-          let n = parseCommaParts(m.body, budget);
-          if (!n) {
-            return literal();
-          }
+          let n = parseCommaParts(m.body);
           if (n.length === 1 && n[0] !== void 0) {
-            n = expand_(n[0], max, maxLength, maxDepth, depth + 1, maxRewrites, budget, false).map(embrace);
-            if (budget.remaining < 0) {
-              return literal();
-            }
+            n = expand_(n[0], max, maxLength, false).map(embrace);
             if (n.length === 1) {
-              const next2 = combine(acc, pre + n[0], [""], max, maxLength, dropEmpties && !m.post.length, budget);
-              if (budget.remaining < 0) {
-                return literal();
-              }
-              acc = next2;
+              acc = combine(acc, pre + n[0], [""], max, maxLength, dropEmpties && !m.post.length);
               if (!m.post.length)
                 break;
               str = m.post;
-              masked = masked.slice(m.end + 1);
               continue;
             }
           }
@@ -57454,10 +54951,7 @@ var require_commonjs2 = __commonJS({
           values = [];
           let valuesLength = 0;
           outer: for (let j = 0; j < n.length; j++) {
-            const expanded = expand_(n[j], max, maxLength, maxDepth, depth + 1, maxRewrites, budget, false);
-            if (budget.remaining < 0) {
-              return literal();
-            }
+            const expanded = expand_(n[j], max, maxLength, false);
             for (let k = 0; k < expanded.length; k++) {
               const v = expanded[k];
               if (dropsEmpties && !v)
@@ -57470,880 +54964,13 @@ var require_commonjs2 = __commonJS({
             }
           }
         }
-        const next = combine(acc, pre, values, max, maxLength, dropEmpties && !m.post.length, budget);
-        if (budget.remaining < 0) {
-          return literal();
-        }
-        acc = next;
+        acc = combine(acc, pre, values, max, maxLength, dropEmpties && !m.post.length);
         if (!m.post.length)
           break;
         str = m.post;
-        masked = masked.slice(m.end + 1);
       }
       return acc;
     }
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/numeric-range.js
-var require_numeric_range = __commonJS({
-  "../../aws-cdk-lib/node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/numeric-range.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.numericRange = void 0;
-    var digit = (a, b) => a === b ? { t: "lit", ch: String(a) } : { t: "class", re: new RegExp(`^[${a}-${b}]$`) };
-    var prefix = (d, alts) => alts.map((s) => [digit(d, d), ...s]);
-    var fixed = (a, b) => {
-      if (!a)
-        return [[]];
-      let lo = +a[0];
-      let hi = +b[0];
-      const ra = a.slice(1);
-      const rb = b.slice(1);
-      if (lo === hi)
-        return prefix(lo, fixed(ra, rb));
-      const zeros = "0".repeat(ra.length);
-      const nines = "9".repeat(ra.length);
-      const out = [];
-      if (ra !== zeros)
-        out.push(...prefix(lo++, fixed(ra, nines)));
-      const last = rb === nines ? [] : prefix(hi--, fixed(zeros, rb));
-      if (lo <= hi) {
-        out.push([digit(lo, hi), ...Array.from(ra, () => digit(0, 9))]);
-      }
-      out.push(...last);
-      return out;
-    };
-    var nonneg = (a, b, width) => {
-      if (width) {
-        return fixed(String(a).padStart(width, "0"), String(b).padStart(width, "0"));
-      }
-      const out = [];
-      for (let len = String(a).length; len <= String(b).length; len++) {
-        const lo = Math.max(a, len === 1 ? 0 : 10 ** (len - 1));
-        const hi = Math.min(b, 10 ** len - 1);
-        out.push(...fixed(String(lo), String(hi)));
-      }
-      return out;
-    };
-    var numericRange = (loStr, hiStr) => {
-      let lo = Number(loStr);
-      let hi = Number(hiStr);
-      if (!Number.isSafeInteger(lo) || !Number.isSafeInteger(hi))
-        return;
-      if (lo > hi)
-        [lo, hi] = [hi, lo];
-      const padded = /^-?0\d/.test(loStr) || /^-?0\d/.test(hiStr);
-      const width = padded ? Math.max(loStr.length, hiStr.length) : 0;
-      const out = [];
-      if (lo < 0) {
-        const neg = nonneg(Math.max(-hi, 1), -lo, width && width - 1);
-        out.push(...neg.map((s) => [{ t: "lit", ch: "-" }, ...s]));
-      }
-      if (hi >= 0)
-        out.push(...nonneg(Math.max(lo, 0), hi, width));
-      return out;
-    };
-    exports2.numericRange = numericRange;
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/parse-class.js
-var require_parse_class = __commonJS({
-  "../../aws-cdk-lib/node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/parse-class.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.parseClass = void 0;
-    var posixClasses = {
-      "[:alnum:]": ["\\p{L}\\p{Nl}\\p{Nd}"],
-      "[:alpha:]": ["\\p{L}\\p{Nl}"],
-      "[:ascii:]": ["\\x00-\\x7f"],
-      "[:blank:]": ["\\p{Zs}\\t"],
-      "[:cntrl:]": ["\\p{Cc}"],
-      "[:digit:]": ["\\p{Nd}"],
-      "[:graph:]": ["\\p{Z}\\p{C}", true],
-      "[:lower:]": ["\\p{Ll}"],
-      "[:print:]": ["\\p{C}", true],
-      "[:punct:]": ["\\p{P}\\p{S}"],
-      "[:space:]": ["\\p{Z}\\t\\r\\n\\v\\f"],
-      "[:upper:]": ["\\p{Lu}"],
-      "[:word:]": ["\\p{L}\\p{Nl}\\p{Nd}\\p{Pc}"],
-      "[:xdigit:]": ["A-Fa-f0-9"]
-    };
-    var braceEscape = (s) => s.replace(/[[\]\\-]/g, "\\$&");
-    var noMatch = /$./;
-    var parseClass = (glob2, position, nocase = false, form) => {
-      const norm = (c) => {
-        const n = form ? c.normalize(form) : c;
-        return [...n].length === 1 ? n : c;
-      };
-      const pos = position;
-      if (glob2.charAt(pos) !== "[") {
-        throw new Error("not in a brace expression");
-      }
-      const ranges = [];
-      const negs = [];
-      let i = pos + 1;
-      let sawStart = false;
-      let escaping = false;
-      let negate = false;
-      let endPos = pos;
-      let rangeStart = "";
-      WHILE: while (i < glob2.length) {
-        const c = String.fromCodePoint(glob2.codePointAt(i));
-        if ((c === "!" || c === "^") && i === pos + 1) {
-          negate = true;
-          i++;
-          continue;
-        }
-        if (c === "]" && sawStart && !escaping) {
-          endPos = i + 1;
-          break;
-        }
-        sawStart = true;
-        if (c === "\\") {
-          if (!escaping) {
-            escaping = true;
-            i++;
-            continue;
-          }
-        }
-        if (c === "[" && !escaping) {
-          for (const [cls, [unip, neg]] of Object.entries(posixClasses)) {
-            if (glob2.startsWith(cls, i)) {
-              if (rangeStart) {
-                return [noMatch, glob2.length - pos];
-              }
-              i += cls.length;
-              if (neg)
-                negs.push(unip);
-              else
-                ranges.push(unip);
-              continue WHILE;
-            }
-          }
-        }
-        escaping = false;
-        const n = norm(c);
-        if (rangeStart) {
-          if (n.codePointAt(0) > rangeStart.codePointAt(0)) {
-            ranges.push(braceEscape(rangeStart) + "-" + braceEscape(n));
-          } else if (n === rangeStart) {
-            ranges.push(braceEscape(n));
-          }
-          rangeStart = "";
-          i += c.length;
-          continue;
-        }
-        if (glob2.startsWith("-]", i + c.length)) {
-          ranges.push(braceEscape(n + "-"));
-          i += c.length + 1;
-          continue;
-        }
-        if (glob2.startsWith("-", i + c.length)) {
-          rangeStart = n;
-          i += c.length + 1;
-          continue;
-        }
-        ranges.push(braceEscape(n));
-        i += c.length;
-      }
-      if (endPos < i) {
-        return [noMatch, 0];
-      }
-      if (!ranges.length && !negs.length) {
-        return [noMatch, glob2.length - pos];
-      }
-      const sranges = "[" + (negate ? "^" : "") + ranges.join("") + "]";
-      const snegs = "[" + (negate ? "" : "^") + negs.join("") + "]";
-      const comb = "^" + (ranges.length && negs.length ? "(" + sranges + "|" + snegs + ")" : ranges.length ? sranges : snegs);
-      return [new RegExp(comb, nocase ? "iu" : "u"), endPos - pos];
-    };
-    exports2.parseClass = parseClass;
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/index.js
-var require_commonjs3 = __commonJS({
-  "../../aws-cdk-lib/node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.Matcher = void 0;
-    var numeric_range_js_1 = require_numeric_range();
-    var parse_class_js_1 = require_parse_class();
-    var MATCH = { t: "match", id: 0 };
-    var extTypes = "!?+*@";
-    var lit2 = (ch) => ({ t: "lit", ch });
-    var reEscape = (s) => s.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
-    var newFoldRe = (s) => new RegExp(`^${reEscape(s)}$`, "iu");
-    var foldCache = /* @__PURE__ */ new Map();
-    var foldRe = (ch) => {
-      let re = foldCache.get(ch);
-      if (!re) {
-        re = newFoldRe(ch);
-        if (foldCache.size >= 1e3)
-          foldCache.clear();
-        foldCache.set(ch, re);
-      }
-      return re;
-    };
-    var litMatch = (l, c) => {
-      if (c === l.ch)
-        return true;
-      if (!l.re)
-        return false;
-      const code = c.charCodeAt(0);
-      if (code >= 128)
-        return l.re.test(c);
-      const ascii = l.ascii ??= new Uint8Array(128);
-      ascii[code] ||= l.re.test(c) ? 1 : 2;
-      return ascii[code] === 1;
-    };
-    var tokenize = (p, nocase, noext, form, mark) => {
-      const toks = [];
-      for (let i = 0; i < p.length; ) {
-        const c = String.fromCodePoint(p.codePointAt(i));
-        if (mark) {
-          const m = c === "\\" && p.startsWith(mark, i + 1) ? 1 : 0;
-          if (m || c === mark) {
-            const start = i + m + mark.length;
-            const end = p.indexOf(mark, start);
-            const r = /^(-?\d+)\.\.(-?\d+)$/.exec(p.slice(start, end));
-            const alts = end !== -1 && r && (0, numeric_range_js_1.numericRange)(r[1], r[2]);
-            if (alts) {
-              toks.push({ t: "ext", type: "@", alts });
-              i = end + mark.length;
-              continue;
-            }
-          }
-        }
-        if (c === "\\") {
-          const e = p.codePointAt(i + 1);
-          const ch = e === void 0 ? c : String.fromCodePoint(e);
-          toks.push(lit2(ch));
-          i += 1 + ch.length;
-          continue;
-        }
-        if (c === "[") {
-          const [re, consumed] = (0, parse_class_js_1.parseClass)(p, i, nocase, form);
-          if (consumed) {
-            toks.push({ t: "class", re });
-            i += consumed;
-            continue;
-          }
-        }
-        if (!noext && extTypes.includes(c) && p[i + 1] === "(") {
-          toks.push({ t: "open", type: c });
-          i += 2;
-          continue;
-        }
-        toks.push(!noext && c === "|" ? { t: "bar" } : !noext && c === ")" ? { t: "close" } : c === "*" ? { t: "star" } : c === "?" ? { t: "any" } : lit2(c));
-        i += c.length;
-      }
-      return toks;
-    };
-    var pair = (toks) => {
-      const pairs = /* @__PURE__ */ new Map();
-      const stack = [];
-      toks.forEach((tok, i) => {
-        if (tok.t === "open")
-          stack.push(i);
-        else if (tok.t === "close" && stack.length)
-          pairs.set(stack.pop(), i);
-      });
-      return pairs;
-    };
-    var build = (toks, pairs, start, end, top) => {
-      let seq = [];
-      const alts = [seq];
-      for (let i = start; i < end; i++) {
-        const tok = toks[i];
-        const close = pairs.get(i);
-        if (tok.t === "open" && close !== void 0) {
-          const sub = build(toks, pairs, i + 1, close, false);
-          seq.push({ t: "ext", type: tok.type, alts: sub });
-          i = close;
-        } else if (tok.t === "bar" && !top) {
-          alts.push(seq = []);
-        } else if (tok.t === "open") {
-          seq.push(lit2(tok.type), lit2("("));
-        } else if (tok.t === "bar") {
-          seq.push(lit2("|"));
-        } else if (tok.t === "close") {
-          seq.push(lit2(")"));
-        } else {
-          seq.push(tok);
-        }
-      }
-      return alts;
-    };
-    var normalize = (items, form) => {
-      const out = [];
-      let run = "";
-      const flush = () => {
-        for (const ch of run.normalize(form))
-          out.push(lit2(ch));
-        run = "";
-      };
-      for (const it of items) {
-        if (it.t === "lit") {
-          run += it.ch;
-          continue;
-        }
-        flush();
-        out.push(it.t === "ext" ? { ...it, alts: it.alts.map((a) => normalize(a, form)) } : it);
-      }
-      flush();
-      return out;
-    };
-    var compile = (items, nocase) => {
-      let id = 1;
-      const split = (out) => ({ t: "split", id: id++, out });
-      const seq = (items2, next) => items2.reduceRight((next2, it) => item(it, next2), next);
-      const item = (it, next) => {
-        switch (it.t) {
-          case "lit":
-            const re = nocase ? foldRe(it.ch) : void 0;
-            return { t: "lit", id: id++, ch: it.ch, re, next };
-          case "any":
-          case "star":
-            return { t: it.t, id: id++, next };
-          case "class":
-            return { t: "class", id: id++, re: it.re, next };
-        }
-        const alts = (next2) => it.alts.map((a) => seq(a, next2));
-        switch (it.type) {
-          case "@":
-            return split(alts(next));
-          case "?":
-            return split([next, ...alts(next)]);
-          case "!":
-            return { t: "neg", id: id++, sub: split(alts(MATCH)), next };
-        }
-        const after = split([]);
-        const entry = split(alts(after));
-        after.out.push(next, entry);
-        return it.type === "*" ? after : entry;
-      };
-      const start = seq(items, MATCH);
-      return [start, id];
-    };
-    var show = (start) => {
-      const lines = [];
-      const seen = /* @__PURE__ */ new Set();
-      const ref = (n) => n.t === "match" ? "match" : String(n.id);
-      const walk = (n, indent) => {
-        if (n.t === "match" || seen.has(n))
-          return;
-        seen.add(n);
-        const line = (desc) => lines.push(`${indent}${n.id}: ${desc}`);
-        switch (n.t) {
-          case "split":
-            line(`split -> ${n.out.map(ref).join(", ")}`);
-            for (const o of n.out)
-              walk(o, indent);
-            return;
-          case "neg":
-            line(`!(${ref(n.sub)}) -> ${ref(n.next)}`);
-            walk(n.sub, indent + "  ");
-            return walk(n.next, indent);
-          case "lit":
-            line(`${JSON.stringify(n.ch)} -> ${ref(n.next)}`);
-            break;
-          case "class":
-            line(`${n.re} -> ${ref(n.next)}`);
-            break;
-          default:
-            line(`${n.t === "any" ? "?" : "*"} -> ${ref(n.next)}`);
-        }
-        walk(n.next, indent);
-      };
-      walk(start, "");
-      return [`start -> ${ref(start)}`, ...lines].join("\n");
-    };
-    var State2 = class {
-      // set by the Sim, to mark the nodes that this state has
-      gen;
-      threads = [];
-      match = false;
-      runs = [];
-      // the sorted ids of the threads, with 0 for a match, once the
-      // state is done
-      ids = [];
-      constructor(gen) {
-        this.gen = gen;
-      }
-      // no threads, so nothing more can match
-      get dead() {
-        return !this.threads.length && !this.match && !this.runs.length;
-      }
-    };
-    var sameState = (a, b) => {
-      if (a.ids.length !== b.ids.length)
-        return false;
-      if (a.runs.length !== b.runs.length)
-        return false;
-      if (a.ids.some((id, i) => id !== b.ids[i]))
-        return false;
-      return a.runs.every((r) => b.runs.some((o) => o.neg === r.neg && sameState(o.state, r.state)));
-    };
-    var marks = (size) => ({
-      has: new Float64Array(size),
-      seen: new Float64Array(size),
-      gen: 0
-    });
-    var Sim = class {
-      // `.` and `..` only match literal dots, even with `dot:true`
-      dots;
-      // the string starts with `.`, and `dot:true` is not set
-      dotStart;
-      #marks;
-      constructor(dots, dotStart, marks2) {
-        this.dots = dots;
-        this.dotStart = dotStart;
-        this.#marks = marks2;
-      }
-      state() {
-        return new State2(++this.#marks.gen);
-      }
-      // sort the ids of a state, once it has all of its threads
-      done(state) {
-        state.ids = state.threads.map((n) => n.id).sort((a, b) => a - b);
-        if (state.match)
-          state.ids.unshift(MATCH.id);
-        return state;
-      }
-      // true the first time that the state walks through the node, so
-      // that loops in the graph stop
-      #visit(state, node) {
-        const { seen } = this.#marks;
-        if (seen[node.id] === state.gen)
-          return false;
-        seen[node.id] = state.gen;
-        return true;
-      }
-      #addThread(state, node) {
-        const { has } = this.#marks;
-        if (has[node.id] === state.gen)
-          return false;
-        has[node.id] = state.gen;
-        state.threads.push(node);
-        return true;
-      }
-      // wildcards only match a leading dot if `dot:true`. In a negated
-      // sub-pattern, this does not apply, because the negation itself
-      // can not match a leading dot.
-      restricted(i, top) {
-        return top && (this.dots || this.dotStart && i === 0);
-      }
-      add(state, node, i, top) {
-        switch (node.t) {
-          case "split":
-            if (!this.#visit(state, node))
-              return;
-            for (const o of node.out)
-              this.add(state, o, i, top);
-            return;
-          case "neg":
-            if (!this.#visit(state, node))
-              return;
-            const sub = this.state();
-            this.add(sub, node.sub, i, false);
-            this.done(sub);
-            return this.addRun(state, { t: "run", neg: node, state: sub }, i, top);
-          case "star":
-            if (this.restricted(i, top))
-              return;
-            if (this.#addThread(state, node))
-              this.add(state, node.next, i, top);
-            return;
-          case "match":
-            state.match = true;
-            return;
-          default:
-            this.#addThread(state, node);
-        }
-      }
-      addRun(state, run, i, top) {
-        for (const r of state.runs) {
-          if (r.neg === run.neg && sameState(r.state, run.state))
-            return;
-        }
-        state.runs.push(run);
-        if (!run.state.match) {
-          this.add(state, run.neg.next, i, top);
-        }
-      }
-      // the threads after char `c`, at index `i`
-      step(state, c, i, top) {
-        const next = this.state();
-        for (const th of state.threads) {
-          switch (th.t) {
-            case "lit":
-              if (litMatch(th, c)) {
-                this.add(next, th.next, i + 1, top);
-              }
-              break;
-            case "any":
-              if (!this.restricted(i, top))
-                this.add(next, th.next, i + 1, top);
-              break;
-            case "class":
-              if (!this.restricted(i, top) && th.re.test(c)) {
-                this.add(next, th.next, i + 1, top);
-              }
-              break;
-            case "star":
-              if (!this.restricted(i, top))
-                this.add(next, th, i + 1, top);
-          }
-        }
-        if (!this.restricted(i, top)) {
-          for (const run of state.runs) {
-            if (run.state.dead) {
-              this.addRun(next, run, i + 1, top);
-              continue;
-            }
-            const sub = this.step(run.state, c, i, false);
-            this.addRun(next, { t: "run", neg: run.neg, state: sub }, i + 1, top);
-          }
-        }
-        return this.done(next);
-      }
-    };
-    var stateKey = (state) => {
-      const ids = state.ids.join();
-      if (!state.runs.length)
-        return ids;
-      const runs = state.runs.map((r) => `${r.neg.id}(${stateKey(r.state)})`);
-      return `${ids}|${runs.sort().join("|")}`;
-    };
-    var DFA_BUDGET = 1 << 18;
-    var Dfa = class {
-      #start;
-      #states = /* @__PURE__ */ new Map();
-      #size = 0;
-      #plain;
-      #dotStart;
-      #sim;
-      #dotSim;
-      constructor(start, marks2) {
-        this.#start = start;
-        this.#sim = new Sim(false, false, marks2);
-        this.#dotSim = new Sim(false, true, marks2);
-      }
-      #make(state) {
-        return {
-          state,
-          match: state.match,
-          dead: state.dead,
-          next: /* @__PURE__ */ new Map()
-        };
-      }
-      #intern(state) {
-        const key = stateKey(state);
-        const found = this.#states.get(key);
-        if (found)
-          return found;
-        if (this.#size > DFA_BUDGET)
-          this.#clear();
-        const d = this.#make(state);
-        this.#states.set(key, d);
-        this.#size += key.length + 1;
-        return d;
-      }
-      #clear() {
-        this.#states.clear();
-        this.#size = 0;
-        this.#plain = void 0;
-        this.#dotStart = void 0;
-      }
-      start(dotStart) {
-        if (dotStart) {
-          if (this.#dotStart)
-            return this.#dotStart;
-          const state2 = this.#dotSim.state();
-          this.#dotSim.add(state2, this.#start, 0, true);
-          return this.#dotStart = this.#make(this.#dotSim.done(state2));
-        }
-        if (this.#plain)
-          return this.#plain;
-        const state = this.#sim.state();
-        this.#sim.add(state, this.#start, 0, true);
-        return this.#plain = this.#intern(this.#sim.done(state));
-      }
-      // the next state, after a miss in `d.ascii`
-      next(d, c) {
-        const code = c.charCodeAt(0);
-        const found = code < 128 ? void 0 : d.next.get(c);
-        if (found)
-          return found;
-        const n = d === this.#dotStart ? this.#intern(this.#dotSim.step(d.state, c, 0, true)) : this.#intern(this.#sim.step(d.state, c, 1, true));
-        if (code < 128) {
-          if (!d.ascii) {
-            d.ascii = new Array(128);
-            this.#size += 128;
-          }
-          d.ascii[code] = n;
-        } else {
-          d.next.set(c, n);
-        }
-        this.#size++;
-        return n;
-      }
-    };
-    var linear = (start) => {
-      const nodes = [];
-      for (let n = start; n.t !== "match"; n = n.next) {
-        if (n.t === "split" || n.t === "neg")
-          return void 0;
-        nodes.push(n);
-      }
-      return nodes;
-    };
-    var testLinear = (nodes, chars, start, end) => {
-      let ni = 0;
-      let ci = start;
-      let starNi = -1;
-      let starCi = 0;
-      while (ci < end) {
-        const n = nodes[ni];
-        if (n?.t === "star") {
-          starNi = ni++;
-          starCi = ci;
-          continue;
-        }
-        const c = chars[ci];
-        if (n && (n.t === "any" || n.t === "lit" && litMatch(n, c) || n.t === "class" && n.re.test(c))) {
-          ni++;
-          ci++;
-          continue;
-        }
-        if (starNi === -1)
-          return false;
-        ni = starNi + 1;
-        ci = ++starCi;
-      }
-      while (nodes[ni]?.t === "star")
-        ni++;
-      return ni === nodes.length;
-    };
-    var lengths = (items) => {
-      let min = 0;
-      let max = 0;
-      for (const it of items) {
-        const [lo, hi] = itemLengths(it);
-        min += lo;
-        max += hi;
-      }
-      return [min, max];
-    };
-    var itemLengths = (it) => {
-      if (it.t === "star")
-        return [0, Infinity];
-      if (it.t !== "ext")
-        return [1, 1];
-      if (it.type === "!")
-        return [0, Infinity];
-      const alts = it.alts.map(lengths);
-      const min = Math.min(...alts.map((a) => a[0]));
-      const max = Math.max(...alts.map((a) => a[1]));
-      const loop = max === 0 ? 0 : Infinity;
-      return it.type === "@" ? [min, max] : it.type === "?" ? [0, max] : it.type === "*" ? [0, loop] : [min, loop];
-    };
-    var hasAffix = (lits, chars, start) => {
-      for (let j = 0; j < lits.length; j++) {
-        if (!litMatch(lits[j], chars[start + j]))
-          return false;
-      }
-      return true;
-    };
-    var slashOrSurrogate = /[/\ud800-\udfff]/;
-    var surrogate = /[\ud800-\udfff]/;
-    var codePoints = (s) => surrogate.test(s) ? [...s] : s;
-    var noSlash = (s) => {
-      if (s.includes("/")) {
-        throw new Error("can only match a single path portion, got: " + s);
-      }
-    };
-    var Matcher3 = class {
-      pattern;
-      options;
-      #start;
-      // the number of node ids
-      #size;
-      #marks;
-      // the Sim for strings that are only `.` or `..`
-      #dotsSim;
-      // the string to compare, if the pattern has no magic. With
-      // `nocase:true`, the RegExp that folds case is made when it is
-      // first used.
-      #literal;
-      #literalFold = false;
-      #literalRe;
-      // the nodes between the prefix and suffix, if the graph is a
-      // single chain
-      #linear;
-      // the linear nodes are only `*` and `?`, so the length bounds and
-      // the prefix and suffix decide the match
-      #wild = false;
-      // the least and most chars that a match can have
-      #min = 0;
-      #max = Infinity;
-      // the literals that a match must start and end with. Each one
-      // matches exactly one char, and they are distinct items in the
-      // pattern, so a string that does not have them can not match.
-      #prefix = [];
-      #suffix = [];
-      // the prefix and suffix as strings, if they do not fold case
-      #prefixStr;
-      #suffixStr;
-      // there is a prefix or suffix to check
-      #affix = false;
-      #dfa;
-      #form;
-      constructor(pattern, options = {}) {
-        if (pattern.includes("/")) {
-          throw new Error("can only match a single path portion, got pattern: " + pattern);
-        }
-        this.pattern = pattern;
-        this.options = options;
-        const { nocase = false, noext = false, normalize: n } = options;
-        this.#form = n === true ? "NFC" : n || void 0;
-        const literal = /^[?*+@]\(\)$/.test(pattern);
-        const toks = tokenize(pattern, nocase, noext || literal, this.#form, options.rangeMark);
-        let [items] = build(toks, pair(toks), 0, toks.length, true);
-        if (this.#form)
-          items = normalize(items, this.#form);
-        const [start, size] = compile(items, nocase);
-        this.#start = start;
-        this.#size = size;
-        if (items.every((it) => it.t === "lit")) {
-          this.#literal = items.map((it) => it.ch).join("");
-          this.#literalFold = nocase;
-        } else {
-          const lit3 = (it) => it.t !== "lit" ? void 0 : nocase ? { ch: it.ch, re: foldRe(it.ch) } : { ch: it.ch };
-          for (const it of items) {
-            const l = lit3(it);
-            if (!l)
-              break;
-            this.#prefix.push(l);
-          }
-          for (let j = items.length - 1; j >= 0; j--) {
-            const l = lit3(items[j]);
-            if (!l)
-              break;
-            this.#suffix.unshift(l);
-          }
-          this.#affix = !!(this.#prefix.length || this.#suffix.length);
-          if (!nocase) {
-            this.#prefixStr = this.#prefix.map((l) => l.ch).join("");
-            this.#suffixStr = this.#suffix.map((l) => l.ch).join("");
-          }
-          this.#linear = linear(this.#start)?.slice(this.#prefix.length, -this.#suffix.length || void 0);
-          this.#wild = !!this.#linear?.every((n2) => n2.t === "star" || n2.t === "any");
-          const [min, max] = lengths(items);
-          this.#min = min;
-          this.#max = max;
-        }
-      }
-      test(s) {
-        if (this.#form) {
-          noSlash(s);
-          return this.#test(s.normalize(this.#form));
-        }
-        if (slashOrSurrogate.test(s)) {
-          noSlash(s);
-          return this.#test(s, [...s]);
-        }
-        return this.#test(s, s);
-      }
-      /**
-       * The same as {@link Matcher#test}, but the string is not checked
-       * for `/` chars, so the result for a string that has one is not
-       * defined. Only use it for a string that is known to be one path
-       * portion, such as a part of a path that was split on `/`. It can
-       * be faster, because some patterns do not need to look at each char
-       * of the string.
-       */
-      testUnchecked(s) {
-        return this.#test(this.#form ? s.normalize(this.#form) : s);
-      }
-      // Test a string that has no `/`. `chars` indexes it by code point.
-      // If it is not given, it is only found if a step needs it.
-      #test(s, chars) {
-        if (this.#literal !== void 0) {
-          return this.#literalFold ? (this.#literalRe ??= newFoldRe(this.#literal)).test(s) : s === this.#literal;
-        }
-        const min = this.#min;
-        const max = this.#max;
-        if (chars === void 0) {
-          const most = s.length;
-          const least = most + 1 >> 1;
-          if (most < min || least > max)
-            return false;
-          if (least < min || most > max)
-            chars = codePoints(s);
-        }
-        if (chars !== void 0 && (chars.length < min || chars.length > max)) {
-          return false;
-        }
-        const prefix = this.#prefix.length;
-        if (this.#affix) {
-          if (this.#prefixStr !== void 0 && this.#suffixStr !== void 0) {
-            if (!s.startsWith(this.#prefixStr) || !s.endsWith(this.#suffixStr)) {
-              return false;
-            }
-          } else {
-            chars ??= codePoints(s);
-            const end = chars.length - this.#suffix.length;
-            if (!hasAffix(this.#prefix, chars, 0) || !hasAffix(this.#suffix, chars, end)) {
-              return false;
-            }
-          }
-        }
-        const dotStart = !this.options.dot && s.startsWith(".");
-        if (this.#linear) {
-          if (s === "." || s === "..")
-            return false;
-          if (dotStart && !prefix)
-            return false;
-          if (this.#wild)
-            return true;
-          chars ??= codePoints(s);
-          const end = chars.length - this.#suffix.length;
-          return testLinear(this.#linear, chars, prefix, end);
-        }
-        chars ??= codePoints(s);
-        if (s === "." || s === "..") {
-          this.#marks ??= marks(this.#size);
-          const sim = this.#dotsSim ??= new Sim(true, false, this.#marks);
-          const start = sim.state();
-          sim.add(start, this.#start, 0, true);
-          let state = sim.done(start);
-          for (let i = 0; i < chars.length; i++) {
-            state = sim.step(state, chars[i], i, true);
-          }
-          return state.match;
-        }
-        this.#marks ??= marks(this.#size);
-        const dfa = this.#dfa ??= new Dfa(this.#start, this.#marks);
-        let d = dfa.start(dotStart);
-        const str = chars === s;
-        for (let i = 0; i < chars.length; i++) {
-          if (d.dead)
-            return false;
-          const code = str ? s.charCodeAt(i) : chars[i].charCodeAt(0);
-          d = d.ascii?.[code] ?? dfa.next(d, chars[i]);
-        }
-        return d.match;
-      }
-      /** a readable listing of the state machine */
-      toString() {
-        return show(this.#start);
-      }
-    };
-    exports2.Matcher = Matcher3;
   }
 });
 
@@ -58366,24 +54993,120 @@ var require_assert_valid_pattern = __commonJS({
   }
 });
 
-// ../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/escape.js
-var require_escape = __commonJS({
-  "../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/escape.js"(exports2) {
+// ../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/brace-expressions.js
+var require_brace_expressions = __commonJS({
+  "../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/brace-expressions.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.escape = void 0;
-    var escape = (s, { windowsPathsNoEscape = false, magicalBraces = false } = {}) => {
-      const e = magicalBraces ? windowsPathsNoEscape ? s.replace(/[?*()[\]{}]/g, "[$&]") : s.replace(/[?*()[\]\\{}]/g, "\\$&") : windowsPathsNoEscape ? s.replace(/[?*()[\]]/g, "[$&]") : s.replace(/[?*()[\]\\]/g, "\\$&");
-      const c = e.charAt(0);
-      if (c === "#") {
-        return (windowsPathsNoEscape ? "[#]" : "\\#") + e.slice(1);
-      }
-      if (c === "!") {
-        return (windowsPathsNoEscape ? "@(!)" : "\\!") + e.slice(1);
-      }
-      return e;
+    exports2.parseClass = void 0;
+    var posixClasses = {
+      "[:alnum:]": ["\\p{L}\\p{Nl}\\p{Nd}", true],
+      "[:alpha:]": ["\\p{L}\\p{Nl}", true],
+      "[:ascii:]": ["\\x00-\\x7f", false],
+      "[:blank:]": ["\\p{Zs}\\t", true],
+      "[:cntrl:]": ["\\p{Cc}", true],
+      "[:digit:]": ["\\p{Nd}", true],
+      "[:graph:]": ["\\p{Z}\\p{C}", true, true],
+      "[:lower:]": ["\\p{Ll}", true],
+      "[:print:]": ["\\p{C}", true],
+      "[:punct:]": ["\\p{P}", true],
+      "[:space:]": ["\\p{Z}\\t\\r\\n\\v\\f", true],
+      "[:upper:]": ["\\p{Lu}", true],
+      "[:word:]": ["\\p{L}\\p{Nl}\\p{Nd}\\p{Pc}", true],
+      "[:xdigit:]": ["A-Fa-f0-9", false]
     };
-    exports2.escape = escape;
+    var braceEscape = (s) => s.replace(/[[\]\\-]/g, "\\$&");
+    var regexpEscape = (s) => s.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
+    var rangesToString = (ranges) => ranges.join("");
+    var parseClass = (glob2, position) => {
+      const pos = position;
+      if (glob2.charAt(pos) !== "[") {
+        throw new Error("not in a brace expression");
+      }
+      const ranges = [];
+      const negs = [];
+      let i = pos + 1;
+      let sawStart = false;
+      let uflag = false;
+      let escaping = false;
+      let negate = false;
+      let endPos = pos;
+      let rangeStart = "";
+      WHILE: while (i < glob2.length) {
+        const c = glob2.charAt(i);
+        if ((c === "!" || c === "^") && i === pos + 1) {
+          negate = true;
+          i++;
+          continue;
+        }
+        if (c === "]" && sawStart && !escaping) {
+          endPos = i + 1;
+          break;
+        }
+        sawStart = true;
+        if (c === "\\") {
+          if (!escaping) {
+            escaping = true;
+            i++;
+            continue;
+          }
+        }
+        if (c === "[" && !escaping) {
+          for (const [cls, [unip, u, neg]] of Object.entries(posixClasses)) {
+            if (glob2.startsWith(cls, i)) {
+              if (rangeStart) {
+                return ["$.", false, glob2.length - pos, true];
+              }
+              i += cls.length;
+              if (neg)
+                negs.push(unip);
+              else
+                ranges.push(unip);
+              uflag = uflag || u;
+              continue WHILE;
+            }
+          }
+        }
+        escaping = false;
+        if (rangeStart) {
+          if (c > rangeStart) {
+            ranges.push(braceEscape(rangeStart) + "-" + braceEscape(c));
+          } else if (c === rangeStart) {
+            ranges.push(braceEscape(c));
+          }
+          rangeStart = "";
+          i++;
+          continue;
+        }
+        if (glob2.startsWith("-]", i + 1)) {
+          ranges.push(braceEscape(c + "-"));
+          i += 2;
+          continue;
+        }
+        if (glob2.startsWith("-", i + 1)) {
+          rangeStart = c;
+          i += 2;
+          continue;
+        }
+        ranges.push(braceEscape(c));
+        i++;
+      }
+      if (endPos < i) {
+        return ["", false, 0, false];
+      }
+      if (!ranges.length && !negs.length) {
+        return ["$.", false, glob2.length - pos, true];
+      }
+      if (negs.length === 0 && ranges.length === 1 && /^\\?.$/.test(ranges[0]) && !negate) {
+        const r = ranges[0].length === 2 ? ranges[0].slice(-1) : ranges[0];
+        return [regexpEscape(r), false, endPos - pos, false];
+      }
+      const sranges = "[" + (negate ? "^" : "") + rangesToString(ranges) + "]";
+      const snegs = "[" + (negate ? "" : "^") + rangesToString(negs) + "]";
+      const comb = ranges.length && negs.length ? "(" + sranges + "|" + snegs + ")" : ranges.length ? sranges : snegs;
+      return [comb, uflag, endPos - pos, true];
+    };
+    exports2.parseClass = parseClass;
   }
 });
 
@@ -58394,175 +55117,768 @@ var require_unescape = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.unescape = void 0;
     var unescape2 = (s, { windowsPathsNoEscape = false, magicalBraces = true } = {}) => {
-      if (windowsPathsNoEscape && s.startsWith("@(!)")) {
-        return "!" + (0, exports2.unescape)(s.slice(4), { windowsPathsNoEscape, magicalBraces });
-      }
       if (magicalBraces) {
-        return windowsPathsNoEscape ? s.replace(/\[([^/\\])\]/g, "$1") : s.replace(/\\.|\[([^/\\])\]/g, (match, value) => value ?? match).replace(/\\([^/])/g, "$1");
+        return windowsPathsNoEscape ? s.replace(/\[([^/\\])\]/g, "$1") : s.replace(/((?!\\).|^)\[([^/\\])\]/g, "$1$2").replace(/\\([^/])/g, "$1");
       }
-      return windowsPathsNoEscape ? s.replace(/\[([^/\\{}])\]/g, "$1") : s.replace(/\\.|\[([^/\\{}])\]/g, (match, value) => value ?? match).replace(/\\([^/{}])/g, "$1");
+      return windowsPathsNoEscape ? s.replace(/\[([^/\\{}])\]/g, "$1") : s.replace(/((?!\\).|^)\[([^/\\{}])\]/g, "$1$2").replace(/\\([^/{}])/g, "$1");
     };
     exports2.unescape = unescape2;
   }
 });
 
+// ../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/ast.js
+var require_ast = __commonJS({
+  "../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/ast.js"(exports2) {
+    "use strict";
+    var _a7;
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.AST = void 0;
+    var brace_expressions_js_1 = require_brace_expressions();
+    var unescape_js_1 = require_unescape();
+    var types2 = /* @__PURE__ */ new Set(["!", "?", "+", "*", "@"]);
+    var isExtglobType = (c) => types2.has(c);
+    var isExtglobAST = (c) => isExtglobType(c.type);
+    var adoptionMap = /* @__PURE__ */ new Map([
+      ["!", ["@"]],
+      ["?", ["?", "@"]],
+      ["@", ["@"]],
+      ["*", ["*", "+", "?", "@"]],
+      ["+", ["+", "@"]]
+    ]);
+    var adoptionWithSpaceMap = /* @__PURE__ */ new Map([
+      ["!", ["?"]],
+      ["@", ["?"]],
+      ["+", ["?", "*"]]
+    ]);
+    var adoptionAnyMap = /* @__PURE__ */ new Map([
+      ["!", ["?", "@"]],
+      ["?", ["?", "@"]],
+      ["@", ["?", "@"]],
+      ["*", ["*", "+", "?", "@"]],
+      ["+", ["+", "@", "?", "*"]]
+    ]);
+    var usurpMap = /* @__PURE__ */ new Map([
+      ["!", /* @__PURE__ */ new Map([["!", "@"]])],
+      [
+        "?",
+        /* @__PURE__ */ new Map([
+          ["*", "*"],
+          ["+", "*"]
+        ])
+      ],
+      [
+        "@",
+        /* @__PURE__ */ new Map([
+          ["!", "!"],
+          ["?", "?"],
+          ["@", "@"],
+          ["*", "*"],
+          ["+", "+"]
+        ])
+      ],
+      [
+        "+",
+        /* @__PURE__ */ new Map([
+          ["?", "*"],
+          ["*", "*"]
+        ])
+      ]
+    ]);
+    var startNoTraversal = "(?!(?:^|/)\\.\\.?(?:$|/))";
+    var startNoDot = "(?!\\.)";
+    var addPatternStart = /* @__PURE__ */ new Set(["[", "."]);
+    var justDots = /* @__PURE__ */ new Set(["..", "."]);
+    var reSpecials = new Set("().*{}+?[]^$\\!");
+    var regExpEscape = (s) => s.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
+    var qmark = "[^/]";
+    var star = qmark + "*?";
+    var starNoEmpty = qmark + "+?";
+    var ID = 0;
+    var AST = class {
+      type;
+      #root;
+      #hasMagic;
+      #uflag = false;
+      #parts = [];
+      #parent;
+      #parentIndex;
+      #negs;
+      #filledNegs = false;
+      #options;
+      #toString;
+      // set to true if it's an extglob with no children
+      // (which really means one child of '')
+      #emptyExt = false;
+      id = ++ID;
+      get depth() {
+        return (this.#parent?.depth ?? -1) + 1;
+      }
+      [/* @__PURE__ */ Symbol.for("nodejs.util.inspect.custom")]() {
+        return {
+          "@@type": "AST",
+          id: this.id,
+          type: this.type,
+          root: this.#root.id,
+          parent: this.#parent?.id,
+          depth: this.depth,
+          partsLength: this.#parts.length,
+          parts: this.#parts
+        };
+      }
+      constructor(type, parent, options = {}) {
+        this.type = type;
+        if (type)
+          this.#hasMagic = true;
+        this.#parent = parent;
+        this.#root = this.#parent ? this.#parent.#root : this;
+        this.#options = this.#root === this ? options : this.#root.#options;
+        this.#negs = this.#root === this ? [] : this.#root.#negs;
+        if (type === "!" && !this.#root.#filledNegs)
+          this.#negs.push(this);
+        this.#parentIndex = this.#parent ? this.#parent.#parts.length : 0;
+      }
+      get hasMagic() {
+        if (this.#hasMagic !== void 0)
+          return this.#hasMagic;
+        for (const p of this.#parts) {
+          if (typeof p === "string")
+            continue;
+          if (p.type || p.hasMagic)
+            return this.#hasMagic = true;
+        }
+        return this.#hasMagic;
+      }
+      // reconstructs the pattern
+      toString() {
+        return this.#toString !== void 0 ? this.#toString : !this.type ? this.#toString = this.#parts.map((p) => String(p)).join("") : this.#toString = this.type + "(" + this.#parts.map((p) => String(p)).join("|") + ")";
+      }
+      #fillNegs() {
+        if (this !== this.#root)
+          throw new Error("should only call on root");
+        if (this.#filledNegs)
+          return this;
+        this.toString();
+        this.#filledNegs = true;
+        let n;
+        while (n = this.#negs.pop()) {
+          if (n.type !== "!")
+            continue;
+          let p = n;
+          let pp = p.#parent;
+          while (pp) {
+            for (let i = p.#parentIndex + 1; !pp.type && i < pp.#parts.length; i++) {
+              for (const part of n.#parts) {
+                if (typeof part === "string") {
+                  throw new Error("string part in extglob AST??");
+                }
+                part.copyIn(pp.#parts[i]);
+              }
+            }
+            p = pp;
+            pp = p.#parent;
+          }
+        }
+        return this;
+      }
+      push(...parts) {
+        for (const p of parts) {
+          if (p === "")
+            continue;
+          if (typeof p !== "string" && !(p instanceof _a7 && p.#parent === this)) {
+            throw new Error("invalid part: " + p);
+          }
+          this.#parts.push(p);
+        }
+      }
+      toJSON() {
+        const ret = this.type === null ? this.#parts.slice().map((p) => typeof p === "string" ? p : p.toJSON()) : [this.type, ...this.#parts.map((p) => p.toJSON())];
+        if (this.isStart() && !this.type)
+          ret.unshift([]);
+        if (this.isEnd() && (this === this.#root || this.#root.#filledNegs && this.#parent?.type === "!")) {
+          ret.push({});
+        }
+        return ret;
+      }
+      isStart() {
+        if (this.#root === this)
+          return true;
+        if (!this.#parent?.isStart())
+          return false;
+        if (this.#parentIndex === 0)
+          return true;
+        const p = this.#parent;
+        for (let i = 0; i < this.#parentIndex; i++) {
+          const pp = p.#parts[i];
+          if (!(pp instanceof _a7 && pp.type === "!")) {
+            return false;
+          }
+        }
+        return true;
+      }
+      isEnd() {
+        if (this.#root === this)
+          return true;
+        if (this.#parent?.type === "!")
+          return true;
+        if (!this.#parent?.isEnd())
+          return false;
+        if (!this.type)
+          return this.#parent?.isEnd();
+        const pl = this.#parent ? this.#parent.#parts.length : 0;
+        return this.#parentIndex === pl - 1;
+      }
+      copyIn(part) {
+        if (typeof part === "string")
+          this.push(part);
+        else
+          this.push(part.clone(this));
+      }
+      clone(parent) {
+        const c = new _a7(this.type, parent);
+        for (const p of this.#parts) {
+          c.copyIn(p);
+        }
+        return c;
+      }
+      static #parseAST(str, ast, pos, opt, extDepth) {
+        const maxDepth = opt.maxExtglobRecursion ?? 2;
+        let escaping = false;
+        let inBrace = false;
+        let braceStart = -1;
+        let braceNeg = false;
+        if (ast.type === null) {
+          let i2 = pos;
+          let acc2 = "";
+          while (i2 < str.length) {
+            const c = str.charAt(i2++);
+            if (escaping || c === "\\") {
+              escaping = !escaping;
+              acc2 += c;
+              continue;
+            }
+            if (inBrace) {
+              if (i2 === braceStart + 1) {
+                if (c === "^" || c === "!") {
+                  braceNeg = true;
+                }
+              } else if (c === "]" && !(i2 === braceStart + 2 && braceNeg)) {
+                inBrace = false;
+              }
+              acc2 += c;
+              continue;
+            } else if (c === "[") {
+              inBrace = true;
+              braceStart = i2;
+              braceNeg = false;
+              acc2 += c;
+              continue;
+            }
+            const doRecurse = !opt.noext && isExtglobType(c) && str.charAt(i2) === "(" && extDepth <= maxDepth;
+            if (doRecurse) {
+              ast.push(acc2);
+              acc2 = "";
+              const ext = new _a7(c, ast);
+              i2 = _a7.#parseAST(str, ext, i2, opt, extDepth + 1);
+              ast.push(ext);
+              continue;
+            }
+            acc2 += c;
+          }
+          ast.push(acc2);
+          return i2;
+        }
+        let i = pos + 1;
+        let part = new _a7(null, ast);
+        const parts = [];
+        let acc = "";
+        while (i < str.length) {
+          const c = str.charAt(i++);
+          if (escaping || c === "\\") {
+            escaping = !escaping;
+            acc += c;
+            continue;
+          }
+          if (inBrace) {
+            if (i === braceStart + 1) {
+              if (c === "^" || c === "!") {
+                braceNeg = true;
+              }
+            } else if (c === "]" && !(i === braceStart + 2 && braceNeg)) {
+              inBrace = false;
+            }
+            acc += c;
+            continue;
+          } else if (c === "[") {
+            inBrace = true;
+            braceStart = i;
+            braceNeg = false;
+            acc += c;
+            continue;
+          }
+          const doRecurse = !opt.noext && isExtglobType(c) && str.charAt(i) === "(" && /* c8 ignore start - the maxDepth is sufficient here */
+          (extDepth <= maxDepth || ast && ast.#canAdoptType(c));
+          if (doRecurse) {
+            const depthAdd = ast && ast.#canAdoptType(c) ? 0 : 1;
+            part.push(acc);
+            acc = "";
+            const ext = new _a7(c, part);
+            part.push(ext);
+            i = _a7.#parseAST(str, ext, i, opt, extDepth + depthAdd);
+            continue;
+          }
+          if (c === "|") {
+            part.push(acc);
+            acc = "";
+            parts.push(part);
+            part = new _a7(null, ast);
+            continue;
+          }
+          if (c === ")") {
+            if (acc === "" && ast.#parts.length === 0) {
+              ast.#emptyExt = true;
+            }
+            part.push(acc);
+            acc = "";
+            ast.push(...parts, part);
+            return i;
+          }
+          acc += c;
+        }
+        ast.type = null;
+        ast.#hasMagic = void 0;
+        ast.#parts = [str.substring(pos - 1)];
+        return i;
+      }
+      #canAdoptWithSpace(child) {
+        return this.#canAdopt(child, adoptionWithSpaceMap);
+      }
+      #canAdopt(child, map = adoptionMap) {
+        if (!child || typeof child !== "object" || child.type !== null || child.#parts.length !== 1 || this.type === null) {
+          return false;
+        }
+        const gc = child.#parts[0];
+        if (!gc || typeof gc !== "object" || gc.type === null) {
+          return false;
+        }
+        return this.#canAdoptType(gc.type, map);
+      }
+      #canAdoptType(c, map = adoptionAnyMap) {
+        return !!map.get(this.type)?.includes(c);
+      }
+      #adoptWithSpace(child, index) {
+        const gc = child.#parts[0];
+        const blank = new _a7(null, gc, this.options);
+        blank.#parts.push("");
+        gc.push(blank);
+        this.#adopt(child, index);
+      }
+      #adopt(child, index) {
+        const gc = child.#parts[0];
+        this.#parts.splice(index, 1, ...gc.#parts);
+        for (const p of gc.#parts) {
+          if (typeof p === "object")
+            p.#parent = this;
+        }
+        this.#toString = void 0;
+      }
+      #canUsurpType(c) {
+        const m = usurpMap.get(this.type);
+        return !!m?.has(c);
+      }
+      #canUsurp(child) {
+        if (!child || typeof child !== "object" || child.type !== null || child.#parts.length !== 1 || this.type === null || this.#parts.length !== 1) {
+          return false;
+        }
+        const gc = child.#parts[0];
+        if (!gc || typeof gc !== "object" || gc.type === null) {
+          return false;
+        }
+        return this.#canUsurpType(gc.type);
+      }
+      #usurp(child) {
+        const m = usurpMap.get(this.type);
+        const gc = child.#parts[0];
+        const nt = m?.get(gc.type);
+        if (!nt)
+          return false;
+        this.#parts = gc.#parts;
+        for (const p of this.#parts) {
+          if (typeof p === "object") {
+            p.#parent = this;
+          }
+        }
+        this.type = nt;
+        this.#toString = void 0;
+        this.#emptyExt = false;
+      }
+      static fromGlob(pattern, options = {}) {
+        const ast = new _a7(null, void 0, options);
+        _a7.#parseAST(pattern, ast, 0, options, 0);
+        return ast;
+      }
+      // returns the regular expression if there's magic, or the unescaped
+      // string if not.
+      toMMPattern() {
+        if (this !== this.#root)
+          return this.#root.toMMPattern();
+        const glob2 = this.toString();
+        const [re, body, hasMagic, uflag] = this.toRegExpSource();
+        const anyMagic = hasMagic || this.#hasMagic || this.#options.nocase && !this.#options.nocaseMagicOnly && glob2.toUpperCase() !== glob2.toLowerCase();
+        if (!anyMagic) {
+          return body;
+        }
+        const flags = (this.#options.nocase ? "i" : "") + (uflag ? "u" : "");
+        return Object.assign(new RegExp(`^${re}$`, flags), {
+          _src: re,
+          _glob: glob2
+        });
+      }
+      get options() {
+        return this.#options;
+      }
+      // returns the string match, the regexp source, whether there's magic
+      // in the regexp (so a regular expression is required) and whether or
+      // not the uflag is needed for the regular expression (for posix classes)
+      // TODO: instead of injecting the start/end at this point, just return
+      // the BODY of the regexp, along with the start/end portions suitable
+      // for binding the start/end in either a joined full-path makeRe context
+      // (where we bind to (^|/), or a standalone matchPart context (where
+      // we bind to ^, and not /).  Otherwise slashes get duped!
+      //
+      // In part-matching mode, the start is:
+      // - if not isStart: nothing
+      // - if traversal possible, but not allowed: ^(?!\.\.?$)
+      // - if dots allowed or not possible: ^
+      // - if dots possible and not allowed: ^(?!\.)
+      // end is:
+      // - if not isEnd(): nothing
+      // - else: $
+      //
+      // In full-path matching mode, we put the slash at the START of the
+      // pattern, so start is:
+      // - if first pattern: same as part-matching mode
+      // - if not isStart(): nothing
+      // - if traversal possible, but not allowed: /(?!\.\.?(?:$|/))
+      // - if dots allowed or not possible: /
+      // - if dots possible and not allowed: /(?!\.)
+      // end is:
+      // - if last pattern, same as part-matching mode
+      // - else nothing
+      //
+      // Always put the (?:$|/) on negated tails, though, because that has to be
+      // there to bind the end of the negated pattern portion, and it's easier to
+      // just stick it in now rather than try to inject it later in the middle of
+      // the pattern.
+      //
+      // We can just always return the same end, and leave it up to the caller
+      // to know whether it's going to be used joined or in parts.
+      // And, if the start is adjusted slightly, can do the same there:
+      // - if not isStart: nothing
+      // - if traversal possible, but not allowed: (?:/|^)(?!\.\.?$)
+      // - if dots allowed or not possible: (?:/|^)
+      // - if dots possible and not allowed: (?:/|^)(?!\.)
+      //
+      // But it's better to have a simpler binding without a conditional, for
+      // performance, so probably better to return both start options.
+      //
+      // Then the caller just ignores the end if it's not the first pattern,
+      // and the start always gets applied.
+      //
+      // But that's always going to be $ if it's the ending pattern, or nothing,
+      // so the caller can just attach $ at the end of the pattern when building.
+      //
+      // So the todo is:
+      // - better detect what kind of start is needed
+      // - return both flavors of starting pattern
+      // - attach $ at the end of the pattern when creating the actual RegExp
+      //
+      // Ah, but wait, no, that all only applies to the root when the first pattern
+      // is not an extglob. If the first pattern IS an extglob, then we need all
+      // that dot prevention biz to live in the extglob portions, because eg
+      // +(*|.x*) can match .xy but not .yx.
+      //
+      // So, return the two flavors if it's #root and the first child is not an
+      // AST, otherwise leave it to the child AST to handle it, and there,
+      // use the (?:^|/) style of start binding.
+      //
+      // Even simplified further:
+      // - Since the start for a join is eg /(?!\.) and the start for a part
+      // is ^(?!\.), we can just prepend (?!\.) to the pattern (either root
+      // or start or whatever) and prepend ^ or / at the Regexp construction.
+      toRegExpSource(allowDot) {
+        const dot = allowDot ?? !!this.#options.dot;
+        if (this.#root === this) {
+          this.#flatten();
+          this.#fillNegs();
+        }
+        if (!isExtglobAST(this)) {
+          const noEmpty = this.isStart() && this.isEnd() && !this.#parts.some((s) => typeof s !== "string");
+          const src = this.#parts.map((p) => {
+            const [re, _, hasMagic, uflag] = typeof p === "string" ? _a7.#parseGlob(p, this.#hasMagic, noEmpty) : p.toRegExpSource(allowDot);
+            this.#hasMagic = this.#hasMagic || hasMagic;
+            this.#uflag = this.#uflag || uflag;
+            return re;
+          }).join("");
+          let start2 = "";
+          if (this.isStart()) {
+            if (typeof this.#parts[0] === "string") {
+              const dotTravAllowed = this.#parts.length === 1 && justDots.has(this.#parts[0]);
+              if (!dotTravAllowed) {
+                const aps = addPatternStart;
+                const needNoTrav = (
+                  // dots are allowed, and the pattern starts with [ or .
+                  dot && aps.has(src.charAt(0)) || // the pattern starts with \., and then [ or .
+                  src.startsWith("\\.") && aps.has(src.charAt(2)) || // the pattern starts with \.\., and then [ or .
+                  src.startsWith("\\.\\.") && aps.has(src.charAt(4))
+                );
+                const needNoDot = !dot && !allowDot && aps.has(src.charAt(0));
+                start2 = needNoTrav ? startNoTraversal : needNoDot ? startNoDot : "";
+              }
+            }
+          }
+          let end = "";
+          if (this.isEnd() && this.#root.#filledNegs && this.#parent?.type === "!") {
+            end = "(?:$|\\/)";
+          }
+          const final2 = start2 + src + end;
+          return [
+            final2,
+            (0, unescape_js_1.unescape)(src),
+            this.#hasMagic = !!this.#hasMagic,
+            this.#uflag
+          ];
+        }
+        const repeated = this.type === "*" || this.type === "+";
+        const start = this.type === "!" ? "(?:(?!(?:" : "(?:";
+        let body = this.#partsToRegExp(dot);
+        if (this.isStart() && this.isEnd() && !body && this.type !== "!") {
+          const s = this.toString();
+          const me = this;
+          me.#parts = [s];
+          me.type = null;
+          me.#hasMagic = void 0;
+          return [s, (0, unescape_js_1.unescape)(this.toString()), false, false];
+        }
+        let bodyDotAllowed = !repeated || allowDot || dot || !startNoDot ? "" : this.#partsToRegExp(true);
+        if (bodyDotAllowed === body) {
+          bodyDotAllowed = "";
+        }
+        if (bodyDotAllowed) {
+          body = `(?:${body})(?:${bodyDotAllowed})*?`;
+        }
+        let final = "";
+        if (this.type === "!" && this.#emptyExt) {
+          final = (this.isStart() && !dot ? startNoDot : "") + starNoEmpty;
+        } else {
+          const close = this.type === "!" ? (
+            // !() must match something,but !(x) can match ''
+            "))" + (this.isStart() && !dot && !allowDot ? startNoDot : "") + star + ")"
+          ) : this.type === "@" ? ")" : this.type === "?" ? ")?" : this.type === "+" && bodyDotAllowed ? ")" : this.type === "*" && bodyDotAllowed ? `)?` : `)${this.type}`;
+          final = start + body + close;
+        }
+        return [
+          final,
+          (0, unescape_js_1.unescape)(body),
+          this.#hasMagic = !!this.#hasMagic,
+          this.#uflag
+        ];
+      }
+      #flatten() {
+        if (!isExtglobAST(this)) {
+          for (const p of this.#parts) {
+            if (typeof p === "object") {
+              p.#flatten();
+            }
+          }
+        } else {
+          let iterations = 0;
+          let done = false;
+          do {
+            done = true;
+            for (let i = 0; i < this.#parts.length; i++) {
+              const c = this.#parts[i];
+              if (typeof c === "object") {
+                c.#flatten();
+                if (this.#canAdopt(c)) {
+                  done = false;
+                  this.#adopt(c, i);
+                } else if (this.#canAdoptWithSpace(c)) {
+                  done = false;
+                  this.#adoptWithSpace(c, i);
+                } else if (this.#canUsurp(c)) {
+                  done = false;
+                  this.#usurp(c);
+                }
+              }
+            }
+          } while (!done && ++iterations < 10);
+        }
+        this.#toString = void 0;
+      }
+      #partsToRegExp(dot) {
+        return this.#parts.map((p) => {
+          if (typeof p === "string") {
+            throw new Error("string type in extglob ast??");
+          }
+          const [re, _, _hasMagic, uflag] = p.toRegExpSource(dot);
+          this.#uflag = this.#uflag || uflag;
+          return re;
+        }).filter((p) => !(this.isStart() && this.isEnd()) || !!p).join("|");
+      }
+      static #parseGlob(glob2, hasMagic, noEmpty = false) {
+        let escaping = false;
+        let re = "";
+        let uflag = false;
+        let inStar = false;
+        for (let i = 0; i < glob2.length; i++) {
+          const c = glob2.charAt(i);
+          if (escaping) {
+            escaping = false;
+            re += (reSpecials.has(c) ? "\\" : "") + c;
+            continue;
+          }
+          if (c === "*") {
+            if (inStar)
+              continue;
+            inStar = true;
+            re += noEmpty && /^[*]+$/.test(glob2) ? starNoEmpty : star;
+            hasMagic = true;
+            continue;
+          } else {
+            inStar = false;
+          }
+          if (c === "\\") {
+            if (i === glob2.length - 1) {
+              re += "\\\\";
+            } else {
+              escaping = true;
+            }
+            continue;
+          }
+          if (c === "[") {
+            const [src, needUflag, consumed, magic] = (0, brace_expressions_js_1.parseClass)(glob2, i);
+            if (consumed) {
+              re += src;
+              uflag = uflag || needUflag;
+              i += consumed - 1;
+              hasMagic = hasMagic || magic;
+              continue;
+            }
+          }
+          if (c === "?") {
+            re += qmark;
+            hasMagic = true;
+            continue;
+          }
+          re += regExpEscape(c);
+        }
+        return [re, (0, unescape_js_1.unescape)(glob2), !!hasMagic, uflag];
+      }
+    };
+    exports2.AST = AST;
+    _a7 = AST;
+  }
+});
+
+// ../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/escape.js
+var require_escape = __commonJS({
+  "../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/escape.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.escape = void 0;
+    var escape = (s, { windowsPathsNoEscape = false, magicalBraces = false } = {}) => {
+      if (magicalBraces) {
+        return windowsPathsNoEscape ? s.replace(/[?*()[\]{}]/g, "[$&]") : s.replace(/[?*()[\]\\{}]/g, "\\$&");
+      }
+      return windowsPathsNoEscape ? s.replace(/[?*()[\]]/g, "[$&]") : s.replace(/[?*()[\]\\]/g, "\\$&");
+    };
+    exports2.escape = escape;
+  }
+});
+
 // ../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/index.js
-var require_commonjs4 = __commonJS({
+var require_commonjs3 = __commonJS({
   "../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.unescape = exports2.escape = exports2.Minimatch = exports2.match = exports2.braceExpand = exports2.defaults = exports2.filter = exports2.GLOBSTAR = exports2.sep = exports2.minimatch = void 0;
+    exports2.unescape = exports2.escape = exports2.AST = exports2.Minimatch = exports2.match = exports2.makeRe = exports2.braceExpand = exports2.defaults = exports2.filter = exports2.GLOBSTAR = exports2.sep = exports2.minimatch = void 0;
     var brace_expansion_1 = require_commonjs2();
-    var nonrecursive_glob_match_1 = require_commonjs3();
     var assert_valid_pattern_js_1 = require_assert_valid_pattern();
+    var ast_js_1 = require_ast();
     var escape_js_1 = require_escape();
     var unescape_js_1 = require_unescape();
-    var DEFAULT_BRACE_EXPAND_MAX = 1e5;
-    var DEFAULT_GLOB_STAR_RECURSION_MAX = 200;
-    var limit = (v) => Number.isFinite(v) ? v : void 0;
-    var AWE_KEY = "allowWindowsEscape";
-    var minimatch4 = (p, pattern, options) => {
+    var minimatch4 = (p, pattern, options = {}) => {
       (0, assert_valid_pattern_js_1.assertValidPattern)(pattern);
-      if (!options?.nocomment && pattern.charAt(0) === "#") {
+      if (!options.nocomment && pattern.charAt(0) === "#") {
         return false;
       }
-      return cachedMinimatch(pattern, options).match(p);
+      return new Minimatch(pattern, options).match(p);
     };
     exports2.minimatch = minimatch4;
-    var cache = /* @__PURE__ */ new Map();
-    var oldCache = /* @__PURE__ */ new Map();
-    var cacheSize = 0;
-    var cacheTotalWeight = 0;
-    var cacheMax = 256;
-    var cacheMaxWeight = 1 << 15;
-    var cacheMaxEntryWeight = 1 << 12;
-    var cacheWeight = (mm) => {
-      let w = mm.pattern.length;
-      for (const s of mm.globSet) {
-        w += s.length + 1;
-        if (w > cacheMaxEntryWeight)
-          break;
-      }
-      return w;
+    var starDotExtRE = /^\*+([^+@!?*[(]*)$/;
+    var starDotExtTest = (ext2) => (f) => !f.startsWith(".") && f.endsWith(ext2);
+    var starDotExtTestDot = (ext2) => (f) => f.endsWith(ext2);
+    var starDotExtTestNocase = (ext2) => {
+      ext2 = ext2.toLowerCase();
+      return (f) => !f.startsWith(".") && f.toLowerCase().endsWith(ext2);
     };
-    var tri = (v) => v === void 0 ? 0 : v ? 2 : 1;
-    var booleanWeights = new Map(Object.keys({
-      nobrace: 0,
-      nocomment: 0,
-      nonegate: 0,
-      noglobstar: 0,
-      noext: 0,
-      nonull: 0,
-      partial: 0,
-      dot: 0,
-      nocase: 0,
-      nocaseMagicOnly: 0,
-      magicalBraces: 0,
-      matchBase: 0,
-      flipNegate: 0,
-      preserveMultipleSlashes: 0,
-      windowsNoMagicRoot: 0
-    }).map((k, i) => [k, 24 * 3 ** i]));
-    var jsonKey = (o) => JSON.stringify(copyOptions(o), (_, v) => typeof v === "string" ? "s" + v : typeof v === "number" && !Number.isFinite(v) ? "n" + v : v);
-    var optionsKey = (o) => {
-      let n = 0;
-      let wpe = false;
-      for (const k in o) {
-        const v = o[k];
-        switch (k) {
-          // the same test as the Minimatch constructor
-          case "windowsPathsNoEscape":
-            if (v)
-              wpe = true;
-            break;
-          case AWE_KEY:
-            if (v === false)
-              wpe = true;
-            break;
-          case "platform": {
-            const p = v || defaultPlatform;
-            if (p === defaultPlatform)
-              break;
-            if (p === "darwin")
-              n += 3;
-            else if (p === "win32")
-              n += 6;
-            else if (p === "linux")
-              n += 9;
-            else
-              return jsonKey(o);
-            break;
-          }
-          case "optimizationLevel":
-            if (v === void 0)
-              break;
-            n += v >= 2 ? 1 : v >= 1 ? 0 : 2;
-            break;
-          // the same test as Minimatch: only a finite number is a limit
-          case "braceExpandMax":
-            if ((limit(v) ?? DEFAULT_BRACE_EXPAND_MAX) !== DEFAULT_BRACE_EXPAND_MAX) {
-              return jsonKey(o);
-            }
-            break;
-          case "maxGlobstarRecursion":
-            if ((limit(v) ?? DEFAULT_GLOB_STAR_RECURSION_MAX) !== DEFAULT_GLOB_STAR_RECURSION_MAX) {
-              return jsonKey(o);
-            }
-            break;
-          case "normalize":
-            if (v !== void 0)
-              return jsonKey(o);
-            break;
-          default:
-            n += (booleanWeights.get(k) ?? 0) * tri(v);
-        }
-      }
-      return wpe ? n + 12 : n;
+    var starDotExtTestNocaseDot = (ext2) => {
+      ext2 = ext2.toLowerCase();
+      return (f) => f.toLowerCase().endsWith(ext2);
     };
-    var copyOptions = (o) => {
-      const copy = /* @__PURE__ */ Object.create(null);
-      for (const k in o)
-        copy[k] = o[k];
-      return copy;
+    var starDotStarRE = /^\*+\.\*+$/;
+    var starDotStarTest = (f) => !f.startsWith(".") && f.includes(".");
+    var starDotStarTestDot = (f) => f !== "." && f !== ".." && f.includes(".");
+    var dotStarRE = /^\.\*+$/;
+    var dotStarTest = (f) => f !== "." && f !== ".." && f.startsWith(".");
+    var starRE = /^\*+$/;
+    var starTest = (f) => f.length !== 0 && !f.startsWith(".");
+    var starTestDot = (f) => f.length !== 0 && f !== "." && f !== "..";
+    var qmarksRE = /^\?+([^+@!?*[(]*)?$/;
+    var qmarksTestNocase = ([$0, ext2 = ""]) => {
+      const noext = qmarksTestNoExt([$0]);
+      if (!ext2)
+        return noext;
+      ext2 = ext2.toLowerCase();
+      return (f) => noext(f) && f.toLowerCase().endsWith(ext2);
     };
-    var noOptions = {};
-    var cachedMinimatch = (pattern, options) => {
-      options ||= noOptions;
-      const key = optionsKey(options);
-      let mm = cache.get(key)?.get(pattern);
-      if (mm)
-        return mm;
-      mm = oldCache.get(key)?.get(pattern) ?? new Minimatch(pattern, copyOptions(options));
-      const weight = cacheWeight(mm);
-      if (weight > cacheMaxEntryWeight)
-        return mm;
-      if (cacheSize >= cacheMax || cacheTotalWeight + weight > cacheMaxWeight) {
-        oldCache = cache;
-        cache = /* @__PURE__ */ new Map();
-        cacheSize = 0;
-        cacheTotalWeight = 0;
-      }
-      let byPattern = cache.get(key);
-      if (!byPattern)
-        cache.set(key, byPattern = /* @__PURE__ */ new Map());
-      byPattern.set(pattern, mm);
-      cacheSize++;
-      cacheTotalWeight += weight;
-      return mm;
+    var qmarksTestNocaseDot = ([$0, ext2 = ""]) => {
+      const noext = qmarksTestNoExtDot([$0]);
+      if (!ext2)
+        return noext;
+      ext2 = ext2.toLowerCase();
+      return (f) => noext(f) && f.toLowerCase().endsWith(ext2);
     };
-    var defaultPlatform = typeof process === "object" && process ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform : "posix";
-    var path22 = {
+    var qmarksTestDot = ([$0, ext2 = ""]) => {
+      const noext = qmarksTestNoExtDot([$0]);
+      return !ext2 ? noext : (f) => noext(f) && f.endsWith(ext2);
+    };
+    var qmarksTest = ([$0, ext2 = ""]) => {
+      const noext = qmarksTestNoExt([$0]);
+      return !ext2 ? noext : (f) => noext(f) && f.endsWith(ext2);
+    };
+    var qmarksTestNoExt = ([$0]) => {
+      const len = $0.length;
+      return (f) => f.length === len && !f.startsWith(".");
+    };
+    var qmarksTestNoExtDot = ([$0]) => {
+      const len = $0.length;
+      return (f) => f.length === len && f !== "." && f !== "..";
+    };
+    var defaultPlatform = typeof process === "object" && process ? typeof process.env === "object" && process.env && process.env.__MINIMATCH_TESTING_PLATFORM__ || process.platform : "posix";
+    var path24 = {
       win32: { sep: "\\" },
       posix: { sep: "/" }
     };
-    exports2.sep = defaultPlatform === "win32" ? path22.win32.sep : path22.posix.sep;
+    exports2.sep = defaultPlatform === "win32" ? path24.win32.sep : path24.posix.sep;
     exports2.minimatch.sep = exports2.sep;
     exports2.GLOBSTAR = /* @__PURE__ */ Symbol("globstar **");
     exports2.minimatch.GLOBSTAR = exports2.GLOBSTAR;
-    var filter = (pattern, options) => {
-      let mm;
-      return (p) => (mm ??= cachedMinimatch(pattern, options)).match(p);
-    };
+    var qmark = "[^/]";
+    var star = qmark + "*?";
+    var twoStarDot = "(?:(?!(?:\\/|^)(?:\\.{1,2})($|\\/)).)*?";
+    var twoStarNoDot = "(?:(?!(?:\\/|^)\\.).)*?";
+    var filter = (pattern, options = {}) => (p) => (0, exports2.minimatch)(p, pattern, options);
     exports2.filter = filter;
     exports2.minimatch.filter = exports2.filter;
     var ext = (a, b = {}) => Object.assign({}, a, b);
@@ -58581,10 +55897,21 @@ var require_commonjs4 = __commonJS({
             return orig.defaults(ext(def, options)).Minimatch;
           }
         },
+        AST: class AST extends orig.AST {
+          /* c8 ignore start */
+          constructor(type, parent, options = {}) {
+            super(type, parent, ext(def, options));
+          }
+          /* c8 ignore stop */
+          static fromGlob(pattern, options = {}) {
+            return orig.AST.fromGlob(pattern, ext(def, options));
+          }
+        },
         unescape: (s, options = {}) => orig.unescape(s, ext(def, options)),
         escape: (s, options = {}) => orig.escape(s, ext(def, options)),
         filter: (pattern, options = {}) => orig.filter(pattern, ext(def, options)),
         defaults: (options) => orig.defaults(ext(def, options)),
+        makeRe: (pattern, options = {}) => orig.makeRe(pattern, ext(def, options)),
         braceExpand: (pattern, options = {}) => orig.braceExpand(pattern, ext(def, options)),
         match: (list, pattern, options = {}) => orig.match(list, pattern, ext(def, options)),
         sep: orig.sep,
@@ -58598,34 +55925,13 @@ var require_commonjs4 = __commonJS({
       if (options.nobrace || !/\{(?:(?!\{).)*\}/.test(pattern)) {
         return [pattern];
       }
-      let p = pattern.replace(/\\\\/g, "\\\\\\\\");
-      if (options.windowsPathsNoEscape || options[AWE_KEY] === false) {
-        p = p.replace(/\[([{}])\]/g, "[\\$1]");
-      }
-      return (0, brace_expansion_1.expand)(p, { max: limit(options.braceExpandMax) });
+      return (0, brace_expansion_1.expand)(pattern, { max: options.braceExpandMax });
     };
     exports2.braceExpand = braceExpand;
     exports2.minimatch.braceExpand = exports2.braceExpand;
-    var RANGE_MIN = 100;
-    var rangeRe = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g;
-    var inRepeatOrNegExt = (portion, mark) => {
-      const stack = [];
-      for (let i = 0; i < portion.length; i++) {
-        const c = portion.charAt(i);
-        if (c === "\\") {
-          i++;
-        } else if (c === mark) {
-          if (stack.some((t) => t !== "@" && t !== "?"))
-            return true;
-        } else if (portion.charAt(i + 1) === "(" && "!?+*@".includes(c)) {
-          stack.push(c);
-          i++;
-        } else if (c === ")") {
-          stack.pop();
-        }
-      }
-      return false;
-    };
+    var makeRe = (pattern, options = {}) => new Minimatch(pattern, options).makeRe();
+    exports2.makeRe = makeRe;
+    exports2.minimatch.makeRe = exports2.makeRe;
     var match = (list, pattern, options = {}) => {
       const mm = new Minimatch(pattern, options);
       list = list.filter((f) => mm.match(f));
@@ -58637,141 +55943,7 @@ var require_commonjs4 = __commonJS({
     exports2.match = match;
     exports2.minimatch.match = exports2.match;
     var globMagic = /[?*]|[+@!]\(.*?\)|\[|\]/;
-    var classEnd = (pattern, start) => {
-      let i = start + 1;
-      if (pattern.charAt(i) === "!" || pattern.charAt(i) === "^")
-        i++;
-      let sawStart = false;
-      for (; i < pattern.length; i++) {
-        const c = pattern.charAt(i);
-        if (c === "]" && sawStart)
-          return i;
-        sawStart = true;
-        if (c === "\\")
-          i++;
-      }
-      return -1;
-    };
-    var literal = (pattern, noext) => {
-      if (!noext && (pattern === "+()" || pattern === "@()"))
-        return pattern;
-      let lit2 = "";
-      for (let i = 0; i < pattern.length; i++) {
-        const c = pattern.charAt(i);
-        if (c === "\\") {
-          lit2 += pattern.charAt(++i) || c;
-        } else if (c === "*" || c === "?") {
-          return void 0;
-        } else if (c === "[") {
-          const close = classEnd(pattern, i);
-          if (close === -1) {
-            lit2 += c;
-            continue;
-          }
-          let body = pattern.slice(i + 1, close);
-          if (body.startsWith("\\"))
-            body = body.slice(1);
-          if ([...body].length !== 1 || "!^".includes(pattern.charAt(i + 1))) {
-            return void 0;
-          }
-          lit2 += body;
-          i = close;
-        } else if (!noext && "+@!".includes(c) && pattern.charAt(i + 1) === "(" && pattern.includes(")", i + 2)) {
-          return void 0;
-        } else {
-          lit2 += c;
-        }
-      }
-      return lit2;
-    };
-    var MAX_EXTGLOBS = 256;
-    var extglobCount = (pattern) => {
-      let n = 0;
-      for (let i = 0; i < pattern.length - 1; i++) {
-        const c = pattern.charAt(i);
-        if (c === "\\") {
-          i++;
-        } else if ("+@!?*".includes(c) && pattern.charAt(i + 1) === "(") {
-          n++;
-          i++;
-        }
-      }
-      return n;
-    };
-    var assertValidExtglobs = (pattern) => {
-      if (extglobCount(pattern) > MAX_EXTGLOBS) {
-        throw new TypeError("pattern has too many extglobs");
-      }
-    };
-    var extSafe = (pattern) => {
-      if (/^[?*+@]\(\)$/.test(pattern) || pattern.includes("[:"))
-        return false;
-      let depth = 0;
-      for (let i = 0; i < pattern.length; i++) {
-        const c = pattern.charAt(i);
-        if (c === "\\") {
-          if (++i === pattern.length)
-            return false;
-        } else if (c === "[") {
-          const close = classEnd(pattern, i);
-          if (close !== -1)
-            i = close;
-        } else if ("+@!?*".includes(c) && pattern.charAt(i + 1) === "(") {
-          depth++;
-          i++;
-        } else if (c === ")") {
-          if (!depth--)
-            return false;
-        } else if (c === "|" && !depth) {
-          return false;
-        }
-      }
-      return !depth;
-    };
-    var lastSplit;
-    var lastChecked;
-    var portionMatch = (p, f) => typeof p === "string" ? f === p : f !== "" && p.testUnchecked(f);
-    var endIndex = (p, last, lastStart, prev, prevStart) => portionMatch(p, last) ? lastStart : prev !== void 0 && portionMatch(p, prev) ? prevStart : -1;
-    var isDots = (p) => p === "." || p === "..";
-    var isDrive = (p) => typeof p === "string" && /^[a-z]:$/i.test(p);
-    var isLongUNC = (p) => typeof p === "string" && /^unc$/i.test(p);
-    var uncHost = (p) => {
-      if (p[0] !== "" || p[1] !== "")
-        return -1;
-      const h = p[2] !== "?" ? 2 : isLongUNC(p[3]) ? 4 : -1;
-      const host = p[h];
-      const share = p[h + 1];
-      return h !== -1 && host !== void 0 && host !== "" && host !== exports2.GLOBSTAR && share !== void 0 && share !== "" && share !== exports2.GLOBSTAR ? h : -1;
-    };
-    var walkable = (p, dot) => !isDots(p) && (dot || !p.startsWith("."));
-    var dotPortion = (f, start, end, dot, sep3) => {
-      for (let k = start; k < end; ) {
-        if (f.charCodeAt(k) === 46) {
-          if (!dot)
-            return true;
-          const n = f.charCodeAt(k + 1) === 46 ? k + 2 : k + 1;
-          if (n >= end || isSep(f.charCodeAt(n), sep3))
-            return true;
-        }
-        const s = nextSep(f, k, sep3);
-        if (s === -1)
-          return false;
-        k = s + 1;
-        while (k < end && isSep(f.charCodeAt(k), sep3))
-          k++;
-      }
-      return false;
-    };
-    var isSep = (c, sep3) => sep3 === "/" ? c === 47 : sep3 === "\\" ? c === 92 : c === 47 || c === 92;
-    var nextSep = (f, from, sep3) => {
-      if (sep3 !== "both")
-        return f.indexOf(sep3, from);
-      const s = f.indexOf("/", from);
-      const b = f.indexOf("\\", from);
-      return s === -1 ? b : b === -1 ? s : Math.min(s, b);
-    };
-    var lastSep = (f, from, sep3) => sep3 !== "both" ? f.lastIndexOf(sep3, from) : Math.max(f.lastIndexOf("/", from), f.lastIndexOf("\\", from));
-    var PENDING = {};
+    var regExpEscape = (s) => s.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
     var Minimatch = class {
       options;
       set;
@@ -58790,42 +55962,22 @@ var require_commonjs4 = __commonJS({
       platform;
       windowsNoMagicRoot;
       maxGlobstarRecursion;
-      // the path can be checked against the last portion, and the string
-      // portions, of each row before it is split. See #canMatch.
-      #endCheck;
-      #literalCheck;
-      // level 2 resolves `.` and `..` portions in the path
-      #level2;
-      // the unicode normalization form, if any
-      #form;
-      // the string portions of each row in the set
-      #literals = [];
-      // the rows that #canMatch can match without splitting the path
-      #shapes = [];
-      // the rows whose last portion can be checked against the path's
-      #endRows = [];
-      // brace expansion can make the same portion in many rows, so they
-      // share one Matcher, and the states that it caches
-      #matchers = /* @__PURE__ */ new Map();
-      // parse() returns PENDING in place of a Matcher
-      #pending = false;
-      // the char that marks numeric ranges in globSet, if any
-      #rangeMark;
-      // the GlobstarParts of each pattern row, by start index and partial
-      #globstarParts = /* @__PURE__ */ new WeakMap();
+      regexp;
       constructor(pattern, options = {}) {
         (0, assert_valid_pattern_js_1.assertValidPattern)(pattern);
         options = options || {};
         this.options = options;
-        this.maxGlobstarRecursion = limit(options.maxGlobstarRecursion) ?? DEFAULT_GLOB_STAR_RECURSION_MAX;
+        this.maxGlobstarRecursion = options.maxGlobstarRecursion ?? 200;
         this.pattern = pattern;
         this.platform = options.platform || defaultPlatform;
         this.isWindows = this.platform === "win32";
-        this.windowsPathsNoEscape = !!options.windowsPathsNoEscape || options[AWE_KEY] === false;
+        const awe = "allowWindowsEscape";
+        this.windowsPathsNoEscape = !!options.windowsPathsNoEscape || options[awe] === false;
         if (this.windowsPathsNoEscape) {
           this.pattern = this.pattern.replace(/\\/g, "/");
         }
         this.preserveMultipleSlashes = !!options.preserveMultipleSlashes;
+        this.regexp = null;
         this.negate = false;
         this.nonegate = !!options.nonegate;
         this.comment = false;
@@ -58836,58 +55988,7 @@ var require_commonjs4 = __commonJS({
         this.globSet = [];
         this.globParts = [];
         this.set = [];
-        this.#endCheck = !this.preserveMultipleSlashes;
-        this.#level2 = (options.optimizationLevel ?? 1) >= 2;
-        const n = options.normalize;
-        this.#form = n === true ? "NFC" : n || void 0;
         this.make();
-        const drives = this.set.map((row) => this.#rootIndex(row));
-        this.#endRows = this.set.map((row, r) => this.#endCheck && row.length - 1 > drives[r]);
-        this.#literals = this.set.map((row, r) => {
-          const end = this.#endRows[r] ? row.length - 1 : row.length;
-          const lits = row.slice(drives[r] + 1, end).filter((p) => typeof p === "string" && !!p);
-          return [...new Set(lits)];
-        });
-        this.#literalCheck = this.#literals.some((l) => l.length);
-        this.#shapes = this.set.map((row, r) => {
-          const [p0, p1, p2] = row;
-          if (this.#endRows[r] && row.length === 2) {
-            if (p0 === exports2.GLOBSTAR && p1 !== exports2.GLOBSTAR)
-              return "tail";
-          }
-          if (this.#endRows[r] && options.matchBase && row.length === 1 && p0 !== exports2.GLOBSTAR && p0 !== "") {
-            return "base";
-          }
-          if (!this.#endCheck || drives[r] !== -1)
-            return void 0;
-          if (row.length === 3 && p0 === exports2.GLOBSTAR && p2 === exports2.GLOBSTAR && p1 !== exports2.GLOBSTAR && p1 !== "" && // the portion between is only matched below this limit
-          this.maxGlobstarRecursion > 0) {
-            return "mid";
-          }
-          if (row.length === 2 && p1 === exports2.GLOBSTAR && p0 !== exports2.GLOBSTAR && p0 !== "") {
-            return "head";
-          }
-          return void 0;
-        });
-      }
-      // a string portion of a pattern, normalized if the option is set
-      #norm(p) {
-        return this.#form ? p.normalize(this.#form) : p;
-      }
-      // On Windows, the index of the last root portion of a row, as
-      // #matchRow finds it: 0 for `c:/...`, 3 for `//?/c:/...` and
-      // `//host/share/...`, and 5 for `//?/UNC/host/share/...`. Otherwise
-      // -1.
-      #rootIndex(row) {
-        if (!this.isWindows)
-          return -1;
-        if (isDrive(row[0]))
-          return 0;
-        const uncDrive = row[0] === "" && row[1] === "" && row[2] === "?" && isDrive(row[3]);
-        if (uncDrive)
-          return 3;
-        const h = uncHost(row);
-        return h === -1 ? -1 : h + 1;
       }
       hasMagic() {
         if (this.options.magicalBraces && this.set.length > 1) {
@@ -58901,6 +56002,8 @@ var require_commonjs4 = __commonJS({
         }
         return false;
       }
+      debug(..._) {
+      }
       make() {
         const pattern = this.pattern;
         const options = this.options;
@@ -58913,149 +56016,40 @@ var require_commonjs4 = __commonJS({
           return;
         }
         this.parseNegate();
-        this.globSet = [...new Set(this.#expandBraces())];
-        const rawGlobParts = this.globSet.map((s) => this.#slashSplit(s));
+        this.globSet = [...new Set(this.braceExpand())];
+        if (options.debug) {
+          this.debug = (...args) => console.error(...args);
+        }
+        this.debug(this.pattern, this.globSet);
+        const rawGlobParts = this.globSet.map((s) => this.slashSplit(s));
         this.globParts = this.preprocess(rawGlobParts);
-        this.#pending = true;
+        this.debug(this.pattern, this.globParts);
         let set = this.globParts.map((s, _, __) => {
           if (this.isWindows && this.windowsNoMagicRoot) {
-            const n = s[2] === "?" && isLongUNC(s[3]) ? 6 : 4;
-            const isUNC = s[0] === "" && s[1] === "" && (s[2] === "?" || !globMagic.test(s[2])) && s.slice(3, n).every((p) => !globMagic.test(p));
-            const isDrive2 = /^[a-z]:/i.test(s[0]);
+            const isUNC = s[0] === "" && s[1] === "" && (s[2] === "?" || !globMagic.test(s[2])) && !globMagic.test(s[3]);
+            const isDrive = /^[a-z]:/i.test(s[0]);
             if (isUNC) {
               return [
-                ...s.slice(0, n).map((p) => this.#norm(p)),
-                ...s.slice(n).map((ss) => this.parse(ss))
+                ...s.slice(0, 4),
+                ...s.slice(4).map((ss) => this.parse(ss))
               ];
-            } else if (isDrive2) {
-              return [
-                this.#norm(s[0]),
-                ...s.slice(1).map((ss) => this.parse(ss))
-              ];
+            } else if (isDrive) {
+              return [s[0], ...s.slice(1).map((ss) => this.parse(ss))];
             }
           }
           return s.map((ss) => this.parse(ss));
         });
+        this.debug(this.pattern, set);
         this.set = set.filter((s) => s.indexOf(false) === -1);
         if (this.isWindows) {
           for (let i = 0; i < this.set.length; i++) {
             const p = this.set[i];
-            if (p[0] === "" && p[1] === "" && this.globParts[i][2] === "?" && (isDrive(p[3]) || isLongUNC(this.globParts[i][3]))) {
-              if (isLongUNC(this.globParts[i][3]))
-                p[3] = "UNC";
+            if (p[0] === "" && p[1] === "" && this.globParts[i][2] === "?" && typeof p[3] === "string" && /^[a-z]:$/i.test(p[3])) {
               p[2] = "?";
             }
           }
         }
-        if (!options.noext)
-          this.mergeRows();
-        this.#pending = false;
-        this.set.forEach((row, i) => {
-          for (let k = 0; k < row.length; k++) {
-            if (row[k] === PENDING) {
-              row[k] = this.parse(this.globParts[i][k]);
-            }
-          }
-        });
-      }
-      // Merge rows that only differ in one portion, where each of them
-      // is a Matcher, into one row that matches any of them with
-      // `@(a|b|...)`. Then a path is only walked once for all of them,
-      // for example with `**/*.{js,ts}`.
-      mergeRows() {
-        let merged = true;
-        while (merged) {
-          merged = false;
-          if (this.set.length < 2)
-            return;
-          let keys = this.#mergeKeys();
-          const len = Math.max(0, ...this.set.map((r) => r.length));
-          for (let k = 0; k < len; k++) {
-            const groups = /* @__PURE__ */ new Map();
-            const R = this.set.length + 1;
-            this.set.forEach((row, i) => {
-              if (!(row[k] instanceof nonrecursive_glob_match_1.Matcher || row[k] === PENDING) || !extSafe(this.globParts[i][k])) {
-                return;
-              }
-              const { pre, suf } = keys[i];
-              const key = pre[k] * R + suf[k + 1];
-              const g = groups.get(key);
-              if (g)
-                g.push(i);
-              else
-                groups.set(key, [i]);
-            });
-            const drop = /* @__PURE__ */ new Set();
-            for (const g of groups.values()) {
-              if (g.length < 2)
-                continue;
-              const [first, ...rest] = g;
-              const alts = g.map((i) => this.globParts[i][k]);
-              const glob2 = `@(${alts.join("|")})`;
-              if (extglobCount(glob2) > MAX_EXTGLOBS)
-                continue;
-              this.globParts[first][k] = glob2;
-              this.set[first][k] = this.parse(glob2);
-              for (const i of rest)
-                drop.add(i);
-            }
-            if (drop.size) {
-              merged = true;
-              this.set = this.set.filter((_, i) => !drop.has(i));
-              this.globParts = this.globParts.filter((_, i) => !drop.has(i));
-              if (this.set.length < 2)
-                return;
-              keys = this.#mergeKeys();
-            }
-          }
-        }
-      }
-      // For each row, number ids for its prefixes and suffixes, such that
-      // pre[k] identifies parts[0..k) and suf[k] identifies parts[k..n).
-      // Two rows are the same other than at portion k exactly when they
-      // have the same pre[k] and suf[k + 1]. This is linear in the size of
-      // the rows, where joining the whole row for every k was quadratic.
-      #mergeKeys() {
-        const partIds = /* @__PURE__ */ new Map();
-        const ids = this.globParts.map((parts) => parts.map((s) => {
-          let id = partIds.get(s);
-          if (id === void 0)
-            partIds.set(s, id = partIds.size);
-          return id;
-        }));
-        const P = partIds.size;
-        const len = Math.max(0, ...ids.map((r) => r.length));
-        const keys = ids.map((r) => ({
-          pre: [0],
-          suf: new Array(r.length + 1).fill(0)
-        }));
-        for (let k = 0; k < len; k++) {
-          const m = /* @__PURE__ */ new Map();
-          ids.forEach((r, i) => {
-            if (k >= r.length)
-              return;
-            const { pre } = keys[i];
-            const key = pre[k] * P + r[k];
-            let id = m.get(key);
-            if (id === void 0)
-              m.set(key, id = m.size + 1);
-            pre.push(id);
-          });
-        }
-        for (let k = len - 1; k >= 0; k--) {
-          const m = /* @__PURE__ */ new Map();
-          ids.forEach((r, i) => {
-            if (k >= r.length)
-              return;
-            const { suf } = keys[i];
-            const key = suf[k + 1] * P + r[k];
-            let id = m.get(key);
-            if (id === void 0)
-              m.set(key, id = m.size + 1);
-            suf[k] = id;
-          });
-        }
-        return keys;
+        this.debug(this.pattern, this.set);
       }
       // various transforms to equivalent pattern sets that are
       // faster to process in a filesystem walk.  The goal is to
@@ -59102,14 +56096,13 @@ var require_commonjs4 = __commonJS({
       // get rid of adjascent ** and resolve .. portions
       levelOneOptimize(globParts) {
         return globParts.map((parts) => {
-          const root = this.#rootIndex(parts) + 1;
           parts = parts.reduce((set, part) => {
             const prev = set[set.length - 1];
             if (part === "**" && prev === "**") {
               return set;
             }
             if (part === "..") {
-              if (set.length > root && prev && prev !== ".." && prev !== "." && prev !== "**") {
+              if (prev && prev !== ".." && prev !== "." && prev !== "**") {
                 set.pop();
                 return set;
               }
@@ -59120,188 +56113,10 @@ var require_commonjs4 = __commonJS({
           return parts.length === 0 ? [""] : parts;
         });
       }
-      // Check the path against each row before it is split. 'no' if no
-      // row can match, so it does not need to be split. 'yes' if a row of
-      // `**` and one more portion matches. 'maybe' if it must be split to
-      // know. None of this applies with partial, where the path can end
-      // before the row does.
-      //
-      // On Windows, `\` is a separator in the path too, and the portions of
-      // a row up to its drive letter or UNC share are not checked (see
-      // #rootIndex).
-      //
-      // Each string portion of a row must be a portion of the path, so the
-      // path must contain it. Level 2 can only take portions out of the
-      // path, so this is still true then.
-      //
-      // The last portion of a row must match the last portion of the path,
-      // or the one before a trailing `/` (as a/* and a/**/* match a/b/).
-      // This does not apply to rows that end in **, rows that end in a
-      // root, or preserveMultipleSlashes (which can leave more
-      // than one '' at the end). At level 2, it does not apply if that
-      // portion is `.` or `..`, which can be
-      // resolved away. Level 2 only takes other portions out of the
-      // middle of the path.
-      //
-      // A row of `**/x` then matches if the ** can walk the portions
-      // before the one that x matches, the same as #matchGlobstar. At
-      // level 2, this is only known if none of them are `.` or `..`, so
-      // that the path does not change when it is resolved.
-      #canMatch(f) {
-        const sep3 = !this.isWindows || !f.includes("\\") ? "/" : f.includes("/") ? "both" : "\\";
-        let ends = this.#endCheck ? 0 : -1;
-        let last = "";
-        let lastStart = 0;
-        let prev;
-        let prevStart = 0;
-        const dot = !!this.options.dot;
-        ROWS: for (let r = 0; r < this.set.length; r++) {
-          const row = this.set[r];
-          const p = row[row.length - 1];
-          let end = ends !== -1 && this.#endRows[r] && p !== exports2.GLOBSTAR;
-          if (end && ends === 0) {
-            const i = lastSep(f, f.length, sep3);
-            lastStart = i + 1;
-            last = f.slice(lastStart);
-            if (last === "" && i >= 0) {
-              let j = i;
-              while (j > 0 && isSep(f.charCodeAt(j - 1), sep3))
-                j--;
-              prevStart = j === 0 ? 0 : lastSep(f, j - 1, sep3) + 1;
-              prev = f.slice(prevStart, j);
-            }
-            const resolves = this.#level2 && (isDots(last) || last === "" && prev !== void 0 && isDots(prev));
-            ends = resolves ? -1 : 1;
-            end = !resolves;
-          }
-          let tailStart = -1;
-          if (end && typeof p === "string") {
-            tailStart = endIndex(p, last, lastStart, prev, prevStart);
-            if (tailStart === -1)
-              continue;
-          }
-          if (this.#literalCheck) {
-            for (const l of this.#literals[r]) {
-              if (!f.includes(l))
-                continue ROWS;
-            }
-          }
-          if (end && typeof p === "object") {
-            tailStart = endIndex(p, last, lastStart, prev, prevStart);
-            if (tailStart === -1)
-              continue;
-          }
-          const shape = this.#shapes[r];
-          if (shape === "base" && end)
-            return "yes";
-          if (shape === "tail" && end) {
-            if (this.#level2 && dotPortion(f, 0, tailStart, true, sep3)) {
-              return "maybe";
-            }
-            if (!dotPortion(f, 0, tailStart, dot, sep3))
-              return "yes";
-            continue;
-          }
-          if (shape === "mid" || shape === "head") {
-            const m = this.#walk(f, row, shape === "head", dot, sep3);
-            if (m !== "no")
-              return m;
-            continue;
-          }
-          return "maybe";
+      levelTwoFileOptimize(parts) {
+        if (!Array.isArray(parts)) {
+          parts = this.slashSplit(parts);
         }
-        return "no";
-      }
-      // Match a row of a known shape against the split path, the same as
-      // #matchGlobstar and #matchGlobStarBodySections do. None of these
-      // rows have a drive letter, so they start at the first portion.
-      #matchShape(file, row, shape) {
-        const dot = !!this.options.dot;
-        const n = file.length;
-        if (shape === "head") {
-          if (n < 2 || !portionMatch(row[0], file[0])) {
-            return false;
-          }
-          for (let i = 1; i < n; i++)
-            if (!walkable(file[i], dot))
-              return false;
-          return true;
-        }
-        const x = row[1];
-        if (shape === "tail") {
-          let t = n - 1;
-          if (!portionMatch(x, file[t])) {
-            if (file[t] !== "" || n === 1 || !portionMatch(x, file[--t])) {
-              return false;
-            }
-          }
-          for (let i = 0; i < t; i++)
-            if (!walkable(file[i], dot))
-              return false;
-          return true;
-        }
-        for (let k = 0; k < n; k++) {
-          if (portionMatch(x, file[k]) && k + 1 < n) {
-            let i = k + 1;
-            while (i < n && walkable(file[i], dot))
-              i++;
-            if (i === n)
-              return true;
-          }
-          if (!walkable(file[k], dot))
-            return false;
-        }
-        return false;
-      }
-      // Match a row of `**/x/**` or `x/**` against the path, the same as
-      // #matchGlobstar and #matchGlobStarBodySections do once it is split.
-      // x must match a portion (the first one, for `x/**`), the ** before
-      // it must be able to walk the portions before that one, and there
-      // must be a portion after it, which the ** after it can walk. At
-      // level 2, this is only known if no portion is `.` or `..`.
-      #walk(f, row, head, dot, sep3) {
-        if (this.#level2 && dotPortion(f, 0, f.length, true, sep3))
-          return "maybe";
-        const x = row[head ? 0 : 1];
-        let s = 0;
-        for (let e = nextSep(f, s, sep3); e !== -1; e = nextSep(f, s, sep3)) {
-          let next = e + 1;
-          while (next < f.length && isSep(f.charCodeAt(next), sep3))
-            next++;
-          const hit = typeof x === "string" ? e - s === x.length && f.startsWith(x, s) : e > s && x.testUnchecked(f.slice(s, e));
-          if (hit && !dotPortion(f, next, f.length, dot, sep3))
-            return "yes";
-          if (head || dotPortion(f, s, next, dot, sep3))
-            return "no";
-          s = next;
-        }
-        return "no";
-      }
-      // the last split, if it was the same path with the same split
-      // settings
-      #cachedSplit(f) {
-        const last = lastSplit;
-        return last?.f === f && last.isWindows === this.isWindows && last.preserveMultipleSlashes === this.preserveMultipleSlashes && last.normalize === this.#form ? last : void 0;
-      }
-      // split a path for match(), and keep the parts for the next call
-      #split(f) {
-        const { isWindows, preserveMultipleSlashes } = this;
-        let parts = this.#slashSplit(isWindows ? f.split("\\").join("/") : f);
-        const normalize = this.#form;
-        if (normalize)
-          parts = parts.map((p) => p.normalize(normalize));
-        lastSplit = {
-          f,
-          isWindows,
-          preserveMultipleSlashes,
-          normalize,
-          parts
-        };
-        return lastSplit;
-      }
-      // resolve `.` and `..` portions of a path, for level 2
-      #levelTwoFileOptimize(file) {
-        const parts = [...file];
         let didSomething = false;
         do {
           didSomething = false;
@@ -59321,14 +56136,13 @@ var require_commonjs4 = __commonJS({
               parts.pop();
             }
           }
-          const root = this.#rootIndex(parts) + 1;
-          let dd = root;
+          let dd = 0;
           while (-1 !== (dd = parts.indexOf("..", dd + 1))) {
             const p = parts[dd - 1];
-            if (p && p !== "." && p !== ".." && p !== "**") {
+            if (p && p !== "." && p !== ".." && p !== "**" && !(this.isWindows && /^[a-z]:$/i.test(p))) {
               didSomething = true;
               parts.splice(dd - 1, 2);
-              dd = Math.max(dd - 2, root);
+              dd -= 2;
             }
           }
         } while (didSomething);
@@ -59353,9 +56167,6 @@ var require_commonjs4 = __commonJS({
       // **/*/<rest> -> */**/<rest> <== not valid because ** doesn't follow
       // this WOULD be allowed if ** did follow symlinks, or * didn't
       firstPhasePreProcess(globParts) {
-        const braceExpandMax = limit(this.options.braceExpandMax) ?? DEFAULT_BRACE_EXPAND_MAX;
-        let splitCells = 0;
-        const maxSplitCells = 1e6;
         let didSomething = false;
         do {
           didSomething = false;
@@ -59377,15 +56188,10 @@ var require_commonjs4 = __commonJS({
               if (!p || p === "." || p === ".." || !p2 || p2 === "." || p2 === "..") {
                 continue;
               }
-              const addedCells = parts.length - 1;
-              if (globParts.length >= braceExpandMax || splitCells + addedCells > maxSplitCells) {
-                throw new RangeError(`optimizationLevel 2: too many patterns from '**/..'`);
-              }
               didSomething = true;
               parts.splice(gs, 1);
               const other = parts.slice(0);
               other[gs] = "**";
-              splitCells += addedCells;
               globParts.push(other);
               gs--;
             }
@@ -59405,8 +56211,7 @@ var require_commonjs4 = __commonJS({
                 parts.pop();
               }
             }
-            const root = this.#rootIndex(parts) + 1;
-            let dd = root;
+            let dd = 0;
             while (-1 !== (dd = parts.indexOf("..", dd + 1))) {
               const p = parts[dd - 1];
               if (p && p !== "." && p !== ".." && p !== "**") {
@@ -59416,7 +56221,7 @@ var require_commonjs4 = __commonJS({
                 parts.splice(dd - 1, 2, ...splin);
                 if (parts.length === 0)
                   parts.push("");
-                dd = Math.max(dd - 2, root);
+                dd -= 2;
               }
             }
           }
@@ -59424,53 +56229,60 @@ var require_commonjs4 = __commonJS({
         return globParts;
       }
       // second phase: multi-pattern dedupes
-      // {<pre>/<rest>,<pre>/<rest>} -> <pre>/<rest>
       // {<pre>/*/<rest>,<pre>/<p>/<rest>} -> <pre>/*/<rest>
+      // {<pre>/<rest>,<pre>/<rest>} -> <pre>/<rest>
+      // {<pre>/**/<rest>,<pre>/<rest>} -> <pre>/**/<rest>
+      //
+      // {<pre>/**/<rest>,<pre>/**/<p>/<rest>} -> <pre>/**/<rest>
+      // ^-- not valid because ** doens't follow symlinks
       secondPhasePreProcess(globParts) {
-        const keys = /* @__PURE__ */ new Set();
-        const rows = globParts.filter((parts) => {
-          const key = parts.join("/");
-          if (keys.has(key))
-            return false;
-          keys.add(key);
-          return true;
-        });
-        const stars = /* @__PURE__ */ new Map();
-        for (const parts of rows) {
-          const s = [];
-          for (let i = 0; i < parts.length; i++) {
-            if (parts[i] === "*")
-              s.push(i);
-          }
-          if (s.length)
-            stars.set(s.join(","), s);
-        }
-        if (!stars.size || rows.length * stars.size > 1e5)
-          return rows;
-        const { dot } = this.options;
-        return rows.filter((parts) => {
-          for (const s of stars.values()) {
-            if (s[s.length - 1] >= parts.length)
-              continue;
-            const c = [...parts];
-            let ok = true;
-            let changed = false;
-            for (const i of s) {
-              const p = parts[i];
-              if (p === "*")
-                continue;
-              if (!p || p === "**" || !dot && p.startsWith(".")) {
-                ok = false;
-                break;
-              }
-              c[i] = "*";
-              changed = true;
+        for (let i = 0; i < globParts.length - 1; i++) {
+          for (let j = i + 1; j < globParts.length; j++) {
+            const matched = this.partsMatch(globParts[i], globParts[j], !this.preserveMultipleSlashes);
+            if (matched) {
+              globParts[i] = [];
+              globParts[j] = matched;
+              break;
             }
-            if (ok && changed && keys.has(c.join("/")))
-              return false;
           }
-          return true;
-        });
+        }
+        return globParts.filter((gs) => gs.length);
+      }
+      partsMatch(a, b, emptyGSMatch = false) {
+        let ai = 0;
+        let bi = 0;
+        let result = [];
+        let which = "";
+        while (ai < a.length && bi < b.length) {
+          if (a[ai] === b[bi]) {
+            result.push(which === "b" ? b[bi] : a[ai]);
+            ai++;
+            bi++;
+          } else if (emptyGSMatch && a[ai] === "**" && b[bi] === a[ai + 1]) {
+            result.push(a[ai]);
+            ai++;
+          } else if (emptyGSMatch && b[bi] === "**" && a[ai] === b[bi + 1]) {
+            result.push(b[bi]);
+            bi++;
+          } else if (a[ai] === "*" && b[bi] && (this.options.dot || !b[bi].startsWith(".")) && b[bi] !== "**") {
+            if (which === "b")
+              return false;
+            which = "a";
+            result.push(a[ai]);
+            ai++;
+            bi++;
+          } else if (b[bi] === "*" && a[ai] && (this.options.dot || !a[ai].startsWith(".")) && a[ai] !== "**") {
+            if (which === "a")
+              return false;
+            which = "b";
+            result.push(b[bi]);
+            ai++;
+            bi++;
+          } else {
+            return false;
+          }
+        }
+        return a.length === b.length && result;
       }
       parseNegate() {
         if (this.nonegate)
@@ -59486,28 +56298,15 @@ var require_commonjs4 = __commonJS({
           this.pattern = pattern.slice(negateOffset);
         this.negate = negate;
       }
-      // Match the parts of a path against one row of the set. `resolved`
-      // is the parts after level 2 resolves `.` and `..` in them, or the
-      // same parts below level 2. Set partial to true to test if, for
-      // example, "/a/b" matches the start of "/*/b/*/d". Partial means, if
-      // you run out of file before you run out of pattern, then that's
-      // fine, as long as all the parts match.
-      #matchRow(file, resolved, pattern, partial) {
+      // set partial to true to test if, for example,
+      // "/a/b" matches the start of "/*/b/*/d"
+      // Partial means, if you run out of file before you run
+      // out of pattern, then that's fine, as long as all
+      // the parts match.
+      matchOne(file, pattern, partial = false) {
         let fileStartIndex = 0;
         let patternStartIndex = 0;
-        const fh = this.isWindows ? uncHost(resolved) : -1;
-        const ph = fh === -1 ? -1 : uncHost(pattern);
-        if (ph !== -1) {
-          const host = pattern[ph];
-          const share = pattern[ph + 1];
-          if (typeof host !== "string" || typeof share !== "string") {
-            fileStartIndex = fh;
-            patternStartIndex = ph;
-          } else if (resolved[fh].toLowerCase() === host.toLowerCase() && resolved[fh + 1].toLowerCase() === share.toLowerCase()) {
-            fileStartIndex = fh + 2;
-            patternStartIndex = ph + 2;
-          }
-        } else if (this.isWindows) {
+        if (this.isWindows) {
           const fileDrive = typeof file[0] === "string" && /^[a-z]:$/i.test(file[0]);
           const fileUNC = !fileDrive && file[0] === "" && file[1] === "" && file[2] === "?" && /^[a-z]:$/i.test(file[3]);
           const patternDrive = typeof pattern[0] === "string" && /^[a-z]:$/i.test(pattern[0]);
@@ -59520,22 +56319,36 @@ var require_commonjs4 = __commonJS({
               pattern[pdi]
             ];
             if (fd.toLowerCase() === pd.toLowerCase()) {
-              patternStartIndex = pdi + 1;
-              fileStartIndex = fdi + 1;
+              pattern[pdi] = fd;
+              patternStartIndex = pdi;
+              fileStartIndex = fdi;
             }
           }
         }
-        file = resolved;
+        const { optimizationLevel = 1 } = this.options;
+        if (optimizationLevel >= 2) {
+          file = this.levelTwoFileOptimize(file);
+        }
         if (pattern.includes(exports2.GLOBSTAR)) {
           return this.#matchGlobstar(file, pattern, partial, fileStartIndex, patternStartIndex);
         }
         return this.#matchOne(file, pattern, partial, fileStartIndex, patternStartIndex);
       }
       #matchGlobstar(file, pattern, partial, fileIndex, patternIndex) {
-        const { head, body, tail, segments } = this.#getGlobstarParts(pattern, partial, patternIndex);
+        const firstgs = pattern.indexOf(exports2.GLOBSTAR, patternIndex);
+        const lastgs = pattern.lastIndexOf(exports2.GLOBSTAR);
+        const [head, body, tail] = partial ? [
+          pattern.slice(patternIndex, firstgs),
+          pattern.slice(firstgs + 1),
+          []
+        ] : [
+          pattern.slice(patternIndex, firstgs),
+          pattern.slice(firstgs + 1, lastgs),
+          pattern.slice(lastgs + 1)
+        ];
         if (head.length) {
-          const headEnd = fileIndex + head.length;
-          if (!this.#matchOne(file, head, partial, fileIndex, 0, headEnd)) {
+          const fileHead = file.slice(fileIndex, fileIndex + head.length);
+          if (!this.#matchOne(fileHead, head, partial, 0, 0)) {
             return false;
           }
           fileIndex += head.length;
@@ -59561,8 +56374,8 @@ var require_commonjs4 = __commonJS({
         }
         if (!body.length) {
           let sawSome = !!fileTailMatch;
-          for (let i = fileIndex; i < file.length - fileTailMatch; i++) {
-            const f = String(file[i]);
+          for (let i2 = fileIndex; i2 < file.length - fileTailMatch; i2++) {
+            const f = String(file[i2]);
             sawSome = true;
             if (f === "." || f === ".." || !this.options.dot && f.startsWith(".")) {
               return false;
@@ -59570,57 +56383,33 @@ var require_commonjs4 = __commonJS({
           }
           return partial || sawSome;
         }
-        return !!this.#matchGlobStarBodySections(file, segments, file.length - fileTailMatch, fileIndex, 0, partial, 0, !!fileTailMatch, new Array(segments.length).fill(-1));
-      }
-      // Split the pattern into head, tail, and middle of ** delimited
-      // parts. The tail has to be at the end, and the others just have to
-      // be found in order from the head. These only depend on the pattern
-      // row, so they are kept for the next path.
-      #getGlobstarParts(pattern, partial, patternIndex) {
-        let byStart = this.#globstarParts.get(pattern);
-        if (!byStart) {
-          byStart = [];
-          this.#globstarParts.set(pattern, byStart);
-        }
-        const key = patternIndex * 2 + (partial ? 1 : 0);
-        const found = byStart[key];
-        if (found)
-          return found;
-        const firstgs = pattern.indexOf(exports2.GLOBSTAR, patternIndex);
-        const lastgs = pattern.lastIndexOf(exports2.GLOBSTAR);
-        const head = pattern.slice(patternIndex, firstgs);
-        const body = pattern.slice(firstgs + 1, partial ? void 0 : lastgs);
-        const tail = partial ? [] : pattern.slice(lastgs + 1);
-        const segments = [[[], 0]];
-        let current = segments[0];
+        const bodySegments = [[[], 0]];
+        let currentBody = bodySegments[0];
         let nonGsParts = 0;
         const nonGsPartsSums = [0];
         for (const b of body) {
           if (b === exports2.GLOBSTAR) {
             nonGsPartsSums.push(nonGsParts);
-            current = [[], 0];
-            segments.push(current);
+            currentBody = [[], 0];
+            bodySegments.push(currentBody);
           } else {
-            current[0].push(b);
+            currentBody[0].push(b);
             nonGsParts++;
           }
         }
-        segments.forEach((b, i) => {
-          b[1] = nonGsParts - nonGsPartsSums[i];
-        });
-        const parts = { head, body, tail, segments };
-        byStart[key] = parts;
-        return parts;
+        let i = bodySegments.length - 1;
+        const fileLength = file.length - fileTailMatch;
+        for (const b of bodySegments) {
+          b[1] = fileLength - (nonGsPartsSums[i--] + b[0].length);
+        }
+        return !!this.#matchGlobStarBodySections(file, bodySegments, fileIndex, 0, partial, 0, !!fileTailMatch);
       }
       // return false for "nope, not matching"
       // return null for "not matching, cannot keep trying"
-      #matchGlobStarBodySections(file, bodySegments, fileLength, fileIndex, bodyIndex, partial, globStarDepth, sawTail, tried) {
+      #matchGlobStarBodySections(file, bodySegments, fileIndex, bodyIndex, partial, globStarDepth, sawTail) {
         const bs = bodySegments[bodyIndex];
         if (!bs) {
-          if (partial) {
-            return fileIndex >= fileLength || fileIndex === fileLength - 1 && file[fileIndex] === "";
-          }
-          for (let i = fileIndex; i < fileLength; i++) {
+          for (let i = fileIndex; i < file.length; i++) {
             sawTail = true;
             const f = file[i];
             if (f === "." || f === ".." || !this.options.dot && f.startsWith(".")) {
@@ -59629,21 +56418,15 @@ var require_commonjs4 = __commonJS({
           }
           return sawTail;
         }
-        const [body, need] = bs;
-        const after = partial ? fileLength : fileLength - need;
+        const [body, after] = bs;
         while (fileIndex <= after) {
-          if (fileIndex <= tried[bodyIndex])
-            return false;
-          tried[bodyIndex] = fileIndex;
-          const m = this.#matchOne(file, body, partial, fileIndex, 0, fileIndex + body.length);
+          const m = this.#matchOne(file.slice(0, fileIndex + body.length), body, partial, fileIndex, 0);
           if (m && globStarDepth < this.maxGlobstarRecursion) {
-            const sub = this.#matchGlobStarBodySections(file, bodySegments, fileLength, fileIndex + body.length, bodyIndex + 1, partial, globStarDepth + 1, sawTail, tried);
+            const sub = this.#matchGlobStarBodySections(file, bodySegments, fileIndex + body.length, bodyIndex + 1, partial, globStarDepth + 1, sawTail);
             if (sub !== false) {
               return sub;
             }
           }
-          if (fileIndex === after)
-            break;
           const f = file[fileIndex];
           if (f === "." || f === ".." || !this.options.dot && f.startsWith(".")) {
             return false;
@@ -59652,18 +56435,28 @@ var require_commonjs4 = __commonJS({
         }
         return partial || null;
       }
-      #matchOne(file, pattern, partial, fileIndex, patternIndex, fileEnd = file.length) {
+      #matchOne(file, pattern, partial, fileIndex, patternIndex) {
         let fi;
         let pi;
         let pl;
         let fl;
-        for (fi = fileIndex, pi = patternIndex, fl = Math.min(fileEnd, file.length), pl = pattern.length; fi < fl && pi < pl; fi++, pi++) {
+        for (fi = fileIndex, pi = patternIndex, fl = file.length, pl = pattern.length; fi < fl && pi < pl; fi++, pi++) {
+          this.debug("matchOne loop");
           let p = pattern[pi];
           let f = file[fi];
+          this.debug(pattern, p, f);
           if (p === false || p === exports2.GLOBSTAR) {
             return false;
           }
-          if (!portionMatch(p, f))
+          let hit;
+          if (typeof p === "string") {
+            hit = f === p;
+            this.debug("string match", p, f, hit);
+          } else {
+            hit = p.test(f);
+            this.debug("pattern match", p, f, hit);
+          }
+          if (!hit)
             return false;
         }
         if (fi === fl && pi === pl) {
@@ -59679,47 +56472,6 @@ var require_commonjs4 = __commonJS({
       braceExpand() {
         return (0, exports2.braceExpand)(this.pattern, this.options);
       }
-      // Expand braces, except numeric ranges such as {0..999} with at
-      // least RANGE_MIN values. Each of those stays in its pattern as
-      // `<mark>0..999<mark>`, for the Matcher to test. If a range might
-      // be inside a [...] class, expand all of them instead.
-      #expandBraces() {
-        const { pattern } = this;
-        if (this.options.nobrace)
-          return this.braceExpand();
-        let code = 57344;
-        while (pattern.includes(String.fromCharCode(code))) {
-          if (++code > 63743)
-            return this.braceExpand();
-        }
-        const mark = String.fromCharCode(code);
-        let found = false;
-        const marked = pattern.replace(rangeRe, (m, lo, hi) => {
-          const a = Number(lo);
-          const b = Number(hi);
-          if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b) || Math.abs(a - b) + 1 < RANGE_MIN) {
-            return m;
-          }
-          found = true;
-          return `${mark}${lo}..${hi}${mark}`;
-        });
-        if (!found)
-          return this.braceExpand();
-        const set = (0, exports2.braceExpand)(marked, this.options);
-        for (const p of set) {
-          for (const portion of p.split("/")) {
-            const c = portion.indexOf("[");
-            if (c !== -1 && c < portion.lastIndexOf(mark)) {
-              return this.braceExpand();
-            }
-            if (!this.options.noext && inRepeatOrNegExt(portion, mark)) {
-              return this.braceExpand();
-            }
-          }
-        }
-        this.#rangeMark = mark;
-        return set;
-      }
       parse(pattern) {
         (0, assert_valid_pattern_js_1.assertValidPattern)(pattern);
         const options = this.options;
@@ -59727,30 +56479,88 @@ var require_commonjs4 = __commonJS({
           return exports2.GLOBSTAR;
         if (pattern === "")
           return "";
-        const { nocase, nocaseMagicOnly, noext = false, dot, normalize } = options;
-        const rangeMark = this.#rangeMark;
-        const lit2 = rangeMark && pattern.includes(rangeMark) ? void 0 : literal(pattern, noext);
-        if (lit2 !== void 0 && !(nocase && !nocaseMagicOnly && pattern.toUpperCase() !== pattern.toLowerCase())) {
-          return this.#norm(lit2);
+        let m;
+        let fastTest = null;
+        if (m = pattern.match(starRE)) {
+          fastTest = options.dot ? starTestDot : starTest;
+        } else if (m = pattern.match(starDotExtRE)) {
+          fastTest = (options.nocase ? options.dot ? starDotExtTestNocaseDot : starDotExtTestNocase : options.dot ? starDotExtTestDot : starDotExtTest)(m[1]);
+        } else if (m = pattern.match(qmarksRE)) {
+          fastTest = (options.nocase ? options.dot ? qmarksTestNocaseDot : qmarksTestNocase : options.dot ? qmarksTestDot : qmarksTest)(m);
+        } else if (m = pattern.match(starDotStarRE)) {
+          fastTest = options.dot ? starDotStarTestDot : starDotStarTest;
+        } else if (m = pattern.match(dotStarRE)) {
+          fastTest = dotStarTest;
         }
-        if (this.#pending)
-          return PENDING;
-        let m = this.#matchers.get(pattern);
-        if (!m) {
-          if (!noext)
-            assertValidExtglobs(pattern);
-          m = new nonrecursive_glob_match_1.Matcher(pattern, {
-            nocase,
-            noext,
-            dot,
-            normalize,
-            ...rangeMark && { rangeMark }
-          });
-          this.#matchers.set(pattern, m);
+        const re = ast_js_1.AST.fromGlob(pattern, this.options).toMMPattern();
+        if (fastTest && typeof re === "object") {
+          Reflect.defineProperty(re, "test", { value: fastTest });
         }
-        return m;
+        return re;
       }
-      #slashSplit(p) {
+      makeRe() {
+        if (this.regexp || this.regexp === false)
+          return this.regexp;
+        const set = this.set;
+        if (!set.length) {
+          this.regexp = false;
+          return this.regexp;
+        }
+        const options = this.options;
+        const twoStar = options.noglobstar ? star : options.dot ? twoStarDot : twoStarNoDot;
+        const flags = new Set(options.nocase ? ["i"] : []);
+        let re = set.map((pattern) => {
+          const pp = pattern.map((p) => {
+            if (p instanceof RegExp) {
+              for (const f of p.flags.split(""))
+                flags.add(f);
+            }
+            return typeof p === "string" ? regExpEscape(p) : p === exports2.GLOBSTAR ? exports2.GLOBSTAR : p._src;
+          });
+          pp.forEach((p, i) => {
+            const next = pp[i + 1];
+            const prev = pp[i - 1];
+            if (p !== exports2.GLOBSTAR || prev === exports2.GLOBSTAR) {
+              return;
+            }
+            if (prev === void 0) {
+              if (next !== void 0 && next !== exports2.GLOBSTAR) {
+                pp[i + 1] = "(?:\\/|" + twoStar + "\\/)?" + next;
+              } else {
+                pp[i] = twoStar;
+              }
+            } else if (next === void 0) {
+              pp[i - 1] = prev + "(?:\\/|\\/" + twoStar + ")?";
+            } else if (next !== exports2.GLOBSTAR) {
+              pp[i - 1] = prev + "(?:\\/|\\/" + twoStar + "\\/)" + next;
+              pp[i + 1] = exports2.GLOBSTAR;
+            }
+          });
+          const filtered = pp.filter((p) => p !== exports2.GLOBSTAR);
+          if (this.partial && filtered.length >= 1) {
+            const prefixes = [];
+            for (let i = 1; i <= filtered.length; i++) {
+              prefixes.push(filtered.slice(0, i).join("/"));
+            }
+            return "(?:" + prefixes.join("|") + ")";
+          }
+          return filtered.join("/");
+        }).join("|");
+        const [open, close] = set.length > 1 ? ["(?:", ")"] : ["", ""];
+        re = "^" + open + re + close + "$";
+        if (this.partial) {
+          re = "^(?:\\/|" + open + re.slice(1, -1) + close + ")$";
+        }
+        if (this.negate)
+          re = "^(?!" + re + ").+$";
+        try {
+          this.regexp = new RegExp(re, [...flags].join(""));
+        } catch {
+          this.regexp = false;
+        }
+        return this.regexp;
+      }
+      slashSplit(p) {
         if (this.preserveMultipleSlashes) {
           return p.split("/");
         } else if (this.isWindows && /^\/\/[^/]+/.test(p)) {
@@ -59760,6 +56570,7 @@ var require_commonjs4 = __commonJS({
         }
       }
       match(f, partial = this.partial) {
+        this.debug("match", f, this.pattern);
         if (this.comment) {
           return false;
         }
@@ -59770,31 +56581,25 @@ var require_commonjs4 = __commonJS({
           return true;
         }
         const options = this.options;
-        let split = this.#cachedSplit(f);
-        if (!split) {
-          if (!partial && !this.#form && (this.#endCheck || this.#literalCheck) && lastChecked !== f) {
-            lastChecked = f;
-            const can = this.#canMatch(f);
-            if (can === "no")
-              return options.flipNegate ? false : this.negate;
-            if (can === "yes")
-              return options.flipNegate ? true : !this.negate;
-          }
-          split = this.#split(f);
+        if (this.isWindows) {
+          f = f.split("\\").join("/");
         }
-        const ff = split.parts;
-        const resolved = this.#level2 ? split.resolved ??= this.#levelTwoFileOptimize(ff) : ff;
+        const ff = this.slashSplit(f);
+        this.debug(this.pattern, "split", ff);
         const set = this.set;
+        this.debug(this.pattern, "set", set);
         let filename = ff[ff.length - 1];
         if (!filename) {
           for (let i = ff.length - 2; !filename && i >= 0; i--) {
             filename = ff[i];
           }
         }
-        for (let r = 0; r < set.length; r++) {
-          const pattern = set[r];
-          const shape = partial ? void 0 : this.#shapes[r];
-          const hit = shape === "base" ? portionMatch(pattern[0], filename) : shape ? this.#matchShape(resolved, pattern, shape) : options.matchBase && pattern.length === 1 ? this.#matchRow([filename], [filename], pattern, partial) : this.#matchRow(ff, resolved, pattern, partial);
+        for (const pattern of set) {
+          let file = ff;
+          if (options.matchBase && pattern.length === 1) {
+            file = [filename];
+          }
+          const hit = this.matchOne(file, pattern, partial);
           if (hit) {
             if (options.flipNegate) {
               return true;
@@ -59812,6 +56617,10 @@ var require_commonjs4 = __commonJS({
       }
     };
     exports2.Minimatch = Minimatch;
+    var ast_js_2 = require_ast();
+    Object.defineProperty(exports2, "AST", { enumerable: true, get: function() {
+      return ast_js_2.AST;
+    } });
     var escape_js_2 = require_escape();
     Object.defineProperty(exports2, "escape", { enumerable: true, get: function() {
       return escape_js_2.escape;
@@ -59820,6 +56629,7 @@ var require_commonjs4 = __commonJS({
     Object.defineProperty(exports2, "unescape", { enumerable: true, get: function() {
       return unescape_js_2.unescape;
     } });
+    exports2.minimatch.AST = ast_js_1.AST;
     exports2.minimatch.Minimatch = Minimatch;
     exports2.minimatch.escape = escape_js_1.escape;
     exports2.minimatch.unescape = unescape_js_1.unescape;
@@ -59837,8 +56647,8 @@ var init_ignore = __esm({
     init_options();
     init_errors();
     init_literal_string();
-    ({ minimatch } = require_commonjs4());
-    IgnoreStrategy = class _IgnoreStrategy {
+    ({ minimatch } = require_commonjs3());
+    IgnoreStrategy = class {
       /**
        * Ignores file paths based on simple glob patterns.
        *
@@ -59865,18 +56675,6 @@ var init_ignore = __esm({
        */
       static docker(absoluteRootPath, patterns) {
         return new DockerIgnoreStrategy(absoluteRootPath, patterns);
-      }
-      /**
-       * Return an IgnoreStrategy that does not ignore any files.
-       */
-      static none() {
-        return new class extends _IgnoreStrategy {
-          add() {
-          }
-          ignores() {
-            return false;
-          }
-        }();
       }
       /**
        * Creates an IgnoreStrategy based on the `ignoreMode` and `exclude` in a `CopyOptions`.
@@ -60025,13 +56823,13 @@ var init_ignore = __esm({
         this.completeIgnore.add(pattern);
         const negativeMatch = pattern.match(this.negativeIgnoreRegex);
         if (negativeMatch !== null) {
-          let dirname6 = negativeMatch[2];
+          let dirname5 = negativeMatch[2];
           while (true) {
-            dirname6 = path.dirname(dirname6);
-            if (dirname6 === "/" || dirname6 === ".") {
+            dirname5 = path.dirname(dirname5);
+            if (dirname5 === "/" || dirname5 === ".") {
               break;
             }
-            this.completeIgnore.add(negativeMatch[1] + dirname6);
+            this.completeIgnore.add(negativeMatch[1] + dirname5);
           }
         }
       }
@@ -60073,104 +56871,35 @@ var init_ignore = __esm({
 });
 
 // ../../aws-cdk-lib/core/lib/fs/utils.ts
+function shouldFollow(mode, sourceRoot, realPath) {
+  switch (mode) {
+    case "always" /* ALWAYS */:
+      return fs2.existsSync(realPath);
+    case "external" /* EXTERNAL */:
+      return !_isInternal() && fs2.existsSync(realPath);
+    case "internal-only" /* BLOCK_EXTERNAL */:
+      if (_isInternal()) {
+        return fs2.existsSync(realPath);
+      } else {
+        throw new UnscopedValidationError(
+          lit`BundlingFileSymlinkForbidden`,
+          `The file ${realPath} is an external symbolic link which is forbidden due to follow mode ${mode}. Set \`follow\` to a mode that will follow symlinks (ALWAYS or EXTERNAL) or emit a regular file`
+        );
+      }
+    case "never" /* NEVER */:
+      return false;
+    default:
+      throw new UnscopedValidationError(lit`UnsupportedFollowMode`, `Unsupported FollowMode: ${mode}`);
+  }
+  function _isInternal() {
+    return isInternalPath(path2.resolve(sourceRoot), path2.resolve(realPath));
+  }
+}
 function isInternalPath(rootPath, targetPath) {
   return rootPath === targetPath || targetPath.startsWith(rootPath + path2.sep);
 }
 function resolveLinkTarget(realPath, linkTarget) {
   return path2.isAbsolute(linkTarget) ? path2.resolve(linkTarget) : path2.resolve(path2.dirname(realPath), linkTarget);
-}
-function walkDirectory(directory, options, visitor) {
-  const { follow, ignoreStrategy } = options;
-  const canonicalRoot = realPathOrSelf(options.root ?? directory);
-  const ancestors = /* @__PURE__ */ new Set();
-  walk(directory, directory, realPathOrSelf(directory));
-  function walk(symbolicPath, realPath, canonicalPath) {
-    if (ancestors.has(canonicalPath)) {
-      return;
-    }
-    ancestors.add(canonicalPath);
-    const entries = fs2.readdirSync(realPath, { withFileTypes: true });
-    entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
-    for (const entry of entries) {
-      const childPath = path2.join(symbolicPath, entry.name);
-      const childRealPath = path2.join(realPath, entry.name);
-      if (entry.isSymbolicLink()) {
-        visitSymlink(childPath, childRealPath);
-      } else if (entry.isDirectory()) {
-        visitDirectory(childPath, childRealPath, path2.join(canonicalPath, entry.name));
-      } else if (entry.isFile()) {
-        visitFile({ path: childPath, realPath: childRealPath });
-      }
-    }
-    ancestors.delete(canonicalPath);
-  }
-  function visitDirectory(symbolicPath, realPath, canonicalPath) {
-    if (ignoreStrategy.completelyIgnores(symbolicPath)) {
-      return;
-    }
-    if (visitor.onDirectory) {
-      visitor.onDirectory({ path: symbolicPath, realPath, ignored: ignoreStrategy.ignores(symbolicPath) });
-    }
-    walk(symbolicPath, realPath, canonicalPath);
-  }
-  function visitFile(entry) {
-    if (!ignoreStrategy.ignores(entry.path)) {
-      visitor.onFile?.(entry);
-    }
-  }
-  function visitSymlink(symbolicPath, realPath) {
-    const linkTarget = fs2.readlinkSync(realPath);
-    const resolvedLinkTarget = canonicalLinkTarget(resolveLinkTarget(realPath, linkTarget));
-    const internal = isInternalPath(canonicalRoot, resolvedLinkTarget);
-    const targetStats = shouldFollow(internal) ? tryStat(resolvedLinkTarget) : void 0;
-    if (!targetStats) {
-      if (!ignoreStrategy.ignores(symbolicPath)) {
-        if (follow === "internal-only" /* BLOCK_EXTERNAL */ && !internal) {
-          throw new UnscopedValidationError(
-            lit`ExternalSymlink`,
-            `BLOCK_EXTERNAL forbids the symbolic link ${realPath} from pointing outside the directory tree (to ${linkTarget}). Set \`follow\` to a mode that will follow symlinks (ALWAYS or EXTERNAL) or emit a regular file`
-          );
-        }
-        visitor.onSymlink?.({ path: symbolicPath, realPath, linkTarget, resolvedLinkTarget, internal });
-      }
-      return;
-    }
-    if (targetStats.isDirectory()) {
-      visitDirectory(symbolicPath, resolvedLinkTarget, realPathOrSelf(resolvedLinkTarget));
-    } else if (targetStats.isFile()) {
-      visitFile({ path: symbolicPath, realPath: resolvedLinkTarget, stats: targetStats });
-    } else if (!ignoreStrategy.ignores(symbolicPath)) {
-      visitor.onUnsupported?.({ path: symbolicPath, realPath: resolvedLinkTarget });
-    }
-  }
-  function shouldFollow(internal) {
-    switch (follow) {
-      case "always" /* ALWAYS */:
-        return true;
-      case "external" /* EXTERNAL */:
-        return !internal;
-      case "internal-only" /* BLOCK_EXTERNAL */:
-      case "never" /* NEVER */:
-        return false;
-    }
-  }
-}
-function canonicalLinkTarget(target) {
-  return path2.join(realPathOrSelf(path2.dirname(target)), path2.basename(target));
-}
-function realPathOrSelf(target) {
-  try {
-    return fs2.realpathSync(target);
-  } catch {
-    return target;
-  }
-}
-function tryStat(target) {
-  try {
-    return fs2.statSync(target, { bigint: true });
-  } catch {
-    return void 0;
-  }
 }
 var fs2, path2;
 var init_utils = __esm({
@@ -60187,44 +56916,44 @@ var init_utils = __esm({
 // ../../aws-cdk-lib/core/lib/fs/copy.ts
 function copyDirectory(srcDir, destDir, options = {}, rootDir) {
   const follow = options.follow ?? "external" /* EXTERNAL */;
-  const root = rootDir || srcDir;
-  const ignoreStrategy = IgnoreStrategy.fromCopyOptions(options, root);
+  rootDir = rootDir || srcDir;
+  const ignoreStrategy = IgnoreStrategy.fromCopyOptions(options, rootDir);
   if (!fs3.statSync(srcDir).isDirectory()) {
     throw new UnscopedValidationError(lit`Directory`, `${srcDir} is not a directory`);
   }
-  const canonicalSrcDir = fs3.realpathSync(srcDir);
-  walkDirectory(srcDir, { follow, ignoreStrategy, root }, {
-    onDirectory: (entry) => {
-      if (!entry.ignored) {
-        fs3.mkdirSync(destinationOf(entry.path), { recursive: true });
-      }
-    },
-    onFile: (entry) => {
-      const destination = destinationOf(entry.path);
-      fs3.mkdirSync(path3.dirname(destination), { recursive: true });
-      fs3.copyFileSync(entry.realPath, destination);
-    },
-    onSymlink: (entry) => {
-      if (follow === "internal-only" /* BLOCK_EXTERNAL */ && !entry.internal) {
-        throw new UnscopedValidationError(
-          lit`BundlingFileSymlinkForbidden`,
-          `The file ${entry.resolvedLinkTarget} is an external symbolic link which is forbidden due to follow mode ${follow}. Set \`follow\` to a mode that will follow symlinks (ALWAYS or EXTERNAL) or emit a regular file`
-        );
-      }
-      const destination = destinationOf(entry.path);
-      fs3.mkdirSync(path3.dirname(destination), { recursive: true });
-      fs3.symlinkSync(linkTextFor(entry, destination), destination);
+  const files = fs3.readdirSync(srcDir);
+  for (const file of files) {
+    const sourceFilePath = path3.join(srcDir, file);
+    if (ignoreStrategy.completelyIgnores(sourceFilePath)) {
+      continue;
     }
-  });
-  function destinationOf(sourcePath) {
-    return path3.join(destDir, path3.relative(srcDir, sourcePath));
-  }
-  function linkTextFor(entry, destination) {
-    if (!isInternalPath(canonicalSrcDir, entry.resolvedLinkTarget)) {
-      return entry.linkTarget;
+    const destFilePath = path3.join(destDir, file);
+    let stat = follow === "always" /* ALWAYS */ ? fs3.statSync(sourceFilePath) : fs3.lstatSync(sourceFilePath);
+    if (stat && stat.isSymbolicLink()) {
+      const target = fs3.readlinkSync(sourceFilePath);
+      const targetPath = path3.normalize(path3.resolve(srcDir, target));
+      if (shouldFollow(follow, rootDir, targetPath)) {
+        stat = fs3.statSync(sourceFilePath);
+      } else {
+        if (!ignoreStrategy.ignores(sourceFilePath)) {
+          fs3.mkdirSync(destDir, { recursive: true });
+          fs3.symlinkSync(target, destFilePath);
+        }
+        stat = void 0;
+      }
     }
-    const copiedTarget = path3.join(destDir, path3.relative(canonicalSrcDir, entry.resolvedLinkTarget));
-    return path3.relative(path3.dirname(destination), copiedTarget) || ".";
+    if (stat && stat.isDirectory()) {
+      if (!ignoreStrategy.ignores(sourceFilePath)) fs3.mkdirSync(destFilePath, { recursive: true });
+      copyDirectory(sourceFilePath, destFilePath, options, rootDir);
+      stat = void 0;
+    }
+    if (stat && stat.isFile()) {
+      if (!ignoreStrategy.ignores(sourceFilePath)) {
+        fs3.mkdirSync(destDir, { recursive: true });
+        fs3.copyFileSync(sourceFilePath, destFilePath);
+      }
+      stat = void 0;
+    }
   }
 }
 var fs3, path3;
@@ -60355,44 +57084,103 @@ function fingerprint(fileOrDirectory, options = {}) {
   _hashField(hash, "options.extra", options.extraHash || "");
   const follow = options.follow || "external" /* EXTERNAL */;
   _hashField(hash, "options.follow", follow);
-  const root = fs5.realpathSync(fileOrDirectory);
-  const isDir = fs5.statSync(root).isDirectory();
-  const rootDirectory = isDir ? root : path5.dirname(root);
+  fileOrDirectory = fs5.realpathSync(fileOrDirectory);
+  const isDir = fs5.statSync(fileOrDirectory).isDirectory();
+  const rootDirectory = isDir ? fileOrDirectory : path5.dirname(fileOrDirectory);
   const ignoreMode = options.ignoreMode || "glob" /* GLOB */;
   if (ignoreMode != "glob" /* GLOB */) {
     _hashField(hash, "options.ignoreMode", ignoreMode);
   }
   const resolvedRoot = path5.resolve(rootDirectory);
-  const ignoreStrategy = IgnoreStrategy.fromCopyOptions(options, root);
+  const ignoreStrategy = IgnoreStrategy.fromCopyOptions(options, fileOrDirectory);
   const cache = new FingerprintDiskCache(resolvedRoot);
+  function _contentFingerprint(file) {
+    const stats = fs5.statSync(file, { bigint: true });
+    return contentFingerprintWithStats(file, stats, cache);
+  }
   if (isDir) {
-    walkDirectory(root, { follow, ignoreStrategy }, {
-      onFile: (entry) => hashFileContent(entry.path, entry.stats ? contentFingerprintWithStats(entry.realPath, entry.stats, cache) : contentFingerprintOf(entry.realPath)),
-      onSymlink: (entry) => hashLinkTarget(entry),
-      onUnsupported: (entry) => {
-        throw new UnscopedValidationError(
-          lit`UnableToUnableHashNeither`,
-          `Unable to hash ${entry.path}: it is neither a file nor a directory`
-        );
-      }
-    });
+    _processDirectory(fileOrDirectory, fileOrDirectory);
   } else {
-    hashFileContent(root, contentFingerprintOf(root));
+    const hashComponent = path5.relative(fileOrDirectory, fileOrDirectory).replace(/\\/g, "/");
+    _hashField(hash, `file:${hashComponent}`, _contentFingerprint(fileOrDirectory));
   }
   cache.save();
   return hash.digest("hex");
-  function hashKey(symbolicPath) {
-    return path5.relative(root, symbolicPath).replace(/\\/g, "/");
+  function _shouldFollowLink(resolvedLinkTarget) {
+    switch (follow) {
+      case "always" /* ALWAYS */:
+        return true;
+      case "external" /* EXTERNAL */:
+        return !isInternalPath(resolvedRoot, resolvedLinkTarget);
+      case "internal-only" /* BLOCK_EXTERNAL */:
+        return isInternalPath(resolvedRoot, resolvedLinkTarget);
+      case "never" /* NEVER */:
+        return false;
+      default:
+        return false;
+    }
   }
-  function hashFileContent(symbolicPath, contentHash2) {
-    _hashField(hash, `file:${hashKey(symbolicPath)}`, contentHash2);
+  function _processDirectory(symbolicPath, realPath) {
+    const entries = fs5.readdirSync(realPath, { withFileTypes: true });
+    const sorted = entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+    for (const entry of sorted) {
+      const childSymbolicPath = path5.join(symbolicPath, entry.name);
+      const childRealPath = path5.join(realPath, entry.name);
+      if (entry.isSymbolicLink()) {
+        _processSymlink(childSymbolicPath, childRealPath);
+      } else if (entry.isFile()) {
+        if (ignoreStrategy.ignores(childSymbolicPath)) {
+          continue;
+        }
+        const hashComponent = path5.relative(fileOrDirectory, childSymbolicPath).replace(/\\/g, "/");
+        _hashField(hash, `file:${hashComponent}`, _contentFingerprint(childRealPath));
+      } else if (entry.isDirectory()) {
+        if (ignoreStrategy.completelyIgnores(childSymbolicPath)) {
+          continue;
+        }
+        _processDirectory(childSymbolicPath, childRealPath);
+      }
+    }
   }
-  function hashLinkTarget(entry) {
-    const target = entry.internal && path5.isAbsolute(entry.linkTarget) ? hashKey(entry.resolvedLinkTarget) : entry.linkTarget;
-    _hashField(hash, `link:${hashKey(entry.path)}`, target);
-  }
-  function contentFingerprintOf(file) {
-    return contentFingerprintWithStats(file, fs5.statSync(file, { bigint: true }), cache);
+  function _processSymlink(symbolicPath, realPath) {
+    const linkTarget = fs5.readlinkSync(realPath);
+    const resolvedLinkTarget = resolveLinkTarget(realPath, linkTarget);
+    if (!_shouldFollowLink(resolvedLinkTarget)) {
+      if (ignoreStrategy.ignores(symbolicPath)) {
+        return;
+      }
+      const hashComponent = path5.relative(fileOrDirectory, symbolicPath).replace(/\\/g, "/");
+      _hashField(hash, `link:${hashComponent}`, linkTarget);
+      return;
+    }
+    let targetStat;
+    try {
+      targetStat = fs5.statSync(resolvedLinkTarget, { bigint: true });
+    } catch {
+      if (ignoreStrategy.ignores(symbolicPath)) {
+        return;
+      }
+      const hashComponent = path5.relative(fileOrDirectory, symbolicPath).replace(/\\/g, "/");
+      _hashField(hash, `link:${hashComponent}`, linkTarget);
+      return;
+    }
+    if (targetStat.isDirectory()) {
+      if (ignoreStrategy.completelyIgnores(symbolicPath)) {
+        return;
+      }
+      _processDirectory(symbolicPath, resolvedLinkTarget);
+    } else if (targetStat.isFile()) {
+      if (ignoreStrategy.ignores(symbolicPath)) {
+        return;
+      }
+      const hashComponent = path5.relative(fileOrDirectory, symbolicPath).replace(/\\/g, "/");
+      _hashField(hash, `file:${hashComponent}`, contentFingerprintWithStats(resolvedLinkTarget, targetStat, cache));
+    } else {
+      throw new UnscopedValidationError(
+        lit`UnableToUnableHashNeither`,
+        `Unable to hash ${symbolicPath}: it is neither a file nor a directory`
+      );
+    }
   }
 }
 function contentFingerprintWithStats(file, stats, cache) {
@@ -60591,7 +57379,6 @@ var init_fs = __esm({
     _FileSystem = class _FileSystem {
       /**
        * Copies an entire directory structure.
-       *
        * @param srcDir Source directory
        * @param destDir Destination directory
        * @param options options
@@ -60599,26 +57386,6 @@ var init_fs = __esm({
        */
       static copyDirectory(srcDir, destDir, options = {}, rootDir) {
         return copyDirectory(srcDir, destDir, options, rootDir);
-      }
-      /**
-       * Copies an entire directory structure.
-       *
-       * Protects against interruption by copying to a temporary directory first and then renaming the directory into place.
-       * Both the target directory and the temporary directory will be overwritten if they already exist.
-       *
-       * The temporary directory is deleted if an error occurs.
-       */
-      static copyDirectoryAtomic(srcDir, destDir, options = {}) {
-        const tmpDest = `${destDir}.tmp`;
-        _FileSystem.rmrf(tmpDest);
-        try {
-          fs6.mkdirSync(tmpDest, { recursive: true });
-          copyDirectory(srcDir, tmpDest, options);
-          _FileSystem.rmrf(destDir);
-          fs6.renameSync(tmpDest, destDir);
-        } finally {
-          _FileSystem.rmrf(tmpDest);
-        }
       }
       /**
        * Produces fingerprint based on the contents of a single file or an entire directory tree.
@@ -60665,8 +57432,8 @@ var init_fs = __esm({
       /**
        * Deletes a directory
        */
-      static rmrf(dirname6) {
-        fs6.rmSync(dirname6, { force: true, recursive: true });
+      static rmrf(dirname5) {
+        fs6.rmSync(dirname5, { force: true, recursive: true });
       }
       static _tmpdir;
     };
@@ -60677,18 +57444,8 @@ var init_fs = __esm({
   }
 });
 
-// ../../aws-cdk-lib/core/lib/private/shell-escape.ts
-function posixShellEscape(arg) {
-  return "'" + arg.replace(/'/g, "'\\''") + "'";
-}
-var init_shell_escape = __esm({
-  "../../aws-cdk-lib/core/lib/private/shell-escape.ts"() {
-    "use strict";
-  }
-});
-
 // ../../aws-cdk-lib/core/lib/private/asset-staging.ts
-function dockerExec(args, options, failureHint) {
+function dockerExec(args, options) {
   const prog = process.env.CDK_DOCKER ?? "docker";
   const proc = (0, import_child_process.spawnSync)(prog, args, options ?? {
     encoding: "utf-8",
@@ -60716,13 +57473,11 @@ function dockerExec(args, options, failureHint) {
     var prependLines = prependLines2;
     const reason = proc.signal != null ? `signal ${proc.signal}` : `status ${proc.status}`;
     const command = [prog, ...args.map((arg) => /[^a-z0-9_-]/i.test(arg) ? JSON.stringify(arg) : arg)].join(" ");
-    const hint = failureHint?.(proc.status);
     throw new ExecutionError(lit`CommandExecutionFailed`, [
       `${prog} exited with ${reason}`,
       ...prependLines2("--> STDOUT:  ", proc.stdout) ?? [],
       ...prependLines2("--> STDERR:  ", proc.stderr) ?? [],
-      `--> Command: ${command}`,
-      ...hint ? [hint] : []
+      `--> Command: ${command}`
     ].join("\n"));
   }
   return proc;
@@ -60738,7 +57493,6 @@ var init_asset_staging = __esm({
     init_errors();
     init_literal_string();
     init_perf();
-    init_shell_escape();
     AssetBundlingBase = class {
       options;
       constructor(options) {
@@ -60842,7 +57596,7 @@ var init_asset_staging = __esm({
           "public.ecr.aws/docker/library/alpine",
           "sh",
           "-c",
-          `mkdir -p ${AssetStaging.BUNDLING_INPUT_DIR} && chown -R ${posixShellEscape(user)} ${AssetStaging.BUNDLING_OUTPUT_DIR} && chown -R ${posixShellEscape(user)} ${AssetStaging.BUNDLING_INPUT_DIR}`
+          `mkdir -p ${AssetStaging.BUNDLING_INPUT_DIR} && chown -R ${user} ${AssetStaging.BUNDLING_OUTPUT_DIR} && chown -R ${user} ${AssetStaging.BUNDLING_INPUT_DIR}`
         ]);
       }
       /**
@@ -60903,53 +57657,6 @@ var init_asset_staging = __esm({
   }
 });
 
-// ../../aws-cdk-lib/core/lib/private/bundling.ts
-function isKnownDockerImage(tag) {
-  return STATE2.tags.has(knownDockerImageKey(tag));
-}
-function rememberDockerImage(tag) {
-  STATE2.tags.add(knownDockerImageKey(tag));
-}
-function isBuiltInCurrentApp(image) {
-  return STATE2.builtImages.has(image);
-}
-function markBuiltInCurrentApp(image) {
-  STATE2.builtImages.add(image);
-}
-function clearKnownDockerImages() {
-  STATE2.tags.clear();
-  STATE2.builtImages = /* @__PURE__ */ new WeakSet();
-}
-function dockerImageExists(tag) {
-  const proc = (0, import_child_process2.spawnSync)(dockerProgram(), ["image", "inspect", tag], {
-    stdio: "ignore"
-  });
-  return proc.status === 0;
-}
-function dockerImageIsMissing(tag) {
-  const proc = (0, import_child_process2.spawnSync)(dockerProgram(), ["image", "inspect", tag], {
-    stdio: ["ignore", "ignore", "pipe"]
-  });
-  return proc.status !== 0 && /no such (image|object)|image not known/i.test(proc.stderr?.toString() ?? "");
-}
-function knownDockerImageKey(tag) {
-  return [dockerProgram(), process.env.DOCKER_HOST ?? "", process.env.DOCKER_CONTEXT ?? "", tag].join("\0");
-}
-function dockerProgram() {
-  return process.env.CDK_DOCKER ?? "docker";
-}
-var import_child_process2, STATE2;
-var init_bundling = __esm({
-  "../../aws-cdk-lib/core/lib/private/bundling.ts"() {
-    "use strict";
-    import_child_process2 = require("child_process");
-    STATE2 = globalThis[/* @__PURE__ */ Symbol.for("@aws-cdk/core:knownDockerImages/v1")] ??= {
-      tags: /* @__PURE__ */ new Set(),
-      builtImages: /* @__PURE__ */ new WeakSet()
-    };
-  }
-});
-
 // ../../aws-cdk-lib/core/lib/private/jsii-deprecated.ts
 function quiet() {
   const deprecated = process.env.JSII_DEPRECATED;
@@ -60978,7 +57685,7 @@ function isSeLinux() {
     return false;
   }
   const prog = "selinuxenabled";
-  const proc = (0, import_child_process3.spawnSync)(prog, [], {
+  const proc = (0, import_child_process2.spawnSync)(prog, [], {
     stdio: [
       // show selinux status output
       "pipe",
@@ -60998,38 +57705,15 @@ function isSeLinux() {
     return false;
   }
 }
-function dockerBuildCounter(platform) {
-  const host = knownArchitecture(process.arch);
-  const target = platform === void 0 ? "native" : knownArchitecture(platform.toLowerCase().split("/")[1]);
-  return `DockerImage.build:${host}:${target}`;
-}
-function knownArchitecture(arch) {
-  switch (arch) {
-    case "x64":
-    case "amd64":
-      return "amd64";
-    case "arm64":
-      return "arm64";
-    default:
-      return "other";
-  }
-}
-function missingImageHint(image, status) {
-  if (status !== DOCKER_DAEMON_ERROR_STATUS || !isBuiltInCurrentApp(image) || !dockerImageIsMissing(image.image)) {
-    return void 0;
-  }
-  return `Docker could not create the container because the image ${image.image} is no longer in the local Docker daemon. The image was built earlier in this app and removed since. Run the command again to rebuild it.`;
-}
-var import_child_process3, import_path, _cp_dec, _run_dec3, _init6, BundlingDockerImage, _buildIfMissing_dec, _fromBuildV2_dec, _fromBuild_dec, _a5, _init7, _DockerImage, DockerImage, PERF_BUNDLING_SRC_SYM, onDemandBuilds, DOCKER_DAEMON_ERROR_STATUS;
-var init_bundling2 = __esm({
+var import_child_process2, import_path, _cp_dec, _run_dec3, _init6, BundlingDockerImage, _fromBuild_dec, _a5, _init7, _DockerImage, DockerImage, PERF_BUNDLING_SRC_SYM;
+var init_bundling = __esm({
   "../../aws-cdk-lib/core/lib/bundling.ts"() {
     "use strict";
-    import_child_process3 = require("child_process");
+    import_child_process2 = require("child_process");
     import_path = require("path");
     init_errors();
     init_fs();
     init_asset_staging();
-    init_bundling();
     init_jsii_deprecated();
     init_literal_string();
     init_perf();
@@ -61059,8 +57743,8 @@ var init_bundling2 = __esm({
        *
        * @deprecated use DockerImage.fromBuild()
        */
-      static fromAsset(path22, options = {}) {
-        return DockerImage.fromBuild(path22, options);
+      static fromAsset(path24, options = {}) {
+        return DockerImage.fromBuild(path24, options);
       }
       /**
        * Provides a stable representation of this image for JSON serialization.
@@ -61069,15 +57753,6 @@ var init_bundling2 = __esm({
        */
       toJSON() {
         return this._imageHash ?? this.image;
-      }
-      /**
-       * Build the image, if it is built from a Docker file and hasn't been built yet
-       *
-       * Does nothing for other images, such as images from a registry. Running the
-       * image or copying files out of it calls this automatically. Call it yourself
-       * before you pass `image` to your own `docker` commands.
-       */
-      buildImage() {
       }
       run(options = {}) {
         const volumes = options.volumes || [];
@@ -61102,10 +57777,10 @@ var init_bundling2 = __esm({
           this.image,
           ...command
         ];
-        dockerExec(dockerArgs, void 0, (status) => missingImageHint(this, status));
+        dockerExec(dockerArgs);
       }
       cp(imagePath, outputPath) {
-        const { stdout } = dockerExec(["create", this.image], {}, (status) => missingImageHint(this, status));
+        const { stdout } = dockerExec(["create", this.image], {});
         const match = stdout.toString().match(/([0-9a-f]{16,})/);
         if (!match) {
           throw new ExecutionError(lit`FailedToFailedExtractContainer`, "Failed to extract container ID from Docker create output");
@@ -61127,7 +57802,7 @@ var init_bundling2 = __esm({
     __decorateElement(_init6, 1, "run", _run_dec3, BundlingDockerImage);
     __decorateElement(_init6, 1, "cp", _cp_dec, BundlingDockerImage);
     __decoratorMetadata(_init6, BundlingDockerImage);
-    _DockerImage = class _DockerImage extends (_a5 = BundlingDockerImage, _fromBuild_dec = [profileFn("DockerImage.fromBuild", { telemetry: true })], _fromBuildV2_dec = [profileFn("DockerImage.fromBuildV2", { telemetry: true })], _buildIfMissing_dec = [profileFn("DockerImage.buildIfMissing", { telemetry: true })], _a5) {
+    _DockerImage = class _DockerImage extends (_a5 = BundlingDockerImage, _fromBuild_dec = [profileFn("DockerImage.fromBuild", { telemetry: true })], _a5) {
       constructor(image, _imageHash) {
         const deprecated = quiet();
         super(image, _imageHash);
@@ -61136,16 +57811,33 @@ var init_bundling2 = __esm({
         reset(deprecated);
         this.image = image;
       }
-      static fromBuild(path22, options = {}) {
-        const { tag, hash } = _DockerImage.tagAndHash(path22, options);
-        _DockerImage.buildIfMissing(tag, _DockerImage.dockerBuild(path22, tag, options));
+      static fromBuild(path24, options = {}) {
+        const buildArgs = options.buildArgs || {};
+        if (options.file && (0, import_path.isAbsolute)(options.file)) {
+          throw new UnscopedValidationError(lit`MustBeFileRelativeDocker`, `"file" must be relative to the docker build directory. Got ${options.file}`);
+        }
+        const hash = FileSystem.fingerprint(path24, { extraHash: JSON.stringify(options) });
+        const tag = `cdk-${hash}`;
+        const usingBuildContexts = Object.keys(options.buildContexts ?? {}).length > 0;
+        if (usingBuildContexts || !this.imageAlreadyExists(tag)) {
+          const dockerArgs = [
+            "build",
+            "-t",
+            tag,
+            ...options.file ? ["-f", (0, import_path.join)(path24, options.file)] : [],
+            ...options.platform ? ["--platform", options.platform] : [],
+            ...options.network ? ["--network", options.network] : [],
+            ...options.targetStage ? ["--target", options.targetStage] : [],
+            ...options.cacheFrom ? [...options.cacheFrom.map((cacheFrom) => ["--cache-from", this.cacheOptionToFlag(cacheFrom)]).flat()] : [],
+            ...options.cacheTo ? ["--cache-to", this.cacheOptionToFlag(options.cacheTo)] : [],
+            ...options.cacheDisabled ? ["--no-cache"] : [],
+            ...flatten(Object.entries(buildArgs).map(([k, v]) => ["--build-arg", `${k}=${v}`])),
+            ...flatten(Object.entries(options.buildContexts || {}).map(([k, v]) => ["--build-context", `${k}=${v}`])),
+            path24
+          ];
+          dockerExec(dockerArgs);
+        }
         return new _DockerImage(tag, hash);
-      }
-      static fromBuildV2(path22, options = {}) {
-        const { tag, hash } = _DockerImage.tagAndHash(path22, options);
-        const image = new _DockerImage(tag, hash);
-        onDemandBuilds.set(image, _DockerImage.dockerBuild(path22, tag, options));
-        return image;
       }
       /**
        * Reference an image on DockerHub or another online registry.
@@ -61155,73 +57847,12 @@ var init_bundling2 = __esm({
       static fromRegistry(image) {
         return new _DockerImage(image);
       }
-      /**
-       * The tag and hash of an image built from this directory with these options
-       */
-      static tagAndHash(path22, options) {
-        if (options.file && (0, import_path.isAbsolute)(options.file)) {
-          throw new UnscopedValidationError(lit`MustBeFileRelativeDocker`, `"file" must be relative to the docker build directory. Got ${options.file}`);
-        }
-        const hash = _DockerImage.buildHash(path22, options);
-        return { tag: `cdk-${hash}`, hash };
-      }
-      /**
-       * The content-addressed hash of an image built from this directory with these options
-       */
-      static buildHash(path22, options) {
-        return FileSystem.fingerprint(path22, { extraHash: JSON.stringify(options) });
-      }
-      /**
-       * Build an image if it is built on demand and hasn't been built in the current app yet
-       */
-      static buildOnce(image) {
-        const dockerBuild = onDemandBuilds.get(image);
-        if (!dockerBuild || isBuiltInCurrentApp(image)) {
-          return;
-        }
-        if (!isKnownDockerImage(image.image)) {
-          _DockerImage.buildIfMissing(image.image, dockerBuild);
-        }
-        markBuiltInCurrentApp(image);
-      }
-      /**
-       * The `docker build` command for an image built from this directory with these options
-       */
-      static dockerBuild(path22, tag, options) {
-        const buildArgs = options.buildArgs || {};
-        const usingBuildContexts = Object.keys(options.buildContexts ?? {}).length > 0;
-        const dockerArgs = [
-          "build",
-          "-t",
-          tag,
-          ...options.file ? ["-f", (0, import_path.join)(path22, options.file)] : [],
-          ...options.platform ? ["--platform", options.platform] : [],
-          ...options.network ? ["--network", options.network] : [],
-          ...options.targetStage ? ["--target", options.targetStage] : [],
-          ...options.cacheFrom ? [...options.cacheFrom.map((cacheFrom) => ["--cache-from", this.cacheOptionToFlag(cacheFrom)]).flat()] : [],
-          ...options.cacheTo ? ["--cache-to", this.cacheOptionToFlag(options.cacheTo)] : [],
-          ...options.cacheDisabled ? ["--no-cache"] : [],
-          ...flatten(Object.entries(buildArgs).map(([k, v]) => ["--build-arg", `${k}=${v}`])),
-          ...flatten(Object.entries(options.buildContexts || {}).map(([k, v]) => ["--build-context", `${k}=${v}`])),
-          path22
-        ];
-        return { dockerArgs, usingBuildContexts, platform: options.platform };
-      }
-      static buildIfMissing(tag, dockerBuild) {
-        if (dockerBuild.usingBuildContexts || !dockerImageExists(tag)) {
-          var _stack = [];
-          try {
-            const _span = __using(_stack, profileSpan(dockerBuildCounter(dockerBuild.platform), { telemetry: true }));
-            dockerExec([...dockerBuild.dockerArgs]);
-          } catch (_) {
-            var _error = _, _hasError = true;
-          } finally {
-            __callDispose(_stack, _error, _hasError);
-          }
-        }
-        if (!dockerBuild.usingBuildContexts) {
-          rememberDockerImage(tag);
-        }
+      static imageAlreadyExists(tag) {
+        const prog = process.env.CDK_DOCKER ?? "docker";
+        const proc = (0, import_child_process2.spawnSync)(prog, ["image", "inspect", tag], {
+          stdio: "ignore"
+        });
+        return proc.status === 0;
       }
       static cacheOptionToFlag(option) {
         let flag = `type=${option.type}`;
@@ -61241,16 +57872,10 @@ var init_bundling2 = __esm({
         reset(deprecated);
         return json;
       }
-      buildImage() {
-        _DockerImage.buildOnce(this);
-      }
       /**
        * Runs a Docker image
-       *
-       * Builds the image first if it is built on demand and hasn't been built yet.
        */
       run(options = {}) {
-        this.buildImage();
         const deprecated = quiet();
         const result = super.run(options);
         reset(deprecated);
@@ -61261,14 +57886,11 @@ var init_bundling2 = __esm({
        *
        * If `outputPath` is omitted the destination path is a temporary directory.
        *
-       * Builds the image first if it is built on demand and hasn't been built yet.
-       *
        * @param imagePath the path in the Docker image
        * @param outputPath the destination path for the copy operation
        * @returns the destination path
        */
       cp(imagePath, outputPath) {
-        this.buildImage();
         const deprecated = quiet();
         const result = super.cp(imagePath, outputPath);
         reset(deprecated);
@@ -61277,14 +57899,10 @@ var init_bundling2 = __esm({
     };
     _init7 = __decoratorStart(_a5);
     __decorateElement(_init7, 9, "fromBuild", _fromBuild_dec, _DockerImage);
-    __decorateElement(_init7, 9, "fromBuildV2", _fromBuildV2_dec, _DockerImage);
-    __decorateElement(_init7, 9, "buildIfMissing", _buildIfMissing_dec, _DockerImage);
     __decoratorMetadata(_init7, _DockerImage);
     __runInitializers(_init7, 3, _DockerImage);
     DockerImage = _DockerImage;
     PERF_BUNDLING_SRC_SYM = /* @__PURE__ */ Symbol.for("@aws-cdk/core.bundlingSource");
-    onDemandBuilds = /* @__PURE__ */ new WeakMap();
-    DOCKER_DAEMON_ERROR_STATUS = 125;
   }
 });
 
@@ -61322,7 +57940,7 @@ function renderAssetFilename(assetHash, extension = "") {
   return `asset.${assetHash}${extension}`;
 }
 function determineHashType(scope, assetHashType, customSourceFingerprint) {
-  const hashType = assetHashType ?? (customSourceFingerprint ? "custom" /* CUSTOM */ : "source" /* SOURCE */);
+  const hashType = customSourceFingerprint ? assetHashType ?? "custom" /* CUSTOM */ : assetHashType ?? "source" /* SOURCE */;
   if (customSourceFingerprint && hashType !== "custom" /* CUSTOM */) {
     throw new ValidationError(lit`CannotSpecifyAssetHashTypeWithAssetHash`, `Cannot specify \`${assetHashType}\` for \`assetHashType\` when \`assetHash\` is specified. Use \`CUSTOM\` or leave \`undefined\`.`, scope);
   }
@@ -61331,10 +57949,34 @@ function determineHashType(scope, assetHashType, customSourceFingerprint) {
   }
   return hashType;
 }
-function validateInternalSymlinks(root) {
-  walkDirectory(root, { follow: "internal-only" /* BLOCK_EXTERNAL */, ignoreStrategy: IgnoreStrategy.none() }, {});
+function validateInternalSymlinks(root, scope, followMode, ignoreStrat, subRoot = root) {
+  const entries = fs7.readdirSync(subRoot, { withFileTypes: true });
+  for (const entry of entries) {
+    const childPath = path7.join(subRoot, entry.name);
+    if (entry.isDirectory()) {
+      if (ignoreStrat.completelyIgnores(childPath)) {
+        continue;
+      }
+      validateInternalSymlinks(root, scope, followMode, ignoreStrat, childPath);
+    } else if (!entry.isSymbolicLink()) {
+      continue;
+    } else {
+      if (ignoreStrat.completelyIgnores(childPath)) {
+        continue;
+      }
+      const linkPath = fs7.readlinkSync(childPath);
+      const resolvedPath3 = resolveLinkTarget(childPath, linkPath);
+      if (!isInternalPath(root, resolvedPath3)) {
+        throw new ValidationError(
+          lit`BundlingFileSymlinkForbidden`,
+          `The file ${resolvedPath3} is an external symbolic link which is forbidden due to follow mode ${followMode}. Set \`follow\` to a mode that will follow symlinks (ALWAYS or EXTERNAL) or emit a regular file`,
+          scope
+        );
+      }
+    }
+  }
 }
-function calculateDeduplicationKey(props) {
+function calculateCacheKey(props) {
   return crypto6.createHash("sha256").update(JSON.stringify(sortObject(props), sanitizeHashValue)).digest("hex");
 }
 function sortObject(object) {
@@ -61364,7 +58006,7 @@ function sanitizeHashValue(key, value) {
   }
   return value;
 }
-function findSingleFile(scope, directory, mustBeArchive) {
+function findSingleFile(scope, directory, archiveOnly) {
   if (!fs7.existsSync(directory)) {
     throw new ValidationError(lit`DirectoryDoesNotExist`, `Directory ${directory} does not exist.`, scope);
   }
@@ -61374,28 +58016,33 @@ function findSingleFile(scope, directory, mustBeArchive) {
   const content = fs7.readdirSync(directory);
   if (content.length === 1) {
     const file = path7.join(directory, content[0]);
-    if (fs7.statSync(file).isFile() && (!mustBeArchive || isArchiveFile(file))) {
+    const extension = getExtension(content[0]).toLowerCase();
+    if (fs7.statSync(file).isFile() && (!archiveOnly || ARCHIVE_EXTENSIONS.includes(extension))) {
       return file;
     }
   }
   return void 0;
 }
-function pickAssetTarget(scope, bundleDir, outputType) {
-  if (outputType === "not-archived" /* NOT_ARCHIVED */) {
-    return { path: bundleDir, packaging: "zip" /* ZIP_DIRECTORY */, isArchive: true };
+function determineBundledAsset(scope, bundleDir, outputType, ignore, followMode) {
+  const archiveFile = findSingleFile(scope, bundleDir, outputType !== "single-file" /* SINGLE_FILE */);
+  if (outputType === "auto-discover" /* AUTO_DISCOVER */) {
+    outputType = archiveFile ? "archived" /* ARCHIVED */ : "not-archived" /* NOT_ARCHIVED */;
   }
-  const allowNonArchiveFile = outputType === "single-file" /* SINGLE_FILE */;
-  const singleFile = findSingleFile(scope, bundleDir, !allowNonArchiveFile);
-  if (!singleFile && outputType === "auto-discover" /* AUTO_DISCOVER */) {
-    return { path: bundleDir, packaging: "zip" /* ZIP_DIRECTORY */, isArchive: true };
+  switch (outputType) {
+    case "not-archived" /* NOT_ARCHIVED */:
+      if (followMode == "internal-only" /* BLOCK_EXTERNAL */) {
+        validateInternalSymlinks(bundleDir, scope, followMode, ignore);
+      }
+      return { path: bundleDir, packaging: "zip" /* ZIP_DIRECTORY */ };
+    case "archived" /* ARCHIVED */:
+    case "single-file" /* SINGLE_FILE */:
+      if (!archiveFile) {
+        throw new ValidationError(lit`BundlingOutputDirectoryExpectedSingleFile`, "Bundling output directory is expected to include only a single file when `output` is set to `ARCHIVED` or `SINGLE_FILE`", scope);
+      } else if (fs7.lstatSync(archiveFile).isSymbolicLink()) {
+        throw new ValidationError(lit`SymlinkInBundlingOutput`, "The output from bundling is not allowed to be a symlink.", scope);
+      }
+      return { path: archiveFile, packaging: "file" /* FILE */, extension: getExtension(archiveFile) };
   }
-  if (!singleFile) {
-    throw new ValidationError(lit`BundlingOutputDirectoryExpectedSingleFile`, "Bundling output directory is expected to include only a single file when `output` is set to `ARCHIVED` or `SINGLE_FILE`", scope);
-  }
-  if (fs7.lstatSync(singleFile).isSymbolicLink()) {
-    throw new ValidationError(lit`SymlinkInBundlingOutput`, `The output from bundling is not allowed to be a symlink: ${singleFile}`, scope);
-  }
-  return { path: singleFile, packaging: "file" /* FILE */, isArchive: isArchiveFile(singleFile) };
 }
 function getExtension(source) {
   for (const ext of ARCHIVE_EXTENSIONS) {
@@ -61406,48 +58053,28 @@ function getExtension(source) {
   return path7.extname(source);
 }
 function timerSpanFromOptions(x) {
-  return profileSpan(`bundle:${bundlingSourceFromOptions(x)}`, { telemetry: true });
-}
-function timeBundlingMode(x, mode, durationMs) {
-  recordPerformanceEntry(`bundle:${bundlingSourceFromOptions(x)}:${mode}`, { durationMs, telemetry: true });
-}
-function countBundlingOutcome(x, outcome) {
-  recordPerformanceEntry(`bundle:${bundlingSourceFromOptions(x)}:${outcome}`, { telemetry: true });
+  const src = bundlingSourceFromOptions(x);
+  return src ? profileSpan(`bundle:${src}`, { telemetry: true }) : void 0;
 }
 function bundlingSourceFromOptions(x) {
   const value = x[PERF_BUNDLING_SRC_SYM];
-  return typeof value === "string" ? value : "Custom";
+  return typeof value === "string" ? value : void 0;
 }
-function isArchiveFile(filename) {
-  return ARCHIVE_EXTENSIONS.includes(getExtension(filename).toLowerCase());
-}
-function isLegacyPlaceholderDirectory(bundleDir) {
-  const files = fs7.readdirSync(bundleDir);
-  if (files.length !== 1) {
-    return false;
-  }
-  const singleFile = path7.join(bundleDir, files[0]);
-  const stats = fs7.lstatSync(singleFile);
-  return stats.isFile() && stats.size === 0;
-}
-var crypto6, path7, import_perf_hooks2, import_constructs7, fs7, ARCHIVE_EXTENSIONS, ASSET_SALT_CONTEXT_KEY, AssetStaging, FileStats;
+var crypto6, path7, import_constructs7, fs7, ARCHIVE_EXTENSIONS, ASSET_SALT_CONTEXT_KEY, AssetStaging;
 var init_asset_staging2 = __esm({
   "../../aws-cdk-lib/core/lib/asset-staging.ts"() {
     "use strict";
     crypto6 = __toESM(require("crypto"));
     path7 = __toESM(require("path"));
-    import_perf_hooks2 = require("perf_hooks");
     import_constructs7 = __toESM(require_lib4());
     fs7 = __toESM(require_lib5());
-    init_annotations();
     init_assets();
-    init_bundling2();
+    init_bundling();
     init_errors();
     init_fs();
     init_fingerprint();
     init_names();
     init_asset_staging();
-    init_bundling();
     init_cache();
     init_core_construct_finders();
     init_literal_string();
@@ -61469,15 +58096,14 @@ var init_asset_staging2 = __esm({
        * Clears the asset hash cache
        */
       static clearAssetHashCache() {
-        this.deduplicationCache.clear();
+        this.assetCache.clear();
         clearLargeFileFingerprintCache();
-        clearKnownDockerImages();
       }
       /**
        * Cache of asset hashes based on asset configuration to avoid repeated file
        * system and bundling operations.
        */
-      static deduplicationCache = new Cache();
+      static assetCache = new Cache();
       /**
        * Absolute path to the asset data.
        *
@@ -61517,10 +58143,7 @@ var init_asset_staging2 = __esm({
        */
       packaging;
       /**
-       * Whether this asset will ultimately end up in S3 as an archive
-       *
-       * It will end up as an archive either if it's a directory (which
-       * the CDK will ZIP) or if it's a file that's an archive.
+       * Whether this asset is an archive (zip or jar).
        */
       isArchive;
       fingerprintOptions;
@@ -61532,23 +58155,25 @@ var init_asset_staging2 = __esm({
        * Will not be used literally, always hashed later on.
        */
       customSourceFingerprint;
-      deduplicationKey;
-      sourceStats;
+      cacheKey;
+      _sourceStats;
       constructor(scope, id, props) {
         super(scope, id);
         const salt = this.node.tryGetContext(ASSET_SALT_CONTEXT_KEY);
         this.sourcePath = path7.resolve(props.sourcePath);
         this.fingerprintOptions = {
-          follow: props.follow,
-          ignoreMode: props.ignoreMode,
+          ...props,
           exclude: [".is_custom_resource", ...props.exclude ?? []],
           extraHash: props.extraHash || salt ? `${props.extraHash ?? ""}${salt ?? ""}` : void 0
         };
         if (!fs7.existsSync(this.sourcePath)) {
           throw new ValidationError(lit`CannotFindAsset`, `Cannot find asset at ${this.sourcePath}`, this);
         }
-        const stats = fs7.statSync(this.sourcePath);
-        this.sourceStats = new FileStats(stats.isDirectory(), stats.isFile());
+        const ignoreStrategy = IgnoreStrategy.fromCopyOptions(props, this.sourcePath);
+        if (props.follow == "internal-only" /* BLOCK_EXTERNAL */ && fs7.statSync(this.sourcePath).isDirectory()) {
+          validateInternalSymlinks(this.sourcePath, scope, props.follow, ignoreStrategy);
+        }
+        this._sourceStats = fs7.statSync(this.sourcePath);
         const outdir = stageOf(this)?.assetOutdir;
         if (!outdir) {
           throw new ValidationError(lit`UnableToDetermineCloudAssembly`, 'unable to determine cloud assembly asset output directory. Assets must be defined indirectly within a "Stage" or an "App" scope', this);
@@ -61556,43 +58181,39 @@ var init_asset_staging2 = __esm({
         this.assetOutdir = outdir;
         this.customSourceFingerprint = props.assetHash;
         this.hashType = determineHashType(this, props.assetHashType, this.customSourceFingerprint);
-        if (props.bundling && this.hashType !== "source" /* SOURCE */) {
-          if (props.exclude && props.exclude.length > 0) {
-            Annotations.of(this).addWarningV2("@aws-cdk/core:meaninglessExclude", `"exclude" is configured on a bundled asset, but that field does nothing unless assetHashType is "SOURCE" (got "${this.hashType}")`);
-          }
-          if (!!props.follow && props.follow !== "internal-only" /* BLOCK_EXTERNAL */ && props.follow !== "never" /* NEVER */) {
-            Annotations.of(this).addWarningV2("@aws-cdk/core:meaninglessFollow", `On a bundled asset with assetHashType "${this.hashType}", only "follow: BLOCK_EXTERNAL" has an effect (got "${props.follow}")`);
-          }
+        let stageThisAsset;
+        let skip = false;
+        if (props.bundling) {
+          skip = !stackOf(this).bundlingRequired;
+          const bundling = props.bundling;
+          stageThisAsset = () => this.stageByBundling(bundling, skip, props);
+        } else {
+          stageThisAsset = () => this.stageByCopying();
         }
-        if (!props.bundling && ["bundle" /* BUNDLE */, "output" /* OUTPUT */].includes(this.hashType)) {
-          throw new ValidationError(lit`CannotUseHashTypeWithoutBundling`, `Cannot use \`${this.hashType}\` hash type when \`bundling\` is not specified.`, this);
-        }
-        const skip = props.bundling ? !templateStackOf(this).bundlingRequired : false;
-        this.deduplicationKey = calculateDeduplicationKey({
+        this.cacheKey = calculateCacheKey({
           outdir: this.assetOutdir,
           sourcePath: path7.resolve(props.sourcePath),
           bundling: props.bundling,
           assetHashType: this.hashType,
           customFingerprint: this.customSourceFingerprint,
-          extraHash: this.fingerprintOptions.extraHash,
+          extraHash: props.extraHash,
           exclude: props.exclude,
           ignoreMode: props.ignoreMode,
-          follow: props.follow,
-          skip,
-          stagingDisabled: this.stagingDisabled
+          skip
         });
-        let staged;
-        if (props.bundling) {
-          const bundling = props.bundling;
-          staged = _AssetStaging.deduplicationCache.obtain(this.deduplicationKey, () => this.stageByBundling(bundling, skip));
-        } else {
-          staged = _AssetStaging.deduplicationCache.obtain(this.deduplicationKey, () => this.stageByCopying());
-        }
+        const staged = _AssetStaging.assetCache.obtain(this.cacheKey, stageThisAsset);
         this.stagedPath = staged.stagedPath;
         this.absoluteStagedPath = staged.stagedPath;
         this.assetHash = staged.assetHash;
         this.packaging = staged.packaging;
         this.isArchive = staged.isArchive;
+        this._sourceStats = void 0;
+      }
+      get sourceStats() {
+        if (!this._sourceStats) {
+          throw new AssumptionError(lit`SourceStatusUnset`, "_sourceStats has been unset");
+        }
+        return this._sourceStats;
       }
       /**
        * A cryptographic hash of the asset.
@@ -61638,15 +58259,10 @@ var init_asset_staging2 = __esm({
       /**
        * Stage the source to the target by copying
        *
-       * Optionally skip if staging is disabled, in which case we pretend we did
-       * something but we don't really.  This mode is designed for quick iteration
-       * using a local development tool, like SAM CLI. The produced template will
-       * link to the source location of the asset, rather than the staged location,
-       * so that you don't need to run `cdk synth` every time you make changes to
-       * the asset source.
+       * Optionally skip if staging is disabled, in which case we pretend we did something but we don't really.
        */
       stageByCopying() {
-        const assetHash = this.calculateSourceHash(void 0);
+        const assetHash = this.calculateHash(this.hashType);
         const targetPath = this.stagingDisabled ? this.sourcePath : path7.resolve(this.assetOutdir, renderAssetFilename(assetHash, getExtension(this.sourcePath)));
         const stagedPath = this.renderStagedPath(this.sourcePath, targetPath);
         if (!this.sourceStats.isDirectory() && !this.sourceStats.isFile()) {
@@ -61657,60 +58273,56 @@ var init_asset_staging2 = __esm({
           assetHash,
           stagedPath,
           packaging: this.sourceStats.isDirectory() ? "zip" /* ZIP_DIRECTORY */ : "file" /* FILE */,
-          isArchive: this.sourceStats.isDirectory() || isArchiveFile(this.sourcePath)
+          isArchive: this.sourceStats.isDirectory() || ARCHIVE_EXTENSIONS.includes(getExtension(this.sourcePath).toLowerCase())
         };
       }
       /**
        * Stage the source to the target by bundling
        *
-       * Optionally skip, which in this case means that we don't do the actual bundling command because
-       * we consider it too slow and we are only interested in the template anyway.
+       * Optionally skip, in which case we pretend we did something but we don't really.
        */
-      stageByBundling(bundling, skip) {
+      stageByBundling(bundling, skip, props) {
         if (!this.sourceStats.isDirectory()) {
           throw new ValidationError(lit`AssetExpectedDirectoryForBundling`, `Asset ${this.sourcePath} is expected to be a directory when bundling`, this);
         }
         if (skip) {
-          const hash = crypto6.createHash("sha256");
-          hash.update(Names.uniqueId(this));
-          const fakeAssetHash = hash.digest("hex");
-          countBundlingOutcome(bundling, "skipped");
+          let hashType = this.hashType;
+          if (hashType === "output" /* OUTPUT */ || hashType === "bundle" /* BUNDLE */) {
+            this.customSourceFingerprint = Names.uniqueId(this);
+            hashType = "custom" /* CUSTOM */;
+          }
           return {
-            assetHash: fakeAssetHash,
+            assetHash: this.calculateHash(hashType, bundling),
             stagedPath: this.sourcePath,
             packaging: "zip" /* ZIP_DIRECTORY */,
             isArchive: true
           };
         }
+        let assetHash = this.hashType === "source" /* SOURCE */ || this.hashType === "custom" /* CUSTOM */ ? this.calculateHash(this.hashType, bundling) : void 0;
+        const bundleDir = this.determineBundleDir(this.assetOutdir, assetHash);
+        this.bundle(bundling, bundleDir);
         const bundlingOutputType = bundling.outputType ?? "auto-discover" /* AUTO_DISCOVER */;
-        let assetHash = this.calculateHashBeforehand ? this.calculateSourceHash(bundling) : void 0;
-        let bundleDir = this.bundlingOutputdir(assetHash);
-        if (!assetHash || !bundleDir || !fs7.existsSync(bundleDir) || isLegacyPlaceholderDirectory(bundleDir)) {
-          const tempDir = this.bundleToTempDir(bundling, assetHash);
-          if (assetHash) {
-            if (this.fingerprintOptions.follow === "internal-only" /* BLOCK_EXTERNAL */) {
-              validateInternalSymlinks(tempDir);
-            }
+        const ignore = IgnoreStrategy.fromCopyOptions(props, bundleDir);
+        const bundledAsset = determineBundledAsset(this, bundleDir, bundlingOutputType, ignore, props.follow);
+        assetHash = assetHash ?? this.calculateHash(this.hashType, bundling, bundledAsset.path);
+        const stagedPath = this.renderStagedPath(
+          bundledAsset.path,
+          path7.resolve(this.assetOutdir, renderAssetFilename(assetHash, bundledAsset.extension))
+        );
+        this.stageAsset(bundledAsset.path, stagedPath, "move");
+        if (bundledAsset.packaging === "file" /* FILE */) {
+          if (this.hashType === "output" /* OUTPUT */ || this.hashType === "bundle" /* BUNDLE */) {
+            fs7.removeSync(path7.dirname(bundledAsset.path));
           } else {
-            const hashTarget = pickAssetTarget(this, tempDir, bundlingOutputType);
-            assetHash = this.calculateOutputHash(hashTarget.path);
+            fs7.closeSync(fs7.openSync(bundledAsset.path, "w"));
           }
-          bundleDir = this.bundlingOutputdir(assetHash);
-          FileSystem.rmrf(bundleDir);
-          fs7.renameSync(tempDir, bundleDir);
-        } else {
-          countBundlingOutcome(bundling, "reused");
         }
-        const targetAsset = pickAssetTarget(this, bundleDir, bundlingOutputType);
         return {
           assetHash,
-          stagedPath: targetAsset.path,
-          packaging: targetAsset.packaging,
-          isArchive: targetAsset.isArchive
+          stagedPath,
+          packaging: bundledAsset.packaging,
+          isArchive: bundlingOutputType !== "single-file" /* SINGLE_FILE */
         };
-      }
-      get calculateHashBeforehand() {
-        return this.hashType === "source" /* SOURCE */ || this.hashType === "custom" /* CUSTOM */;
       }
       /**
        * Whether staging has been disabled
@@ -61740,25 +58352,24 @@ var init_asset_staging2 = __esm({
         if (this.sourceStats.isFile()) {
           fs7.copyFileSync(sourcePath, targetPath);
         } else if (this.sourceStats.isDirectory()) {
-          FileSystem.copyDirectoryAtomic(sourcePath, targetPath, this.fingerprintOptions);
+          fs7.mkdirSync(targetPath);
+          FileSystem.copyDirectory(sourcePath, targetPath, this.fingerprintOptions);
         } else {
           throw new ValidationError(lit`UnknownFileType`, `Unknown file type: ${sourcePath}`, this);
         }
       }
       /**
-       * Return the directory where the bundling output will be placed.
+       * Determine the directory where we're going to write the bundling output
        *
-       * This is where we expect the output of the bundling command to end up after
-       * running it.
-       *
-       * If the source hash is known, this will be the directory named after the hash.
-       * Otherwise, it will be undefined.
+       * This is the target directory where we're going to write the staged output
+       * files if we can (if the hash is fully known), or a temporary directory
+       * otherwise.
        */
-      bundlingOutputdir(sourceHash) {
-        if (sourceHash === void 0) {
-          return void 0;
+      determineBundleDir(outdir, sourceHash) {
+        if (sourceHash) {
+          return path7.resolve(outdir, renderAssetFilename(sourceHash));
         }
-        return path7.resolve(this.assetOutdir, renderAssetFilename(sourceHash));
+        return path7.resolve(outdir, `bundling-temp-${this.cacheKey}`);
       }
       /**
        * Bundles an asset to the given directory
@@ -61770,8 +58381,11 @@ var init_asset_staging2 = __esm({
        * @param bundleDir Where to create the bundle directory
        * @returns The fully resolved bundle output directory.
        */
-      bundleToTempDir(options, assetHash) {
-        const tempDir = path7.resolve(this.assetOutdir, `asset.${assetHash ?? this.deduplicationKey}-building`);
+      bundle(options, bundleDir) {
+        if (fs7.existsSync(bundleDir)) {
+          return;
+        }
+        const tempDir = `${bundleDir}-building`;
         fs7.rmSync(tempDir, { recursive: true, force: true });
         fs7.ensureDirSync(tempDir);
         fs7.chmodSync(tempDir, 511);
@@ -61782,10 +58396,8 @@ var init_asset_staging2 = __esm({
             process.stderr.write(`Bundling asset ${this.node.path}...
 `);
             const _span = __using(_stack, timerSpanFromOptions(options));
-            const start = import_perf_hooks2.performance.now();
             localBundling = options.local?.tryBundle(tempDir, options);
             if (!localBundling) {
-              options.image.buildImage?.();
               const assetStagingOptions = {
                 sourcePath: this.sourcePath,
                 bundleDir: tempDir,
@@ -61801,7 +58413,7 @@ var init_asset_staging2 = __esm({
                   break;
               }
             }
-            timeBundlingMode(options, localBundling ? "local" : "docker", import_perf_hooks2.performance.now() - start);
+            fs7.renameSync(tempDir, bundleDir);
           } catch (_) {
             var _error = _, _hasError = true;
           } finally {
@@ -61810,78 +58422,38 @@ var init_asset_staging2 = __esm({
         } catch (err) {
           throw new ValidationError(lit`FailedToBundleAsset`, `Failed to bundle asset ${this.node.path}, bundle output is located at ${tempDir}: ${err}`, this);
         }
-        if (FileSystem.isEmpty(tempDir)) {
-          const outputDir = localBundling ? tempDir : _AssetStaging.BUNDLING_OUTPUT_DIR;
+        if (FileSystem.isEmpty(bundleDir)) {
+          const outputDir = localBundling ? bundleDir : _AssetStaging.BUNDLING_OUTPUT_DIR;
           throw new ValidationError(lit`BundlingProducedNoOutput`, `Bundling did not produce any output. Check that content is written to ${outputDir}.`, this);
         }
-        return tempDir;
       }
-      /**
-       * Calculate the asset hash as a source hash
-       *
-       * Must not be called if the asset hash type is `AssetHashType.BUNDLE` or `AssetHashType.OUTPUT`.
-       */
-      calculateSourceHash(bundling) {
-        if (!this.calculateHashBeforehand) {
-          throw new AssumptionError(lit`InvalidHashType`, "Cannot call calculateSourceHash with this asset hash type");
+      calculateHash(hashType, bundling, outputDir) {
+        if (hashType == "custom" /* CUSTOM */ || hashType == "source" /* SOURCE */ && bundling) {
+          const hash = crypto6.createHash("sha256");
+          hash.update(this.customSourceFingerprint ?? FileSystem.fingerprint(this.sourcePath, this.fingerprintOptions));
+          if (bundling) {
+            hash.update(JSON.stringify(bundling, sanitizeHashValue));
+          }
+          return hash.digest("hex");
         }
-        const hash = crypto6.createHash("sha256");
-        switch (this.hashType) {
+        switch (hashType) {
           case "source" /* SOURCE */:
-            const sourceFingerprint = FileSystem.fingerprint(this.sourcePath, this.fingerprintOptions);
-            if (!bundling) {
-              return sourceFingerprint;
+            return FileSystem.fingerprint(this.sourcePath, this.fingerprintOptions);
+          case "bundle" /* BUNDLE */:
+          case "output" /* OUTPUT */:
+            if (!outputDir) {
+              throw new ValidationError(lit`CannotUseHashTypeWithoutBundling`, `Cannot use \`${hashType}\` hash type when \`bundling\` is not specified.`, this);
             }
-            hash.update(sourceFingerprint);
-            break;
-          case "custom" /* CUSTOM */:
-            hash.update(this.customSourceFingerprint);
-            break;
+            return FileSystem.fingerprint(outputDir, this.fingerprintOptions);
           default:
-            throw new AssumptionError(lit`InvalidHashType`, "Cannot call calculateSourceHash with this asset hash type");
+            throw new ValidationError(lit`UnknownAssetHashType`, "Unknown asset hash type.", this);
         }
-        if (bundling) {
-          hash.update(JSON.stringify(bundling, sanitizeHashValue));
-        }
-        return hash.digest("hex");
-      }
-      /**
-       * Calculate the asset hash based on the contents of the output directory.
-       *
-       * We do NOT use the source fingerprinting options on purpose; those are only
-       * for COPY assets and SOURCEHASHED bundles. The bundling command is entirely
-       * responsible for the contents of the output directory.
-       *
-       * Exceptions:
-       *
-       * - We do use the `extraHash` field, user wants to be able to invalidate the asset hash externally.
-       * - We copy over the symlink follow mode IF it was BLOCK_EXTERNAL, as a security measure.
-       */
-      calculateOutputHash(outputDir) {
-        return FileSystem.fingerprint(outputDir, {
-          follow: this.fingerprintOptions.follow === "internal-only" /* BLOCK_EXTERNAL */ ? "internal-only" /* BLOCK_EXTERNAL */ : void 0,
-          extraHash: this.fingerprintOptions.extraHash
-        });
       }
       renderStagedPath(sourcePath, targetPath) {
         if (this.hashType !== "output" /* OUTPUT */ && path7.dirname(sourcePath) === targetPath) {
           targetPath = targetPath + "_noext";
         }
         return targetPath;
-      }
-    };
-    FileStats = class {
-      constructor(_isDir, _isFile) {
-        this._isDir = _isDir;
-        this._isFile = _isFile;
-      }
-      _isDir;
-      _isFile;
-      isDirectory() {
-        return this._isDir;
-      }
-      isFile() {
-        return this._isFile;
       }
     };
   }
@@ -62195,7 +58767,7 @@ function allStorageUnits() {
 }
 function convert2(amount, fromUnit, toUnit, options = {}) {
   const rounding = options.rounding ?? 0 /* FAIL */;
-  if (fromUnit.inBytes === toUnit.inBytes && (options.rounding === void 0 || rounding === 2 /* NONE */)) {
+  if (fromUnit.inBytes === toUnit.inBytes) {
     return amount;
   }
   if (Token.isUnresolved(amount)) {
@@ -62466,7 +59038,7 @@ var init_custom_resource_provider_base = __esm({
       _roleArn = "";
       constructor(scope, id, props) {
         super(scope, id);
-        const stack = templateStackOf(scope);
+        const stack = stackOf(scope);
         if (!fs8.existsSync(path8.join(props.codeDirectory, "index.js"))) {
           throw new ValidationError(lit`CannotFind`, `cannot find ${props.codeDirectory}/index.js`, this);
         }
@@ -62492,7 +59064,7 @@ var init_custom_resource_provider_base = __esm({
               return [];
             }
           });
-          this._roleArn = templateStackOf(this).formatArn({
+          this._roleArn = stackOf(this).formatArn({
             region: "",
             service: "iam",
             resource: "role",
@@ -62616,9 +59188,9 @@ var init_custom_resource_provider_base = __esm({
               S3Key: asset.objectKey
             },
             codeHandler,
-            metadata: this.node.tryGetContext(import_cloud_assembly_api2.ASSET_RESOURCE_METADATA_ENABLED_CONTEXT) ? {
-              [import_cloud_assembly_api2.ASSET_RESOURCE_METADATA_PATH_KEY]: assetFileName,
-              [import_cloud_assembly_api2.ASSET_RESOURCE_METADATA_PROPERTY_KEY]: "Code"
+            metadata: this.node.tryGetContext(import_cloud_assembly_api.ASSET_RESOURCE_METADATA_ENABLED_CONTEXT) ? {
+              [import_cloud_assembly_api.ASSET_RESOURCE_METADATA_PATH_KEY]: assetFileName,
+              [import_cloud_assembly_api.ASSET_RESOURCE_METADATA_PROPERTY_KEY]: "Code"
             } : void 0
           };
         }
@@ -62748,10 +59320,8 @@ var init_aws_entities = __esm({
       // Asia Pacific (New Zealand)
       "us-isof-south-1",
       // US ISOF SOUTH
-      "us-isof-east-1",
+      "us-isof-east-1"
       // US ISOF EAST
-      "me-west-1"
-      // Middle East (Saudi Arabia)
     ];
     AWS_REGIONS = AWS_REGIONS_AND_RULES.filter((x) => typeof x === "string").sort();
     PARTITION_MAP = {
@@ -68911,184 +65481,6 @@ var init_built_ins_generated = __esm({
         Fact.register({ region: "me-south-1", name: FactName.adotLambdaLayer("GENERIC", "0.62.1", "arm64"), value: void 0 });
         Fact.register({ region: "me-south-1", name: FactName.paramsAndSecretsLambdaLayer("1.0.103", "x86_64"), value: "arn:aws:lambda:me-south-1:832021897121:layer:AWS-Parameters-and-Secrets-Lambda-Extension:4" });
         Fact.register({ region: "me-south-1", name: FactName.paramsAndSecretsLambdaLayer("1.0.103", "arm64"), value: "arn:aws:lambda:me-south-1:832021897121:layer:AWS-Parameters-and-Secrets-Lambda-Extension-Arm64:1" });
-        Fact.register({ region: "me-west-1", name: FactName.PARTITION, value: "aws" });
-        Fact.register({ region: "me-west-1", name: FactName.DOMAIN_SUFFIX, value: "amazonaws.com" });
-        Fact.register({ region: "me-west-1", name: FactName.CDK_METADATA_RESOURCE_AVAILABLE, value: "NO" });
-        Fact.register({ region: "me-west-1", name: FactName.IS_OPT_IN_REGION, value: "YES" });
-        Fact.register({ region: "me-west-1", name: FactName.S3_STATIC_WEBSITE_ENDPOINT, value: "s3-website.me-west-1.amazonaws.com" });
-        Fact.register({ region: "me-west-1", name: FactName.S3_STATIC_WEBSITE_ZONE_53_HOSTED_ZONE_ID, value: "" });
-        Fact.register({ region: "me-west-1", name: FactName.EBS_ENV_ENDPOINT_HOSTED_ZONE_ID, value: "" });
-        Fact.register({ region: "me-west-1", name: FactName.ELBV2_ACCOUNT, value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.DLC_REPOSITORY_ACCOUNT, value: "124382933778" });
-        Fact.register({ region: "me-west-1", name: FactName.APPMESH_ECR_ACCOUNT, value: "675079659277" });
-        Fact.register({ region: "me-west-1", name: FactName.SAML_SIGN_ON_URL, value: "https://signin.aws.amazon.com/saml" });
-        Fact.register({ region: "me-west-1", name: FactName.LATEST_NODE_RUNTIME, value: "nodejs24.x" });
-        Fact.register({ region: "me-west-1", name: FactName.VPC_ENDPOINT_SERVICE_NAME_PREFIX, value: "com.amazonaws.vpce" });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.498.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.498.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.404.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.404.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.391.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.391.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.333.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.333.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.317.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.317.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.295.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.295.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.275.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.275.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.273.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.273.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.229.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.229.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.178.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.143.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.135.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.135.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.119.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.119.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.98.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.89.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.86.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.cloudwatchLambdaInsightsVersion("1.0.54.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.181", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.181", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.165", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.165", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.122", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.122", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.58", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.58", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.45", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.45", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.appConfigLambdaLayerVersion("2.0.30", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.32.0-1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.32.0-1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.32.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.32.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.31.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.31.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.30.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.30.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.28.1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.28.1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.28.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.28.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.26.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.26.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.24.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.24.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.23.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.23.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.21.1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.21.1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.21.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.21.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.19.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_SDK", "1.19.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.32.0-1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.32.0-1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.32.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.32.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.31.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.31.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.30.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.30.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.28.1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.28.1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.28.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.28.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.26.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.26.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.24.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.24.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.23.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.23.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.21.1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.21.1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.21.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.21.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.19.2", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVA_AUTO_INSTRUMENTATION", "1.19.2", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.30.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.30.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.18.1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.18.1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.17.1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.17.1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.16.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.16.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.15.0-1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.15.0-1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.15.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.15.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.13.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.13.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.12.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.12.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.9.1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.9.1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.8.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.8.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.7.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("JAVASCRIPT_SDK", "1.7.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.29.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.29.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.25.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.25.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.24.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.24.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.21.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.21.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.20.0-1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.20.0-1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.20.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.20.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.19.0-1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.19.0-1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.19.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.19.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.18.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.18.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.17.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.17.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.16.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.16.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.15.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.15.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.13.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("PYTHON_SDK", "1.13.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.115.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.115.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.102.1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.102.1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.98.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.98.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.90.1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.90.1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.88.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.88.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.84.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.84.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.82.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.82.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.80.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.80.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.78.2", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.78.2", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.74.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.74.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.72.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.72.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.70.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.70.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.68.0", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.68.0", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.62.1", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.adotLambdaLayer("GENERIC", "0.62.1", "arm64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.paramsAndSecretsLambdaLayer("1.0.103", "x86_64"), value: void 0 });
-        Fact.register({ region: "me-west-1", name: FactName.paramsAndSecretsLambdaLayer("1.0.103", "arm64"), value: void 0 });
         Fact.register({ region: "mx-central-1", name: FactName.PARTITION, value: "aws" });
         Fact.register({ region: "mx-central-1", name: FactName.DOMAIN_SUFFIX, value: "amazonaws.com" });
         Fact.register({ region: "mx-central-1", name: FactName.CDK_METADATA_RESOURCE_AVAILABLE, value: "NO" });
@@ -71617,7 +68009,7 @@ var init_region_info2 = __esm({
 
 // ../../aws-cdk-lib/core/lib/custom-resource-provider/custom-resource-provider.ts
 function determineLatestNodeRuntimeName(scope) {
-  return templateStackOf(scope).regionalFact(FactName.LATEST_NODE_RUNTIME, "nodejs24.x");
+  return stackOf(scope).regionalFact(FactName.LATEST_NODE_RUNTIME, "nodejs24.x");
 }
 var init_custom_resource_provider = __esm({
   "../../aws-cdk-lib/core/lib/custom-resource-provider/custom-resource-provider.ts"() {
@@ -73897,10 +70289,10 @@ ${indent}${str}`;
         return String(this.value);
       }
     };
-    function collectionFromPath(schema, path22, value) {
+    function collectionFromPath(schema, path24, value) {
       let v = value;
-      for (let i = path22.length - 1; i >= 0; --i) {
-        const k = path22[i];
+      for (let i = path24.length - 1; i >= 0; --i) {
+        const k = path24[i];
         if (Number.isInteger(k) && k >= 0) {
           const a = [];
           a[k] = v;
@@ -73918,17 +70310,17 @@ ${indent}${str}`;
       }
       return schema.createNode(v, false);
     }
-    var isEmptyPath = (path22) => path22 == null || typeof path22 === "object" && path22[Symbol.iterator]().next().done;
+    var isEmptyPath = (path24) => path24 == null || typeof path24 === "object" && path24[Symbol.iterator]().next().done;
     var Collection2 = class _Collection extends Node11 {
       constructor(schema) {
         super();
         PlainValue._defineProperty(this, "items", []);
         this.schema = schema;
       }
-      addIn(path22, value) {
-        if (isEmptyPath(path22)) this.add(value);
+      addIn(path24, value) {
+        if (isEmptyPath(path24)) this.add(value);
         else {
-          const [key, ...rest] = path22;
+          const [key, ...rest] = path24;
           const node = this.get(key, true);
           if (node instanceof _Collection) node.addIn(rest, value);
           else if (node === void 0 && this.schema) this.set(key, collectionFromPath(this.schema, rest, value));
@@ -74481,12 +70873,12 @@ ${ctx.indent}`;
       for (const {
         format,
         test,
-        resolve: resolve6
+        resolve: resolve7
       } of tags) {
         if (test) {
           const match = str.match(test);
           if (match) {
-            let res = resolve6.apply(null, match);
+            let res = resolve7.apply(null, match);
             if (!(res instanceof Scalar2)) res = new Scalar2(res);
             if (format) res.format = format;
             return res;
@@ -75971,8 +72363,8 @@ ${pair.comment}` : item.comment;
     }
     function warnFileDeprecation(filename) {
       if (shouldWarn(true)) {
-        const path22 = filename.replace(/.*yaml[/\\]/i, "").replace(/\.js$/, "").replace(/\\/g, "/");
-        warn(`The endpoint 'yaml/${path22}' will be removed in a future release.`, "DeprecationWarning");
+        const path24 = filename.replace(/.*yaml[/\\]/i, "").replace(/\.js$/, "").replace(/\\/g, "/");
+        warn(`The endpoint 'yaml/${path24}' will be removed in a future release.`, "DeprecationWarning");
       }
     }
     var warned = {};
@@ -76882,22 +73274,22 @@ ${cbNode.commentBefore}` : cb;
         assertCollection(this.contents);
         return this.contents.add(value);
       }
-      addIn(path22, value) {
+      addIn(path24, value) {
         assertCollection(this.contents);
-        this.contents.addIn(path22, value);
+        this.contents.addIn(path24, value);
       }
       delete(key) {
         assertCollection(this.contents);
         return this.contents.delete(key);
       }
-      deleteIn(path22) {
-        if (resolveSeq.isEmptyPath(path22)) {
+      deleteIn(path24) {
+        if (resolveSeq.isEmptyPath(path24)) {
           if (this.contents == null) return false;
           this.contents = null;
           return true;
         }
         assertCollection(this.contents);
-        return this.contents.deleteIn(path22);
+        return this.contents.deleteIn(path24);
       }
       getDefaults() {
         return _Document.defaults[this.version] || _Document.defaults[this.options.version] || {};
@@ -76905,26 +73297,26 @@ ${cbNode.commentBefore}` : cb;
       get(key, keepScalar) {
         return this.contents instanceof resolveSeq.Collection ? this.contents.get(key, keepScalar) : void 0;
       }
-      getIn(path22, keepScalar) {
-        if (resolveSeq.isEmptyPath(path22)) return !keepScalar && this.contents instanceof resolveSeq.Scalar ? this.contents.value : this.contents;
-        return this.contents instanceof resolveSeq.Collection ? this.contents.getIn(path22, keepScalar) : void 0;
+      getIn(path24, keepScalar) {
+        if (resolveSeq.isEmptyPath(path24)) return !keepScalar && this.contents instanceof resolveSeq.Scalar ? this.contents.value : this.contents;
+        return this.contents instanceof resolveSeq.Collection ? this.contents.getIn(path24, keepScalar) : void 0;
       }
       has(key) {
         return this.contents instanceof resolveSeq.Collection ? this.contents.has(key) : false;
       }
-      hasIn(path22) {
-        if (resolveSeq.isEmptyPath(path22)) return this.contents !== void 0;
-        return this.contents instanceof resolveSeq.Collection ? this.contents.hasIn(path22) : false;
+      hasIn(path24) {
+        if (resolveSeq.isEmptyPath(path24)) return this.contents !== void 0;
+        return this.contents instanceof resolveSeq.Collection ? this.contents.hasIn(path24) : false;
       }
       set(key, value) {
         assertCollection(this.contents);
         this.contents.set(key, value);
       }
-      setIn(path22, value) {
-        if (resolveSeq.isEmptyPath(path22)) this.contents = value;
+      setIn(path24, value) {
+        if (resolveSeq.isEmptyPath(path24)) this.contents = value;
         else {
           assertCollection(this.contents);
-          this.contents.setIn(path22, value);
+          this.contents.setIn(path24, value);
         }
       }
       setSchema(id, customTags) {
@@ -77295,7 +73687,7 @@ function tokenAwareStringify(root, space, ctx) {
         pushLiteral('"');
         return;
       case "string-list" /* STRING_LIST */:
-        const stack = templateStackOf(ctx.scope);
+        const stack = stackOf(ctx.scope);
         const stringifyResponse = stringifyCache.obtain(stack, JSON.stringify(intrinsic), () => {
           const id = makeUniqueId(["CdkJsonStringify", JSON.stringify(intrinsic)]);
           return CfnUtils.stringify(stack, id, intrinsic);
@@ -77309,12 +73701,12 @@ function tokenAwareStringify(root, space, ctx) {
     throw new UnscopedValidationError(lit`UnexpectedTypeHint`, `Unexpected type hint: ${resolvedTypeHint(intrinsic)}`);
   }
   function pushLiteral(literal) {
-    let last = ret[ret.length - 1];
-    if (last?.type !== "literal") {
-      last = { type: "literal", parts: [] };
-      ret.push(last);
+    let last2 = ret[ret.length - 1];
+    if (last2?.type !== "literal") {
+      last2 = { type: "literal", parts: [] };
+      ret.push(last2);
     }
-    last.parts.push(literal);
+    last2.parts.push(literal);
   }
   function pushIntrinsic(intrinsic) {
     ret.push({ type: "intrinsic", intrinsic });
@@ -77526,363 +73918,6 @@ var init_cloudformation_lang = __esm({
   }
 });
 
-// ../../aws-cdk-lib/core/lib/private/cfn-intrinsics.ts
-var FN_BASE_SYMBOL, FnBase, FnRef, FnFindInMap, FnTransform, FnGetAtt, FnGetAZs, FnImportValue, FnGetStackOutput, FnSelect, FnSplit, FnSub, FnBase64, FnCidr, FnConditionBase, FnAnd, FnEquals, FnIf, FnNot, FnOr, FnContains, FnEachMemberEquals, FnEachMemberIn, FnRefAll, FnValueOf, FnValueOfAll, FnJoin, FnToJsonString, FnLength;
-var init_cfn_intrinsics = __esm({
-  "../../aws-cdk-lib/core/lib/private/cfn-intrinsics.ts"() {
-    "use strict";
-    init_errors();
-    init_reference();
-    init_token();
-    init_cloudformation_lang();
-    init_core_construct_finders();
-    init_intrinsic();
-    init_literal_string();
-    FN_BASE_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/core.CfnFnBase");
-    FnBase = class extends Intrinsic {
-      constructor(name, value) {
-        super({ [name]: value });
-        Object.defineProperty(this, FN_BASE_SYMBOL, { value: true });
-      }
-    };
-    FnRef = class extends FnBase {
-      /**
-       * Creates an ``Ref`` function.
-       * @param logicalName The logical name of a parameter/resource for which you want to retrieve its value.
-       */
-      constructor(logicalName) {
-        super("Ref", logicalName);
-      }
-    };
-    FnFindInMap = class extends FnBase {
-      /**
-       * Creates an ``Fn::FindInMap`` function.
-       * @param mapName The logical name of a mapping declared in the Mappings section that contains the keys and values.
-       * @param topLevelKey The top-level key name. Its value is a list of key-value pairs.
-       * @param secondLevelKey The second-level key name, which is set to one of the keys from the list assigned to TopLevelKey.
-       * @param defaultValue The value of the default value returned if either the key is not found in the map
-       */
-      mapName;
-      topLevelKey;
-      secondLevelKey;
-      defaultValue;
-      constructor(mapName, topLevelKey, secondLevelKey, defaultValue) {
-        super("Fn::FindInMap", [mapName, topLevelKey, secondLevelKey, defaultValue !== void 0 ? { DefaultValue: defaultValue } : void 0]);
-        this.mapName = mapName;
-        this.topLevelKey = topLevelKey;
-        this.secondLevelKey = secondLevelKey;
-        this.defaultValue = defaultValue;
-      }
-      resolve(context) {
-        if (this.defaultValue !== void 0) {
-          templateStackOf(context.scope).addTransform("AWS::LanguageExtensions");
-        }
-        return { "Fn::FindInMap": [this.mapName, this.topLevelKey, this.secondLevelKey, this.defaultValue !== void 0 ? { DefaultValue: this.defaultValue } : void 0] };
-      }
-    };
-    FnTransform = class extends FnBase {
-      /**
-       * creates an ``Fn::Transform`` function.
-       * @param macroName The name of the macro to be invoked
-       * @param parameters the parameters to pass to it
-       */
-      constructor(macroName, parameters) {
-        super("Fn::Transform", { Name: macroName, Parameters: parameters });
-      }
-    };
-    FnGetAtt = class extends FnBase {
-      /**
-       * Creates a ``Fn::GetAtt`` function.
-       * @param logicalNameOfResource The logical name (also called logical ID) of the resource that contains the attribute that you want.
-       * @param attributeName The name of the resource-specific attribute whose value you want. See the resource's reference page for details about the attributes available for that resource type.
-       */
-      constructor(logicalNameOfResource, attributeName) {
-        super("Fn::GetAtt", [logicalNameOfResource, attributeName]);
-      }
-    };
-    FnGetAZs = class extends FnBase {
-      /**
-       * Creates an ``Fn::GetAZs`` function.
-       * @param region The name of the region for which you want to get the Availability Zones.
-       *         You can use the AWS::Region pseudo parameter to specify the region in
-       *         which the stack is created. Specifying an empty string is equivalent to
-       *         specifying AWS::Region.
-       */
-      constructor(region) {
-        super("Fn::GetAZs", region || "");
-      }
-    };
-    FnImportValue = class extends FnBase {
-      /**
-       * Creates an ``Fn::ImportValue`` function.
-       * @param sharedValueToImport The stack output value that you want to import.
-       */
-      constructor(sharedValueToImport) {
-        super("Fn::ImportValue", sharedValueToImport);
-      }
-    };
-    FnGetStackOutput = class extends FnBase {
-      constructor(stackName, outputName, region, roleArn) {
-        super("Fn::GetStackOutput", {
-          StackName: stackName,
-          Region: region,
-          RoleArn: roleArn,
-          OutputName: outputName
-        });
-      }
-    };
-    FnSelect = class extends FnBase {
-      /**
-       * Creates an ``Fn::Select`` function.
-       * @param index The index of the object to retrieve. This must be a value from zero to N-1, where N represents the number of elements in the array.
-       * @param array The list of objects to select from. This list must not be null, nor can it have null entries.
-       */
-      constructor(index, array) {
-        super("Fn::Select", [index, array]);
-      }
-    };
-    FnSplit = class extends FnBase {
-      /**
-       * Create an ``Fn::Split`` function.
-       * @param delimiter A string value that determines where the source string is divided.
-       * @param source The string value that you want to split.
-       */
-      constructor(delimiter, source) {
-        super("Fn::Split", [delimiter, source]);
-      }
-    };
-    FnSub = class extends FnBase {
-      /**
-       * Creates an ``Fn::Sub`` function.
-       * @param body A string with variables that AWS CloudFormation substitutes with their
-       *       associated values at runtime. Write variables as ${MyVarName}. Variables
-       *       can be template parameter names, resource logical IDs, resource attributes,
-       *       or a variable in a key-value map. If you specify only template parameter names,
-       *       resource logical IDs, and resource attributes, don't specify a key-value map.
-       * @param variables The name of a variable that you included in the String parameter.
-       *          The value that AWS CloudFormation substitutes for the associated variable name at runtime.
-       */
-      constructor(body, variables) {
-        super("Fn::Sub", variables ? [body, variables] : body);
-      }
-    };
-    FnBase64 = class extends FnBase {
-      /**
-       * Creates an ``Fn::Base64`` function.
-       * @param data The string value you want to convert to Base64.
-       */
-      constructor(data) {
-        super("Fn::Base64", data);
-      }
-    };
-    FnCidr = class extends FnBase {
-      /**
-       * Creates an ``Fn::Cidr`` function.
-       * @param ipBlock  The user-specified default Cidr address block.
-       * @param count  The number of subnets' Cidr block wanted. Count can be 1 to 256.
-       * @param sizeMask The digit covered in the subnet.
-       */
-      constructor(ipBlock, count2, sizeMask) {
-        if (count2 < 1 || count2 > 256) {
-          throw new UnscopedValidationError(lit`MustBeFnCidrSCountAttribute`, `Fn::Cidr's count attribute must be between 1 and 256, ${count2} was provided.`);
-        }
-        super("Fn::Cidr", [ipBlock, count2, sizeMask]);
-      }
-    };
-    FnConditionBase = class extends Intrinsic {
-      disambiguator = true;
-      constructor(type, value) {
-        super({ [type]: value });
-      }
-    };
-    FnAnd = class extends FnConditionBase {
-      constructor(...condition) {
-        super("Fn::And", condition);
-      }
-    };
-    FnEquals = class extends FnConditionBase {
-      /**
-       * Creates an ``Fn::Equals`` condition function.
-       * @param lhs A value of any type that you want to compare.
-       * @param rhs A value of any type that you want to compare.
-       */
-      constructor(lhs, rhs) {
-        super("Fn::Equals", [lhs, rhs]);
-      }
-    };
-    FnIf = class extends FnConditionBase {
-      /**
-       * Creates an ``Fn::If`` condition function.
-       * @param condition A reference to a condition in the Conditions section. Use the condition's name to reference it.
-       * @param valueIfTrue A value to be returned if the specified condition evaluates to true.
-       * @param valueIfFalse A value to be returned if the specified condition evaluates to false.
-       */
-      constructor(condition, valueIfTrue, valueIfFalse) {
-        super("Fn::If", [condition, valueIfTrue, valueIfFalse]);
-      }
-    };
-    FnNot = class extends FnConditionBase {
-      /**
-       * Creates an ``Fn::Not`` condition function.
-       * @param condition A condition such as ``Fn::Equals`` that evaluates to true or false.
-       */
-      constructor(condition) {
-        super("Fn::Not", [condition]);
-      }
-    };
-    FnOr = class extends FnConditionBase {
-      /**
-       * Creates an ``Fn::Or`` condition function.
-       * @param condition A condition that evaluates to true or false.
-       */
-      constructor(...condition) {
-        super("Fn::Or", condition);
-      }
-    };
-    FnContains = class extends FnConditionBase {
-      /**
-       * Creates an ``Fn::Contains`` function.
-       * @param listOfStrings A list of strings, such as "A", "B", "C".
-       * @param value A string, such as "A", that you want to compare against a list of strings.
-       */
-      constructor(listOfStrings, value) {
-        super("Fn::Contains", [listOfStrings, value]);
-      }
-    };
-    FnEachMemberEquals = class extends FnConditionBase {
-      /**
-       * Creates an ``Fn::EachMemberEquals`` function.
-       * @param listOfStrings A list of strings, such as "A", "B", "C".
-       * @param value A string, such as "A", that you want to compare against a list of strings.
-       */
-      constructor(listOfStrings, value) {
-        super("Fn::EachMemberEquals", [listOfStrings, value]);
-      }
-    };
-    FnEachMemberIn = class extends FnConditionBase {
-      /**
-       * Creates an ``Fn::EachMemberIn`` function.
-       * @param stringsToCheck A list of strings, such as "A", "B", "C". AWS CloudFormation checks whether each member in the strings_to_check parameter is in the strings_to_match parameter.
-       * @param stringsToMatch A list of strings, such as "A", "B", "C". Each member in the strings_to_match parameter is compared against the members of the strings_to_check parameter.
-       */
-      constructor(stringsToCheck, stringsToMatch) {
-        super("Fn::EachMemberIn", [stringsToCheck, stringsToMatch]);
-      }
-    };
-    FnRefAll = class extends FnBase {
-      /**
-       * Creates an ``Fn::RefAll`` function.
-       * @param parameterType An AWS-specific parameter type, such as AWS::EC2::SecurityGroup::Id or
-       *            AWS::EC2::VPC::Id. For more information, see Parameters in the AWS
-       *            CloudFormation User Guide.
-       */
-      constructor(parameterType) {
-        super("Fn::RefAll", parameterType);
-      }
-    };
-    FnValueOf = class extends FnBase {
-      /**
-       * Creates an ``Fn::ValueOf`` function.
-       * @param parameterOrLogicalId The name of a parameter for which you want to retrieve attribute values. The parameter must be declared in the Parameters section of the template.
-       * @param attribute The name of an attribute from which you want to retrieve a value.
-       */
-      constructor(parameterOrLogicalId, attribute) {
-        super("Fn::ValueOf", [parameterOrLogicalId, attribute]);
-      }
-    };
-    FnValueOfAll = class extends FnBase {
-      /**
-       * Creates an ``Fn::ValueOfAll`` function.
-       * @param parameterType An AWS-specific parameter type, such as AWS::EC2::SecurityGroup::Id or AWS::EC2::VPC::Id. For more information, see Parameters in the AWS CloudFormation User Guide.
-       * @param attribute The name of an attribute from which you want to retrieve a value. For more information about attributes, see Supported Attributes.
-       */
-      constructor(parameterType, attribute) {
-        super("Fn::ValueOfAll", [parameterType, attribute]);
-      }
-    };
-    FnJoin = class {
-      creationStack;
-      delimiter;
-      listOfValues;
-      /**
-       * Creates an ``Fn::Join`` function.
-       * @param delimiter The value you want to occur between fragments. The delimiter will occur between fragments only.
-       *          It will not terminate the final value.
-       * @param listOfValues The list of values you want combined.
-       */
-      constructor(delimiter, listOfValues) {
-        if (listOfValues.length === 0) {
-          throw new UnscopedValidationError(lit`RequiresFnjoinRequiresLeast`, "FnJoin requires at least one value to be provided");
-        }
-        this.delimiter = delimiter;
-        this.listOfValues = listOfValues;
-      }
-      resolve(context) {
-        if (Token.isUnresolved(this.listOfValues)) {
-          return { "Fn::Join": [this.delimiter, this.listOfValues] };
-        }
-        const resolved = this.resolveValues(context);
-        if (resolved.length === 1) {
-          return resolved[0];
-        }
-        return { "Fn::Join": [this.delimiter, resolved] };
-      }
-      toString() {
-        return Token.asString(this, { displayHint: "Fn::Join" });
-      }
-      toJSON() {
-        return "<Fn::Join>";
-      }
-      /**
-       * Optimization: if a Fn::Join is nested in another one and they share the same delimiter, then flatten it up. Also,
-       * if two concatenated elements are literal strings (not tokens), then pre-concatenate them with the delimiter, to
-       * generate shorter output.
-       */
-      resolveValues(context) {
-        const resolvedValues = this.listOfValues.map((x) => Reference.isReference(x) ? x : context.resolve(x));
-        return minimalCloudFormationJoin(this.delimiter, resolvedValues);
-      }
-    };
-    FnJoin.prototype.creationStack = ["Token stack traces are no longer captured"];
-    FnToJsonString = class {
-      creationStack;
-      object;
-      constructor(object) {
-        this.object = object;
-      }
-      resolve(context) {
-        templateStackOf(context.scope).addTransform("AWS::LanguageExtensions");
-        return { "Fn::ToJsonString": this.object };
-      }
-      toString() {
-        return Token.asString(this, { displayHint: "Fn::ToJsonString" });
-      }
-      toJSON() {
-        return "<Fn::ToJsonString>";
-      }
-    };
-    FnToJsonString.prototype.creationStack = ["Token stack traces are no longer captured"];
-    FnLength = class {
-      creationStack;
-      array;
-      constructor(array) {
-        this.array = array;
-      }
-      resolve(context) {
-        templateStackOf(context.scope).addTransform("AWS::LanguageExtensions");
-        return { "Fn::Length": this.array };
-      }
-      toString() {
-        return Token.asString(this, { displayHint: "Fn::Length" });
-      }
-      toJSON() {
-        return "<Fn::Length>";
-      }
-    };
-    FnLength.prototype.creationStack = ["Token stack traces are no longer captured"];
-  }
-});
-
 // ../../aws-cdk-lib/core/lib/cfn-fn.ts
 function _inGroupsOf(array, maxGroup) {
   const result = new Array();
@@ -77898,13 +73933,16 @@ function range2(n) {
   }
   return ret;
 }
-var Fn;
+var Fn, FN_BASE_SYMBOL, FnBase, FnRef, FnFindInMap, FnTransform, FnGetAtt, FnGetAZs, FnImportValue, FnGetStackOutput, FnSelect, FnSplit, FnSub, FnBase64, FnCidr, FnConditionBase, FnAnd, FnEquals, FnIf, FnNot, FnOr, FnContains, FnEachMemberEquals, FnEachMemberIn, FnRefAll, FnValueOf, FnValueOfAll, FnJoin, FnToJsonString, FnLength;
 var init_cfn_fn = __esm({
   "../../aws-cdk-lib/core/lib/cfn-fn.ts"() {
     "use strict";
     init_errors();
-    init_cfn_intrinsics();
+    init_cloudformation_lang();
+    init_core_construct_finders();
+    init_intrinsic();
     init_literal_string();
+    init_reference();
     init_token();
     Fn = class _Fn {
       /**
@@ -78322,9 +74360,359 @@ var init_cfn_fn = __esm({
         }
         return Token.asNumber(new FnLength(array));
       }
+      /**
+       * Test whether the given object extends FnBase class.
+       *
+       * @internal
+       */
+      static _isFnBase(x) {
+        return x !== null && typeof x === "object" && FN_BASE_SYMBOL in x;
+      }
       constructor() {
       }
     };
+    FN_BASE_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/core.CfnFnBase");
+    FnBase = class extends Intrinsic {
+      constructor(name, value) {
+        super({ [name]: value });
+        Object.defineProperty(this, FN_BASE_SYMBOL, { value: true });
+      }
+    };
+    FnRef = class extends FnBase {
+      /**
+       * Creates an ``Ref`` function.
+       * @param logicalName The logical name of a parameter/resource for which you want to retrieve its value.
+       */
+      constructor(logicalName) {
+        super("Ref", logicalName);
+      }
+    };
+    FnFindInMap = class extends FnBase {
+      /**
+       * Creates an ``Fn::FindInMap`` function.
+       * @param mapName The logical name of a mapping declared in the Mappings section that contains the keys and values.
+       * @param topLevelKey The top-level key name. Its value is a list of key-value pairs.
+       * @param secondLevelKey The second-level key name, which is set to one of the keys from the list assigned to TopLevelKey.
+       * @param defaultValue The value of the default value returned if either the key is not found in the map
+       */
+      mapName;
+      topLevelKey;
+      secondLevelKey;
+      defaultValue;
+      constructor(mapName, topLevelKey, secondLevelKey, defaultValue) {
+        super("Fn::FindInMap", [mapName, topLevelKey, secondLevelKey, defaultValue !== void 0 ? { DefaultValue: defaultValue } : void 0]);
+        this.mapName = mapName;
+        this.topLevelKey = topLevelKey;
+        this.secondLevelKey = secondLevelKey;
+        this.defaultValue = defaultValue;
+      }
+      resolve(context) {
+        if (this.defaultValue !== void 0) {
+          stackOf(context.scope).addTransform("AWS::LanguageExtensions");
+        }
+        return { "Fn::FindInMap": [this.mapName, this.topLevelKey, this.secondLevelKey, this.defaultValue !== void 0 ? { DefaultValue: this.defaultValue } : void 0] };
+      }
+    };
+    FnTransform = class extends FnBase {
+      /**
+       * creates an ``Fn::Transform`` function.
+       * @param macroName The name of the macro to be invoked
+       * @param parameters the parameters to pass to it
+       */
+      constructor(macroName, parameters) {
+        super("Fn::Transform", { Name: macroName, Parameters: parameters });
+      }
+    };
+    FnGetAtt = class extends FnBase {
+      /**
+       * Creates a ``Fn::GetAtt`` function.
+       * @param logicalNameOfResource The logical name (also called logical ID) of the resource that contains the attribute that you want.
+       * @param attributeName The name of the resource-specific attribute whose value you want. See the resource's reference page for details about the attributes available for that resource type.
+       */
+      constructor(logicalNameOfResource, attributeName) {
+        super("Fn::GetAtt", [logicalNameOfResource, attributeName]);
+      }
+    };
+    FnGetAZs = class extends FnBase {
+      /**
+       * Creates an ``Fn::GetAZs`` function.
+       * @param region The name of the region for which you want to get the Availability Zones.
+       *         You can use the AWS::Region pseudo parameter to specify the region in
+       *         which the stack is created. Specifying an empty string is equivalent to
+       *         specifying AWS::Region.
+       */
+      constructor(region) {
+        super("Fn::GetAZs", region || "");
+      }
+    };
+    FnImportValue = class extends FnBase {
+      /**
+       * Creates an ``Fn::ImportValue`` function.
+       * @param sharedValueToImport The stack output value that you want to import.
+       */
+      constructor(sharedValueToImport) {
+        super("Fn::ImportValue", sharedValueToImport);
+      }
+    };
+    FnGetStackOutput = class extends FnBase {
+      constructor(stackName, outputName, region, roleArn) {
+        super("Fn::GetStackOutput", {
+          StackName: stackName,
+          Region: region,
+          RoleArn: roleArn,
+          OutputName: outputName
+        });
+      }
+    };
+    FnSelect = class extends FnBase {
+      /**
+       * Creates an ``Fn::Select`` function.
+       * @param index The index of the object to retrieve. This must be a value from zero to N-1, where N represents the number of elements in the array.
+       * @param array The list of objects to select from. This list must not be null, nor can it have null entries.
+       */
+      constructor(index, array) {
+        super("Fn::Select", [index, array]);
+      }
+    };
+    FnSplit = class extends FnBase {
+      /**
+       * Create an ``Fn::Split`` function.
+       * @param delimiter A string value that determines where the source string is divided.
+       * @param source The string value that you want to split.
+       */
+      constructor(delimiter, source) {
+        super("Fn::Split", [delimiter, source]);
+      }
+    };
+    FnSub = class extends FnBase {
+      /**
+       * Creates an ``Fn::Sub`` function.
+       * @param body A string with variables that AWS CloudFormation substitutes with their
+       *       associated values at runtime. Write variables as ${MyVarName}. Variables
+       *       can be template parameter names, resource logical IDs, resource attributes,
+       *       or a variable in a key-value map. If you specify only template parameter names,
+       *       resource logical IDs, and resource attributes, don't specify a key-value map.
+       * @param variables The name of a variable that you included in the String parameter.
+       *          The value that AWS CloudFormation substitutes for the associated variable name at runtime.
+       */
+      constructor(body, variables) {
+        super("Fn::Sub", variables ? [body, variables] : body);
+      }
+    };
+    FnBase64 = class extends FnBase {
+      /**
+       * Creates an ``Fn::Base64`` function.
+       * @param data The string value you want to convert to Base64.
+       */
+      constructor(data) {
+        super("Fn::Base64", data);
+      }
+    };
+    FnCidr = class extends FnBase {
+      /**
+       * Creates an ``Fn::Cidr`` function.
+       * @param ipBlock  The user-specified default Cidr address block.
+       * @param count  The number of subnets' Cidr block wanted. Count can be 1 to 256.
+       * @param sizeMask The digit covered in the subnet.
+       */
+      constructor(ipBlock, count2, sizeMask) {
+        if (count2 < 1 || count2 > 256) {
+          throw new UnscopedValidationError(lit`MustBeFnCidrSCountAttribute`, `Fn::Cidr's count attribute must be between 1 and 256, ${count2} was provided.`);
+        }
+        super("Fn::Cidr", [ipBlock, count2, sizeMask]);
+      }
+    };
+    FnConditionBase = class extends Intrinsic {
+      disambiguator = true;
+      constructor(type, value) {
+        super({ [type]: value });
+      }
+    };
+    FnAnd = class extends FnConditionBase {
+      constructor(...condition) {
+        super("Fn::And", condition);
+      }
+    };
+    FnEquals = class extends FnConditionBase {
+      /**
+       * Creates an ``Fn::Equals`` condition function.
+       * @param lhs A value of any type that you want to compare.
+       * @param rhs A value of any type that you want to compare.
+       */
+      constructor(lhs, rhs) {
+        super("Fn::Equals", [lhs, rhs]);
+      }
+    };
+    FnIf = class extends FnConditionBase {
+      /**
+       * Creates an ``Fn::If`` condition function.
+       * @param condition A reference to a condition in the Conditions section. Use the condition's name to reference it.
+       * @param valueIfTrue A value to be returned if the specified condition evaluates to true.
+       * @param valueIfFalse A value to be returned if the specified condition evaluates to false.
+       */
+      constructor(condition, valueIfTrue, valueIfFalse) {
+        super("Fn::If", [condition, valueIfTrue, valueIfFalse]);
+      }
+    };
+    FnNot = class extends FnConditionBase {
+      /**
+       * Creates an ``Fn::Not`` condition function.
+       * @param condition A condition such as ``Fn::Equals`` that evaluates to true or false.
+       */
+      constructor(condition) {
+        super("Fn::Not", [condition]);
+      }
+    };
+    FnOr = class extends FnConditionBase {
+      /**
+       * Creates an ``Fn::Or`` condition function.
+       * @param condition A condition that evaluates to true or false.
+       */
+      constructor(...condition) {
+        super("Fn::Or", condition);
+      }
+    };
+    FnContains = class extends FnConditionBase {
+      /**
+       * Creates an ``Fn::Contains`` function.
+       * @param listOfStrings A list of strings, such as "A", "B", "C".
+       * @param value A string, such as "A", that you want to compare against a list of strings.
+       */
+      constructor(listOfStrings, value) {
+        super("Fn::Contains", [listOfStrings, value]);
+      }
+    };
+    FnEachMemberEquals = class extends FnConditionBase {
+      /**
+       * Creates an ``Fn::EachMemberEquals`` function.
+       * @param listOfStrings A list of strings, such as "A", "B", "C".
+       * @param value A string, such as "A", that you want to compare against a list of strings.
+       */
+      constructor(listOfStrings, value) {
+        super("Fn::EachMemberEquals", [listOfStrings, value]);
+      }
+    };
+    FnEachMemberIn = class extends FnConditionBase {
+      /**
+       * Creates an ``Fn::EachMemberIn`` function.
+       * @param stringsToCheck A list of strings, such as "A", "B", "C". AWS CloudFormation checks whether each member in the strings_to_check parameter is in the strings_to_match parameter.
+       * @param stringsToMatch A list of strings, such as "A", "B", "C". Each member in the strings_to_match parameter is compared against the members of the strings_to_check parameter.
+       */
+      constructor(stringsToCheck, stringsToMatch) {
+        super("Fn::EachMemberIn", [stringsToCheck, stringsToMatch]);
+      }
+    };
+    FnRefAll = class extends FnBase {
+      /**
+       * Creates an ``Fn::RefAll`` function.
+       * @param parameterType An AWS-specific parameter type, such as AWS::EC2::SecurityGroup::Id or
+       *            AWS::EC2::VPC::Id. For more information, see Parameters in the AWS
+       *            CloudFormation User Guide.
+       */
+      constructor(parameterType) {
+        super("Fn::RefAll", parameterType);
+      }
+    };
+    FnValueOf = class extends FnBase {
+      /**
+       * Creates an ``Fn::ValueOf`` function.
+       * @param parameterOrLogicalId The name of a parameter for which you want to retrieve attribute values. The parameter must be declared in the Parameters section of the template.
+       * @param attribute The name of an attribute from which you want to retrieve a value.
+       */
+      constructor(parameterOrLogicalId, attribute) {
+        super("Fn::ValueOf", [parameterOrLogicalId, attribute]);
+      }
+    };
+    FnValueOfAll = class extends FnBase {
+      /**
+       * Creates an ``Fn::ValueOfAll`` function.
+       * @param parameterType An AWS-specific parameter type, such as AWS::EC2::SecurityGroup::Id or AWS::EC2::VPC::Id. For more information, see Parameters in the AWS CloudFormation User Guide.
+       * @param attribute The name of an attribute from which you want to retrieve a value. For more information about attributes, see Supported Attributes.
+       */
+      constructor(parameterType, attribute) {
+        super("Fn::ValueOfAll", [parameterType, attribute]);
+      }
+    };
+    FnJoin = class {
+      creationStack;
+      delimiter;
+      listOfValues;
+      /**
+       * Creates an ``Fn::Join`` function.
+       * @param delimiter The value you want to occur between fragments. The delimiter will occur between fragments only.
+       *          It will not terminate the final value.
+       * @param listOfValues The list of values you want combined.
+       */
+      constructor(delimiter, listOfValues) {
+        if (listOfValues.length === 0) {
+          throw new UnscopedValidationError(lit`RequiresFnjoinRequiresLeast`, "FnJoin requires at least one value to be provided");
+        }
+        this.delimiter = delimiter;
+        this.listOfValues = listOfValues;
+      }
+      resolve(context) {
+        if (Token.isUnresolved(this.listOfValues)) {
+          return { "Fn::Join": [this.delimiter, this.listOfValues] };
+        }
+        const resolved = this.resolveValues(context);
+        if (resolved.length === 1) {
+          return resolved[0];
+        }
+        return { "Fn::Join": [this.delimiter, resolved] };
+      }
+      toString() {
+        return Token.asString(this, { displayHint: "Fn::Join" });
+      }
+      toJSON() {
+        return "<Fn::Join>";
+      }
+      /**
+       * Optimization: if a Fn::Join is nested in another one and they share the same delimiter, then flatten it up. Also,
+       * if two concatenated elements are literal strings (not tokens), then pre-concatenate them with the delimiter, to
+       * generate shorter output.
+       */
+      resolveValues(context) {
+        const resolvedValues = this.listOfValues.map((x) => Reference.isReference(x) ? x : context.resolve(x));
+        return minimalCloudFormationJoin(this.delimiter, resolvedValues);
+      }
+    };
+    FnJoin.prototype.creationStack = ["Token stack traces are no longer captured"];
+    FnToJsonString = class {
+      creationStack;
+      object;
+      constructor(object) {
+        this.object = object;
+      }
+      resolve(context) {
+        stackOf(context.scope).addTransform("AWS::LanguageExtensions");
+        return { "Fn::ToJsonString": this.object };
+      }
+      toString() {
+        return Token.asString(this, { displayHint: "Fn::ToJsonString" });
+      }
+      toJSON() {
+        return "<Fn::ToJsonString>";
+      }
+    };
+    FnToJsonString.prototype.creationStack = ["Token stack traces are no longer captured"];
+    FnLength = class {
+      creationStack;
+      array;
+      constructor(array) {
+        this.array = array;
+      }
+      resolve(context) {
+        stackOf(context.scope).addTransform("AWS::LanguageExtensions");
+        return { "Fn::Length": this.array };
+      }
+      toString() {
+        return Token.asString(this, { displayHint: "Fn::Length" });
+      }
+      toJSON() {
+        return "<Fn::Length>";
+      }
+    };
+    FnLength.prototype.creationStack = ["Token stack traces are no longer captured"];
   }
 });
 
@@ -78337,7 +74725,6 @@ var init_cfn_pseudo = __esm({
   "../../aws-cdk-lib/core/lib/cfn-pseudo.ts"() {
     "use strict";
     init_cfn_reference();
-    init_core_construct_finders();
     init_token();
     AWS_ACCOUNTID = "AWS::AccountId";
     AWS_URLSUFFIX = "AWS::URLSuffix";
@@ -78371,7 +74758,7 @@ var init_cfn_pseudo = __esm({
         return this.asString(AWS_URLSUFFIX);
       }
       get notificationArns() {
-        return Token.asList(CfnReference.forPseudo(AWS_NOTIFICATIONARNS, templateStackOf(this.scope)), {
+        return Token.asList(CfnReference.forPseudo(AWS_NOTIFICATIONARNS, this.scope), {
           displayHint: AWS_NOTIFICATIONARNS
         });
       }
@@ -78388,7 +74775,7 @@ var init_cfn_pseudo = __esm({
         return this.asString(AWS_STACKNAME);
       }
       asString(name) {
-        return Token.asString(CfnReference.forPseudo(name, templateStackOf(this.scope)), { displayHint: name });
+        return Token.asString(CfnReference.forPseudo(name, this.scope), { displayHint: name });
       }
     };
   }
@@ -79134,7 +75521,7 @@ var init_cfn_output = __esm({
       get importValue() {
         return Fn.importValue(Lazy.uncachedString({
           produce: (ctx) => {
-            if (templateStackOf(ctx.scope) === this.stack) {
+            if (stackOf(ctx.scope) === this.stack) {
               throw new ValidationError(lit`ImportvaluePropertyShouldOnly`, `'importValue' property of '${this.node.path}' should only be used in a different Stack`, this);
             }
             if (!this._exportName) {
@@ -79488,7 +75875,7 @@ var init_export_reader_provider = __esm({
     init_core_construct_finders();
     ExportReader = class _ExportReader extends import_constructs12.Construct {
       static getOrCreate(scope, uniqueId, _props = {}) {
-        const stack = templateStackOf(scope);
+        const stack = stackOf(scope);
         const existing = stack.node.tryFindChild(uniqueId);
         return existing ? existing : new _ExportReader(stack, uniqueId);
       }
@@ -79496,7 +75883,7 @@ var init_export_reader_provider = __esm({
       customResource;
       constructor(scope, id, _props = {}) {
         super(scope, id);
-        const stack = templateStackOf(this);
+        const stack = stackOf(this);
         const resourceType = "Custom::CrossRegionExportReader";
         const serviceToken = CrossRegionSsmReaderProvider.getOrCreate(this, resourceType, {
           policyStatements: [{
@@ -79620,7 +76007,7 @@ var init_export_writer_provider = __esm({
     CRProvider = class _CRProvider extends CrossRegionSsmWriterProvider {
       static getOrCreateProvider(scope, uniqueid, props) {
         const id = `${uniqueid}CustomResourceProvider`;
-        const stack = templateStackOf(scope);
+        const stack = stackOf(scope);
         const provider = stack.node.tryFindChild(id) ?? new _CRProvider(stack, id, props);
         return provider;
       }
@@ -79647,7 +76034,7 @@ var init_export_writer_provider = __esm({
     };
     ExportWriter = class _ExportWriter extends import_constructs13.Construct {
       static getOrCreate(scope, uniqueId, props) {
-        const stack = templateStackOf(scope);
+        const stack = stackOf(scope);
         const existing = stack.node.tryFindChild(uniqueId);
         return existing ? existing : new _ExportWriter(stack, uniqueId, {
           region: props.region
@@ -79657,19 +76044,20 @@ var init_export_writer_provider = __esm({
       provider;
       constructor(scope, id, props) {
         super(scope, id);
-        const stack = templateStackOf(this);
+        const stack = stackOf(this);
         const region = props.region ?? stack.region;
         const resourceType = "Custom::CrossRegionExportWriter";
         this.provider = CRProvider.getOrCreateProvider(this, resourceType);
         this.addRegionToPolicy(region);
+        const properties = {
+          region,
+          exports: this._references.derive((m) => Object.fromEntries(m))
+        };
         new CustomResource(this, "Resource", {
           resourceType,
           serviceToken: this.provider.serviceToken,
           properties: {
-            WriterProps: {
-              region,
-              exports: this._references.derive((m) => Object.fromEntries(m))
-            }
+            WriterProps: properties
           }
         });
       }
@@ -79698,7 +76086,7 @@ var init_export_writer_provider = __esm({
         this.registerExport(exportName, reference, importStack);
       }
       registerExport(exportName, reference, importStack) {
-        const stack = templateStackOf(this);
+        const stack = stackOf(this);
         const parameterName = `/${SSM_EXPORT_PATH_PREFIX}${exportName}`;
         this._references.put(parameterName, stack.resolve(reference.toString()));
         this.addRegionToPolicy(importStack.region);
@@ -79713,7 +76101,7 @@ var init_export_writer_provider = __esm({
        */
       addRegionToPolicy(region) {
         if (!Token.isUnresolved(region)) {
-          this.provider.addResourceArn(templateStackOf(this).formatArn({
+          this.provider.addResourceArn(stackOf(this).formatArn({
             service: "ssm",
             resource: "parameter",
             region,
@@ -79784,33 +76172,7 @@ function* iterateDfsPreorder(root) {
     next = stack.pop();
   }
 }
-function* iterateAssembliesPreorder(root) {
-  for (const construct of iterateDfsPreorder(root)) {
-    if (STAGE_TYPE.isMarked(construct)) {
-      yield construct;
-    }
-  }
-}
-function* iterateAssembliesPostorder(root) {
-  for (const construct of iterateDfsPostorder(root)) {
-    if (STAGE_TYPE.isMarked(construct)) {
-      yield construct;
-    }
-  }
-}
-function* iterateStackConstructs(root) {
-  const stack = [root];
-  let next = stack.pop();
-  while (next) {
-    if (STACK_TYPE.isMarked(next) && next._isTopLevelStack && root !== next || STAGE_TYPE.isMarked(next)) {
-    } else {
-      yield next;
-      stack.push(...next.node.children.reverse());
-    }
-    next = stack.pop();
-  }
-}
-function* iterateTemplateCfnResources(root) {
+function* iterateStackCfnResources(root) {
   const stack = [root];
   let next = stack.pop();
   while (next) {
@@ -79852,39 +76214,6 @@ function* iterateBfs(root) {
     next = queue.shift();
   }
 }
-function* iterateDfsPreorderStopAtStage(root) {
-  const stack = [root];
-  let next = stack.pop();
-  while (next) {
-    if (next !== root && STAGE_TYPE.isMarked(next)) {
-      next = stack.pop();
-      continue;
-    }
-    stack.push(...next.node.children.reverse());
-    yield next;
-    next = stack.pop();
-  }
-}
-function* iterateDfsPostorderStopAtStage(root) {
-  const stack = [{ visit: root }];
-  let next = stack.pop();
-  while (next) {
-    if ("yield" in next) {
-      yield next.yield;
-    } else if (next.visit === root || !STAGE_TYPE.isMarked(next.visit)) {
-      stack.push({ yield: next.visit });
-      stack.push(...next.visit.node.children.reverse().map((visit2) => ({ visit: visit2 })));
-    }
-    next = stack.pop();
-  }
-}
-function tryFindByPath(root, path22) {
-  let node = root;
-  for (const id of path22.replace(/^\//, "").split("/")) {
-    node = node?.node.tryFindChild(id);
-  }
-  return node;
-}
 var init_construct_iteration = __esm({
   "../../aws-cdk-lib/core/lib/private/construct-iteration.ts"() {
     "use strict";
@@ -79911,9 +76240,301 @@ var init_cross_stack_reference_strength = __esm({
   }
 });
 
-// ../../aws-cdk-lib/core/lib/private/get-stack-output.ts
+// ../../aws-cdk-lib/core/lib/private/refs.ts
+function crossStackReferenceStrength(scope) {
+  const value = scope.node.tryGetContext(DEFAULT_CROSS_STACK_REFERENCES);
+  if (value === void 0 || value === null) {
+    return void 0;
+  }
+  if (Object.values(ReferenceStrength).includes(value)) {
+    return value;
+  }
+  throw new UnscopedValidationError(
+    lit`InvalidReferenceStrength`,
+    `Invalid value for ${DEFAULT_CROSS_STACK_REFERENCES}: "${value}". Must be "strong", "weak", or "both".`
+  );
+}
+function resolveReferences(scope) {
+  const { refs, overrides } = findAllReferences(scope);
+  for (const { source, value } of refs) {
+    const consumer = stackOf(source);
+    if (!value.hasValueForStack(consumer)) {
+      const resolved = resolveValue(consumer, value);
+      value.assignValueForStack(consumer, resolved);
+    }
+  }
+  for (const { source, override } of overrides) {
+    const consumer = stackOf(source);
+    const resolved = resolveValue(consumer, override.reference, override.strength);
+    override.assignValue(resolved);
+  }
+}
+function resolveValue(consumer, reference, strengthOverride) {
+  const producer = stackOf(reference.target);
+  const producerAccount = !Token.isUnresolved(producer.account) ? producer.account : import_cloud_assembly_api.UNKNOWN_ACCOUNT;
+  const producerRegion = !Token.isUnresolved(producer.region) ? producer.region : import_cloud_assembly_api.UNKNOWN_REGION;
+  const consumerAccount = !Token.isUnresolved(consumer.account) ? consumer.account : import_cloud_assembly_api.UNKNOWN_ACCOUNT;
+  const consumerRegion = !Token.isUnresolved(consumer.region) ? consumer.region : import_cloud_assembly_api.UNKNOWN_REGION;
+  const resourceStrength = CfnResource.isCfnResource(reference.target) ? reference.target._crossStackReferenceStrengthOverride : void 0;
+  const strength = strengthOverride ?? resourceStrength ?? crossStackReferenceStrength(consumer) ?? "strong";
+  if (producer === consumer) {
+    return reference;
+  }
+  if (producer.node.root !== consumer.node.root) {
+    throw new UnscopedValidationError(lit`CannotReferenceAcrossApps`, "Cannot reference across apps. Consuming and producing stacks must be defined within the same CDK app.");
+  }
+  if (consumer.nestedStackParent && isNested(consumer, producer)) {
+    const parameterValue = resolveValue(consumer.nestedStackParent, reference);
+    return createNestedStackParameter(consumer, reference, parameterValue);
+  }
+  if (producer.nested) {
+    const outputValue = createNestedStackOutput(producer, reference);
+    const resolvedValue = resolveValue(consumer, outputValue);
+    if (reference.typeHint === "string-list" /* STRING_LIST */) {
+      return Tokenization.reverseList(Fn.split(STRING_LIST_REFERENCE_DELIMITER, Token.asString(resolvedValue)));
+    } else {
+      return resolvedValue;
+    }
+  }
+  const appRoot = consumer.node.root;
+  if (!appRoot[WEAK_REFS_WARNING_EMITTED]) {
+    const contextStrength = crossStackReferenceStrength(consumer);
+    if (contextStrength === void 0) {
+      appRoot[WEAK_REFS_WARNING_EMITTED] = true;
+      Annotations.of(consumer).addWarningV2(
+        "@aws-cdk/core:crossStackReferencesDefaultStrong",
+        `No cross-stack-reference strength configured, defaulting to "strong". We recommend you set feature flag "${DEFAULT_CROSS_STACK_REFERENCES}" to "both", then deploy everywhere, then set it to "weak". Alternatively, set it to "strong" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength)`
+      );
+    } else if (contextStrength === "both") {
+      appRoot[WEAK_REFS_WARNING_EMITTED] = true;
+      Annotations.of(consumer).addWarningV2(
+        "@aws-cdk/core:crossStackReferencesBothTransitional",
+        `Feature flag "${DEFAULT_CROSS_STACK_REFERENCES}" currently set to "both". This is a transitory state. After you have finished deploying this application everywhere, set it to "weak". (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength)`
+      );
+    }
+  }
+  if (producerAccount !== consumerAccount) {
+    if (strength === "strong") {
+      Annotations.of(consumer).addWarningV2(
+        "@aws-cdk/core:crossAccountRefsAreAlwaysWeak",
+        `Strong references requested, but cross-account references can only be weak. Acknowledge this warning or set "${DEFAULT_CROSS_STACK_REFERENCES}" to "weak" to remove this message.`
+      );
+    }
+    if (consumer.synthesizer.cloudFormationExecutionRole == null) {
+      throw new UnscopedValidationError(
+        lit`NoCfnExecutionRoleForCrossAccountRefs`,
+        `Stack "${consumer.node.path}" cannot reference ${renderReference(reference)} in stack "${producer.node.path}". Could not find a CloudFormation execution role for the consumer stack. Use a stack synthesizer that provides a CloudFormation execution role, such as DefaultStackSynthesizer (that uses the role from the bootstrap stack), or one that you can customize, such as BootstraplessSynthesizer.`
+      );
+    }
+    if (producerRegion === import_cloud_assembly_api.UNKNOWN_REGION || consumerRegion === import_cloud_assembly_api.UNKNOWN_REGION) {
+      throw new UnscopedValidationError(
+        lit`CrossRegionReferencesRequireExplicitRegion`,
+        `Stack "${consumer.node.path}" cannot reference ${renderReference(reference)} in stack "${producer.node.path}". Cross stack/region references are only supported for stacks with an explicit region defined. `
+      );
+    }
+    const producerStackArn = stackOf(reference.target).formatArn({
+      service: "cloudformation",
+      resource: "stack",
+      resourceName: `${producer.stackName}/*`,
+      region: producerRegion,
+      account: producerAccount
+    });
+    return createGetStackOutput(reference, {
+      consumerRoleArn: consumer.synthesizer.cloudFormationExecutionRole,
+      producerAccount,
+      producerRegion,
+      producerStackArn
+    });
+  }
+  if (producerRegion !== consumerRegion) {
+    if (producerRegion === import_cloud_assembly_api.UNKNOWN_REGION || consumerRegion === import_cloud_assembly_api.UNKNOWN_REGION) {
+      throw new UnscopedValidationError(
+        lit`CrossRegionReferencesRequireExplicitRegion`,
+        `Stack "${consumer.node.path}" cannot reference ${renderReference(reference)} in stack "${producer.node.path}". Cross stack/region references are only supported for stacks with an explicit region defined. `
+      );
+    }
+    consumer.addStackDependency(
+      producer,
+      `${consumer.node.path} -> ${reference.target.node.path}.${reference.displayName}`
+    );
+    if (strength === "strong") {
+      return createCrossRegionImportValue(reference, consumer);
+    }
+    if (strength === "both") {
+      createCrossRegionExportOnly(reference, consumer);
+    }
+    const producerStackArn = producer.formatArn({
+      service: "cloudformation",
+      resource: "stack",
+      resourceName: `${producer.stackName}/*`,
+      region: producerRegion,
+      account: producerAccount
+    });
+    return createGetStackOutput(reference, {
+      producerStackArn
+    });
+  }
+  consumer.addStackDependency(
+    producer,
+    `${consumer.node.path} -> ${reference.target.node.path}.${reference.displayName}`
+  );
+  if (strength === "strong") {
+    return createImportValue(reference);
+  }
+  if (strength === "both") {
+    createImportValue(reference);
+  }
+  return createGetStackOutput(reference, {});
+}
+function renderReference(ref) {
+  return `{${ref.target.node.path}[${ref.displayName}]}`;
+}
+function findAllReferences(root) {
+  const refs = new Array();
+  const overrides = new Array();
+  for (const consumer of iterateDfsPreorder(root)) {
+    if (!CfnElement.isCfnElement(consumer)) {
+      continue;
+    }
+    try {
+      const tokens = findTokens(consumer, () => consumer._toCloudFormation());
+      for (const token of tokens) {
+        if (CustomCoupledReference.isCustomCoupledReference(token)) {
+          overrides.push({ source: consumer, override: token });
+        } else if (CfnReference.isCfnReference(token)) {
+          refs.push({ source: consumer, value: token });
+        }
+      }
+    } catch (e) {
+      if (e.type === "CfnSynthesisError") {
+        continue;
+      }
+      throw e;
+    }
+  }
+  return { refs, overrides };
+}
+function createImportValue(reference) {
+  const exportingStack = stackOf(reference.target);
+  let importExpr;
+  if (reference.typeHint === "string-list" /* STRING_LIST */) {
+    importExpr = exportingStack.exportStringListValue(reference);
+    return Tokenization.reverseList(importExpr);
+  }
+  importExpr = exportingStack.exportValue(reference);
+  return Tokenization.reverseCompleteString(importExpr);
+}
+function getOrCreateExportWriter(reference, importStack) {
+  const referenceStack = stackOf(reference.target);
+  const exportingStack = referenceStack.nestedStackParent ?? referenceStack;
+  const exportable = getExportable(exportingStack, reference);
+  const id = JSON.stringify(exportingStack.resolve(exportable));
+  const exportName = generateExportName(importStack, reference, id);
+  if (Token.isUnresolved(exportName)) {
+    throw new UnscopedValidationError(lit`UnresolvedTokenInExportName`, `unresolved token in generated export name: ${JSON.stringify(exportingStack.resolve(exportName))}`);
+  }
+  const writerConstructName = makeUniqueId(["ExportsWriter", importStack.region]);
+  const exportWriter = ExportWriter.getOrCreate(exportingStack, writerConstructName, {
+    region: importStack.region
+  });
+  return { exportWriter, exportName };
+}
+function createCrossRegionImportValue(reference, importStack) {
+  const { exportWriter, exportName } = getOrCreateExportWriter(reference, importStack);
+  const exported = exportWriter.exportValue(exportName, reference, importStack);
+  if (importStack.nestedStackParent) {
+    return createNestedStackParameter(importStack, exported, exported);
+  }
+  return exported;
+}
+function createCrossRegionExportOnly(reference, importStack) {
+  const { exportWriter, exportName } = getOrCreateExportWriter(reference, importStack);
+  exportWriter.exportValueWriteOnly(exportName, reference, importStack);
+}
+function generateExportName(importStack, reference, id) {
+  const referenceStack = stackOf(reference.target);
+  const components = [
+    referenceStack.stackName ?? "",
+    referenceStack.region,
+    id
+  ];
+  const prefix = `${importStack.nestedStackParent?.stackName ?? importStack.stackName}/`;
+  const localPart = makeUniqueId(components);
+  const maxLength = 900;
+  return prefix + localPart.slice(Math.max(0, localPart.length - maxLength + prefix.length));
+}
+function createGetStackOutputRole(scope, id, props) {
+  const consumers = /* @__PURE__ */ new Set([props.consumerRoleArn]);
+  const resource = new CfnResource(scope, id, {
+    type: "AWS::IAM::Role",
+    properties: {
+      AssumeRolePolicyDocument: {
+        Version: "2012-10-17",
+        Statement: [
+          {
+            Effect: "Allow",
+            Principal: {
+              AWS: Lazy.any({
+                produce: () => {
+                  const arns = [...consumers].map((arn) => ({ "Fn::Sub": arn }));
+                  return arns.length === 1 ? arns[0] : arns;
+                }
+              })
+            },
+            Action: [
+              "sts:AssumeRole"
+            ]
+          }
+        ]
+      }
+    }
+  });
+  ROLE_CONSUMERS.set(resource, consumers);
+  const roleName = Names.uniqueResourceName(resource, {
+    maxLength: 64
+  });
+  resource.addPropertyOverride("RoleName", roleName);
+  const roleArn = stackOf(scope).formatArn({
+    service: "iam",
+    resource: "role",
+    resourceName: roleName,
+    account: props.producerAccount,
+    arnFormat: "arn:aws:service:region:account:resource/resourceName" /* SLASH_RESOURCE_NAME */,
+    region: ""
+  });
+  return { resource, roleRef: { roleArn, roleName } };
+}
+function addConsumerToRole(roleResource, consumerRoleArn) {
+  const consumers = ROLE_CONSUMERS.get(roleResource);
+  if (consumers) {
+    consumers.add(consumerRoleArn);
+  }
+}
+function createGetStackOutputPolicy(scope, id, props) {
+  const resource = new CfnResource(scope, id, {
+    type: "AWS::IAM::Policy",
+    properties: {
+      Roles: [Fn.ref(props.role.logicalId)],
+      PolicyDocument: {
+        Version: "2012-10-17",
+        Statement: [
+          {
+            Effect: "Allow",
+            Action: "cloudformation:DescribeStacks",
+            Resource: props.producerStackArn
+          }
+        ]
+      }
+    }
+  });
+  const policyName = Names.uniqueResourceName(resource, {
+    maxLength: 128
+  });
+  resource.addPropertyOverride("PolicyName", policyName);
+  return { resource, policyRef: { policyId: policyName } };
+}
 function createGetStackOutput(reference, options = {}) {
-  const exportingStack = templateStackOf(reference.target);
+  const exportingStack = stackOf(reference.target);
   const resolved = JSON.stringify(exportingStack.resolve(reference));
   const outputId = "Output" + resolved;
   const roleId = "GetStackOutputRole";
@@ -79973,331 +76594,6 @@ function createGetStackOutput(reference, options = {}) {
   }
   return Tokenization.reverseCompleteString(getStackOutput);
 }
-function createGetStackOutputRole(scope, id, props) {
-  const consumers = /* @__PURE__ */ new Set([props.consumerRoleArn]);
-  const resource = new CfnResource(scope, id, {
-    type: "AWS::IAM::Role",
-    properties: {
-      AssumeRolePolicyDocument: {
-        Version: "2012-10-17",
-        Statement: [
-          {
-            Effect: "Allow",
-            Principal: {
-              AWS: Lazy.any({
-                produce: () => {
-                  const arns = [...consumers].map((arn) => ({ "Fn::Sub": arn }));
-                  return arns.length === 1 ? arns[0] : arns;
-                }
-              })
-            },
-            Action: [
-              "sts:AssumeRole"
-            ]
-          }
-        ]
-      }
-    }
-  });
-  ROLE_CONSUMERS.set(resource, consumers);
-  const roleName = Names.uniqueResourceName(resource, {
-    maxLength: 64
-  });
-  resource.addPropertyOverride("RoleName", roleName);
-  const roleArn = templateStackOf(scope).formatArn({
-    service: "iam",
-    resource: "role",
-    resourceName: roleName,
-    account: props.producerAccount,
-    arnFormat: "arn:aws:service:region:account:resource/resourceName" /* SLASH_RESOURCE_NAME */,
-    region: ""
-  });
-  return { resource, roleRef: { roleArn, roleName } };
-}
-function addConsumerToRole(roleResource, consumerRoleArn) {
-  const consumers = ROLE_CONSUMERS.get(roleResource);
-  if (consumers) {
-    consumers.add(consumerRoleArn);
-  }
-}
-function createGetStackOutputPolicy(scope, id, props) {
-  const resource = new CfnResource(scope, id, {
-    type: "AWS::IAM::Policy",
-    properties: {
-      Roles: [Fn.ref(props.role.logicalId)],
-      PolicyDocument: {
-        Version: "2012-10-17",
-        Statement: [
-          {
-            Effect: "Allow",
-            Action: "cloudformation:DescribeStacks",
-            Resource: props.producerStackArn
-          }
-        ]
-      }
-    }
-  });
-  const policyName = Names.uniqueResourceName(resource, {
-    maxLength: 128
-  });
-  resource.addPropertyOverride("PolicyName", policyName);
-  return { resource, policyRef: { policyId: policyName } };
-}
-var import_constructs14, ROLE_CONSUMERS;
-var init_get_stack_output = __esm({
-  "../../aws-cdk-lib/core/lib/private/get-stack-output.ts"() {
-    "use strict";
-    import_constructs14 = __toESM(require_lib4());
-    init_arn();
-    init_cfn_fn();
-    init_cfn_output();
-    init_cfn_resource();
-    init_lazy();
-    init_names();
-    init_token();
-    init_type_hints();
-    init_core_construct_finders();
-    init_refs();
-    ROLE_CONSUMERS = /* @__PURE__ */ new WeakMap();
-  }
-});
-
-// ../../aws-cdk-lib/core/lib/private/refs.ts
-function crossStackReferenceStrength(scope) {
-  const value = scope.node.tryGetContext(DEFAULT_CROSS_STACK_REFERENCES);
-  if (value === void 0 || value === null) {
-    return void 0;
-  }
-  if (Object.values(ReferenceStrength).includes(value)) {
-    return value;
-  }
-  throw new UnscopedValidationError(
-    lit`InvalidReferenceStrength`,
-    `Invalid value for ${DEFAULT_CROSS_STACK_REFERENCES}: "${value}". Must be "strong", "weak", or "both".`
-  );
-}
-function resolveReferences(scope) {
-  resolveReferencesInElements(iterateDfsPreorderStopAtStage(scope));
-}
-function resolveReferencesInElements(elements) {
-  const { refs, overrides } = findAllReferences(elements);
-  for (const { source, value } of refs) {
-    if (value.hasValueForConsumer(source)) {
-      continue;
-    }
-    const consumerStack = templateStackOf(source);
-    const resolved = resolveValue(consumerStack, value);
-    if (resolved !== value) {
-      value.assignValueForConsumer(source, resolved);
-      value.assignValueForConsumer(consumerStack, resolved);
-    }
-  }
-  for (const { source, override } of overrides) {
-    if (override.hasValueForConsumer(source)) {
-      continue;
-    }
-    const consumerStack = templateStackOf(source);
-    const resolved = resolveValue(consumerStack, override.wrapped, override.strength);
-    if (resolved !== override.wrapped) {
-      override.assignValueForConsumer(source, resolved);
-      override.assignValueForConsumer(consumerStack, resolved);
-    }
-  }
-}
-function resolveValue(consumer, reference, strengthOverride) {
-  const producer = templateStackOf(reference.target);
-  const producerAccount = !Token.isUnresolved(producer.account) ? producer.account : import_cloud_assembly_api2.UNKNOWN_ACCOUNT;
-  const producerRegion = !Token.isUnresolved(producer.region) ? producer.region : import_cloud_assembly_api2.UNKNOWN_REGION;
-  const consumerAccount = !Token.isUnresolved(consumer.account) ? consumer.account : import_cloud_assembly_api2.UNKNOWN_ACCOUNT;
-  const consumerRegion = !Token.isUnresolved(consumer.region) ? consumer.region : import_cloud_assembly_api2.UNKNOWN_REGION;
-  const resourceStrength = CfnResource.isCfnResource(reference.target) ? reference.target._crossStackReferenceStrengthOverride : void 0;
-  const strength = strengthOverride ?? resourceStrength ?? crossStackReferenceStrength(consumer) ?? "strong";
-  if (producer === consumer) {
-    return reference;
-  }
-  if (producer.node.root !== consumer.node.root) {
-    throw new UnscopedValidationError(lit`CannotReferenceAcrossApps`, "Cannot reference across apps. Consuming and producing stacks must be defined within the same CDK app.");
-  }
-  if (consumer.nestedStackParent && isNested(consumer, producer)) {
-    const parameterValue = resolveValue(consumer.nestedStackParent, reference);
-    return createNestedStackParameter(consumer, reference, parameterValue);
-  }
-  if (producer.nested) {
-    const outputValue = createNestedStackOutput(producer, reference);
-    const resolvedValue = resolveValue(consumer, outputValue);
-    if (reference.typeHint === "string-list" /* STRING_LIST */) {
-      return Tokenization.reverseList(Fn.split(STRING_LIST_REFERENCE_DELIMITER, Token.asString(resolvedValue)));
-    } else {
-      return resolvedValue;
-    }
-  }
-  const appRoot = consumer.node.root;
-  if (!appRoot[WEAK_REFS_WARNING_EMITTED]) {
-    const contextStrength = crossStackReferenceStrength(consumer);
-    if (contextStrength === void 0) {
-      appRoot[WEAK_REFS_WARNING_EMITTED] = true;
-      Annotations.of(consumer).addWarningV2(
-        "@aws-cdk/core:crossStackReferencesDefaultStrong",
-        `No cross-stack-reference strength configured, defaulting to "strong". We recommend you set feature flag "${DEFAULT_CROSS_STACK_REFERENCES}" to "both", then deploy everywhere, then set it to "weak". Alternatively, set it to "strong" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength)`
-      );
-    } else if (contextStrength === "both") {
-      appRoot[WEAK_REFS_WARNING_EMITTED] = true;
-      Annotations.of(consumer).addWarningV2(
-        "@aws-cdk/core:crossStackReferencesBothTransitional",
-        `Feature flag "${DEFAULT_CROSS_STACK_REFERENCES}" currently set to "both". This is a transitory state. After you have finished deploying this application everywhere, set it to "weak". (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength)`
-      );
-    }
-  }
-  if (producerAccount !== consumerAccount) {
-    if (strength === "strong") {
-      Annotations.of(consumer).addWarningV2(
-        "@aws-cdk/core:crossAccountRefsAreAlwaysWeak",
-        `Strong references requested, but cross-account references can only be weak. Acknowledge this warning or set "${DEFAULT_CROSS_STACK_REFERENCES}" to "weak" to remove this message.`
-      );
-    }
-    if (consumer.synthesizer.cloudFormationExecutionRole == null) {
-      throw new UnscopedValidationError(
-        lit`NoCfnExecutionRoleForCrossAccountRefs`,
-        `Stack "${consumer.node.path}" cannot reference ${renderReference(reference)} in stack "${producer.node.path}". Could not find a CloudFormation execution role for the consumer stack. Use a stack synthesizer that provides a CloudFormation execution role, such as DefaultStackSynthesizer (that uses the role from the bootstrap stack), or one that you can customize, such as BootstraplessSynthesizer.`
-      );
-    }
-    if (producerRegion === import_cloud_assembly_api2.UNKNOWN_REGION || consumerRegion === import_cloud_assembly_api2.UNKNOWN_REGION) {
-      throw new UnscopedValidationError(
-        lit`CrossRegionReferencesRequireExplicitRegion`,
-        `Stack "${consumer.node.path}" cannot reference ${renderReference(reference)} in stack "${producer.node.path}". Cross stack/region references are only supported for stacks with an explicit region defined. `
-      );
-    }
-    const producerStackArn = templateStackOf(reference.target).formatArn({
-      service: "cloudformation",
-      resource: "stack",
-      resourceName: `${producer.stackName}/*`,
-      region: producerRegion,
-      account: producerAccount
-    });
-    return createGetStackOutput(reference, {
-      consumerRoleArn: consumer.synthesizer.cloudFormationExecutionRole,
-      producerAccount,
-      producerRegion,
-      producerStackArn
-    });
-  }
-  if (producerRegion !== consumerRegion) {
-    if (producerRegion === import_cloud_assembly_api2.UNKNOWN_REGION || consumerRegion === import_cloud_assembly_api2.UNKNOWN_REGION) {
-      throw new UnscopedValidationError(
-        lit`CrossRegionReferencesRequireExplicitRegion`,
-        `Stack "${consumer.node.path}" cannot reference ${renderReference(reference)} in stack "${producer.node.path}". Cross stack/region references are only supported for stacks with an explicit region defined. `
-      );
-    }
-    consumer.addStackDependency(
-      producer,
-      `${consumer.node.path} -> ${reference.target.node.path}.${reference.displayName}`
-    );
-    if (strength === "strong") {
-      return createCrossRegionImportValue(reference, consumer);
-    }
-    if (strength === "both") {
-      createCrossRegionExportOnly(reference, consumer);
-    }
-    const producerStackArn = producer.formatArn({
-      service: "cloudformation",
-      resource: "stack",
-      resourceName: `${producer.stackName}/*`,
-      region: producerRegion,
-      account: producerAccount
-    });
-    return createGetStackOutput(reference, {
-      producerStackArn
-    });
-  }
-  consumer.addStackDependency(
-    producer,
-    `${consumer.node.path} -> ${reference.target.node.path}.${reference.displayName}`
-  );
-  if (strength === "strong") {
-    return createImportValue(reference);
-  }
-  if (strength === "both") {
-    createImportValue(reference);
-  }
-  return createGetStackOutput(reference, {});
-}
-function renderReference(ref) {
-  return `{${ref.target.node.path}[${ref.displayName}]}`;
-}
-function findAllReferences(elements) {
-  const refs = new Array();
-  const overrides = new Array();
-  for (const consumer of elements) {
-    if (!CfnElement.isCfnElement(consumer)) {
-      continue;
-    }
-    try {
-      const tokens = findTokens(consumer, () => consumer._toCloudFormation());
-      for (const token of tokens) {
-        if (StrengthTaggedReference.isStrengthTaggedReference(token)) {
-          overrides.push({ source: consumer, override: token });
-        } else if (CfnReference.isCfnReference(token)) {
-          refs.push({ source: consumer, value: token });
-        }
-      }
-    } catch (e) {
-      if (e.type === "CfnSynthesisError") {
-        continue;
-      }
-      throw e;
-    }
-  }
-  return { refs, overrides };
-}
-function createImportValue(reference) {
-  const exportingStack = templateStackOf(reference.target);
-  let importExpr;
-  if (reference.typeHint === "string-list" /* STRING_LIST */) {
-    importExpr = exportingStack.exportStringListValue(reference);
-    return Tokenization.reverseList(importExpr);
-  }
-  importExpr = exportingStack.exportValue(reference);
-  return Tokenization.reverseCompleteString(importExpr);
-}
-function getOrCreateExportWriter(reference, importStack) {
-  const referenceStack = templateStackOf(reference.target);
-  const exportingStack = referenceStack.nestedStackParent ?? referenceStack;
-  const exportable = getExportable(exportingStack, reference);
-  const id = JSON.stringify(exportingStack.resolve(exportable));
-  const exportName = generateExportName(importStack, reference, id);
-  if (Token.isUnresolved(exportName)) {
-    throw new UnscopedValidationError(lit`UnresolvedTokenInExportName`, `unresolved token in generated export name: ${JSON.stringify(exportingStack.resolve(exportName))}`);
-  }
-  const writerConstructName = makeUniqueId(["ExportsWriter", importStack.region]);
-  const exportWriter = ExportWriter.getOrCreate(exportingStack, writerConstructName, {
-    region: importStack.region
-  });
-  return { exportWriter, exportName };
-}
-function createCrossRegionImportValue(reference, importStack) {
-  const { exportWriter, exportName } = getOrCreateExportWriter(reference, importStack);
-  const exported = exportWriter.exportValue(exportName, reference, importStack);
-  if (importStack.nestedStackParent) {
-    return createNestedStackParameter(importStack, exported, exported);
-  }
-  return exported;
-}
-function createCrossRegionExportOnly(reference, importStack) {
-  const { exportWriter, exportName } = getOrCreateExportWriter(reference, importStack);
-  exportWriter.exportValueWriteOnly(exportName, reference, importStack);
-}
-function generateExportName(importStack, reference, id) {
-  const referenceStack = templateStackOf(reference.target);
-  const components = [
-    referenceStack.stackName ?? "",
-    referenceStack.region,
-    id
-  ];
-  const prefix = `${importStack.nestedStackParent?.stackName ?? importStack.stackName}/`;
-  const localPart = makeUniqueId(components);
-  const maxLength = 900;
-  return prefix + localPart.slice(Math.max(0, localPart.length - maxLength + prefix.length));
-}
 function getExportable(stack, reference) {
   if (CfnElement.isCfnElement(reference.target)) {
     reference.target._lockLogicalId();
@@ -80332,14 +76628,14 @@ function createNestedStackOutput(producer, reference) {
   return producer.nestedStackResource.getAtt(`Outputs.${output.logicalId}`);
 }
 function referenceNestedStackValueInParent(reference, targetStack) {
-  let currentStack = templateStackOf(reference.target);
+  let currentStack = stackOf(reference.target);
   if (currentStack !== targetStack && !isNested(currentStack, targetStack)) {
     throw new UnscopedValidationError(lit`ReferencedResourceMustBeInTargetStack`, `Referenced resource must be in stack '${targetStack.node.path}', got '${reference.target.node.path}'`);
   }
   const isNestedListReference = currentStack !== targetStack && reference.typeHint === "string-list" /* STRING_LIST */;
   while (currentStack !== targetStack) {
-    reference = createNestedStackOutput(templateStackOf(reference.target), reference);
-    currentStack = templateStackOf(reference.target);
+    reference = createNestedStackOutput(stackOf(reference.target), reference);
+    currentStack = stackOf(reference.target);
   }
   if (isNestedListReference) {
     return Tokenization.reverseList(Fn.split(STRING_LIST_REFERENCE_DELIMITER, Token.asString(reference)));
@@ -80358,21 +76654,25 @@ function isNested(nested, parent) {
 function generateUniqueId(stack, ref, prefix = "") {
   return stack.resolve(`${prefix}${Names.nodeUniqueId(ref.target.node)}${ref.displayName}`);
 }
-var STRING_LIST_REFERENCE_DELIMITER, WEAK_REFS_WARNING_EMITTED;
+var import_constructs14, STRING_LIST_REFERENCE_DELIMITER, WEAK_REFS_WARNING_EMITTED, OVERRIDDEN_REFERENCE_SYMBOL, CustomCoupledReference, ROLE_CONSUMERS;
 var init_refs = __esm({
   "../../aws-cdk-lib/core/lib/private/refs.ts"() {
     "use strict";
+    import_constructs14 = __toESM(require_lib4());
     init_cfn_reference();
+    init_intrinsic();
     init_resolve();
     init_uniqueid();
     init_cx_api();
     init_annotations();
+    init_arn();
     init_cfn_element();
     init_cfn_fn();
     init_cfn_output();
     init_cfn_parameter();
     init_export_writer_provider();
     init_errors();
+    init_lazy();
     init_names();
     init_token();
     init_type_hints();
@@ -80381,239 +76681,33 @@ var init_refs = __esm({
     init_literal_string();
     init_cross_stack_reference_strength();
     init_core_construct_finders();
-    init_get_stack_output();
     STRING_LIST_REFERENCE_DELIMITER = "||";
     WEAK_REFS_WARNING_EMITTED = /* @__PURE__ */ Symbol.for("@aws-cdk/core.WeakRefsWarningEmitted");
-  }
-});
-
-// ../../aws-cdk-lib/core/lib/private/construct-reference-handlers.ts
-function subT(x) {
-  return x;
-}
-function describeStage(assembly) {
-  if (!assembly) {
-    return "an unrooted construct tree";
-  }
-  if (!assembly.parentStage) {
-    return "the App";
-  }
-  return `Stage '${assembly.node.path}'`;
-}
-var CONSTRUCT_REFERENCE_HANDLER, DEFAULT_REFERENCE_HANDLERS;
-var init_construct_reference_handlers = __esm({
-  "../../aws-cdk-lib/core/lib/private/construct-reference-handlers.ts"() {
-    "use strict";
-    init_errors();
-    init_associated_data();
-    init_core_construct_finders();
-    init_literal_string();
-    CONSTRUCT_REFERENCE_HANDLER = new AssociatedData("@aws-cdk/core.ConstructReferenceHandler");
-    DEFAULT_REFERENCE_HANDLERS = {
-      stage: subT({
-        assertInnerTargetCanExposeDependency(_self, pair) {
-          this.nope(pair);
-        },
-        assertInnerSourceCanConsumeDependency(_self, pair) {
-          this.nope(pair);
-        },
-        nope(pair) {
-          const sourceStage = stageOf(pair.source.construct);
-          const targetStage = stageOf(pair.target.construct);
-          throw new UnscopedValidationError(lit`NoCrossStageDependency`, `You cannot have a dependency or reference from '${pair.source.construct.node.path}' (in ${describeStage(sourceStage)}) to '${pair.target.construct.node.path}' (in ${describeStage(targetStage)}): cannot cross stage boundaries`);
-        },
-        templateProducerProxyResource(self2) {
-          throw new AssumptionError(lit`NoTemplateProducer`, `templateProducerProxyResource: called on a non-template producer: ${self2.constructor.name}`);
+    OVERRIDDEN_REFERENCE_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/core.CustomCoupledReference");
+    CustomCoupledReference = class extends Intrinsic {
+      static isCustomCoupledReference(x) {
+        return OVERRIDDEN_REFERENCE_SYMBOL in x;
+      }
+      reference;
+      strength;
+      resolvedValue;
+      constructor(reference, strength) {
+        super(reference, { typeHint: reference.typeHint });
+        this.reference = reference;
+        this.strength = strength;
+        Object.defineProperty(this, OVERRIDDEN_REFERENCE_SYMBOL, { value: true });
+      }
+      assignValue(value) {
+        this.resolvedValue = value;
+      }
+      resolve(context) {
+        if (this.resolvedValue) {
+          return this.resolvedValue.resolve(context);
         }
-      }),
-      stack: {
-        assertInnerTargetCanExposeDependency(_self, _pair) {
-        },
-        assertInnerSourceCanConsumeDependency(_self, _pair) {
-        },
-        templateProducerProxyResource(self2) {
-          throw new AssumptionError(lit`NoTemplateProducer`, `templateProducerProxyResource: called on a non-template producer: ${self2.constructor.name}`);
-        }
-      },
-      construct: {
-        assertInnerTargetCanExposeDependency(_self, _pair) {
-        },
-        assertInnerSourceCanConsumeDependency(_self, _pair) {
-        },
-        templateProducerProxyResource(self2) {
-          throw new AssumptionError(lit`NoTemplateProducer`, `templateProducerProxyResource: called on a non-template producer: ${self2.constructor.name}`);
-        }
-      },
-      nestedStack: subT({
-        assertInnerTargetCanExposeDependency(_self, _pair) {
-        },
-        assertInnerSourceCanConsumeDependency(_self, _pair) {
-        },
-        templateProducerProxyResource(self2) {
-          return self2.nestedStackResource;
-        }
-      }),
-      defaultTemplateProducer: subT({
-        assertInnerTargetCanExposeDependency(_self, pair) {
-          this.nope(pair);
-        },
-        assertInnerSourceCanConsumeDependency(_self, pair) {
-          this.nope(pair);
-        },
-        templateProducerProxyResource(self2) {
-          throw new AssumptionError(lit`TemplateProducerNotImplemented`, `templateProducerProxyResource: template producer ${self2.constructor.name} should have called CONSTRUCT_REFERENCE_HANDLER.set(this, ...)`);
-        },
-        nope(pair) {
-          throw new UnscopedValidationError(lit`DependencyNotAllowed`, `You cannot have a dependency or reference from '${pair.source.construct.node.path}' to '${pair.target.construct.node.path}': cannot cross template boundaries`);
-        }
-      })
-    };
-  }
-});
-
-// ../../aws-cdk-lib/core/lib/private/construct-references.ts
-function deploymentUnitPath(start) {
-  const ret = [];
-  let construct = start;
-  while (construct) {
-    let candidate;
-    if (STAGE_TYPE.isMarked(construct)) {
-      candidate = { type: "stage", construct, references: DEFAULT_REFERENCE_HANDLERS.stage };
-    } else if (STACK_TYPE.isMarked(construct)) {
-      if (construct._isTopLevelStack) {
-        candidate = { type: "stack", construct, references: DEFAULT_REFERENCE_HANDLERS.stack };
-      } else {
-        candidate = recognizeTemplateProducer(construct);
-      }
-    } else {
-      candidate = { type: "construct", construct, references: DEFAULT_REFERENCE_HANDLERS.construct };
-    }
-    if (candidate && (ret.length === 0 || fitsInPath(ret[ret.length - 1], candidate))) {
-      ret.push(candidate);
-    }
-    construct = construct.node.scope;
-  }
-  return ret.reverse();
-  function fitsInPath(currentUnit, candidate) {
-    switch (candidate.type) {
-      case "stage":
-        return true;
-      case "stack":
-        return currentUnit.type !== "stack" && currentUnit.type !== "stage";
-      case "template-producer":
-        return currentUnit.type == "template-producer" || currentUnit.type == "construct";
-      case "construct":
-        return false;
-    }
-  }
-  function recognizeTemplateProducer(x) {
-    if (NESTED_STACK_TYPE.isMarked(x)) {
-      return {
-        type: "template-producer",
-        templateProducerType: "nested-stack",
-        construct: x,
-        references: DEFAULT_REFERENCE_HANDLERS.nestedStack
-      };
-    }
-    if (SERVICE_SPECIFIC_TEMPLATE_PRODUCER.isMarkedSubtype(x)) {
-      return {
-        type: "stack",
-        construct: x,
-        references: DEFAULT_REFERENCE_HANDLERS.stack
-      };
-    }
-    throw new AssumptionError(lit`UnrecognizedTemplateProducer`, `Unrecognized template producer: ${x.constructor?.name ?? "Construct"}`);
-  }
-}
-function sharedDependencyContainerIndex(as, bs) {
-  const minLength = Math.min(as.length, bs.length);
-  for (let i = minLength - 1; i >= 0; i--) {
-    if (as[i].construct === bs[i].construct) {
-      return i;
-    }
-  }
-  return -1;
-}
-var SourceTargetPaths;
-var init_construct_references = __esm({
-  "../../aws-cdk-lib/core/lib/private/construct-references.ts"() {
-    "use strict";
-    init_core_construct_finders();
-    init_errors();
-    init_construct_reference_handlers();
-    init_literal_string();
-    SourceTargetPaths = class _SourceTargetPaths {
-      /**
-       * Return a SourceTargetPaths instance representing the path from the source to the target construct.
-       */
-      static fromConstructPair(source, target) {
-        const producerPath = deploymentUnitPath(target);
-        const consumerPath = deploymentUnitPath(source);
-        const sharedIndex = sharedDependencyContainerIndex(producerPath, consumerPath);
-        if (sharedIndex === -1) {
-          throw new AssumptionError(lit`CannotReferenceAcrossApps`, `Cannot reference across apps: target/producer (${producerPath[0].construct.node.path}) and source/consumer (${consumerPath[0].construct.node.path}) must be in the same CDK App tree`);
-        }
-        return new _SourceTargetPaths(consumerPath[sharedIndex], consumerPath.slice(sharedIndex + 1), producerPath.slice(sharedIndex + 1));
-      }
-      sharedParent;
-      _sourcePath;
-      _targetPath;
-      constructor(sharedParent, sourcePath, targetPath) {
-        this.sharedParent = sharedParent;
-        this._sourcePath = sourcePath;
-        this._targetPath = targetPath;
-      }
-      get isSelfReference() {
-        return this.sourcePath.length === 0 && this.targetPath.length === 0;
-      }
-      get sourcePath() {
-        return this._sourcePath;
-      }
-      get targetPath() {
-        return this._targetPath;
-      }
-      get pair() {
-        return {
-          source: this.source,
-          target: this.target
-        };
-      }
-      get isSourcePathEmpty() {
-        return this._sourcePath.length === 0;
-      }
-      get sourceProxy() {
-        this.validateSourceNotEmpty();
-        return this.sourcePath[0];
-      }
-      get targetProxy() {
-        this.validateTargetNotEmpty();
-        return this.targetPath[0];
-      }
-      get source() {
-        return [this.sharedParent, ...this.sourcePath].slice(-1)[0];
-      }
-      get target() {
-        return [this.sharedParent, ...this.targetPath].slice(-1)[0];
-      }
-      get sourceContainersDown() {
-        this.validateSourceNotEmpty();
-        return this.sourcePath.slice(0, this.sourcePath.length - 1);
-      }
-      get targetContainersUp() {
-        this.validateTargetNotEmpty();
-        return this.targetPath.slice(0, this.targetPath.length - 1).reverse();
-      }
-      validateSourceNotEmpty() {
-        if (this.sourcePath.length === 0) {
-          throw new AssumptionError(lit`EmptyPath`, "Source path cannot be empty");
-        }
-      }
-      validateTargetNotEmpty() {
-        if (this.targetPath.length === 0) {
-          throw new AssumptionError(lit`EmptyPath`, "Target path cannot be empty");
-        }
+        return this.reference.resolve(context);
       }
     };
+    ROLE_CONSUMERS = /* @__PURE__ */ new WeakMap();
   }
 });
 
@@ -80634,55 +76728,113 @@ function dispatchDependencyOperation(op) {
       console.error(`[CDK_DEBUG_DEPS] removing construct dependency ${op.source.node.path} -> ${op.target.node.path}`);
     }
   }
-  const pair = SourceTargetPaths.fromConstructPair(op.source, op.target);
-  if (!isValidNoParentChildDependency(pair)) {
-    return;
+  const sourcePath = dependencyContainerPath(op.source);
+  const targetPath = dependencyContainerPath(op.target);
+  const parentI = sharedDependencyContainerIndex(sourcePath, targetPath);
+  validateNoStagesCrossed(sourcePath, targetPath, op);
+  validateNoParentChildDependency(sourcePath, targetPath, parentI, op);
+  if (parentI < sourcePath.length - 1 && parentI < targetPath.length - 1) {
+    doDispatch(sourcePath[parentI + 1], targetPath[parentI + 1], op);
   }
-  for (const tgt of pair.targetContainersUp) {
-    tgt.references.assertInnerTargetCanExposeDependency(tgt.construct, pair.pair);
+}
+function validateNoStagesCrossed(sourcePath, targetPath, op) {
+  const sourceStage = last(sourcePath.filter((c) => c.type === "stage"))?.construct;
+  const targetStage = last(targetPath.filter((c) => c.type === "stage"))?.construct;
+  if (sourceStage !== targetStage) {
+    throw new UnscopedValidationError(lit`NoCrossStageDependency`, `You cannot have a dependency from '${op.source.node.path}' (in ${describeStage(sourceStage)}) to '${op.target.node.path}' (in ${describeStage(targetStage)}): dependency cannot cross stage boundaries`);
   }
-  for (const src of pair.sourceContainersDown) {
-    src.references.assertInnerSourceCanConsumeDependency(src.construct, pair.pair);
+}
+function validateNoParentChildDependency(sourcePath, targetPath, parentI, op) {
+  if (parentI === targetPath.length - 1) {
+    throw new UnscopedValidationError(lit`CannotDependOnParent`, `'${op.source.node.path}' cannot depend on parent ${targetPath[parentI].type} '${op.target.node.path}'`);
   }
-  doDispatch(pair.sourceProxy, pair.targetProxy, op);
+  void sourcePath;
 }
 function doDispatch(source, target, op) {
-  if (source.type === "stack" && target.type === "stack") {
-    if (op.kind === "add") {
-      source.construct._addStackDependency(target.construct, op);
-    } else {
-      source.construct._removeStackDependency(target.construct, op);
-    }
-    return;
-  }
-  const resourceTypes = ["construct", "template-producer"];
-  if (resourceTypes.includes(source.type) && resourceTypes.includes(target.type)) {
-    for (const sourceResource of dependingResourcesFor(source)) {
-      for (const targetResource of dependingResourcesFor(target)) {
-        if (sourceResource === targetResource) {
-          continue;
-        }
+  switch (source.type) {
+    case "stage":
+      break;
+    case "stack":
+      if (target.type === "stack") {
         if (op.kind === "add") {
-          sourceResource._addResourceDependency(targetResource);
+          source.construct._addStackDependency(target.construct, op);
         } else {
-          sourceResource._removeResourceDependency(targetResource);
+          source.construct._removeStackDependency(target.construct, op);
         }
       }
-    }
-    return;
+      break;
+    case "nested-stack":
+    case "construct":
+      for (const sourceResource of dependingResourcesFor(source)) {
+        for (const targetResource of dependingResourcesFor(target)) {
+          if (sourceResource === targetResource) {
+            continue;
+          }
+          if (op.kind === "add") {
+            sourceResource._addResourceDependency(targetResource);
+          } else {
+            sourceResource._removeResourceDependency(targetResource);
+          }
+        }
+      }
+      break;
   }
 }
-function* dependingResourcesFor(unit) {
-  if (unit.type === "template-producer") {
-    yield unit.references.templateProducerProxyResource(unit.construct);
+function* dependingResourcesFor(construct) {
+  if (construct.type === "nested-stack" && construct.construct.nestedStackResource) {
+    yield construct.construct.nestedStackResource;
   }
-  if (unit.type === "construct") {
-    yield* iterateTemplateCfnResources(unit.construct);
+  if (construct.type === "construct") {
+    yield* iterateStackCfnResources(construct.construct);
   }
+}
+function dependencyContainerPath(start) {
+  const ret = [];
+  let construct = start;
+  while (construct) {
+    let candidate;
+    if (STAGE_TYPE.isMarked(construct)) {
+      candidate = { type: "stage", construct };
+    } else if (NESTED_STACK_TYPE.isMarked(construct)) {
+      candidate = { type: "nested-stack", construct };
+    } else if (STACK_TYPE.isMarked(construct)) {
+      candidate = { type: "stack", construct };
+    } else {
+      if (ret.length === 0) {
+        candidate = { type: "construct", construct };
+      }
+    }
+    if (candidate && (ret.length === 0 || contains(candidate, ret[ret.length - 1]))) {
+      ret.push(candidate);
+    }
+    construct = construct.node.scope;
+  }
+  return ret.reverse();
+  function contains(container, child) {
+    switch (child.type) {
+      case "stage":
+        return container.type == "stage";
+      case "nested-stack":
+        return container.type == "nested-stack" || container.type == "stack";
+      case "stack":
+        return container.type == "stage";
+      case "construct":
+        return true;
+    }
+  }
+}
+function sharedDependencyContainerIndex(as, bs) {
+  const minLength = Math.min(as.length, bs.length);
+  for (let i = minLength - 1; i >= 0; i--) {
+    if (as[i].construct === bs[i].construct) {
+      return i;
+    }
+  }
+  return -1;
 }
 function* registeredConstructDependencies(root) {
   const found = /* @__PURE__ */ new Map();
-  for (const source of iterateDfsPreorderStopAtStage(root)) {
+  for (const source of iterateDfsPreorder(root)) {
     for (const dependable of source.node.dependencies) {
       for (const target of import_constructs15.Dependable.of(dependable).dependencyRoots) {
         if (source === target) {
@@ -80700,27 +76852,26 @@ function* registeredConstructDependencies(root) {
     }
   }
 }
-function isValidNoParentChildDependency(pair) {
-  if (pair.targetPath.length === 0) {
-    const source = pair.source;
-    throw new UnscopedValidationError(lit`CannotDependOnParent`, `'${source.construct.node.path}' cannot depend on parent ${pair.sharedParent.type} '${pair.sharedParent.construct.node.path}'`);
+function describeStage(assembly) {
+  if (!assembly) {
+    return "an unrooted construct tree";
   }
-  if (pair.isSourcePathEmpty) {
-    return false;
+  if (!assembly.parentStage) {
+    return "the App";
   }
-  if (pair.isSelfReference) {
-    return false;
-  }
-  return true;
+  return `Stage '${assembly.node.path}'`;
+}
+function last(xs) {
+  return xs[xs.length - 1];
 }
 var import_constructs15;
 var init_deps = __esm({
   "../../aws-cdk-lib/core/lib/private/deps.ts"() {
     "use strict";
     import_constructs15 = __toESM(require_lib4());
-    init_construct_iteration();
-    init_construct_references();
     init_errors();
+    init_construct_iteration();
+    init_core_construct_finders();
     init_literal_string();
   }
 });
@@ -80741,12 +76892,13 @@ function prepareApp(root) {
   reifyConstructDependencies(root);
   resolveReferences(root);
   writePropertyAssignmentMetadata(root);
-  const nestedStacks = findAllNestedStacks(root);
-  if (nestedStacks.length > 0) {
-    for (const nested of nestedStacks) {
+  const queue = findAllNestedStacks(root);
+  if (queue.length > 0) {
+    while (queue.length > 0) {
+      const nested = queue.shift();
       defineNestedStackAsset(nested);
     }
-    resolveReferencesInElements(nestedStacks.map((s) => s.nestedStackResource));
+    resolveReferences(root);
   }
 }
 function defineNestedStackAsset(nestedStack) {
@@ -80755,16 +76907,19 @@ function defineNestedStackAsset(nestedStack) {
 }
 function findAllNestedStacks(root) {
   const result = new Array();
-  if (!STAGE_TYPE.isMarked(root) && stageOf(root)) {
-    return result;
-  }
   const includeStack = (stack) => {
     if (!STACK_TYPE.isMarked(stack)) {
       return false;
     }
-    return stack.nested;
+    if (!stack.nested) {
+      return false;
+    }
+    if (!stageOf(stack)) {
+      return true;
+    }
+    return stageOf(stack) === root;
   };
-  for (const node of iterateDfsPostorderStopAtStage(root)) {
+  for (const node of iterateDfsPostorder(root)) {
     if (includeStack(node)) {
       result.push(node);
     }
@@ -80781,6 +76936,270 @@ var init_prepare_app = __esm({
     init_core_construct_finders();
     init_deps();
     init_resolve();
+  }
+});
+
+// ../../aws-cdk-lib/core/lib/tree.ts
+var TreeInspector;
+var init_tree = __esm({
+  "../../aws-cdk-lib/core/lib/tree.ts"() {
+    "use strict";
+    TreeInspector = class {
+      /**
+       * Represents the bag of attributes as key-value pairs.
+       */
+      attributes = {};
+      /**
+       * Adds attribute to bag. Keys should be added by convention to prevent conflicts
+       * i.e. L1 constructs will contain attributes with keys prefixed with aws:cdk:cloudformation
+       *
+       * @param key - key for metadata
+       * @param value - value of metadata.
+       */
+      addAttribute(key, value) {
+        this.attributes[key] = value;
+      }
+    };
+  }
+});
+
+// ../../aws-cdk-lib/core/lib/private/tree-metadata.ts
+function nodeCount(root) {
+  let count2 = 0;
+  const stack = [root];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    count2 += 1;
+    if (current.children) {
+      for (const child of Object.values(current.children)) {
+        stack.push(child);
+      }
+    }
+  }
+  return count2;
+}
+function setChild(parent, node) {
+  if (!parent.children) {
+    parent.children = {};
+  }
+  parent.children[node.id] = node;
+}
+var fs10, path13, import_constructs16, FILE_PATH, TreeMetadata, FragmentedTreeWriter;
+var init_tree_metadata = __esm({
+  "../../aws-cdk-lib/core/lib/private/tree-metadata.ts"() {
+    "use strict";
+    fs10 = __toESM(require("fs"));
+    path13 = __toESM(require("path"));
+    import_constructs16 = __toESM(require_lib4());
+    init_runtime_info();
+    init_cloud_assembly_schema();
+    init_annotations();
+    init_tree();
+    init_construct_iteration();
+    init_errors();
+    init_core_construct_finders();
+    init_literal_string();
+    FILE_PATH = "tree.json";
+    TreeMetadata = class extends import_constructs16.Construct {
+      constructor(scope) {
+        super(scope, "Tree");
+      }
+      /**
+       * Create tree.json
+       * @internal
+       */
+      _synthesizeTree(session) {
+        const maxNodesPerTree = this.node.tryGetContext("@aws-cdk/core.TreeMetadata:maxNodes");
+        const builder = session.assembly;
+        const writer = new FragmentedTreeWriter(builder.outdir, FILE_PATH, { maxNodesPerTree });
+        for (const { construct, parent } of iterateBfs(this.node.root)) {
+          const node = {
+            id: construct.node.id || "App",
+            path: construct.node.path,
+            constructInfo: constructInfoFromConstruct(construct)
+          };
+          try {
+            node.attributes = this.synthAttributes(construct);
+          } catch (e) {
+            Annotations.of(this).addWarningV2(`@aws-cdk/core:failedToRenderTreeMetadata-${construct.node.id}`, `Failed to render tree metadata for node [${construct.node.id}]. Reason: ${e}`);
+          }
+          writer.addNode(construct, parent, node);
+        }
+        const rootFilename = writer.writeForest();
+        builder.addArtifact("Tree", {
+          type: cloud_assembly_schema_exports.ArtifactType.CDK_TREE,
+          properties: {
+            file: rootFilename
+          }
+        });
+      }
+      synthAttributes(construct) {
+        function canInspect2(inspectable) {
+          return inspectable.inspect !== void 0;
+        }
+        const inspector = new TreeInspector();
+        if (canInspect2(construct)) {
+          construct.inspect(inspector);
+          return stackOf(construct).resolve(inspector.attributes);
+        }
+        return void 0;
+      }
+    };
+    FragmentedTreeWriter = class {
+      constructor(outdir, rootFilename, options) {
+        this.outdir = outdir;
+        this.rootFilename = rootFilename;
+        this.maxNodes = options?.maxNodesPerTree ?? 5e5;
+      }
+      outdir;
+      rootFilename;
+      /**
+       * We only care about the identify of this object.
+       *
+       * Whatever tree in the forest is "pointed to" by this pointer is the main tree.
+       */
+      mainTreePointer = {
+        fileName: "yyy",
+        id: "id",
+        path: "path"
+      };
+      forest = new Array();
+      /**
+       * Maps a Construct to its respective Node
+       */
+      constructMap = /* @__PURE__ */ new Map();
+      /**
+       * Map a root Node to its containing Tree
+       */
+      subtreeRoots = /* @__PURE__ */ new Map();
+      /**
+       * Map a Node to its parent Node
+       */
+      parent = /* @__PURE__ */ new Map();
+      maxNodes;
+      /**
+       * Write the forest to disk, return the root file name
+       */
+      writeForest() {
+        const forestFiles = this.allocateSubTreesToForestFiles();
+        const mainTree = this.forest.find((t) => t.referencingNode === this.mainTreePointer);
+        if (mainTree) {
+          const treeFile = { version: "tree-0.1", tree: mainTree.root };
+          fs10.writeFileSync(path13.join(this.outdir, this.rootFilename), JSON.stringify(treeFile), { encoding: "utf-8" });
+        }
+        for (const forestFile of forestFiles) {
+          fs10.writeFileSync(path13.join(this.outdir, forestFile.fileName), JSON.stringify(forestFile.file), { encoding: "utf-8" });
+        }
+        return this.rootFilename;
+      }
+      /**
+       * Find all non-main tree and combine them into forest files
+       *
+       * This will mutate the pointing nodes as a side effect.
+       */
+      allocateSubTreesToForestFiles() {
+        const ret = new Array();
+        for (const tree of this.forest) {
+          if (tree.referencingNode === this.mainTreePointer) {
+            continue;
+          }
+          let targetForest;
+          if (ret.length === 0 || ret[ret.length - 1].nodeCount + tree.nodes > this.maxNodes) {
+            targetForest = {
+              fileName: `trees-${ret.length + 1}.json`,
+              file: { version: "forest-0.1", forest: {} },
+              nodeCount: 0,
+              treeCount: 0
+            };
+            ret.push(targetForest);
+          } else {
+            targetForest = ret[ret.length - 1];
+          }
+          const treeId = `t${targetForest.treeCount++}`;
+          targetForest.file.forest[treeId] = tree.root;
+          targetForest.nodeCount += tree.nodes;
+          tree.referencingNode.fileName = targetForest.fileName;
+          tree.referencingNode.treeId = treeId;
+        }
+        return ret;
+      }
+      addNode(construct, parent, node) {
+        if (parent === void 0) {
+          if (this.forest.length > 0) {
+            throw new AssumptionError(lit`OnlyOneNodeWithoutParent`, "Can only add exactly one node without a parent");
+          }
+          this.addNewTree(node, this.mainTreePointer);
+        } else {
+          const parentNode = this.constructMap.get(parent);
+          if (!parentNode) {
+            return;
+          }
+          this.addToExistingTree(node, parentNode);
+        }
+        this.constructMap.set(construct, node);
+      }
+      /**
+       * Add a new tree with the given Node as root
+       */
+      addNewTree(root, referencingNode) {
+        const tree = {
+          root,
+          referencingNode,
+          nodes: nodeCount(root)
+        };
+        this.forest.push(tree);
+        this.subtreeRoots.set(root, tree);
+        return tree;
+      }
+      /**
+       * Add the given node to an existing tree, potentially splitting it
+       */
+      addToExistingTree(node, parent) {
+        let tree = this.treeForNode(parent);
+        if (this.isTreeFull(tree)) {
+          const grandParent = this.parent.get(parent);
+          if (!grandParent) {
+            throw new AssumptionError(lit`CouldNotFindParent`, `Could not find parent of ${JSON.stringify(parent)}`);
+          }
+          const subtreeReference = {
+            id: parent.id,
+            path: parent.path,
+            fileName: "xxx"
+            // Will be replaced later
+          };
+          tree = this.addNewTree(parent, subtreeReference);
+          setChild(grandParent, subtreeReference);
+          this.subtreeRoots.set(parent, tree);
+        }
+        setChild(parent, node);
+        this.parent.set(node, parent);
+        tree.nodes += 1;
+      }
+      /**
+       * Whether the given tree is full
+       */
+      isTreeFull(t) {
+        return t.nodes >= this.maxNodes;
+      }
+      /**
+       * Return the Tree that contains the given Node
+       */
+      treeForNode(node) {
+        const tried = new Array();
+        let cur = node;
+        tried.push(cur.path);
+        let tree = this.subtreeRoots.get(cur);
+        while (!tree && cur) {
+          cur = this.parent.get(cur);
+          tried.push(cur?.path);
+          tree = cur && this.subtreeRoots.get(cur);
+        }
+        if (tree) {
+          return tree;
+        }
+        throw new AssumptionError(lit`CouldNotFindTreeForNode`, `Could not find tree for node: ${JSON.stringify(node)}, tried ${tried}`);
+      }
+    };
   }
 });
 
@@ -80819,11 +77238,7 @@ function parseValidationId(id) {
   return { namespace, ruleId };
 }
 function normalizeValidationId(id, defaultNamespace) {
-  const p = typeof id === "string" ? parseValidationId(id) : id;
-  const parsed = {
-    namespace: p.namespace?.replaceAll(/ /g, "-"),
-    ruleId: p.ruleId.replaceAll(/ /g, "-")
-  };
+  const parsed = typeof id === "string" ? parseValidationId(id) : id;
   if (parsed.namespace && ["annotation", "Construct-Annotations"].includes(parsed.namespace)) {
     return `${ANNOTATION_PLUGIN_NAMESPACE}::${parsed.ruleId}`;
   }
@@ -80837,6 +77252,9 @@ function namespaceFromPluginName(pluginName) {
     return ANNOTATION_PLUGIN_NAMESPACE;
   }
   return pluginName.replace(/ /g, "-");
+}
+function pluginNameFromNamespace(namespace) {
+  return namespace.replace(/-/g, " ");
 }
 var ANNOTATION_PLUGIN_NAME, ANNOTATION_PLUGIN_NAMESPACE;
 var init_validation_id = __esm({
@@ -80865,10 +77283,10 @@ function collectAnnotationReport(root) {
       }
       let templatePath;
       try {
-        templatePath = path13.join(stageOf(construct)?.outdir ?? ".", templateStackOf(construct).templateFile);
+        templatePath = path14.join(stageOf(construct)?.outdir ?? ".", stackOf(construct).templateFile);
       } catch (e) {
       }
-      const resourceLogicalId = CfnResource.isCfnResource(construct) ? templateStackOf(construct).resolve(construct.logicalId) : void 0;
+      const resourceLogicalId = CfnResource.isCfnResource(construct) ? stackOf(construct).resolve(construct.logicalId) : void 0;
       const violatingResource = {
         constructPath: construct.node.path,
         resourceLogicalId,
@@ -80909,12 +77327,7 @@ function collectAnnotationReport(root) {
 function splitDescriptionAndId(message) {
   const ackMatch = message.match(/\[ack: ([^\]]+)\]/);
   if (ackMatch) {
-    const annotationPrefix = ackMatch[1].startsWith("Annotation::") ? "Annotation::" : "";
-    const ruleName = ackMatch[1].slice(annotationPrefix.length).replace(/::/g, "_");
-    return {
-      message: message.replace(ackMatch[0], "").trim(),
-      ruleName: `${annotationPrefix}${ruleName}`
-    };
+    return { message: message.replace(ackMatch[0], "").trim(), ruleName: ackMatch[1] };
   }
   const idMatch = message.match(/\(([^()]+::[^()]+)\)$/);
   if (idMatch) {
@@ -80922,11 +77335,11 @@ function splitDescriptionAndId(message) {
   }
   return { message };
 }
-var path13, AnnotationPlugin;
+var path14, AnnotationPlugin;
 var init_annotation_plugin = __esm({
   "../../aws-cdk-lib/core/lib/private/annotation-plugin.ts"() {
     "use strict";
-    path13 = __toESM(require("path"));
+    path14 = __toESM(require("path"));
     init_construct_iteration();
     init_core_construct_finders();
     init_cloud_assembly_schema();
@@ -80947,15 +77360,17 @@ var init_annotation_plugin = __esm({
 });
 
 // ../../aws-cdk-lib/core/lib/private/collect-acknowledged-rule-ids.ts
-function collectAcknowledgedRules(root) {
-  const rules = {};
+function collectAcknowledgedRuleIds(root) {
+  const rules = /* @__PURE__ */ new Map();
   for (const construct of iterateDfsPreorder(root)) {
     for (const entry of construct.node.metadata) {
       if (entry.type === "aws:cdk:acknowledged-rules" && entry.data) {
         for (const [id, reason] of Object.entries(entry.data)) {
-          const rule = { reason, acknowledgedId: id, acknowledgedAt: construct.node.path, acknowledgedStackTrace: entry.trace?.join("\n") };
-          const pathMap = rules[id] ??= {};
-          pathMap[rule.acknowledgedAt] = rule;
+          rules.set(id, {
+            reason,
+            constructPath: construct.node.path,
+            stackTrace: entry.trace?.join("\n")
+          });
         }
       }
     }
@@ -80987,22 +77402,15 @@ var require_bindings_wasm = __commonJS({
        * @returns {string}
        */
       engineName() {
-        let deferred2_0;
-        let deferred2_1;
+        let deferred1_0;
+        let deferred1_1;
         try {
           const ret = wasm.wasmcelengine_engineName(this.__wbg_ptr);
-          var ptr1 = ret[0];
-          var len1 = ret[1];
-          if (ret[3]) {
-            ptr1 = 0;
-            len1 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-          }
-          deferred2_0 = ptr1;
-          deferred2_1 = len1;
-          return getStringFromWasm0(ptr1, len1);
+          deferred1_0 = ret[0];
+          deferred1_1 = ret[1];
+          return getStringFromWasm0(ret[0], ret[1]);
         } finally {
-          wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+          wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
         }
       }
       /**
@@ -81028,11 +77436,17 @@ var require_bindings_wasm = __commonJS({
         return this;
       }
       /**
-       * @param {any} request
+       * @param {Uint8Array} template
+       * @param {ValidateConfig} options
+       * @param {string} file_path
        * @returns {any}
        */
-      validateAwsCliCommand(request2) {
-        const ret = wasm.wasmcelengine_validateAwsCliCommand(this.__wbg_ptr, request2);
+      validateDetailed(template, options, file_path) {
+        const ptr0 = passArray8ToWasm0(template, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(file_path, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.wasmcelengine_validateDetailed(this.__wbg_ptr, ptr0, len0, options, ptr1, len1);
         if (ret[2]) {
           throw takeFromExternrefTable0(ret[1]);
         }
@@ -81044,12 +77458,12 @@ var require_bindings_wasm = __commonJS({
        * @param {string} file_path
        * @returns {any}
        */
-      validateTemplate(template, options, file_path) {
+      validateStandard(template, options, file_path) {
         const ptr0 = passArray8ToWasm0(template, wasm.__wbindgen_malloc);
         const len0 = WASM_VECTOR_LEN;
         const ptr1 = passStringToWasm0(file_path, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmcelengine_validateTemplate(this.__wbg_ptr, ptr0, len0, options, ptr1, len1);
+        const ret = wasm.wasmcelengine_validateStandard(this.__wbg_ptr, ptr0, len0, options, ptr1, len1);
         if (ret[2]) {
           throw takeFromExternrefTable0(ret[1]);
         }
@@ -81058,92 +77472,6 @@ var require_bindings_wasm = __commonJS({
     };
     if (Symbol.dispose) WasmCelEngine.prototype[Symbol.dispose] = WasmCelEngine.prototype.free;
     exports2.WasmCelEngine = WasmCelEngine;
-    var WasmCompositeEngine = class {
-      __destroy_into_raw() {
-        const ptr = this.__wbg_ptr;
-        this.__wbg_ptr = 0;
-        WasmCompositeEngineFinalization.unregister(this);
-        return ptr;
-      }
-      free() {
-        const ptr = this.__destroy_into_raw();
-        wasm.__wbg_wasmcompositeengine_free(ptr, 0);
-      }
-      /**
-       * @returns {string}
-       */
-      engineName() {
-        let deferred2_0;
-        let deferred2_1;
-        try {
-          const ret = wasm.wasmcompositeengine_engineName(this.__wbg_ptr);
-          var ptr1 = ret[0];
-          var len1 = ret[1];
-          if (ret[3]) {
-            ptr1 = 0;
-            len1 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-          }
-          deferred2_0 = ptr1;
-          deferred2_1 = len1;
-          return getStringFromWasm0(ptr1, len1);
-        } finally {
-          wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
-        }
-      }
-      /**
-       * @returns {any}
-       */
-      listRules() {
-        const ret = wasm.wasmcompositeengine_listRules(this.__wbg_ptr);
-        if (ret[2]) {
-          throw takeFromExternrefTable0(ret[1]);
-        }
-        return takeFromExternrefTable0(ret[0]);
-      }
-      /**
-       * @param {CompositeEngineConfig} config
-       */
-      constructor(config) {
-        const ret = wasm.wasmcompositeengine_new(config);
-        if (ret[2]) {
-          throw takeFromExternrefTable0(ret[1]);
-        }
-        this.__wbg_ptr = ret[0];
-        WasmCompositeEngineFinalization.register(this, this.__wbg_ptr, this);
-        return this;
-      }
-      /**
-       * @param {any} request
-       * @returns {any}
-       */
-      validateAwsCliCommand(request2) {
-        const ret = wasm.wasmcompositeengine_validateAwsCliCommand(this.__wbg_ptr, request2);
-        if (ret[2]) {
-          throw takeFromExternrefTable0(ret[1]);
-        }
-        return takeFromExternrefTable0(ret[0]);
-      }
-      /**
-       * @param {Uint8Array} template
-       * @param {ValidateConfig} options
-       * @param {string} file_path
-       * @returns {any}
-       */
-      validateTemplate(template, options, file_path) {
-        const ptr0 = passArray8ToWasm0(template, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(file_path, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmcompositeengine_validateTemplate(this.__wbg_ptr, ptr0, len0, options, ptr1, len1);
-        if (ret[2]) {
-          throw takeFromExternrefTable0(ret[1]);
-        }
-        return takeFromExternrefTable0(ret[0]);
-      }
-    };
-    if (Symbol.dispose) WasmCompositeEngine.prototype[Symbol.dispose] = WasmCompositeEngine.prototype.free;
-    exports2.WasmCompositeEngine = WasmCompositeEngine;
     var WasmRegoEngine = class {
       __destroy_into_raw() {
         const ptr = this.__wbg_ptr;
@@ -81159,22 +77487,15 @@ var require_bindings_wasm = __commonJS({
        * @returns {string}
        */
       engineName() {
-        let deferred2_0;
-        let deferred2_1;
+        let deferred1_0;
+        let deferred1_1;
         try {
           const ret = wasm.wasmregoengine_engineName(this.__wbg_ptr);
-          var ptr1 = ret[0];
-          var len1 = ret[1];
-          if (ret[3]) {
-            ptr1 = 0;
-            len1 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-          }
-          deferred2_0 = ptr1;
-          deferred2_1 = len1;
-          return getStringFromWasm0(ptr1, len1);
+          deferred1_0 = ret[0];
+          deferred1_1 = ret[1];
+          return getStringFromWasm0(ret[0], ret[1]);
         } finally {
-          wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+          wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
         }
       }
       /**
@@ -81200,11 +77521,17 @@ var require_bindings_wasm = __commonJS({
         return this;
       }
       /**
-       * @param {any} request
+       * @param {Uint8Array} template
+       * @param {ValidateConfig} options
+       * @param {string} file_path
        * @returns {any}
        */
-      validateAwsCliCommand(request2) {
-        const ret = wasm.wasmregoengine_validateAwsCliCommand(this.__wbg_ptr, request2);
+      validateDetailed(template, options, file_path) {
+        const ptr0 = passArray8ToWasm0(template, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(file_path, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.wasmregoengine_validateDetailed(this.__wbg_ptr, ptr0, len0, options, ptr1, len1);
         if (ret[2]) {
           throw takeFromExternrefTable0(ret[1]);
         }
@@ -81216,12 +77543,12 @@ var require_bindings_wasm = __commonJS({
        * @param {string} file_path
        * @returns {any}
        */
-      validateTemplate(template, options, file_path) {
+      validateStandard(template, options, file_path) {
         const ptr0 = passArray8ToWasm0(template, wasm.__wbindgen_malloc);
         const len0 = WASM_VECTOR_LEN;
         const ptr1 = passStringToWasm0(file_path, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmregoengine_validateTemplate(this.__wbg_ptr, ptr0, len0, options, ptr1, len1);
+        const ret = wasm.wasmregoengine_validateStandard(this.__wbg_ptr, ptr0, len0, options, ptr1, len1);
         if (ret[2]) {
           throw takeFromExternrefTable0(ret[1]);
         }
@@ -81268,10 +77595,7 @@ var require_bindings_wasm = __commonJS({
        */
       schemaCount() {
         const ret = wasm.wasmschemavalidator_schemaCount(this.__wbg_ptr);
-        if (ret[2]) {
-          throw takeFromExternrefTable0(ret[1]);
-        }
-        return ret[0] >>> 0;
+        return ret >>> 0;
       }
       /**
        * @param {WasmSemanticModel} model
@@ -81323,9 +77647,6 @@ var require_bindings_wasm = __commonJS({
        */
       description() {
         const ret = wasm.wasmsemanticmodel_description(this.__wbg_ptr);
-        if (ret[3]) {
-          throw takeFromExternrefTable0(ret[2]);
-        }
         let v12;
         if (ret[0] !== 0) {
           v12 = getStringFromWasm0(ret[0], ret[1]).slice();
@@ -81338,9 +77659,6 @@ var require_bindings_wasm = __commonJS({
        */
       formatVersion() {
         const ret = wasm.wasmsemanticmodel_formatVersion(this.__wbg_ptr);
-        if (ret[3]) {
-          throw takeFromExternrefTable0(ret[2]);
-        }
         let v12;
         if (ret[0] !== 0) {
           v12 = getStringFromWasm0(ret[0], ret[1]).slice();
@@ -81395,8 +77713,8 @@ var require_bindings_wasm = __commonJS({
        * @param {string} path
        * @returns {any}
        */
-      sourceLocation(path22) {
-        const ptr0 = passStringToWasm0(path22, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+      sourceLocation(path24) {
+        const ptr0 = passStringToWasm0(path24, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.wasmsemanticmodel_sourceLocation(this.__wbg_ptr, ptr0, len0);
         if (ret[2]) {
@@ -81427,36 +77745,20 @@ var require_bindings_wasm = __commonJS({
     };
     if (Symbol.dispose) WasmSemanticModel.prototype[Symbol.dispose] = WasmSemanticModel.prototype.free;
     exports2.WasmSemanticModel = WasmSemanticModel;
-    function activeCalls() {
-      const ret = wasm.activeCalls();
-      return ret >>> 0;
-    }
-    exports2.activeCalls = activeCalls;
     function init() {
       wasm.init();
     }
     exports2.init = init;
-    function setPanicListener(listener) {
-      wasm.setPanicListener(listener);
-    }
-    exports2.setPanicListener = setPanicListener;
     function version3() {
-      let deferred2_0;
-      let deferred2_1;
+      let deferred1_0;
+      let deferred1_1;
       try {
         const ret = wasm.version();
-        var ptr1 = ret[0];
-        var len1 = ret[1];
-        if (ret[3]) {
-          ptr1 = 0;
-          len1 = 0;
-          throw takeFromExternrefTable0(ret[2]);
-        }
-        deferred2_0 = ptr1;
-        deferred2_1 = len1;
-        return getStringFromWasm0(ptr1, len1);
+        deferred1_0 = ret[0];
+        deferred1_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
       } finally {
-        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
       }
     }
     exports2.version = version3;
@@ -81478,12 +77780,6 @@ var require_bindings_wasm = __commonJS({
           getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
           getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
         },
-        __wbg___wbindgen_bigint_get_as_i64_d968e41184ae354f: function(arg0, arg1) {
-          const v = arg1;
-          const ret = typeof v === "bigint" ? v : void 0;
-          getDataViewMemory0().setBigInt64(arg0 + 8 * 1, isLikeNone(ret) ? BigInt(0) : ret, true);
-          getDataViewMemory0().setInt32(arg0 + 4 * 0, !isLikeNone(ret), true);
-        },
         __wbg___wbindgen_boolean_get_fa956cfa2d1bd751: function(arg0) {
           const v = arg0;
           const ret = typeof v === "boolean" ? v : void 0;
@@ -81498,10 +77794,6 @@ var require_bindings_wasm = __commonJS({
         },
         __wbg___wbindgen_in_aca499c5de7ff5e5: function(arg0, arg1) {
           const ret = arg0 in arg1;
-          return ret;
-        },
-        __wbg___wbindgen_is_bigint_2f76dc55065b4273: function(arg0) {
-          const ret = typeof arg0 === "bigint";
           return ret;
         },
         __wbg___wbindgen_is_function_1ff95bcc5517c252: function(arg0) {
@@ -81519,10 +77811,6 @@ var require_bindings_wasm = __commonJS({
         },
         __wbg___wbindgen_is_undefined_c05833b95a3cf397: function(arg0) {
           const ret = arg0 === void 0;
-          return ret;
-        },
-        __wbg___wbindgen_jsval_eq_e659fcf7b0e32763: function(arg0, arg1) {
-          const ret = arg0 === arg1;
           return ret;
         },
         __wbg___wbindgen_jsval_loose_eq_db4c3b15f63fc170: function(arg0, arg1) {
@@ -81552,12 +77840,6 @@ var require_bindings_wasm = __commonJS({
             return ret;
           }, arguments);
         },
-        __wbg_call_8b7e414436425738: function() {
-          return handleError(function(arg0, arg1, arg2, arg3) {
-            const ret = arg0.call(arg1, getStringFromWasm0(arg2, arg3));
-            return ret;
-          }, arguments);
-        },
         __wbg_done_89b2b13e91a60321: function(arg0) {
           const ret = arg0.done;
           return ret;
@@ -81582,10 +77864,6 @@ var require_bindings_wasm = __commonJS({
             globalThis.crypto.getRandomValues(getArrayU8FromWasm0(arg0, arg1));
           }, arguments);
         },
-        __wbg_getTime_d6f070c088c9b5ed: function(arg0) {
-          const ret = arg0.getTime();
-          return ret;
-        },
         __wbg_get_507a50627bffa49b: function(arg0, arg1) {
           const ret = arg0[arg1 >>> 0];
           return ret;
@@ -81608,16 +77886,6 @@ var require_bindings_wasm = __commonJS({
           let result;
           try {
             result = arg0 instanceof ArrayBuffer;
-          } catch (_) {
-            result = false;
-          }
-          const ret = result;
-          return ret;
-        },
-        __wbg_instanceof_Map_e5b5e3db98422fcc: function(arg0) {
-          let result;
-          try {
-            result = arg0 instanceof Map;
           } catch (_) {
             result = false;
           }
@@ -81654,16 +77922,24 @@ var require_bindings_wasm = __commonJS({
           const ret = arg0.length;
           return ret;
         },
-        __wbg_new_0_3da9e97f24fc69be: function() {
-          const ret = /* @__PURE__ */ new Date();
-          return ret;
-        },
         __wbg_new_227d7c05414eb861: function() {
           const ret = new Error();
           return ret;
         },
+        __wbg_new_32b398fb48b6d94a: function() {
+          const ret = new Array();
+          return ret;
+        },
+        __wbg_new_7796ffc7ed656783: function() {
+          const ret = /* @__PURE__ */ new Map();
+          return ret;
+        },
         __wbg_new_cd45aabdf6073e84: function(arg0) {
           const ret = new Uint8Array(arg0);
+          return ret;
+        },
+        __wbg_new_da52cf8fe3429cb2: function() {
+          const ret = new Object();
           return ret;
         },
         __wbg_next_6dbf2c0ac8cde20f: function(arg0) {
@@ -81680,18 +77956,22 @@ var require_bindings_wasm = __commonJS({
           const ret = arg0.now();
           return ret;
         },
-        __wbg_parse_1c0d8a8656d7e016: function() {
-          return handleError(function(arg0, arg1) {
-            const ret = JSON.parse(getStringFromWasm0(arg0, arg1));
-            return ret;
-          }, arguments);
-        },
         __wbg_performance_3fcf6e32a7e1ed0a: function(arg0) {
           const ret = arg0.performance;
           return ret;
         },
         __wbg_prototypesetcall_4770620bbe4688a0: function(arg0, arg1, arg2) {
           Uint8Array.prototype.set.call(getArrayU8FromWasm0(arg0, arg1), arg2);
+        },
+        __wbg_set_575dd786d51585f8: function(arg0, arg1, arg2) {
+          const ret = arg0.set(arg1, arg2);
+          return ret;
+        },
+        __wbg_set_6be42768c690e380: function(arg0, arg1, arg2) {
+          arg0[arg1] = arg2;
+        },
+        __wbg_set_8a16b38e4805b298: function(arg0, arg1, arg2) {
+          arg0[arg1 >>> 0] = arg2;
         },
         __wbg_stack_3b0d974bbf31e44f: function(arg0, arg1) {
           const ret = arg1.stack;
@@ -81724,11 +78004,15 @@ var require_bindings_wasm = __commonJS({
           const ret = arg0;
           return ret;
         },
-        __wbindgen_cast_0000000000000002: function(arg0, arg1) {
+        __wbindgen_cast_0000000000000002: function(arg0) {
+          const ret = arg0;
+          return ret;
+        },
+        __wbindgen_cast_0000000000000003: function(arg0, arg1) {
           const ret = getStringFromWasm0(arg0, arg1);
           return ret;
         },
-        __wbindgen_cast_0000000000000003: function(arg0) {
+        __wbindgen_cast_0000000000000004: function(arg0) {
           const ret = BigInt.asUintN(64, arg0);
           return ret;
         },
@@ -81750,9 +78034,6 @@ var require_bindings_wasm = __commonJS({
     var WasmCelEngineFinalization = typeof FinalizationRegistry === "undefined" ? { register: () => {
     }, unregister: () => {
     } } : new FinalizationRegistry((ptr) => wasm.__wbg_wasmcelengine_free(ptr, 1));
-    var WasmCompositeEngineFinalization = typeof FinalizationRegistry === "undefined" ? { register: () => {
-    }, unregister: () => {
-    } } : new FinalizationRegistry((ptr) => wasm.__wbg_wasmcompositeengine_free(ptr, 1));
     var WasmRegoEngineFinalization = typeof FinalizationRegistry === "undefined" ? { register: () => {
     }, unregister: () => {
     } } : new FinalizationRegistry((ptr) => wasm.__wbg_wasmregoengine_free(ptr, 1));
@@ -81929,380 +78210,25 @@ ${val2.stack}`;
 
 // ../../aws-cdk-lib/node_modules/@aws/cloudformation-validate/index.js
 var require_cloudformation_validate = __commonJS({
-  "../../aws-cdk-lib/node_modules/@aws/cloudformation-validate/index.js"(exports2, module2) {
+  "../../aws-cdk-lib/node_modules/@aws/cloudformation-validate/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.CompositeEngine = exports2.CelEngine = exports2.RegoEngine = exports2.SchemaValidator = exports2.TemplateModel = exports2.SchemaFile = exports2.RuleFile = exports2.TemplateContent = exports2.TemplateFile = exports2.DEFAULT_TEMPLATE_NAME = exports2.AwsCliCommand = void 0;
+    exports2.CelEngine = exports2.RegoEngine = exports2.SchemaValidator = exports2.TemplateModel = exports2.SchemaFile = exports2.RuleFile = exports2.TemplateFile = void 0;
     exports2.version = version3;
     var fs_1 = require("fs");
-    var AwsCliCommand = class {
-      constructor(serviceName, operationName, parameters, options = {}) {
-        this.serviceName = serviceName;
-        this.operationName = operationName;
-        if (!isPlainRecord(parameters)) {
-          throw new TypeError("parameters must be a plain object with string keys");
-        }
-        const copiedParameters = /* @__PURE__ */ Object.create(null);
-        for (const key of Reflect.ownKeys(parameters)) {
-          if (typeof key !== "string") {
-            throw new TypeError("request parameter names must be strings");
-          }
-          const descriptor = Object.getOwnPropertyDescriptor(parameters, key);
-          if (descriptor === void 0 || !("value" in descriptor)) {
-            throw new TypeError(`request parameter ${JSON.stringify(key)} must be a value property`);
-          }
-          copiedParameters[key] = descriptor.value;
-        }
-        this.parameters = copiedParameters;
-        this.servicePrefix = options.servicePrefix;
-        this.httpMethod = options.httpMethod;
-        this.isReadOnly = options.isReadOnly;
-      }
-    };
-    exports2.AwsCliCommand = AwsCliCommand;
-    var MIN_SIGNED_64 = -(1n << 63n);
-    var MAX_SIGNED_64 = (1n << 63n) - 1n;
-    var MAX_UNSIGNED_64 = (1n << 64n) - 1n;
-    var MAX_REQUEST_VALUE_DEPTH = 64;
-    var DATE_GET_TIME = Date.prototype.getTime;
-    var DATE_TO_ISO_STRING = Date.prototype.toISOString;
-    var UINT8_ARRAY_FOR_EACH = Uint8Array.prototype.forEach;
-    function isPlainRecord(value) {
-      if (value === null || typeof value !== "object" || Array.isArray(value)) {
-        return false;
-      }
-      const prototype = Object.getPrototypeOf(value);
-      return prototype === Object.prototype || prototype === null;
-    }
-    function unsupportedValue(typeName) {
-      return { type: "UNSUPPORTED", type_name: typeName };
-    }
-    function encodeAwsCliValue(value, depth = 0, ancestors = /* @__PURE__ */ new Set()) {
-      if (depth > MAX_REQUEST_VALUE_DEPTH) {
-        return unsupportedValue("recursion depth exceeded");
-      }
-      if (value === null) {
-        return { type: "NULL" };
-      }
-      if (typeof value === "boolean") {
-        return { type: "BOOLEAN", value };
-      }
-      if (typeof value === "number") {
-        if (!Number.isFinite(value)) {
-          return unsupportedValue("non-finite floating-point number");
-        }
-        if (Number.isInteger(value)) {
-          return Number.isSafeInteger(value) ? { type: "INTEGER", value } : unsupportedValue("integer outside the JavaScript safe range");
-        }
-        return { type: "NUMBER", value };
-      }
-      if (typeof value === "bigint") {
-        if (value >= MIN_SIGNED_64 && value <= MAX_SIGNED_64) {
-          return { type: "INTEGER", value };
-        }
-        if (value >= 0n && value <= MAX_UNSIGNED_64) {
-          return { type: "UNSIGNED_INTEGER", value };
-        }
-        return unsupportedValue("integer outside the 64-bit request range");
-      }
-      if (typeof value === "string") {
-        return { type: "STRING", value };
-      }
-      if (value instanceof Uint8Array) {
-        const bytes = [];
-        try {
-          UINT8_ARRAY_FOR_EACH.call(value, (byte) => {
-            bytes.push(byte);
-          });
-        } catch {
-          return unsupportedValue("invalid Uint8Array");
-        }
-        return { type: "BYTES", value: bytes };
-      }
-      if (value instanceof Date) {
-        try {
-          const timestamp = DATE_GET_TIME.call(value);
-          return Number.isFinite(timestamp) ? { type: "STRING", value: DATE_TO_ISO_STRING.call(value) } : unsupportedValue("invalid Date");
-        } catch {
-          return unsupportedValue("invalid Date");
-        }
-      }
-      if (Array.isArray(value)) {
-        if (ancestors.has(value)) {
-          return unsupportedValue("cyclic array");
-        }
-        ancestors.add(value);
-        try {
-          const lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
-          if (lengthDescriptor === void 0 || !("value" in lengthDescriptor) || !Number.isSafeInteger(lengthDescriptor.value) || lengthDescriptor.value < 0) {
-            return unsupportedValue("array with invalid length");
-          }
-          const items = [];
-          for (let index = 0; index < lengthDescriptor.value; index += 1) {
-            const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-            if (descriptor === void 0) {
-              return unsupportedValue("sparse array");
-            }
-            if (!("value" in descriptor)) {
-              return unsupportedValue("array with accessor elements");
-            }
-            items.push(encodeAwsCliValue(descriptor.value, depth + 1, ancestors));
-          }
-          return { type: "ARRAY", items };
-        } finally {
-          ancestors.delete(value);
-        }
-      }
-      if (isPlainRecord(value)) {
-        if (ancestors.has(value)) {
-          return unsupportedValue("cyclic object");
-        }
-        ancestors.add(value);
-        try {
-          const entries = /* @__PURE__ */ Object.create(null);
-          for (const key of Reflect.ownKeys(value)) {
-            if (typeof key !== "string") {
-              return unsupportedValue("mapping with non-string keys");
-            }
-            const descriptor = Object.getOwnPropertyDescriptor(value, key);
-            if (descriptor === void 0 || !("value" in descriptor)) {
-              return unsupportedValue("mapping with accessor properties");
-            }
-            entries[key] = encodeAwsCliValue(descriptor.value, depth + 1, ancestors);
-          }
-          return { type: "OBJECT", entries };
-        } finally {
-          ancestors.delete(value);
-        }
-      }
-      return unsupportedValue(typeof value);
-    }
-    function toWireAwsCliCommand(request2) {
-      const parameters = /* @__PURE__ */ Object.create(null);
-      for (const [name, value] of Object.entries(request2.parameters)) {
-        try {
-          parameters[name] = encodeAwsCliValue(value);
-        } catch {
-          parameters[name] = unsupportedValue("request value inspection failed");
-        }
-      }
-      return {
-        serviceName: request2.serviceName,
-        operationName: request2.operationName,
-        parameters,
-        ...request2.servicePrefix === void 0 ? {} : { servicePrefix: request2.servicePrefix },
-        ...request2.httpMethod === void 0 ? {} : { httpMethod: request2.httpMethod },
-        ...request2.isReadOnly === void 0 ? {} : { isReadOnly: request2.isReadOnly }
-      };
-    }
-    function fromWireAwsCliCommandValidation(validation) {
-      const template = validation.template;
-      return {
-        ...validation,
-        templateSource: validation.templateSource ?? null,
-        report: validation.report ?? null,
-        template: template == null ? null : Uint8Array.from(template)
-      };
-    }
-    var WasmRuntimeError = globalThis.WebAssembly.RuntimeError;
-    var guardErrors = /* @__PURE__ */ new WeakSet();
-    var INTERNAL_ERROR_PREFIX = "Internal validation error";
-    function guardError(message) {
-      const error = new WasmRuntimeError(message);
-      guardErrors.add(error);
-      return error;
-    }
-    function isTrap(error) {
-      return error instanceof WasmRuntimeError || error instanceof RangeError && /call stack/i.test(error.message);
-    }
-    var WasmInstance = class {
-      constructor(bridge) {
-        this.bridge = bridge;
-        bridge.setPanicListener((message) => {
-          this.panicMessage = message;
-        });
-      }
-      get terminated() {
-        return this.terminationReason !== void 0;
-      }
-      /** Runs one call into the instance; terminates it if the call did not return through Rust. */
-      call(operation) {
-        if (this.terminationReason !== void 0) {
-          throw guardError(
-            `${INTERNAL_ERROR_PREFIX}: the WebAssembly instance was terminated by an earlier failure (${this.terminationReason}); construct a new object to continue`
-          );
-        }
-        this.panicMessage = void 0;
-        try {
-          return operation(this.bridge);
-        } catch (error) {
-          if (typeof error === "object" && error !== null && guardErrors.has(error)) {
-            throw error;
-          }
-          if (this.panicMessage === void 0 && !isTrap(error) && !this.interrupted()) {
-            throw error;
-          }
-          const reason = this.panicMessage ?? (error instanceof Error ? error.message : String(error));
-          this.terminate(reason);
-          if (this.panicMessage === void 0 && !isTrap(error)) {
-            throw error;
-          }
-          const failure = guardError(`${INTERNAL_ERROR_PREFIX}: ${reason}`);
-          Object.defineProperty(failure, "cause", { value: error, configurable: true, writable: true });
-          throw failure;
-        } finally {
-          this.panicMessage = void 0;
-        }
-      }
-      interrupted() {
-        try {
-          return this.bridge.activeCalls() !== 0;
-        } catch {
-          return true;
-        }
-      }
-      terminate(reason) {
-        this.terminationReason ?? (this.terminationReason = reason);
-        if (activeInstance === this) {
-          activeInstance = void 0;
-        }
-      }
-    };
-    var loadedBridges = /* @__PURE__ */ new WeakSet();
-    function resolveBridgeCacheKey() {
-      try {
-        return require.resolve("./bindings_wasm");
-      } catch {
-        return void 0;
-      }
-    }
-    function evictBridgeModule() {
-      const bridgeCacheKey = resolveBridgeCacheKey();
-      if (bridgeCacheKey === void 0) {
-        return void 0;
-      }
-      const staleBridge = require.cache?.[bridgeCacheKey];
-      if (staleBridge === void 0) {
-        return void 0;
-      }
-      delete require.cache[bridgeCacheKey];
-      const childModules = module2.children;
-      if (Array.isArray(childModules)) {
-        for (let index = childModules.length - 1; index >= 0; index -= 1) {
-          if (childModules[index] === staleBridge) {
-            childModules.splice(index, 1);
-          }
-        }
-      }
-      return staleBridge.exports;
-    }
-    function loadInstance() {
-      const evictedBridge = evictBridgeModule();
-      const bridge = require_bindings_wasm();
-      if (bridge === evictedBridge || loadedBridges.has(bridge)) {
-        throw new WasmRuntimeError(
-          `${INTERNAL_ERROR_PREFIX}: the WebAssembly instance was terminated and this module loader cannot create a fresh one; restart the process or worker to continue`
-        );
-      }
-      loadedBridges.add(bridge);
-      return new WasmInstance(bridge);
-    }
-    var activeInstance;
-    function currentInstance() {
-      activeInstance ?? (activeInstance = loadInstance());
-      return activeInstance;
-    }
-    var allocations = new FinalizationRegistry(({ instance, prototype, pointer }) => {
-      if (instance.terminated) {
-        return;
-      }
-      try {
-        instance.call(() => {
-          const shell = Object.create(prototype);
-          shell.__wbg_ptr = pointer;
-          shell.free();
-        });
-      } catch {
-      }
-    });
-    var Owned = class {
-      constructor(instance, create, label) {
-        this.instance = instance;
-        this.label = label;
-        const inner = instance.call(create);
-        const object = inner;
-        const pointer = object.__destroy_into_raw();
-        object.__wbg_ptr = pointer;
-        allocations.register(inner, { instance, prototype: Object.getPrototypeOf(inner), pointer }, inner);
-        this.inner = inner;
-      }
-      /** The live object, for passing as an argument to another call on the same instance. */
-      raw() {
-        if (this.inner === void 0) {
-          throw new Error(`${this.label} has been freed`);
-        }
-        return this.inner;
-      }
-      use(operation) {
-        const inner = this.inner;
-        if (inner === void 0) {
-          throw new Error(`${this.label} has been freed`);
-        }
-        return this.instance.call(() => operation(inner));
-      }
-      free() {
-        const inner = this.inner;
-        if (inner === void 0) {
-          return;
-        }
-        this.inner = void 0;
-        allocations.unregister(inner);
-        if (!this.instance.terminated) {
-          this.instance.call(() => inner.free());
-        }
-      }
-    };
-    activeInstance = loadInstance();
-    exports2.DEFAULT_TEMPLATE_NAME = "template";
-    var TemplateFile = class {
-      constructor(path22) {
-        this.path = path22;
+    var bridge = require_bindings_wasm();
+    var TemplateFile2 = class {
+      constructor(path24) {
+        this.path = path24;
       }
       readBytes() {
         return (0, fs_1.readFileSync)(this.path);
       }
     };
-    exports2.TemplateFile = TemplateFile;
-    var TemplateContent2 = class {
-      constructor(content, name = exports2.DEFAULT_TEMPLATE_NAME) {
-        this.content = content;
-        this.name = name;
-        if (typeof content !== "string" && !(content instanceof Uint8Array)) {
-          throw new TypeError("template content must be a string or a Uint8Array");
-        }
-      }
-      readBytes() {
-        return typeof this.content === "string" ? new TextEncoder().encode(this.content) : this.content;
-      }
-    };
-    exports2.TemplateContent = TemplateContent2;
-    function templateLabel(template) {
-      const label = template instanceof TemplateContent2 ? template.name : template.path;
-      if (typeof label !== "string") {
-        throw new TypeError("template name must be a string");
-      }
-      return label;
-    }
-    function templateBytes(template) {
-      const bytes = template.readBytes();
-      if (!(bytes instanceof Uint8Array)) {
-        throw new TypeError("template content must be a string or a Uint8Array");
-      }
-      return new Uint8Array(bytes);
-    }
+    exports2.TemplateFile = TemplateFile2;
     var RuleFile = class {
-      constructor(path22) {
-        this.path = path22;
+      constructor(path24) {
+        this.path = path24;
       }
       readContent() {
         return (0, fs_1.readFileSync)(this.path, "utf8");
@@ -82310,8 +78236,8 @@ var require_cloudformation_validate = __commonJS({
     };
     exports2.RuleFile = RuleFile;
     var SchemaFile = class {
-      constructor(path22, typeName) {
-        this.path = path22;
+      constructor(path24, typeName) {
+        this.path = path24;
         this.typeName = typeName;
       }
       readContent() {
@@ -82319,64 +78245,6 @@ var require_cloudformation_validate = __commonJS({
       }
     };
     exports2.SchemaFile = SchemaFile;
-    var MAX_WASM_INPUT_DEPTH = 64;
-    var MAP_FOR_EACH = Map.prototype.forEach;
-    function copyWasmInput(value, path22, depth = 0, ancestors = /* @__PURE__ */ new Set()) {
-      if (value === null || typeof value !== "object" && typeof value !== "function") {
-        return value;
-      }
-      if (depth > MAX_WASM_INPUT_DEPTH) {
-        throw new TypeError(`${path22} exceeds the supported nesting depth`);
-      }
-      if (ancestors.has(value)) {
-        throw new TypeError(`${path22} must not contain a cycle`);
-      }
-      ancestors.add(value);
-      try {
-        if (Array.isArray(value)) {
-          const length = Object.getOwnPropertyDescriptor(value, "length")?.value;
-          if (!Number.isSafeInteger(length) || length < 0) {
-            throw new TypeError(`${path22} must have a valid array length`);
-          }
-          const copied2 = [];
-          for (let index = 0; index < length; index += 1) {
-            const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-            if (descriptor === void 0 || !("value" in descriptor)) {
-              throw new TypeError(`${path22}[${index}] must be a value property`);
-            }
-            copied2.push(copyWasmInput(descriptor.value, `${path22}[${index}]`, depth + 1, ancestors));
-          }
-          return copied2;
-        }
-        if (value instanceof Map) {
-          const copied2 = /* @__PURE__ */ new Map();
-          MAP_FOR_EACH.call(value, (entryValue, entryKey) => {
-            copied2.set(
-              copyWasmInput(entryKey, `${path22} key`, depth + 1, ancestors),
-              copyWasmInput(entryValue, `${path22} value`, depth + 1, ancestors)
-            );
-          });
-          return copied2;
-        }
-        if (!isPlainRecord(value)) {
-          throw new TypeError(`${path22} must contain only plain objects, arrays, maps, and primitive values`);
-        }
-        const copied = /* @__PURE__ */ Object.create(null);
-        for (const key of Reflect.ownKeys(value)) {
-          if (typeof key !== "string") {
-            throw new TypeError(`${path22} property names must be strings`);
-          }
-          const descriptor = Object.getOwnPropertyDescriptor(value, key);
-          if (descriptor === void 0 || !("value" in descriptor)) {
-            throw new TypeError(`${path22}.${key} must be a value property`);
-          }
-          copied[key] = copyWasmInput(descriptor.value, `${path22}.${key}`, depth + 1, ancestors);
-        }
-        return copied;
-      } finally {
-        ancestors.delete(value);
-      }
-    }
     function toExternalRuleSources(sources) {
       return (sources ?? []).map(
         (source) => source instanceof RuleFile ? { name: source.path, content: source.readContent() } : source
@@ -82394,14 +78262,6 @@ var require_cloudformation_validate = __commonJS({
         schemaValidatorConfig: config?.schemaValidatorConfig ? toWasmSchemaValidatorConfig(config.schemaValidatorConfig) : void 0
       };
     }
-    function toWasmCompositeEngineConfig(config) {
-      return {
-        regoRules: toExternalRuleSources(config?.regoRules),
-        celRules: toExternalRuleSources(config?.celRules),
-        guardRules: toExternalRuleSources(config?.guardRules),
-        schemaValidatorConfig: config?.schemaValidatorConfig ? toWasmSchemaValidatorConfig(config.schemaValidatorConfig) : void 0
-      };
-    }
     function toWasmSchemaValidatorConfig(config) {
       return {
         additionalSchemas: toAdditionalSchemas(config?.additionalSchemas)
@@ -82409,123 +78269,89 @@ var require_cloudformation_validate = __commonJS({
     }
     var TemplateModel = class {
       constructor(template) {
-        const bytes = templateBytes(template);
-        this.owned = new Owned(currentInstance(), (bridge) => bridge.WasmSemanticModel.parse(bytes), "TemplateModel");
+        this.inner = bridge.WasmSemanticModel.parse(template.readBytes());
       }
       resources() {
-        return this.owned.use((inner) => inner.resources());
+        return this.inner.resources();
       }
       parameters() {
-        return this.owned.use((inner) => inner.parameters());
+        return this.inner.parameters();
       }
       outputs() {
-        return this.owned.use((inner) => inner.outputs());
+        return this.inner.outputs();
       }
       conditions() {
-        return this.owned.use((inner) => inner.conditions());
+        return this.inner.conditions();
       }
       transforms() {
-        return this.owned.use((inner) => inner.transforms());
+        return this.inner.transforms();
       }
       formatVersion() {
-        return this.owned.use((inner) => inner.formatVersion());
+        return this.inner.formatVersion();
       }
       description() {
-        return this.owned.use((inner) => inner.description());
+        return this.inner.description();
       }
       toDiagnosticModel() {
-        return this.owned.use((inner) => inner.toDiagnosticModel());
+        return this.inner.toDiagnosticModel();
       }
-      sourceLocation(path22) {
-        if (typeof path22 !== "string") {
-          throw new TypeError("path must be a string");
-        }
-        return this.owned.use((inner) => inner.sourceLocation(path22));
+      sourceLocation(path24) {
+        return this.inner.sourceLocation(path24);
       }
       free() {
-        this.owned.free();
+        this.inner.free();
       }
     };
     exports2.TemplateModel = TemplateModel;
     var SchemaValidator = class {
       constructor(config) {
-        const wasmConfig = copyWasmInput(toWasmSchemaValidatorConfig(config), "schema validator config");
-        this.instance = currentInstance();
-        this.owned = new Owned(
-          this.instance,
-          (bridge) => new bridge.WasmSchemaValidator(wasmConfig),
-          "SchemaValidator"
-        );
+        this.inner = new bridge.WasmSchemaValidator(toWasmSchemaValidatorConfig(config));
       }
       listRules() {
-        return this.owned.use((inner) => inner.listRules());
+        return this.inner.listRules();
       }
       schemaCount() {
-        return this.owned.use((inner) => inner.schemaCount());
+        return this.inner.schemaCount();
       }
       validate(template, region) {
-        if (region !== void 0 && typeof region !== "string") {
-          throw new TypeError("region must be a string");
-        }
-        const bytes = templateBytes(template);
-        const model = new Owned(this.instance, (bridge) => bridge.WasmSemanticModel.parse(bytes), "TemplateModel");
+        const model = bridge.WasmSemanticModel.parse(template.readBytes());
         try {
-          const parsed = model.raw();
-          return this.owned.use((inner) => inner.validate(parsed, region).diagnostics);
+          return this.inner.validate(model, region).diagnostics;
         } finally {
           model.free();
         }
       }
       free() {
-        this.owned.free();
+        this.inner.free();
       }
     };
     exports2.SchemaValidator = SchemaValidator;
-    function createEngineClass(label, wasmClass, toWasmConfig) {
+    function createEngineClass(WasmClass) {
       return class {
         constructor(config) {
-          const wasmConfig = copyWasmInput(toWasmConfig(config), `${label} config`);
-          this.owned = new Owned(currentInstance(), (bridge) => new (wasmClass(bridge))(wasmConfig), label);
-        }
-        validateTemplate(template, config) {
-          const bytes = templateBytes(template);
-          const label2 = templateLabel(template);
-          const wasmConfig = copyWasmInput(config ?? {}, "validation config");
-          return this.owned.use((inner) => inner.validateTemplate(bytes, wasmConfig, label2));
+          this.inner = new WasmClass(toWasmEngineConfig(config));
         }
         validateStandard(template, config) {
-          return this.validateTemplate(template, { ...config, detailLevel: "STANDARD" });
+          return this.inner.validateStandard(template.readBytes(), config ?? {}, template.path);
         }
         validateDetailed(template, config) {
-          return this.validateTemplate(template, { ...config, detailLevel: "DETAILED" });
-        }
-        validateAwsCliCommand(request2) {
-          if (!(request2 instanceof AwsCliCommand)) {
-            throw new TypeError("request must be an AwsCliCommand");
-          }
-          const wire = toWireAwsCliCommand(request2);
-          return fromWireAwsCliCommandValidation(this.owned.use((inner) => inner.validateAwsCliCommand(wire)));
+          return this.inner.validateDetailed(template.readBytes(), config ?? {}, template.path);
         }
         listRules() {
-          return this.owned.use((inner) => inner.listRules());
+          return this.inner.listRules();
         }
         engineName() {
-          return this.owned.use((inner) => inner.engineName());
+          return this.inner.engineName();
         }
         free() {
-          this.owned.free();
+          this.inner.free();
         }
       };
     }
-    exports2.RegoEngine = createEngineClass("RegoEngine", (bridge) => bridge.WasmRegoEngine, toWasmEngineConfig);
-    exports2.CelEngine = createEngineClass("CelEngine", (bridge) => bridge.WasmCelEngine, toWasmEngineConfig);
-    exports2.CompositeEngine = createEngineClass(
-      "CompositeEngine",
-      (bridge) => bridge.WasmCompositeEngine,
-      toWasmCompositeEngineConfig
-    );
+    exports2.RegoEngine = createEngineClass(bridge.WasmRegoEngine);
+    exports2.CelEngine = createEngineClass(bridge.WasmCelEngine);
     function version3() {
-      return currentInstance().call((bridge) => bridge.version());
+      return bridge.version();
     }
   }
 });
@@ -82550,29 +78376,16 @@ function mapSeverity(severity) {
       return "warning";
   }
 }
-function defaultRegoRuleIndex() {
-  if (!ruleIndex) {
-    const indexFile = path14.join(RULES_DIRECTORY, "index.generated.json");
-    ruleIndex = JSON.parse(fs10.readFileSync(indexFile, "utf-8"));
-  }
-  return ruleIndex;
-}
-function loadBuiltinRegoRules(resourceTypes) {
-  return defaultRegoRuleIndex().rules.filter((r) => r.types === null || r.types.some((type) => resourceTypes.has(type))).sort((a, b) => a.file.localeCompare(b.file)).map((r) => ({
-    name: r.file,
-    content: fs10.readFileSync(path14.join(RULES_DIRECTORY, r.file), "utf-8")
-  }));
-}
 function isContainedWithin(root, child) {
-  const rel = path14.relative(root, child);
-  return !rel.startsWith("..") && !path14.isAbsolute(rel);
+  const rel = path15.relative(root, child);
+  return !rel.startsWith("..") && !path15.isAbsolute(rel);
 }
 function loadSchemasFromDirectory(dir) {
   const schemas = [];
-  if (!fs10.existsSync(dir)) {
+  if (!fs11.existsSync(dir)) {
     return schemas;
   }
-  const rootReal = fs10.realpathSync(dir);
+  const rootReal = fs11.realpathSync(dir);
   function walk(currentDir, depth) {
     if (depth > MAX_SCHEMA_DIRECTORY_DEPTH) {
       throw new UnscopedValidationError(
@@ -82580,9 +78393,9 @@ function loadSchemasFromDirectory(dir) {
         `[CloudFormation Validate] Schema directory exceeds maximum depth of ${MAX_SCHEMA_DIRECTORY_DEPTH}: ${currentDir}`
       );
     }
-    const entries = fs10.readdirSync(currentDir, { withFileTypes: true });
+    const entries = fs11.readdirSync(currentDir, { withFileTypes: true });
     for (const entry of entries) {
-      const fullPath = path14.join(currentDir, entry.name);
+      const fullPath = path15.join(currentDir, entry.name);
       if (entry.isSymbolicLink()) {
         throw new UnscopedValidationError(
           lit`SchemaLoadError`,
@@ -82590,7 +78403,7 @@ function loadSchemasFromDirectory(dir) {
         );
       }
       if (entry.isDirectory()) {
-        const resolved = fs10.realpathSync(fullPath);
+        const resolved = fs11.realpathSync(fullPath);
         if (!isContainedWithin(rootReal, resolved)) {
           throw new UnscopedValidationError(
             lit`SchemaLoadError`,
@@ -82599,7 +78412,7 @@ function loadSchemasFromDirectory(dir) {
         }
         walk(fullPath, depth + 1);
       } else if (entry.isFile() && entry.name.endsWith(".json")) {
-        const content = fs10.readFileSync(fullPath, "utf-8");
+        const content = fs11.readFileSync(fullPath, "utf-8");
         let parsed;
         try {
           parsed = JSON.parse(content);
@@ -82630,53 +78443,19 @@ function loadSchemasFromDirectory(dir) {
   }
   return schemas;
 }
-function loadTemplates(stacks) {
-  const ret = {};
-  for (const stack of stacks) {
-    ret[stack.templatePath] = fs10.readFileSync(stack.templatePath, "utf-8");
-  }
-  return ret;
-}
-function resourceTypesInTemplates(templateData) {
-  const ret = /* @__PURE__ */ new Set();
-  for (const template of templateData) {
-    try {
-      const parsed = JSON.parse(template);
-      for (const resource of Object.values(parsed?.Resources ?? {})) {
-        if (resource && typeof resource === "object" && typeof resource.Type === "string") {
-          ret.add(resource.Type);
-        }
-      }
-    } catch (e) {
-    }
-  }
-  return ret;
-}
-function isSubset(subset, superset) {
-  for (const elem of subset) {
-    if (!superset.has(elem)) {
-      return false;
-    }
-  }
-  return true;
-}
-var fs10, path14, import_cloudformation_validate, VALIDATE_METRIC, DIAGNOSTICS_METRIC, CloudFormationValidatePlugin, RULES_DIRECTORY, ruleIndex, IGNORE_RULES, MAX_SCHEMA_DIRECTORY_DEPTH;
+var fs11, path15, import_cloudformation_validate, VALIDATE_DETAILED_METRIC, DIAGNOSTICS_METRIC, CloudFormationValidatePlugin, IGNORE_RULES, MAX_SCHEMA_DIRECTORY_DEPTH;
 var init_cloudformation_validate_plugin = __esm({
   "../../aws-cdk-lib/core/lib/validation/cloudformation-validate-plugin.ts"() {
     "use strict";
-    fs10 = __toESM(require("fs"));
-    path14 = __toESM(require("path"));
+    fs11 = __toESM(require("fs"));
+    path15 = __toESM(require("path"));
     import_cloudformation_validate = __toESM(require_cloudformation_validate());
     init_errors();
     init_literal_string();
     init_perf();
-    VALIDATE_METRIC = "CloudFormationValidate.validate";
+    VALIDATE_DETAILED_METRIC = "CloudFormationValidate.validate";
     DIAGNOSTICS_METRIC = "CloudFormationValidate.diagnostics";
     CloudFormationValidatePlugin = class _CloudFormationValidatePlugin {
-      constructor(props = {}) {
-        this.props = props;
-      }
-      props;
       /**
        * The default name of this plugin
        */
@@ -82705,54 +78484,41 @@ var init_cloudformation_validate_plugin = __esm({
        * @internal
        */
       static _configureSingleton(props) {
-        _CloudFormationValidatePlugin._disposeSingleton();
         _CloudFormationValidatePlugin._instance = new _CloudFormationValidatePlugin(props);
-      }
-      /**
-       * Release the validator engine’s off-heap WASM memory and forget the instance
-       *
-       * @internal
-       */
-      static _disposeSingleton() {
-        _CloudFormationValidatePlugin._instance?._dispose();
-        _CloudFormationValidatePlugin._instance = void 0;
       }
       static _instance;
       name = _CloudFormationValidatePlugin.PLUGIN_NAME;
       engine;
-      engineResourceTypes;
-      disposed = false;
-      /**
-       * Release the validator engine’s off-heap WASM memory
-       *
-       * @internal
-       */
-      _dispose() {
-        if (this.disposed) {
-          return;
+      constructor(props = {}) {
+        const config = {};
+        if (props.regoRules) {
+          config.customRules = props.regoRules;
         }
-        this.disposed = true;
-        this.engine?.free();
+        if (props.guardRules) {
+          config.guardRules = props.guardRules;
+        }
+        if (props._additionalSchemasDirectory) {
+          config.schemaValidatorConfig = {
+            additionalSchemas: loadSchemasFromDirectory(props._additionalSchemasDirectory)
+          };
+        }
+        this.engine = new import_cloudformation_validate.RegoEngine(config);
       }
       get version() {
         return (0, import_cloudformation_validate.version)();
       }
       get ruleIds() {
-        return [(0, import_cloudformation_validate.version)()];
+        return this.engine.listRules().filter((r) => !IGNORE_RULES.has(r.id) && r.severity !== "INFO" && r.severity !== "DEBUG").map((r) => r.id);
       }
       validate(context) {
         const violations = [];
-        const allTemplates = loadTemplates(context.stackTemplates);
-        const allResourceTypes = resourceTypesInTemplates(Object.values(allTemplates));
-        const engine = this.initializeEngine(allResourceTypes);
         for (const { stackConstructPath, templatePath, accountId, region } of context.stackTemplates) {
-          const templateFile = new import_cloudformation_validate.TemplateContent(allTemplates[templatePath], templatePath);
+          const templateFile = new import_cloudformation_validate.TemplateFile(templatePath);
           const report = (() => {
             var _stack = [];
             try {
-              const _span = __using(_stack, profileSpan(VALIDATE_METRIC, { telemetry: true }));
-              return engine.validateTemplate(templateFile, {
-                detailLevel: "STANDARD",
+              const _span = __using(_stack, profileSpan(VALIDATE_DETAILED_METRIC, { telemetry: true }));
+              return this.engine.validateDetailed(templateFile, {
                 pseudoParameterOverrides: {
                   accountId,
                   region
@@ -82801,17 +78567,16 @@ var init_cloudformation_validate_plugin = __esm({
               templatePath,
               locations: diagnostic.propertyPath ? [diagnostic.propertyPath] : []
             };
-            const propertyPathPefix = diagnostic.propertyPath ? `${diagnostic.propertyPath.replace(/^Properties\./, "")}: ` : "";
-            const description = `${propertyPathPefix}${diagnostic.message}`;
             const existing = violations.find(
-              (v) => v.ruleName === diagnostic.ruleId && v.severity === severity && v.description === description
+              (v) => v.ruleName === diagnostic.ruleId && v.severity === severity
             );
+            const propertyPathPefix = diagnostic.propertyPath ? `${diagnostic.propertyPath.replace(/^Properties\./, "")}: ` : "";
             if (existing) {
               existing.violatingResources.push(violatingResource);
             } else {
               violations.push({
                 ruleName: diagnostic.ruleId,
-                description,
+                description: `${propertyPathPefix}${diagnostic.message}`,
                 severity,
                 fix: diagnostic.suggestedFix,
                 violatingResources: [violatingResource],
@@ -82825,36 +78590,7 @@ var init_cloudformation_validate_plugin = __esm({
           violations
         };
       }
-      initializeEngine(resourceTypes) {
-        if (this.disposed) {
-          throw new AssumptionError(lit`CloudFormationValidatePluginDisposed`, "CloudFormationValidatePlugin already disposed, cannot re-initialize engine");
-        }
-        if (this.engine && this.engineResourceTypes && isSubset(resourceTypes, this.engineResourceTypes)) {
-          return this.engine;
-        }
-        const config = {};
-        const regoRules = [
-          ...this.props.includeDefaultRules ?? true ? loadBuiltinRegoRules(resourceTypes) : [],
-          ...this.props.regoRules ?? []
-        ];
-        if (regoRules.length > 0) {
-          config.regoRules = regoRules;
-        }
-        if (this.props.guardRules) {
-          config.guardRules = this.props.guardRules;
-        }
-        if (this.props._additionalSchemasDirectory) {
-          config.schemaValidatorConfig = {
-            additionalSchemas: loadSchemasFromDirectory(this.props._additionalSchemasDirectory)
-          };
-        }
-        this.engine?.free();
-        this.engine = new import_cloudformation_validate.CompositeEngine(config);
-        this.engineResourceTypes = resourceTypes;
-        return this.engine;
-      }
     };
-    RULES_DIRECTORY = path14.join(__dirname, "rules");
     IGNORE_RULES = /* @__PURE__ */ new Set([
       // WHAT: 'DependsOn' already implied by a 'GetAtt', remove the DependsOn.
       // WHY: CDK adds both. It doesn't hurt to have both, and it's more effort to remove them.
@@ -82864,11 +78600,11 @@ var init_cloudformation_validate_plugin = __esm({
       // WHY: CDK is generating these, humans are not authoring them.
       // Will be silenced forever.
       "W1020",
-      // WHAT: CloudFormation Metadata Context blocks are missing, lack a rationale, or do not match the schema.
-      // WHY: CDK only adds Metadata Context when users explicitly opt in, so requiring it would warn for existing apps.
-      "I4010",
-      "W4011",
-      "W4012",
+      // WHAT: Fn::GetStackOutput is not an allowed direct source for Fn::Split.
+      // WHY: CDK generates this nesting when deserializing weak string-list cross-stack references,
+      // and customers cannot control the generated expression.
+      // https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/intrinsic-function-reference-split.html
+      "E1018",
       // WHAT: Hardcoded ARNs
       // WHY: Hardcoding an ARN is part of the behavior of some constructs (e.g., setting up multi-account DynamoDB table replicas)
       "W9002",
@@ -82876,6 +78612,13 @@ var init_cloudformation_validate_plugin = __esm({
       // WHY: Hardcoding an account ID in ARNs is commonly done in CDK when we are setting up large applications that
       // span accounts.
       "W9013",
+      // WHAT: value type tracking (parameter default should be a string)
+      // WHY: This is a valid finding, but CDK can synthesize Fn::ImportValue as a parameter default when resolving
+      // a cross-stack reference. CloudFormation does not support intrinsic functions in the Parameters section.
+      // https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/parameters-section-structure.html
+      // https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/intrinsic-function-reference.html
+      // <https://github.com/aws-cloudformation/cloudformation-validate/issues/194>
+      "E2001",
       // WHAT: built-in function not recognized
       // WHY: there are intrinsic functions that the plugin doesn't know about that are nevertheless valid.
       // This diagnostic is intended to protect against typos in templates, but since the intrinsics
@@ -82888,17 +78631,11 @@ var init_cloudformation_validate_plugin = __esm({
 });
 
 // ../../aws-cdk-lib/core/lib/validation/private/construct-tree.ts
-function propertyAssignmentMatchesPropertyPath(meta, propertyPath) {
-  return propertyPath === `Properties.${meta.data.propertyName}` || propertyPath.startsWith(`Properties.${meta.data.propertyName}.`);
-}
-function isPropertyMutationMetadataEntry(entry) {
-  return entry.type === import_cloud_assembly_schema2.ArtifactMetadataEntryType.PROPERTY_ASSIGNMENT;
-}
-var import_cloud_assembly_schema2, ConstructTree, STACK_TRACE_HINT;
+var import_cloud_assembly_schema3, ConstructTree, STACK_TRACE_HINT;
 var init_construct_tree = __esm({
   "../../aws-cdk-lib/core/lib/validation/private/construct-tree.ts"() {
     "use strict";
-    import_cloud_assembly_schema2 = __toESM(require_lib2());
+    import_cloud_assembly_schema3 = __toESM(require_lib2());
     init_app2();
     init_cfn_resource();
     init_construct_iteration();
@@ -82918,15 +78655,15 @@ var init_construct_tree = __esm({
           this._constructByPath.set(child.node.path, child);
           const defaultChild = child.node.defaultChild;
           if (defaultChild && CfnResource.isCfnResource(defaultChild)) {
-            const stack = templateStackOf(defaultChild);
+            const stack = stackOf(defaultChild);
             const logicalId = stack.resolve(defaultChild.logicalId);
             this.setLogicalId(stack, logicalId, child);
           }
         }
         for (const child of iterateDfsPreorder(this.root)) {
           if (CfnResource.isCfnResource(child)) {
-            const stack = templateStackOf(child);
-            const logicalId = templateStackOf(child).resolve(child.logicalId);
+            const stack = stackOf(child);
+            const logicalId = stackOf(child).resolve(child.logicalId);
             this.setLogicalId(stack, logicalId, child);
           }
         }
@@ -82951,7 +78688,7 @@ var init_construct_tree = __esm({
         let node = this.root;
         while (node) {
           rootPath.push(this.constructTraceLevelFromTreeNode(node));
-          stackTraces.push(this.creationTrace(node)?.split("\n"));
+          stackTraces.push(this.stackTrace(node));
           const component = components.shift();
           node = component !== void 0 ? node.node.tryFindChild(component) : void 0;
         }
@@ -83001,36 +78738,20 @@ var init_construct_tree = __esm({
           libraryVersion: constructInfo?.version
         };
       }
-      creationTraceByPath(path22) {
-        const construct = this.getConstructByPath(path22);
+      stackTraceByPath(path24) {
+        const construct = this.getConstructByPath(path24);
         if (!construct) {
           return void 0;
         }
-        return this.creationTrace(construct);
+        return this.stackTrace(construct);
       }
       /**
        * Return the stack trace for a given construct path
        *
        * Returns a stack trace if stack trace information is found, or `undefined` if not.
        */
-      creationTrace(construct) {
-        return construct?.node.metadata.find((meta) => meta.type === import_cloud_assembly_schema2.ArtifactMetadataEntryType.CREATION_STACK)?.data?.join("\n");
-      }
-      mutationTracesByPath(constructPath, propertyPath) {
-        const construct = this.getConstructByPath(constructPath);
-        if (!construct) {
-          return [];
-        }
-        return this.mutationTraces(construct, propertyPath);
-      }
-      /**
-       * Return mutation traces for the given construct and property path
-       *
-       * The `propertyPath` must start with `Properties.`, and can contain nested properties, e.g. `Properties.MyProperty.NestedProperty`.
-       * We will report the best information that we have.
-       */
-      mutationTraces(construct, propertyPath) {
-        return construct?.node.metadata.filter(isPropertyMutationMetadataEntry).filter((meta) => propertyAssignmentMatchesPropertyPath(meta, propertyPath)).map((meta) => meta.data.stackTrace.join("\n"));
+      stackTrace(construct) {
+        return construct?.node.metadata.find((meta) => meta.type === import_cloud_assembly_schema3.ArtifactMetadataEntryType.CREATION_STACK)?.data;
       }
       /**
        * Get a specific Construct by the node.addr
@@ -83038,8 +78759,8 @@ var init_construct_tree = __esm({
        * @param path the node.addr of the construct
        * @returns the Construct
        */
-      getConstructByPath(path22) {
-        return this._constructByPath.get(path22);
+      getConstructByPath(path24) {
+        return this._constructByPath.get(path24);
       }
       /**
        * Get a specific Construct by the CfnResource logical ID. This will
@@ -83053,6 +78774,52 @@ var init_construct_tree = __esm({
       }
     };
     STACK_TRACE_HINT = "Run with '--debug' to include location info";
+  }
+});
+
+// ../../aws-cdk-lib/core/lib/validation/private/color.ts
+var Col, Colorize;
+var init_color = __esm({
+  "../../aws-cdk-lib/core/lib/validation/private/color.ts"() {
+    "use strict";
+    Col = class {
+      static RED = "31";
+      static ORANGE = "38;5;208";
+      static YELLOW = "33";
+      static BLUE = "34";
+      static BOLD = "1";
+      static UNDERLINE = "4";
+      static GREY = "90";
+    };
+    Colorize = class _Colorize {
+      static red(str) {
+        return _Colorize.colorize(Col.RED, str);
+      }
+      static orange(str) {
+        return _Colorize.colorize(Col.ORANGE, str);
+      }
+      static yellow(str) {
+        return _Colorize.colorize(Col.YELLOW, str);
+      }
+      static blue(str) {
+        return _Colorize.colorize(Col.BLUE, str);
+      }
+      static grey(str) {
+        return _Colorize.colorize(Col.GREY, str);
+      }
+      static bold(str) {
+        return _Colorize.colorize(Col.BOLD, str);
+      }
+      static underline(str) {
+        return _Colorize.colorize(Col.UNDERLINE, str);
+      }
+      static colorize(col, str) {
+        if (process.env.FORCE_COLOR === "0" || process.env.NO_COLOR || !process.stdout.isTTY || !process.stderr.isTTY) {
+          return str;
+        }
+        return `\x1B[${col}m${str}\x1B[0m`;
+      }
+    };
   }
 });
 
@@ -83073,6 +78840,9 @@ var init_trace = __esm({
        */
       formatJson(constructPath) {
         return this.tree.traceFromPath(constructPath);
+      }
+      creationStackTraceByPath(constructPath) {
+        return this.tree.stackTraceByPath(constructPath);
       }
       /**
        * This will render something like this:
@@ -83148,10 +78918,11 @@ function isSuppressibleViolation(violation) {
   const isErrorAnnotation = violation.ruleMetadata?.["cdk:annotation"] && violation.severity?.toLowerCase() === "error";
   return !isFatal && !isErrorAnnotation;
 }
-var PolicyValidationReportFormatter, KNOWN_SEVERITIES, ExtraObjectData;
+var path16, PolicyValidationReportFormatter, KNOWN_SEVERITIES;
 var init_report2 = __esm({
   "../../aws-cdk-lib/core/lib/validation/private/report.ts"() {
     "use strict";
+    path16 = __toESM(require("path"));
     init_trace();
     init_report();
     PolicyValidationReportFormatter = class {
@@ -83179,7 +78950,10 @@ var init_report2 = __esm({
               severity: violation.severity,
               violatingResources: violation.violatingResources,
               violatingConstructs: violation.violatingResources.map((resource) => {
-                const constructPath = resource.constructPath;
+                const constructPath = resource.constructPath ?? (resource.templatePath && resource.resourceLogicalId ? this.tree.getConstructByLogicalId(
+                  path16.basename(resource.templatePath),
+                  resource.resourceLogicalId
+                )?.node.path : void 0);
                 return {
                   constructStack: constructPath ? this.reportTrace.formatJson(constructPath) : void 0,
                   constructPath,
@@ -83192,31 +78966,14 @@ var init_report2 = __esm({
           }))
         };
       }
-      formatJson(reps, schemaVersion, stackTraces, suppressedByReport) {
+      formatJson(reps, schemaVersion, suppressedByReport) {
         return {
           version: schemaVersion,
           title: "Validation Report",
-          pluginReports: this.buildPluginReports(reps, stackTraces, suppressedByReport)
+          pluginReports: this.buildPluginReports(reps, suppressedByReport)
         };
       }
-      buildPluginReports(reps, stackTraces, suppressedByReport) {
-        const results = [];
-        for (let idx = 0; idx < reps.length; idx++) {
-          const rep = reps[idx];
-          const suppressed = suppressedByReport?.get(idx);
-          if (rep.success && rep.violations.length === 0 && !suppressed) continue;
-          results.push({
-            pluginName: rep.pluginName,
-            pluginVersion: rep.pluginVersion,
-            conclusion: rep.success ? "success" : "failure",
-            metadata: rep.metadata,
-            violations: rep.violations.map((violation) => this.formatViolationJson(violation, stackTraces)),
-            suppressedViolations: suppressed ? suppressed.map((sv) => this.formatSuppressedViolationJson(sv, stackTraces)) : void 0
-          });
-        }
-        return results;
-      }
-      formatViolationJson(violation, stackTraces) {
+      formatViolationJson(violation) {
         const severity = normalizeSeverity(violation.severity);
         return {
           ruleName: violation.ruleName,
@@ -83227,6 +78984,12 @@ var init_report2 = __esm({
           ruleMetadata: violation.ruleMetadata,
           violatingConstructs: violation.violatingResources.map((resource) => {
             let constructPath = resource.constructPath;
+            if (!constructPath && resource.templatePath && resource.resourceLogicalId) {
+              constructPath = this.tree.getConstructByLogicalId(
+                path16.basename(resource.templatePath),
+                resource.resourceLogicalId
+              )?.node.path;
+            }
             const constructInfo = constructPath ? this.tree.constructTraceLevelFromConstructPath(constructPath) : void 0;
             const result = {
               // The constructPath is not optional in the output JSON, so put an empty string here if we don't have it.
@@ -83238,14 +79001,15 @@ var init_report2 = __esm({
                 logicalId: resource.resourceLogicalId,
                 propertyPaths: resource.locations.length > 0 ? resource.locations : void 0
               } : void 0,
-              stackTraces: stackTraces.get(resource)
+              // TODO: Property-level stack trace
+              stackTraces: constructPath ? this.creationStackTrace(constructPath) : void 0
             };
             return result;
           })
         };
       }
-      formatSuppressedViolationJson(sv, stackTraces) {
-        const base = this.formatViolationJson(sv, stackTraces);
+      formatSuppressedViolationJson(sv) {
+        const base = this.formatViolationJson(sv);
         return {
           ...base,
           acknowledgedId: sv.acknowledgedId,
@@ -83254,18 +79018,184 @@ var init_report2 = __esm({
           acknowledgedStackTrace: sv.acknowledgedStackTrace || void 0
         };
       }
+      buildPluginReports(reps, suppressedByReport) {
+        const results = [];
+        for (let idx = 0; idx < reps.length; idx++) {
+          const rep = reps[idx];
+          const suppressed = suppressedByReport?.get(idx);
+          if (rep.success && rep.violations.length === 0 && !suppressed) continue;
+          results.push({
+            pluginName: rep.pluginName,
+            pluginVersion: rep.pluginVersion,
+            conclusion: rep.success ? "success" : "failure",
+            metadata: rep.metadata,
+            violations: rep.violations.map((violation) => this.formatViolationJson(violation)),
+            suppressedViolations: suppressed ? suppressed.map((sv) => this.formatSuppressedViolationJson(sv)) : void 0
+          });
+        }
+        return results;
+      }
+      /**
+       * Returns all stack traces on the root path of the construct tree for the given construct path.
+       *
+       * First element of the array will be the stack trace of the root, the next
+       * the stack trace of the first stack, etc. The last element of the array will
+       * be the stack trace of the construct itself.
+       */
+      creationStackTrace(constructPath) {
+        return this.reportTrace.creationStackTraceByPath(constructPath);
+      }
     };
     KNOWN_SEVERITIES = /* @__PURE__ */ new Set(["fatal", "error", "warning", "info"]);
-    ExtraObjectData = class {
-      extra = /* @__PURE__ */ new WeakMap();
-      constructor() {
-      }
-      attach(obj, data) {
-        this.extra.set(obj, data);
-      }
-      get(obj) {
-        return this.extra.get(obj);
-      }
+  }
+});
+
+// ../../aws-cdk-lib/core/lib/validation/private/modern-formatter.ts
+function formatValidationReports(fileRoot, reports) {
+  const successfullyExecutedPlugins = reports.filter((r) => isPluginFailure(r) === void 0);
+  const pluginFailures = reports.map(isPluginFailure).filter((e) => e !== void 0);
+  const violations = flattenViolations(successfullyExecutedPlugins);
+  violations.sort((a, b) => {
+    const aOrder = SEVERITY_ORDER[a.severity.toLowerCase()] ?? 4;
+    const bOrder = SEVERITY_ORDER[b.severity.toLowerCase()] ?? 4;
+    return aOrder - bOrder;
+  });
+  return [
+    ...pluginFailures.map(formatPluginFailure),
+    ...violations.map((v) => formatViolationBlock(fileRoot, v))
+  ];
+}
+function flattenViolations(reports) {
+  return reports.flatMap((report) => {
+    const pluginName = report.pluginName;
+    return report.violations.flatMap((violation) => {
+      return violation.violatingConstructs.map((construct) => ({
+        severity: normalizeSeverity2(violation.severity),
+        description: violation.description,
+        ruleName: violation.ruleName,
+        pluginName,
+        construct,
+        suggestedFix: violation.suggestedFix,
+        ruleMetadata: violation.ruleMetadata
+      }));
+    });
+  });
+}
+function normalizeSeverity2(severity) {
+  switch (severity?.toLowerCase()) {
+    case "fatal":
+      return "FATAL";
+    case "error":
+      return "ERROR";
+    case "warning":
+      return "WARNING";
+    case "info":
+      return "INFO";
+  }
+  if (!severity) return "WARNING";
+  return sanitize(severity);
+}
+function formatViolationBlock(fileRoot, v) {
+  const lines = [];
+  const location = sourceLocation(fileRoot, v.construct.stackTraces);
+  if (location) {
+    lines.push(Colorize.underline(sanitize(location)));
+  }
+  const pluginNs = namespaceFromPluginName(v.pluginName);
+  const parsed = parseValidationId(v.ruleName);
+  lines.push([
+    Colorize.bold(getSeverityColor(v.severity)(sanitize(v.severity))),
+    Colorize.bold(stripAckTag(sanitize(v.description))),
+    Colorize.grey(`(${sanitize(parsed.namespace ? pluginNameFromNamespace(parsed.namespace) : v.pluginName)})`)
+  ].join(" "));
+  const constructInfo = formatConstructInfo(fileRoot, v.construct);
+  lines.push(`   ${constructInfo}`);
+  if (v.suggestedFix) {
+    lines.push(`   Suggested fix: ${sanitize(v.suggestedFix).replace(/\n/g, "\n   ")}`);
+  }
+  const ackId = normalizeValidationId(v.ruleName, pluginNs);
+  if (isSuppressibleViolation(v)) {
+    lines.push(`   ${Colorize.grey(`Acknowledge with '${sanitize(ackId)}'`)}`);
+  } else {
+    lines.push(`   ${Colorize.grey(`Rule ${sanitize(ackId)}`)}`);
+  }
+  return lines.join("\n");
+}
+function getSeverityColor(severity) {
+  switch (severity.toLowerCase()) {
+    case "fatal":
+      return Colorize.red;
+    case "error":
+      return Colorize.orange;
+    case "warning":
+      return Colorize.yellow;
+    default:
+      return Colorize.blue;
+  }
+}
+function formatConstructInfo(fileRoot, construct) {
+  const parts = [];
+  const logicalId = sanitize(construct.cloudFormationResource?.logicalId);
+  if (construct.constructPath) {
+    const cPath = sanitize(construct.constructPath);
+    parts.push(logicalId ? `${Colorize.bold(cPath)} (${logicalId})` : Colorize.bold(cPath));
+  } else {
+    if (construct.cloudFormationResource?.templatePath) {
+      parts.push(humanFriendlyFilename(fileRoot, sanitize(construct.cloudFormationResource.templatePath)));
+    }
+    if (logicalId) {
+      parts.push(Colorize.bold(logicalId));
+    }
+  }
+  if (construct.constructFqn) {
+    parts.push(Colorize.grey(sanitize(construct.constructFqn)));
+  }
+  return parts.join(" ");
+}
+function stripAckTag(description) {
+  return description.replace(/\s*\[ack:\s*[^\]]+\]\s*/g, "").trim();
+}
+function sourceLocation(fileRoot, stackTraces) {
+  for (const trace of stackTraces ?? []) {
+    const frame = topUserFrame(trace.split("\n"));
+    if (frame && frame.fileName) {
+      return `${humanFriendlyFilename(fileRoot, frame.fileName)}:${frame.sourceLocation}`;
+    }
+  }
+  return void 0;
+}
+function formatPluginFailure(f) {
+  return `${Colorize.orange("ERROR")} ${sanitize(f.error)}`;
+}
+function sanitize(s) {
+  return (s ?? "").replace(CONTROL_CHARS, "\uFFFD");
+}
+function humanFriendlyFilename(root, filename) {
+  const absPath = filename;
+  const relPath = import_path2.default.relative(root, filename);
+  return relPath.length < absPath.length ? relPath : absPath;
+}
+function isPluginFailure(r) {
+  if (r.conclusion === "success" || r.violations.length > 0 || !r.metadata?.error) {
+    return void 0;
+  }
+  return { error: r.metadata.error };
+}
+var import_path2, CONTROL_CHARS, SEVERITY_ORDER;
+var init_modern_formatter = __esm({
+  "../../aws-cdk-lib/core/lib/validation/private/modern-formatter.ts"() {
+    "use strict";
+    import_path2 = __toESM(require("path"));
+    init_color();
+    init_report2();
+    init_validation_id();
+    init_stack_trace();
+    CONTROL_CHARS = /[\x00-\x08\x0B-\x1F\x7F\x9B]/g;
+    SEVERITY_ORDER = {
+      fatal: 0,
+      error: 1,
+      warning: 2,
+      info: 3
     };
   }
 });
@@ -83274,25 +79204,25 @@ var init_report2 = __esm({
 function validateTemplates(root, outdir, assembly) {
   var _stack = [];
   try {
-    if (!APP_TYPE.isMarked(root)) return;
+    if (!App.isApp(root)) return;
     const _span = __using(_stack, profileSpan("validateTemplates", { telemetry: true }));
     const assemblies = getAssemblies(root, assembly);
-    const stacksByPlugin = new DefaultMap(() => /* @__PURE__ */ new Map());
-    const addDefaultPlugin = defaultValidationEnabled(root) && !hasUserRegisteredCloudFormationValidatePlugin(root);
-    for (const stage of iterateAssembliesPostorder(root)) {
-      const stageAssembly = assemblies.get(stage.artifactId);
-      if (!stageAssembly) throw new AssumptionError(lit`ValidationFailed`, `Validation failed, cannot find cloud assembly for stage ${stage.stageName}`);
-      const plugins = pluginsToEvaluate(root, stage, addDefaultPlugin);
-      const validatableTemplates = stageAssembly.stacksRecursively.flatMap((artifact) => allTemplatesForStack(root, artifact));
-      for (const plugin of plugins) {
-        const stacks = stacksByPlugin.ensure(plugin);
-        for (const stack of validatableTemplates) {
-          if (!stacks.has(stack.templatePath)) {
-            stacks.set(stack.templatePath, stack);
+    const stacksByPlugin = /* @__PURE__ */ new Map();
+    visitAssemblies(root, "post", (construct) => {
+      if (STAGE_TYPE.isMarked(construct)) {
+        const stageAssembly = assemblies.get(construct.artifactId);
+        if (!stageAssembly) throw new AssumptionError(lit`ValidationFailed`, `Validation failed, cannot find cloud assembly for stage ${construct.stageName}`);
+        const plugins = pluginsToEvaluate(root, construct);
+        for (const plugin of plugins) {
+          if (!stacksByPlugin.has(plugin)) {
+            stacksByPlugin.set(plugin, /* @__PURE__ */ new Set());
+          }
+          for (const stack of stageAssembly.stacksRecursively) {
+            stacksByPlugin.get(plugin).add(stack);
           }
         }
       }
-    }
+    });
     if (stacksByPlugin.size === 0) return;
     const reports = doInvokeValidationPlugins(outdir, Array.from(stacksByPlugin), root);
     const validateFlagExplicitlyEnabled = getBooleanContext(root, VALIDATE_AGAINST_DEFAULT_RULES, false);
@@ -83300,17 +79230,14 @@ function validateTemplates(root, outdir, assembly) {
     if (!validateFlagExplicitlyEnabled) {
       warningifiedAnyErrors = downgradeCfnValidateErrorsToWarnings(reports);
     }
-    const tree = new ConstructTree(root);
-    inferConstructPathsFromLogicalIds(reports, tree);
-    const stackTraces = collectViolationStackTraces(reports, tree);
     const suppressedByReport = collectSuppressions(root, reports);
-    const formatter = new PolicyValidationReportFormatter(tree);
-    const reportJson = formatter.formatJson(reports, assembly.version, stackTraces, suppressedByReport);
-    const reportFile = path15.join(assembly.directory, VALIDATION_REPORT_FILE);
-    fs11.writeFileSync(reportFile, JSON.stringify(reportJson, void 0, 2));
+    const formatter = new PolicyValidationReportFormatter(new ConstructTree(root));
+    const reportJson = formatter.formatJson(reports, assembly.version, suppressedByReport);
+    const reportFile = path18.join(assembly.directory, VALIDATION_REPORT_FILE);
+    fs12.writeFileSync(reportFile, JSON.stringify(reportJson, void 0, 2));
     if (getBooleanContext(root, VALIDATION_REPORT_JSON_CONTEXT, false)) {
-      fs11.writeFileSync(
-        path15.join(assembly.directory, LEGACY_POLICY_VALIDATION_FILE_PATH),
+      fs12.writeFileSync(
+        path18.join(assembly.directory, LEGACY_POLICY_VALIDATION_FILE_PATH),
         JSON.stringify(formatter.formatLegacyJson(reports), void 0, 2)
       );
     }
@@ -83318,7 +79245,8 @@ function validateTemplates(root, outdir, assembly) {
     const appMode = cdkAppMode(root);
     const constructLibStrictMode = getBooleanContext(root, STRICT_CFN_VALIDATE_ERRORS, false);
     const validationFails = reports.some((r) => !r.success) || constructLibStrictMode && reports.some((r) => r.violations.some((v) => v.severity === "warning"));
-    const fileLocationRenderer = private_cxapi.relativeFileLocationRenderer(process.cwd());
+    const reportText = formatValidationReports(process.cwd(), reportJson.pluginReports);
+    const reportPath = humanFriendlyFilename(process.cwd(), reportFile);
     let preamble = "";
     if (warningifiedAnyErrors) {
       if (constructLibStrictMode) {
@@ -83328,8 +79256,6 @@ function validateTemplates(root, outdir, assembly) {
 Set feature flag "${VALIDATE_AGAINST_DEFAULT_RULES}" to true to turn these into errors.`;
       }
     }
-    const reportText = new private_cxapi.ValidationReportFormatter({ fileLocationRenderer }).formatReports(reportJson.pluginReports);
-    const reportPath = fileLocationRenderer.renderAbsoluteFilePath(reportFile);
     if (reportText.length === 0) {
       return;
     }
@@ -83343,7 +79269,7 @@ Set feature flag "${VALIDATE_AGAINST_DEFAULT_RULES}" to true to turn these into 
       fullMessage.push(...reportText);
       fullMessage.push(`A copy of this report can be found in: ${reportPath}`);
       if (throwException && exceptionContainsReport) {
-        throw new UnscopedValidationError(lit`ValidationFailed`, private_cxapi.stripAnsi(fullMessage.join("\n\n")));
+        throw new UnscopedValidationError(lit`ValidationFailed`, stripAnsi(fullMessage.join("\n\n")));
       } else if (throwException && !exceptionContainsReport) {
         console.error([
           ...preamble ? [preamble] : [],
@@ -83367,48 +79293,24 @@ Set feature flag "${VALIDATE_AGAINST_DEFAULT_RULES}" to true to turn these into 
     __callDispose(_stack, _error, _hasError);
   }
 }
-function allTemplatesForStack(root, artifact) {
-  const ret = [];
-  ret.push({
-    stackConstructPath: artifact.hierarchicalId,
-    templatePath: artifact.templateFullPath,
-    accountId: artifact.environment.account !== import_cloud_assembly_api2.UNKNOWN_ACCOUNT ? artifact.environment.account : void 0,
-    region: artifact.environment.region !== import_cloud_assembly_api2.UNKNOWN_REGION ? artifact.environment.region : void 0
-  });
-  const stackConstruct = tryFindByPath(root, artifact.hierarchicalId);
-  if (stackConstruct && STACK_TYPE.isMarked(stackConstruct)) {
-    for (const child of iterateStackConstructs(stackConstruct)) {
-      if (STACK_TYPE.isMarked(child) && child !== stackConstruct) {
-        const templateConstruct = child;
-        const stage = stageOf(templateConstruct);
-        ret.push({
-          stackConstructPath: templateConstruct.node.path,
-          templatePath: path15.resolve(stage.outdir, templateConstruct.templateFile),
-          accountId: Token.isUnresolved(templateConstruct.account) ? void 0 : templateConstruct.account,
-          region: Token.isUnresolved(templateConstruct.region) ? void 0 : templateConstruct.region
-        });
-      }
-    }
-  }
-  return ret;
-}
 function getAssemblies(root, rootAssembly) {
   const assemblies = /* @__PURE__ */ new Map();
   assemblies.set(root.artifactId, rootAssembly);
-  for (const stage of iterateAssembliesPreorder(root)) {
+  visitAssemblies(root, "pre", (construct) => {
+    const stage = construct;
     if (stage.parentStage && assemblies.has(stage.parentStage.artifactId)) {
       assemblies.set(
         stage.artifactId,
         assemblies.get(stage.parentStage.artifactId).getNestedAssembly(stage.artifactId)
       );
     }
-  }
+  });
   return assemblies;
 }
-function pluginsToEvaluate(root, stage, addDefaultPlugin) {
+function pluginsToEvaluate(root, stage) {
   const ret = [];
   ret.push(...stage._validationPlugins);
-  if (addDefaultPlugin) {
+  if (defaultValidationEnabled() && !hasUserRegisteredCloudFormationValidatePlugin(root)) {
     ret.push(CloudFormationValidatePlugin._singletonInstance());
   }
   if (stage === root && FeatureFlags.of(root).isEnabled(ANNOTATIONS_IN_VALIDATION_REPORT)) {
@@ -83419,8 +79321,8 @@ function pluginsToEvaluate(root, stage, addDefaultPlugin) {
   }
   return ret;
 }
-function defaultValidationEnabled(app) {
-  return app._builtinCloudFormationValidation && process.env.CDK_VALIDATION !== "false";
+function defaultValidationEnabled() {
+  return process.env.CDK_VALIDATION !== "false";
 }
 function downgradeCfnValidateErrorsToWarnings(reports) {
   let warningifiedAnyErrors = false;
@@ -83438,121 +79340,51 @@ function downgradeCfnValidateErrorsToWarnings(reports) {
   }
   return warningifiedAnyErrors;
 }
-function inferConstructPathsFromLogicalIds(reports, tree) {
-  for (const report of reports) {
-    for (const violation of report.violations) {
-      for (const resource of violation.violatingResources) {
-        if (!resource.constructPath && resource.templatePath && resource.resourceLogicalId) {
-          mutable(resource).constructPath = tree.getConstructByLogicalId(
-            path15.basename(resource.templatePath),
-            resource.resourceLogicalId
-          )?.node.path;
-        }
-      }
-    }
-  }
-}
 function collectSuppressions(root, reports) {
   const suppressedByReport = /* @__PURE__ */ new Map();
-  const acknowledgedRules = collectAcknowledgedRules(root);
-  if (Object.keys(acknowledgedRules).length > 0) {
+  const acknowledgedRules = collectAcknowledgedRuleIds(root);
+  if (acknowledgedRules.size > 0) {
     for (let i = 0; i < reports.length; i++) {
-      const suppressed = suppressInReport(reports[i]);
+      const pluginName = reports[i].pluginName;
+      const active = [];
+      const suppressed = [];
+      for (const v of reports[i].violations) {
+        if (!isSuppressibleViolation(v)) {
+          active.push(v);
+          continue;
+        }
+        const ackIds = [];
+        const ruleName = normalizeValidationId(v.ruleName, namespaceFromPluginName(pluginName));
+        ackIds.push(ruleName);
+        const ack = firstThat(ackIds.map(hyphenify), (id) => acknowledgedRules.get(id));
+        if (ack) {
+          suppressed.push({
+            ...v,
+            acknowledgedId: ack.key,
+            reason: ack.value.reason,
+            acknowledgedAt: ack.value.constructPath,
+            acknowledgedStackTrace: ack.value.stackTrace
+          });
+        } else {
+          active.push(v);
+        }
+      }
       if (suppressed.length > 0) {
         suppressedByReport.set(i, suppressed);
-        mutable(reports[i]).success = reports[i].violations.every((v) => v.severity !== "error" && v.severity !== "fatal");
+        reports[i] = {
+          ...reports[i],
+          violations: active,
+          success: active.every((v) => v.severity !== "error" && v.severity !== "fatal")
+        };
       }
     }
   }
   return suppressedByReport;
-  function suppressInReport(report) {
-    const ruleNamespace = namespaceFromPluginName(report.pluginName);
-    const ret = [];
-    for (let i = 0; i < report.violations.length; i++) {
-      const v = report.violations[i];
-      if (!isSuppressibleViolation(v)) {
-        continue;
-      }
-      const ruleName = normalizeValidationId(v.ruleName, ruleNamespace);
-      const pathBasedSuppressions = acknowledgedRules[ruleName];
-      if (!pathBasedSuppressions) {
-        continue;
-      }
-      const { suppressedGroups, unsuppressed } = groupResourcesBySuppressions(v.violatingResources, pathBasedSuppressions);
-      mutable(v).violatingResources = unsuppressed;
-      for (const suppressedGroup of suppressedGroups) {
-        ret.push({
-          ...v,
-          ...suppressedGroup.acknowledgement,
-          violatingResources: suppressedGroup.resources
-        });
-      }
-      if (v.violatingResources.length === 0) {
-        report.violations.splice(i, 1);
-        i--;
-      }
-    }
-    return ret;
-  }
-}
-function groupResourcesBySuppressions(resources, pathBasedSuppressions) {
-  const unsuppressed = [];
-  const suppressed = {};
-  for (const r of resources) {
-    const ack = findClosestAck(r);
-    if (ack) {
-      suppressed[ack.acknowledgedAt] ??= { acknowledgement: ack, resources: [] };
-      suppressed[ack.acknowledgedAt].resources.push(r);
-    } else {
-      unsuppressed.push(r);
-    }
-  }
-  return {
-    suppressedGroups: Object.values(suppressed),
-    unsuppressed
-  };
-  function findClosestAck(r) {
-    let constructPath = r.constructPath ?? "";
-    let ret = pathBasedSuppressions[constructPath];
-    while (ret === void 0 && constructPath !== "") {
-      const lastDot = constructPath.lastIndexOf("/");
-      if (lastDot === -1) {
-        constructPath = "";
-      } else {
-        constructPath = constructPath.substring(0, lastDot);
-      }
-      ret = pathBasedSuppressions[constructPath];
-    }
-    return ret;
-  }
-}
-function collectViolationStackTraces(reports, tree) {
-  const ret = new ExtraObjectData();
-  for (const report of reports) {
-    for (const violation of report.violations) {
-      for (const resource of violation.violatingResources) {
-        const constructPath = resource.constructPath;
-        if (!constructPath) {
-          continue;
-        }
-        const stacks = [];
-        const creationTrace = tree.creationTraceByPath(constructPath);
-        if (creationTrace) {
-          stacks.push(creationTrace);
-        }
-        stacks.push(...resource.locations.flatMap((location) => tree.mutationTracesByPath(constructPath, location)));
-        if (stacks.length > 0) {
-          ret.attach(resource, stacks);
-        }
-      }
-    }
-  }
-  return ret;
 }
 function doInvokeValidationPlugins(outdir, plugins, root) {
   const untrustedPlugins = new Set(Array.from(plugins.values()).map((p) => p[0]).filter((p) => !isTrustedPlugin(p)));
-  const preExistingFileHashes = untrustedPlugins.size > 0 && root._confirmValidationPluginsDoNotMutate ? snapshotFileHashes(outdir) : void 0;
-  const ret = plugins.flatMap(([plugin, stacks]) => invokeSinglePlugin(plugin, Array.from(stacks.values())));
+  const preExistingFileHashes = untrustedPlugins.size > 0 ? snapshotFileHashes(outdir) : void 0;
+  const ret = plugins.flatMap(([plugin, stacks]) => invokeSinglePlugin(plugin, Array.from(stacks)));
   if (preExistingFileHashes) {
     if (hasModifiedPreExistingFiles(preExistingFileHashes)) {
       const pluginNames = Array.from(untrustedPlugins).map((p) => p.name);
@@ -83560,10 +79392,16 @@ function doInvokeValidationPlugins(outdir, plugins, root) {
     }
   }
   return ret;
-  function invokeSinglePlugin(plugin, stackTemplates) {
-    if (stackTemplates.length === 0) {
+  function invokeSinglePlugin(plugin, stackArtifacts) {
+    if (stackArtifacts.length === 0) {
       return [];
     }
+    const stackTemplates = stackArtifacts.map((s) => ({
+      stackConstructPath: s.hierarchicalId,
+      templatePath: s.templateFullPath,
+      accountId: s.environment.account !== import_cloud_assembly_api.UNKNOWN_ACCOUNT ? s.environment.account : void 0,
+      region: s.environment.region !== import_cloud_assembly_api.UNKNOWN_REGION ? s.environment.region : void 0
+    }));
     const accountId = stackTemplates.every((s) => s.accountId === stackTemplates[0].accountId) ? stackTemplates[0].accountId : void 0;
     const region = stackTemplates.every((s) => s.region === stackTemplates[0].region) ? stackTemplates[0].region : void 0;
     try {
@@ -83586,7 +79424,7 @@ function doInvokeValidationPlugins(outdir, plugins, root) {
     for (const v of report.violations) {
       for (const r of v.violatingResources) {
         if (r.templatePath) {
-          mutable(r).templatePath = path15.relative(outdir, path15.resolve(r.templatePath));
+          mutable(r).templatePath = path18.relative(outdir, path18.resolve(r.templatePath));
         }
       }
     }
@@ -83595,6 +79433,20 @@ function doInvokeValidationPlugins(outdir, plugins, root) {
 }
 function isTrustedPlugin(x) {
   return x instanceof CloudFormationValidatePlugin;
+}
+function visitAssemblies(root, order, cb) {
+  if (order === "pre") {
+    cb(root);
+  }
+  for (const child of root.node.children) {
+    if (!STAGE_TYPE.isMarked(child)) {
+      continue;
+    }
+    visitAssemblies(child, order, cb);
+  }
+  if (order === "post") {
+    cb(root);
+  }
 }
 function getBooleanContext(root, key, defaultValue) {
   const raw = root.node.tryGetContext(key);
@@ -83619,22 +79471,12 @@ function hasModifiedPreExistingFiles(snapshot) {
 function collectFilePaths(dir) {
   const results = [];
   function walk(current) {
-    for (const entry of fs11.readdirSync(current, { withFileTypes: true })) {
-      const full = path15.join(current, entry.name);
+    for (const entry of fs12.readdirSync(current, { withFileTypes: true })) {
+      const full = path18.join(current, entry.name);
       if (entry.isDirectory()) {
         walk(full);
-      } else if (entry.isFile()) {
+      } else if (entry.isFile() || entry.isSymbolicLink()) {
         results.push(full);
-      } else if (entry.isSymbolicLink()) {
-        let st;
-        try {
-          st = fs11.lstatSync(full);
-        } catch {
-          continue;
-        }
-        if (st.isFile() || st.isSymbolicLink()) {
-          results.push(full);
-        }
       }
     }
   }
@@ -83642,12 +79484,12 @@ function collectFilePaths(dir) {
   return results;
 }
 function hashFile(filePath) {
-  const content = fs11.lstatSync(filePath).isSymbolicLink() ? Buffer.from(fs11.readlinkSync(filePath)) : fs11.readFileSync(filePath);
+  const content = fs12.lstatSync(filePath).isSymbolicLink() ? Buffer.from(fs12.readlinkSync(filePath)) : fs12.readFileSync(filePath);
   return crypto7.createHash("sha256").update(content).digest("hex");
 }
 function fileOrSymlinkExists(p) {
   try {
-    fs11.lstatSync(p);
+    fs12.lstatSync(p);
     return true;
   } catch {
     return false;
@@ -83655,15 +79497,16 @@ function fileOrSymlinkExists(p) {
 }
 function hasUserRegisteredCloudFormationValidatePlugin(root) {
   let count2 = 0;
-  for (const stage of iterateAssembliesPostorder(root)) {
-    for (const plugin of stage._validationPlugins) {
+  visitAssemblies(root, "post", (construct) => {
+    if (!STAGE_TYPE.isMarked(construct)) return;
+    for (const plugin of construct._validationPlugins) {
       if (!(plugin instanceof CloudFormationValidatePlugin)) continue;
-      if (stage !== root) {
+      if (construct !== root) {
         throw new UnscopedValidationError(lit`CloudFormationValidatePluginNotAtApp`, "CloudFormationValidatePlugin can only be registered at the App level, not on a Stage");
       }
       count2++;
     }
-  }
+  });
   if (count2 > 1) {
     throw new UnscopedValidationError(lit`DuplicateCloudFormationValidatePlugin`, "only one instance of CloudFormationValidatePlugin can be registered");
   }
@@ -83686,306 +79529,48 @@ function cdkAppMode(root) {
   }
   return "unknown";
 }
-var crypto7, fs11, path15, private_cxapi, LEGACY_POLICY_VALIDATION_FILE_PATH, DefaultMap;
+function stripAnsi(x) {
+  const pattern = [
+    "[\\u001B\\u009B][[\\]()#;?]*(?:(?:(?:(?:;[-a-zA-Z\\d\\/#&.:=?%@~_]+)*|[a-zA-Z\\d]+(?:;[-a-zA-Z\\d\\/#&.:=?%@~_]*)*)?\\u0007)",
+    "(?:(?:\\d{1,4}(?:;\\d{0,4})*)?[\\dA-PR-TZcf-ntqry=><~]))"
+  ].join("|");
+  const re = new RegExp(pattern, "g");
+  return x.replaceAll(re, "");
+}
+function firstThat(xs, predicate) {
+  for (const x of xs) {
+    const value = predicate(x);
+    if (value !== void 0) {
+      return { key: x, value };
+    }
+  }
+  return void 0;
+}
+function hyphenify(x) {
+  return x.replace(/ /g, "-");
+}
+var crypto7, fs12, path18, LEGACY_POLICY_VALIDATION_FILE_PATH;
 var init_synthesis_validation = __esm({
   "../../aws-cdk-lib/core/lib/private/synthesis-validation.ts"() {
     "use strict";
     crypto7 = __toESM(require("crypto"));
-    fs11 = __toESM(require("fs"));
-    path15 = __toESM(require("path"));
-    private_cxapi = __toESM(require_lib3());
+    fs12 = __toESM(require("fs"));
+    path18 = __toESM(require("path"));
     init_annotation_plugin();
     init_collect_acknowledged_rule_ids();
-    init_construct_iteration();
     init_literal_string();
     init_cx_api();
+    init_app2();
     init_errors();
     init_feature_flags();
-    init_token();
     init_core_construct_finders();
     init_perf();
     init_cloudformation_validate_plugin();
     init_construct_tree();
+    init_modern_formatter();
     init_report2();
     init_validation_id();
     LEGACY_POLICY_VALIDATION_FILE_PATH = "policy-validation-report.json";
-    DefaultMap = class extends Map {
-      constructor(defaultFactory) {
-        super();
-        this.defaultFactory = defaultFactory;
-      }
-      defaultFactory;
-      ensure(key) {
-        if (!this.has(key)) {
-          this.set(key, this.defaultFactory(key));
-        }
-        return this.get(key);
-      }
-    };
-  }
-});
-
-// ../../aws-cdk-lib/core/lib/tree.ts
-var TreeInspector;
-var init_tree = __esm({
-  "../../aws-cdk-lib/core/lib/tree.ts"() {
-    "use strict";
-    TreeInspector = class {
-      /**
-       * Represents the bag of attributes as key-value pairs.
-       */
-      attributes = {};
-      /**
-       * Adds attribute to bag. Keys should be added by convention to prevent conflicts
-       * i.e. L1 constructs will contain attributes with keys prefixed with aws:cdk:cloudformation
-       *
-       * @param key - key for metadata
-       * @param value - value of metadata.
-       */
-      addAttribute(key, value) {
-        this.attributes[key] = value;
-      }
-    };
-  }
-});
-
-// ../../aws-cdk-lib/core/lib/private/tree-metadata.ts
-function nodeCount(root) {
-  let count2 = 0;
-  const stack = [root];
-  while (stack.length > 0) {
-    const current = stack.pop();
-    count2 += 1;
-    if (current.children) {
-      for (const child of Object.values(current.children)) {
-        stack.push(child);
-      }
-    }
-  }
-  return count2;
-}
-function setChild(parent, node) {
-  if (!parent.children) {
-    parent.children = {};
-  }
-  parent.children[node.id] = node;
-}
-var fs12, path16, import_constructs16, FILE_PATH, TreeMetadata, FragmentedTreeWriter;
-var init_tree_metadata = __esm({
-  "../../aws-cdk-lib/core/lib/private/tree-metadata.ts"() {
-    "use strict";
-    fs12 = __toESM(require("fs"));
-    path16 = __toESM(require("path"));
-    import_constructs16 = __toESM(require_lib4());
-    init_runtime_info();
-    init_cloud_assembly_schema();
-    init_annotations();
-    init_tree();
-    init_construct_iteration();
-    init_errors();
-    init_core_construct_finders();
-    init_literal_string();
-    FILE_PATH = "tree.json";
-    TreeMetadata = class extends import_constructs16.Construct {
-      constructor(scope) {
-        super(scope, "Tree");
-      }
-      /**
-       * Create tree.json
-       * @internal
-       */
-      _synthesizeTree(session) {
-        const maxNodesPerTree = this.node.tryGetContext("@aws-cdk/core.TreeMetadata:maxNodes");
-        const builder = session.assembly;
-        const writer = new FragmentedTreeWriter(builder.outdir, FILE_PATH, { maxNodesPerTree });
-        for (const { construct, parent } of iterateBfs(this.node.root)) {
-          const node = {
-            id: construct.node.id || "App",
-            path: construct.node.path,
-            constructInfo: constructInfoFromConstruct(construct)
-          };
-          try {
-            node.attributes = this.synthAttributes(construct);
-          } catch (e) {
-            Annotations.of(this).addWarningV2(`@aws-cdk/core:failedToRenderTreeMetadata-${construct.node.id}`, `Failed to render tree metadata for node [${construct.node.id}]. Reason: ${e}`);
-          }
-          writer.addNode(construct, parent, node);
-        }
-        const rootFilename = writer.writeForest();
-        builder.addArtifact("Tree", {
-          type: cloud_assembly_schema_exports.ArtifactType.CDK_TREE,
-          properties: {
-            file: rootFilename
-          }
-        });
-      }
-      synthAttributes(construct) {
-        function canInspect2(inspectable) {
-          return inspectable.inspect !== void 0;
-        }
-        const inspector = new TreeInspector();
-        if (canInspect2(construct)) {
-          construct.inspect(inspector);
-          return templateStackOf(construct).resolve(inspector.attributes);
-        }
-        return void 0;
-      }
-    };
-    FragmentedTreeWriter = class {
-      constructor(outdir, rootFilename, options) {
-        this.outdir = outdir;
-        this.rootFilename = rootFilename;
-        this.maxNodes = options?.maxNodesPerTree ?? 5e5;
-      }
-      outdir;
-      rootFilename;
-      /**
-       * We only care about the identify of this object.
-       *
-       * Whatever tree in the forest is "pointed to" by this pointer is the main tree.
-       */
-      mainTreePointer = {
-        fileName: "yyy",
-        id: "id",
-        path: "path"
-      };
-      forest = new Array();
-      /**
-       * Maps a Construct to its respective Node
-       */
-      constructMap = /* @__PURE__ */ new Map();
-      /**
-       * Map a root Node to its containing Tree
-       */
-      subtreeRoots = /* @__PURE__ */ new Map();
-      /**
-       * Map a Node to its parent Node
-       */
-      parent = /* @__PURE__ */ new Map();
-      maxNodes;
-      /**
-       * Write the forest to disk, return the root file name
-       */
-      writeForest() {
-        const forestFiles = this.allocateSubTreesToForestFiles();
-        const mainTree = this.forest.find((t) => t.referencingNode === this.mainTreePointer);
-        if (mainTree) {
-          const treeFile = { version: "tree-0.1", tree: mainTree.root };
-          fs12.writeFileSync(path16.join(this.outdir, this.rootFilename), JSON.stringify(treeFile), { encoding: "utf-8" });
-        }
-        for (const forestFile of forestFiles) {
-          fs12.writeFileSync(path16.join(this.outdir, forestFile.fileName), JSON.stringify(forestFile.file), { encoding: "utf-8" });
-        }
-        return this.rootFilename;
-      }
-      /**
-       * Find all non-main tree and combine them into forest files
-       *
-       * This will mutate the pointing nodes as a side effect.
-       */
-      allocateSubTreesToForestFiles() {
-        const ret = new Array();
-        for (const tree of this.forest) {
-          if (tree.referencingNode === this.mainTreePointer) {
-            continue;
-          }
-          let targetForest;
-          if (ret.length === 0 || ret[ret.length - 1].nodeCount + tree.nodes > this.maxNodes) {
-            targetForest = {
-              fileName: `trees-${ret.length + 1}.json`,
-              file: { version: "forest-0.1", forest: {} },
-              nodeCount: 0,
-              treeCount: 0
-            };
-            ret.push(targetForest);
-          } else {
-            targetForest = ret[ret.length - 1];
-          }
-          const treeId = `t${targetForest.treeCount++}`;
-          targetForest.file.forest[treeId] = tree.root;
-          targetForest.nodeCount += tree.nodes;
-          tree.referencingNode.fileName = targetForest.fileName;
-          tree.referencingNode.treeId = treeId;
-        }
-        return ret;
-      }
-      addNode(construct, parent, node) {
-        if (parent === void 0) {
-          if (this.forest.length > 0) {
-            throw new AssumptionError(lit`OnlyOneNodeWithoutParent`, "Can only add exactly one node without a parent");
-          }
-          this.addNewTree(node, this.mainTreePointer);
-        } else {
-          const parentNode = this.constructMap.get(parent);
-          if (!parentNode) {
-            return;
-          }
-          this.addToExistingTree(node, parentNode);
-        }
-        this.constructMap.set(construct, node);
-      }
-      /**
-       * Add a new tree with the given Node as root
-       */
-      addNewTree(root, referencingNode) {
-        const tree = {
-          root,
-          referencingNode,
-          nodes: nodeCount(root)
-        };
-        this.forest.push(tree);
-        this.subtreeRoots.set(root, tree);
-        return tree;
-      }
-      /**
-       * Add the given node to an existing tree, potentially splitting it
-       */
-      addToExistingTree(node, parent) {
-        let tree = this.treeForNode(parent);
-        if (this.isTreeFull(tree)) {
-          const grandParent = this.parent.get(parent);
-          if (!grandParent) {
-            throw new AssumptionError(lit`CouldNotFindParent`, `Could not find parent of ${JSON.stringify(parent)}`);
-          }
-          const subtreeReference = {
-            id: parent.id,
-            path: parent.path,
-            fileName: "xxx"
-            // Will be replaced later
-          };
-          tree = this.addNewTree(parent, subtreeReference);
-          setChild(grandParent, subtreeReference);
-          this.subtreeRoots.set(parent, tree);
-        }
-        setChild(parent, node);
-        this.parent.set(node, parent);
-        tree.nodes += 1;
-      }
-      /**
-       * Whether the given tree is full
-       */
-      isTreeFull(t) {
-        return t.nodes >= this.maxNodes;
-      }
-      /**
-       * Return the Tree that contains the given Node
-       */
-      treeForNode(node) {
-        const tried = new Array();
-        let cur = node;
-        tried.push(cur.path);
-        let tree = this.subtreeRoots.get(cur);
-        while (!tree && cur) {
-          cur = this.parent.get(cur);
-          tried.push(cur?.path);
-          tree = cur && this.subtreeRoots.get(cur);
-        }
-        if (tree) {
-          return tree;
-        }
-        throw new AssumptionError(lit`CouldNotFindTreeForNode`, `Could not find tree for node: ${JSON.stringify(node)}, tried ${tried}`);
-      }
-    };
   }
 });
 
@@ -84003,7 +79588,7 @@ function synthesize(root, options = {}) {
   if (!options.skipValidation) {
     validateTree(root);
   }
-  const builder = STAGE_TYPE.isMarked(root) ? _convertCloudAssemblyBuilder(root._assemblyBuilder) : new private_cxapi2.CloudAssemblyBuilder(options.outdir);
+  const builder = STAGE_TYPE.isMarked(root) ? _convertCloudAssemblyBuilder(root._assemblyBuilder) : new private_cxapi.CloudAssemblyBuilder(options.outdir);
   synthesizeTree(root, builder, options.validateOnSynthesis);
   generateFeatureFlagReport(builder, root);
   const assembly = builder.buildAssembly();
@@ -84195,23 +79780,23 @@ function visit(root, order, cb) {
     cb(root);
   }
 }
-var private_cxapi2, CUSTOM_SYNTHESIS_SYM;
+var private_cxapi, CUSTOM_SYNTHESIS_SYM;
 var init_synthesis = __esm({
   "../../aws-cdk-lib/core/lib/private/synthesis.ts"() {
     "use strict";
-    private_cxapi2 = __toESM(require_lib3());
-    init_core_construct_finders();
+    private_cxapi = __toESM(require_lib3());
     init_feature_flag_report();
     init_literal_string();
     init_metadata_resource2();
     init_prepare_app();
-    init_synthesis_validation();
     init_tree_metadata();
     init_legacy_moved();
     init_annotations();
     init_app2();
     init_aspect();
     init_errors();
+    init_core_construct_finders();
+    init_synthesis_validation();
     CUSTOM_SYNTHESIS_SYM = /* @__PURE__ */ Symbol.for("@aws-cdk/core:customSynthesis");
   }
 });
@@ -84314,11 +79899,10 @@ var init_validations = __esm({
        *
        * @param id unique identifier for the warning, used for acknowledgement
        * @param message the warning message
-       * @param options optional settings, including structured `context` for selective acknowledgement
        */
-      addWarning(id, message, options) {
+      addWarning(id, message) {
         id = normalizeValidationIdForAnnotations(id);
-        Annotations.of(this.scope).addWarningV2(id, message, options);
+        Annotations.of(this.scope).addWarningV2(id, message);
       }
       /**
        * Adds an error metadata entry to this construct.
@@ -84352,14 +79936,9 @@ var init_validations = __esm({
        */
       acknowledge(...rules) {
         for (const rule of rules) {
-          const parsed = parseValidationId(rule.id);
-          const qualifiedId = normalizeValidationIdForAnnotations(parsed);
+          const qualifiedId = normalizeValidationIdForAnnotations(rule.id);
           this.recordAcknowledgment(qualifiedId, rule.reason);
-          Annotations.of(this.scope)._acknowledgeWarning(qualifiedId, rule.where);
-          if (qualifiedId.startsWith(`${ANNOTATION_PLUGIN_NAMESPACE}::`)) {
-            const annotationId = qualifiedId.substring(`${ANNOTATION_PLUGIN_NAMESPACE}::`.length);
-            Annotations.of(this.scope)._acknowledgeWarning(annotationId, rule.where);
-          }
+          Annotations.of(this.scope).acknowledgeWarning(qualifiedId);
         }
       }
       recordAcknowledgment(id, reason) {
@@ -84394,21 +79973,21 @@ function stripInPlace(arr, startIndex, predicate) {
     }
   }
 }
-var private_cxapi3, import_constructs17, Stage;
+var private_cxapi2, import_constructs17, Stage;
 var init_stage = __esm({
   "../../aws-cdk-lib/core/lib/stage.ts"() {
     "use strict";
-    private_cxapi3 = __toESM(require_lib3());
+    private_cxapi2 = __toESM(require_lib3());
     import_constructs17 = __toESM(require_lib4());
     init_errors();
     init_feature_flags();
     init_core_construct_finders();
-    init_literal_string();
     init_synthesis();
     init_prop_injectors();
     init_validation2();
     init_cx_api();
     init_cx_api();
+    init_literal_string();
     Stage = class _Stage extends import_constructs17.Construct {
       /**
        * Return the stage this construct is contained with, if available. If called
@@ -84611,7 +80190,7 @@ var init_stage = __esm({
         if (this.parentStage && outdir) {
           throw new ValidationError(lit`OutdirCannotBeSpecifiedForNestedStage`, '"outdir" cannot be specified for nested stages', this);
         }
-        return this.parentStage ? this.parentStage._assemblyBuilder.createNestedAssembly(this.artifactId, this.node.path) : _convertCloudAssemblyBuilder(new private_cxapi3.CloudAssemblyBuilder(outdir));
+        return this.parentStage ? this.parentStage._assemblyBuilder.createNestedAssembly(this.artifactId, this.node.path) : _convertCloudAssemblyBuilder(new private_cxapi2.CloudAssemblyBuilder(outdir));
       }
     };
   }
@@ -84927,6 +80506,13 @@ var init_cfn_props_mixin = __esm({
   }
 });
 
+// ../../aws-cdk-lib/core/lib/private/shell-escape.ts
+var init_shell_escape = __esm({
+  "../../aws-cdk-lib/core/lib/private/shell-escape.ts"() {
+    "use strict";
+  }
+});
+
 // ../../aws-cdk-lib/core/lib/helpers-internal/index.ts
 var init_helpers_internal = __esm({
   "../../aws-cdk-lib/core/lib/helpers-internal/index.ts"() {
@@ -84963,17 +80549,6 @@ var init_private_context = __esm({
 });
 
 // ../../aws-cdk-lib/core/lib/app.ts
-function countTree(construct) {
-  let constructCount = 0;
-  let stackCount = 0;
-  for (const c of iterateDfsPreorder(construct)) {
-    constructCount++;
-    if (STACK_TYPE.isMarked(c)) {
-      stackCount++;
-    }
-  }
-  return { constructCount, stackCount };
-}
 function attachCustomSynthesis(construct, synthesis) {
   addCustomSynthesis(construct, synthesis);
 }
@@ -84996,21 +80571,19 @@ function parseAsNumber(x) {
   const r = parseInt(`${x}`, 10);
   return isNaN(r) ? void 0 : r;
 }
-var import_perf_hooks3, fs13, APP_INIT_HOOK_SYMBOL, DEFAULT_SLOW_SYNTH_PER_STACK_THRESHOLD_MS, SLOW_SYNTH_THRESHOLD_CTX, App, PERF_STATE;
+var import_perf_hooks2, fs13, APP_INIT_HOOK_SYMBOL, DEFAULT_SLOW_SYNTH_PER_STACK_THRESHOLD_MS, SLOW_SYNTH_THRESHOLD_CTX, App, PERF_STATE;
 var init_app2 = __esm({
   "../../aws-cdk-lib/core/lib/app.ts"() {
     "use strict";
-    import_perf_hooks3 = require("perf_hooks");
+    import_perf_hooks2 = require("perf_hooks");
     fs13 = __toESM(require_lib5());
     init_helpers_internal();
-    init_bundling();
-    init_construct_iteration();
-    init_core_construct_finders();
     init_private_context();
     init_synthesis();
     init_prop_injectors();
     init_stage();
     init_cx_api();
+    init_core_construct_finders();
     APP_INIT_HOOK_SYMBOL = /* @__PURE__ */ Symbol.for("@aws-cdk/core.App#initHook");
     DEFAULT_SLOW_SYNTH_PER_STACK_THRESHOLD_MS = 1e4;
     SLOW_SYNTH_THRESHOLD_CTX = "@aws-cdk/core.slowSynthThreshold";
@@ -85035,18 +80608,6 @@ var init_app2 = __esm({
        * @internal
        */
       _treeMetadata;
-      /**
-       * The setting of `confirmValidationPluginsDoNotMutate` from the app's initialization properties.
-       *
-       * @internal
-       */
-      _confirmValidationPluginsDoNotMutate;
-      /**
-       * The flag indicating whether the built-in CloudFormation validation is enabled.
-       *
-       * @internal
-       */
-      _builtinCloudFormationValidation;
       initMark;
       performanceReporting;
       alreadySynthed = false;
@@ -85058,10 +80619,7 @@ var init_app2 = __esm({
         super(void 0, "", {
           outdir: props.outdir ?? process.env[OUTDIR_ENV]
         });
-        this._confirmValidationPluginsDoNotMutate = props.confirmValidationPluginsDoNotMutate ?? false;
-        this.initMark = import_perf_hooks3.performance.now();
-        clearKnownDockerImages();
-        this._builtinCloudFormationValidation = props.builtinCloudFormationValidation ?? true;
+        this.initMark = import_perf_hooks2.performance.now();
         if (!PERF_STATE.loadTimeMeasured) {
           recordPerformanceEntry("phase:Load", {
             durationMs: this.initMark,
@@ -85124,23 +80682,18 @@ var init_app2 = __esm({
           return super.synth(options);
         }
         this.alreadySynthed = true;
-        const startSynthMark = import_perf_hooks3.performance.now();
+        const startSynthMark = import_perf_hooks2.performance.now();
         recordPerformanceEntry("phase:Construction", {
           durationMs: startSynthMark - this.initMark,
           telemetry: true
         });
         const ret = super.synth(options);
         recordPerformanceEntry("phase:Synthesis", {
-          durationMs: import_perf_hooks3.performance.now() - startSynthMark,
+          durationMs: import_perf_hooks2.performance.now() - startSynthMark,
           telemetry: true
         });
-        const totalAppTimeMs = import_perf_hooks3.performance.now() - this.initMark;
-        const { constructCount, stackCount } = countTree(this);
-        recordPerformanceEntry("count:Constructs", {
-          count: constructCount,
-          durationMs: 0,
-          telemetry: true
-        });
+        const totalAppTimeMs = import_perf_hooks2.performance.now() - this.initMark;
+        const stackCount = ret.stacksRecursively.length;
         if (this.shouldReportSlowSynth(totalAppTimeMs / stackCount)) {
           emitPerformanceCountersFile();
         }
@@ -85172,7 +80725,7 @@ var init_app2 = __esm({
 // ../../aws-cdk-lib/core/lib/context-provider.ts
 function extractProviderError(value) {
   if (typeof value === "object" && value !== null) {
-    return value[import_cloud_assembly_api2.PROVIDER_ERROR_KEY];
+    return value[import_cloud_assembly_api.PROVIDER_ERROR_KEY];
   }
   return void 0;
 }
@@ -85219,7 +80772,7 @@ var init_context_provider = __esm({
        * @returns the context key or undefined if a key cannot be rendered (due to tokens used in any of the props)
        */
       static getKey(scope, options) {
-        const stack = templateStackOf(scope);
+        const stack = stackOf(scope);
         const props = {
           ...options.includeEnvironment ?? true ? { account: stack.account, region: stack.region } : {},
           ...options.additionalCacheKey ? { additionalCacheKey: options.additionalCacheKey } : {},
@@ -85243,7 +80796,7 @@ This usually happens when one or more of the provider props have unresolved toke
         if (options.mustExist !== void 0 && options.ignoreErrorOnMissingContext !== void 0) {
           throw new ValidationError(lit`ConflictingMustExistOptions`, "Only supply one of 'mustExist' and 'ignoreErrorOnMissingContext'", scope);
         }
-        const stack = templateStackOf(scope);
+        const stack = stackOf(scope);
         if (Token.isUnresolved(stack.account) || Token.isUnresolved(stack.region)) {
           throw new ValidationError(lit`StackAccountRegionNotSpecified`, `Cannot retrieve value from context provider ${options.provider} since account/region are not specified at the stack level. Configure "env" with an account and region when you define your stack.See https://docs.aws.amazon.com/cdk/latest/guide/environments.html for more details.`, scope);
         }
@@ -85407,7 +80960,7 @@ function addStackArtifactToAssembly(session, stack, stackProps, additionalStackD
   const metaFile = `${stack.artifactId}.metadata.json`;
   const hasMeta = Object.keys(meta).length > 0;
   if (hasMeta) {
-    fs14.writeFileSync(path17.join(session.assembly.outdir, metaFile), JSON.stringify(meta, void 0, 2), "utf-8");
+    fs14.writeFileSync(path19.join(session.assembly.outdir, metaFile), JSON.stringify(meta, void 0, 2), "utf-8");
   }
   session.assembly.addArtifact(stack.artifactId, {
     type: cloud_assembly_schema_exports.ArtifactType.AWS_CLOUDFORMATION_STACK,
@@ -85423,7 +80976,7 @@ function collectStackMetadata(stack) {
   const queue = [stack];
   let next;
   while (next = queue.shift()) {
-    if (STACK_TYPE.isMarked(next) && next._isTopLevelStack && next !== stack) {
+    if (STACK_TYPE.isMarked(next) && next !== stack && next.nestedStackParent === void 0) {
       continue;
     }
     handleNode(next);
@@ -85457,13 +81010,13 @@ function assertBound(x) {
 function nonEmptyDict(xs) {
   return Object.keys(xs).length > 0 ? xs : void 0;
 }
-var crypto8, fs14, path17, import_constructs19;
+var crypto8, fs14, path19, import_constructs19;
 var init_shared2 = __esm({
   "../../aws-cdk-lib/core/lib/stack-synthesizers/_shared.ts"() {
     "use strict";
     crypto8 = __toESM(require("crypto"));
     fs14 = __toESM(require("fs"));
-    path17 = __toESM(require("path"));
+    path19 = __toESM(require("path"));
     import_constructs19 = __toESM(require_lib4());
     init_cloud_assembly_schema();
     init_errors();
@@ -85503,12 +81056,12 @@ function validateDockerImageAssetSource(asset) {
     }
   }
 }
-var fs15, path18, AssetManifestBuilder;
+var fs15, path20, AssetManifestBuilder;
 var init_asset_manifest_builder = __esm({
   "../../aws-cdk-lib/core/lib/stack-synthesizers/asset-manifest-builder.ts"() {
     "use strict";
     fs15 = __toESM(require("fs"));
-    path18 = __toESM(require("path"));
+    path20 = __toESM(require("path"));
     init_cloud_assembly_schema();
     init_assets();
     init_errors();
@@ -85527,7 +81080,7 @@ var init_asset_manifest_builder = __esm({
        */
       defaultAddFileAsset(stack, asset, target, options) {
         validateFileAssetSource(asset);
-        const extension = asset.fileName != void 0 ? path18.extname(asset.fileName) : "";
+        const extension = asset.fileName != void 0 ? path20.extname(asset.fileName) : "";
         const objectKey = (target.bucketPrefix ?? "") + asset.sourceHash + (asset.packaging === "zip" /* ZIP_DIRECTORY */ ? ".zip" : extension);
         return this.addFileAsset(stack, asset.sourceHash, {
           path: asset.fileName,
@@ -85628,7 +81181,7 @@ var init_asset_manifest_builder = __esm({
       emitManifest(stack, session, options = {}, dependencies = []) {
         const artifactId = `${stack.artifactId}.assets`;
         const manifestFile = `${artifactId}.json`;
-        const outPath = path18.join(session.assembly.outdir, manifestFile);
+        const outPath = path20.join(session.assembly.outdir, manifestFile);
         const manifest = {
           version: cloud_assembly_schema_exports.Manifest.version(),
           files: this.files,
@@ -85708,7 +81261,7 @@ var init_cfn_rule = __esm({
 
 // ../../aws-cdk-lib/core/lib/stack-synthesizers/stack-synthesizer.ts
 function stackTemplateFileAsset(stack, session) {
-  const templatePath = path19.join(session.assembly.outdir, stack.templateFile);
+  const templatePath = path21.join(session.assembly.outdir, stack.templateFile);
   if (!fs16.existsSync(templatePath)) {
     throw new ValidationError(lit`StackTemplate`, `Stack template ${stack.stackName} not written yet: ${templatePath}`, stack);
   }
@@ -85728,7 +81281,7 @@ function addBootstrapVersionRule(stack, requiredVersion, bootstrapStackVersionSs
   }
   const param = new CfnParameter(stack, "BootstrapVersion", {
     type: "AWS::SSM::Parameter::Value<String>",
-    description: `Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. ${import_cloud_assembly_api2.SSMPARAM_NO_INVALIDATE}`,
+    description: `Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. ${import_cloud_assembly_api.SSMPARAM_NO_INVALIDATE}`,
     default: bootstrapStackVersionSsmParameter
   });
   const oldVersions = range3(1, requiredVersion).map((n) => `${n}`);
@@ -85758,12 +81311,12 @@ function stackLocationOrInstrinsics(stack) {
 function cfnify(s) {
   return s.indexOf("${") > -1 ? Fn.sub(s) : s;
 }
-var fs16, path19, StackSynthesizer;
+var fs16, path21, StackSynthesizer;
 var init_stack_synthesizer = __esm({
   "../../aws-cdk-lib/core/lib/stack-synthesizers/stack-synthesizer.ts"() {
     "use strict";
     fs16 = __toESM(require("fs"));
-    path19 = __toESM(require("path"));
+    path21 = __toESM(require("path"));
     init_shared2();
     init_cx_api();
     init_assets();
@@ -86336,8 +81889,8 @@ var init_legacy = __esm({
         }
         const bucketName = params.bucketNameParameter.valueAsString;
         const encodedKey = params.objectKeyParameter.valueAsString;
-        const s3Prefix = Fn.select(0, Fn.split(import_cloud_assembly_api2.ASSET_PREFIX_SEPARATOR, encodedKey));
-        const s3Filename = Fn.select(1, Fn.split(import_cloud_assembly_api2.ASSET_PREFIX_SEPARATOR, encodedKey));
+        const s3Prefix = Fn.select(0, Fn.split(import_cloud_assembly_api.ASSET_PREFIX_SEPARATOR, encodedKey));
+        const s3Filename = Fn.select(1, Fn.split(import_cloud_assembly_api.ASSET_PREFIX_SEPARATOR, encodedKey));
         const objectKey = `${s3Prefix}${s3Filename}`;
         const httpUrl = `https://s3.${this.boundStack.region}.${this.boundStack.urlSuffix}/${bucketName}/${objectKey}`;
         const s3ObjectUrl = `s3://${bucketName}/${objectKey}`;
@@ -86523,8 +82076,8 @@ var init_cfn_mapping = __esm({
       defaultValue;
       creationStack = ["Token stack traces are no longer captured"];
       resolve(context) {
-        const consumingStack = templateStackOf(context.scope);
-        if (consumingStack === templateStackOf(this.cfnMapping)) {
+        const consumingStack = stackOf(context.scope);
+        if (consumingStack === stackOf(this.cfnMapping)) {
           return Fn.findInMap(this.cfnMapping.logicalId, this.key1, this.key2, this.defaultValue);
         }
         const constructScope = consumingStack;
@@ -86728,7 +82281,7 @@ function count(xs) {
 function sameReason(a) {
   return (b) => a.source === b.source && a.target === b.target;
 }
-function makeStrengthTaggedReference(value, strength) {
+function makeCustomCoupledReference(value, strength) {
   const resolvable = Tokenization.reverse(value);
   if (!resolvable || !CfnReference.isCfnReference(resolvable)) {
     throw new UnscopedValidationError(
@@ -86736,14 +82289,14 @@ function makeStrengthTaggedReference(value, strength) {
       "consumeReference: the value must be a resource attribute reference (like 'bucket.bucketArn')"
     );
   }
-  return new StrengthTaggedReference(resolvable, strength);
+  return new CustomCoupledReference(resolvable, strength);
 }
-var fs17, path20, import_constructs22, minimatch2, STACK_RESOURCE_LIMIT_CONTEXT, SUPPRESS_TEMPLATE_INDENTATION_CONTEXT, TEMPLATE_BODY_MAXIMUM_SIZE, VALID_STACK_NAME_REGEX, MAX_RESOURCES, _resolve_dec, _a6, _init9, _Stack, Stack, firstTwoAgnosticAzs;
+var fs17, path22, import_constructs22, minimatch2, STACK_RESOURCE_LIMIT_CONTEXT, SUPPRESS_TEMPLATE_INDENTATION_CONTEXT, TEMPLATE_BODY_MAXIMUM_SIZE, VALID_STACK_NAME_REGEX, MAX_RESOURCES, _resolve_dec, _a6, _init9, _Stack, Stack, firstTwoAgnosticAzs;
 var init_stack = __esm({
   "../../aws-cdk-lib/core/lib/stack.ts"() {
     "use strict";
     fs17 = __toESM(require("fs"));
-    path20 = __toESM(require("path"));
+    path22 = __toESM(require("path"));
     import_constructs22 = __toESM(require_lib4());
     init_annotations();
     init_app2();
@@ -86789,8 +82342,7 @@ var init_stack = __esm({
     init_core_construct_finders();
     init_deps();
     init_validation2();
-    init_cfn_intrinsics();
-    ({ minimatch: minimatch2 } = require_commonjs4());
+    ({ minimatch: minimatch2 } = require_commonjs3());
     STACK_RESOURCE_LIMIT_CONTEXT = "@aws-cdk/core:stackResourceLimit";
     SUPPRESS_TEMPLATE_INDENTATION_CONTEXT = "@aws-cdk/core:suppressTemplateIndentation";
     TEMPLATE_BODY_MAXIMUM_SIZE = 1e6;
@@ -86886,8 +82438,6 @@ var init_stack = __esm({
         /**
          * The name of the CloudFormation template file emitted to the output
          * directory during synthesis.
-         *
-         * This file name is relative to the containing Stage's output directory.
          *
          * Example value: `MyStack.template.json`
          */
@@ -87024,7 +82574,7 @@ var init_stack = __esm({
        * @param construct The construct to start the search from.
        */
       static of(construct) {
-        return templateStackOf(construct);
+        return stackOf(construct);
       }
       /**
        * Override the reference strength for a specific cross-stack reference value.
@@ -87053,7 +82603,7 @@ var init_stack = __esm({
        * @returns A token that resolves to the same value but uses the overridden strength.
        */
       static consumeReference(value, strength = "both" /* BOTH */) {
-        return Token.asString(makeStrengthTaggedReference(value, strength));
+        return Token.asString(makeCustomCoupledReference(value, strength));
       }
       /**
        * Override the reference strength for a specific cross-stack string list reference.
@@ -87065,7 +82615,7 @@ var init_stack = __esm({
        * @returns A token that resolves to the same value but uses the overridden strength.
        */
       static consumeListReference(value, strength = "both" /* BOTH */) {
-        return Token.asList(makeStrengthTaggedReference(value, strength));
+        return Token.asList(makeCustomCoupledReference(value, strength));
       }
       /**
        * Whether termination protection is enabled for this stack.
@@ -87139,9 +82689,9 @@ var init_stack = __esm({
       with(...mixins) {
         return withMixins(this, ...mixins);
       }
-      resolve(obj, scope) {
+      resolve(obj) {
         return resolve(obj, {
-          scope: scope ?? this,
+          scope: this,
           prefix: [],
           resolver: CLOUDFORMATION_TOKEN_RESOLVER,
           preparing: false
@@ -87294,15 +82844,7 @@ var init_stack = __esm({
         return new ScopedAws(this).stackId;
       }
       /**
-       * The `AWS::NotificationARNs` pseudo parameter for this stack.
-       *
-       * This is a list token that CloudFormation resolves at deployment time to the
-       * notification Amazon Resource Names (ARNs) of the stack. During synthesis it
-       * does not contain the ARNs passed in the `notificationArns` property.
-       *
-       * To configure notification ARNs, set the `notificationArns` property when
-       * creating the stack. Adding elements to the returned list does not configure
-       * notifications, and causes a synthesis error if the list is used afterwards.
+       * Returns the list of notification Amazon Resource Names (ARNs) for the current stack.
        */
       get notificationArns() {
         return new ScopedAws(this).notificationArns;
@@ -87408,7 +82950,7 @@ var init_stack = __esm({
         this._silenceLiteralAzWarning();
         const agnostic = Token.isUnresolved(this.account) || Token.isUnresolved(this.region);
         if (agnostic) {
-          return this.node.tryGetContext(import_cloud_assembly_api2.AVAILABILITY_ZONE_FALLBACK_CONTEXT_KEY) || firstTwoAgnosticAzs();
+          return this.node.tryGetContext(import_cloud_assembly_api.AVAILABILITY_ZONE_FALLBACK_CONTEXT_KEY) || firstTwoAgnosticAzs();
         }
         const value = ContextProvider.getValue(this, {
           provider: cloud_assembly_schema_exports.ContextProvider.AVAILABILITY_ZONE_PROVIDER,
@@ -87557,9 +83099,8 @@ var init_stack = __esm({
        */
       _synthesizeTemplate(session, lookupRoleArn, lookupRoleExternalId, lookupRoleAdditionalOptions) {
         const builder = session.assembly;
-        this.node.addMetadata(CDK_TEMPLATE_FILE_KEY, this.templateFile);
         const template = this._toCloudFormation();
-        const outPath = path20.join(builder.outdir, this.templateFile);
+        const outPath = path22.join(builder.outdir, this.templateFile);
         if (this.maxResources > 0) {
           const resources = template.Resources || {};
           const numberOfResources = Object.keys(resources).length;
@@ -87667,10 +83208,28 @@ var init_stack = __esm({
        * - Deploy again (this time only the `producerStack` will be changed -- the bucket will be deleted).
        */
       exportValue(exportedValue, options = {}) {
-        this.assertCanNameExport(exportedValue, options);
-        const valueHere = options.name ? exportedValue : getExportable(this, Tokenization.reverse(exportedValue));
-        const importValue = this._createStackExport(valueHere, valueHere, options);
-        return importValue.toString();
+        if (options.name) {
+          new CfnOutput(this, `Export${options.name}`, {
+            value: exportedValue,
+            exportName: options.name,
+            description: options.description
+          });
+          return Fn.importValue(options.name);
+        }
+        const { exportName, exportsScope, id, exportable } = this.resolveExportedValue(exportedValue);
+        const output = exportsScope.node.tryFindChild(id);
+        if (!output) {
+          new CfnOutput(exportsScope, id, {
+            value: Token.asString(exportable),
+            exportName,
+            description: options.description
+          });
+        }
+        const importValue = Fn.importValue(exportName);
+        if (Array.isArray(importValue)) {
+          throw new ValidationError(lit`ExportedListValueFromExportValue`, "Attempted to export a list value from `exportValue()`: use `exportStringListValue()` instead", this);
+        }
+        return importValue;
       }
       /**
        * Create a CloudFormation Export for a string list value
@@ -87694,67 +83253,32 @@ var init_stack = __esm({
        * See `exportValue` for an example of this process.
        */
       exportStringListValue(exportedValue, options = {}) {
-        this.assertCanNameExport(exportedValue, options);
-        const list = options.name ? exportedValue : getExportable(this, Tokenization.reverse(exportedValue));
-        const importValue = this._createStackExport(new FnJoin(STRING_LIST_REFERENCE_DELIMITER, list), list, options);
-        return Fn.split(STRING_LIST_REFERENCE_DELIMITER, importValue.toString());
-      }
-      /**
-       * Add a stack export and return the Import expression to read it.
-       *
-       * Allows transforming the value as it is being exported, while still
-       * producing automatic export names from the untransformed value.
-       *
-       * The value is assumed to already be valid in the Stack scope.
-       *
-       * @internal
-       */
-      _createStackExport(value, originalReference, options = {}) {
-        const { exportName, exportsScope, id } = this.exportIdentity(originalReference, options.name);
+        if (options.name) {
+          new CfnOutput(this, `Export${options.name}`, {
+            value: Fn.join(STRING_LIST_REFERENCE_DELIMITER, exportedValue),
+            exportName: options.name,
+            description: options.description
+          });
+          return Fn.split(STRING_LIST_REFERENCE_DELIMITER, Fn.importValue(options.name));
+        }
+        const { exportName, exportsScope, id, exportable } = this.resolveExportedValue(exportedValue);
         const output = exportsScope.node.tryFindChild(id);
         if (!output) {
           new CfnOutput(exportsScope, id, {
-            value,
+            // this is a list so export an Fn::Join expression
+            // and import an Fn::Split expression,
+            // since CloudFormation Outputs can only be strings
+            // (string lists are invalid)
+            value: Fn.join(STRING_LIST_REFERENCE_DELIMITER, Token.asList(exportable)),
             exportName,
             description: options.description
           });
         }
-        return new FnImportValue(exportName);
-      }
-      /**
-       * Returns `true` if this stack is a top-level stack (i.e., not a nested stack).
-       *
-       * For better or worse, `Stack` is being subclassed by other constructs to mean "template producer".
-       * For example, `NestedStack` is a subclass of `Stack` but is not a top-level stack, and so
-       * is `CloudFormationProduct`.
-       *
-       * This indicates whether the current class represents a top-level stack
-       * (should only be true for instances of the main `Stack` class, or instances
-       * of customer-written subclasses of `Stack`), or false for
-       * a construct that simply produces a template and happens to reuse `Stack`
-       * for that purpose.
-       *
-       * Here is the class hierarchy we should have had:
-       *
-       * ```
-       * TemplateProducer
-       * ├── Stack
-       * ├── NestedStack
-       * └── CloudFormationProduct
-       * ```
-       *
-       * Here is the class hierarchy we actually have:
-       *
-       * ```
-       * Stack
-       * ├── NestedStack
-       * └── CloudFormationProduct
-       * ```
-       *
-       * @internal
-       */
-      get _isTopLevelStack() {
-        return true;
+        const importValue = Fn.split(STRING_LIST_REFERENCE_DELIMITER, Fn.importValue(exportName));
+        if (!Array.isArray(importValue)) {
+          throw new ValidationError(lit`ExportedStringValueFromExportStringListValue`, "Attempted to export a string value from `exportStringListValue()`: use `exportValue()` instead", this);
+        }
+        return importValue;
       }
       /**
        * Returns the naming scheme used to allocate logical IDs. By default, uses
@@ -87841,7 +83365,7 @@ var init_stack = __esm({
           Metadata: this.templateOptions.metadata
         };
         const elements = cfnElements(this);
-        const fragments = elements.map((e) => this.resolve(e._toCloudFormation(), e));
+        const fragments = elements.map((e) => this.resolve(e._toCloudFormation()));
         for (const fragment of fragments) {
           merge(template, fragment);
         }
@@ -87873,8 +83397,8 @@ var init_stack = __esm({
         }
         const account = env2.account ?? containingAssembly?.account ?? Aws.ACCOUNT_ID;
         const region = env2.region ?? containingAssembly?.region ?? Aws.REGION;
-        const envAccount = !Token.isUnresolved(account) ? account : import_cloud_assembly_api2.UNKNOWN_ACCOUNT;
-        const envRegion = !Token.isUnresolved(region) ? region : import_cloud_assembly_api2.UNKNOWN_REGION;
+        const envAccount = !Token.isUnresolved(account) ? account : import_cloud_assembly_api.UNKNOWN_ACCOUNT;
+        const envRegion = !Token.isUnresolved(region) ? region : import_cloud_assembly_api.UNKNOWN_REGION;
         return {
           account,
           region,
@@ -87978,37 +83502,25 @@ var init_stack = __esm({
           reason: "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
         });
       }
-      /**
-       * Calculate the export construct path and the export name
-       *
-       * The export name is based on the CloudFormation rendering of the value,
-       * if no name is provided.
-       */
-      exportIdentity(value, exportName) {
-        let id;
-        let exportsScope;
-        if (exportName) {
-          exportsScope = this;
-          id = `Export${exportName}`;
-        } else {
-          const resolved = this.resolve(value);
-          id = "Output" + JSON.stringify(resolved);
-          exportsScope = getCreateExportsScope(this);
-          exportName = generateExportName2(exportsScope, id);
-          if (Token.isUnresolved(exportName)) {
-            throw new ValidationError(lit`UnresolvedTokenInExportName`, `unresolved token in generated export name: ${JSON.stringify(this.resolve(exportName))}`, this);
-          }
-        }
-        return { exportsScope, id, exportName };
-      }
-      assertCanNameExport(exportedValue, options) {
-        if (options.name) {
-          return;
-        }
+      resolveExportedValue(exportedValue) {
         const resolvable = Tokenization.reverse(exportedValue);
         if (!resolvable || !Reference.isReference(resolvable)) {
           throw new ValidationError(lit`ExportValueRequiresNameOrResourceAttribute`, "exportValue: either supply 'name' or make sure to export a resource attribute (like 'bucket.bucketName')", this);
         }
+        const exportable = getExportable(this, resolvable);
+        const exportsScope = getCreateExportsScope(this);
+        const resolved = this.resolve(exportable);
+        const id = "Output" + JSON.stringify(resolved);
+        const exportName = generateExportName2(exportsScope, id);
+        if (Token.isUnresolved(exportName)) {
+          throw new ValidationError(lit`UnresolvedTokenInExportName`, `unresolved token in generated export name: ${JSON.stringify(this.resolve(exportName))}`, this);
+        }
+        return {
+          exportable,
+          exportsScope,
+          id,
+          exportName
+        };
       }
       /**
        * Indicates whether the stack requires bundling or not
@@ -88325,7 +83837,7 @@ var init_cfn_resource = __esm({
         this.cfnResourceType = props.type;
         this._cfnProperties = props.properties || {};
         if (this.node.tryGetContext(PATH_METADATA_ENABLE_CONTEXT)) {
-          this.addMetadata(import_cloud_assembly_api2.PATH_METADATA_KEY, this.node.path);
+          this.addMetadata(import_cloud_assembly_api.PATH_METADATA_KEY, this.node.path);
         }
       }
       get env() {
@@ -88471,8 +83983,8 @@ var init_cfn_resource = __esm({
        *        will be created as needed.
        * @param value - The value. Could be primitive or complex.
        */
-      addOverride(path22, value) {
-        const parts = splitOnPeriods(path22);
+      addOverride(path24, value) {
+        const parts = splitOnPeriods(path24);
         let curr = this.rawOverrides;
         while (parts.length > 1) {
           const key = parts.shift();
@@ -88489,8 +84001,8 @@ var init_cfn_resource = __esm({
        * Syntactic sugar for `addOverride(path, undefined)`.
        * @param path The path of the value to delete
        */
-      addDeletionOverride(path22) {
-        this.addOverride(path22, void 0);
+      addDeletionOverride(path24) {
+        this.addOverride(path24, void 0);
       }
       /**
        * Adds an override to a resource property.
@@ -88830,7 +84342,6 @@ var init_tag_manager = __esm({
     init_errors();
     init_lazy();
     init_literal_string();
-    init_token();
     TAG_MANAGER_SYM = /* @__PURE__ */ Symbol.for("@aws-cdk/core.TagManager");
     StandardFormatter = class {
       parseTags(cfnPropertyTags, priority) {
@@ -89035,15 +84546,6 @@ var init_tag_manager = __esm({
         }
         this.parseExternalTags(combineWithTags);
         const formattedTags = this.tagFormatter.formatTags(this.sortedTags);
-        if (isResolvableObject(this.dynamicTags)) {
-          if (this.tags.size > 0) {
-            throw new UnscopedValidationError(
-              lit`CombineTagsIntrinsicWithLiteral`,
-              "Cannot combine literal tags with a Tags property that is a single unresolved intrinsic (e.g. Fn::If). Remove the literal tags or resolve the intrinsic at the property level."
-            );
-          }
-          return this.dynamicTags;
-        }
         if (Array.isArray(formattedTags) || Array.isArray(this.dynamicTags)) {
           const ret = [...formattedTags ?? [], ...this.dynamicTags ?? []];
           return ret.length > 0 ? ret : void 0;
@@ -89101,10 +84603,6 @@ var init_tag_manager = __esm({
        */
       parseExternalTags(initialTags) {
         if (initialTags !== void 0) {
-          if (isResolvableObject(initialTags)) {
-            this.dynamicTags = initialTags;
-            return;
-          }
           const parseTagsResult = this.tagFormatter.parseTags(initialTags, this.externalTagPriority);
           this.dynamicTags = parseTagsResult.dynamicTags;
           this._setTag(...parseTagsResult.tags);
@@ -89212,7 +84710,7 @@ var init_selectors = __esm({
         return result;
       }
     };
-    ({ minimatch: minimatch3 } = require_commonjs4());
+    ({ minimatch: minimatch3 } = require_commonjs3());
     IdPatternSelector = class {
       constructor(pattern, field) {
         this.pattern = pattern;
@@ -89242,28 +84740,15 @@ var init_selectors = __esm({
   }
 });
 
-// ../../aws-cdk-lib/core/lib/metadata-context.ts
-var init_metadata_context = __esm({
-  "../../aws-cdk-lib/core/lib/metadata-context.ts"() {
-    "use strict";
-    init_aspect();
-    init_cfn_resource();
-    init_errors();
-    init_selectors();
-    init_literal_string();
-    init_token();
-  }
-});
-
 // ../../aws-cdk-lib/core/lib/mixins/applicator.ts
 var _selectedConstructs_dec, _init10, MixinApplicator;
 var init_applicator = __esm({
   "../../aws-cdk-lib/core/lib/mixins/applicator.ts"() {
     "use strict";
     init_errors();
-    init_helpers_internal();
     init_mixin_metadata();
     init_selectors();
+    init_helpers_internal();
     init_literal_string();
     _selectedConstructs_dec = [memoizedGetter];
     MixinApplicator = class {
@@ -90582,7 +86067,6 @@ var init_lib3 = __esm({
     "use strict";
     init_aspect();
     init_tag_aspect();
-    init_metadata_context();
     init_mixins2();
     init_token();
     init_resolvable();
@@ -90631,7 +86115,7 @@ var init_lib3 = __esm({
     init_assets();
     init_tree();
     init_asset_staging2();
-    init_bundling2();
+    init_bundling();
     init_fs();
     init_custom_resource();
     init_nested_stack();
@@ -90657,14 +86141,6 @@ var init_core = __esm({
   }
 });
 
-// ../../aws-cdk-lib/assertions/lib/private/error.ts
-var init_error2 = __esm({
-  "../../aws-cdk-lib/assertions/lib/private/error.ts"() {
-    "use strict";
-    init_error();
-  }
-});
-
 // ../../aws-cdk-lib/assertions/lib/helpers-internal/assembly-validation-report.ts
 var assembly_validation_report_exports = {};
 __export(assembly_validation_report_exports, {
@@ -90675,60 +86151,34 @@ function getBooleanContext2(root, key, defaultValue) {
   if (raw === void 0) return defaultValue;
   return raw !== false && raw !== "false";
 }
-var fs18, path21, AssemblyValidationReport, APP_INIT_HOOK_SYMBOL2;
+var fs18, path23, AssemblyValidationReport;
 var init_assembly_validation_report = __esm({
   "../../aws-cdk-lib/assertions/lib/helpers-internal/assembly-validation-report.ts"() {
     "use strict";
     fs18 = __toESM(require("fs"));
-    path21 = __toESM(require("path"));
+    path23 = __toESM(require("path"));
     init_core();
     init_literal_string();
     init_cx_api();
-    init_match2();
-    init_error2();
+    init_match();
+    init_error();
     AssemblyValidationReport = class _AssemblyValidationReport {
       constructor(report) {
         this.report = report;
       }
       report;
-      /**
-       * During testing, create an App() with this as `postCliContext` in order to be able to use `AssemblyValidationReport.fromApp(app)`.
-       */
       static APP_CONTEXT = {
         [FAIL_SYNTH_ON_VALIDATION_ERRORS_CONTEXT]: false,
         [STRICT_CFN_VALIDATE_ERRORS]: false
       };
-      /**
-       * Disable the test suppressions that are automatically applied to all tests via the global App init hook (jest-global-app-testhook.ts).
-       *
-       * Returns a function that must be called to restore the global App init hook to its previous state.
-       */
-      static disableTestSuppressions() {
-        const previousAppHook = globalThis[APP_INIT_HOOK_SYMBOL2];
-        globalThis[APP_INIT_HOOK_SYMBOL2] = () => {
-        };
-        return () => {
-          globalThis[APP_INIT_HOOK_SYMBOL2] = previousAppHook;
-        };
-      }
-      /**
-       * Synthesize the given app and return its validation report.
-       */
       static fromApp(app) {
         if (getBooleanContext2(app, FAIL_SYNTH_ON_VALIDATION_ERRORS_CONTEXT, true) || getBooleanContext2(app, STRICT_CFN_VALIDATE_ERRORS, false)) {
           throw new AssumptionError(lit`MissingAppContext`, "In order to assert on validations with AssemblyValidationReport, create your App with { postCliContext: AssemblyValidationReport.APP_CONTEXT }");
         }
         const asm = app.synth();
-        const newFile = path21.join(asm.directory, "validation-report.json");
+        const newFile = path23.join(asm.directory, "validation-report.json");
         const newReport = JSON.parse(fs18.readFileSync(newFile, "utf-8"));
         return new _AssemblyValidationReport(newReport);
-      }
-      pluginReport(pluginName) {
-        const report = this.report.pluginReports.find((r) => r.pluginName === pluginName);
-        if (!report) {
-          throw new AssertionError(`No report found for plugin ${pluginName}`);
-        }
-        return report;
       }
       /**
        * All violations in all reports
@@ -90753,7 +86203,6 @@ var init_assembly_validation_report = __esm({
         }
       }
     };
-    APP_INIT_HOOK_SYMBOL2 = /* @__PURE__ */ Symbol.for("@aws-cdk/core.App#initHook");
   }
 });
 
@@ -90785,19 +86234,19 @@ var require_helpers_internal = __commonJS({
     var _noFold;
     exports2.Match = void 0;
     Object.defineProperty(exports2, _noFold = "Match", { enumerable: true, configurable: true, get: () => {
-      var value = (init_match2(), __toCommonJS(match_exports)).Match;
+      var value = (init_match(), __toCommonJS(match_exports)).Match;
       Object.defineProperty(exports2, _noFold = "Match", { enumerable: true, configurable: true, value });
       return value;
     } });
     exports2.Matcher = void 0;
     Object.defineProperty(exports2, _noFold = "Matcher", { enumerable: true, configurable: true, get: () => {
-      var value = (init_matcher2(), __toCommonJS(matcher_exports)).Matcher;
+      var value = (init_matcher(), __toCommonJS(matcher_exports)).Matcher;
       Object.defineProperty(exports2, _noFold = "Matcher", { enumerable: true, configurable: true, value });
       return value;
     } });
     exports2.MatchResult = void 0;
     Object.defineProperty(exports2, _noFold = "MatchResult", { enumerable: true, configurable: true, get: () => {
-      var value = (init_matcher2(), __toCommonJS(matcher_exports)).MatchResult;
+      var value = (init_matcher(), __toCommonJS(matcher_exports)).MatchResult;
       Object.defineProperty(exports2, _noFold = "MatchResult", { enumerable: true, configurable: true, value });
       return value;
     } });
@@ -91511,18 +86960,18 @@ var require_dist_cjs6 = __commonJS({
     __name2(_EndpointError, "EndpointError");
     var EndpointError2 = _EndpointError;
     var booleanEquals = /* @__PURE__ */ __name2((value1, value2) => value1 === value2, "booleanEquals");
-    var getAttrPathList = /* @__PURE__ */ __name2((path22) => {
-      const parts = path22.split(".");
+    var getAttrPathList = /* @__PURE__ */ __name2((path24) => {
+      const parts = path24.split(".");
       const pathList = [];
       for (const part of parts) {
         const squareBracketIndex = part.indexOf("[");
         if (squareBracketIndex !== -1) {
           if (part.indexOf("]") !== part.length - 1) {
-            throw new EndpointError2(`Path: '${path22}' does not end with ']'`);
+            throw new EndpointError2(`Path: '${path24}' does not end with ']'`);
           }
           const arrayIndex = part.slice(squareBracketIndex + 1, -1);
           if (Number.isNaN(parseInt(arrayIndex))) {
-            throw new EndpointError2(`Invalid array index: '${arrayIndex}' in path: '${path22}'`);
+            throw new EndpointError2(`Invalid array index: '${arrayIndex}' in path: '${path24}'`);
           }
           if (squareBracketIndex !== 0) {
             pathList.push(part.slice(0, squareBracketIndex));
@@ -91534,9 +86983,9 @@ var require_dist_cjs6 = __commonJS({
       }
       return pathList;
     }, "getAttrPathList");
-    var getAttr = /* @__PURE__ */ __name2((value, path22) => getAttrPathList(path22).reduce((acc, index) => {
+    var getAttr = /* @__PURE__ */ __name2((value, path24) => getAttrPathList(path24).reduce((acc, index) => {
       if (typeof acc !== "object") {
-        throw new EndpointError2(`Index '${index}' in '${path22}' not found in '${JSON.stringify(value)}'`);
+        throw new EndpointError2(`Index '${index}' in '${path24}' not found in '${JSON.stringify(value)}'`);
       } else if (Array.isArray(acc)) {
         return acc[parseInt(index)];
       }
@@ -91556,8 +87005,8 @@ var require_dist_cjs6 = __commonJS({
             return value;
           }
           if (typeof value === "object" && "hostname" in value) {
-            const { hostname: hostname2, port, protocol: protocol2 = "", path: path22 = "", query = {} } = value;
-            const url2 = new URL(`${protocol2}//${hostname2}${port ? `:${port}` : ""}${path22}`);
+            const { hostname: hostname2, port, protocol: protocol2 = "", path: path24 = "", query = {} } = value;
+            const url2 = new URL(`${protocol2}//${hostname2}${port ? `:${port}` : ""}${path24}`);
             url2.search = Object.entries(query).map(([k, v]) => `${k}=${v}`).join("&");
             return url2;
           }
@@ -92910,9 +88359,9 @@ var init_createPaginator = __esm({
     makePagedClientRequest = async (CommandCtor, client, input, ...args) => {
       return await client.send(new CommandCtor(input), ...args);
     };
-    get = (fromObject, path22) => {
+    get = (fromObject, path24) => {
       let cursor = fromObject;
-      const pathComponents = path22.split(".");
+      const pathComponents = path24.split(".");
       for (const step of pathComponents) {
         if (!cursor || typeof cursor !== "object") {
           return void 0;
@@ -93389,21 +88838,21 @@ var require_dist_cjs19 = __commonJS({
       let sendBody = true;
       if (expect === "100-continue") {
         sendBody = await Promise.race([
-          new Promise((resolve6) => {
-            timeoutId = Number(timing.setTimeout(resolve6, Math.max(MIN_WAIT_TIME, maxContinueTimeoutMs)));
+          new Promise((resolve7) => {
+            timeoutId = Number(timing.setTimeout(resolve7, Math.max(MIN_WAIT_TIME, maxContinueTimeoutMs)));
           }),
-          new Promise((resolve6) => {
+          new Promise((resolve7) => {
             httpRequest.on("continue", () => {
               timing.clearTimeout(timeoutId);
-              resolve6(true);
+              resolve7(true);
             });
             httpRequest.on("response", () => {
               timing.clearTimeout(timeoutId);
-              resolve6(false);
+              resolve7(false);
             });
             httpRequest.on("error", () => {
               timing.clearTimeout(timeoutId);
-              resolve6(false);
+              resolve7(false);
             });
           })
         ]);
@@ -93439,13 +88888,13 @@ var require_dist_cjs19 = __commonJS({
       constructor(options) {
         this.socketWarningTimestamp = 0;
         this.metadata = { handlerProtocol: "http/1.1" };
-        this.configProvider = new Promise((resolve6, reject) => {
+        this.configProvider = new Promise((resolve7, reject) => {
           if (typeof options === "function") {
             options().then((_options) => {
-              resolve6(this.resolveDefaultConfig(_options));
+              resolve7(this.resolveDefaultConfig(_options));
             }).catch(reject);
           } else {
-            resolve6(this.resolveDefaultConfig(options));
+            resolve7(this.resolveDefaultConfig(options));
           }
         });
       }
@@ -93528,7 +88977,7 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
         return new Promise((_resolve2, _reject) => {
           let writeRequestBodyPromise = void 0;
           const timeouts = [];
-          const resolve6 = /* @__PURE__ */ __name2(async (arg) => {
+          const resolve7 = /* @__PURE__ */ __name2(async (arg) => {
             await writeRequestBodyPromise;
             timeouts.forEach(timing.clearTimeout);
             _resolve2(arg);
@@ -93568,12 +89017,12 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
             const password = request2.password ?? "";
             auth = `${username}:${password}`;
           }
-          let path22 = request2.path;
+          let path24 = request2.path;
           if (queryString) {
-            path22 += `?${queryString}`;
+            path24 += `?${queryString}`;
           }
           if (request2.fragment) {
-            path22 += `#${request2.fragment}`;
+            path24 += `#${request2.fragment}`;
           }
           let hostname = request2.hostname ?? "";
           if (hostname[0] === "[" && hostname.endsWith("]")) {
@@ -93585,7 +89034,7 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
             headers: request2.headers,
             host: hostname,
             method: request2.method,
-            path: path22,
+            path: path24,
             port: request2.port,
             agent,
             auth
@@ -93598,7 +89047,7 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
               headers: getTransformedHeaders(res.headers),
               body: res
             });
-            resolve6({ response: httpResponse });
+            resolve7({ response: httpResponse });
           });
           req.on("error", (err) => {
             if (NODEJS_TIMEOUT_ERROR_CODES.includes(err.code)) {
@@ -93787,13 +89236,13 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
       constructor(options) {
         this.metadata = { handlerProtocol: "h2" };
         this.connectionManager = new NodeHttp2ConnectionManager({});
-        this.configProvider = new Promise((resolve6, reject) => {
+        this.configProvider = new Promise((resolve7, reject) => {
           if (typeof options === "function") {
             options().then((opts) => {
-              resolve6(opts || {});
+              resolve7(opts || {});
             }).catch(reject);
           } else {
-            resolve6(options || {});
+            resolve7(options || {});
           }
         });
       }
@@ -93823,7 +89272,7 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
           var _a7;
           let fulfilled = false;
           let writeRequestBodyPromise = void 0;
-          const resolve6 = /* @__PURE__ */ __name2(async (arg) => {
+          const resolve7 = /* @__PURE__ */ __name2(async (arg) => {
             await writeRequestBodyPromise;
             _resolve2(arg);
           }, "resolve");
@@ -93859,16 +89308,16 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
             reject(err);
           }, "rejectWithDestroy");
           const queryString = (0, import_querystring_builder.buildQueryString)(query || {});
-          let path22 = request2.path;
+          let path24 = request2.path;
           if (queryString) {
-            path22 += `?${queryString}`;
+            path24 += `?${queryString}`;
           }
           if (request2.fragment) {
-            path22 += `#${request2.fragment}`;
+            path24 += `#${request2.fragment}`;
           }
           const req = session.request({
             ...request2.headers,
-            [import_http22.constants.HTTP2_HEADER_PATH]: path22,
+            [import_http22.constants.HTTP2_HEADER_PATH]: path24,
             [import_http22.constants.HTTP2_HEADER_METHOD]: method
           });
           session.ref();
@@ -93879,7 +89328,7 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
               body: req
             });
             fulfilled = true;
-            resolve6({ response: httpResponse });
+            resolve7({ response: httpResponse });
             if (disableConcurrentStreams) {
               session.close();
               this.connectionManager.deleteSession(authority, session);
@@ -93969,7 +89418,7 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
       if (isReadableStreamInstance(stream)) {
         return collectReadableStream(stream);
       }
-      return new Promise((resolve6, reject) => {
+      return new Promise((resolve7, reject) => {
         const collector = new Collector();
         stream.pipe(collector);
         stream.on("error", (err) => {
@@ -93979,7 +89428,7 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
         collector.on("error", reject);
         collector.on("finish", function() {
           const bytes = new Uint8Array(Buffer.concat(this.bufferedBytes));
-          resolve6(bytes);
+          resolve7(bytes);
         });
       });
     }, "streamCollector");
@@ -94044,7 +89493,7 @@ var require_dist_cjs20 = __commonJS({
     }
     __name2(createRequest, "createRequest");
     function requestTimeout(timeoutInMs = 0) {
-      return new Promise((resolve6, reject) => {
+      return new Promise((resolve7, reject) => {
         if (timeoutInMs) {
           setTimeout(() => {
             const timeoutError = new Error(`Request did not complete within ${timeoutInMs} ms`);
@@ -94097,13 +89546,13 @@ var require_dist_cjs20 = __commonJS({
           abortError.name = "AbortError";
           return Promise.reject(abortError);
         }
-        let path22 = request2.path;
+        let path24 = request2.path;
         const queryString = (0, import_querystring_builder.buildQueryString)(request2.query || {});
         if (queryString) {
-          path22 += `?${queryString}`;
+          path24 += `?${queryString}`;
         }
         if (request2.fragment) {
-          path22 += `#${request2.fragment}`;
+          path24 += `#${request2.fragment}`;
         }
         let auth = "";
         if (request2.username != null || request2.password != null) {
@@ -94112,7 +89561,7 @@ var require_dist_cjs20 = __commonJS({
           auth = `${username}:${password}@`;
         }
         const { port, method } = request2;
-        const url2 = `${request2.protocol}//${auth}${request2.hostname}${port ? `:${port}` : ""}${path22}`;
+        const url2 = `${request2.protocol}//${auth}${request2.hostname}${port ? `:${port}` : ""}${path24}`;
         const body = method === "GET" || method === "HEAD" ? void 0 : request2.body;
         const requestOptions = {
           body,
@@ -94169,7 +89618,7 @@ var require_dist_cjs20 = __commonJS({
         ];
         if (abortSignal) {
           raceOfPromises.push(
-            new Promise((resolve6, reject) => {
+            new Promise((resolve7, reject) => {
               const onAbort = /* @__PURE__ */ __name2(() => {
                 const abortError = new Error("Request aborted");
                 abortError.name = "AbortError";
@@ -94240,7 +89689,7 @@ var require_dist_cjs20 = __commonJS({
     }
     __name2(collectStream, "collectStream");
     function readToBase64(blob) {
-      return new Promise((resolve6, reject) => {
+      return new Promise((resolve7, reject) => {
         const reader = new FileReader();
         reader.onloadend = () => {
           if (reader.readyState !== 2) {
@@ -94249,7 +89698,7 @@ var require_dist_cjs20 = __commonJS({
           const result = reader.result ?? "";
           const commaIndex = result.indexOf(",");
           const dataOffset = commaIndex > -1 ? commaIndex + 1 : result.length;
-          resolve6(result.substring(dataOffset));
+          resolve7(result.substring(dataOffset));
         };
         reader.onabort = () => reject(new Error("Read aborted"));
         reader.onerror = () => reject(reader.error);
@@ -94564,7 +90013,7 @@ var require_headStream = __commonJS({
       if ((0, stream_type_check_1.isReadableStream)(stream)) {
         return (0, headStream_browser_1.headStream)(stream, bytes);
       }
-      return new Promise((resolve6, reject) => {
+      return new Promise((resolve7, reject) => {
         const collector = new Collector();
         collector.limit = bytes;
         stream.pipe(collector);
@@ -94575,7 +90024,7 @@ var require_headStream = __commonJS({
         collector.on("error", reject);
         collector.on("finish", function() {
           const bytes2 = new Uint8Array(Buffer.concat(this.buffers));
-          resolve6(bytes2);
+          resolve7(bytes2);
         });
       });
     };
@@ -94915,8 +90364,8 @@ var init_requestBuilder = __esm({
         return this;
       }
       p(memberName, labelValueProvider, uriLabel, isGreedyLabel) {
-        this.resolvePathStack.push((path22) => {
-          this.path = resolvedPath2(path22, this.input, memberName, labelValueProvider, uriLabel, isGreedyLabel);
+        this.resolvePathStack.push((path24) => {
+          this.path = resolvedPath2(path24, this.input, memberName, labelValueProvider, uriLabel, isGreedyLabel);
         });
         return this;
       }
@@ -95474,11 +90923,11 @@ var require_slurpFile = __commonJS({
     var fs_1 = require("fs");
     var { readFile } = fs_1.promises;
     var filePromisesHash = {};
-    var slurpFile = (path22, options) => {
-      if (!filePromisesHash[path22] || (options === null || options === void 0 ? void 0 : options.ignoreCache)) {
-        filePromisesHash[path22] = readFile(path22, "utf8");
+    var slurpFile = (path24, options) => {
+      if (!filePromisesHash[path24] || (options === null || options === void 0 ? void 0 : options.ignoreCache)) {
+        filePromisesHash[path24] = readFile(path24, "utf8");
       }
-      return filePromisesHash[path22];
+      return filePromisesHash[path24];
     };
     exports2.slurpFile = slurpFile;
   }
@@ -95542,13 +90991,13 @@ var require_dist_cjs25 = __commonJS({
         ...data.default && { default: data.default }
       }
     ), "getConfigData");
-    var import_path2 = require("path");
+    var import_path3 = require("path");
     var import_getHomeDir = require_getHomeDir();
     var ENV_CONFIG_PATH = "AWS_CONFIG_FILE";
-    var getConfigFilepath = /* @__PURE__ */ __name2(() => process.env[ENV_CONFIG_PATH] || (0, import_path2.join)((0, import_getHomeDir.getHomeDir)(), ".aws", "config"), "getConfigFilepath");
+    var getConfigFilepath = /* @__PURE__ */ __name2(() => process.env[ENV_CONFIG_PATH] || (0, import_path3.join)((0, import_getHomeDir.getHomeDir)(), ".aws", "config"), "getConfigFilepath");
     var import_getHomeDir2 = require_getHomeDir();
     var ENV_CREDENTIALS_PATH = "AWS_SHARED_CREDENTIALS_FILE";
-    var getCredentialsFilepath = /* @__PURE__ */ __name2(() => process.env[ENV_CREDENTIALS_PATH] || (0, import_path2.join)((0, import_getHomeDir2.getHomeDir)(), ".aws", "credentials"), "getCredentialsFilepath");
+    var getCredentialsFilepath = /* @__PURE__ */ __name2(() => process.env[ENV_CREDENTIALS_PATH] || (0, import_path3.join)((0, import_getHomeDir2.getHomeDir)(), ".aws", "credentials"), "getCredentialsFilepath");
     var import_getHomeDir3 = require_getHomeDir();
     var prefixKeyRegex = /^([\w-]+)\s(["'])?([\w-@\+\.%:/]+)\2$/;
     var profileNameBlockList = ["__proto__", "profile __proto__"];
@@ -95606,11 +91055,11 @@ var require_dist_cjs25 = __commonJS({
       const relativeHomeDirPrefix = "~/";
       let resolvedFilepath = filepath;
       if (filepath.startsWith(relativeHomeDirPrefix)) {
-        resolvedFilepath = (0, import_path2.join)(homeDir, filepath.slice(2));
+        resolvedFilepath = (0, import_path3.join)(homeDir, filepath.slice(2));
       }
       let resolvedConfigFilepath = configFilepath;
       if (configFilepath.startsWith(relativeHomeDirPrefix)) {
-        resolvedConfigFilepath = (0, import_path2.join)(homeDir, configFilepath.slice(2));
+        resolvedConfigFilepath = (0, import_path3.join)(homeDir, configFilepath.slice(2));
       }
       const parsedFiles = await Promise.all([
         (0, import_slurpFile.slurpFile)(resolvedConfigFilepath, {
@@ -95980,8 +91429,8 @@ var require_dist_cjs29 = __commonJS({
               return endpoint.url.href;
             }
             if ("hostname" in endpoint) {
-              const { protocol, hostname, port, path: path22 } = endpoint;
-              return `${protocol}//${hostname}${port ? ":" + port : ""}${path22}`;
+              const { protocol, hostname, port, path: path24 } = endpoint;
+              return `${protocol}//${hostname}${port ? ":" + port : ""}${path24}`;
             }
           }
           return endpoint;
@@ -96665,7 +92114,7 @@ var require_dist_cjs31 = __commonJS({
         this.refillTokenBucket();
         if (amount > this.currentCapacity) {
           const delay = (amount - this.currentCapacity) / this.fillRate * 1e3;
-          await new Promise((resolve6) => _DefaultRateLimiter2.setTimeoutFn(resolve6, delay));
+          await new Promise((resolve7) => _DefaultRateLimiter2.setTimeoutFn(resolve7, delay));
         }
         this.currentCapacity = this.currentCapacity - amount;
       }
@@ -98550,7 +93999,7 @@ var require_dist_cjs34 = __commonJS({
               const delayFromResponse = getDelayFromRetryAfterHeader(err.$response);
               const delay = Math.max(delayFromResponse || 0, delayFromDecider);
               totalDelay += delay;
-              await new Promise((resolve6) => setTimeout(resolve6, delay));
+              await new Promise((resolve7) => setTimeout(resolve7, delay));
               continue;
             }
             if (!err.$metadata) {
@@ -98718,7 +94167,7 @@ var require_dist_cjs34 = __commonJS({
             attempts = retryToken.getRetryCount();
             const delay = retryToken.getRetryDelay();
             totalRetryDelay += delay;
-            await new Promise((resolve6) => setTimeout(resolve6, delay));
+            await new Promise((resolve7) => setTimeout(resolve7, delay));
           }
         }
       } else {
@@ -99497,10 +94946,10 @@ ${longDate}
 ${credentialScope}
 ${(0, import_util_hex_encoding.toHex)(hashedRequest)}`;
       }
-      getCanonicalPath({ path: path22 }) {
+      getCanonicalPath({ path: path24 }) {
         if (this.uriEscapePath) {
           const normalizedPathSegments = [];
-          for (const pathSegment of path22.split("/")) {
+          for (const pathSegment of path24.split("/")) {
             if ((pathSegment == null ? void 0 : pathSegment.length) === 0)
               continue;
             if (pathSegment === ".")
@@ -99511,11 +94960,11 @@ ${(0, import_util_hex_encoding.toHex)(hashedRequest)}`;
               normalizedPathSegments.push(pathSegment);
             }
           }
-          const normalizedPath = `${(path22 == null ? void 0 : path22.startsWith("/")) ? "/" : ""}${normalizedPathSegments.join("/")}${normalizedPathSegments.length > 0 && (path22 == null ? void 0 : path22.endsWith("/")) ? "/" : ""}`;
+          const normalizedPath = `${(path24 == null ? void 0 : path24.startsWith("/")) ? "/" : ""}${normalizedPathSegments.join("/")}${normalizedPathSegments.length > 0 && (path24 == null ? void 0 : path24.endsWith("/")) ? "/" : ""}`;
           const doubleEncoded = (0, import_util_uri_escape.escapeUri)(normalizedPath);
           return doubleEncoded.replace(/%2F/g, "/");
         }
-        return path22;
+        return path24;
       }
       async getSignature(longDate, credentialScope, keyPromise, canonicalRequest) {
         const stringToSign = await this.createStringToSign(longDate, credentialScope, canonicalRequest);
@@ -101721,11 +97170,11 @@ function __metadata(metadataKey, metadataValue) {
 }
 function __awaiter(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve6) {
-      resolve6(value);
+    return value instanceof P ? value : new P(function(resolve7) {
+      resolve7(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve6, reject) {
+  return new (P || (P = Promise))(function(resolve7, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -101741,7 +97190,7 @@ function __awaiter(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -101932,14 +97381,14 @@ function __asyncValues(o) {
   }, i);
   function verb(n) {
     i[n] = o[n] && function(v) {
-      return new Promise(function(resolve6, reject) {
-        v = o[n](v), settle(resolve6, reject, v.done, v.value);
+      return new Promise(function(resolve7, reject) {
+        v = o[n](v), settle(resolve7, reject, v.done, v.value);
       });
     };
   }
-  function settle(resolve6, reject, d, v) {
+  function settle(resolve7, reject, d, v) {
     Promise.resolve(v).then(function(v2) {
-      resolve6({ value: v2, done: d });
+      resolve7({ value: v2, done: d });
     }, reject);
   }
 }
@@ -102031,22 +97480,13 @@ function __disposeResources(env2) {
   }
   return next();
 }
-function __rewriteRelativeImportExtension(path22, preserveJsx, extraExtensions, ignoreCase) {
-  if (typeof path22 === "string" && /^\.\.?\//.test(path22)) {
-    if (extraExtensions) {
-      for (var extension in extraExtensions) {
-        var suffix = path22.slice(-extension.length);
-        if (suffix === extension || ignoreCase && suffix.toLowerCase() === extension.toLowerCase()) {
-          var output = extraExtensions[extension];
-          return output === extension ? path22 : path22.slice(0, -extension.length) + output;
-        }
-      }
-    }
-    return path22.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
+function __rewriteRelativeImportExtension(path24, preserveJsx) {
+  if (typeof path24 === "string" && /^\.\.?\//.test(path24)) {
+    return path24.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
       return tsx ? preserveJsx ? ".jsx" : ".js" : d && (!ext || !cm) ? m : d + ext + "." + cm.toLowerCase() + "js";
     });
   }
-  return path22;
+  return path24;
 }
 var extendStatics, __assign, __createBinding, __setModuleDefault, ownKeys, _SuppressedError, tslib_es6_default;
 var init_tslib_es6 = __esm({
@@ -102350,7 +97790,7 @@ var require_dist_cjs37 = __commonJS({
     var import_buffer = require("buffer");
     var import_http2 = require("http");
     function httpRequest(options) {
-      return new Promise((resolve6, reject) => {
+      return new Promise((resolve7, reject) => {
         var _a7;
         const req = (0, import_http2.request)({
           method: "GET",
@@ -102380,7 +97820,7 @@ var require_dist_cjs37 = __commonJS({
             chunks.push(chunk);
           });
           res.on("end", () => {
-            resolve6(import_buffer.Buffer.concat(chunks));
+            resolve7(import_buffer.Buffer.concat(chunks));
             req.destroy();
           });
         });
@@ -102817,7 +98257,7 @@ var require_retry_wrapper = __commonJS({
           try {
             return await toRetry();
           } catch (e) {
-            await new Promise((resolve6) => setTimeout(resolve6, delayMs));
+            await new Promise((resolve7) => setTimeout(resolve7, delayMs));
           }
         }
         return await toRetry();
@@ -102848,12 +98288,12 @@ var require_fromHttp = __commonJS({
     var fromHttp = (options = {}) => {
       options.logger?.debug("@aws-sdk/credential-provider-http - fromHttp");
       let host;
-      const relative7 = options.awsContainerCredentialsRelativeUri ?? process.env[AWS_CONTAINER_CREDENTIALS_RELATIVE_URI];
+      const relative6 = options.awsContainerCredentialsRelativeUri ?? process.env[AWS_CONTAINER_CREDENTIALS_RELATIVE_URI];
       const full = options.awsContainerCredentialsFullUri ?? process.env[AWS_CONTAINER_CREDENTIALS_FULL_URI];
       const token = options.awsContainerAuthorizationToken ?? process.env[AWS_CONTAINER_AUTHORIZATION_TOKEN];
       const tokenFile = options.awsContainerAuthorizationTokenFile ?? process.env[AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE];
       const warn = options.logger?.constructor?.name === "NoOpLogger" || !options.logger ? console.warn : options.logger.warn;
-      if (relative7 && full) {
+      if (relative6 && full) {
         warn("@aws-sdk/credential-provider-http: you have set both awsContainerCredentialsRelativeUri and awsContainerCredentialsFullUri.");
         warn("awsContainerCredentialsFullUri will take precedence.");
       }
@@ -102863,8 +98303,8 @@ var require_fromHttp = __commonJS({
       }
       if (full) {
         host = full;
-      } else if (relative7) {
-        host = `${DEFAULT_LINK_LOCAL_HOST}${relative7}`;
+      } else if (relative6) {
+        host = `${DEFAULT_LINK_LOCAL_HOST}${relative6}`;
       } else {
         throw new property_provider_1.CredentialsProviderError(`No HTTP credential provider host provided.
 Set AWS_CONTAINER_CREDENTIALS_FULL_URI or AWS_CONTAINER_CREDENTIALS_RELATIVE_URI.`, { logger: options.logger });
@@ -107442,14 +102882,14 @@ var require_dist_cjs48 = __commonJS({
       cfId: output.headers["x-amz-cf-id"]
     }), "deserializeMetadata");
     var throwDefaultError = (0, import_smithy_client4.withBaseException)(STSServiceException);
-    var buildHttpRpcRequest = /* @__PURE__ */ __name2(async (context, headers, path22, resolvedHostname, body) => {
+    var buildHttpRpcRequest = /* @__PURE__ */ __name2(async (context, headers, path24, resolvedHostname, body) => {
       const { hostname, protocol = "https", port, path: basePath } = await context.endpoint();
       const contents = {
         protocol,
         hostname,
         port,
         method: "POST",
-        path: basePath.endsWith("/") ? basePath.slice(0, -1) + path22 : basePath + path22,
+        path: basePath.endsWith("/") ? basePath.slice(0, -1) + path24 : basePath + path24,
         headers
       };
       if (resolvedHostname !== void 0) {
@@ -107805,7 +103245,7 @@ var require_dist_cjs49 = __commonJS({
     module2.exports = __toCommonJS2(src_exports);
     var import_shared_ini_file_loader = require_dist_cjs25();
     var import_property_provider2 = require_dist_cjs24();
-    var import_child_process4 = require("child_process");
+    var import_child_process3 = require("child_process");
     var import_util7 = require("util");
     var getValidatedProcessCredentials = /* @__PURE__ */ __name2((profileName, data, profiles) => {
       var _a7;
@@ -107840,7 +103280,7 @@ var require_dist_cjs49 = __commonJS({
       if (profiles[profileName]) {
         const credentialProcess = profile["credential_process"];
         if (credentialProcess !== void 0) {
-          const execPromise = (0, import_util7.promisify)(import_child_process4.exec);
+          const execPromise = (0, import_util7.promisify)(import_child_process3.exec);
           try {
             const { stdout } = await execPromise(credentialProcess);
             let data;
@@ -111326,14 +106766,14 @@ var require_dist_cjs53 = __commonJS({
       cfId: output.headers["x-amz-cf-id"]
     }), "deserializeMetadata");
     var throwDefaultError = (0, import_smithy_client4.withBaseException)(SFNServiceException);
-    var buildHttpRpcRequest = /* @__PURE__ */ __name2(async (context, headers, path22, resolvedHostname, body) => {
+    var buildHttpRpcRequest = /* @__PURE__ */ __name2(async (context, headers, path24, resolvedHostname, body) => {
       const { hostname, protocol = "https", port, path: basePath } = await context.endpoint();
       const contents = {
         protocol,
         hostname,
         port,
         method: "POST",
-        path: basePath.endsWith("/") ? basePath.slice(0, -1) + path22 : basePath + path22,
+        path: basePath.endsWith("/") ? basePath.slice(0, -1) + path24 : basePath + path24,
         headers
       };
       if (resolvedHostname !== void 0) {
@@ -113379,14 +108819,14 @@ function flatten2(root) {
   const ret = {};
   recurse(root);
   return ret;
-  function recurse(x, path22 = []) {
+  function recurse(x, path24 = []) {
     if (x && typeof x === "object") {
       for (const [key, value] of Object.entries(x)) {
-        recurse(value, [...path22, key]);
+        recurse(value, [...path24, key]);
       }
       return;
     }
-    ret[path22.join(".")] = x;
+    ret[path24.join(".")] = x;
   }
 }
 async function coerceSdkv3Response(value) {
@@ -113733,7 +109173,7 @@ var require_tr46 = __commonJS({
       TRANSITIONAL: 0,
       NONTRANSITIONAL: 1
     };
-    function normalize(str) {
+    function normalize2(str) {
       return str.split("\0").map(function(s) {
         return s.normalize("NFC");
       }).join("\0");
@@ -113813,7 +109253,7 @@ var require_tr46 = __commonJS({
         processing_option = PROCESSING_OPTIONS.NONTRANSITIONAL;
       }
       var error = false;
-      if (normalize(label) !== label || label[3] === "-" && label[4] === "-" || label[0] === "-" || label[label.length - 1] === "-" || label.indexOf(".") !== -1 || label.search(combiningMarksRegex) === 0) {
+      if (normalize2(label) !== label || label[3] === "-" && label[4] === "-" || label[0] === "-" || label[label.length - 1] === "-" || label.indexOf(".") !== -1 || label.search(combiningMarksRegex) === 0) {
         error = true;
       }
       var len = countSymbols(label);
@@ -113831,7 +109271,7 @@ var require_tr46 = __commonJS({
     }
     function processing(domain_name, useSTD3, processing_option) {
       var result = mapChars(domain_name, useSTD3, processing_option);
-      result.string = normalize(result.string);
+      result.string = normalize2(result.string);
       var labels = result.string.split(".");
       for (var i = 0; i < labels.length; ++i) {
         try {
@@ -114274,14 +109714,14 @@ var require_url_state_machine = __commonJS({
       return url2.replace(/\u0009|\u000A|\u000D/g, "");
     }
     function shortenPath(url2) {
-      const path22 = url2.path;
-      if (path22.length === 0) {
+      const path24 = url2.path;
+      if (path24.length === 0) {
         return;
       }
-      if (url2.scheme === "file" && path22.length === 1 && isNormalizedWindowsDriveLetter(path22[0])) {
+      if (url2.scheme === "file" && path24.length === 1 && isNormalizedWindowsDriveLetter(path24[0])) {
         return;
       }
-      path22.pop();
+      path24.pop();
     }
     function includesCredentials(url2) {
       return url2.username !== "" || url2.password !== "";
@@ -115379,9 +110819,9 @@ var require_safer = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/lib/bom-handling.js
+// ../../../node_modules/encoding/node_modules/iconv-lite/lib/bom-handling.js
 var require_bom_handling = __commonJS({
-  "../../../node_modules/iconv-lite/lib/bom-handling.js"(exports2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/lib/bom-handling.js"(exports2) {
     "use strict";
     var BOMChar = "\uFEFF";
     exports2.PrependBOM = PrependBOMWrapper;
@@ -115407,14 +110847,12 @@ var require_bom_handling = __commonJS({
     }
     StripBOMWrapper.prototype.write = function(buf) {
       var res = this.decoder.write(buf);
-      if (this.pass || !res) {
+      if (this.pass || !res)
         return res;
-      }
       if (res[0] === BOMChar) {
         res = res.slice(1);
-        if (typeof this.options.stripBOM === "function") {
+        if (typeof this.options.stripBOM === "function")
           this.options.stripBOM();
-        }
       }
       this.pass = true;
       return res;
@@ -115425,25 +110863,9 @@ var require_bom_handling = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/lib/helpers/merge-exports.js
-var require_merge_exports = __commonJS({
-  "../../../node_modules/iconv-lite/lib/helpers/merge-exports.js"(exports2, module2) {
-    "use strict";
-    var hasOwn = typeof Object.hasOwn === "undefined" ? Function.call.bind(Object.prototype.hasOwnProperty) : Object.hasOwn;
-    function mergeModules(target, module3) {
-      for (var key in module3) {
-        if (hasOwn(module3, key)) {
-          target[key] = module3[key];
-        }
-      }
-    }
-    module2.exports = mergeModules;
-  }
-});
-
-// ../../../node_modules/iconv-lite/encodings/internal.js
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/internal.js
 var require_internal = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/internal.js"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/internal.js"(exports2, module2) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     module2.exports = {
@@ -115462,11 +110884,9 @@ var require_internal = __commonJS({
     function InternalCodec(codecOptions, iconv) {
       this.enc = codecOptions.encodingName;
       this.bomAware = codecOptions.bomAware;
-      if (this.enc === "base64") {
+      if (this.enc === "base64")
         this.encoder = InternalEncoderBase64;
-      } else if (this.enc === "utf8") {
-        this.encoder = InternalEncoderUtf8;
-      } else if (this.enc === "cesu8") {
+      else if (this.enc === "cesu8") {
         this.enc = "utf8";
         this.encoder = InternalEncoderCesu8;
         if (Buffer2.from("eda0bdedb2a9", "hex").toString() !== "\u{1F4A9}") {
@@ -115478,6 +110898,9 @@ var require_internal = __commonJS({
     InternalCodec.prototype.encoder = InternalEncoder;
     InternalCodec.prototype.decoder = InternalDecoder;
     var StringDecoder = require("string_decoder").StringDecoder;
+    if (!StringDecoder.prototype.end)
+      StringDecoder.prototype.end = function() {
+      };
     function InternalDecoder(options, codec) {
       this.decoder = new StringDecoder(codec.enc);
     }
@@ -115514,13 +110937,12 @@ var require_internal = __commonJS({
     function InternalEncoderCesu8(options, codec) {
     }
     InternalEncoderCesu8.prototype.write = function(str) {
-      var buf = Buffer2.alloc(str.length * 3);
-      var bufIdx = 0;
+      var buf = Buffer2.alloc(str.length * 3), bufIdx = 0;
       for (var i = 0; i < str.length; i++) {
         var charCode = str.charCodeAt(i);
-        if (charCode < 128) {
+        if (charCode < 128)
           buf[bufIdx++] = charCode;
-        } else if (charCode < 2048) {
+        else if (charCode < 2048) {
           buf[bufIdx++] = 192 + (charCode >>> 6);
           buf[bufIdx++] = 128 + (charCode & 63);
         } else {
@@ -115540,10 +110962,7 @@ var require_internal = __commonJS({
       this.defaultCharUnicode = codec.defaultCharUnicode;
     }
     InternalDecoderCesu8.prototype.write = function(buf) {
-      var acc = this.acc;
-      var contBytes = this.contBytes;
-      var accBytes = this.accBytes;
-      var res = "";
+      var acc = this.acc, contBytes = this.contBytes, accBytes = this.accBytes, res = "";
       for (var i = 0; i < buf.length; i++) {
         var curByte = buf[i];
         if ((curByte & 192) !== 128) {
@@ -115570,13 +110989,12 @@ var require_internal = __commonJS({
             contBytes--;
             accBytes++;
             if (contBytes === 0) {
-              if (accBytes === 2 && acc < 128 && acc > 0) {
+              if (accBytes === 2 && acc < 128 && acc > 0)
                 res += this.defaultCharUnicode;
-              } else if (accBytes === 3 && acc < 2048) {
+              else if (accBytes === 3 && acc < 2048)
                 res += this.defaultCharUnicode;
-              } else {
+              else
                 res += String.fromCharCode(acc);
-              }
             }
           } else {
             res += this.defaultCharUnicode;
@@ -115590,41 +111008,16 @@ var require_internal = __commonJS({
     };
     InternalDecoderCesu8.prototype.end = function() {
       var res = 0;
-      if (this.contBytes > 0) {
+      if (this.contBytes > 0)
         res += this.defaultCharUnicode;
-      }
       return res;
-    };
-    function InternalEncoderUtf8(options, codec) {
-      this.highSurrogate = "";
-    }
-    InternalEncoderUtf8.prototype.write = function(str) {
-      if (this.highSurrogate) {
-        str = this.highSurrogate + str;
-        this.highSurrogate = "";
-      }
-      if (str.length > 0) {
-        var charCode = str.charCodeAt(str.length - 1);
-        if (charCode >= 55296 && charCode < 56320) {
-          this.highSurrogate = str[str.length - 1];
-          str = str.slice(0, str.length - 1);
-        }
-      }
-      return Buffer2.from(str, this.enc);
-    };
-    InternalEncoderUtf8.prototype.end = function() {
-      if (this.highSurrogate) {
-        var str = this.highSurrogate;
-        this.highSurrogate = "";
-        return Buffer2.from(str, this.enc);
-      }
     };
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/utf32.js
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/utf32.js
 var require_utf32 = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/utf32.js"(exports2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/utf32.js"(exports2) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports2._utf32 = Utf32Codec;
@@ -115645,13 +111038,13 @@ var require_utf32 = __commonJS({
     }
     Utf32Encoder.prototype.write = function(str) {
       var src = Buffer2.from(str, "ucs2");
-      var dst = Buffer2.alloc(src.length * 2 + 4);
+      var dst = Buffer2.alloc(src.length * 2);
       var write32 = this.isLE ? dst.writeUInt32LE : dst.writeUInt32BE;
       var offset = 0;
       for (var i = 0; i < src.length; i += 2) {
         var code = src.readUInt16LE(i);
-        var isHighSurrogate = code >= 55296 && code < 56320;
-        var isLowSurrogate = code >= 56320 && code < 57344;
+        var isHighSurrogate = 55296 <= code && code < 56320;
+        var isLowSurrogate = 56320 <= code && code < 57344;
         if (this.highSurrogate) {
           if (isHighSurrogate || !isLowSurrogate) {
             write32.call(dst, this.highSurrogate, offset);
@@ -115664,29 +111057,26 @@ var require_utf32 = __commonJS({
             continue;
           }
         }
-        if (isHighSurrogate) {
+        if (isHighSurrogate)
           this.highSurrogate = code;
-        } else {
+        else {
           write32.call(dst, code, offset);
           offset += 4;
           this.highSurrogate = 0;
         }
       }
-      if (offset < dst.length) {
+      if (offset < dst.length)
         dst = dst.slice(0, offset);
-      }
       return dst;
     };
     Utf32Encoder.prototype.end = function() {
-      if (!this.highSurrogate) {
+      if (!this.highSurrogate)
         return;
-      }
       var buf = Buffer2.alloc(4);
-      if (this.isLE) {
+      if (this.isLE)
         buf.writeUInt32LE(this.highSurrogate, 0);
-      } else {
+      else
         buf.writeUInt32BE(this.highSurrogate, 0);
-      }
       this.highSurrogate = 0;
       return buf;
     };
@@ -115696,9 +111086,8 @@ var require_utf32 = __commonJS({
       this.overflow = [];
     }
     Utf32Decoder.prototype.write = function(src) {
-      if (src.length === 0) {
+      if (src.length === 0)
         return "";
-      }
       var i = 0;
       var codepoint = 0;
       var dst = Buffer2.alloc(src.length + 4);
@@ -115707,14 +111096,13 @@ var require_utf32 = __commonJS({
       var overflow = this.overflow;
       var badChar = this.badChar;
       if (overflow.length > 0) {
-        for (; i < src.length && overflow.length < 4; i++) {
+        for (; i < src.length && overflow.length < 4; i++)
           overflow.push(src[i]);
-        }
         if (overflow.length === 4) {
           if (isLE) {
-            codepoint = overflow[0] | overflow[1] << 8 | overflow[2] << 16 | overflow[3] << 24;
+            codepoint = overflow[i] | overflow[i + 1] << 8 | overflow[i + 2] << 16 | overflow[i + 3] << 24;
           } else {
-            codepoint = overflow[3] | overflow[2] << 8 | overflow[1] << 16 | overflow[0] << 24;
+            codepoint = overflow[i + 3] | overflow[i + 2] << 8 | overflow[i + 1] << 16 | overflow[i] << 24;
           }
           overflow.length = 0;
           offset = _writeCodepoint(dst, offset, codepoint, badChar);
@@ -115749,11 +111137,7 @@ var require_utf32 = __commonJS({
       return offset;
     }
     Utf32Decoder.prototype.end = function() {
-      if (this.overflow.length === 0) {
-        return;
-      }
       this.overflow.length = 0;
-      return String.fromCharCode(this.badChar);
     };
     exports2.utf32 = Utf32AutoCodec;
     exports2.ucs4 = "utf32";
@@ -115764,9 +111148,8 @@ var require_utf32 = __commonJS({
     Utf32AutoCodec.prototype.decoder = Utf32AutoDecoder;
     function Utf32AutoEncoder(options, codec) {
       options = options || {};
-      if (options.addBOM === void 0) {
+      if (options.addBOM === void 0)
         options.addBOM = true;
-      }
       this.encoder = codec.iconv.getEncoder(options.defaultEncoding || "utf-32le", options);
     }
     Utf32AutoEncoder.prototype.write = function(str) {
@@ -115786,15 +111169,13 @@ var require_utf32 = __commonJS({
       if (!this.decoder) {
         this.initialBufs.push(buf);
         this.initialBufsLen += buf.length;
-        if (this.initialBufsLen < 32) {
+        if (this.initialBufsLen < 32)
           return "";
-        }
         var encoding = detectEncoding(this.initialBufs, this.options.defaultEncoding);
         this.decoder = this.iconv.getDecoder(encoding, this.options);
         var resStr = "";
-        for (var i = 0; i < this.initialBufs.length; i++) {
+        for (var i = 0; i < this.initialBufs.length; i++)
           resStr += this.decoder.write(this.initialBufs[i]);
-        }
         this.initialBufs.length = this.initialBufsLen = 0;
         return resStr;
       }
@@ -115805,13 +111186,11 @@ var require_utf32 = __commonJS({
         var encoding = detectEncoding(this.initialBufs, this.options.defaultEncoding);
         this.decoder = this.iconv.getDecoder(encoding, this.options);
         var resStr = "";
-        for (var i = 0; i < this.initialBufs.length; i++) {
+        for (var i = 0; i < this.initialBufs.length; i++)
           resStr += this.decoder.write(this.initialBufs[i]);
-        }
         var trail = this.decoder.end();
-        if (trail) {
+        if (trail)
           resStr += trail;
-        }
         this.initialBufs.length = this.initialBufsLen = 0;
         return resStr;
       }
@@ -115820,11 +111199,9 @@ var require_utf32 = __commonJS({
     function detectEncoding(bufs, defaultEncoding) {
       var b = [];
       var charsProcessed = 0;
-      var invalidLE = 0;
-      var invalidBE = 0;
-      var bmpCharsLE = 0;
-      var bmpCharsBE = 0;
-      outerLoop:
+      var invalidLE = 0, invalidBE = 0;
+      var bmpCharsLE = 0, bmpCharsBE = 0;
+      outer_loop:
         for (var i = 0; i < bufs.length; i++) {
           var buf = bufs[i];
           for (var j = 0; j < buf.length; j++) {
@@ -115845,7 +111222,7 @@ var require_utf32 = __commonJS({
               b.length = 0;
               charsProcessed++;
               if (charsProcessed >= 100) {
-                break outerLoop;
+                break outer_loop;
               }
             }
           }
@@ -115857,9 +111234,9 @@ var require_utf32 = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/utf16.js
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/utf16.js
 var require_utf16 = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/utf16.js"(exports2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/utf16.js"(exports2) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports2.utf16be = Utf16BECodec;
@@ -115885,12 +111262,9 @@ var require_utf16 = __commonJS({
       this.overflowByte = -1;
     }
     Utf16BEDecoder.prototype.write = function(buf) {
-      if (buf.length == 0) {
+      if (buf.length == 0)
         return "";
-      }
-      var buf2 = Buffer2.alloc(buf.length + 1);
-      var i = 0;
-      var j = 0;
+      var buf2 = Buffer2.alloc(buf.length + 1), i = 0, j = 0;
       if (this.overflowByte !== -1) {
         buf2[0] = buf[0];
         buf2[1] = this.overflowByte;
@@ -115915,9 +111289,8 @@ var require_utf16 = __commonJS({
     Utf16Codec.prototype.decoder = Utf16Decoder;
     function Utf16Encoder(options, codec) {
       options = options || {};
-      if (options.addBOM === void 0) {
+      if (options.addBOM === void 0)
         options.addBOM = true;
-      }
       this.encoder = codec.iconv.getEncoder("utf-16le", options);
     }
     Utf16Encoder.prototype.write = function(str) {
@@ -115937,15 +111310,13 @@ var require_utf16 = __commonJS({
       if (!this.decoder) {
         this.initialBufs.push(buf);
         this.initialBufsLen += buf.length;
-        if (this.initialBufsLen < 16) {
+        if (this.initialBufsLen < 16)
           return "";
-        }
         var encoding = detectEncoding(this.initialBufs, this.options.defaultEncoding);
         this.decoder = this.iconv.getDecoder(encoding, this.options);
         var resStr = "";
-        for (var i = 0; i < this.initialBufs.length; i++) {
+        for (var i = 0; i < this.initialBufs.length; i++)
           resStr += this.decoder.write(this.initialBufs[i]);
-        }
         this.initialBufs.length = this.initialBufsLen = 0;
         return resStr;
       }
@@ -115956,13 +111327,11 @@ var require_utf16 = __commonJS({
         var encoding = detectEncoding(this.initialBufs, this.options.defaultEncoding);
         this.decoder = this.iconv.getDecoder(encoding, this.options);
         var resStr = "";
-        for (var i = 0; i < this.initialBufs.length; i++) {
+        for (var i = 0; i < this.initialBufs.length; i++)
           resStr += this.decoder.write(this.initialBufs[i]);
-        }
         var trail = this.decoder.end();
-        if (trail) {
+        if (trail)
           resStr += trail;
-        }
         this.initialBufs.length = this.initialBufsLen = 0;
         return resStr;
       }
@@ -115971,9 +111340,8 @@ var require_utf16 = __commonJS({
     function detectEncoding(bufs, defaultEncoding) {
       var b = [];
       var charsProcessed = 0;
-      var asciiCharsLE = 0;
-      var asciiCharsBE = 0;
-      outerLoop:
+      var asciiCharsLE = 0, asciiCharsBE = 0;
+      outer_loop:
         for (var i = 0; i < bufs.length; i++) {
           var buf = bufs[i];
           for (var j = 0; j < buf.length; j++) {
@@ -115988,7 +111356,7 @@ var require_utf16 = __commonJS({
               b.length = 0;
               charsProcessed++;
               if (charsProcessed >= 100) {
-                break outerLoop;
+                break outer_loop;
               }
             }
           }
@@ -116000,9 +111368,9 @@ var require_utf16 = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/utf7.js
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/utf7.js
 var require_utf7 = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/utf7.js"(exports2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/utf7.js"(exports2) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports2.utf7 = Utf7Codec;
@@ -116031,18 +111399,14 @@ var require_utf7 = __commonJS({
     }
     var base64Regex = /[A-Za-z0-9\/+]/;
     var base64Chars = [];
-    for (i = 0; i < 256; i++) {
+    for (i = 0; i < 256; i++)
       base64Chars[i] = base64Regex.test(String.fromCharCode(i));
-    }
     var i;
     var plusChar = "+".charCodeAt(0);
     var minusChar = "-".charCodeAt(0);
     var andChar = "&".charCodeAt(0);
     Utf7Decoder.prototype.write = function(buf) {
-      var res = "";
-      var lastI = 0;
-      var inBase64 = this.inBase64;
-      var base64Accum = this.base64Accum;
+      var res = "", lastI = 0, inBase64 = this.inBase64, base64Accum = this.base64Accum;
       for (var i2 = 0; i2 < buf.length; i2++) {
         if (!inBase64) {
           if (buf[i2] == plusChar) {
@@ -116058,9 +111422,8 @@ var require_utf7 = __commonJS({
               var b64str = base64Accum + this.iconv.decode(buf.slice(lastI, i2), "ascii");
               res += this.iconv.decode(Buffer2.from(b64str, "base64"), "utf16-be");
             }
-            if (buf[i2] != minusChar) {
+            if (buf[i2] != minusChar)
               i2--;
-            }
             lastI = i2 + 1;
             inBase64 = false;
             base64Accum = "";
@@ -116082,9 +111445,8 @@ var require_utf7 = __commonJS({
     };
     Utf7Decoder.prototype.end = function() {
       var res = "";
-      if (this.inBase64 && this.base64Accum.length > 0) {
+      if (this.inBase64 && this.base64Accum.length > 0)
         res = this.iconv.decode(Buffer2.from(this.base64Accum, "base64"), "utf16-be");
-      }
       this.inBase64 = false;
       this.base64Accum = "";
       return res;
@@ -116103,14 +111465,10 @@ var require_utf7 = __commonJS({
       this.base64AccumIdx = 0;
     }
     Utf7IMAPEncoder.prototype.write = function(str) {
-      var inBase64 = this.inBase64;
-      var base64Accum = this.base64Accum;
-      var base64AccumIdx = this.base64AccumIdx;
-      var buf = Buffer2.alloc(str.length * 5 + 10);
-      var bufIdx = 0;
+      var inBase64 = this.inBase64, base64Accum = this.base64Accum, base64AccumIdx = this.base64AccumIdx, buf = Buffer2.alloc(str.length * 5 + 10), bufIdx = 0;
       for (var i2 = 0; i2 < str.length; i2++) {
         var uChar = str.charCodeAt(i2);
-        if (uChar >= 32 && uChar <= 126) {
+        if (32 <= uChar && uChar <= 126) {
           if (inBase64) {
             if (base64AccumIdx > 0) {
               bufIdx += buf.write(base64Accum.slice(0, base64AccumIdx).toString("base64").replace(/\//g, ",").replace(/=+$/, ""), bufIdx);
@@ -116121,9 +111479,8 @@ var require_utf7 = __commonJS({
           }
           if (!inBase64) {
             buf[bufIdx++] = uChar;
-            if (uChar === andChar) {
+            if (uChar === andChar)
               buf[bufIdx++] = minusChar;
-            }
           }
         } else {
           if (!inBase64) {
@@ -116145,8 +111502,7 @@ var require_utf7 = __commonJS({
       return buf.slice(0, bufIdx);
     };
     Utf7IMAPEncoder.prototype.end = function() {
-      var buf = Buffer2.alloc(10);
-      var bufIdx = 0;
+      var buf = Buffer2.alloc(10), bufIdx = 0;
       if (this.inBase64) {
         if (this.base64AccumIdx > 0) {
           bufIdx += buf.write(this.base64Accum.slice(0, this.base64AccumIdx).toString("base64").replace(/\//g, ",").replace(/=+$/, ""), bufIdx);
@@ -116165,10 +111521,7 @@ var require_utf7 = __commonJS({
     var base64IMAPChars = base64Chars.slice();
     base64IMAPChars[",".charCodeAt(0)] = true;
     Utf7IMAPDecoder.prototype.write = function(buf) {
-      var res = "";
-      var lastI = 0;
-      var inBase64 = this.inBase64;
-      var base64Accum = this.base64Accum;
+      var res = "", lastI = 0, inBase64 = this.inBase64, base64Accum = this.base64Accum;
       for (var i2 = 0; i2 < buf.length; i2++) {
         if (!inBase64) {
           if (buf[i2] == andChar) {
@@ -116184,9 +111537,8 @@ var require_utf7 = __commonJS({
               var b64str = base64Accum + this.iconv.decode(buf.slice(lastI, i2), "ascii").replace(/,/g, "/");
               res += this.iconv.decode(Buffer2.from(b64str, "base64"), "utf16-be");
             }
-            if (buf[i2] != minusChar) {
+            if (buf[i2] != minusChar)
               i2--;
-            }
             lastI = i2 + 1;
             inBase64 = false;
             base64Accum = "";
@@ -116208,9 +111560,8 @@ var require_utf7 = __commonJS({
     };
     Utf7IMAPDecoder.prototype.end = function() {
       var res = "";
-      if (this.inBase64 && this.base64Accum.length > 0) {
+      if (this.inBase64 && this.base64Accum.length > 0)
         res = this.iconv.decode(Buffer2.from(this.base64Accum, "base64"), "utf16-be");
-      }
       this.inBase64 = false;
       this.base64Accum = "";
       return res;
@@ -116218,31 +111569,27 @@ var require_utf7 = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/sbcs-codec.js
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/sbcs-codec.js
 var require_sbcs_codec = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/sbcs-codec.js"(exports2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/sbcs-codec.js"(exports2) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports2._sbcs = SBCSCodec;
     function SBCSCodec(codecOptions, iconv) {
-      if (!codecOptions) {
+      if (!codecOptions)
         throw new Error("SBCS codec is called without the data.");
-      }
-      if (!codecOptions.chars || codecOptions.chars.length !== 128 && codecOptions.chars.length !== 256) {
+      if (!codecOptions.chars || codecOptions.chars.length !== 128 && codecOptions.chars.length !== 256)
         throw new Error("Encoding '" + codecOptions.type + "' has incorrect 'chars' (must be of len 128 or 256)");
-      }
       if (codecOptions.chars.length === 128) {
         var asciiString = "";
-        for (var i = 0; i < 128; i++) {
+        for (var i = 0; i < 128; i++)
           asciiString += String.fromCharCode(i);
-        }
         codecOptions.chars = asciiString + codecOptions.chars;
       }
       this.decodeBuf = Buffer2.from(codecOptions.chars, "ucs2");
       var encodeBuf = Buffer2.alloc(65536, iconv.defaultCharSingleByte.charCodeAt(0));
-      for (var i = 0; i < codecOptions.chars.length; i++) {
+      for (var i = 0; i < codecOptions.chars.length; i++)
         encodeBuf[codecOptions.chars.charCodeAt(i)] = i;
-      }
       this.encodeBuf = encodeBuf;
     }
     SBCSCodec.prototype.encoder = SBCSEncoder;
@@ -116252,9 +111599,8 @@ var require_sbcs_codec = __commonJS({
     }
     SBCSEncoder.prototype.write = function(str) {
       var buf = Buffer2.alloc(str.length);
-      for (var i = 0; i < str.length; i++) {
+      for (var i = 0; i < str.length; i++)
         buf[i] = this.encodeBuf[str.charCodeAt(i)];
-      }
       return buf;
     };
     SBCSEncoder.prototype.end = function() {
@@ -116265,8 +111611,7 @@ var require_sbcs_codec = __commonJS({
     SBCSDecoder.prototype.write = function(buf) {
       var decodeBuf = this.decodeBuf;
       var newBuf = Buffer2.alloc(buf.length * 2);
-      var idx1 = 0;
-      var idx2 = 0;
+      var idx1 = 0, idx2 = 0;
       for (var i = 0; i < buf.length; i++) {
         idx1 = buf[i] * 2;
         idx2 = i * 2;
@@ -116280,164 +111625,162 @@ var require_sbcs_codec = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/sbcs-data.js
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/sbcs-data.js
 var require_sbcs_data = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/sbcs-data.js"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/sbcs-data.js"(exports2, module2) {
     "use strict";
     module2.exports = {
       // Not supported by iconv, not sure why.
-      10029: "maccenteuro",
-      maccenteuro: {
-        type: "_sbcs",
-        chars: "\xC4\u0100\u0101\xC9\u0104\xD6\xDC\xE1\u0105\u010C\xE4\u010D\u0106\u0107\xE9\u0179\u017A\u010E\xED\u010F\u0112\u0113\u0116\xF3\u0117\xF4\xF6\xF5\xFA\u011A\u011B\xFC\u2020\xB0\u0118\xA3\xA7\u2022\xB6\xDF\xAE\xA9\u2122\u0119\xA8\u2260\u0123\u012E\u012F\u012A\u2264\u2265\u012B\u0136\u2202\u2211\u0142\u013B\u013C\u013D\u013E\u0139\u013A\u0145\u0146\u0143\xAC\u221A\u0144\u0147\u2206\xAB\xBB\u2026\xA0\u0148\u0150\xD5\u0151\u014C\u2013\u2014\u201C\u201D\u2018\u2019\xF7\u25CA\u014D\u0154\u0155\u0158\u2039\u203A\u0159\u0156\u0157\u0160\u201A\u201E\u0161\u015A\u015B\xC1\u0164\u0165\xCD\u017D\u017E\u016A\xD3\xD4\u016B\u016E\xDA\u016F\u0170\u0171\u0172\u0173\xDD\xFD\u0137\u017B\u0141\u017C\u0122\u02C7"
+      "10029": "maccenteuro",
+      "maccenteuro": {
+        "type": "_sbcs",
+        "chars": "\xC4\u0100\u0101\xC9\u0104\xD6\xDC\xE1\u0105\u010C\xE4\u010D\u0106\u0107\xE9\u0179\u017A\u010E\xED\u010F\u0112\u0113\u0116\xF3\u0117\xF4\xF6\xF5\xFA\u011A\u011B\xFC\u2020\xB0\u0118\xA3\xA7\u2022\xB6\xDF\xAE\xA9\u2122\u0119\xA8\u2260\u0123\u012E\u012F\u012A\u2264\u2265\u012B\u0136\u2202\u2211\u0142\u013B\u013C\u013D\u013E\u0139\u013A\u0145\u0146\u0143\xAC\u221A\u0144\u0147\u2206\xAB\xBB\u2026\xA0\u0148\u0150\xD5\u0151\u014C\u2013\u2014\u201C\u201D\u2018\u2019\xF7\u25CA\u014D\u0154\u0155\u0158\u2039\u203A\u0159\u0156\u0157\u0160\u201A\u201E\u0161\u015A\u015B\xC1\u0164\u0165\xCD\u017D\u017E\u016A\xD3\xD4\u016B\u016E\xDA\u016F\u0170\u0171\u0172\u0173\xDD\xFD\u0137\u017B\u0141\u017C\u0122\u02C7"
       },
-      808: "cp808",
-      ibm808: "cp808",
-      cp808: {
-        type: "_sbcs",
-        chars: "\u0410\u0411\u0412\u0413\u0414\u0415\u0416\u0417\u0418\u0419\u041A\u041B\u041C\u041D\u041E\u041F\u0420\u0421\u0422\u0423\u0424\u0425\u0426\u0427\u0428\u0429\u042A\u042B\u042C\u042D\u042E\u042F\u0430\u0431\u0432\u0433\u0434\u0435\u0436\u0437\u0438\u0439\u043A\u043B\u043C\u043D\u043E\u043F\u2591\u2592\u2593\u2502\u2524\u2561\u2562\u2556\u2555\u2563\u2551\u2557\u255D\u255C\u255B\u2510\u2514\u2534\u252C\u251C\u2500\u253C\u255E\u255F\u255A\u2554\u2569\u2566\u2560\u2550\u256C\u2567\u2568\u2564\u2565\u2559\u2558\u2552\u2553\u256B\u256A\u2518\u250C\u2588\u2584\u258C\u2590\u2580\u0440\u0441\u0442\u0443\u0444\u0445\u0446\u0447\u0448\u0449\u044A\u044B\u044C\u044D\u044E\u044F\u0401\u0451\u0404\u0454\u0407\u0457\u040E\u045E\xB0\u2219\xB7\u221A\u2116\u20AC\u25A0\xA0"
+      "808": "cp808",
+      "ibm808": "cp808",
+      "cp808": {
+        "type": "_sbcs",
+        "chars": "\u0410\u0411\u0412\u0413\u0414\u0415\u0416\u0417\u0418\u0419\u041A\u041B\u041C\u041D\u041E\u041F\u0420\u0421\u0422\u0423\u0424\u0425\u0426\u0427\u0428\u0429\u042A\u042B\u042C\u042D\u042E\u042F\u0430\u0431\u0432\u0433\u0434\u0435\u0436\u0437\u0438\u0439\u043A\u043B\u043C\u043D\u043E\u043F\u2591\u2592\u2593\u2502\u2524\u2561\u2562\u2556\u2555\u2563\u2551\u2557\u255D\u255C\u255B\u2510\u2514\u2534\u252C\u251C\u2500\u253C\u255E\u255F\u255A\u2554\u2569\u2566\u2560\u2550\u256C\u2567\u2568\u2564\u2565\u2559\u2558\u2552\u2553\u256B\u256A\u2518\u250C\u2588\u2584\u258C\u2590\u2580\u0440\u0441\u0442\u0443\u0444\u0445\u0446\u0447\u0448\u0449\u044A\u044B\u044C\u044D\u044E\u044F\u0401\u0451\u0404\u0454\u0407\u0457\u040E\u045E\xB0\u2219\xB7\u221A\u2116\u20AC\u25A0\xA0"
       },
-      mik: {
-        type: "_sbcs",
-        chars: "\u0410\u0411\u0412\u0413\u0414\u0415\u0416\u0417\u0418\u0419\u041A\u041B\u041C\u041D\u041E\u041F\u0420\u0421\u0422\u0423\u0424\u0425\u0426\u0427\u0428\u0429\u042A\u042B\u042C\u042D\u042E\u042F\u0430\u0431\u0432\u0433\u0434\u0435\u0436\u0437\u0438\u0439\u043A\u043B\u043C\u043D\u043E\u043F\u0440\u0441\u0442\u0443\u0444\u0445\u0446\u0447\u0448\u0449\u044A\u044B\u044C\u044D\u044E\u044F\u2514\u2534\u252C\u251C\u2500\u253C\u2563\u2551\u255A\u2554\u2569\u2566\u2560\u2550\u256C\u2510\u2591\u2592\u2593\u2502\u2524\u2116\xA7\u2557\u255D\u2518\u250C\u2588\u2584\u258C\u2590\u2580\u03B1\xDF\u0393\u03C0\u03A3\u03C3\xB5\u03C4\u03A6\u0398\u03A9\u03B4\u221E\u03C6\u03B5\u2229\u2261\xB1\u2265\u2264\u2320\u2321\xF7\u2248\xB0\u2219\xB7\u221A\u207F\xB2\u25A0\xA0"
+      "mik": {
+        "type": "_sbcs",
+        "chars": "\u0410\u0411\u0412\u0413\u0414\u0415\u0416\u0417\u0418\u0419\u041A\u041B\u041C\u041D\u041E\u041F\u0420\u0421\u0422\u0423\u0424\u0425\u0426\u0427\u0428\u0429\u042A\u042B\u042C\u042D\u042E\u042F\u0430\u0431\u0432\u0433\u0434\u0435\u0436\u0437\u0438\u0439\u043A\u043B\u043C\u043D\u043E\u043F\u0440\u0441\u0442\u0443\u0444\u0445\u0446\u0447\u0448\u0449\u044A\u044B\u044C\u044D\u044E\u044F\u2514\u2534\u252C\u251C\u2500\u253C\u2563\u2551\u255A\u2554\u2569\u2566\u2560\u2550\u256C\u2510\u2591\u2592\u2593\u2502\u2524\u2116\xA7\u2557\u255D\u2518\u250C\u2588\u2584\u258C\u2590\u2580\u03B1\xDF\u0393\u03C0\u03A3\u03C3\xB5\u03C4\u03A6\u0398\u03A9\u03B4\u221E\u03C6\u03B5\u2229\u2261\xB1\u2265\u2264\u2320\u2321\xF7\u2248\xB0\u2219\xB7\u221A\u207F\xB2\u25A0\xA0"
       },
-      cp720: {
-        type: "_sbcs",
-        chars: "\x80\x81\xE9\xE2\x84\xE0\x86\xE7\xEA\xEB\xE8\xEF\xEE\x8D\x8E\x8F\x90\u0651\u0652\xF4\xA4\u0640\xFB\xF9\u0621\u0622\u0623\u0624\xA3\u0625\u0626\u0627\u0628\u0629\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\xAB\xBB\u2591\u2592\u2593\u2502\u2524\u2561\u2562\u2556\u2555\u2563\u2551\u2557\u255D\u255C\u255B\u2510\u2514\u2534\u252C\u251C\u2500\u253C\u255E\u255F\u255A\u2554\u2569\u2566\u2560\u2550\u256C\u2567\u2568\u2564\u2565\u2559\u2558\u2552\u2553\u256B\u256A\u2518\u250C\u2588\u2584\u258C\u2590\u2580\u0636\u0637\u0638\u0639\u063A\u0641\xB5\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u0649\u064A\u2261\u064B\u064C\u064D\u064E\u064F\u0650\u2248\xB0\u2219\xB7\u221A\u207F\xB2\u25A0\xA0"
+      "cp720": {
+        "type": "_sbcs",
+        "chars": "\x80\x81\xE9\xE2\x84\xE0\x86\xE7\xEA\xEB\xE8\xEF\xEE\x8D\x8E\x8F\x90\u0651\u0652\xF4\xA4\u0640\xFB\xF9\u0621\u0622\u0623\u0624\xA3\u0625\u0626\u0627\u0628\u0629\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\xAB\xBB\u2591\u2592\u2593\u2502\u2524\u2561\u2562\u2556\u2555\u2563\u2551\u2557\u255D\u255C\u255B\u2510\u2514\u2534\u252C\u251C\u2500\u253C\u255E\u255F\u255A\u2554\u2569\u2566\u2560\u2550\u256C\u2567\u2568\u2564\u2565\u2559\u2558\u2552\u2553\u256B\u256A\u2518\u250C\u2588\u2584\u258C\u2590\u2580\u0636\u0637\u0638\u0639\u063A\u0641\xB5\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u0649\u064A\u2261\u064B\u064C\u064D\u064E\u064F\u0650\u2248\xB0\u2219\xB7\u221A\u207F\xB2\u25A0\xA0"
       },
       // Aliases of generated encodings.
-      ascii8bit: "ascii",
-      usascii: "ascii",
-      ansix34: "ascii",
-      ansix341968: "ascii",
-      ansix341986: "ascii",
-      csascii: "ascii",
-      cp367: "ascii",
-      ibm367: "ascii",
-      isoir6: "ascii",
-      iso646us: "ascii",
-      iso646irv: "ascii",
-      us: "ascii",
-      latin1: "iso88591",
-      latin2: "iso88592",
-      latin3: "iso88593",
-      latin4: "iso88594",
-      latin5: "iso88599",
-      latin6: "iso885910",
-      latin7: "iso885913",
-      latin8: "iso885914",
-      latin9: "iso885915",
-      latin10: "iso885916",
-      csisolatin1: "iso88591",
-      csisolatin2: "iso88592",
-      csisolatin3: "iso88593",
-      csisolatin4: "iso88594",
-      csisolatincyrillic: "iso88595",
-      csisolatinarabic: "iso88596",
-      csisolatingreek: "iso88597",
-      csisolatinhebrew: "iso88598",
-      csisolatin5: "iso88599",
-      csisolatin6: "iso885910",
-      l1: "iso88591",
-      l2: "iso88592",
-      l3: "iso88593",
-      l4: "iso88594",
-      l5: "iso88599",
-      l6: "iso885910",
-      l7: "iso885913",
-      l8: "iso885914",
-      l9: "iso885915",
-      l10: "iso885916",
-      isoir14: "iso646jp",
-      isoir57: "iso646cn",
-      isoir100: "iso88591",
-      isoir101: "iso88592",
-      isoir109: "iso88593",
-      isoir110: "iso88594",
-      isoir144: "iso88595",
-      isoir127: "iso88596",
-      isoir126: "iso88597",
-      isoir138: "iso88598",
-      isoir148: "iso88599",
-      isoir157: "iso885910",
-      isoir166: "tis620",
-      isoir179: "iso885913",
-      isoir199: "iso885914",
-      isoir203: "iso885915",
-      isoir226: "iso885916",
-      cp819: "iso88591",
-      ibm819: "iso88591",
-      cyrillic: "iso88595",
-      arabic: "iso88596",
-      arabic8: "iso88596",
-      ecma114: "iso88596",
-      asmo708: "iso88596",
-      greek: "iso88597",
-      greek8: "iso88597",
-      ecma118: "iso88597",
-      elot928: "iso88597",
-      hebrew: "iso88598",
-      hebrew8: "iso88598",
-      iso88598i: "iso88598",
-      iso88598e: "iso88598",
-      turkish: "iso88599",
-      turkish8: "iso88599",
-      thai: "iso885911",
-      thai8: "iso885911",
-      celtic: "iso885914",
-      celtic8: "iso885914",
-      isoceltic: "iso885914",
-      tis6200: "tis620",
-      tis62025291: "tis620",
-      tis62025330: "tis620",
-      1e4: "macroman",
-      10006: "macgreek",
-      10007: "maccyrillic",
-      10079: "maciceland",
-      10081: "macturkish",
-      cspc8codepage437: "cp437",
-      cspc775baltic: "cp775",
-      cspc850multilingual: "cp850",
-      cspcp852: "cp852",
-      cspc862latinhebrew: "cp862",
-      cpgr: "cp869",
-      msee: "cp1250",
-      mscyrl: "cp1251",
-      msansi: "cp1252",
-      msgreek: "cp1253",
-      msturk: "cp1254",
-      mshebr: "cp1255",
-      msarab: "cp1256",
-      winbaltrim: "cp1257",
-      cp20866: "koi8r",
-      20866: "koi8r",
-      ibm878: "koi8r",
-      cskoi8r: "koi8r",
-      cp21866: "koi8u",
-      21866: "koi8u",
-      ibm1168: "koi8u",
-      strk10482002: "rk1048",
-      tcvn5712: "tcvn",
-      tcvn57121: "tcvn",
-      gb198880: "iso646cn",
-      cn: "iso646cn",
-      csiso14jisc6220ro: "iso646jp",
-      jisc62201969ro: "iso646jp",
-      jp: "iso646jp",
-      cshproman8: "hproman8",
-      r8: "hproman8",
-      roman8: "hproman8",
-      xroman8: "hproman8",
-      ibm1051: "hproman8",
-      mac: "macintosh",
-      csmacintosh: "macintosh"
+      "ascii8bit": "ascii",
+      "usascii": "ascii",
+      "ansix34": "ascii",
+      "ansix341968": "ascii",
+      "ansix341986": "ascii",
+      "csascii": "ascii",
+      "cp367": "ascii",
+      "ibm367": "ascii",
+      "isoir6": "ascii",
+      "iso646us": "ascii",
+      "iso646irv": "ascii",
+      "us": "ascii",
+      "latin1": "iso88591",
+      "latin2": "iso88592",
+      "latin3": "iso88593",
+      "latin4": "iso88594",
+      "latin5": "iso88599",
+      "latin6": "iso885910",
+      "latin7": "iso885913",
+      "latin8": "iso885914",
+      "latin9": "iso885915",
+      "latin10": "iso885916",
+      "csisolatin1": "iso88591",
+      "csisolatin2": "iso88592",
+      "csisolatin3": "iso88593",
+      "csisolatin4": "iso88594",
+      "csisolatincyrillic": "iso88595",
+      "csisolatinarabic": "iso88596",
+      "csisolatingreek": "iso88597",
+      "csisolatinhebrew": "iso88598",
+      "csisolatin5": "iso88599",
+      "csisolatin6": "iso885910",
+      "l1": "iso88591",
+      "l2": "iso88592",
+      "l3": "iso88593",
+      "l4": "iso88594",
+      "l5": "iso88599",
+      "l6": "iso885910",
+      "l7": "iso885913",
+      "l8": "iso885914",
+      "l9": "iso885915",
+      "l10": "iso885916",
+      "isoir14": "iso646jp",
+      "isoir57": "iso646cn",
+      "isoir100": "iso88591",
+      "isoir101": "iso88592",
+      "isoir109": "iso88593",
+      "isoir110": "iso88594",
+      "isoir144": "iso88595",
+      "isoir127": "iso88596",
+      "isoir126": "iso88597",
+      "isoir138": "iso88598",
+      "isoir148": "iso88599",
+      "isoir157": "iso885910",
+      "isoir166": "tis620",
+      "isoir179": "iso885913",
+      "isoir199": "iso885914",
+      "isoir203": "iso885915",
+      "isoir226": "iso885916",
+      "cp819": "iso88591",
+      "ibm819": "iso88591",
+      "cyrillic": "iso88595",
+      "arabic": "iso88596",
+      "arabic8": "iso88596",
+      "ecma114": "iso88596",
+      "asmo708": "iso88596",
+      "greek": "iso88597",
+      "greek8": "iso88597",
+      "ecma118": "iso88597",
+      "elot928": "iso88597",
+      "hebrew": "iso88598",
+      "hebrew8": "iso88598",
+      "turkish": "iso88599",
+      "turkish8": "iso88599",
+      "thai": "iso885911",
+      "thai8": "iso885911",
+      "celtic": "iso885914",
+      "celtic8": "iso885914",
+      "isoceltic": "iso885914",
+      "tis6200": "tis620",
+      "tis62025291": "tis620",
+      "tis62025330": "tis620",
+      "10000": "macroman",
+      "10006": "macgreek",
+      "10007": "maccyrillic",
+      "10079": "maciceland",
+      "10081": "macturkish",
+      "cspc8codepage437": "cp437",
+      "cspc775baltic": "cp775",
+      "cspc850multilingual": "cp850",
+      "cspcp852": "cp852",
+      "cspc862latinhebrew": "cp862",
+      "cpgr": "cp869",
+      "msee": "cp1250",
+      "mscyrl": "cp1251",
+      "msansi": "cp1252",
+      "msgreek": "cp1253",
+      "msturk": "cp1254",
+      "mshebr": "cp1255",
+      "msarab": "cp1256",
+      "winbaltrim": "cp1257",
+      "cp20866": "koi8r",
+      "20866": "koi8r",
+      "ibm878": "koi8r",
+      "cskoi8r": "koi8r",
+      "cp21866": "koi8u",
+      "21866": "koi8u",
+      "ibm1168": "koi8u",
+      "strk10482002": "rk1048",
+      "tcvn5712": "tcvn",
+      "tcvn57121": "tcvn",
+      "gb198880": "iso646cn",
+      "cn": "iso646cn",
+      "csiso14jisc6220ro": "iso646jp",
+      "jisc62201969ro": "iso646jp",
+      "jp": "iso646jp",
+      "cshproman8": "hproman8",
+      "r8": "hproman8",
+      "roman8": "hproman8",
+      "xroman8": "hproman8",
+      "ibm1051": "hproman8",
+      "mac": "macintosh",
+      "csmacintosh": "macintosh"
     };
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/sbcs-data-generated.js
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/sbcs-data-generated.js
 var require_sbcs_data_generated = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/sbcs-data-generated.js"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/sbcs-data-generated.js"(exports2, module2) {
     "use strict";
     module2.exports = {
       "437": "cp437",
@@ -116890,9 +112233,9 @@ var require_sbcs_data_generated = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/dbcs-codec.js
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/dbcs-codec.js
 var require_dbcs_codec = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/dbcs-codec.js"(exports2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/dbcs-codec.js"(exports2) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     exports2._dbcs = DBCSCodec;
@@ -116902,25 +112245,21 @@ var require_dbcs_codec = __commonJS({
     var NODE_START = -1e3;
     var UNASSIGNED_NODE = new Array(256);
     var DEF_CHAR = -1;
-    for (i = 0; i < 256; i++) {
+    for (i = 0; i < 256; i++)
       UNASSIGNED_NODE[i] = UNASSIGNED;
-    }
     var i;
     function DBCSCodec(codecOptions, iconv) {
       this.encodingName = codecOptions.encodingName;
-      if (!codecOptions) {
+      if (!codecOptions)
         throw new Error("DBCS codec is called without the data.");
-      }
-      if (!codecOptions.table) {
+      if (!codecOptions.table)
         throw new Error("Encoding '" + this.encodingName + "' has no data.");
-      }
       var mappingTable = codecOptions.table();
       this.decodeTables = [];
       this.decodeTables[0] = UNASSIGNED_NODE.slice(0);
       this.decodeTableSeq = [];
-      for (var i2 = 0; i2 < mappingTable.length; i2++) {
+      for (var i2 = 0; i2 < mappingTable.length; i2++)
         this._addDecodeChunk(mappingTable[i2]);
-      }
       if (typeof codecOptions.gb18030 === "function") {
         this.gb18030 = codecOptions.gb18030();
         var commonThirdByteNodeIdx = this.decodeTables.length;
@@ -116947,9 +112286,8 @@ var require_dbcs_codec = __commonJS({
               }
               var fourthByteNode = this.decodeTables[NODE_START - thirdByteNode[k]];
               for (var l = 48; l <= 57; l++) {
-                if (fourthByteNode[l] === UNASSIGNED) {
+                if (fourthByteNode[l] === UNASSIGNED)
                   fourthByteNode[l] = GB18030_CODE;
-                }
               }
             }
           }
@@ -116959,25 +112297,20 @@ var require_dbcs_codec = __commonJS({
       this.encodeTable = [];
       this.encodeTableSeq = [];
       var skipEncodeChars = {};
-      if (codecOptions.encodeSkipVals) {
+      if (codecOptions.encodeSkipVals)
         for (var i2 = 0; i2 < codecOptions.encodeSkipVals.length; i2++) {
           var val2 = codecOptions.encodeSkipVals[i2];
-          if (typeof val2 === "number") {
+          if (typeof val2 === "number")
             skipEncodeChars[val2] = true;
-          } else {
-            for (var j = val2.from; j <= val2.to; j++) {
+          else
+            for (var j = val2.from; j <= val2.to; j++)
               skipEncodeChars[j] = true;
-            }
-          }
         }
-      }
       this._fillEncodeTable(0, 0, skipEncodeChars);
       if (codecOptions.encodeAdd) {
-        for (var uChar in codecOptions.encodeAdd) {
-          if (Object.prototype.hasOwnProperty.call(codecOptions.encodeAdd, uChar)) {
+        for (var uChar in codecOptions.encodeAdd)
+          if (Object.prototype.hasOwnProperty.call(codecOptions.encodeAdd, uChar))
             this._setEncodeChar(uChar.charCodeAt(0), codecOptions.encodeAdd[uChar]);
-          }
-        }
       }
       this.defCharSB = this.encodeTable[0][iconv.defaultCharSingleByte.charCodeAt(0)];
       if (this.defCharSB === UNASSIGNED) this.defCharSB = this.encodeTable[0]["?"];
@@ -116987,12 +112320,10 @@ var require_dbcs_codec = __commonJS({
     DBCSCodec.prototype.decoder = DBCSDecoder;
     DBCSCodec.prototype._getDecodeTrieNode = function(addr) {
       var bytes = [];
-      for (; addr > 0; addr >>>= 8) {
+      for (; addr > 0; addr >>>= 8)
         bytes.push(addr & 255);
-      }
-      if (bytes.length == 0) {
+      if (bytes.length == 0)
         bytes.push(0);
-      }
       var node = this.decodeTables[0];
       for (var i2 = bytes.length - 1; i2 > 0; i2--) {
         var val2 = node[bytes[i2]];
@@ -117001,9 +112332,8 @@ var require_dbcs_codec = __commonJS({
           this.decodeTables.push(node = UNASSIGNED_NODE.slice(0));
         } else if (val2 <= NODE_START) {
           node = this.decodeTables[NODE_START - val2];
-        } else {
+        } else
           throw new Error("Overwrite byte in " + this.encodingName + ", addr: " + addr.toString(16));
-        }
       }
       return node;
     };
@@ -117016,53 +112346,45 @@ var require_dbcs_codec = __commonJS({
         if (typeof part === "string") {
           for (var l = 0; l < part.length; ) {
             var code = part.charCodeAt(l++);
-            if (code >= 55296 && code < 56320) {
+            if (55296 <= code && code < 56320) {
               var codeTrail = part.charCodeAt(l++);
-              if (codeTrail >= 56320 && codeTrail < 57344) {
+              if (56320 <= codeTrail && codeTrail < 57344)
                 writeTable[curAddr++] = 65536 + (code - 55296) * 1024 + (codeTrail - 56320);
-              } else {
+              else
                 throw new Error("Incorrect surrogate pair in " + this.encodingName + " at chunk " + chunk[0]);
-              }
-            } else if (code > 4080 && code <= 4095) {
+            } else if (4080 < code && code <= 4095) {
               var len = 4095 - code + 2;
               var seq = [];
-              for (var m = 0; m < len; m++) {
+              for (var m = 0; m < len; m++)
                 seq.push(part.charCodeAt(l++));
-              }
               writeTable[curAddr++] = SEQ_START - this.decodeTableSeq.length;
               this.decodeTableSeq.push(seq);
-            } else {
+            } else
               writeTable[curAddr++] = code;
-            }
           }
         } else if (typeof part === "number") {
           var charCode = writeTable[curAddr - 1] + 1;
-          for (var l = 0; l < part; l++) {
+          for (var l = 0; l < part; l++)
             writeTable[curAddr++] = charCode++;
-          }
-        } else {
+        } else
           throw new Error("Incorrect type '" + typeof part + "' given in " + this.encodingName + " at chunk " + chunk[0]);
-        }
       }
-      if (curAddr > 255) {
+      if (curAddr > 255)
         throw new Error("Incorrect chunk in " + this.encodingName + " at addr " + chunk[0] + ": too long" + curAddr);
-      }
     };
     DBCSCodec.prototype._getEncodeBucket = function(uCode) {
       var high = uCode >> 8;
-      if (this.encodeTable[high] === void 0) {
+      if (this.encodeTable[high] === void 0)
         this.encodeTable[high] = UNASSIGNED_NODE.slice(0);
-      }
       return this.encodeTable[high];
     };
     DBCSCodec.prototype._setEncodeChar = function(uCode, dbcsCode) {
       var bucket = this._getEncodeBucket(uCode);
       var low = uCode & 255;
-      if (bucket[low] <= SEQ_START) {
+      if (bucket[low] <= SEQ_START)
         this.encodeTableSeq[SEQ_START - bucket[low]][DEF_CHAR] = dbcsCode;
-      } else if (bucket[low] == UNASSIGNED) {
+      else if (bucket[low] == UNASSIGNED)
         bucket[low] = dbcsCode;
-      }
     };
     DBCSCodec.prototype._setEncodeSequence = function(seq, dbcsCode) {
       var uCode = seq[0];
@@ -117079,13 +112401,12 @@ var require_dbcs_codec = __commonJS({
       }
       for (var j = 1; j < seq.length - 1; j++) {
         var oldVal = node[uCode];
-        if (typeof oldVal === "object") {
+        if (typeof oldVal === "object")
           node = oldVal;
-        } else {
+        else {
           node = node[uCode] = {};
-          if (oldVal !== void 0) {
+          if (oldVal !== void 0)
             node[DEF_CHAR] = oldVal;
-          }
         }
       }
       uCode = seq[seq.length - 1];
@@ -117098,9 +112419,8 @@ var require_dbcs_codec = __commonJS({
       for (var i2 = 0; i2 < 256; i2++) {
         var uCode = node[i2];
         var mbCode = prefix + i2;
-        if (skipEncodeChars[mbCode]) {
+        if (skipEncodeChars[mbCode])
           continue;
-        }
         if (uCode >= 0) {
           this._setEncodeChar(uCode, mbCode);
           hasValues = true;
@@ -117108,11 +112428,10 @@ var require_dbcs_codec = __commonJS({
           var subNodeIdx = NODE_START - uCode;
           if (!subNodeEmpty[subNodeIdx]) {
             var newPrefix = mbCode << 8 >>> 0;
-            if (this._fillEncodeTable(subNodeIdx, newPrefix, skipEncodeChars)) {
+            if (this._fillEncodeTable(subNodeIdx, newPrefix, skipEncodeChars))
               hasValues = true;
-            } else {
+            else
               subNodeEmpty[subNodeIdx] = true;
-            }
           }
         } else if (uCode <= SEQ_START) {
           this._setEncodeSequence(this.decodeTableSeq[SEQ_START - uCode], mbCode);
@@ -117130,12 +112449,7 @@ var require_dbcs_codec = __commonJS({
       this.gb18030 = codec.gb18030;
     }
     DBCSEncoder.prototype.write = function(str) {
-      var newBuf = Buffer2.alloc(str.length * (this.gb18030 ? 4 : 3));
-      var leadSurrogate = this.leadSurrogate;
-      var seqObj = this.seqObj;
-      var nextChar = -1;
-      var i2 = 0;
-      var j = 0;
+      var newBuf = Buffer2.alloc(str.length * (this.gb18030 ? 4 : 3)), leadSurrogate = this.leadSurrogate, seqObj = this.seqObj, nextChar = -1, i2 = 0, j = 0;
       while (true) {
         if (nextChar === -1) {
           if (i2 == str.length) break;
@@ -117144,7 +112458,7 @@ var require_dbcs_codec = __commonJS({
           var uCode = nextChar;
           nextChar = -1;
         }
-        if (uCode >= 55296 && uCode < 57344) {
+        if (55296 <= uCode && uCode < 57344) {
           if (uCode < 56320) {
             if (leadSurrogate === -1) {
               leadSurrogate = uCode;
@@ -117172,7 +112486,7 @@ var require_dbcs_codec = __commonJS({
           if (typeof resCode === "object") {
             seqObj = resCode;
             continue;
-          } else if (typeof resCode === "number") {
+          } else if (typeof resCode == "number") {
             dbcsCode = resCode;
           } else if (resCode == void 0) {
             resCode = seqObj[DEF_CHAR];
@@ -117185,9 +112499,8 @@ var require_dbcs_codec = __commonJS({
           seqObj = void 0;
         } else if (uCode >= 0) {
           var subtable = this.encodeTable[uCode >> 8];
-          if (subtable !== void 0) {
+          if (subtable !== void 0)
             dbcsCode = subtable[uCode & 255];
-          }
           if (dbcsCode <= SEQ_START) {
             seqObj = this.encodeTableSeq[SEQ_START - dbcsCode];
             continue;
@@ -117207,9 +112520,8 @@ var require_dbcs_codec = __commonJS({
             }
           }
         }
-        if (dbcsCode === UNASSIGNED) {
+        if (dbcsCode === UNASSIGNED)
           dbcsCode = this.defaultCharSingleByte;
-        }
         if (dbcsCode < 256) {
           newBuf[j++] = dbcsCode;
         } else if (dbcsCode < 65536) {
@@ -117231,11 +112543,9 @@ var require_dbcs_codec = __commonJS({
       return newBuf.slice(0, j);
     };
     DBCSEncoder.prototype.end = function() {
-      if (this.leadSurrogate === -1 && this.seqObj === void 0) {
+      if (this.leadSurrogate === -1 && this.seqObj === void 0)
         return;
-      }
-      var newBuf = Buffer2.alloc(10);
-      var j = 0;
+      var newBuf = Buffer2.alloc(10), j = 0;
       if (this.seqObj) {
         var dbcsCode = this.seqObj[DEF_CHAR];
         if (dbcsCode !== void 0) {
@@ -117265,12 +112575,7 @@ var require_dbcs_codec = __commonJS({
       this.gb18030 = codec.gb18030;
     }
     DBCSDecoder.prototype.write = function(buf) {
-      var newBuf = Buffer2.alloc(buf.length * 2);
-      var nodeIdx = this.nodeIdx;
-      var prevBytes = this.prevBytes;
-      var prevOffset = this.prevBytes.length;
-      var seqStart = -this.prevBytes.length;
-      var uCode;
+      var newBuf = Buffer2.alloc(buf.length * 2), nodeIdx = this.nodeIdx, prevBytes = this.prevBytes, prevOffset = this.prevBytes.length, seqStart = -this.prevBytes.length, uCode;
       for (var i2 = 0, j = 0; i2 < buf.length; i2++) {
         var curByte = i2 >= 0 ? buf[i2] : prevBytes[i2 + prevOffset];
         var uCode = this.decodeTables[nodeIdx][curByte];
@@ -117297,9 +112602,8 @@ var require_dbcs_codec = __commonJS({
             newBuf[j++] = uCode >> 8;
           }
           uCode = seq[seq.length - 1];
-        } else {
+        } else
           throw new Error("iconv-lite internal error: invalid decoding table value " + uCode + " at " + nodeIdx + "/" + curByte);
-        }
         if (uCode >= 65536) {
           uCode -= 65536;
           var uCodeLead = 55296 | uCode >> 10;
@@ -117323,36 +112627,32 @@ var require_dbcs_codec = __commonJS({
         var bytesArr = this.prevBytes.slice(1);
         this.prevBytes = [];
         this.nodeIdx = 0;
-        if (bytesArr.length > 0) {
+        if (bytesArr.length > 0)
           ret += this.write(bytesArr);
-        }
       }
       this.prevBytes = [];
       this.nodeIdx = 0;
       return ret;
     };
     function findIdx(table, val2) {
-      if (table[0] > val2) {
+      if (table[0] > val2)
         return -1;
-      }
-      var l = 0;
-      var r = table.length;
+      var l = 0, r = table.length;
       while (l < r - 1) {
         var mid = l + (r - l + 1 >> 1);
-        if (table[mid] <= val2) {
+        if (table[mid] <= val2)
           l = mid;
-        } else {
+        else
           r = mid;
-        }
       }
       return l;
     }
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/tables/shiftjis.json
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/shiftjis.json
 var require_shiftjis = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/tables/shiftjis.json"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/shiftjis.json"(exports2, module2) {
     module2.exports = [
       ["0", "\0", 128],
       ["a1", "\uFF61", 62],
@@ -117481,9 +112781,9 @@ var require_shiftjis = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/tables/eucjp.json
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/eucjp.json
 var require_eucjp = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/tables/eucjp.json"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/eucjp.json"(exports2, module2) {
     module2.exports = [
       ["0", "\0", 127],
       ["8ea1", "\uFF61", 62],
@@ -117669,9 +112969,9 @@ var require_eucjp = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/tables/cp936.json
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/cp936.json
 var require_cp936 = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/tables/cp936.json"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/cp936.json"(exports2, module2) {
     module2.exports = [
       ["0", "\0", 127, "\u20AC"],
       ["8140", "\u4E02\u4E04\u4E05\u4E06\u4E0F\u4E12\u4E17\u4E1F\u4E20\u4E21\u4E23\u4E26\u4E29\u4E2E\u4E2F\u4E31\u4E33\u4E35\u4E37\u4E3C\u4E40\u4E41\u4E42\u4E44\u4E46\u4E4A\u4E51\u4E55\u4E57\u4E5A\u4E5B\u4E62\u4E63\u4E64\u4E65\u4E67\u4E68\u4E6A", 5, "\u4E72\u4E74", 9, "\u4E7F", 6, "\u4E87\u4E8A"],
@@ -117939,9 +113239,9 @@ var require_cp936 = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/tables/gbk-added.json
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/gbk-added.json
 var require_gbk_added = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/tables/gbk-added.json"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/gbk-added.json"(exports2, module2) {
     module2.exports = [
       ["a140", "\uE4C6", 62],
       ["a180", "\uE505", 32],
@@ -118001,16 +113301,16 @@ var require_gbk_added = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/tables/gb18030-ranges.json
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/gb18030-ranges.json
 var require_gb18030_ranges = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/tables/gb18030-ranges.json"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/gb18030-ranges.json"(exports2, module2) {
     module2.exports = { uChars: [128, 165, 169, 178, 184, 216, 226, 235, 238, 244, 248, 251, 253, 258, 276, 284, 300, 325, 329, 334, 364, 463, 465, 467, 469, 471, 473, 475, 477, 506, 594, 610, 712, 716, 730, 930, 938, 962, 970, 1026, 1104, 1106, 8209, 8215, 8218, 8222, 8231, 8241, 8244, 8246, 8252, 8365, 8452, 8454, 8458, 8471, 8482, 8556, 8570, 8596, 8602, 8713, 8720, 8722, 8726, 8731, 8737, 8740, 8742, 8748, 8751, 8760, 8766, 8777, 8781, 8787, 8802, 8808, 8816, 8854, 8858, 8870, 8896, 8979, 9322, 9372, 9548, 9588, 9616, 9622, 9634, 9652, 9662, 9672, 9676, 9680, 9702, 9735, 9738, 9793, 9795, 11906, 11909, 11913, 11917, 11928, 11944, 11947, 11951, 11956, 11960, 11964, 11979, 12284, 12292, 12312, 12319, 12330, 12351, 12436, 12447, 12535, 12543, 12586, 12842, 12850, 12964, 13200, 13215, 13218, 13253, 13263, 13267, 13270, 13384, 13428, 13727, 13839, 13851, 14617, 14703, 14801, 14816, 14964, 15183, 15471, 15585, 16471, 16736, 17208, 17325, 17330, 17374, 17623, 17997, 18018, 18212, 18218, 18301, 18318, 18760, 18811, 18814, 18820, 18823, 18844, 18848, 18872, 19576, 19620, 19738, 19887, 40870, 59244, 59336, 59367, 59413, 59417, 59423, 59431, 59437, 59443, 59452, 59460, 59478, 59493, 63789, 63866, 63894, 63976, 63986, 64016, 64018, 64021, 64025, 64034, 64037, 64042, 65074, 65093, 65107, 65112, 65127, 65132, 65375, 65510, 65536], gbChars: [0, 36, 38, 45, 50, 81, 89, 95, 96, 100, 103, 104, 105, 109, 126, 133, 148, 172, 175, 179, 208, 306, 307, 308, 309, 310, 311, 312, 313, 341, 428, 443, 544, 545, 558, 741, 742, 749, 750, 805, 819, 820, 7922, 7924, 7925, 7927, 7934, 7943, 7944, 7945, 7950, 8062, 8148, 8149, 8152, 8164, 8174, 8236, 8240, 8262, 8264, 8374, 8380, 8381, 8384, 8388, 8390, 8392, 8393, 8394, 8396, 8401, 8406, 8416, 8419, 8424, 8437, 8439, 8445, 8482, 8485, 8496, 8521, 8603, 8936, 8946, 9046, 9050, 9063, 9066, 9076, 9092, 9100, 9108, 9111, 9113, 9131, 9162, 9164, 9218, 9219, 11329, 11331, 11334, 11336, 11346, 11361, 11363, 11366, 11370, 11372, 11375, 11389, 11682, 11686, 11687, 11692, 11694, 11714, 11716, 11723, 11725, 11730, 11736, 11982, 11989, 12102, 12336, 12348, 12350, 12384, 12393, 12395, 12397, 12510, 12553, 12851, 12962, 12973, 13738, 13823, 13919, 13933, 14080, 14298, 14585, 14698, 15583, 15847, 16318, 16434, 16438, 16481, 16729, 17102, 17122, 17315, 17320, 17402, 17418, 17859, 17909, 17911, 17915, 17916, 17936, 17939, 17961, 18664, 18703, 18814, 18962, 19043, 33469, 33470, 33471, 33484, 33485, 33490, 33497, 33501, 33505, 33513, 33520, 33536, 33550, 37845, 37921, 37948, 38029, 38038, 38064, 38065, 38066, 38069, 38075, 38076, 38078, 39108, 39109, 39113, 39114, 39115, 39116, 39265, 39394, 189e3] };
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/tables/cp949.json
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/cp949.json
 var require_cp949 = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/tables/cp949.json"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/cp949.json"(exports2, module2) {
     module2.exports = [
       ["0", "\0", 127],
       ["8141", "\uAC02\uAC03\uAC05\uAC06\uAC0B", 4, "\uAC18\uAC1E\uAC1F\uAC21\uAC22\uAC23\uAC25", 6, "\uAC2E\uAC32\uAC33\uAC34"],
@@ -118287,9 +113587,9 @@ var require_cp949 = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/tables/cp950.json
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/cp950.json
 var require_cp950 = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/tables/cp950.json"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/cp950.json"(exports2, module2) {
     module2.exports = [
       ["0", "\0", 127],
       ["a140", "\u3000\uFF0C\u3001\u3002\uFF0E\u2027\uFF1B\uFF1A\uFF1F\uFF01\uFE30\u2026\u2025\uFE50\uFE51\uFE52\xB7\uFE54\uFE55\uFE56\uFE57\uFF5C\u2013\uFE31\u2014\uFE33\u2574\uFE34\uFE4F\uFF08\uFF09\uFE35\uFE36\uFF5B\uFF5D\uFE37\uFE38\u3014\u3015\uFE39\uFE3A\u3010\u3011\uFE3B\uFE3C\u300A\u300B\uFE3D\uFE3E\u3008\u3009\uFE3F\uFE40\u300C\u300D\uFE41\uFE42\u300E\u300F\uFE43\uFE44\uFE59\uFE5A"],
@@ -118470,9 +113770,9 @@ var require_cp950 = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/tables/big5-added.json
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/big5-added.json
 var require_big5_added = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/tables/big5-added.json"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/tables/big5-added.json"(exports2, module2) {
     module2.exports = [
       ["8740", "\u43F0\u4C32\u4603\u45A6\u4578\u{27267}\u4D77\u45B3\u{27CB1}\u4CE2\u{27CC5}\u3B95\u4736\u4744\u4C47\u4C40\u{242BF}\u{23617}\u{27352}\u{26E8B}\u{270D2}\u4C57\u{2A351}\u474F\u45DA\u4C85\u{27C6C}\u4D07\u4AA4\u46A1\u{26B23}\u7225\u{25A54}\u{21A63}\u{23E06}\u{23F61}\u664D\u56FB"],
       ["8767", "\u7D95\u591D\u{28BB9}\u3DF4\u9734\u{27BEF}\u5BDB\u{21D5E}\u5AA4\u3625\u{29EB0}\u5AD1\u5BB7\u5CFC\u676E\u8593\u{29945}\u7461\u749D\u3875\u{21D53}\u{2369E}\u{26021}\u3EEC"],
@@ -118598,15 +113898,15 @@ var require_big5_added = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/dbcs-data.js
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/dbcs-data.js
 var require_dbcs_data = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/dbcs-data.js"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/dbcs-data.js"(exports2, module2) {
     "use strict";
     module2.exports = {
       // == Japanese/ShiftJIS ====================================================
       // All japanese encodings are based on JIS X set of standards:
       // JIS X 0201 - Single-byte encoding of ASCII + ¥ + Kana chars at 0xA1-0xDF.
-      // JIS X 0208 - Main set of 6879 characters, placed in 94x94 plane, to be encoded by 2 bytes.
+      // JIS X 0208 - Main set of 6879 characters, placed in 94x94 plane, to be encoded by 2 bytes. 
       //              Has several variations in 1978, 1983, 1990 and 1997.
       // JIS X 0212 - Supplementary plane of 6067 chars in 94x94 plane. 1990. Effectively dead.
       // JIS X 0213 - Extension and modern replacement of 0208 and 0212. Total chars: 11233.
@@ -118623,7 +113923,7 @@ var require_dbcs_data = __commonJS({
       //               0x8F, (0xA1-0xFE)x2 - 0212 plane (94x94).
       //  * JIS X 208: 7-bit, direct encoding of 0208. Byte ranges: 0x21-0x7E (94 values). Uncommon.
       //               Used as-is in ISO2022 family.
-      //  * ISO2022-JP: Stateful encoding, with escape sequences to switch between ASCII,
+      //  * ISO2022-JP: Stateful encoding, with escape sequences to switch between ASCII, 
       //                0201-1976 Roman, 0208-1978, 0208-1983.
       //  * ISO2022-JP-1: Adds esc seq for 0212-1990.
       //  * ISO2022-JP-2: Adds esc seq for GB2313-1980, KSX1001-1992, ISO8859-1, ISO8859-7.
@@ -118633,7 +113933,7 @@ var require_dbcs_data = __commonJS({
       // After JIS X 0213 appeared, Shift_JIS-2004, EUC-JISX0213 and ISO2022-JP-2004 followed, with just changing the planes.
       //
       // Overall, it seems that it's a mess :( http://www8.plala.or.jp/tkubota1/unicode-symbols-map2.html
-      shiftjis: {
+      "shiftjis": {
         type: "_dbcs",
         table: function() {
           return require_shiftjis();
@@ -118641,17 +113941,17 @@ var require_dbcs_data = __commonJS({
         encodeAdd: { "\xA5": 92, "\u203E": 126 },
         encodeSkipVals: [{ from: 60736, to: 63808 }]
       },
-      csshiftjis: "shiftjis",
-      mskanji: "shiftjis",
-      sjis: "shiftjis",
-      windows31j: "shiftjis",
-      ms31j: "shiftjis",
-      xsjis: "shiftjis",
-      windows932: "shiftjis",
-      ms932: "shiftjis",
-      932: "shiftjis",
-      cp932: "shiftjis",
-      eucjp: {
+      "csshiftjis": "shiftjis",
+      "mskanji": "shiftjis",
+      "sjis": "shiftjis",
+      "windows31j": "shiftjis",
+      "ms31j": "shiftjis",
+      "xsjis": "shiftjis",
+      "windows932": "shiftjis",
+      "ms932": "shiftjis",
+      "932": "shiftjis",
+      "cp932": "shiftjis",
+      "eucjp": {
         type: "_dbcs",
         table: function() {
           return require_eucjp();
@@ -118665,37 +113965,37 @@ var require_dbcs_data = __commonJS({
       // http://en.wikipedia.org/wiki/GBK
       // We mostly implement W3C recommendation: https://www.w3.org/TR/encoding/#gbk-encoder
       // Oldest GB2312 (1981, ~7600 chars) is a subset of CP936
-      gb2312: "cp936",
-      gb231280: "cp936",
-      gb23121980: "cp936",
-      csgb2312: "cp936",
-      csiso58gb231280: "cp936",
-      euccn: "cp936",
+      "gb2312": "cp936",
+      "gb231280": "cp936",
+      "gb23121980": "cp936",
+      "csgb2312": "cp936",
+      "csiso58gb231280": "cp936",
+      "euccn": "cp936",
       // Microsoft's CP936 is a subset and approximation of GBK.
-      windows936: "cp936",
-      ms936: "cp936",
-      936: "cp936",
-      cp936: {
+      "windows936": "cp936",
+      "ms936": "cp936",
+      "936": "cp936",
+      "cp936": {
         type: "_dbcs",
         table: function() {
           return require_cp936();
         }
       },
       // GBK (~22000 chars) is an extension of CP936 that added user-mapped chars and some other.
-      gbk: {
+      "gbk": {
         type: "_dbcs",
         table: function() {
           return require_cp936().concat(require_gbk_added());
         }
       },
-      xgbk: "gbk",
-      isoir58: "gbk",
+      "xgbk": "gbk",
+      "isoir58": "gbk",
       // GB18030 is an algorithmic extension of GBK.
       // Main source: https://www.w3.org/TR/encoding/#gbk-encoder
       // http://icu-project.org/docs/papers/gb18030.html
       // http://source.icu-project.org/repos/icu/data/trunk/charset/data/xml/gb-18030-2000.xml
       // http://www.khngai.com/chinese/charmap/tblgbk.php?page=0
-      gb18030: {
+      "gb18030": {
         type: "_dbcs",
         table: function() {
           return require_cp936().concat(require_gbk_added());
@@ -118706,26 +114006,26 @@ var require_dbcs_data = __commonJS({
         encodeSkipVals: [128],
         encodeAdd: { "\u20AC": 41699 }
       },
-      chinese: "gb18030",
+      "chinese": "gb18030",
       // == Korean ===============================================================
       // EUC-KR, KS_C_5601 and KS X 1001 are exactly the same.
-      windows949: "cp949",
-      ms949: "cp949",
-      949: "cp949",
-      cp949: {
+      "windows949": "cp949",
+      "ms949": "cp949",
+      "949": "cp949",
+      "cp949": {
         type: "_dbcs",
         table: function() {
           return require_cp949();
         }
       },
-      cseuckr: "cp949",
-      csksc56011987: "cp949",
-      euckr: "cp949",
-      isoir149: "cp949",
-      korean: "cp949",
-      ksc56011987: "cp949",
-      ksc56011989: "cp949",
-      ksc5601: "cp949",
+      "cseuckr": "cp949",
+      "csksc56011987": "cp949",
+      "euckr": "cp949",
+      "isoir149": "cp949",
+      "korean": "cp949",
+      "ksc56011987": "cp949",
+      "ksc56011989": "cp949",
+      "ksc5601": "cp949",
       // == Big5/Taiwan/Hong Kong ================================================
       // There are lots of tables for Big5 and cp950. Please see the following links for history:
       // http://moztw.org/docs/big5/  http://www.haible.de/bruno/charsets/conversion-tables/Big5.html
@@ -118734,7 +114034,7 @@ var require_dbcs_data = __commonJS({
       //  * Windows CP 951: Microsoft variant of Big5-HKSCS-2001. Seems to be never public. http://me.abelcheung.org/articles/research/what-is-cp951/
       //  * Big5-2003 (Taiwan standard) almost superset of cp950.
       //  * Unicode-at-on (UAO) / Mozilla 1.8. Falling out of use on the Web. Not supported by other browsers.
-      //  * Big5-HKSCS (-2001, -2004, -2008). Hong Kong standard.
+      //  * Big5-HKSCS (-2001, -2004, -2008). Hong Kong standard. 
       //    many unicode code points moved from PUA to Supplementary plane (U+2XXXX) over the years.
       //    Plus, it has 4 combining sequences.
       //    Seems that Mozilla refused to support it for 10 yrs. https://bugzilla.mozilla.org/show_bug.cgi?id=162431 https://bugzilla.mozilla.org/show_bug.cgi?id=310299
@@ -118745,21 +114045,21 @@ var require_dbcs_data = __commonJS({
       //    In the encoder, it might make sense to support encoding old PUA mappings to Big5 bytes seq-s.
       //    Official spec: http://www.ogcio.gov.hk/en/business/tech_promotion/ccli/terms/doc/2003cmp_2008.txt
       //                   http://www.ogcio.gov.hk/tc/business/tech_promotion/ccli/terms/doc/hkscs-2008-big5-iso.txt
-      //
+      // 
       // Current understanding of how to deal with Big5(-HKSCS) is in the Encoding Standard, http://encoding.spec.whatwg.org/#big5-encoder
       // Unicode mapping (http://www.unicode.org/Public/MAPPINGS/OBSOLETE/EASTASIA/OTHER/BIG5.TXT) is said to be wrong.
-      windows950: "cp950",
-      ms950: "cp950",
-      950: "cp950",
-      cp950: {
+      "windows950": "cp950",
+      "ms950": "cp950",
+      "950": "cp950",
+      "cp950": {
         type: "_dbcs",
         table: function() {
           return require_cp950();
         }
       },
       // Big5 has many variations and is an extension of cp950. We use Encoding Standard's as a consensus.
-      big5: "big5hkscs",
-      big5hkscs: {
+      "big5": "big5hkscs",
+      "big5hkscs": {
         type: "_dbcs",
         table: function() {
           return require_cp950().concat(require_big5_added());
@@ -118838,18 +114138,17 @@ var require_dbcs_data = __commonJS({
           41678
         ]
       },
-      cnbig5: "big5hkscs",
-      csbig5: "big5hkscs",
-      xxbig5: "big5hkscs"
+      "cnbig5": "big5hkscs",
+      "csbig5": "big5hkscs",
+      "xxbig5": "big5hkscs"
     };
   }
 });
 
-// ../../../node_modules/iconv-lite/encodings/index.js
+// ../../../node_modules/encoding/node_modules/iconv-lite/encodings/index.js
 var require_encodings = __commonJS({
-  "../../../node_modules/iconv-lite/encodings/index.js"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/encodings/index.js"(exports2, module2) {
     "use strict";
-    var mergeModules = require_merge_exports();
     var modules = [
       require_internal(),
       require_utf32(),
@@ -118863,20 +114162,23 @@ var require_encodings = __commonJS({
     ];
     for (i = 0; i < modules.length; i++) {
       module2 = modules[i];
-      mergeModules(exports2, module2);
+      for (enc in module2)
+        if (Object.prototype.hasOwnProperty.call(module2, enc))
+          exports2[enc] = module2[enc];
     }
     var module2;
+    var enc;
     var i;
   }
 });
 
-// ../../../node_modules/iconv-lite/lib/streams.js
+// ../../../node_modules/encoding/node_modules/iconv-lite/lib/streams.js
 var require_streams = __commonJS({
-  "../../../node_modules/iconv-lite/lib/streams.js"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/lib/streams.js"(exports2, module2) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
-    module2.exports = function(streamModule) {
-      var Transform = streamModule.Transform;
+    module2.exports = function(stream_module) {
+      var Transform = stream_module.Transform;
       function IconvLiteEncoderStream(conv, options) {
         this.conv = conv;
         options = options || {};
@@ -118887,9 +114189,8 @@ var require_streams = __commonJS({
         constructor: { value: IconvLiteEncoderStream }
       });
       IconvLiteEncoderStream.prototype._transform = function(chunk, encoding, done) {
-        if (typeof chunk !== "string") {
+        if (typeof chunk != "string")
           return done(new Error("Iconv encoding stream needs strings as its input."));
-        }
         try {
           var res = this.conv.write(chunk);
           if (res && res.length) this.push(res);
@@ -118928,9 +114229,8 @@ var require_streams = __commonJS({
         constructor: { value: IconvLiteDecoderStream }
       });
       IconvLiteDecoderStream.prototype._transform = function(chunk, encoding, done) {
-        if (!Buffer2.isBuffer(chunk) && !(chunk instanceof Uint8Array)) {
+        if (!Buffer2.isBuffer(chunk) && !(chunk instanceof Uint8Array))
           return done(new Error("Iconv decoding stream needs buffers as its input."));
-        }
         try {
           var res = this.conv.write(chunk);
           if (res && res.length) this.push(res, this.encoding);
@@ -118967,129 +114267,117 @@ var require_streams = __commonJS({
   }
 });
 
-// ../../../node_modules/iconv-lite/lib/index.js
+// ../../../node_modules/encoding/node_modules/iconv-lite/lib/index.js
 var require_lib8 = __commonJS({
-  "../../../node_modules/iconv-lite/lib/index.js"(exports2, module2) {
+  "../../../node_modules/encoding/node_modules/iconv-lite/lib/index.js"(exports2, module2) {
     "use strict";
     var Buffer2 = require_safer().Buffer;
     var bomHandling = require_bom_handling();
-    var mergeModules = require_merge_exports();
-    module2.exports.encodings = null;
-    module2.exports.defaultCharUnicode = "\uFFFD";
-    module2.exports.defaultCharSingleByte = "?";
-    module2.exports.encode = function encode(str, encoding, options) {
+    var iconv = module2.exports;
+    iconv.encodings = null;
+    iconv.defaultCharUnicode = "\uFFFD";
+    iconv.defaultCharSingleByte = "?";
+    iconv.encode = function encode(str, encoding, options) {
       str = "" + (str || "");
-      var encoder = module2.exports.getEncoder(encoding, options);
+      var encoder = iconv.getEncoder(encoding, options);
       var res = encoder.write(str);
       var trail = encoder.end();
       return trail && trail.length > 0 ? Buffer2.concat([res, trail]) : res;
     };
-    module2.exports.decode = function decode(buf, encoding, options) {
+    iconv.decode = function decode(buf, encoding, options) {
       if (typeof buf === "string") {
-        if (!module2.exports.skipDecodeWarning) {
+        if (!iconv.skipDecodeWarning) {
           console.error("Iconv-lite warning: decode()-ing strings is deprecated. Refer to https://github.com/ashtuchkin/iconv-lite/wiki/Use-Buffers-when-decoding");
-          module2.exports.skipDecodeWarning = true;
+          iconv.skipDecodeWarning = true;
         }
         buf = Buffer2.from("" + (buf || ""), "binary");
       }
-      var decoder2 = module2.exports.getDecoder(encoding, options);
+      var decoder2 = iconv.getDecoder(encoding, options);
       var res = decoder2.write(buf);
       var trail = decoder2.end();
       return trail ? res + trail : res;
     };
-    module2.exports.encodingExists = function encodingExists(enc) {
+    iconv.encodingExists = function encodingExists(enc) {
       try {
-        module2.exports.getCodec(enc);
+        iconv.getCodec(enc);
         return true;
       } catch (e) {
         return false;
       }
     };
-    module2.exports.toEncoding = module2.exports.encode;
-    module2.exports.fromEncoding = module2.exports.decode;
-    module2.exports._codecDataCache = { __proto__: null };
-    module2.exports.getCodec = function getCodec(encoding) {
-      if (!module2.exports.encodings) {
-        var raw = require_encodings();
-        module2.exports.encodings = { __proto__: null };
-        mergeModules(module2.exports.encodings, raw);
-      }
-      var enc = module2.exports._canonicalizeEncoding(encoding);
+    iconv.toEncoding = iconv.encode;
+    iconv.fromEncoding = iconv.decode;
+    iconv._codecDataCache = {};
+    iconv.getCodec = function getCodec(encoding) {
+      if (!iconv.encodings)
+        iconv.encodings = require_encodings();
+      var enc = iconv._canonicalizeEncoding(encoding);
       var codecOptions = {};
       while (true) {
-        var codec = module2.exports._codecDataCache[enc];
-        if (codec) {
+        var codec = iconv._codecDataCache[enc];
+        if (codec)
           return codec;
-        }
-        var codecDef = module2.exports.encodings[enc];
+        var codecDef = iconv.encodings[enc];
         switch (typeof codecDef) {
           case "string":
             enc = codecDef;
             break;
           case "object":
-            for (var key in codecDef) {
+            for (var key in codecDef)
               codecOptions[key] = codecDef[key];
-            }
-            if (!codecOptions.encodingName) {
+            if (!codecOptions.encodingName)
               codecOptions.encodingName = enc;
-            }
             enc = codecDef.type;
             break;
           case "function":
-            if (!codecOptions.encodingName) {
+            if (!codecOptions.encodingName)
               codecOptions.encodingName = enc;
-            }
-            codec = new codecDef(codecOptions, module2.exports);
-            module2.exports._codecDataCache[codecOptions.encodingName] = codec;
+            codec = new codecDef(codecOptions, iconv);
+            iconv._codecDataCache[codecOptions.encodingName] = codec;
             return codec;
           default:
             throw new Error("Encoding not recognized: '" + encoding + "' (searched as: '" + enc + "')");
         }
       }
     };
-    module2.exports._canonicalizeEncoding = function(encoding) {
+    iconv._canonicalizeEncoding = function(encoding) {
       return ("" + encoding).toLowerCase().replace(/:\d{4}$|[^0-9a-z]/g, "");
     };
-    module2.exports.getEncoder = function getEncoder(encoding, options) {
-      var codec = module2.exports.getCodec(encoding);
-      var encoder = new codec.encoder(options, codec);
-      if (codec.bomAware && options && options.addBOM) {
+    iconv.getEncoder = function getEncoder(encoding, options) {
+      var codec = iconv.getCodec(encoding), encoder = new codec.encoder(options, codec);
+      if (codec.bomAware && options && options.addBOM)
         encoder = new bomHandling.PrependBOM(encoder, options);
-      }
       return encoder;
     };
-    module2.exports.getDecoder = function getDecoder(encoding, options) {
-      var codec = module2.exports.getCodec(encoding);
-      var decoder2 = new codec.decoder(options, codec);
-      if (codec.bomAware && !(options && options.stripBOM === false)) {
+    iconv.getDecoder = function getDecoder(encoding, options) {
+      var codec = iconv.getCodec(encoding), decoder2 = new codec.decoder(options, codec);
+      if (codec.bomAware && !(options && options.stripBOM === false))
         decoder2 = new bomHandling.StripBOM(decoder2, options);
-      }
       return decoder2;
     };
-    module2.exports.enableStreamingAPI = function enableStreamingAPI(streamModule2) {
-      if (module2.exports.supportsStreams) {
+    iconv.enableStreamingAPI = function enableStreamingAPI(stream_module2) {
+      if (iconv.supportsStreams)
         return;
-      }
-      var streams = require_streams()(streamModule2);
-      module2.exports.IconvLiteEncoderStream = streams.IconvLiteEncoderStream;
-      module2.exports.IconvLiteDecoderStream = streams.IconvLiteDecoderStream;
-      module2.exports.encodeStream = function encodeStream(encoding, options) {
-        return new module2.exports.IconvLiteEncoderStream(module2.exports.getEncoder(encoding, options), options);
+      var streams = require_streams()(stream_module2);
+      iconv.IconvLiteEncoderStream = streams.IconvLiteEncoderStream;
+      iconv.IconvLiteDecoderStream = streams.IconvLiteDecoderStream;
+      iconv.encodeStream = function encodeStream(encoding, options) {
+        return new iconv.IconvLiteEncoderStream(iconv.getEncoder(encoding, options), options);
       };
-      module2.exports.decodeStream = function decodeStream(encoding, options) {
-        return new module2.exports.IconvLiteDecoderStream(module2.exports.getDecoder(encoding, options), options);
+      iconv.decodeStream = function decodeStream(encoding, options) {
+        return new iconv.IconvLiteDecoderStream(iconv.getDecoder(encoding, options), options);
       };
-      module2.exports.supportsStreams = true;
+      iconv.supportsStreams = true;
     };
-    var streamModule;
+    var stream_module;
     try {
-      streamModule = require("stream");
+      stream_module = require("stream");
     } catch (e) {
     }
-    if (streamModule && streamModule.Transform) {
-      module2.exports.enableStreamingAPI(streamModule);
+    if (stream_module && stream_module.Transform) {
+      iconv.enableStreamingAPI(stream_module);
     } else {
-      module2.exports.encodeStream = module2.exports.decodeStream = function() {
+      iconv.encodeStream = iconv.decodeStream = function() {
         throw new Error("iconv-lite Streaming API is not enabled. Use iconv.enableStreamingAPI(require('stream')); to enable it.");
       };
     }
@@ -119437,7 +114725,7 @@ var require_lib9 = __commonJS({
       let accum = [];
       let accumBytes = 0;
       let abort = false;
-      return new Body.Promise(function(resolve6, reject) {
+      return new Body.Promise(function(resolve7, reject) {
         let resTimeout;
         if (_this4.timeout) {
           resTimeout = setTimeout(function() {
@@ -119471,7 +114759,7 @@ var require_lib9 = __commonJS({
           }
           clearTimeout(resTimeout);
           try {
-            resolve6(Buffer.concat(accum, accumBytes));
+            resolve7(Buffer.concat(accum, accumBytes));
           } catch (err) {
             reject(new FetchError(`Could not create Buffer from response body for ${_this4.url}: ${err.message}`, "system", err));
           }
@@ -120146,7 +115434,7 @@ var require_lib9 = __commonJS({
         throw new Error("native promise missing, set fetch.Promise to your favorite alternative");
       }
       Body.Promise = fetch3.Promise;
-      return new fetch3.Promise(function(resolve6, reject) {
+      return new fetch3.Promise(function(resolve7, reject) {
         const request2 = new Request2(url2, opts);
         const options = getNodeRequestOptions(request2);
         const send = (options.protocol === "https:" ? https2 : http).request;
@@ -120279,7 +115567,7 @@ var require_lib9 = __commonJS({
                   requestOpts.body = void 0;
                   requestOpts.headers.delete("content-length");
                 }
-                resolve6(fetch3(new Request2(locationURL, requestOpts)));
+                resolve7(fetch3(new Request2(locationURL, requestOpts)));
                 finalize();
                 return;
             }
@@ -120300,7 +115588,7 @@ var require_lib9 = __commonJS({
           const codings = headers.get("Content-Encoding");
           if (!request2.compress || request2.method === "HEAD" || codings === null || res.statusCode === 204 || res.statusCode === 304) {
             response = new Response(body, response_options);
-            resolve6(response);
+            resolve7(response);
             return;
           }
           const zlibOptions = {
@@ -120310,7 +115598,7 @@ var require_lib9 = __commonJS({
           if (codings == "gzip" || codings == "x-gzip") {
             body = body.pipe(zlib3.createGunzip(zlibOptions));
             response = new Response(body, response_options);
-            resolve6(response);
+            resolve7(response);
             return;
           }
           if (codings == "deflate" || codings == "x-deflate") {
@@ -120322,12 +115610,12 @@ var require_lib9 = __commonJS({
                 body = body.pipe(zlib3.createInflateRaw());
               }
               response = new Response(body, response_options);
-              resolve6(response);
+              resolve7(response);
             });
             raw.on("end", function() {
               if (!response) {
                 response = new Response(body, response_options);
-                resolve6(response);
+                resolve7(response);
               }
             });
             return;
@@ -120335,11 +115623,11 @@ var require_lib9 = __commonJS({
           if (codings == "br" && typeof zlib3.createBrotliDecompress === "function") {
             body = body.pipe(zlib3.createBrotliDecompress());
             response = new Response(body, response_options);
-            resolve6(response);
+            resolve7(response);
             return;
           }
           response = new Response(body, response_options);
-          resolve6(response);
+          resolve7(response);
         });
         writeToStream(req, request2);
       });
@@ -120499,9 +115787,9 @@ var CustomResourceHandler = class {
         "content-length": Buffer.byteLength(responseBody, "utf8")
       }
     };
-    return new Promise((resolve6, reject) => {
+    return new Promise((resolve7, reject) => {
       try {
-        const request2 = https.request(requestOptions, resolve6);
+        const request2 = https.request(requestOptions, resolve7);
         request2.on("error", reject);
         request2.write(responseBody);
         request2.end();
