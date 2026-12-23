@@ -3,7 +3,8 @@ import type * as ec2 from '../../../aws-ec2';
 import * as iam from '../../../aws-iam';
 import * as sfn from '../../../aws-stepfunctions';
 import type { Size } from '../../../core';
-import { Stack, ValidationError, withResolved } from '../../../core';
+import { Annotations, ArnFormat, CfnResource, Reference, Stack, Token, Tokenization, ValidationError, withResolved } from '../../../core';
+import { CfnReference } from '../../../core/lib/private/cfn-reference';
 import { lit } from '../../../core/lib/private/literal-string';
 import { integrationResourceArn, isJsonPathOrJsonataExpression, validatePatternSupported } from '../private/task-utils';
 
@@ -309,18 +310,13 @@ export class BatchSubmitJob extends sfn.TaskStateBase {
 
   private configurePolicyStatements(): iam.PolicyStatement[] {
     return [
-      // Resource level access control for job-definition requires revision which batch does not support yet
-      // Using the alternative permissions as mentioned here:
-      // https://docs.aws.amazon.com/batch/latest/userguide/batch-supported-iam-actions-resources.html
+      // Batch supports resource-level access control for job definitions by scoping to revisions or wildcards:
+      // https://docs.aws.amazon.com/batch/latest/userguide/iam-example-restrict-job-submission.html
       new iam.PolicyStatement({
-        resources: isJsonPathOrJsonataExpression(this.props.jobQueueArn) ? ['*'] : [
-          Stack.of(this).formatArn({
-            service: 'batch',
-            resource: 'job-definition',
-            resourceName: '*',
-          }),
-          this.props.jobQueueArn,
-        ],
+        // Only a dynamic queue needs `*`
+        resources: isJsonPathOrJsonataExpression(this.props.jobQueueArn)
+          ? ['*']
+          : [...this.jobDefinitionResources(), this.props.jobQueueArn],
         actions: ['batch:SubmitJob'],
       }),
       new iam.PolicyStatement({
@@ -333,6 +329,74 @@ export class BatchSubmitJob extends sfn.TaskStateBase {
         actions: ['events:PutTargets', 'events:PutRule', 'events:DescribeRule'],
       }),
     ];
+  }
+
+  /**
+   * The job definition resources the `batch:SubmitJob` permission is scoped to.
+   */
+  private jobDefinitionResources(): string[] {
+    const jobDefinition = (resourceName: string) => Stack.of(this).formatArn({
+      service: 'batch',
+      resource: 'job-definition',
+      resourceName,
+      arnFormat: ArnFormat.SLASH_RESOURCE_NAME,
+    });
+    const name = this.jobDefinitionName();
+    return name === undefined
+      ? [jobDefinition('*')]
+      : [jobDefinition(name), jobDefinition(`${name}:*`)];
+  }
+
+  /**
+   * The name of the job definition, or `undefined` when it cannot be determined at
+   * synthesis time (JsonPath/JSONata expression, an unrecognized token, or an ARN whose
+   * resource name cannot be parsed).
+   * Tokens that are known to reference an `AWS::Batch::JobDefinition` ARN are resolved via
+   * CloudFormation intrinsics; any other token falls back to `job-definition/*` with a warning.
+   */
+  private jobDefinitionName(): string | undefined {
+    const jobDefinitionArn = this.props.jobDefinitionArn;
+    if (isJsonPathOrJsonataExpression(jobDefinitionArn)) {
+      return undefined;
+    }
+    if (!Token.isUnresolved(jobDefinitionArn) && !jobDefinitionArn.startsWith('arn:')) {
+      return jobDefinitionArn.split(':')[0] || undefined;
+    }
+    if (Token.isUnresolved(jobDefinitionArn) && !this.isJobDefinitionArnReference(jobDefinitionArn)) {
+      Annotations.of(this).addWarningV2(
+        '@aws-cdk/aws-stepfunctions-tasks:batchSubmitJobUnscopedJobDefinitionArn',
+        'Cannot determine whether jobDefinitionArn is a job definition ARN at synthesis time; ' +
+        'granting batch:SubmitJob on job-definition/* instead. ' +
+        'Pass a job definition\'s jobDefinitionArn (or a literal ARN or name) to scope this permission.',
+      );
+      return undefined;
+    }
+    const resourceName = Stack.of(this).splitArn(jobDefinitionArn, ArnFormat.SLASH_RESOURCE_NAME).resourceName;
+    return resourceName?.split(':')[0] || undefined;
+  }
+
+  /**
+   * Whether an unresolved token is known to be a reference to an `AWS::Batch::JobDefinition` ARN.
+   */
+  private isJobDefinitionArnReference(jobDefinitionArn: string): boolean {
+    const reversed = Tokenization.reverse(jobDefinitionArn, { failConcat: false });
+    if (!reversed || !Reference.isReference(reversed)) {
+      return false;
+    }
+    if (!CfnResource.isCfnResource(reversed.target) || reversed.target.cfnResourceType !== 'AWS::Batch::JobDefinition') {
+      return false;
+    }
+    if (reversed.displayName !== 'Ref') {
+      return false;
+    }
+    if (CfnReference.isCfnReference(reversed)) {
+      return true;
+    }
+    // mimicReference wrappers (getResourceArnAttribute / getResourceNameAttribute) share the same target
+    // and displayName, but getResourceNameAttribute resolves to the bare physical name across environments.
+    const stack = Stack.of(this);
+    const targetStack = Stack.of(reversed.target);
+    return targetStack.account === stack.account && targetStack.region === stack.region;
   }
 
   private configureContainerOverrides(containerOverrides: BatchContainerOverrides) {

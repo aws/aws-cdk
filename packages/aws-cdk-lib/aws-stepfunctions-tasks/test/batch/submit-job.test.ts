@@ -1,5 +1,5 @@
 import * as path from 'path';
-import { Template } from '../../../assertions';
+import { Annotations, Template, Match } from '../../../assertions';
 import * as batch from '../../../aws-batch';
 import * as ec2 from '../../../aws-ec2';
 import * as ecs from '../../../aws-ecs';
@@ -590,3 +590,282 @@ test('supports passing jobQueueArn as JsonPath or JSONata', () => {
     },
   });
 });
+
+describe('batch:SubmitJob policy job definition resources', () => {
+  const env = { account: '123456789012', region: 'us-east-1' };
+  const queueArn = `arn:aws:batch:${env.region}:${env.account}:job-queue/my-queue`;
+
+  // Stack.formatArn always renders the partition as a Ref, so scoped ARNs are Fn::Join objects
+  const jobDefinitionArnFor = (resourceName: string) => ({
+    'Fn::Join': ['', [
+      'arn:',
+      { Ref: 'AWS::Partition' },
+      `:batch:${env.region}:${env.account}:job-definition/${resourceName}`,
+    ]],
+  });
+
+  const submitJobPolicyTemplate = (jobDefinitionArn: string, jobQueueArn: string = queueArn): { template: Template; stack: cdk.Stack } => {
+    const policyStack = new cdk.Stack(undefined, 'PolicyStack', { env });
+
+    const task = new BatchSubmitJob(policyStack, 'Task', {
+      jobDefinitionArn,
+      jobName: 'JobName',
+      jobQueueArn,
+    });
+    new sfn.StateMachine(policyStack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+    });
+
+    return { template: Template.fromStack(policyStack), stack: policyStack };
+  };
+
+  const expectSubmitJobResources = (template: Template, resources: any[] | string) => {
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          {
+            Action: 'batch:SubmitJob',
+            Effect: 'Allow',
+            Resource: resources,
+          },
+        ]),
+        Version: '2012-10-17',
+      },
+    });
+  };
+
+  const expectScopedTokenResources = (template: Template, logicalId: string) => {
+    const policies = Object.values(template.findResources('AWS::IAM::Policy'));
+    const submitJobStatement = policies
+      .flatMap((policy: any) => policy.Properties.PolicyDocument.Statement)
+      .find((statement: any) => statement.Action === 'batch:SubmitJob');
+    const tokenJobDefResource = {
+      'Fn::Select': [
+        1,
+        {
+          'Fn::Split': [
+            '/',
+            {
+              'Fn::Select': [
+                5,
+                {
+                  'Fn::Split': [
+                    ':',
+                    {
+                      Ref: logicalId,
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    expect(submitJobStatement.Resource).toEqual([
+      {
+        'Fn::Join': [
+          '',
+          [
+            'arn:',
+            { Ref: 'AWS::Partition' },
+            `:batch:${env.region}:${env.account}:job-definition/`,
+            tokenJobDefResource,
+          ],
+        ],
+      },
+      {
+        'Fn::Join': [
+          '',
+          [
+            'arn:',
+            { Ref: 'AWS::Partition' },
+            `:batch:${env.region}:${env.account}:job-definition/`,
+            tokenJobDefResource,
+            ':*',
+          ],
+        ],
+      },
+      queueArn,
+    ]);
+  };
+
+  test.each([
+    ['imported ARN with a revision', 'arn:aws:batch:us-east-1:123456789012:job-definition/my-job-def:3'],
+    ['imported ARN without a revision', 'arn:aws:batch:us-east-1:123456789012:job-definition/my-job-def'],
+    ['plain job definition name', 'my-job-def'],
+    ['name with a revision', 'my-job-def:3'],
+  ])('are scoped to the job definition for %s', (_inputShape, jobDefinitionArn) => {
+    expectSubmitJobResources(submitJobPolicyTemplate(jobDefinitionArn).template, [
+      jobDefinitionArnFor('my-job-def'),
+      jobDefinitionArnFor('my-job-def:*'),
+      queueArn,
+    ]);
+  });
+
+  test.each([
+    ['JsonPath', sfn.JsonPath.stringAt('$.jobDefinition')],
+    ['JSONata', '{% $states.input.jobDefinition %}'],
+  ])('fall back to job-definition/* for a %s job definition with a fixed queue', (_inputShape, jobDefinitionArn) => {
+    expectSubmitJobResources(submitJobPolicyTemplate(jobDefinitionArn).template, [
+      jobDefinitionArnFor('*'),
+      queueArn,
+    ]);
+  });
+
+  test.each([
+    ['JsonPath', sfn.JsonPath.stringAt('$.jobQueueArn')],
+    ['JSONata', '{% $states.input.jobQueueArn %}'],
+  ])('are * for a %s job queue', (_inputShape, dynamicQueueArn) => {
+    expectSubmitJobResources(
+      submitJobPolicyTemplate('arn:aws:batch:us-east-1:123456789012:job-definition/my-job-def:3', dynamicQueueArn).template,
+      '*',
+    );
+  });
+
+  test('fall back to job-definition/* for a job definition ARN with no resource name', () => {
+    expectSubmitJobResources(submitJobPolicyTemplate('arn:aws:batch:us-east-1:123456789012:job-definition').template, [
+      jobDefinitionArnFor('*'),
+      queueArn,
+    ]);
+  });
+
+  test('fails for a malformed job definition ARN', () => {
+    expect(() => submitJobPolicyTemplate('arn:aws:batch:us-east-1:123456789012'))
+      .toThrow(/The `resource` component \(6th component\) of an ARN is required/);
+  });
+
+  test('are scoped to the job definition for an unresolved token job definition ARN', () => {
+    const tokenStack = new cdk.Stack(undefined, 'TokenStack', { env });
+
+    const jobDefinition = new batch.EcsJobDefinition(tokenStack, 'JobDefinition', {
+      container: new batch.EcsEc2ContainerDefinition(tokenStack, 'Container', {
+        image: ecs.ContainerImage.fromAsset(path.join(__dirname, 'batchjob-image')),
+        cpu: 256,
+        memory: cdk.Size.mebibytes(2048),
+      }),
+    });
+
+    const task = new BatchSubmitJob(tokenStack, 'Task', {
+      jobDefinitionArn: jobDefinition.jobDefinitionArn,
+      jobName: 'JobName',
+      jobQueueArn: queueArn,
+    });
+    new sfn.StateMachine(tokenStack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+    });
+
+    expectScopedTokenResources(Template.fromStack(tokenStack), 'JobDefinition24FFE3ED');
+    Annotations.fromStack(tokenStack).hasNoWarning('/TokenStack/Task', Match.anyValue());
+  });
+
+  test('are scoped to the job definition for a CfnJobDefinition ref', () => {
+    const tokenStack = new cdk.Stack(undefined, 'CfnTokenStack', { env });
+    const cfnJobDef = new batch.CfnJobDefinition(tokenStack, 'CfnJobDef', {
+      type: 'container',
+    });
+
+    const task = new BatchSubmitJob(tokenStack, 'Task', {
+      jobDefinitionArn: cfnJobDef.ref,
+      jobName: 'JobName',
+      jobQueueArn: queueArn,
+    });
+    new sfn.StateMachine(tokenStack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+    });
+
+    expectScopedTokenResources(Template.fromStack(tokenStack), 'CfnJobDef');
+    Annotations.fromStack(tokenStack).hasNoWarning('/CfnTokenStack/Task', Match.anyValue());
+  });
+
+  test('fall back to job-definition/* with a warning when token is jobDefinitionName', () => {
+    const tokenStack = new cdk.Stack(undefined, 'NameTokenStack', { env });
+
+    const jobDefinition = new batch.EcsJobDefinition(tokenStack, 'JobDefinition', {
+      container: new batch.EcsEc2ContainerDefinition(tokenStack, 'Container', {
+        image: ecs.ContainerImage.fromAsset(path.join(__dirname, 'batchjob-image')),
+        cpu: 256,
+        memory: cdk.Size.mebibytes(2048),
+      }),
+    });
+
+    const task = new BatchSubmitJob(tokenStack, 'Task', {
+      jobDefinitionArn: jobDefinition.jobDefinitionName,
+      jobName: 'JobName',
+      jobQueueArn: queueArn,
+    });
+    new sfn.StateMachine(tokenStack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+    });
+
+    expectSubmitJobResources(Template.fromStack(tokenStack), [
+      jobDefinitionArnFor('*'),
+      queueArn,
+    ]);
+    Annotations.fromStack(tokenStack).hasWarning(
+      '/NameTokenStack/Task',
+      Match.stringLikeRegexp('Cannot determine whether jobDefinitionArn is a job definition ARN'),
+    );
+  });
+
+  test('fall back to job-definition/* with a warning when token is a CfnParameter', () => {
+    const tokenStack = new cdk.Stack(undefined, 'ParamTokenStack', { env });
+    const param = new cdk.CfnParameter(tokenStack, 'JobDefParam', { type: 'String' });
+
+    const task = new BatchSubmitJob(tokenStack, 'Task', {
+      jobDefinitionArn: param.valueAsString,
+      jobName: 'JobName',
+      jobQueueArn: queueArn,
+    });
+    new sfn.StateMachine(tokenStack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+    });
+
+    expectSubmitJobResources(Template.fromStack(tokenStack), [
+      jobDefinitionArnFor('*'),
+      queueArn,
+    ]);
+    Annotations.fromStack(tokenStack).hasWarning(
+      '/ParamTokenStack/Task',
+      Match.stringLikeRegexp('Cannot determine whether jobDefinitionArn is a job definition ARN'),
+    );
+  });
+
+  test('fall back to job-definition/* with a warning when token is a cross-environment jobDefinitionName', () => {
+    const app = new cdk.App();
+    const defStack = new cdk.Stack(app, 'DefStack', { env: { account: '111111111111', region: 'us-west-2' } });
+    const taskStack = new cdk.Stack(app, 'TaskStack', { env });
+
+    const jobDefinition = new batch.MultiNodeJobDefinition(defStack, 'MultiNodeJobDef', {
+      jobDefinitionName: 'my-multinode-job',
+      containers: [{
+        startNode: 0,
+        endNode: 0,
+        container: new batch.EcsEc2ContainerDefinition(defStack, 'Container', {
+          image: ecs.ContainerImage.fromAsset(path.join(__dirname, 'batchjob-image')),
+          cpu: 256,
+          memory: cdk.Size.mebibytes(2048),
+        }),
+      }],
+    });
+
+    const task = new BatchSubmitJob(taskStack, 'Task', {
+      jobDefinitionArn: jobDefinition.jobDefinitionName,
+      jobName: 'JobName',
+      jobQueueArn: queueArn,
+    });
+    new sfn.StateMachine(taskStack, 'StateMachine', {
+      definitionBody: sfn.DefinitionBody.fromChainable(task),
+    });
+
+    expectSubmitJobResources(Template.fromStack(taskStack), [
+      jobDefinitionArnFor('*'),
+      queueArn,
+    ]);
+    Annotations.fromStack(taskStack).hasWarning(
+      '/TaskStack/Task',
+      Match.stringLikeRegexp('Cannot determine whether jobDefinitionArn is a job definition ARN'),
+    );
+  });
+});
+

@@ -1,4 +1,5 @@
 import * as path from 'path';
+import * as integ from '@aws-cdk/integ-tests-alpha';
 import * as batch from 'aws-cdk-lib/aws-batch';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as ecs from 'aws-cdk-lib/aws-ecs';
@@ -16,6 +17,8 @@ import { BatchSubmitJob } from 'aws-cdk-lib/aws-stepfunctions-tasks';
  */
 
 class RunBatchStack extends cdk.Stack {
+  public readonly stateMachine: sfn.StateMachine;
+
   constructor(scope: cdk.App, id: string, props: cdk.StackProps = {}) {
     super(scope, id, props);
 
@@ -56,16 +59,13 @@ class RunBatchStack extends cdk.Stack {
       }),
       attempts: 3,
       taskTimeout: sfn.Timeout.duration(cdk.Duration.seconds(60)),
-      tags: {
-        key: 'value',
-      },
     });
 
     const definition = new sfn.Pass(this, 'Start', {
       result: sfn.Result.fromObject({ bar: 'SomeValue' }),
     }).next(submitJob);
 
-    const stateMachine = new sfn.StateMachine(this, 'StateMachine', {
+    this.stateMachine = new sfn.StateMachine(this, 'StateMachine', {
       definitionBody: sfn.DefinitionBody.fromChainable(definition),
     });
 
@@ -73,11 +73,32 @@ class RunBatchStack extends cdk.Stack {
       value: batchQueue.jobQueueArn,
     });
     new cdk.CfnOutput(this, 'StateMachineArn', {
-      value: stateMachine.stateMachineArn,
+      value: this.stateMachine.stateMachineArn,
     });
   }
 }
 
 const app = new cdk.App();
-new RunBatchStack(app, 'aws-stepfunctions-integ');
+const stack = new RunBatchStack(app, 'aws-stepfunctions-integ');
+
+const integTest = new integ.IntegTest(app, 'SubmitJobIntegTest', {
+  testCases: [stack],
+});
+
+const startExecutionCall = integTest.assertions.awsApiCall('StepFunctions', 'startExecution', {
+  stateMachineArn: stack.stateMachine.stateMachineArn,
+});
+
+integTest.assertions.awsApiCall('StepFunctions', 'describeExecution', {
+  executionArn: startExecutionCall.getAttString('executionArn'),
+  includedData: 'METADATA_ONLY',
+})
+  .expect(integ.ExpectedResult.objectLike({
+    status: 'SUCCEEDED',
+  }))
+  .waitForAssertions({
+    totalTimeout: cdk.Duration.minutes(10),
+    interval: cdk.Duration.seconds(30),
+  });
+
 app.synth();
