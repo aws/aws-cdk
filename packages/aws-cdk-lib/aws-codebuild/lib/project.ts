@@ -15,7 +15,6 @@ import { ImagePullPrincipalType } from './image-pull-principal-type';
 import { isLambdaComputeType } from './is-lambda-compute-type';
 import { isMicrovmComputeType } from './is-microvm-compute-type';
 import { LinuxArmLambdaBuildImage } from './linux-arm-lambda-build-image';
-import { LinuxArmLambdaMicrovmBuildImage } from './linux-arm-lambda-microvm-build-image';
 import { LinuxLambdaBuildImage } from './linux-lambda-build-image';
 import { NoArtifacts } from './no-artifacts';
 import { NoSource } from './no-source';
@@ -1631,8 +1630,14 @@ export class Project extends ProjectBase {
     return buildImage instanceof LinuxLambdaBuildImage || buildImage instanceof LinuxArmLambdaBuildImage;
   }
 
+  /**
+   * Whether the build image uses Lambda MicroVM compute.
+   *
+   * This compares the environment type instead of using `instanceof`, so that the checks also apply
+   * to build images that come from another copy of the library or that are implemented by the user.
+   */
   private isMicrovmBuildImage(buildImage: IBuildImage): boolean {
-    return buildImage instanceof LinuxArmLambdaMicrovmBuildImage;
+    return buildImage.type === 'ARM_LAMBDA_MICROVM';
   }
 
   /**

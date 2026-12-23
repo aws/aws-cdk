@@ -1,4 +1,5 @@
 import { Match, Template } from '../../assertions';
+import * as codecommit from '../../aws-codecommit';
 import * as ec2 from '../../aws-ec2';
 import * as s3 from '../../aws-s3';
 import * as cdk from '../../core';
@@ -102,6 +103,26 @@ describe('Linux ARM Lambda MicroVM build image', () => {
       Environment: {
         Type: 'ARM_LAMBDA_MICROVM',
         PrivilegedMode: true,
+      },
+    });
+  });
+
+  test('can be used in conjunction with the badge property', () => {
+    const stack = newMicrovmStack();
+    new codebuild.Project(stack, 'Project', {
+      badge: true,
+      source: codebuild.Source.codeCommit({
+        repository: codecommit.Repository.fromRepositoryName(stack, 'Repo', 'repo-name'),
+      }),
+      environment: {
+        buildImage: codebuild.LinuxArmLambdaMicrovmBuildImage.AMAZON_LINUX_2023_NODE_26,
+      },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CodeBuild::Project', {
+      BadgeEnabled: true,
+      Environment: {
+        Type: 'ARM_LAMBDA_MICROVM',
       },
     });
   });
@@ -311,6 +332,47 @@ describe('Linux ARM Lambda MicroVM build image', () => {
         },
         FileSystemLocations: [Match.objectLike({ Identifier: 'myidentifier' })],
       });
+    });
+  });
+
+  describe('custom build image with the environment type ARM_LAMBDA_MICROVM', () => {
+    const customImage: codebuild.IBuildImage = {
+      type: 'ARM_LAMBDA_MICROVM',
+      imageId: 'aws/codebuild/amazonlinux-aarch64-lambda-microvm-standard:nodejs26',
+      defaultComputeType: codebuild.ComputeType.MICROVM_BASE_2GB,
+      validate: () => [],
+      runScriptBuildspec: () => codebuild.BuildSpec.fromObject({ version: '0.2' }),
+    };
+
+    test('is rendered without ImagePullCredentialsType', () => {
+      const stack = newMicrovmStack();
+      new codebuild.PipelineProject(stack, 'Project', {
+        environment: {
+          buildImage: customImage,
+        },
+      });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::CodeBuild::Project', {
+        Environment: {
+          Type: 'ARM_LAMBDA_MICROVM',
+          ComputeType: 'BUILD_MICROVM_BASE_2GB',
+          ImagePullCredentialsType: Match.absent(),
+        },
+      });
+    });
+
+    test('is checked for the Lambda MicroVM limitations', () => {
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'Vpc');
+
+      expect(() => {
+        new codebuild.PipelineProject(stack, 'Project', {
+          vpc,
+          environment: {
+            buildImage: customImage,
+          },
+        });
+      }).toThrow(/Invalid CodeBuild environment: Cannot specify vpc for Lambda MicroVM compute/);
     });
   });
 });
