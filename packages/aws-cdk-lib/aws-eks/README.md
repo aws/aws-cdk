@@ -39,7 +39,7 @@ In addition, the library also supports defining Kubernetes resource manifests wi
   - [Permissions and Security](#permissions-and-security)
     - [AWS IAM Mapping](#aws-iam-mapping)
     - [Access Config](#access-config)
-    - [Access Entry](#access-mapping)
+    - [Access Entry](#access-entry)
     - [Cluster Security Group](#cluster-security-group)
     - [Node SSH Access](#node-ssh-access)
     - [Service Accounts](#service-accounts)
@@ -2268,7 +2268,7 @@ new eks.Addon(this, 'Addon', {
 ## Using existing clusters
 
 The Amazon EKS library allows defining Kubernetes resources such as [Kubernetes
-manifests](#kubernetes-resources) and [Helm charts](#helm-charts) on clusters
+manifests](#kubernetes-manifests) and [Helm charts](#helm-charts) on clusters
 that are not defined as part of your CDK app.
 
 First, you'll need to "import" a cluster to your CDK app. To do that, use the

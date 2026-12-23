@@ -18,7 +18,7 @@
 This library provides constructs for Golang Lambda functions.
 
 To use this module you will either need to have `Go` installed (`go1.11` or later) or `Docker` installed.
-See [Local Bundling](#local-bundling)/[Docker Bundling](#docker-bundling) for more information.
+See [Local Bundling](#local-bundling)/[Docker Bundling](#docker) for more information.
 
 This module also requires that your Golang application is
 using a Go version >= 1.11 and is using [Go modules](https://golang.org/ref/mod).

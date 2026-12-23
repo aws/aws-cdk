@@ -724,7 +724,7 @@ Tags.of(vpc).add('Environment', 'Production');
 
 The AWS Transit Gateway construct library allows you to create and configure Transit Gateway resources using AWS CDK.
 
-See [AWS Transit Gateway Docs](docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html) for more info. 
+See [AWS Transit Gateway Docs](https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html) for more info. 
 
 ### Overview
 
