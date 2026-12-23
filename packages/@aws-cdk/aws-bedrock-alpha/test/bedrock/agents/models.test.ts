@@ -236,6 +236,14 @@ describe('BedrockFoundationModel', () => {
       expect(BedrockFoundationModel.ANTHROPIC_CLAUDE_HAIKU_5_5.modelId).toBe('anthropic.claude-haiku-5-5');
       expect(BedrockFoundationModel.ANTHROPIC_CLAUDE_HAIKU_5_5.supportsAgents).toBe(true);
       expect(BedrockFoundationModel.ANTHROPIC_CLAUDE_HAIKU_5_5.supportsCrossRegion).toBe(true);
+
+      expect(BedrockFoundationModel.ANTHROPIC_CLAUDE_OPUS_5_6.modelId).toBe('anthropic.claude-opus-5-6');
+      expect(BedrockFoundationModel.ANTHROPIC_CLAUDE_OPUS_5_6.supportsAgents).toBe(true);
+      expect(BedrockFoundationModel.ANTHROPIC_CLAUDE_OPUS_5_6.supportsCrossRegion).toBe(true);
+
+      expect(BedrockFoundationModel.ANTHROPIC_CLAUDE_SONNET_5_6.modelId).toBe('anthropic.claude-sonnet-5-6');
+      expect(BedrockFoundationModel.ANTHROPIC_CLAUDE_SONNET_5_6.supportsAgents).toBe(true);
+      expect(BedrockFoundationModel.ANTHROPIC_CLAUDE_SONNET_5_6.supportsCrossRegion).toBe(true);
     });
 
     test('Cohere models are configured correctly', () => {
