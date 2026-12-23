@@ -21,6 +21,65 @@ The following guides provide the steps for getting started with AWS Config:
 - [Using the AWS Console](https://docs.aws.amazon.com/config/latest/developerguide/gs-console.html)
 - [Using the AWS CLI](https://docs.aws.amazon.com/config/latest/developerguide/gs-cli.html)
 
+### Idempotent Service-Linked Role and Recorder Setup
+
+This module does not include L2 constructs for `ConfigurationRecorder` or `DeliveryChannel`,
+and deploying `AWS::IAM::ServiceLinkedRole` (`iam.CfnServiceLinkedRole`) directly fails if
+`AWSServiceRoleForConfig` already exists in the account. Conversely, passing the role ARN
+directly without creating it fails in an account where AWS Config has never been set up.
+
+To deploy a stack that creates `AWSServiceRoleForConfig` only if absent and reuses it
+without deleting it when the stack is removed, use `cr.AwsCustomResource` with
+`ignoreErrorCodesMatching: 'InvalidInput'` before provisioning `config.CfnConfigurationRecorder`:
+
+```ts
+import * as iam from 'aws-cdk-lib/aws-iam';
+import * as cr from 'aws-cdk-lib/custom-resources';
+
+const configRoleArn = Stack.of(this).formatArn({
+  service: 'iam',
+  region: '',
+  resource: 'role',
+  resourceName: 'aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig',
+});
+
+const ensureConfigRole = new cr.AwsCustomResource(this, 'EnsureConfigServiceLinkedRole', {
+  onCreate: {
+    service: 'IAM',
+    action: 'createServiceLinkedRole',
+    parameters: { AWSServiceName: 'config.amazonaws.com' },
+    physicalResourceId: cr.PhysicalResourceId.of('AWSServiceRoleForConfig'),
+    // IAM returns InvalidInput when AWSServiceRoleForConfig already exists in the account
+    ignoreErrorCodesMatching: 'InvalidInput',
+  },
+  // Omit onUpdate and onDelete so deleting this stack never removes the shared role
+  policy: cr.AwsCustomResourcePolicy.fromStatements([
+    new iam.PolicyStatement({
+      actions: ['iam:CreateServiceLinkedRole'],
+      resources: [configRoleArn],
+      conditions: {
+        StringEquals: { 'iam:AWSServiceName': 'config.amazonaws.com' },
+      },
+    }),
+  ]),
+  installLatestAwsSdk: false,
+});
+
+const recorder = new config.CfnConfigurationRecorder(this, 'Recorder', {
+  roleArn: configRoleArn,
+  recordingGroup: {
+    allSupported: true,
+    includeGlobalResourceTypes: false,
+  },
+});
+recorder.node.addDependency(ensureConfigRole);
+```
+
+Notes:
+
+- IAM permission errors (`AccessDenied`) and throttling errors do not match `'InvalidInput'` and still fail deployment. Because IAM also uses `InvalidInput` for invalid service names, implement a custom `cr.Provider` Lambda that calls `GetRole` before or after `CreateServiceLinkedRole` if you require strict post-create role verification.
+- Make sure to also configure a `config.CfnDeliveryChannel` and an S3 bucket with the permissions required by AWS Config so recorded configuration snapshots and history can be delivered.
+
 ## Rules
 
 AWS Config can evaluate the configuration settings of your AWS resources by creating AWS Config rules,
