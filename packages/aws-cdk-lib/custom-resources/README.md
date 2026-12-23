@@ -607,6 +607,31 @@ In both the cases, you will get a synth time error if you attempt to use it in c
 ### Setting ServiceTimeout for Custom Resources
 You can set the maximum time that can elapse before a custom resource operation times out by setting `serviceTimeout` property. The default value is 3600 seconds.
 
+### Triggering Updates Without Changing SDK Parameters
+
+If you need `onUpdate` to re-run when an external value changes (such as a CloudFormation parameter, configuration hash, or another resource's attribute) without forwarding that value to the AWS SDK call, specify `updateTrigger`:
+
+```ts
+declare const configVersion: string;
+
+new cr.AwsCustomResource(this, 'Resource', {
+  onUpdate: {
+    service: 'SSM',
+    action: 'GetParameter',
+    parameters: {
+      Name: 'my-parameter',
+    },
+    physicalResourceId: cr.PhysicalResourceId.of('Resource'),
+  },
+  updateTrigger: configVersion,
+  policy: cr.AwsCustomResourcePolicy.fromSdkCalls({
+    resources: cr.AwsCustomResourcePolicy.ANY_RESOURCE,
+  }),
+});
+```
+
+`updateTrigger` is serialized as the top-level CloudFormation `UpdateTrigger` property on the custom resource so CloudFormation invokes `onUpdate` whenever its value changes, while keeping the value out of the AWS SDK `parameters` payload.
+
 ### Customizing the Lambda function implementing the custom resource
 
 Use the `role`, `timeout`, `memorySize`, `logGroup`, `functionName` and `removalPolicy` properties to customize
