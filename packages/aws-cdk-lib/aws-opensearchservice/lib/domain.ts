@@ -826,7 +826,7 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant read permissions for this domain and its contents to an IAM
    * principal (Role/Group/User).
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantRead(identity: iam.IGrantable): iam.Grant;
 
@@ -834,7 +834,7 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant write permissions for this domain and its contents to an IAM
    * principal (Role/Group/User).
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantWrite(identity: iam.IGrantable): iam.Grant;
 
@@ -842,7 +842,7 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant read/write permissions for this domain and its contents to an IAM
    * principal (Role/Group/User).
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantReadWrite(identity: iam.IGrantable): iam.Grant;
 
@@ -850,8 +850,8 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant read permissions for an index in this domain to an IAM
    * principal (Role/Group/User).
    *
-   * @param index The index to grant permissions for
-   * @param identity The principal
+   * @param index - The index to grant permissions for
+   * @param identity - The principal
    */
   grantIndexRead(index: string, identity: iam.IGrantable): iam.Grant;
 
@@ -859,8 +859,8 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant write permissions for an index in this domain to an IAM
    * principal (Role/Group/User).
    *
-   * @param index The index to grant permissions for
-   * @param identity The principal
+   * @param index - The index to grant permissions for
+   * @param identity - The principal
    */
   grantIndexWrite(index: string, identity: iam.IGrantable): iam.Grant;
 
@@ -868,8 +868,8 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant read/write permissions for an index in this domain to an IAM
    * principal (Role/Group/User).
    *
-   * @param index The index to grant permissions for
-   * @param identity The principal
+   * @param index - The index to grant permissions for
+   * @param identity - The principal
    */
   grantIndexReadWrite(index: string, identity: iam.IGrantable): iam.Grant;
 
@@ -877,8 +877,8 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant read permissions for a specific path in this domain to an IAM
    * principal (Role/Group/User).
    *
-   * @param path The path to grant permissions for
-   * @param identity The principal
+   * @param path - The path to grant permissions for
+   * @param identity - The principal
    */
   grantPathRead(path: string, identity: iam.IGrantable): iam.Grant;
 
@@ -886,8 +886,8 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant write permissions for a specific path in this domain to an IAM
    * principal (Role/Group/User).
    *
-   * @param path The path to grant permissions for
-   * @param identity The principal
+   * @param path - The path to grant permissions for
+   * @param identity - The principal
    */
   grantPathWrite(path: string, identity: iam.IGrantable): iam.Grant;
 
@@ -895,8 +895,8 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant read/write permissions for a specific path in this domain to an IAM
    * principal (Role/Group/User).
    *
-   * @param path The path to grant permissions for
-   * @param identity The principal
+   * @param path - The path to grant permissions for
+   * @param identity - The principal
    */
   grantPathReadWrite(path: string, identity: iam.IGrantable): iam.Grant;
 
@@ -1037,7 +1037,7 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantRead(identity: iam.IGrantable): iam.Grant {
     return this.grants.read(identity);
@@ -1049,7 +1049,7 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantWrite(identity: iam.IGrantable): iam.Grant {
     return this.grants.write(identity);
@@ -1061,7 +1061,7 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
+   * @param identity - The principal
    */
   grantReadWrite(identity: iam.IGrantable): iam.Grant {
     return this.grants.readWrite(identity);
@@ -1073,8 +1073,8 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param index The index to grant permissions for
-   * @param identity The principal
+   * @param index - The index to grant permissions for
+   * @param identity - The principal
    */
   grantIndexRead(index: string, identity: iam.IGrantable): iam.Grant {
     return this.grant(
@@ -1091,8 +1091,8 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param index The index to grant permissions for
-   * @param identity The principal
+   * @param index - The index to grant permissions for
+   * @param identity - The principal
    */
   grantIndexWrite(index: string, identity: iam.IGrantable): iam.Grant {
     return this.grant(
@@ -1109,8 +1109,8 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param index The index to grant permissions for
-   * @param identity The principal
+   * @param index - The index to grant permissions for
+   * @param identity - The principal
    */
   grantIndexReadWrite(index: string, identity: iam.IGrantable): iam.Grant {
     return this.grant(
@@ -1127,8 +1127,8 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param path The path to grant permissions for
-   * @param identity The principal
+   * @param path - The path to grant permissions for
+   * @param identity - The principal
    */
   grantPathRead(path: string, identity: iam.IGrantable): iam.Grant {
     return this.grant(
@@ -1144,8 +1144,8 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param path The path to grant permissions for
-   * @param identity The principal
+   * @param path - The path to grant permissions for
+   * @param identity - The principal
    */
   grantPathWrite(path: string, identity: iam.IGrantable): iam.Grant {
     return this.grant(
@@ -1161,8 +1161,8 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param path The path to grant permissions for
-   * @param identity The principal
+   * @param path - The path to grant permissions for
+   * @param identity - The principal
    */
   grantPathReadWrite(path: string, identity: iam.IGrantable): iam.Grant {
     return this.grant(
@@ -1409,9 +1409,9 @@ export class Domain extends DomainBase implements IDomain, ec2.IConnectable {
   /**
    * Creates a domain construct that represents an external domain via domain endpoint.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param domainEndpoint The domain's endpoint.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param domainEndpoint - The domain's endpoint.
    */
   public static fromDomainEndpoint(
     scope: Construct,
@@ -1435,9 +1435,9 @@ export class Domain extends DomainBase implements IDomain, ec2.IConnectable {
   /**
    * Creates a domain construct that represents an external domain.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param attrs A `DomainAttributes` object.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param attrs - A `DomainAttributes` object.
    */
   public static fromDomainAttributes(scope: Construct, id: string, attrs: DomainAttributes): IDomain {
     const { domainArn, domainEndpoint } = attrs;
@@ -2331,7 +2331,7 @@ export class Domain extends DomainBase implements IDomain, ec2.IConnectable {
  * ..which means that in order to extract the domain name from the endpoint, we can
  * split the endpoint using "-<suffix>" and select the component in index 0.
  *
- * @param domainEndpoint The Amazon OpenSearch Service domain endpoint
+ * @param domainEndpoint - The Amazon OpenSearch Service domain endpoint
  */
 function extractNameFromEndpoint(domainEndpoint: string) {
   const { hostname } = new URL(domainEndpoint);
@@ -2343,7 +2343,7 @@ function extractNameFromEndpoint(domainEndpoint: string) {
 /**
  * Converts an engine version into a decimal number with major and minor version i.e x.y.
  *
- * @param version The engine version object
+ * @param version - The engine version object
  */
 function parseVersion(scope: Construct, version: EngineVersion): { versionNum: number; isElasticsearchVersion: boolean } {
   const elasticsearchPrefix = 'Elasticsearch_';
@@ -2382,8 +2382,8 @@ function selectSubnets(vpc: ec2.IVpc, vpcSubnets: ec2.SubnetSelection[]): ec2.IS
 /**
  * Check if any of the subnets are pending lookups. If so, the zone awareness check should be skipped, otherwise it will always throw an error
  *
- * @param vpc The vpc to which the subnets apply
- * @param vpcSubnets The vpc subnets that should be checked
+ * @param vpc - The vpc to which the subnets apply
+ * @param vpcSubnets - The vpc subnets that should be checked
  * @returns true if there are pending lookups for the subnets
  */
 function zoneAwarenessCheckShouldBeSkipped(vpc: ec2.IVpc, vpcSubnets: ec2.SubnetSelection[]): boolean {
@@ -2398,8 +2398,8 @@ function zoneAwarenessCheckShouldBeSkipped(vpc: ec2.IVpc, vpcSubnets: ec2.Subnet
 /**
  * Initializes an instance type.
  *
- * @param defaultInstanceType Default instance type which is used if no instance type is provided
- * @param instanceType Instance type
+ * @param defaultInstanceType - Default instance type which is used if no instance type is provided
+ * @param instanceType - Instance type
  * @returns Instance type in lowercase (if provided) or default instance type
  */
 function initializeInstanceType(defaultInstanceType: string, instanceType?: string): string {
@@ -2413,8 +2413,8 @@ function initializeInstanceType(defaultInstanceType: string, instanceType?: stri
 /**
  * Format instance types list for error messages.
  *
- * @param instanceTypes List of instance types to format
- * @param conjunction Word to use as the conjunction (e.g., 'and', 'or')
+ * @param instanceTypes - List of instance types to format
+ * @param conjunction - Word to use as the conjunction (e.g., 'and', 'or')
  * @returns Formatted instance types list for error messages
  */
 function formatInstanceTypesList(instanceTypes: string[], conjunction: string): string {

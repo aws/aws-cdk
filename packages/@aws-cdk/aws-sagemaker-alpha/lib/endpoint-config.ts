@@ -228,9 +228,9 @@ export class EndpointConfig extends cdk.Resource implements IEndpointConfig {
 
   /**
    * Imports an EndpointConfig defined either outside the CDK or in a different CDK stack.
-   * @param scope the Construct scope.
-   * @param id the resource id.
-   * @param endpointConfigArn the ARN of the endpoint configuration.
+   * @param scope - the Construct scope.
+   * @param id - the resource id.
+   * @param endpointConfigArn - the ARN of the endpoint configuration.
    */
   public static fromEndpointConfigArn(scope: Construct, id: string, endpointConfigArn: string): IEndpointConfig {
     const endpointConfigName = cdk.Stack.of(scope).splitArn(endpointConfigArn, cdk.ArnFormat.SLASH_RESOURCE_NAME).resourceName!;
@@ -247,9 +247,9 @@ export class EndpointConfig extends cdk.Resource implements IEndpointConfig {
 
   /**
    * Imports an EndpointConfig defined either outside the CDK or in a different CDK stack.
-   * @param scope the Construct scope.
-   * @param id the resource id.
-   * @param endpointConfigName the name of the endpoint configuration.
+   * @param scope - the Construct scope.
+   * @param id - the resource id.
+   * @param endpointConfigName - the name of the endpoint configuration.
    */
   public static fromEndpointConfigName(scope: Construct, id: string, endpointConfigName: string): IEndpointConfig {
     const endpointConfigArn = cdk.Stack.of(scope).formatArn({
@@ -322,7 +322,7 @@ export class EndpointConfig extends cdk.Resource implements IEndpointConfig {
   /**
    * Add production variant to the endpoint configuration.
    *
-   * @param props The properties of a production variant to add.
+   * @param props - The properties of a production variant to add.
    */
   @MethodMetadata()
   public addInstanceProductionVariant(props: InstanceProductionVariantProps): void {
@@ -347,7 +347,7 @@ export class EndpointConfig extends cdk.Resource implements IEndpointConfig {
   /**
    * Add serverless production variant to the endpoint configuration.
    *
-   * @param props The properties of a serverless production variant to add.
+   * @param props - The properties of a serverless production variant to add.
    */
   @MethodMetadata()
   public addServerlessProductionVariant(props: ServerlessProductionVariantProps): void {
@@ -379,7 +379,7 @@ export class EndpointConfig extends cdk.Resource implements IEndpointConfig {
 
   /**
    * Find instance production variant based on variant name
-   * @param name Variant name from production variant
+   * @param name - Variant name from production variant
    *
    * @internal
    */

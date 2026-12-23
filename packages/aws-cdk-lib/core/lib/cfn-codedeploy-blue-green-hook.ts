@@ -294,7 +294,7 @@ export class CfnCodeDeployBlueGreenHook extends CfnHook {
   /**
    * A factory method that creates a new instance of this class from an object
    * containing the CloudFormation properties of this resource.
-   * Used in the @aws-cdk/cloudformation-include module.
+   * Used in the `@aws-cdk/cloudformation-include` module.
    *
    * @internal
    */
@@ -383,9 +383,9 @@ export class CfnCodeDeployBlueGreenHook extends CfnHook {
   /**
    * Creates a new CodeDeploy blue-green ECS Hook.
    *
-   * @param scope the scope to create the hook in (usually the containing Stack object)
-   * @param id the identifier of the construct - will be used to generate the logical ID of the Hook
-   * @param props the properties of the Hook
+   * @param scope - the scope to create the hook in (usually the containing Stack object)
+   * @param id - the identifier of the construct - will be used to generate the logical ID of the Hook
+   * @param props - the properties of the Hook
    */
   constructor(scope: Construct, id: string, props: CfnCodeDeployBlueGreenHookProps) {
     super(scope, id, {

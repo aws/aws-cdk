@@ -1,6 +1,6 @@
 import type { Construct } from 'constructs';
 import type { CfnVirtualRouter } from './appmesh.generated';
-import { Protocol } from './shared-interfaces';
+import { Protocol } from './private/protocol';
 
 /**
  * Properties for a VirtualRouter listener
@@ -19,7 +19,7 @@ export abstract class VirtualRouterListener {
   /**
    * Returns an HTTP Listener for a VirtualRouter
    *
-   * @param port the optional port of the listener, 8080 by default
+   * @param port - the optional port of the listener, 8080 by default
    */
   public static http(port?: number): VirtualRouterListener {
     return new VirtualRouterListenerImpl(Protocol.HTTP, port);
@@ -28,7 +28,7 @@ export abstract class VirtualRouterListener {
   /**
    * Returns an HTTP2 Listener for a VirtualRouter
    *
-   * @param port the optional port of the listener, 8080 by default
+   * @param port - the optional port of the listener, 8080 by default
    */
   public static http2(port?: number): VirtualRouterListener {
     return new VirtualRouterListenerImpl(Protocol.HTTP2, port);
@@ -37,7 +37,7 @@ export abstract class VirtualRouterListener {
   /**
    * Returns a GRPC Listener for a VirtualRouter
    *
-   * @param port the optional port of the listener, 8080 by default
+   * @param port - the optional port of the listener, 8080 by default
    */
   public static grpc(port?: number): VirtualRouterListener {
     return new VirtualRouterListenerImpl(Protocol.GRPC, port);
@@ -46,7 +46,7 @@ export abstract class VirtualRouterListener {
   /**
    * Returns a TCP Listener for a VirtualRouter
    *
-   * @param port the optional port of the listener, 8080 by default
+   * @param port - the optional port of the listener, 8080 by default
    */
   public static tcp(port?: number): VirtualRouterListener {
     return new VirtualRouterListenerImpl(Protocol.TCP, port);

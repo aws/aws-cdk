@@ -28,6 +28,8 @@ export class LinuxArmLambdaBuildImage implements IBuildImage {
   public static readonly AMAZON_LINUX_2023_NODE_22 = LinuxArmLambdaBuildImage.fromCodeBuildImageId('aws/codebuild/amazonlinux-aarch64-lambda-standard:nodejs22');
   /** The `aws/codebuild/amazonlinux-aarch64-lambda-standard:nodejs24` build image. */
   public static readonly AMAZON_LINUX_2023_NODE_24 = LinuxArmLambdaBuildImage.fromCodeBuildImageId('aws/codebuild/amazonlinux-aarch64-lambda-standard:nodejs24');
+  /** The `aws/codebuild/amazonlinux-aarch64-lambda-standard:nodejs26` build image. */
+  public static readonly AMAZON_LINUX_2023_NODE_26 = LinuxArmLambdaBuildImage.fromCodeBuildImageId('aws/codebuild/amazonlinux-aarch64-lambda-standard:nodejs26');
   /** The `aws/codebuild/amazonlinux-aarch64-lambda-standard:python3.11` build image. */
   public static readonly AMAZON_LINUX_2_PYTHON_3_11 = LinuxArmLambdaBuildImage.fromCodeBuildImageId('aws/codebuild/amazonlinux-aarch64-lambda-standard:python3.11');
   /** The `aws/codebuild/amazonlinux-aarch64-lambda-standard:python3.12` build image. */
@@ -60,7 +62,7 @@ export class LinuxArmLambdaBuildImage implements IBuildImage {
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref-available.html
    *
-   * @param id The image identifier
+   * @param id - The image identifier
    * @example 'aws/codebuild/amazonlinux-aarch64-lambda-standard:nodejs18'
    * @returns A Docker image provided by CodeBuild.
    */

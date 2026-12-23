@@ -37,7 +37,7 @@ export class AcceleratorType {
 
   /**
    * Builds an AcceleratorType from a given string or token (such as a CfnParameter).
-   * @param acceleratorType An accelerator type as string
+   * @param acceleratorType - An accelerator type as string
    * @returns A strongly typed AcceleratorType
    */
   public static of(acceleratorType: string): AcceleratorType {

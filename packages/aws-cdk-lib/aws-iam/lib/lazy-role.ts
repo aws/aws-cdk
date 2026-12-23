@@ -51,7 +51,7 @@ export class LazyRole extends cdk.Resource implements IRole {
   /**
    * Adds a permission to the role's default policy document.
    * If there is no default policy attached to this role, it will be created.
-   * @param statement The permission statement to add to the policy document
+   * @param statement - The permission statement to add to the policy document
    */
   @MethodMetadata()
   public addToPrincipalPolicy(statement: PolicyStatement): AddToPrincipalPolicyResult {
@@ -78,7 +78,7 @@ export class LazyRole extends cdk.Resource implements IRole {
 
   /**
    * Attaches a policy to this role.
-   * @param policy The policy to attach
+   * @param policy - The policy to attach
    */
   @MethodMetadata()
   public attachInlinePolicy(policy: Policy): void {
@@ -91,7 +91,7 @@ export class LazyRole extends cdk.Resource implements IRole {
 
   /**
    * Attaches a managed policy to this role.
-   * @param policy The managed policy to attach.
+   * @param policy - The managed policy to attach.
    */
   @MethodMetadata()
   public addManagedPolicy(policy: IManagedPolicy): void {
@@ -157,7 +157,7 @@ export class LazyRole extends cdk.Resource implements IRole {
   private instantiate(): Role {
     if (!this.role) {
       const role = new Role(this, 'Default', this.props);
-      this.statements.forEach(role.addToPolicy.bind(role));
+      this.statements.forEach(role.addToPrincipalPolicy.bind(role));
       this.policies.forEach(role.attachInlinePolicy.bind(role));
       this.managedPolicies.forEach(role.addManagedPolicy.bind(role));
       this.role = role;

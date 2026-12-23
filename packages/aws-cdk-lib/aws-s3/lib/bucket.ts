@@ -138,7 +138,7 @@ export interface IBucket extends IResource, IBucketRef {
    * attached, let alone to re-use that policy to add more statements to it.
    * So it's safest to do nothing in these cases.
    *
-   * @param permission the policy statement to be added to the bucket's
+   * @param permission - the policy statement to be added to the bucket's
    * policy.
    * @returns metadata about the execution of this method. If the policy
    * was not added, the value of `statementAdded` will be `false`. You
@@ -154,7 +154,7 @@ export interface IBucket extends IResource, IBucketRef {
    * - `https://s3.us-west-1.amazonaws.com/onlybucket`
    * - `https://s3.us-west-1.amazonaws.com/bucket/key`
    * - `https://s3.cn-north-1.amazonaws.com.cn/china-bucket/mykey`
-   * @param key The S3 key of the object. If not specified, the URL of the
+   * @param key - The S3 key of the object. If not specified, the URL of the
    *      bucket is returned.
    * @returns an ObjectS3Url token
    */
@@ -167,9 +167,9 @@ export interface IBucket extends IResource, IBucketRef {
    * - `https://bucket.s3-accelerate.amazonaws.com`
    * - `https://bucket.s3-accelerate.amazonaws.com/key`
    *
-   * @param key The S3 key of the object. If not specified, the URL of the
+   * @param key - The S3 key of the object. If not specified, the URL of the
    *      bucket is returned.
-   * @param options Options for generating URL.
+   * @param options - Options for generating URL.
    * @returns an TransferAccelerationUrl token
    */
   transferAccelerationUrlForObject(key?: string, options?: TransferAccelerationUrlOptions): string;
@@ -182,9 +182,9 @@ export interface IBucket extends IResource, IBucketRef {
    * - `https://bucket.s3.us-west-1.amazonaws.com/key`
    * - `https://bucket.s3.amazonaws.com/key`
    * - `https://china-bucket.s3.cn-north-1.amazonaws.com.cn/mykey`
-   * @param key The S3 key of the object. If not specified, the URL of the
+   * @param key - The S3 key of the object. If not specified, the URL of the
    *      bucket is returned.
-   * @param options Options for generating URL.
+   * @param options - Options for generating URL.
    * @returns an ObjectS3Url token
    */
   virtualHostedUrlForObject(key?: string, options?: VirtualHostedStyleUrlOptions): string;
@@ -193,7 +193,7 @@ export interface IBucket extends IResource, IBucketRef {
    * The S3 URL of an S3 object. For example:
    * - `s3://onlybucket`
    * - `s3://bucket/key`
-   * @param key The S3 key of the object. If not specified, the S3 URL of the
+   * @param key - The S3 key of the object. If not specified, the S3 URL of the
    *      bucket is returned.
    * @returns an ObjectS3Url token
    */
@@ -201,7 +201,7 @@ export interface IBucket extends IResource, IBucketRef {
 
   /**
    * Returns an ARN that represents all objects within the bucket that match
-   * the key pattern specified. To represent all keys, specify ``"*"``.
+   * the key pattern specified. To represent all keys, specify `"*"`.
    */
   arnForObjects(keyPattern: string): string;
 
@@ -212,8 +212,8 @@ export interface IBucket extends IResource, IBucketRef {
    * If encryption is used, permission to use the key to decrypt the contents
    * of the bucket will also be granted to the same principal.
    *
-   * @param identity The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
+   * @param identity - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
    */
   grantRead(identity: iam.IGrantable, objectsKeyPattern?: any): iam.Grant;
 
@@ -231,9 +231,9 @@ export interface IBucket extends IResource, IBucketRef {
    * If you've already updated, but still need the principal to have permissions to modify the ACLs,
    * use the `grantPutAcl` method.
    *
-   * @param identity The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
-   * @param allowedActionPatterns Restrict the permissions to certain list of action patterns
+   * @param identity - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
+   * @param allowedActionPatterns - Restrict the permissions to certain list of action patterns
    */
   grantWrite(identity: iam.IGrantable, objectsKeyPattern?: any, allowedActionPatterns?: string[]): iam.Grant;
 
@@ -242,20 +242,20 @@ export interface IBucket extends IResource, IBucketRef {
    *
    * If encryption is used, permission to use the key to encrypt the contents
    * of written files will also be granted to the same principal.
-   * @param identity The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
+   * @param identity - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
    */
   grantPut(identity: iam.IGrantable, objectsKeyPattern?: any): iam.Grant;
 
   /**
    * Grant the given IAM identity permissions to modify the ACLs of objects in the given Bucket.
    *
-   * If your application has the '@aws-cdk/aws-s3:grantWriteWithoutAcl' feature flag set,
+   * If your application has the `'@aws-cdk/aws-s3:grantWriteWithoutAcl'` feature flag set,
    * calling `grantWrite` or `grantReadWrite` no longer grants permissions to modify the ACLs of the objects;
    * in this case, if you need to modify object ACLs, call this method explicitly.
    *
-   * @param identity The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*')
+   * @param identity - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*')
    */
   grantPutAcl(identity: iam.IGrantable, objectsKeyPattern?: string): iam.Grant;
 
@@ -263,8 +263,8 @@ export interface IBucket extends IResource, IBucketRef {
    * Grants s3:DeleteObject* permission to an IAM principal for objects
    * in this bucket.
    *
-   * @param identity The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
+   * @param identity - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
    */
   grantDelete(identity: iam.IGrantable, objectsKeyPattern?: any): iam.Grant;
 
@@ -283,8 +283,8 @@ export interface IBucket extends IResource, IBucketRef {
    * If you've already updated, but still need the principal to have permissions to modify the ACLs,
    * use the `grantPutAcl` method.
    *
-   * @param identity The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
+   * @param identity - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
    */
   grantReadWrite(identity: iam.IGrantable, objectsKeyPattern?: any): iam.Grant;
 
@@ -294,8 +294,8 @@ export interface IBucket extends IResource, IBucketRef {
    * If an encryption key is used, permission to use the key for
    * encrypt/decrypt will also be granted.
    *
-   * @param identity The principal
-   * @param props The properties of the replication source and destination buckets.
+   * @param identity - The principal
+   * @param props - The properties of the replication source and destination buckets.
    * @returns The `iam.Grant` object, which represents the grant of permissions.
    */
   grantReplicationPermission(identity: iam.IGrantable, props: GrantReplicationPermissionProps): iam.Grant;
@@ -315,12 +315,14 @@ export interface IBucket extends IResource, IBucketRef {
    * as needed. For example, you can add a condition that will restrict access only
    * to an IPv4 range like this:
    *
-   *     const grant = bucket.grantPublicAccess();
-   *     grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   * ```
+   * const grant = bucket.grantPublicAccess();
+   * grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   * ```
    *
    *
-   * @param keyPrefix the prefix of S3 object keys (e.g. `home/*`). Default is "*".
-   * @param allowedActions the set of S3 actions to allow. Default is "s3:GetObject".
+   * @param keyPrefix - the prefix of S3 object keys (e.g. `home/*`). Default is "*".
+   * @param allowedActions - the set of S3 actions to allow. Default is "s3:GetObject".
    * @returns The `iam.PolicyStatement` object, which can be used to apply e.g. conditions.
    */
   grantPublicAccess(keyPrefix?: string, ...allowedActions: string[]): iam.Grant;
@@ -331,8 +333,8 @@ export interface IBucket extends IResource, IBucketRef {
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   onCloudTrailEvent(id: string, options?: OnCloudTrailBucketEventOptions): events.Rule;
 
@@ -347,8 +349,8 @@ export interface IBucket extends IResource, IBucketRef {
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   onCloudTrailPutObject(id: string, options?: OnCloudTrailBucketEventOptions): events.Rule;
 
@@ -364,17 +366,17 @@ export interface IBucket extends IResource, IBucketRef {
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   onCloudTrailWriteObject(id: string, options?: OnCloudTrailBucketEventOptions): events.Rule;
 
   /**
    * Adds a bucket notification event destination.
-   * @param event The event to trigger the notification
-   * @param dest The notification destination (Lambda, SNS Topic or SQS Queue)
+   * @param event - The event to trigger the notification
+   * @param dest - The notification destination (Lambda, SNS Topic or SQS Queue)
    *
-   * @param filters S3 object key filter rules to determine which objects
+   * @param filters - S3 object key filter rules to determine which objects
    * trigger this event. Each filter must include a `prefix` and/or `suffix`
    * that will be matched against the s3 object key. Refer to the S3 Developer Guide
    * for details about allowed filter rules.
@@ -388,8 +390,7 @@ export interface IBucket extends IResource, IBucketRef {
    *    const filter: s3.NotificationKeyFilter = { prefix: 'home/myusername/*' };
    *    bucket.addEventNotification(s3.EventType.OBJECT_CREATED, new s3n.LambdaDestination(myLambda), filter);
    *
-   * @see
-   * https://docs.aws.amazon.com/AmazonS3/latest/dev/NotificationHowTo.html
+   * @see https://docs.aws.amazon.com/AmazonS3/latest/dev/NotificationHowTo.html
    */
   addEventNotification(event: EventType, dest: IBucketNotificationDestination, ...filters: NotificationKeyFilter[]): void;
 
@@ -398,8 +399,8 @@ export interface IBucket extends IResource, IBucketRef {
    * created in the bucket. This is identical to calling
    * `onEvent(s3.EventType.OBJECT_CREATED)`.
    *
-   * @param dest The notification destination (see onEvent)
-   * @param filters Filters (see onEvent)
+   * @param dest - The notification destination (see onEvent)
+   * @param filters - Filters (see onEvent)
    */
   addObjectCreatedNotification(dest: IBucketNotificationDestination, ...filters: NotificationKeyFilter[]): void;
 
@@ -408,8 +409,8 @@ export interface IBucket extends IResource, IBucketRef {
    * removed from the bucket. This is identical to calling
    * `onEvent(EventType.OBJECT_REMOVED)`.
    *
-   * @param dest The notification destination (see onEvent)
-   * @param filters Filters (see onEvent)
+   * @param dest - The notification destination (see onEvent)
+   * @param filters - Filters (see onEvent)
    */
   addObjectRemovedNotification(dest: IBucketNotificationDestination, ...filters: NotificationKeyFilter[]): void;
 
@@ -440,9 +441,9 @@ export interface IBucket extends IResource, IBucketRef {
    * To change replica ownership to the destination bucket owner, set `accessControlTransition` to
    * true and provide the source bucket owner's account ID.
    *
-   * @param roleArn The ARN of the source bucket's replication role.
-   * @param accessControlTransition Whether to change replica ownership to the destination bucket owner.
-   * @param account The source bucket owner's AWS account ID. Required when `accessControlTransition` is true.
+   * @param roleArn - The ARN of the source bucket's replication role.
+   * @param accessControlTransition - Whether to change replica ownership to the destination bucket owner.
+   * @param account - The source bucket owner's AWS account ID. Required when `accessControlTransition` is true.
    * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-change-owner.html
    */
   addReplicationPolicy(roleArn: string, accessControlTransition?: boolean, account?: string): void;
@@ -594,17 +595,15 @@ export interface GrantReplicationPermissionProps {
  *
  * Buckets can be either defined within this stack:
  *
- *   new Bucket(this, 'MyBucket', { props });
+ * ```
+ * new Bucket(this, 'MyBucket', { ... });
+ * ```
  *
  * Or imported from an existing bucket:
  *
- *   Bucket.import(this, 'MyImportedBucket', { bucketArn: ... });
- *
- * You can also export a bucket and import it into another stack:
- *
- *   const ref = myBucket.export();
- *   Bucket.import(this, 'MyImportedBucket', ref);
- *
+ * ```
+ * Bucket.fromBucketArn(this, 'MyImportedBucket', 'arn:aws:s3:::my-bucket');
+ * ```
  */
 export abstract class BucketBase extends Resource implements IBucket, IEncryptedResource {
   public abstract readonly bucketArn: string;
@@ -692,8 +691,8 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   public onCloudTrailEvent(id: string, options: OnCloudTrailBucketEventOptions = {}): events.Rule {
     const rule = new events.Rule(this, id, options);
@@ -721,8 +720,8 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   public onCloudTrailPutObject(id: string, options: OnCloudTrailBucketEventOptions = {}): events.Rule {
     const rule = this.onCloudTrailEvent(id, options);
@@ -746,8 +745,8 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   public onCloudTrailWriteObject(id: string, options: OnCloudTrailBucketEventOptions = {}): events.Rule {
     const rule = this.onCloudTrailEvent(id, options);
@@ -779,7 +778,7 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * attached, let alone to re-use that policy to add more statements to it.
    * So it's safest to do nothing in these cases.
    *
-   * @param permission the policy statement to be added to the bucket's
+   * @param permission - the policy statement to be added to the bucket's
    * policy.
    * @returns metadata about the execution of this method. If the policy
    * was not added, the value of `statementAdded` will be `false`. You
@@ -815,7 +814,7 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * - `https://s3.us-west-1.amazonaws.com/bucket/key`
    * - `https://s3.cn-north-1.amazonaws.com.cn/china-bucket/mykey`
    *
-   * @param key The S3 key of the object. If not specified, the URL of the
+   * @param key - The S3 key of the object. If not specified, the URL of the
    *      bucket is returned.
    * @returns an ObjectS3Url token
    */
@@ -835,9 +834,9 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * - `https://bucket.s3-accelerate.amazonaws.com`
    * - `https://bucket.s3-accelerate.amazonaws.com/key`
    *
-   * @param key The S3 key of the object. If not specified, the URL of the
+   * @param key - The S3 key of the object. If not specified, the URL of the
    *      bucket is returned.
-   * @param options Options for generating URL.
+   * @param options - Options for generating URL.
    * @returns an TransferAccelerationUrl token
    */
   public transferAccelerationUrlForObject(key?: string, options?: TransferAccelerationUrlOptions): string {
@@ -858,9 +857,9 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * - `https://bucket.s3.amazonaws.com/key`
    * - `https://china-bucket.s3.cn-north-1.amazonaws.com.cn/mykey`
    *
-   * @param key The S3 key of the object. If not specified, the URL of the
+   * @param key - The S3 key of the object. If not specified, the URL of the
    *      bucket is returned.
-   * @param options Options for generating URL.
+   * @param options - Options for generating URL.
    * @returns an ObjectS3Url token
    */
   public virtualHostedUrlForObject(key?: string, options?: VirtualHostedStyleUrlOptions): string {
@@ -878,7 +877,7 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * - `s3://onlybucket`
    * - `s3://bucket/key`
    *
-   * @param key The S3 key of the object. If not specified, the S3 URL of the
+   * @param key - The S3 key of the object. If not specified, the S3 URL of the
    *      bucket is returned.
    * @returns an ObjectS3Url token
    */
@@ -892,7 +891,7 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
 
   /**
    * Returns an ARN that represents all objects within the bucket that match
-   * the key pattern specified. To represent all keys, specify ``"*"``.
+   * the key pattern specified. To represent all keys, specify `"*"`.
    *
    * If you need to specify a keyPattern with multiple components, concatenate them into a single string, e.g.:
    *
@@ -915,8 +914,8 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    *
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
+   * @param identity - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
    */
   public grantRead(identity: iam.IGrantable, objectsKeyPattern: any = '*') {
     return this.grants.read(identity, objectsKeyPattern);
@@ -943,8 +942,8 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    *
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
+   * @param identity - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
    */
   public grantPut(identity: iam.IGrantable, objectsKeyPattern: any = '*') {
     return this.grants.put(identity, objectsKeyPattern);
@@ -969,8 +968,8 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    *
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
-   * @param objectsKeyPattern Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
+   * @param identity - The principal
+   * @param objectsKeyPattern - Restrict the permission to a certain key pattern (default '*'). Parameter type is `any` but `string` should be passed in.
    */
   public grantDelete(identity: iam.IGrantable, objectsKeyPattern: any = '*') {
     return this.grants.delete(identity, objectsKeyPattern);
@@ -998,8 +997,8 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    *
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal to grant replication permission to.
-   * @param props The properties of the replication source and destination buckets.
+   * @param identity - The principal to grant replication permission to.
+   * @param props - The properties of the replication source and destination buckets.
    */
   public grantReplicationPermission(identity: iam.IGrantable, props: GrantReplicationPermissionProps): iam.Grant {
     return this.grants.replicationPermission(identity, props);
@@ -1020,8 +1019,10 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * as needed. For example, you can add a condition that will restrict access only
    * to an IPv4 range like this:
    *
-   *     const grant = bucket.grantPublicAccess();
-   *     grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   * ```
+   * const grant = bucket.grantPublicAccess();
+   * grant.resourceStatement!.addCondition(‘IpAddress’, { “aws:SourceIp”: “54.240.143.0/24” });
+   * ```
    *
    * Note that if this `IBucket` refers to an existing bucket, possibly not
    * managed by CloudFormation, this method will have no effect, since it's
@@ -1032,8 +1033,8 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    *
    * [disable-awslint:no-grants]
    *
-   * @param keyPrefix the prefix of S3 object keys (e.g. `home/*`). Default is "*".
-   * @param allowedActions the set of S3 actions to allow. Default is "s3:GetObject".
+   * @param keyPrefix - the prefix of S3 object keys (e.g. `home/*`). Default is "*".
+   * @param allowedActions - the set of S3 actions to allow. Default is "s3:GetObject".
    */
   public grantPublicAccess(keyPrefix = '*', ...allowedActions: string[]) {
     return this.grants.publicAccess(keyPrefix, ...allowedActions);
@@ -1041,10 +1042,10 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
 
   /**
    * Adds a bucket notification event destination.
-   * @param event The event to trigger the notification
-   * @param dest The notification destination (Lambda, SNS Topic or SQS Queue)
+   * @param event - The event to trigger the notification
+   * @param dest - The notification destination (Lambda, SNS Topic or SQS Queue)
    *
-   * @param filters S3 object key filter rules to determine which objects
+   * @param filters - S3 object key filter rules to determine which objects
    * trigger this event. Each filter must include a `prefix` and/or `suffix`
    * that will be matched against the s3 object key. Refer to the S3 Developer Guide
    * for details about allowed filter rules.
@@ -1058,8 +1059,7 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    *    const filter: s3.NotificationKeyFilter = { prefix: 'home/myusername/*' };
    *    bucket.addEventNotification(s3.EventType.OBJECT_CREATED, new s3n.LambdaDestination(myLambda), filter);
    *
-   * @see
-   * https://docs.aws.amazon.com/AmazonS3/latest/dev/NotificationHowTo.html
+   * @see https://docs.aws.amazon.com/AmazonS3/latest/dev/NotificationHowTo.html
    */
   public addEventNotification(event: EventType, dest: IBucketNotificationDestination, ...filters: NotificationKeyFilter[]) {
     this.withNotifications(notifications => notifications.addNotification(event, dest, ...filters));
@@ -1081,8 +1081,8 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * created in the bucket. This is identical to calling
    * `onEvent(EventType.OBJECT_CREATED)`.
    *
-   * @param dest The notification destination (see onEvent)
-   * @param filters Filters (see onEvent)
+   * @param dest - The notification destination (see onEvent)
+   * @param filters - Filters (see onEvent)
    */
   public addObjectCreatedNotification(dest: IBucketNotificationDestination, ...filters: NotificationKeyFilter[]) {
     return this.addEventNotification(EventType.OBJECT_CREATED, dest, ...filters);
@@ -1093,8 +1093,8 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * removed from the bucket. This is identical to calling
    * `onEvent(EventType.OBJECT_REMOVED)`.
    *
-   * @param dest The notification destination (see onEvent)
-   * @param filters Filters (see onEvent)
+   * @param dest - The notification destination (see onEvent)
+   * @param filters - Filters (see onEvent)
    */
   public addObjectRemovedNotification(dest: IBucketNotificationDestination, ...filters: NotificationKeyFilter[]) {
     return this.addEventNotification(EventType.OBJECT_REMOVED, dest, ...filters);
@@ -1128,9 +1128,9 @@ export abstract class BucketBase extends Resource implements IBucket, IEncrypted
    * To change replica ownership to the destination bucket owner, set `accessControlTransition` to
    * true and provide the source bucket owner's account ID.
    *
-   * @param roleArn The ARN of the source bucket's replication role.
-   * @param accessControlTransition Whether to change replica ownership to the destination bucket owner.
-   * @param account The source bucket owner's AWS account ID. Required when `accessControlTransition` is true.
+   * @param roleArn - The ARN of the source bucket's replication role.
+   * @param accessControlTransition - Whether to change replica ownership to the destination bucket owner.
+   * @param account - The source bucket owner's AWS account ID. Required when `accessControlTransition` is true.
    * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-change-owner.html
    */
   public addReplicationPolicy(roleArn: string, accessControlTransition?: boolean, account?: string) {
@@ -1625,7 +1625,7 @@ export class ReplicationTimeValue {
   public static readonly FIFTEEN_MINUTES = new ReplicationTimeValue(15);
 
   /**
-   * @param minutes the time in minutes
+   * @param minutes - the time in minutes
    */
   private constructor(public readonly minutes: number) {}
 }
@@ -1951,8 +1951,7 @@ export interface BucketProps {
   /**
    * Enable object lock on the bucket.
    *
-   * Enabling object lock for existing buckets is not supported. Object lock must be
-   * enabled when the bucket is created.
+   * You can enable Object Lock for new or existing buckets.
    *
    * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-overview.html#object-lock-bucket-config-enable
    *
@@ -1974,10 +1973,10 @@ export interface BucketProps {
    * The default retention mode and rules for S3 Object Lock.
    *
    * You can configure default retention on an existing bucket with S3 Object Lock enabled.
-   * Once enabled, S3 Object Lock cannot be disabled.
+   * Once enabled, Object Lock cannot be disabled, even if you set this property to `undefined`.
    *
-   * To remove default retention, omit this property and keep `objectLockEnabled: true`.
-   * Setting `objectLockDefaultRetention: undefined` does not disable Object Lock.
+   * To keep Object Lock enabled without specifying a default retention period,
+   * omit this property and set `objectLockEnabled` to `true`.
    *
    * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-overview.html#object-lock-bucket-config-enable
    *
@@ -2235,9 +2234,9 @@ export class Bucket extends BucketBase {
   /**
    * Creates a Bucket construct that represents an external bucket.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param attrs A `BucketAttributes` object. Can be obtained from a call to
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param attrs - A `BucketAttributes` object. Can be obtained from a call to
    * `bucket.export()` or manually created.
    */
   public static fromBucketAttributes(scope: Construct, id: string, attrs: BucketAttributes): IBucket {
@@ -2366,8 +2365,8 @@ export class Bucket extends BucketBase {
   /**
    * Thrown an exception if the given bucket name is not valid.
    *
-   * @param physicalName name of the bucket.
-   * @param allowLegacyBucketNaming allow legacy bucket naming style, default is false.
+   * @param physicalName - name of the bucket.
+   * @param allowLegacyBucketNaming - allow legacy bucket naming style, default is false.
    */
   public static validateBucketName(physicalName: string, allowLegacyBucketNaming: boolean = false): void {
     const errors = Bucket._validateBucketName(physicalName, allowLegacyBucketNaming);
@@ -2716,7 +2715,7 @@ export class Bucket extends BucketBase {
   /**
    * Add a lifecycle rule to the bucket
    *
-   * @param rule The rule to add
+   * @param rule - The rule to add
    */
   @MethodMetadata()
   public addLifecycleRule(rule: LifecycleRule) {
@@ -2736,7 +2735,7 @@ export class Bucket extends BucketBase {
   /**
    * Adds a metrics configuration for the CloudWatch request metrics from the bucket.
    *
-   * @param metric The metric configuration to add
+   * @param metric - The metric configuration to add
    */
   @MethodMetadata()
   public addMetric(metric: BucketMetrics) {
@@ -2746,7 +2745,7 @@ export class Bucket extends BucketBase {
   /**
    * Adds a cross-origin access configuration for objects in an Amazon S3 bucket
    *
-   * @param rule The CORS configuration rule to add
+   * @param rule - The CORS configuration rule to add
    */
   @MethodMetadata()
   public addCorsRule(rule: CorsRule) {
@@ -2756,7 +2755,7 @@ export class Bucket extends BucketBase {
   /**
    * Add an inventory configuration.
    *
-   * @param inventory configuration to add
+   * @param inventory - configuration to add
    */
   @MethodMetadata()
   public addInventory(inventory: Inventory): void {
@@ -2959,7 +2958,7 @@ export class Bucket extends BucketBase {
 
   /**
    * Parse the lifecycle configuration out of the bucket props
-   * @param props Par
+   * @param props - Par
    */
   private parseLifecycleConfiguration(lifecycleRules: readonly LifecycleRule[]): CfnBucket.LifecycleConfigurationProperty | undefined {
     if (!lifecycleRules || lifecycleRules.length === 0) {
@@ -3353,8 +3352,7 @@ export class Bucket extends BucketBase {
    *
    * If log delivery is to be allowed using the ACL and an ACL has already been set, this fails.
    *
-   * @see
-   * https://docs.aws.amazon.com/AmazonS3/latest/userguide/enable-server-access-logging.html
+   * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/enable-server-access-logging.html
    */
   private allowLogDelivery(from: IBucket, prefix?: string) {
     if (FeatureFlags.of(this).isEnabled(cxapi.S3_SERVER_ACCESS_LOGS_USE_BUCKET_POLICY)) {
@@ -3517,14 +3515,14 @@ export class BlockedEncryptionType {
   }
 
   /**
-   * @param name The name for this blocked encryption type used in the API
+   * @param name - The name for this blocked encryption type used in the API
    */
   private constructor(public readonly name: string) {}
 }
 
 /**
  * Notification event types.
- * @link https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-how-to-event-types-and-destinations.html#supported-notification-event-types
+ * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-how-to-event-types-and-destinations.html#supported-notification-event-types
  */
 export enum EventType {
   /**
@@ -3961,7 +3959,7 @@ export class ObjectLockRetention {
    * necessary. You can also use governance mode to test retention-period settings before
    * creating a compliance-mode retention period.
    *
-   * @param duration the length of time for which objects should retained
+   * @param duration - the length of time for which objects should retained
    * @returns the ObjectLockRetention configuration
    */
   public static governance(duration: Duration): ObjectLockRetention {
@@ -3975,7 +3973,7 @@ export class ObjectLockRetention {
    * its retention period can't be shortened. Compliance mode helps ensure that an object
    * version can't be overwritten or deleted for the duration of the retention period.
    *
-   * @param duration the length of time for which objects should be retained
+   * @param duration - the length of time for which objects should be retained
    * @returns the ObjectLockRetention configuration
    */
   public static compliance(duration: Duration): ObjectLockRetention {

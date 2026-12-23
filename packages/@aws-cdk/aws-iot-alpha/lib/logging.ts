@@ -78,9 +78,9 @@ export class Logging extends Resource implements ILogging {
   /**
    * Import an existing AWS IoT Logging
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param logId AWS IoT Logging ID
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param logId - AWS IoT Logging ID
    */
   public static fromLogId(scope: Construct, id: string, logId: string): ILogging {
     class Import extends Resource implements ILogging {

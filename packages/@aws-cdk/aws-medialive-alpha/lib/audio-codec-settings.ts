@@ -30,7 +30,7 @@ export class AudioSampleRate {
 
   /**
    * A custom sample rate in Hz.
-   * @param hz the sample rate in Hz
+   * @param hz - the sample rate in Hz
    */
   public static of(hz: number): AudioSampleRate {
     return new AudioSampleRate(hz);
@@ -57,7 +57,7 @@ export class AudioBitDepth {
 
   /**
    * A custom bit depth.
-   * @param bits the bit depth
+   * @param bits - the bit depth
    */
   public static of(bits: number): AudioBitDepth {
     return new AudioBitDepth(bits);
