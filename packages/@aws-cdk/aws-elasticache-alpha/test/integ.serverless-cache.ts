@@ -34,6 +34,7 @@ class TestStack extends Stack {
       securityGroups: [securityGroup],
       userGroup,
       backup: {
+        backupTime: { hour: 17, minute: 38 },
         backupRetentionLimit: 2,
         backupNameBeforeDeletion: 'last-snapshot-name',
       },
@@ -82,6 +83,7 @@ cacheDescription.expect(ExpectedResult.objectLike({
         Minimum: 1000,
       },
     },
+    DailySnapshotTime: '17:38',
     SnapshotRetentionLimit: 2,
   }],
 })).waitForAssertions(
