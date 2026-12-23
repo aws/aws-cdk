@@ -1,16 +1,29 @@
 {
-  "version": "53.0.0",
+  "version": "55.0.0",
   "files": {
-    "21fbb51d7b23f6a6c262b46a9caee79d744a3ac019fd45422d988b96d44b2a22": {
+    "973f231c78305cf0a6e1a0ef90250f27487f90b44809d153437daf11d34b71cb": {
+      "source": {
+        "path": "asset.973f231c78305cf0a6e1a0ef90250f27487f90b44809d153437daf11d34b71cb.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-ddf6cc00": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "973f231c78305cf0a6e1a0ef90250f27487f90b44809d153437daf11d34b71cb.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "9fb00412398d90fe0af308c8791ab4e6eb841252fd6a9e2d7021862cc5545375": {
       "displayName": "DualStackTestingDefaultTestDeployAssert8ACBFB2C Template",
       "source": {
         "path": "DualStackTestingDefaultTestDeployAssert8ACBFB2C.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-d8d86b35": {
+        "current_account-current_region-ae1abd49": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "21fbb51d7b23f6a6c262b46a9caee79d744a3ac019fd45422d988b96d44b2a22.json",
+          "objectKey": "9fb00412398d90fe0af308c8791ab4e6eb841252fd6a9e2d7021862cc5545375.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

@@ -817,8 +817,12 @@
     },
     "Account": {
      "Ref": "AWS::AccountId"
-    }
+    },
+    "Ipv6": true
    },
+   "DependsOn": [
+    "Ipv6ProtocolVpcipv6cidr80CB1C4B"
+   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
@@ -898,7 +902,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "55549d0bfa9628b306c349544b7d95017221e259e17875f3d38f2a3d2da5043f.zip"
+     "S3Key": "0da8d406958e7c266980ca7032e410d4199fcf21c1813889f7e0b5b31f50d418.zip"
     },
     "Timeout": 900,
     "MemorySize": 128,
