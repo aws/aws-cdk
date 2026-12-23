@@ -1379,8 +1379,9 @@ be upstreamed to the validation engine later.
 
 ### Current rules
 
-The current rules cover Amazon GameLift resources
-(`packages/aws-cdk-lib/core/lib/validation/rules/gamelift-fleet.rego`):
+The current rules cover Amazon GameLift and Amazon Bedrock resources.
+
+Amazon GameLift resources (`packages/aws-cdk-lib/core/lib/validation/rules/gamelift-fleet.rego`):
 
 | Rule ID | Checks |
 |---------|--------|
@@ -1403,6 +1404,12 @@ then activates into `ERROR` state because no server process can start. These
 rules only fire when the build is defined in the same template; a fleet
 referencing an imported build (a literal build ID) is not checked, since the
 build's operating system is not knowable from the template.
+
+Amazon Bedrock resources (`packages/aws-cdk-lib/core/lib/validation/rules/bedrock-guardrail.rego`):
+
+| Rule ID | Checks |
+|---------|--------|
+| `CDK-Bedrock-001` | A denied-topic `Definition` does not exceed 200 characters on the `CLASSIC` topics tier (including when `TopicsTierConfig` is omitted) |
 
 ## Versioning and Release
 
