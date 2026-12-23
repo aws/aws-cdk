@@ -20,12 +20,14 @@ export interface StepFunctionsExecutionIntegrationOptions extends IntegrationOpt
    * Which details of the incoming request must be passed onto the underlying state machine,
    * such as, account id, user identity, request id, etc. The execution input will include a new key `requestContext`:
    *
+   * ```
    * {
    *   "body": {},
    *   "requestContext": {
    *       "key": "value"
    *   }
    * }
+   * ```
    *
    * @default - all parameters within request context will be set as false
    */
@@ -34,12 +36,14 @@ export interface StepFunctionsExecutionIntegrationOptions extends IntegrationOpt
   /**
    * Check if querystring is to be included inside the execution input. The execution input will include a new key `queryString`:
    *
+   * ```
    * {
    *   "body": {},
    *   "querystring": {
    *     "key": "value"
    *   }
    * }
+   * ```
    *
    * @default true
    */
@@ -48,12 +52,14 @@ export interface StepFunctionsExecutionIntegrationOptions extends IntegrationOpt
   /**
    * Check if path is to be included inside the execution input. The execution input will include a new key `path`:
    *
+   * ```
    * {
    *   "body": {},
    *   "path": {
    *     "resourceName": "resourceValue"
    *   }
    * }
+   * ```
    *
    * @default true
    */
@@ -62,6 +68,7 @@ export interface StepFunctionsExecutionIntegrationOptions extends IntegrationOpt
   /**
    * Check if header is to be included inside the execution input. The execution input will include a new key `headers`:
    *
+   * ```
    * {
    *   "body": {},
    *   "headers": {
@@ -69,6 +76,7 @@ export interface StepFunctionsExecutionIntegrationOptions extends IntegrationOpt
    *      "header2": "value"
    *   }
    * }
+   * ```
    * @default false
    */
   readonly headers?: boolean;
@@ -76,12 +84,14 @@ export interface StepFunctionsExecutionIntegrationOptions extends IntegrationOpt
   /**
    * If the whole authorizer object, including custom context values should be in the execution input. The execution input will include a new key `authorizer`:
    *
+   * ```
    * {
    *   "body": {},
    *   "authorizer": {
    *     "key": "value"
    *   }
    * }
+   * ```
    *
    * @default false
    */
@@ -272,16 +282,11 @@ function templateString(
   options: StepFunctionsExecutionIntegrationOptions): string {
   let templateStr: string;
 
-  let requestContextStr = '';
-
   const includeHeader = options.headers?? false;
   const includeQueryString = options.querystring?? true;
   const includePath = options.path?? true;
   const includeAuthorizer = options.authorizer ?? false;
-
-  if (options.requestContext && Object.keys(options.requestContext).length > 0) {
-    requestContextStr = requestContext(options.requestContext);
-  }
+  const hasRequestContext = options.requestContext !== undefined && Object.keys(options.requestContext).length > 0;
 
   templateStr = fs.readFileSync(path.join(__dirname, 'stepfunctions.vtl'), { encoding: 'utf-8' });
   templateStr = templateStr.replace('%STATEMACHINE%', stateMachine.stateMachineArn);
@@ -289,11 +294,13 @@ function templateString(
   templateStr = templateStr.replace('%INCLUDE_QUERYSTRING%', String(includeQueryString));
   templateStr = templateStr.replace('%INCLUDE_PATH%', String(includePath));
   templateStr = templateStr.replace('%INCLUDE_AUTHORIZER%', String(includeAuthorizer));
-  templateStr = templateStr.replace('%REQUESTCONTEXT%', requestContextStr);
+  templateStr = templateStr.replace('%INCLUDE_REQUESTCONTEXT%', String(hasRequestContext));
+  templateStr = templateStr.replace('%REQUESTCONTEXT%', requestContext(options.requestContext));
 
   return templateStr;
 }
 
+/** The enabled request context fields as a JSON map of name to $context reference. */
 function requestContext(requestContextObj: RequestContext | undefined): string {
   const context = {
     accountId: requestContextObj?.accountId? '$context.identity.accountId': undefined,
@@ -316,13 +323,7 @@ function requestContext(requestContextObj: RequestContext | undefined): string {
     resourcePath: requestContextObj?.resourcePath? '$context.resourcePath': undefined,
   };
 
-  const contextAsString = JSON.stringify(context);
-
-  // The VTL Template conflicts with double-quotes (") for strings.
-  // Before sending to the template, we replace double-quotes (") with @@ and replace it back inside the .vtl file
-  const doublequotes = '"';
-  const replaceWith = '@@';
-  return contextAsString.split(doublequotes).join(replaceWith);
+  return JSON.stringify(context);
 }
 
 /**

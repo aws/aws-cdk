@@ -93,7 +93,7 @@ export class InputSecurityGroup extends Resource implements IInputSecurityGroup 
 
     const resource = new CfnInputSecurityGroup(this, 'Resource', {
       whitelistRules: props.allowlistRules.map(cidr => ({ cidr })),
-      tags: props.tags ? Object.entries(props.tags).map(([key, value]) => ({ key, value })) : undefined,
+      tags: props.tags,
     });
 
     this.inputSecurityGroupArn = resource.attrArn;

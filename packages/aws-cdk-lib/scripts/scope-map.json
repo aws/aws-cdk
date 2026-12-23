@@ -63,6 +63,13 @@
       }
     ]
   },
+  "aws-amplifygen3": {
+    "scopes": [
+      {
+        "namespace": "AWS::AmplifyGen3"
+      }
+    ]
+  },
   "aws-amplifyuibuilder": {
     "scopes": [
       {
@@ -93,6 +100,13 @@
         "namespace": "Amazon.CDK.AWS.Apigatewayv2"
       }
     }
+  },
+  "aws-apiportal": {
+    "scopes": [
+      {
+        "namespace": "AWS::APIPortal"
+      }
+    ]
   },
   "aws-appconfig": {
     "scopes": [
@@ -199,6 +213,13 @@
       }
     ]
   },
+  "aws-assurance": {
+    "scopes": [
+      {
+        "namespace": "AWS::Assurance"
+      }
+    ]
+  },
   "aws-athena": {
     "scopes": [
       {
@@ -245,6 +266,13 @@
     "scopes": [
       {
         "namespace": "AWS::Backup"
+      }
+    ]
+  },
+  "aws-backupexternal": {
+    "scopes": [
+      {
+        "namespace": "AWS::BackupExternal"
       }
     ]
   },
@@ -392,6 +420,13 @@
     "scopes": [
       {
         "namespace": "AWS::Cloud9"
+      }
+    ]
+  },
+  "aws-cloudextensions": {
+    "scopes": [
+      {
+        "namespace": "AWS::CloudExtensions"
       }
     ]
   },
@@ -565,6 +600,13 @@
     "scopes": [
       {
         "namespace": "AWS::ControlTower"
+      }
+    ]
+  },
+  "aws-credentialbroker": {
+    "scopes": [
+      {
+        "namespace": "AWS::CredentialBroker"
       }
     ]
   },
@@ -793,6 +835,13 @@
     "scopes": [
       {
         "namespace": "AWS::ElasticLoadBalancing"
+      }
+    ]
+  },
+  "aws-elasticloadbalancingproxy": {
+    "scopes": [
+      {
+        "namespace": "AWS::ElasticLoadBalancingProxy"
       }
     ]
   },
@@ -1268,6 +1317,13 @@
       }
     ]
   },
+  "aws-licensemanagerusersubscriptions": {
+    "scopes": [
+      {
+        "namespace": "AWS::LicenseManagerUserSubscriptions"
+      }
+    ]
+  },
   "aws-lightsail": {
     "scopes": [
       {
@@ -1534,6 +1590,13 @@
       }
     ]
   },
+  "aws-opensearchmemory": {
+    "scopes": [
+      {
+        "namespace": "AWS::OpenSearchMemory"
+      }
+    ]
+  },
   "aws-opensearchserverless": {
     "scopes": [
       {
@@ -1650,6 +1713,13 @@
     "scopes": [
       {
         "namespace": "AWS::Pipes"
+      }
+    ]
+  },
+  "aws-polly": {
+    "scopes": [
+      {
+        "namespace": "AWS::Polly"
       }
     ]
   },

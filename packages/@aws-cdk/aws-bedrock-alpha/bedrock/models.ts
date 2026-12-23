@@ -105,6 +105,17 @@ export interface BedrockFoundationModelProps {
   readonly vectorDimensions?: number;
 
   /**
+   * Whether the number of vector dimensions can be chosen when the model is used
+   * by a knowledge base.
+   * Only applicable for embedding models. When true, `vectorDimensions` is
+   * passed to the knowledge base; when false, the model's dimension is fixed and
+   * `vectorDimensions` is informational only.
+   *
+   * @default false
+   */
+  readonly supportsConfigurableDimensions?: boolean;
+
+  /**
    * Embeddings models have different supported vector types.
    * Defines whether the model supports floating-point or binary vectors.
    *
@@ -302,6 +313,7 @@ export class BedrockFoundationModel implements IBedrockInvokable {
     {
       supportsKnowledgeBase: true,
       vectorDimensions: 1024,
+      supportsConfigurableDimensions: true,
       supportedVectorType: [VectorType.FLOATING_POINT, VectorType.BINARY],
     },
   );
@@ -320,6 +332,7 @@ export class BedrockFoundationModel implements IBedrockInvokable {
     {
       supportsKnowledgeBase: true,
       vectorDimensions: 512,
+      supportsConfigurableDimensions: true,
       supportedVectorType: [VectorType.FLOATING_POINT, VectorType.BINARY],
     },
   );
@@ -338,6 +351,7 @@ export class BedrockFoundationModel implements IBedrockInvokable {
     {
       supportsKnowledgeBase: true,
       vectorDimensions: 256,
+      supportsConfigurableDimensions: true,
       supportedVectorType: [VectorType.FLOATING_POINT, VectorType.BINARY],
     },
   );
@@ -1100,6 +1114,36 @@ export class BedrockFoundationModel implements IBedrockInvokable {
    ***************************************************************************/
 
   /**
+   * OpenAI's GPT-6.2 Astra model, the next generation of GPT-6 Astra.
+   * Built for complex, multistep projects such as implementing and testing
+   * changes in existing codebases and producing professional deliverables.
+   *
+   * Features:
+   * - Cross-region support (us. and global. inference profiles only; no in-Region invocation)
+   * - Not supported by Bedrock Agents
+   * - Best for: Complex multistep projects, coding in existing codebases, professional deliverables
+   */
+  public static readonly OPENAI_GPT_6_2_ASTRA = new BedrockFoundationModel('openai.gpt-6.2-astra', {
+    supportsAgents: false,
+    supportsCrossRegion: true,
+  });
+
+  /**
+   * OpenAI's GPT-6.2 Sol model, the next generation of GPT-6.1 Sol.
+   * A fast, versatile model for everyday coding, technical writing, and
+   * business-application automation.
+   *
+   * Features:
+   * - Cross-region support (us. and global. inference profiles only; no in-Region invocation)
+   * - Not supported by Bedrock Agents
+   * - Best for: Everyday coding, technical writing, workflow automation
+   */
+  public static readonly OPENAI_GPT_6_2_SOL = new BedrockFoundationModel('openai.gpt-6.2-sol', {
+    supportsAgents: false,
+    supportsCrossRegion: true,
+  });
+
+  /**
    * OpenAI's GPT-6.1 Sol model, with performance approaching GPT-6 Astra on several
    * demanding evaluations, at Sol pricing.
    * Advances coding, professional work, and agentic workflows.
@@ -1291,7 +1335,7 @@ export class BedrockFoundationModel implements IBedrockInvokable {
 
   /**
    * The ARN of the foundation model.
-   * Format: arn:${Partition}:bedrock:${Region}::foundation-model/${ResourceId}
+   * Format: `arn:${Partition}:bedrock:${Region}::foundation-model/${ResourceId}`
    */
   public readonly modelArn: string;
 
@@ -1320,6 +1364,12 @@ export class BedrockFoundationModel implements IBedrockInvokable {
   public readonly vectorDimensions?: number;
 
   /**
+   * Whether the number of vector dimensions can be chosen when the model is used
+   * by a knowledge base. Only applicable for embedding models.
+   */
+  public readonly supportsConfigurableDimensions: boolean;
+
+  /**
    * Whether this model supports integration with Bedrock Knowledge Base.
    * When true, the model can be used for knowledge base operations.
    */
@@ -1345,6 +1395,7 @@ export class BedrockFoundationModel implements IBedrockInvokable {
     this.supportsCrossRegion = props.supportsCrossRegion ?? false;
     this.supportsAgents = props.supportsAgents ?? false;
     this.vectorDimensions = props.vectorDimensions;
+    this.supportsConfigurableDimensions = props.supportsConfigurableDimensions ?? false;
     this.supportsKnowledgeBase = props.supportsKnowledgeBase ?? false;
     this.supportedVectorType = props.supportedVectorType;
   }

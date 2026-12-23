@@ -3,9 +3,9 @@ import type { CfnGatewayRoute } from './appmesh.generated';
 import type { HeaderMatch } from './header-match';
 import type { HttpRouteMethod } from './http-route-method';
 import { HttpGatewayRoutePathMatch } from './http-route-path-match';
+import { Protocol } from './private/protocol';
 import { validateGrpcMatchArrayLength, validateGrpcGatewayRouteMatch } from './private/utils';
 import type { QueryParameterMatch } from './query-parameter-match';
-import { Protocol } from './shared-interfaces';
 import type { IVirtualService } from './virtual-service';
 
 /**
@@ -25,7 +25,7 @@ export abstract class GatewayRouteHostnameMatch {
   /**
    * The value of the host name must match the specified value exactly.
    *
-   * @param name The exact host name to match on
+   * @param name - The exact host name to match on
    */
   public static exactly(name: string): GatewayRouteHostnameMatch {
     return new GatewayRouteHostnameMatchImpl({ exact: name });
@@ -34,7 +34,7 @@ export abstract class GatewayRouteHostnameMatch {
   /**
    * The value of the host name with the given name must end with the specified characters.
    *
-   * @param suffix The specified ending characters of the host name to match on
+   * @param suffix - The specified ending characters of the host name to match on
    */
   public static endsWith(suffix: string): GatewayRouteHostnameMatch {
     return new GatewayRouteHostnameMatchImpl({ suffix });
