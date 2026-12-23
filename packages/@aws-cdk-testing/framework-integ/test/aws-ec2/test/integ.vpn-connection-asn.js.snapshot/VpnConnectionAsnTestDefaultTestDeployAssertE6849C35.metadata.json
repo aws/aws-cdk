@@ -1,0 +1,110 @@
+{
+  "/VpnConnectionAsnTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/22848-vpn-connection-amazon-side-asn/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/22848-vpn-connection-amazon-side-asn/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "emitRefStrengthHint (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/22848-vpn-connection-amazon-side-asn/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:315:58)",
+        "Object.consumeOuterValue (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/22848-vpn-connection-amazon-side-asn/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:127:13)",
+        "transportExpression (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/22848-vpn-connection-amazon-side-asn/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/22848-vpn-connection-amazon-side-asn/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/22848-vpn-connection-amazon-side-asn/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/22848-vpn-connection-amazon-side-asn/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/22848-vpn-connection-amazon-side-asn/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/22848-vpn-connection-amazon-side-asn/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/22848-vpn-connection-amazon-side-asn/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/22848-vpn-connection-amazon-side-asn/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/Users/ak.sato/Desktop/dev/cdk-contribute/worktrees/22848-vpn-connection-amazon-side-asn/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpn-connection-asn.js:87:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1781:14)",
+        "Object..js (node:internal/modules/cjs/loader:1913:10)",
+        "Module.load (node:internal/modules/cjs/loader:1505:32)",
+        "Function._load (node:internal/modules/cjs/loader:1309:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "VpnConnectionAsnTestDefaultTestDeployAssertE6849C35.template.json"
+    }
+  ],
+  "/VpnConnectionAsnTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/VpnConnectionAsnTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/VpnConnectionAsnTest/DefaultTest/DeployAssert/AwsApiCallEC2describeVpnGateways062c32a5a06668587691fedc3636090a/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/VpnConnectionAsnTest/DefaultTest/DeployAssert/AwsApiCallEC2describeVpnGateways062c32a5a06668587691fedc3636090a/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallEC2describeVpnGateways062c32a5a06668587691fedc3636090a"
+    }
+  ],
+  "/VpnConnectionAsnTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/VpnConnectionAsnTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/VpnConnectionAsnTest/DefaultTest/DeployAssert/AwsApiCallEC2describeVpnGateways4e50930ca6a6150a10826177623e4c74/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/VpnConnectionAsnTest/DefaultTest/DeployAssert/AwsApiCallEC2describeVpnGateways4e50930ca6a6150a10826177623e4c74/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallEC2describeVpnGateways4e50930ca6a6150a10826177623e4c74"
+    }
+  ],
+  "/VpnConnectionAsnTest/DefaultTest/DeployAssert/AwsApiCallEC2describeVpnGateways062c32a5a06668587691fedc3636090a/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallEC2describeVpnGateways062c32a5a06668587691fedc3636090a"
+    }
+  ],
+  "/VpnConnectionAsnTest/DefaultTest/DeployAssert/AwsApiCallEC2describeVpnGateways4e50930ca6a6150a10826177623e4c74/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallEC2describeVpnGateways4e50930ca6a6150a10826177623e4c74"
+    }
+  ]
+}

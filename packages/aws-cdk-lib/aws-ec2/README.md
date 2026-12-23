@@ -1180,6 +1180,26 @@ By default, routes will be propagated on the route tables associated with the pr
 private subnets exist, isolated subnets are used. If no isolated subnets exist, public subnets are
 used. Use the `Vpc` property `vpnRoutePropagation` to customize this behavior.
 
+The `asn` of a VPN connection is the ASN of the customer gateway. A `VpnConnection` added to a VPC that
+does not have a VPN gateway yet creates the VPN gateway. Use `amazonSideAsn` to choose the Amazon side ASN
+of that VPN gateway. It must be different from `asn`:
+
+```ts
+const vpc = new ec2.Vpc(this, 'MyVpc');
+
+new ec2.VpnConnection(this, 'Dynamic', {
+  vpc,
+  ip: '1.2.3.4',
+  asn: 65001, // ASN of the customer gateway
+  amazonSideAsn: 64600, // Amazon side ASN of the VPN gateway created for the VPC
+});
+```
+
+If `amazonSideAsn` is not set, the VPN gateway gets the default Amazon side ASN when the
+`@aws-cdk/aws-ec2:vpnConnectionAsnOnlyForCustomerGateway` feature flag is enabled. Without the flag, `asn`
+is also used as the Amazon side ASN, and the VPN connection cannot be created because both sides have the
+same ASN.
+
 VPN connections expose [metrics (cloudwatch.Metric)](https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/aws-cloudwatch/README.md) across all tunnels in the account/region and per connection:
 
 ```ts fixture=with-vpc

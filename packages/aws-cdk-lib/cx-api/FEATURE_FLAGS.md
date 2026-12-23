@@ -126,6 +126,7 @@ Flags come in three types:
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
+| [@aws-cdk/aws-ec2:vpnConnectionAsnOnlyForCustomerGateway](#aws-cdkaws-ec2vpnconnectionasnonlyforcustomergateway) | When enabled, the `asn` of a VpnConnection is only used for its customer gateway | V2NEXT | fix |
 
 <!-- END table -->
 
@@ -163,6 +164,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-ec2:requirePrivateSubnetsForEgressOnlyInternetGateway": true,
     "@aws-cdk/aws-ec2:restrictDefaultSecurityGroup": true,
     "@aws-cdk/aws-ec2:uniqueImdsv2TemplateName": true,
+    "@aws-cdk/aws-ec2:vpnConnectionAsnOnlyForCustomerGateway": true,
     "@aws-cdk/aws-ecs-patterns:secGroupsDisablesImplicitOpenListener": true,
     "@aws-cdk/aws-ecs-patterns:uniqueTargetGroupId": true,
     "@aws-cdk/aws-ecs:arnFormatIncludesClusterName": true,
@@ -2780,6 +2782,30 @@ deployment, so let running executions finish first.
 | 2.279.0 | `true` | `true` |
 
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
+
+
+### @aws-cdk/aws-ec2:vpnConnectionAsnOnlyForCustomerGateway
+
+*When enabled, the `asn` of a VpnConnection is only used for its customer gateway*
+
+Flag type: Backwards incompatible bugfix
+
+When a `VpnConnection` is added to a VPC that does not have a VPN gateway yet, it creates the VPN gateway.
+Without this flag, the `asn` of the connection, which is the ASN of the customer gateway, is also used as the
+Amazon side ASN of that VPN gateway. Both sides of the connection then have the same ASN, and creating the VPN
+connection fails with "The ASN of the specified customer gateway and virtual private gateway are the same".
+
+When this flag is enabled, the `asn` is only used for the customer gateway, and the VPN gateway gets the
+default Amazon side ASN. Use the `amazonSideAsn` property of the `VpnConnection` to choose the Amazon side ASN.
+
+The Amazon side ASN of a VPN gateway cannot be changed, so enabling this flag replaces a VPN gateway whose
+Amazon side ASN was taken from the `asn` of a connection, together with the VPN connections attached to it.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
 
 
 <!-- END details -->

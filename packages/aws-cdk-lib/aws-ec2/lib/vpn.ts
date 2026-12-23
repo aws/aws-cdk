@@ -13,10 +13,11 @@ import {
 import type { IVpc, SubnetSelection } from './vpc';
 import * as cloudwatch from '../../aws-cloudwatch';
 import type { IResource, SecretValue } from '../../core';
-import { Resource, Token, ValidationError } from '../../core';
+import { Annotations, FeatureFlags, Resource, Token, ValidationError } from '../../core';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
+import * as cxapi from '../../cx-api';
 
 export interface IVpnConnection extends IResource, IVPNConnectionRef {
   /**
@@ -93,6 +94,11 @@ export interface VpnConnectionOptions {
   /**
    * The ASN of the customer gateway.
    *
+   * When the connection creates the VPN gateway of the VPC and the feature flag
+   * `@aws-cdk/aws-ec2:vpnConnectionAsnOnlyForCustomerGateway` is not enabled, this
+   * value is also used as the Amazon side ASN of that VPN gateway, and creating the
+   * VPN connection fails because both sides have the same ASN.
+   *
    * @default 65000
    */
   readonly asn?: number;
@@ -125,7 +131,7 @@ export interface VpnGatewayProps {
 
   /**
    * Explicitly specify an Asn or let aws pick an Asn for you.
-   * @default 65000
+   * @default - the default Amazon side ASN of a VPN gateway (64512)
    */
   readonly amazonSideAsn?: number;
 }
@@ -146,6 +152,23 @@ export interface VpnConnectionProps extends VpnConnectionOptions {
    * The VPC to connect to.
    */
   readonly vpc: IVpc;
+
+  /**
+   * The private Autonomous System Number (ASN) for the Amazon side of the VPN gateway
+   * that this connection creates when the VPC does not have a VPN gateway yet.
+   *
+   * It must be different from the ASN of the customer gateway (`asn`). It cannot be
+   * specified when the VPC already has a VPN gateway: set the Amazon side ASN where that
+   * VPN gateway is created instead, for example with `vpnGatewayAsn` of the `Vpc`.
+   *
+   * The Amazon side ASN of a VPN gateway cannot be changed, so changing this value
+   * replaces the VPN gateway and the VPN connections attached to it.
+   *
+   * @default - the default Amazon side ASN of a VPN gateway (64512). When the feature flag
+   * `@aws-cdk/aws-ec2:vpnConnectionAsnOnlyForCustomerGateway` is not enabled and `asn` is
+   * specified, the value of `asn` is used instead
+   */
+  readonly amazonSideAsn?: number;
 }
 
 /**
@@ -309,10 +332,21 @@ export class VpnConnection extends VpnConnectionBase {
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
+    const bgpAsn = props.asn || 65000;
+
+    if (props.amazonSideAsn !== undefined) {
+      if (props.vpc.vpnGatewayId) {
+        throw new ValidationError(lit`AmazonSideAsnWithExistingVpnGateway`, '`amazonSideAsn` cannot be specified because the VPC already has a VPN gateway, set the Amazon side ASN where the VPN gateway is created instead', this);
+      }
+      if (!Token.isUnresolved(props.amazonSideAsn) && !Token.isUnresolved(bgpAsn) && props.amazonSideAsn === bgpAsn) {
+        throw new ValidationError(lit`AmazonSideAsnSameAsCustomerGatewayAsn`, `\`amazonSideAsn\` (${props.amazonSideAsn}) must be different from the ASN of the customer gateway (${bgpAsn})`, this);
+      }
+    }
+
     if (!props.vpc.vpnGatewayId) {
       props.vpc.enableVpnGateway({
         type: 'ipsec.1',
-        amazonSideAsn: props.asn,
+        amazonSideAsn: props.amazonSideAsn ?? this.legacyAmazonSideAsn(props.asn),
       });
     }
 
@@ -321,7 +355,6 @@ export class VpnConnection extends VpnConnectionBase {
     }
 
     const type = VpnConnectionType.IPSEC_1;
-    const bgpAsn = props.asn || 65000;
 
     const customerGateway = new CfnCustomerGateway(this, 'CustomerGateway', {
       bgpAsn,
@@ -387,6 +420,24 @@ export class VpnConnection extends VpnConnectionBase {
         });
       });
     }
+  }
+
+  /**
+   * The Amazon side ASN of the VPN gateway created by this connection when `amazonSideAsn` is not specified.
+   *
+   * Without the feature flag, the ASN of the customer gateway is also used for the VPN gateway, which makes
+   * creating the VPN connection fail because both sides have the same ASN.
+   */
+  private legacyAmazonSideAsn(asn: number | undefined): number | undefined {
+    if (FeatureFlags.of(this).isEnabled(cxapi.EC2_VPN_CONNECTION_ASN_ONLY_FOR_CUSTOMER_GATEWAY)) {
+      return undefined;
+    }
+    if (asn !== undefined) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-ec2:vpnConnectionAsnUsedForVpnGateway',
+        `The \`asn\` (${asn}) is used as the ASN of both the customer gateway and the VPN gateway, so creating the VPN connection fails. ` +
+        `Set the feature flag '${cxapi.EC2_VPN_CONNECTION_ASN_ONLY_FOR_CUSTOMER_GATEWAY}' to true or specify \`amazonSideAsn\`.`);
+    }
+    return asn;
   }
 }
 
