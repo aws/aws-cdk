@@ -4,11 +4,12 @@
 //   cli.js group <id>                                     Run one group of tests
 //   cli.js finish                                         Finish up after all groups have run
 //   cli.js lint-group <id>                                Lint one group of files
+//   cli.js integ-group <id>                               Run the snapshot tests of one group of directories
 const child_process = require('child_process');
 const fs = require('fs');
 const { createRequire } = require('module');
 const path = require('path');
-const { COLLECT_PROFILE_ENV, REPO_ROOT, profileFile, testGroups, lintGroups } = require('./plugin');
+const { COLLECT_PROFILE_ENV, REPO_ROOT, profileFile, testGroups, lintGroups, integTestGroups } = require('./plugin');
 
 // A file ends up in the profile if it takes more than this many times the median
 const SLOW_FACTOR = 3;
@@ -202,8 +203,25 @@ function lintGroup([id]) {
   process.exitCode = result.status ?? 1;
 }
 
+function integGroup([id]) {
+  const integRunnerPj = packageRequire.resolve('@aws-cdk/integ-runner/package.json');
+  const integRunner = path.resolve(path.dirname(integRunnerPj), readJson(integRunnerPj).bin);
+  for (const dir of integTestGroups(process.cwd())[id - 1]) {
+    // All tests in the directory, one at a time: Nx runs many groups at the same time already
+    const result = child_process.spawnSync(process.execPath, [integRunner, '--max-workers', '1', '--directory', dir], {
+      stdio: 'inherit',
+      // What cdk-test runs integ-runner with
+      env: { ...process.env, CDK_DISABLE_STACK_TRACE: '1' },
+    });
+    if (result.status !== 0) {
+      process.exitCode = result.status ?? 1;
+      return;
+    }
+  }
+}
+
 const [command, ...args] = process.argv.slice(2);
-const commands = { group, finish, 'lint-group': lintGroup };
+const commands = { group, finish, 'lint-group': lintGroup, 'integ-group': integGroup };
 if (!commands[command]) {
   console.error(`Usage: ${path.basename(__filename)} ${Object.keys(commands).join('|')}`);
   process.exit(1);

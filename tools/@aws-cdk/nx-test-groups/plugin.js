@@ -31,6 +31,11 @@ const FILES_PER_GROUP = 12;
  */
 const FILES_PER_LINT_GROUP = 500;
 
+/**
+ * How many snapshot tests go into a group. integ-runner takes ~2s to start, after that a test takes ~1s.
+ */
+const FILES_PER_INTEG_GROUP = 24;
+
 /** What we assume a test file takes in a package that has no profile yet */
 const DEFAULT_MEDIAN_SECONDS = 3;
 
@@ -95,23 +100,35 @@ function findFiles(packageDir, include) {
 }
 
 /**
- * Whether `cdk-test` would run snapshot tests in this package, from the sources: this runs before the build
+ * Find the snapshot tests that `cdk-test` would run in this package, from the sources: this runs before the build
  */
-function hasIntegTests(packageDir) {
-  return (function recurse(dir) {
-    let entries;
-    try {
-      entries = fs.readdirSync(path.join(packageDir, dir), { withFileTypes: true });
-    } catch (e) {
-      if (e.code === 'ENOENT') {
-        return false;
-      }
-      throw e;
-    }
-    return entries.some((entry) => entry.isDirectory()
-      ? entry.name !== 'node_modules' && entry.name !== 'cdk.out' && !entry.name.endsWith('.snapshot') && recurse(path.join(dir, entry.name))
-      : /^integ\..*\.ts$/.test(entry.name) && !entry.name.endsWith('.d.ts'));
-  })('test');
+function findIntegTestFiles(packageDir) {
+  return findFiles(path.join(packageDir, 'test'), (rel) => /(^|\/)integ\.[^/]*\.ts$/.test(rel) && !rel.endsWith('.d.ts'))
+    .map((rel) => path.posix.join('test', rel));
+}
+
+/**
+ * The snapshot test groups of a package, as the directories every group runs integ-runner in. Empty if `cdk-test` runs no snapshot tests.
+ *
+ * integ-runner looks at every file under the directory it runs in, while the tests of other groups make and remove
+ * directories there. So a group gets whole directories under `test/`, or all of `test/` if there are tests in it directly.
+ *
+ * There is no profile for these: a snapshot test takes about a second, and they don't differ much.
+ */
+function integTestGroups(packageDir) {
+  const packageJson = JSON.parse(fs.readFileSync(path.join(packageDir, 'package.json'), 'utf-8'));
+  if (packageJson.scripts?.test !== 'cdk-test' || packageJson.name === '@aws-cdk/integ-runner') {
+    return [];
+  }
+  const files = findIntegTestFiles(packageDir);
+  const testsInRoot = files.some((f) => f.split('/').length === 2);
+  const testsPerDir = {};
+  for (const file of files) {
+    const dir = testsInRoot ? 'test' : file.split('/').slice(0, 2).join('/');
+    testsPerDir[dir] = (testsPerDir[dir] ?? 0) + 1;
+  }
+  const count = Math.min(Object.keys(testsPerDir).length, Math.ceil(files.length / FILES_PER_INTEG_GROUP));
+  return groupTests(Object.keys(testsPerDir), { medianSeconds: 0, slowFiles: testsPerDir }, count).map((g) => g.files);
 }
 
 /**
@@ -196,15 +213,18 @@ function createTargets(packageJsonFile, workspaceRoot) {
   const cached = { cache: true, inputs: ['default', '^default', '{workspaceRoot}/tools/@aws-cdk/nx-test-groups/*.js'] };
   const groupCount = Math.ceil(groupedTestFiles(packageDir).length / FILES_PER_GROUP);
 
-  // The snapshot tests of cdk-test get a task of their own, so that they run at the same time as jest
-  const integTargets = script === 'cdk-test' && hasIntegTests(packageDir) ? {
-    'nxtest--integ': {
+  // The snapshot tests of cdk-test get tasks of their own, so that they run at the same time as jest, in groups like jest
+  const integGroupCount = integTestGroups(packageDir).length;
+  const cli = `node ${path.relative(packageDir, CLI)}`;
+  const integTargets = integGroupCount > 0 ? {} : undefined;
+  for (let id = 1; id <= integGroupCount; id++) {
+    integTargets[`nxtest--integ-${id}`] = {
       ...cached,
-      command: 'cdk-test --skip-jest',
+      command: `${cli} integ-group ${id}`,
       options: { cwd: root },
       dependsOn: ['build'],
-    },
-  } : undefined;
+    };
+  }
 
   if (groupCount <= 1) {
     // Nothing to split: the 'test' script, under another name.
@@ -225,7 +245,7 @@ function createTargets(packageJsonFile, workspaceRoot) {
     return {
       ...integTargets,
       'nxtest--1': unitTests,
-      nxtest: { executor: 'nx:noop', dependsOn: ['nxtest--1', 'nxtest--integ'] },
+      nxtest: { executor: 'nx:noop', dependsOn: ['nxtest--*'] },
     };
   }
 
@@ -233,7 +253,6 @@ function createTargets(packageJsonFile, workspaceRoot) {
   // results from after. It is an input of the test targets only: the build of the package doesn't depend on it.
   cached.inputs.push(`{workspaceRoot}/${profileFile(packageDir)}`);
 
-  const cli = `node ${path.relative(packageDir, CLI)}`;
   const targets = { ...integTargets };
   for (let id = 1; id <= groupCount; id++) {
     targets[`nxtest--${id}`] = {
@@ -317,6 +336,7 @@ module.exports = {
   groupTests,
   testGroups,
   lintGroups,
+  integTestGroups,
   createNodesV2: [`{${workspaces.join(',')}}/package.json`, (packageJsonFiles, _options, context) => packageJsonFiles
     .map((file) => [file, { projects: { [path.dirname(file)]: { targets: {
       ...createTargets(file, context.workspaceRoot),

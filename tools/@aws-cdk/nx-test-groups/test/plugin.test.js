@@ -41,3 +41,35 @@ test('lint groups are neighbouring files, and together all of them', () => {
   expect(groups.map((g) => g.length)).toEqual([333, 334, 334]);
   expect(groups.flat()).toEqual(files);
 });
+
+test('snapshot test groups get whole directories under test/', () => {
+  const { integTestGroups } = require('../plugin');
+  const dir = makePackage([
+    ...Array.from({ length: 30 }, (_, i) => `test/big/sub/integ.f${i}.ts`),
+    ...Array.from({ length: 10 }, (_, i) => `test/small/integ.f${i}.ts`),
+    ...Array.from({ length: 10 }, (_, i) => `test/other/integ.f${i}.ts`),
+    'test/other/integ.x.d.ts', 'test/none/integ.y.js', 'lib/integ.z.ts',
+  ]);
+
+  expect(integTestGroups(dir)).toEqual([['test/big'], ['test/other'], ['test/small']]);
+});
+
+test('snapshot tests directly in test/ make all of test/ one group', () => {
+  const { integTestGroups } = require('../plugin');
+  const dir = makePackage([...Array.from({ length: 30 }, (_, i) => `test/sub/integ.f${i}.ts`), 'test/integ.a.ts']);
+
+  expect(integTestGroups(dir)).toEqual([['test']]);
+});
+
+function makePackage(files) {
+  const fs = require('fs');
+  const os = require('os');
+  const path = require('path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'integ-groups-'));
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ scripts: { test: 'cdk-test' } }));
+  for (const f of files) {
+    fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
+    fs.writeFileSync(path.join(dir, f), '');
+  }
+  return dir;
+}
