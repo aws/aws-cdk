@@ -19,7 +19,8 @@ const stack = new Stack(app, 'OmniAlertIntegStack');
 // A new access grant can take up to a minute to apply to alert creation, so an alert
 // created seconds after its grants is rejected with "The alert cannot assume access profile".
 // The alerts therefore wait for GrantPropagationWait, which completes 60 seconds after
-// the grants are created.
+// the grants are created. No API reports when a grant is ready for alert creation short of
+// using it, so the test uses a fixed wait rather than polling by creating and deleting a probe alert.
 const domain = new Domain(stack, 'Domain', {
   domainName: 'cdk-integ-omni-alert',
   identityProviders: [IdentityProvider.IAM],
