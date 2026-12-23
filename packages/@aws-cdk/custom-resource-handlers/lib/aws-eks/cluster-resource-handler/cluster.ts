@@ -26,7 +26,9 @@ export class ClusterResourceHandler extends ResourceHandler {
     this.oldProps = event.RequestType === 'Update' ? parseProps(event.OldResourceProperties) : {};
     // compare newProps and oldProps and update the newProps by appending disabled LogSetup if any
     const compared: Partial<EKS.CreateClusterCommandInput> = compareLoggingProps(this.oldProps, this.newProps);
-    this.newProps.logging = compared.logging;
+    // the EKS API rejects an empty logging configuration ("The clusterLogging parameter is required"),
+    // so leave it out when there is nothing to enable or disable, e.g. for `clusterLogging: []` (#33063)
+    this.newProps.logging = compared.logging?.clusterLogging?.length ? compared.logging : undefined;
   }
 
   // ------
@@ -479,7 +481,10 @@ function analyzeUpdate(oldProps: Partial<EKS.CreateClusterCommandInput>, newProp
     replaceRole: newProps.roleArn !== oldProps.roleArn,
     updateVersion: newProps.version !== oldProps.version,
     updateEncryption: JSON.stringify(newEnc) !== JSON.stringify(oldEnc),
-    updateLogging: JSON.stringify(newProps.logging) !== JSON.stringify(oldProps.logging),
+    // compare the log types that end up enabled rather than the raw objects: the constructor
+    // rewrites newProps.logging (compareLoggingProps), so an unchanged `clusterLogging: []` would
+    // otherwise always look like a logging update and block every other update (#33063).
+    updateLogging: !setsEqual(enabledLogTypes(newProps.logging), enabledLogTypes(oldProps.logging)),
     updateAuthMode: JSON.stringify(newAccessConfig.authenticationMode) !== JSON.stringify(oldAccessConfig.authenticationMode),
     updateBootstrapClusterCreatorAdminPermissions: !compareUndefinedOrTrue(
       newAccessConfig.bootstrapClusterCreatorAdminPermissions,
@@ -495,6 +500,15 @@ function analyzeUpdate(oldProps: Partial<EKS.CreateClusterCommandInput>, newProp
     // the two is not an actual change and must not trigger an update.
     updateControlPlaneScalingConfig: controlPlaneScalingTierOf(newProps) !== controlPlaneScalingTierOf(oldProps),
   };
+}
+
+/**
+ * Returns the set of log types the given logging configuration leaves enabled.
+ */
+function enabledLogTypes(logging: EKS.Logging | undefined): Set<string> {
+  return new Set((logging?.clusterLogging ?? [])
+    .filter(setup => setup.enabled !== false)
+    .flatMap(setup => setup.types ?? []));
 }
 
 function setsEqual(first: Set<string>, second: Set<string>) {
