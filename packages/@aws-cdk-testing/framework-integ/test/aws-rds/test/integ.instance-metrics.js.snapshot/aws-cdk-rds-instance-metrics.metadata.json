@@ -6,11 +6,11 @@
         "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
       },
       "trace": [
-        "    at Validations.acknowledge (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
-        "    at IntegTestBaseStack._silenceLiteralAzWarning (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:1516:49)",
-        "    at get availabilityZones (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:862:18)",
-        "    at new Vpc (/Users/syasoda/Develop/cdk/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:839:48)",
-        "    at <anonymous> (/Users/syasoda/Develop/cdk/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-rds/test/integ.instance-metrics.js:44:13)",
+        "    at Validations.acknowledge (/Users/Daan.van.zijl/projects/persoonlijk/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at IntegTestBaseStack._silenceLiteralAzWarning (/Users/Daan.van.zijl/projects/persoonlijk/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:1524:49)",
+        "    at get availabilityZones (/Users/Daan.van.zijl/projects/persoonlijk/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:870:18)",
+        "    at new Vpc (/Users/Daan.van.zijl/projects/persoonlijk/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:839:48)",
+        "    at <anonymous> (/Users/Daan.van.zijl/projects/persoonlijk/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-rds/test/integ.instance-metrics.js:44:13)",
         "    ...node internals..."
       ]
     },
