@@ -1,5 +1,6 @@
 import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Template } from '../../assertions';
+import type { MetricOptions } from '../../aws-cloudwatch';
 import * as cdk from '../../core';
 import * as lambda from '../lib';
 
@@ -431,6 +432,64 @@ describe('lambda version', () => {
           MaxExecutionEnvironments: { Ref: 'MaxEnvParam' },
         },
       });
+    });
+  });
+});
+
+describe('version metric Resource dimension', () => {
+  type LegacyMetricOptions = MetricOptions & { readonly dimensions?: Record<string, string> };
+  const legacyOptions: LegacyMetricOptions = { dimensions: { Legacy: 'value' } };
+  const mixedOptions: LegacyMetricOptions = { ...legacyOptions, dimensionsMap: { Preferred: 'map' } };
+
+  test.each([undefined, false, true])('uses the compatible dimensions with flag %s', (flag) => {
+    const app = new cdk.App({ context: flag === undefined ? {} : { '@aws-cdk/aws-lambda:versionMetrics': flag } });
+    const stack = new cdk.Stack(app, 'Stack');
+    const fn = new lambda.Function(stack, 'Function', {
+      functionName: 'worker',
+      runtime: lambda.Runtime.NODEJS_LATEST,
+      handler: 'index.handler',
+      code: lambda.Code.fromInline('exports.handler = async () => {};'),
+    });
+    const version = fn.currentVersion;
+    const dimensions = stack.resolve(version.metricInvocations().dimensions);
+    expect(dimensions).toEqual(flag ? {
+      FunctionName: stack.resolve(fn.functionName),
+      Resource: stack.resolve(`${fn.functionName}:${version.version}`),
+    } : { FunctionName: stack.resolve(`${fn.functionName}:${version.version}`) });
+    expect(version.metric('Errors', { dimensionsMap: { Custom: 'value' } }).dimensions).toEqual({ Custom: 'value' });
+    expect(stack.resolve(version.metric('Errors', legacyOptions).dimensions)).toEqual(flag ? {
+      FunctionName: stack.resolve(fn.functionName),
+      Resource: stack.resolve(`${fn.functionName}:${version.version}`),
+    } : { FunctionName: stack.resolve(`${fn.functionName}:${version.version}`) });
+    expect(version.metric('Errors', mixedOptions).dimensions).toEqual({ Preferred: 'map' });
+  });
+
+  const optionCases: { name: string; props: LegacyMetricOptions; override?: Record<string, string> }[] = [
+    { name: 'defaults', props: {} },
+    { name: 'deprecated dimensions', props: legacyOptions },
+    { name: 'dimensionsMap', props: { dimensionsMap: { Custom: 'value' } }, override: { Custom: 'value' } },
+    { name: 'both options', props: mixedOptions, override: { Preferred: 'map' } },
+    { name: 'empty dimensionsMap', props: { dimensionsMap: {} }, override: {} },
+  ];
+
+  test.each(optionCases)('matches alias override precedence for $name with unresolved function names', ({ props, override }) => {
+    const app = new cdk.App({ context: { '@aws-cdk/aws-lambda:versionMetrics': true } });
+    const stack = new cdk.Stack(app, 'Stack');
+    const fn = new lambda.Function(stack, 'Function', {
+      runtime: lambda.Runtime.NODEJS_LATEST,
+      handler: 'index.handler',
+      code: lambda.Code.fromInline('exports.handler = async () => {};'),
+    });
+    const version = fn.currentVersion;
+    const alias = new lambda.Alias(stack, 'Alias', { aliasName: 'live', version });
+
+    expect(stack.resolve(version.metricErrors(props).dimensions)).toEqual(override ?? {
+      FunctionName: stack.resolve(fn.functionName),
+      Resource: stack.resolve(`${fn.functionName}:${version.version}`),
+    });
+    expect(stack.resolve(alias.metricErrors(props).dimensions)).toEqual(override ?? {
+      FunctionName: stack.resolve(fn.functionName),
+      Resource: stack.resolve(`${fn.functionName}:live`),
     });
   });
 });
