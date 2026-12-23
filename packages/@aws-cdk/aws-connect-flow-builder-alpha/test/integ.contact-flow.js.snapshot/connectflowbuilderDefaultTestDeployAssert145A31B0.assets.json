@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "86111f73e97b46b74dbe44c256c7b2bd5ab69135359a43547fc0ccf6ed256d4b": {
+      "source": {
+        "path": "asset.86111f73e97b46b74dbe44c256c7b2bd5ab69135359a43547fc0ccf6ed256d4b.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-9d6fd6d5": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "86111f73e97b46b74dbe44c256c7b2bd5ab69135359a43547fc0ccf6ed256d4b.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "ac654abad2e32c376f2e46ece869c3652bfa2739ca5a8ff669cc47723adbde19": {
+      "displayName": "connectflowbuilderDefaultTestDeployAssert145A31B0 Template",
+      "source": {
+        "path": "connectflowbuilderDefaultTestDeployAssert145A31B0.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-ec857b93": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "ac654abad2e32c376f2e46ece869c3652bfa2739ca5a8ff669cc47723adbde19.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
