@@ -9,6 +9,7 @@ export * from './vpc-endpoint-service-domain-name';
 export * from './cidr-routing-config';
 export * from './geo-location';
 export * from './health-check';
+export * from './health-check-source';
 
 // AWS::Route53 CloudFormation Resources:
 export * from './route53.generated';

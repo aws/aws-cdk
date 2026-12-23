@@ -1,0 +1,357 @@
+{
+ "Resources": {
+  "Vpc8378EB38": {
+   "Type": "AWS::EC2::VPC",
+   "Properties": {
+    "CidrBlock": "10.0.0.0/16",
+    "EnableDnsHostnames": true,
+    "EnableDnsSupport": true,
+    "InstanceTenancy": "default",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-route53-health-check-source/Vpc"
+     }
+    ]
+   }
+  },
+  "VpcisolatedSubnet1SubnetE62B1B9B": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": "us-east-1a",
+    "CidrBlock": "10.0.0.0/18",
+    "MapPublicIpOnLaunch": false,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "isolated"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Isolated"
+     },
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-route53-health-check-source/Vpc/isolatedSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   }
+  },
+  "VpcisolatedSubnet1RouteTableE442650B": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-route53-health-check-source/Vpc/isolatedSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   }
+  },
+  "VpcisolatedSubnet1RouteTableAssociationD259E31A": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "VpcisolatedSubnet1RouteTableE442650B"
+    },
+    "SubnetId": {
+     "Ref": "VpcisolatedSubnet1SubnetE62B1B9B"
+    }
+   }
+  },
+  "VpcisolatedSubnet2Subnet39217055": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": "us-east-1b",
+    "CidrBlock": "10.0.64.0/18",
+    "MapPublicIpOnLaunch": false,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "isolated"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Isolated"
+     },
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-route53-health-check-source/Vpc/isolatedSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   }
+  },
+  "VpcisolatedSubnet2RouteTable334F9764": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-route53-health-check-source/Vpc/isolatedSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   }
+  },
+  "VpcisolatedSubnet2RouteTableAssociation25A4716F": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "VpcisolatedSubnet2RouteTable334F9764"
+    },
+    "SubnetId": {
+     "Ref": "VpcisolatedSubnet2Subnet39217055"
+    }
+   }
+  },
+  "VpcisolatedSubnet3Subnet44F2537D": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": "us-east-1c",
+    "CidrBlock": "10.0.128.0/18",
+    "MapPublicIpOnLaunch": false,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "isolated"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Isolated"
+     },
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-route53-health-check-source/Vpc/isolatedSubnet3"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   }
+  },
+  "VpcisolatedSubnet3RouteTableA2F6BBC0": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-route53-health-check-source/Vpc/isolatedSubnet3"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   }
+  },
+  "VpcisolatedSubnet3RouteTableAssociationDC010BEB": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "VpcisolatedSubnet3RouteTableA2F6BBC0"
+    },
+    "SubnetId": {
+     "Ref": "VpcisolatedSubnet3Subnet44F2537D"
+    }
+   }
+  },
+  "HealthCheckSourceSecurityGroupAB27CF2D": {
+   "Type": "AWS::EC2::SecurityGroup",
+   "Properties": {
+    "GroupDescription": "Route 53 health check source aws-cdk-route53-health-check-source/HealthCheckSource",
+    "SecurityGroupEgress": [
+     {
+      "CidrIp": {
+       "Fn::GetAtt": [
+        "Vpc8378EB38",
+        "CidrBlock"
+       ]
+      },
+      "Description": {
+       "Fn::Join": [
+        "",
+        [
+         "from ",
+         {
+          "Fn::GetAtt": [
+           "Vpc8378EB38",
+           "CidrBlock"
+          ]
+         },
+         ":80"
+        ]
+       ]
+      },
+      "FromPort": 80,
+      "IpProtocol": "tcp",
+      "ToPort": 80
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   }
+  },
+  "HealthCheckSourceB257148B": {
+   "Type": "AWS::Route53::HealthCheckSource",
+   "Properties": {
+    "HealthCheckSourceConfig": {
+     "SubnetConfigurationList": [
+      {
+       "AvailabilityZoneId": {
+        "Fn::GetAtt": [
+         "VpcisolatedSubnet1SubnetE62B1B9B",
+         "AvailabilityZoneId"
+        ]
+       },
+       "SecurityGroupIdList": [
+        {
+         "Fn::GetAtt": [
+          "HealthCheckSourceSecurityGroupAB27CF2D",
+          "GroupId"
+         ]
+        }
+       ],
+       "SubnetId": {
+        "Ref": "VpcisolatedSubnet1SubnetE62B1B9B"
+       }
+      },
+      {
+       "AvailabilityZoneId": {
+        "Fn::GetAtt": [
+         "VpcisolatedSubnet2Subnet39217055",
+         "AvailabilityZoneId"
+        ]
+       },
+       "SecurityGroupIdList": [
+        {
+         "Fn::GetAtt": [
+          "HealthCheckSourceSecurityGroupAB27CF2D",
+          "GroupId"
+         ]
+        }
+       ],
+       "SubnetId": {
+        "Ref": "VpcisolatedSubnet2Subnet39217055"
+       }
+      },
+      {
+       "AvailabilityZoneId": {
+        "Fn::GetAtt": [
+         "VpcisolatedSubnet3Subnet44F2537D",
+         "AvailabilityZoneId"
+        ]
+       },
+       "SecurityGroupIdList": [
+        {
+         "Fn::GetAtt": [
+          "HealthCheckSourceSecurityGroupAB27CF2D",
+          "GroupId"
+         ]
+        }
+       ],
+       "SubnetId": {
+        "Ref": "VpcisolatedSubnet3Subnet44F2537D"
+       }
+      }
+     ],
+     "VpcId": {
+      "Ref": "Vpc8378EB38"
+     }
+    },
+    "Tags": [
+     {
+      "Key": "purpose",
+      "Value": "integ"
+     }
+    ]
+   }
+  },
+  "PrivateHealthCheck14457EC6": {
+   "Type": "AWS::Route53::HealthCheck",
+   "Properties": {
+    "HealthCheckConfig": {
+     "EndpointType": "PRIVATE",
+     "FailureThreshold": 3,
+     "HealthCheckSourceId": {
+      "Fn::GetAtt": [
+       "HealthCheckSourceB257148B",
+       "HealthCheckSourceId"
+      ]
+     },
+     "IPAddress": "10.0.0.10",
+     "Inverted": false,
+     "Port": 80,
+     "RequestInterval": 30,
+     "ResourcePath": "/health",
+     "Type": "HTTP"
+    }
+   }
+  }
+ },
+ "Outputs": {
+  "ExportsOutputFnGetAttHealthCheckSourceB257148BArnBD4C0C4B": {
+   "Value": {
+    "Fn::GetAtt": [
+     "HealthCheckSourceB257148B",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "aws-cdk-route53-health-check-source:ExportsOutputFnGetAttHealthCheckSourceB257148BArnBD4C0C4B"
+   }
+  },
+  "ExportsOutputRefPrivateHealthCheck14457EC64DD2EC4C": {
+   "Value": {
+    "Ref": "PrivateHealthCheck14457EC6"
+   },
+   "Export": {
+    "Name": "aws-cdk-route53-health-check-source:ExportsOutputRefPrivateHealthCheck14457EC64DD2EC4C"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

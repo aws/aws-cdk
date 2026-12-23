@@ -1,9 +1,10 @@
 import { Template, Match } from '../../assertions';
 import * as cloudwatch from '../../aws-cloudwatch';
+import * as ec2 from '../../aws-ec2';
 import * as lambda from '../../aws-lambda';
 import { CfnRoutingControl } from '../../aws-route53recoverycontrol';
 import * as cdk from '../../core';
-import { HealthCheck, HealthCheckType } from '../lib';
+import { HealthCheck, HealthCheckSource, HealthCheckType } from '../lib';
 
 describe('health check', () => {
   describe('properly sets health check properties', () => {
@@ -501,6 +502,237 @@ describe('health check', () => {
           Inverted: false,
         },
       });
+    });
+  });
+});
+
+describe('private endpoint health check', () => {
+  function stackWithSource() {
+    const stack = new cdk.Stack(undefined, 'TestStack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+    const vpc = new ec2.Vpc(stack, 'Vpc', { maxAzs: 3 });
+    const healthCheckSource = new HealthCheckSource(stack, 'HealthCheckSource', { vpc });
+    return { stack, healthCheckSource };
+  }
+
+  test('sets EndpointType PRIVATE and the source ID, and renders neither Regions nor MeasureLatency', () => {
+    const { stack, healthCheckSource } = stackWithSource();
+
+    new HealthCheck(stack, 'HealthCheck', {
+      type: HealthCheckType.HTTPS,
+      healthCheckSource,
+      fqdn: 'internal.cdk.test',
+      port: 8443,
+      resourcePath: '/health',
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Route53::HealthCheck', {
+      HealthCheckConfig: {
+        Type: 'HTTPS',
+        EndpointType: 'PRIVATE',
+        HealthCheckSourceId: { 'Fn::GetAtt': [Match.stringLikeRegexp('^HealthCheckSource'), 'HealthCheckSourceId'] },
+        FullyQualifiedDomainName: 'internal.cdk.test',
+        Port: 8443,
+        ResourcePath: '/health',
+        EnableSNI: true,
+        RequestInterval: 30,
+        FailureThreshold: 3,
+        Inverted: false,
+        MeasureLatency: Match.absent(),
+        Regions: Match.absent(),
+      },
+    });
+  });
+
+  test('works with a source that is referenced by ID', () => {
+    const stack = new cdk.Stack(undefined, 'TestStack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    new HealthCheck(stack, 'HealthCheck', {
+      type: HealthCheckType.TCP,
+      healthCheckSource: HealthCheckSource.fromHealthCheckSourceId(stack, 'Imported', 'abc-123'),
+      ipAddress: '10.0.1.25',
+      port: 5432,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Route53::HealthCheck', {
+      HealthCheckConfig: {
+        Type: 'TCP',
+        EndpointType: 'PRIVATE',
+        HealthCheckSourceId: 'abc-123',
+        IPAddress: '10.0.1.25',
+        Port: 5432,
+      },
+    });
+  });
+
+  test.each([
+    [HealthCheckType.HTTP, { ipAddress: '10.0.12.34' }],
+    [HealthCheckType.HTTP, { fqdn: 'internal.cdk.test' }],
+    [HealthCheckType.HTTPS, { fqdn: 'internal.cdk.test' }],
+    [HealthCheckType.HTTP_STR_MATCH, { ipAddress: '10.0.12.34', searchString: 'ok' }],
+    [HealthCheckType.HTTPS_STR_MATCH, { fqdn: 'internal.cdk.test', searchString: 'ok' }],
+    [HealthCheckType.TCP, { ipAddress: '10.0.12.34', port: 5432 }],
+  ])('%s health check with a source is PRIVATE', (type, props) => {
+    const { stack, healthCheckSource } = stackWithSource();
+
+    new HealthCheck(stack, 'HealthCheck', { type, healthCheckSource, ...props });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Route53::HealthCheck', {
+      HealthCheckConfig: {
+        Type: type,
+        EndpointType: 'PRIVATE',
+        HealthCheckSourceId: { 'Fn::GetAtt': [Match.stringLikeRegexp('^HealthCheckSource'), 'HealthCheckSourceId'] },
+        MeasureLatency: Match.absent(),
+        Regions: Match.absent(),
+      },
+    });
+  });
+
+  test.each([
+    [HealthCheckType.CALCULATED, { childHealthChecks: [] }],
+    [HealthCheckType.CLOUDWATCH_METRIC, { alarmIdentifier: { name: 'alarm-name', region: 'us-east-1' } }],
+    [HealthCheckType.RECOVERY_CONTROL, { routingControl: 'arn:aws:route53-recovery-control::123456789012:controlpanel/abc/routingcontrol/def' }],
+  ])('fails for %s health checks with a source', (type, props) => {
+    const { stack, healthCheckSource } = stackWithSource();
+
+    expect(() => new HealthCheck(stack, 'HealthCheck', { type, healthCheckSource, ...props }))
+      .toThrow(`healthCheckSource is not supported for health checks of type ${type}`);
+  });
+
+  test('fails when a calculated health check has a private endpoint health check as a child', () => {
+    const { stack, healthCheckSource } = stackWithSource();
+    const child = new HealthCheck(stack, 'Child', { type: HealthCheckType.HTTP, ipAddress: '10.0.12.34', healthCheckSource });
+
+    expect(() => new HealthCheck(stack, 'Parent', { type: HealthCheckType.CALCULATED, childHealthChecks: [child] }))
+      .toThrow(/can't be a child of a calculated health check/);
+  });
+
+  test('fails when one of several children is a private endpoint health check', () => {
+    const { stack, healthCheckSource } = stackWithSource();
+    const publicChild = new HealthCheck(stack, 'PublicChild', { type: HealthCheckType.HTTP, fqdn: 'lnz.cdk.test' });
+    const privateChild = new HealthCheck(stack, 'PrivateChild', { type: HealthCheckType.HTTP, ipAddress: '10.0.12.34', healthCheckSource });
+
+    expect(() => new HealthCheck(stack, 'Parent', { type: HealthCheckType.CALCULATED, childHealthChecks: [publicChild, privateChild] }))
+      .toThrow(/can't be a child of a calculated health check/);
+  });
+
+  test('a calculated health check still accepts public health checks as children', () => {
+    const { stack } = stackWithSource();
+    const child = new HealthCheck(stack, 'Child', { type: HealthCheckType.HTTP, fqdn: 'lnz.cdk.test' });
+
+    new HealthCheck(stack, 'Parent', { type: HealthCheckType.CALCULATED, childHealthChecks: [child] });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Route53::HealthCheck', {
+      HealthCheckConfig: { Type: 'CALCULATED', ChildHealthChecks: [{ Ref: Match.stringLikeRegexp('^Child') }] },
+    });
+  });
+
+  test('fails when regions is set with a source', () => {
+    const { stack, healthCheckSource } = stackWithSource();
+
+    expect(() => new HealthCheck(stack, 'HealthCheck', {
+      type: HealthCheckType.HTTP,
+      fqdn: 'internal.cdk.test',
+      regions: ['us-east-1', 'us-west-2', 'eu-west-1'],
+      healthCheckSource,
+    })).toThrow(/regions is not supported for a private endpoint health check/);
+  });
+
+  test('passes on a regions list that is not known until deployment', () => {
+    const { stack, healthCheckSource } = stackWithSource();
+    const regions = new cdk.CfnParameter(stack, 'Regions', { type: 'CommaDelimitedList' });
+
+    new HealthCheck(stack, 'HealthCheck', {
+      type: HealthCheckType.HTTP,
+      fqdn: 'internal.cdk.test',
+      regions: regions.valueAsList,
+      healthCheckSource,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Route53::HealthCheck', {
+      HealthCheckConfig: { EndpointType: 'PRIVATE', Regions: { Ref: 'Regions' } },
+    });
+  });
+
+  test('fails when measureLatency is true with a source', () => {
+    const { stack, healthCheckSource } = stackWithSource();
+
+    expect(() => new HealthCheck(stack, 'HealthCheck', {
+      type: HealthCheckType.HTTP,
+      fqdn: 'internal.cdk.test',
+      measureLatency: true,
+      healthCheckSource,
+    })).toThrow(/measureLatency is not supported for a private endpoint health check/);
+  });
+
+  test('accepts measureLatency false and an empty regions list with a source, and renders neither', () => {
+    const { stack, healthCheckSource } = stackWithSource();
+
+    new HealthCheck(stack, 'HealthCheck', {
+      type: HealthCheckType.HTTP,
+      fqdn: 'internal.cdk.test',
+      measureLatency: false,
+      regions: [],
+      healthCheckSource,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Route53::HealthCheck', {
+      HealthCheckConfig: {
+        EndpointType: 'PRIVATE',
+        MeasureLatency: Match.absent(),
+        Regions: Match.absent(),
+      },
+    });
+  });
+
+  test.each([
+    [HealthCheckType.HTTP, { fqdn: 'lb.cdk.test' }],
+    [HealthCheckType.HTTPS, { fqdn: 'lb-ssl.cdk.test' }],
+    [HealthCheckType.HTTP_STR_MATCH, { fqdn: 'lb.cdk.test', searchString: 'ok' }],
+    [HealthCheckType.HTTPS_STR_MATCH, { fqdn: 'lb-ssl.cdk.test', searchString: 'ok' }],
+    [HealthCheckType.TCP, { ipAddress: '1.2.3.4', port: 443 }],
+    [HealthCheckType.CALCULATED, { childHealthChecks: [] }],
+    [HealthCheckType.CLOUDWATCH_METRIC, { alarmIdentifier: { name: 'alarm-name', region: 'us-east-1' } }],
+    [HealthCheckType.RECOVERY_CONTROL, { routingControl: 'arn:aws:route53-recovery-control::123456789012:controlpanel/abc/routingcontrol/def' }],
+  ])('%s health check without a source renders neither EndpointType nor HealthCheckSourceId', (type, props) => {
+    // Adding EndpointType to an existing health check replaces it, so the templates of
+    // existing public health checks must not change.
+    const stack = new cdk.Stack(undefined, 'TestStack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    new HealthCheck(stack, 'HealthCheck', { type, ...props });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Route53::HealthCheck', {
+      HealthCheckConfig: {
+        Type: type,
+        EndpointType: Match.absent(),
+        HealthCheckSourceId: Match.absent(),
+      },
+    });
+  });
+
+  test('a public health check still renders Regions and MeasureLatency', () => {
+    const stack = new cdk.Stack(undefined, 'TestStack', {
+      env: { account: '123456789012', region: 'us-east-1' },
+    });
+
+    new HealthCheck(stack, 'HealthCheck', {
+      type: HealthCheckType.HTTPS,
+      fqdn: 'lb-ssl.cdk.test',
+      regions: ['us-east-1', 'us-west-2', 'eu-west-1'],
+      measureLatency: true,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Route53::HealthCheck', {
+      HealthCheckConfig: {
+        Type: 'HTTPS',
+        Regions: ['us-east-1', 'us-west-2', 'eu-west-1'],
+        MeasureLatency: true,
+      },
     });
   });
 });
