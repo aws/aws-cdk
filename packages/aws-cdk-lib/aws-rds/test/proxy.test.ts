@@ -1105,3 +1105,85 @@ describe('feature flag @aws-cdk/aws-rds:databaseProxyUniqueResourceName', () => 
     });
   });
 });
+
+describe('feature flag @aws-cdk/aws-rds:databaseProxyLowercaseDerivedName', () => {
+  const setupInstance = (context?: Record<string, unknown>, id = 'Instance') => {
+    const localStack = new cdk.Stack(new cdk.App({ context }), 'MyAppStack');
+    acknowledgeTestValidationRules(localStack);
+    const localVpc = new ec2.Vpc(localStack, 'VPC');
+    const instance = new rds.DatabaseInstance(localStack, id, {
+      engine: rds.DatabaseInstanceEngine.mysql({ version: rds.MysqlEngineVersion.VER_8_0 }),
+      vpc: localVpc,
+    });
+    return { localStack, localVpc, instance };
+  };
+
+  test('lowercases derived dbProxyName when enabled and preserves dbProxyName Ref', () => {
+    const { localStack, localVpc, instance } = setupInstance({ [cxapi.DATABASE_PROXY_LOWERCASE_DERIVED_NAME]: true });
+    const proxy = new rds.DatabaseProxy(localStack, 'MyMixedCaseProxy', {
+      proxyTarget: rds.ProxyTarget.fromInstance(instance),
+      secrets: [instance.secret!],
+      vpc: localVpc,
+    });
+    const template = Template.fromStack(localStack);
+    template.hasResourceProperties('AWS::RDS::DBProxy', { DBProxyName: 'mymixedcaseproxy' });
+    template.hasResourceProperties('AWS::RDS::DBProxyTargetGroup', { DBProxyName: localStack.resolve(proxy.dbProxyName) });
+  });
+
+  test.each([undefined, false] as const)('preserves mixed-case derived name when flag is %s', (flagValue) => {
+    const { localStack, localVpc, instance } = setupInstance(
+      flagValue === undefined ? undefined : { [cxapi.DATABASE_PROXY_LOWERCASE_DERIVED_NAME]: flagValue },
+    );
+    new rds.DatabaseProxy(localStack, 'MyMixedCaseProxy', {
+      proxyTarget: rds.ProxyTarget.fromInstance(instance), secrets: [instance.secret!], vpc: localVpc,
+    });
+    Template.fromStack(localStack).hasResourceProperties('AWS::RDS::DBProxy', { DBProxyName: 'MyMixedCaseProxy' });
+  });
+
+  test('leaves explicit dbProxyName untouched and supports instance.addProxy', () => {
+    const { localStack, localVpc, instance } = setupInstance({ [cxapi.DATABASE_PROXY_LOWERCASE_DERIVED_NAME]: true });
+    new rds.DatabaseProxy(localStack, 'ExplicitProxy', {
+      proxyTarget: rds.ProxyTarget.fromInstance(instance), dbProxyName: 'Explicit-MixedCase-Proxy', secrets: [instance.secret!], vpc: localVpc,
+    });
+    instance.addProxy('InstanceProxy', { secrets: [instance.secret!], vpc: localVpc });
+    const template = Template.fromStack(localStack);
+    template.hasResourceProperties('AWS::RDS::DBProxy', { DBProxyName: 'Explicit-MixedCase-Proxy' });
+    template.hasResourceProperties('AWS::RDS::DBProxy', { DBProxyName: 'instanceproxy' });
+  });
+
+  test('lowercases uniqueResourceName including hex hash via cluster.addProxy when both flags enabled', () => {
+    const localStack = new cdk.Stack(new cdk.App({
+      context: { [cxapi.DATABASE_PROXY_UNIQUE_RESOURCE_NAME]: true, [cxapi.DATABASE_PROXY_LOWERCASE_DERIVED_NAME]: true },
+    }), 'MyAppStack');
+    acknowledgeTestValidationRules(localStack);
+    const localVpc = new ec2.Vpc(localStack, 'VPC');
+    const cluster = new rds.DatabaseCluster(localStack, 'MyDbCluster', {
+      engine: rds.DatabaseClusterEngine.auroraPostgres({ version: rds.AuroraPostgresEngineVersion.VER_16_4 }),
+      writer: rds.ClusterInstance.provisioned('writer'),
+      vpc: localVpc,
+    });
+    const proxy = cluster.addProxy('MyClusterProxy', { secrets: [cluster.secret!], vpc: localVpc });
+    const expectedName = cdk.Names.uniqueResourceName(proxy, { maxLength: 60 }).toLowerCase();
+    expect(expectedName).toMatch(/^myappstackmydbclustermyclusterproxy[0-9a-f]{8}$/);
+    Template.fromStack(localStack).hasResourceProperties('AWS::RDS::DBProxy', { DBProxyName: expectedName });
+  });
+
+  test('does not corrupt unresolved tokens in explicit or derived dbProxyName', () => {
+    const { localStack, localVpc, instance } = setupInstance({
+      [cxapi.DATABASE_PROXY_UNIQUE_RESOURCE_NAME]: true, [cxapi.DATABASE_PROXY_LOWERCASE_DERIVED_NAME]: true,
+    });
+    const param = new cdk.CfnParameter(localStack, 'ProxyNameParam', { type: 'String' });
+    const spy = jest.spyOn(cdk.Names, 'uniqueResourceName').mockReturnValueOnce(`DerivedPrefix-${param.valueAsString}`);
+    try {
+      new rds.DatabaseProxy(localStack, 'DerivedTokenProxy', {
+        proxyTarget: rds.ProxyTarget.fromInstance(instance), secrets: [instance.secret!], vpc: localVpc,
+      });
+    } finally { spy.mockRestore(); }
+    new rds.DatabaseProxy(localStack, 'ExplicitTokenProxy', {
+      proxyTarget: rds.ProxyTarget.fromInstance(instance), dbProxyName: `ExplicitPrefix-${param.valueAsString}`, secrets: [instance.secret!], vpc: localVpc,
+    });
+    const template = Template.fromStack(localStack);
+    template.hasResourceProperties('AWS::RDS::DBProxy', { DBProxyName: { 'Fn::Join': ['', ['DerivedPrefix-', { Ref: 'ProxyNameParam' }]] } });
+    template.hasResourceProperties('AWS::RDS::DBProxy', { DBProxyName: { 'Fn::Join': ['', ['ExplicitPrefix-', { Ref: 'ProxyNameParam' }]] } });
+  });
+});
