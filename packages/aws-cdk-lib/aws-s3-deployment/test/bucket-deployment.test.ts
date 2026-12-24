@@ -178,11 +178,10 @@ test('deploy with log group', () => {
   // THEN
   const template = Template.fromStack(stack);
   template.hasResourceProperties('AWS::Logs::LogGroup', { RetentionInDays: 7 });
-  template.hasResource('AWS::Lambda::Function', {
-    DependsOn: Match.arrayWith([
-      stack.getLogicalId(logGroup.node.defaultChild as logs.CfnLogGroup),
-    ]),
-  });
+  const logGroupId = stack.getLogicalId(logGroup.node.defaultChild as logs.CfnLogGroup);
+  for (const type of ['AWS::IAM::Role', 'AWS::IAM::Policy', 'AWS::Lambda::Function']) {
+    template.hasResource(type, { DependsOn: Match.arrayWith([logGroupId]) });
+  }
 });
 
 test('deploy from local directory assets', () => {
