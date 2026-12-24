@@ -2808,4 +2808,31 @@ describe('database insights for instance', () => {
       });
     }).toThrow(/`performanceInsightRetention` must be set to '\${PerformanceInsightRetention.MONTHS_15}' when `databaseInsightsMode` is set to '\${DatabaseInsightsMode.ADVANCED}'/);
   });
+
+  describe('default deletion protection', () => {
+    test.each([
+      [cdk.RemovalPolicy.RETAIN, true],
+      [cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE, true],
+      [cdk.RemovalPolicy.DESTROY, undefined],
+      [cdk.RemovalPolicy.SNAPSHOT, undefined],
+    ])('defaults deletionProtection to %s when removalPolicy is %s', (removalPolicy, expected) => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'VPC');
+
+      // WHEN
+      new rds.DatabaseInstance(stack, 'Instance', {
+        engine: rds.DatabaseInstanceEngine.mysql({
+          version: rds.MysqlEngineVersion.VER_8_0_19,
+        }),
+        vpc,
+        removalPolicy,
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResource('AWS::RDS::DBInstance', {
+        DeletionProtection: expected,
+      });
+    });
+  });
 });
