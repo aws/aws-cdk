@@ -38,9 +38,9 @@ export interface IAccessPoint extends core.IResource {
   /**
    * The virtual hosted-style URL of an S3 object through this access point.
    * Specify `regional: false` at the options for non-regional URL.
-   * @param key The S3 key of the object. If not specified, the URL of the
+   * @param key - The S3 key of the object. If not specified, the URL of the
    *      bucket is returned.
-   * @param options Options for generating URL.
+   * @param options - Options for generating URL.
    * @returns an ObjectS3Url token
    */
   virtualHostedUrlForObject(key?: string, options?: s3.VirtualHostedStyleUrlOptions): string;
@@ -149,7 +149,7 @@ export interface AccessPointAttributes {
 
 /**
  * Checks the access point name against the rules in https://docs.aws.amazon.com/AmazonS3/latest/userguide/creating-access-points.html#access-points-names
- * @param name The name of the access point
+ * @param name - The name of the access point
  */
 function validateAccessPointName(name: string): void {
   if (name.length < 3 || name.length > 50) {

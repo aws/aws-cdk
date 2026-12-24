@@ -6,7 +6,7 @@ import type { Construct } from 'constructs';
  */
 export class ResetTimerAction implements iotevents.IAction {
   /**
-   * @param timerName the name of the timer
+   * @param timerName - the name of the timer
    */
   constructor(private readonly timerName: string) {}
 

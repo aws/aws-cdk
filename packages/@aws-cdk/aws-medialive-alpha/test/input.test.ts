@@ -740,4 +740,15 @@ describe('Input tags', () => {
       Tags: { team: 'video', env: 'prod' },
     });
   });
+
+  test('applies tags to an input security group', () => {
+    new InputSecurityGroup(stack, 'TaggedSG', {
+      allowlistRules: ['10.0.0.0/16'],
+      tags: { team: 'video', env: 'prod' },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::MediaLive::InputSecurityGroup', {
+      Tags: { team: 'video', env: 'prod' },
+    });
+  });
 });

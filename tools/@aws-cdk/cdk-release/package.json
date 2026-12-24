@@ -37,7 +37,6 @@
     "jest": "^29.7.0"
   },
   "dependencies": {
-    "@lerna/project": "^4.0.0",
     "changelog-parser": "^2.8.1",
     "conventional-changelog": "^3.1.25",
     "conventional-changelog-config-spec": "^2.1.0",
