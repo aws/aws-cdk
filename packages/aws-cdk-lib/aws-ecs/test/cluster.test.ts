@@ -2608,7 +2608,7 @@ describe('cluster', () => {
   });
 
   describe('creates Managed Instances capacity providers', () => {
-    test('with expected defaults', () => {
+    testDeprecated('with expected defaults', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -2673,7 +2673,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with custom capacity provider name', () => {
+    testDeprecated('with custom capacity provider name', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -2740,7 +2740,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with security groups', () => {
+    testDeprecated('with security groups', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -2808,7 +2808,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with task volume storage', () => {
+    testDeprecated('with task volume storage', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -2877,7 +2877,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with monitoring configuration', () => {
+    testDeprecated('with monitoring configuration', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -2944,7 +2944,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with capacity option type ON_DEMAND', () => {
+    testDeprecated('with capacity option type ON_DEMAND', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3011,7 +3011,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with capacity option type SPOT', () => {
+    testDeprecated('with capacity option type SPOT', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3078,7 +3078,7 @@ describe('cluster', () => {
       });
     });
 
-    test('without capacity option type does not include property in template', () => {
+    testDeprecated('without capacity option type does not include property in template', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3144,7 +3144,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with instance requirements', () => {
+    testDeprecated('with instance requirements', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3227,7 +3227,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with propagate tags', () => {
+    testDeprecated('with propagate tags', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3294,7 +3294,7 @@ describe('cluster', () => {
       });
     });
 
-    test('throws when subnets are not provided', () => {
+    testDeprecated('throws when subnets are not provided', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3335,7 +3335,7 @@ describe('cluster', () => {
       }).toThrow('Subnets are required and should be non-empty.');
     });
 
-    test('throws when securityGroups is an empty array', () => {
+    testDeprecated('throws when securityGroups is an empty array', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3371,7 +3371,7 @@ describe('cluster', () => {
       }).toThrow('Security groups cannot be an empty array. Provide at least one security group or omit securityGroups to have one created automatically.');
     });
 
-    test('throws when neither securityGroups nor vpc is provided', () => {
+    testDeprecated('throws when neither securityGroups nor vpc is provided', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3599,7 +3599,7 @@ describe('cluster', () => {
         })).toThrow('`vpcSubnets` can only be used together with `vpc`.');
       });
 
-      test('throws when both subnets and vpc are provided', () => {
+      testDeprecated('throws when both subnets and vpc are provided', () => {
         // GIVEN
         const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
 
@@ -3667,7 +3667,7 @@ describe('cluster', () => {
       });
     });
 
-    test('throws when both allowedInstanceTypes and excludedInstanceTypes are specified in instanceRequirements', () => {
+    testDeprecated('throws when both allowedInstanceTypes and excludedInstanceTypes are specified in instanceRequirements', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3714,7 +3714,7 @@ describe('cluster', () => {
       }).toThrow('Cannot specify both allowedInstanceTypes and excludedInstanceTypes. Use one or the other.');
     });
 
-    test('throws when both spotMaxPricePercentageOverLowestPrice and maxSpotPriceAsPercentageOfOptimalOnDemandPrice are specified in instanceRequirements', () => {
+    testDeprecated('throws when both spotMaxPricePercentageOverLowestPrice and maxSpotPriceAsPercentageOfOptimalOnDemandPrice are specified in instanceRequirements', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3761,7 +3761,7 @@ describe('cluster', () => {
       }).toThrow('Cannot specify both spotMaxPricePercentageOverLowestPrice and onDemandMaxPricePercentageOverLowestPrice. Use one or the other.');
     });
 
-    test('throws when capacity provider name starts with aws, ecs or fargate', () => {
+    testDeprecated('throws when capacity provider name starts with aws, ecs or fargate', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3823,7 +3823,7 @@ describe('cluster', () => {
       }).toThrow(/Invalid Capacity Provider Name: fargatecp, If a name is specified, it cannot start with aws, ecs, or fargate./);
     });
 
-    test('allows modifying security groups via IConnectable interface', () => {
+    testDeprecated('allows modifying security groups via IConnectable interface', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3877,7 +3877,7 @@ describe('cluster', () => {
       });
     });
 
-    test('creates default instance profile when ec2InstanceProfile is not provided', () => {
+    testDeprecated('creates default instance profile when ec2InstanceProfile is not provided', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -4057,7 +4057,7 @@ describe('cluster', () => {
       expect(capacityProvider.ec2InstanceProfile).toBeDefined();
     });
 
-    test('uses provided instance profile when ec2InstanceProfile is specified', () => {
+    testDeprecated('uses provided instance profile when ec2InstanceProfile is specified', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -4106,7 +4106,7 @@ describe('cluster', () => {
       expect(capacityProvider.ec2InstanceProfile).toBe(instanceProfile);
     });
 
-    test('creates default infrastructure role when not provided', () => {
+    testDeprecated('creates default infrastructure role when not provided', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -4160,7 +4160,7 @@ describe('cluster', () => {
       expect(capacityProvider.infrastructureRole).toBeDefined();
     });
 
-    test('uses provided infrastructure role when specified', () => {
+    testDeprecated('uses provided infrastructure role when specified', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -4205,7 +4205,7 @@ describe('cluster', () => {
       expect(capacityProvider.infrastructureRole).toBe(customInfrastructureRole);
     });
 
-    test('default instance profile name has ecsInstanceRole prefix', () => {
+    testDeprecated('default instance profile name has ecsInstanceRole prefix', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -4233,7 +4233,7 @@ describe('cluster', () => {
       });
     });
 
-    test('default instance role name has ecsInstanceRole prefix', () => {
+    testDeprecated('default instance role name has ecsInstanceRole prefix', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -4273,7 +4273,7 @@ describe('cluster', () => {
       });
     });
 
-    test('can add Managed Instances capacity via Capacity Provider', () => {
+    testDeprecated('can add Managed Instances capacity via Capacity Provider', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -4337,7 +4337,7 @@ describe('cluster', () => {
       });
     });
 
-    test('does not create CfnClusterCapacityProviderAssociations when using managed instances capacity provider', () => {
+    testDeprecated('does not create CfnClusterCapacityProviderAssociations when using managed instances capacity provider', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -4374,7 +4374,7 @@ describe('cluster', () => {
       Template.fromStack(stack).resourceCountIs('AWS::ECS::ClusterCapacityProviderAssociations', 0);
     });
 
-    test('minimal configuration with required fields only', () => {
+    testDeprecated('minimal configuration with required fields only', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -4459,7 +4459,7 @@ describe('cluster', () => {
       });
     });
 
-    test('minimal configuration with required fields only', () => {
+    testDeprecated('minimal configuration with required fields only', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -4544,7 +4544,7 @@ describe('cluster', () => {
       });
     });
 
-    test('full configuration with all fields', () => {
+    testDeprecated('full configuration with all fields', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
