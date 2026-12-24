@@ -2608,7 +2608,7 @@ describe('cluster', () => {
   });
 
   describe('creates Managed Instances capacity providers', () => {
-    test('with expected defaults', () => {
+    testDeprecated('with expected defaults', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -2673,7 +2673,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with custom capacity provider name', () => {
+    testDeprecated('with custom capacity provider name', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -2740,7 +2740,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with security groups', () => {
+    testDeprecated('with security groups', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -2808,7 +2808,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with task volume storage', () => {
+    testDeprecated('with task volume storage', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -2877,7 +2877,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with monitoring configuration', () => {
+    testDeprecated('with monitoring configuration', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -2944,7 +2944,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with capacity option type ON_DEMAND', () => {
+    testDeprecated('with capacity option type ON_DEMAND', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3011,7 +3011,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with capacity option type SPOT', () => {
+    testDeprecated('with capacity option type SPOT', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3078,7 +3078,7 @@ describe('cluster', () => {
       });
     });
 
-    test('without capacity option type does not include property in template', () => {
+    testDeprecated('without capacity option type does not include property in template', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3144,7 +3144,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with instance requirements', () => {
+    testDeprecated('with instance requirements', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3227,7 +3227,7 @@ describe('cluster', () => {
       });
     });
 
-    test('with propagate tags', () => {
+    testDeprecated('with propagate tags', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3294,7 +3294,7 @@ describe('cluster', () => {
       });
     });
 
-    test('throws when subnets are not provided', () => {
+    testDeprecated('throws when subnets are not provided', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3335,7 +3335,7 @@ describe('cluster', () => {
       }).toThrow('Subnets are required and should be non-empty.');
     });
 
-    test('throws when securityGroups is an empty array', () => {
+    testDeprecated('throws when securityGroups is an empty array', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3368,10 +3368,306 @@ describe('cluster', () => {
           subnets: vpc.privateSubnets,
           securityGroups: [],
         });
-      }).toThrow('Security groups cannot be an empty array. Provide at least one security group.');
+      }).toThrow('Security groups cannot be an empty array. Provide at least one security group or omit securityGroups to have one created automatically.');
     });
 
-    test('throws when both allowedInstanceTypes and excludedInstanceTypes are specified in instanceRequirements', () => {
+    testDeprecated('throws when neither securityGroups nor vpc is provided', () => {
+      // GIVEN
+      const app = new cdk.App();
+      const stack = new cdk.Stack(app, 'test');
+      const vpc = new ec2.Vpc(stack, 'Vpc');
+
+      const infrastructureRole = new iam.Role(stack, 'InfrastructureRole', {
+        assumedBy: new iam.ServicePrincipal('ecs.amazonaws.com'),
+        managedPolicies: [
+          iam.ManagedPolicy.fromAwsManagedPolicyName('AdministratorAccess'),
+        ],
+      });
+
+      const instanceRole = new iam.Role(stack, 'InstanceRole', {
+        assumedBy: new iam.ServicePrincipal('ec2.amazonaws.com'),
+        managedPolicies: [
+          iam.ManagedPolicy.fromAwsManagedPolicyName('AdministratorAccess'),
+        ],
+      });
+
+      const instanceProfile = new iam.InstanceProfile(stack, 'InstanceProfile', {
+        role: instanceRole,
+      });
+
+      // THEN
+      expect(() => {
+        new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile: instanceProfile,
+          subnets: vpc.privateSubnets,
+        });
+      }).toThrow('Either provide securityGroups, or use vpc (with vpcSubnets instead of the deprecated subnets) to have a security group created automatically.');
+    });
+
+    test('auto-creates a default security group when vpc is provided but securityGroups is omitted', () => {
+      // GIVEN
+      const app = new cdk.App();
+      const stack = new cdk.Stack(app, 'test');
+      const vpc = new ec2.Vpc(stack, 'Vpc');
+
+      const infrastructureRole = new iam.Role(stack, 'InfrastructureRole', {
+        assumedBy: new iam.ServicePrincipal('ecs.amazonaws.com'),
+        managedPolicies: [
+          iam.ManagedPolicy.fromAwsManagedPolicyName('AmazonECSInfrastructureRolePolicyForManagedInstances'),
+        ],
+      });
+
+      const instanceRole = new iam.Role(stack, 'InstanceRole', {
+        assumedBy: new iam.ServicePrincipal('ec2.amazonaws.com'),
+        managedPolicies: [
+          iam.ManagedPolicy.fromAwsManagedPolicyName('AmazonECSInstanceRolePolicyForManagedInstances'),
+        ],
+      });
+
+      const instanceProfile = new iam.InstanceProfile(stack, 'InstanceProfile', {
+        role: instanceRole,
+      });
+
+      // WHEN
+      const capacityProvider = new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+        infrastructureRole,
+        ec2InstanceProfile: instanceProfile,
+        vpc,
+      });
+
+      // Use connections API to allow inbound traffic via auto-created SG
+      capacityProvider.connections.allowFrom(ec2.Peer.anyIpv4(), ec2.Port.tcp(80));
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::EC2::SecurityGroup', {
+        GroupDescription: 'Security group for ECS Managed Instances capacity provider',
+        SecurityGroupIngress: [
+          {
+            IpProtocol: 'tcp',
+            FromPort: 80,
+            ToPort: 80,
+            CidrIp: '0.0.0.0/0',
+          },
+        ],
+      });
+      const sgId = Object.keys(template.findResources('AWS::EC2::SecurityGroup', {
+        Properties: { GroupDescription: 'Security group for ECS Managed Instances capacity provider' },
+      }))[0];
+      template.hasResourceProperties('AWS::ECS::CapacityProvider', {
+        ManagedInstancesProvider: {
+          InstanceLaunchTemplate: {
+            NetworkConfiguration: {
+              SecurityGroups: [{ 'Fn::GetAtt': [sgId, 'GroupId'] }],
+            },
+          },
+        },
+      });
+    });
+
+    test('uses only the provided securityGroups when vpc is also provided', () => {
+      // GIVEN
+      const app = new cdk.App();
+      const stack = new cdk.Stack(app, 'test');
+      const vpc = new ec2.Vpc(stack, 'Vpc');
+      const securityGroup = new ec2.SecurityGroup(stack, 'SecurityGroup', { vpc, description: 'Test security group' });
+
+      const infrastructureRole = new iam.Role(stack, 'InfrastructureRole', {
+        assumedBy: new iam.ServicePrincipal('ecs.amazonaws.com'),
+      });
+      const instanceProfile = new iam.InstanceProfile(stack, 'InstanceProfile', {
+        role: new iam.Role(stack, 'InstanceRole', {
+          assumedBy: new iam.ServicePrincipal('ec2.amazonaws.com'),
+        }),
+      });
+
+      // WHEN
+      new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+        infrastructureRole,
+        ec2InstanceProfile: instanceProfile,
+        vpc,
+        securityGroups: [securityGroup],
+      });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.resourceCountIs('AWS::EC2::SecurityGroup', 1);
+      template.hasResourceProperties('AWS::ECS::CapacityProvider', {
+        ManagedInstancesProvider: {
+          InstanceLaunchTemplate: {
+            NetworkConfiguration: {
+              SecurityGroups: [{ 'Fn::GetAtt': [stack.getLogicalId(securityGroup.node.defaultChild as ec2.CfnSecurityGroup), 'GroupId'] }],
+            },
+          },
+        },
+      });
+      Annotations.fromStack(stack).hasNoWarning('/test/provider', Match.anyValue());
+    });
+
+    describe('subnet selection from vpc', () => {
+      function setup() {
+        const app = new cdk.App();
+        const stack = new cdk.Stack(app, 'test');
+        const vpc = new ec2.Vpc(stack, 'Vpc');
+        const infrastructureRole = new iam.Role(stack, 'InfrastructureRole', {
+          assumedBy: new iam.ServicePrincipal('ecs.amazonaws.com'),
+        });
+        const ec2InstanceProfile = new iam.InstanceProfile(stack, 'InstanceProfile', {
+          role: new iam.Role(stack, 'InstanceRole', {
+            assumedBy: new iam.ServicePrincipal('ec2.amazonaws.com'),
+          }),
+        });
+        return { stack, vpc, infrastructureRole, ec2InstanceProfile };
+      }
+
+      function subnetRefs(stack: cdk.Stack, subnets: ec2.ISubnet[]) {
+        return subnets.map((subnet) => ({ Ref: stack.getLogicalId(subnet.node.defaultChild as ec2.CfnSubnet) }));
+      }
+
+      test('uses the private subnets of vpc when subnets is omitted', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+
+        // WHEN
+        new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          vpc,
+        });
+
+        // THEN
+        Template.fromStack(stack).hasResourceProperties('AWS::ECS::CapacityProvider', {
+          ManagedInstancesProvider: {
+            InstanceLaunchTemplate: {
+              NetworkConfiguration: {
+                Subnets: subnetRefs(stack, vpc.privateSubnets),
+              },
+            },
+          },
+        });
+      });
+
+      test('uses vpcSubnets to select the subnets of vpc', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+
+        // WHEN
+        new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          vpc,
+          vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
+        });
+
+        // THEN
+        Template.fromStack(stack).hasResourceProperties('AWS::ECS::CapacityProvider', {
+          ManagedInstancesProvider: {
+            InstanceLaunchTemplate: {
+              NetworkConfiguration: {
+                Subnets: subnetRefs(stack, vpc.publicSubnets),
+              },
+            },
+          },
+        });
+      });
+
+      test('throws when neither subnets nor vpc is provided', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+        const securityGroup = new ec2.SecurityGroup(stack, 'SecurityGroup', { vpc });
+
+        // THEN
+        expect(() => new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          securityGroups: [securityGroup],
+        })).toThrow('Either subnets or vpc must be provided.');
+      });
+
+      test('throws when vpcSubnets is provided without vpc', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+        const securityGroup = new ec2.SecurityGroup(stack, 'SecurityGroup', { vpc });
+
+        // THEN
+        expect(() => new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
+          securityGroups: [securityGroup],
+        })).toThrow('`vpcSubnets` can only be used together with `vpc`.');
+      });
+
+      testDeprecated('throws when both subnets and vpc are provided', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+
+        // THEN
+        expect(() => new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          vpc,
+          subnets: vpc.privateSubnets,
+        })).toThrow('Specify either `subnets` or `vpc`, not both.');
+      });
+
+      test('creates the default security group when the provider id is SecurityGroup', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+
+        // WHEN
+        new ecs.ManagedInstancesCapacityProvider(stack, 'SecurityGroup', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          vpc,
+        });
+
+        // THEN
+        Template.fromStack(stack).resourcePropertiesCountIs('AWS::EC2::SecurityGroup', {
+          GroupDescription: 'Security group for ECS Managed Instances capacity provider',
+        }, 1);
+      });
+
+      test('throws when vpcSubnets selects no subnets', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+
+        // THEN
+        expect(() => new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          vpc,
+          vpcSubnets: { subnets: [] },
+        })).toThrow('Subnets are required and should be non-empty.');
+      });
+
+      test('uses the explicit subnets given in vpcSubnets', () => {
+        // GIVEN
+        const { stack, vpc, infrastructureRole, ec2InstanceProfile } = setup();
+
+        // WHEN
+        new ecs.ManagedInstancesCapacityProvider(stack, 'provider', {
+          infrastructureRole,
+          ec2InstanceProfile,
+          vpc,
+          vpcSubnets: { subnets: [vpc.privateSubnets[0]] },
+        });
+
+        // THEN
+        Template.fromStack(stack).hasResourceProperties('AWS::ECS::CapacityProvider', {
+          ManagedInstancesProvider: {
+            InstanceLaunchTemplate: {
+              NetworkConfiguration: {
+                Subnets: subnetRefs(stack, [vpc.privateSubnets[0]]),
+              },
+            },
+          },
+        });
+      });
+    });
+
+    testDeprecated('throws when both allowedInstanceTypes and excludedInstanceTypes are specified in instanceRequirements', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3418,7 +3714,7 @@ describe('cluster', () => {
       }).toThrow('Cannot specify both allowedInstanceTypes and excludedInstanceTypes. Use one or the other.');
     });
 
-    test('throws when both spotMaxPricePercentageOverLowestPrice and maxSpotPriceAsPercentageOfOptimalOnDemandPrice are specified in instanceRequirements', () => {
+    testDeprecated('throws when both spotMaxPricePercentageOverLowestPrice and maxSpotPriceAsPercentageOfOptimalOnDemandPrice are specified in instanceRequirements', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3465,7 +3761,7 @@ describe('cluster', () => {
       }).toThrow('Cannot specify both spotMaxPricePercentageOverLowestPrice and onDemandMaxPricePercentageOverLowestPrice. Use one or the other.');
     });
 
-    test('throws when capacity provider name starts with aws, ecs or fargate', () => {
+    testDeprecated('throws when capacity provider name starts with aws, ecs or fargate', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3527,7 +3823,7 @@ describe('cluster', () => {
       }).toThrow(/Invalid Capacity Provider Name: fargatecp, If a name is specified, it cannot start with aws, ecs, or fargate./);
     });
 
-    test('allows modifying security groups via IConnectable interface', () => {
+    testDeprecated('allows modifying security groups via IConnectable interface', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3581,7 +3877,7 @@ describe('cluster', () => {
       });
     });
 
-    test('creates default instance profile when ec2InstanceProfile is not provided', () => {
+    testDeprecated('creates default instance profile when ec2InstanceProfile is not provided', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3761,7 +4057,7 @@ describe('cluster', () => {
       expect(capacityProvider.ec2InstanceProfile).toBeDefined();
     });
 
-    test('uses provided instance profile when ec2InstanceProfile is specified', () => {
+    testDeprecated('uses provided instance profile when ec2InstanceProfile is specified', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3810,7 +4106,7 @@ describe('cluster', () => {
       expect(capacityProvider.ec2InstanceProfile).toBe(instanceProfile);
     });
 
-    test('creates default infrastructure role when not provided', () => {
+    testDeprecated('creates default infrastructure role when not provided', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3864,7 +4160,7 @@ describe('cluster', () => {
       expect(capacityProvider.infrastructureRole).toBeDefined();
     });
 
-    test('uses provided infrastructure role when specified', () => {
+    testDeprecated('uses provided infrastructure role when specified', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3909,7 +4205,7 @@ describe('cluster', () => {
       expect(capacityProvider.infrastructureRole).toBe(customInfrastructureRole);
     });
 
-    test('default instance profile name has ecsInstanceRole prefix', () => {
+    testDeprecated('default instance profile name has ecsInstanceRole prefix', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3937,7 +4233,7 @@ describe('cluster', () => {
       });
     });
 
-    test('default instance role name has ecsInstanceRole prefix', () => {
+    testDeprecated('default instance role name has ecsInstanceRole prefix', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -3977,7 +4273,7 @@ describe('cluster', () => {
       });
     });
 
-    test('can add Managed Instances capacity via Capacity Provider', () => {
+    testDeprecated('can add Managed Instances capacity via Capacity Provider', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -4041,7 +4337,7 @@ describe('cluster', () => {
       });
     });
 
-    test('does not create CfnClusterCapacityProviderAssociations when using managed instances capacity provider', () => {
+    testDeprecated('does not create CfnClusterCapacityProviderAssociations when using managed instances capacity provider', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -4078,7 +4374,7 @@ describe('cluster', () => {
       Template.fromStack(stack).resourceCountIs('AWS::ECS::ClusterCapacityProviderAssociations', 0);
     });
 
-    test('minimal configuration with required fields only', () => {
+    testDeprecated('minimal configuration with required fields only', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -4163,7 +4459,7 @@ describe('cluster', () => {
       });
     });
 
-    test('minimal configuration with required fields only', () => {
+    testDeprecated('minimal configuration with required fields only', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
@@ -4248,7 +4544,7 @@ describe('cluster', () => {
       });
     });
 
-    test('full configuration with all fields', () => {
+    testDeprecated('full configuration with all fields', () => {
       // GIVEN
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'test');
