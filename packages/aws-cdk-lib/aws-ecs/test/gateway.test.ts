@@ -508,6 +508,45 @@ describe('gateway', () => {
 
     expect(gateway.gatewayName).toEqual('my-gateway');
   });
+
+  test.each([
+    'gatewayAccessType',
+    'gatewayStatus',
+    'gatewayCreatedAt',
+    'gatewayUpdatedAt',
+    'gatewayCurrentAlbCount',
+  ] as const)('reading %s of an imported gateway throws', (attribute) => {
+    const gateway = ecs.Gateway.fromGatewayArn(stack, 'Imported', GATEWAY_ARN);
+
+    expect(() => gateway[attribute])
+      .toThrow(`${attribute} is not available on an imported gateway`);
+  });
+
+  test('imports a gateway with its access type', () => {
+    const gateway = ecs.Gateway.fromGatewayAttributes(stack, 'Imported', {
+      gatewayArn: GATEWAY_ARN,
+      gatewayAccessType: 'PRIVATE',
+    });
+
+    expect(gateway.gatewayArn).toEqual(GATEWAY_ARN);
+    expect(gateway.gatewayName).toEqual('imported');
+    expect(gateway.gatewayAccessType).toEqual('PRIVATE');
+    expect(gateway.env.region).toEqual('us-west-2');
+    expect(() => gateway.gatewayStatus).toThrow('gatewayStatus is not available on an imported gateway');
+  });
+
+  test('importing a gateway without its access type says how to provide it', () => {
+    const gateway = ecs.Gateway.fromGatewayAttributes(stack, 'Imported', { gatewayArn: GATEWAY_ARN });
+
+    expect(() => gateway.gatewayAccessType)
+      .toThrow('gatewayAccessType is not available on an imported gateway; pass it to Gateway.fromGatewayAttributes()');
+  });
+
+  test('fromGatewayAttributes rejects an ARN that is not a gateway ARN', () => {
+    expect(() => ecs.Gateway.fromGatewayAttributes(stack, 'Imported', {
+      gatewayArn: 'arn:aws:ecs:us-west-2:123456789012:cluster/my-cluster',
+    })).toThrow(/expected an Amazon ECS gateway ARN/);
+  });
 });
 
 describe('gateway connector', () => {

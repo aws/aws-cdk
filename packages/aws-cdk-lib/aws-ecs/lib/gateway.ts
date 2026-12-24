@@ -260,6 +260,71 @@ export interface IGateway extends IResource, IGatewayRef {
    * @attribute
    */
   readonly gatewayName: string;
+
+  /**
+   * The access type of the gateway: `PUBLIC` for an internet-facing gateway, `PRIVATE` for an
+   * internal one. A gateway connector's `accessTypes` filters on this value.
+   *
+   * On an imported gateway it is available only if it was passed to `Gateway.fromGatewayAttributes()`;
+   * otherwise reading it throws.
+   *
+   * @attribute
+   */
+  readonly gatewayAccessType: string;
+
+  /**
+   * The status of the gateway, for example `ACTIVE`.
+   *
+   * Not available on an imported gateway: reading it there throws.
+   *
+   * @attribute
+   */
+  readonly gatewayStatus: string;
+
+  /**
+   * The time the gateway was created.
+   *
+   * Not available on an imported gateway: reading it there throws.
+   *
+   * @attribute
+   */
+  readonly gatewayCreatedAt: string;
+
+  /**
+   * The time the gateway was last updated.
+   *
+   * Not available on an imported gateway: reading it there throws.
+   *
+   * @attribute
+   */
+  readonly gatewayUpdatedAt: string;
+
+  /**
+   * The number of Application Load Balancers that Amazon ECS has created for the gateway.
+   *
+   * Not available on an imported gateway: reading it there throws.
+   *
+   * @attribute
+   */
+  readonly gatewayCurrentAlbCount: number;
+}
+
+/**
+ * Attributes of an existing Amazon ECS gateway to import.
+ */
+export interface GatewayAttributes {
+  /**
+   * The ARN of the gateway, in the form `arn:<partition>:ecs:<region>:<account>:gateway/<name>/<id>`.
+   */
+  readonly gatewayArn: string;
+
+  /**
+   * The access type of the gateway: `PUBLIC` for an internet-facing gateway, `PRIVATE` for an
+   * internal one.
+   *
+   * @default - unknown; reading `gatewayAccessType` of the imported gateway throws
+   */
+  readonly gatewayAccessType?: string;
 }
 
 /**
@@ -434,8 +499,23 @@ export class Gateway extends Resource implements IGateway {
    *
    * An ARN known at synthesis time must be an Amazon ECS gateway ARN with a gateway name, or the
    * import throws. An ARN that is a token isn't checked.
+   *
+   * Only the ARN and the name of the imported gateway are available; reading another attribute
+   * throws. To import a gateway with its access type, use `fromGatewayAttributes()`.
    */
   public static fromGatewayArn(scope: Construct, id: string, gatewayArn: string): IGateway {
+    return Gateway.fromGatewayAttributes(scope, id, { gatewayArn });
+  }
+
+  /**
+   * Import an existing gateway from its attributes.
+   *
+   * The ARN is checked as in `fromGatewayArn()`. The status, the timestamps and the load balancer
+   * count change outside the app, so they aren't available on an imported gateway: reading them
+   * throws.
+   */
+  public static fromGatewayAttributes(scope: Construct, id: string, attrs: GatewayAttributes): IGateway {
+    const { gatewayArn, gatewayAccessType } = attrs;
     const arn = Arn.split(gatewayArn, ArnFormat.SLASH_RESOURCE_NAME);
     let gatewayName: string;
     if (Token.isUnresolved(gatewayArn)) {
@@ -456,8 +536,32 @@ export class Gateway extends Resource implements IGateway {
       public readonly gatewayArn = gatewayArn;
       public readonly gatewayName = gatewayName;
 
+      public get gatewayAccessType(): string {
+        return gatewayAccessType ?? this.notAvailable('gatewayAccessType', '; pass it to Gateway.fromGatewayAttributes()');
+      }
+
+      public get gatewayStatus(): string {
+        return this.notAvailable('gatewayStatus');
+      }
+
+      public get gatewayCreatedAt(): string {
+        return this.notAvailable('gatewayCreatedAt');
+      }
+
+      public get gatewayUpdatedAt(): string {
+        return this.notAvailable('gatewayUpdatedAt');
+      }
+
+      public get gatewayCurrentAlbCount(): number {
+        return this.notAvailable('gatewayCurrentAlbCount');
+      }
+
       public get gatewayRef(): GatewayReference {
         return { gatewayArn: this.gatewayArn };
+      }
+
+      private notAvailable(attribute: string, hint: string = ''): never {
+        throw new ValidationError(lit`GatewayAttributeNotAvailable`, `${attribute} is not available on an imported gateway${hint}`, this);
       }
     }
     return new Import(scope, id, { environmentFromArn: gatewayArn });

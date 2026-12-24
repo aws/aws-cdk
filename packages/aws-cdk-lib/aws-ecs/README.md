@@ -2430,6 +2430,8 @@ service.node.addDependency(association);
 
 To use a gateway that already exists, import it with `ecs.Gateway.fromGatewayArn()`. An ARN known
 at synthesis time must be an Amazon ECS gateway ARN with a gateway name, or the import throws.
+Only the ARN and the name of the imported gateway are available. To import it with its access type as
+well, use `ecs.Gateway.fromGatewayAttributes()`. Reading an attribute that isn't available throws.
 
 ## ServiceManagedVolume
 
