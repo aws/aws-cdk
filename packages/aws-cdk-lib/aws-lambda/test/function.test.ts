@@ -1,5 +1,5 @@
 import * as path from 'path';
-import { testDeprecated, bockfs } from '@aws-cdk/cdk-build-tools';
+import { bockfs } from '@aws-cdk/cdk-build-tools';
 import type * as constructs from 'constructs';
 import * as _ from 'lodash';
 import { Annotations, Match, Template } from '../../assertions';
@@ -307,7 +307,7 @@ describe('function', () => {
     test('applies source arn condition if principal has conditions', () => {
       const stack = new cdk.Stack();
       const fn = newTestLambda(stack);
-      const sourceArn = 'arn:aws:sqs:us-east-1:1111111111:MyQueue';
+      const sourceArn = 'arn:aws:sqs:us-east-1:111111111111:MyQueue';
       const service = 'my-service';
       const principal = new iam.PrincipalWithConditions(new iam.ServicePrincipal(service), {
         ArnLike: {
@@ -2491,35 +2491,6 @@ describe('function', () => {
     });
   });
 
-  testDeprecated('add a version with event invoke config', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const fn = new lambda.Function(stack, 'fn', {
-      code: new lambda.InlineCode('foo'),
-      handler: 'index.handler',
-      runtime: lambda.Runtime.NODEJS_LATEST,
-    });
-
-    // WHEN
-    fn.addVersion('1', 'sha256', 'desc', undefined, {
-      retryAttempts: 0,
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::EventInvokeConfig', {
-      FunctionName: {
-        Ref: 'fn5FF616E3',
-      },
-      Qualifier: {
-        'Fn::GetAtt': [
-          'fnVersion197FA813F',
-          'Version',
-        ],
-      },
-      MaximumRetryAttempts: 0,
-    });
-  });
-
   test('check edge compatibility with env vars that can be removed', () => {
     // GIVEN
     const stack = new cdk.Stack();
@@ -2928,7 +2899,7 @@ describe('function', () => {
         code: new lambda.InlineCode('foo'),
         handler: 'index.handler',
         runtime: lambda.Runtime.PYTHON_3_9,
-        profilingGroup: ProfilingGroup.fromProfilingGroupArn(stack, 'ProfilingGroup', 'arn:aws:codeguru-profiler:us-east-1:1234567890:profilingGroup/MyAwesomeProfilingGroup'),
+        profilingGroup: ProfilingGroup.fromProfilingGroupArn(stack, 'ProfilingGroup', 'arn:aws:codeguru-profiler:us-east-1:123456789012:profilingGroup/MyAwesomeProfilingGroup'),
       });
 
       Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
@@ -2940,7 +2911,7 @@ describe('function', () => {
                 'codeguru-profiler:PostAgentProfile',
               ],
               Effect: 'Allow',
-              Resource: 'arn:aws:codeguru-profiler:us-east-1:1234567890:profilingGroup/MyAwesomeProfilingGroup',
+              Resource: 'arn:aws:codeguru-profiler:us-east-1:123456789012:profilingGroup/MyAwesomeProfilingGroup',
             },
           ],
           Version: '2012-10-17',
@@ -2957,7 +2928,7 @@ describe('function', () => {
         Environment: {
           Variables: {
             AWS_CODEGURU_PROFILER_GROUP_NAME: 'MyAwesomeProfilingGroup',
-            AWS_CODEGURU_PROFILER_GROUP_ARN: 'arn:aws:codeguru-profiler:us-east-1:1234567890:profilingGroup/MyAwesomeProfilingGroup',
+            AWS_CODEGURU_PROFILER_GROUP_ARN: 'arn:aws:codeguru-profiler:us-east-1:123456789012:profilingGroup/MyAwesomeProfilingGroup',
             AWS_CODEGURU_PROFILER_TARGET_REGION: 'us-east-1',
           },
         },
@@ -3517,6 +3488,142 @@ describe('function', () => {
     });
   });
 
+  describe('S3 Files DirectS3Read configuration', () => {
+    function createS3FilesStack(makeOptions?: (bucket: s3.IBucket) => lambda.S3FilesOptions) {
+      const stack = new cdk.Stack();
+      // TODO: Remove this acknowledge once the bundled CFN validation schema includes S3FilesConfig
+      cdk.Validations.of(stack).acknowledge({ id: 'CloudFormation-Validate::F3002', reason: 'S3FilesConfig is a newly launched property not yet in the bundled schema' });
+      const vpc = new ec2.Vpc(stack, 'Vpc', { maxAzs: 3, natGateways: 1 });
+      const bucket = new s3.Bucket(stack, 'Bucket');
+
+      const fileSystem = new s3files.CfnFileSystem(stack, 'S3FilesFs', {
+        bucket: bucket.bucketArn,
+        roleArn: 'arn:aws:iam::123456789012:role/S3FilesRole',
+      });
+
+      const sg = new ec2.SecurityGroup(stack, 'MountTargetSG', { vpc });
+
+      new s3files.CfnMountTarget(stack, 'MountTarget0', {
+        fileSystemId: fileSystem.attrFileSystemId,
+        subnetId: vpc.privateSubnets[0].subnetId,
+        securityGroups: [sg.securityGroupId],
+      });
+
+      const accessPoint = new s3files.CfnAccessPoint(stack, 'AccessPoint', {
+        fileSystemId: fileSystem.attrFileSystemId,
+      });
+
+      new lambda.Function(stack, 'MyFunction', {
+        vpc,
+        handler: 'index.handler',
+        runtime: lambda.Runtime.PYTHON_3_12,
+        code: lambda.Code.fromInline('def handler(event, context): pass'),
+        filesystem: lambda.FileSystem.fromS3FilesAccessPoint(accessPoint, '/mnt/data', makeOptions?.(bucket)),
+      });
+
+      return { stack, bucket, accessPoint };
+    }
+
+    test.each([
+      ['AUTO', lambda.DirectS3Read.auto()],
+      ['DISABLED', lambda.DirectS3Read.disabled()],
+    ])('DirectS3Read.%s renders S3FilesConfig in template', (expected, mode) => {
+      const { stack } = createS3FilesStack(() => ({ directS3Read: mode }));
+
+      Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
+        FileSystemConfigs: [
+          Match.objectLike({
+            S3FilesConfig: {
+              DirectS3Read: expected,
+            },
+          }),
+        ],
+      });
+    });
+
+    test('DirectS3Read.enabled renders ENABLED in S3FilesConfig', () => {
+      const { stack } = createS3FilesStack((bucket) => ({ directS3Read: lambda.DirectS3Read.enabled(bucket) }));
+
+      Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
+        FileSystemConfigs: [
+          Match.objectLike({
+            S3FilesConfig: {
+              DirectS3Read: 'ENABLED',
+            },
+          }),
+        ],
+      });
+    });
+
+    test('no S3FilesConfig is rendered when directS3Read is omitted', () => {
+      const { stack } = createS3FilesStack();
+
+      Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
+        FileSystemConfigs: [
+          Match.objectLike({
+            S3FilesConfig: Match.absent(),
+          }),
+        ],
+      });
+    });
+
+    test('DirectS3Read.enabled(bucket) grants s3:GetObject and s3:GetObjectVersion on the bucket objects', () => {
+      const { stack, bucket } = createS3FilesStack((b) => ({
+        directS3Read: lambda.DirectS3Read.enabled(b),
+      }));
+
+      Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+        PolicyDocument: {
+          Statement: Match.arrayWith([
+            Match.objectLike({
+              Action: ['s3:GetObject', 's3:GetObjectVersion'],
+              Resource: stack.resolve(bucket.arnForObjects('*')),
+            }),
+          ]),
+        },
+      });
+    });
+
+    test('DirectS3Read.enabledWithoutGrant() renders ENABLED and adds no S3 read permissions', () => {
+      const { stack } = createS3FilesStack(() => ({
+        directS3Read: lambda.DirectS3Read.enabledWithoutGrant(),
+      }));
+
+      // The S3FilesConfig is still rendered ...
+      Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
+        FileSystemConfigs: [
+          Match.objectLike({ S3FilesConfig: { DirectS3Read: 'ENABLED' } }),
+        ],
+      });
+      // ... but no s3:GetObject grant was added.
+      Template.fromStack(stack).hasResource('AWS::IAM::Policy', {
+        Properties: {
+          PolicyDocument: {
+            Statement: Match.not(Match.arrayWith([
+              Match.objectLike({ Action: Match.arrayWith(['s3:GetObject']) }),
+            ])),
+          },
+        },
+      });
+    });
+
+    test('DirectS3Read.auto() does not grant S3 read permissions', () => {
+      const { stack } = createS3FilesStack(() => ({
+        directS3Read: lambda.DirectS3Read.auto(),
+      }));
+
+      Template.fromStack(stack).hasResource('AWS::IAM::Policy', {
+        Properties: {
+          PolicyDocument: {
+            Statement: Match.not(Match.arrayWith([
+              Match.objectLike({ Action: Match.arrayWith(['s3:GetObject']) }),
+            ])),
+          },
+        },
+      });
+    });
+  });
+
   describe('code config', () => {
     class MyCode extends lambda.Code {
       public readonly isInline: boolean;
@@ -3688,21 +3795,6 @@ describe('function', () => {
     })).toThrow(/Layers are not supported for container image functions/);
   });
 
-  testDeprecated('specified architectures is recognized', () => {
-    const stack = new cdk.Stack();
-    new lambda.Function(stack, 'MyFunction', {
-      code: lambda.Code.fromInline('foo'),
-      runtime: lambda.Runtime.NODEJS_LATEST,
-      handler: 'index.handler',
-
-      architectures: [lambda.Architecture.ARM_64],
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
-      Architectures: ['arm64'],
-    });
-  });
-
   test('specified architecture is recognized', () => {
     const stack = new cdk.Stack();
     new lambda.Function(stack, 'MyFunction', {
@@ -3716,29 +3808,6 @@ describe('function', () => {
     Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
       Architectures: ['arm64'],
     });
-  });
-
-  testDeprecated('both architectures and architecture are not recognized', () => {
-    const stack = new cdk.Stack();
-    expect(() => new lambda.Function(stack, 'MyFunction', {
-      code: lambda.Code.fromInline('foo'),
-      runtime: lambda.Runtime.NODEJS_LATEST,
-      handler: 'index.handler',
-
-      architecture: lambda.Architecture.ARM_64,
-      architectures: [lambda.Architecture.X86_64],
-    })).toThrow(/architecture or architectures must be specified/);
-  });
-
-  testDeprecated('Only one architecture allowed', () => {
-    const stack = new cdk.Stack();
-    expect(() => new lambda.Function(stack, 'MyFunction', {
-      code: lambda.Code.fromInline('foo'),
-      runtime: lambda.Runtime.NODEJS_LATEST,
-      handler: 'index.handler',
-
-      architectures: [lambda.Architecture.X86_64, lambda.Architecture.ARM_64],
-    })).toThrow(/one architecture must be specified/);
   });
 
   test('Architecture is properly readable from the function', () => {
@@ -4082,6 +4151,62 @@ describe('function', () => {
         snapStart: lambda.SnapStartConf.ON_PUBLISHED_VERSIONS,
       })).toThrow('SnapStart is not supported for functions with tenant isolation mode');
     });
+
+    test('container image function using SnapStart', () => {
+      const stack = new cdk.Stack();
+
+      // WHEN
+      const fn = new lambda.DockerImageFunction(stack, 'MyLambda', {
+        code: lambda.DockerImageCode.fromImageAsset(path.join(__dirname, 'docker-lambda-handler')),
+        snapStart: lambda.SnapStartConf.ON_PUBLISHED_VERSIONS,
+      });
+
+      fn.currentVersion;
+
+      // THEN
+      Template.fromStack(stack).hasResource('AWS::Lambda::Function', {
+        Properties: {
+          PackageType: 'Image',
+          SnapStart: {
+            ApplyOn: 'PublishedVersions',
+          },
+        },
+      });
+    });
+
+    test('container image function with SnapStart and EFS throws', () => {
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'Vpc', { maxAzs: 3, natGateways: 1 });
+      const fs = new efs.FileSystem(stack, 'Efs', { vpc });
+      const accessPoint = fs.addAccessPoint('AccessPoint');
+
+      expect(() => new lambda.DockerImageFunction(stack, 'MyLambda', {
+        code: lambda.DockerImageCode.fromImageAsset(path.join(__dirname, 'docker-lambda-handler')),
+        vpc,
+        filesystem: lambda.FileSystem.fromEfsAccessPoint(accessPoint, '/mnt/msg'),
+        snapStart: lambda.SnapStartConf.ON_PUBLISHED_VERSIONS,
+      })).toThrow('SnapStart is currently not supported using EFS');
+    });
+
+    test('container image function with SnapStart and >512 MiB ephemeral storage throws', () => {
+      const stack = new cdk.Stack();
+
+      expect(() => new lambda.DockerImageFunction(stack, 'MyLambda', {
+        code: lambda.DockerImageCode.fromImageAsset(path.join(__dirname, 'docker-lambda-handler')),
+        ephemeralStorageSize: Size.mebibytes(1024),
+        snapStart: lambda.SnapStartConf.ON_PUBLISHED_VERSIONS,
+      })).toThrow('SnapStart is currently not supported using more than 512 MiB Ephemeral Storage');
+    });
+
+    test('container image function with SnapStart and tenant isolation throws', () => {
+      const stack = new cdk.Stack();
+
+      expect(() => new lambda.DockerImageFunction(stack, 'MyLambda', {
+        code: lambda.DockerImageCode.fromImageAsset(path.join(__dirname, 'docker-lambda-handler')),
+        tenancyConfig: lambda.TenancyConfig.PER_TENANT,
+        snapStart: lambda.SnapStartConf.ON_PUBLISHED_VERSIONS,
+      })).toThrow('SnapStart is not supported for functions with tenant isolation mode');
+    });
   });
 
   describe('Recursive Loop', () => {
@@ -4346,21 +4471,6 @@ describe('function', () => {
       })).toThrow(/Cannot configure \'allowAllIpv6Outbound\' without configuring a VPC/);
     });
 
-    test('throws when both allowAllIpv6Outbound and securityGroup are defined', () => {
-      const stack = new cdk.Stack();
-      const vpc = new ec2.Vpc(stack, 'Vpc');
-      const securityGroup = new ec2.SecurityGroup(stack, 'SecurityGroup', { vpc: vpc });
-
-      expect(() => new lambda.Function(stack, 'MyLambda', {
-        code: new lambda.InlineCode('foo'),
-        handler: 'index.handler',
-        runtime: lambda.Runtime.NODEJS_LATEST,
-        allowAllIpv6Outbound: true,
-        vpc,
-        securityGroup: securityGroup,
-      })).toThrow(/Configure \'allowAllIpv6Outbound\' directly on the supplied SecurityGroup./);
-    });
-
     test('throws when both allowAllIpv6Outbound and securityGroups are defined', () => {
       const stack = new cdk.Stack();
       const vpc = new ec2.Vpc(stack, 'Vpc');
@@ -4497,7 +4607,6 @@ test('test 2.87.0 version hash stability', () => {
     },
   });
   cdk.Validations.of(app).acknowledge(
-    { id: 'CloudFormation-Validate::E3071', reason: 'Node 99.x supports inline code' },
     { id: 'CloudFormation-Validate::W3030', reason: 'Node 99.x is not valid, sure' },
   );
   const stack = new cdk.Stack(app, 'Stack');
@@ -4556,25 +4665,6 @@ test('test 2.87.0 version hash stability', () => {
 });
 
 describe('VPC configuration', () => {
-  test('with both securityGroup and securityGroups', () => {
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'Vpc', {
-      maxAzs: 3,
-      natGateways: 1,
-    });
-    const securityGroup = new ec2.SecurityGroup(stack, 'LambdaSG', {
-      vpc,
-      allowAllOutbound: false,
-    });
-    expect(() => new lambda.Function(stack, 'MyLambda', {
-      code: new lambda.InlineCode('foo'),
-      handler: 'index.handler',
-      runtime: lambda.Runtime.PYTHON_3_9,
-      securityGroup,
-      securityGroups: [securityGroup],
-    })).toThrow(/Only one of the function props, securityGroup or securityGroups, is allowed/);
-  });
-
   test('with allowAllOutbound and no VPC', () => {
     const stack = new cdk.Stack();
     expect(() => new lambda.Function(stack, 'MyLambda', {
@@ -4593,24 +4683,6 @@ describe('VPC configuration', () => {
       runtime: lambda.Runtime.PYTHON_3_9,
       allowAllOutbound: true,
     })).toThrow(/Cannot configure 'allowAllOutbound' without configuring a VPC/);
-  });
-
-  test('with securityGroup and no VPC', () => {
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'Vpc', {
-      maxAzs: 3,
-      natGateways: 1,
-    });
-    const securityGroup = new ec2.SecurityGroup(stack, 'LambdaSG', {
-      vpc,
-      allowAllOutbound: false,
-    });
-    expect(() => new lambda.Function(stack, 'MyLambda', {
-      code: new lambda.InlineCode('foo'),
-      handler: 'index.handler',
-      runtime: lambda.Runtime.PYTHON_3_9,
-      securityGroup,
-    })).toThrow(/Cannot configure 'securityGroup' without configuring a VPC/);
   });
 
   test('with securityGroups and no VPC', () => {
@@ -4639,26 +4711,6 @@ describe('VPC configuration', () => {
       runtime: lambda.Runtime.PYTHON_3_9,
       vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
     })).toThrow(/Cannot configure 'vpcSubnets' without configuring a VPC/);
-  });
-
-  test('with securityGroup and allowAllOutbound', () => {
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'Vpc', {
-      maxAzs: 3,
-      natGateways: 1,
-    });
-    const securityGroup = new ec2.SecurityGroup(stack, 'LambdaSG', {
-      vpc,
-      allowAllOutbound: false,
-    });
-    expect(() => new lambda.Function(stack, 'MyLambda', {
-      vpc,
-      code: new lambda.InlineCode('foo'),
-      handler: 'index.handler',
-      runtime: lambda.Runtime.PYTHON_3_9,
-      securityGroup,
-      allowAllOutbound: false,
-    })).toThrow(/Configure 'allowAllOutbound' directly on the supplied SecurityGroup./);
   });
 
   test('with securityGroups and allowAllOutbound', () => {
@@ -5165,6 +5217,53 @@ describe('CMCMK', () => {
   });
 });
 
+describe('s3ObjectStorageMode', () => {
+  test.each([
+    lambda.S3ObjectStorageMode.COPY,
+    lambda.S3ObjectStorageMode.REFERENCE,
+  ])('sets S3ObjectStorageMode using fromBucketV2: %s', (s3ObjectStorageMode) => {
+    const stack = new cdk.Stack();
+    const bucket = s3.Bucket.fromBucketName(stack, 'Bucket', 'bucketname');
+
+    new lambda.Function(stack, 'Lambda', {
+      code: lambda.Code.fromBucketV2(bucket, 'script.zip', {
+        objectVersion: 'object-version',
+        s3ObjectStorageMode,
+      }),
+      handler: 'index.handler',
+      runtime: lambda.Runtime.PYTHON_3_9,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
+      Code: {
+        S3Bucket: 'bucketname',
+        S3Key: 'script.zip',
+        S3ObjectVersion: 'object-version',
+        S3ObjectStorageMode: s3ObjectStorageMode,
+      },
+    });
+  });
+
+  test('does not set S3ObjectStorageMode by default', () => {
+    const stack = new cdk.Stack();
+    const bucket = s3.Bucket.fromBucketName(stack, 'Bucket', 'bucketname');
+
+    new lambda.Function(stack, 'Lambda', {
+      code: lambda.Code.fromBucketV2(bucket, 'script.zip', {
+        objectVersion: 'object-version',
+      }),
+      handler: 'index.handler',
+      runtime: lambda.Runtime.PYTHON_3_9,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
+      Code: {
+        S3ObjectStorageMode: Match.absent(),
+      },
+    });
+  });
+});
+
 describe('tag propagation to logGroup on FF USE_CDK_MANAGED_LAMBDA_LOGGROUP enabled', () => {
   it('log group inherits tags from function when USE_CDK_MANAGED_LAMBDA_LOGGROUP is enabled', () => {
     const app = new cdk.App({ context: { [cxapi.USE_CDK_MANAGED_LAMBDA_LOGGROUP]: true } });
@@ -5279,7 +5378,7 @@ describe('telemetry metadata', () => {
       runtime: lambda.Runtime.NODEJS_LATEST,
     });
 
-    fn.addEnvironment('foo', '1234567890', {
+    fn.addEnvironment('foo', '123456789012', {
       removeInEdge: true,
     });
 
@@ -5394,7 +5493,7 @@ describe('L1 Relationships', () => {
     const bucket = new s3.Bucket(stack, 'MyBucket');
 
     const codeToken = cdk.Token.asAny({
-      resolve: () => ({ s3Bucket: bucket.bucketName }),
+      resolve: () => ({ s3Bucket: bucket.bucketName, s3Key: 'code.zip' }),
     });
 
     const fsConfigToken = cdk.Token.asAny({
@@ -5409,7 +5508,7 @@ describe('L1 Relationships', () => {
     Template.fromStack(stack).hasResource('AWS::Lambda::Function', {
       Properties: {
         Role: { 'Fn::GetAtt': ['SomeRole6DDC54DD', 'Arn'] },
-        Code: { S3Bucket: { Ref: 'MyBucketF68F3FF0' } },
+        Code: { S3Bucket: { Ref: 'MyBucketF68F3FF0' }, S3Key: 'code.zip' },
         FileSystemConfigs: [{ Arn: 'TestArn', LocalMountPath: '/mnt' }],
       },
     });

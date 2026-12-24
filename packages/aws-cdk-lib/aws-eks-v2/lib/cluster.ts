@@ -9,6 +9,7 @@ import type { IAddon } from './addon';
 import { Addon } from './addon';
 import type { AlbControllerOptions } from './alb-controller';
 import { AlbController } from './alb-controller';
+import { CfnCluster } from './eks.generated';
 import type { FargateProfileOptions } from './fargate-profile';
 import { FargateProfile } from './fargate-profile';
 import type { HelmChartOptions } from './helm-chart';
@@ -29,8 +30,6 @@ import { ServiceAccount } from './service-account';
 import { renderAmazonLinuxUserData, renderBottlerocketUserData } from './user-data';
 import * as autoscaling from '../../aws-autoscaling';
 import * as ec2 from '../../aws-ec2';
-import { CfnCluster } from '../../aws-eks';
-import type { ClusterReference, IClusterRef } from '../../aws-eks';
 import * as iam from '../../aws-iam';
 import type * as kms from '../../aws-kms';
 import * as ssm from '../../aws-ssm';
@@ -42,6 +41,7 @@ import { MethodMetadata, addConstructMetadata } from '../../core/lib/metadata-re
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import { EKS_USE_NATIVE_OIDC_PROVIDER } from '../../cx-api';
+import type { ClusterReference, IClusterRef } from '../../interfaces/generated/aws-eks-interfaces.generated';
 
 // defaults are based on https://eksctl.io
 const DEFAULT_CAPACITY_COUNT = 2;
@@ -144,16 +144,16 @@ export interface ICluster extends IResource, ec2.IConnectable, IClusterRef {
   /**
    * Indicates whether Kubernetes resources can be automatically pruned. When
    * this is enabled (default), prune labels will be allocated and injected to
-   * each resource. These labels will then be used when issuing the `kubectl
-   * apply` operation with the `--prune` switch.
+   * each resource. These labels will then be used when issuing the
+   * `kubectl apply` operation with the `--prune` switch.
    */
   readonly prune: boolean;
 
   /**
    * Creates a new service account with corresponding IAM Role (IRSA).
    *
-   * @param id logical id of service account
-   * @param options service account options
+   * @param id - logical id of service account
+   * @param options - service account options
    */
   addServiceAccount(id: string, options?: ServiceAccountOptions): ServiceAccount;
 
@@ -162,8 +162,8 @@ export interface ICluster extends IResource, ec2.IConnectable, IClusterRef {
    *
    * The manifest will be applied/deleted using kubectl as needed.
    *
-   * @param id logical id of this manifest
-   * @param manifest a list of Kubernetes resource specifications
+   * @param id - logical id of this manifest
+   * @param manifest - a list of Kubernetes resource specifications
    * @returns a `KubernetesManifest` object.
    */
   addManifest(id: string, ...manifest: Record<string, any>[]): KubernetesManifest;
@@ -171,8 +171,8 @@ export interface ICluster extends IResource, ec2.IConnectable, IClusterRef {
   /**
    * Defines a Helm chart in this cluster.
    *
-   * @param id logical id of this chart.
-   * @param options options of this chart.
+   * @param id - logical id of this chart.
+   * @param options - options of this chart.
    * @returns a `HelmChart` construct
    */
   addHelmChart(id: string, options: HelmChartOptions): HelmChart;
@@ -180,8 +180,8 @@ export interface ICluster extends IResource, ec2.IConnectable, IClusterRef {
   /**
    * Defines a CDK8s chart in this cluster.
    *
-   * @param id logical id of this chart.
-   * @param chart the cdk8s chart.
+   * @param id - logical id of this chart.
+   * @param chart - the cdk8s chart.
    * @returns a `KubernetesManifest` construct representing the chart.
    */
   addCdk8sChart(id: string, chart: Construct, options?: KubernetesManifestOptions): KubernetesManifest;
@@ -197,8 +197,8 @@ export interface ICluster extends IResource, ec2.IConnectable, IClusterRef {
    * Prefer to use `addAutoScalingGroupCapacity` if possible.
    *
    * @see https://docs.aws.amazon.com/eks/latest/userguide/launch-workers.html
-   * @param autoScalingGroup [disable-awslint:ref-via-interface]
-   * @param options options for adding auto scaling groups, like customizing the bootstrap script
+   * @param autoScalingGroup - [disable-awslint:ref-via-interface]
+   * @param options - options for adding auto scaling groups, like customizing the bootstrap script
    */
   connectAutoScalingGroupCapacity(autoScalingGroup: autoscaling.AutoScalingGroup, options: AutoScalingGroupOptions): void;
 }
@@ -292,6 +292,60 @@ export interface ClusterAttributes {
    * @default true
    */
   readonly prune?: boolean;
+}
+
+/**
+ * The scaling tier for the EKS cluster provisioned control plane.
+ *
+ * Amazon EKS Provisioned Control Plane lets you select a scaling tier to ensure high and
+ * predictable control plane performance for demanding workloads such as AI training/inference,
+ * high-performance computing, or large-scale data processing.
+ *
+ * @see https://docs.aws.amazon.com/eks/latest/userguide/eks-provisioned-control-plane.html
+ */
+export class ControlPlaneScalingTier {
+  /**
+   * Standard control plane. This is the EKS service default and incurs no additional cost.
+   */
+  public static readonly STANDARD = new ControlPlaneScalingTier('standard');
+
+  /**
+   * Extra-large provisioned control plane tier.
+   */
+  public static readonly TIER_XL = new ControlPlaneScalingTier('tier-xl');
+
+  /**
+   * 2x extra-large provisioned control plane tier.
+   */
+  public static readonly TIER_2XL = new ControlPlaneScalingTier('tier-2xl');
+
+  /**
+   * 4x extra-large provisioned control plane tier.
+   */
+  public static readonly TIER_4XL = new ControlPlaneScalingTier('tier-4xl');
+
+  /**
+   * 8x extra-large provisioned control plane tier.
+   */
+  public static readonly TIER_8XL = new ControlPlaneScalingTier('tier-8xl');
+
+  /**
+   * A custom scaling tier, for values not yet available as a static member.
+   *
+   * @param tier - the scaling tier value as expected by the EKS API (for example `tier-16xl`)
+   */
+  public static of(tier: string): ControlPlaneScalingTier {
+    return new ControlPlaneScalingTier(tier);
+  }
+
+  /**
+   * The string value of the scaling tier as expected by the EKS API.
+   */
+  public readonly value: string;
+
+  private constructor(value: string) {
+    this.value = value;
+  }
 }
 
 /**
@@ -451,6 +505,18 @@ export interface ClusterCommonOptions {
   readonly remotePodNetworks?: RemotePodNetwork[];
 
   /**
+   * The scaling tier for the cluster's provisioned control plane.
+   *
+   * Provisioned Control Plane allows you to select a scaling tier to ensure
+   * high and predictable performance for demanding workloads such as
+   * AI training/inference, high-performance computing, or large-scale data processing.
+   *
+   * @default - Standard control plane (no provisioned tier)
+   * @see https://docs.aws.amazon.com/eks/latest/userguide/eks-provisioned-control-plane.html
+   */
+  readonly controlPlaneScalingTier?: ControlPlaneScalingTier;
+
+  /**
    * The removal policy applied to all CloudFormation resources created by this construct
    * when they are no longer managed by CloudFormation.
    *
@@ -504,7 +570,7 @@ export class EndpointAccess {
    * specify include the addresses that worker nodes and Fargate pods (if you use them)
    * access the public endpoint from.
    *
-   * @param cidr The CIDR blocks.
+   * @param cidr - The CIDR blocks.
    */
   public static readonly PUBLIC = new EndpointAccess({ privateAccess: false, publicAccess: true });
 
@@ -523,7 +589,7 @@ export class EndpointAccess {
    * specify include the addresses that worker nodes and Fargate pods (if you use them)
    * access the public endpoint from.
    *
-   * @param cidr The CIDR blocks.
+   * @param cidr - The CIDR blocks.
    */
   public static readonly PUBLIC_AND_PRIVATE = new EndpointAccess({ privateAccess: true, publicAccess: true });
 
@@ -543,7 +609,7 @@ export class EndpointAccess {
    * Restrict public access to specific CIDR blocks.
    * If public access is disabled, this method will result in an error.
    *
-   * @param cidr CIDR blocks.
+   * @param cidr - CIDR blocks.
    */
   public onlyFrom(...cidr: string[]) {
     if (!this._config.privateAccess) {
@@ -631,7 +697,7 @@ export interface ClusterProps extends ClusterCommonOptions {
 
   /**
    * The instance type to use for the default capacity. This will only be taken
-   * into account if `defaultCapacity` is > 0.
+   * into account if `defaultCapacity` is `>` 0.
    *
    * @default m5.large
    */
@@ -666,8 +732,8 @@ export interface ClusterProps extends ClusterCommonOptions {
   readonly bootstrapSelfManagedAddons?: boolean;
 
   /**
-   * Determines whether a CloudFormation output with the `aws eks
-   * update-kubeconfig` command will be synthesized. This command will include
+   * Determines whether a CloudFormation output with the
+   * `aws eks update-kubeconfig` command will be synthesized. This command will include
    * the cluster name and, if applicable, the ARN of the masters IAM role.
    *
    * @default true
@@ -780,13 +846,31 @@ export class KubernetesVersion {
   public static readonly V1_35 = KubernetesVersion.of('1.35');
 
   /**
+   * Kubernetes version 1.36
+   *
+   * When creating a `Cluster` with this version, you need to also specify the
+   * `kubectlLayer` property with a `KubectlV36Layer` from
+   * `@aws-cdk/lambda-layer-kubectl-v36`.
+   */
+  public static readonly V1_36 = KubernetesVersion.of('1.36');
+
+  /**
+   * Kubernetes version 1.37
+   *
+   * When creating a `Cluster` with this version, you need to also specify the
+   * `kubectlLayer` property with a `KubectlV37Layer` from
+   * `@aws-cdk/lambda-layer-kubectl-v37`.
+   */
+  public static readonly V1_37 = KubernetesVersion.of('1.37');
+
+  /**
    * Custom cluster version
-   * @param version custom version number
+   * @param version - custom version number
    */
   public static of(version: string) { return new KubernetesVersion(version); }
   /**
    *
-   * @param version cluster version number
+   * @param version - cluster version number
    */
   private constructor(public readonly version: string) { }
 }
@@ -851,8 +935,8 @@ abstract class ClusterBase extends Resource implements ICluster {
    *
    * The manifest will be applied/deleted using kubectl as needed.
    *
-   * @param id logical id of this manifest
-   * @param manifest a list of Kubernetes resource specifications
+   * @param id - logical id of this manifest
+   * @param manifest - a list of Kubernetes resource specifications
    * @returns a `KubernetesResource` object.
    */
   public addManifest(id: string, ...manifest: Record<string, any>[]): KubernetesManifest {
@@ -862,8 +946,8 @@ abstract class ClusterBase extends Resource implements ICluster {
   /**
    * Defines a Helm chart in this cluster.
    *
-   * @param id logical id of this chart.
-   * @param options options of this chart.
+   * @param id - logical id of this chart.
+   * @param options - options of this chart.
    * @returns a `HelmChart` construct
    */
   public addHelmChart(id: string, options: HelmChartOptions): HelmChart {
@@ -873,8 +957,8 @@ abstract class ClusterBase extends Resource implements ICluster {
   /**
    * Defines a CDK8s chart in this cluster.
    *
-   * @param id logical id of this chart.
-   * @param chart the cdk8s chart.
+   * @param id - logical id of this chart.
+   * @param chart - the cdk8s chart.
    * @returns a `KubernetesManifest` construct representing the chart.
    */
   public addCdk8sChart(id: string, chart: Construct, options: KubernetesManifestOptions = {}): KubernetesManifest {
@@ -912,8 +996,8 @@ abstract class ClusterBase extends Resource implements ICluster {
    * Prefer to use `addAutoScalingGroupCapacity` if possible.
    *
    * @see https://docs.aws.amazon.com/eks/latest/userguide/launch-workers.html
-   * @param autoScalingGroup [disable-awslint:ref-via-interface]
-   * @param options options for adding auto scaling groups, like customizing the bootstrap script
+   * @param autoScalingGroup - [disable-awslint:ref-via-interface]
+   * @param options - options for adding auto scaling groups, like customizing the bootstrap script
    */
   public connectAutoScalingGroupCapacity(autoScalingGroup: autoscaling.AutoScalingGroup, options: AutoScalingGroupOptions) {
     // self rules
@@ -1027,7 +1111,7 @@ export interface GrantAccessOptions {
    * `AccessEntryType.HYBRID_LINUX` for EKS Hybrid Nodes, or
    * `AccessEntryType.HYPERPOD_LINUX` for SageMaker HyperPod.
    *
-   * Note that EC2, HYBRID_LINUX, and HYPERPOD_LINUX types cannot
+   * Note that HYBRID_LINUX and HYPERPOD_LINUX types cannot
    * have access policies attached per AWS EKS API constraints.
    *
    * @default AccessEntryType.STANDARD - Standard access entry type that supports access policies
@@ -1050,9 +1134,9 @@ export class Cluster extends ClusterBase {
   /**
    * Import an existing cluster
    *
-   * @param scope the construct scope, in most cases 'this'
-   * @param id the id or name to import as
-   * @param attrs the cluster properties to use for importing information
+   * @param scope - the construct scope, in most cases 'this'
+   * @param id - the id or name to import as
+   * @param attrs - the cluster properties to use for importing information
    */
   public static fromClusterAttributes(scope: Construct, id: string, attrs: ClusterAttributes): ICluster {
     return new ImportedCluster(scope, id, attrs);
@@ -1114,9 +1198,6 @@ export class Cluster extends ClusterBase {
 
   /**
    * Manages connection rules (Security Group Rules) for the cluster
-   *
-   * @type {ec2.Connections}
-   * @memberof Cluster
    */
   public readonly connections: ec2.Connections;
 
@@ -1212,9 +1293,9 @@ export class Cluster extends ClusterBase {
   /**
    * Initiates an EKS Cluster with the supplied arguments
    *
-   * @param scope a Construct, most likely a cdk.Stack created
-   * @param id the id of the Construct to create
-   * @param props properties in the IClusterProps interface
+   * @param scope - a Construct, most likely a cdk.Stack created
+   * @param id - the id of the Construct to create
+   * @param props - properties in the IClusterProps interface
    */
   constructor(scope: Construct, id: string, props: ClusterProps) {
     super(scope, id, {
@@ -1373,6 +1454,9 @@ export class Cluster extends ClusterBase {
       tags: Object.keys(props.tags ?? {}).map(k => ({ key: k, value: props.tags![k] })),
       logging: this.logging,
       bootstrapSelfManagedAddons: props.bootstrapSelfManagedAddons,
+      controlPlaneScalingConfig: props.controlPlaneScalingTier
+        ? { tier: props.controlPlaneScalingTier.value }
+        : undefined,
     });
 
     this.node.defaultChild = resource;
@@ -1582,8 +1666,8 @@ export class Cluster extends ClusterBase {
   /**
    * Fetch the load balancer address of a service of type 'LoadBalancer'.
    *
-   * @param serviceName The name of the service.
-   * @param options Additional operation options.
+   * @param serviceName - The name of the service.
+   * @param options - Additional operation options.
    */
   @MethodMetadata()
   public getServiceLoadBalancerAddress(serviceName: string, options: ServiceLoadBalancerAddressOptions = {}): string {
@@ -1602,8 +1686,8 @@ export class Cluster extends ClusterBase {
   /**
    * Fetch the load balancer address of an ingress backed by a load balancer.
    *
-   * @param ingressName The name of the ingress.
-   * @param options Additional operation options.
+   * @param ingressName - The name of the ingress.
+   * @param options - Additional operation options.
    */
   @MethodMetadata()
   public getIngressLoadBalancerAddress(ingressName: string, options: IngressLoadBalancerAddressOptions = {}): string {
@@ -1669,8 +1753,8 @@ export class Cluster extends ClusterBase {
    * This method will create a new managed nodegroup and add into the capacity.
    *
    * @see https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html
-   * @param id The ID of the nodegroup
-   * @param options options for creating a new nodegroup
+   * @param id - The ID of the nodegroup
+   * @param options - options for creating a new nodegroup
    */
   @MethodMetadata()
   public addNodegroupCapacity(id: string, options?: NodegroupOptions): Nodegroup {
@@ -1755,8 +1839,8 @@ export class Cluster extends ClusterBase {
    * Adds a Fargate profile to this cluster.
    * @see https://docs.aws.amazon.com/eks/latest/userguide/fargate-profile.html
    *
-   * @param id the id of this profile
-   * @param options profile options
+   * @param id - the id of this profile
+   * @param options - profile options
    */
   @MethodMetadata()
   public addFargateProfile(id: string, options: FargateProfileOptions) {
@@ -1787,7 +1871,7 @@ export class Cluster extends ClusterBase {
    * validate all autoMode relevant configurations to ensure they are correct and throw
    * errors if they are not.
    *
-   * @param props ClusterProps
+   * @param props - ClusterProps
    *
    */
   private isValidAutoModeConfig(props: ClusterProps): boolean {
@@ -1918,9 +2002,9 @@ export class Cluster extends ClusterBase {
    *
    * @param props - Options for adding the access entry.
    *
-   * @throws {Error} If the uniqueName generated for the new access entry is not unique.
+   * @throws If the uniqueName generated for the new access entry is not unique.
    *
-   * @returns {void}
+   * @returns `{void}`
    */
   private addToAccessEntry(props: AddAccessEntryOptions) {
     const entry = this.accessEntries.get(props.principal);
@@ -2335,7 +2419,8 @@ export class EksOptimizedImage implements ec2.IMachineImage {
    * Return the correct image
    */
   public getImage(scope: Construct): ec2.MachineImageConfig {
-    Validations.of(scope).acknowledge({
+    // Warning gets reported against Stack
+    Validations.of(Stack.of(scope)).acknowledge({
       id: 'CloudFormation-Validate::W2506',
       reason: 'SSM parameter is typed as String instead of AWS::SSM::Parameter::Value<AWS::EC2::Image::Id> for historical reasons.',
     });
@@ -2450,10 +2535,18 @@ function nodeTypeForInstanceType(instanceType: ec2.InstanceType) {
 }
 
 function cpuArchForInstanceType(instanceType: ec2.InstanceType) {
-  return INSTANCE_TYPES.graviton2.includes(instanceType.toString().substring(0, 3)) ? CpuArch.ARM_64 :
-    INSTANCE_TYPES.graviton3.includes(instanceType.toString().substring(0, 3)) ? CpuArch.ARM_64 :
-      INSTANCE_TYPES.graviton.includes(instanceType.toString().substring(0, 2)) ? CpuArch.ARM_64 :
-        CpuArch.X86_64;
+  // Unresolved (token) instance types can't be inspected at synth time; keep the x86_64 default.
+  if (Token.isUnresolved(instanceType.toString())) {
+    return CpuArch.X86_64;
+  }
+  let architecture: ec2.InstanceArchitecture;
+  try {
+    architecture = instanceType.architecture;
+  } catch {
+    // The getter throws MalformedInstanceTypeIdentifier for names it can't parse; keep the x86_64 default, as before.
+    return CpuArch.X86_64;
+  }
+  return architecture === ec2.InstanceArchitecture.ARM_64 ? CpuArch.ARM_64 : CpuArch.X86_64;
 }
 
 function flatten<A>(xss: A[][]): A[] {

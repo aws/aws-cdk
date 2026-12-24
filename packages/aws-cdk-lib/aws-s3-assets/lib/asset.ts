@@ -1,7 +1,5 @@
 import * as path from 'path';
 import { Construct } from 'constructs';
-import { toSymlinkFollow } from './compat';
-import type { CopyOptions } from '../../assets';
 import type * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import * as s3 from '../../aws-s3';
@@ -10,7 +8,7 @@ import { ValidationError } from '../../core/lib/errors';
 import { lit } from '../../core/lib/private/literal-string';
 import * as cxapi from '../../cx-api';
 
-export interface AssetOptions extends CopyOptions, cdk.FileCopyOptions, cdk.AssetOptions {
+export interface AssetOptions extends cdk.FileCopyOptions, cdk.AssetOptions {
   /**
    * A list of principals that should be able to read this asset from S3.
    * You can use `asset.grantRead(principal)` to grant read permissions later.
@@ -18,24 +16,6 @@ export interface AssetOptions extends CopyOptions, cdk.FileCopyOptions, cdk.Asse
    * @default - No principals that can read file asset.
    */
   readonly readers?: iam.IGrantable[];
-
-  /**
-   * Custom hash to use when identifying the specific version of the asset. For consistency,
-   * this custom hash will be SHA256 hashed and encoded as hex. The resulting hash will be
-   * the asset hash.
-   *
-   * NOTE: the source hash is used in order to identify a specific revision of the asset,
-   * and used for optimizing and caching deployment activities related to this asset such as
-   * packaging, uploading to Amazon S3, etc. If you chose to customize the source hash,
-   * you will need to make sure it is updated every time the source changes, or otherwise
-   * it is possible that some deployments will not be invalidated.
-   *
-   * @default - automatically calculate source hash based on the contents
-   * of the source file or directory.
-   *
-   * @deprecated see `assetHash` and `assetHashType`
-   */
-  readonly sourceHash?: string;
 
   /**
    * Whether or not the asset needs to exist beyond deployment time; i.e.
@@ -78,6 +58,42 @@ export interface AssetOptions extends CopyOptions, cdk.FileCopyOptions, cdk.Asse
    * @default - Stack-relative construct path
    */
   readonly displayName?: string;
+
+  /**
+   * A strategy for how to handle symlinks during asset publishing
+   *
+   * Symlinks may be materialized or rejected.
+   *
+   * File assets go through 2 different operations before they end up in
+   * S3, staging and publishing, which do not necessarily happen on the
+   * same machine:
+   *
+   * ```text
+   * ┌──────────┐           ┌──────────┐            ┌──────────┐
+   * │          │  staging  │  Cloud   │ publishing │          │
+   * │  Source  │──────────▶│ Assembly │───────────▶│    S3    │
+   * │          │  (app)    │          │   (cli)    │          │
+   * └──────────┘           └──────────┘     ^      └──────────┘
+   *                                         |
+   *                                  allowExternalSymlinks
+   * ```
+   *
+   * The handling of symlinks during the publishg operation is controlled
+   * by the `allowExternalSymlinks` option.
+   *
+   * Handling of symlinks during the staging operation is controlled by the
+   * `followSymlinks` option.
+   *
+   * The default value of `allowExternalSymlinks` is `false`, unless the
+   * `followSymlinks` option is explicitly set to `SymlinkFollowMode.NEVER`.
+   * If `followSymlinks` is left unset, it behaves like "never" but it will
+   * NOT make `allowExternalSymlinks` true automatically.
+   *
+   * Explicitly setting this to `true` changes the asset hash.
+   *
+   * @default false, unless the `followSymlinks` option is explicitly set to `SymlinkFollowMode.NEVER`.
+   */
+  readonly allowExternalSymlinks?: boolean;
 }
 
 export interface AssetProps extends AssetOptions {
@@ -105,12 +121,6 @@ export class Asset extends Construct implements cdk.IAsset {
    * Attribute which represents the S3 object key of this asset.
    */
   public readonly s3ObjectKey: string;
-
-  /**
-   * Attribute which represents the S3 URL of this asset.
-   * @deprecated use `httpUrl`
-   */
-  public readonly s3Url: string;
 
   /**
    * Attribute which represents the S3 HTTP URL of this asset.
@@ -149,13 +159,6 @@ export class Asset extends Construct implements cdk.IAsset {
    */
   public readonly isZipArchive: boolean;
 
-  /**
-   * A cryptographic hash of the asset.
-   *
-   * @deprecated see `assetHash`
-   */
-  public readonly sourceHash: string;
-
   public readonly assetHash: string;
 
   /**
@@ -176,12 +179,12 @@ export class Asset extends Construct implements cdk.IAsset {
     const staging = new cdk.AssetStaging(this, 'Stage', {
       ...props,
       sourcePath: path.resolve(props.path),
-      follow: props.followSymlinks ?? toSymlinkFollow(props.follow),
-      assetHash: props.assetHash ?? props.sourceHash,
+      follow: props.followSymlinks,
+      // Only salt when explicitly true, so existing asset hashes don't change
+      extraHash: props.allowExternalSymlinks === true ? 'allowExternalSymlinks' : undefined,
     });
 
     this.assetHash = staging.assetHash;
-    this.sourceHash = this.assetHash;
 
     const stack = cdk.Stack.of(this);
 
@@ -191,19 +194,31 @@ export class Asset extends Construct implements cdk.IAsset {
 
     this.isZipArchive = staging.isArchive;
 
+    const allowExternalSymlinks = props.allowExternalSymlinks ?? (props.followSymlinks === cdk.SymlinkFollowMode.NEVER);
+
+    // Add to the asset manifest so it will be published later.
     const location = stack.synthesizer.addFileAsset({
       packaging: staging.packaging,
-      sourceHash: this.sourceHash,
+      sourceHash: this.assetHash,
       fileName: this.assetPath,
       deployTime: props.deployTime,
       displayName: props.displayName ?? cdk.Names.stackRelativeConstructPath(this),
+      allowExternalSymlinks,
+    });
+
+    // Check the contract, because there are potentially multiple implementors of
+    // this and they might make mistakes.
+    contract(`${stack.synthesizer.constructor.name}.addFileAsset()`, (c) => {
+      c.assertString(location, 'bucketName');
+      c.assertString(location, 'objectKey');
+      c.assertString(location, 's3ObjectUrl');
+      c.assertString(location, 'httpUrl');
     });
 
     this.s3BucketName = location.bucketName;
     this.s3ObjectKey = location.objectKey;
     this.s3ObjectUrl = location.s3ObjectUrl;
     this.httpUrl = location.httpUrl;
-    this.s3Url = location.httpUrl; // for backwards compatibility
 
     const kmsKey = location.kmsKeyArn ? kms.Key.fromKeyArn(this, 'Key', location.kmsKeyArn) : undefined;
 
@@ -229,8 +244,8 @@ export class Asset extends Construct implements cdk.IAsset {
    *
    * @see https://github.com/aws/aws-cdk/issues/1432
    *
-   * @param resource The CloudFormation resource which is using this asset [disable-awslint:ref-via-interface]
-   * @param resourceProperty The property name where this asset is referenced
+   * @param resource - The CloudFormation resource which is using this asset [disable-awslint:ref-via-interface]
+   * @param resourceProperty - The property name where this asset is referenced
    * (e.g. "Code" for AWS::Lambda::Function)
    */
   public addResourceMetadata(resource: cdk.CfnResource, resourceProperty: string) {
@@ -257,4 +272,18 @@ export class Asset extends Construct implements cdk.IAsset {
     // version (for example, when using Lambda traffic shifting).
     this.bucket.grantRead(grantee);
   }
+}
+
+interface Contract {
+  assertString<A extends object, K extends keyof A>(obj: A, key: K): void;
+}
+
+function contract(contractName: string, block: (c: Contract) => void) {
+  block({
+    assertString<A extends object, K extends keyof A>(obj: A, key: K) {
+      if (typeof obj[key] !== 'string') {
+        throw new cdk.AssumptionError(lit`InvalidType`, `${contractName}: ${String(key)} should be a string, got ${JSON.stringify(obj[key])}`);
+      }
+    },
+  });
 }

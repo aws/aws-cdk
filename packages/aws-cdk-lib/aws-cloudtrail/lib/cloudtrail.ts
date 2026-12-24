@@ -45,7 +45,7 @@ export interface TrailProps {
    * Management events can also include non-API events that occur in your account.
    * For example, when a user logs in to your account, CloudTrail logs the ConsoleLogin event.
    *
-   * @param managementEvents the management configuration type to log
+   * @param managementEvents - the management configuration type to log
    *
    * @default ReadWriteType.ALL
    */
@@ -83,12 +83,6 @@ export interface TrailProps {
    * @default - a new log group is created and used.
    */
   readonly cloudWatchLogGroup?: logs.ILogGroupRef;
-
-  /** The AWS Key Management Service (AWS KMS) key ID that you want to use to encrypt CloudTrail logs.
-   * @default - No encryption.
-   * @deprecated - use encryptionKey instead.
-   */
-  readonly kmsKey?: kms.IKeyRef;
 
   /** The AWS Key Management Service (AWS KMS) key ID that you want to use to encrypt CloudTrail logs.
    *
@@ -203,7 +197,7 @@ export class InsightType {
  * Cloud trail allows you to log events that happen in your AWS account
  * For example:
  *
- * import { CloudTrail } from 'aws-cdk-lib/aws-cloudtrail'
+ * import `{ CloudTrail }` from 'aws-cdk-lib/aws-cloudtrail'
  *
  * const cloudTrail = new CloudTrail(this, 'MyTrail');
  *
@@ -322,6 +316,9 @@ export class Trail extends Resource {
     }
 
     this.topic = props.snsTopic;
+    if (this.topic) {
+      this.topic.grantPublish(cloudTrailPrincipal);
+    }
 
     let logsRole: iam.IRole | undefined;
 
@@ -351,10 +348,6 @@ export class Trail extends Resource {
     }
     this.node.addValidation({ validate: () => this.validateEventSelectors() });
 
-    if (props.kmsKey && props.encryptionKey) {
-      throw new ValidationError(lit`KmsKeyEncryptionKeySpecified`, 'Both kmsKey and encryptionKey must not be specified. Use only encryptionKey', this);
-    }
-
     if (props.insightTypes) {
       this.insightTypeValues = props.insightTypes.map(function(t) {
         return { insightType: t.value };
@@ -368,7 +361,7 @@ export class Trail extends Resource {
       isMultiRegionTrail: props.isMultiRegionTrail == null ? true : props.isMultiRegionTrail,
       includeGlobalServiceEvents: props.includeGlobalServiceEvents == null ? true : props.includeGlobalServiceEvents,
       trailName: this.physicalName,
-      kmsKeyId: props.encryptionKey?.keyArn ?? props.kmsKey?.keyRef.keyArn,
+      kmsKeyId: props.encryptionKey?.keyArn,
       s3BucketName: this.s3bucket.bucketName,
       s3KeyPrefix: props.s3KeyPrefix,
       cloudWatchLogsLogGroupArn: this._logGroup?.logGroupRef.logGroupArn,
@@ -381,22 +374,6 @@ export class Trail extends Resource {
 
     this.resource = trail;
     this.trailSnsTopicArn = trail.attrSnsTopicArn;
-
-    // Add the SNS topic policy after the trail resource is created, so we can reference the trail ARN.
-    // Using addToResourcePolicy (instead of grantPublish) with an aws:SourceArn condition
-    // ensures cross-account SNS topics get the correct policy allowing CloudTrail to publish.
-    if (this.topic) {
-      this.topic.addToResourcePolicy(new iam.PolicyStatement({
-        actions: ['sns:Publish'],
-        principals: [cloudTrailPrincipal],
-        resources: [this.topic.topicArn],
-        conditions: {
-          StringEquals: {
-            'aws:SourceArn': this.trailArn,
-          },
-        },
-      }));
-    }
 
     // Add a dependency on the bucket policy being updated, CloudTrail will test this upon creation.
     if (this.s3bucket.policy) {
@@ -420,8 +397,8 @@ export class Trail extends Resource {
    * Data events: These events provide insight into the resource operations performed on or within a resource.
    * These are also known as data plane operations.
    *
-   * @param dataResourceValues the list of data resource ARNs to include in logging (maximum 250 entries).
-   * @param options the options to configure logging of management and data events.
+   * @param dataResourceValues - the list of data resource ARNs to include in logging (maximum 250 entries).
+   * @param options - the options to configure logging of management and data events.
    */
   @MethodMetadata()
   public addEventSelector(dataResourceType: DataResourceType, dataResourceValues: string[], options: AddEventSelectorOptions = {}) {
@@ -458,8 +435,8 @@ export class Trail extends Resource {
    * Data events: These events provide insight into the resource operations performed on or within a resource.
    * These are also known as data plane operations.
    *
-   * @param handlers the list of lambda function handlers whose data events should be logged (maximum 250 entries).
-   * @param options the options to configure logging of management and data events.
+   * @param handlers - the list of lambda function handlers whose data events should be logged (maximum 250 entries).
+   * @param options - the options to configure logging of management and data events.
    */
   @MethodMetadata()
   public addLambdaEventSelector(handlers: lambda.IFunction[], options: AddEventSelectorOptions = {}) {
@@ -487,8 +464,8 @@ export class Trail extends Resource {
    * Data events: These events provide insight into the resource operations performed on or within a resource.
    * These are also known as data plane operations.
    *
-   * @param s3Selector the list of S3 bucket with optional prefix to include in logging (maximum 250 entries).
-   * @param options the options to configure logging of management and data events.
+   * @param s3Selector - the list of S3 bucket with optional prefix to include in logging (maximum 250 entries).
+   * @param options - the options to configure logging of management and data events.
    */
   @MethodMetadata()
   public addS3EventSelector(s3Selector: S3EventSelector[], options: AddEventSelectorOptions = {}) {
@@ -505,21 +482,6 @@ export class Trail extends Resource {
   @MethodMetadata()
   public logAllS3DataEvents(options: AddEventSelectorOptions = {}) {
     return this.addEventSelector(DataResourceType.S3_OBJECT, [`arn:${this.stack.partition}:s3:::`], options);
-  }
-
-  /**
-   * Create an event rule for when an event is recorded by any Trail in the account.
-   *
-   * Note that the event doesn't necessarily have to come from this Trail, it can
-   * be captured from any one.
-   *
-   * Be sure to filter the event further down using an event pattern.
-   *
-   * @deprecated - use Trail.onEvent()
-   */
-  @MethodMetadata()
-  public onCloudTrailEvent(id: string, options: events.OnEventOptions = {}): events.Rule {
-    return Trail.onEvent(this, id, options);
   }
 
   private validateEventSelectors(): string[] {

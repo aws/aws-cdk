@@ -30,6 +30,7 @@ import type { PolicyValidationMode } from './policy-types';
 /**
  * Minimal reference interface for Policy resources.
  * Used for resource identification and ARN construction.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface IPolicy extends IResource, IPolicyRef, iam.IGrantable {
   /**
@@ -91,9 +92,9 @@ export interface IPolicy extends IResource, IPolicyRef, iam.IGrantable {
   /**
    * Return the given named metric for this policy.
    *
-   * @param metricName The name of the metric
-   * @param dimensions Additional dimensions for the metric
-   * @param props Optional metric configuration
+   * @param metricName - The name of the metric
+   * @param dimensions - Additional dimensions for the metric
+   * @param props - Optional metric configuration
    */
   metric(metricName: string, dimensions: DimensionsMap, props?: MetricOptions): Metric;
 
@@ -102,7 +103,7 @@ export interface IPolicy extends IResource, IPolicyRef, iam.IGrantable {
    *
    * This metric tracks how many times this policy has been evaluated.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    */
   metricEvaluations(props?: MetricOptions): Metric;
 
@@ -111,13 +112,14 @@ export interface IPolicy extends IResource, IPolicyRef, iam.IGrantable {
    *
    * This metric represents the time taken to evaluate this specific policy.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    */
   metricEvaluationLatency(props?: MetricOptions): Metric;
 }
 
 /**
  * Attributes for importing an existing Policy
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface PolicyAttributes {
   /**
@@ -139,6 +141,7 @@ export interface PolicyAttributes {
 /**
  * Abstract base class for a Policy.
  * Contains methods and attributes valid for Policies either created with CDK or imported.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export abstract class PolicyBase extends Resource implements IPolicy {
   public abstract readonly policyArn: string;
@@ -214,9 +217,9 @@ export abstract class PolicyBase extends Resource implements IPolicy {
    * By default, the metric will be calculated as a sum over a period of 5 minutes.
    * You can customize this by using the `statistic` and `period` properties.
    *
-   * @param metricName The name of the metric
-   * @param dimensions Additional dimensions for the metric
-   * @param props Optional metric configuration
+   * @param metricName - The name of the metric
+   * @param dimensions - Additional dimensions for the metric
+   * @param props - Optional metric configuration
    */
   public metric(metricName: string, dimensions: DimensionsMap, props?: MetricOptions): Metric {
     const metricProps: MetricProps = {
@@ -233,7 +236,7 @@ export abstract class PolicyBase extends Resource implements IPolicy {
    *
    * This metric tracks how many times this policy has been evaluated.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    */
   public metricEvaluations(props?: MetricOptions): Metric {
     return this.metric('PolicyEvaluations', {}, { statistic: Stats.SUM, ...props });
@@ -244,7 +247,7 @@ export abstract class PolicyBase extends Resource implements IPolicy {
    *
    * This metric represents the time taken to evaluate this specific policy.
    *
-   * @param props Optional metric configuration
+   * @param props - Optional metric configuration
    */
   public metricEvaluationLatency(props?: MetricOptions): Metric {
     return this.metric('PolicyEvaluationLatency', {}, { statistic: Stats.AVERAGE, ...props });

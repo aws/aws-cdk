@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "rootDir": ".",
     "declarationMap": false,
     "inlineSourceMap": false,
     "alwaysStrict": true,
@@ -48,6 +49,9 @@
     },
     {
       "path": "../../../tools/@aws-cdk/pkglint"
+    },
+    {
+      "path": "../../../tools/@aws-cdk/spec2cdk"
     }
   ]
 }

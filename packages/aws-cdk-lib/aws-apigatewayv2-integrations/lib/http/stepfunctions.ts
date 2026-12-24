@@ -41,8 +41,8 @@ export interface HttpStepFunctionsIntegrationProps {
  */
 export class HttpStepFunctionsIntegration extends apigwv2.HttpRouteIntegration {
   /**
-   * @param id id of the underlying integration construct
-   * @param props properties to configure the integration
+   * @param id - id of the underlying integration construct
+   * @param props - properties to configure the integration
    */
   constructor(
     id: string,
@@ -66,7 +66,7 @@ export class HttpStepFunctionsIntegration extends apigwv2.HttpRouteIntegration {
       assumedBy: new iam.ServicePrincipal('apigateway.amazonaws.com'),
     });
 
-    invokeRole.addToPolicy(
+    invokeRole.addToPrincipalPolicy(
       new iam.PolicyStatement({
         effect: iam.Effect.ALLOW,
         sid: 'AllowStepFunctionsExecution',

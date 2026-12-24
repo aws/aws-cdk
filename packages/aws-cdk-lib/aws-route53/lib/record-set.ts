@@ -353,8 +353,8 @@ export class RecordTarget {
 
   /**
    *
-   * @param values correspond with the chosen record type (e.g. for 'A' Type, specify one or more IP addresses)
-   * @param aliasTarget alias for targets such as CloudFront distribution to route traffic to
+   * @param values - correspond with the chosen record type (e.g. for 'A' Type, specify one or more IP addresses)
+   * @param aliasTarget - alias for targets such as CloudFront distribution to route traffic to
    */
   protected constructor(public readonly values?: string[], public readonly aliasTarget?: IAliasRecordTarget) {
   }
@@ -384,6 +384,7 @@ export class RecordSet extends Resource implements IRecordSet {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-route53.RecordSet';
   public readonly domainName: string;
+  private readonly recordType: RecordType;
   private readonly geoLocation?: GeoLocation;
   private readonly weight?: number;
   private readonly region?: string;
@@ -393,6 +394,7 @@ export class RecordSet extends Resource implements IRecordSet {
   public get recordSetRef(): RecordSetReference {
     return {
       recordSetName: this.domainName,
+      type: this.recordType,
     };
   }
 
@@ -440,6 +442,7 @@ export class RecordSet extends Resource implements IRecordSet {
       }
     }
 
+    this.recordType = props.recordType;
     this.geoLocation = props.geoLocation;
     this.weight = props.weight;
     this.region = props.region;
@@ -570,14 +573,6 @@ export class RecordSet extends Resource implements IRecordSet {
 }
 
 /**
- * Target for a DNS A Record
- *
- * @deprecated Use RecordTarget
- */
-export class AddressRecordTarget extends RecordTarget {
-}
-
-/**
  * Construction properties for a ARecord.
  */
 export interface ARecordProps extends RecordSetOptions {
@@ -610,10 +605,10 @@ export class ARecord extends RecordSet {
   /**
    * Creates new A record of type alias with target set to an existing A Record DNS.
    * Use when the target A record is created outside of CDK
-   * For records created as part of CDK use @aws-cdk-lib/aws-route53-targets/route53-record.ts
-   * @param scope the parent Construct for this Construct
-   * @param id Logical Id of the resource
-   * @param attrs the ARecordAttributes (Target Arecord DNS name and HostedZone)
+   * For records created as part of CDK use `@aws-cdk-lib/aws-route53-targets/route53-record.ts`
+   * @param scope - the parent Construct for this Construct
+   * @param id - Logical Id of the resource
+   * @param attrs - the ARecordAttributes (Target Arecord DNS name and HostedZone)
    * @returns AWS::Route53::RecordSet of type A with target alias set to existing A record
    */
   public static fromARecordAttributes(scope: Construct, id: string, attrs: ARecordAttrs): ARecord {
@@ -1050,14 +1045,14 @@ export class Alpn {
 
   /**
    * A custom ALPN protocol identifier.
-   * @param protocol The ALPN protocol identifier.
+   * @param protocol - The ALPN protocol identifier.
    */
   public static of(protocol: string): Alpn {
     return new Alpn(protocol);
   }
 
   /**
-   * @param protocol The ALPN protocol identifier.
+   * @param protocol - The ALPN protocol identifier.
    */
   private constructor(public readonly protocol: string) {}
 }
@@ -1185,7 +1180,7 @@ export class SvcbRecordValue extends SvcbRecordValueBase {
   /**
    * An SVCB AliasMode record value.
    *
-   * @param targetName The domain name of the alternative endpoint.
+   * @param targetName - The domain name of the alternative endpoint.
    */
   public static alias(targetName: string): SvcbRecordValue {
     return new SvcbRecordValue({ priority: 0, targetName });
@@ -1246,7 +1241,7 @@ export class HttpsRecordValue extends SvcbRecordValueBase {
   /**
    * An HTTPS AliasMode record value.
    *
-   * @param targetName The domain name of the alternative endpoint.
+   * @param targetName - The domain name of the alternative endpoint.
    */
   public static alias(targetName: string): HttpsRecordValue {
     return new HttpsRecordValue({ priority: 0, targetName });

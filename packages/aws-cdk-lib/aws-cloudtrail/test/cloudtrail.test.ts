@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Annotations, Match, Template } from '../../assertions';
 import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
@@ -137,7 +136,7 @@ describe('cloudtrail', () => {
       const stack = getTestStack();
       const topic = new sns.Topic(stack, 'Topic');
 
-      const trail = new Trail(stack, 'Trail', { snsTopic: topic });
+      new Trail(stack, 'Trail', { snsTopic: topic });
 
       Template.fromStack(stack).resourceCountIs('AWS::CloudTrail::Trail', 1);
       Template.fromStack(stack).resourceCountIs('AWS::Logs::LogGroup', 0);
@@ -146,11 +145,6 @@ describe('cloudtrail', () => {
           Statement: [
             {
               Action: 'sns:Publish',
-              Condition: {
-                StringEquals: {
-                  'aws:SourceArn': stack.resolve(trail.trailArn),
-                },
-              },
               Effect: 'Allow',
               Principal: { Service: 'cloudtrail.amazonaws.com' },
               Resource: { Ref: 'TopicBFC7AF6E' },
@@ -159,18 +153,6 @@ describe('cloudtrail', () => {
           ],
           Version: '2012-10-17',
         },
-      });
-    });
-
-    test('with cross-account sns topic', () => {
-      const stack = getTestStack();
-      const topic = sns.Topic.fromTopicArn(stack, 'Topic', 'arn:aws:sns:us-east-1:999999999999:MyTopic');
-
-      new Trail(stack, 'Trail', { snsTopic: topic });
-
-      Template.fromStack(stack).resourceCountIs('AWS::CloudTrail::Trail', 1);
-      Template.fromStack(stack).hasResourceProperties('AWS::CloudTrail::Trail', {
-        SnsTopicName: 'MyTopic',
       });
     });
 
@@ -612,17 +594,6 @@ describe('cloudtrail', () => {
         TrailName: 'DefaultTrail',
         KMSKeyId: Match.absent(),
       });
-    });
-
-    testDeprecated('Both kmsKey and encryptionKey must not be specified', () => {
-      const stack = new Stack();
-      const key = new kms.Key(stack, 'key');
-
-      expect(() => new Trail(stack, 'ErrorTrail', {
-        trailName: 'ErrorTrail',
-        encryptionKey: key,
-        kmsKey: key,
-      })).toThrow(/Both kmsKey and encryptionKey must not be specified/);
     });
 
     describe('with cloud watch logs', () => {
@@ -1071,7 +1042,6 @@ describe('cloudtrail', () => {
       Trail.onEvent(stack, 'DoEvents', {
         target: {
           bind: () => ({
-            id: '',
             arn: 'arn',
           }),
         },

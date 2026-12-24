@@ -54,7 +54,7 @@ export interface BridgeSourceProps {
 export class BridgeSourceConfiguration {
   /**
    * Create a flow source configuration for a bridge source
-   * @param source Flow source configuration
+   * @param source - Flow source configuration
    * @returns Bridge source configuration with flow source
    */
   public static flow(source: BridgeFlowSource): BridgeSourceConfiguration {
@@ -63,7 +63,7 @@ export class BridgeSourceConfiguration {
 
   /**
    * Create a network source configuration for a bridge source
-   * @param source Network source configuration
+   * @param source - Network source configuration
    * @returns Bridge source configuration with network source
    */
   public static network(source: BridgeNetworkSource): BridgeSourceConfiguration {
@@ -71,8 +71,8 @@ export class BridgeSourceConfiguration {
   }
 
   /**
-   * @param flowConfig flow source configuration
-   * @param networkConfig network source configuration
+   * @param flowConfig - flow source configuration
+   * @param networkConfig - network source configuration
    */
   protected constructor(
     private readonly flowConfig?: BridgeFlowSource,
@@ -124,8 +124,8 @@ export class BridgeSource extends Resource implements IBridgeSource {
       if (props.bridgeSourceName.length > 64) {
         throw new ValidationError(lit`BridgeSourceNameLength`, `Bridge source name must be between 1 and 64 characters, got ${props.bridgeSourceName.length}`, this);
       }
-      if (!/^[a-zA-Z0-9-]+$/.test(props.bridgeSourceName)) {
-        throw new ValidationError(lit`BridgeSourceNameFormat`, `Bridge source name must contain only alphanumeric characters and hyphens, got '${props.bridgeSourceName}'`, this);
+      if (!/^[a-zA-Z0-9_-]+$/.test(props.bridgeSourceName)) {
+        throw new ValidationError(lit`BridgeSourceNameFormat`, `Bridge source name must contain only alphanumeric characters, hyphens, and underscores, got '${props.bridgeSourceName}'`, this);
       }
     }
 

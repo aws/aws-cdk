@@ -49,7 +49,7 @@ export const CLI_VERSION_ENV = 'CDK_CLI_VERSION';
 /**
  * Package & version of the CDK Toolkit running the app.
  *
- * In the format "<package>@x.y.z", e.g  "aws-cdk@2.1006.0" or "@aws-cdk/toolkit-lib@1.0.0"
+ * In the format `"<package>@x.y.z"`, e.g  `"aws-cdk@2.1006.0"` or `"@aws-cdk/toolkit-lib@1.0.0"`
  */
 export const TOOLKIT_VERSION_ENV = 'CDK_TOOLKIT_VERSION';
 
@@ -111,3 +111,12 @@ export const CDK_APP_MODE_ENV = 'CDK_APP_MODE';
  */
 export const CDK_APP_MODE_CONTEXT = '@aws-cdk/core:appMode';
 
+/**
+ * Indicates that all CloudFormation resources at this scope and below are part of the specified template file.
+ *
+ * May be overwritten with different values at lower scopes.
+ *
+ * The file name is relative to the containing assembly's output directory,
+ * which may be a nested assembly.
+ */
+export const CDK_TEMPLATE_FILE_KEY = 'aws:cdk:templateFile';

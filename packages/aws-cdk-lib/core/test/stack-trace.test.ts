@@ -1,4 +1,5 @@
-import { captureStackTrace, renderCallStackJustMyCode, topUserFrame } from '../lib/private/stack-trace';
+import { StackFrame } from '@aws-cdk/cloud-assembly-api';
+import { captureStackTrace, renderCallStackJustMyCode } from '../lib/private/stack-trace';
 
 describe('captureStackTrace with jsii host trace', () => {
   const TRACE_SYMBOL = Symbol.for('jsii.context.hostStackTrace');
@@ -72,6 +73,8 @@ describe('captureStackTrace with jsii host trace', () => {
   });
 });
 
+type FrameProps = ConstructorParameters<typeof StackFrame>[0];
+
 describe('renderCallStackJustMyCode', () => {
   const DIR_SYMBOL = Symbol.for('jsii.context.hostDirName');
 
@@ -80,7 +83,7 @@ describe('renderCallStackJustMyCode', () => {
   });
 
   test('renders namespaced packages correctly', () => {
-    const stack: Parameters<typeof renderCallStackJustMyCode>[0] = [
+    const stack: FrameProps[] = [
       {
         fileName: '/path/to/project/node_modules/aws-cdk-lib/core/lib/asset-staging.js',
         functionName: 'AssetStaging.bundle',
@@ -110,14 +113,14 @@ describe('renderCallStackJustMyCode', () => {
       },
     ];
 
-    expect(renderCallStackJustMyCode(stack, false)).toEqual([
+    expect(renderCallStackJustMyCode(stack.map(f => new StackFrame(f)), false)).toEqual([
       '...aws-cdk-lib, new PythonFunction in @aws-cdk/aws-lambda-python-alpha...',
       'new PythonFunction (/path/to/project/myfile.js:70:5)',
     ]);
   });
 
   test('hides decorator files', () => {
-    const stack: Parameters<typeof renderCallStackJustMyCode>[0] = [
+    const stack: FrameProps[] = [
       {
         fileName: '/path/to/project/aws-cdk-lib/aws-s3/lib/bucket.js',
         functionName: 'new Bucket2',
@@ -141,7 +144,7 @@ describe('renderCallStackJustMyCode', () => {
       },
     ];
 
-    expect(renderCallStackJustMyCode(stack, false)).toEqual([
+    expect(renderCallStackJustMyCode(stack.map(f => new StackFrame(f)), false)).toEqual([
       'new Bucket2 (/path/to/project/aws-cdk-lib/aws-s3/lib/bucket.js:2:512)',
       'main (/path/to/project/myfile.js:70:5)',
     ]);
@@ -150,7 +153,7 @@ describe('renderCallStackJustMyCode', () => {
   test('filters out jsii runtime frames identified by hostDirName', () => {
     (global as any)[DIR_SYMBOL] = '/private/var/folders/zv/tmpjph88goj/lib';
 
-    const stack: Parameters<typeof renderCallStackJustMyCode>[0] = [
+    const stack: FrameProps[] = [
       {
         fileName: '/path/to/project/node_modules/aws-cdk-lib/aws-sqs/lib/queue.js',
         functionName: 'new Queue',
@@ -183,7 +186,7 @@ describe('renderCallStackJustMyCode', () => {
       },
     ];
 
-    expect(renderCallStackJustMyCode(stack, false)).toEqual([
+    expect(renderCallStackJustMyCode(stack.map(f => new StackFrame(f)), false)).toEqual([
       '...aws-cdk-lib, jsii runtime...',
       expect.stringContaining('use --stack-trace-limit to capture more'),
     ]);
@@ -192,7 +195,7 @@ describe('renderCallStackJustMyCode', () => {
   test('filters jsii runtime frames between user code and external trace', () => {
     (global as any)[DIR_SYMBOL] = '/private/var/folders/zv/tmpjph88goj/lib';
 
-    const stack: Parameters<typeof renderCallStackJustMyCode>[0] = [
+    const stack: FrameProps[] = [
       {
         fileName: '/path/to/project/node_modules/aws-cdk-lib/aws-sqs/lib/queue.js',
         functionName: 'new Queue',
@@ -215,7 +218,7 @@ describe('renderCallStackJustMyCode', () => {
       },
     ];
 
-    expect(renderCallStackJustMyCode(stack, false)).toEqual([
+    expect(renderCallStackJustMyCode(stack.map(f => new StackFrame(f)), false)).toEqual([
       '...new Queue in aws-cdk-lib...',
       'myFunction (/path/to/project/myfile.ts:10:5)',
       '...jsii runtime...',
@@ -223,7 +226,7 @@ describe('renderCallStackJustMyCode', () => {
   });
 
   test('does not filter user bundled code (e.g. esbuild output)', () => {
-    const stack: Parameters<typeof renderCallStackJustMyCode>[0] = [
+    const stack: FrameProps[] = [
       {
         fileName: '/path/to/project/dist/bundle.js',
         functionName: 'MyStack.constructor',
@@ -236,14 +239,14 @@ describe('renderCallStackJustMyCode', () => {
       },
     ];
 
-    expect(renderCallStackJustMyCode(stack, false)).toEqual([
+    expect(renderCallStackJustMyCode(stack.map(f => new StackFrame(f)), false)).toEqual([
       'MyStack.constructor (/path/to/project/dist/bundle.js:1:84320)',
       'createApp (/path/to/project/dist/bundle.js:1:91000)',
     ]);
   });
 
   test('adds a hint if there are not enough stack frames to see Just My Code', () => {
-    const stack: Parameters<typeof renderCallStackJustMyCode>[0] = [
+    const stack: FrameProps[] = [
       {
         fileName: '/path/to/project/node_modules/aws-cdk-lib/core/lib/asset-staging.js',
         functionName: 'AssetStaging.bundle',
@@ -267,35 +270,10 @@ describe('renderCallStackJustMyCode', () => {
       },
     ];
 
-    expect(renderCallStackJustMyCode(stack, false)).toEqual([
+    expect(renderCallStackJustMyCode(stack.map(f => new StackFrame(f)), false)).toEqual([
       '...aws-cdk-lib, @aws-cdk/aws-lambda-python-alpha...',
       expect.stringContaining('use --stack-trace-limit to capture more'),
     ]);
   });
 });
 
-describe('topUserFrame', () => {
-  test('simple trace', () => {
-    expect(topUserFrame([
-      '...new Queue in aws-cdk-lib...',
-      'myFunction (/path/to/project/myfile.ts:10:5)',
-      '...jsii runtime...',
-    ])).toEqual({
-      fileName: '/path/to/project/myfile.ts',
-      sourceLocation: '10:5',
-      functionName: 'myFunction',
-    });
-  });
-
-  test('jsii client trace', () => {
-    expect(topUserFrame([
-      '...aws-cdk-lib...',
-      '(no user code in 10 frames, use --stack-trace-limit to capture more)',
-      '<module> (/Users/otaviom/jsii/fubanga/app.py:28)',
-    ])).toEqual({
-      fileName: '/Users/otaviom/jsii/fubanga/app.py',
-      sourceLocation: '28',
-      functionName: '<module>',
-    });
-  });
-});

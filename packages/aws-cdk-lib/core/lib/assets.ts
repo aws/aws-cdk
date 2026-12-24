@@ -66,30 +66,55 @@ export interface AssetOptions {
  */
 export enum AssetHashType {
   /**
-   * Based on the content of the source path
+   * Base the asset hash on the contents of the source path
    *
-   * When bundling, use `SOURCE` when the content of the bundling output is not
-   * stable across repeated bundling operations.
+   * ## Without bundling
+   *
+   * When used without the `bundling` property, and the asset is just a regular file
+   * copy operation: the hash will be based on the files in the source path
+   * respecting the `exclude` patterns given (i.e., excluded files will not be
+   * included in the hash). This matches the files that are actually copied by the
+   * copy operation.
+   *
+   * ## With bundling
+   *
+   * When used with the `bundling` property, and the asset is produced by a
+   * bundling operation: the hash will still be based on the files in the source
+   * path while respecting the `exclude` patterns given. If those given files
+   * did not change since the last bundling operation, the hash will remain the same
+   * and the bundling operation itself will be skipped. However, do note the following
+   * important caveat:
+   *
+   * - The bundling operation has access to all files in the source path, regardless
+   *   of the `exclude` pattern you configure. It is your responsibility to ensure
+   *   the `exclude` pattern accurately matches the files the bundling operation
+   *   will *actually* access and base its final output on.
+   *
+   * It is always safe to fingerprint more files than strictly necessary. This will
+   * potentially reduce the efficiency of cache hits, but not affect correctness.
    */
   SOURCE = 'source',
 
   /**
-   * Based on the content of the bundled path
+   * Base the asset hash on the contents of the bundling output
    *
-   * @deprecated use `OUTPUT` instead
-   */
-  BUNDLE = 'bundle',
-
-  /**
-   * Based on the content of the bundling output
+   * Use `OUTPUT` when it is hard to isolate the full set of source files that
+   * contribute to the final asset. Instead, the files produced by the `bundling` step
+   * will be fingerprinted to produce the asset hash.
    *
-   * Use `OUTPUT` when the source of the asset is a top level folder containing
-   * code and/or dependencies that are not directly linked to the asset.
+   * Use of this value precludes caching of the transform operation: since the
+   * asset hash can only be calculated *after* the asset is bundled, the asset must
+   * be bundled on every synthesis.
+   *
+   * This option can only be used in combination with the `bundling` property.
    */
   OUTPUT = 'output',
 
   /**
    * Use a custom hash
+   *
+   * The `AssetStaging` construct will not calculate the asset hash; instead, it
+   * will use the asset hash given in the `assetHash` property.
    */
   CUSTOM = 'custom',
 }
@@ -154,6 +179,19 @@ export interface FileAssetSource {
    * @default - The asset hash is used to display the asset
    */
   readonly displayName?: string;
+
+  /**
+   * Whether or not to allow external symlinks when packaging the asset.
+   *
+   * External symlinks are symlinks that point outside the directory
+   * represented by `fileName`.
+   *
+   * By default, external symlinks are not allowed, which means bundling
+   * the asset will fail.
+   *
+   * @default false
+   */
+  readonly allowExternalSymlinks?: boolean;
 }
 
 export interface DockerImageAssetSource {
@@ -252,18 +290,6 @@ export interface DockerImageAssetSource {
   readonly dockerFile?: string;
 
   /**
-   * ECR repository name
-   *
-   * Specify this property if you need to statically address the image, e.g.
-   * from a Kubernetes Pod. Note, this is only the repository name, without the
-   * registry and the tag parts.
-   *
-   * @default - automatically derived from the asset's ID.
-   * @deprecated repository name should be specified at the environment-level and not at the image level
-   */
-  readonly repositoryName?: string;
-
-  /**
    * Networking mode for the RUN commands during build. _Requires Docker Engine API v1.25+_.
    *
    * Specify this property to build images on a specific networking mode.
@@ -359,13 +385,6 @@ export interface FileAssetLocation {
    * The Amazon S3 object key.
    */
   readonly objectKey: string;
-
-  /**
-   * The HTTP URL of this asset on Amazon S3.
-   * @default - value specified in `httpUrl` is used.
-   * @deprecated use `httpUrl`
-   */
-  readonly s3Url?: string;
 
   /**
    * The HTTP URL of this asset on Amazon S3.

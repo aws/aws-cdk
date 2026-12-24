@@ -48,10 +48,7 @@ export interface IFlowSource extends IResource, IFlowSourceRef {
  */
 export interface FlowSourceProps {
   /**
-   * Additional Source Configuration.
-   *
-   * Set the source's name via `name` on the configuration (e.g. `SourceConfiguration.rtp({ name })`).
-   * When no name is set there, one is generated from construct naming.
+   * Flow Source Configuration.
    */
   readonly source: SourceConfiguration;
 
@@ -94,7 +91,6 @@ export interface FlowSourceAttributes {
 
 /**
  * Shared base for both real and imported flow sources.
- * @internal
  */
 abstract class FlowSourceBase extends Resource implements IFlowSource {
   public abstract readonly flowSourceArn: string;
@@ -124,9 +120,9 @@ export class FlowSource extends FlowSourceBase {
   /**
    * Import an existing Flow Source from its ARN.
    *
-   * @param scope The parent construct
-   * @param id The construct id
-   * @param flowSourceArn The ARN of the Flow Source
+   * @param scope - The parent construct
+   * @param id - The construct id
+   * @param flowSourceArn - The ARN of the Flow Source
    * @returns A Flow Source construct
    */
   public static fromFlowSourceArn(scope: Construct, id: string, flowSourceArn: string): IFlowSource {
@@ -139,9 +135,9 @@ export class FlowSource extends FlowSourceBase {
    * Provide `ingestIp` and/or `sourceIngestPort` when importing a source that was deployed
    * externally — otherwise accessing those properties on the imported construct will throw.
    *
-   * @param scope The parent construct
-   * @param id The construct id
-   * @param attrs The Flow Source attributes
+   * @param scope - The parent construct
+   * @param id - The construct id
+   * @param attrs - The Flow Source attributes
    * @returns A Flow Source construct
    */
   public static fromFlowSourceAttributes(scope: Construct, id: string, attrs: FlowSourceAttributes): IFlowSource {

@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Annotations, Match, Template } from '../../../assertions';
 import * as appscaling from '../../../aws-applicationautoscaling';
 import * as batch from '../../../aws-batch';
@@ -18,7 +17,7 @@ import * as cxapi from '../../../cx-api';
 import { ECS_ARN_FORMAT_INCLUDES_CLUSTER_NAME } from '../../../cx-api';
 import * as ecs from '../../lib';
 import type { ServiceConnectProps } from '../../lib/base/base-service';
-import { DeploymentControllerType, LaunchType, PropagatedTagSource } from '../../lib/base/base-service';
+import { DeploymentControllerType, LaunchType } from '../../lib/base/base-service';
 import { ServiceManagedVolume } from '../../lib/base/service-managed-volume';
 import { acknowledgeTestValidationRules, addDefaultCapacityProvider } from '../util';
 
@@ -122,94 +121,6 @@ describe('fargate service', () => {
       });
 
       // THEN -- did not throw
-    });
-
-    testDeprecated('does not set launchType when capacity provider strategies specified (deprecated)', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      acknowledgeTestValidationRules(stack);
-      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
-      const cluster = new ecs.Cluster(stack, 'EcsCluster', {
-        vpc,
-        capacityProviders: ['FARGATE', 'FARGATE_SPOT'],
-      });
-      const taskDefinition = new ecs.FargateTaskDefinition(stack, 'FargateTaskDef');
-
-      const container = taskDefinition.addContainer('web', {
-        image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
-        memoryLimitMiB: 512,
-      });
-      container.addPortMappings({ containerPort: 8000 });
-
-      new ecs.FargateService(stack, 'FargateService', {
-        cluster,
-        taskDefinition,
-        capacityProviderStrategies: [
-          {
-            capacityProvider: 'FARGATE_SPOT',
-            weight: 2,
-          },
-          {
-            capacityProvider: 'FARGATE',
-            weight: 1,
-          },
-        ],
-      });
-
-      // THEN
-      Template.fromStack(stack).hasResourceProperties('AWS::ECS::Cluster', {
-        CapacityProviders: Match.absent(),
-      });
-
-      Template.fromStack(stack).hasResourceProperties('AWS::ECS::ClusterCapacityProviderAssociations', {
-        CapacityProviders: ['FARGATE', 'FARGATE_SPOT'],
-      });
-
-      Template.fromStack(stack).hasResourceProperties('AWS::ECS::Service', {
-        TaskDefinition: {
-          Ref: 'FargateTaskDefC6FB60B4',
-        },
-        Cluster: {
-          Ref: 'EcsCluster97242B84',
-        },
-        DeploymentConfiguration: {
-          MaximumPercent: 200,
-          MinimumHealthyPercent: 50,
-        },
-        // no launch type
-        CapacityProviderStrategy: [
-          {
-            CapacityProvider: 'FARGATE_SPOT',
-            Weight: 2,
-          },
-          {
-            CapacityProvider: 'FARGATE',
-            Weight: 1,
-          },
-        ],
-        EnableECSManagedTags: false,
-        NetworkConfiguration: {
-          AwsvpcConfiguration: {
-            AssignPublicIp: 'DISABLED',
-            SecurityGroups: [
-              {
-                'Fn::GetAtt': [
-                  'FargateServiceSecurityGroup0A0E79CB',
-                  'GroupId',
-                ],
-              },
-            ],
-            Subnets: [
-              {
-                Ref: 'MyVpcPrivateSubnet1Subnet5057CF7E',
-              },
-              {
-                Ref: 'MyVpcPrivateSubnet2Subnet0040C983',
-              },
-            ],
-          },
-        },
-      });
     });
 
     [false, undefined].forEach((value) => {
@@ -538,6 +449,10 @@ describe('fargate service', () => {
         vpc,
       });
 
+      cdk.Validations.of(stack).acknowledge(
+        { id: 'CloudFormation-Validate::F3034', reason: 'failureThreshold intentionally exceeds the CloudFormation maximum of 10; the test asserts it is passed through to HealthCheckCustomConfig unmodified' },
+      );
+
       new ecs.FargateService(stack, 'FargateService', {
         cluster,
         taskDefinition,
@@ -695,6 +610,10 @@ describe('fargate service', () => {
       taskDefinition.addContainer('web', {
         image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
       });
+
+      cdk.Validations.of(stack).acknowledge(
+        { id: 'CloudFormation-Validate::F3034', reason: 'failureThreshold intentionally exceeds the CloudFormation maximum of 10; this test exercises every property, not valid value ranges' },
+      );
 
       const svc = new ecs.FargateService(stack, 'FargateService', {
         cluster,
@@ -980,6 +899,70 @@ describe('fargate service', () => {
       }).toThrow(/The ephemeralStorageGiB feature requires platform version/);
     });
 
+    test('does not error for ephemeralStorageGiB on Windows with platform version 1.0.0 during synth', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
+      const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
+      const taskDefinition = new ecs.FargateTaskDefinition(stack, 'FargateTaskDef', {
+        runtimePlatform: {
+          operatingSystemFamily: ecs.OperatingSystemFamily.WINDOWS_SERVER_2019_FULL,
+          cpuArchitecture: ecs.CpuArchitecture.X86_64,
+        },
+        memoryLimitMiB: 4096,
+        cpu: 2048,
+        ephemeralStorageGiB: 100,
+      });
+      taskDefinition.addContainer('main', {
+        image: ecs.ContainerImage.fromRegistry('somecontainer'),
+      });
+
+      // WHEN - should not throw
+      new ecs.FargateService(stack, 'FargateService', {
+        cluster,
+        taskDefinition,
+        platformVersion: ecs.FargatePlatformVersion.VERSION1_0,
+      });
+
+      // THEN - the Windows task keeps its ephemeral storage and runtime platform
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+        EphemeralStorage: { SizeInGiB: 100 },
+        RuntimePlatform: { OperatingSystemFamily: 'WINDOWS_SERVER_2019_FULL' },
+      });
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::Service', {
+        PlatformVersion: '1.0.0',
+      });
+    });
+
+    test('does not error for ephemeralStorageGiB when operatingSystemFamily is a token on platform version 1.0.0', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
+      const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
+      const osFamilyParam = new cdk.CfnParameter(stack, 'OsFamily', { type: 'String' });
+      const taskDefinition = new ecs.FargateTaskDefinition(stack, 'FargateTaskDef', {
+        runtimePlatform: {
+          operatingSystemFamily: ecs.OperatingSystemFamily.of(osFamilyParam.valueAsString),
+          cpuArchitecture: ecs.CpuArchitecture.X86_64,
+        },
+        memoryLimitMiB: 4096,
+        cpu: 2048,
+        ephemeralStorageGiB: 100,
+      });
+      taskDefinition.addContainer('main', {
+        image: ecs.ContainerImage.fromRegistry('somecontainer'),
+      });
+
+      // WHEN / THEN - an unresolved OS family defers to deploy-time validation, so synth must not throw
+      expect(() => {
+        new ecs.FargateService(stack, 'FargateService', {
+          cluster,
+          taskDefinition,
+          platformVersion: ecs.FargatePlatformVersion.VERSION1_0,
+        });
+      }).not.toThrow();
+    });
+
     test('errors when platform version does not support pidMode', () => {
       // GIVEN
       const stack = new cdk.Stack();
@@ -1149,41 +1132,6 @@ describe('fargate service', () => {
       });
     });
 
-    testDeprecated('throws when securityGroup and securityGroups are supplied', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      acknowledgeTestValidationRules(stack);
-      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
-      const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
-      const taskDefinition = new ecs.FargateTaskDefinition(stack, 'FargateTaskDef');
-      const securityGroup1 = new ec2.SecurityGroup(stack, 'SecurityGroup1', {
-        allowAllOutbound: true,
-        description: 'Example',
-        securityGroupName: 'Bingo',
-        vpc,
-      });
-      const securityGroup2 = new ec2.SecurityGroup(stack, 'SecurityGroup2', {
-        allowAllOutbound: false,
-        description: 'Example',
-        securityGroupName: 'Rolly',
-        vpc,
-      });
-
-      taskDefinition.addContainer('web', {
-        image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
-      });
-
-      // THEN
-      expect(() => {
-        new ecs.FargateService(stack, 'FargateService', {
-          cluster,
-          taskDefinition,
-          securityGroup: securityGroup1,
-          securityGroups: [securityGroup2],
-        });
-      }).toThrow(/Only one of SecurityGroup or SecurityGroups can be populated./);
-    });
-
     test('with multiple securty groups, it correctly updates cloudformation template', () => {
       // GIVEN
       const stack = new cdk.Stack();
@@ -1303,7 +1251,7 @@ describe('fargate service', () => {
         memoryLimitMiB: 512,
       });
 
-      const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:1234567890:alarm:alarm1');
+      const myAlarm = cloudwatch.Alarm.fromAlarmArn(stack, 'myAlarm', 'arn:aws:cloudwatch:us-east-1:123456789012:alarm:alarm1');
 
       new ecs.FargateService(stack, 'ExternalService', {
         cluster,
@@ -5091,30 +5039,6 @@ describe('fargate service', () => {
           Version: '2012-10-17',
         },
       });
-    });
-
-    testDeprecated('with both propagateTags and propagateTaskTagsFrom defined', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      acknowledgeTestValidationRules(stack);
-      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
-      const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
-      const taskDefinition = new ecs.FargateTaskDefinition(stack, 'FargateTaskDef');
-
-      taskDefinition.addContainer('web', {
-        image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
-        memoryLimitMiB: 512,
-      });
-
-      // THEN
-      expect(() => {
-        new ecs.FargateService(stack, 'FargateService', {
-          cluster,
-          taskDefinition,
-          propagateTags: PropagatedTagSource.SERVICE,
-          propagateTaskTagsFrom: PropagatedTagSource.SERVICE,
-        });
-      }).toThrow(/You can only specify either propagateTags or propagateTaskTagsFrom. Alternatively, you can leave both blank/);
     });
   });
 });

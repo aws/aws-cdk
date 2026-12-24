@@ -165,83 +165,6 @@ abstract class InstanceEngineBase implements IInstanceEngine {
  */
 export class MariaDbEngineVersion {
   /**
-   * Version "10.0" (only a major version, without a specific minor version).
-   * @deprecated MariaDB 10.0 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_0 = MariaDbEngineVersion.of('10.0', '10.0');
-  /**
-   * Version "10.0.17".
-   * @deprecated MariaDB 10.0 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_0_17 = MariaDbEngineVersion.of('10.0.17', '10.0');
-  /**
-   * Version "10.0.24".
-   * @deprecated MariaDB 10.0 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_0_24 = MariaDbEngineVersion.of('10.0.24', '10.0');
-  /**
-   * Version "10.0.28".
-   * @deprecated MariaDB 10.0 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_0_28 = MariaDbEngineVersion.of('10.0.28', '10.0');
-  /**
-   * Version "10.0.31".
-   * @deprecated MariaDB 10.0 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_0_31 = MariaDbEngineVersion.of('10.0.31', '10.0');
-  /**
-   * Version "10.0.32".
-   * @deprecated MariaDB 10.0 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_0_32 = MariaDbEngineVersion.of('10.0.32', '10.0');
-  /**
-   * Version "10.0.34".
-   * @deprecated MariaDB 10.0 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_0_34 = MariaDbEngineVersion.of('10.0.34', '10.0');
-  /**
-   * Version "10.0.35".
-   * @deprecated MariaDB 10.0 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_0_35 = MariaDbEngineVersion.of('10.0.35', '10.0');
-
-  /**
-   * Version "10.1" (only a major version, without a specific minor version).
-   * @deprecated MariaDB 10.1 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_1 = MariaDbEngineVersion.of('10.1', '10.1');
-  /**
-   * Version "10.1.14".
-   * @deprecated MariaDB 10.1 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_1_14 = MariaDbEngineVersion.of('10.1.14', '10.1');
-  /**
-   * Version "10.1.19".
-   * @deprecated MariaDB 10.1 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_1_19 = MariaDbEngineVersion.of('10.1.19', '10.1');
-  /**
-   * Version "10.1.23".
-   * @deprecated MariaDB 10.1 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_1_23 = MariaDbEngineVersion.of('10.1.23', '10.1');
-  /**
-   * Version "10.1.26".
-   * @deprecated MariaDB 10.1 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_1_26 = MariaDbEngineVersion.of('10.1.26', '10.1');
-  /**
-   * Version "10.1.31".
-   * @deprecated MariaDB 10.1 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_1_31 = MariaDbEngineVersion.of('10.1.31', '10.1');
-  /**
-   * Version "10.1.34".
-   * @deprecated MariaDB 10.1 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_10_1_34 = MariaDbEngineVersion.of('10.1.34', '10.1');
-
-  /**
    * Version "10.2" (only a major version, without a specific minor version)
    * @deprecated MariaDB 10.2 is no longer supported by Amazon RDS.
    */
@@ -692,9 +615,9 @@ export class MariaDbEngineVersion {
   /**
    * Create a new MariaDbEngineVersion with an arbitrary version.
    *
-   * @param mariaDbFullVersion the full version string,
+   * @param mariaDbFullVersion - the full version string,
    *   for example "10.5.28"
-   * @param mariaDbMajorVersion the major version of the engine,
+   * @param mariaDbMajorVersion - the major version of the engine,
    *   for example "10.5"
    */
   public static of(mariaDbFullVersion: string, mariaDbMajorVersion: string): MariaDbEngineVersion {
@@ -753,106 +676,10 @@ class MariaDbInstanceEngine extends InstanceEngineBase {
  */
 export class MysqlEngineVersion {
   /**
-   * Version "5.5" (only a major version, without a specific minor version).
-   * @deprecated MySQL 5.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_5 = MysqlEngineVersion.of('5.5', '5.5');
-  /**
-   * Version "5.5.46".
-   * @deprecated MySQL 5.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_5_46 = MysqlEngineVersion.of('5.5.46', '5.5');
-  /**
-   * Version "5.5.53".
-   * @deprecated MySQL 5.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_5_53 = MysqlEngineVersion.of('5.5.53', '5.5');
-  /**
    * Version "5.5.54"
    * @deprecated MySQL 5.5.54 is no longer supported by Amazon RDS.
    */
   public static readonly VER_5_5_54 = MysqlEngineVersion.of('5.5.54', '5.5');
-  /**
-   * Version "5.5.57".
-   * @deprecated MySQL 5.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_5_57 = MysqlEngineVersion.of('5.5.57', '5.5');
-  /**
-   * Version "5.5.59".
-   * @deprecated MySQL 5.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_5_59 = MysqlEngineVersion.of('5.5.59', '5.5');
-  /**
-   * Version "5.5.61".
-   * @deprecated MySQL 5.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_5_61 = MysqlEngineVersion.of('5.5.61', '5.5');
-
-  /**
-   * Version "5.6" (only a major version, without a specific minor version).
-   * @deprecated MySQL 5.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_6 = MysqlEngineVersion.of('5.6', '5.6');
-  /**
-   * Version "5.6.34".
-   * @deprecated MySQL 5.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_6_34 = MysqlEngineVersion.of('5.6.34', '5.6');
-  /**
-   * Version "5.6.35".
-   * @deprecated MySQL 5.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_6_35 = MysqlEngineVersion.of('5.6.35', '5.6');
-  /**
-   * Version "5.6.37".
-   * @deprecated MySQL 5.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_6_37 = MysqlEngineVersion.of('5.6.37', '5.6');
-  /**
-   * Version "5.6.39".
-   * @deprecated MySQL 5.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_6_39 = MysqlEngineVersion.of('5.6.39', '5.6');
-  /**
-   * Version "5.6.40".
-   * @deprecated MySQL 5.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_6_40 = MysqlEngineVersion.of('5.6.40', '5.6');
-  /**
-   * Version "5.6.41".
-   * @deprecated MySQL 5.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_6_41 = MysqlEngineVersion.of('5.6.41', '5.6');
-  /**
-   * Version "5.6.43".
-   * @deprecated MySQL 5.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_6_43 = MysqlEngineVersion.of('5.6.43', '5.6');
-  /**
-   * Version "5.6.44".
-   * @deprecated MySQL 5.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_6_44 = MysqlEngineVersion.of('5.6.44', '5.6');
-  /**
-   * Version "5.6.46".
-   * @deprecated MySQL 5.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_6_46 = MysqlEngineVersion.of('5.6.46', '5.6');
-  /**
-   * Version "5.6.48".
-   * @deprecated MySQL 5.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_6_48 = MysqlEngineVersion.of('5.6.48', '5.6');
-  /**
-   * Version "5.6.49".
-   * @deprecated MySQL 5.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_6_49 = MysqlEngineVersion.of('5.6.49', '5.6');
-  /**
-   * Version "5.6.51".
-   * @deprecated MySQL 5.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_5_6_51 = MysqlEngineVersion.of('5.6.51', '5.6');
 
   /** Version "5.7" (only a major version, without a specific minor version). */
   public static readonly VER_5_7 = MysqlEngineVersion.of('5.7', '5.7');
@@ -1172,9 +999,9 @@ export class MysqlEngineVersion {
   /**
    * Create a new MysqlEngineVersion with an arbitrary version.
    *
-   * @param mysqlFullVersion the full version string,
+   * @param mysqlFullVersion - the full version string,
    *   for example "8.1.43"
-   * @param mysqlMajorVersion the major version of the engine,
+   * @param mysqlMajorVersion - the major version of the engine,
    *   for example "8.1"
    */
   public static of(mysqlFullVersion: string, mysqlMajorVersion: string): MysqlEngineVersion {
@@ -1244,212 +1071,6 @@ export interface PostgresEngineFeatures {
  * (those returned by `DatabaseInstanceEngine.postgres`).
  */
 export class PostgresEngineVersion {
-  /**
-   * Version "9.5" (only a major version, without a specific minor version).
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5 = PostgresEngineVersion.of('9.5', '9.5');
-  /**
-   * Version "9.5.2".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_2 = PostgresEngineVersion.of('9.5.2', '9.5');
-  /**
-   * Version "9.5.4".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_4 = PostgresEngineVersion.of('9.5.4', '9.5');
-  /**
-   * Version "9.5.6".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_6 = PostgresEngineVersion.of('9.5.6', '9.5');
-  /**
-   * Version "9.5.7".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_7 = PostgresEngineVersion.of('9.5.7', '9.5');
-  /**
-   * Version "9.5.9".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_9 = PostgresEngineVersion.of('9.5.9', '9.5');
-  /**
-   * Version "9.5.10".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_10 = PostgresEngineVersion.of('9.5.10', '9.5');
-  /**
-   * Version "9.5.12".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_12 = PostgresEngineVersion.of('9.5.12', '9.5');
-  /**
-   * Version "9.5.13".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_13 = PostgresEngineVersion.of('9.5.13', '9.5');
-  /**
-   * Version "9.5.14".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_14 = PostgresEngineVersion.of('9.5.14', '9.5');
-  /**
-   * Version "9.5.15".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_15 = PostgresEngineVersion.of('9.5.15', '9.5');
-  /**
-   * Version "9.5.16".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_16 = PostgresEngineVersion.of('9.5.16', '9.5');
-  /**
-   * Version "9.5.18".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_18 = PostgresEngineVersion.of('9.5.18', '9.5');
-  /**
-   * Version "9.5.19".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_19 = PostgresEngineVersion.of('9.5.19', '9.5');
-  /**
-   * Version "9.5.20".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_20 = PostgresEngineVersion.of('9.5.20', '9.5');
-  /**
-   * Version "9.5.21".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_21 = PostgresEngineVersion.of('9.5.21', '9.5');
-  /**
-   * Version "9.5.22".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_22 = PostgresEngineVersion.of('9.5.22', '9.5');
-  /**
-   * Version "9.5.23".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_23 = PostgresEngineVersion.of('9.5.23', '9.5');
-  /**
-   * Version "9.5.24".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_24 = PostgresEngineVersion.of('9.5.24', '9.5');
-  /**
-   * Version "9.5.25".
-   * @deprecated PostgreSQL 9.5 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_5_25 = PostgresEngineVersion.of('9.5.25', '9.5');
-
-  /**
-   * Version "9.6" (only a major version, without a specific minor version).
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6 = PostgresEngineVersion.of('9.6', '9.6');
-  /**
-   * Version "9.6.1".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_1 = PostgresEngineVersion.of('9.6.1', '9.6');
-  /**
-   * Version "9.6.2".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_2 = PostgresEngineVersion.of('9.6.2', '9.6');
-  /**
-   * Version "9.6.3".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_3 = PostgresEngineVersion.of('9.6.3', '9.6');
-  /**
-   * Version "9.6.5".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_5 = PostgresEngineVersion.of('9.6.5', '9.6');
-  /**
-   * Version "9.6.6".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_6 = PostgresEngineVersion.of('9.6.6', '9.6');
-  /**
-   * Version "9.6.8".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_8 = PostgresEngineVersion.of('9.6.8', '9.6');
-  /**
-   * Version "9.6.9".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_9 = PostgresEngineVersion.of('9.6.9', '9.6');
-  /**
-   * Version "9.6.10".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_10 = PostgresEngineVersion.of('9.6.10', '9.6');
-  /**
-   * Version "9.6.11".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_11 = PostgresEngineVersion.of('9.6.11', '9.6');
-  /**
-   * Version "9.6.12".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_12 = PostgresEngineVersion.of('9.6.12', '9.6');
-  /**
-   * Version "9.6.14".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_14 = PostgresEngineVersion.of('9.6.14', '9.6');
-  /**
-   * Version "9.6.15".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_15 = PostgresEngineVersion.of('9.6.15', '9.6');
-  /**
-   * Version "9.6.16".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_16 = PostgresEngineVersion.of('9.6.16', '9.6');
-  /**
-   * Version "9.6.17".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_17 = PostgresEngineVersion.of('9.6.17', '9.6');
-  /**
-   * Version "9.6.18".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_18 = PostgresEngineVersion.of('9.6.18', '9.6');
-  /**
-   * Version "9.6.19".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_19 = PostgresEngineVersion.of('9.6.19', '9.6');
-  /**
-   * Version "9.6.20".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_20 = PostgresEngineVersion.of('9.6.20', '9.6');
-  /**
-   * Version "9.6.21".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_21 = PostgresEngineVersion.of('9.6.21', '9.6');
-  /**
-   * Version "9.6.22".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_22 = PostgresEngineVersion.of('9.6.22', '9.6');
-  /**
-   * Version "9.6.23".
-   * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
-   */
-  public static readonly VER_9_6_23 = PostgresEngineVersion.of('9.6.23', '9.6');
   /**
    * Version "9.6.24".
    * @deprecated PostgreSQL 9.6 is no longer supported by Amazon RDS.
@@ -2151,9 +1772,9 @@ export class PostgresEngineVersion {
   /**
    * Create a new PostgresEngineVersion with an arbitrary version.
    *
-   * @param postgresFullVersion the full version string,
+   * @param postgresFullVersion - the full version string,
    *   for example "13.11"
-   * @param postgresMajorVersion the major version of the engine,
+   * @param postgresMajorVersion - the major version of the engine,
    *   for example "13"
    */
   public static of(postgresFullVersion: string, postgresMajorVersion: string, postgresFeatures?: PostgresEngineFeatures): PostgresEngineVersion {
@@ -2210,83 +1831,6 @@ class PostgresInstanceEngine extends InstanceEngineBase {
       features: version ? version?._features : { s3Import: 's3Import' },
       engineFamily: 'POSTGRESQL',
     });
-  }
-}
-
-/**
- * The versions for the legacy Oracle instance engines
- * (those returned by `DatabaseInstanceEngine.oracleSe`
- * and `DatabaseInstanceEngine.oracleSe1`).
- * Note: RDS will stop allowing creating new databases with this version in August 2020.
- *
- * @deprecated instances can no longer be created with these engine versions. See https://forums.aws.amazon.com/ann.jspa?annID=7341
- */
-export class OracleLegacyEngineVersion {
-  /** Version "11.2" (only a major version, without a specific minor version). */
-  public static readonly VER_11_2 = OracleLegacyEngineVersion.of('11.2', '11.2');
-  /** Version "11.2.0.2.v2". */
-  public static readonly VER_11_2_0_2_V2 = OracleLegacyEngineVersion.of('11.2.0.2.v2', '11.2');
-  /** Version "11.2.0.4.v1". */
-  public static readonly VER_11_2_0_4_V1 = OracleLegacyEngineVersion.of('11.2.0.4.v1', '11.2');
-  /** Version "11.2.0.4.v3". */
-  public static readonly VER_11_2_0_4_V3 = OracleLegacyEngineVersion.of('11.2.0.4.v3', '11.2');
-  /** Version "11.2.0.4.v4". */
-  public static readonly VER_11_2_0_4_V4 = OracleLegacyEngineVersion.of('11.2.0.4.v4', '11.2');
-  /** Version "11.2.0.4.v5". */
-  public static readonly VER_11_2_0_4_V5 = OracleLegacyEngineVersion.of('11.2.0.4.v5', '11.2');
-  /** Version "11.2.0.4.v6". */
-  public static readonly VER_11_2_0_4_V6 = OracleLegacyEngineVersion.of('11.2.0.4.v6', '11.2');
-  /** Version "11.2.0.4.v7". */
-  public static readonly VER_11_2_0_4_V7 = OracleLegacyEngineVersion.of('11.2.0.4.v7', '11.2');
-  /** Version "11.2.0.4.v8". */
-  public static readonly VER_11_2_0_4_V8 = OracleLegacyEngineVersion.of('11.2.0.4.v8', '11.2');
-  /** Version "11.2.0.4.v9". */
-  public static readonly VER_11_2_0_4_V9 = OracleLegacyEngineVersion.of('11.2.0.4.v9', '11.2');
-  /** Version "11.2.0.4.v10". */
-  public static readonly VER_11_2_0_4_V10 = OracleLegacyEngineVersion.of('11.2.0.4.v10', '11.2');
-  /** Version "11.2.0.4.v11". */
-  public static readonly VER_11_2_0_4_V11 = OracleLegacyEngineVersion.of('11.2.0.4.v11', '11.2');
-  /** Version "11.2.0.4.v12". */
-  public static readonly VER_11_2_0_4_V12 = OracleLegacyEngineVersion.of('11.2.0.4.v12', '11.2');
-  /** Version "11.2.0.4.v13". */
-  public static readonly VER_11_2_0_4_V13 = OracleLegacyEngineVersion.of('11.2.0.4.v13', '11.2');
-  /** Version "11.2.0.4.v14". */
-  public static readonly VER_11_2_0_4_V14 = OracleLegacyEngineVersion.of('11.2.0.4.v14', '11.2');
-  /** Version "11.2.0.4.v15". */
-  public static readonly VER_11_2_0_4_V15 = OracleLegacyEngineVersion.of('11.2.0.4.v15', '11.2');
-  /** Version "11.2.0.4.v16". */
-  public static readonly VER_11_2_0_4_V16 = OracleLegacyEngineVersion.of('11.2.0.4.v16', '11.2');
-  /** Version "11.2.0.4.v17". */
-  public static readonly VER_11_2_0_4_V17 = OracleLegacyEngineVersion.of('11.2.0.4.v17', '11.2');
-  /** Version "11.2.0.4.v18". */
-  public static readonly VER_11_2_0_4_V18 = OracleLegacyEngineVersion.of('11.2.0.4.v18', '11.2');
-  /** Version "11.2.0.4.v19". */
-  public static readonly VER_11_2_0_4_V19 = OracleLegacyEngineVersion.of('11.2.0.4.v19', '11.2');
-  /** Version "11.2.0.4.v20". */
-  public static readonly VER_11_2_0_4_V20 = OracleLegacyEngineVersion.of('11.2.0.4.v20', '11.2');
-  /** Version "11.2.0.4.v21". */
-  public static readonly VER_11_2_0_4_V21 = OracleLegacyEngineVersion.of('11.2.0.4.v21', '11.2');
-  /** Version "11.2.0.4.v22". */
-  public static readonly VER_11_2_0_4_V22 = OracleLegacyEngineVersion.of('11.2.0.4.v22', '11.2');
-  /** Version "11.2.0.4.v23". */
-  public static readonly VER_11_2_0_4_V23 = OracleLegacyEngineVersion.of('11.2.0.4.v23', '11.2');
-  /** Version "11.2.0.4.v24". */
-  public static readonly VER_11_2_0_4_V24 = OracleLegacyEngineVersion.of('11.2.0.4.v24', '11.2');
-  /** Version "11.2.0.4.v25". */
-  public static readonly VER_11_2_0_4_V25 = OracleLegacyEngineVersion.of('11.2.0.4.v25', '11.2');
-
-  private static of(oracleLegacyFullVersion: string, oracleLegacyMajorVersion: string): OracleLegacyEngineVersion {
-    return new OracleLegacyEngineVersion(oracleLegacyFullVersion, oracleLegacyMajorVersion);
-  }
-
-  /** The full version string, for example, "11.2.0.4.v24". */
-  public readonly oracleLegacyFullVersion: string;
-  /** The major version of the engine, for example, "11.2". */
-  public readonly oracleLegacyMajorVersion: string;
-
-  private constructor(oracleLegacyFullVersion: string, oracleLegacyMajorVersion: string) {
-    this.oracleLegacyFullVersion = oracleLegacyFullVersion;
-    this.oracleLegacyMajorVersion = oracleLegacyMajorVersion;
   }
 }
 
@@ -2626,6 +2170,8 @@ export class OracleEngineVersion {
   public static readonly VER_19_0_0_0_2025_01_R1 = OracleEngineVersion.of('19.0.0.0.ru-2025-01.rur-2025-01.r1', '19');
   /** Version "19.0.0.0.ru-2025-07.rur-2025-07.r1". */
   public static readonly VER_19_0_0_0_2025_07_R1 = OracleEngineVersion.of('19.0.0.0.ru-2025-07.rur-2025-07.r1', '19');
+  /** Version "19.0.0.0.ru-2025-10.rur-2025-10.r1". */
+  public static readonly VER_19_0_0_0_2025_10_R1 = OracleEngineVersion.of('19.0.0.0.ru-2025-10.rur-2025-10.r1', '19');
 
   /** Version "21" (only a major version, without a specific minor version). */
   public static readonly VER_21 = OracleEngineVersion.of('21', '21');
@@ -2663,9 +2209,9 @@ export class OracleEngineVersion {
   /**
    * Creates a new OracleEngineVersion with an arbitrary version.
    *
-   * @param oracleFullVersion the full version string,
+   * @param oracleFullVersion - the full version string,
    *   for example "19.0.0.0.ru-2019-10.rur-2019-10.r1"
-   * @param oracleMajorVersion the major version of the engine,
+   * @param oracleMajorVersion - the major version of the engine,
    *   for example "19"
    */
   public static of(oracleFullVersion: string, oracleMajorVersion: string): OracleEngineVersion {
@@ -2730,62 +2276,6 @@ abstract class OracleInstanceEngineBase extends InstanceEngineBase {
 interface OracleInstanceEngineProps {
   /** The exact version of the engine to use. */
   readonly version: OracleEngineVersion;
-}
-
-/**
- * Properties for Oracle Standard Edition instance engines.
- * Used in `DatabaseInstanceEngine.oracleSe`.
- *
- * @deprecated instances can no longer be created with this engine. See https://forums.aws.amazon.com/ann.jspa?annID=7341
- */
-export interface OracleSeInstanceEngineProps {
-  /** The exact version of the engine to use. */
-  readonly version: OracleLegacyEngineVersion;
-}
-
-/** @deprecated instances can no longer be created with this engine. See https://forums.aws.amazon.com/ann.jspa?annID=7341 */
-class OracleSeInstanceEngine extends OracleInstanceEngineBase {
-  constructor(version?: OracleLegacyEngineVersion) {
-    super({
-      engineType: 'oracle-se',
-      version: version
-        ? {
-          fullVersion: version.oracleLegacyFullVersion,
-          majorVersion: version.oracleLegacyMajorVersion,
-        }
-        : {
-          majorVersion: '11.2',
-        },
-    });
-  }
-}
-
-/**
- * Properties for Oracle Standard Edition 1 instance engines.
- * Used in `DatabaseInstanceEngine.oracleSe1`.
- *
- * @deprecated instances can no longer be created with this engine. See https://forums.aws.amazon.com/ann.jspa?annID=7341
- */
-export interface OracleSe1InstanceEngineProps {
-  /** The exact version of the engine to use. */
-  readonly version: OracleLegacyEngineVersion;
-}
-
-/** @deprecated instances can no longer be created with this engine. See https://forums.aws.amazon.com/ann.jspa?annID=7341 */
-class OracleSe1InstanceEngine extends OracleInstanceEngineBase {
-  constructor(version?: OracleLegacyEngineVersion) {
-    super({
-      engineType: 'oracle-se1',
-      version: version
-        ? {
-          fullVersion: version.oracleLegacyFullVersion,
-          majorVersion: version.oracleLegacyMajorVersion,
-        }
-        : {
-          majorVersion: '11.2',
-        },
-    });
-  }
 }
 
 /**
@@ -2966,7 +2456,10 @@ export class SqlServerEngineVersion {
    */
   public static readonly VER_12_00_6449_1_V1 = SqlServerEngineVersion.of('12.00.6449.1.v1', '12.00');
 
-  /** Version "13.00" (only a major version, without a specific minor version). */
+  /**
+   * Version "13.00" (only a major version, without a specific minor version).
+   * @deprecated SQL Server 13.00 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_13 = SqlServerEngineVersion.of('13.00', '13.00');
   /**
    * Version "13.00.2164.0.v1".
@@ -3033,28 +2526,66 @@ export class SqlServerEngineVersion {
    * @deprecated SQL Server 13.00.5882.1.v1 is no longer supported by Amazon RDS.
    */
   public static readonly VER_13_00_5882_1_V1 = SqlServerEngineVersion.of('13.00.5882.1.v1', '13.00');
-  /** Version "13.00.6300.2.v1". */
+  /**
+   * Version "13.00.6300.2.v1".
+   * @deprecated SQL Server 13.00.6300.2.v1 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_13_00_6300_2_V1 = SqlServerEngineVersion.of('13.00.6300.2.v1', '13.00');
-  /** Version "13.00.6419.1.v1". */
+  /**
+   * Version "13.00.6419.1.v1".
+   * @deprecated SQL Server 13.00.6419.1.v1 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_13_00_6419_1_V1 = SqlServerEngineVersion.of('13.00.6419.1.v1', '13.00');
-  /** Version "13.00.6430.49.v1". */
+  /**
+   * Version "13.00.6430.49.v1".
+   * @deprecated SQL Server 13.00.6430.49.v1 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_13_00_6430_49_V1 = SqlServerEngineVersion.of('13.00.6430.49.v1', '13.00');
-  /** Version "13.00.6435.1.v1". */
+  /**
+   * Version "13.00.6435.1.v1".
+   * @deprecated SQL Server 13.00.6435.1.v1 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_13_00_6435_1_V1 = SqlServerEngineVersion.of('13.00.6435.1.v1', '13.00');
-  /** Version "13.00.6441.1.v1". */
+  /**
+   * Version "13.00.6441.1.v1".
+   * @deprecated SQL Server 13.00.6441.1.v1 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_13_00_6441_1_V1 = SqlServerEngineVersion.of('13.00.6441.1.v1', '13.00');
-  /** Version "13.00.6445.1.v1". */
+  /**
+   * Version "13.00.6445.1.v1".
+   * @deprecated SQL Server 13.00.6445.1.v1 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_13_00_6445_1_V1 = SqlServerEngineVersion.of('13.00.6445.1.v1', '13.00');
-  /** Version "13.00.6450.1.v1". */
+  /**
+   * Version "13.00.6450.1.v1".
+   * @deprecated SQL Server 13.00.6450.1.v1 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_13_00_6450_1_V1 = SqlServerEngineVersion.of('13.00.6450.1.v1', '13.00');
-  /** Version "13.00.6455.2.v1". */
+  /**
+   * Version "13.00.6455.2.v1".
+   * @deprecated SQL Server 13.00.6455.2.v1 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_13_00_6455_2_V1 = SqlServerEngineVersion.of('13.00.6455.2.v1', '13.00');
-  /** Version "13.00.6460.7.v1". */
+  /**
+   * Version "13.00.6460.7.v1".
+   * @deprecated SQL Server 13.00.6460.7.v1 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_13_00_6460_7_V1 = SqlServerEngineVersion.of('13.00.6460.7.v1', '13.00');
-  /** Version "13.00.6465.1.v1". */
+  /**
+   * Version "13.00.6465.1.v1".
+   * @deprecated SQL Server 13.00.6465.1.v1 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_13_00_6465_1_V1 = SqlServerEngineVersion.of('13.00.6465.1.v1', '13.00');
-  /** Version "13.00.6470.1.v1". */
+  /**
+   * Version "13.00.6470.1.v1".
+   * @deprecated SQL Server 13.00.6470.1.v1 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_13_00_6470_1_V1 = SqlServerEngineVersion.of('13.00.6470.1.v1', '13.00');
+  /**
+   * Version "13.00.6475.1.v1".
+   * @deprecated SQL Server 13.00.6475.1.v1 is no longer supported by Amazon RDS.
+   */
+  public static readonly VER_13_00_6475_1_V1 = SqlServerEngineVersion.of('13.00.6475.1.v1', '13.00');
 
   /** Version "14.00" (only a major version, without a specific minor version). */
   public static readonly VER_14 = SqlServerEngineVersion.of('14.00', '14.00');
@@ -3120,6 +2651,8 @@ export class SqlServerEngineVersion {
   public static readonly VER_14_00_3500_1_V1 = SqlServerEngineVersion.of('14.00.3500.1.v1', '14.00');
   /** Version "14.00.3505.1.v1". */
   public static readonly VER_14_00_3505_1_V1 = SqlServerEngineVersion.of('14.00.3505.1.v1', '14.00');
+  /** Version "14.00.3515.1.v1". */
+  public static readonly VER_14_00_3515_1_V1 = SqlServerEngineVersion.of('14.00.3515.1.v1', '14.00');
 
   /** Version "15.00" (only a major version, without a specific minor version). */
   public static readonly VER_15 = SqlServerEngineVersion.of('15.00', '15.00');
@@ -3127,11 +2660,6 @@ export class SqlServerEngineVersion {
   public static readonly VER_15_00_4043_16_V1 = SqlServerEngineVersion.of('15.00.4043.16.v1', '15.00');
   /** Version "15.00.4355.3.v1". */
   public static readonly VER_15_00_4355_3_V1 = SqlServerEngineVersion.of('15.00.4355.3.v1', '15.00');
-  /**
-   * Version "15.00.4043.23.v1".
-   * @deprecated This version is erroneous. You might be looking for `SqlServerEngineVersion.VER_15_00_4073_23_V1`, instead.
-   */
-  public static readonly VER_15_00_4043_23_V1 = SqlServerEngineVersion.of('15.00.4043.23.v1', '15.00');
   /** Version "15.00.4073.23.v1". */
   public static readonly VER_15_00_4073_23_V1 = SqlServerEngineVersion.of('15.00.4073.23.v1', '15.00');
   /** Version "15.00.4153.1.v1". */
@@ -3225,9 +2753,9 @@ export class SqlServerEngineVersion {
   /**
    * Create a new SqlServerEngineVersion with an arbitrary version.
    *
-   * @param sqlServerFullVersion the full version string,
+   * @param sqlServerFullVersion - the full version string,
    *   for example "15.00.3049.1.v1"
-   * @param sqlServerMajorVersion the major version of the engine,
+   * @param sqlServerMajorVersion - the major version of the engine,
    *   for example "15.00"
    */
   public static of(sqlServerFullVersion: string, sqlServerMajorVersion: string): SqlServerEngineVersion {
@@ -3432,20 +2960,6 @@ export class DatabaseInstanceEngine {
   public static readonly ORACLE_SE2_CDB: IInstanceEngine = new OracleSe2CdbInstanceEngine();
 
   /**
-   * The unversioned 'oracle-se1' instance engine.
-   *
-   * @deprecated instances can no longer be created with this engine. See https://forums.aws.amazon.com/ann.jspa?annID=7341
-   */
-  public static readonly ORACLE_SE1: IInstanceEngine = new OracleSe1InstanceEngine();
-
-  /**
-   * The unversioned 'oracle-se' instance engine.
-   *
-   * @deprecated instances can no longer be created with this engine. See https://forums.aws.amazon.com/ann.jspa?annID=7341
-   */
-  public static readonly ORACLE_SE: IInstanceEngine = new OracleSeInstanceEngine();
-
-  /**
    * The unversioned 'postgres' instance engine.
    *
    * NOTE: using unversioned engines is an availability risk.
@@ -3498,22 +3012,6 @@ export class DatabaseInstanceEngine {
   /** Creates a new PostgreSQL instance engine. */
   public static postgres(props: PostgresInstanceEngineProps): IInstanceEngine {
     return new PostgresInstanceEngine(props.version);
-  }
-
-  /**
-   * Creates a new Oracle Standard Edition instance engine.
-   * @deprecated instances can no longer be created with this engine. See https://forums.aws.amazon.com/ann.jspa?annID=7341
-   */
-  public static oracleSe(props: OracleSeInstanceEngineProps): IInstanceEngine {
-    return new OracleSeInstanceEngine(props.version);
-  }
-
-  /**
-   * Creates a new Oracle Standard Edition 1 instance engine.
-   * @deprecated instances can no longer be created with this engine. See https://forums.aws.amazon.com/ann.jspa?annID=7341
-   */
-  public static oracleSe1(props: OracleSe1InstanceEngineProps): IInstanceEngine {
-    return new OracleSe1InstanceEngine(props.version);
   }
 
   /** Creates a new Oracle Standard Edition 2 instance engine. */

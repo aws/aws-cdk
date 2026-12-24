@@ -377,7 +377,7 @@ export interface InstanceProps {
    * Whether "Detailed Monitoring" is enabled for this instance
    * Keep in mind that Detailed Monitoring results in extra charges
    *
-   * @see http://aws.amazon.com/cloudwatch/pricing/
+   * @see https://aws.amazon.com/cloudwatch/pricing/
    * @default - false
    */
   readonly detailedMonitoring?: boolean;
@@ -793,7 +793,7 @@ export class Instance extends Resource implements IInstance {
   /**
    * Add the security group to the instance.
    *
-   * @param securityGroup: The security group to add
+   * @param securityGroup - The security group to add
    */
   @MethodMetadata()
   public addSecurityGroup(securityGroup: ISecurityGroup): void {

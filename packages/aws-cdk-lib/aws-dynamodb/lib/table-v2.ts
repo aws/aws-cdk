@@ -37,6 +37,7 @@ import {
   ArnFormat,
   FeatureFlags,
   PhysicalName,
+  Resource,
   Stack,
   TagManager,
   TagType,
@@ -614,9 +615,9 @@ export class TableV2 extends TableBaseV2 {
   /**
    * Creates a Table construct that represents an external table via table name.
    *
-   * @param scope the parent creating construct (usually `this`)
-   * @param id the construct's name
-   * @param tableName the table's name
+   * @param scope - the parent creating construct (usually `this`)
+   * @param id - the construct's name
+   * @param tableName - the table's name
    */
   public static fromTableName(scope: Construct, id: string, tableName: string): ITableV2 {
     return TableV2.fromTableAttributes(scope, id, { tableName });
@@ -625,9 +626,9 @@ export class TableV2 extends TableBaseV2 {
   /**
    * Creates a Table construct that represents an external table via table ARN.
    *
-   * @param scope the parent creating construct (usually `this`)
-   * @param id the construct's name
-   * @param tableArn the table's ARN
+   * @param scope - the parent creating construct (usually `this`)
+   * @param id - the construct's name
+   * @param tableArn - the table's ARN
    */
   public static fromTableArn(scope: Construct, id: string, tableArn: string): ITableV2 {
     return TableV2.fromTableAttributes(scope, id, { tableArn });
@@ -636,9 +637,9 @@ export class TableV2 extends TableBaseV2 {
   /**
    * Creates a Table construct that represents an external table.
    *
-   * @param scope the parent creating construct (usually `this`)
-   * @param id the construct's name
-   * @param attrs attributes of the table
+   * @param scope - the parent creating construct (usually `this`)
+   * @param id - the construct's name
+   * @param attrs - attributes of the table
    */
   public static fromTableAttributes(scope: Construct, id: string, attrs: TableAttributesV2): ITableV2 {
     class Import extends TableBaseV2 {
@@ -684,7 +685,7 @@ export class TableV2 extends TableBaseV2 {
        *
        * Note: This is a no-op for imported tables since resource policies cannot be modified.
        *
-       * @param _statement The policy statement to add
+       * @param _statement - The policy statement to add
        */
       public addToResourcePolicy(_statement: PolicyStatement): AddToResourcePolicyResult {
         // No-op for imported tables - resource policies cannot be modified
@@ -873,13 +874,13 @@ export class TableV2 extends TableBaseV2 {
 
     props.replicas?.forEach(replica => this.addReplica(replica));
 
-    // Initialize grants with replica regions for multi-account permissions
+    // Initialize grants with replica regions for multi-account permissions.
+    // `hasIndex` deliberately omitted: `TableGrants` resolves `table.hasIndex` lazily at synth
+    // time, so indexes added after construction (`addGlobalSecondaryIndex`) are included.
+    // Deprecated resource props deliberately omitted: `TableGrants` discovers them from `table`.
     this.grants = new TableGrants({
       table: this,
       regions: Array.from(this.replicaTables.keys()),
-      hasIndex: this.hasIndex,
-      encryptedResource: this.encryptionKey ? this : undefined,
-      policyResource: this,
     });
 
     if (props.tableName) {
@@ -893,7 +894,7 @@ export class TableV2 extends TableBaseV2 {
    *
    * Note that this does not work with imported tables.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   @MethodMetadata()
   public addToResourcePolicy(statement: PolicyStatement): AddToResourcePolicyResult {
@@ -916,7 +917,7 @@ export class TableV2 extends TableBaseV2 {
    *
    * Note that this does not work with imported tables.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   @MethodMetadata()
   public addToStreamResourcePolicy(statement: PolicyStatement): AddToResourcePolicyResult {
@@ -937,7 +938,7 @@ export class TableV2 extends TableBaseV2 {
    *
    * Note: Adding a replica table will allow you to use your table as a global table.
    *
-   * @param props the properties of the replica table to add
+   * @param props - the properties of the replica table to add
    */
   @MethodMetadata()
   public addReplica(props: ReplicaTableProps) {
@@ -962,7 +963,7 @@ export class TableV2 extends TableBaseV2 {
    *
    * Note: Global secondary indexes will be inherited by all replica tables.
    *
-   * @param props the properties of the global secondary index
+   * @param props - the properties of the global secondary index
    */
   @MethodMetadata()
   public addGlobalSecondaryIndex(props: GlobalSecondaryIndexPropsV2) {
@@ -976,7 +977,7 @@ export class TableV2 extends TableBaseV2 {
    *
    * Note: Local secondary indexes will be inherited by all replica tables.
    *
-   * @param props the properties of the local secondary index
+   * @param props - the properties of the local secondary index
    */
   @MethodMetadata()
   public addLocalSecondaryIndex(props: LocalSecondaryIndexProps) {
@@ -990,7 +991,7 @@ export class TableV2 extends TableBaseV2 {
    *
    * Note: Replica tables are not supported in a region agnostic stack.
    *
-   * @param region the region of the replica table
+   * @param region - the region of the replica table
    */
   @MethodMetadata()
   public replica(region: string): ITableV2 {
@@ -1042,7 +1043,7 @@ export class TableV2 extends TableBaseV2 {
     /*
     * Feature flag set as the following may be a breaking change.
     * @see https://github.com/aws/aws-cdk/pull/31097
-    * @see https://github.com/aws/aws-cdk/blob/main/packages/%40aws-cdk/cx-api/FEATURE_FLAGS.md
+    * @see https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/cx-api/FEATURE_FLAGS.md
     */
     const resourcePolicy = FeatureFlags.of(this).isEnabled(cxapi.DYNAMODB_TABLEV2_RESOURCE_POLICY_PER_REPLICA)
       ? (props.region === this.region ? this.resourcePolicy : props.resourcePolicy) || undefined
@@ -1420,7 +1421,7 @@ export class TableV2 extends TableBaseV2 {
  * It inherits the schema (partition key, sort key, and indexes) from the source table.
  *
  * Permissions on the replica side are automatically configured. You must manually add
- * permissions to the source table using `sourceTable.grants.nultiAccountReplicationTo(replica.tableArn)`.
+ * permissions to the source table using `sourceTable.grants.multiAccountReplicationTo(replica.tableArn)`.
  *
  * @resource AWS::DynamoDB::GlobalTable
  */
@@ -1532,8 +1533,6 @@ export class TableV2MultiAccountReplica extends TableBaseV2 {
     this.grants = new TableGrants({
       table: this,
       regions: [],
-      encryptedResource: this.encryptionKey ? this : undefined,
-      policyResource: this,
     });
 
     this.grants.multiAccountReplicationFrom(props.replicaSourceTable.tableArn);
@@ -1603,8 +1602,16 @@ export class TableV2MultiAccountReplica extends TableBaseV2 {
     let sourceAccount = sourceStack.account;
     let sourceRegion = sourceStack.region;
 
-    // For imported tables, extract account/region from ARN instead of stack
-    if (!Token.isUnresolved(props.replicaSourceTable!.tableArn)) {
+    // For an owned table the construct's stack reflects its real environment,
+    // so the stack-based values above are authoritative (the table's own ARN is
+    // an opaque GetAtt token). For an imported table the construct's stack is
+    // the consuming stack, whose environment says nothing about where the table
+    // lives, so extract account/region from the imported ARN instead. splitArn
+    // handles concrete, partially tokenized, and fully opaque ARNs (the latter
+    // via a deploy-time Fn::Split); any component that is not statically known
+    // resolves to a token, which the per-field checks below skip rather than
+    // misvalidate against the consuming stack.
+    if (!Resource.isOwnedResource(props.replicaSourceTable!)) {
       const arnParts = this.stack.splitArn(props.replicaSourceTable!.tableArn, ArnFormat.SLASH_RESOURCE_NAME);
       if (arnParts.account) sourceAccount = arnParts.account;
       if (arnParts.region) sourceRegion = arnParts.region;

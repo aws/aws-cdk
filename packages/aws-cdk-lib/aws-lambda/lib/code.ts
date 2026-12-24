@@ -1,5 +1,6 @@
 import { spawnSync } from 'child_process';
 import type { Construct } from 'constructs';
+import { CfnFunction, CfnLayerVersion } from './lambda.generated';
 import type * as ecr from '../../aws-ecr';
 import * as ecr_assets from '../../aws-ecr-assets';
 import * as iam from '../../aws-iam';
@@ -9,6 +10,22 @@ import * as s3_assets from '../../aws-s3-assets';
 import * as cdk from '../../core';
 import { UnscopedValidationError, ValidationError } from '../../core/lib/errors';
 import { lit } from '../../core/lib/private/literal-string';
+import { profileFn } from '../../core/lib/private/perf';
+
+/**
+ * How Lambda manages the storage of your code package.
+ */
+export enum S3ObjectStorageMode {
+  /**
+   * Lambda copies the deployment package from your S3 bucket into Lambda-managed storage.
+   */
+  COPY = 'COPY',
+
+  /**
+   * Lambda references your code directly from your S3 bucket.
+   */
+  REFERENCE = 'REFERENCE',
+}
 
 /**
  * Represents the Lambda Handler Code.
@@ -19,9 +36,9 @@ export abstract class Code {
    *
    * Note: If `objectVersion` is not defined, the lambda will not be updated automatically if the code in the bucket is updated.
    * This is because CDK/Cloudformation does not track changes on the source S3 Bucket. It is recommended to either use S3Code.fromAsset() instead or set objectVersion.
-   * @param bucket The S3 bucket
-   * @param key The object key
-   * @param objectVersion Optional S3 object version
+   * @param bucket - The S3 bucket
+   * @param key - The object key
+   * @param objectVersion - Optional S3 object version
    */
   public static fromBucket(bucket: s3.IBucket, key: string, objectVersion?: string): S3Code {
     if (objectVersion === undefined) {
@@ -40,11 +57,12 @@ export abstract class Code {
    *
    * Note: If `options.objectVersion` is not defined, the lambda will not be updated automatically if the code in the bucket is updated.
    * This is because CDK/Cloudformation does not track changes on the source S3 Bucket. It is recommended to either use S3Code.fromAsset() instead or set objectVersion.
-   * @param bucket The S3 bucket
-   * @param key The object key
-   * @param options Optional parameters for setting the code, current optional parameters to set here are
+   * @param bucket - The S3 bucket
+   * @param key - The object key
+   * @param options - Optional parameters for setting the code, current optional parameters to set here are
    * 1. `objectVersion` to set S3 object version
-   * 2. `sourceKMSKey` to set KMS Key for encryption of code
+   * 2. `sourceKMSKey` to configure encryption of Lambda-managed code storage
+   * 3. `s3ObjectStorageMode` to set how Lambda stores the code
    */
   public static fromBucketV2 (bucket: s3.IBucket, key: string, options?: BucketOptions): S3CodeV2 {
     if (options?.objectVersion === undefined) {
@@ -59,34 +77,18 @@ export abstract class Code {
   }
 
   /**
-   * DEPRECATED
-   * @deprecated use `fromBucket`
-   */
-  public static bucket(bucket: s3.IBucket, key: string, objectVersion?: string): S3Code {
-    return this.fromBucket(bucket, key, objectVersion);
-  }
-
-  /**
    * Inline code for Lambda handler
    * @returns `LambdaInlineCode` with inline code.
-   * @param code The actual handler code (the resulting zip file cannot exceed 4MB)
+   * @param code - The actual handler code (the resulting zip file cannot exceed 4MB)
    */
   public static fromInline(code: string): InlineCode {
     return new InlineCode(code);
   }
 
   /**
-   * DEPRECATED
-   * @deprecated use `fromInline`
-   */
-  public static inline(code: string): InlineCode {
-    return this.fromInline(code);
-  }
-
-  /**
    * Loads the function code from a local disk path.
    *
-   * @param path Either a directory with the Lambda code bundle or a .zip file
+   * @param path - Either a directory with the Lambda code bundle or a .zip file
    */
   public static fromAsset(path: string, options?: s3_assets.AssetOptions): AssetCode {
     return new AssetCode(path, options);
@@ -95,11 +97,11 @@ export abstract class Code {
   /**
    * Runs a command to build the code asset that will be used.
    *
-   * @param output Where the output of the command will be directed, either a directory or a .zip file with the output Lambda code bundle
+   * @param output - Where the output of the command will be directed, either a directory or a .zip file with the output Lambda code bundle
    * * For example, if you use the command to run a build script (e.g., [ 'node', 'bundle_code.js' ]), and the build script generates a directory `/my/lambda/code`
    * containing code that should be ran in a Lambda function, then output should be set to `/my/lambda/code`
-   * @param command The command which will be executed to generate the output, for example, [ 'node', 'bundle_code.js' ]
-   * @param options options for the custom command, and other asset options -- but bundling options are not allowed.
+   * @param command - The command which will be executed to generate the output, for example, [ 'node', 'bundle_code.js' ]
+   * @param options - options for the custom command, and other asset options -- but bundling options are not allowed.
    */
   public static fromCustomCommand(
     output: string,
@@ -133,9 +135,10 @@ export abstract class Code {
    * By default, the asset is expected to be located at `/asset` in the
    * image.
    *
-   * @param path The path to the directory containing the Docker file
-   * @param options Docker build options
+   * @param path - The path to the directory containing the Docker file
+   * @param options - Docker build options
    */
+  @profileFn('Code.fromDockerBuild', { telemetry: true })
   public static fromDockerBuild(path: string, options: DockerBuildAssetOptions = {}): AssetCode {
     let imagePath = options.imagePath ?? '/asset/.';
 
@@ -154,35 +157,19 @@ export abstract class Code {
   }
 
   /**
-   * DEPRECATED
-   * @deprecated use `fromAsset`
-   */
-  public static asset(path: string): AssetCode {
-    return this.fromAsset(path);
-  }
-
-  /**
    * Creates a new Lambda source defined using CloudFormation parameters.
    *
    * @returns a new instance of `CfnParametersCode`
-   * @param props optional construction properties of `CfnParametersCode`
+   * @param props - optional construction properties of `CfnParametersCode`
    */
   public static fromCfnParameters(props?: CfnParametersCodeProps): CfnParametersCode {
     return new CfnParametersCode(props);
   }
 
   /**
-   * DEPRECATED
-   * @deprecated use `fromCfnParameters`
-   */
-  public static cfnParameters(props?: CfnParametersCodeProps): CfnParametersCode {
-    return this.fromCfnParameters(props);
-  }
-
-  /**
    * Use an existing ECR image as the Lambda code.
-   * @param repository the ECR repository that the image is in
-   * @param props properties to further configure the selected image
+   * @param repository - the ECR repository that the image is in
+   * @param props - properties to further configure the selected image
    */
   public static fromEcrImage(repository: ecr.IRepository, props?: EcrImageCodeProps) {
     return new EcrImageCode(repository, props);
@@ -190,26 +177,18 @@ export abstract class Code {
 
   /**
    * Create an ECR image from the specified asset and bind it as the Lambda code.
-   * @param directory the directory from which the asset must be created
-   * @param props properties to further configure the selected image
+   * @param directory - the directory from which the asset must be created
+   * @param props - properties to further configure the selected image
    */
   public static fromAssetImage(directory: string, props: AssetImageCodeProps = {}) {
     return new AssetImageCode(directory, props);
   }
 
   /**
-   * Determines whether this Code is inline code or not.
-   *
-   * @deprecated this value is ignored since inline is now determined based on the
-   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
-   */
-  public abstract readonly isInline: boolean;
-
-  /**
    * Called when the lambda or layer is initialized to allow this object to bind
    * to the stack, add resources and have fun.
    *
-   * @param scope The binding scope. Don't be smart about trying to down-cast or
+   * @param scope - The binding scope. Don't be smart about trying to down-cast or
    * assume it's initialized. You may just use it as a construct scope.
    */
   public abstract bind(scope: Construct): CodeConfig;
@@ -247,10 +226,20 @@ export interface CodeConfig {
   readonly image?: CodeImageConfig;
 
   /**
-   * The ARN of the KMS key used to encrypt the handler code.
-   * @default - the default server-side encryption with Amazon S3 managed keys(SSE-S3) key will be used.
+   * The ARN of the KMS key that Lambda uses to encrypt the deployment package in Lambda-managed storage.
+   *
+   * This is not the key used to encrypt the source object in Amazon S3.
+   *
+   * @default - Lambda uses an AWS owned key
    */
   readonly sourceKMSKeyArn?: string;
+
+  /**
+   * How Lambda manages the storage of your code package.
+   *
+   * @default - Lambda copies the deployment package from your S3 bucket into Lambda-managed storage.
+   */
+  readonly s3ObjectStorageMode?: S3ObjectStorageMode;
 }
 
 /**
@@ -292,6 +281,12 @@ export interface CodeImageConfig {
  * Lambda code from an S3 archive.
  */
 export class S3Code extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = false;
   private bucketName: string;
 
@@ -320,11 +315,25 @@ export class S3Code extends Code {
  * Lambda code from an S3 archive. With option to set KMSKey for encryption.
  */
 export class S3CodeV2 extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = false;
   private bucketName: string;
 
-  constructor(bucket: s3.IBucket, private key: string, private options?: BucketOptions) {
+  constructor(private readonly bucket: s3.IBucket, private key: string, private options?: BucketOptions) {
     super();
+    if (options?.s3ObjectStorageMode === S3ObjectStorageMode.REFERENCE && options.objectVersion === undefined) {
+      throw new ValidationError(
+        lit`S3ObjectStorageModeReferenceRequiresObjectVersion`,
+        'set objectVersion when using s3ObjectStorageMode REFERENCE because Lambda requires a versioned S3 object',
+        bucket,
+      );
+    }
+
     if (!bucket.bucketName) {
       throw new ValidationError(lit`BucketNameUndefined`, 'bucketName is undefined for the provided bucket', bucket);
     }
@@ -340,7 +349,118 @@ export class S3CodeV2 extends Code {
         objectVersion: this.options?.objectVersion,
       },
       sourceKMSKeyArn: this.options?.sourceKMSKey?.keyRef.keyArn,
+      s3ObjectStorageMode: this.options?.s3ObjectStorageMode,
     };
+  }
+
+  public bindToResource(resource: cdk.CfnResource, _options?: ResourceBindOptions): void {
+    if (this.options?.s3ObjectStorageMode !== S3ObjectStorageMode.REFERENCE) {
+      return;
+    }
+
+    const stack = cdk.Stack.of(resource);
+    let sourceArn: string;
+    let usesWildcardSourceArn: boolean;
+    let resourceType: string;
+    let nameProperty: string;
+
+    if (CfnFunction.isCfnFunction(resource)) {
+      const functionName = resource.functionName;
+      usesWildcardSourceArn = functionName === undefined || cdk.Token.isUnresolved(functionName);
+      resourceType = 'functions';
+      nameProperty = 'functionName';
+      sourceArn = stack.formatArn({
+        service: 'lambda',
+        resource: 'function',
+        resourceName: usesWildcardSourceArn ? '*' : functionName,
+        arnFormat: cdk.ArnFormat.COLON_RESOURCE_NAME,
+      });
+    } else if (CfnLayerVersion.isCfnLayerVersion(resource)) {
+      const layerName = resource.layerName;
+      usesWildcardSourceArn = layerName === undefined || cdk.Token.isUnresolved(layerName);
+      resourceType = 'layers';
+      nameProperty = 'layerVersionName';
+      sourceArn = stack.formatArn({
+        service: 'lambda',
+        resource: 'layer',
+        // PublishLayerVersion uses the unversioned layer ARN as aws:SourceArn.
+        resourceName: usesWildcardSourceArn ? '*' : layerName,
+        arnFormat: cdk.ArnFormat.COLON_RESOURCE_NAME,
+      });
+    } else {
+      return;
+    }
+
+    if (usesWildcardSourceArn) {
+      // The bucket policy must exist before Lambda creates the resource, so using its generated ARN would create a cycle.
+      cdk.Annotations.of(resource).addWarningV2(
+        '@aws-cdk/aws-lambda:s3ObjectStorageModeReferenceWildcardSourceArn',
+        'To avoid a circular dependency between the S3 bucket policy and the Lambda resource during deployment, ' +
+        `a wildcard is used in the aws:SourceArn condition to match all Lambda ${resourceType} in this account ` +
+        '(access is still limited to this account via aws:SourceAccount).\n' +
+        `It is strongly recommended to further scope down the policy by specifying an explicit ${nameProperty}, ` +
+        'following the guidance in the "Self-managed S3 code storage" section of the module README.',
+      );
+    }
+
+    const lambdaServicePrincipal = new iam.ServicePrincipal('lambda.amazonaws.com');
+    const conditions = {
+      StringEquals: {
+        'aws:SourceAccount': stack.account,
+      },
+      ArnLike: {
+        'aws:SourceArn': sourceArn,
+      },
+    };
+    const bucketPolicyResult = this.bucket.addToResourcePolicy(new iam.PolicyStatement({
+      actions: [
+        's3:GetObject',
+        's3:GetObjectVersion',
+      ],
+      resources: [this.bucket.arnForObjects(this.key)],
+      principals: [lambdaServicePrincipal],
+      conditions,
+    }));
+    if (bucketPolicyResult.statementAdded) {
+      // The bucket policy must exist before Lambda creates the resource and reads the object.
+      if (bucketPolicyResult.policyDependable) {
+        resource.node.addDependency(bucketPolicyResult.policyDependable);
+      }
+    } else {
+      cdk.Annotations.of(resource).addWarningV2(
+        '@aws-cdk/aws-lambda:s3ObjectStorageModeReferenceImportedBucketPolicy',
+        'Cannot update the policy of an imported bucket for S3ObjectStorageMode.REFERENCE. ' +
+        'Grant the lambda.amazonaws.com service principal s3:GetObject and s3:GetObjectVersion on the referenced object manually. ' +
+        'See https://docs.aws.amazon.com/lambda/latest/dg/configuration-self-managed-storage.html for the required policy.',
+      );
+    }
+
+    const encryptionKey = this.bucket.encryptionKey;
+    if (encryptionKey) {
+      const keyPolicyResult = encryptionKey.addToResourcePolicy(new iam.PolicyStatement({
+        actions: ['kms:Decrypt'],
+        principals: [lambdaServicePrincipal],
+        resources: ['*'],
+        conditions: {
+          StringEquals: {
+            ...conditions.StringEquals,
+            'kms:ViaService': `s3.${stack.region}.amazonaws.com`,
+          },
+          ArnLike: conditions.ArnLike,
+        },
+      }), true);
+      if (keyPolicyResult.statementAdded) {
+        // The key policy is inline on the key resource, so the key must exist before Lambda reads the object.
+        resource.node.addDependency(encryptionKey);
+      } else {
+        cdk.Annotations.of(resource).addWarningV2(
+          '@aws-cdk/aws-lambda:s3ObjectStorageModeReferenceImportedKeyPolicy',
+          'Cannot update the policy of the KMS key encrypting the code bucket for S3ObjectStorageMode.REFERENCE. ' +
+          'Grant the lambda.amazonaws.com service principal kms:Decrypt on that key manually. ' +
+          'See https://docs.aws.amazon.com/lambda/latest/dg/configuration-self-managed-storage.html for the required policy.',
+        );
+      }
+    }
   }
 }
 
@@ -348,6 +468,12 @@ export class S3CodeV2 extends Code {
  * Lambda code from an inline string.
  */
 export class InlineCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = true;
 
   constructor(private code: string) {
@@ -369,11 +495,17 @@ export class InlineCode extends Code {
  * Lambda code from a local directory.
  */
 export class AssetCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = false;
   private asset?: s3_assets.Asset;
 
   /**
-   * @param path The path to the asset file or directory.
+   * @param path - The path to the asset file or directory.
    */
   constructor(public readonly path: string, private readonly options: s3_assets.AssetOptions = { }) {
     super();
@@ -448,8 +580,11 @@ export interface CfnParametersCodeProps {
    */
   readonly objectKeyParam?: cdk.CfnParameter;
   /**
-   * The ARN of the KMS key used to encrypt the handler code.
-   * @default - the default server-side encryption with Amazon S3 managed keys(SSE-S3) key will be used.
+   * The KMS key that Lambda uses to encrypt the deployment package in Lambda-managed storage.
+   *
+   * This is not the key used to encrypt the source object in Amazon S3.
+   *
+   * @default - Lambda uses an AWS owned key
    */
   readonly sourceKMSKey?: IKeyRef;
 }
@@ -461,6 +596,12 @@ export interface CfnParametersCodeProps {
  * you can fill the parameters using the `#assign` method.
  */
 export class CfnParametersCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = false;
   private _bucketNameParam?: cdk.CfnParameter;
   private _objectKeyParam?: cdk.CfnParameter;
@@ -506,7 +647,7 @@ export class CfnParametersCode extends Code {
    * that is deploying the Stack that the Lambda with this code is part of,
    * in the `parameterOverrides` property.
    *
-   * @param location the location of the object in S3 that represents the Lambda code
+   * @param location - the location of the object in S3 that represents the Lambda code
    */
   public assign(location: s3.Location): { [name: string]: any } {
     const ret: { [name: string]: any } = {};
@@ -580,6 +721,12 @@ export interface EcrImageCodeProps {
  * Represents a Docker image in ECR that can be bound as Lambda Code.
  */
 export class EcrImageCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline: boolean = false;
 
   constructor(private readonly repository: ecr.IRepository, private readonly props: EcrImageCodeProps = {}) {
@@ -634,6 +781,12 @@ export interface AssetImageCodeProps extends ecr_assets.DockerImageAssetOptions 
  * Represents an ECR image that will be constructed from the specified asset and can be bound as Lambda code.
  */
 export class AssetImageCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline: boolean = false;
   private asset?: ecr_assets.DockerImageAsset;
 
@@ -704,7 +857,7 @@ export interface CustomCommandOptions extends s3_assets.AssetOptions {
   /**
    * options that are passed to the spawned process, which determine the characteristics of the spawned process.
    *
-   * @default: see `child_process.SpawnSyncOptions` (https://nodejs.org/api/child_process.html#child_processspawnsynccommand-args-options).
+   * @default see `child_process.SpawnSyncOptions` (https://nodejs.org/api/child_process.html#child_processspawnsynccommand-args-options).
    */
   readonly commandOptions?: { [options: string]: any };
 }
@@ -714,12 +867,27 @@ export interface CustomCommandOptions extends s3_assets.AssetOptions {
  */
 export interface BucketOptions {
   /**
-   * Optional S3 object version
+   * Optional S3 object version.
+   *
+   * Required when `s3ObjectStorageMode` is set to `S3ObjectStorageMode.REFERENCE`.
+   *
+   * @default - no object version
    */
   readonly objectVersion?: string;
+
   /**
-   * The ARN of the KMS key used to encrypt the handler code.
-   * @default - the default server-side encryption with Amazon S3 managed keys(SSE-S3) key will be used.
+   * The KMS key that Lambda uses to encrypt the deployment package in Lambda-managed storage.
+   *
+   * This is not the key used to encrypt the source object in Amazon S3.
+   *
+   * @default - Lambda uses an AWS owned key
    */
   readonly sourceKMSKey?: IKeyRef;
+
+  /**
+   * How Lambda manages the storage of your code package.
+   *
+   * @default - Lambda copies the deployment package from your S3 bucket into Lambda-managed storage.
+   */
+  readonly s3ObjectStorageMode?: S3ObjectStorageMode;
 }

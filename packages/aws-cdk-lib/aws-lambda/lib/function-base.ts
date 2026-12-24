@@ -90,15 +90,15 @@ export interface IFunction extends IResource, ec2.IConnectable, iam.IGrantable, 
 
   /**
    * Adds an event source that maps to this AWS Lambda function.
-   * @param id construct ID
-   * @param options mapping options
+   * @param id - construct ID
+   * @param options - mapping options
    */
   addEventSourceMapping(id: string, options: EventSourceMappingOptions): EventSourceMapping;
 
   /**
    * Adds a permission to the Lambda resource policy.
-   * @param id The id for the permission construct
-   * @param permission The permission to grant to this Lambda function. @see Permission for details.
+   * @param id - The id for the permission construct
+   * @param permission - The permission to grant to this Lambda function. @see Permission for details.
    */
   addPermission(id: string, permission: Permission): void;
 
@@ -200,16 +200,6 @@ export interface FunctionAttributes {
    * If the role is not specified, any role-related operations will no-op.
    */
   readonly role?: iam.IRole;
-
-  /**
-   * Id of the security group of this Lambda, if in a VPC.
-   *
-   * This needs to be given in order to support allowing connections
-   * to this Lambda.
-   *
-   * @deprecated use `securityGroup` instead
-   */
-  readonly securityGroupId?: string;
 
   /**
    * The security group of this Lambda, if in a VPC.
@@ -401,8 +391,8 @@ export abstract class FunctionBase extends Resource implements IFunction, ec2.IC
 
   /**
    * Adds a permission to the Lambda resource policy.
-   * @param id The id for the permission construct
-   * @param permission The permission to grant to this Lambda function. @see Permission for details.
+   * @param id - The id for the permission construct
+   * @param permission - The permission to grant to this Lambda function. @see Permission for details.
    */
   public addPermission(id: string, permission: Permission) {
     if (!this.canCreatePermissions) {
@@ -475,7 +465,7 @@ export abstract class FunctionBase extends Resource implements IFunction, ec2.IC
    */
   public get connections(): ec2.Connections {
     if (!this._connections) {
-      throw new ValidationError(lit`OnlyVpcAssociatedLambdaFunctionsHaveSecurityGroups`, 'Only VPC-associated Lambda Functions have security groups to manage. Supply the "vpc" parameter when creating the Lambda, or "securityGroupId" when importing it.', this);
+      throw new ValidationError(lit`OnlyVpcAssociatedLambdaFunctionsHaveSecurityGroups`, 'Only VPC-associated Lambda Functions have security groups to manage. Supply the "vpc" parameter when creating the Lambda, or "securityGroup" when importing it.', this);
     }
     return this._connections;
   }
@@ -554,11 +544,11 @@ export abstract class FunctionBase extends Resource implements IFunction, ec2.IC
     // Memoize the result so subsequent grantInvoke() calls are idempotent
     let grant = this._invocationGrants[identifier];
     if (!grant) {
-      let resouceArns = [`${this.functionArn}:${version.version}`];
+      let resourceArns = [`${this.functionArn}:${version.version}`];
       if (version == this.latestVersion) {
-        resouceArns.push(this.functionArn);
+        resourceArns.push(this.functionArn);
       }
-      grant = this.grant(grantee, identifier, 'lambda:InvokeFunction', resouceArns);
+      grant = this.grant(grantee, identifier, 'lambda:InvokeFunction', resourceArns);
       this._invocationGrants[identifier] = grant;
     }
     return grant;

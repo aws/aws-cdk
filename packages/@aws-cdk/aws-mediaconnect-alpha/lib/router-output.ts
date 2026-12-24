@@ -5,6 +5,7 @@ import { Metric, Unit } from 'aws-cdk-lib/aws-cloudwatch';
 import type { Grant } from 'aws-cdk-lib/aws-iam';
 import { CfnRouterOutput } from 'aws-cdk-lib/aws-mediaconnect';
 import type { IRouterOutputRef, RouterOutputReference } from 'aws-cdk-lib/aws-mediaconnect';
+import type { IInputRef } from 'aws-cdk-lib/aws-medialive';
 import { lit } from 'aws-cdk-lib/core/lib/helpers-internal';
 import { addConstructMetadata } from 'aws-cdk-lib/core/lib/metadata-resource';
 import { propertyInjectable } from 'aws-cdk-lib/core/lib/prop-injectable';
@@ -30,13 +31,13 @@ export class RouterOutputProtocolOptions {
 
   /**
    * Use a custom protocol value
-   * @param value The protocol string value
+   * @param value - The protocol string value
    */
   public static of(value: string): RouterOutputProtocolOptions {
     return new RouterOutputProtocolOptions(value);
   }
 
-  /** @param value The protocol string value */
+  /** @param value - The protocol string value */
   private constructor(public readonly value: string) {}
 
   /** Returns the string value */
@@ -46,25 +47,26 @@ export class RouterOutputProtocolOptions {
 }
 
 /**
- * Routing tier that determines the maximum number of outputs for the Router Output
+ * Tier for a router output. The tier determines the capacity limits, performance characteristics,
+ * and associated costs. The `maximumBitrate` must fall within the limits of the selected tier.
  */
 export class RouterOutputTier {
-  /** Supports up to 100 outputs */
+  /** Up to 100 Mbps */
   public static readonly OUTPUT_100 = new RouterOutputTier('OUTPUT_100');
-  /** Supports up to 50 outputs */
+  /** Up to 50 Mbps */
   public static readonly OUTPUT_50 = new RouterOutputTier('OUTPUT_50');
-  /** Supports up to 20 outputs */
+  /** Up to 20 Mbps */
   public static readonly OUTPUT_20 = new RouterOutputTier('OUTPUT_20');
 
   /**
    * Use a custom tier value
-   * @param value The tier string value
+   * @param value - The tier string value
    */
   public static of(value: string): RouterOutputTier {
     return new RouterOutputTier(value);
   }
 
-  /** @param value The tier string value */
+  /** @param value - The tier string value */
   private constructor(public readonly value: string) {}
 
   /** Returns the string value */
@@ -164,12 +166,13 @@ export interface RouterOutputProps {
    * @default - Generated automatically
    */
   readonly routerOutputName?: string;
-  /** Maximum bitrate in bits per second that the Router Output can handle */
+  /** The maximum bitrate for the router output. Must fall within the limits of the selected `tier`. */
   readonly maximumBitrate: Bitrate;
-  /** Routing scope for the Router Output */
+  /** Indicates whether the router output is configured for Regional or global routing. */
   readonly routingScope: RoutingScope;
   /**
-   * Routing tier that determines the maximum number of outputs.
+   * Tier for this output. The tier determines the capacity limits, performance characteristics,
+   * and associated costs; `maximumBitrate` must fall within its limits.
    *
    * @default RouterOutputTier.OUTPUT_20
    */
@@ -182,7 +185,7 @@ export interface RouterOutputProps {
    */
   readonly maintenanceConfiguration?: MaintenanceConfiguration;
   /**
-   * AWS region where the Router Output will be created
+   * The AWS Region where the router output is located.
    * @default - Defaults to the same region as stack
    */
   readonly regionName?: string;
@@ -298,7 +301,7 @@ export class RouterOutputProtocol {
    *      port: 5000,
    *    });
    *
-   * @param props RTP protocol properties
+   * @param props - RTP protocol properties
    * @returns RouterOutputProtocol instance configured for RTP
    */
   public static rtp(props: RtpOutputProtocolProps): RouterOutputProtocol {
@@ -322,7 +325,7 @@ export class RouterOutputProtocol {
    *      port: 5000,
    *    });
    *
-   * @param props RIST protocol properties
+   * @param props - RIST protocol properties
    * @returns RouterOutputProtocol instance configured for RIST
    */
   public static rist(props: RistOutputProtocolProps): RouterOutputProtocol {
@@ -345,7 +348,7 @@ export class RouterOutputProtocol {
    *      minimumLatency: Duration.millis(125),
    *    });
    *
-   * @param props SRT Listener protocol properties
+   * @param props - SRT Listener protocol properties
    * @returns RouterOutputProtocol instance configured for SRT Listener
    */
   public static srtListener(props: SrtListenerOutputProtocolProps): RouterOutputProtocol {
@@ -369,7 +372,7 @@ export class RouterOutputProtocol {
    *      minimumLatency: Duration.millis(125),
    *    });
    *
-   * @param props SRT Caller protocol properties
+   * @param props - SRT Caller protocol properties
    * @returns RouterOutputProtocol instance configured for SRT Caller
    */
   public static srtCaller(props: SrtCallerOutputProtocolProps): RouterOutputProtocol {
@@ -420,8 +423,8 @@ export class RouterOutputProtocol {
    * Resolve this protocol to its CFN-ready form. Returns the protocol identifier
    * and the CFN configuration shape with SRT encryption auto-role materialized if needed.
    *
-   * @param scope             Construct that scopes the auto-created encryption role
-   * @param routerOutputArn   Optional ARN of the consuming router output — when provided,
+   * @param scope - Construct that scopes the auto-created encryption role
+   * @param routerOutputArn - Optional ARN of the consuming router output — when provided,
    *                          scopes the auto-created encryption role's trust policy.
    *
    * @internal
@@ -463,6 +466,12 @@ export interface StandardOutputConfigurationProps {
   readonly networkInterface: IRouterNetworkInterface;
   /** Protocol configuration for the output */
   readonly protocol: RouterOutputProtocol;
+  /**
+   * The availability zone where the router output is located.
+   *
+   * @default - assigned by the MediaConnect service
+   */
+  readonly availabilityZone?: string;
 }
 
 /**
@@ -470,14 +479,11 @@ export interface StandardOutputConfigurationProps {
  */
 export interface MediaLiveInputConnectionProps {
   /**
-   * ARN of the MediaLive input to send output to.
-   *
-   * Note: This will change to accept an IInputRef (typed MediaLive Input reference)
-   * when the @aws-cdk/aws-medialive-alpha L2 construct is released.
+   * The MediaLive input to send output to (must be of type `medialive.InputConfiguration.mediaConnectRouter()`).
    */
-  readonly mediaLiveInputArn: string;
-  /** Pipeline ID for MediaLive input */
-  readonly mediaLivePipelineId: MediaLivePipeline;
+  readonly input: IInputRef;
+  /** MediaLive pipeline to send output to */
+  readonly pipeline: MediaLivePipeline;
   /**
    * Optional transit encryption configuration
    * @default - Automatic encryption will be used
@@ -543,7 +549,7 @@ export abstract class RouterOutputConfiguration {
    *      }),
    *    });
    *
-   * @param props Standard configuration properties
+   * @param props - Standard configuration properties
    * @returns RouterOutputConfiguration instance for standard setup
    */
   public static standard(props: StandardOutputConfigurationProps): RouterOutputConfiguration {
@@ -555,20 +561,12 @@ export abstract class RouterOutputConfiguration {
    *
    * Use this when the MediaLive input already exists and you want to connect immediately.
    *
-   * @example
-   *
-   *    RouterOutputConfiguration.mediaLiveInput({
-   *      mediaLiveInputArn: 'arn:aws:medialive:us-east-1:123456789012:input:1234567',
-   *      mediaLivePipelineId: MediaLivePipeline.PIPELINE_0,
-   *    });
-   *
-   * @param props MediaLive input connection properties
-   * @returns RouterOutputConfiguration instance for MediaLive setup with input connection
+   * @param props - MediaLive input connection properties
    */
   public static mediaLiveInput(props: MediaLiveInputConnectionProps): RouterOutputConfiguration {
     return new MediaLiveInputRouterOutputConfig({
-      mediaLiveInputArn: props.mediaLiveInputArn,
-      mediaLivePipelineId: props.mediaLivePipelineId,
+      mediaLiveInputArn: props.input.inputRef.inputArn,
+      mediaLivePipelineId: props.pipeline,
       destinationTransitEncryption: props.destinationTransitEncryption,
     });
   }
@@ -578,14 +576,7 @@ export abstract class RouterOutputConfiguration {
    *
    * Use this when you want to set up the router output before the MediaLive input exists.
    *
-   * @example
-   *
-   *    RouterOutputConfiguration.mediaLiveInputWithoutConnection({
-   *      availabilityZone: 'us-east-1a',
-   *    });
-   *
-   * @param props MediaLive no input connection properties
-   * @returns RouterOutputConfiguration instance for MediaLive setup without input connection
+   * @param props - MediaLive no input connection properties
    */
   public static mediaLiveInputWithoutConnection(props: MediaLiveNoInputConnectionProps): RouterOutputConfiguration {
     return new MediaLiveInputRouterOutputConfig(
@@ -607,7 +598,7 @@ export abstract class RouterOutputConfiguration {
    *      flow,
    *    });
    *
-   * @param props MediaConnect Flow connection properties
+   * @param props - MediaConnect Flow connection properties
    * @returns RouterOutputConfiguration instance for MediaConnect Flow setup with flow connection
    */
   public static mediaConnectFlow(props: MediaConnectFlowConnectionProps): RouterOutputConfiguration {
@@ -628,7 +619,7 @@ export abstract class RouterOutputConfiguration {
    *      availabilityZone: 'us-east-1a',
    *    });
    *
-   * @param props MediaConnect Flow no connection properties
+   * @param props - MediaConnect Flow no connection properties
    * @returns RouterOutputConfiguration instance for MediaConnect Flow setup without flow connection
    */
   public static mediaConnectFlowWithoutConnection(props: MediaConnectFlowNoConnectionProps): RouterOutputConfiguration {
@@ -665,6 +656,7 @@ class StandardRouterOutputConfig extends RouterOutputConfiguration {
           protocolConfiguration: protocol.config,
         },
       },
+      availabilityZone: this.props.availabilityZone,
       grant: protocol.grant,
     };
   }
@@ -697,7 +689,7 @@ class MediaLiveInputRouterOutputConfig extends RouterOutputConfiguration {
 }
 
 /**
- * Internal options for {@link MediaLiveInputRouterOutputConfig}. Not exported; jsii never sees this.
+ * Internal options for {@link MediaLiveInputRouterOutputConfig}.
  */
 interface MediaLiveInputRouterOutputOptions {
   readonly mediaLiveInputArn?: string;
@@ -732,7 +724,7 @@ class MediaConnectFlowRouterOutputConfig extends RouterOutputConfiguration {
 }
 
 /**
- * Internal options for {@link MediaConnectFlowRouterOutputConfig}. Not exported; jsii never sees this.
+ * Internal options for {@link MediaConnectFlowRouterOutputConfig}.
  */
 interface MediaConnectFlowRouterOutputOptions {
   readonly flow?: IFlow;
@@ -842,9 +834,9 @@ export class RouterOutput extends RouterOutputBase implements IRouterOutput {
    * `routerOutputName` on an ARN import throws — use `fromRouterOutputAttributes()` to provide
    * the name explicitly.
    *
-   * @param scope The parent construct
-   * @param id The construct id
-   * @param routerOutputArn The ARN of the Router Output
+   * @param scope - The parent construct
+   * @param id - The construct id
+   * @param routerOutputArn - The ARN of the Router Output
    * @returns A Router Output construct
    */
   public static fromRouterOutputArn(scope: Construct, id: string, routerOutputArn: string): IRouterOutput {
@@ -856,9 +848,9 @@ export class RouterOutput extends RouterOutputBase implements IRouterOutput {
    *
    * Use this when you need to reference a router output by name.
    *
-   * @param scope The parent construct
-   * @param id The construct id
-   * @param attrs The Router Output attributes
+   * @param scope - The parent construct
+   * @param id - The construct id
+   * @param attrs - The Router Output attributes
    * @returns A Router Output construct
    */
   public static fromRouterOutputAttributes(scope: Construct, id: string, attrs: RouterOutputAttributes): IRouterOutput {
@@ -920,8 +912,8 @@ export class RouterOutput extends RouterOutputBase implements IRouterOutput {
       if (props.routerOutputName.length > 128) {
         throw new ValidationError(lit`RouterOutputNameLength`, `Router output name must be between 1 and 128 characters, got ${props.routerOutputName.length}`, this);
       }
-      if (!/^[a-zA-Z0-9-]+$/.test(props.routerOutputName)) {
-        throw new ValidationError(lit`RouterOutputNameFormat`, `Router output name must contain only alphanumeric characters and hyphens, got '${props.routerOutputName}'`, this);
+      if (!/^[a-zA-Z0-9_-]+$/.test(props.routerOutputName)) {
+        throw new ValidationError(lit`RouterOutputNameFormat`, `Router output name must contain only alphanumeric characters, hyphens, and underscores, got '${props.routerOutputName}'`, this);
       }
     }
 
@@ -960,7 +952,8 @@ export class RouterOutput extends RouterOutputBase implements IRouterOutput {
     const configBind = props.configuration._bind(this, routerOutputArn);
 
     // Check to see if region specified is also compatible with AZ configured for some of the Router Outputs configurations
-    if (configBind.availabilityZone && !configBind.availabilityZone.startsWith(targetRegion)) {
+    if (configBind.availabilityZone && !Token.isUnresolved(configBind.availabilityZone) && !Token.isUnresolved(targetRegion)
+      && !configBind.availabilityZone.startsWith(targetRegion)) {
       throw new ValidationError(lit`RouterOutputAzRegionMismatch`, `Availability zone '${configBind.availabilityZone}' must be within region '${targetRegion}'`, this);
     }
 
@@ -969,7 +962,7 @@ export class RouterOutput extends RouterOutputBase implements IRouterOutput {
       maximumBitrate: props.maximumBitrate.toBps(),
       routingScope: props.routingScope.value,
       tier: (props.tier ?? RouterOutputTier.OUTPUT_20).value,
-      availabilityZone: configBind.availabilityZone, // Only specified for MediaConnect Flow and MediaLive inputs (with no connection).
+      availabilityZone: configBind.availabilityZone,
       maintenanceConfiguration: props.maintenanceConfiguration ? {
         preferredDayTime: props.maintenanceConfiguration,
       } : {
