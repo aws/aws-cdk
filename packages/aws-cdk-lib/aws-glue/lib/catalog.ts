@@ -53,7 +53,7 @@ export class DataCatalogEncryptionAtRest {
   /**
    * Encrypt the Data Catalog at rest with an AWS KMS key.
    *
-   * @param key the KMS key to use. If omitted, an AWS-managed key is used and
+   * @param key - the KMS key to use. If omitted, an AWS-managed key is used and
    * the key is not exposed as a grantable resource.
    */
   public static kms(key?: kms.IKeyRef): DataCatalogEncryptionAtRest {
@@ -67,8 +67,8 @@ export class DataCatalogEncryptionAtRest {
    * When a customer-managed `key` is provided, the `role` is automatically
    * granted `kms:Encrypt`/`kms:Decrypt`/`kms:GenerateDataKey*` on it.
    *
-   * @param role the service role that AWS Glue assumes to access the key.
-   * @param key the KMS key to use. If omitted, an AWS-managed key is used and
+   * @param role - the service role that AWS Glue assumes to access the key.
+   * @param key - the KMS key to use. If omitted, an AWS-managed key is used and
    * the key is not exposed as a grantable resource.
    */
   public static kmsWithServiceRole(role: iam.IRole, key?: kms.IKeyRef): DataCatalogEncryptionAtRest {

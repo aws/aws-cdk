@@ -46,16 +46,16 @@
         }
       }
     },
-    "fa8e14e761e0a29058a42409f160eea065c3dd13909951db47e4a0f1c44f01aa": {
+    "5282dd8834f72989d02d8e1285759607802733a5bc576f84714b2e486d797fef": {
       "displayName": "Cluster/KubectlProvider/AwsCliLayer/Code",
       "source": {
-        "path": "asset.fa8e14e761e0a29058a42409f160eea065c3dd13909951db47e4a0f1c44f01aa.zip",
+        "path": "asset.5282dd8834f72989d02d8e1285759607802733a5bc576f84714b2e486d797fef.zip",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-us-east-1-40afa957": {
+        "current_account-us-east-1-531bae72": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1",
-          "objectKey": "fa8e14e761e0a29058a42409f160eea065c3dd13909951db47e4a0f1c44f01aa.zip",
+          "objectKey": "5282dd8834f72989d02d8e1285759607802733a5bc576f84714b2e486d797fef.zip",
           "region": "us-east-1",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-east-1"
         }
@@ -91,16 +91,16 @@
         }
       }
     },
-    "4dcb243c5371da9972abbbaa08bf634cf80dacefd42ab10c8946e292239a2758": {
+    "dbad9c7577ca0f9ee2de4376ed92955778543681f2b03d62a9d32e1e205d83ff": {
       "displayName": "aws-cdk-eks-v2-alpha-cluster-native-oidc Template",
       "source": {
         "path": "aws-cdk-eks-v2-alpha-cluster-native-oidc.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-us-east-1-2348bcbc": {
+        "current_account-us-east-1-8f1a4bad": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1",
-          "objectKey": "4dcb243c5371da9972abbbaa08bf634cf80dacefd42ab10c8946e292239a2758.json",
+          "objectKey": "dbad9c7577ca0f9ee2de4376ed92955778543681f2b03d62a9d32e1e205d83ff.json",
           "region": "us-east-1",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-east-1"
         }

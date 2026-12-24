@@ -14,10 +14,7 @@
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/StateMachine": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "definitionBody": "*",
-        "stateMachineType": "EXPRESS"
-      }
+      "data": "*"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/BootstrapVersion": [
@@ -41,35 +38,21 @@
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/Deployment": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "description": "*",
-        "api": "*",
-        "retainDeployments": "*"
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToLogicalId": [
-          {}
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToLogicalId": [
-          {}
-        ]
-      }
+      "data": "*"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/DeploymentStage.prod": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "deployment": "*"
-      }
+      "data": "*"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/Endpoint": [
@@ -87,12 +70,7 @@
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/StateMachine/Role": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "assumedBy": {
-          "principalAccount": "*",
-          "assumeRoleAction": "*"
-        }
-      }
+      "data": "*"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/StateMachine/Resource": [
@@ -101,10 +79,22 @@
       "data": "StateMachine2E01A3A5"
     }
   ],
+  "/aws-cdk-aws-apigateway-stepfunctions-startexecution/Exports/Output{\"Ref\":\"myrestapiBAC2BF45\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefmyrestapiBAC2BF454376510F"
+    }
+  ],
+  "/aws-cdk-aws-apigateway-stepfunctions-startexecution/Exports/Output{\"Ref\":\"myrestapiDeploymentStageprod3140E1BE\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefmyrestapiDeploymentStageprod3140E1BE2BD27DD5"
+    }
+  ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/Deployment/Resource": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "myrestapiDeployment010A9D4F22de4786fa0da47894faddaea5866bff"
+      "data": "myrestapiDeployment010A9D4F62ae892c29f7b9d12913e1e61f5096f9"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/DeploymentStage.prod/Resource": [
@@ -116,171 +106,91 @@
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/Default/GET": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "resource": "*",
-        "httpMethod": "*",
-        "integration": "*",
-        "options": {
-          "methodResponses": [
-            {
-              "statusCode": "*",
-              "responseParameters": "*"
-            }
-          ]
-        }
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addMethodResponse": [
-          {
-            "statusCode": "*",
-            "responseParameters": "*"
-          }
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addMethodResponse": [
-          {
-            "statusCode": "*",
-            "responseModels": "*"
-          }
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:warning",
       "data": "addMethodResponse called multiple times with statusCode=200, deployment will be nondeterministic. Use a single addMethodResponse call to configure the entire response. [ack: @aws-cdk/aws-apigateway:duplicateStatusCodes]",
       "trace": [
-        "Annotations.addMessage (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
-        "Annotations.addWarningV2 (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
-        "PropertyInjectable.addMethodResponse (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:307:47)",
-        "PropertyInjectable.<anonymous> (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
-        "StepFunctionsExecutionIntegration.bind (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/integrations/stepfunctions.js:136:24)",
-        "new Method (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:227:44)",
-        "new Method (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
-        "new Method (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
-        "RootResource.addMethod (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/resource.js:91:16)",
-        "Object.<anonymous> (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.stepfunctions-startexecution.js:71:10)",
-        "Module._compile (node:internal/modules/cjs/loader:1929:14)",
-        "Object..js (node:internal/modules/cjs/loader:2060:10)",
-        "Module.load (node:internal/modules/cjs/loader:1651:32)",
-        "Module._load (node:internal/modules/cjs/loader:1443:12)",
-        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
-        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
-        "node:internal/main/run_main_module:33:47"
+        "Annotations.addMessage (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:259:29)",
+        "Annotations.addWarningV2 (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:125:18)",
+        "PropertyInjectable.addMethodResponse (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:265:45)",
+        "PropertyInjectable.<anonymous> (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "StepFunctionsExecutionIntegration.bind (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/integrations/stepfunctions.js:115:24)",
+        "new Method (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:194:44)",
+        "new Method (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
+        "new Method (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
+        "RootResource.addMethod (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/resource.js:57:16)",
+        "Object.<anonymous> (/workplace/kumvprat/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.stepfunctions-startexecution.js:71:10)",
+        "Module._compile (node:internal/modules/cjs/loader:1781:14)",
+        "Object..js (node:internal/modules/cjs/loader:1913:10)",
+        "Module.load (node:internal/modules/cjs/loader:1505:32)",
+        "Function._load (node:internal/modules/cjs/loader:1309:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
       ]
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addMethodResponse": [
-          {
-            "statusCode": "*",
-            "responseModels": "*"
-          }
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addMethodResponse": [
-          {
-            "statusCode": "*",
-            "responseModels": "*"
-          }
-        ]
-      }
+      "data": "*"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/Default/POST": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "resource": "*",
-        "httpMethod": "*",
-        "integration": "*",
-        "options": {
-          "methodResponses": [
-            {
-              "statusCode": "*",
-              "responseParameters": "*"
-            }
-          ]
-        }
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addMethodResponse": [
-          {
-            "statusCode": "*",
-            "responseParameters": "*"
-          }
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addMethodResponse": [
-          {
-            "statusCode": "*",
-            "responseModels": "*"
-          }
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:warning",
       "data": "addMethodResponse called multiple times with statusCode=200, deployment will be nondeterministic. Use a single addMethodResponse call to configure the entire response. [ack: @aws-cdk/aws-apigateway:duplicateStatusCodes]",
       "trace": [
-        "Annotations.addMessage (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
-        "Annotations.addWarningV2 (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
-        "PropertyInjectable.addMethodResponse (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:307:47)",
-        "PropertyInjectable.<anonymous> (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
-        "StepFunctionsExecutionIntegration.bind (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/integrations/stepfunctions.js:136:24)",
-        "new Method (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:227:44)",
-        "new Method (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
-        "new Method (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
-        "RootResource.addMethod (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/resource.js:91:16)",
-        "Object.<anonymous> (/private/tmp/claude-501/-Users-genesis-Developer-GenesisPratikDhanaveContribution/cdfea28b-6a69-4787-b2e5-40b578d5607d/scratchpad/contrib/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.stepfunctions-startexecution.js:72:10)",
-        "Module._compile (node:internal/modules/cjs/loader:1929:14)",
-        "Object..js (node:internal/modules/cjs/loader:2060:10)",
-        "Module.load (node:internal/modules/cjs/loader:1651:32)",
-        "Module._load (node:internal/modules/cjs/loader:1443:12)",
-        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
-        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
-        "node:internal/main/run_main_module:33:47"
+        "Annotations.addMessage (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:259:29)",
+        "Annotations.addWarningV2 (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:125:18)",
+        "PropertyInjectable.addMethodResponse (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:265:45)",
+        "PropertyInjectable.<anonymous> (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "StepFunctionsExecutionIntegration.bind (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/integrations/stepfunctions.js:115:24)",
+        "new Method (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/method.js:194:44)",
+        "new Method (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
+        "new Method (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
+        "RootResource.addMethod (/workplace/kumvprat/aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/resource.js:57:16)",
+        "Object.<anonymous> (/workplace/kumvprat/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.stepfunctions-startexecution.js:72:10)",
+        "Module._compile (node:internal/modules/cjs/loader:1781:14)",
+        "Object..js (node:internal/modules/cjs/loader:1913:10)",
+        "Module.load (node:internal/modules/cjs/loader:1505:32)",
+        "Function._load (node:internal/modules/cjs/loader:1309:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
       ]
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addMethodResponse": [
-          {
-            "statusCode": "*",
-            "responseModels": "*"
-          }
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addMethodResponse": [
-          {
-            "statusCode": "*",
-            "responseModels": "*"
-          }
-        ]
-      }
+      "data": "*"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/StateMachine/Role/Resource": [
@@ -292,36 +202,19 @@
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/Default/GET/StartSyncExecutionRole": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "assumedBy": {
-          "principalAccount": "*",
-          "assumeRoleAction": "*"
-        }
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPrincipalPolicy": [
-          {}
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "attachInlinePolicy": [
-          "*"
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "attachInlinePolicy": [
-          "*"
-        ]
-      }
+      "data": "*"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/Default/GET/Resource": [
@@ -333,36 +226,19 @@
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/Default/POST/StartSyncExecutionRole": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": {
-        "assumedBy": {
-          "principalAccount": "*",
-          "assumeRoleAction": "*"
-        }
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPrincipalPolicy": [
-          {}
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "attachInlinePolicy": [
-          "*"
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "attachInlinePolicy": [
-          "*"
-        ]
-      }
+      "data": "*"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/Default/POST/Resource": [
@@ -384,27 +260,15 @@
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "attachToRole": [
-          "*"
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "attachToRole": [
-          "*"
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addStatements": [
-          {}
-        ]
-      }
+      "data": "*"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/Default/POST/StartSyncExecutionRole/Resource": [
@@ -420,27 +284,15 @@
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "attachToRole": [
-          "*"
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "attachToRole": [
-          "*"
-        ]
-      }
+      "data": "*"
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": {
-        "addStatements": [
-          {}
-        ]
-      }
+      "data": "*"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution/my-rest-api/Default/GET/StartSyncExecutionRole/DefaultPolicy/Resource": [

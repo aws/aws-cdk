@@ -243,7 +243,7 @@ export class DomainName extends Resource implements IDomainName {
 
   /**
    * Adds an endpoint to a domain name.
-   * @param options domain name endpoint properties to be set
+   * @param options - domain name endpoint properties to be set
    */
   @MethodMetadata()
   public addEndpoint(options: EndpointOptions): void {

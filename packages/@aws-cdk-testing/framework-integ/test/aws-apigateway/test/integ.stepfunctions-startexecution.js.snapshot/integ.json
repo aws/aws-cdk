@@ -5,6 +5,7 @@
       "stacks": [
         "aws-cdk-aws-apigateway-stepfunctions-startexecution"
       ],
+      "stackUpdateWorkflow": true,
       "assertionStack": "aws-apigateway-stepfunctions-startexecution/DefaultTest/DeployAssert",
       "assertionStackName": "awsapigatewaystepfunctionsstartexecutionDefaultTestDeployAssert3A9ACD49"
     }

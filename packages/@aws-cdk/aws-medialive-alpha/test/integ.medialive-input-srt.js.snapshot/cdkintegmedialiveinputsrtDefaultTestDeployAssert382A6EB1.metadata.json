@@ -1,4 +1,10 @@
 {
+  "/cdk-integ-medialive-input-srt/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdkintegmedialiveinputsrtDefaultTestDeployAssert382A6EB1.template.json"
+    }
+  ],
   "/cdk-integ-medialive-input-srt/DefaultTest/DeployAssert/BootstrapVersion": [
     {
       "type": "aws:cdk:logicalId",
