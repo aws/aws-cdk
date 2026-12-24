@@ -300,16 +300,16 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
 
   private convertArnPrincipalToAccountId(principal: iam.IPrincipal) {
     if (principal.principalAccount) {
-      // we use ArnPrincipal here because the constructor inserts the argument
-      // into the template without mutating it, which means that there is no
-      // ARN created by this call.
-      return new iam.ArnPrincipal(principal.principalAccount);
+      // we use AccountPrincipal here because it emits the canonical root ARN
+      // (arn:aws:iam::<account>:root) that CloudFormation stores, avoiding
+      // false drift on AWS::Logs::ResourcePolicy.
+      return new iam.AccountPrincipal(principal.principalAccount);
     }
 
     if (principal instanceof iam.ArnPrincipal && principal.arn !== '*') {
       const parsedArn = Arn.split(principal.arn, ArnFormat.SLASH_RESOURCE_NAME);
       if (parsedArn.account) {
-        return new iam.ArnPrincipal(parsedArn.account);
+        return new iam.AccountPrincipal(parsedArn.account);
       }
     }
 
