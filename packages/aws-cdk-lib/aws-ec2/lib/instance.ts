@@ -793,7 +793,7 @@ export class Instance extends Resource implements IInstance {
   /**
    * Add the security group to the instance.
    *
-   * @param securityGroup: The security group to add
+   * @param securityGroup - The security group to add
    */
   @MethodMetadata()
   public addSecurityGroup(securityGroup: ISecurityGroup): void {

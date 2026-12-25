@@ -63,7 +63,7 @@ export abstract class VpcEndpoint extends Resource implements IVpcEndpoint {
    * Not all interface VPC endpoints support policy. For more information
    * see https://docs.aws.amazon.com/vpc/latest/userguide/vpce-interface.html
    *
-   * @param statement the IAM statement to add
+   * @param statement - the IAM statement to add
    */
   public addToPolicy(statement: iam.PolicyStatement) {
     if (!statement.hasPrincipal) {

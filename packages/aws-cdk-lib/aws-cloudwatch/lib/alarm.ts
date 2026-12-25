@@ -197,9 +197,9 @@ export class Alarm extends AlarmBase {
   /**
    * Import an existing CloudWatch alarm provided an Name.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param alarmName Alarm Name
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param alarmName - Alarm Name
    */
   public static fromAlarmName(scope: Construct, id: string, alarmName: string): IAlarm {
     const stack = Stack.of(scope);
@@ -215,9 +215,9 @@ export class Alarm extends AlarmBase {
   /**
    * Import an existing CloudWatch alarm provided an ARN
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name
-   * @param alarmArn Alarm ARN (i.e. arn:aws:cloudwatch:<region>:<account-id>:alarm:Foo)
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name
+   * @param alarmArn - Alarm ARN (i.e. arn:aws:cloudwatch:<region>:<account-id>:alarm:Foo)
    */
   public static fromAlarmArn(scope: Construct, id: string, alarmArn: string): IAlarm {
     class Import extends AlarmBase implements IAlarm {
@@ -455,8 +455,8 @@ export class Alarm extends AlarmBase {
    *
    * `metric` is the root of this metric tree, and we need to render this to a
    * flat list of 5 `MetricData` objects where we make sure that all metrics
-   * have a (unique) identifier assigned and only the root one has `ReturnData:
-   * true` set.
+   * have a (unique) identifier assigned and only the root one has `ReturnData: true`
+   * set.
    *
    * ## doubleReturnData
    *

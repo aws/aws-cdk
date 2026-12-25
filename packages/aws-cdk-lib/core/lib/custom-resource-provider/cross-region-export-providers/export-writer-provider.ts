@@ -124,8 +124,8 @@ export class ExportWriter extends Construct {
    * the export by creating an SSM parameter in the region that the consuming
    * stack is created.
    *
-   * @param exportName the unique name associated with the export
-   * @param reference the value that will be exported
+   * @param exportName - the unique name associated with the export
+   * @param reference - the value that will be exported
    * @returns a reference to the reader custom resource
    */
   public exportValue(exportName: string, reference: Reference, importStack: Stack): Intrinsic {
