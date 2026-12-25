@@ -1,7 +1,7 @@
 import * as apigwv2 from '../../../aws-apigatewayv2';
 import * as ec2 from '../../../aws-ec2';
 import * as elbv2 from '../../../aws-elasticloadbalancingv2';
-import { Token } from '../../../core';
+import { Token, Tokenization } from '../../../core';
 import { UnscopedValidationError, ValidationError } from '../../../core/lib/errors';
 import { lit } from '../../../core/lib/private/literal-string';
 import type { IVpcLinkRef as IVpcLinkV2Ref } from '../../../interfaces/generated/aws-apigatewayv2-interfaces.generated';
@@ -49,10 +49,10 @@ export interface AlbIntegrationProps {
   /**
    * The Application Load Balancer that owns the listener.
    *
-   * Only allowed when the listener was imported via
-   * `ApplicationListener.fromApplicationListenerAttributes`; required in that
-   * case. Must NOT be specified for listeners created in the same CDK app;
-   * the load balancer is read from the listener.
+   * Required when the listener is imported, for example via
+   * `ApplicationListener.fromApplicationListenerAttributes` or
+   * `ApplicationListener.fromLookup`. Not needed for listeners created in the
+   * same CDK app; if specified, it must be the listener's own load balancer.
    *
    * If the load balancer was imported with a `vpc`, a VPC link is created
    * automatically unless `vpcLink` is provided.
@@ -80,9 +80,8 @@ export interface AlbIntegrationProps {
   /**
    * The port that the listener is listening on.
    *
-   * Only allowed when the listener was imported; required in that case. Must
-   * NOT be specified for listeners created in the same CDK app; the port is
-   * read from the listener.
+   * Required when the listener is imported. Not needed for listeners created in
+   * the same CDK app; if specified, it must match the listener's port.
    *
    * @default - Derived from the listener.
    */
@@ -176,20 +175,21 @@ export class AlbIntegration extends Integration {
 
     const concrete = asConcreteListener(this.listener);
 
-    // For a concrete listener, the load balancer and port are derived from the listener itself;
-    // they are only needed for imported listeners. Reject them here when redundant.
+    // For a concrete listener, the load balancer and port are derived from the listener itself.
+    // Redundant values are accepted, contradictory ones are not.
     if (concrete) {
-      if (this.albProps.loadBalancer !== undefined) {
+      if (this.albProps.loadBalancer !== undefined && this.albProps.loadBalancer !== concrete.loadBalancer) {
         throw new ValidationError(
           lit`LoadBalancerNotAllowed`,
-          'loadBalancer must not be specified when the Application Listener is created in the same CDK app; the value is derived from the listener',
+          'loadBalancer does not match the load balancer of the Application Listener; omit it for listeners created in the same CDK app',
           method,
         );
       }
-      if (this.albProps.port !== undefined) {
+      if (this.albProps.port !== undefined && this.albProps.port !== concrete.port
+        && !Token.isUnresolved(this.albProps.port) && !Token.isUnresolved(concrete.port)) {
         throw new ValidationError(
           lit`PortNotAllowed`,
-          'port must not be specified when the Application Listener is created in the same CDK app; the value is derived from the listener',
+          `port ${this.albProps.port} does not match the Application Listener port ${concrete.port}; omit it for listeners created in the same CDK app`,
           method,
         );
       }
@@ -206,7 +206,7 @@ export class AlbIntegration extends Integration {
 
     const dnsName = this.albProps.loadBalancerDnsName ?? loadBalancer.loadBalancerDnsName;
 
-    const port = this.albProps.port ?? concrete?.port;
+    const port = concrete?.port ?? this.albProps.port;
     if (port === undefined) {
       throw new ValidationError(
         lit`PortRequired`,
@@ -249,7 +249,7 @@ export class AlbIntegration extends Integration {
 
     return {
       ...bindResult,
-      uri: `${scheme}://${dnsName}:${port}${this.albProps.path ?? ''}`,
+      uri: `${scheme}://${dnsName}:${Tokenization.stringifyNumber(port)}${this.albProps.path ?? ''}`,
       integrationHttpMethod: this.albProps.httpMethod ?? method.httpMethod,
       options: {
         ...bindResult.options,

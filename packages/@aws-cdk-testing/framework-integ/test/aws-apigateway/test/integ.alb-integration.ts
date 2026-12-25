@@ -146,3 +146,5 @@ integ.assertions.httpApiCall(stack.api.urlForPath('/http')).expect(
 integ.assertions.httpApiCall(stack.api.urlForPath('/https')).expect(
   ExpectedResult.objectLike({ body: expectedBody }),
 );
+
+app.synth();

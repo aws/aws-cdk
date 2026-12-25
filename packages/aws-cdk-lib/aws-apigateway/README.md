@@ -1829,7 +1829,8 @@ const integration = new apigateway.AlbIntegration(listener, {
 });
 ```
 
-When the listener is imported via `ApplicationListener.fromApplicationListenerAttributes`,
+When the listener is imported, for example via `ApplicationListener.fromApplicationListenerAttributes`
+or `ApplicationListener.fromLookup`,
 the integration cannot derive the load balancer or the port from the listener. Supply the
 load balancer as `loadBalancer` and the listener's `port`. If the load balancer is imported
 with a `vpc`, a VPC Link V2 is created for you; otherwise, pass `vpcLink` as well:

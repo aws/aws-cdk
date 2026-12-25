@@ -204,6 +204,24 @@ describe('integration', () => {
     })).toThrow(/'vpcLinkV2' requires 'integrationTarget' to be set/);
   });
 
+  test('vpcLinkV2 requires uri', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'VPC');
+    const nlb = new elbv2.NetworkLoadBalancer(stack, 'NLB', { vpc });
+    const linkV2 = new apigwv2.VpcLink(stack, 'linkV2', { vpc });
+
+    // THEN
+    expect(() => new apigw.Integration({
+      type: apigw.IntegrationType.HTTP_PROXY,
+      integrationHttpMethod: 'ANY',
+      options: {
+        vpcLinkV2: linkV2,
+        integrationTarget: nlb,
+      },
+    })).toThrow(/'vpcLinkV2' requires 'uri' to be set/);
+  });
+
   test('vpcLinkV2 configures a VPC_LINK connection to the integration target', () => {
     // GIVEN
     const stack = new cdk.Stack();

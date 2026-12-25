@@ -246,7 +246,7 @@ export interface IntegrationConfig {
    * This property should contain values associated with the Integration that upon changing
    * should trigger a fresh the Deployment needs to be refreshed.
    *
-   * @default undefined - deployments are not triggered for any change to this integration.
+   * @default - deployments are not triggered for any change to this integration.
    */
   readonly deploymentToken?: string;
 }
@@ -282,6 +282,10 @@ export class Integration {
 
     if (options.vpcLinkV2 !== undefined && options.integrationTarget === undefined) {
       throw new UnscopedValidationError(lit`VpcLinkV2RequiresIntegrationTarget`, '\'vpcLinkV2\' requires \'integrationTarget\' to be set');
+    }
+
+    if (options.vpcLinkV2 !== undefined && props.uri === undefined) {
+      throw new UnscopedValidationError(lit`VpcLinkV2RequiresUri`, '\'vpcLinkV2\' requires \'uri\' to be set');
     }
 
     if (options.timeout && !options.timeout.isUnresolved() && options.timeout.toMilliseconds() < 50) {

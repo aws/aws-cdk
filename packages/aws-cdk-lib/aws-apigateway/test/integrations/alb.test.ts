@@ -498,8 +498,8 @@ describe('AlbIntegration', () => {
     });
   });
 
-  describe('concrete listener rejects redundant props', () => {
-    test('fails when loadBalancer is supplied alongside a concrete listener', () => {
+  describe('concrete listener with loadBalancer, port or loadBalancerDnsName', () => {
+    test('fails when loadBalancer is not the load balancer of the listener', () => {
       // GIVEN
       const stack = new cdk.Stack();
       const vpc = new ec2.Vpc(stack, 'Vpc');
@@ -514,7 +514,7 @@ describe('AlbIntegration', () => {
 
       // WHEN/THEN
       expect(() => api.root.addMethod('GET', integ))
-        .toThrow('loadBalancer must not be specified when the Application Listener is created in the same CDK app; the value is derived from the listener');
+        .toThrow('loadBalancer does not match the load balancer of the Application Listener; omit it for listeners created in the same CDK app');
     });
 
     test('loadBalancerDnsName override is honored on a concrete listener (e.g. Route53 alias for cert alignment)', () => {
@@ -541,7 +541,29 @@ describe('AlbIntegration', () => {
       });
     });
 
-    test('fails when port is supplied alongside a concrete listener', () => {
+    test('accepts loadBalancer and port that match the listener', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'Vpc');
+      const alb = new elbv2.ApplicationLoadBalancer(stack, 'Alb', { vpc });
+      const listener = alb.addListener('Listener', { port: 80, open: false });
+      listener.addAction('Default', { action: elbv2.ListenerAction.fixedResponse(200) });
+
+      const api = new apigateway.RestApi(stack, 'Api');
+
+      // WHEN
+      api.root.addMethod('GET', new apigateway.AlbIntegration(listener, { loadBalancer: alb, port: 80 }));
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
+        Integration: {
+          IntegrationTarget: { Ref: 'Alb16C2F182' },
+          Uri: { 'Fn::Join': ['', ['http://', { 'Fn::GetAtt': ['Alb16C2F182', 'DNSName'] }, ':80']] },
+        },
+      });
+    });
+
+    test('fails when port does not match the listener', () => {
       // GIVEN
       const stack = new cdk.Stack();
       const vpc = new ec2.Vpc(stack, 'Vpc');
@@ -556,7 +578,7 @@ describe('AlbIntegration', () => {
 
       // WHEN/THEN
       expect(() => api.root.addMethod('GET', integ))
-        .toThrow('port must not be specified when the Application Listener is created in the same CDK app; the value is derived from the listener');
+        .toThrow('port 8080 does not match the Application Listener port 80; omit it for listeners created in the same CDK app');
     });
   });
 
@@ -756,6 +778,91 @@ describe('AlbIntegration', () => {
           Uri: 'http://alias.example.com:80',
         },
       });
+    });
+
+    test('renders a token port as a reference in the URI', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'Vpc');
+      const port = new cdk.CfnParameter(stack, 'Port', { type: 'Number' });
+
+      const api = new apigateway.RestApi(stack, 'Api');
+
+      // WHEN
+      api.root.addMethod('GET', new apigateway.AlbIntegration(importListener(stack), {
+        loadBalancer: importAlb(stack, vpc),
+        port: port.valueAsNumber,
+      }));
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
+        Integration: {
+          Uri: { 'Fn::Join': ['', ['http://my-alb.example.com:', { Ref: 'Port' }]] },
+        },
+      });
+    });
+
+    describe('load balancer imported without a DNS name', () => {
+      function importAlbWithoutDnsName(stack: cdk.Stack) {
+        return elbv2.ApplicationLoadBalancer.fromApplicationLoadBalancerAttributes(stack, 'ImportedAlb', {
+          loadBalancerArn: ALB_ARN,
+          securityGroupId: 'sg-12345678',
+          vpc: new ec2.Vpc(stack, 'Vpc'),
+        });
+      }
+
+      test('uses loadBalancerDnsName', () => {
+        // GIVEN
+        const stack = new cdk.Stack();
+        const api = new apigateway.RestApi(stack, 'Api');
+
+        // WHEN
+        api.root.addMethod('GET', new apigateway.AlbIntegration(importListener(stack), {
+          loadBalancer: importAlbWithoutDnsName(stack),
+          loadBalancerDnsName: 'alias.example.com',
+          port: 80,
+        }));
+
+        // THEN
+        Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
+          Integration: { Uri: 'http://alias.example.com:80' },
+        });
+      });
+
+      test('fails when loadBalancerDnsName is missing', () => {
+        // GIVEN
+        const stack = new cdk.Stack();
+        const api = new apigateway.RestApi(stack, 'Api');
+        const integ = new apigateway.AlbIntegration(importListener(stack), {
+          loadBalancer: importAlbWithoutDnsName(stack),
+          port: 80,
+        });
+
+        // WHEN/THEN
+        expect(() => api.root.addMethod('GET', integ)).toThrow(/'loadBalancerDnsName' was not provided/);
+      });
+    });
+
+    test.each([
+      ['includes a resolved load balancer ARN', ALB_ARN, { loadBalancerArn: ALB_ARN, vpcLinkId: 'vpclink-id' }],
+      ['omits an unresolved load balancer ARN', cdk.Fn.importValue('AlbArn'), { vpcLinkId: 'vpclink-id' }],
+    ])('deploymentToken %s', (_, loadBalancerArn, expected) => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'Vpc');
+      const method = new apigateway.RestApi(stack, 'Api').root.addMethod('GET');
+      const integ = new apigateway.AlbIntegration(importListener(stack), {
+        vpcLink: apigwv2.VpcLink.fromVpcLinkAttributes(stack, 'VpcLink', { vpcLinkId: 'vpclink-id', vpc }),
+        loadBalancer: elbv2.ApplicationLoadBalancer.fromApplicationLoadBalancerAttributes(stack, 'ImportedAlb', {
+          loadBalancerArn,
+          securityGroupId: 'sg-12345678',
+          loadBalancerDnsName: 'my-alb.example.com',
+        }),
+        port: 80,
+      });
+
+      // THEN
+      expect(JSON.parse(integ.bind(method).deploymentToken!)).toEqual(expected);
     });
   });
 });
