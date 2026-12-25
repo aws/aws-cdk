@@ -2,10 +2,11 @@ import type { Method } from './method';
 import type { IVpcLink } from './vpc-link';
 import { VpcLink } from './vpc-link';
 import type * as iam from '../../aws-iam';
-import type { Duration } from '../../core';
-import { Lazy } from '../../core';
+import { Lazy, type Duration } from '../../core';
 import { UnscopedValidationError, ValidationError } from '../../core/lib/errors';
 import { lit } from '../../core/lib/private/literal-string';
+import type * as apigwv2 from '../../interfaces/generated/aws-apigatewayv2-interfaces.generated';
+import type * as elbv2 from '../../interfaces/generated/aws-elasticloadbalancingv2-interfaces.generated';
 
 /**
  * The response transfer mode of the integration
@@ -126,15 +127,45 @@ export interface IntegrationOptions {
 
   /**
    * The type of network connection to the integration endpoint.
-   * @default - ConnectionType.VPC_LINK if `vpcLink` property is configured; ConnectionType.Internet otherwise.
+   * @default - ConnectionType.VPC_LINK if `vpcLink` or `vpcLinkV2` property is configured; ConnectionType.INTERNET otherwise.
    */
   readonly connectionType?: ConnectionType;
 
   /**
    * The VpcLink used for the integration.
-   * Required if connectionType is VPC_LINK
+   * Required if connectionType is VPC_LINK and `vpcLinkV2` is not set.
+   *
+   * VPC links (V1) support Network Load Balancers only. To integrate with an
+   * Application Load Balancer, use `vpcLinkV2` instead.
+   *
+   * @default - No VPC Link
    */
   readonly vpcLink?: IVpcLink;
+
+  /**
+   * The VPC Link V2 used for the integration.
+   *
+   * VPC links V2 enable private integrations that connect your REST API to
+   * Application Load Balancers or Network Load Balancers.
+   *
+   * When using `vpcLinkV2`, you must also specify `integrationTarget` with the
+   * load balancer, and `uri`.
+   *
+   * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-vpc-links-v2.html
+   * @default - No VPC Link V2
+   */
+  readonly vpcLinkV2?: apigwv2.IVpcLinkRef;
+
+  /**
+   * The Application Load Balancer or Network Load Balancer to send the request to.
+   *
+   * Only supported for private integrations that use VPC links V2.
+   * When using this property, you must also specify `vpcLinkV2`.
+   *
+   * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-private-integration.html
+   * @default - No integration target
+   */
+  readonly integrationTarget?: elbv2.ILoadBalancerRef;
 
   /**
    * The response transfer mode for the integration.
@@ -210,11 +241,12 @@ export interface IntegrationConfig {
   readonly integrationHttpMethod?: string;
 
   /**
-   * This value is included in computing the Deployment's fingerprint. When the fingerprint
-   * changes, a new deployment is triggered.
+   * This value is included in computing the Deployment's fingerprint.
+   * When the fingerprint changes, a new deployment is triggered.
    * This property should contain values associated with the Integration that upon changing
    * should trigger a fresh the Deployment needs to be refreshed.
-   * @default undefined deployments are not triggered for any change to this integration.
+   *
+   * @default - deployments are not triggered for any change to this integration.
    */
   readonly deploymentToken?: string;
 }
@@ -232,12 +264,28 @@ export class Integration {
       throw new UnscopedValidationError(lit`CredentialsPassthroughCredentialsRoleMutually`, '\'credentialsPassthrough\' and \'credentialsRole\' are mutually exclusive');
     }
 
-    if (options.connectionType === ConnectionType.VPC_LINK && options.vpcLink === undefined) {
-      throw new UnscopedValidationError(lit`RequiresConnectiontypeVpcLinkRequires`, '\'connectionType\' of VPC_LINK requires \'vpcLink\' prop to be set');
+    if (options.connectionType === ConnectionType.VPC_LINK && options.vpcLink === undefined && options.vpcLinkV2 === undefined) {
+      throw new UnscopedValidationError(lit`VpcLinkRequired`, '\'connectionType\' of VPC_LINK requires \'vpcLink\' or \'vpcLinkV2\' prop to be set');
     }
 
-    if (options.connectionType === ConnectionType.INTERNET && options.vpcLink !== undefined) {
-      throw new UnscopedValidationError(lit`CannotSetVpcLinkConnection`, 'cannot set \'vpcLink\' where \'connectionType\' is INTERNET');
+    if (options.connectionType === ConnectionType.INTERNET && (options.vpcLink !== undefined || options.vpcLinkV2 !== undefined)) {
+      throw new UnscopedValidationError(lit`CannotSetVpcLinkConnection`, 'cannot set \'vpcLink\' or \'vpcLinkV2\' where \'connectionType\' is INTERNET');
+    }
+
+    if (options.vpcLink !== undefined && options.vpcLinkV2 !== undefined) {
+      throw new UnscopedValidationError(lit`VpcLinkMutuallyExclusive`, '\'vpcLink\' and \'vpcLinkV2\' are mutually exclusive');
+    }
+
+    if (options.integrationTarget !== undefined && options.vpcLinkV2 === undefined) {
+      throw new UnscopedValidationError(lit`IntegrationTargetRequiresVpcLinkV2`, '\'integrationTarget\' requires \'vpcLinkV2\' to be set');
+    }
+
+    if (options.vpcLinkV2 !== undefined && options.integrationTarget === undefined) {
+      throw new UnscopedValidationError(lit`VpcLinkV2RequiresIntegrationTarget`, '\'vpcLinkV2\' requires \'integrationTarget\' to be set');
+    }
+
+    if (options.vpcLinkV2 !== undefined && props.uri === undefined) {
+      throw new UnscopedValidationError(lit`VpcLinkV2RequiresUri`, '\'vpcLinkV2\' requires \'uri\' to be set');
     }
 
     if (options.timeout && !options.timeout.isUnresolved() && options.timeout.toMilliseconds() < 50) {
@@ -264,7 +312,8 @@ export class Integration {
     let uri = this.props.uri;
     const options = this.props.options;
 
-    if (options?.connectionType === ConnectionType.VPC_LINK && uri === undefined) {
+    // For VPC Link V1, auto-generate URI from NLB DNS name if not provided
+    if (options?.connectionType === ConnectionType.VPC_LINK && options?.vpcLink && uri === undefined) {
       uri = Lazy.string({
         // needs to be a lazy since the targets can be added to the VpcLink construct after initialization.
         produce: () => {
@@ -282,10 +331,17 @@ export class Integration {
         },
       });
     }
+
+    // Determine connection type based on vpcLink or vpcLinkV2
+    let connectionType = options?.connectionType;
+    if (options?.vpcLink || options?.vpcLinkV2) {
+      connectionType = ConnectionType.VPC_LINK;
+    }
+
     return {
       options: {
         ...options,
-        connectionType: options?.vpcLink ? ConnectionType.VPC_LINK : options?.connectionType,
+        connectionType,
       },
       type: this.props.type,
       uri,

@@ -43,6 +43,7 @@ running on AWS Lambda, or any web application.
   - [Cross Origin Resource Sharing (CORS)](#cross-origin-resource-sharing-cors)
   - [Endpoint Configuration](#endpoint-configuration)
   - [Private Integrations](#private-integrations)
+    - [Application Load Balancer Integration](#application-load-balancer-integration)
   - [Gateway response](#gateway-response)
   - [OpenAPI Definition](#openapi-definition)
     - [Endpoint configuration](#endpoint-configuration-1)
@@ -1683,15 +1684,179 @@ const integration = new apigateway.Integration({
 });
 ```
 
-The uri for the private integration, in the case of a VpcLink, will be set to the DNS name of
-the VPC Link's NLB. If the VPC Link has multiple NLBs or the VPC Link is imported or the DNS
-name cannot be determined for any other reason, the user is expected to specify the `uri`
-property.
+The uri for the private integration, in the case of a `VpcLink` (V1) passed as `vpcLink`, will be
+set to the DNS name of the VPC Link's NLB. If the VPC Link has multiple NLBs or the VPC Link is
+imported or the DNS name cannot be determined for any other reason, the user is expected to
+specify the `uri` property.
 
 Any existing `VpcLink` resource can be imported into the CDK app via the `VpcLink.fromVpcLinkId()`.
 
 ```ts
 const awesomeLink = apigateway.VpcLink.fromVpcLinkId(this, 'awesome-vpc-link', 'us-east-1_oiuR12Abd');
+```
+
+A private integration can also use a VPC link V2 (`aws-apigatewayv2`'s `VpcLink`), which
+supports both Application Load Balancers and Network Load Balancers. Specify the VPC link as
+`vpcLinkV2` and the load balancer as `integrationTarget`. The `uri` is not derived
+automatically in this case and must be specified:
+
+```ts
+import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+import * as apigwv2 from 'aws-cdk-lib/aws-apigatewayv2';
+
+declare const vpc: ec2.Vpc;
+declare const nlb: elbv2.NetworkLoadBalancer;
+
+const vpcLink = new apigwv2.VpcLink(this, 'VpcLinkV2', { vpc });
+
+const integration = new apigateway.Integration({
+  type: apigateway.IntegrationType.HTTP_PROXY,
+  integrationHttpMethod: 'ANY',
+  uri: `http://${nlb.loadBalancerDnsName}`,
+  options: {
+    vpcLinkV2: vpcLink,
+    integrationTarget: nlb,
+  },
+});
+```
+
+For Application Load Balancers, `AlbIntegration` described below configures the VPC link,
+the integration target and the `uri` for you.
+
+### Application Load Balancer Integration
+
+API Gateway REST APIs can integrate directly with Application Load Balancers (ALBs) using
+VPC Link V2, without requiring a Network Load Balancer as an intermediary. This provides a
+simpler architecture for exposing internal ALB-based services through API Gateway.
+
+Pass an `ApplicationListener` to `AlbIntegration`. A VPC Link V2 (with a dedicated security
+group) is created automatically, and the listener is authorized to receive traffic from
+that security group:
+
+```ts
+import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+
+declare const vpc: ec2.Vpc;
+declare const target: elbv2.IApplicationLoadBalancerTarget;
+
+const alb = new elbv2.ApplicationLoadBalancer(this, 'ALB', { vpc });
+const listener = alb.addListener('Listener', { port: 80, open: false });
+listener.addTargets('Target', { port: 80, targets: [target] });
+
+const api = new apigateway.RestApi(this, 'Api');
+api.root.addMethod('GET', new apigateway.AlbIntegration(listener));
+```
+
+The auto-created VPC Link V2 and security group are scoped to the `RestApi` and shared
+across every `AlbIntegration` attached to the same API and VPC.
+
+To bring your own `VpcLink`, pass it explicitly. **In this case the integration does not
+configure security groups; you are responsible for authorizing traffic from the VPC Link's
+security groups to the listener.**
+
+```ts
+import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+import * as apigwv2 from 'aws-cdk-lib/aws-apigatewayv2';
+
+declare const vpc: ec2.Vpc;
+declare const listener: elbv2.ApplicationListener;
+
+const vpcLink = new apigwv2.VpcLink(this, 'VpcLink', { vpc });
+const api = new apigateway.RestApi(this, 'Api');
+api.root.addMethod('GET', new apigateway.AlbIntegration(listener, { vpcLink }));
+```
+
+For **HTTPS listeners**, API Gateway connects to the backend over TLS and sends the
+URI hostname as both the `Host` header and the TLS SNI value, so it must match a name
+on the listener's certificate. The load balancer's default DNS name lives in an
+AWS-owned domain and cannot be covered by a custom certificate, so supply
+`loadBalancerDnsName` with a name the certificate covers — typically a Route53 alias
+record pointing at the ALB:
+
+```ts
+import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+
+declare const httpsListener: elbv2.ApplicationListener;
+
+const api = new apigateway.RestApi(this, 'Api');
+api.root.addMethod('GET', new apigateway.AlbIntegration(httpsListener, {
+  loadBalancerDnsName: 'api.example.com',
+}));
+```
+
+Routing still goes through the VPC Link, so `loadBalancerDnsName` only sets the
+`Host`/SNI value and does not have to be the ALB's own DNS name. For plain HTTP
+listeners the hostname is not security-sensitive, so `loadBalancerDnsName` can be
+omitted — it then defaults to the load balancer's DNS name.
+
+The URI scheme and port are otherwise derived from the listener — an HTTPS listener
+produces an `https://` URI on the listener's port. Use the `protocol` prop to override
+the scheme when it cannot be derived, such as for an imported HTTPS listener whose
+protocol is not known to CDK.
+
+Use the `path` prop to send requests to a path on the load balancer. For example, to forward
+every request under a `{proxy+}` resource:
+
+```ts
+import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+
+declare const listener: elbv2.ApplicationListener;
+
+const api = new apigateway.RestApi(this, 'Api');
+api.root.addResource('{proxy+}').addMethod('ANY', new apigateway.AlbIntegration(listener, {
+  path: '/{proxy}',
+  options: {
+    requestParameters: {
+      'integration.request.path.proxy': 'method.request.path.proxy',
+    },
+  },
+}), {
+  requestParameters: {
+    'method.request.path.proxy': true,
+  },
+});
+```
+
+By default, `AlbIntegration` uses HTTP proxy integration. You can disable proxy mode:
+
+```ts
+import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+
+declare const listener: elbv2.ApplicationListener;
+
+const integration = new apigateway.AlbIntegration(listener, {
+  proxy: false,
+});
+```
+
+When the listener is imported, for example via `ApplicationListener.fromApplicationListenerAttributes`
+or `ApplicationListener.fromLookup`,
+the integration cannot derive the load balancer or the port from the listener. Supply the
+load balancer as `loadBalancer` and the listener's `port`. If the load balancer is imported
+with a `vpc`, a VPC Link V2 is created for you; otherwise, pass `vpcLink` as well:
+
+```ts
+import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+
+declare const vpc: ec2.Vpc;
+declare const albSg: ec2.ISecurityGroup;
+
+const alb = elbv2.ApplicationLoadBalancer.fromApplicationLoadBalancerAttributes(this, 'Alb', {
+  loadBalancerArn: 'arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/my-alb/abc',
+  securityGroupId: albSg.securityGroupId,
+  loadBalancerDnsName: 'internal-my-alb-123.us-east-1.elb.amazonaws.com',
+  vpc,
+});
+const listener = elbv2.ApplicationListener.fromApplicationListenerAttributes(this, 'Listener', {
+  listenerArn: 'arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/my-alb/abc/def',
+  securityGroup: albSg,
+});
+
+const api = new apigateway.RestApi(this, 'Api');
+api.root.addMethod('GET', new apigateway.AlbIntegration(listener, {
+  loadBalancer: alb,
+  port: 80,
+}));
 ```
 
 ## Gateway response

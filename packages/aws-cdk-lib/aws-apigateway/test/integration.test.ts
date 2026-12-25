@@ -1,4 +1,5 @@
 import { Match, Template } from '../../assertions';
+import * as apigwv2 from '../../aws-apigatewayv2';
 import * as ec2 from '../../aws-ec2';
 import * as elbv2 from '../../aws-elasticloadbalancingv2';
 import * as iam from '../../aws-iam';
@@ -29,7 +30,7 @@ describe('integration', () => {
       options: {
         connectionType: apigw.ConnectionType.VPC_LINK,
       },
-    })).toThrow(/'connectionType' of VPC_LINK requires 'vpcLink' prop to be set/);
+    })).toThrow(/'connectionType' of VPC_LINK requires 'vpcLink' or 'vpcLinkV2' prop to be set/);
   });
 
   test('uri is self determined from the NLB', () => {
@@ -128,7 +129,156 @@ describe('integration', () => {
         connectionType: apigw.ConnectionType.INTERNET,
         vpcLink: link,
       },
-    })).toThrow(/cannot set 'vpcLink' where 'connectionType' is INTERNET/);
+    })).toThrow(/cannot set 'vpcLink' or 'vpcLinkV2' where 'connectionType' is INTERNET/);
+  });
+
+  test('vpcLink and vpcLinkV2 are mutually exclusive', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'VPC');
+    const nlb = new elbv2.NetworkLoadBalancer(stack, 'NLB', { vpc });
+    const link = new apigw.VpcLink(stack, 'link', { targets: [nlb] });
+    const linkV2 = new apigwv2.VpcLink(stack, 'linkV2', { vpc });
+
+    // THEN
+    expect(() => new apigw.Integration({
+      type: apigw.IntegrationType.HTTP_PROXY,
+      integrationHttpMethod: 'ANY',
+      options: {
+        vpcLink: link,
+        vpcLinkV2: linkV2,
+        integrationTarget: nlb,
+      },
+    })).toThrow(/'vpcLink' and 'vpcLinkV2' are mutually exclusive/);
+  });
+
+  test('connectionType of INTERNET and vpcLinkV2 are mutually exclusive', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'VPC');
+    const nlb = new elbv2.NetworkLoadBalancer(stack, 'NLB', { vpc });
+    const linkV2 = new apigwv2.VpcLink(stack, 'linkV2', { vpc });
+
+    // THEN
+    expect(() => new apigw.Integration({
+      type: apigw.IntegrationType.HTTP_PROXY,
+      integrationHttpMethod: 'ANY',
+      options: {
+        connectionType: apigw.ConnectionType.INTERNET,
+        vpcLinkV2: linkV2,
+        integrationTarget: nlb,
+      },
+    })).toThrow(/cannot set 'vpcLink' or 'vpcLinkV2' where 'connectionType' is INTERNET/);
+  });
+
+  test('integrationTarget requires vpcLinkV2', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'VPC');
+    const nlb = new elbv2.NetworkLoadBalancer(stack, 'NLB', { vpc });
+
+    // THEN
+    expect(() => new apigw.Integration({
+      type: apigw.IntegrationType.HTTP_PROXY,
+      integrationHttpMethod: 'ANY',
+      options: {
+        integrationTarget: nlb,
+      },
+    })).toThrow(/'integrationTarget' requires 'vpcLinkV2' to be set/);
+  });
+
+  test('vpcLinkV2 requires integrationTarget', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'VPC');
+    const linkV2 = new apigwv2.VpcLink(stack, 'linkV2', { vpc });
+
+    // THEN
+    expect(() => new apigw.Integration({
+      type: apigw.IntegrationType.HTTP_PROXY,
+      integrationHttpMethod: 'ANY',
+      uri: 'http://example.com',
+      options: {
+        vpcLinkV2: linkV2,
+      },
+    })).toThrow(/'vpcLinkV2' requires 'integrationTarget' to be set/);
+  });
+
+  test('vpcLinkV2 requires uri', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'VPC');
+    const nlb = new elbv2.NetworkLoadBalancer(stack, 'NLB', { vpc });
+    const linkV2 = new apigwv2.VpcLink(stack, 'linkV2', { vpc });
+
+    // THEN
+    expect(() => new apigw.Integration({
+      type: apigw.IntegrationType.HTTP_PROXY,
+      integrationHttpMethod: 'ANY',
+      options: {
+        vpcLinkV2: linkV2,
+        integrationTarget: nlb,
+      },
+    })).toThrow(/'vpcLinkV2' requires 'uri' to be set/);
+  });
+
+  test('vpcLinkV2 configures a VPC_LINK connection to the integration target', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'VPC');
+    const nlb = new elbv2.NetworkLoadBalancer(stack, 'NLB', { vpc });
+    const linkV2 = new apigwv2.VpcLink(stack, 'linkV2', { vpc });
+    const api = new apigw.RestApi(stack, 'restapi');
+
+    // WHEN
+    api.root.addMethod('GET', new apigw.Integration({
+      type: apigw.IntegrationType.HTTP_PROXY,
+      integrationHttpMethod: 'ANY',
+      uri: 'http://example.com',
+      options: {
+        vpcLinkV2: linkV2,
+        integrationTarget: nlb,
+      },
+    }));
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
+      Integration: {
+        ConnectionType: 'VPC_LINK',
+        ConnectionId: { Ref: 'linkV297272677' },
+        IntegrationTarget: { Ref: 'NLB55158F82' },
+        Uri: 'http://example.com',
+      },
+    });
+  });
+
+  test('integrationTarget accepts an imported load balancer', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'VPC');
+    const nlb = elbv2.NetworkLoadBalancer.fromNetworkLoadBalancerAttributes(stack, 'ImportedNLB', {
+      loadBalancerArn: 'arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/net/my-nlb/abc',
+    });
+    const linkV2 = new apigwv2.VpcLink(stack, 'linkV2', { vpc });
+    const api = new apigw.RestApi(stack, 'restapi');
+
+    // WHEN
+    api.root.addMethod('GET', new apigw.Integration({
+      type: apigw.IntegrationType.HTTP_PROXY,
+      integrationHttpMethod: 'ANY',
+      uri: 'http://example.com',
+      options: {
+        vpcLinkV2: linkV2,
+        integrationTarget: nlb,
+      },
+    }));
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
+      Integration: {
+        IntegrationTarget: 'arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/net/my-nlb/abc',
+      },
+    });
   });
 
   test('connectionType is Match.absent() when vpcLink is not specified', () => {
