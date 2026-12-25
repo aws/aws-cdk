@@ -869,7 +869,8 @@ new ec2.NetworkAcl(this, 'PublicNacl', {
 
 > Note: By default, a `NetworkAcl` denies all inbound and outbound traffic until
 > you add [rules](https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html)
-> that allow it with `addEntry()`.
+> that allow it with `addEntry()`. Network ACLs are stateless, so you also need
+> to allow response traffic.
 
 A subnet can only be associated with one network ACL at a time, so the new
 network ACL replaces the default one.
