@@ -309,6 +309,22 @@ describe('dependency managers', () => {
     }
   });
 
+  test.each([
+    [{ poetryIncludeHashes: true }, 'poetry export'],
+    [{ poetryWithoutUrls: true }, 'poetry export --without-hashes --without-urls'],
+    [{ poetryIncludeHashes: true, poetryWithoutUrls: true }, 'poetry export --without-urls'],
+  ])('local Poetry export honors %j', (options, command) => {
+    const bundling = new Bundling({
+      entry: ENTRY_POETRY,
+      runtime: Runtime.PYTHON_3_11,
+      localBundling: {},
+      ...options,
+    });
+    bundling.local!.tryBundle(outputDir, bundling);
+
+    expect(shellCall(`${command} --with-credentials --format requirements.txt --output requirements.txt`)).toBeDefined();
+  });
+
   test('no deps: pip install is not called', () => {
     const local = makeLocalBundling({
       entry: ENTRY_NODEPS,
