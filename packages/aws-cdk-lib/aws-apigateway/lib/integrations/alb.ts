@@ -135,8 +135,8 @@ export class AlbIntegration extends Integration {
   private readonly albProps: AlbIntegrationProps;
 
   /**
-   * @param listener The ALB listener to integrate with
-   * @param props Properties to configure the integration
+   * @param listener - The ALB listener to integrate with
+   * @param props - Properties to configure the integration
    */
   constructor(listener: elbv2.IApplicationListener, props: AlbIntegrationProps = {}) {
     const options = props.options ?? {};
