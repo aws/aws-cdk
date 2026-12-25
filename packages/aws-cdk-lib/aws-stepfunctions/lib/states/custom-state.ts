@@ -1,5 +1,6 @@
 import type { Construct } from 'constructs';
 import { Chain } from '..';
+import { StateType } from './private/state-type';
 import { State } from './state';
 import { Annotations } from '../../../core/';
 import type { CatchProps, IChainable, INextable, QueryLanguage, RetryProps } from '../types';
@@ -69,9 +70,12 @@ export class CustomState extends State implements IChainable, INextable {
    * Returns the Amazon States Language object for this state
    */
   public toStateJson(queryLanguage?: QueryLanguage): object {
+    // Amazon States Language does not allow a top-level Next or End field in these states
+    const supportsNextEnd = ![StateType.CHOICE, StateType.SUCCEED, StateType.FAIL].includes(this.stateJson.Type);
+
     const state = {
       ...this.renderQueryLanguage(queryLanguage),
-      ...this.renderNextEnd(),
+      ...(supportsNextEnd && this.renderNextEnd()),
       ...this.stateJson,
       ...this.renderRetryCatch(),
     };
