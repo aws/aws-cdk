@@ -34,7 +34,7 @@ interface MatrixEntry {
   readonly id: string;
   readonly runtime: Runtime;
   readonly architecture: Architecture;
-  readonly platformTags?: string[];
+  readonly platformTags?: lambda.PlatformTag[];
   readonly expectedWheelTag?: string;
   readonly fixture?: string;
 }
@@ -69,7 +69,7 @@ class TestStack extends Stack {
         id: 'tags-override-manylinux2014',
         runtime: Runtime.PYTHON_3_12,
         architecture: Architecture.ARM_64,
-        platformTags: ['manylinux2014_aarch64'],
+        platformTags: [lambda.PlatformTag.MANYLINUX2014],
         expectedWheelTag: 'manylinux2014_aarch64',
       },
       ...['uv', 'poetry', 'pipenv'].map(tool => ({

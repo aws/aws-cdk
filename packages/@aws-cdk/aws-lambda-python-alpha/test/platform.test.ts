@@ -1,6 +1,8 @@
 import { Architecture, Runtime } from 'aws-cdk-lib/aws-lambda';
+import { PlatformTag } from '../lib';
 import {
   defaultPlatformTags,
+  resolvePlatformTags,
   runtimeToAbiTag,
   runtimeToPythonVersion,
   validateArchitecture,
@@ -58,6 +60,19 @@ describe('validateArchitecture', () => {
     const weird = Architecture.custom('weird', 'linux/mips64');
     expect(() => validateArchitecture(weird)).toThrow(/linux\/mips64/);
   });
+});
+
+test('the same platform tags resolve for each target architecture', () => {
+  const options = {
+    platformTags: [PlatformTag.manylinux2(28), PlatformTag.MANYLINUX2014],
+    additionalPlatformTags: [PlatformTag.LINUX],
+  };
+  expect(resolvePlatformTags(Runtime.PYTHON_3_12, Architecture.ARM_64, options)).toEqual([
+    'manylinux_2_28_aarch64', 'manylinux2014_aarch64', 'linux_aarch64',
+  ]);
+  expect(resolvePlatformTags(Runtime.PYTHON_3_12, Architecture.X86_64, options)).toEqual([
+    'manylinux_2_28_x86_64', 'manylinux2014_x86_64', 'linux_x86_64',
+  ]);
 });
 
 describe('defaultPlatformTags', () => {

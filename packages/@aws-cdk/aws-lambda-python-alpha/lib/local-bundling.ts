@@ -8,22 +8,20 @@ import { lit, profileSpan } from 'aws-cdk-lib/core/lib/helpers-internal';
 import type { Packaging } from './packaging';
 import { DependenciesFile } from './packaging';
 import { resolvePlatformTags, runtimeToAbiTag, runtimeToPythonVersion } from './platform';
-import type { ICommandHooks } from './types';
+import type { ICommandHooks, LocalBundlingOptions } from './types';
 import { runCommand } from './util';
 
 const PYTHON_CANDIDATES = ['python3', 'python'] as const;
 
 let cachedPython: string | undefined;
 
-export interface LocalBundlingProps {
+export interface LocalBundlingProps extends LocalBundlingOptions {
   readonly entry: string;
   readonly runtime: Runtime;
   readonly architecture: Architecture;
   readonly packaging: Packaging;
   readonly excludes: string[];
   readonly outputPathSuffix?: string;
-  readonly platformTags?: string[];
-  readonly additionalPlatformTags?: string[];
   readonly commandHooks?: ICommandHooks;
   readonly environment?: { [key: string]: string };
 }

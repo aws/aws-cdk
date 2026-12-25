@@ -15,6 +15,37 @@ const ARCH_SLUG: Record<string, string> = {
   [Architecture.ARM_64.dockerPlatform]: 'aarch64',
 };
 
+/**
+ * A Linux wheel platform tag for local Python bundling.
+ */
+export class PlatformTag {
+  /** The manylinux2014 platform for the target architecture. */
+  public static readonly MANYLINUX2014 = new PlatformTag('manylinux2014_{arch}');
+
+  /** Generic Linux wheels. Verify compatibility with the target runtime before use. */
+  public static readonly LINUX = new PlatformTag('linux_{arch}');
+
+  /** A manylinux wheel requiring glibc 2.x, e.g. 28 for glibc 2.28. */
+  public static manylinux2(minor: number): PlatformTag {
+    return new PlatformTag(`manylinux_2_${minor}_{arch}`);
+  }
+
+  /**
+   * Use an explicit pip platform tag, such as `manylinux2010_x86_64`.
+   * A trailing `{arch}` is replaced with the target architecture's wheel suffix.
+   */
+  constructor(private readonly tag: string) {}
+
+  /** @internal */
+  public _resolve(architecture: Architecture): string {
+    if (!this.tag.endsWith('_{arch}')) {
+      return this.tag;
+    }
+    validateArchitecture(architecture);
+    return this.tag.replace(/\{arch\}$/, ARCH_SLUG[architecture.dockerPlatform]);
+  }
+}
+
 export function runtimeToPythonVersion(runtime: Runtime): string {
   assertPythonRuntime(runtime);
   return runtime.name.replace(/^python/, '');
@@ -37,8 +68,8 @@ export function validateArchitecture(architecture: Architecture): void {
 
 export function resolvePlatformTags(runtime: Runtime, architecture: Architecture, options: LocalBundlingOptions): string[] {
   const tags = [
-    ...(options.platformTags ?? defaultPlatformTags(runtime, architecture)),
-    ...(options.additionalPlatformTags ?? []),
+    ...(options.platformTags?.map(tag => tag._resolve(architecture)) ?? defaultPlatformTags(runtime, architecture)),
+    ...(options.additionalPlatformTags ?? []).map(tag => tag._resolve(architecture)),
   ];
   validatePlatformTags(runtime, architecture, tags);
   return tags;

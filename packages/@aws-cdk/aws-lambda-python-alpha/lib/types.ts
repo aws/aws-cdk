@@ -1,4 +1,5 @@
 import type { AssetHashType, BundlingFileAccess, DockerImage, DockerRunOptions } from 'aws-cdk-lib/core';
+import type { PlatformTag } from './platform';
 
 /**
  * Options for bundling
@@ -155,7 +156,8 @@ export interface LocalBundlingOptions {
    * The combined list must contain at least one tag. Every tag must be a
    * glibc-compatible Linux tag (`manylinux_X_Y_*`, `manylinux1_*`,
    * `manylinux2010_*`, `manylinux2014_*`, or `linux_*`).
-   * Use the suffix `_x86_64` for `Architecture.X86_64` and `_aarch64` for `Architecture.ARM_64`.
+   * Predefined tags infer the target architecture.
+   * For explicit tags, use the suffix `_x86_64` for `Architecture.X86_64` and `_aarch64` for `Architecture.ARM_64`.
    * Versioned manylinux tags must be compatible with the target runtime's glibc version.
    *
    * @default - Versioned manylinux tags from the target runtime's glibc version
@@ -163,7 +165,7 @@ export interface LocalBundlingOptions {
    *            (2.34 for Python 3.12+, 2.26 for 3.8 to 3.11, 2.17 for 3.6 and 3.7)
    *            down to 2.17, followed by manylinux2014.
    */
-  readonly platformTags?: string[];
+  readonly platformTags?: PlatformTag[];
 
   /**
    * Platform tags to append after the default tags or the platformTags override.
@@ -172,7 +174,7 @@ export interface LocalBundlingOptions {
    *
    * @default - No additional tags.
    */
-  readonly additionalPlatformTags?: string[];
+  readonly additionalPlatformTags?: PlatformTag[];
 }
 
 /**

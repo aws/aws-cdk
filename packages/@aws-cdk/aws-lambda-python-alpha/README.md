@@ -215,13 +215,15 @@ new python.PythonFunction(this, 'function', {
   runtime: Runtime.PYTHON_3_12,
   bundling: {
     localBundling: {
-      additionalPlatformTags: ['linux_x86_64'],
+      additionalPlatformTags: [python.PlatformTag.LINUX],
     },
   },
 });
 ```
 
-`additionalPlatformTags` appends tags after the defaults. Use `platformTags` to replace the defaults. If you set both, the extra tags follow your replacement list. Use glibc-compatible Linux tags. For `{arch}`, use `x86_64` for `Architecture.X86_64` and `aarch64` for `Architecture.ARM_64`. Only add a generic `linux_{arch}` tag after verifying that the wheel works on the target runtime.
+`additionalPlatformTags` appends tags after the defaults. Use `platformTags` to replace the defaults. If you set both, the extra tags follow your replacement list.
+
+`PlatformTag.LINUX`, `PlatformTag.MANYLINUX2014`, and `PlatformTag.manylinux2(28)` infer the architecture from the function or layer. The last example selects wheels built for glibc 2.28. For an explicit tag, use `new python.PlatformTag('manylinux2010_x86_64')`. For `{arch}`, use `x86_64` for `Architecture.X86_64` and `aarch64` for `Architecture.ARM_64`. Only add a generic `linux_{arch}` tag after verifying that the wheel works on the target runtime.
 
 The defaults list the runtime's versioned manylinux tags from newest to oldest and finish with `manylinux2014_{arch}`.
 

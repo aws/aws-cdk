@@ -6,6 +6,7 @@ import * as path from 'path';
 import { DockerImage, FileSystem, SymlinkFollowMode } from 'aws-cdk-lib';
 import { Architecture, Runtime } from 'aws-cdk-lib/aws-lambda';
 import type { ICommandHooks } from '../lib';
+import { PlatformTag } from '../lib';
 import { Bundling } from '../lib/bundling';
 import { LocalBundling, _resetPythonCache } from '../lib/local-bundling';
 import { Packaging } from '../lib/packaging';
@@ -71,7 +72,7 @@ interface BundlingFixtureOverrides {
   readonly runtime: Runtime;
   readonly architecture: Architecture;
   readonly outputPathSuffix?: string;
-  readonly platformTags?: string[];
+  readonly platformTags?: PlatformTag[];
   readonly assetExcludes?: string[];
   readonly environment?: Record<string, string>;
   readonly commandHooks?: ICommandHooks;
@@ -230,8 +231,8 @@ test('local bundling receives the effective excludes, platform tags, and environ
       entry: ENTRY_UV,
       runtime: Runtime.PYTHON_3_11,
       localBundling: {
-        platformTags: ['manylinux2014_x86_64'],
-        additionalPlatformTags: ['manylinux_2_26_x86_64'],
+        platformTags: [PlatformTag.MANYLINUX2014],
+        additionalPlatformTags: [PlatformTag.manylinux2(26)],
       },
       environment,
       assetExcludes: ['.ignorefile'],
@@ -271,7 +272,7 @@ describe('platformTags override', () => {
       entry: ENTRY_PIP,
       runtime: Runtime.PYTHON_3_12,
       architecture: Architecture.X86_64,
-      platformTags: ['manylinux_2_24_x86_64'],
+      platformTags: [PlatformTag.manylinux2(24)],
     });
 
     local.tryBundle(outputDir);
@@ -649,7 +650,7 @@ describe('validation', () => {
       entry: ENTRY_PIP,
       runtime: Runtime.PYTHON_3_11,
       architecture: Architecture.ARM_64,
-      platformTags: tags,
+      platformTags: tags.map(tag => new PlatformTag(tag)),
     })).toThrow(error);
   });
 
@@ -662,7 +663,7 @@ describe('validation', () => {
       entry: ENTRY_PIP,
       runtime: Runtime.PYTHON_3_12,
       architecture,
-      platformTags: [validTag, invalidTag],
+      platformTags: [new PlatformTag(validTag), new PlatformTag(invalidTag)],
     })).toThrow(new RegExp(invalidTag + '.*' + architecture.name));
   });
 
@@ -674,7 +675,7 @@ describe('validation', () => {
     expect(() => new Bundling({
       entry: ENTRY_PIP,
       runtime,
-      localBundling: { [option]: [tag] },
+      localBundling: { [option]: [new PlatformTag(tag)] },
     })).toThrow(/requires a newer glibc/);
   });
 
@@ -683,7 +684,7 @@ describe('validation', () => {
       entry: ENTRY_PIP,
       runtime: Runtime.PYTHON_3_12,
       architecture: Architecture.ARM_64,
-      localBundling: { additionalPlatformTags: ['linux_aarch64'] },
+      localBundling: { additionalPlatformTags: [PlatformTag.LINUX] },
     });
     expect(bundling.local!.tryBundle(outputDir, bundling)).toBe(true);
     const pipArgs = pipInstallCall()!;
@@ -697,7 +698,7 @@ describe('validation', () => {
       entry: ENTRY_PIP,
       runtime: Runtime.PYTHON_3_11,
       architecture: Architecture.custom('weird', 'linux/mips64'),
-      platformTags: ['linux_mips64'],
+      platformTags: [new PlatformTag('linux_mips64')],
     });
     expect(local.tryBundle(outputDir)).toBe(true);
     expect(pipInstallCall()).toEqual(expect.arrayContaining(['--platform', 'linux_mips64']));

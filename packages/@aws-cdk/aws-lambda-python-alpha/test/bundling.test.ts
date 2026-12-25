@@ -8,7 +8,7 @@ import { Template } from 'aws-cdk-lib/assertions';
 import { Architecture, Code, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { posixShellEscape } from 'aws-cdk-lib/core/lib/helpers-internal';
 import * as cxapi from 'aws-cdk-lib/cx-api';
-import { PythonFunction, PythonLayerVersion } from '../lib';
+import { PlatformTag, PythonFunction, PythonLayerVersion } from '../lib';
 import { Bundling } from '../lib/bundling';
 
 jest.spyOn(Code, 'fromAsset');
@@ -745,7 +745,7 @@ describe('local bundling wiring', () => {
     expect(() => new PythonFunction(new Stack(app, 'Stack'), 'Function', {
       entry: path.join(__dirname, 'lambda-handler'),
       runtime: Runtime.PYTHON_3_11,
-      bundling: { localBundling: { additionalPlatformTags: ['manylinux2014_aarch64'] } },
+      bundling: { localBundling: { additionalPlatformTags: [new PlatformTag('manylinux2014_aarch64')] } },
     })).toThrow(/Platform tag 'manylinux2014_aarch64' does not match Lambda architecture/);
     expect(Code.fromAsset).not.toHaveBeenCalled();
   });
@@ -830,13 +830,13 @@ describe('local bundling wiring', () => {
       const copy = path.join(tmp, 'checkout');
       fs.cpSync(original, copy, { recursive: true });
       const stack = new Stack(new App({ outdir: path.join(tmp, 'out') }));
-      const stage = (id: string, entry: string, platformTags?: string[]) => new AssetStaging(stack, id, {
+      const stage = (id: string, entry: string, platformTags?: PlatformTag[]) => new AssetStaging(stack, id, {
         sourcePath: entry,
         bundling: new Bundling({ entry, runtime: Runtime.PYTHON_3_11, localBundling: { platformTags } }),
       }).assetHash;
       const originalHash = stage('Original', original);
       expect(stage('Copy', copy)).toBe(originalHash);
-      expect(stage('OtherTags', copy, ['manylinux_2_17_x86_64'])).not.toBe(originalHash);
+      expect(stage('OtherTags', copy, [PlatformTag.manylinux2(17)])).not.toBe(originalHash);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
