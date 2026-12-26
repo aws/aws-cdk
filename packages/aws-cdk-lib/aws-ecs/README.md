@@ -370,6 +370,127 @@ const cluster = new ecs.Cluster(this, 'Cluster', {
 });
 ```
 
+### Event capture
+
+[Event capture](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-lifecycle-events.html)
+sends the Amazon ECS events of a cluster to CloudWatch Logs, the same way the "Turn on event capture"
+button of the Amazon ECS console does. CDK creates:
+
+- A log group named `/aws/events/ecs/containerinsights/<cluster name>/performance`, with a retention of
+  one week and `RemovalPolicy.RETAIN` by default. A resource policy on the log group allows only the
+  EventBridge rule below to write to it.
+- An EventBridge rule that sends the cluster's `aws.ecs` events to the log group.
+
+Enable event capture with the `eventCapture` property:
+
+```ts
+declare const vpc: ec2.Vpc;
+
+const cluster = new ecs.Cluster(this, 'Cluster', {
+  vpc,
+  eventCapture: {},
+});
+```
+
+Override the retention and the removal policy of the log group:
+
+```ts
+import { RemovalPolicy } from 'aws-cdk-lib';
+
+declare const vpc: ec2.Vpc;
+
+const cluster = new ecs.Cluster(this, 'Cluster', {
+  vpc,
+  eventCapture: {
+    retention: logs.RetentionDays.ONE_MONTH,
+    removalPolicy: RemovalPolicy.DESTROY,
+  },
+});
+```
+
+Or enable it on an existing `Cluster`:
+
+```ts
+declare const cluster: ecs.Cluster;
+
+cluster.enableEventCapture();
+```
+
+Event capture is also available as the `ecs.mixins.ClusterEventCapture` mixin. Use it for clusters that
+L3 patterns create, or to enable event capture for every cluster in a stack:
+
+```ts
+import * as ecsPatterns from 'aws-cdk-lib/aws-ecs-patterns';
+
+const service = new ecsPatterns.ApplicationLoadBalancedFargateService(this, 'Service', {
+  taskImageOptions: {
+    image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
+  },
+});
+service.cluster.with(new ecs.mixins.ClusterEventCapture());
+
+// Enable event capture for every cluster in this stack
+this.with(new ecs.mixins.ClusterEventCapture());
+```
+
+Applying event capture to the same cluster again with the same options has no effect, so several L3 patterns
+that share a default cluster can each apply it. Applying it again with different options throws an error.
+
+#### "Event history" tab
+
+By default, the events are captured to the log group, but the "Event history" tab of the Amazon ECS console
+stays empty. The console only shows the events if the rule has a specific name that is derived from the
+cluster ARN. Set `ensureConsoleEventHistory: true` to give the rule this name.
+
+If `clusterName` is set and the stack has an `env` with an account and a region that CDK knows, CDK computes
+the name during synthesis. Otherwise CDK adds a Lambda-backed custom resource that computes the name during
+deployment.
+
+```ts nofixture
+import { App, Stack } from 'aws-cdk-lib';
+import * as ec2 from 'aws-cdk-lib/aws-ec2';
+import * as ecs from 'aws-cdk-lib/aws-ecs';
+
+const app = new App();
+
+// No Lambda function: cluster name, account and region are known at synthesis time
+const stack = new Stack(app, 'Stack', {
+  env: { account: '123456789012', region: 'eu-west-1' },
+});
+const vpc = new ec2.Vpc(stack, 'Vpc');
+new ecs.Cluster(stack, 'Cluster', {
+  vpc,
+  clusterName: 'production',
+  eventCapture: { ensureConsoleEventHistory: true },
+});
+```
+
+#### Things to know
+
+- The rule name that the console looks for is not documented by AWS and may change. This only affects
+  `ensureConsoleEventHistory`.
+- If event capture was already turned on with the console button, the deployment fails because the log group
+  (and, with `ensureConsoleEventHistory`, the rule) already exists. Turn event capture off in the console,
+  then delete or import the log group. The same applies to a retained log group of a deleted stack.
+- Turning event capture off in the console deletes the rule that CDK manages. CloudFormation does not recreate
+  it on the next deployment. Change event capture in your code instead.
+- Turning on `ensureConsoleEventHistory` later changes the rule name. CloudFormation replaces the rule, and
+  events sent while the rule is being replaced can be lost.
+- With `ensureConsoleEventHistory`, adding an `env` later, so that CDK computes the rule name during synthesis
+  instead of the Lambda function, keeps the rule name. The change set can list the rule as `Replacement: True`,
+  but the deployment leaves the rule unchanged.
+- The rule matches events whose `detail.clusterArn` is the cluster ARN. It also matches events whose `resources`
+  contain a service ARN of the cluster.
+- Outside the `aws` partition, the console rule name and the log group resource policy are not verified.
+  With `ensureConsoleEventHistory`, CDK shows a warning during synthesis if the region of the stack is known
+  and belongs to another partition. Environment-agnostic stacks get no warning.
+- EventBridge and CloudWatch Logs charge for the events, the storage and Logs Insights queries. Set
+  `retention` to control the storage cost.
+- Imported clusters (`Cluster.fromClusterArn()`, `Cluster.fromClusterAttributes()`) are not supported. Applying
+  the mixin to them has no effect. Use `Mixins.of(cluster).requireAny().apply(new ecs.mixins.ClusterEventCapture())`
+  to get an error instead.
+- Event capture is different from Amazon ECS action logs.
+
 ## Task definitions
 
 A task definition describes what a single copy of a **task** should look like.
@@ -2606,3 +2727,29 @@ Applies one or more cluster settings to an ECS cluster. If a setting with the sa
 new ecs.CfnCluster(this, 'Cluster')
   .with(new ecs.mixins.ClusterSettings([{ name: 'containerInsights', value: 'enhanced' }]));
 ```
+
+### ClusterEventCapture
+
+Captures the Amazon ECS events of a cluster to CloudWatch Logs, like the "Turn on event capture" button of the
+Amazon ECS console. See [Event capture](#event-capture) for details:
+
+```ts
+new ecs.CfnCluster(this, 'Cluster', { clusterName: 'my-cluster' })
+  .with(new ecs.mixins.ClusterEventCapture());
+
+// Also fill the "Event history" tab of the Amazon ECS console
+new ecs.CfnCluster(this, 'OtherCluster').with(new ecs.mixins.ClusterEventCapture({ ensureConsoleEventHistory: true }));
+```
+
+The mixin creates, next to the cluster:
+
+- An `AWS::Logs::LogGroup` named `/aws/events/ecs/containerinsights/<cluster name>/performance`, with a retention
+  of one week and `RemovalPolicy.RETAIN` by default. Its resource policy allows `events.amazonaws.com` to write to
+  it, restricted by `aws:SourceAccount` and `aws:SourceArn` to the rule below.
+- An `AWS::Events::Rule` that sends `aws.ecs` events with the cluster ARN in `detail.clusterArn`, or with a
+  service ARN of the cluster in `resources`, to the log group.
+- With `ensureConsoleEventHistory: true`, a `Custom::EcsEventCaptureRuleName` resource backed by a Lambda function,
+  if the rule name cannot be computed during synthesis.
+
+The mixin reads the cluster name when it is applied. Applying it to the same cluster again with the same options
+has no effect. Applying it with different options throws an error.
