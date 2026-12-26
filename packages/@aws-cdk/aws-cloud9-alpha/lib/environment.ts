@@ -58,7 +58,7 @@ export enum ImageId {
   /**
    * Create using Ubuntu 18.04
    *
-   * @deprecated Since Ubuntu 18.04 has ended standard support as of May 31, 2023, we recommend you choose Ubuntu 22.04.
+   * @deprecated Ubuntu 18.04 has been removed from Cloud9 on December 16, 2024. Ubuntu 22.04 is the recommended alternative.
    */
   UBUNTU_18_04 = 'ubuntu-18.04-x86_64',
   /**
