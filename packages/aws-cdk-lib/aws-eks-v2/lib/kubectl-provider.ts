@@ -39,6 +39,9 @@ export interface KubectlProviderOptions {
    *
    * Custom environment variables when running `kubectl` against this cluster.
    *
+   * `AWS_URL_SUFFIX` is reserved: the provider always sets it to the stack's URL suffix
+   * and ignores any value given here.
+   *
    * @default - No custom environment variables
    */
   readonly environment?: { [key: string]: string };
@@ -146,8 +149,8 @@ export class KubectlProvider extends Construct implements IKubectlProvider {
   /**
    * Take existing provider on cluster
    *
-   * @param scope Construct
-   * @param cluster k8s cluster
+   * @param scope - Construct
+   * @param cluster - k8s cluster
    */
   public static getKubectlProvider(scope: Construct, cluster: ICluster) {
     // if this is an "owned" cluster, we need to wait for the kubectl barrier
@@ -162,9 +165,9 @@ export class KubectlProvider extends Construct implements IKubectlProvider {
   /**
    * Import an existing provider
    *
-   * @param scope Construct
-   * @param id an id of resource
-   * @param attrs attributes for the provider
+   * @param scope - Construct
+   * @param id - an id of resource
+   * @param attrs - attributes for the provider
    */
   public static fromKubectlProviderAttributes(scope: Construct, id: string, attrs: KubectlProviderAttributes): IKubectlProvider {
     class Import extends Construct implements IKubectlProvider {
@@ -220,6 +223,8 @@ export class KubectlProvider extends Construct implements IKubectlProvider {
         // required and recommended for boto3
         AWS_STS_REGIONAL_ENDPOINTS: 'regional',
         ...props.environment,
+        // the helm handler logs in only to ECR registries under this suffix
+        AWS_URL_SUFFIX: Aws.URL_SUFFIX,
       },
       role: props.role,
       code: lambda.Code.fromAsset(path.join(__dirname, '..', '..', 'custom-resource-handlers', 'dist', 'aws-eks-v2', 'kubectl-handler')),

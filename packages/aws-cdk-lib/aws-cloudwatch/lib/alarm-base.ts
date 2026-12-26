@@ -1,11 +1,38 @@
 import type { IAlarmAction } from './alarm-action';
 import type { AlarmMuteRuleOptions } from './alarm-mute-rule';
 import { AlarmMuteRule } from './alarm-mute-rule';
-import type { IResource } from '../../core';
+import type { Duration, IResource } from '../../core';
 import { Resource } from '../../core';
 import type { IArrayBox } from '../../core/lib/helpers-internal';
 import { Box } from '../../core/lib/helpers-internal';
 import type { IAlarmRef, AlarmReference } from '../../interfaces/generated/aws-cloudwatch-interfaces.generated';
+
+/**
+ * The warm-up configuration for an alarm.
+ *
+ * A warm-up period keeps a newly created alarm in `INSUFFICIENT_DATA`, without performing alarm
+ * actions, until the period ends or enough metric data is available. Warm-up applies once, when the
+ * alarm is created; changing `warmUpConfiguration` while the alarm is still warming up changes or
+ * ends the warm-up, and changing it after the warm-up has ended does not start a new one.
+ *
+ * @see https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-warm-up.html
+ */
+export interface AlarmWarmUpConfiguration {
+  /**
+   * The length of the warm-up period, as a whole number of minutes between 1 minute and 2 days.
+   */
+  readonly warmUpPeriod: Duration;
+
+  /**
+   * Whether the alarm must wait for the full warm-up period before it starts evaluating.
+   *
+   * When false, the alarm starts evaluating as soon as it has enough metric data to fill its
+   * evaluation window.
+   *
+   * @default false
+   */
+  readonly onlyStartEvaluatingAfterWarmUpPeriodEnds?: boolean;
+}
 
 /**
  * Interface for Alarm Rule.

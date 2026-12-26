@@ -1,16 +1,16 @@
 {
-  "version": "50.0.0",
+  "version": "55.0.0",
   "files": {
-    "d908bcc001e2f2efc6b7c2160e0250c9750df2b8cc6896201652ff306387cef6": {
+    "8dd8ebe4fd59679a225dea64863a7f7185f8de160a384cc89198cf1fe3abea3c": {
       "displayName": "aws-cdk-autoscaling-deletion-protection Template",
       "source": {
         "path": "aws-cdk-autoscaling-deletion-protection.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-1a4bf49c": {
+        "current_account-current_region-ecd68697": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "d908bcc001e2f2efc6b7c2160e0250c9750df2b8cc6896201652ff306387cef6.json",
+          "objectKey": "8dd8ebe4fd59679a225dea64863a7f7185f8de160a384cc89198cf1fe3abea3c.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

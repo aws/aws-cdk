@@ -65,10 +65,9 @@
     "validateTsconfig": "minimal"
   },
   "scripts": {
-    "build": "yarn gen && cdk-build --skip-lint",
+    "build": "yarn gen && cdk-build",
     "gen": "cdk-copy cx-api",
     "watch": "cdk-watch",
-    "lint": "cdk-lint && madge --circular --extensions js lib",
     "test": "jest",
     "pkglint": "pkglint -f",
     "package": "cdk-package",
@@ -87,15 +86,15 @@
   },
   "dependencies": {
     "semver": "^7.8.6",
-    "@aws-cdk/cloud-assembly-api": "^2.5.0"
+    "@aws-cdk/cloud-assembly-api": "^3.2.0"
   },
   "peerDependencies": {
-    "@aws-cdk/cloud-assembly-schema": ">=54.24.0"
+    "@aws-cdk/cloud-assembly-schema": ">=56.0.0"
   },
   "license": "Apache-2.0",
   "devDependencies": {
     "@aws-cdk/cdk-build-tools": "0.0.0",
-    "@aws-cdk/cloud-assembly-schema": "^55.6.0",
+    "@aws-cdk/cloud-assembly-schema": "^56.3.0",
     "@aws-cdk/pkglint": "0.0.0",
     "@types/jest": "^29.5.14",
     "@types/mock-fs": "^4.13.4",

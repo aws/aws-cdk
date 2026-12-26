@@ -6534,6 +6534,28 @@ describe('M2TS container settings', () => {
   });
 });
 
+describe('Channel tags', () => {
+  test('applies tags to the channel', () => {
+    const video = EncodeConfiguration.video({ name: 'video', width: 1920, height: 1080, codec: VideoCodecSettings.h264() });
+
+    new Channel(stack, 'TaggedChannel', {
+      inputs: [{ input: defaultInput }],
+      tags: { team: 'video', env: 'prod' },
+      outputGroups: [
+        OutputGroupConfiguration.hls({
+          name: 'hls',
+          destinations: [OutputDestination.url('s3ssl://bucket/live')],
+          outputs: [{ encodes: [video], outputName: 'out' }],
+        }),
+      ],
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::MediaLive::Channel', {
+      Tags: { team: 'video', env: 'prod' },
+    });
+  });
+});
+
 describe('Global configuration and avail', () => {
   function videoOutputGroup() {
     const video = EncodeConfiguration.video({ name: 'video', width: 1280, height: 720, codec: VideoCodecSettings.h264() });
@@ -6623,6 +6645,7 @@ describe('Global configuration and avail', () => {
     Template.fromStack(stack).hasResourceProperties('AWS::MediaLive::Channel', {
       EncoderSettings: Match.objectLike({
         GlobalConfiguration: Match.objectLike({
+          OutputLockingMode: 'DISABLED',
           OutputLockingSettings: { DisabledLockingSettings: { CustomEpoch: '2024-01-01T00:00:00Z' } },
         }),
       }),
