@@ -194,10 +194,9 @@ export class ClusterEventCapture extends Mixin {
   /**
    * Creates the rule that sends the cluster's `aws.ecs` events to the log group.
    *
-   * The event pattern matches events whose `detail.clusterArn` is the cluster
-   * ARN, and events whose `resources` contain a service ARN of the cluster.
-   * The second branch captures service deployment state change events, which
-   * carry the service ARN instead of the cluster ARN.
+   * The first branch of the event pattern matches events whose
+   * `detail.clusterArn` is the cluster ARN. The second branch additionally
+   * matches events whose `resources` contain a service ARN of the cluster.
    *
    * This uses `events.CfnRule` instead of `events.Rule`, because the event
    * pattern of `events.Rule` does not support `$or` across top-level fields.
