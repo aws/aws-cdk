@@ -1,9 +1,14 @@
+import { createHash } from 'crypto';
 import { base58btc, consoleRuleName, onEvent } from '../../lib/aws-ecs/event-capture-rule-name-handler';
 
 // The reference vectors are shared with packages/aws-cdk-lib/aws-ecs/test/private/event-capture.test.ts
 // Both implementations must produce the same results.
 const REFERENCE_CLUSTER_ARN = 'arn:aws:ecs:eu-west-1:123456789012:cluster/production';
 const REFERENCE_RULE_NAME = 'EventsToLogs-produc-5RwrqALH6j17tcYiMaxhU1RTHexUxVZDQYDXJVkNNkXv';
+
+function sha256(data: string): Uint8Array {
+  return createHash('sha256').update(data).digest();
+}
 
 describe('base58btc', () => {
   test.each([
@@ -26,6 +31,18 @@ describe('consoleRuleName', () => {
 
   test('keeps a short cluster name in full', () => {
     expect(consoleRuleName('arn:aws:ecs:eu-west-1:123456789012:cluster/a')).toMatch(/^EventsToLogs-a-[1-9A-HJ-NP-Za-km-z]+$/);
+  });
+
+  test.each([1, 6, 7, 20, 255])('returns a valid rule name for a cluster name with %d characters', (n) => {
+    const arn = `arn:aws:ecs:eu-west-1:123456789012:cluster/${'a'.repeat(n)}`;
+    const suffix = base58btc(sha256(JSON.stringify(arn)));
+
+    const name = consoleRuleName(arn);
+
+    expect(name.length).toEqual(Math.min(64, 'EventsToLogs-'.length + n + 1 + suffix.length));
+    expect(name).toMatch(/^[.\-_A-Za-z0-9]+$/);
+    expect(name.startsWith('EventsToLogs-')).toBe(true);
+    expect(name.endsWith(`-${suffix}`)).toBe(true);
   });
 
   test.each([
