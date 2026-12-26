@@ -446,16 +446,18 @@ If `clusterName` is set and the stack has an `env` with an account and a region 
 the name during synthesis. Otherwise CDK adds a Lambda-backed custom resource that computes the name during
 deployment.
 
-```ts
+```ts nofixture
 import { App, Stack } from 'aws-cdk-lib';
+import * as ec2 from 'aws-cdk-lib/aws-ec2';
+import * as ecs from 'aws-cdk-lib/aws-ecs';
 
-declare const app: App;
-declare const vpc: ec2.Vpc;
+const app = new App();
 
 // No Lambda function: cluster name, account and region are known at synthesis time
 const stack = new Stack(app, 'Stack', {
   env: { account: '123456789012', region: 'eu-west-1' },
 });
+const vpc = new ec2.Vpc(stack, 'Vpc');
 new ecs.Cluster(stack, 'Cluster', {
   vpc,
   clusterName: 'production',
@@ -474,8 +476,11 @@ new ecs.Cluster(stack, 'Cluster', {
   it on the next deployment. Change event capture in your code instead.
 - Turning on `ensureConsoleEventHistory` later changes the rule name. CloudFormation replaces the rule, and
   events can briefly be delivered twice.
-- The rule also matches "ECS Deployment State Change" events, through the service ARN in `resources`. Events of
-  services with the old ARN format, which does not contain the cluster name, are not matched by this part.
+- With `ensureConsoleEventHistory`, adding an `env` later, so that CDK computes the rule name during synthesis
+  instead of the Lambda function, keeps the rule name. The change set can list the rule as `Replacement: True`,
+  but the deployment leaves the rule unchanged.
+- The rule matches events whose `detail.clusterArn` is the cluster ARN. It also matches events whose `resources`
+  contain a service ARN of the cluster.
 - Outside the `aws` partition, the console rule name and the log group resource policy are not verified.
   CDK shows a warning during synthesis when `ensureConsoleEventHistory` is set in such a region.
 - EventBridge and CloudWatch Logs charge for the events, the storage and Logs Insights queries. Set
@@ -2740,8 +2745,8 @@ The mixin creates, next to the cluster:
 - An `AWS::Logs::LogGroup` named `/aws/events/ecs/containerinsights/<cluster name>/performance`, with a retention
   of one week and `RemovalPolicy.RETAIN` by default. Its resource policy allows `events.amazonaws.com` to write to
   it, restricted by `aws:SourceAccount` and `aws:SourceArn` to the rule below.
-- An `AWS::Events::Rule` that sends `aws.ecs` events with the cluster ARN, or with a service ARN of the cluster,
-  to the log group.
+- An `AWS::Events::Rule` that sends `aws.ecs` events with the cluster ARN in `detail.clusterArn`, or with a
+  service ARN of the cluster in `resources`, to the log group.
 - With `ensureConsoleEventHistory: true`, a `Custom::EcsEventCaptureRuleName` resource backed by a Lambda function,
   if the rule name cannot be computed during synthesis.
 
