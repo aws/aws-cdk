@@ -65,3 +65,5 @@ integ.assertions.awsApiCall('KMS', 'getKeyPolicy', { KeyId: cfnKey.ref, PolicyNa
   .expect(decryptStatement({ AWS: role.roleArn }));
 integ.assertions.awsApiCall('KMS', 'getKeyPolicy', { KeyId: importedCfnKey.ref, PolicyName: 'default' })
   .expect(decryptStatement({ Service: 'sns.amazonaws.com' }));
+
+app.synth();
