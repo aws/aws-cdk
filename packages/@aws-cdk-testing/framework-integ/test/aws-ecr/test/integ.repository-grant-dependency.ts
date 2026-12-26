@@ -33,3 +33,5 @@ integ.assertions.awsApiCall('ECR', 'getRepositoryPolicy', { repositoryName: repo
       Statement: Match.arrayWith([Match.objectLike({ Principal: { Service: 'lambda.amazonaws.com' } })]),
     })),
   }));
+
+app.synth();
