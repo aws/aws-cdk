@@ -199,6 +199,29 @@ describe('ECS Mixins', () => {
       expect(serviceTokens[0]).toEqual({ 'Fn::GetAtt': [providerHandlers[0], 'Arn'] });
     });
 
+    test('uses the cluster Ref when the cluster name is set after the mixin is applied', () => {
+      const envStack = new Stack(app, 'EnvStack', { env: { account: '123456789012', region: 'eu-west-1' } });
+      const cluster = new ecs.CfnCluster(envStack, 'Cluster');
+      cluster.with(new ClusterEventCapture({ ensureConsoleEventHistory: true }));
+      cluster.clusterName = 'late-name';
+
+      const template = Template.fromStack(envStack);
+      const clusterId = envStack.getLogicalId(cluster);
+      template.hasResourceProperties('AWS::ECS::Cluster', {
+        ClusterName: 'late-name',
+      });
+      template.hasResourceProperties('AWS::Logs::LogGroup', {
+        LogGroupName: {
+          'Fn::Join': ['', ['/aws/events/ecs/containerinsights/', { Ref: clusterId }, '/performance']],
+        },
+      });
+      // The rule name is computed during deployment from the real cluster ARN
+      template.resourceCountIs('Custom::EcsEventCaptureRuleName', 1);
+      template.hasResourceProperties('Custom::EcsEventCaptureRuleName', {
+        ClusterArn: { 'Fn::GetAtt': [clusterId, 'Arn'] },
+      });
+    });
+
     test('has no effect when applied twice with the same options', () => {
       const cluster = new ecs.CfnCluster(stack, 'Cluster', { clusterName: 'my-cluster' });
 
