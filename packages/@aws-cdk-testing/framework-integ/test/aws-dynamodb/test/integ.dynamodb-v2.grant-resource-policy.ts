@@ -29,3 +29,5 @@ integ.assertions.awsApiCall('DynamoDB', 'getResourcePolicy', { ResourceArn: tabl
       ]),
     })),
   }));
+
+app.synth();
