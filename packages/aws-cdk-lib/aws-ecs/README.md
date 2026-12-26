@@ -475,14 +475,15 @@ new ecs.Cluster(stack, 'Cluster', {
 - Turning event capture off in the console deletes the rule that CDK manages. CloudFormation does not recreate
   it on the next deployment. Change event capture in your code instead.
 - Turning on `ensureConsoleEventHistory` later changes the rule name. CloudFormation replaces the rule, and
-  events can briefly be delivered twice.
+  events sent while the rule is being replaced can be lost.
 - With `ensureConsoleEventHistory`, adding an `env` later, so that CDK computes the rule name during synthesis
   instead of the Lambda function, keeps the rule name. The change set can list the rule as `Replacement: True`,
   but the deployment leaves the rule unchanged.
 - The rule matches events whose `detail.clusterArn` is the cluster ARN. It also matches events whose `resources`
   contain a service ARN of the cluster.
 - Outside the `aws` partition, the console rule name and the log group resource policy are not verified.
-  CDK shows a warning during synthesis when `ensureConsoleEventHistory` is set in such a region.
+  With `ensureConsoleEventHistory`, CDK shows a warning during synthesis if the region of the stack is known
+  and belongs to another partition. Environment-agnostic stacks get no warning.
 - EventBridge and CloudWatch Logs charge for the events, the storage and Logs Insights queries. Set
   `retention` to control the storage cost.
 - Imported clusters (`Cluster.fromClusterArn()`, `Cluster.fromClusterAttributes()`) are not supported. Applying
