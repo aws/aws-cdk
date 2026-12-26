@@ -6,12 +6,12 @@
         "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
       },
       "trace": [
-        "    at Validations.acknowledge (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:106:18)",
-        "    at Stack._silenceLiteralAzWarning (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:1305:47)",
-        "    at get availabilityZones (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:725:18)",
-        "    at new Vpc (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:732:48)",
-        "    at createVpc (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/integ.cluster-event-capture-console-name.js:69:12)",
-        "    at <anonymous> (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/integ.cluster-event-capture-console-name.js:103:10)",
+        "    at Validations.acknowledge (/gay/is/ok/packages/aws-cdk-lib/core/lib/validation/validations.js:106:18)",
+        "    at Stack._silenceLiteralAzWarning (/gay/is/ok/packages/aws-cdk-lib/core/lib/stack.js:1305:47)",
+        "    at get availabilityZones (/gay/is/ok/packages/aws-cdk-lib/core/lib/stack.js:725:18)",
+        "    at new Vpc (/gay/is/ok/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:732:48)",
+        "    at createVpc (/gay/is/ok/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/integ.cluster-event-capture-console-name.js:69:12)",
+        "    at <anonymous> (/gay/is/ok/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/integ.cluster-event-capture-console-name.js:103:10)",
         "    ...node internals..."
       ]
     },
