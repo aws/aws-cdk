@@ -43,7 +43,7 @@ export function base58btc(data: Uint8Array): string {
 
   let value = BigInt(0);
   for (const byte of data) {
-    value = (value << BigInt(8)) | BigInt(byte);
+    value = value * BigInt(256) + BigInt(byte);
   }
 
   const base = BigInt(58);
@@ -64,7 +64,7 @@ export function base58btc(data: Uint8Array): string {
  * suffix is the base58btc-encoded SHA-256 hash of the JSON form of the ARN,
  * that is the ARN including the surrounding double quotes.
  *
- * @param clusterArn the full, resolved ARN of the cluster
+ * @param clusterArn - the full, resolved ARN of the cluster
  */
 export function consoleRuleName(clusterArn: string): string {
   const separatorIndex = clusterArn.indexOf(CLUSTER_ARN_SEPARATOR);

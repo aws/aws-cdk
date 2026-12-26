@@ -44,7 +44,7 @@ const CLUSTER_RESOURCE_MARKER = ':cluster/';
 export function base58btc(data: Uint8Array): string {
   let number = 0n;
   for (const byte of data) {
-    number = (number << 8n) | BigInt(byte);
+    number = number * 256n + BigInt(byte);
   }
 
   let encoded = '';

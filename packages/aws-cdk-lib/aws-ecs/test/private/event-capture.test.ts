@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 import { App, Aws, Lazy, PhysicalName, Stack, Token } from '../../../core';
-import { CfnCluster, Cluster } from '../../lib';
+import type { CfnCluster } from '../../lib';
+import { Cluster } from '../../lib';
 import {
   base58btc,
   consoleRuleName,

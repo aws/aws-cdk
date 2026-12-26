@@ -5304,9 +5304,9 @@ describe('event capture', () => {
       Name: Match.absent(),
       State: 'ENABLED',
       EventPattern: {
-        'source': ['aws.ecs'],
-        'region': [{ Ref: 'AWS::Region' }],
-        '$or': [
+        source: ['aws.ecs'],
+        region: [{ Ref: 'AWS::Region' }],
+        $or: [
           { detail: { clusterArn: [{ 'Fn::GetAtt': [clusterId, 'Arn'] }] } },
           { resources: [{ prefix: pseudoArn('ecs', 'service/production/') }] },
         ],

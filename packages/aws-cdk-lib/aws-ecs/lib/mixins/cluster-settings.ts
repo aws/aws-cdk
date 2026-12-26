@@ -226,9 +226,9 @@ export class ClusterEventCapture extends Mixin {
       description: 'Captures Amazon ECS events of the cluster to CloudWatch Logs',
       state: 'ENABLED',
       eventPattern: {
-        'source': ['aws.ecs'],
-        'region': [names.region],
-        '$or': [
+        source: ['aws.ecs'],
+        region: [names.region],
+        $or: [
           { detail: { clusterArn: [cluster.attrArn] } },
           { resources: [{ prefix: serviceArnPrefix }] },
         ],
@@ -253,7 +253,7 @@ export class ClusterEventCapture extends Mixin {
    * - `logs.LogGroup` is `@propertyInjectable`, so property injectors of the
    *   user would also apply to this auxiliary log group.
    *
-   * @param sourceArn the ARN of the rule that is allowed to write to the log group
+   * @param sourceArn - the ARN of the rule that is allowed to write to the log group
    */
   private createLogGroup(scope: IConstruct, names: EventCaptureNames, sourceArn: string): CfnLogGroup {
     const logGroupName = eventCaptureLogGroupName(names.clusterName);

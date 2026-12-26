@@ -108,9 +108,9 @@ describe('ECS Mixins', () => {
       });
       template.hasResourceProperties('AWS::Events::Rule', {
         EventPattern: Match.objectLike({
-          'source': ['aws.ecs'],
-          'region': [stack.resolve(stack.region)],
-          '$or': [
+          source: ['aws.ecs'],
+          region: [stack.resolve(stack.region)],
+          $or: [
             { detail: { clusterArn: [stack.resolve(cluster.attrArn)] } },
             {
               resources: [{
