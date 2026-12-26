@@ -293,3 +293,12 @@ export function isSdkV2Runtime(runtime: Runtime): boolean {
 
   return sdkV2RuntimeList.some((r) => {return r.family === runtime.family && r.name === runtime.name;});
 }
+
+/**
+ * Reads the `devEngines` field from the `package.json` at `pkgPath`.
+ *
+ * Returns `undefined` when the file does not contain a `devEngines` field.
+ */
+export function readDevEngines(pkgPath: string): Record<string, unknown> | undefined {
+  return JSON.parse(fs.readFileSync(pkgPath, 'utf-8')).devEngines;
+}
