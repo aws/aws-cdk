@@ -72,6 +72,9 @@ export function consoleRuleName(clusterArn: string): string {
     ? clusterArn.slice(separatorIndex + CLUSTER_ARN_SEPARATOR.length)
     : '';
 
+  // Not a password hash: this derives the EventBridge rule name that the Amazon ECS
+  // console looks for from the public cluster ARN. SHA-256 is fixed by the console's
+  // naming scheme; a slow password hash would produce a different name.
   const hash = createHash('sha256').update(JSON.stringify(clusterArn)).digest();
   const suffix = base58btc(hash);
   const prefix = `${RULE_NAME_PREFIX}${clusterName}`.slice(0, RULE_NAME_MAX_LENGTH - suffix.length - 1);
