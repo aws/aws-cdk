@@ -1,0 +1,136 @@
+{
+  "/EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:259:29)",
+        "Annotations.addWarningV2 (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:125:18)",
+        "emitRefStrengthHint (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:307:56)",
+        "Object.consumeOuterValue (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:119:13)",
+        "transportExpression (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:34)",
+        "synthesize (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:64:34)",
+        "App.synth (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:192:92)",
+        "App.synth (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:205:27)",
+        "Object.<anonymous> (/home/robert/workspace-kiro/github/review-37598/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/integ.cluster-event-capture-mixin.js:82:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1781:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:1913:10)",
+        "Module.load (node:internal/modules/cjs/loader:1505:32)",
+        "Module._load (node:internal/modules/cjs/loader:1309:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "EcsClusterEventCaptureMixinIntegTestDefaultTestDeployAssertFA4E0A2F.template.json"
+    }
+  ],
+  "/EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert/AwsApiCallEventBridgedescribeRule5496e61c06d1c19350743f583aa48da9/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert/AwsApiCallEventBridgedescribeRule5496e61c06d1c19350743f583aa48da9/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallEventBridgedescribeRule5496e61c06d1c19350743f583aa48da9"
+    }
+  ],
+  "/EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert/AwsApiCallEventBridgedescribeRule39dc7688c5d21ce6da781e6d0eb13eed/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert/AwsApiCallEventBridgedescribeRule39dc7688c5d21ce6da781e6d0eb13eed/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallEventBridgedescribeRule39dc7688c5d21ce6da781e6d0eb13eed"
+    }
+  ],
+  "/EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert/AwsApiCallCloudWatchLogsdescribeLogGroups2fa5304a5b28856883f5f6096c979a8d/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert/AwsApiCallCloudWatchLogsdescribeLogGroups2fa5304a5b28856883f5f6096c979a8d/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCloudWatchLogsdescribeLogGroups2fa5304a5b28856883f5f6096c979a8d"
+    }
+  ],
+  "/EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert/AwsApiCallEventBridgedescribeRule5496e61c06d1c19350743f583aa48da9/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallEventBridgedescribeRule5496e61c06d1c19350743f583aa48da9"
+    }
+  ],
+  "/EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert/AwsApiCallEventBridgedescribeRule39dc7688c5d21ce6da781e6d0eb13eed/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallEventBridgedescribeRule39dc7688c5d21ce6da781e6d0eb13eed"
+    }
+  ],
+  "/EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert/AwsApiCallCloudWatchLogsdescribeLogGroups2fa5304a5b28856883f5f6096c979a8d/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCloudWatchLogsdescribeLogGroups2fa5304a5b28856883f5f6096c979a8d"
+    }
+  ]
+}

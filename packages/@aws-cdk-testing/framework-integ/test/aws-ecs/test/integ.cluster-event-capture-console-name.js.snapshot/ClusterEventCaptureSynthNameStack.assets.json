@@ -1,0 +1,37 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "c56ac0efa74faf3860a6ae520c7c77aafc5252480c00537377a48f430c4084b2": {
+      "displayName": "ClusterEventCaptureSynthNameStack/Custom::VpcRestrictDefaultSGCustomResourceProvider Code",
+      "source": {
+        "path": "asset.c56ac0efa74faf3860a6ae520c7c77aafc5252480c00537377a48f430c4084b2",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "12345678-us-east-1-023b3593": {
+          "bucketName": "cdk-hnb659fds-assets-12345678-us-east-1",
+          "objectKey": "c56ac0efa74faf3860a6ae520c7c77aafc5252480c00537377a48f430c4084b2.zip",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-us-east-1"
+        }
+      }
+    },
+    "2f94578757b0814dd29b939f1722a2c9871e769adcd551f51d10b768f6966ea0": {
+      "displayName": "ClusterEventCaptureSynthNameStack Template",
+      "source": {
+        "path": "ClusterEventCaptureSynthNameStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "12345678-us-east-1-b30ecb98": {
+          "bucketName": "cdk-hnb659fds-assets-12345678-us-east-1",
+          "objectKey": "2f94578757b0814dd29b939f1722a2c9871e769adcd551f51d10b768f6966ea0.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

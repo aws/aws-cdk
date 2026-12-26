@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "ClusterEventCaptureInteg/DefaultTest": {
+      "stacks": [
+        "EcsClusterEventCaptureTest"
+      ],
+      "assertionStack": "ClusterEventCaptureInteg/DefaultTest/DeployAssert",
+      "assertionStackName": "ClusterEventCaptureIntegDefaultTestDeployAssert3996B15D"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1152.0"
+}
