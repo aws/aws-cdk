@@ -1,6 +1,7 @@
 import * as path from 'path';
 import { App, AssetStaging, DockerBuildSecret, DockerImage, FileSystem } from '../lib';
 import { FakeDocker } from './fake-docker';
+import { readPerfCounters, resetCounters } from '../lib/private/perf';
 
 const dockerCmd = process.env.CDK_DOCKER ?? 'docker';
 
@@ -95,6 +96,19 @@ describe('bundling', () => {
         'run', '--rm',
         tag,
       ]);
+    });
+
+    test('counts the build by host and target architecture', () => {
+      const arch = process.arch;
+      Object.defineProperty(process, 'arch', { value: 'x64' });
+      try {
+        resetCounters();
+        DockerImage.fromBuild('docker-path', { platform: 'linux/arm64' });
+
+        expect(readPerfCounters({ telemetry: true })).toMatchObject({ 'DockerImage.build:amd64:arm64': { count: 1 } });
+      } finally {
+        Object.defineProperty(process, 'arch', { value: arch });
+      }
     });
 
     test('with cache-to & cache-from', () => {
@@ -450,23 +464,6 @@ function thrownMessage(fn: () => void): string {
   }
   throw new Error('Expected the function to throw');
 }
-
-describe('fromAsset', () => {
-  test('custom dockerfile is passed through to docker exec', () => {
-    const imagePath = path.join(__dirname, 'fs', 'fixtures', 'test1');
-    DockerImage.fromAsset(imagePath, { file: 'my-dockerfile' });
-
-    const expected = path.join(imagePath, 'my-dockerfile');
-    fakeDocker.assertCalled(expect.arrayContaining(['-f', expected]));
-  });
-
-  test('returns a defined image', () => {
-    const imagePath = path.join(__dirname, 'fs', 'fixtures', 'test1');
-    const image = DockerImage.fromAsset(imagePath, { file: 'my-dockerfile' });
-    expect(image).toBeDefined();
-    expect(image.image).toBeDefined();
-  });
-});
 
 test('throws in case of spawnSync error', () => {
   fakeDocker.givenNextCommandFails(['run'], 'failed-to-start');

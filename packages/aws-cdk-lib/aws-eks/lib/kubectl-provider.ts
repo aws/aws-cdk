@@ -81,8 +81,8 @@ export class KubectlProvider extends NestedStack implements IKubectlProvider {
   /**
    * Take existing provider or create new based on cluster
    *
-   * @param scope Construct
-   * @param cluster k8s cluster
+   * @param scope - Construct
+   * @param cluster - k8s cluster
    */
   public static getOrCreate(scope: Construct, cluster: ICluster): IKubectlProvider {
     // if this is an "owned" cluster, it has a provider associated with it
@@ -110,9 +110,9 @@ export class KubectlProvider extends NestedStack implements IKubectlProvider {
   /**
    * Import an existing provider
    *
-   * @param scope Construct
-   * @param id an id of resource
-   * @param attrs attributes for the provider
+   * @param scope - Construct
+   * @param id - an id of resource
+   * @param attrs - attributes for the provider
    */
   public static fromKubectlProviderAttributes(scope: Construct, id: string, attrs: KubectlProviderAttributes): IKubectlProvider {
     return new ImportedKubectlProvider(scope, id, attrs);
@@ -156,6 +156,8 @@ export class KubectlProvider extends NestedStack implements IKubectlProvider {
         // required and recommended for boto3
         AWS_STS_REGIONAL_ENDPOINTS: 'regional',
         ...cluster.kubectlEnvironment,
+        // the helm handler logs in only to ECR registries under this suffix
+        AWS_URL_SUFFIX: Aws.URL_SUFFIX,
       },
       role: cluster.kubectlLambdaRole ? cluster.kubectlLambdaRole : undefined,
 

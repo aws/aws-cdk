@@ -23,6 +23,7 @@ new medialive.Input(stack, 'SrtCallerInput', {
     srtListenerPort: 9000,
     minimumLatency: cdk.Duration.millis(1000),
   }]),
+  tags: { purpose: 'integ' },
 });
 
 new medialive.Input(stack, 'SrtListenerInput', {

@@ -1,0 +1,6 @@
+{
+  "medianSeconds": 1.9,
+  "slowFiles": {
+    "test/logs-delivery/logs-delivery.test.ts": 7
+  }
+}

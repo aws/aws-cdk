@@ -74,3 +74,5 @@ integ.assertions.awsApiCall('Route53', 'listResourceRecordSets', {
     Match.objectLike({ Name: 'service.test.public.', Type: 'AAAA' }),
   ]),
 }));
+
+app.synth();

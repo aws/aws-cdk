@@ -7,8 +7,8 @@ import type { TimerDuration } from './timer-duration';
  */
 export class SetTimerAction implements iotevents.IAction {
   /**
-   * @param timerName the name of the timer
-   * @param timerDuration the duration of the timer
+   * @param timerName - the name of the timer
+   * @param timerDuration - the duration of the timer
    */
   constructor(
     private readonly timerName: string,
