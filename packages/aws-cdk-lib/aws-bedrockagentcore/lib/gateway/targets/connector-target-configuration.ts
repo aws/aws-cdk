@@ -31,7 +31,7 @@ export class McpConnector {
 
   /**
    * Use a connector that is not yet defined in this class.
-   * @param connectorId The identifier of the connector
+   * @param connectorId - The identifier of the connector
    */
   public static of(connectorId: string): McpConnector {
     if (!Token.isUnresolved(connectorId) && connectorId.length === 0) {
@@ -159,7 +159,7 @@ export class ConnectorTargetConfiguration extends McpTargetConfiguration {
   /**
    * Create a connector target configuration
    *
-   * @param props The configuration properties
+   * @param props - The configuration properties
    * @returns A new ConnectorTargetConfiguration instance
    */
   public static create(props: ConnectorTargetConfigurationProps): ConnectorTargetConfiguration {
@@ -196,8 +196,8 @@ export class ConnectorTargetConfiguration extends McpTargetConfiguration {
    * Binds this configuration to a construct scope
    * No permissions are granted: the required permissions depend on the connector
    *
-   * @param _scope The construct scope
-   * @param _gateway The gateway that will use this target
+   * @param _scope - The construct scope
+   * @param _gateway - The gateway that will use this target
    */
   public bind(_scope: Construct, _gateway: IGateway): TargetConfigurationConfig {
     return { bound: true };
@@ -452,7 +452,7 @@ export class KnowledgeBasesTargetConfiguration extends McpTargetConfiguration {
   /**
    * Create a knowledge bases target configuration
    *
-   * @param props The configuration properties
+   * @param props - The configuration properties
    * @returns A new KnowledgeBasesTargetConfiguration instance
    */
   public static create(props: KnowledgeBasesTargetConfigurationProps): KnowledgeBasesTargetConfiguration {
@@ -499,8 +499,8 @@ export class KnowledgeBasesTargetConfiguration extends McpTargetConfiguration {
    * Binds this configuration to a construct scope
    * Grants the gateway role the permissions the configured tools need
    *
-   * @param scope The construct scope
-   * @param gateway The gateway that will use this target
+   * @param scope - The construct scope
+   * @param gateway - The gateway that will use this target
    */
   public bind(scope: Construct, gateway: IGateway): TargetConfigurationConfig {
     const grants: iam.Grant[] = [];

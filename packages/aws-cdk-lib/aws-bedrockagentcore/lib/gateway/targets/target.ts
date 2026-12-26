@@ -486,9 +486,9 @@ export class GatewayTarget extends GatewayTargetBase implements IMcpGatewayTarge
    * grant it what the connector needs. For Amazon Bedrock Managed Knowledge Bases, prefer
    * `forKnowledgeBases()`, which also sets up permissions.
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param props The properties for the connector target
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param props - The properties for the connector target
    * @returns A new GatewayTarget instance
    * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-add-target-api-target-config.html
    */
@@ -511,9 +511,9 @@ export class GatewayTarget extends GatewayTargetBase implements IMcpGatewayTarge
    * Convenience method for creating a connector target that exposes managed knowledge bases
    * as MCP tools. The gateway role is granted the permissions the configured tools need.
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param props The properties for the knowledge bases target
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param props - The properties for the knowledge bases target
    * @returns A new GatewayTarget instance
    * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-connector-managed-kb.html
    */

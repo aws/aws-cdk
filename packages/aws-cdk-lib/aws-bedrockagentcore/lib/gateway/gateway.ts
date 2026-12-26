@@ -846,8 +846,8 @@ export class Gateway extends GatewayBase {
    * This is a convenience method that creates a GatewayTarget associated with this gateway.
    * No permissions are granted to the gateway role: grant it what the connector needs.
    *
-   * @param id The construct id for the target
-   * @param props Properties for the connector target
+   * @param id - The construct id for the target
+   * @param props - Properties for the connector target
    * @returns The created GatewayTarget
    * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-add-target-api-target-config.html
    */
@@ -863,8 +863,8 @@ export class Gateway extends GatewayBase {
    * Add a target backed by Amazon Bedrock Managed Knowledge Bases to this gateway
    * This is a convenience method that creates a GatewayTarget associated with this gateway
    *
-   * @param id The construct id for the target
-   * @param props Properties for the knowledge bases target
+   * @param id - The construct id for the target
+   * @param props - Properties for the knowledge bases target
    * @returns The created GatewayTarget
    * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-connector-managed-kb.html
    */
