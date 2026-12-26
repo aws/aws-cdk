@@ -62,7 +62,6 @@ async function onUpdate(event: AWSLambda.CloudFormationCustomResourceUpdateEvent
     await authorizeRules(oldSg, event.ResourceProperties.Account);
     await revokeRules(newSg, event.ResourceProperties.Account);
   }
-  return;
 }
 
 /**
@@ -83,7 +82,6 @@ async function revokeRules(groupId: string, account: string): Promise<void> {
       throw (e);
     }
   }
-  return;
 }
 
 /**
@@ -92,5 +90,4 @@ async function revokeRules(groupId: string, account: string): Promise<void> {
 async function authorizeRules(groupId: string, account: string): Promise<void> {
   await ec2.authorizeSecurityGroupIngress(ingressRuleParams(groupId, account));
   await ec2.authorizeSecurityGroupEgress(egressRuleParams(groupId));
-  return;
 }
