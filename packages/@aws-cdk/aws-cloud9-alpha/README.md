@@ -68,7 +68,7 @@ const defaultVpc = ec2.Vpc.fromLookup(this, 'DefaultVPC', { isDefault: true });
 new cloud9.Ec2Environment(this, 'Cloud9Env2', {
   vpc: defaultVpc,
   instanceType: new ec2.InstanceType('t3.large'),
-  imageId: cloud9.ImageId.UBUNTU_18_04,
+  imageId: cloud9.ImageId.UBUNTU_22_04,
 });
 ```
 
