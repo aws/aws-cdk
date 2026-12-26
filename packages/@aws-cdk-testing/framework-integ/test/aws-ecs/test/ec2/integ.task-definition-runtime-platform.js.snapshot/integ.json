@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "TaskDefinitionRuntimePlatform/DefaultTest": {
+      "stacks": [
+        "aws-cdk-ecs-ec2-runtime-platform"
+      ],
+      "assertionStack": "TaskDefinitionRuntimePlatform/DefaultTest/DeployAssert",
+      "assertionStackName": "TaskDefinitionRuntimePlatformDefaultTestDeployAssert4569B69A"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1152.0"
+}

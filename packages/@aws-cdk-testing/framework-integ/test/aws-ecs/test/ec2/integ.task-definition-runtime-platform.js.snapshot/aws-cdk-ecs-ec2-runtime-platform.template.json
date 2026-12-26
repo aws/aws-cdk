@@ -1,0 +1,145 @@
+{
+ "Resources": {
+  "LinuxTaskDefTaskRole55486E32": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "ecs-tasks.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "LinuxTaskDef2078C052": {
+   "Type": "AWS::ECS::TaskDefinition",
+   "Properties": {
+    "ContainerDefinitions": [
+     {
+      "Essential": true,
+      "Image": "public.ecr.aws/docker/library/busybox:latest",
+      "Memory": 256,
+      "Name": "Container"
+     }
+    ],
+    "Family": "awscdkecsec2runtimeplatformLinuxTaskDefC2B7C335",
+    "NetworkMode": "bridge",
+    "RequiresCompatibilities": [
+     "EC2"
+    ],
+    "RuntimePlatform": {
+     "CpuArchitecture": "ARM64",
+     "OperatingSystemFamily": "LINUX"
+    },
+    "TaskRoleArn": {
+     "Fn::GetAtt": [
+      "LinuxTaskDefTaskRole55486E32",
+      "Arn"
+     ]
+    }
+   }
+  },
+  "WindowsTaskDefTaskRole3D1D19F0": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "ecs-tasks.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "WindowsTaskDef861D5281": {
+   "Type": "AWS::ECS::TaskDefinition",
+   "Properties": {
+    "ContainerDefinitions": [
+     {
+      "Essential": true,
+      "Image": "mcr.microsoft.com/windows/servercore:ltsc2022",
+      "Memory": 512,
+      "Name": "Container"
+     }
+    ],
+    "Family": "awscdkecsec2runtimeplatformWindowsTaskDef7D6A34A6",
+    "RequiresCompatibilities": [
+     "EC2"
+    ],
+    "RuntimePlatform": {
+     "CpuArchitecture": "X86_64",
+     "OperatingSystemFamily": "WINDOWS_SERVER_2022_CORE"
+    },
+    "TaskRoleArn": {
+     "Fn::GetAtt": [
+      "WindowsTaskDefTaskRole3D1D19F0",
+      "Arn"
+     ]
+    }
+   }
+  }
+ },
+ "Outputs": {
+  "ExportsOutputRefLinuxTaskDef2078C052CCD899B8": {
+   "Value": {
+    "Ref": "LinuxTaskDef2078C052"
+   },
+   "Export": {
+    "Name": "aws-cdk-ecs-ec2-runtime-platform:ExportsOutputRefLinuxTaskDef2078C052CCD899B8"
+   }
+  },
+  "ExportsOutputRefWindowsTaskDef861D52819732A355": {
+   "Value": {
+    "Ref": "WindowsTaskDef861D5281"
+   },
+   "Export": {
+    "Name": "aws-cdk-ecs-ec2-runtime-platform:ExportsOutputRefWindowsTaskDef861D52819732A355"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

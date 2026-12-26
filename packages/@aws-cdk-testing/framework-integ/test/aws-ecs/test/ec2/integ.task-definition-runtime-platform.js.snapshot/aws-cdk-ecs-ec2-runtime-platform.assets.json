@@ -1,0 +1,20 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "e4c37fd0b7fd8bbf7dc70b60171ea1eab415ecda032719c4b081aa24fabd9141": {
+      "displayName": "aws-cdk-ecs-ec2-runtime-platform Template",
+      "source": {
+        "path": "aws-cdk-ecs-ec2-runtime-platform.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-da93a30e": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "e4c37fd0b7fd8bbf7dc70b60171ea1eab415ecda032719c4b081aa24fabd9141.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

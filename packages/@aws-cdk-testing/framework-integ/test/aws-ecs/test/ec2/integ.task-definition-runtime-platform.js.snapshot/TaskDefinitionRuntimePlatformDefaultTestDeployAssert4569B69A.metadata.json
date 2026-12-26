@@ -1,0 +1,88 @@
+{
+  "/TaskDefinitionRuntimePlatform/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]"
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "TaskDefinitionRuntimePlatformDefaultTestDeployAssert4569B69A.template.json"
+    }
+  ],
+  "/TaskDefinitionRuntimePlatform/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/TaskDefinitionRuntimePlatform/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/TaskDefinitionRuntimePlatform/DefaultTest/DeployAssert/AwsApiCallECSdescribeTaskDefinitionc130735cb42baf29fb40ef99c4704bc8/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/TaskDefinitionRuntimePlatform/DefaultTest/DeployAssert/AwsApiCallECSdescribeTaskDefinitionc130735cb42baf29fb40ef99c4704bc8/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallECSdescribeTaskDefinitionc130735cb42baf29fb40ef99c4704bc8"
+    }
+  ],
+  "/TaskDefinitionRuntimePlatform/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/TaskDefinitionRuntimePlatform/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/TaskDefinitionRuntimePlatform/DefaultTest/DeployAssert/AwsApiCallECSdescribeTaskDefinitione17fc77f902ae6257700d550b887f232/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/TaskDefinitionRuntimePlatform/DefaultTest/DeployAssert/AwsApiCallECSdescribeTaskDefinitione17fc77f902ae6257700d550b887f232/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallECSdescribeTaskDefinitione17fc77f902ae6257700d550b887f232"
+    }
+  ],
+  "/TaskDefinitionRuntimePlatform/DefaultTest/DeployAssert/AwsApiCallECSdescribeTaskDefinitionc130735cb42baf29fb40ef99c4704bc8/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallECSdescribeTaskDefinitionc130735cb42baf29fb40ef99c4704bc8"
+    }
+  ],
+  "/TaskDefinitionRuntimePlatform/DefaultTest/DeployAssert/AwsApiCallECSdescribeTaskDefinitione17fc77f902ae6257700d550b887f232/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallECSdescribeTaskDefinitione17fc77f902ae6257700d550b887f232"
+    }
+  ]
+}
