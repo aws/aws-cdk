@@ -43,7 +43,17 @@ function createVpc(scope: cdk.Stack): ec2.Vpc {
   });
 }
 
-const synthNameStack = new cdk.Stack(app, 'ClusterEventCaptureSynthNameStack', {
+/**
+ * A stack that resolves its Availability Zones at deployment time. With a
+ * concrete environment, the default implementation looks the zones up in the
+ * context, which the integ runner does not provide.
+ */
+class DeployTimeAzStack extends cdk.Stack {
+  public get availabilityZones(): string[] {
+    return [cdk.Fn.select(0, cdk.Fn.getAzs())];
+  }
+}
+const synthNameStack = new DeployTimeAzStack(app, 'ClusterEventCaptureSynthNameStack', {
   env: { account, region: REGION },
 });
 const synthNameCluster = new ecs.Cluster(synthNameStack, 'Cluster', {
