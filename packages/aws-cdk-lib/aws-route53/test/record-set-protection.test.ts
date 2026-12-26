@@ -520,8 +520,8 @@ test('resolves the name in the same scope as the protected record', () => {
   const record = new CfnRecordSet(stack, 'Blue', { name, hostedZoneId: 'Z123', type: 'A' });
   record.with(new mixins.RecordSetProtection());
   const template = Template.fromStack(stack);
-  template.hasResourceProperties('AWS::Route53::RecordSet', { Name: 'dns.example.com.' });
-  template.hasResourceProperties(protectionType, { RecordName: 'dns.example.com.' });
+  template.hasResourceProperties('AWS::Route53::RecordSet', { Name: 'blue.example.com.' });
+  template.hasResourceProperties(protectionType, { RecordName: 'blue.example.com.' });
 });
 
 test('fails if a later aspect changes a token used to group records', () => {

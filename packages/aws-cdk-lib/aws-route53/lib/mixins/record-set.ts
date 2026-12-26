@@ -286,8 +286,8 @@ class GroupingResolver extends DefaultTokenResolver {
 const groupingResolver = new GroupingResolver({ join: CloudFormationLang.concat });
 
 function resolveForGrouping(scope: IConstruct, value: string): any {
-  // CloudFormation renders resource properties in the consuming stack's scope.
-  return Tokenization.resolve(value, { scope: Stack.of(scope), resolver: groupingResolver });
+  // CloudFormation renders each resource's properties with the resource itself as scope.
+  return Tokenization.resolve(value, { scope, resolver: groupingResolver });
 }
 
 function expressionKey(expression: any): string {
