@@ -711,7 +711,7 @@ describe('Connector gateway targets', () => {
       });
 
       test('grants decrypt through Amazon Bedrock on an imported key in another account', () => {
-        const keyArn = 'arn:aws:kms:us-east-1:999999999999:key/11111111-1111-1111-1111-111111111111';
+        const keyArn = 'arn:aws:kms:us-east-1:234567890123:key/11111111-1111-1111-1111-111111111111';
 
         gateway.addKnowledgeBasesTarget('Target', {
           retrieve: { knowledgeBase: kb1, encryptionKey: kms.Key.fromKeyArn(stack, 'Key1', keyArn) },
@@ -741,7 +741,7 @@ describe('Connector gateway targets', () => {
 
       test('grants decrypt through Amazon Bedrock on a key defined in a stack of another account', () => {
         const keyStack = new cdk.Stack(stack.node.root as cdk.App, 'KeyStack', {
-          env: { account: '999999999999', region: 'us-east-1' },
+          env: { account: '234567890123', region: 'us-east-1' },
         });
         const key = new kms.Key(keyStack, 'Key');
 
