@@ -181,6 +181,24 @@ describe('ECS Mixins', () => {
       template.resourceCountIs('AWS::Events::Rule', 2);
     });
 
+    test('shares one provider between the eventCapture prop and the mixin', () => {
+      new ecs.Cluster(stack, 'L2', { eventCapture: { ensureConsoleEventHistory: true } });
+      new ecs.CfnCluster(stack, 'L1').with(new ClusterEventCapture({ ensureConsoleEventHistory: true }));
+
+      const template = Template.fromStack(stack);
+      template.resourceCountIs('Custom::EcsEventCaptureRuleName', 2);
+
+      const providerHandlers = Object.keys(template.findResources('AWS::Lambda::Function'))
+        .filter((id) => id.startsWith('CustomEcsEventCaptureRuleNameCustomResourceProviderHandler'));
+      expect(providerHandlers).toHaveLength(1);
+
+      const serviceTokens = Object.values(template.findResources('Custom::EcsEventCaptureRuleName'))
+        .map((resource) => resource.Properties.ServiceToken);
+      expect(serviceTokens).toHaveLength(2);
+      expect(serviceTokens[0]).toEqual(serviceTokens[1]);
+      expect(serviceTokens[0]).toEqual({ 'Fn::GetAtt': [providerHandlers[0], 'Arn'] });
+    });
+
     test('has no effect when applied twice with the same options', () => {
       const cluster = new ecs.CfnCluster(stack, 'Cluster', { clusterName: 'my-cluster' });
 

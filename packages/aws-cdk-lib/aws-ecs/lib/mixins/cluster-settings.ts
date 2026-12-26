@@ -8,6 +8,7 @@ import { ConstructReflection } from '../../../core/lib/helpers-internal';
 import { Mixin } from '../../../core/lib/mixins';
 import { lit } from '../../../core/lib/private/literal-string';
 import { EventCaptureRuleNameProvider } from '../../../custom-resource-handlers/dist/aws-ecs/event-capture-rule-name-provider.generated';
+import { RegionInfo } from '../../../region-info';
 import type { ClusterEventCaptureOptions } from '../cluster';
 import { CfnCluster } from '../ecs.generated';
 import { consoleRuleName, eventCaptureLogGroupName, synthTimeClusterArn } from '../private/event-capture';
@@ -311,18 +312,14 @@ export class ClusterEventCapture extends Mixin {
       return names;
     }
 
+    warnIfUnverifiedPartition(stack.region, scope);
+
     const arn = synthTimeClusterArn({
       clusterName: cluster.clusterName,
       account: stack.account,
       region: stack.region,
     });
     if (arn !== undefined) {
-      if (arn.partition !== 'aws') {
-        Annotations.of(scope).addWarningV2(
-          '@aws-cdk/aws-ecs:eventCaptureUnverifiedPartition',
-          `the name of the event capture rule that the Amazon ECS console expects is only verified in the aws partition, but this cluster is in the ${arn.partition} partition. The "Event history" tab of the console may not show the captured events.`,
-        );
-      }
       return { ...names, ruleName: consoleRuleName(arn.arn) };
     }
 
@@ -372,6 +369,29 @@ interface EventCaptureNames {
    * @default - CloudFormation generates the name of the rule
    */
   readonly ruleName?: string;
+}
+
+/**
+ * Warns if the region is known at synthesis time and belongs to a partition
+ * other than `aws`, where the console rule name is not verified.
+ *
+ * No warning is added if the region is a token or unknown to `RegionInfo`.
+ *
+ * @param region - the region of the stack, possibly a token
+ * @param scope - the construct to add the warning to
+ */
+function warnIfUnverifiedPartition(region: string, scope: IConstruct): void {
+  if (Token.isUnresolved(region)) {
+    return;
+  }
+  const partition = RegionInfo.get(region).partition;
+  if (partition === undefined || partition === 'aws') {
+    return;
+  }
+  Annotations.of(scope).addWarningV2(
+    '@aws-cdk/aws-ecs:eventCaptureUnverifiedPartition',
+    `the name of the event capture rule that the Amazon ECS console expects is only verified in the aws partition, but this cluster is in the ${partition} partition. The "Event history" tab of the console may not show the captured events.`,
+  );
 }
 
 /**

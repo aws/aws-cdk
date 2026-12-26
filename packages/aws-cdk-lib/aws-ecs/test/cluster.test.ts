@@ -5514,6 +5514,38 @@ describe('event capture', () => {
     template.resourceCountIs('Custom::EcsEventCaptureRuleName', 0);
   });
 
+  test('warns once about an unverified partition if the rule name is computed during deployment', () => {
+    // GIVEN
+    const stack = new cdk.Stack(new cdk.App(), 'Stack', {
+      env: { account: '123456789012', region: 'cn-north-1' },
+    });
+
+    // WHEN
+    new ecs.Cluster(stack, 'EcsCluster', {
+      eventCapture: { ensureConsoleEventHistory: true },
+    });
+
+    // THEN
+    const warnings = Annotations.fromStack(stack).findWarning('*', UNVERIFIED_PARTITION_WARNING);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0].entry.data).toMatch(/aws-cn/);
+    Template.fromStack(stack).resourceCountIs('Custom::EcsEventCaptureRuleName', 1);
+  });
+
+  test('does not warn about the partition if the region is not known at synthesis time', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+
+    // WHEN
+    new ecs.Cluster(stack, 'EcsCluster', {
+      clusterName: 'production',
+      eventCapture: { ensureConsoleEventHistory: true },
+    });
+
+    // THEN
+    expect(Annotations.fromStack(stack).findWarning('*', UNVERIFIED_PARTITION_WARNING)).toHaveLength(0);
+  });
+
   test.each([true, false])('computes the same rule name and consistent ARNs with enablePartitionLiterals %p', (partitionLiterals) => {
     // GIVEN
     const app = new cdk.App({ context: { [cxapi.ENABLE_PARTITION_LITERALS]: partitionLiterals } });
@@ -5658,6 +5690,34 @@ describe('event capture', () => {
     // THEN
     expect(() => cluster.enableEventCapture({ retention: logs.RetentionDays.ONE_MONTH }))
       .toThrow('event capture is already enabled for this cluster with different options: retention is 7, got 30');
+  });
+
+  test.each<[ecs.ClusterEventCaptureOptions, RegExp]>([
+    [{ removalPolicy: cdk.RemovalPolicy.DESTROY }, /different options: removalPolicy is/],
+    [{ ensureConsoleEventHistory: true }, /different options: ensureConsoleEventHistory is false, got true/],
+  ])('fails to enable event capture twice with different options %p', (options, message) => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', { eventCapture: {} });
+
+    // THEN
+    expect(() => cluster.enableEventCapture(options)).toThrow(message);
+  });
+
+  test('fails to enable event capture twice with a different encryption key', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const key = new kms.Key(stack, 'Key');
+    const otherKey = new kms.Key(stack, 'OtherKey');
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', { eventCapture: { encryptionKey: key } });
+
+    // WHEN
+    cluster.enableEventCapture({ encryptionKey: key });
+
+    // THEN
+    expect(() => cluster.enableEventCapture({ encryptionKey: otherKey }))
+      .toThrow(/different options: encryptionKey is "Default\/Key", got "Default\/OtherKey"/);
+    Template.fromStack(stack).resourceCountIs('AWS::Logs::LogGroup', 1);
   });
 
   test('does not create event capture resources without the prop', () => {
