@@ -48,3 +48,5 @@ integ.assertions.awsApiCall('DynamoDB', 'getResourcePolicy', { ResourceArn: tabl
   .expect(policyWithAction('dynamodb:GetItem'));
 integ.assertions.awsApiCall('DynamoDB', 'getResourcePolicy', { ResourceArn: streamTable.tableStreamArn })
   .expect(policyWithAction('dynamodb:GetRecords'));
+
+app.synth();
