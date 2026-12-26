@@ -32,8 +32,8 @@ Managed policies can be attached using `xxx.addManagedPolicy(ManagedPolicy.fromA
 
 ## Granting permissions to resources
 
-Many of the AWS CDK resources have grant methods (accessible via the `grants` attribute) that allow you to grant other 
-resources access to that resource. As an example, the following code gives a Lambda function write permissions 
+Many of the AWS CDK resources have grant methods (accessible via the `grants` attribute) that allow you to grant other
+resources access to that resource. As an example, the following code gives a Lambda function write permissions
 (Put, Update, Delete) to a DynamoDB table.
 
 ```ts
@@ -72,7 +72,7 @@ automatically if you associate the construct with other constructs from the
 AWS Construct Library (for example, if you tell an *AWS CodePipeline* to trigger
 an *AWS Lambda Function*, the Pipeline's Role will automatically get
 `lambda:InvokeFunction` permissions on that particular Lambda Function),
-or if you explicitly grant permissions using the public methods in the 
+or if you explicitly grant permissions using the public methods in the
 `RoleGrants` class (see the previous section).
 
 ### Opting out of automatic permissions management
@@ -106,7 +106,7 @@ new codepipeline.Pipeline(this, 'Pipeline', {
 });
 
 // You now have to manage the Role policies yourself
-role.addToPolicy(new iam.PolicyStatement({
+role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: [/* whatever actions you want */],
   resources: [/* whatever resources you intend to touch */],
 }));

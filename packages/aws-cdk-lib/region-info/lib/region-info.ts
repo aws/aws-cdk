@@ -16,7 +16,7 @@ export class RegionInfo {
   /**
    * Retrieves a collection of all fact values for all regions that fact is defined in.
    *
-   * @param factName the name of the fact to retrieve values for.
+   * @param factName - the name of the fact to retrieve values for.
    *   For a list of common fact names, see the FactName class
    * @returns a mapping with AWS region codes as the keys,
    *   and the fact in the given region as the value for that key
@@ -35,9 +35,9 @@ export class RegionInfo {
   /**
    * Retrieves a collection of all fact values for all regions, limited to some partitions
    *
-   * @param factName the name of the fact to retrieve values for.
+   * @param factName - the name of the fact to retrieve values for.
    *   For a list of common fact names, see the FactName class
-   * @param partitions list of partitions to retrieve facts for. Defaults
+   * @param partitions - list of partitions to retrieve facts for. Defaults
    *   to `['aws', 'aws-cn']`.
    * @returns a mapping with AWS region codes as the keys,
    *   and the fact in the given region as the value for that key
@@ -55,7 +55,7 @@ export class RegionInfo {
   /**
    * Obtain region info for a given region name.
    *
-   * @param name the name of the region (e.g: us-east-1)
+   * @param name - the name of the region (e.g: us-east-1)
    */
   public static get(name: string): RegionInfo {
     return new RegionInfo(name);
@@ -123,7 +123,7 @@ export class RegionInfo {
 
   /**
    * The name of the service principal for a given service in this region.
-   * @param service the service name (e.g: s3.amazonaws.com)
+   * @param service - the service name (e.g: s3.amazonaws.com)
    *
    * @deprecated - Use `iam.ServicePrincipal.servicePrincipalName()` instead.
    */
@@ -148,8 +148,8 @@ export class RegionInfo {
 
   /**
    * The ARN of the CloudWatch Lambda Insights extension, for the given version.
-   * @param insightsVersion the version (e.g. 1.0.98.0)
-   * @param architecture the Lambda Function architecture (e.g. 'x86_64' or 'arm64')
+   * @param insightsVersion - the version (e.g. 1.0.98.0)
+   * @param architecture - the Lambda Function architecture (e.g. 'x86_64' or 'arm64')
    */
   public cloudwatchLambdaInsightsArn(insightsVersion: string, architecture?: string): string | undefined {
     return Fact.find(this.name, FactName.cloudwatchLambdaInsightsVersion(insightsVersion, architecture));
@@ -157,8 +157,8 @@ export class RegionInfo {
 
   /**
    * The ARN of the AppConfig Lambda Layer, for the given version.
-   * @param layerVersion The layer version (e.g. 2.0.181)
-   * @param architecture The Lambda Function architecture (e.g. 'x86_64' or 'arm64'), defaults to x86_64
+   * @param layerVersion - The layer version (e.g. 2.0.181)
+   * @param architecture - The Lambda Function architecture (e.g. 'x86_64' or 'arm64'), defaults to x86_64
    */
   public appConfigLambdaArn(layerVersion: string, architecture?: string) : string | undefined {
     return Fact.find(this.name, FactName.appConfigLambdaLayerVersion(layerVersion, architecture));
@@ -182,9 +182,9 @@ export class RegionInfo {
   /**
    * The ARN of the ADOT Lambda layer, for the given layer type, version and architecture.
    *
-   * @param type the type of the ADOT lambda layer
-   * @param version the layer version.
-   * @param architecture the Lambda Function architecture (e.g. 'x86_64' or 'arm64')
+   * @param type - the type of the ADOT lambda layer
+   * @param version - the layer version.
+   * @param architecture - the Lambda Function architecture (e.g. 'x86_64' or 'arm64')
    */
   public adotLambdaLayerArn(type: string, version: string, architecture: string): string | undefined {
     return Fact.find(this.name, FactName.adotLambdaLayer(type, version, architecture));
@@ -193,8 +193,8 @@ export class RegionInfo {
   /**
    * The ARN of the Parameters and Secrets Lambda layer for the given lambda architecture.
    *
-   * @param version the layer version
-   * @param architecture the Lambda Function architecture (e.g. 'x86_64' or 'arm64')
+   * @param version - the layer version
+   * @param architecture - the Lambda Function architecture (e.g. 'x86_64' or 'arm64')
    */
   public paramsAndSecretsLambdaLayerArn(version: string, architecture: string): string | undefined {
     return Fact.find(this.name, FactName.paramsAndSecretsLambdaLayer(version, architecture));

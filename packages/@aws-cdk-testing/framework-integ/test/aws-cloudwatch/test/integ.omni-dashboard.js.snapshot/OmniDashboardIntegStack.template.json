@@ -1,0 +1,148 @@
+{
+ "Resources": {
+  "Domain66AC69E0": {
+   "Type": "AWS::CloudWatch::Domain",
+   "Properties": {
+    "IdentityProviders": [
+     "IAM"
+    ],
+    "Name": "cdk-integ-omni-dashboard"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "SpaceDataAccessRole0D7F6100": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "sts:AssumeRole",
+        "sts:SetContext",
+        "sts:SetSourceIdentity",
+        "sts:TagSession"
+       ],
+       "Condition": {
+        "StringEquals": {
+         "aws:SourceAccount": {
+          "Ref": "AWS::AccountId"
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "cloudwatch.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/CloudWatchOmniSpaceAccessPolicy"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "SpaceA1081218": {
+   "Type": "AWS::CloudWatch::Space",
+   "Properties": {
+    "DataAccessRoleArn": {
+     "Fn::GetAtt": [
+      "SpaceDataAccessRole0D7F6100",
+      "Arn"
+     ]
+    },
+    "DomainId": {
+     "Fn::GetAtt": [
+      "Domain66AC69E0",
+      "DomainId"
+     ]
+    },
+    "EncryptionConfiguration": {
+     "EncryptionStrategy": "AWS_OWNED"
+    },
+    "Name": "cdk-integ-omni-dashboard"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "FromObject98DA0954": {
+   "Type": "AWS::CloudWatch::OmniDashboard",
+   "Properties": {
+    "Body": "{\"panels\":[{\"type\":\"markdown\",\"title\":\"Overview\",\"layout\":{\"x\":0,\"y\":0,\"w\":60,\"h\":120},\"config\":{\"content\":\"Service health for OrderProcessor.\"}},{\"type\":\"explore\",\"title\":\"Lambda errors\",\"layout\":{\"x\":0,\"y\":120,\"w\":60,\"h\":400},\"config\":{\"queries\":[{\"queryId\":\"A\",\"queryLanguage\":\"promql\",\"queryString\":\"sum(rate(aws_lambda_errors_sum{function_name=\\\"OrderProcessor\\\"}[5m]))\"}],\"visualization\":\"line\"}}]}",
+    "Description": "Service health for OrderProcessor",
+    "Name": "service-health",
+    "SpaceId": {
+     "Fn::GetAtt": [
+      "SpaceA1081218",
+      "SpaceId"
+     ]
+    },
+    "Tags": [
+     {
+      "Key": "Purpose",
+      "Value": "integ-test"
+     }
+    ]
+   }
+  },
+  "FromStringA86E1C35": {
+   "Type": "AWS::CloudWatch::OmniDashboard",
+   "Properties": {
+    "Body": "{\"panels\":[]}",
+    "Name": "from-string",
+    "SpaceId": {
+     "Fn::GetAtt": [
+      "SpaceA1081218",
+      "SpaceId"
+     ]
+    }
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

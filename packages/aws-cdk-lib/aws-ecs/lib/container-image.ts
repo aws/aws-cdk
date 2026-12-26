@@ -20,7 +20,7 @@ export abstract class ContainerImage {
   /**
    * Reference an image in an ECR repository
    *
-   * @param tag If you don't specify this parameter, `latest` is used as default.
+   * @param tag - If you don't specify this parameter, `latest` is used as default.
    */
   public static fromEcrRepository(repository: ecr.IRepository, tag: string = 'latest') {
     return new EcrImage(repository, tag);
@@ -32,7 +32,7 @@ export abstract class ContainerImage {
    * If you already have a `DockerImageAsset` instance, you can use the
    * `ContainerImage.fromDockerImageAsset` method instead.
    *
-   * @param directory The directory containing the Dockerfile
+   * @param directory - The directory containing the Dockerfile
    */
   public static fromAsset(directory: string, props: AssetImageProps = {}) {
     return new AssetImage(directory, props);
@@ -41,7 +41,7 @@ export abstract class ContainerImage {
   /**
    * Use an existing `DockerImageAsset` for this container image.
    *
-   * @param asset The `DockerImageAsset` to use for this container definition.
+   * @param asset - The `DockerImageAsset` to use for this container definition.
    */
   public static fromDockerImageAsset(asset: DockerImageAsset): ContainerImage {
     return {
@@ -61,7 +61,7 @@ export abstract class ContainerImage {
    * Use this method if the container image has already been created by another process (e.g. jib)
    * and you want to add it as a container image asset.
    *
-   * @param tarballFile Absolute path to the tarball. You can use language-specific idioms (such as `__dirname` in Node.js)
+   * @param tarballFile - Absolute path to the tarball. You can use language-specific idioms (such as `__dirname` in Node.js)
    *                    to create an absolute path based on the current script running directory.
    */
   public static fromTarball(tarballFile: string): ContainerImage {

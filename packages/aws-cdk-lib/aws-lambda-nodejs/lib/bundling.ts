@@ -6,7 +6,7 @@ import * as semver from 'semver';
 import { PackageInstallation } from './package-installation';
 import { LockFile, PackageManager } from './package-manager';
 import type { BundlingOptions } from './types';
-import { OutputFormat, SourceMapMode } from './types';
+import { LogLevel, OutputFormat, SourceMapMode } from './types';
 import { exec, extractDependencies, findUp, getTsconfigCompilerOptionsArray, isSdkV2Runtime, readDevEngines, tscRequiresIgnoreConfig } from './util';
 import type { Architecture, AssetCode } from '../../aws-lambda';
 import { Code, Runtime } from '../../aws-lambda';
@@ -189,6 +189,10 @@ export class Bundling implements cdk.BundlingOptions {
   private readonly packageManager: PackageManager;
 
   constructor(scope: IConstruct, private readonly props: BundlingProps) {
+    if (props.logLevel && !Object.values(LogLevel).includes(props.logLevel)) {
+      throw new ValidationError(lit`InvalidLogLevel`, `logLevel must be one of ${Object.values(LogLevel).join(', ')}, got ${JSON.stringify(props.logLevel)}`, scope);
+    }
+
     this.packageManager = PackageManager.fromLockFile(props.depsLockFilePath, props.logLevel);
 
     Bundling.esbuildInstallation = Bundling.esbuildInstallation ?? PackageInstallation.detect('esbuild');
@@ -278,12 +282,8 @@ export class Bundling implements cdk.BundlingOptions {
         throw new ValidationError(lit`InvalidEsbuildVersion`, `esbuildVersion must be an npm version, version range or dist-tag without build metadata, such as "0.21.5", "^0.21" or "latest", got ${JSON.stringify(requestedEsbuildVersion)}; to install esbuild another way, use a custom dockerImage`, scope);
       }
 
-      // Build our own image to run esbuild in. We do some counter trickery here: we do want to count
-      // the time spent here as part of 'bundle:NodejsFunction', but by default only the RUNNING of the Docker
-      // image would count as that. So we add an additional timer span just for the building of the runner image.
-      using _span = profileSpan(`bundle:${this[cdk.PERF_BUNDLING_SRC_SYM]}`, { telemetry: true, skipCount: true });
-
-      this.image = cdk.DockerImage.fromBuild(path.join(__dirname, 'docker'), {
+      // Build our own image to run in, but only if and when an asset actually needs bundling
+      this.image = cdk.DockerImage.fromBuildV2(path.join(__dirname, 'docker'), {
         buildArgs: {
           ...props.buildArgs ?? {},
           // If runtime isn't passed use regional default, lowest common denominator is node18

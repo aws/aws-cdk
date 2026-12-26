@@ -14,7 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { Project } = require("@lerna/project");
+const { listWorkspacePackages } = require("./list-workspace-packages");
 const lockfileParser = require('@yarnpkg/lockfile');
 
 function repoRoot() {
@@ -34,7 +34,7 @@ function yarnLockPackages() {
 
 async function main() {
   const yarnPackages = yarnLockPackages();
-  const projects = await new Project(repoRoot()).getPackages();
+  const projects = listWorkspacePackages({ all: true }).map(p => JSON.parse(fs.readFileSync(path.join(p.location, 'package.json'), 'utf8')));
 
   const localPackageNames = new Set(projects.map(p => p.name));
 
