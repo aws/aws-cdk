@@ -43,3 +43,5 @@ read.expect(ExpectedResult.objectLike({
     }),
   },
 }));
+
+app.synth();
