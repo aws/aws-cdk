@@ -1,0 +1,136 @@
+{
+  "/BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "emitRefStrengthHint (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:315:58)",
+        "Object.consumeOuterValue (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:127:13)",
+        "transportExpression (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/home/user/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-batch/test/integ.job-definition-consumable-resources.js:106:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1781:14)",
+        "Object..js (node:internal/modules/cjs/loader:1913:10)",
+        "Module.load (node:internal/modules/cjs/loader:1505:32)",
+        "Function._load (node:internal/modules/cjs/loader:1309:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "BatchJobDefinitionConsumableResourcesTestDefaultTestDeployAssertA7B601D8.template.json"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert/AwsApiCallBatchdescribeJobDefinitions5fcc0a688b5c8aea748edcd4ee888489/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert/AwsApiCallBatchdescribeJobDefinitions5fcc0a688b5c8aea748edcd4ee888489/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallBatchdescribeJobDefinitions5fcc0a688b5c8aea748edcd4ee888489"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert/AwsApiCallBatchdescribeJobDefinitions92801fdfeee772a5fb1bfc9e4514db82/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert/AwsApiCallBatchdescribeJobDefinitions92801fdfeee772a5fb1bfc9e4514db82/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallBatchdescribeJobDefinitions92801fdfeee772a5fb1bfc9e4514db82"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert/AwsApiCallBatchdescribeJobDefinitions60b80444e560839bd5d7566f8fbd033f/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert/AwsApiCallBatchdescribeJobDefinitions60b80444e560839bd5d7566f8fbd033f/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallBatchdescribeJobDefinitions60b80444e560839bd5d7566f8fbd033f"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert/AwsApiCallBatchdescribeJobDefinitions5fcc0a688b5c8aea748edcd4ee888489/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallBatchdescribeJobDefinitions5fcc0a688b5c8aea748edcd4ee888489"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert/AwsApiCallBatchdescribeJobDefinitions92801fdfeee772a5fb1bfc9e4514db82/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallBatchdescribeJobDefinitions92801fdfeee772a5fb1bfc9e4514db82"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert/AwsApiCallBatchdescribeJobDefinitions60b80444e560839bd5d7566f8fbd033f/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallBatchdescribeJobDefinitions60b80444e560839bd5d7566f8fbd033f"
+    }
+  ]
+}

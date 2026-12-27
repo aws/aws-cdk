@@ -1,0 +1,243 @@
+{
+ "Resources": {
+  "AwsApiCallBatchdescribeJobDefinitions5fcc0a688b5c8aea748edcd4ee888489": {
+   "Type": "Custom::DeployAssert@SdkCallBatchdescribeJobDefinitions",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Batch",
+    "api": "describeJobDefinitions",
+    "expected": "{\"$ObjectLike\":{\"jobDefinitions\":[{\"consumableResourceProperties\":{\"consumableResourceList\":[{\"consumableResource\":{\"$StringLike\":\":consumable-resource/\"},\"quantity\":1}]}}]}}",
+    "parameters": {
+     "jobDefinitions": {
+      "Fn::Join": [
+       "",
+       [
+        "[\"",
+        {
+         "Fn::ImportValue": "BatchJobDefinitionConsumableResources:ExportsOutputRefEcsJobDefinition136061C6AA1FFDA8"
+        },
+        "\"]"
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1798366365113"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyName": "Inline",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Action": [
+          "batch:DescribeJobDefinitions"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "batch:DescribeJobDefinitions"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "batch:DescribeJobDefinitions"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Runtime": "nodejs24.x",
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "f28cdacf60331bf38fca8eb9f28ee21c88e94b91d79fc0fdca0ea8bef50a5ae4.zip"
+    },
+    "Timeout": 120,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
+    }
+   }
+  },
+  "AwsApiCallBatchdescribeJobDefinitions92801fdfeee772a5fb1bfc9e4514db82": {
+   "Type": "Custom::DeployAssert@SdkCallBatchdescribeJobDefinitions",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Batch",
+    "api": "describeJobDefinitions",
+    "expected": "{\"$ObjectLike\":{\"jobDefinitions\":[{\"consumableResourceProperties\":{\"consumableResourceList\":[{\"consumableResource\":{\"$StringLike\":\":consumable-resource/\"},\"quantity\":2}]}}]}}",
+    "parameters": {
+     "jobDefinitions": {
+      "Fn::Join": [
+       "",
+       [
+        "[\"",
+        {
+         "Fn::ImportValue": "BatchJobDefinitionConsumableResources:ExportsOutputRefEksJobDefinition74FB84A131C0ED35"
+        },
+        "\"]"
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1798366365116"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallBatchdescribeJobDefinitions60b80444e560839bd5d7566f8fbd033f": {
+   "Type": "Custom::DeployAssert@SdkCallBatchdescribeJobDefinitions",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Batch",
+    "api": "describeJobDefinitions",
+    "expected": "{\"$ObjectLike\":{\"jobDefinitions\":[{\"nodeProperties\":{\"nodeRangeProperties\":[{\"consumableResourceProperties\":{\"consumableResourceList\":[{\"consumableResource\":{\"$StringLike\":\":consumable-resource/\"},\"quantity\":3}]}}]}}]}}",
+    "parameters": {
+     "jobDefinitions": {
+      "Fn::Join": [
+       "",
+       [
+        "[\"",
+        {
+         "Fn::ImportValue": "BatchJobDefinitionConsumableResources:ExportsOutputRefMultiNodeJobDefinition5DDF87875BAE35EB"
+        },
+        "\"]"
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1798366365117"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  }
+ },
+ "Outputs": {
+  "AssertionResultsAwsApiCallBatchdescribeJobDefinitions5fcc0a688b5c8aea748edcd4ee888489": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallBatchdescribeJobDefinitions5fcc0a688b5c8aea748edcd4ee888489",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallBatchdescribeJobDefinitions92801fdfeee772a5fb1bfc9e4514db82": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallBatchdescribeJobDefinitions92801fdfeee772a5fb1bfc9e4514db82",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallBatchdescribeJobDefinitions60b80444e560839bd5d7566f8fbd033f": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallBatchdescribeJobDefinitions60b80444e560839bd5d7566f8fbd033f",
+     "assertion"
+    ]
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "BatchJobDefinitionConsumableResourcesTest/DefaultTest": {
+      "stacks": [
+        "BatchJobDefinitionConsumableResources"
+      ],
+      "assertionStack": "BatchJobDefinitionConsumableResourcesTest/DefaultTest/DeployAssert",
+      "assertionStackName": "BatchJobDefinitionConsumableResourcesTestDefaultTestDeployAssertA7B601D8"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1152.0"
+}

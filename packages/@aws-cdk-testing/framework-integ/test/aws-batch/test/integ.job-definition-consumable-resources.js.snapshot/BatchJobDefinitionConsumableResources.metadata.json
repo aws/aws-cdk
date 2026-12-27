@@ -1,0 +1,248 @@
+{
+  "/BatchJobDefinitionConsumableResources": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "BatchJobDefinitionConsumableResources.template.json"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/License": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "totalQuantity": "*"
+      }
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/EcsJobDefinition": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "container": "*"
+      }
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/EksJobDefinition": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "container": "*"
+      }
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/MultiNodeJobDefinition": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {}
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/License/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "License2362D0E8"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/FargateContainer/ExecutionRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "roleName": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/EcsJobDefinition/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EcsJobDefinition136061C6"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/EksJobDefinition/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EksJobDefinition74FB84A1"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/MultiNodeContainer/ExecutionRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "roleName": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/MultiNodeJobDefinition/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MultiNodeJobDefinition5DDF8787"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/Exports/Output{\"Ref\":\"EcsJobDefinition136061C6\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefEcsJobDefinition136061C6AA1FFDA8"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/Exports/Output{\"Ref\":\"EksJobDefinition74FB84A1\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefEksJobDefinition74FB84A131C0ED35"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/Exports/Output{\"Ref\":\"MultiNodeJobDefinition5DDF8787\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefMultiNodeJobDefinition5DDF87875BAE35EB"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/FargateContainer/ExecutionRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FargateContainerExecutionRole294074B9"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/FargateContainer/ExecutionRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/MultiNodeContainer/ExecutionRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MultiNodeContainerExecutionRoleBE292818"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/MultiNodeContainer/ExecutionRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/FargateContainer/ExecutionRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FargateContainerExecutionRoleDefaultPolicy0AFEB0C7"
+    }
+  ],
+  "/BatchJobDefinitionConsumableResources/MultiNodeContainer/ExecutionRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MultiNodeContainerExecutionRoleDefaultPolicy37B600E4"
+    }
+  ]
+}

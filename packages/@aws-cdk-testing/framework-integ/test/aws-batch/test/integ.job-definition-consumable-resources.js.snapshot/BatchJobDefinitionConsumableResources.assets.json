@@ -1,0 +1,20 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "7c10d4b28b2e46ce40753fdf560d8cb7ec0ce3892efa4f1e99af24d91eb24952": {
+      "displayName": "BatchJobDefinitionConsumableResources Template",
+      "source": {
+        "path": "BatchJobDefinitionConsumableResources.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-ffb71582": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "7c10d4b28b2e46ce40753fdf560d8cb7ec0ce3892efa4f1e99af24d91eb24952.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

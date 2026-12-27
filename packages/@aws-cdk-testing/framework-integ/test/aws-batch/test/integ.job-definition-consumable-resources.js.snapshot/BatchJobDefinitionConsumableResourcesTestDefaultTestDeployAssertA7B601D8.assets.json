@@ -1,0 +1,34 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "f28cdacf60331bf38fca8eb9f28ee21c88e94b91d79fc0fdca0ea8bef50a5ae4": {
+      "source": {
+        "path": "asset.f28cdacf60331bf38fca8eb9f28ee21c88e94b91d79fc0fdca0ea8bef50a5ae4.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-41c22eb6": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "f28cdacf60331bf38fca8eb9f28ee21c88e94b91d79fc0fdca0ea8bef50a5ae4.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "08bd4dd38098a1f5731f951662e7e0890bd2e9c4d38b0172516176b66923005c": {
+      "displayName": "BatchJobDefinitionConsumableResourcesTestDefaultTestDeployAssertA7B601D8 Template",
+      "source": {
+        "path": "BatchJobDefinitionConsumableResourcesTestDefaultTestDeployAssertA7B601D8.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-234f4cf4": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "08bd4dd38098a1f5731f951662e7e0890bd2e9c4d38b0172516176b66923005c.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
