@@ -863,6 +863,59 @@ const taggedResource = new batch.ConsumableResource(this, 'TaggedResource', {
 });
 ```
 
+#### Requiring Consumable Resources in a Job Definition
+
+A consumable resource is a counter that you define for anything a job depends on, such as database
+connections, license tokens or API calls. Use `consumableResources` to specify which of them a job
+needs, and how many units of each. Batch only starts a job once all of them are available.
+
+For example, if a database accepts 100 connections and every job opens 5 of them, Batch runs at most
+20 of these jobs at the same time:
+
+```ts
+const databaseConnections = new batch.ConsumableResource(this, 'DatabaseConnections', {
+  totalQuantity: 100,
+});
+
+new batch.EcsJobDefinition(this, 'JobDefinition', {
+  container: new batch.EcsFargateContainerDefinition(this, 'Container', {
+    image: ecs.ContainerImage.fromRegistry('public.ecr.aws/amazonlinux/amazonlinux:latest'),
+    memory: cdk.Size.mebibytes(2048),
+    cpu: 1,
+  }),
+  consumableResources: [{
+    consumableResource: databaseConnections,
+    quantity: 5,
+  }],
+});
+```
+
+You can require up to 5 different consumable resources, all in the same Region as the job definition.
+
+`EksJobDefinition` accepts the same property. For a `MultiNodeJobDefinition`, specify the consumable
+resources on each node range that needs them, because Batch does not accept them for the whole job.
+The quantity counts per node, so this range of 5 nodes needs 5 database connections:
+
+```ts
+declare const databaseConnections: batch.ConsumableResource;
+
+new batch.MultiNodeJobDefinition(this, 'MultiNodeJobDefinition', {
+  containers: [{
+    startNode: 0,
+    endNode: 4,
+    container: new batch.EcsEc2ContainerDefinition(this, 'Container', {
+      image: ecs.ContainerImage.fromRegistry('public.ecr.aws/amazonlinux/amazonlinux:latest'),
+      memory: cdk.Size.mebibytes(2048),
+      cpu: 256,
+    }),
+    consumableResources: [{
+      consumableResource: databaseConnections,
+      quantity: 1,
+    }],
+  }],
+});
+```
+
 #### Granting Access to Consumable Resources
 
 Use the `grants` property to give an identity permission to inspect or update a consumable resource:

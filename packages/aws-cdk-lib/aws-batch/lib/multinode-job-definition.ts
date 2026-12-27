@@ -1,5 +1,7 @@
 import type { Construct } from 'constructs';
 import { CfnJobDefinition } from './batch.generated';
+import type { ConsumableResourceRequirement } from './consumable-resource';
+import { renderConsumableResourceProperties, validateConsumableResourceRequirements } from './consumable-resource';
 import type { IEcsContainerDefinition } from './ecs-container-definition';
 import { Compatibility } from './ecs-job-definition';
 import type { IJobDefinition, JobDefinitionProps } from './job-definition-base';
@@ -82,6 +84,24 @@ export interface MultiNodeContainer {
    * The container that this node range will run
    */
   readonly container: IEcsContainerDefinition;
+
+  /**
+   * The consumable resources that are required by every node in this range
+   *
+   * A consumable resource is a counter that you define for anything a job depends
+   * on, such as database connections, license tokens or API calls. AWS Batch
+   * only starts the job once the requested quantity of every consumable resource
+   * is available.
+   *
+   * The quantity counts per node: a range of 5 nodes that requires a quantity of 1
+   * needs 5 units. You can require up to 5 different consumable resources per node
+   * range.
+   *
+   * @see https://docs.aws.amazon.com/batch/latest/userguide/resource-aware-scheduling.html
+   *
+   * @default - no consumable resources are required
+   */
+  readonly consumableResources?: ConsumableResourceRequirement[];
 }
 
 /**
@@ -179,6 +199,8 @@ export class MultiNodeJobDefinition extends JobDefinitionBase implements IMultiN
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
+    props?.containers?.forEach(({ consumableResources }) => validateConsumableResourceRequirements(this, consumableResources));
+
     this._containers = Box.fromArray(props?.containers ?? []);
     this.mainNode = props?.mainNode;
     this._instanceType = props?.instanceType;
@@ -194,6 +216,7 @@ export class MultiNodeJobDefinition extends JobDefinitionBase implements IMultiN
         nodeRangeProperties: this._containers.derive(containers =>
           containers.map((container) => ({
             targetNodes: container.startNode + ':' + container.endNode,
+            consumableResourceProperties: renderConsumableResourceProperties(container.consumableResources),
             container: {
               ...container.container._renderContainerDefinition(),
               instanceType: this._instanceType?.toString(),
@@ -221,6 +244,7 @@ export class MultiNodeJobDefinition extends JobDefinitionBase implements IMultiN
 
   @MethodMetadata()
   public addContainer(container: MultiNodeContainer) {
+    validateConsumableResourceRequirements(this, container.consumableResources);
     this._containers.push(container);
   }
 }

@@ -1,5 +1,6 @@
 import type { Construct } from 'constructs';
 import { ConsumableResourceGrants } from './batch-grants.generated';
+import type { CfnJobDefinition } from './batch.generated';
 import { CfnConsumableResource } from './batch.generated';
 import type { IResource } from '../../core';
 import { ArnFormat, Resource, Stack, Token, ValidationError } from '../../core';
@@ -164,4 +165,77 @@ export class ConsumableResource extends ConsumableResourceBase {
       tags: props.tags,
     });
   }
+}
+
+/**
+ * A quantity of a consumable resource that is required to run a job
+ */
+export interface ConsumableResourceRequirement {
+  /**
+   * The consumable resource that is required
+   *
+   * Must be in the same Region as the job definition.
+   */
+  readonly consumableResource: IConsumableResourceRef;
+
+  /**
+   * The quantity of the consumable resource that is needed
+   *
+   * Must be a non-negative integer. Use 0 to turn a requirement off, for example
+   * by configuration.
+   */
+  readonly quantity: number;
+}
+
+/**
+ * The maximum number of consumable resources in a single `ConsumableResourceList`
+ */
+const MAX_CONSUMABLE_RESOURCES = 5;
+
+/**
+ * Validate the consumable resources of a job definition or a node range
+ *
+ * AWS Batch rejects everything that fails here when the job definition is registered.
+ *
+ * @internal
+ */
+export function validateConsumableResourceRequirements(scope: Construct, requirements: ConsumableResourceRequirement[] = []): void {
+  if (requirements.length > MAX_CONSUMABLE_RESOURCES) {
+    throw new ValidationError(lit`TooManyConsumableResources`, `at most ${MAX_CONSUMABLE_RESOURCES} consumable resources can be required, got ${requirements.length}`, scope);
+  }
+
+  const arns = new Set<string>();
+  for (const { consumableResource, quantity } of requirements) {
+    if (!Token.isUnresolved(quantity) && (!Number.isInteger(quantity) || quantity < 0)) {
+      throw new ValidationError(lit`ConsumableResourceQuantityMustBeNonNegativeInteger`, `quantity of the required consumable resource ${JSON.stringify(consumableResource.node.path)} must be a non-negative integer, got ${quantity}`, scope);
+    }
+
+    // The same reference always renders to the same string, so this also finds duplicates of unresolved ARNs
+    const arn = consumableResource.consumableResourceRef.consumableResourceArn;
+    if (arns.has(arn)) {
+      throw new ValidationError(lit`DuplicateConsumableResource`, `each consumable resource can only be required once, got a duplicate of ${JSON.stringify(consumableResource.node.path)}; combine the quantities instead`, scope);
+    }
+    arns.add(arn);
+  }
+}
+
+/**
+ * Render the given requirements to the `ConsumableResourceProperties` of a job definition or a node range
+ *
+ * @internal
+ */
+export function renderConsumableResourceProperties(
+  requirements: ConsumableResourceRequirement[] = [],
+): CfnJobDefinition.ConsumableResourcePropertiesProperty | undefined {
+  if (requirements.length === 0) {
+    return undefined;
+  }
+
+  return {
+    consumableResourceList: requirements.map(({ consumableResource, quantity }) => ({
+      // CloudFormation only accepts the ARN here, not the name
+      consumableResource: consumableResource.consumableResourceRef.consumableResourceArn,
+      quantity,
+    })),
+  };
 }
