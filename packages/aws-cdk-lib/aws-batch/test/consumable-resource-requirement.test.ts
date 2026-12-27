@@ -254,6 +254,21 @@ describe('consumableResources of a MultiNodeJobDefinition node range', () => {
     expect(() => new MultiNodeJobDefinition(stack, 'JobDefn2').addContainer(container)).toThrow(message);
   });
 
+  test('fails for more than 5 resources in a node range', () => {
+    // GIVEN
+    const container = {
+      startNode: 0,
+      endNode: 1,
+      container: ec2Container('Container'),
+      consumableResources: importedRequirements(6),
+    };
+    const message = 'at most 5 consumable resources can be required, got 6';
+
+    // THEN
+    expect(() => new MultiNodeJobDefinition(stack, 'JobDefn1', { containers: [container] })).toThrow(message);
+    expect(() => new MultiNodeJobDefinition(stack, 'JobDefn2').addContainer(container)).toThrow(message);
+  });
+
   test('fails for invalid consumable resources in a container that is added through the containers getter', () => {
     // GIVEN
     const imported = ConsumableResource.fromConsumableResourceArn(stack, 'Imported', IMPORTED_ARN);
