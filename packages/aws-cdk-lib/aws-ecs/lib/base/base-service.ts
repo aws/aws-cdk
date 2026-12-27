@@ -1700,7 +1700,19 @@ export abstract class BaseService extends Resource
    * to add this service to a load balancer.
    */
   public attachToNetworkTargetGroup(targetGroup: elbv2.INetworkTargetGroup): elbv2.LoadBalancerTargetProps {
-    return this.defaultLoadBalancerTarget.attachToNetworkTargetGroup(targetGroup);
+    // A TCP or TLS target group needs a TCP port. Imported target groups don't know their protocol, so they are not checked.
+    const cfnTargetGroup = targetGroup.node.defaultChild;
+    if (elbv2.CfnTargetGroup.isCfnTargetGroup(cfnTargetGroup)
+      && (cfnTargetGroup.protocol === elbv2.Protocol.TCP || cfnTargetGroup.protocol === elbv2.Protocol.TLS)) {
+      return this.defaultLoadBalancerTarget.attachToNetworkTargetGroup(targetGroup);
+    }
+
+    // Other target groups can take UDP traffic, so don't assume that the default port is mapped for TCP
+    const container = this.taskDefinition.defaultContainer!;
+    return this.loadBalancerTarget({
+      containerName: container.containerName,
+      protocol: container.portMappings[0]?.protocol,
+    }).attachToNetworkTargetGroup(targetGroup);
   }
 
   /**

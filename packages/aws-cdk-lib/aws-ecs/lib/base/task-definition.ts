@@ -677,7 +677,7 @@ export class TaskDefinition extends TaskDefinitionBase {
     const targetContainerPort = options.containerPort || targetContainer.containerPort;
     const portMapping = targetContainer.findPortMapping(targetContainerPort, targetProtocol);
     if (portMapping === undefined) {
-      throw new ValidationError(lit`ContainerMappingPortProtocol`, `Container '${targetContainer}' has no mapping for port ${options.containerPort} and protocol ${targetProtocol}. Did you call "container.addPortMappings()"?`, this);
+      throw new ValidationError(lit`ContainerMappingPortProtocol`, `Container '${targetContainer}' has no mapping for port ${targetContainerPort} and protocol ${targetProtocol}. Did you call "container.addPortMappings()"?`, this);
     }
     return {
       containerName: options.containerName,

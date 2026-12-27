@@ -3204,6 +3204,28 @@ describe('ec2 service', () => {
       }).toThrow(/The first port mapping of the container MainContainer must expose a single port./);
     });
 
+    test('throws when the first port mapping added to the container is UDP only', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
+      const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
+      const taskDefinition = new ecs.Ec2TaskDefinition(stack, 'Ec2TaskDef');
+      taskDefinition.addContainer('MainContainer', {
+        image: ecs.ContainerImage.fromRegistry('hello'),
+        portMappings: [{ containerPort: 8125, protocol: ecs.Protocol.UDP }],
+      });
+      const service = new ecs.Ec2Service(stack, 'Service', { cluster, taskDefinition });
+
+      const lb = new elbv2.ApplicationLoadBalancer(stack, 'lb', { vpc });
+      const listener = lb.addListener('listener', { port: 80 });
+      const targetGroup = listener.addTargets('target', { port: 80 });
+
+      // THEN
+      expect(() => {
+        service.attachToApplicationTargetGroup(targetGroup);
+      }).toThrow(/has no mapping for port 8125 and protocol tcp/);
+    });
+
     describe('correctly setting ingress and egress port', () => {
       test('with bridge/NAT network mode and 0 host port', () => {
         [ecs.NetworkMode.BRIDGE, ecs.NetworkMode.NAT].forEach((networkMode: ecs.NetworkMode) => {
@@ -3473,6 +3495,87 @@ describe('ec2 service', () => {
       expect(() => {
         service.attachToNetworkTargetGroup(targetGroup);
       }).toThrow(/The first port mapping of the container MainContainer must expose a single port./);
+    });
+
+    test.each([
+      ['the only port mapping', [{ containerPort: 8125, protocol: ecs.Protocol.UDP }]],
+      ['listed before a TCP port', [{ containerPort: 8125, protocol: ecs.Protocol.UDP }, { containerPort: 8080 }]],
+      ['also mapped for TCP', [{ containerPort: 8125, protocol: ecs.Protocol.UDP }, { containerPort: 8125 }]],
+    ])('uses the default container port when it is a UDP port that is %s', (_, portMappings) => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
+      const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
+      addDefaultCapacityProvider(cluster, stack, vpc);
+      const taskDefinition = new ecs.Ec2TaskDefinition(stack, 'Ec2TaskDef');
+      taskDefinition.addContainer('MainContainer', {
+        image: ecs.ContainerImage.fromRegistry('hello'),
+        memoryLimitMiB: 512,
+        portMappings,
+      });
+      const service = new ecs.Ec2Service(stack, 'Service', { cluster, taskDefinition });
+
+      // WHEN
+      const lb = new elbv2.NetworkLoadBalancer(stack, 'lb', { vpc });
+      const listener = lb.addListener('listener', { port: 8125, protocol: elbv2.Protocol.UDP });
+      listener.addTargets('target', { port: 8125, protocol: elbv2.Protocol.UDP, targets: [service] });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::Service', {
+        LoadBalancers: [{
+          ContainerName: 'MainContainer',
+          ContainerPort: 8125,
+          TargetGroupArn: { Ref: 'lblistenertargetGroupC7489D1E' },
+        }],
+      });
+    });
+
+    test('uses the default container port when it is a UDP port and the target group is imported', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
+      const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
+      addDefaultCapacityProvider(cluster, stack, vpc);
+      const taskDefinition = new ecs.Ec2TaskDefinition(stack, 'Ec2TaskDef');
+      taskDefinition.addContainer('MainContainer', {
+        image: ecs.ContainerImage.fromRegistry('hello'),
+        memoryLimitMiB: 512,
+        portMappings: [{ containerPort: 8125, protocol: ecs.Protocol.UDP }],
+      });
+      const service = new ecs.Ec2Service(stack, 'Service', { cluster, taskDefinition });
+      const targetGroupArn = 'arn:aws:elasticloadbalancing:us-west-2:123456789012:targetgroup/my-target-group/50dc6c495c0c9188';
+      const targetGroup = elbv2.NetworkTargetGroup.fromTargetGroupAttributes(stack, 'TargetGroup', { targetGroupArn });
+
+      // WHEN
+      targetGroup.addTarget(service);
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::Service', {
+        LoadBalancers: [{
+          ContainerName: 'MainContainer',
+          ContainerPort: 8125,
+          TargetGroupArn: targetGroupArn,
+        }],
+      });
+    });
+
+    test.each([elbv2.Protocol.TCP, elbv2.Protocol.TLS])('throws when the default container port is UDP only and the target group protocol is %s', (protocol) => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'MyVpc', {});
+      const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
+      const taskDefinition = new ecs.Ec2TaskDefinition(stack, 'Ec2TaskDef');
+      taskDefinition.addContainer('MainContainer', {
+        image: ecs.ContainerImage.fromRegistry('hello'),
+        portMappings: [{ containerPort: 8125, protocol: ecs.Protocol.UDP }],
+      });
+      const service = new ecs.Ec2Service(stack, 'Service', { cluster, taskDefinition });
+      const targetGroup = new elbv2.NetworkTargetGroup(stack, 'TargetGroup', { vpc, port: 8125, protocol });
+
+      // THEN
+      expect(() => {
+        service.attachToNetworkTargetGroup(targetGroup);
+      }).toThrow(/has no mapping for port 8125 and protocol tcp/);
     });
   });
 
