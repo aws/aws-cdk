@@ -858,6 +858,15 @@ new ecs.ExternalService(this, 'Service', {
 });
 ```
 
+When switching a `FargateService` from ECS to CodeDeploy, CDK uses the task definition
+family name instead of a reference to the revision created by CloudFormation.
+To avoid changing both the task definition and the deployment controller in the same
+update, first deploy with `taskDefinitionRevision: ecs.TaskDefinitionRevision.LATEST`
+while still using ECS. Check the latest active revision before this step, as it may
+differ from the running revision. Once the service is stable, switch to
+`DeploymentControllerType.CODE_DEPLOY` and verify that the service's `TaskDefinition`
+property is unchanged in the template diff.
+
 ### Deployment circuit breaker and rollback
 
 Amazon ECS [deployment circuit breaker](https://aws.amazon.com/tw/blogs/containers/announcing-amazon-ecs-deployment-circuit-breaker/)

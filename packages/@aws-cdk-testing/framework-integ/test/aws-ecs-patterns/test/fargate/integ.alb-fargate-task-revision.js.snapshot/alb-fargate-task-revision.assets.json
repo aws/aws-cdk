@@ -1,0 +1,34 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "f178182c7c3aac6ad18bdaae53a2d38f72b2cf690d17b9efa635c7ce37f77d71": {
+      "displayName": "alb-fargate-task-revision/Custom::VpcRestrictDefaultSGCustomResourceProvider Code",
+      "source": {
+        "path": "asset.f178182c7c3aac6ad18bdaae53a2d38f72b2cf690d17b9efa635c7ce37f77d71",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-5761e788": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "f178182c7c3aac6ad18bdaae53a2d38f72b2cf690d17b9efa635c7ce37f77d71.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "aa9b9076f61d585a22d586a562109e20f5e35af47258bd43a6382243b0f01c23": {
+      "displayName": "alb-fargate-task-revision Template",
+      "source": {
+        "path": "alb-fargate-task-revision.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-afe1ded4": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "aa9b9076f61d585a22d586a562109e20f5e35af47258bd43a6382243b0f01c23.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

@@ -1,6 +1,6 @@
 import type { Construct } from 'constructs';
 import type { ISecurityGroup, SubnetSelection } from '../../../aws-ec2';
-import type { HealthCheck } from '../../../aws-ecs';
+import type { HealthCheck, TaskDefinitionRevision } from '../../../aws-ecs';
 import { FargateService, FargateTaskDefinition } from '../../../aws-ecs';
 import { FeatureFlags, Token, ValidationError } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
@@ -13,6 +13,14 @@ import type { FargateServiceBaseProps } from '../base/fargate-service-base';
  * The properties for the ApplicationLoadBalancedFargateService service.
  */
 export interface ApplicationLoadBalancedFargateServiceProps extends ApplicationLoadBalancedServiceBaseProps, FargateServiceBaseProps {
+  /**
+   * The task definition revision to use for the service.
+   * Only TaskDefinitionRevision.LATEST is supported with the CODE_DEPLOY deployment controller.
+   *
+   * @default - The revision created by CloudFormation, or the latest active revision for CODE_DEPLOY.
+   */
+  readonly taskDefinitionRevision?: TaskDefinitionRevision;
+
   /**
    * Determines whether the service will be assigned a public IP address.
    *
@@ -157,6 +165,7 @@ export class ApplicationLoadBalancedFargateService extends ApplicationLoadBalanc
       cluster: this.cluster,
       desiredCount: desiredCount,
       taskDefinition: this.taskDefinition,
+      taskDefinitionRevision: props.taskDefinitionRevision,
       assignPublicIp: this.assignPublicIp,
       serviceName: props.serviceName,
       healthCheckGracePeriod: props.healthCheckGracePeriod,

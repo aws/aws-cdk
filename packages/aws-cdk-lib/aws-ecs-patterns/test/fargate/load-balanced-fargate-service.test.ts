@@ -15,6 +15,31 @@ import * as ecsPatterns from '../../lib';
 import { acknowledgeTestValidationRules } from '../util';
 
 describe('ApplicationLoadBalancedFargateService', () => {
+  test.each([
+    ['default', undefined, undefined, { Ref: Match.anyValue() }],
+    ['latest', ecs.TaskDefinitionRevision.LATEST, undefined, 'web'],
+    ['pinned', ecs.TaskDefinitionRevision.of(3), undefined, 'web:3'],
+    ['CodeDeploy', undefined, { type: ecs.DeploymentControllerType.CODE_DEPLOY }, 'web'],
+    ['CodeDeploy with latest', ecs.TaskDefinitionRevision.LATEST, { type: ecs.DeploymentControllerType.CODE_DEPLOY }, 'web'],
+  ] as const)('task definition revision (%s)', (_, taskDefinitionRevision, deploymentController, expected) => {
+    const stack = new cdk.Stack();
+    acknowledgeTestValidationRules(stack);
+
+    new ecsPatterns.ApplicationLoadBalancedFargateService(stack, 'Service', {
+      taskImageOptions: {
+        image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
+        family: 'web',
+      },
+      openListener: false,
+      taskDefinitionRevision,
+      deploymentController,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::Service', {
+      TaskDefinition: expected,
+    });
+  });
+
   test('setting healthCheckGracePeriod works', () => {
     // GIVEN
     const stack = new cdk.Stack();
