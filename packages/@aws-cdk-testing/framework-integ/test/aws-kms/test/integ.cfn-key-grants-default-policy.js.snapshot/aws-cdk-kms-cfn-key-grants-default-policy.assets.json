@@ -1,0 +1,20 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "afc3236994db31efbb94519228b0c447e20234f7fbdfe78604a3970dc17042c3": {
+      "displayName": "aws-cdk-kms-cfn-key-grants-default-policy Template",
+      "source": {
+        "path": "aws-cdk-kms-cfn-key-grants-default-policy.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-01fdb947": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "afc3236994db31efbb94519228b0c447e20234f7fbdfe78604a3970dc17042c3.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

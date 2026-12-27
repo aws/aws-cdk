@@ -1,0 +1,84 @@
+{
+  "/CfnKeyGrantsDefaultPolicyIntegTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/private/var/folders/m4/l9dl9tc553q0hy1ftsnr7qkc0000gn/T/opencode/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/private/var/folders/m4/l9dl9tc553q0hy1ftsnr7qkc0000gn/T/opencode/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "emitRefStrengthHint (/private/var/folders/m4/l9dl9tc553q0hy1ftsnr7qkc0000gn/T/opencode/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:315:58)",
+        "Object.consumeOuterValue (/private/var/folders/m4/l9dl9tc553q0hy1ftsnr7qkc0000gn/T/opencode/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:127:13)",
+        "transportExpression (/private/var/folders/m4/l9dl9tc553q0hy1ftsnr7qkc0000gn/T/opencode/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/private/var/folders/m4/l9dl9tc553q0hy1ftsnr7qkc0000gn/T/opencode/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/private/var/folders/m4/l9dl9tc553q0hy1ftsnr7qkc0000gn/T/opencode/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/private/var/folders/m4/l9dl9tc553q0hy1ftsnr7qkc0000gn/T/opencode/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/private/var/folders/m4/l9dl9tc553q0hy1ftsnr7qkc0000gn/T/opencode/aws-cdk/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/private/var/folders/m4/l9dl9tc553q0hy1ftsnr7qkc0000gn/T/opencode/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/private/var/folders/m4/l9dl9tc553q0hy1ftsnr7qkc0000gn/T/opencode/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/private/var/folders/m4/l9dl9tc553q0hy1ftsnr7qkc0000gn/T/opencode/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/private/var/folders/m4/l9dl9tc553q0hy1ftsnr7qkc0000gn/T/opencode/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-kms/test/integ.cfn-key-grants-default-policy.js:35:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1968:14)",
+        "Object..js (node:internal/modules/cjs/loader:2108:10)",
+        "Module.load (node:internal/modules/cjs/loader:1690:32)",
+        "Module._load (node:internal/modules/cjs/loader:1480:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "CfnKeyGrantsDefaultPolicyIntegTestDefaultTestDeployAssertFC85D1D4.template.json"
+    }
+  ],
+  "/CfnKeyGrantsDefaultPolicyIntegTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/CfnKeyGrantsDefaultPolicyIntegTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/CfnKeyGrantsDefaultPolicyIntegTest/DefaultTest/DeployAssert/AwsApiCallKMSgetKeyPolicyb9dcc56a9bccf3a8fbbf4c7115b5e39e/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/CfnKeyGrantsDefaultPolicyIntegTest/DefaultTest/DeployAssert/AwsApiCallKMSgetKeyPolicyb9dcc56a9bccf3a8fbbf4c7115b5e39e/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallKMSgetKeyPolicyb9dcc56a9bccf3a8fbbf4c7115b5e39e"
+    }
+  ],
+  "/CfnKeyGrantsDefaultPolicyIntegTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/CfnKeyGrantsDefaultPolicyIntegTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/CfnKeyGrantsDefaultPolicyIntegTest/DefaultTest/DeployAssert/AwsApiCallKMSgetKeyPolicyb9dcc56a9bccf3a8fbbf4c7115b5e39e/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallKMSgetKeyPolicyb9dcc56a9bccf3a8fbbf4c7115b5e39e"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "/aws-cdk-kms-cfn-key-grants-default-policy": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-kms-cfn-key-grants-default-policy.template.json"
+    }
+  ],
+  "/aws-cdk-kms-cfn-key-grants-default-policy/Key": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Key"
+    }
+  ],
+  "/aws-cdk-kms-cfn-key-grants-default-policy/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-kms-cfn-key-grants-default-policy/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-kms-cfn-key-grants-default-policy/Exports/Output{\"Ref\":\"Key\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefKeyC80A3228"
+    }
+  ]
+}

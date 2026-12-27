@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "CfnKeyGrantsDefaultPolicyIntegTest/DefaultTest": {
+      "stacks": [
+        "aws-cdk-kms-cfn-key-grants-default-policy"
+      ],
+      "assertionStack": "CfnKeyGrantsDefaultPolicyIntegTest/DefaultTest/DeployAssert",
+      "assertionStackName": "CfnKeyGrantsDefaultPolicyIntegTestDefaultTestDeployAssertFC85D1D4"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1152.0"
+}
