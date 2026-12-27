@@ -1745,8 +1745,8 @@ new tasks.LambdaInvoke(this, 'Invoke with payload field in the state input', {
 });
 ```
 
-The following snippet invokes a Lambda and sets the task output to only include
-the Lambda function response.
+To return only the function output while keeping the optimized `lambda:invoke`
+integration, set `outputPath` to `$.Payload` in a JSONPath task.
 
 ```ts
 declare const fn: lambda.Function;
@@ -1756,10 +1756,13 @@ new tasks.LambdaInvoke(this, 'Invoke and set function response as task output', 
 });
 ```
 
-If you want to combine the input and the Lambda function response you can use
-the `payloadResponseOnly` property and specify the `resultPath`. This will put the
-Lambda function ARN directly in the "Resource" string, but it conflicts with the
-integrationPattern, invocationType, clientContext, and qualifier properties.
+Setting `payloadResponseOnly: true` changes how Step Functions invokes Lambda.
+CDK uses the Lambda function ARN as the task's `Resource`. The Step Functions
+console labels this integration as **legacy**. You cannot combine `payloadResponseOnly`
+with `integrationPattern`, `invocationType`, `clientContext`, or `qualifier`.
+
+The following example keeps the task input and stores just the function output
+at `$.fn`.
 
 ```ts
 declare const fn: lambda.Function;
