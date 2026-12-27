@@ -21,7 +21,7 @@ import { lit } from './private/literal-string';
 import { profileSpan, recordPerformanceEntry } from './private/perf';
 import type { Stack } from './stack';
 import * as cxapi from '../../cx-api';
-import { walkDirectory } from './fs/utils';
+import { isInternalPath, walkDirectory } from './fs/utils';
 
 const ARCHIVE_EXTENSIONS = ['.tar.gz', '.zip', '.jar', '.tar', '.tgz'];
 
@@ -224,12 +224,6 @@ export class AssetStaging extends Construct {
     const salt = this.node.tryGetContext(ASSET_SALT_CONTEXT_KEY);
 
     this.sourcePath = path.resolve(props.sourcePath);
-    this.fingerprintOptions = {
-      follow: props.follow,
-      ignoreMode: props.ignoreMode,
-      exclude: ['.is_custom_resource', ...props.exclude ?? []],
-      extraHash: props.extraHash || salt ? `${props.extraHash ?? ''}${salt ?? ''}` : undefined,
-    };
 
     if (!fs.existsSync(this.sourcePath)) {
       throw new ValidationError(lit`CannotFindAsset`, `Cannot find asset at ${this.sourcePath}`, this);
@@ -243,6 +237,17 @@ export class AssetStaging extends Construct {
       throw new ValidationError(lit`UnableToDetermineCloudAssembly`, 'unable to determine cloud assembly asset output directory. Assets must be defined indirectly within a "Stage" or an "App" scope', this);
     }
     this.assetOutdir = outdir;
+
+    this.fingerprintOptions = {
+      follow: props.follow,
+      ignoreMode: props.ignoreMode,
+      exclude: [
+        '.is_custom_resource',
+        ...selfRecursionExcludePatterns(this.sourcePath, this.assetOutdir),
+        ...props.exclude ?? [],
+      ],
+      extraHash: props.extraHash || salt ? `${props.extraHash ?? ''}${salt ?? ''}` : undefined,
+    };
 
     // Determine the hash type based on the props as props.assetHashType is
     // optional from a caller perspective.
@@ -661,6 +666,28 @@ function determineHashType(scope: Construct, assetHashType?: AssetHashType, cust
   }
 
   return hashType;
+}
+
+/**
+ * If the Cloud Assembly's asset output directory sits inside the asset's own source
+ * directory, return glob patterns that exclude it from fingerprinting and copying.
+ *
+ * Without this, an asset whose source directory is an ancestor of the output directory
+ * (for example a `DockerImageAsset`/`Asset` pointed at the whole project root, which also
+ * contains `cdk.out`) will fingerprint and copy its own previously staged output on every
+ * synth. Because each synth produces a new asset hash, every subsequent synth then copies
+ * strictly more data than the last -- an unbounded, ever-slower feedback loop that in
+ * practice fails outright once generated paths exceed the filesystem's path-length limit.
+ *
+ * @see https://github.com/aws/aws-cdk/issues/3899
+ */
+function selfRecursionExcludePatterns(sourcePath: string, assetOutdir: string): string[] {
+  if (sourcePath === assetOutdir || !isInternalPath(sourcePath, assetOutdir)) {
+    return [];
+  }
+
+  const relativeOutdir = path.relative(sourcePath, assetOutdir);
+  return [relativeOutdir, `${relativeOutdir}/**`];
 }
 
 /**
