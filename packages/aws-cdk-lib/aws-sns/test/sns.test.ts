@@ -383,12 +383,20 @@ describe('Topic', () => {
 
     template.hasResourceProperties('AWS::KMS::Key', {
       KeyPolicy: {
-        Statement: [{
-          Action: ['kms:Bar', 'kms:Zee'],
-          Effect: 'Allow',
-          Principal: { AWS: { 'Fn::GetAtt': ['User00B015A1', 'Arn'] } },
-          Resource: '*',
-        }],
+        Statement: [
+          {
+            Action: 'kms:*',
+            Effect: 'Allow',
+            Principal: { AWS: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':iam::', { Ref: 'AWS::AccountId' }, ':root']] } },
+            Resource: '*',
+          },
+          {
+            Action: ['kms:Bar', 'kms:Zee'],
+            Effect: 'Allow',
+            Principal: { AWS: { 'Fn::GetAtt': ['User00B015A1', 'Arn'] } },
+            Resource: '*',
+          },
+        ],
         Version: '2012-10-17',
       },
     });

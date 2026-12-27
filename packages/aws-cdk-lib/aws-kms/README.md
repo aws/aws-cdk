@@ -271,6 +271,8 @@ kms.KeyGrants.fromKey(key).sign(principal);
 If `key` is an instance of `CfnKey`, and the grants process involves adding statements
 to the key policy, then the `KeyGrants` class will, by default, do the same thing it
 would do for an instance of `Key`: add statements to the `keyPolicy` property.
+If `keyPolicy` is not set, the default KMS key policy, which gives the account access to the key,
+is added first, so that the grant does not remove that access.
 
 But if you want to customize this behavior, you can register an instance of `IResourcePolicyFactory`
 for the `AWS::KMS::Key` CloudFormation type:

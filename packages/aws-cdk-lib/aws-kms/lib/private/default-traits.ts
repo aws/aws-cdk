@@ -2,11 +2,12 @@ import type {
   AddToResourcePolicyResult,
   IResourcePolicyFactory,
   IResourceWithPolicyV2,
-  PolicyStatement,
 } from '../../../aws-iam';
 import {
+  AccountRootPrincipal,
   DefaultPolicyFactories,
   PolicyDocument,
+  PolicyStatement,
 } from '../../../aws-iam';
 import type { CfnResource } from '../../../core';
 import { Token, ValidationError } from '../../../core';
@@ -38,7 +39,9 @@ class CfnKeyWithPolicy implements IResourceWithPolicyV2 {
   public addToResourcePolicy(statement: PolicyStatement): AddToResourcePolicyResult {
     if (Token.isResolved(this.key.keyPolicy)) {
       if (this.policyDocument == null) {
-        this.policyDocument = PolicyDocument.fromJson(this.key.keyPolicy ?? { Statement: [] });
+        this.policyDocument = this.key.keyPolicy == null
+          ? defaultKeyPolicy()
+          : PolicyDocument.fromJson(this.key.keyPolicy);
       }
 
       this.policyDocument.addStatements(statement);
@@ -48,6 +51,26 @@ class CfnKeyWithPolicy implements IResourceWithPolicyV2 {
     }
     return { statementAdded: false };
   }
+}
+
+/**
+ * The policy that KMS gives a key that is created without one.
+ *
+ * Setting any key policy replaces this default, so it has to be made explicit before
+ * adding statements. Otherwise the account loses access to the key.
+ *
+ * @see https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html
+ */
+function defaultKeyPolicy(): PolicyDocument {
+  return new PolicyDocument({
+    statements: [
+      new PolicyStatement({
+        actions: ['kms:*'],
+        principals: [new AccountRootPrincipal()],
+        resources: ['*'],
+      }),
+    ],
+  });
 }
 
 DefaultPolicyFactories.set('AWS::KMS::Key', new KeyWithPolicyFactory());

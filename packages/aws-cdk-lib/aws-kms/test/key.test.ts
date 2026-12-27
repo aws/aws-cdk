@@ -425,6 +425,67 @@ describe('key policies', () => {
     });
   });
 
+  test('granting on an L1 without a key policy keeps the default account access', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const key = new kms.CfnKey(stack, 'Key');
+
+    // WHEN
+    KeyGrants.fromKey(key).encrypt(new ServicePrincipal('ec2.amazonaws.com'));
+    KeyGrants.fromKey(key).decrypt(new ServicePrincipal('sns.amazonaws.com'));
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::KMS::Key', {
+      KeyPolicy: {
+        Statement: [
+          {
+            Action: 'kms:*',
+            Effect: 'Allow',
+            Principal: { AWS: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':iam::', { Ref: 'AWS::AccountId' }, ':root']] } },
+            Resource: '*',
+          },
+          {
+            Action: ['kms:Encrypt', 'kms:ReEncrypt*', 'kms:GenerateDataKey*'],
+            Effect: 'Allow',
+            Principal: { Service: 'ec2.amazonaws.com' },
+            Resource: '*',
+          },
+          {
+            Action: 'kms:Decrypt',
+            Effect: 'Allow',
+            Principal: { Service: 'sns.amazonaws.com' },
+            Resource: '*',
+          },
+        ],
+        Version: '2012-10-17',
+      },
+    });
+  });
+
+  test('granting on an L1 with an explicit key policy does not add account access', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const key = new kms.CfnKey(stack, 'Key', { keyPolicy: { Statement: [] } });
+
+    // WHEN
+    KeyGrants.fromKey(key).decrypt(new ServicePrincipal('sns.amazonaws.com'));
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::KMS::Key', {
+      KeyPolicy: {
+        Statement: [
+          {
+            Action: 'kms:Decrypt',
+            Effect: 'Allow',
+            Principal: { Service: 'sns.amazonaws.com' },
+            Resource: '*',
+          },
+        ],
+        Version: '2012-10-17',
+      },
+    });
+  });
+
   test('grant encrypt permission to service principal (L1) without policy decorator', () => {
     // GIVEN
     const stack = new cdk.Stack();

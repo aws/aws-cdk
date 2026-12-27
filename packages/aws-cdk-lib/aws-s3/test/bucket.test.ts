@@ -2111,6 +2111,12 @@ describe('bucket', () => {
       KeyPolicy: {
         Statement: [
           {
+            Action: 'kms:*',
+            Effect: 'Allow',
+            Principal: { AWS: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':iam::', { Ref: 'AWS::AccountId' }, ':root']] } },
+            Resource: '*',
+          },
+          {
             Action: [
               'kms:Decrypt',
               'kms:DescribeKey',
