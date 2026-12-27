@@ -894,7 +894,8 @@ You can require up to 5 different consumable resources, all in the same Region a
 
 `EksJobDefinition` accepts the same property. For a `MultiNodeJobDefinition`, specify the consumable
 resources on each node range that needs them, because Batch does not accept them for the whole job.
-The quantity counts per node, so this range of 5 nodes needs 5 database connections:
+The limit of 5 resources applies to each node range. The quantity counts per node, so this range of 5
+nodes needs 5 database connections:
 
 ```ts
 declare const databaseConnections: batch.ConsumableResource;

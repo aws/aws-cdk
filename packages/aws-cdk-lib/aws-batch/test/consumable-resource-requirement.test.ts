@@ -269,6 +269,22 @@ describe('consumableResources of a MultiNodeJobDefinition node range', () => {
     expect(() => new MultiNodeJobDefinition(stack, 'JobDefn2').addContainer(container)).toThrow(message);
   });
 
+  test('fails when the same resource is required twice in a node range', () => {
+    // GIVEN
+    const imported = ConsumableResource.fromConsumableResourceArn(stack, 'Imported', IMPORTED_ARN);
+    const container = {
+      startNode: 0,
+      endNode: 1,
+      container: ec2Container('Container'),
+      consumableResources: [{ consumableResource: imported, quantity: 1 }, { consumableResource: imported, quantity: 2 }],
+    };
+    const message = 'each consumable resource can only be required once, got a duplicate of "Default/Imported"';
+
+    // THEN
+    expect(() => new MultiNodeJobDefinition(stack, 'JobDefn1', { containers: [container] })).toThrow(message);
+    expect(() => new MultiNodeJobDefinition(stack, 'JobDefn2').addContainer(container)).toThrow(message);
+  });
+
   test('fails for invalid consumable resources in a container that is added through the containers getter', () => {
     // GIVEN
     const imported = ConsumableResource.fromConsumableResourceArn(stack, 'Imported', IMPORTED_ARN);
