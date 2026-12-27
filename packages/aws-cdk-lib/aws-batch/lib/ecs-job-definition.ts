@@ -1,11 +1,11 @@
 import type { Construct } from 'constructs';
 import { CfnJobDefinition } from './batch.generated';
 import type { ConsumableResourceRequirement } from './consumable-resource';
-import { renderConsumableResourceProperties, validateConsumableResourceRequirements } from './consumable-resource';
 import type { IEcsContainerDefinition } from './ecs-container-definition';
 import { EcsEc2ContainerDefinition } from './ecs-container-definition';
 import type { IJobDefinition, JobDefinitionProps } from './job-definition-base';
 import { baseJobDefinitionProperties, JobDefinitionBase } from './job-definition-base';
+import { renderConsumableResourceProperties, validateConsumableResourceRequirements } from './private/consumable-resource-requirements';
 import * as iam from '../../aws-iam';
 import { ArnFormat, Stack } from '../../core';
 import { memoizedGetter } from '../../core/lib/helpers-internal';

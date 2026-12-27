@@ -253,4 +253,49 @@ describe('consumableResources of a MultiNodeJobDefinition node range', () => {
     expect(() => new MultiNodeJobDefinition(stack, 'JobDefn1', { containers: [container] })).toThrow(message);
     expect(() => new MultiNodeJobDefinition(stack, 'JobDefn2').addContainer(container)).toThrow(message);
   });
+
+  test('fails for invalid consumable resources in a container that is added through the containers getter', () => {
+    // GIVEN
+    const imported = ConsumableResource.fromConsumableResourceArn(stack, 'Imported', IMPORTED_ARN);
+    const jobDefinition = new MultiNodeJobDefinition(stack, 'JobDefn', {
+      containers: [{ startNode: 0, endNode: 0, container: ec2Container('Main') }],
+    });
+
+    // WHEN
+    jobDefinition.containers.push({
+      startNode: 1,
+      endNode: 3,
+      container: ec2Container('Workers'),
+      consumableResources: [{ consumableResource: imported, quantity: -1 }, { consumableResource: imported, quantity: 1 }],
+    });
+
+    // THEN
+    expect(jobDefinition.node.validate()).toEqual([
+      'node range 1:3: quantity of the required consumable resource "Default/Imported" must be a non-negative integer, got -1',
+      'node range 1:3: each consumable resource can only be required once, got a duplicate of "Default/Imported"; combine the quantities instead',
+    ]);
+  });
+
+  test('the maximum of 5 resources applies to each node range', () => {
+    // GIVEN
+    const requirements = importedRequirements(10);
+
+    // WHEN
+    new MultiNodeJobDefinition(stack, 'JobDefn', {
+      containers: [
+        { startNode: 0, endNode: 0, container: ec2Container('Main'), consumableResources: requirements.slice(0, 5) },
+        { startNode: 1, endNode: 3, container: ec2Container('Workers'), consumableResources: requirements.slice(5) },
+      ],
+    });
+
+    // THEN
+    const expected = (offset: number) => ({
+      ConsumableResourceProperties: {
+        ConsumableResourceList: [0, 1, 2, 3, 4].map((i) => ({ ConsumableResource: `${IMPORTED_ARN}-${offset + i}`, Quantity: offset + i })),
+      },
+    });
+    Template.fromStack(stack).hasResourceProperties('AWS::Batch::JobDefinition', {
+      NodeProperties: { NodeRangeProperties: [expected(0), expected(5)] },
+    });
+  });
 });

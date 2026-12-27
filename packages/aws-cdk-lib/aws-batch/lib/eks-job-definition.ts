@@ -1,11 +1,11 @@
 import type { Construct } from 'constructs';
 import { CfnJobDefinition } from './batch.generated';
 import type { ConsumableResourceRequirement } from './consumable-resource';
-import { renderConsumableResourceProperties, validateConsumableResourceRequirements } from './consumable-resource';
 import type { EksContainerDefinition } from './eks-container-definition';
 import { EmptyDirVolume, HostPathVolume, SecretPathVolume } from './eks-container-definition';
 import type { IJobDefinition, JobDefinitionProps } from './job-definition-base';
 import { baseJobDefinitionProperties, JobDefinitionBase } from './job-definition-base';
+import { renderConsumableResourceProperties, validateConsumableResourceRequirements } from './private/consumable-resource-requirements';
 import { ArnFormat, Stack, ValidationError } from '../../core';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';

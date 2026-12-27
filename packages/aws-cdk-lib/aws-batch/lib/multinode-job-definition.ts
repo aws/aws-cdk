@@ -1,11 +1,11 @@
 import type { Construct } from 'constructs';
 import { CfnJobDefinition } from './batch.generated';
 import type { ConsumableResourceRequirement } from './consumable-resource';
-import { renderConsumableResourceProperties, validateConsumableResourceRequirements } from './consumable-resource';
 import type { IEcsContainerDefinition } from './ecs-container-definition';
 import { Compatibility } from './ecs-job-definition';
 import type { IJobDefinition, JobDefinitionProps } from './job-definition-base';
 import { baseJobDefinitionProperties, JobDefinitionBase } from './job-definition-base';
+import { findConsumableResourceProblems, renderConsumableResourceProperties, validateConsumableResourceRequirements } from './private/consumable-resource-requirements';
 import * as ec2 from '../../aws-ec2';
 import { ArnFormat, Stack, Token } from '../../core';
 import type { IArrayBox } from '../../core/lib/helpers-internal';
@@ -228,6 +228,8 @@ export class MultiNodeJobDefinition extends JobDefinitionBase implements IMultiN
     });
 
     this.node.addValidation({ validate: () => validateContainers(this._containers.get()) });
+    // Containers can also be added through the mutable `containers` getter, which bypasses the eager validation
+    this.node.addValidation({ validate: () => validateConsumableResources(this._containers.get()) });
   }
 
   /**
@@ -261,4 +263,9 @@ function computeNumNodes(containers: readonly MultiNodeContainer[]) {
 
 function validateContainers(containers: readonly MultiNodeContainer[]): string[] {
   return containers.length === 0 ? ['multinode job has no containers!'] : [];
+}
+
+function validateConsumableResources(containers: readonly MultiNodeContainer[]): string[] {
+  return containers.flatMap(({ startNode, endNode, consumableResources }) =>
+    findConsumableResourceProblems(consumableResources).map(({ message }) => `node range ${startNode}:${endNode}: ${message}`));
 }
