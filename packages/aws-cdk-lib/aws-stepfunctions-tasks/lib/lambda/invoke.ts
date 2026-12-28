@@ -50,11 +50,12 @@ interface LambdaInvokeBaseProps {
   /**
    * Return only the function output, without response metadata.
    *
-   * When enabled, CDK uses the Lambda function ARN as the task's `Resource`.
-   * The Step Functions console labels this integration as legacy.
+   * Enabling this option selects the legacy Lambda integration. CDK uses the
+   * function ARN directly as the task's `Resource`.
    *
-   * For JSONPath tasks, leave this option unset and use `outputPath: '$.Payload'`
-   * to select only the function output with the optimized `lambda:invoke` integration.
+   * To keep the optimized `lambda:invoke` integration and return only the function
+   * output, leave this option unset. For JSONPath, use `outputPath: '$.Payload'`.
+   * For JSONata, use `outputs: '{% $states.result.Payload %}'`.
    *
    * The `payloadResponseOnly` property cannot be used if `integrationPattern`, `invocationType`,
    * `clientContext`, or `qualifier` are specified.

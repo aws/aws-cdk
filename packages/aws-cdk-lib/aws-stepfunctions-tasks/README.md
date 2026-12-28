@@ -1756,13 +1756,29 @@ new tasks.LambdaInvoke(this, 'Invoke and set function response as task output', 
 });
 ```
 
-Setting `payloadResponseOnly: true` changes how Step Functions invokes Lambda.
-CDK uses the Lambda function ARN as the task's `Resource`. The Step Functions
-console labels this integration as **legacy**. You cannot combine `payloadResponseOnly`
-with `integrationPattern`, `invocationType`, `clientContext`, or `qualifier`.
+For a JSONata task, use `outputs: '{% $states.result.Payload %}'` to return
+only the function output.
 
-The following example keeps the task input and stores just the function output
-at `$.fn`.
+To keep the input alongside the function output with the optimized integration,
+use `resultSelector` and `resultPath` in a JSONPath task. The selector wraps the
+function output in an `output` field, so the next state can read it at `$.fn.output`.
+
+```ts
+declare const fn: lambda.Function;
+new tasks.LambdaInvoke(this, 'Keep input and select function output', {
+  lambdaFunction: fn,
+  resultSelector: { 'output.$': '$.Payload' },
+  resultPath: '$.fn',
+});
+```
+
+Setting `payloadResponseOnly: true` selects the
+[legacy Lambda integration](https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html).
+CDK uses the function ARN directly as the task's `Resource`. You cannot combine
+`payloadResponseOnly` with `integrationPattern`, `invocationType`, `clientContext`,
+or `qualifier`.
+
+The following example keeps the input and stores the function output directly at `$.fn`.
 
 ```ts
 declare const fn: lambda.Function;
