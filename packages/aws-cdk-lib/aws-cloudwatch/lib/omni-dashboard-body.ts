@@ -17,7 +17,8 @@ export interface OmniDashboardBodyConfig {
  * The body of an `OmniDashboard`: a JSON document that CloudWatch Omni interprets.
  *
  * The body format is defined by the service. The construct passes the JSON through as given, so
- * any panel the service accepts can be used.
+ * any panel the service accepts can be used. During synthesis, template validation requires a JSON
+ * object whose only top-level property is a `panels` array.
  */
 export abstract class OmniDashboardBody {
   /**

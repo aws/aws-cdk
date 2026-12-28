@@ -128,6 +128,14 @@ describe('OmniDashboard', () => {
       expect(() => Template.fromStack(stack)).toThrow(/CloudFormation-Validate::E9024/);
     });
 
+    test('fails when the fromString body has extra top-level keys', () => {
+      newDashboard({
+        body: cloudwatch.OmniDashboardBody.fromString('{ "panels": [ { "type": "markdown" } ], "other": 1 }'),
+      });
+
+      expect(() => Template.fromStack(stack)).toThrow(/CloudFormation-Validate::E9024/);
+    });
+
     test('fromObject serializes the object', () => {
       newDashboard({
         body: cloudwatch.OmniDashboardBody.fromObject({
