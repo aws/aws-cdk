@@ -481,19 +481,18 @@ describe('rules', () => {
       }).not.toThrow();
     });
 
-    test('don\'t throw with noncurrentVersionsToRetain and noncurrentVersionExpiration', () => {
+    test('fails with only noncurrentVersionsToRetain', () => {
       const stack = new Stack();
       new Bucket(stack, 'MyBucket', {
         lifecycleRules: [
           {
-            noncurrentVersionExpiration: Duration.days(365),
             noncurrentVersionsToRetain: 10,
           },
         ],
       });
       expect(() => {
         Template.fromStack(stack);
-      }).not.toThrow();
+      }).toThrow(/CloudFormation-Validate::F3058/);
     });
 
     test('don\'t throw with noncurrentVersionTransitions', () => {

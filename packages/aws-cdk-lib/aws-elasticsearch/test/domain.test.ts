@@ -1595,7 +1595,6 @@ describe('custom error responses', () => {
         dataNodeInstanceType: 'r6gd.large.elasticsearch',
       },
     });
-    // both configurations pass synth-time validation
     Template.fromStack(stack).resourceCountIs('AWS::Elasticsearch::Domain', 2);
   });
 
