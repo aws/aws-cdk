@@ -335,6 +335,32 @@ describe('AcmeDomainValidation', () => {
     });
   });
 
+  test.each([
+    [{ allowExactDomain: false }],
+    [{ allowExactDomain: false, allowSubdomains: false }],
+    [{ allowExactDomain: false, allowWildcards: false }],
+    [{ allowExactDomain: false, allowSubdomains: false, allowWildcards: false }],
+  ])('fails when no domain scope is enabled with %j', (scope) => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+
+    expect(() => endpoint.addDomainValidation('Example', { domainName: 'example.com', ...scope }))
+      .toThrow(/at least one of allowExactDomain, allowSubdomains and allowWildcards must be enabled/);
+  });
+
+  test.each([
+    [{ allowExactDomain: false, allowSubdomains: true }],
+    [{ allowExactDomain: false, allowWildcards: true }],
+    [{ allowSubdomains: false, allowWildcards: false }],
+  ])('accepts a domain scope with an enabled option from %j', (scope) => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+
+    endpoint.addDomainValidation('Example', { domainName: 'example.com', ...scope });
+
+    Template.fromStack(stack).resourceCountIs('AWS::CertificateManager::AcmeDomainValidation', 1);
+  });
+
   test('exposes the ARN attribute', () => {
     const stack = new Stack();
     const endpoint = new AcmeEndpoint(stack, 'Endpoint');

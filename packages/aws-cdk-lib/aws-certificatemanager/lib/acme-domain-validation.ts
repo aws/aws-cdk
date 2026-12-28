@@ -2,8 +2,9 @@ import type { Construct } from 'constructs';
 import type { AcmeDomainValidationReference, IAcmeDomainValidationRef, IAcmeEndpointRef } from './certificatemanager.generated';
 import { CfnAcmeDomainValidation } from './certificatemanager.generated';
 import type { IResource } from '../../core';
-import { Annotations, Resource } from '../../core';
+import { Annotations, Resource, ValidationError } from '../../core';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
+import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import type { IHostedZoneRef } from '../../interfaces/generated/aws-route53-interfaces.generated';
 
@@ -137,6 +138,8 @@ export class AcmeDomainValidation extends Resource implements IAcmeDomainValidat
         'no hostedZone is specified, so the DNS validation record must be created manually. The stack deployment waits until the domain is validated');
     }
 
+    validateDomainScope(this, props);
+
     const resource = new CfnAcmeDomainValidation(this, 'Resource', {
       acmeEndpointArn: props.endpoint.acmeEndpointRef.acmeEndpointArn,
       domainName: props.domainName,
@@ -154,6 +157,15 @@ export class AcmeDomainValidation extends Resource implements IAcmeDomainValidat
 
   public get acmeDomainValidationRef(): AcmeDomainValidationReference {
     return { acmeDomainValidationArn: this.acmeDomainValidationArn };
+  }
+}
+
+function validateDomainScope(scope: Construct, options: AcmeDomainValidationOptions): void {
+  const allowExactDomain = options.allowExactDomain ?? true;
+  const allowSubdomains = options.allowSubdomains ?? false;
+  const allowWildcards = options.allowWildcards ?? false;
+  if (!allowExactDomain && !allowSubdomains && !allowWildcards) {
+    throw new ValidationError(lit`AcmeDomainScopeNoneEnabled`, `at least one of allowExactDomain, allowSubdomains and allowWildcards must be enabled (an unset allowExactDomain defaults to true, an unset allowSubdomains or allowWildcards defaults to false), got allowExactDomain: ${JSON.stringify(options.allowExactDomain)}, allowSubdomains: ${JSON.stringify(options.allowSubdomains)}, allowWildcards: ${JSON.stringify(options.allowWildcards)}`, scope);
   }
 }
 
