@@ -726,3 +726,99 @@ describe('static type checks', () => {
     expect(AcmeExternalAccountBinding.isAcmeExternalAccountBinding(null)).toBe(false);
   });
 });
+
+describe('grants', () => {
+  const issueStatements = (endpointArn: any) => [
+    {
+      Action: 'acm:RequestCertificate',
+      Effect: 'Allow',
+      Resource: '*',
+      Condition: {
+        StringEquals: {
+          'acm:CertificateKeyPairOrigin': 'ACME',
+          'aws:PrincipalTag/acme-endpoint-arn': endpointArn,
+        },
+      },
+    },
+    {
+      Action: ['acm:AddTagsToCertificate', 'acm:RevokeCertificate'],
+      Effect: 'Allow',
+      Resource: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':acm:', { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' }, ':certificate/*']] },
+      Condition: {
+        StringEquals: {
+          'acm:CertificateKeyPairOrigin': 'ACME',
+          'aws:PrincipalTag/acme-endpoint-arn': endpointArn,
+        },
+      },
+    },
+  ];
+
+  test('issueCertificates grants issue, tag and revoke to a role', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+    const role = new iam.Role(stack, 'Role', { assumedBy: new iam.ServicePrincipal('acm-acme.amazonaws.com') });
+
+    endpoint.grants.issueCertificates(role);
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      Roles: [{ Ref: 'Role1ABCC5F0' }],
+      PolicyDocument: {
+        Statement: issueStatements({ 'Fn::GetAtt': ['EndpointEEF1FD8F', 'AcmeEndpointArn'] }),
+      },
+    });
+  });
+
+  test('issueCertificates grants to a user', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+    const user = new iam.User(stack, 'User');
+
+    endpoint.grants.issueCertificates(user);
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      Users: [{ Ref: 'User00B015A1' }],
+      PolicyDocument: {
+        Statement: issueStatements({ 'Fn::GetAtt': ['EndpointEEF1FD8F', 'AcmeEndpointArn'] }),
+      },
+    });
+  });
+
+  test('issueCertificates grants to an imported role', () => {
+    const stack = new Stack();
+    const endpoint = AcmeEndpoint.fromAcmeEndpointArn(stack, 'Endpoint', ENDPOINT_ARN);
+    const role = iam.Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/acme-issuance');
+
+    endpoint.grants.issueCertificates(role);
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      Roles: ['acme-issuance'],
+      PolicyDocument: {
+        Statement: issueStatements(ENDPOINT_ARN),
+      },
+    });
+  });
+
+  test('issueCertificates returns a grant that cannot be added to a service principal', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+
+    const grant = endpoint.grants.issueCertificates(new iam.ServicePrincipal('acm-acme.amazonaws.com'));
+
+    expect(grant.success).toBe(false);
+  });
+
+  test('a provided role gets the same permissions as the default role when granted', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+    const role = new iam.Role(stack, 'Role', { assumedBy: new iam.ServicePrincipal('acm-acme.amazonaws.com') });
+
+    endpoint.grants.issueCertificates(role);
+    endpoint.addExternalAccountBinding('Provided', { role });
+    endpoint.addExternalAccountBinding('Generated');
+
+    const policies = Template.fromStack(stack).findResources('AWS::IAM::Policy');
+    const statements = Object.values(policies).map((policy: any) => policy.Properties.PolicyDocument.Statement);
+    expect(statements).toHaveLength(2);
+    expect(statements[0]).toEqual(statements[1]);
+  });
+});

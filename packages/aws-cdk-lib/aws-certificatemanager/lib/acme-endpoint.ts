@@ -1,6 +1,7 @@
 import type { Construct } from 'constructs';
 import type { AcmeDomainValidationOptions } from './acme-domain-validation';
 import { AcmeDomainValidation } from './acme-domain-validation';
+import { AcmeEndpointGrants } from './acme-endpoint-grants';
 import { AcmeEndpointMetrics } from './acme-endpoint-metrics';
 import type { AcmeExternalAccountBindingOptions } from './acme-external-account-binding';
 import { AcmeExternalAccountBinding } from './acme-external-account-binding';
@@ -38,6 +39,11 @@ export interface IAcmeEndpoint extends IResource, IAcmeEndpointRef {
    * CloudWatch metrics for this ACME endpoint.
    */
   readonly metrics: AcmeEndpointMetrics;
+
+  /**
+   * Grant methods for this ACME endpoint.
+   */
+  readonly grants: AcmeEndpointGrants;
 
   /**
    * Pre-approve a domain for certificate issuance through this endpoint.
@@ -213,6 +219,10 @@ abstract class AcmeEndpointBase extends Resource implements IAcmeEndpoint {
 
   public get metrics(): AcmeEndpointMetrics {
     return AcmeEndpointMetrics.fromAcmeEndpoint(this);
+  }
+
+  public get grants(): AcmeEndpointGrants {
+    return AcmeEndpointGrants.fromAcmeEndpoint(this);
   }
 
   @MethodMetadata()

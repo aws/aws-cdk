@@ -1,4 +1,5 @@
 import type { Construct } from 'constructs';
+import { AcmeEndpointGrants } from './acme-endpoint-grants';
 import type { AcmeExternalAccountBindingReference, IAcmeEndpointRef, IAcmeExternalAccountBindingRef } from './certificatemanager.generated';
 import { CfnAcmeExternalAccountBinding } from './certificatemanager.generated';
 import * as iam from '../../aws-iam';
@@ -44,7 +45,8 @@ export interface AcmeExternalAccountBindingOptions {
    *
    * The role must trust the `acm-acme.amazonaws.com` service principal for
    * `sts:AssumeRole`, `sts:TagSession` and `sts:SetSourceIdentity`. No
-   * permissions are added to a role that you provide.
+   * permissions are added to a role that you provide. Grant them with
+   * `endpoint.grants.issueCertificates(role)`.
    *
    * @see https://docs.aws.amazon.com/acm/latest/userguide/security-iam-acme.html
    * @default - a role is created that may issue and revoke ACME certificates
@@ -152,7 +154,7 @@ export class AcmeExternalAccountBinding extends Resource implements IAcmeExterna
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
-    const role = props.role ?? this.createDefaultRole(props.endpoint.acmeEndpointRef.acmeEndpointArn);
+    const role = props.role ?? this.createDefaultRole(props.endpoint);
     this.role = role;
     this.grantPrincipal = role.grantPrincipal;
 
@@ -180,7 +182,7 @@ export class AcmeExternalAccountBinding extends Resource implements IAcmeExterna
     this.grantPrincipal.addToPrincipalPolicy(statement);
   }
 
-  private createDefaultRole(acmeEndpointArn: string): iam.Role {
+  private createDefaultRole(endpoint: IAcmeEndpointRef): iam.Role {
     // Only allow sessions that ACM establishes for ACME, whose source identities begin with `acm-acme-`,
     // on behalf of this account (confused deputy prevention)
     const conditions = {
@@ -198,25 +200,7 @@ export class AcmeExternalAccountBinding extends Resource implements IAcmeExterna
 
     // ACM tags the assumed-role session with the ARN of the endpoint it acts for,
     // so the permissions only apply to sessions of this binding's endpoint
-    const acmeOrigin = {
-      StringEquals: {
-        'acm:CertificateKeyPairOrigin': 'ACME',
-        'aws:PrincipalTag/acme-endpoint-arn': acmeEndpointArn,
-      },
-    };
-    // The certificate does not exist yet when it is requested, so issuance cannot be scoped to a certificate ARN
-    role.addToPrincipalPolicy(new iam.PolicyStatement({
-      actions: ['acm:RequestCertificate'],
-      resources: ['*'],
-      conditions: acmeOrigin,
-    }));
-    // Revocation does not carry acm:DomainNames or acm:KeyAlgorithm, so it must stay in its own statement.
-    // Tagging is needed when the endpoint applies certificate tags.
-    role.addToPrincipalPolicy(new iam.PolicyStatement({
-      actions: ['acm:AddTagsToCertificate', 'acm:RevokeCertificate'],
-      resources: [Stack.of(this).formatArn({ service: 'acm', resource: 'certificate', resourceName: '*' })],
-      conditions: acmeOrigin,
-    }));
+    AcmeEndpointGrants.fromAcmeEndpoint(endpoint).issueCertificates(role);
     return role;
   }
 
