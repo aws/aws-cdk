@@ -59,7 +59,7 @@ test('use custom synthesizer', () => {
 });
 
 function someDockerImageAsset(stack: Stack, displayName: string | undefined) {
-  new DockerImageAsset(stack, 'MyAsset', {
+  return new DockerImageAsset(stack, 'MyAsset', {
     directory: path.join(__dirname, 'demo-image'),
     displayName,
   });
@@ -67,7 +67,7 @@ function someDockerImageAsset(stack: Stack, displayName: string | undefined) {
 
 function someTarballImageAsset(stack: Stack, displayName: string | undefined) {
   const tarballFile = path.join(__dirname, 'demo-tarball', 'empty.tar');
-  new TarballImageAsset(stack, 'MyAsset', {
+  return new TarballImageAsset(stack, 'MyAsset', {
     tarballFile,
     displayName,
   });
@@ -96,6 +96,72 @@ test.each([
 
   addDockerImageAsset.mockRestore();
 });
+
+test.each([
+  [someDockerImageAsset, 'repositoryName'],
+  [someDockerImageAsset, 'imageUri'],
+  [someDockerImageAsset, 'imageTag'],
+  [someTarballImageAsset, 'repositoryName'],
+  [someTarballImageAsset, 'imageUri'],
+  [someTarballImageAsset, 'imageTag'],
+])('fails for %p when the synthesizer returns a non-string %p', (factory, field) => {
+  // GIVEN
+  const location: Record<string, unknown> = {
+    repositoryName: 'repo',
+    imageUri: '123456789012.dkr.ecr.us-east-1.amazonaws.com/repo:tag',
+    imageTag: 'tag',
+  };
+  location[field] = { 'Fn::Join': ['', [field]] };
+  const app = new App();
+  const stack = new Stack(app, 'Stack', {
+    synthesizer: new StubSynthesizer(location),
+  });
+
+  // THEN
+  expect(() => factory(stack, undefined)).toThrow(
+    `StubSynthesizer.addDockerImageAsset(): ${field} should be a string`,
+  );
+});
+
+test.each([
+  [someDockerImageAsset],
+  [someTarballImageAsset],
+])('accepts a token-string repository name and omitted imageTag from the synthesizer for %p', (factory) => {
+  // GIVEN
+  const app = new App();
+  const stack = new Stack(app, 'Stack', {
+    synthesizer: new StubSynthesizer({
+      repositoryName: '${RepositoryName}',
+      imageUri: '123456789012.dkr.ecr.us-east-1.amazonaws.com/${RepositoryName}',
+    }),
+  });
+
+  // WHEN
+  const asset = factory(stack, undefined);
+
+  // THEN
+  expect(asset.imageTag).toBe(asset.assetHash);
+});
+
+class StubSynthesizer extends StackSynthesizer {
+  constructor(private readonly location: Record<string, unknown>) {
+    super();
+  }
+
+  addFileAsset(asset: FileAssetSource): FileAssetLocation {
+    void(asset);
+    throw new Error('file assets not supported here');
+  }
+
+  addDockerImageAsset(asset: DockerImageAssetSource): DockerImageAssetLocation {
+    void(asset);
+    return this.location as unknown as DockerImageAssetLocation;
+  }
+
+  synthesize(session: ISynthesisSession): void {
+    this.synthesizeTemplate(session);
+  }
+}
 
 class CustomSynthesizer extends StackSynthesizer {
   private readonly manifest = new AssetManifestBuilder();

@@ -5,6 +5,7 @@ import * as kms from '../../aws-kms';
 import * as s3 from '../../aws-s3';
 import * as cdk from '../../core';
 import { ValidationError } from '../../core/lib/errors';
+import { contract } from '../../core/lib/private/contract';
 import { lit } from '../../core/lib/private/literal-string';
 import * as cxapi from '../../cx-api';
 
@@ -272,18 +273,4 @@ export class Asset extends Construct implements cdk.IAsset {
     // version (for example, when using Lambda traffic shifting).
     this.bucket.grantRead(grantee);
   }
-}
-
-interface Contract {
-  assertString<A extends object, K extends keyof A>(obj: A, key: K): void;
-}
-
-function contract(contractName: string, block: (c: Contract) => void) {
-  block({
-    assertString<A extends object, K extends keyof A>(obj: A, key: K) {
-      if (typeof obj[key] !== 'string') {
-        throw new cdk.AssumptionError(lit`InvalidType`, `${contractName}: ${String(key)} should be a string, got ${JSON.stringify(obj[key])}`);
-      }
-    },
-  });
 }

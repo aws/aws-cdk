@@ -4,6 +4,7 @@ import { Construct } from 'constructs';
 import * as ecr from '../../aws-ecr';
 import type { FileFingerprintOptions, CfnResource } from '../../core';
 import { AssetStaging, FeatureFlags, IgnoreMode, Stack, Token, Stage, Names, ValidationError, UnscopedValidationError } from '../../core';
+import { contract } from '../../core/lib/private/contract';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import * as cxapi from '../../cx-api';
@@ -574,6 +575,16 @@ export class DockerImageAsset extends Construct {
       dockerCacheTo: this.dockerCacheTo,
       dockerCacheDisabled: this.dockerCacheDisabled,
       displayName: props.displayName ?? props.assetName ?? Names.stackRelativeConstructPath(this),
+    });
+
+    // Check the contract, because there are potentially multiple implementors of
+    // this and they might make mistakes.
+    contract(`${stack.synthesizer.constructor.name}.addDockerImageAsset()`, (c) => {
+      c.assertString(location, 'repositoryName');
+      c.assertString(location, 'imageUri');
+      if (location.imageTag !== undefined) {
+        c.assertString(location, 'imageTag');
+      }
     });
 
     this.repository = ecr.Repository.fromRepositoryName(this, 'Repository', location.repositoryName);

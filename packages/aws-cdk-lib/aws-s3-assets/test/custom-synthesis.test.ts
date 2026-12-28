@@ -90,6 +90,40 @@ test.each([
   addFileAsset.mockRestore();
 });
 
+test('fails when the synthesizer returns a non-string bucketName', () => {
+  // GIVEN
+  const app = new App();
+  const stack = new Stack(app, 'Stack', {
+    synthesizer: new StubSynthesizer(),
+  });
+
+  // THEN
+  expect(() => new Asset(stack, 'MyAsset', {
+    path: path.join(__dirname, 'file-asset.txt'),
+  })).toThrow('StubSynthesizer.addFileAsset(): bucketName should be a string');
+});
+
+class StubSynthesizer extends StackSynthesizer {
+  addFileAsset(asset: FileAssetSource): FileAssetLocation {
+    void(asset);
+    return {
+      bucketName: { 'Fn::Join': ['', ['bucket']] },
+      objectKey: 'object-key',
+      s3ObjectUrl: 's3://bucket/object-key',
+      httpUrl: 'https://bucket.s3.amazonaws.com/object-key',
+    } as unknown as FileAssetLocation;
+  }
+
+  addDockerImageAsset(asset: DockerImageAssetSource): DockerImageAssetLocation {
+    void(asset);
+    throw new UnscopedValidationError(lit`DockerImagesSupportedHere`, 'Docker images are not supported here');
+  }
+
+  synthesize(session: ISynthesisSession): void {
+    this.synthesizeTemplate(session);
+  }
+}
+
 class CustomSynthesizer extends StackSynthesizer {
   private readonly manifest = new AssetManifestBuilder();
   private parameter?: CfnParameter;
