@@ -243,11 +243,11 @@ describe('AcmeEndpoint', () => {
   });
 
   describe('metrics', () => {
-    test('metricCertificateIssuanceSuccess', () => {
+    test('certificateIssuanceSuccess', () => {
       const stack = new Stack();
       const endpoint = new AcmeEndpoint(stack, 'Endpoint');
 
-      const metric = endpoint.metrics.metricCertificateIssuanceSuccess();
+      const metric = endpoint.metrics.certificateIssuanceSuccess();
 
       expect(metric.namespace).toEqual('AWS/CertificateManager');
       expect(metric.metricName).toEqual('CertificateIssuanceSuccess');
@@ -258,11 +258,11 @@ describe('AcmeEndpoint', () => {
       });
     });
 
-    test('metricCertificateIssuanceFailed with overrides', () => {
+    test('certificateIssuanceFailed with overrides', () => {
       const stack = new Stack();
       const endpoint = AcmeEndpoint.fromAcmeEndpointArn(stack, 'Endpoint', ENDPOINT_ARN);
 
-      const metric = endpoint.metrics.metricCertificateIssuanceFailed({ period: Duration.hours(1) });
+      const metric = endpoint.metrics.certificateIssuanceFailed({ period: Duration.hours(1) });
 
       expect(metric.metricName).toEqual('CertificateIssuanceFailed');
       expect(metric.period.toHours()).toEqual(1);

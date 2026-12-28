@@ -43,7 +43,7 @@ export class AcmeEndpointMetrics {
    *
    * @default - sum over 5 minutes
    */
-  public metricCertificateIssuanceSuccess(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
+  public certificateIssuanceSuccess(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
     return this.metric('CertificateIssuanceSuccess', props);
   }
 
@@ -52,7 +52,7 @@ export class AcmeEndpointMetrics {
    *
    * @default - sum over 5 minutes
    */
-  public metricCertificateIssuanceFailed(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
+  public certificateIssuanceFailed(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
     return this.metric('CertificateIssuanceFailed', props);
   }
 }

@@ -268,7 +268,7 @@ import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 
 declare const endpoint: acm.AcmeEndpoint;
 
-endpoint.metrics.metricCertificateIssuanceFailed().createAlarm(this, 'IssuanceFailures', {
+endpoint.metrics.certificateIssuanceFailed().createAlarm(this, 'IssuanceFailures', {
   comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
   evaluationPeriods: 1,
   threshold: 1,
