@@ -1,16 +1,16 @@
 {
   "version": "56.0.0",
   "files": {
-    "a3f27cfc635d792a15e5cef8cb5f874cb490d51fb96f12a29cf893ff46da4f04": {
+    "3664b9586a89cee8da22cf9d2fa9322d048a69e9468fdb55db3afeaaf294959e": {
       "displayName": "L2BucketOtherEventsWithL2Rule Template",
       "source": {
         "path": "L2BucketOtherEventsWithL2Rule.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-us-east-1-e0f2e840": {
+        "current_account-us-east-1-53f38299": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1",
-          "objectKey": "a3f27cfc635d792a15e5cef8cb5f874cb490d51fb96f12a29cf893ff46da4f04.json",
+          "objectKey": "3664b9586a89cee8da22cf9d2fa9322d048a69e9468fdb55db3afeaaf294959e.json",
           "region": "us-east-1",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-east-1"
         }
