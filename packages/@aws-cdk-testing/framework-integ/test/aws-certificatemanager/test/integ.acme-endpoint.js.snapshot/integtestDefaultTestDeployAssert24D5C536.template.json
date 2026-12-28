@@ -27,7 +27,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1798481768400"
+    "salt": "1798487495613"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -181,7 +181,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1798481768401"
+    "salt": "1798487495613"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -456,7 +456,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1798481768403"
+    "salt": "1798487495614"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -472,7 +472,7 @@
     },
     "service": "ACM",
     "api": "describeAcmeEndpoint",
-    "expected": "{\"$ObjectLike\":{\"AcmeEndpoint\":{\"Status\":\"ACTIVE\"}}}",
+    "expected": "{\"$ObjectLike\":{\"AcmeEndpoint\":{\"Status\":\"ACTIVE\",\"Contact\":\"REQUIRED\"}}}",
     "parameters": {
      "AcmeEndpointArn": {
       "Fn::Join": [
@@ -488,7 +488,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1798481768403"
+    "salt": "1798487495614"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -520,7 +520,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1798481768404"
+    "salt": "1798487495614"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -567,7 +567,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1798481768404"
+    "salt": "1798487495614"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

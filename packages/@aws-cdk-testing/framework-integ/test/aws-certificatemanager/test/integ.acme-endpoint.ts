@@ -1,7 +1,7 @@
 import { PublicHostedZone } from 'aws-cdk-lib/aws-route53';
 import { App, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import { ExpectedResult, IntegTest, Match } from '@aws-cdk/integ-tests-alpha';
-import { AcmeCertificateAuthority, AcmeEndpoint, KeyAlgorithm } from 'aws-cdk-lib/aws-certificatemanager';
+import { AcmeCertificateAuthority, AcmeDomainPrevalidation, AcmeEndpoint, KeyAlgorithm } from 'aws-cdk-lib/aws-certificatemanager';
 
 /**
  * In order to test this you need
@@ -43,10 +43,12 @@ const endpoint = new AcmeEndpoint(stack, 'AcmeEndpoint', {
 
 const validation = endpoint.addDomainValidation('DomainValidation', {
   domainName: hostedZoneName,
-  hostedZone,
-  allowExactDomain: true,
-  allowSubdomains: true,
-  allowWildcards: false,
+  prevalidation: AcmeDomainPrevalidation.dns({
+    hostedZone,
+    allowExactDomain: true,
+    allowSubdomains: true,
+    allowWildcards: false,
+  }),
   tags: { purpose: 'integ' },
 });
 
@@ -61,7 +63,7 @@ const minimalEndpoint = new AcmeEndpoint(stack, 'MinimalAcmeEndpoint', {
 
 const minimalValidation = minimalEndpoint.addDomainValidation('MinimalDomainValidation', {
   domainName: hostedZoneName,
-  hostedZone,
+  prevalidation: AcmeDomainPrevalidation.dns({ hostedZone }),
 });
 
 const minimalBinding = minimalEndpoint.addExternalAccountBinding('MinimalExternalAccountBinding');
@@ -120,6 +122,7 @@ integ.assertions.awsApiCall('ACM', 'describeAcmeEndpoint', {
 }).expect(ExpectedResult.objectLike({
   AcmeEndpoint: {
     Status: 'ACTIVE',
+    Contact: 'REQUIRED',
   },
 }));
 

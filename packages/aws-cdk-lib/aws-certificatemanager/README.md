@@ -187,18 +187,21 @@ const endpoint = new acm.AcmeEndpoint(this, 'AcmeEndpoint', {
 // Pre-approve the domain. ACM creates the validation record in the hosted zone.
 endpoint.addDomainValidation('ExampleCom', {
   domainName: 'example.com',
-  hostedZone: myHostedZone, // optional, otherwise create the DNS validation record manually
-  allowExactDomain: true,
-  allowSubdomains: true,
-  allowWildcards: false,
+  prevalidation: acm.AcmeDomainPrevalidation.dns({ // optional, DNS prevalidation is the default
+    hostedZone: myHostedZone, // optional, otherwise create the DNS validation record manually
+    allowExactDomain: true,
+    allowSubdomains: true,
+    allowWildcards: false,
+  }),
 });
 
 // Credentials for an ACME client
 endpoint.addExternalAccountBinding('WebTeam');
 ```
 
-The stack deployment waits until ACM has validated the domain. If you do not specify a `hostedZone`, create the DNS
-validation record while the deployment is in progress, otherwise the deployment does not complete. The CDK adds a warning
+The stack deployment waits until ACM has validated the domain. If you do not pass a `hostedZone` to
+`AcmeDomainPrevalidation.dns()`, or do not set `prevalidation` at all, create the DNS validation record while the
+deployment is in progress, otherwise the deployment does not complete. The CDK adds a warning
 in this case. To suppress it, acknowledge the warning on the domain validation returned by `addDomainValidation()`, for example
 `Annotations.of(validation).acknowledgeWarning('@aws-cdk/aws-certificatemanager:acmeDomainValidationWithoutHostedZone')`.
 

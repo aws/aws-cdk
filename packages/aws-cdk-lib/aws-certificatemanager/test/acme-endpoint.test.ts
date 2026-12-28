@@ -5,6 +5,7 @@ import { CfnParameter, Duration, RemovalPolicy, Stack, Tags } from '../../core';
 import {
   AcmeAuthorizationBehavior,
   AcmeCertificateAuthority,
+  AcmeDomainPrevalidation,
   AcmeDomainValidation,
   AcmeEndpoint,
   AcmeExternalAccountBinding,
@@ -307,10 +308,12 @@ describe('AcmeDomainValidation', () => {
     new AcmeDomainValidation(stack, 'Example', {
       endpoint,
       domainName: 'example.com',
-      hostedZone: zone,
-      allowExactDomain: true,
-      allowSubdomains: true,
-      allowWildcards: false,
+      prevalidation: AcmeDomainPrevalidation.dns({
+        hostedZone: zone,
+        allowExactDomain: true,
+        allowSubdomains: true,
+        allowWildcards: false,
+      }),
       tags: { env: 'test' },
     });
 
@@ -341,7 +344,9 @@ describe('AcmeDomainValidation', () => {
 
     endpoint.addDomainValidation('Example', {
       domainName: 'example.com',
-      hostedZone: route53.HostedZone.fromHostedZoneId(stack, 'Zone', 'Z0123456789ABCDEFGHIJ'),
+      prevalidation: AcmeDomainPrevalidation.dns({
+        hostedZone: route53.HostedZone.fromHostedZoneId(stack, 'Zone', 'Z0123456789ABCDEFGHIJ'),
+      }),
     });
 
     Annotations.fromStack(stack).hasNoWarning('*', Match.anyValue());
@@ -351,7 +356,10 @@ describe('AcmeDomainValidation', () => {
     const stack = new Stack();
     const endpoint = new AcmeEndpoint(stack, 'Endpoint');
 
-    endpoint.addDomainValidation('Example', { domainName: 'example.com', allowWildcards: false });
+    endpoint.addDomainValidation('Example', {
+      domainName: 'example.com',
+      prevalidation: AcmeDomainPrevalidation.dns({ allowWildcards: false }),
+    });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CertificateManager::AcmeDomainValidation', {
       PrevalidationOptions: {
@@ -371,8 +379,10 @@ describe('AcmeDomainValidation', () => {
     const stack = new Stack();
     const endpoint = new AcmeEndpoint(stack, 'Endpoint');
 
-    expect(() => endpoint.addDomainValidation('Example', { domainName: 'example.com', ...scope }))
-      .toThrow(/at least one of allowExactDomain, allowSubdomains and allowWildcards must be enabled/);
+    expect(() => endpoint.addDomainValidation('Example', {
+      domainName: 'example.com',
+      prevalidation: AcmeDomainPrevalidation.dns(scope),
+    })).toThrow(/at least one of allowExactDomain, allowSubdomains and allowWildcards must be enabled/);
   });
 
   test.each([
@@ -383,9 +393,36 @@ describe('AcmeDomainValidation', () => {
     const stack = new Stack();
     const endpoint = new AcmeEndpoint(stack, 'Endpoint');
 
-    endpoint.addDomainValidation('Example', { domainName: 'example.com', ...scope });
+    endpoint.addDomainValidation('Example', {
+      domainName: 'example.com',
+      prevalidation: AcmeDomainPrevalidation.dns(scope),
+    });
 
     Template.fromStack(stack).resourceCountIs('AWS::CertificateManager::AcmeDomainValidation', 1);
+  });
+
+  test('warns when DNS prevalidation has no hosted zone', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+
+    endpoint.addDomainValidation('Example', {
+      domainName: 'example.com',
+      prevalidation: AcmeDomainPrevalidation.dns({ allowSubdomains: true }),
+    });
+
+    Annotations.fromStack(stack).hasWarning('/Default/Endpoint/Example', Match.stringLikeRegexp('\\[ack: @aws-cdk/aws-certificatemanager:acmeDomainValidationWithoutHostedZone\\]'));
+  });
+
+  test('renders the same template for no prevalidation and an empty DNS prevalidation', () => {
+    const withDefault = new Stack();
+    new AcmeEndpoint(withDefault, 'Endpoint').addDomainValidation('Example', { domainName: 'example.com' });
+    const withDns = new Stack();
+    new AcmeEndpoint(withDns, 'Endpoint').addDomainValidation('Example', {
+      domainName: 'example.com',
+      prevalidation: AcmeDomainPrevalidation.dns(),
+    });
+
+    expect(Template.fromStack(withDns).toJSON()).toEqual(Template.fromStack(withDefault).toJSON());
   });
 
   test('exposes the ARN attribute', () => {
