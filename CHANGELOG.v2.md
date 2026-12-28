@@ -7,18 +7,11 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### ⚠ BREAKING CHANGES
 
-* ** L1 resources are automatically generated from public CloudFormation Resource Schemas. They are built to closely reflect the real state of CloudFormation. Sometimes these updates can contain changes that are incompatible with previous types, but more accurately reflect reality. In this release we have changed:
+L1 resources are automatically generated from public CloudFormation Resource Schemas. They are built to closely reflect the real state of CloudFormation. Sometimes these updates can contain changes that are incompatible with previous types, but more accurately reflect reality. In this release we have changed:
 
-aws-mwaa: AWS::MWAA::Environment: DagS3Path property is now required.
-aws-mwaa: AWS::MWAA::Environment: ExecutionRoleArn property is now required.
-aws-mwaa: AWS::MWAA::Environment: NetworkConfiguration property is now required.
-aws-mwaa: AWS::MWAA::Environment: SourceBucketArn property is now required.
-aws-mwaa: AWS::MWAA::Environment: ModuleLoggingConfiguration.Enabled property is now required.
-aws-mwaa: AWS::MWAA::Environment: ModuleLoggingConfiguration.LogLevel property is now required.
-* ** L1 resources are automatically generated from public CloudFormation Resource Schemas. They are built to closely reflect the real state of CloudFormation. Sometimes these updates can contain changes that are incompatible with previous types, but more accurately reflect reality. In this release we have changed:
-
-aws-elasticsearch: AWS::Elasticsearch::Domain: Id attribute removed.
-aws-lakeformation: AWS::LakeFormation::DataLakeSettings: Id attribute removed.
+* **aws-elasticsearch:** `AWS::Elasticsearch::Domain` `Id` attribute removed.
+* **aws-lakeformation:** `AWS::LakeFormation::DataLakeSettings` `Id` attribute removed.
+* **aws-mwaa:** `AWS::MWAA::Environment` `DagS3Path`, `ExecutionRoleArn`, `NetworkConfiguration`, `SourceBucketArn`, `ModuleLoggingConfiguration.Enabled` and `ModuleLoggingConfiguration.LogLevel` are now required.
 
 ### Features
 
@@ -43,16 +36,16 @@ aws-lakeformation: AWS::LakeFormation::DataLakeSettings: Id attribute removed.
 * **iam:** keep StringEquals conditions passed to SamlConsolePrincipal ([#40253](https://github.com/aws/aws-cdk/issues/40253)) ([93c75d7](https://github.com/aws/aws-cdk/commit/93c75d7c036a5d0f397d98d829481b5bc46cc6d9))
 * asset bundling is not skippable ([#40170](https://github.com/aws/aws-cdk/issues/40170)) ([d4f36d4](https://github.com/aws/aws-cdk/commit/d4f36d4a10b90e6e2f99e6766d1c0d87ef692dc5))
 * external symlinks are not blocked during publishing ([#40202](https://github.com/aws/aws-cdk/issues/40202)) ([e3c4bdb](https://github.com/aws/aws-cdk/commit/e3c4bdb8a73a526fae79bd2728a44d2b696e5ef9))
+* improve documentation and API for Vended Logs Mixin ([#39791](https://github.com/aws/aws-cdk/issues/39791)) ([5e0c9df](https://github.com/aws/aws-cdk/commit/5e0c9dfc069620623c796a81914e29de21131c2e))
 * remove the AWS::CDK L1 module that CDK metadata already covers ([#40244](https://github.com/aws/aws-cdk/issues/40244)) ([cb24fcb](https://github.com/aws/aws-cdk/commit/cb24fcbd6f6ee03bf68d2a293407bffdb8bb3ee8)), closes [#40239](https://github.com/aws/aws-cdk/issues/40239) [#40239](https://github.com/aws/aws-cdk/issues/40239) [#40239](https://github.com/aws/aws-cdk/issues/40239) [#40239](https://github.com/aws/aws-cdk/issues/40239)
 * **core:** calling Stack.consumeReference() in token resolution produces the wrong value ([#40028](https://github.com/aws/aws-cdk/issues/40028)) ([e98ce43](https://github.com/aws/aws-cdk/commit/e98ce43cf694b429e92f85c08b60148e521fa829))
 * **core:** cross-account dependencies are missing a stack dependency ([#40104](https://github.com/aws/aws-cdk/issues/40104)) ([aa142dc](https://github.com/aws/aws-cdk/commit/aa142dc2a46aa038ac3773df20c259976a7e62e4))
 * **core:** stack.exportValue can export "foreign" values ([#40088](https://github.com/aws/aws-cdk/issues/40088)) ([b0169a2](https://github.com/aws/aws-cdk/commit/b0169a2799f3ec3b2146cacc2213dae55d1e7d8c))
 * **core:** weak references can cross stage boundaries ([#40089](https://github.com/aws/aws-cdk/issues/40089)) ([f535efc](https://github.com/aws/aws-cdk/commit/f535efce4873de2a42618bb242d8645f03f845cc))
-* **ec2:** remove deprecated hidden property `allowAllTraffic` ([#40080](https://github.com/aws/aws-cdk/issues/40080)) ([6523e82](https://github.com/aws/aws-cdk/commit/6523e82691b55e39c8296b01845ea544daee510b))
-* **s3-deployment:** "unable to calculate hash" when copying cross-region ([#40208](https://github.com/aws/aws-cdk/issues/40208)) ([fae9c73](https://github.com/aws/aws-cdk/commit/fae9c73336d0f10c7b4aee4e4282160101c50bf3)), closes [#39435](https://github.com/aws/aws-cdk/issues/39435)
-* improve documentation and API for Vended Logs Mixin ([#39791](https://github.com/aws/aws-cdk/issues/39791)) ([5e0c9df](https://github.com/aws/aws-cdk/commit/5e0c9dfc069620623c796a81914e29de21131c2e))
 * **core:** wrong reference strength for producer in NestedStack ([#40090](https://github.com/aws/aws-cdk/issues/40090)) ([c3eb4e6](https://github.com/aws/aws-cdk/commit/c3eb4e6f8dd912da90fbcb5180c21e135dd95a8d))
+* **ec2:** remove deprecated hidden property `allowAllTraffic` ([#40080](https://github.com/aws/aws-cdk/issues/40080)) ([6523e82](https://github.com/aws/aws-cdk/commit/6523e82691b55e39c8296b01845ea544daee510b))
 * **iam:** remove deprecated hidden Role property `externalId` ([#40060](https://github.com/aws/aws-cdk/issues/40060)) ([eb0ce36](https://github.com/aws/aws-cdk/commit/eb0ce36a66b83db124ff463faf46d2b67b546aa8))
+* **s3-deployment:** "unable to calculate hash" when copying cross-region ([#40208](https://github.com/aws/aws-cdk/issues/40208)) ([fae9c73](https://github.com/aws/aws-cdk/commit/fae9c73336d0f10c7b4aee4e4282160101c50bf3)), closes [#39435](https://github.com/aws/aws-cdk/issues/39435)
 * **servicecatalog:** dependencies on ProductStack resources are meaningless ([#40045](https://github.com/aws/aws-cdk/issues/40045)) ([2a87db5](https://github.com/aws/aws-cdk/commit/2a87db5629d05d23b9219d44fb8780bc5eed9392))
 
 ## [2.279.0](https://github.com/aws/aws-cdk/compare/v2.278.0...v2.279.0) (2026-12-11)
