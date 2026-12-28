@@ -262,6 +262,20 @@ endpoint.addExternalAccountBinding('OpsTeam', { role: issuanceRole });
 To give a role these permissions without creating the binding in the same app, use
 `endpoint.grants.externalAccountBindingRole(role)`.
 
+If the role is defined in another stack, the binding does not add permissions to it, because the policy would make the
+two stacks depend on each other, and it adds a warning instead. Import the role into the stack of the binding, so the
+binding adds the permissions in that stack:
+
+```ts
+import * as iam from 'aws-cdk-lib/aws-iam';
+
+declare const endpoint: acm.AcmeEndpoint;
+declare const sharedRole: iam.Role; // defined in another stack
+
+const role = iam.Role.fromRoleArn(this, 'SharedRole', sharedRole.roleArn);
+endpoint.addExternalAccountBinding('SharedTeam', { role });
+```
+
 ### ACME metrics
 
 ACME endpoints publish the `CertificateIssuanceSuccess` and `CertificateIssuanceFailed` metrics:

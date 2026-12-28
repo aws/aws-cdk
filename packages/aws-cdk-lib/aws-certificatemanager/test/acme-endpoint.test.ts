@@ -1,7 +1,7 @@
 import { Annotations, Match, Template } from '../../assertions';
 import * as iam from '../../aws-iam';
 import * as route53 from '../../aws-route53';
-import { CfnParameter, Duration, RemovalPolicy, Stack, Tags } from '../../core';
+import { App, CfnParameter, Duration, RemovalPolicy, Stack, Tags } from '../../core';
 import {
   AcmeAuthorizationBehavior,
   AcmeCertificateAuthority,
@@ -886,5 +886,42 @@ describe('grants', () => {
     const statements = Object.values(policies).map((policy: any) => policy.Properties.PolicyDocument.Statement);
     expect(statements).toHaveLength(2);
     expect(statements[0]).toEqual(statements[1]);
+  });
+});
+
+describe('role in another stack', () => {
+  test('adds no permissions and warns when the provided role is in another stack', () => {
+    const app = new App();
+    const roleStack = new Stack(app, 'RoleStack');
+    const acmeStack = new Stack(app, 'AcmeStack');
+    const role = new iam.Role(roleStack, 'Role', { assumedBy: new iam.ServicePrincipal('acm-acme.amazonaws.com') });
+    const endpoint = new AcmeEndpoint(acmeStack, 'Endpoint');
+
+    endpoint.addExternalAccountBinding('Binding', { role });
+
+    expect(() => app.synth()).not.toThrow();
+    Template.fromStack(roleStack).resourceCountIs('AWS::IAM::Policy', 0);
+    Template.fromStack(acmeStack).resourceCountIs('AWS::IAM::Policy', 0);
+    Annotations.fromStack(acmeStack).hasWarning('/AcmeStack/Endpoint/Binding', Match.stringLikeRegexp('the role is in another stack, so no permissions are added to it.*\\[ack: @aws-cdk/aws-certificatemanager:acmeExternalAccountBindingRoleInOtherStack\\]'));
+  });
+
+  test('adds the permissions in the binding stack to a role imported from another stack', () => {
+    const app = new App();
+    const roleStack = new Stack(app, 'RoleStack');
+    const acmeStack = new Stack(app, 'AcmeStack');
+    const sharedRole = new iam.Role(roleStack, 'Role', { assumedBy: new iam.ServicePrincipal('acm-acme.amazonaws.com') });
+    const endpoint = new AcmeEndpoint(acmeStack, 'Endpoint');
+    const role = iam.Role.fromRoleArn(acmeStack, 'SharedRole', sharedRole.roleArn);
+
+    endpoint.addExternalAccountBinding('Binding', { role });
+
+    expect(() => app.synth()).not.toThrow();
+    Template.fromStack(roleStack).resourceCountIs('AWS::IAM::Policy', 0);
+    Template.fromStack(acmeStack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: issueStatements({ 'Fn::GetAtt': ['EndpointEEF1FD8F', 'AcmeEndpointArn'] }),
+      },
+    });
+    Annotations.fromStack(acmeStack).hasNoWarning('*', Match.stringLikeRegexp('acmeExternalAccountBindingRoleInOtherStack'));
   });
 });

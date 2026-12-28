@@ -4,7 +4,7 @@ import type { AcmeExternalAccountBindingReference, IAcmeEndpointRef, IAcmeExtern
 import { CfnAcmeExternalAccountBinding } from './certificatemanager.generated';
 import * as iam from '../../aws-iam';
 import type { Duration, IResource } from '../../core';
-import { Resource, Stack, ValidationError } from '../../core';
+import { Annotations, Resource, Stack, ValidationError } from '../../core';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
@@ -51,6 +51,11 @@ export interface AcmeExternalAccountBindingOptions {
    * binding adds the permissions to issue, tag and revoke ACME certificates
    * for this endpoint to the role, as it does for the default role. Restrict
    * them further with `Deny` statements.
+   *
+   * If the role is in another stack, no permissions are added, because the
+   * policy would make the two stacks depend on each other. A warning is
+   * emitted. Import the role into the stack of the binding with
+   * `iam.Role.fromRoleArn()` and pass the imported role instead.
    *
    * @see https://docs.aws.amazon.com/acm/latest/userguide/security-iam-acme.html
    * @default - a role is created that ACM can assume only on behalf of this
@@ -159,9 +164,16 @@ export class AcmeExternalAccountBinding extends Resource implements IAcmeExterna
     addConstructMetadata(this, props);
 
     const role = props.role ?? this.createDefaultRole();
-    // ACM tags the assumed-role session with the ARN of the endpoint it acts for,
-    // so the permissions only apply to sessions of this binding's endpoint
-    AcmeEndpointGrants.fromAcmeEndpoint(props.endpoint).externalAccountBindingRole(role);
+    if (Stack.of(role) === Stack.of(this)) {
+      // ACM tags the assumed-role session with the ARN of the endpoint it acts for,
+      // so the permissions only apply to sessions of this binding's endpoint
+      AcmeEndpointGrants.fromAcmeEndpoint(props.endpoint).externalAccountBindingRole(role);
+    } else {
+      // A policy on a role in another stack would reference this endpoint, while this binding
+      // references the role, so the two stacks would depend on each other
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-certificatemanager:acmeExternalAccountBindingRoleInOtherStack',
+        'the role is in another stack, so no permissions are added to it. Import the role into this stack with iam.Role.fromRoleArn() and pass the imported role, so that the permissions are added in this stack');
+    }
     this.role = role;
     this.grantPrincipal = role.grantPrincipal;
 
