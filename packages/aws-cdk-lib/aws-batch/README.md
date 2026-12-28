@@ -71,7 +71,9 @@ The reason is that Batch does not accept updates of a Fargate compute environmen
 the default, or if `terminateOnUpdate` or `updateTimeout` are set. Like `updateToLatestImageVersion`, these properties are meant for
 EC2-based compute environments and are
 [not applicable to Fargate](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-batch-computeenvironment.html#cfn-batch-computeenvironment-replacecomputeenvironment).
-With the feature flag, the CDK does not write them to the template.
+Batch ignores `terminateOnUpdate` and `updateTimeout` when it creates a Fargate compute environment, but rejects them in an update.
+With the feature flag, the CDK does not write these properties to the template. Only an explicit `replaceComputeEnvironment: true` is kept, because
+updates work with it.
 
 If you enable the feature flag in an existing project, deploy this change on its own: if another resource fails in the same
 deployment, the rollback of the compute environment fails as well.

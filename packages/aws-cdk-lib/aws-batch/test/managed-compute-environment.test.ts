@@ -1566,7 +1566,7 @@ describe('FargateComputeEnvironment', () => {
 
         Template.fromStack(stack).hasResourceProperties('AWS::Batch::ComputeEnvironment', {
           ReplaceComputeEnvironment: false,
-          UpdatePolicy: {},
+          UpdatePolicy: Match.objectEquals({}),
           ComputeResources: { UpdateToLatestImageVersion: Match.absent() },
         });
       });
