@@ -1,7 +1,7 @@
-import { Match, Template } from '../../assertions';
+import { Annotations, Match, Template } from '../../assertions';
 import * as iam from '../../aws-iam';
 import * as route53 from '../../aws-route53';
-import { Duration, Stack, Tags } from '../../core';
+import { CfnParameter, Duration, Stack, Tags } from '../../core';
 import {
   AcmeAuthorizationBehavior,
   AcmeCertificateAuthority,
@@ -37,7 +37,7 @@ describe('AcmeEndpoint', () => {
 
     new AcmeEndpoint(stack, 'Endpoint', {
       certificateAuthority: AcmeCertificateAuthority.public({
-        allowedKeyAlgorithms: [KeyAlgorithm.EC_PRIME256V1, KeyAlgorithm.RSA_2048],
+        allowedKeyAlgorithms: [KeyAlgorithm.EC_SECP384R1, KeyAlgorithm.RSA_2048],
       }),
       authorizationBehavior: AcmeAuthorizationBehavior.PRE_APPROVED,
       contactRequired: true,
@@ -48,7 +48,7 @@ describe('AcmeEndpoint', () => {
     Template.fromStack(stack).hasResourceProperties('AWS::CertificateManager::AcmeEndpoint', {
       AuthorizationBehavior: 'PRE_APPROVED',
       CertificateAuthority: {
-        PublicCertificateAuthority: { AllowedKeyAlgorithms: ['EC_prime256v1', 'RSA_2048'] },
+        PublicCertificateAuthority: { AllowedKeyAlgorithms: ['EC_secp384r1', 'RSA_2048'] },
       },
       Contact: 'REQUIRED',
       CertificateTags: [{ Key: 'team', Value: 'pki' }],
@@ -56,10 +56,10 @@ describe('AcmeEndpoint', () => {
     });
   });
 
-  test.each([KeyAlgorithm.RSA_1024, KeyAlgorithm.RSA_3072, KeyAlgorithm.RSA_4096, KeyAlgorithm.EC_SECP521R1])(
+  test.each([KeyAlgorithm.RSA_1024, KeyAlgorithm.RSA_3072, KeyAlgorithm.RSA_4096, KeyAlgorithm.EC_PRIME256V1, KeyAlgorithm.EC_SECP521R1])(
     'fails for unsupported key algorithm %s', (algorithm) => {
-      expect(() => AcmeCertificateAuthority.public({ allowedKeyAlgorithms: [KeyAlgorithm.EC_PRIME256V1, algorithm] }))
-        .toThrow(`key algorithm ${JSON.stringify(algorithm.name)} is not supported by ACME endpoints, use one of RSA_2048, EC_prime256v1, EC_secp384r1`);
+      expect(() => AcmeCertificateAuthority.public({ allowedKeyAlgorithms: [KeyAlgorithm.EC_SECP384R1, algorithm] }))
+        .toThrow(`key algorithm ${JSON.stringify(algorithm.name)} is not supported by ACME endpoints, use one of RSA_2048, EC_secp384r1`);
     });
 
   test('accepts all supported key algorithms', () => {
@@ -67,13 +67,30 @@ describe('AcmeEndpoint', () => {
 
     new AcmeEndpoint(stack, 'Endpoint', {
       certificateAuthority: AcmeCertificateAuthority.public({
-        allowedKeyAlgorithms: [KeyAlgorithm.RSA_2048, KeyAlgorithm.EC_PRIME256V1, KeyAlgorithm.EC_SECP384R1],
+        allowedKeyAlgorithms: [KeyAlgorithm.RSA_2048, KeyAlgorithm.EC_SECP384R1],
       }),
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CertificateManager::AcmeEndpoint', {
       CertificateAuthority: {
-        PublicCertificateAuthority: { AllowedKeyAlgorithms: ['RSA_2048', 'EC_prime256v1', 'EC_secp384r1'] },
+        PublicCertificateAuthority: { AllowedKeyAlgorithms: ['RSA_2048', 'EC_secp384r1'] },
+      },
+    });
+  });
+
+  test('accepts an unresolved key algorithm', () => {
+    const stack = new Stack();
+    const algorithm = new CfnParameter(stack, 'Algorithm');
+
+    new AcmeEndpoint(stack, 'Endpoint', {
+      certificateAuthority: AcmeCertificateAuthority.public({
+        allowedKeyAlgorithms: [new KeyAlgorithm(algorithm.valueAsString)],
+      }),
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CertificateManager::AcmeEndpoint', {
+      CertificateAuthority: {
+        PublicCertificateAuthority: { AllowedKeyAlgorithms: [{ Ref: 'Algorithm' }] },
       },
     });
   });
@@ -210,15 +227,13 @@ describe('AcmeEndpoint', () => {
       expect(metric.dimensions).toEqual({ AcmeEndpointArn: ENDPOINT_ARN });
     });
 
-    test('dimensionsMap in props cannot replace the endpoint dimension', () => {
+    test('fails when dimensionsMap is set', () => {
       const stack = new Stack();
       const endpoint = AcmeEndpoint.fromAcmeEndpointArn(stack, 'Endpoint', ENDPOINT_ARN);
 
-      const metric = endpoint.metrics.metric('CertificateIssuanceSuccess', {
-        dimensionsMap: { AcmeEndpointArn: 'arn:aws:acm:us-east-1:123456789012:acme-endpoint/other' },
-      });
-
-      expect(metric.dimensions).toEqual({ AcmeEndpointArn: ENDPOINT_ARN });
+      expect(() => endpoint.metrics.metric('CertificateIssuanceSuccess', {
+        dimensionsMap: { AcmeEndpointArn: 'other' },
+      })).toThrow('dimensionsMap cannot be set for ACME endpoint metrics, which always use the AcmeEndpointArn dimension, got {"AcmeEndpointArn":"other"}');
     });
   });
 });
@@ -492,6 +507,67 @@ describe('AcmeExternalAccountBinding', () => {
       .toThrow(/expiration must be a whole number of minutes and at least 1 minute/);
   });
 
+  test.each([
+    ['DAYS', (amount: number) => Duration.days(amount)],
+    ['HOURS', (amount: number) => Duration.hours(amount)],
+    ['MINUTES', (amount: number) => Duration.minutes(amount)],
+  ])('renders an unresolved expiration in %s', (type, duration) => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+    const amount = new CfnParameter(stack, 'Amount', { type: 'Number' });
+
+    endpoint.addExternalAccountBinding('Binding', { expiration: duration(amount.valueAsNumber) });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CertificateManager::AcmeExternalAccountBinding', {
+      Expiration: { Type: type, Value: { Ref: 'Amount' } },
+    });
+  });
+
+  test('fails for an unresolved expiration in seconds', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+    const amount = new CfnParameter(stack, 'Amount', { type: 'Number' });
+
+    expect(() => endpoint.addExternalAccountBinding('Binding', { expiration: Duration.seconds(amount.valueAsNumber) }))
+      .toThrow(/Duration must be specified as 'Duration.minutes\(\)'/);
+  });
+
+  test('addToRolePolicy adds a statement to the default role', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+
+    const binding = endpoint.addExternalAccountBinding('Binding');
+    binding.addToRolePolicy(new iam.PolicyStatement({
+      effect: iam.Effect.DENY,
+      actions: ['acm:RequestCertificate'],
+      resources: ['*'],
+    }));
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([{ Action: 'acm:RequestCertificate', Effect: 'Deny', Resource: '*' }]),
+      },
+      Roles: [{ Ref: Match.stringLikeRegexp('^EndpointBindingRole') }],
+    });
+  });
+
+  test('addToRolePolicy adds a statement to a provided role', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+    const role = new iam.Role(stack, 'Role', { assumedBy: new iam.ServicePrincipal('acm-acme.amazonaws.com') });
+
+    const binding = endpoint.addExternalAccountBinding('Binding', { role });
+    binding.addToRolePolicy(new iam.PolicyStatement({ actions: ['acm:RequestCertificate'], resources: ['*'] }));
+
+    expect(binding.grantPrincipal).toBe(role);
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: [{ Action: 'acm:RequestCertificate', Effect: 'Allow', Resource: '*' }],
+      },
+      Roles: [{ Ref: Match.stringLikeRegexp('^Role') }],
+    });
+  });
+
   test('renders tags', () => {
     const stack = new Stack();
     const endpoint = new AcmeEndpoint(stack, 'Endpoint');
@@ -511,5 +587,16 @@ describe('AcmeExternalAccountBinding', () => {
 
     expect(binding.acmeExternalAccountBindingArn).toEqual(arn);
     expect(binding.acmeExternalAccountBindingRef.acmeExternalAccountBindingArn).toEqual(arn);
+    expect(binding.role).toBeUndefined();
+  });
+
+  test('addToRolePolicy on an imported binding adds a warning', () => {
+    const stack = new Stack();
+    const binding = AcmeExternalAccountBinding.fromAcmeExternalAccountBindingArn(
+      stack, 'Binding', `${ENDPOINT_ARN}/acme-external-account-binding/66666666-7777-8888-9999-000000000000`);
+
+    binding.addToRolePolicy(new iam.PolicyStatement({ actions: ['acm:RequestCertificate'], resources: ['*'] }));
+
+    Annotations.fromStack(stack).hasWarning('/Default/Binding', Match.stringLikeRegexp('Add statement to this resource\'s role'));
   });
 });

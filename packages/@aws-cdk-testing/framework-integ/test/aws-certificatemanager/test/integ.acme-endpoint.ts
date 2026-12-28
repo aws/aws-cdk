@@ -23,7 +23,7 @@ const hostedZone = PublicHostedZone.fromHostedZoneAttributes(stack, 'HostedZone'
 
 const endpoint = new AcmeEndpoint(stack, 'AcmeEndpoint', {
   certificateAuthority: AcmeCertificateAuthority.public({
-    allowedKeyAlgorithms: [KeyAlgorithm.EC_PRIME256V1, KeyAlgorithm.EC_SECP384R1],
+    allowedKeyAlgorithms: [KeyAlgorithm.EC_SECP384R1],
   }),
   contactRequired: true,
   certificateTags: { purpose: 'integ' },
@@ -72,3 +72,5 @@ integ.assertions.awsApiCall('ACM', 'describeAcmeExternalAccountBinding', {
     AcmeEndpointArn: endpoint.acmeEndpointArn,
   },
 }));
+
+app.synth();

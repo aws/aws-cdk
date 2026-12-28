@@ -1,4 +1,10 @@
 {
+  "/integ-acme-endpoint": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integ-acme-endpoint.template.json"
+    }
+  ],
   "/integ-acme-endpoint/AcmeEndpoint": [
     {
       "type": "aws:cdk:analytics:construct",

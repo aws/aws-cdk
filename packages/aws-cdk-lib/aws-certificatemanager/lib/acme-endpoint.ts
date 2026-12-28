@@ -1,7 +1,7 @@
 import type { Construct } from 'constructs';
 import type { AcmeDomainValidationOptions, IAcmeDomainValidation } from './acme-domain-validation';
 import { AcmeDomainValidation } from './acme-domain-validation';
-import type { AcmeExternalAccountBindingOptions } from './acme-external-account-binding';
+import type { AcmeExternalAccountBindingOptions, IAcmeExternalAccountBinding } from './acme-external-account-binding';
 import { AcmeExternalAccountBinding } from './acme-external-account-binding';
 import type { KeyAlgorithm } from './certificate';
 import type { AcmeEndpointReference, IAcmeEndpointRef } from './certificatemanager.generated';
@@ -46,10 +46,8 @@ export interface IAcmeEndpoint extends IResource, IAcmeEndpointRef {
 
   /**
    * Create an external account binding (EAB) that ACME clients use to register with this endpoint.
-   *
-   * Returns the concrete binding so that policies can be added to its `role`.
    */
-  addExternalAccountBinding(id: string, options?: AcmeExternalAccountBindingOptions): AcmeExternalAccountBinding;
+  addExternalAccountBinding(id: string, options?: AcmeExternalAccountBindingOptions): IAcmeExternalAccountBinding;
 }
 
 /**
@@ -63,7 +61,7 @@ export class AcmeAuthorizationBehavior {
   public static readonly PRE_APPROVED = new AcmeAuthorizationBehavior('PRE_APPROVED');
 
   /**
-   * @param value the authorization behavior value as expected by ACM
+   * @param value - the authorization behavior value as expected by ACM
    */
   constructor(public readonly value: string) {}
 }
@@ -76,8 +74,9 @@ export interface PublicAcmeCertificateAuthorityOptions {
    * The key algorithms that certificates issued through the endpoint may use.
    *
    * Certificate requests whose public key uses any other algorithm are rejected.
-   * Supported values are `KeyAlgorithm.RSA_2048`, `KeyAlgorithm.EC_PRIME256V1`
-   * and `KeyAlgorithm.EC_SECP384R1`, other values throw an error at synthesis.
+   * Supported values are `KeyAlgorithm.RSA_2048` and `KeyAlgorithm.EC_SECP384R1`,
+   * other values throw an error at synthesis. ACM rejects ECDSA P-256
+   * (`KeyAlgorithm.EC_PRIME256V1`) requests, including renewals, from January 6, 2027.
    * An empty list is the same as not setting this property.
    *
    * @default - no key algorithm enforcement
@@ -88,7 +87,7 @@ export interface PublicAcmeCertificateAuthorityOptions {
 /**
  * Key algorithms that ACM accepts for certificates issued through an ACME endpoint
  */
-const ACME_KEY_ALGORITHMS = ['RSA_2048', 'EC_prime256v1', 'EC_secp384r1'];
+const ACME_KEY_ALGORITHMS = ['RSA_2048', 'EC_secp384r1'];
 
 /**
  * The certificate authority an ACME endpoint issues certificates from
@@ -207,7 +206,7 @@ abstract class AcmeEndpointBase extends Resource implements IAcmeEndpoint {
   }
 
   @MethodMetadata()
-  public addExternalAccountBinding(id: string, options: AcmeExternalAccountBindingOptions = {}): AcmeExternalAccountBinding {
+  public addExternalAccountBinding(id: string, options: AcmeExternalAccountBindingOptions = {}): IAcmeExternalAccountBinding {
     return new AcmeExternalAccountBinding(this, id, { ...options, endpoint: this });
   }
 }
@@ -316,11 +315,14 @@ export class AcmeEndpointMetrics {
    * Return the given named metric for this ACME endpoint.
    *
    * The metric always uses the `AcmeEndpointArn` dimension of this endpoint,
-   * a `dimensionsMap` in `props` is ignored.
+   * setting `dimensionsMap` in `props` throws an error.
    *
    * @default - sum over 5 minutes
    */
   public metric(metricName: string, props?: cloudwatch.MetricOptions): cloudwatch.Metric {
+    if (props?.dimensionsMap !== undefined) {
+      throw new ValidationError(lit`AcmeEndpointMetricDimensionsMap`, `dimensionsMap cannot be set for ACME endpoint metrics, which always use the AcmeEndpointArn dimension, got ${JSON.stringify(props.dimensionsMap)}`, this.endpoint);
+    }
     return new cloudwatch.Metric({
       namespace: 'AWS/CertificateManager',
       metricName,

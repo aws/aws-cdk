@@ -4,7 +4,7 @@ import { CfnAcmeExternalAccountBinding } from './certificatemanager.generated';
 import * as iam from '../../aws-iam';
 import type { Duration, IResource } from '../../core';
 import { Resource, Stack, ValidationError } from '../../core';
-import { addConstructMetadata } from '../../core/lib/metadata-resource';
+import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 
@@ -13,13 +13,25 @@ const ACME_SERVICE_PRINCIPAL = 'acm-acme.amazonaws.com';
 /**
  * An external account binding (EAB) of an ACME endpoint
  */
-export interface IAcmeExternalAccountBinding extends IResource, IAcmeExternalAccountBindingRef {
+export interface IAcmeExternalAccountBinding extends IResource, IAcmeExternalAccountBindingRef, iam.IGrantable {
   /**
    * The ARN of the external account binding.
    *
    * @attribute
    */
   readonly acmeExternalAccountBindingArn: string;
+
+  /**
+   * The IAM role that authorizes certificate operations for ACME clients registered with this binding.
+   *
+   * Undefined for an imported binding.
+   */
+  readonly role?: iam.IRoleRef;
+
+  /**
+   * Add a statement to the policy of the binding's role.
+   */
+  addToRolePolicy(statement: iam.PolicyStatement): void;
 }
 
 /**
@@ -34,21 +46,19 @@ export interface AcmeExternalAccountBindingOptions {
    * `sts:AssumeRole`, `sts:TagSession` and `sts:SetSourceIdentity`. No
    * permissions are added to a role that you provide.
    *
-   * An `IRole` is accepted, rather than an `IRoleRef`, because it is exposed as
-   * `role` so that policies can be added to it. [disable-awslint:prefer-ref-interface]
-   *
    * @see https://docs.aws.amazon.com/acm/latest/userguide/security-iam-acme.html
    * @default - a role is created that may issue and revoke ACME certificates
    * for any domain validated on the endpoint, only in sessions that ACM
    * establishes for the endpoint on behalf of this account
    */
-  readonly role?: iam.IRole;
+  readonly role?: iam.IRoleRef & iam.IGrantable;
 
   /**
    * How long the binding credentials can be used to register new ACME accounts.
    *
    * Must be a whole number of minutes. It is rendered in the largest unit
-   * (days, hours or minutes) that represents it exactly.
+   * (days, hours or minutes) that represents it exactly. A duration created
+   * from a token keeps its unit, which must be days, hours or minutes.
    *
    * @default - the binding does not expire
    */
@@ -97,6 +107,12 @@ export class AcmeExternalAccountBinding extends Resource implements IAcmeExterna
     class Import extends Resource implements IAcmeExternalAccountBinding {
       public readonly acmeExternalAccountBindingArn = acmeExternalAccountBindingArn;
       public readonly acmeExternalAccountBindingRef = { acmeExternalAccountBindingArn };
+      public readonly role = undefined;
+      public readonly grantPrincipal: iam.IPrincipal = new iam.UnknownPrincipal({ resource: this });
+
+      public addToRolePolicy(statement: iam.PolicyStatement): void {
+        this.grantPrincipal.addToPrincipalPolicy(statement);
+      }
     }
 
     return new Import(scope, id, { environmentFromArn: acmeExternalAccountBindingArn });
@@ -112,23 +128,30 @@ export class AcmeExternalAccountBinding extends Resource implements IAcmeExterna
   /**
    * The IAM role that authorizes certificate operations for ACME clients registered with this binding.
    */
-  public readonly role: iam.IRole;
+  public readonly role?: iam.IRoleRef;
+
+  /**
+   * The principal to grant permissions to, which is the role of the binding.
+   */
+  public readonly grantPrincipal: iam.IPrincipal;
 
   constructor(scope: Construct, id: string, props: AcmeExternalAccountBindingProps) {
     super(scope, id);
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
-    this.role = props.role ?? this.createDefaultRole(props.endpoint.acmeEndpointRef.acmeEndpointArn);
+    const role = props.role ?? this.createDefaultRole(props.endpoint.acmeEndpointRef.acmeEndpointArn);
+    this.role = role;
+    this.grantPrincipal = role.grantPrincipal;
 
     const resource = new CfnAcmeExternalAccountBinding(this, 'Resource', {
       acmeEndpointArn: props.endpoint.acmeEndpointRef.acmeEndpointArn,
-      roleArn: this.role.roleArn,
+      roleArn: role.roleRef.roleArn,
       expiration: props.expiration ? this.renderExpiration(props.expiration) : undefined,
       tags: props.tags ? Object.entries(props.tags).map(([key, value]) => ({ key, value })) : undefined,
     });
     // The role's policies must exist before ACM uses the role to issue certificates through this binding
-    resource.node.addDependency(this.role);
+    resource.node.addDependency(role);
 
     this.acmeExternalAccountBindingArn = resource.attrAcmeExternalAccountBindingArn;
   }
@@ -137,7 +160,15 @@ export class AcmeExternalAccountBinding extends Resource implements IAcmeExterna
     return { acmeExternalAccountBindingArn: this.acmeExternalAccountBindingArn };
   }
 
-  private createDefaultRole(acmeEndpointArn: string): iam.IRole {
+  /**
+   * Add a statement to the policy of the binding's role.
+   */
+  @MethodMetadata()
+  public addToRolePolicy(statement: iam.PolicyStatement): void {
+    this.grantPrincipal.addToPrincipalPolicy(statement);
+  }
+
+  private createDefaultRole(acmeEndpointArn: string): iam.Role {
     // Only allow sessions that ACM establishes for ACME, whose source identities begin with `acm-acme-`,
     // on behalf of this account (confused deputy prevention)
     const conditions = {
@@ -179,7 +210,16 @@ export class AcmeExternalAccountBinding extends Resource implements IAcmeExterna
 
   private renderExpiration(expiration: Duration): CfnAcmeExternalAccountBinding.ExpirationProperty {
     if (expiration.isUnresolved()) {
-      return { type: 'MINUTES', value: expiration.toMinutes() };
+      // The amount of a token duration cannot be converted, so keep the unit it was created with.
+      switch (expiration.unitLabel()) {
+        case 'days':
+          return { type: 'DAYS', value: expiration.toDays() };
+        case 'hours':
+          return { type: 'HOURS', value: expiration.toHours() };
+        default:
+          // Fails for units that ACM does not support, such as seconds
+          return { type: 'MINUTES', value: expiration.toMinutes() };
+      }
     }
     const minutes = expiration.toMinutes({ integral: false });
     if (!Number.isInteger(minutes) || minutes < 1) {
