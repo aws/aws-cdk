@@ -2439,10 +2439,10 @@
     "@smithy/types" "^4.21.0"
     tslib "^2.6.2"
 
-"@aws/cloudformation-validate@~1.17.1":
-  version "1.17.1"
-  resolved "https://registry.npmjs.org/@aws/cloudformation-validate/-/cloudformation-validate-1.17.1.tgz#d7e27705e2131626651967d27291bad88a203f6e"
-  integrity sha512-Rf3ISGZYfXq1c0fOSYYt33UvF5lSmphnl8JpCvlFMyAa5qc7GECXc8kPq1HL5+62leUQWMIiWceYjkuQhhJmZw==
+"@aws/cloudformation-validate@~1.18.0":
+  version "1.18.0"
+  resolved "https://registry.npmjs.org/@aws/cloudformation-validate/-/cloudformation-validate-1.18.0.tgz#73db0651cbc5211a7588591ea781d41ed0cee40a"
+  integrity sha512-o0SrOoNdOXDhcOir3NmyhIXM5FHE4CNo8fLrH2yN1OFiF4TFsa1750fsh7xjcriKpQnIMIJBFA95fH+G1fildA==
 
 "@aws/lambda-invoke-store@^0.3.0":
   version "0.3.0"
