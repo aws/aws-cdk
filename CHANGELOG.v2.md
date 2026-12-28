@@ -7,18 +7,11 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### ⚠ BREAKING CHANGES
 
-* ** L1 resources are automatically generated from public CloudFormation Resource Schemas. They are built to closely reflect the real state of CloudFormation. Sometimes these updates can contain changes that are incompatible with previous types, but more accurately reflect reality. In this release we have changed:
+L1 resources are automatically generated from public CloudFormation Resource Schemas. They are built to closely reflect the real state of CloudFormation. Sometimes these updates can contain changes that are incompatible with previous types, but more accurately reflect reality. In this release we have changed:
 
-aws-mwaa: AWS::MWAA::Environment: DagS3Path property is now required.
-aws-mwaa: AWS::MWAA::Environment: ExecutionRoleArn property is now required.
-aws-mwaa: AWS::MWAA::Environment: NetworkConfiguration property is now required.
-aws-mwaa: AWS::MWAA::Environment: SourceBucketArn property is now required.
-aws-mwaa: AWS::MWAA::Environment: ModuleLoggingConfiguration.Enabled property is now required.
-aws-mwaa: AWS::MWAA::Environment: ModuleLoggingConfiguration.LogLevel property is now required.
-* ** L1 resources are automatically generated from public CloudFormation Resource Schemas. They are built to closely reflect the real state of CloudFormation. Sometimes these updates can contain changes that are incompatible with previous types, but more accurately reflect reality. In this release we have changed:
-
-aws-elasticsearch: AWS::Elasticsearch::Domain: Id attribute removed.
-aws-lakeformation: AWS::LakeFormation::DataLakeSettings: Id attribute removed.
+* **aws-elasticsearch:** `AWS::Elasticsearch::Domain` `Id` attribute removed.
+* **aws-lakeformation:** `AWS::LakeFormation::DataLakeSettings` `Id` attribute removed.
+* **aws-mwaa:** `AWS::MWAA::Environment` `DagS3Path`, `ExecutionRoleArn`, `NetworkConfiguration`, `SourceBucketArn`, `ModuleLoggingConfiguration.Enabled` and `ModuleLoggingConfiguration.LogLevel` are now required.
 
 ### Features
 
