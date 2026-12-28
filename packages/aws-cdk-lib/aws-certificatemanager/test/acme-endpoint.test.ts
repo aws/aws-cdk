@@ -662,3 +662,27 @@ describe('AcmeExternalAccountBinding', () => {
     Annotations.fromStack(stack).hasWarning('/Default/Binding', Match.stringLikeRegexp('Add statement to this resource\'s role'));
   });
 });
+
+describe('empty tags', () => {
+  test('a domain validation omits Tags for an empty map', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+
+    endpoint.addDomainValidation('Example', { domainName: 'example.com', tags: {} });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CertificateManager::AcmeDomainValidation', {
+      Tags: Match.absent(),
+    });
+  });
+
+  test('an external account binding omits Tags for an empty map', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+
+    endpoint.addExternalAccountBinding('Binding', { tags: {} });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CertificateManager::AcmeExternalAccountBinding', {
+      Tags: Match.absent(),
+    });
+  });
+});

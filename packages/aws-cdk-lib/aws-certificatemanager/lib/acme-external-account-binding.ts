@@ -148,7 +148,7 @@ export class AcmeExternalAccountBinding extends Resource implements IAcmeExterna
       acmeEndpointArn: props.endpoint.acmeEndpointRef.acmeEndpointArn,
       roleArn: role.roleRef.roleArn,
       expiration: props.expiration ? this.renderExpiration(props.expiration) : undefined,
-      tags: props.tags ? Object.entries(props.tags).map(([key, value]) => ({ key, value })) : undefined,
+      tags: props.tags && Object.keys(props.tags).length > 0 ? Object.entries(props.tags).map(([key, value]) => ({ key, value })) : undefined,
     });
     // The role's policies must exist before ACM uses the role to issue certificates through this binding
     resource.node.addDependency(role);

@@ -149,7 +149,7 @@ export class AcmeDomainValidation extends Resource implements IAcmeDomainValidat
           domainScope: renderDomainScope(props),
         },
       },
-      tags: props.tags ? Object.entries(props.tags).map(([key, value]) => ({ key, value })) : undefined,
+      tags: props.tags && Object.keys(props.tags).length > 0 ? Object.entries(props.tags).map(([key, value]) => ({ key, value })) : undefined,
     });
 
     this.acmeDomainValidationArn = resource.attrArn;
