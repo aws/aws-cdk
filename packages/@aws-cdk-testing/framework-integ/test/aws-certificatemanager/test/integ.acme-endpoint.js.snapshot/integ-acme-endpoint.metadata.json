@@ -19,6 +19,20 @@
       "data": "*"
     }
   ],
+  "/integ-acme-endpoint/MinimalAcmeEndpoint": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
   "/integ-acme-endpoint/BootstrapVersion": [
     {
       "type": "aws:cdk:logicalId",
@@ -49,6 +63,24 @@
       "data": "*"
     }
   ],
+  "/integ-acme-endpoint/MinimalAcmeEndpoint/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MinimalAcmeEndpoint5DDCBDA0"
+    }
+  ],
+  "/integ-acme-endpoint/MinimalAcmeEndpoint/MinimalDomainValidation": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/integ-acme-endpoint/MinimalAcmeEndpoint/MinimalExternalAccountBinding": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
   "/integ-acme-endpoint/Exports/Output{\"Fn::GetAtt\":[\"AcmeEndpoint78A75014\",\"AcmeEndpointArn\"]}": [
     {
       "type": "aws:cdk:logicalId",
@@ -61,10 +93,40 @@
       "data": "ExportsOutputFnGetAttAcmeEndpointDomainValidationB4B5D601Arn40FBD77A"
     }
   ],
+  "/integ-acme-endpoint/Exports/Output{\"Fn::GetAtt\":[\"AcmeEndpointExternalAccountBindingRole0260ADC0\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttAcmeEndpointExternalAccountBindingRole0260ADC0Arn7937706D"
+    }
+  ],
   "/integ-acme-endpoint/Exports/Output{\"Fn::GetAtt\":[\"AcmeEndpointExternalAccountBinding05A661BF\",\"AcmeExternalAccountBindingArn\"]}": [
     {
       "type": "aws:cdk:logicalId",
       "data": "ExportsOutputFnGetAttAcmeEndpointExternalAccountBinding05A661BFAcmeExternalAccountBindingArnDCC110F1"
+    }
+  ],
+  "/integ-acme-endpoint/Exports/Output{\"Fn::GetAtt\":[\"MinimalAcmeEndpoint5DDCBDA0\",\"AcmeEndpointArn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttMinimalAcmeEndpoint5DDCBDA0AcmeEndpointArn8D66DF19"
+    }
+  ],
+  "/integ-acme-endpoint/Exports/Output{\"Fn::GetAtt\":[\"MinimalAcmeEndpointMinimalDomainValidation7C689FE2\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttMinimalAcmeEndpointMinimalDomainValidation7C689FE2ArnBDE8C6DD"
+    }
+  ],
+  "/integ-acme-endpoint/Exports/Output{\"Fn::GetAtt\":[\"MinimalAcmeEndpointMinimalExternalAccountBindingRole0EAACF82\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttMinimalAcmeEndpointMinimalExternalAccountBindingRole0EAACF82ArnCC12B410"
+    }
+  ],
+  "/integ-acme-endpoint/Exports/Output{\"Fn::GetAtt\":[\"MinimalAcmeEndpointMinimalExternalAccountBindingE9AA37DF\",\"AcmeExternalAccountBindingArn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttMinimalAcmeEndpointMinimalExternalAccountBindingE9AA37DFAcmeExternalAccountBindingArn2D525BF0"
     }
   ],
   "/integ-acme-endpoint/AcmeEndpoint/DomainValidation/Resource": [
@@ -122,6 +184,61 @@
       "data": "AcmeEndpointExternalAccountBinding05A661BF"
     }
   ],
+  "/integ-acme-endpoint/MinimalAcmeEndpoint/MinimalDomainValidation/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MinimalAcmeEndpointMinimalDomainValidation7C689FE2"
+    }
+  ],
+  "/integ-acme-endpoint/MinimalAcmeEndpoint/MinimalExternalAccountBinding/Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/integ-acme-endpoint/MinimalAcmeEndpoint/MinimalExternalAccountBinding/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MinimalAcmeEndpointMinimalExternalAccountBindingE9AA37DF"
+    }
+  ],
   "/integ-acme-endpoint/AcmeEndpoint/ExternalAccountBinding/Role/Resource": [
     {
       "type": "aws:cdk:logicalId",
@@ -166,10 +283,60 @@
       }
     }
   ],
+  "/integ-acme-endpoint/MinimalAcmeEndpoint/MinimalExternalAccountBinding/Role/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MinimalAcmeEndpointMinimalExternalAccountBindingRole0EAACF82"
+    }
+  ],
+  "/integ-acme-endpoint/MinimalAcmeEndpoint/MinimalExternalAccountBinding/Role/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
   "/integ-acme-endpoint/AcmeEndpoint/ExternalAccountBinding/Role/DefaultPolicy/Resource": [
     {
       "type": "aws:cdk:logicalId",
       "data": "AcmeEndpointExternalAccountBindingRoleDefaultPolicy7F64D84C"
+    }
+  ],
+  "/integ-acme-endpoint/MinimalAcmeEndpoint/MinimalExternalAccountBinding/Role/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MinimalAcmeEndpointMinimalExternalAccountBindingRoleDefaultPolicy7A244793"
     }
   ]
 }

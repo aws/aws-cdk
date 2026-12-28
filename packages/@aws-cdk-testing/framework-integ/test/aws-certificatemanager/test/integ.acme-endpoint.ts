@@ -42,6 +42,17 @@ const binding = endpoint.addExternalAccountBinding('ExternalAccountBinding', {
   expiration: Duration.days(1),
 });
 
+const minimalEndpoint = new AcmeEndpoint(stack, 'MinimalAcmeEndpoint', {
+  removalPolicy: RemovalPolicy.DESTROY,
+});
+
+const minimalValidation = minimalEndpoint.addDomainValidation('MinimalDomainValidation', {
+  domainName: hostedZoneName,
+  hostedZone,
+});
+
+const minimalBinding = minimalEndpoint.addExternalAccountBinding('MinimalExternalAccountBinding');
+
 const integ = new IntegTest(app, 'integ-test', {
   testCases: [stack],
   diffAssets: true,
@@ -63,14 +74,55 @@ integ.assertions.awsApiCall('ACM', 'describeAcmeDomainValidation', {
 }).expect(ExpectedResult.objectLike({
   AcmeDomainValidation: {
     DomainName: hostedZoneName,
+    Status: 'VALID',
+    PrevalidationType: 'DNS',
+    PrevalidationDetails: {
+      DnsPrevalidation: {
+        HostedZoneId: hostedZoneId,
+        DomainScope: {
+          ExactDomain: 'ENABLED',
+          Subdomains: 'ENABLED',
+          Wildcards: 'DISABLED',
+        },
+      },
+    },
   },
-}));
+})).waitForAssertions({
+  totalTimeout: Duration.minutes(5),
+  interval: Duration.seconds(15),
+});
 
 integ.assertions.awsApiCall('ACM', 'describeAcmeExternalAccountBinding', {
   AcmeExternalAccountBindingArn: binding.acmeExternalAccountBindingArn,
 }).expect(ExpectedResult.objectLike({
   ExternalAccountBinding: {
     AcmeEndpointArn: endpoint.acmeEndpointArn,
+    RoleArn: binding.role!.roleRef.roleArn,
+  },
+}));
+
+integ.assertions.awsApiCall('ACM', 'describeAcmeEndpoint', {
+  AcmeEndpointArn: minimalEndpoint.acmeEndpointArn,
+}).expect(ExpectedResult.objectLike({
+  AcmeEndpoint: {
+    Status: 'ACTIVE',
+  },
+}));
+
+integ.assertions.awsApiCall('ACM', 'describeAcmeDomainValidation', {
+  AcmeDomainValidationArn: minimalValidation.acmeDomainValidationArn,
+}).expect(ExpectedResult.objectLike({
+  AcmeDomainValidation: {
+    DomainName: hostedZoneName,
+  },
+}));
+
+integ.assertions.awsApiCall('ACM', 'describeAcmeExternalAccountBinding', {
+  AcmeExternalAccountBindingArn: minimalBinding.acmeExternalAccountBindingArn,
+}).expect(ExpectedResult.objectLike({
+  ExternalAccountBinding: {
+    AcmeEndpointArn: minimalEndpoint.acmeEndpointArn,
+    RoleArn: minimalBinding.role!.roleRef.roleArn,
   },
 }));
 
