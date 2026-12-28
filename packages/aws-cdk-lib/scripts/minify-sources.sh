@@ -11,6 +11,9 @@
 # into a single file; however, experiments with this (so far) have not worked due to circular
 # dependencies in imports that lead to errors like "... is not a constructor". There are also
 # potentially concerns with relative file usage (e.g., `__dirname`) in source. For now, this helps a bit.
+#
+# `--line-limit` keeps lines short: when an error is thrown from library code and not caught,
+# Node prints the offending source line. Without a limit, that line is an entire minified file.
 ###
 
 scriptdir=$(cd $(dirname $0) && pwd)
@@ -21,6 +24,7 @@ find . -name '*.js' ! -name '.eslintrc.js' ! -name 'jest.config.js' ! -path '*no
   --format=cjs \
   --minify-whitespace \
   --minify-syntax \
+  --line-limit=200 \
   --tsconfig=tsconfig.json \
   --allow-overwrite \
   --outdir=.
