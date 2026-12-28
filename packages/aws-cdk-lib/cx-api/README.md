@@ -794,3 +794,20 @@ _cdk.json_
   }
 }
 ```
+
+* `@aws-cdk/aws-ssm:importedStringParameterFullName`
+
+When enabled, the `parameterName` of a parameter that is imported with `StringParameter.fromStringParameterArn()` is
+the full name, for example `/my/app/param` for `arn:aws:ssm:us-east-1:123456789012:parameter/my/app/param`.
+
+Without this flag, `parameterName` is only the last level of the name (`param`).
+
+_cdk.json_
+
+```json
+{
+  "context": {
+    "@aws-cdk/aws-ssm:importedStringParameterFullName": true
+  }
+}
+```

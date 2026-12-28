@@ -10,7 +10,7 @@ import type { IResource } from '../../core';
 import {
   Annotations,
   CfnDynamicReference, CfnDynamicReferenceService, CfnParameter,
-  ContextProvider, Fn, Resource, Stack, Token,
+  ContextProvider, FeatureFlags, Fn, Resource, Stack, Token,
   Tokenization,
 } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
@@ -18,6 +18,7 @@ import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { isFnBase } from '../../core/lib/private/cfn-intrinsics';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
+import { SSM_IMPORTED_STRING_PARAMETER_FULL_NAME } from '../../cx-api';
 
 /**
  * An SSM Parameter reference.
@@ -520,6 +521,11 @@ export class StringParameter extends ParameterBase implements IStringParameter {
 
   /**
    * Imports an external string parameter by ARN.
+   *
+   * If the name of the parameter has more than one level (e.g. `/my/app/param`),
+   * `parameterName` is only the last level (`param`), unless the
+   * `@aws-cdk/aws-ssm:importedStringParameterFullName` feature flag is enabled.
+   * To read a parameter of another account at runtime, use `parameterArn`.
    */
   public static fromStringParameterArn(scope: Construct, id: string, stringParameterArn: string): IStringParameter {
     if (Token.isUnresolved(stringParameterArn)) {
@@ -541,6 +547,15 @@ export class StringParameter extends ParameterBase implements IStringParameter {
       throw new ValidationError(lit`StringParameterArnMustBeSameRegion`, 'stringParameterArn must be in the same region as the stack', scope);
     }
 
+    let parameterName = stringParameterArn.split('/').pop()?.replace(/parameter\/$/, '') ?? '';
+    if (FeatureFlags.of(scope).isEnabled(SSM_IMPORTED_STRING_PARAMETER_FULL_NAME)) {
+      // `a` and `/a` have the same ARN, so keep `a` for one level. A name with more levels always starts with a slash.
+      const resourceName = arnParts[5].replace(/^parameter\/+/, '');
+      if (resourceName.includes('/')) {
+        parameterName = `/${resourceName}`;
+      }
+    }
+
     const parameterType = ParameterValueType.STRING;
 
     // Defer creation of the `CfnParameter` until `stringValue` is actually read, so importing a
@@ -548,7 +563,7 @@ export class StringParameter extends ParameterBase implements IStringParameter {
     // (which triggers a spurious W2001 warning). See https://github.com/aws/aws-cdk/issues/38396
     let cfnParameter: CfnParameter | undefined;
     class Import extends ParameterBase {
-      public readonly parameterName = stringParameterArn.split('/').pop()?.replace(/parameter\/$/, '') ?? '';
+      public readonly parameterName = parameterName;
       public readonly parameterArn = stringParameterArn;
       public readonly parameterType = parameterType;
 

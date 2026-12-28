@@ -141,6 +141,8 @@ Things to note:
 
 - The AWS Systems Manager Parameter Store parameter being referenced must be located in the same AWS region as the AWS CDK stack that is consuming or using the parameter.
 
+- If the name of the parameter has more than one level (e.g. `/my/app/param`), `sharedParam.parameterName` is only the last level (`param`), unless the `@aws-cdk/aws-ssm:importedStringParameterFullName` feature flag is enabled. To read a parameter of another account at runtime, use `sharedParam.parameterArn`.
+
 In summary, the process involves three main steps:
 
 1. The sharing account creates the SSM parameter(s) in the advanced tier.

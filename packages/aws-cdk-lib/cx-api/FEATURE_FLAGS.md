@@ -126,6 +126,7 @@ Flags come in three types:
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
+| [@aws-cdk/aws-ssm:importedStringParameterFullName](#aws-cdkaws-ssmimportedstringparameterfullname) | When enabled, a string parameter that is imported by ARN has its full name, not only the last level | V2NEXT | fix |
 
 <!-- END table -->
 
@@ -210,6 +211,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-secretsmanager:useAttachedSecretResourcePolicyForSecretTargetAttachments": true,
     "@aws-cdk/aws-signer:signingProfileNamePassedToCfn": true,
     "@aws-cdk/aws-sns-subscriptions:restrictSqsDescryption": true,
+    "@aws-cdk/aws-ssm:importedStringParameterFullName": true,
     "@aws-cdk/aws-stepfunctions-tasks:enableEmrServicePolicyV2": true,
     "@aws-cdk/aws-stepfunctions-tasks:fixRunEcsTaskPolicy": true,
     "@aws-cdk/aws-stepfunctions:useDistributedMapResultWriterV2": true,
@@ -2780,6 +2782,29 @@ deployment, so let running executions finish first.
 | 2.279.0 | `true` | `true` |
 
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
+
+
+### @aws-cdk/aws-ssm:importedStringParameterFullName
+
+*When enabled, a string parameter that is imported by ARN has its full name, not only the last level*
+
+Flag type: Backwards incompatible bugfix
+
+Without this flag, the `parameterName` of a parameter that is imported with `StringParameter.fromStringParameterArn()`
+is only the last level of the name. For example, the name is `param` for an ARN that ends with
+`parameter/my/app/param`. A program that reads the parameter by this name does not find it.
+
+When this flag is enabled, `parameterName` is the full name (`/my/app/param`). Names with one level do not change.
+The ARN, the value and the granted permissions of the parameter do not change.
+
+Enabling this flag also changes the value in stacks that use `parameterName` in another place, such as a stack
+output. CloudFormation does not allow a change to an output value that another stack imports.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
 
 
 <!-- END details -->
