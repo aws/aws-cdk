@@ -314,12 +314,17 @@ describe('name of an imported group with @aws-cdk/aws-iam:importedGroupNameWitho
 
     // WHEN
     group.addToPrincipalPolicy(new PolicyStatement({ actions: ['s3:GetObject'], resources: ['*'] }));
+    new ManagedPolicy(stack, 'ManagedPolicy', {
+      groups: [group],
+      statements: [new PolicyStatement({ actions: ['s3:GetObject'], resources: ['*'] })],
+    });
     new User(stack, 'NewUser', { groups: [group] });
     User.fromUserName(stack, 'ImportedUser', 'john').addToGroup(group);
 
     // THEN
     const template = Template.fromStack(stack);
     template.hasResourceProperties('AWS::IAM::Policy', { Groups: [groupName] });
+    template.hasResourceProperties('AWS::IAM::ManagedPolicy', { Groups: [groupName] });
     template.hasResourceProperties('AWS::IAM::User', { Groups: [groupName] });
     template.hasResourceProperties('AWS::IAM::UserToGroupAddition', { GroupName: groupName });
   });
