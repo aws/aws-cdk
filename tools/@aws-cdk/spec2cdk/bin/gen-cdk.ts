@@ -33,7 +33,8 @@ async function main() {
   // Generate all L1s based on config in scope-map.json
 
   const generated = (await generateAll(libDir, {
-    skippedServices: [],
+    // AWS::CDK::Metadata is added by CDK's own stack metadata, so it needs no separate L1 module.
+    skippedServices: ['AWS::CDK'],
     scopeMapPath: moduleMapPath,
     isStable,
     orgs,
