@@ -2,7 +2,7 @@ import type { Construct } from 'constructs';
 import type { AcmeDomainValidationReference, IAcmeDomainValidationRef, IAcmeEndpointRef } from './certificatemanager.generated';
 import { CfnAcmeDomainValidation } from './certificatemanager.generated';
 import type { IResource } from '../../core';
-import { Resource } from '../../core';
+import { Annotations, Resource } from '../../core';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import type { IHostedZoneRef } from '../../interfaces/generated/aws-route53-interfaces.generated';
@@ -121,6 +121,11 @@ export class AcmeDomainValidation extends Resource implements IAcmeDomainValidat
     super(scope, id);
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
+
+    if (!props.hostedZone) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-certificatemanager:acmeDomainValidationWithoutHostedZone',
+        'no hostedZone is specified, so the DNS validation record must be created manually. The stack deployment waits until the domain is validated');
+    }
 
     const resource = new CfnAcmeDomainValidation(this, 'Resource', {
       acmeEndpointArn: props.endpoint.acmeEndpointRef.acmeEndpointArn,

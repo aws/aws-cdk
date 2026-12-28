@@ -306,6 +306,27 @@ describe('AcmeDomainValidation', () => {
     });
   });
 
+  test('warns when no hosted zone is specified', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+
+    endpoint.addDomainValidation('Example', { domainName: 'example.com' });
+
+    Annotations.fromStack(stack).hasWarning('/Default/Endpoint/Example', Match.stringLikeRegexp('no hostedZone is specified, so the DNS validation record must be created manually'));
+  });
+
+  test('does not warn when a hosted zone is specified', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+
+    endpoint.addDomainValidation('Example', {
+      domainName: 'example.com',
+      hostedZone: route53.HostedZone.fromHostedZoneId(stack, 'Zone', 'Z0123456789ABCDEFGHIJ'),
+    });
+
+    Annotations.fromStack(stack).hasNoWarning('*', Match.anyValue());
+  });
+
   test('only renders the domain scope settings that are set', () => {
     const stack = new Stack();
     const endpoint = new AcmeEndpoint(stack, 'Endpoint');
