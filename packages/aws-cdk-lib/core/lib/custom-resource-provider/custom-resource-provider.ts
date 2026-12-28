@@ -163,5 +163,5 @@ function customResourceProviderRuntimeToString(x: CustomResourceProviderRuntime)
  * The name of the latest Lambda node runtime available by AWS region.
  */
 export function determineLatestNodeRuntimeName(scope: Construct): string {
-  return templateStackOf(scope).regionalFact(FactName.LATEST_NODE_RUNTIME, 'nodejs24.x');
+  return templateStackOf(scope).regionalFact(FactName.LATEST_NODE_RUNTIME, 'nodejs26.x');
 }

@@ -1,4 +1,10 @@
 {
+  "/ClusterExistingNamespace/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ClusterExistingNamespaceDefaultTestDeployAssertC44466B7.template.json"
+    }
+  ],
   "/ClusterExistingNamespace/DefaultTest/DeployAssert/BootstrapVersion": [
     {
       "type": "aws:cdk:logicalId",

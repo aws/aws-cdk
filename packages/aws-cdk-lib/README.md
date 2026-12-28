@@ -864,7 +864,7 @@ stack-unique identifier and returns the service token:
 ```ts
 const serviceToken = CustomResourceProvider.getOrCreate(this, 'Custom::MyCustomResourceType', {
   codeDirectory: `${__dirname}/my-handler`,
-  runtime: CustomResourceProviderRuntime.NODEJS_24_X,
+  runtime: CustomResourceProviderRuntime.NODEJS_26_X,
   description: "Lambda function created by the custom resource provider",
 });
 

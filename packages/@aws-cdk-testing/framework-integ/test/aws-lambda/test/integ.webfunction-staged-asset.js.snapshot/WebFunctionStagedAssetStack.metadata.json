@@ -8,7 +8,11 @@
   "/WebFunctionStagedAssetStack/Automatic": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "code": "*",
+        "runtime": "*",
+        "defaultEndpointAuth": "IamAuth"
+      }
     }
   ],
   "/WebFunctionStagedAssetStack/AWSCDKWebFunctionAssetBucket": [
@@ -79,7 +83,11 @@
   "/WebFunctionStagedAssetStack/AutomaticSecond": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "code": "*",
+        "runtime": "*",
+        "defaultEndpointAuth": "IamAuth"
+      }
     }
   ],
   "/WebFunctionStagedAssetStack/CallerCodeBucket": [
@@ -96,7 +104,11 @@
   "/WebFunctionStagedAssetStack/Specific": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "code": "*",
+        "runtime": "*",
+        "defaultEndpointAuth": "IamAuth"
+      }
     }
   ],
   "/WebFunctionStagedAssetStack/S3ObjectCopyLogGroupe2f8cf6b1b0f4b3f9a2c6f1f5b6d4a71destb0df12e147489a5bf23e813b8a44565f": [
@@ -182,7 +194,12 @@
   "/WebFunctionStagedAssetStack/Automatic/Endpoint": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "authType": "IamAuth",
+        "endpointName": "*",
+        "webFunction": "*",
+        "traffic": "*"
+      }
     }
   ],
   "/WebFunctionStagedAssetStack/AWSCDKWebFunctionAssetBucket/Resource": [
@@ -352,7 +369,12 @@
   "/WebFunctionStagedAssetStack/AutomaticSecond/Endpoint": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "authType": "IamAuth",
+        "endpointName": "*",
+        "webFunction": "*",
+        "traffic": "*"
+      }
     }
   ],
   "/WebFunctionStagedAssetStack/CallerCodeBucket/Resource": [
@@ -418,7 +440,12 @@
   "/WebFunctionStagedAssetStack/Specific/Endpoint": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "authType": "IamAuth",
+        "endpointName": "*",
+        "webFunction": "*",
+        "traffic": "*"
+      }
     }
   ],
   "/WebFunctionStagedAssetStack/S3ObjectCopyLogGroupe2f8cf6b1b0f4b3f9a2c6f1f5b6d4a71destb0df12e147489a5bf23e813b8a44565f/Resource": [
