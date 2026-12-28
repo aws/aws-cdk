@@ -1,5 +1,5 @@
 {
-  "version": "53.0.0",
+  "version": "56.0.0",
   "files": {
     "b560d91ae3e35b8a2e85980e73c2ad30cd92a0db8c5b9fc876fa73842e997d03": {
       "displayName": "aws-cdk-pipes-sources-sqs Template",

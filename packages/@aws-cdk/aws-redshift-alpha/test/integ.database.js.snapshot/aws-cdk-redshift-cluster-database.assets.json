@@ -1,44 +1,46 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
-    "38b0c048f977fe53ae95b956555f667f7347d7dd6a5625616dd74dcd76295fc5": {
+    "ae0580db8a3bcf91dc7c586717542c3d2aed281b26f8bb9e84d88fff1c025c89": {
       "displayName": "Query Redshift Database3de5bea727da479686625efb56431b5f/Code",
       "source": {
-        "path": "asset.38b0c048f977fe53ae95b956555f667f7347d7dd6a5625616dd74dcd76295fc5",
-        "packaging": "zip"
+        "path": "asset.ae0580db8a3bcf91dc7c586717542c3d2aed281b26f8bb9e84d88fff1c025c89",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
-        "current_account-current_region-b8fd91bc": {
+        "current_account-current_region-ca9e3e83": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "38b0c048f977fe53ae95b956555f667f7347d7dd6a5625616dd74dcd76295fc5.zip",
+          "objectKey": "ae0580db8a3bcf91dc7c586717542c3d2aed281b26f8bb9e84d88fff1c025c89.zip",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
     },
-    "1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe": {
+    "13e1d1463ac20b7efdb1a12bac8b303af888e253485a5b8d45da36173b78906a": {
       "displayName": "User/Resource/Provider/framework-onEvent/Code",
       "source": {
-        "path": "asset.1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe",
-        "packaging": "zip"
+        "path": "asset.13e1d1463ac20b7efdb1a12bac8b303af888e253485a5b8d45da36173b78906a",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
-        "current_account-current_region-2a5d021b": {
+        "current_account-current_region-91f361b4": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "1513a46beda7e9e4bd33dd1b7fb240e4309d6f6a71bf2d62add82648422188fe.zip",
+          "objectKey": "13e1d1463ac20b7efdb1a12bac8b303af888e253485a5b8d45da36173b78906a.zip",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
     },
-    "05cda814f94a5d771c368f6592087998a153a6d73eea5fc6a5e4e13e952b40af": {
+    "be83717195a3c1936a95af208c7d6292fe68c29e3b45f8798dc2cbdd0d1d9e0e": {
       "displayName": "aws-cdk-redshift-cluster-database Template",
       "source": {
         "path": "aws-cdk-redshift-cluster-database.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-3e288b11": {
+        "current_account-current_region-e179551d": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "05cda814f94a5d771c368f6592087998a153a6d73eea5fc6a5e4e13e952b40af.json",
+          "objectKey": "be83717195a3c1936a95af208c7d6292fe68c29e3b45f8798dc2cbdd0d1d9e0e.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

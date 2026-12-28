@@ -1,11 +1,12 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4": {
       "displayName": "bucket-deployment-cross-region-bucket/Custom::S3AutoDeleteObjectsCustomResourceProvider Code",
       "source": {
         "path": "asset.721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-us-west-2-c26ea399": {
@@ -20,7 +21,8 @@
       "displayName": "bucket-deployment-cross-region-bucket/Custom::CrossRegionExportWriterCustomResourceProvider Code",
       "source": {
         "path": "asset.4e93376c24f5f6f8798bc24fcfd49d527de13ff9400007e7125865cf9fb76743",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-us-west-2-cc773d16": {
@@ -31,16 +33,16 @@
         }
       }
     },
-    "43b8ec928ff40d44eb3fe9efe98ea3920cd8c46a13068f35e93c6b4794d1db9a": {
+    "8a5b06c0a8b59bc2a63f7b1549f6faa2d5d7fbd9b1106e3d6e9d55a4d2b4a387": {
       "displayName": "bucket-deployment-cross-region-bucket Template",
       "source": {
         "path": "bucket-deployment-cross-region-bucket.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-us-west-2-ffc88d7a": {
+        "current_account-us-west-2-747e3148": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-west-2",
-          "objectKey": "43b8ec928ff40d44eb3fe9efe98ea3920cd8c46a13068f35e93c6b4794d1db9a.json",
+          "objectKey": "8a5b06c0a8b59bc2a63f7b1549f6faa2d5d7fbd9b1106e3d6e9d55a4d2b4a387.json",
           "region": "us-west-2",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-west-2"
         }
