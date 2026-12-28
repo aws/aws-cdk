@@ -1,11 +1,12 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "c56ac0efa74faf3860a6ae520c7c77aafc5252480c00537377a48f430c4084b2": {
       "displayName": "integ-provider-with-waiter-state-machine/Custom::VpcRestrictDefaultSGCustomResourceProvider Code",
       "source": {
         "path": "asset.c56ac0efa74faf3860a6ae520c7c77aafc5252480c00537377a48f430c4084b2",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-9049ef93": {
@@ -19,7 +20,8 @@
       "displayName": "MyProvider/framework-onEvent/Code",
       "source": {
         "path": "asset.13e1d1463ac20b7efdb1a12bac8b303af888e253485a5b8d45da36173b78906a",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-91f361b4": {
@@ -29,16 +31,16 @@
         }
       }
     },
-    "13bb45954cc2ad32853c4209cc1e5cd7917ea850ee67c75832fd947b4421f0d2": {
+    "1e260db26f071e149f03076be12a413528fcbd3a51c4c453aae7afa4b48b4588": {
       "displayName": "integ-provider-with-waiter-state-machine Template",
       "source": {
         "path": "integ-provider-with-waiter-state-machine.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-08c2dfaf": {
+        "current_account-current_region-ba6de701": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "13bb45954cc2ad32853c4209cc1e5cd7917ea850ee67c75832fd947b4421f0d2.json",
+          "objectKey": "1e260db26f071e149f03076be12a413528fcbd3a51c4c453aae7afa4b48b4588.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

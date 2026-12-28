@@ -9,9 +9,17 @@
     {
       "type": "aws:cdk:templateFile",
       "data": "integbucketdeploymentcrossstackssmSsmStack4B7729C6.nested.template.json"
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integbucketdeploymentcrossstackssmSsmStack4B7729C6.nested.template.json"
     }
   ],
   "/integ-bucket-deployment-cross-stack-ssm/S3Stack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integbucketdeploymentcrossstackssmS3StackDF7B2ACF.nested.template.json"
+    },
     {
       "type": "aws:cdk:templateFile",
       "data": "integbucketdeploymentcrossstackssmS3StackDF7B2ACF.nested.template.json"
