@@ -63,6 +63,13 @@
       }
     ]
   },
+  "aws-amplifygen3": {
+    "scopes": [
+      {
+        "namespace": "AWS::AmplifyGen3"
+      }
+    ]
+  },
   "aws-amplifyuibuilder": {
     "scopes": [
       {
@@ -206,6 +213,13 @@
       }
     ]
   },
+  "aws-assurance": {
+    "scopes": [
+      {
+        "namespace": "AWS::Assurance"
+      }
+    ]
+  },
   "aws-athena": {
     "scopes": [
       {
@@ -252,6 +266,13 @@
     "scopes": [
       {
         "namespace": "AWS::Backup"
+      }
+    ]
+  },
+  "aws-backupexternal": {
+    "scopes": [
+      {
+        "namespace": "AWS::BackupExternal"
       }
     ]
   },
@@ -399,6 +420,13 @@
     "scopes": [
       {
         "namespace": "AWS::Cloud9"
+      }
+    ]
+  },
+  "aws-cloudextensions": {
+    "scopes": [
+      {
+        "namespace": "AWS::CloudExtensions"
       }
     ]
   },

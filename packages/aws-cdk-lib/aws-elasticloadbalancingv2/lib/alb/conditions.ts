@@ -81,7 +81,7 @@ export abstract class ListenerCondition {
   /**
    * Create a host-header listener rule condition
    *
-   * @param values Hosts for host headers
+   * @param values - Hosts for host headers
    */
   public static hostHeaders(values: string[]): ListenerCondition {
     return new HostHeaderListenerCondition(values);
@@ -90,7 +90,7 @@ export abstract class ListenerCondition {
   /**
    * Create a host-header listener rule condition using regular expressions
    *
-   * @param values Regular expression patterns to match against the host header
+   * @param values - Regular expression patterns to match against the host header
    */
   public static hostHeadersRegex(values: string[]): ListenerCondition {
     return new HostHeaderRegexListenerCondition(values);
@@ -99,8 +99,8 @@ export abstract class ListenerCondition {
   /**
    * Create a http-header listener rule condition
    *
-   * @param name HTTP header name
-   * @param values HTTP header values
+   * @param name - HTTP header name
+   * @param values - HTTP header values
    */
   public static httpHeader(name: string, values: string[]): ListenerCondition {
     return new HttpHeaderListenerCondition(name, values);
@@ -109,8 +109,8 @@ export abstract class ListenerCondition {
   /**
    * Create a http-header listener rule condition using regular expressions
    *
-   * @param name HTTP header name
-   * @param values Regular expression patterns to match against the HTTP header value
+   * @param name - HTTP header name
+   * @param values - Regular expression patterns to match against the HTTP header value
    */
   public static httpHeaderRegex(
     name: string,
@@ -122,7 +122,7 @@ export abstract class ListenerCondition {
   /**
    * Create a http-request-method listener rule condition
    *
-   * @param values HTTP request methods
+   * @param values - HTTP request methods
    */
   public static httpRequestMethods(values: string[]): ListenerCondition {
     return new HttpRequestMethodListenerCondition(values);
@@ -131,7 +131,7 @@ export abstract class ListenerCondition {
   /**
    * Create a path-pattern listener rule condition
    *
-   * @param values Path patterns
+   * @param values - Path patterns
    */
   public static pathPatterns(values: string[]): ListenerCondition {
     return new PathPatternListenerCondition(values);
@@ -140,7 +140,7 @@ export abstract class ListenerCondition {
   /**
    * Create a path-pattern listener rule condition using regular expressions
    *
-   * @param values Regular expression patterns to match against the request URL path
+   * @param values - Regular expression patterns to match against the request URL path
    */
   public static pathPatternsRegex(values: string[]): ListenerCondition {
     return new PathPatternRegexListenerCondition(values);
@@ -149,7 +149,7 @@ export abstract class ListenerCondition {
   /**
    * Create a query-string listener rule condition
    *
-   * @param values Query string key/value pairs
+   * @param values - Query string key/value pairs
    */
   public static queryStrings(
     values: QueryStringCondition[],
@@ -160,7 +160,7 @@ export abstract class ListenerCondition {
   /**
    * Create a source-ip listener rule condition
    *
-   * @param values Source ips
+   * @param values - Source ips
    */
   public static sourceIps(values: string[]): ListenerCondition {
     return new SourceIpListenerCondition(values);

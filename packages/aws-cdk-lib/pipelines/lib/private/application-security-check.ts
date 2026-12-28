@@ -34,11 +34,13 @@ export class ApplicationSecurityCheck extends Construct {
    * A lambda function that approves a Manual Approval Action, given
    * the following payload:
    *
+   * ```
    * {
    *  "PipelineName": [CodePipelineName],
    *  "StageName": [CodePipelineStageName],
    *  "ActionName": [ManualApprovalActionName]
    * }
+   * ```
    */
   public readonly preApproveLambda: lambda.Function;
   /**

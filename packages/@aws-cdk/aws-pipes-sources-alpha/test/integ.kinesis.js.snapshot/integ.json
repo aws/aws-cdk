@@ -1,5 +1,5 @@
 {
-  "version": "53.0.0",
+  "version": "56.0.0",
   "testCases": {
     "integtest-pipe-source-kinesis/DefaultTest": {
       "stacks": [
@@ -9,5 +9,6 @@
       "assertionStackName": "integtestpipesourcekinesisDefaultTestDeployAssert6F0A38D7"
     }
   },
-  "minimumCliVersion": "2.1123.0"
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
 }

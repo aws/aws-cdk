@@ -1,11 +1,12 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4": {
       "displayName": "sqs-bucket-notifications/Custom::S3AutoDeleteObjectsCustomResourceProvider Code",
       "source": {
         "path": "asset.721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-9a78531b": {
@@ -15,16 +16,16 @@
         }
       }
     },
-    "c10227787cc2708bc7476274683e93287ce2eb979ded257d969e6b2ab4804ed7": {
+    "0fd3d0bdb9f79e6e11121a6f91a95a8a77246016e5fd7025bead80c00e824fd6": {
       "displayName": "sqs-bucket-notifications Template",
       "source": {
         "path": "sqs-bucket-notifications.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-47727310": {
+        "current_account-current_region-862b8b21": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "c10227787cc2708bc7476274683e93287ce2eb979ded257d969e6b2ab4804ed7.json",
+          "objectKey": "0fd3d0bdb9f79e6e11121a6f91a95a8a77246016e5fd7025bead80c00e824fd6.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

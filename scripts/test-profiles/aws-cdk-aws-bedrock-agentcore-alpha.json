@@ -1,0 +1,7 @@
+{
+  "medianSeconds": 4,
+  "slowFiles": {
+    "test/agentcore/memory/memory.test.ts": 19,
+    "test/agentcore/runtime/runtime-artifact.test.ts": 15
+  }
+}

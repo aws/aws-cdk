@@ -222,7 +222,7 @@ export class CapacityProviderOptions {
    *
    * You can specify between 1 and 20 capacity providers.
    *
-   * @param capacityProviderStrategy The capacity provider strategy to use for the task.
+   * @param capacityProviderStrategy - The capacity provider strategy to use for the task.
    */
   public static custom(capacityProviderStrategy: ecs.CapacityProviderStrategy[]): CapacityProviderOptions {
     if (capacityProviderStrategy.length < 1 || capacityProviderStrategy.length > 20) {

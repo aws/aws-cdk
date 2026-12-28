@@ -19,21 +19,8 @@ async function main() {
 
   recurse(config, []);
 
-  for (const [fqn, components] of Object.entries(framework)) {
-    const module = new HandlerFrameworkModule(fqn);
-    for (const component of components) {
-      const outfile = calculateOutfile(component.sourceCode);
-      if (component.minifyAndBundle ?? true) {
-        await minifyAndBundle(component.sourceCode, outfile);
-      } else {
-        fs.mkdirSync(path.dirname(outfile), { recursive: true });
-        fs.copyFileSync(component.sourceCode, outfile);
-      }
-      const codeDirectory = path.dirname(outfile).split('/').pop() ?? '';
-      const sourceHash = calculateDirectoryHash(path.dirname(outfile));
-      module.build(component, codeDirectory, sourceHash);
-    }
-
+  const modules = await generateModules(framework);
+  for (const [fqn, module] of Object.entries(modules)) {
     if (module.hasComponents) {
       module.renderTo(`dist/${fqn}.generated.ts`);
     }
@@ -56,6 +43,40 @@ async function main() {
       }
     }
   }
+}
+
+/**
+ * Write the code of every component to dist/, then build one module per fqn.
+ *
+ * Several components can write into one handler directory (a Python handler's
+ * sub-packages are NO_OP components), so asset hashes are calculated only after
+ * all code is written. Each hash then covers every file the handler's asset ships.
+ */
+export async function generateModules(componentsByModule: { [fqn: string]: ComponentProps[] }) {
+  for (const components of Object.values(componentsByModule)) {
+    for (const component of components) {
+      const outfile = calculateOutfile(component.sourceCode);
+      if (component.minifyAndBundle ?? true) {
+        await minifyAndBundle(component.sourceCode, outfile);
+      } else {
+        fs.mkdirSync(path.dirname(outfile), { recursive: true });
+        fs.copyFileSync(component.sourceCode, outfile);
+      }
+    }
+  }
+
+  const modules: { [fqn: string]: HandlerFrameworkModule } = {};
+  for (const [fqn, components] of Object.entries(componentsByModule)) {
+    const module = new HandlerFrameworkModule(fqn);
+    for (const component of components) {
+      const outfile = calculateOutfile(component.sourceCode);
+      const codeDirectory = path.dirname(outfile).split('/').pop() ?? '';
+      const sourceHash = calculateDirectoryHash(path.dirname(outfile));
+      module.build(component, codeDirectory, sourceHash);
+    }
+    modules[fqn] = module;
+  }
+  return modules;
 }
 
 async function minifyAndBundle(infile: string, outfile: string) {

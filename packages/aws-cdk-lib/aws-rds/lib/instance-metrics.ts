@@ -11,7 +11,7 @@ export class DatabaseInstanceMetrics {
   /**
    * Creates the metrics for the given database instance.
    *
-   * @param instance The database instance to create the metrics for
+   * @param instance - The database instance to create the metrics for
    */
   public static fromDatabaseInstance(instance: aws_rds.IDBInstanceRef): DatabaseInstanceMetrics {
     return new DatabaseInstanceMetrics(instance);
@@ -26,8 +26,8 @@ export class DatabaseInstanceMetrics {
    * dimension, so the metric no longer refers to this instance unless the new
    * dimensions include it.
    *
-   * @param metricName The name of the metric in the `AWS/RDS` namespace
-   * @param props Properties to override on the metric
+   * @param metricName - The name of the metric in the `AWS/RDS` namespace
+   * @param props - Properties to override on the metric
    */
   public metric(metricName: string, props?: cloudwatch.MetricOptions): cloudwatch.Metric {
     return new cloudwatch.Metric({

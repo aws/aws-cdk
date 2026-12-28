@@ -17,9 +17,9 @@ export interface HttpNlbIntegrationProps extends HttpPrivateIntegrationOptions {
  */
 export class HttpNlbIntegration extends HttpPrivateIntegration {
   /**
-   * @param id id of the underlying integration construct
-   * @param listener the ELB network listener
-   * @param props properties to configure the integration
+   * @param id - id of the underlying integration construct
+   * @param listener - the ELB network listener
+   * @param props - properties to configure the integration
    */
   constructor(
     id: string,

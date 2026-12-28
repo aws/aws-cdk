@@ -117,7 +117,7 @@ export interface VpcNetworkConfigurationProps {
 export class RouterNetworkConfiguration {
   /**
    * Create a public network configuration
-   * @param props Public network configuration properties
+   * @param props - Public network configuration properties
    * @returns RouterNetworkConfiguration instance for public setup
    */
   public static publicNetwork(props: PublicNetworkConfigurationProps = {}): RouterNetworkConfiguration {
@@ -129,7 +129,7 @@ export class RouterNetworkConfiguration {
 
   /**
    * Create a VPC network configuration
-   * @param props VPC network configuration properties
+   * @param props - VPC network configuration properties
    * @returns RouterNetworkConfiguration instance for VPC setup
    */
   public static vpc(props: VpcNetworkConfigurationProps): RouterNetworkConfiguration {
@@ -196,9 +196,9 @@ export class RouterNetworkInterface extends RouterNetworkInterfaceBase {
   /**
    * Import an existing Router Network Interface from its ARN.
    *
-   * @param scope The parent construct
-   * @param id The construct id
-   * @param routerNetworkInterfaceArn The ARN of the Router Network Interface
+   * @param scope - The parent construct
+   * @param id - The construct id
+   * @param routerNetworkInterfaceArn - The ARN of the Router Network Interface
    * @returns A Router Network Interface construct
    */
   public static fromRouterNetworkInterfaceArn(scope: Construct, id: string, routerNetworkInterfaceArn: string): IRouterNetworkInterface {
@@ -211,9 +211,9 @@ export class RouterNetworkInterface extends RouterNetworkInterfaceBase {
    * Provide `routerNetworkInterfaceId` when importing an interface that was deployed
    * externally — otherwise accessing it on the imported construct will throw.
    *
-   * @param scope The parent construct
-   * @param id The construct id
-   * @param attrs The Router Network Interface attributes
+   * @param scope - The parent construct
+   * @param id - The construct id
+   * @param attrs - The Router Network Interface attributes
    * @returns A Router Network Interface construct
    */
   public static fromRouterNetworkInterfaceAttributes(

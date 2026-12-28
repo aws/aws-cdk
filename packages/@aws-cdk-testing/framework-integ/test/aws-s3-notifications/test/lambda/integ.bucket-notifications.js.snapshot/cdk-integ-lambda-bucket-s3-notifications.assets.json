@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "ed0de31844e2f6330f4a4ea2c36e0a518887a9558786b9efde5b79c1ebcc0b20": {
       "displayName": "cdk-integ-lambda-bucket-s3-notifications Template",
@@ -8,7 +8,7 @@
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-8f051c83": {
+        "current_account-current_region-8e7547a4": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
           "objectKey": "ed0de31844e2f6330f4a4ea2c36e0a518887a9558786b9efde5b79c1ebcc0b20.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"

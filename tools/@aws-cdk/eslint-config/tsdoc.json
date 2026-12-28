@@ -1,0 +1,14 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/tsdoc/v0/tsdoc.schema.json",
+  "tagDefinitions": [
+    { "tagName": "@default", "syntaxKind": "block" },
+    { "tagName": "@stability", "syntaxKind": "block" },
+    { "tagName": "@cloudformationResource", "syntaxKind": "block" },
+    { "tagName": "@subclassable", "syntaxKind": "modifier" },
+    { "tagName": "@jsii", "syntaxKind": "modifier" },
+    { "tagName": "@struct", "syntaxKind": "modifier" },
+    { "tagName": "@attribute", "syntaxKind": "modifier" },
+    { "tagName": "@resource", "syntaxKind": "modifier" },
+    { "tagName": "@linkcode", "syntaxKind": "inline", "allowMultiple": true }
+  ]
+}

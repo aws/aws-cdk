@@ -31,7 +31,7 @@ export interface IRuleSetContent {
    * Called when the matchmaking ruleSet is initialized to allow this object to bind
    * to the stack and add resources.
    *
-   * @param _scope The binding scope.
+   * @param _scope - The binding scope.
    */
   bind(_scope: Construct): RuleSetBodyConfig;
 }
@@ -60,7 +60,7 @@ export class RuleSetContent implements IRuleSetContent {
   /**
    * Matchmaking ruleSet body from a file
    * @returns `RuleSetContentBase` based on JSON file content.
-   * @param path The path to the ruleSet body file
+   * @param path - The path to the ruleSet body file
    */
   public static fromJsonFile(path: string): IRuleSetContent {
     if (!fs.existsSync(path)) {
@@ -78,7 +78,7 @@ export class RuleSetContent implements IRuleSetContent {
   /**
    * Inline body for Matchmaking ruleSet
    * @returns `RuleSetContent` with inline code.
-   * @param body The actual ruleSet body (maximum 65535 characters)
+   * @param body - The actual ruleSet body (maximum 65535 characters)
    */
   public static fromInline(body: string): IRuleSetContent {
     if (body && body.length > 65535) {
@@ -106,7 +106,7 @@ export class RuleSetContent implements IRuleSetContent {
    * Called when the matchmaking ruleSet is initialized to allow this object to bind
    * to the stack and add resources.
    *
-   * @param _scope The binding scope.
+   * @param _scope - The binding scope.
    */
   public bind(_scope: Construct): RuleSetBodyConfig {
     return {

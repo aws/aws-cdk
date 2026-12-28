@@ -134,9 +134,9 @@ export class JenkinsProvider extends BaseJenkinsProvider {
    * Import a Jenkins provider registered either outside the CDK,
    * or in a different CDK Stack.
    *
-   * @param scope the parent Construct for the new provider
-   * @param id the identifier of the new provider Construct
-   * @param attrs the properties used to identify the existing provider
+   * @param scope - the parent Construct for the new provider
+   * @param id - the identifier of the new provider Construct
+   * @param attrs - the properties used to identify the existing provider
    * @returns a new Construct representing a reference to an existing Jenkins provider
    */
   public static fromJenkinsProviderAttributes(scope: Construct, id: string, attrs: JenkinsProviderAttributes): IJenkinsProvider {

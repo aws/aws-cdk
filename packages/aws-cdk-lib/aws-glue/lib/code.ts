@@ -12,8 +12,8 @@ import { md5hash, lit } from '../../core/lib/helpers-internal';
 export abstract class Code {
   /**
    * Job code as an S3 object.
-   * @param bucket The S3 bucket
-   * @param key The object key
+   * @param bucket - The S3 bucket
+   * @param key - The object key
    */
   public static fromBucket(bucket: s3.IBucket, key: string): S3Code {
     return new S3Code(bucket, key);
@@ -22,7 +22,7 @@ export abstract class Code {
   /**
    * Job code from a local disk path.
    *
-   * @param path code file (not a directory).
+   * @param path - code file (not a directory).
    */
   public static fromAsset(path: string, options?: s3assets.AssetOptions): AssetCode {
     return new AssetCode(path, options);
@@ -60,7 +60,7 @@ export class AssetCode extends Code {
   private asset?: s3assets.Asset;
 
   /**
-   * @param path The path to the Code file.
+   * @param path - The path to the Code file.
    */
   constructor(private readonly path: string, private readonly options: s3assets.AssetOptions = { }) {
     super();

@@ -114,7 +114,10 @@ export function packageCompiler(compilers: CompilerOverrides, options?: CDKBuild
     }
     return [compilers.jsii || require.resolve('jsii/bin/jsii'), ...args];
   } else {
-    return [compilers.tsc || require.resolve('typescript/bin/tsc'), '--build'];
+    // Compile with TypeScript 7 (the same one jsii 7.1 uses). The `typescript` package stays on 6 because
+    // eslint, ts-node and ts-jest need its JavaScript API, which TypeScript 7 does not ship.
+    // Not '--build': that would also recompile referenced projects with plain tsc, clobbering jsii output
+    return [compilers.tsc || path.join(path.dirname(require.resolve('@typescript/native/package.json')), 'bin', 'tsc')];
   }
 }
 

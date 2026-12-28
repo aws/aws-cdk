@@ -219,9 +219,9 @@ export class Alias extends AliasBase {
   /**
    * Import an existing KMS Alias defined outside the CDK app.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param attrs the properties of the referenced KMS Alias
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param attrs - the properties of the referenced KMS Alias
    */
   public static fromAliasAttributes(scope: Construct, id: string, attrs: AliasAttributes): IAlias {
     class _Alias extends AliasBase {
@@ -241,9 +241,9 @@ export class Alias extends AliasBase {
    * They will only modify the principal policy, not the key resource policy.
    * Without the feature flag `grant*` methods will be a no-op.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param aliasName The full name of the KMS Alias (e.g., 'alias/aws/s3', 'alias/myKeyAlias').
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param aliasName - The full name of the KMS Alias (e.g., 'alias/aws/s3', 'alias/myKeyAlias').
    */
   public static fromAliasName(scope: Construct, id: string, aliasName: string): IAlias {
     class Import extends Resource implements IAlias {

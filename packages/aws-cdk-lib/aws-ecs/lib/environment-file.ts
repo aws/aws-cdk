@@ -12,7 +12,7 @@ export abstract class EnvironmentFile {
   /**
    * Loads the environment file from a local disk path.
    *
-   * @param path Local disk path
+   * @param path - Local disk path
    */
   public static fromAsset(path: string, options?: AssetOptions): AssetEnvironmentFile {
     return new AssetEnvironmentFile(path, options);
@@ -22,9 +22,9 @@ export abstract class EnvironmentFile {
    * Loads the environment file from an S3 bucket.
    *
    * @returns `S3EnvironmentFile` associated with the specified S3 object.
-   * @param bucket The S3 bucket
-   * @param key The object key
-   * @param objectVersion Optional S3 object version
+   * @param bucket - The S3 bucket
+   * @param key - The object key
+   * @param objectVersion - Optional S3 object version
    */
   public static fromBucket(bucket: IBucket, key: string, objectVersion?: string): S3EnvironmentFile {
     return new S3EnvironmentFile(bucket, key, objectVersion);
@@ -34,7 +34,7 @@ export abstract class EnvironmentFile {
    * Called when the container is initialized to allow this object to bind
    * to the stack.
    *
-   * @param scope The binding scope
+   * @param scope - The binding scope
    */
   public abstract bind(scope: Construct): EnvironmentFileConfig;
 }
@@ -46,7 +46,7 @@ export class AssetEnvironmentFile extends EnvironmentFile {
   private asset?: Asset;
 
   /**
-   * @param path The path to the asset file or directory.
+   * @param path - The path to the asset file or directory.
    */
   constructor(public readonly path: string, private readonly options: AssetOptions = { }) {
     super();

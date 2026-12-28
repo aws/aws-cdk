@@ -1,14 +1,28 @@
 {
+  "/BatchConsumableResourceIntegTest": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "BatchConsumableResourceIntegTest.template.json"
+    }
+  ],
   "/BatchConsumableResourceIntegTest/ReplenishableResource": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "consumableResourceName": "*",
+        "resourceType": "REPLENISHABLE",
+        "totalQuantity": "*"
+      }
     }
   ],
   "/BatchConsumableResourceIntegTest/NonReplenishableResource": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "consumableResourceName": "*",
+        "resourceType": "NON_REPLENISHABLE",
+        "totalQuantity": "*"
+      }
     }
   ],
   "/BatchConsumableResourceIntegTest/BootstrapVersion": [

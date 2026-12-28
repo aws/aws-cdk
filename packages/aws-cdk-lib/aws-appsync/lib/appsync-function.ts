@@ -7,7 +7,7 @@ import type { IGraphqlApi } from './graphqlapi-base';
 import type { MappingTemplate } from './mapping-template';
 import type { FunctionRuntime } from './runtime';
 import type { IResource } from '../../core';
-import { Resource, Lazy, Fn, ValidationError } from '../../core';
+import { Resource, Fn, ValidationError } from '../../core';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
@@ -127,9 +127,7 @@ export class AppsyncFunction extends Resource implements IAppsyncFunction {
    */
   public static fromAppsyncFunctionAttributes(scope: Construct, id: string, attrs: AppsyncFunctionAttributes): IAppsyncFunction {
     class Import extends Resource {
-      public readonly functionId = Lazy.stringValue({
-        produce: () => Fn.select(3, Fn.split('/', attrs.functionArn)),
-      });
+      public readonly functionId = Fn.select(3, Fn.split('/', attrs.functionArn));
       public readonly functionArn = attrs.functionArn;
       constructor(s: Construct, i: string) {
         super(s, i);

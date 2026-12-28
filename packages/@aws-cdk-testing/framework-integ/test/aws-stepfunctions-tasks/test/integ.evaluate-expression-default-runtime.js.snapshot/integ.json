@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "testCases": {
     "EvaluateExpressionInteg/DefaultTest": {
       "stacks": [
@@ -11,5 +11,5 @@
     }
   },
   "enableLookups": true,
-  "minimumCliVersion": "2.1145.0"
+  "minimumCliVersion": "2.1151.1"
 }

@@ -106,8 +106,8 @@ export class Schema {
   /**
    * Creates a decimal type.
    *
-   * @param precision the total number of digits, between 1 and 38
-   * @param scale the number of digits in the fractional part, between 0 and 38; the default is 0
+   * @param precision - the total number of digits, between 1 and 38
+   * @param scale - the number of digits in the fractional part, between 0 and 38; the default is 0
    * @see https://docs.aws.amazon.com/athena/latest/ug/data-types.html
    */
   public static decimal(precision: number, scale?: number): Type {
@@ -123,7 +123,7 @@ export class Schema {
   /**
    * Fixed length character data, with a specified length between 1 and 255.
    *
-   * @param length length between 1 and 255
+   * @param length - length between 1 and 255
    */
   public static char(length: number): Type {
     if (length <= 0 || length > 255) {
@@ -138,7 +138,7 @@ export class Schema {
   /**
    * Variable length character data, with a specified length between 1 and 65535.
    *
-   * @param length length between 1 and 65535.
+   * @param length - length between 1 and 65535.
    */
   public static varchar(length: number): Type {
     if (length <= 0 || length > 65535) {
@@ -153,7 +153,7 @@ export class Schema {
   /**
    * Creates an array of some other type.
    *
-   * @param itemType type contained by the array.
+   * @param itemType - type contained by the array.
    */
   public static array(itemType: Type): Type {
     return Type._of(`array<${itemType.inputString}>`, false);
@@ -162,8 +162,8 @@ export class Schema {
   /**
    * Creates a map of some primitive key type to some value type.
    *
-   * @param keyType type of key, must be a primitive.
-   * @param valueType type fo the value indexed by the key.
+   * @param keyType - type of key, must be a primitive.
+   * @param valueType - type fo the value indexed by the key.
    */
   public static map(keyType: Type, valueType: Type): Type {
     if (!keyType.isPrimitive) {
@@ -175,7 +175,7 @@ export class Schema {
   /**
    * Creates a nested structure containing individually named and typed columns.
    *
-   * @param columns the columns of the structure.
+   * @param columns - the columns of the structure.
    */
   public static struct(columns: Column[]): Type {
     return Type._of(`struct<${columns.map(column => {
@@ -189,8 +189,8 @@ export class Schema {
    * Escape hatch for column types the other `Schema` factories don't model. The
    * `inputString` is emitted verbatim and is not validated.
    *
-   * @param inputString the Glue input string for the type (for example `interval_day_to_second`).
-   * @param isPrimitive whether the type is a primitive (non-nested) data type. Defaults to true.
+   * @param inputString - the Glue input string for the type (for example `interval_day_to_second`).
+   * @param isPrimitive - whether the type is a primitive (non-nested) data type. Defaults to true.
    */
   public static custom(inputString: string, isPrimitive?: boolean): Type {
     return Type._of(inputString, isPrimitive ?? true);

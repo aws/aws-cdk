@@ -1,4 +1,10 @@
 {
+  "/aws-cdk-aws-apigateway-stepfunctions-startexecution-without-default-method-responses": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-aws-apigateway-stepfunctions-startexecution-without-default-method-responses.template.json"
+    }
+  ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution-without-default-method-responses/my-rest-api": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -72,7 +78,7 @@
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution-without-default-method-responses/my-rest-api/Deployment/Resource": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "myrestapiDeployment010A9D4F12568fb696a861db4a2dc4685be33f8d"
+      "data": "myrestapiDeployment010A9D4F2bd446eb76cb3341a653a9d8474eb164"
     }
   ],
   "/aws-cdk-aws-apigateway-stepfunctions-startexecution-without-default-method-responses/my-rest-api/DeploymentStage.prod/Resource": [

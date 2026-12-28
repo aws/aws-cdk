@@ -329,7 +329,23 @@ describe('Gateway Coverage Tests', () => {
           Match.objectLike({
             Action: 'secretsmanager:GetSecretValue',
             Effect: 'Allow',
-            Resource: { 'Fn::Join': ['', Match.arrayWith([':secret:bedrock-agentcore-identity!*'])] }, // wildcard for CDK-created provider secrets (arn:*:secretsmanager:*:*:secret:bedrock-agentcore-identity!*)
+            // This provider's secret. The provider name is read from the provider ARN at deploy time.
+            Resource: {
+              'Fn::Join': ['', [
+                'arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:', { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' },
+                ':secret:bedrock-agentcore-identity!default/apikey/',
+                {
+                  'Fn::Select': [3, {
+                    'Fn::Split': ['/', {
+                      'Fn::Select': [5, {
+                        'Fn::Split': [':', { 'Fn::GetAtt': [stack.getLogicalId(apiKey.node.defaultChild as cdk.CfnElement), 'CredentialProviderArn'] }],
+                      }],
+                    }],
+                  }],
+                },
+                '-*',
+              ]],
+            },
           }),
         ]),
       },
@@ -409,7 +425,23 @@ describe('Gateway Coverage Tests', () => {
           Match.objectLike({
             Action: 'secretsmanager:GetSecretValue',
             Effect: 'Allow',
-            Resource: { 'Fn::Join': ['', Match.arrayWith([':secret:bedrock-agentcore-identity!*'])] }, // wildcard for CDK-created provider secrets (arn:*:secretsmanager:*:*:secret:bedrock-agentcore-identity!*)
+            // This provider's secret. The provider name is read from the provider ARN at deploy time.
+            Resource: {
+              'Fn::Join': ['', [
+                'arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:', { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' },
+                ':secret:bedrock-agentcore-identity!default/oauth2/',
+                {
+                  'Fn::Select': [3, {
+                    'Fn::Split': ['/', {
+                      'Fn::Select': [5, {
+                        'Fn::Split': [':', { 'Fn::GetAtt': [stack.getLogicalId(oauth.node.defaultChild as cdk.CfnElement), 'CredentialProviderArn'] }],
+                      }],
+                    }],
+                  }],
+                },
+                '-*',
+              ]],
+            },
           }),
         ]),
       },
@@ -453,6 +485,105 @@ describe('Gateway Coverage Tests', () => {
         ]),
       },
     });
+  });
+
+  test('fromApiKeyIdentityArn with a literal provider ARN and a token secret ARN scopes to the named provider secret', () => {
+    const gateway = new Gateway(stack, 'Gateway', { gatewayName: 'my-gateway' });
+    const secretArn = cdk.Fn.importValue('api-key-provider-secret-arn');
+
+    gateway.addOpenApiTarget('T', {
+      gatewayTargetName: 'target',
+      apiSchema: minimalOpenApiSchema,
+      validateOpenApiSchema: false,
+      credentialProviderConfigurations: [
+        GatewayCredentialProvider.fromApiKeyIdentityArn({
+          providerArn: 'arn:aws:bedrock-agentcore:us-east-1:123456789012:token-vault/default/apikeycredentialprovider/my-key',
+          secretArn,
+        }),
+      ],
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: 'secretsmanager:GetSecretValue',
+            Resource: {
+              'Fn::Join': ['', [
+                'arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:', { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' },
+                ':secret:bedrock-agentcore-identity!default/apikey/my-key-*',
+              ]],
+            },
+          }),
+        ]),
+      },
+    });
+  });
+
+  test('fromOauthIdentityArn with a literal provider ARN and a token secret ARN scopes to the named provider secret', () => {
+    const gateway = new Gateway(stack, 'Gateway', { gatewayName: 'my-gateway' });
+    const secretArn = cdk.Fn.importValue('oauth-provider-secret-arn');
+
+    gateway.addOpenApiTarget('T', {
+      gatewayTargetName: 'target',
+      apiSchema: minimalOpenApiSchema,
+      validateOpenApiSchema: false,
+      credentialProviderConfigurations: [
+        GatewayCredentialProvider.fromOauthIdentityArn({
+          providerArn: 'arn:aws:bedrock-agentcore:us-east-1:123456789012:token-vault/default/oauth2credentialprovider/my-oauth',
+          secretArn,
+          scopes: ['read'],
+        }),
+      ],
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: 'secretsmanager:GetSecretValue',
+            Resource: {
+              'Fn::Join': ['', [
+                'arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:', { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' },
+                ':secret:bedrock-agentcore-identity!default/oauth2/my-oauth-*',
+              ]],
+            },
+          }),
+        ]),
+      },
+    });
+  });
+
+  test('fromApiKeyIdentityArn with a token provider ARN and a token secret ARN reads the provider name at deploy time', () => {
+    const gateway = new Gateway(stack, 'Gateway', { gatewayName: 'my-gateway' });
+    const providerArn = cdk.Fn.importValue('api-key-provider-arn');
+    const secretArn = cdk.Fn.importValue('api-key-provider-secret-arn');
+
+    gateway.addOpenApiTarget('T', {
+      gatewayTargetName: 'target',
+      apiSchema: minimalOpenApiSchema,
+      validateOpenApiSchema: false,
+      credentialProviderConfigurations: [GatewayCredentialProvider.fromApiKeyIdentityArn({ providerArn, secretArn })],
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: 'secretsmanager:GetSecretValue',
+            Resource: {
+              'Fn::Join': ['', [
+                'arn:', { Ref: 'AWS::Partition' }, ':secretsmanager:', { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' },
+                ':secret:bedrock-agentcore-identity!default/apikey/',
+                { 'Fn::Select': [3, { 'Fn::Split': ['/', { 'Fn::Select': [5, { 'Fn::Split': [':', { 'Fn::ImportValue': 'api-key-provider-arn' }] }] }] }] },
+                '-*',
+              ]],
+            },
+          }),
+        ]),
+      },
+    });
+    Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('wildcardSecretArnGrant'));
   });
 });
 

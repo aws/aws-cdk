@@ -57,18 +57,6 @@ export interface TcpTimeout {
 }
 
 /**
- * Enum of supported AppMesh protocols
- *
- * @deprecated not for use outside package
- */
-export enum Protocol {
-  HTTP = 'http',
-  TCP = 'tcp',
-  HTTP2 = 'http2',
-  GRPC = 'grpc',
-}
-
-/**
  * Represents the outlier detection for a listener.
  */
 export interface OutlierDetection {

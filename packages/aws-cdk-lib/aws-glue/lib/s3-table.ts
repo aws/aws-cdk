@@ -29,7 +29,7 @@ export class S3TableEncryption {
   /**
    * Server-side encryption (SSE-KMS) with an AWS KMS key managed by the account owner.
    *
-   * @param key the KMS key used to encrypt the data. A key is created if one is not provided.
+   * @param key - the KMS key used to encrypt the data. A key is created if one is not provided.
    */
   public static kms(key?: kms.IKey): S3TableEncryption {
     return new S3TableEncryption(s3.BucketEncryption.KMS, key);
@@ -68,7 +68,7 @@ export class S3TableStorage {
   /**
    * Store the table's data in a bucket created and managed by the table.
    *
-   * @param encryption the server-side encryption for the created bucket.
+   * @param encryption - the server-side encryption for the created bucket.
    * @default - S3-managed (SSE-S3) encryption
    */
   public static managedBucket(encryption?: S3TableEncryption): S3TableStorage {
@@ -87,7 +87,7 @@ export class S3TableStorage {
    * S3 access but silently skip the KMS permissions on the key. As a consequence,
    * at runtime, reads and writes will fail with access denied on the key.
    *
-   * @param bucket the bucket that holds the table's data.
+   * @param bucket - the bucket that holds the table's data.
    */
   public static fromBucket(bucket: s3.IBucket): S3TableStorage {
     return new S3TableStorage(bucket, undefined);
@@ -116,7 +116,7 @@ export class TableClientSideEncryption {
   /**
    * Client-side encryption (CSE-KMS) with an AWS KMS key managed by the account owner.
    *
-   * @param key the KMS key used to encrypt the data. A key is created if one is not provided.
+   * @param key - the KMS key used to encrypt the data. A key is created if one is not provided.
    */
   public static kms(key?: kms.IKeyRef): TableClientSideEncryption {
     return new TableClientSideEncryption(key);
@@ -295,7 +295,7 @@ export class S3Table extends TableBase {
    * Grant read permissions to the table and the underlying data stored in S3 to an IAM principal.
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal
+   * @param grantee - the principal
    */
   @MethodMetadata()
   public grantRead(grantee: iam.IGrantable): iam.Grant {
@@ -309,7 +309,7 @@ export class S3Table extends TableBase {
    * Grant write permissions to the table and the underlying data stored in S3 to an IAM principal.
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal
+   * @param grantee - the principal
    */
   @MethodMetadata()
   public grantWrite(grantee: iam.IGrantable): iam.Grant {
@@ -323,7 +323,7 @@ export class S3Table extends TableBase {
    * Grant read and write permissions to the table and the underlying data stored in S3 to an IAM principal.
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal
+   * @param grantee - the principal
    */
   @MethodMetadata()
   public grantReadWrite(grantee: iam.IGrantable): iam.Grant {

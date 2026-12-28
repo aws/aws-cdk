@@ -1,6 +1,5 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { describeDeprecated, testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Construct } from 'constructs';
 import * as cxschema from '../../cloud-assembly-schema';
 import { App, DefaultStackSynthesizer, DockerBuildSecret, IgnoreMode, Lazy, LegacyStackSynthesizer, Stack, Stage } from '../../core';
@@ -54,13 +53,7 @@ describe('image asset', () => {
     expect(fs.existsSync(path.join(session.directory, `asset.${image.assetHash}`, 'index.py'))).toBe(true);
   });
 
-  describeDeprecated('docker ignore option', () => {
-    // The 'ignoreMode' property is both deprecated and not deprecated in DockerImageAssetProps interface.
-    // The interface through a complex set of inheritance chain has a 'ignoreMode' prop that is deprecated
-    // and another 'ignoreMode' prop that is not deprecated.
-    // Using a 'describeDeprecated' block here since there's no way to work around this craziness.
-    // When the deprecated property is removed source code, this block can be dropped.
-
+  describe('docker ignore option', () => {
     test('docker directory is staged without files specified in .dockerignore', () => {
       const app = new App();
       testDockerDirectoryIsStagedWithoutFilesSpecifiedInDockerignore(app);
@@ -122,18 +115,6 @@ describe('image asset', () => {
     })).toThrow(expected);
   });
 
-  testDeprecated('fails if using token as repositoryName', () => {
-    // GIVEN
-    const stack = new Stack();
-    const token = Lazy.string({ produce: () => 'foo' });
-
-    // THEN
-    expect(() => new DockerImageAsset(stack, 'MyAsset1', {
-      directory: path.join(__dirname, 'demo-image'),
-      repositoryName: token,
-    })).toThrow(/Cannot use Token as value of 'repositoryName'/);
-  });
-
   test('docker build options are included in the asset id', () => {
     // GIVEN
     const app = new App();
@@ -159,17 +140,6 @@ describe('image asset', () => {
     expect(asset7.assetHash).toEqual('ced0a3076efe217f9cbdff0943e543f36ecf77f70b9a6fe28b8633deb728a462');
     expect(asset8.assetHash).toEqual('ffc2718e616141d18c8f4623d13cdfd68cb8f010ca5db31c916c8b5f10c162be');
     expect(asset9.assetHash).toEqual('52617cbf463d1931a93da1357dfe99687f32e092619fc6d280cee8d9ee31b63b');
-  });
-
-  testDeprecated('repositoryName is included in the asset id', () => {
-    const stack = new Stack();
-    const directory = path.join(__dirname, 'demo-image-custom-docker-file');
-
-    const asset1 = new DockerImageAsset(stack, 'Asset1', { directory });
-    const asset2 = new DockerImageAsset(stack, 'Asset2', { directory, repositoryName: 'foo' });
-
-    expect(asset1.assetHash).toEqual('13248c55633f3b198a628bb2ea4663cb5226f8b2801051bd0c725950266fd590');
-    expect(asset2.assetHash).toEqual('b78978ca702a8eccd37804ce31d76cd83a695b557dbf95aeb109332ee8b1fd32');
   });
 
   describe('imageTag is correct for different stack synthesizers', () => {

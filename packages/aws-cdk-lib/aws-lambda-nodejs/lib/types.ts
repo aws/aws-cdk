@@ -201,7 +201,13 @@ export interface BundlingOptions extends DockerRunOptions {
   /**
    * The version of esbuild to use when running in a Docker container.
    *
-   * @default - latest v0
+   * An npm version, version range or dist-tag of `esbuild`, such as `0.21.5`,
+   * `^0.21`, `>=0.21.0 <0.22.0` or `latest`, without build metadata (`+...`).
+   * `npm:esbuild@<version>` and esbuild's registry tarball URL are read as the
+   * version they name. To install esbuild another way, use a custom
+   * `dockerImage`, which ignores this option.
+   *
+   * @default '0.21'
    */
   readonly esbuildVersion?: string;
 
