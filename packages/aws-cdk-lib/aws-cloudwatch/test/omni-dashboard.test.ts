@@ -122,10 +122,10 @@ describe('OmniDashboard', () => {
       Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::OmniDashboard', { Body: json });
     });
 
-    test('fromString is not checked', () => {
-      newDashboard({ body: cloudwatch.OmniDashboardBody.fromString('{"panels":[]}') });
+    test('fails when the fromString body is not valid JSON', () => {
+      newDashboard({ body: cloudwatch.OmniDashboardBody.fromString('not json') });
 
-      Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::OmniDashboard', { Body: '{"panels":[]}' });
+      expect(() => Template.fromStack(stack)).toThrow(/CloudFormation-Validate::E9024/);
     });
 
     test('fromObject serializes the object', () => {
