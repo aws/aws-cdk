@@ -19,16 +19,9 @@ describe('AcmeEndpoint', () => {
 
     new AcmeEndpoint(stack, 'Endpoint');
 
-    Template.fromStack(stack).templateMatches({
-      Resources: {
-        EndpointEEF1FD8F: {
-          Type: 'AWS::CertificateManager::AcmeEndpoint',
-          Properties: {
-            AuthorizationBehavior: 'PRE_APPROVED',
-            CertificateAuthority: { PublicCertificateAuthority: {} },
-          },
-        },
-      },
+    Template.fromStack(stack).hasResourceProperties('AWS::CertificateManager::AcmeEndpoint', {
+      AuthorizationBehavior: 'PRE_APPROVED',
+      CertificateAuthority: { PublicCertificateAuthority: Match.objectEquals({}) },
     });
   });
 

@@ -1,7 +1,7 @@
 import type { Construct } from 'constructs';
-import type { AcmeDomainValidationOptions, IAcmeDomainValidation } from './acme-domain-validation';
+import type { AcmeDomainValidationOptions } from './acme-domain-validation';
 import { AcmeDomainValidation } from './acme-domain-validation';
-import type { AcmeExternalAccountBindingOptions, IAcmeExternalAccountBinding } from './acme-external-account-binding';
+import type { AcmeExternalAccountBindingOptions } from './acme-external-account-binding';
 import { AcmeExternalAccountBinding } from './acme-external-account-binding';
 import type { KeyAlgorithm } from './certificate';
 import type { AcmeEndpointReference, IAcmeEndpointRef } from './certificatemanager.generated';
@@ -42,12 +42,12 @@ export interface IAcmeEndpoint extends IResource, IAcmeEndpointRef {
   /**
    * Pre-approve a domain for certificate issuance through this endpoint.
    */
-  addDomainValidation(id: string, options: AcmeDomainValidationOptions): IAcmeDomainValidation;
+  addDomainValidation(id: string, options: AcmeDomainValidationOptions): AcmeDomainValidation;
 
   /**
    * Create an external account binding (EAB) that ACME clients use to register with this endpoint.
    */
-  addExternalAccountBinding(id: string, options?: AcmeExternalAccountBindingOptions): IAcmeExternalAccountBinding;
+  addExternalAccountBinding(id: string, options?: AcmeExternalAccountBindingOptions): AcmeExternalAccountBinding;
 }
 
 /**
@@ -216,12 +216,12 @@ abstract class AcmeEndpointBase extends Resource implements IAcmeEndpoint {
   }
 
   @MethodMetadata()
-  public addDomainValidation(id: string, options: AcmeDomainValidationOptions): IAcmeDomainValidation {
+  public addDomainValidation(id: string, options: AcmeDomainValidationOptions): AcmeDomainValidation {
     return new AcmeDomainValidation(this, id, { ...options, endpoint: this });
   }
 
   @MethodMetadata()
-  public addExternalAccountBinding(id: string, options: AcmeExternalAccountBindingOptions = {}): IAcmeExternalAccountBinding {
+  public addExternalAccountBinding(id: string, options: AcmeExternalAccountBindingOptions = {}): AcmeExternalAccountBinding {
     return new AcmeExternalAccountBinding(this, id, { ...options, endpoint: this });
   }
 }
