@@ -16,7 +16,7 @@
         "synthesize (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
         "App.synth (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
         "App.synth (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:234:27)",
-        "Object.<anonymous> (/Users/feng.he/Workspace/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-certificatemanager/test/integ.acme-endpoint.js:120:5)",
+        "Object.<anonymous> (/Users/feng.he/Workspace/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-certificatemanager/test/integ.acme-endpoint.js:139:5)",
         "Module._compile (node:internal/modules/cjs/loader:1871:14)",
         "Object..js (node:internal/modules/cjs/loader:2002:10)",
         "Module.load (node:internal/modules/cjs/loader:1594:32)",

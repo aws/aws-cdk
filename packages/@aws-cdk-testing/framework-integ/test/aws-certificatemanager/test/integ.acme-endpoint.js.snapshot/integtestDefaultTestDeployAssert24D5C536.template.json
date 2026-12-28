@@ -27,7 +27,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1798480665779"
+    "salt": "1798481768400"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -181,7 +181,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1798480665779"
+    "salt": "1798481768401"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -456,7 +456,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1798480665783"
+    "salt": "1798481768403"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -488,7 +488,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1798480665783"
+    "salt": "1798481768403"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -504,7 +504,7 @@
     },
     "service": "ACM",
     "api": "describeAcmeDomainValidation",
-    "expected": "{\"$ObjectLike\":{\"AcmeDomainValidation\":{\"DomainName\":\"example.com\"}}}",
+    "expected": "{\"$ObjectLike\":{\"AcmeDomainValidation\":{\"DomainName\":\"example.com\",\"PrevalidationDetails\":{\"DnsPrevalidation\":{\"DomainScope\":{\"ExactDomain\":\"ENABLED\",\"Subdomains\":\"DISABLED\",\"Wildcards\":\"DISABLED\"}}}}}}",
     "parameters": {
      "AcmeDomainValidationArn": {
       "Fn::Join": [
@@ -520,7 +520,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1798480665783"
+    "salt": "1798481768404"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -567,7 +567,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1798480665784"
+    "salt": "1798481768404"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

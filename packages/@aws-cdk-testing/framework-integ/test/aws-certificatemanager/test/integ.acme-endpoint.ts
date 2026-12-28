@@ -7,6 +7,16 @@ import { AcmeCertificateAuthority, AcmeEndpoint, KeyAlgorithm } from 'aws-cdk-li
  * In order to test this you need
  * to have a valid public hosted zone whose domain
  * can be pre-approved on the ACME endpoint.
+ *
+ * Stack verification steps:
+ * 1. Fetch the EAB credentials of `ExternalAccountBinding` with
+ *    `aws acm get-acme-external-account-binding-credentials --acme-external-account-binding-arn <arn>`.
+ * 2. Register Certbot with the `EndpointUrl` of `AcmeEndpoint`, using the EAB key ID and MAC key.
+ * 3. Request an EC P-384 certificate for the hosted zone domain:
+ *    `certbot certonly --server <url> --eab-kid <id> --eab-hmac-key <key> --email <email>
+ *    --key-type ecdsa --elliptic-curve secp384r1 --manual --manual-auth-hook /usr/bin/true -d <domain>`.
+ *    The domain is pre-approved, so Certbot gets the certificate without a challenge.
+ * 4. In CloudTrail, confirm that `acm-acme.amazonaws.com` called `AssumeRole` on the binding role and that the call succeeded.
  */
 const hostedZoneId = process.env.CDK_INTEG_HOSTED_ZONE_ID ?? process.env.HOSTED_ZONE_ID;
 if (!hostedZoneId) throw new Error('For this test you must provide your own HostedZoneId as an env var "HOSTED_ZONE_ID". See framework-integ/README.md for details.');
@@ -118,6 +128,15 @@ integ.assertions.awsApiCall('ACM', 'describeAcmeDomainValidation', {
 }).expect(ExpectedResult.objectLike({
   AcmeDomainValidation: {
     DomainName: hostedZoneName,
+    PrevalidationDetails: {
+      DnsPrevalidation: {
+        DomainScope: {
+          ExactDomain: 'ENABLED',
+          Subdomains: 'DISABLED',
+          Wildcards: 'DISABLED',
+        },
+      },
+    },
   },
 }));
 
