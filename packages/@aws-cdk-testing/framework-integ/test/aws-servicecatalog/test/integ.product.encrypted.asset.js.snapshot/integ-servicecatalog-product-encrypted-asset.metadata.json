@@ -554,13 +554,13 @@
       "data": "*"
     }
   ],
-  "/integ-servicecatalog-product-encrypted-asset/TestProduct/Templatee4fb3ca9ed25/AssetBucket": [
+  "/integ-servicecatalog-product-encrypted-asset/TestProduct/Templatec61256ebfcc6/AssetBucket": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": "*"
     }
   ],
-  "/integ-servicecatalog-product-encrypted-asset/TestProduct/Template12d2791ced07/AssetBucket": [
+  "/integ-servicecatalog-product-encrypted-asset/TestProduct/Template145284a867e0/AssetBucket": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": "*"
