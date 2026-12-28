@@ -412,6 +412,29 @@ describe('parameterName of fromStringParameterArn', () => {
     expect(param.parameterArn).toEqual(sharingParameterArn);
     Template.fromStack(stack).hasParameter('MyParamNameParameter', { Default: sharingParameterArn });
   });
+
+  test('throws for an ARN of another SSM resource with the feature flag set to true', () => {
+    // GIVEN
+    const app = new cdk.App({ context: { [cxapi.SSM_IMPORTED_STRING_PARAMETER_FULL_NAME]: true } });
+    const stack = new cdk.Stack(app);
+
+    // THEN
+    expect(() => {
+      ssm.StringParameter.fromStringParameterArn(stack, 'MyParamName', 'arn:aws:ssm:us-east-1:123456789012:document/my/doc');
+    }).toThrow('stringParameterArn must be the ARN of a parameter, with a resource part like "parameter/<name>", got "arn:aws:ssm:us-east-1:123456789012:document/my/doc"');
+  });
+
+  test.each([false, undefined])('does not throw for an ARN of another SSM resource with the feature flag set to %s', (flag) => {
+    // GIVEN
+    const app = new cdk.App({ context: { [cxapi.SSM_IMPORTED_STRING_PARAMETER_FULL_NAME]: flag } });
+    const stack = new cdk.Stack(app);
+
+    // WHEN
+    const param = ssm.StringParameter.fromStringParameterArn(stack, 'MyParamName', 'arn:aws:ssm:us-east-1:123456789012:document/my/doc');
+
+    // THEN
+    expect(param.parameterName).toEqual('doc');
+  });
 });
 
 test('fromStringParameterArn does not create a CfnParameter when stringValue is not read', () => {

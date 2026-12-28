@@ -2127,6 +2127,7 @@ export const FLAGS: Record<string, FlagInfo> = {
 
       When this flag is enabled, \`parameterName\` is the full name (\`/my/app/param\`). Names with one level do not change.
       The ARN, the value and the granted permissions of the parameter do not change.
+      An ARN that is not a parameter (for example, one that ends with \`document/my/doc\`) gives an error.
 
       Enabling this flag also changes the value in stacks that use \`parameterName\` in another place, such as a stack
       output. CloudFormation does not allow a change to an output value that another stack imports.`,

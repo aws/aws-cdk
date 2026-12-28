@@ -549,6 +549,9 @@ export class StringParameter extends ParameterBase implements IStringParameter {
 
     let parameterName = stringParameterArn.split('/').pop()?.replace(/parameter\/$/, '') ?? '';
     if (FeatureFlags.of(scope).isEnabled(SSM_IMPORTED_STRING_PARAMETER_FULL_NAME)) {
+      if (!arnParts[5].startsWith('parameter/')) {
+        throw new ValidationError(lit`UnexpectedStringParameterArnResource`, `stringParameterArn must be the ARN of a parameter, with a resource part like "parameter/<name>", got ${JSON.stringify(stringParameterArn)}`, scope);
+      }
       // `a` and `/a` have the same ARN, so keep `a` for one level. A name with more levels always starts with a slash.
       const resourceName = arnParts[5].replace(/^parameter\/+/, '');
       if (resourceName.includes('/')) {
