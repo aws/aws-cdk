@@ -58,12 +58,12 @@
     "@aws-cdk/service-spec-types" "^0.0.307"
     "@cdklabs/tskb" "^0.0.4"
 
-"@aws-cdk/aws-service-spec@0.1.244":
-  version "0.1.244"
-  resolved "https://registry.npmjs.org/@aws-cdk/aws-service-spec/-/aws-service-spec-0.1.244.tgz#ed8560e73fe22a4462b3c877c79a1afa6061a453"
-  integrity sha512-BJdrhkmnX7/RpG7B21eQCpcbbvxIhzwll+C5AeTElOffxGWxL3YVijzCl/c2HAlG5DPvv1hUfPzs3aKh168q0Q==
+"@aws-cdk/aws-service-spec@0.1.246":
+  version "0.1.246"
+  resolved "https://registry.npmjs.org/@aws-cdk/aws-service-spec/-/aws-service-spec-0.1.246.tgz#9b6860bc04be4f0edaab5aa0c19c32fc4d288f32"
+  integrity sha512-XaZ8vvUlXwxyqKW08HWrOXe6CGCD5ueZcsQXVDsaNZeiBc298oBEin8SYC3sbuAHZsCfpyYOibJ5086E/cNKLw==
   dependencies:
-    "@aws-cdk/service-spec-types" "^0.0.310"
+    "@aws-cdk/service-spec-types" "^0.0.312"
     "@cdklabs/tskb" "^0.0.4"
 
 "@aws-cdk/cloud-assembly-api@^3.2.0":
@@ -155,10 +155,10 @@
     glob "^8"
     sort-json "^2.0.1"
 
-"@aws-cdk/service-spec-types@0.0.310", "@aws-cdk/service-spec-types@^0.0.310":
-  version "0.0.310"
-  resolved "https://registry.npmjs.org/@aws-cdk/service-spec-types/-/service-spec-types-0.0.310.tgz#43d79920b1e24b1e92903007f766be0d16b9a4af"
-  integrity sha512-fJNreyLvlOY9w7ux7MRJ5aMc6D2YJZbmyqAlIyHFCQf8tU0cltjYSLvvTRCaoWy4ULEiQ1G8Kju8SWShqg3naA==
+"@aws-cdk/service-spec-types@0.0.312", "@aws-cdk/service-spec-types@^0.0.312":
+  version "0.0.312"
+  resolved "https://registry.npmjs.org/@aws-cdk/service-spec-types/-/service-spec-types-0.0.312.tgz#7ad6e13b7087bc0056aabf7592d9464ce58d78dc"
+  integrity sha512-D8g0NhL+IBErX/2UCGOJSDIiuULDOxF2UrNaaDGa9SCC3k3QZv/AWjxHghJ8zr0kiUAUpiyZtmJUIBFDb1Ma4Q==
   dependencies:
     "@cdklabs/tskb" "^0.0.4"
 
@@ -11702,7 +11702,7 @@ tar-stream@2.2.0:
     inherits "^2.0.3"
     readable-stream "^3.1.1"
 
-tar@^8.0.2, tar@^8.1.12:
+tar@^8.0.2:
   version "8.1.12"
   resolved "https://registry.npmjs.org/tar/-/tar-8.1.12.tgz#1f7eeefc430a9ce82f51f59ff294d10bd0dfa08e"
   integrity sha512-4XjYPYgLAbjmPxcXv/3CNUO3aNJ17yVhYGbGLlI7ZUnT9BU8Jy24Vs1+6IhLzx3DGPdTom1SNkuvvXblX4CH2w==
