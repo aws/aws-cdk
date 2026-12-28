@@ -132,8 +132,8 @@ export class OSVersion {
   /**
    * Constructs an OS version with a custom name
    *
-   * @param platform The platform of the OS version
-   * @param osVersion The custom OS version to use
+   * @param platform - The platform of the OS version
+   * @param osVersion - The custom OS version to use
    */
   public static custom(platform: Platform, osVersion?: string) {
     return new OSVersion(platform, osVersion);

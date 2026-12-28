@@ -1,0 +1,59 @@
+{
+  "/FromCrossAccountRuleStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "FromCrossAccountRuleStack.template.json"
+    }
+  ],
+  "/FromCrossAccountRuleStack/MyRule": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "eventPattern": {
+          "detail": "*",
+          "detailType": "*",
+          "source": "*"
+        },
+        "targets": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventPattern": [
+          {
+            "detail": "*",
+            "detailType": "*",
+            "source": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addTarget": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/FromCrossAccountRuleStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/FromCrossAccountRuleStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/FromCrossAccountRuleStack/MyRule/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyRuleA44AB831"
+    }
+  ]
+}

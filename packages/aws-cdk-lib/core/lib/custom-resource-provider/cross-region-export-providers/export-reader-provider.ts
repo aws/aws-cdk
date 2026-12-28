@@ -8,6 +8,7 @@ import type { IMapBox } from '../../helpers-internal';
 import { Box } from '../../helpers-internal';
 import { templateStackOf } from '../../private/core-construct-finders';
 import type { Intrinsic } from '../../private/intrinsic';
+import type { Reference } from '../../reference';
 
 /**
  * Properties for an ExportReader
@@ -83,9 +84,9 @@ export class ExportReader extends Construct {
    * the export by creating an SSM parameter in the region that the consuming
    * stack is created.
    *
-   * @param exports map of unique name associated with the export to SSM Dynamic reference
+   * @param exports - map of unique name associated with the export to SSM Dynamic reference
    */
-  public importValue(name: string, value: Intrinsic): Intrinsic {
+  public importValue(name: string, value: Intrinsic): Reference {
     this.importParameters.put(name, value.toString());
     return this.customResource.getAtt(name);
   }

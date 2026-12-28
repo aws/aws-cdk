@@ -350,7 +350,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
   ],
   "AssetHashType": [
     "source",
-    "bundle",
     "output",
     "custom"
   ],
@@ -360,9 +359,7 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
   ],
   "AttachmentTargetType": [
     "AWS::RDS::DBInstance",
-    "deprecated_AWS::RDS::DBInstance",
     "AWS::RDS::DBCluster",
-    "deprecated_AWS::RDS::DBCluster",
     "AWS::RDS::DBProxy",
     "AWS::Redshift::Cluster",
     "AWS::DocDB::DBInstance",
@@ -756,12 +753,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     12,
     24
   ],
-  "CloudFormationCapabilities": [
-    "",
-    "CAPABILITY_IAM",
-    "CAPABILITY_NAMED_IAM",
-    "CAPABILITY_AUTO_EXPAND"
-  ],
   "CloudFrontAllowedCachedMethods": [
     "GH",
     "GHO"
@@ -1051,13 +1042,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "CONVERT_TO_BINARY",
     "CONVERT_TO_TEXT"
   ],
-  "ContentType": [
-    "text/plain",
-    "text/css",
-    "text/html",
-    "application/javascript",
-    "application/json"
-  ],
   "ContextualGroundingFilterType": [
     "GROUNDING",
     "RELEVANCE"
@@ -1168,13 +1152,13 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
   ],
   "CustomResourceProviderRuntime": [
     "nodejs12.x",
-    "deprecated_nodejs12.x",
     "nodejs14.x",
     "nodejs16.x",
     "nodejs18.x",
     "nodejs20.x",
     "nodejs22.x",
-    "nodejs24.x"
+    "nodejs24.x",
+    "nodejs26.x"
   ],
   "CustomThreatProtectionMode": [
     "ENFORCED",
@@ -1744,12 +1728,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "srt-listener",
     "srt-caller",
     "ndi-speed-hq"
-  ],
-  "FollowMode": [
-    "never",
-    "always",
-    "external",
-    "internal-only"
   ],
   "ForwardErrorCorrection": [
     "ENABLED",
@@ -2518,8 +2496,8 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "Invocation5XXErrors"
   ],
   "InvocationType": [
-    "RequestResponse",
     "Event",
+    "RequestResponse",
     "DryRun"
   ],
   "InvokeMode": [
@@ -3290,7 +3268,8 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
   ],
   "OutputLockingMode": [
     "PIPELINE_LOCKING",
-    "EPOCH_LOCKING"
+    "EPOCH_LOCKING",
+    "DISABLED"
   ],
   "OutputType": [
     "JSON",
@@ -4331,10 +4310,8 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
   ],
   "SubnetType": [
     "Isolated",
-    "Deprecated_Isolated",
     "Private",
     "Deprecated_Private_NAT",
-    "Deprecated_Private",
     "Public"
   ],
   "SubscriptionProtocol": [
@@ -4702,11 +4679,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "Enforce",
     "Warn"
   ],
-  "UpdateType": [
-    "None",
-    "Replace",
-    "RollingUpdate"
-  ],
   "UsagePlanKeyType": [
     "API_KEY"
   ],
@@ -4927,12 +4899,10 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "Windows_Server-2008-R2_SP1-English-64Bit-SQL_2012_SP4_Enterprise",
     "Windows_Server-2008-R2_SP1-Japanese-64Bit-SQL_2008_R2_SP3_Express",
     "Windows_Server-2008-R2_SP1-Portuguese_Brazil-64Bit-Base",
-    "Windows_Server-2008-R2_SP1-Portugese_Brazil-64Bit-Base",
     "Windows_Server-2008-R2_SP1-Language_Packs-64Bit-SQL_2008_R2_SP3_Standard",
     "Windows_Server-2008-R2_SP1-English-64Bit-SQL_2012_RTM_SP2_Enterprise",
     "Windows_Server-2008-R2_SP1-English-64Bit-SQL_2012_SP4_Standard",
     "Windows_Server-2008-SP2-Portuguese_Brazil-32Bit-Base",
-    "Windows_Server-2008-SP2-Portugese_Brazil-32Bit-Base",
     "Windows_Server-2008-R2_SP1-English-64Bit-Base",
     "Windows_Server-2008-R2_SP1-Language_Packs-64Bit-SQL_2008_R2_SP3_Express",
     "Windows_Server-2008-R2_SP1-English-64Bit-Core_SQL_2012_SP4_Standard",
@@ -4947,7 +4917,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "Windows_Server-2012-R2_RTM-Japanese-64Bit-Base",
     "Windows_Server-2012-RTM-English-64Bit-SQL_2008_R2_SP3_Express",
     "Windows_Server-2008-R2_SP1-Portuguese_Brazil-64Bit-Core",
-    "Windows_Server-2008-R2_SP1-Portugese_Brazil-64Bit-Core",
     "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2016_SP2_Standard",
     "Windows_Server-2012-RTM-English-64Bit-SQL_2014_SP2_Express",
     "Windows_Server-2012-RTM-Italian-64Bit-Base",
@@ -4978,9 +4947,7 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "Windows_Server-2012-RTM-English-64Bit-SQL_2014_SP3_Web",
     "Windows_Server-2012-RTM-Swedish-64Bit-Base",
     "Windows_Server-2012-R2_RTM-Portuguese_Brazil-64Bit-Base",
-    "Windows_Server-2012-R2_RTM-Portugese_Brazil-64Bit-Base",
     "Windows_Server-2012-R2_RTM-Portuguese_Portugal-64Bit-Base",
-    "Windows_Server-2012-R2_RTM-Portugese_Portugal-64Bit-Base",
     "Windows_Server-2012-R2_RTM-Swedish-64Bit-Base",
     "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2012_SP4_Enterprise",
     "Windows_Server-2012-RTM-Chinese_Traditional-64Bit-Base",
@@ -5004,7 +4971,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2014_SP2_Express",
     "Windows_Server-2012-RTM-English-64Bit-SQL_2012_SP4_Standard",
     "Windows_Server-2008-SP2-Portuguese_Brazil-64Bit-Base",
-    "Windows_Server-2008-SP2-Portugese_Brazil-64Bit-Base",
     "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2016_SP1_Web",
     "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2014_SP3_Express",
     "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2016_SP2_Enterprise",
@@ -5016,13 +4982,11 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "Windows_Server-2012_RTM-English-Full-Base",
     "Windows_Server-2012-R2-English-STIG-Full",
     "Windows_Server-2012-RTM-Portuguese_Portugal-64Bit-Base",
-    "Windows_Server-2012-RTM-Portugese_Portugal-64Bit-Base",
     "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2016_SP1_Enterprise",
     "Windows_Server-2012-RTM-English-64Bit-SQL_2014_SP2_Web",
     "Windows_Server-2012-RTM-Japanese-64Bit-SQL_2008_R2_SP3_Express",
     "Windows_Server-2012-R2_RTM-English-64Bit-Base",
     "Windows_Server-2012-RTM-Portuguese_Brazil-64Bit-Base",
-    "Windows_Server-2012-RTM-Portugese_Brazil-64Bit-Base",
     "Windows_Server-2012-R2_RTM-English-P3",
     "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2014_SP3_Standard",
     "Windows_Server-2012-R2_RTM-Spanish-64Bit-Base",
@@ -5054,7 +5018,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "Windows_Server-2016-English-Core-Containers",
     "Windows_Server-2016-English-Core-SQL_2016_SP1_Web",
     "Windows_Server-2016-German-Full-Base",
-    "Windows_Server-2016-Germal-Full-Base",
     "Windows_Server-2016-English-Core-SQL_2016_SP1_Express",
     "Windows_Server-2016-English-Deep-Learning",
     "Windows_Server-2016-Japanese-Full-SQL_2016_SP2_Web",
@@ -5087,7 +5050,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "Windows_Server-2016-Swedish-Full-Base",
     "Windows_Server-2016-Turkish-Full-Base",
     "Windows_Server-2016-Portuguese_Brazil-Full-Base",
-    "Windows_Server-2016-Portugese_Brazil-Full-Base",
     "Windows_Server-2016-English-Full-SQL_2019_Standard",
     "Windows_Server-2016-English-Full-SQL_2014_SP3_Standard",
     "Windows_Server-2016-Japanese-Full-SQL_2016_SP3_Enterprise",
@@ -5097,7 +5059,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "Windows_Server-2016-English-Core-SQL_2016_SP2_Web",
     "Windows_Server-2016-English-Full-SQL_2017_Standard",
     "Windows_Server-2016-Portuguese_Portugal-Full-Base",
-    "Windows_Server-2016-Portugese_Portugal-Full-Base",
     "Windows_Server-2016-English-Full-SQL_2014_SP3_Enterprise",
     "Windows_Server-2016-English-Full-SQL_2019_Enterprise",
     "Windows_Server-2016-Japanese-Full-SQL_2017_Standard",
@@ -5173,7 +5134,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "Windows_Server-2019-Japanese-Full-SQL_2017_Enterprise",
     "Windows_Server-2019-English-Full-SQL_2016_SP2_Enterprise",
     "Windows_Server-2019-Portuguese_Portugal-Full-Base",
-    "Windows_Server-2019-Portugese_Portugal-Full-Base",
     "Windows_Server-2019-Swedish-Full-Base",
     "Windows_Server-2019-English-Full-SQL_2022_Express",
     "Windows_Server-2019-Japanese-Full-SQL_2022_Web",
@@ -5181,7 +5141,6 @@ export const AWS_CDK_ENUMS: { [key: string]: any } = {
     "Windows_Server-2019-English-Full-SQL_2022_Web",
     "Windows_Server-2019-English-Full-SQL_2019_Web",
     "Windows_Server-2019-Portuguese_Brazil-Full-Base",
-    "Windows_Server-2019-Portugese_Brazil-Full-Base",
     "Windows_Server-2019-English-Full-ContainersLatest",
     "Windows_Server-2019-English-Full-SQL_2017_Enterprise",
     "Windows_Server-2019-Japanese-Full-SQL_2019_Enterprise",

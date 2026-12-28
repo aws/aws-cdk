@@ -1204,27 +1204,6 @@ describe('User Pool', () => {
     })).toThrow(/minLength for password must be between/);
   });
 
-  testDeprecated('email transmission settings are recognized correctly', () => {
-    // GIVEN
-    const stack = new Stack();
-
-    // WHEN
-    new UserPool(stack, 'Pool', {
-      emailSettings: {
-        from: 'from@myawesomeapp.com',
-        replyTo: 'replyTo@myawesomeapp.com',
-      },
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::Cognito::UserPool', {
-      EmailConfiguration: {
-        From: 'from@myawesomeapp.com',
-        ReplyToEmailAddress: 'replyTo@myawesomeapp.com',
-      },
-    });
-  });
-
   test('addClient', () => {
     // GIVEN
     const stack = new Stack();
@@ -1666,27 +1645,6 @@ describe('User Pool', () => {
         smsRole,
         enableSmsRole: false,
       })).toThrow(/enableSmsRole cannot be disabled/);
-    });
-  });
-
-  testDeprecated('email transmission with cyrillic characters are encoded', () => {
-    // GIVEN
-    const stack = new Stack();
-
-    // WHEN
-    new UserPool(stack, 'Pool', {
-      emailSettings: {
-        from: 'от@домен.рф',
-        replyTo: 'ответить@домен.рф',
-      },
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::Cognito::UserPool', {
-      EmailConfiguration: {
-        From: 'от@xn--d1acufc.xn--p1ai',
-        ReplyToEmailAddress: 'ответить@xn--d1acufc.xn--p1ai',
-      },
     });
   });
 

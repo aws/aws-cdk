@@ -504,7 +504,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Description": "Lambda function for removing all inbound/outbound rules from the VPC default security group"
    },
    "DependsOn": [
@@ -1076,7 +1076,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/40180c40e6e27d00abf58fb8f6158946c0c681b08387b553a094697922fade31.json"
+       "/2b5e3f2946eab13a9c2ef48957976c116dab3dc99fa3801226abdea8c11491e1.json"
       ]
      ]
     }
@@ -1126,7 +1126,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/b85ff1e20bd2930cac265189ff56c7d9a109e09ffa17ce367831845f8e9c5e78.json"
+       "/0c362376e5d91d888807779085c04834da785ee46b4793ff2829b3b8b91275f1.json"
       ]
      ]
     }

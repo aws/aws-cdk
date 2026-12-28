@@ -52,6 +52,9 @@
     },
     {
       "path": "../integ-tests-alpha"
+    },
+    {
+      "path": "../custom-resource-handlers"
     }
   ]
 }

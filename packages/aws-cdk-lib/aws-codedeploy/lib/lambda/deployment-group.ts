@@ -150,9 +150,9 @@ export class LambdaDeploymentGroup extends DeploymentGroupBase implements ILambd
    *
    * Account and region for the DeploymentGroup are taken from the application.
    *
-   * @param scope the parent Construct for this new Construct
-   * @param id the logical ID of this new Construct
-   * @param attrs the properties of the referenced Deployment Group
+   * @param scope - the parent Construct for this new Construct
+   * @param id - the logical ID of this new Construct
+   * @param attrs - the properties of the referenced Deployment Group
    * @returns a Construct representing a reference to an existing Deployment Group
    */
   public static fromLambdaDeploymentGroupAttributes(
@@ -235,7 +235,7 @@ export class LambdaDeploymentGroup extends DeploymentGroupBase implements ILambd
   /**
    * Associates an additional alarm with this Deployment Group.
    *
-   * @param alarm the alarm to associate with this Deployment Group
+   * @param alarm - the alarm to associate with this Deployment Group
    */
   @MethodMetadata()
   public addAlarm(alarm: IAlarmRef): void {
@@ -244,7 +244,7 @@ export class LambdaDeploymentGroup extends DeploymentGroupBase implements ILambd
 
   /**
    * Associate a function to run before deployment begins.
-   * @param preHook function to run before deployment beings
+   * @param preHook - function to run before deployment beings
    * @throws an error if a pre-hook function is already configured
    */
   @MethodMetadata()
@@ -259,7 +259,7 @@ export class LambdaDeploymentGroup extends DeploymentGroupBase implements ILambd
 
   /**
    * Associate a function to run after deployment completes.
-   * @param postHook function to run after deployment completes
+   * @param postHook - function to run after deployment completes
    * @throws an error if a post-hook function is already configured
    */
   @MethodMetadata()
@@ -276,7 +276,7 @@ export class LambdaDeploymentGroup extends DeploymentGroupBase implements ILambd
    * Grant a principal permission to codedeploy:PutLifecycleEventHookExecutionStatus
    * on this deployment group resource.
    * [disable-awslint:no-grants]
-   * @param grantee to grant permission to
+   * @param grantee - to grant permission to
    */
   @MethodMetadata()
   public grantPutLifecycleEventHookExecutionStatus(grantee: iam.IGrantable): iam.Grant {

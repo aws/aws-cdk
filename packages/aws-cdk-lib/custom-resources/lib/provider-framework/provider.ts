@@ -4,7 +4,6 @@ import * as consts from './runtime/consts';
 import { calculateRetryPolicy } from './util';
 import type { LogOptions } from './waiter-state-machine';
 import { WaiterStateMachine } from './waiter-state-machine';
-import type { CustomResourceProviderConfig, ICustomResourceProvider } from '../../../aws-cloudformation';
 import type * as ec2 from '../../../aws-ec2';
 import * as iam from '../../../aws-iam';
 import type * as kms from '../../../aws-kms';
@@ -195,7 +194,7 @@ export interface ProviderProps {
  * Defines an AWS CloudFormation custom resource provider.
  */
 @propertyInjectable
-export class Provider extends Construct implements ICustomResourceProvider {
+export class Provider extends Construct {
   /**
    * Uniquely identifies this class.
    */
@@ -289,16 +288,6 @@ export class Provider extends Construct implements ICustomResourceProvider {
 
     this.entrypoint = onEventFunction;
     this.serviceToken = this.entrypoint.functionArn;
-  }
-
-  /**
-   * Called by `CustomResource` which uses this provider.
-   * @deprecated use `provider.serviceToken` instead
-   */
-  public bind(_scope: Construct): CustomResourceProviderConfig {
-    return {
-      serviceToken: this.entrypoint.functionArn,
-    };
   }
 
   private addPermissions(frameworkLambda: lambda.Function, userDefinedHandlerLambda: lambda.IFunction) {

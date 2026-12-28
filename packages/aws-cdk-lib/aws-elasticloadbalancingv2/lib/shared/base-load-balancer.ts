@@ -30,7 +30,7 @@ export class SourceNatIpv6Prefix {
 
   /**
    * Use a custom IPv6 prefix with /80 netmask
-   * @param prefix The IPv6 prefix
+   * @param prefix - The IPv6 prefix
    */
   public static fromIpv6Prefix(prefix: string): SourceNatIpv6Prefix {
     if (!prefix.includes('/')) {
@@ -46,7 +46,7 @@ export class SourceNatIpv6Prefix {
   }
 
   /**
-   * @param prefix The IPv6 prefix
+   * @param prefix - The IPv6 prefix
    */
   constructor(public readonly prefix: string) {}
 }

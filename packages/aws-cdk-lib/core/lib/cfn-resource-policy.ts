@@ -265,7 +265,7 @@ export interface CfnAutoScalingReplacingUpdate {
  *
  * If you do not want AWS CloudFormation to change any of the group size property values when you have a scheduled action in
  * effect, use the AutoScalingScheduledAction update policy to prevent AWS CloudFormation from changing the MinSize, MaxSize,
- * or DesiredCapacity properties unless you have modified these values in your template.\
+ * or DesiredCapacity properties unless you have modified these values in your template.
  */
 export interface CfnAutoScalingScheduledAction {
   /*

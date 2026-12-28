@@ -71,7 +71,7 @@ export function* iterateStackConstructs(root: Stack): IterableIterator<IConstruc
 
   let next = stack.pop();
   while (next) {
-    if ((STACK_TYPE.isMarked(next) && next._isTopLevelStack && root !== next) || STAGE_TYPE.isMarked(next)) {
+    if ((STACK_TYPE.isMarked(next) && next._producesArtifact && root !== next) || STAGE_TYPE.isMarked(next)) {
       // New deployment unit, do not recurse
     } else {
       yield next;

@@ -214,7 +214,7 @@ export interface HttpIntegrationProps {
   /**
    * The version of the payload format
    * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html
-   * @default - defaults to latest in the case of HttpIntegrationType.AWS_PROXY`, irrelevant otherwise.
+   * @default - defaults to latest in the case of `HttpIntegrationType.AWS_PROXY`, irrelevant otherwise.
    */
   readonly payloadFormatVersion?: PayloadFormatVersion;
 
@@ -334,7 +334,7 @@ export abstract class HttpRouteIntegration {
 
   /**
    * Initialize an integration for a route on http api.
-   * @param id id of the underlying `HttpIntegration` construct.
+   * @param id - id of the underlying `HttpIntegration` construct.
    */
   constructor(private readonly id: string) {}
 

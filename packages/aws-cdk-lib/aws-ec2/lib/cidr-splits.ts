@@ -63,8 +63,8 @@ export interface CidrSplit {
   /**
    * The netmask of this block size
    *
-   * This is the inverse number of what you need to pass to Fn.cidr (pass `32 -
-   * netmask` to Fn.cidr)`.
+   * This is the inverse number of what you need to pass to Fn.cidr (pass `32 - netmask`
+   * to Fn.cidr).
    */
   readonly netmask: number;
 

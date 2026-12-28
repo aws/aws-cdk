@@ -49,8 +49,8 @@ export class CfnOutput extends CfnElement {
 
   /**
    * Creates a CfnOutput value for this stack.
-   * @param scope The parent construct.
-   * @param props CfnOutput properties.
+   * @param scope - The parent construct.
+   * @param props - CfnOutput properties.
    */
   constructor(scope: Construct, id: string, props: CfnOutputProps) {
     super(scope, id);

@@ -31,9 +31,9 @@ export class IpTarget implements elbv2.IApplicationLoadBalancerTarget, elbv2.INe
    *
    * Default is automatic.
    *
-   * @param ipAddress The IP Address to load balance to
-   * @param port Override the group's default port
-   * @param availabilityZone Availability zone to send traffic from
+   * @param ipAddress - The IP Address to load balance to
+   * @param port - Override the group's default port
+   * @param availabilityZone - Availability zone to send traffic from
    */
   constructor(private readonly ipAddress: string, private readonly port?: number, private readonly availabilityZone?: string) {
   }

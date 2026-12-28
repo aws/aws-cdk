@@ -150,7 +150,7 @@ export class AwsApi implements events.IRuleTarget {
 
 /**
  * Check if the given service exists in the AWS SDK. If not, a warning will be raised.
- * @param service Service name
+ * @param service - Service name
  */
 function checkServiceExists(service: string, handler: lambda.IFunction) {
   const sdkService = awsSdkMetadata[service.toLowerCase()];

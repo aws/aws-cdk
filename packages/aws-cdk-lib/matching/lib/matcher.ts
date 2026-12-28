@@ -21,8 +21,8 @@ export abstract class Matcher {
    * Test whether a target matches the provided pattern.
    * Every Matcher must implement this method.
    * This method will be invoked by the assertions framework. Do not call this method directly.
-   * @param actual the target to match
-   * @return the list of match failures. An empty array denotes a successful match.
+   * @param actual - the target to match
+   * @returns the list of match failures. An empty array denotes a successful match.
    */
   public abstract test(actual: any): MatchResult;
 }
@@ -139,7 +139,7 @@ export class MatchResult {
 
   /**
    * Compose the results of a previous match as a subtree.
-   * @param id the id of the parent tree.
+   * @param id - the id of the parent tree.
    */
   public compose(id: string, inner: MatchResult): this {
     // Record inner failure

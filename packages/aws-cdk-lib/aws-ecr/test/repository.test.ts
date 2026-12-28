@@ -794,7 +794,7 @@ describe('repository', () => {
 
       repo.onCloudTrailImagePushed('EventRule', {
         target: {
-          bind: () => ({ arn: 'ARN', id: '' }),
+          bind: () => ({ arn: 'ARN' }),
         },
       });
 
@@ -826,7 +826,7 @@ describe('repository', () => {
 
       repo.onImageScanCompleted('EventRule', {
         target: {
-          bind: () => ({ arn: 'ARN', id: '' }),
+          bind: () => ({ arn: 'ARN' }),
         },
       });
 
@@ -857,7 +857,7 @@ describe('repository', () => {
       repo.onImageScanCompleted('EventRule', {
         imageTags: ['some-tag'],
         target: {
-          bind: () => ({ arn: 'ARN', id: '' }),
+          bind: () => ({ arn: 'ARN' }),
         },
       });
 
@@ -891,7 +891,7 @@ describe('repository', () => {
       repo.onImageScanCompleted('EventRule', {
         imageTags: ['tag1', 'tag2', 'tag3'],
         target: {
-          bind: () => ({ arn: 'ARN', id: '' }),
+          bind: () => ({ arn: 'ARN' }),
         },
       });
 
@@ -1147,7 +1147,7 @@ describe('repository', () => {
       // WHEN
       repo.onEvent('EcrOnEventRule', {
         target: {
-          bind: () => ({ arn: 'ARN', id: '' }),
+          bind: () => ({ arn: 'ARN' }),
         },
       });
 

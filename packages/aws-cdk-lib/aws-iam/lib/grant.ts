@@ -201,7 +201,7 @@ export class Grant implements IDependable {
    * from the provided statement, depending on the resource's implementation of
    * addToResourcePolicy.
    *
-   * @param options Contains both the target resource and the policy statement to add
+   * @param options - Contains both the target resource and the policy statement to add
    * @returns A Grant object representing the result of the operation
    *
    * @example
@@ -300,8 +300,8 @@ export class Grant implements IDependable {
    * This can be used for e.g. imported resources where you may not be able to modify
    * the resource's policy or some underlying policy which you don't know about.
    *
-   * @param grantee The intended grantee
-   * @param _intent The user's intent (will be ignored at the moment)
+   * @param grantee - The intended grantee
+   * @param _intent - The user's intent (will be ignored at the moment)
    */
   public static drop(grantee: IGrantable, _intent: string): Grant {
     return new Grant({
@@ -518,7 +518,7 @@ export class EncryptedResources {
 export interface IResourcePolicyFactory {
   /**
    * Create an IResourceWithPolicyV2 from a construct
-   * @param resource the construct to be wrapped as an IResourceWithPolicyV2.
+   * @param resource - the construct to be wrapped as an IResourceWithPolicyV2.
    */
   forResource(resource: CfnResource): IResourceWithPolicyV2;
 }
@@ -540,7 +540,7 @@ export interface IEncryptedResourceFactory {
   /**
    * Create an IEncryptedResource from a construct
    *
-   * @param resource the construct to be wrapped as an IEncryptedResource.
+   * @param resource - the construct to be wrapped as an IEncryptedResource.
    */
   forResource(resource: CfnResource): IEncryptedResource;
 }
@@ -636,7 +636,7 @@ export class CompositeDependable implements IDependable {
 export class DefaultPolicyFactories {
   /**
    * Get the default factory for a given CloudFormation resource type
-   * @param type the CloudFormation resource type (e.g., 'AWS::DynamoDB::Table')
+   * @param type - the CloudFormation resource type (e.g., 'AWS::DynamoDB::Table')
    */
   public static get(type: string): IResourcePolicyFactory | undefined {
     return DefaultPolicyFactories.map.get(type);
@@ -644,8 +644,8 @@ export class DefaultPolicyFactories {
 
   /**
    * Register a default factory for a given CloudFormation resource type
-   * @param type the CloudFormation resource type (e.g., 'AWS::DynamoDB::Table')
-   * @param factory the factory to register for this resource type
+   * @param type - the CloudFormation resource type (e.g., 'AWS::DynamoDB::Table')
+   * @param factory - the factory to register for this resource type
    */
   public static set(type: string, factory: IResourcePolicyFactory) {
     DefaultPolicyFactories.map.set(type, factory);
@@ -653,7 +653,7 @@ export class DefaultPolicyFactories {
 
   /**
    * Check if a default factory is registered for a given CloudFormation resource type
-   * @param type the CloudFormation resource type (e.g., 'AWS::DynamoDB::Table')
+   * @param type - the CloudFormation resource type (e.g., 'AWS::DynamoDB::Table')
    */
   public static has(type: string): boolean {
     return DefaultPolicyFactories.map.has(type);
@@ -668,7 +668,7 @@ export class DefaultPolicyFactories {
 export class DefaultEncryptedResourceFactories {
   /**
    * Get the default factory for a given CloudFormation resource type
-   * @param type the CloudFormation resource type (e.g., 'AWS::DynamoDB::Table')
+   * @param type - the CloudFormation resource type (e.g., 'AWS::DynamoDB::Table')
    */
   public static get(type: string): IEncryptedResourceFactory | undefined {
     return DefaultEncryptedResourceFactories.map.get(type);
@@ -676,8 +676,8 @@ export class DefaultEncryptedResourceFactories {
 
   /**
    * Register a default factory for a given CloudFormation resource type
-   * @param type the CloudFormation resource type (e.g., 'AWS::DynamoDB::Table')
-   * @param factory the factory to register for this resource type
+   * @param type - the CloudFormation resource type (e.g., 'AWS::DynamoDB::Table')
+   * @param factory - the factory to register for this resource type
    */
   public static set(type: string, factory: IEncryptedResourceFactory) {
     DefaultEncryptedResourceFactories.map.set(type, factory);
@@ -685,7 +685,7 @@ export class DefaultEncryptedResourceFactories {
 
   /**
    * Check if a default factory is registered for a given CloudFormation resource type
-   * @param type the CloudFormation resource type (e.g., 'AWS::DynamoDB::Table')
+   * @param type - the CloudFormation resource type (e.g., 'AWS::DynamoDB::Table')
    */
   public static has(type: string): boolean {
     return DefaultEncryptedResourceFactories.map.has(type);

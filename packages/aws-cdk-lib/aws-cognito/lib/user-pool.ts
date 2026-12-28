@@ -1,5 +1,4 @@
 import type { Construct } from 'constructs';
-import { toASCII as punycodeEncode } from 'punycode/';
 import { CfnUserPool } from './cognito.generated';
 import { StandardAttributeNames } from './private/attr-names';
 import { isIUserPoolIdentityProvider } from './private/ref-utils';
@@ -804,7 +803,7 @@ export interface UserPoolProps {
 
   /**
    * The SMS message template sent during MFA verification.
-   * Use '{####}' in the template where Cognito should insert the verification code.
+   * Use `'{####}'` in the template where Cognito should insert the verification code.
    * @default 'Your authentication code is {####}.'
    */
   readonly mfaMessage?: string;
@@ -849,14 +848,6 @@ export interface UserPoolProps {
    * @default - Cognito default setting is PasskeyUserVerification.PREFERRED
    */
   readonly passkeyUserVerification?: PasskeyUserVerification;
-
-  /**
-   * Email settings for a user pool.
-   *
-   * @default - see defaults on each property of EmailSettings.
-   * @deprecated Use 'email' instead.
-   */
-  readonly emailSettings?: EmailSettings;
 
   /**
    * Email settings for a user pool.
@@ -1231,13 +1222,7 @@ export class UserPool extends UserPoolBase {
       }
     }
 
-    if (props.email && props.emailSettings) {
-      throw new ValidationError(lit`EitherProvideEmailEmailsettings`, 'you must either provide "email" or "emailSettings", but not both', this);
-    }
-    const emailConfiguration = props.email ? props.email._bind(this) : undefinedIfNoKeys({
-      from: encodePuny(props.emailSettings?.from),
-      replyToEmailAddress: encodePuny(props.emailSettings?.replyTo),
-    });
+    const emailConfiguration = props.email?._bind(this);
     this.emailConfiguration = emailConfiguration;
 
     // Note: We do not validate feature plan requirements for threat protection at CDK synthesis time.
@@ -1713,10 +1698,6 @@ function undefinedIfNoKeys(struct: object): object | undefined {
   const allUndefined = Object.values(struct).every(val => val === undefined);
   return allUndefined ? undefined : struct;
 }
-function encodePuny(input: string | undefined): string | undefined {
-  return input !== undefined ? punycodeEncode(input) : input;
-}
-
 function defaultDeletionProtection(deletionProtection?: boolean): 'ACTIVE' | 'INACTIVE' | undefined {
   if (deletionProtection === true) {
     return 'ACTIVE';

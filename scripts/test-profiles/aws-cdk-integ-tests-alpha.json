@@ -1,0 +1,6 @@
+{
+  "medianSeconds": 1.1,
+  "slowFiles": {
+    "test/assertions/deploy-assert.test.ts": 7
+  }
+}

@@ -223,7 +223,7 @@ export class UserPoolClientIdentityProvider {
 
   /**
    * Specify a provider not yet supported by the CDK.
-   * @param name name of the identity provider as recognized by CloudFormation property `SupportedIdentityProviders`
+   * @param name - name of the identity provider as recognized by CloudFormation property `SupportedIdentityProviders`
    */
   public static custom(name: string) {
     return new UserPoolClientIdentityProvider(name);

@@ -13,11 +13,11 @@ import { integrationResourceArn } from '../private/task-utils';
  */
 export enum URLEncodingFormat {
   /**
-   * Encode arrays using brackets. For example, {'array': ['a','b','c']} encodes to 'array[]=a&array[]=b&array[]=c'
+   * Encode arrays using brackets. For example, `{'array': ['a','b','c']}` encodes to 'array[]=a&array[]=b&array[]=c'
    */
   BRACKETS = 'BRACKETS',
   /**
-   * Encode arrays using commas. For example, {'array': ['a','b','c']} encodes to 'array=a,b,c,d'
+   * Encode arrays using commas. For example, `{'array': ['a','b','c']}` encodes to 'array=a,b,c,d'
    */
   COMMAS = 'COMMAS',
   /**
@@ -25,7 +25,7 @@ export enum URLEncodingFormat {
    */
   DEFAULT = 'DEFAULT',
   /**
-   * Encode arrays using the index value. For example, {'array': ['a','b','c']} encodes to 'array[0]=a&array[1]=b&array[2]=c'
+   * Encode arrays using the index value. For example, `{'array': ['a','b','c']}` encodes to 'array[0]=a&array[1]=b&array[2]=c'
    */
   INDICES = 'INDICES',
   /**
@@ -33,7 +33,7 @@ export enum URLEncodingFormat {
    */
   NONE = 'NONE',
   /**
-   * Repeat key for each item in the array. For example, {'array': ['a','b','c']} encodes to 'array[]=a&array[]=b&array[]=c'
+   * Repeat key for each item in the array. For example, `{'array': ['a','b','c']}` encodes to 'array[]=a&array[]=b&array[]=c'
    */
   REPEAT = 'REPEAT',
 }

@@ -78,7 +78,7 @@ cfnSecurityGroup.addMetadata('guard', {
 new ecs.Ec2Service(stack, 'Service', {
   cluster,
   taskDefinition,
-  securityGroup,
+  securityGroups: [securityGroup],
 });
 
 app.synth();

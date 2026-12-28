@@ -93,7 +93,7 @@ export class DatadogEndpoint {
    * Firehose API requires the endpoint URL to match `https://`, so an invalid value fails
    * at deployment. The caller is responsible for providing a correct URL.
    *
-   * @param url The full HTTPS endpoint URL.
+   * @param url - The full HTTPS endpoint URL.
    */
   public static of(url: string): DatadogEndpoint {
     return new DatadogEndpoint(url);

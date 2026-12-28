@@ -77,9 +77,9 @@ export class LambdaDeploymentConfig extends BaseDeploymentConfig implements ILam
   /**
    * Import a Deployment Configuration for a Lambda Deployment Group defined outside the CDK.
    *
-   * @param scope the parent Construct for this new Construct
-   * @param id the logical ID of this new Construct
-   * @param lambdaDeploymentConfigName the name of the Lambda Deployment Configuration to import
+   * @param scope - the parent Construct for this new Construct
+   * @param id - the logical ID of this new Construct
+   * @param lambdaDeploymentConfigName - the name of the Lambda Deployment Configuration to import
    * @returns a Construct representing a reference to an existing Lambda Deployment Configuration
    */
   public static fromLambdaDeploymentConfigName(scope: Construct, id: string, lambdaDeploymentConfigName: string): ILambdaDeploymentConfig {
@@ -89,9 +89,9 @@ export class LambdaDeploymentConfig extends BaseDeploymentConfig implements ILam
   /**
    * Import a Deployment Configuration for a Lambda Deployment Group defined outside the CDK.
    *
-   * @param _scope the parent Construct for this new Construct
-   * @param _id the logical ID of this new Construct
-   * @param props the properties of the referenced custom Deployment Configuration
+   * @param _scope - the parent Construct for this new Construct
+   * @param _id - the logical ID of this new Construct
+   * @param props - the properties of the referenced custom Deployment Configuration
    * @returns a Construct representing a reference to an existing custom Deployment Configuration
    * @deprecated use `fromLambdaDeploymentConfigName`
    */

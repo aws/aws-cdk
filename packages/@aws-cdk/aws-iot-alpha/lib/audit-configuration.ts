@@ -204,9 +204,9 @@ export class AccountAuditConfiguration extends Resource implements IAccountAudit
   /**
    * Import an existing AWS IoT Audit Configuration
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param accountId The account ID
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param accountId - The account ID
    */
   public static fromAccountId(scope: Construct, id: string, accountId: string): IAccountAuditConfiguration {
     class Import extends Resource implements IAccountAuditConfiguration {

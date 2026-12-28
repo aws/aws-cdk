@@ -91,9 +91,9 @@ export abstract class ServiceDiscovery {
   /**
    * Returns DNS based service discovery
    *
-   * @param responseType Specifies the DNS response type for the virtual node.
+   * @param responseType - Specifies the DNS response type for the virtual node.
    *  The default is `DnsResponseType.LOAD_BALANCER`.
-   * @param ipPreference No IP preference is applied to the Virtual Node.
+   * @param ipPreference - No IP preference is applied to the Virtual Node.
    */
   public static dns(hostname: string, responseType?: DnsResponseType, ipPreference?: IpPreference): ServiceDiscovery {
     return new DnsServiceDiscovery(hostname, responseType, ipPreference);
@@ -102,12 +102,12 @@ export abstract class ServiceDiscovery {
   /**
    * Returns Cloud Map based service discovery
    *
-   * @param service The AWS Cloud Map Service to use for service discovery
-   * @param instanceAttributes A string map that contains attributes with values that you can use to
+   * @param service - The AWS Cloud Map Service to use for service discovery
+   * @param instanceAttributes - A string map that contains attributes with values that you can use to
    *  filter instances by any custom attribute that you specified when you
    *  registered the instance. Only instances that match all of the specified
    *  key/value pairs will be returned.
-   * @param ipPreference No IP preference is applied to the Virtual Node.
+   * @param ipPreference - No IP preference is applied to the Virtual Node.
    */
   public static cloudMap(service: cloudmap.IService, instanceAttributes?: {[key: string]: string}, ipPreference?: IpPreference): ServiceDiscovery {
     return new CloudMapServiceDiscovery(service, instanceAttributes, ipPreference);

@@ -158,7 +158,7 @@ function invokeAspects(root: IConstruct) {
 
 /**
  * Invoke aspects V2 runs a stabilization loop and allows Aspects to invoke other Aspects.
- * Runs if the feature flag '@aws-cdk/core:aspectStabilization' is enabled.
+ * Runs if the feature flag `'@aws-cdk/core:aspectStabilization'` is enabled.
  *
  * Unlike the original function, this function does not emit a warning for ignored aspects, since this
  * function invokes Aspects that are created by other Aspects.

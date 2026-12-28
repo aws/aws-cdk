@@ -35,5 +35,13 @@
   ],
   "include": [
     "**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../cdk-build-tools"
+    },
+    {
+      "path": "../pkglint"
+    }
   ]
 }

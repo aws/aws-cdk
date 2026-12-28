@@ -57,9 +57,9 @@ export class OpenIdConnectProvider extends iam.OpenIdConnectProvider {
 
   /**
    * Defines an OpenID Connect provider.
-   * @param scope The definition scope
-   * @param id Construct ID
-   * @param props Initialization properties
+   * @param scope - The definition scope
+   * @param id - Construct ID
+   * @param props - Initialization properties
    */
   public constructor(scope: Construct, id: string, props: OpenIdConnectProviderProps) {
     const clientIds = ['sts.amazonaws.com'];
@@ -97,9 +97,9 @@ export class OidcProviderNative extends iam.OidcProviderNative {
 
   /**
    * Defines a native OpenID Connect provider.
-   * @param scope The definition scope
-   * @param id Construct ID
-   * @param props Initialization properties
+   * @param scope - The definition scope
+   * @param id - Construct ID
+   * @param props - Initialization properties
    */
   public constructor(scope: Construct, id: string, props: OidcProviderNativeProps) {
     const clientIds = ['sts.amazonaws.com'];

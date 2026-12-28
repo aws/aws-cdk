@@ -83,7 +83,7 @@ export class EcsDeployAction extends Action {
   codepipeline.ActionConfig {
     // permissions based on CodePipeline documentation:
     // https://docs.aws.amazon.com/codepipeline/latest/userguide/security-iam.html#how-to-custom-role
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       actions: [
         'ecs:DescribeServices',
         'ecs:DescribeTaskDefinition',
@@ -96,7 +96,7 @@ export class EcsDeployAction extends Action {
       resources: ['*'],
     }));
 
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       actions: ['iam:PassRole'],
       resources: ['*'],
       conditions: {

@@ -245,9 +245,9 @@ export class Parameter {
   /**
    * A required parameter for an extension.
    *
-   * @param name The name of the parameter
-   * @param value The value of the parameter
-   * @param description A description for the parameter
+   * @param name - The name of the parameter
+   * @param value - The value of the parameter
+   * @param description - A description for the parameter
    */
   public static required(name: string, value: string, description?: string): Parameter {
     return new Parameter(name, true, value, description);
@@ -256,9 +256,9 @@ export class Parameter {
   /**
    * An optional parameter for an extension.
    *
-   * @param name The name of the parameter
-   * @param value The value of the parameter
-   * @param description A description for the parameter
+   * @param name - The name of the parameter
+   * @param value - The value of the parameter
+   * @param description - A description for the parameter
    */
   public static notRequired(name: string, value?: string, description?: string): Parameter {
     return new Parameter(name, false, value, description);
@@ -401,9 +401,9 @@ export class Extension extends Resource implements IExtension {
   /**
    * Imports an extension into the CDK using its Amazon Resource Name (ARN).
    *
-   * @param scope The parent construct
-   * @param id The name of the extension construct
-   * @param extensionArn The Amazon Resource Name (ARN) of the extension
+   * @param scope - The parent construct
+   * @param id - The name of the extension construct
+   * @param extensionArn - The Amazon Resource Name (ARN) of the extension
    */
   public static fromExtensionArn(scope: Construct, id: string, extensionArn: string): IExtension {
     const parsedArn = Stack.of(scope).splitArn(extensionArn, ArnFormat.SLASH_RESOURCE_NAME);
@@ -440,9 +440,9 @@ export class Extension extends Resource implements IExtension {
   /**
    * Imports an extension into the CDK using its attributes.
    *
-   * @param scope The parent construct
-   * @param id The name of the extension construct
-   * @param attrs The attributes of the extension
+   * @param scope - The parent construct
+   * @param id - The name of the extension construct
+   * @param attrs - The attributes of the extension
    */
   public static fromExtensionAttributes(scope: Construct, id: string, attrs: ExtensionAttributes): IExtension {
     const stack = Stack.of(scope);
@@ -772,9 +772,9 @@ export interface IExtensible {
    * Adds an extension defined by the action point and event destination and
    * also creates an extension association to the derived resource.
    *
-   * @param actionPoint The action point which triggers the event
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param actionPoint - The action point which triggers the event
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   on(actionPoint: ActionPoint, eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -782,8 +782,8 @@ export interface IExtensible {
    * Adds a PRE_CREATE_HOSTED_CONFIGURATION_VERSION extension with the provided event
    * destination and also creates an extension association to the derived resource.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   preCreateHostedConfigurationVersion(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -791,8 +791,8 @@ export interface IExtensible {
    * Adds a PRE_START_DEPLOYMENT extension with the provided event destination and
    * also creates an extension association to the derived resource.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   preStartDeployment(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -800,8 +800,8 @@ export interface IExtensible {
    * Adds an ON_DEPLOYMENT_START extension with the provided event destination and
    * also creates an extension association to the derived resource.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   onDeploymentStart(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -809,8 +809,8 @@ export interface IExtensible {
    * Adds an ON_DEPLOYMENT_STEP extension with the provided event destination and
    * also creates an extension association to the derived resource.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   onDeploymentStep(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -818,8 +818,8 @@ export interface IExtensible {
    * Adds an ON_DEPLOYMENT_BAKING extension with the provided event destination and
    * also creates an extension association to the derived resource.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   onDeploymentBaking(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -827,8 +827,8 @@ export interface IExtensible {
    * Adds an ON_DEPLOYMENT_COMPLETE extension with the provided event destination and
    * also creates an extension association to the derived resource.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   onDeploymentComplete(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -836,8 +836,8 @@ export interface IExtensible {
    * Adds an ON_DEPLOYMENT_ROLLED_BACK extension with the provided event destination and
    * also creates an extension association to the derived resource.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   onDeploymentRolledBack(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
@@ -845,15 +845,15 @@ export interface IExtensible {
    * Adds an AT_DEPLOYMENT_TICK extension with the provided event destination and
    * also creates an extension association to the derived resource.
    *
-   * @param eventDestination The event that occurs during the extension
-   * @param options Options for the extension
+   * @param eventDestination - The event that occurs during the extension
+   * @param options - Options for the extension
    */
   atDeploymentTick(eventDestination: IEventDestination, options?: ExtensionOptions): void;
 
   /**
    * Adds an extension association to the derived resource.
    *
-   * @param extension The extension to create an association for
+   * @param extension - The extension to create an association for
    */
   addExtension(extension: IExtension): void;
 }

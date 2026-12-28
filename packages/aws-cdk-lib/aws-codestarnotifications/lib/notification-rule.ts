@@ -102,7 +102,7 @@ export interface INotificationRule extends IResource, INotificationRuleRef {
   /**
    * Adds target to notification rule
    *
-   * @param target The SNS topic or AWS Chatbot Slack target
+   * @param target - The SNS topic or AWS Chatbot Slack target
    * @returns boolean - return true if it had any effect
    */
   addTarget(target: INotificationRuleTarget): boolean;
@@ -120,9 +120,9 @@ export class NotificationRule extends Resource implements INotificationRule {
 
   /**
    * Import an existing notification rule provided an ARN
-   * @param scope The parent creating construct
-   * @param id The construct's name
-   * @param notificationRuleArn Notification rule ARN (i.e. arn:aws:codestar-notifications:::notificationrule/01234abcde)
+   * @param scope - The parent creating construct
+   * @param id - The construct's name
+   * @param notificationRuleArn - Notification rule ARN (i.e. arn:aws:codestar-notifications:::notificationrule/01234abcde)
    */
   public static fromNotificationRuleArn(scope: constructs.Construct, id: string, notificationRuleArn: string): INotificationRule {
     class Import extends Resource implements INotificationRule {
@@ -190,7 +190,7 @@ export class NotificationRule extends Resource implements INotificationRule {
 
   /**
    * Adds target to notification rule
-   * @param target The SNS topic or AWS Chatbot Slack target
+   * @param target - The SNS topic or AWS Chatbot Slack target
    */
   @MethodMetadata()
   public addTarget(target: INotificationRuleTarget): boolean {
@@ -203,7 +203,7 @@ export class NotificationRule extends Resource implements INotificationRule {
    *
    * @see https://docs.aws.amazon.com/dtconsole/latest/userguide/concepts.html#events-ref-pipeline
    * @see https://docs.aws.amazon.com/dtconsole/latest/userguide/concepts.html#events-ref-buildproject
-   * @param events The list of event types for AWS Codebuild and AWS CodePipeline
+   * @param events - The list of event types for AWS Codebuild and AWS CodePipeline
    */
   private addEvents(events: string[]): void {
     events.forEach((event) => {

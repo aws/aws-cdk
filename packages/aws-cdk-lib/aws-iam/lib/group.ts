@@ -100,7 +100,7 @@ abstract class GroupBase extends Resource implements IGroup {
 
   /**
    * Attaches a policy to this group.
-   * @param policy The policy to attach.
+   * @param policy - The policy to attach.
    */
   public attachInlinePolicy(policy: Policy) {
     this.attachedPolicies.attach(policy);
@@ -131,6 +131,14 @@ abstract class GroupBase extends Resource implements IGroup {
     return { statementAdded: true, policyDependable: this.defaultPolicy };
   }
 
+  /**
+   * Add to the policy of this principal.
+   *
+   * @returns true if the statement was added, false if the principal in
+   * question does not have a policy document to add the statement to.
+   *
+   * @deprecated Use `addToPrincipalPolicy` instead.
+   */
   public addToPolicy(statement: PolicyStatement): boolean {
     return this.addToPrincipalPolicy(statement).statementAdded;
   }
@@ -170,9 +178,9 @@ export class Group extends GroupBase {
    * expression. In this scenario the Group ARN should be supplied without the
    * `path` in order to resolve the correct group resource.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param groupArn the ARN of the group to import (e.g. `arn:aws:iam::account-id:group/group-name`)
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param groupArn - the ARN of the group to import (e.g. `arn:aws:iam::account-id:group/group-name`)
    */
   public static fromGroupArn(scope: Construct, id: string, groupArn: string): IGroup {
     const arnComponents = Stack.of(scope).splitArn(groupArn, ArnFormat.SLASH_RESOURCE_NAME);
@@ -196,9 +204,9 @@ export class Group extends GroupBase {
    * Import an existing group by given name (with path).
    * This method has same caveats of `fromGroupArn`
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param groupName the groupName (path included) of the existing group to import
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param groupName - the groupName (path included) of the existing group to import
    */
   static fromGroupName(scope: Construct, id: string, groupName: string) {
     const groupArn = Stack.of(scope).formatArn({
@@ -257,7 +265,7 @@ export class Group extends GroupBase {
    * Attaches a managed policy to this group. See [IAM and AWS STS quotas, name requirements, and character limits]
    * (https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entities)
    * for quota of managed policies attached to an IAM group.
-   * @param policy The managed policy to attach.
+   * @param policy - The managed policy to attach.
    */
   @MethodMetadata()
   public addManagedPolicy(policy: IManagedPolicy) {

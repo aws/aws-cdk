@@ -43,15 +43,15 @@ export interface IComponent extends cdk.IResource {
   /**
    * Grant custom actions to the given grantee for the component
    *
-   * @param grantee The principal
-   * @param actions The list of actions
+   * @param grantee - The principal
+   * @param actions - The list of actions
    */
   grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant;
 
   /**
    * Grant read permissions to the given grantee for the component
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   grantRead(grantee: iam.IGrantable): iam.Grant;
 }
@@ -339,7 +339,7 @@ export class ComponentConstantValue {
   /**
    * Creates a string type constant in a component document
    *
-   * @param value The value of the constant
+   * @param value - The value of the constant
    */
   public static fromString(value: string): ComponentConstantValue {
     return new ComponentConstantValue('string', value);
@@ -616,7 +616,7 @@ export class ComponentStepInputs {
   /**
    * Creates the input value from an object, for the component step
    *
-   * @param inputsObject The object containing the input values
+   * @param inputsObject - The object containing the input values
    */
   public static fromObject(inputsObject: { [key: string]: any }): ComponentStepInputs {
     return new ComponentStepInputs(inputsObject);
@@ -625,7 +625,7 @@ export class ComponentStepInputs {
   /**
    * Creates the input value from a list of input objects, for the component step
    *
-   * @param inputsObjectList The list of objects containing the input values
+   * @param inputsObjectList - The list of objects containing the input values
    */
   public static fromList(inputsObjectList: { [key: string]: any }[]): ComponentStepInputs {
     return new ComponentStepInputs(inputsObjectList);
@@ -648,7 +648,7 @@ export class ComponentStepIfCondition {
   /**
    * Creates the `if` value from an object, for the component step
    *
-   * @param ifObject The object containing the `if` condition
+   * @param ifObject - The object containing the `if` condition
    */
   public static fromObject(ifObject: { [key: string]: any }): ComponentStepIfCondition {
     return new ComponentStepIfCondition(ifObject);
@@ -692,10 +692,10 @@ export abstract class ComponentData {
   /**
    * Uploads component data from a local file to S3 to use as the component data
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param path The local path to the component data file
-   * @param options S3 asset upload options
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param path - The local path to the component data file
+   * @param options - S3 asset upload options
    */
   public static fromAsset(
     scope: Construct,
@@ -710,8 +710,8 @@ export abstract class ComponentData {
   /**
    * References component data from a pre-existing S3 object
    *
-   * @param bucket The S3 bucket where the component data is stored
-   * @param key The S3 key of the component data file
+   * @param bucket - The S3 bucket where the component data is stored
+   * @param key - The S3 key of the component data file
    */
   public static fromS3(bucket: s3.IBucket, key: string): S3ComponentData {
     return new S3ComponentDataFromBucketKey(bucket, key);
@@ -720,7 +720,7 @@ export abstract class ComponentData {
   /**
    * Uses an inline JSON object as the component data
    *
-   * @param data An inline JSON object representing the component data
+   * @param data - An inline JSON object representing the component data
    */
   public static fromJsonObject(data: { [key: string]: any }): ComponentData {
     const inlineData = yaml.stringify(data, { indent: 2 });
@@ -730,7 +730,7 @@ export abstract class ComponentData {
   /**
    * Uses an inline JSON object as the component data, using the ComponentDocument interface
    *
-   * @param data An inline JSON object representing the component data
+   * @param data - An inline JSON object representing the component data
    */
   public static fromComponentDocumentJsonObject(data: ComponentDocument): ComponentData {
     const { name, description, schemaVersion, constants, parameters, phases } = data;
@@ -764,7 +764,7 @@ export abstract class ComponentData {
   /**
    * Uses an inline JSON/YAML string as the component data
    *
-   * @param data An inline JSON/YAML string representing the component data
+   * @param data - An inline JSON/YAML string representing the component data
    */
   public static fromInline(data: string): ComponentData {
     return new InlineComponentData(data);
@@ -803,7 +803,7 @@ export abstract class S3ComponentData extends ComponentData {
    * Grant put permissions to the given grantee for the component data in S3
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantPut(grantee: iam.IGrantable): iam.Grant {
     return this.bucket.grantPut(grantee, this.key);
@@ -813,7 +813,7 @@ export abstract class S3ComponentData extends ComponentData {
    * Grant read permissions to the given grantee for the component data in S3
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     return this.bucket.grantRead(grantee, this.key);
@@ -856,9 +856,9 @@ export class AwsMarketplaceComponent {
   /**
    * Imports an AWS Marketplace component from its attributes
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param attrs The AWS-managed component attributes
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param attrs - The AWS-managed component attributes
    */
   public static fromAwsMarketplaceComponentAttributes(
     scope: Construct,
@@ -899,8 +899,8 @@ abstract class ComponentBase extends cdk.Resource implements IComponent {
    * Grant custom actions to the given grantee for the component
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
-   * @param actions The list of actions
+   * @param grantee - The principal
+   * @param actions - The list of actions
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -916,7 +916,7 @@ abstract class ComponentBase extends cdk.Resource implements IComponent {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     return this.grant(grantee, 'imagebuilder:GetComponent');

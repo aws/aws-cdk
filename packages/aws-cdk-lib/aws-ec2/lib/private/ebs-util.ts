@@ -29,8 +29,8 @@ export function launchTemplateBlockDeviceMappings(construct: Construct, blockDev
 /**
  * Synthesize an array of block device mappings from a list of block device
  *
- * @param construct the instance/asg construct, used to host any warning
- * @param blockDevices list of block devices
+ * @param construct - the instance/asg construct, used to host any warning
+ * @param blockDevices - list of block devices
  */
 function synthesizeBlockDeviceMappings<RT, NDT>(construct: Construct, blockDevices: BlockDevice[], noDeviceValue: NDT): RT[] {
   return blockDevices.map<RT>(({ deviceName, volume, mappingEnabled }): RT => {

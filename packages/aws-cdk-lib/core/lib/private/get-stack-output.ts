@@ -11,16 +11,17 @@ import { Lazy } from '../lazy';
 import { Names } from '../names';
 import type { Reference } from '../reference';
 import type { Stack } from '../stack';
-import { Token, Tokenization } from '../token';
-import { ResolutionTypeHint } from '../type-hints';
+import { FnGetStackOutput } from './cfn-intrinsics';
 import { templateStackOf } from './core-construct-finders';
 import type { Intrinsic } from './intrinsic';
-import { STRING_LIST_REFERENCE_DELIMITER } from './refs';
 
-export function createGetStackOutput(reference: Reference, options: GetStackOutputOptions = {}): Intrinsic {
-  const exportingStack = templateStackOf(reference.target);
-
-  const resolved = JSON.stringify(exportingStack.resolve(reference));
+export function createGetStackOutput(
+  exportingStack: Stack,
+  outputValue: any,
+  originalReference: Reference,
+  options: GetStackOutputOptions = {},
+): Intrinsic {
+  const resolved = JSON.stringify(exportingStack.resolve(originalReference));
   const outputId = 'Output' + resolved;
   const roleId = 'GetStackOutputRole';
   const policyId = 'GetStackOutputPolicy';
@@ -39,13 +40,9 @@ export function createGetStackOutput(reference: Reference, options: GetStackOutp
 
   let output = scope.node.tryFindChild(outputId) as CfnOutput;
   if (output == null) {
-    if (reference.typeHint === ResolutionTypeHint.STRING_LIST) {
-      output = new CfnOutput(scope, outputId, { value: Fn.join(STRING_LIST_REFERENCE_DELIMITER, Token.asList(reference)) });
-    } else {
-      output = new CfnOutput(scope, outputId, {
-        value: Token.asString(reference),
-      });
-    }
+    output = new CfnOutput(scope, outputId, {
+      value: outputValue,
+    });
   }
 
   let roleArn: string | undefined = undefined;
@@ -73,27 +70,25 @@ export function createGetStackOutput(reference: Reference, options: GetStackOutp
 
     let policy = scope.node.tryFindChild(policyId) as CfnResource;
     if (policy == null) {
+      const producerStackArn = exportingStack.formatArn({
+        service: 'cloudformation',
+        resource: 'stack',
+        resourceName: `${exportingStack.stackName}/*`,
+      });
+
       createGetStackOutputPolicy(scope, policyId, {
         role: roleResource,
-        producerStackArn: options.producerStackArn,
+        producerStackArn: producerStackArn,
       });
     }
   }
 
-  const getStackOutput = Fn.getStackOutput(exportingStack.stackName, output.logicalId, exportingStack.region, roleArn);
-
-  if (reference.typeHint === ResolutionTypeHint.STRING_LIST) {
-    return Tokenization.reverseList(Fn.split(STRING_LIST_REFERENCE_DELIMITER, getStackOutput)) as Intrinsic;
-  }
-
-  return Tokenization.reverseCompleteString(getStackOutput) as Intrinsic;
+  return new FnGetStackOutput(exportingStack.stackName, output.logicalId, exportingStack.region, roleArn);
 }
 
 interface GetStackOutputOptions {
-  consumerRoleArn?: string;
-  producerRegion?: string;
   producerAccount?: string;
-  producerStackArn?: string;
+  consumerRoleArn?: string;
 }
 
 interface GetStackOutputRoleProps {

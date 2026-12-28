@@ -1,10 +1,10 @@
 import * as yargs from 'yargs';
 import { compileCurrentPackage } from '../lib/compile';
-import { lintCurrentPackage } from '../lib/lint';
 import { shell } from '../lib/os';
 import type { CompilerOverrides } from '../lib/package-info';
 import { cdkBuildOptions, currentPackageJson, genScript } from '../lib/package-info';
 import { Timers } from '../lib/timer';
+import { updateTsconfigReferences } from '../lib/tsconfig-references';
 
 async function main() {
   const args = yargs
@@ -20,25 +20,10 @@ async function main() {
       desc: 'Specify a different tsc executable',
       defaultDescription: 'tsc provided by node dependencies',
     })
-    .option('eslint', {
-      type: 'string',
-      desc: 'Specify a different eslint executable',
-      defaultDescription: 'eslint provided by node dependencies',
-    })
     .option('gen', {
       type: 'boolean',
       desc: 'Execute gen script',
       default: true,
-    })
-    .option('fix', {
-      type: 'boolean',
-      desc: 'Fix linter errors',
-      default: false,
-    })
-    .option('skip-lint', {
-      type: 'boolean',
-      desc: 'Skip eslint during build',
-      default: false,
     })
     .argv;
 
@@ -55,11 +40,9 @@ async function main() {
     await shell([gen], { timers, env });
   }
 
-  const overrides: CompilerOverrides = { eslint: args.eslint, jsii: args.jsii, tsc: args.tsc };
+  const overrides: CompilerOverrides = { jsii: args.jsii, tsc: args.tsc };
+  updateTsconfigReferences();
   await compileCurrentPackage(options, timers, overrides);
-  if (!args['skip-lint']) {
-    await lintCurrentPackage(options, timers, { ...overrides, fix: args.fix });
-  }
 
   if (options.post) {
     const commands = options.post.join(' && ');

@@ -2,7 +2,6 @@
 import { spawnSync, execSync } from 'child_process';
 import * as os from 'os';
 import * as path from 'path';
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Construct } from 'constructs';
 import fs from 'fs-extra';
 import sinon from 'sinon';
@@ -1003,30 +1002,6 @@ describe('staging', () => {
     );
   });
 
-  testDeprecated('bundling with BUNDLE asset hash type', () => {
-    // GIVEN
-    const app = new App();
-    const stack = new Stack(app, 'stack');
-    const directory = FIXTURE_TEST1_DIR;
-
-    // WHEN
-    const asset = new AssetStaging(stack, 'Asset', {
-      sourcePath: directory,
-      bundling: {
-        image: DockerImage.fromRegistry('alpine'),
-        command: [DockerStubCommand.SUCCESS],
-      },
-      assetHashType: AssetHashType.BUNDLE,
-    });
-
-    // THEN
-    expect(
-      readDockerStubInput()).toEqual(
-      `run --rm ${USER_ARG} -v /input:/asset-input:${delegated} -v /output:/asset-output:${delegated} -w /asset-input alpine DOCKER_STUB_SUCCESS`,
-    );
-    expect(asset.assetHash).toEqual(DOCKER_STUB_SUCCESS_HASH);
-  });
-
   test('bundling with docker security option', () => {
     // GIVEN
     const app = new App();
@@ -1041,7 +1016,7 @@ describe('staging', () => {
         command: [DockerStubCommand.SUCCESS],
         securityOpt: 'no-new-privileges',
       },
-      assetHashType: AssetHashType.BUNDLE,
+      assetHashType: AssetHashType.OUTPUT,
     });
 
     // THEN
@@ -1167,20 +1142,6 @@ describe('staging', () => {
       assetHash: 'my-custom-hash',
       assetHashType: AssetHashType.OUTPUT,
     })).toThrow(/Cannot specify `output` for `assetHashType`/);
-  });
-
-  testDeprecated('throws with BUNDLE hash type and no bundling', () => {
-    // GIVEN
-    const app = new App();
-    const stack = new Stack(app, 'stack');
-    const directory = FIXTURE_TEST1_DIR;
-
-    // THEN
-    expect(() => new AssetStaging(stack, 'Asset', {
-      sourcePath: directory,
-      assetHashType: AssetHashType.BUNDLE,
-    })).toThrow(/Cannot use `bundle` hash type when `bundling` is not specified/);
-    expect(fs.existsSync(STUB_INPUT_FILE)).toEqual(false);
   });
 
   test('throws with OUTPUT hash type and no bundling', () => {
@@ -1309,7 +1270,7 @@ describe('staging', () => {
 
     expect(() => readDockerStubInput()).toThrow(); // Bundling did not run
     expect(asset.sourcePath).toEqual(directory);
-    expect(asset.stagedPath).toEqual(directory);
+    expect(asset.absoluteStagedPath).toEqual(directory);
     expect(asset.relativeStagedPath(stack)).toEqual(directory);
     expect(asset.assetHash).toEqual('729a2fdb899011ee9f3f226f4cfc03b1c2a83b97ff9c4105192430e6bc18bff3');
   });

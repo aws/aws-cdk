@@ -1,0 +1,142 @@
+{
+  "/OmniAccessProfileIntegStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "OmniAccessProfileIntegStack.template.json"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/Domain": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "domainName": "*",
+        "identityProviders": "*",
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/OmniAccessProfileIntegStack/Space": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "domain": "*",
+        "spaceName": "*",
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/OmniAccessProfileIntegStack/AlertsProfile": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/MinimalProfile": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/AlertsAssumeProfile": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/Domain/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Domain66AC69E0"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/Space/DataAccessRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/OmniAccessProfileIntegStack/Space/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceA1081218"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/AlertsProfile/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlertsProfile2F5202EA"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/AlertsProfile/Read": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/AlertsProfile/DatasetRecords": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/MinimalProfile/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MinimalProfile6DAD6F66"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/AlertsAssumeProfile/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlertsAssumeProfile80B1E956"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/Space/DataAccessRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SpaceDataAccessRole0D7F6100"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/AlertsProfile/Read/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlertsProfileRead3A2BE124"
+    }
+  ],
+  "/OmniAccessProfileIntegStack/AlertsProfile/DatasetRecords/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlertsProfileDatasetRecords1B0654DD"
+    }
+  ]
+}

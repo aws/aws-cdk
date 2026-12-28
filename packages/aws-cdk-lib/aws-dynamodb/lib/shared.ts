@@ -395,8 +395,8 @@ export interface ITable extends IResource, ITableRef {
    * If `encryptionKey` is present, appropriate grants to the key needs to be added
    * separately using the `table.encryptionKey.grant*` methods.
    *
-   * @param grantee The principal (no-op if undefined)
-   * @param actions The set of actions to allow (i.e. "dynamodb:PutItem", "dynamodb:GetItem", ...)
+   * @param grantee - The principal (no-op if undefined)
+   * @param actions - The set of actions to allow (i.e. "dynamodb:PutItem", "dynamodb:GetItem", ...)
    */
   grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant;
 
@@ -407,8 +407,8 @@ export interface ITable extends IResource, ITableRef {
    * If `encryptionKey` is present, appropriate grants to the key needs to be added
    * separately using the `table.encryptionKey.grant*` methods.
    *
-   * @param grantee The principal (no-op if undefined)
-   * @param actions The set of actions to allow (i.e. "dynamodb:DescribeStream", "dynamodb:GetRecords", ...)
+   * @param grantee - The principal (no-op if undefined)
+   * @param actions - The set of actions to allow (i.e. "dynamodb:DescribeStream", "dynamodb:GetRecords", ...)
    */
   grantStream(grantee: iam.IGrantable, ...actions: string[]): iam.Grant;
 
@@ -419,14 +419,14 @@ export interface ITable extends IResource, ITableRef {
    * Appropriate grants will also be added to the customer-managed KMS key
    * if one was configured.
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   grantReadData(grantee: iam.IGrantable): iam.Grant;
 
   /**
    * Permits an IAM Principal to list streams attached to current dynamodb table.
    *
-   * @param grantee The principal (no-op if undefined)
+   * @param grantee - The principal (no-op if undefined)
    */
   grantTableListStreams(grantee: iam.IGrantable): iam.Grant;
 
@@ -438,7 +438,7 @@ export interface ITable extends IResource, ITableRef {
    * Appropriate grants will also be added to the customer-managed KMS key
    * if one was configured.
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   grantStreamRead(grantee: iam.IGrantable): iam.Grant;
 
@@ -449,7 +449,7 @@ export interface ITable extends IResource, ITableRef {
    * Appropriate grants will also be added to the customer-managed KMS key
    * if one was configured.
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   grantWriteData(grantee: iam.IGrantable): iam.Grant;
 
@@ -461,7 +461,7 @@ export interface ITable extends IResource, ITableRef {
    * Appropriate grants will also be added to the customer-managed KMS key
    * if one was configured.
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   grantReadWriteData(grantee: iam.IGrantable): iam.Grant;
 
@@ -471,7 +471,7 @@ export interface ITable extends IResource, ITableRef {
    * Appropriate grants will also be added to the customer-managed KMS key
    * if one was configured.
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   grantFullAccess(grantee: iam.IGrantable): iam.Grant;
 
@@ -483,30 +483,21 @@ export interface ITable extends IResource, ITableRef {
   /**
    * Metric for the consumed read capacity units
    *
-   * @param props properties of a metric
+   * @param props - properties of a metric
    */
   metricConsumedReadCapacityUnits(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
   /**
    * Metric for the consumed write capacity units
    *
-   * @param props properties of a metric
+   * @param props - properties of a metric
    */
   metricConsumedWriteCapacityUnits(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
   /**
-   * Metric for the system errors
-   *
-   * @param props properties of a metric
-   *
-   * @deprecated use `metricSystemErrorsForOperations`
-   */
-  metricSystemErrors(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
-
-  /**
    * Metric for the system errors this table
    *
-   * @param props properties of a metric
+   * @param props - properties of a metric
    *
    */
   metricSystemErrorsForOperations(props?: SystemErrorsForOperationsMetricOptions): cloudwatch.IMetric;
@@ -514,21 +505,21 @@ export interface ITable extends IResource, ITableRef {
   /**
    * Metric for the user errors
    *
-   * @param props properties of a metric
+   * @param props - properties of a metric
    */
   metricUserErrors(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
   /**
    * Metric for the conditional check failed requests
    *
-   * @param props properties of a metric
+   * @param props - properties of a metric
    */
   metricConditionalCheckFailedRequests(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
   /**
    * Metric for throttled requests
    *
-   * @param props properties of a metric
+   * @param props - properties of a metric
    *
    * @deprecated use `metricThrottledRequestsForOperations`
    */
@@ -537,7 +528,7 @@ export interface ITable extends IResource, ITableRef {
   /**
    * Metric for throttled requests
    *
-   * @param props properties of a metric
+   * @param props - properties of a metric
    *
    */
   metricThrottledRequestsForOperations(props?: OperationsMetricOptions): cloudwatch.IMetric;
@@ -545,7 +536,7 @@ export interface ITable extends IResource, ITableRef {
   /**
    * Metric for the successful request latency
    *
-   * @param props properties of a metric
+   * @param props - properties of a metric
    *
    */
   metricSuccessfulRequestLatency(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
