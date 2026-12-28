@@ -1570,29 +1570,28 @@ describe('custom error responses', () => {
   });
 
   testDeprecated('can use compatible master instance types that does not have local storage when data node type is i3 or r6gd', () => {
-    expect(() => {
-      new Domain(stack, 'Domain1', {
-        version: ElasticsearchVersion.V7_4,
-        ebs: {
-          enabled: false,
-        },
-        capacity: {
-          masterNodeInstanceType: 'c5.2xlarge.elasticsearch',
-          dataNodeInstanceType: 'i3.2xlarge.elasticsearch',
-        },
-      });
-      new Domain(stack, 'Domain2', {
-        version: ElasticsearchVersion.V7_4,
-        ebs: {
-          enabled: false,
-        },
-        capacity: {
-          masterNodes: 3,
-          masterNodeInstanceType: 'c6g.large.elasticsearch',
-          dataNodeInstanceType: 'r6gd.large.elasticsearch',
-        },
-      });
-    }).not.toThrow();
+    const domain1 = new Domain(stack, 'Domain1', {
+      version: ElasticsearchVersion.V7_4,
+      ebs: {
+        enabled: false,
+      },
+      capacity: {
+        masterNodeInstanceType: 'c5.2xlarge.elasticsearch',
+        dataNodeInstanceType: 'i3.2xlarge.elasticsearch',
+      },
+    });
+    const domain2 = new Domain(stack, 'Domain2', {
+      version: ElasticsearchVersion.V7_4,
+      ebs: {
+        enabled: false,
+      },
+      capacity: {
+        masterNodes: 3,
+        masterNodeInstanceType: 'c6g.large.elasticsearch',
+        dataNodeInstanceType: 'r6gd.large.elasticsearch',
+      },
+    });
+    expect([domain1, domain2]).toHaveLength(2);
   });
 
   testDeprecated('error when availabilityZoneCount is not 2 or 3', () => {
