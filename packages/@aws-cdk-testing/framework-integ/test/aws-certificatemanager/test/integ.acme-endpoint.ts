@@ -1,6 +1,6 @@
 import { PublicHostedZone } from 'aws-cdk-lib/aws-route53';
 import { App, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
-import { ExpectedResult, IntegTest } from '@aws-cdk/integ-tests-alpha';
+import { ExpectedResult, IntegTest, Match } from '@aws-cdk/integ-tests-alpha';
 import { AcmeCertificateAuthority, AcmeEndpoint, KeyAlgorithm } from 'aws-cdk-lib/aws-certificatemanager';
 
 /**
@@ -27,6 +27,7 @@ const endpoint = new AcmeEndpoint(stack, 'AcmeEndpoint', {
   }),
   contactRequired: true,
   certificateTags: { purpose: 'integ' },
+  tags: { purpose: 'integ' },
   removalPolicy: RemovalPolicy.DESTROY,
 });
 
@@ -36,10 +37,12 @@ const validation = endpoint.addDomainValidation('DomainValidation', {
   allowExactDomain: true,
   allowSubdomains: true,
   allowWildcards: false,
+  tags: { purpose: 'integ' },
 });
 
 const binding = endpoint.addExternalAccountBinding('ExternalAccountBinding', {
   expiration: Duration.days(1),
+  tags: { purpose: 'integ' },
 });
 
 const minimalEndpoint = new AcmeEndpoint(stack, 'MinimalAcmeEndpoint', {
@@ -98,6 +101,7 @@ integ.assertions.awsApiCall('ACM', 'describeAcmeExternalAccountBinding', {
   ExternalAccountBinding: {
     AcmeEndpointArn: endpoint.acmeEndpointArn,
     RoleArn: binding.role!.roleRef.roleArn,
+    ExpiresAt: Match.objectLike({}),
   },
 }));
 

@@ -17,7 +17,13 @@
       "Value": "integ"
      }
     ],
-    "Contact": "REQUIRED"
+    "Contact": "REQUIRED",
+    "Tags": [
+     {
+      "Key": "purpose",
+      "Value": "integ"
+     }
+    ]
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -41,7 +47,13 @@
       },
       "HostedZoneId": "Z23ABC4XYZL05B"
      }
-    }
+    },
+    "Tags": [
+     {
+      "Key": "purpose",
+      "Value": "integ"
+     }
+    ]
    }
   },
   "AcmeEndpointExternalAccountBindingRole0260ADC0": {
@@ -163,7 +175,13 @@
       "AcmeEndpointExternalAccountBindingRole0260ADC0",
       "Arn"
      ]
-    }
+    },
+    "Tags": [
+     {
+      "Key": "purpose",
+      "Value": "integ"
+     }
+    ]
    },
    "DependsOn": [
     "AcmeEndpointExternalAccountBindingRoleDefaultPolicy7F64D84C",
