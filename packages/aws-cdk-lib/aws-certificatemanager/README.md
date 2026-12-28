@@ -180,7 +180,7 @@ const endpoint = new acm.AcmeEndpoint(this, 'AcmeEndpoint', {
   certificateAuthority: acm.AcmeCertificateAuthority.publicCa({
     allowedKeyAlgorithms: [acm.KeyAlgorithm.EC_SECP384R1], // optional, by default no key algorithm is enforced
   }),
-  contactRequired: true, // optional, require ACME clients to register a contact email
+  contactRequired: false, // optional, by default ACME clients must register a contact email
   certificateTags: { team: 'web' }, // optional, applied to every issued certificate
 });
 

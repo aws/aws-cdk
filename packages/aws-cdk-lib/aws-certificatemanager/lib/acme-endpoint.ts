@@ -158,7 +158,11 @@ export interface AcmeEndpointProps {
   /**
    * Whether ACME clients must provide contact information when they register an account.
    *
-   * @default - ACM default, contact information is not required
+   * When this is not set, the template does not set `Contact`, and ACM requires
+   * contact information. Set it to `false` to allow registration without contact
+   * information.
+   *
+   * @default true
    */
   readonly contactRequired?: boolean;
 
