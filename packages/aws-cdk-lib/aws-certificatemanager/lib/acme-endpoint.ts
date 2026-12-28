@@ -1,14 +1,14 @@
 import type { Construct } from 'constructs';
 import type { AcmeDomainValidationOptions } from './acme-domain-validation';
 import { AcmeDomainValidation } from './acme-domain-validation';
+import { AcmeEndpointMetrics } from './acme-endpoint-metrics';
 import type { AcmeExternalAccountBindingOptions } from './acme-external-account-binding';
 import { AcmeExternalAccountBinding } from './acme-external-account-binding';
 import type { KeyAlgorithm } from './certificate';
 import type { AcmeEndpointReference, IAcmeEndpointRef } from './certificatemanager.generated';
 import { CfnAcmeEndpoint } from './certificatemanager.generated';
-import * as cloudwatch from '../../aws-cloudwatch';
 import type { IResource } from '../../core';
-import { Duration, RemovalPolicy, Resource, Token, UnscopedValidationError, ValidationError } from '../../core';
+import { RemovalPolicy, Resource, Token, UnscopedValidationError, ValidationError } from '../../core';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
@@ -311,60 +311,6 @@ export class AcmeEndpoint extends AcmeEndpointBase {
 
     this.acmeEndpointArn = resource.attrAcmeEndpointArn;
     this.acmeEndpointUrl = resource.attrEndpointUrl;
-  }
-}
-
-/**
- * CloudWatch metrics for an ACME endpoint
- */
-export class AcmeEndpointMetrics {
-  /**
-   * Create metrics for the given ACME endpoint.
-   */
-  public static fromAcmeEndpoint(endpoint: IAcmeEndpointRef): AcmeEndpointMetrics {
-    return new AcmeEndpointMetrics(endpoint);
-  }
-
-  private constructor(private readonly endpoint: IAcmeEndpointRef) {}
-
-  /**
-   * Return the given named metric for this ACME endpoint.
-   *
-   * The metric always uses the `AcmeEndpointArn` dimension of this endpoint,
-   * setting `dimensionsMap` in `props` throws an error.
-   *
-   * @default - sum over 5 minutes
-   */
-  public metric(metricName: string, props?: cloudwatch.MetricOptions): cloudwatch.Metric {
-    if (props?.dimensionsMap !== undefined) {
-      throw new ValidationError(lit`AcmeEndpointMetricDimensionsMap`, `dimensionsMap cannot be set for ACME endpoint metrics, which always use the AcmeEndpointArn dimension, got ${JSON.stringify(props.dimensionsMap)}`, this.endpoint);
-    }
-    return new cloudwatch.Metric({
-      namespace: 'AWS/CertificateManager',
-      metricName,
-      statistic: cloudwatch.Stats.SUM,
-      period: Duration.minutes(5),
-      ...props,
-      dimensionsMap: { AcmeEndpointArn: this.endpoint.acmeEndpointRef.acmeEndpointArn },
-    });
-  }
-
-  /**
-   * The number of certificates successfully issued through this endpoint.
-   *
-   * @default - sum over 5 minutes
-   */
-  public metricCertificateIssuanceSuccess(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
-    return this.metric('CertificateIssuanceSuccess', props);
-  }
-
-  /**
-   * The number of failed certificate issuance attempts through this endpoint.
-   *
-   * @default - sum over 5 minutes
-   */
-  public metricCertificateIssuanceFailed(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
-    return this.metric('CertificateIssuanceFailed', props);
   }
 }
 
