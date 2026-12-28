@@ -130,7 +130,7 @@ export class ExternalTable extends TableBase {
    * Grant read permissions to the table
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal
+   * @param grantee - the principal
    */
   @MethodMetadata()
   public grantRead(grantee: iam.IGrantable): iam.Grant {
@@ -142,7 +142,7 @@ export class ExternalTable extends TableBase {
    * Grant write permissions to the table
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal
+   * @param grantee - the principal
    */
   @MethodMetadata()
   public grantWrite(grantee: iam.IGrantable): iam.Grant {
@@ -154,7 +154,7 @@ export class ExternalTable extends TableBase {
    * Grant read and write permissions to the table
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal
+   * @param grantee - the principal
    */
   @MethodMetadata()
   public grantReadWrite(grantee: iam.IGrantable): iam.Grant {

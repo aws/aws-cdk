@@ -64,8 +64,8 @@ export interface IDatabaseCluster extends IResource, ec2.IConnectable, secretsma
   /**
    * Grant the given identity connection access to the Cluster.
    *
-   * @param grantee the Principal to grant the permissions to
-   * @param dbUser the name of the database user to allow connecting
+   * @param grantee - the Principal to grant the permissions to
+   * @param dbUser - the name of the database user to allow connecting
    *
    */
   grantConnect(grantee: iam.IGrantable, dbUser: string): iam.Grant;
@@ -73,7 +73,7 @@ export interface IDatabaseCluster extends IResource, ec2.IConnectable, secretsma
   /**
    * Grant the given identity to access to the Data API.
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   grantDataApiAccess(grantee: iam.IGrantable): iam.Grant;
 }

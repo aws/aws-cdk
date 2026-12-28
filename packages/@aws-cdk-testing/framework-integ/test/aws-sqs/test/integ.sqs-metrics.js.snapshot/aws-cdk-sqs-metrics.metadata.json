@@ -1,4 +1,10 @@
 {
+  "/aws-cdk-sqs-metrics": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-sqs-metrics.template.json"
+    }
+  ],
   "/aws-cdk-sqs-metrics/Queue": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -21,6 +27,8 @@
         "evaluationPeriods": "*",
         "evaluateLowSampleCountPercentile": "*",
         "treatMissingData": "*",
+        "warmUpConfiguration": "*",
+        "evaluationWindow": "*",
         "actionsEnabled": "*"
       }
     }

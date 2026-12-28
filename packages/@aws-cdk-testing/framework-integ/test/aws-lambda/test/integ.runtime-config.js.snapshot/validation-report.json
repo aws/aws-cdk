@@ -1,0 +1,70 @@
+{
+  "version": "56.0.0",
+  "title": "Validation Report",
+  "pluginReports": [
+    {
+      "pluginName": "CloudFormation Validate",
+      "pluginVersion": "1.17.1",
+      "conclusion": "success",
+      "violations": [
+        {
+          "ruleName": "F3006",
+          "description": "Unknown resource type 'AWS::Lambda::Runtime'",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Schema"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "aws-cdk-lambda-runtime-config/Runtime",
+              "constructFqn": "aws-cdk-lib.CfnResource",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-lambda-runtime-config.template.json",
+                "logicalId": "Runtime"
+              }
+            }
+          ]
+        },
+        {
+          "ruleName": "F3006",
+          "description": "Unknown resource type 'AWS::Lambda::RuntimeVersion'",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Schema"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "aws-cdk-lambda-runtime-config/RuntimeVersion",
+              "constructFqn": "aws-cdk-lib.CfnResource",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-lambda-runtime-config.template.json",
+                "logicalId": "RuntimeVersion"
+              }
+            }
+          ]
+        },
+        {
+          "ruleName": "F3006",
+          "description": "Unknown resource type 'AWS::Lambda::RuntimeAlias'",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Schema"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "aws-cdk-lambda-runtime-config/RuntimeAlias",
+              "constructFqn": "aws-cdk-lib.CfnResource",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-lambda-runtime-config.template.json",
+                "logicalId": "RuntimeAlias"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

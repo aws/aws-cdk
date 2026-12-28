@@ -7,7 +7,7 @@ import type { Construct } from 'constructs';
  */
 export class LambdaInvokeAction implements iotevents.IAction {
   /**
-   * @param func the AWS Lambda function to be invoked by this action
+   * @param func - the AWS Lambda function to be invoked by this action
    */
   constructor(private readonly func: lambda.IFunction) {
   }

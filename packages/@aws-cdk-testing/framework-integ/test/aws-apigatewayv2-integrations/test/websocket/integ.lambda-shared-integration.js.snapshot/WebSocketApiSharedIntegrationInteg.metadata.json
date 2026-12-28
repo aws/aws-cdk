@@ -1,4 +1,10 @@
 {
+  "/WebSocketApiSharedIntegrationInteg": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "WebSocketApiSharedIntegrationInteg.template.json"
+    }
+  ],
   "/WebSocketApiSharedIntegrationInteg/Handler": [
     {
       "type": "aws:cdk:analytics:construct",

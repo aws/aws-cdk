@@ -32,8 +32,8 @@ abstract class RequireImdsv2Aspect implements cdk.IAspect {
   /**
    * Adds a warning annotation to a node, unless `suppressWarnings` is true.
    *
-   * @param node The scope to add the warning to.
-   * @param message The warning message.
+   * @param node - The scope to add the warning to.
+   * @param message - The warning message.
    */
   protected warn(node: IConstruct, message: string) {
     if (this.suppressWarnings !== true) {

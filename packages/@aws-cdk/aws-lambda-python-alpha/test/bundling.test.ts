@@ -1,15 +1,21 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { BundlingFileAccess, DockerImage } from 'aws-cdk-lib';
+import { App, AssetStaging, BundlingFileAccess, DockerImage, Stack } from 'aws-cdk-lib';
+import { Template } from 'aws-cdk-lib/assertions';
 import { Architecture, Code, Runtime } from 'aws-cdk-lib/aws-lambda';
+import * as cxapi from 'aws-cdk-lib/cx-api';
+import { PythonFunction, PythonLayerVersion } from '../lib';
 import { Bundling } from '../lib/bundling';
 
 jest.spyOn(Code, 'fromAsset');
-// Stub `DockerImage.fromBuild` so these unit tests never run a real `docker build`.
-// (The `child_process` mock below is bypassed intermittently in CI.) The spy still
-// records calls, so the argument/call-count assertions below are unaffected.
+// Stub `DockerImage.fromBuild` for the tests that build a custom bundling image with it, and
+// `buildImage()` for the bundling image that PythonFunction builds on demand, so these unit
+// tests never run a real `docker build`. (The `child_process` mock below is bypassed
+// intermittently in CI.) The spies still record calls, so the assertions below are unaffected.
 jest.spyOn(DockerImage, 'fromBuild').mockReturnValue(new DockerImage('cdk-bundling-image-stub'));
+jest.spyOn(DockerImage, 'fromBuildV2');
+const buildImage = jest.spyOn(DockerImage.prototype, 'buildImage').mockImplementation(() => {});
 
 jest.mock('child_process', () => ({
   spawnSync: jest.fn(() => {
@@ -47,7 +53,7 @@ test('Bundling a function without dependencies', () => {
     }),
   }));
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(path.join(__dirname, '..', 'lib')), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(path.join(__dirname, '..', 'lib')), expect.objectContaining({
     buildArgs: expect.objectContaining({
       IMAGE: expect.stringMatching(/build-python/),
     }),
@@ -231,7 +237,7 @@ test('rejects outputPathSuffix parent directory', () => {
   })).toThrow(/outputPathSuffix \(\.\.\) should not escape \/asset-output/);
 });
 
-test('validates outputPathSuffix when bundling is skipped', () => {
+test('rejects outputPathSuffix that points into the bundling input directory', () => {
   const entry = path.join(__dirname, 'lambda-handler');
 
   expect(() => Bundling.bundle({
@@ -239,7 +245,6 @@ test('validates outputPathSuffix when bundling is skipped', () => {
     runtime: Runtime.PYTHON_3_9,
     architecture: Architecture.X86_64,
     outputPathSuffix: '../asset-input',
-    skip: true,
   })).toThrow(/outputPathSuffix \(\.\.\/asset-input\) should not escape \/asset-output/);
 });
 
@@ -477,7 +482,7 @@ test('Bundling with custom build args', () => {
     buildArgs: { PIP_INDEX_URL: testPypi },
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(path.join(__dirname, '..', 'lib')), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(path.join(__dirname, '..', 'lib')), expect.objectContaining({
     buildArgs: expect.objectContaining({
       PIP_INDEX_URL: testPypi,
     }),
@@ -609,26 +614,62 @@ test('Bundling with docker copy variant', () => {
   }));
 });
 
-test('Do not build docker image when skipping bundling', () => {
-  const entry = path.join(__dirname, 'lambda-handler');
-  Bundling.bundle({
-    entry: entry,
+test('Do not build docker image when the stack does not require bundling', () => {
+  const app = new App({ context: { [cxapi.BUNDLING_STACKS]: [] } });
+  new PythonFunction(new Stack(app, 'Stack'), 'Function', {
+    entry: path.join(__dirname, 'lambda-handler'),
     runtime: Runtime.PYTHON_3_12,
-    skip: true,
   });
 
-  expect(DockerImage.fromBuild).not.toHaveBeenCalled();
+  expect(buildImage).not.toHaveBeenCalled();
 });
 
-test('Build docker image when bundling is not skipped', () => {
+test('Functions and layers that skip bundling are separate assets', () => {
+  const app = new App({ context: { [cxapi.BUNDLING_STACKS]: [] } });
+  const stack = new Stack(app, 'Stack');
+  const entry = path.join(__dirname, 'lambda-handler');
+  for (const runtime of [Runtime.PYTHON_3_12, Runtime.PYTHON_3_13]) {
+    new PythonFunction(stack, `Function${runtime.name}`, { entry, runtime });
+    new PythonLayerVersion(stack, `Layer${runtime.name}`, { entry, compatibleRuntimes: [runtime] });
+  }
+
+  const template = Template.fromStack(stack);
+  const keys = [
+    ...Object.values(template.findResources('AWS::Lambda::Function')).map((r) => r.Properties.Code.S3Key),
+    ...Object.values(template.findResources('AWS::Lambda::LayerVersion')).map((r) => r.Properties.Content.S3Key),
+  ];
+  expect(keys).toHaveLength(4);
+  expect(new Set(keys).size).toEqual(4);
+});
+
+test('Does not build the docker image when the bundling options are created', () => {
   const entry = path.join(__dirname, 'lambda-handler');
   Bundling.bundle({
     entry: entry,
     runtime: Runtime.PYTHON_3_12,
-    skip: false,
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalled();
+  expect(DockerImage.fromBuildV2).toHaveBeenCalled();
+  expect(buildImage).not.toHaveBeenCalled();
+});
+
+test('Builds the docker image when the asset is bundled', () => {
+  const run = jest.spyOn(DockerImage.prototype, 'run').mockImplementation((options) => {
+    const output = options?.volumes?.find(v => v.containerPath === AssetStaging.BUNDLING_OUTPUT_DIR);
+    if (!output) {
+      throw new Error('Expected an output volume');
+    }
+    fs.writeFileSync(path.join(output.hostPath, 'index.py'), '');
+  });
+
+  const code = Bundling.bundle({
+    entry: path.join(__dirname, 'lambda-handler'),
+    runtime: Runtime.PYTHON_3_12,
+  });
+  code.bind(new Stack());
+
+  expect(buildImage).toHaveBeenCalled();
+  run.mockRestore();
 });
 
 test('with command hooks', () => {
@@ -636,7 +677,6 @@ test('with command hooks', () => {
   Bundling.bundle({
     entry: entry,
     runtime: Runtime.PYTHON_3_12,
-    skip: false,
     commandHooks: {
       beforeBundling(inputDir: string, outputDir: string): string[] {
         return [

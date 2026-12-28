@@ -1,3 +1,4 @@
+export * as aws_amplifygen3 from './aws-amplifygen3';
 export * as aws_appmesh from './aws-appmesh';
 export * as aws_athena from './aws-athena';
 export * as aws_autoscaling from './aws-autoscaling';
@@ -21,6 +22,7 @@ export * as aws_deadline from './aws-deadline';
 export * as aws_devopsagent from './aws-devopsagent';
 export * as aws_devopsguru from './aws-devopsguru';
 export * as aws_dlm from './aws-dlm';
+export * as aws_dsql from './aws-dsql';
 export * as aws_ec2 from './aws-ec2';
 export * as aws_ecr from './aws-ecr';
 export * as aws_ecs from './aws-ecs';

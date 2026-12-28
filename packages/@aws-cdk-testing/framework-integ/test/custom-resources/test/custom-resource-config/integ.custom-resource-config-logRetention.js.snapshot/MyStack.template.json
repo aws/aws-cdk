@@ -13,18 +13,6 @@
    "UpdateReplacePolicy": "Retain",
    "DeletionPolicy": "Retain"
   },
-  "s3deployAwsCliLayerD0CD1E6B": {
-   "Type": "AWS::Lambda::LayerVersion",
-   "Properties": {
-    "Content": {
-     "S3Bucket": {
-      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
-     },
-     "S3Key": "e2659170a0721541efa761a8d5d04d5e36cbbf691c4b15a9053002b7c825055d.zip"
-    },
-    "Description": "/opt/awscli/aws"
-   }
-  },
   "s3deployCustomResourceDB97D82D": {
    "Type": "Custom::CDKBucketDeployment",
    "Properties": {
@@ -42,11 +30,10 @@
     "SourceObjectKeys": [
      "561a8b95d6d62d87513e3607a2de271376251555ee83cf7b93534b0e85c500c8.zip"
     ],
-    "SourceMarkers": [
-     {}
-    ],
     "SourceMarkersConfig": [
-     {}
+     {
+      "jsonEscape": true
+     }
     ],
     "DestinationBucketName": {
      "Ref": "WebsiteBucket75C24D94"
@@ -193,7 +180,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "97e9ebf0b174a5c8f7faa505739022b7f509edddffcab9211dcd08b759944c4f.zip"
+     "S3Key": "c2abf0b5d9c19d434fc72113acb694bdf0b56a575a95b4f6365ba3531019afe3.zip"
     },
     "Environment": {
      "Variables": {
@@ -201,25 +188,20 @@
      }
     },
     "Handler": "index.handler",
-    "Layers": [
-     {
-      "Ref": "s3deployAwsCliLayerD0CD1E6B"
-     }
-    ],
     "LoggingConfig": {
      "LogGroup": {
       "Ref": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756ClogGroupD6937F08"
      }
     },
+    "MemorySize": 1024,
     "Role": {
      "Fn::GetAtt": [
       "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265",
       "Arn"
      ]
     },
-    "Runtime": "python3.13",
-    "Timeout": 900,
-    "MemorySize": 1024
+    "Runtime": "nodejs26.x",
+    "Timeout": 900
    },
    "DependsOn": [
     "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF",
@@ -320,7 +302,7 @@
    "Type": "AWS::Lambda::Function",
    "Properties": {
     "Handler": "index.handler",
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Timeout": 900,
     "Code": {
      "S3Bucket": {

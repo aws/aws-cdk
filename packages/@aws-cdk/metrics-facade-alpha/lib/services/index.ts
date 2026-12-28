@@ -4,6 +4,7 @@ export * as aws_apigatewayv2 from './aws-apigatewayv2';
 export * as aws_appstream from './aws-appstream';
 export * as aws_appsync from './aws-appsync';
 export * as aws_autoscaling from './aws-autoscaling';
+export * as aws_batch from './aws-batch';
 export * as aws_bedrock from './aws-bedrock';
 export * as aws_cloudfront from './aws-cloudfront';
 export * as aws_cloudhsm from './aws-cloudhsm';

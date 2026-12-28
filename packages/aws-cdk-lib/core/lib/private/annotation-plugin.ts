@@ -2,7 +2,7 @@ import * as path from 'path';
 import type { IConstruct } from 'constructs';
 import type { IPolicyValidationPlugin, IPolicyValidationContext } from '../validation';
 import { iterateDfsPreorder } from './construct-iteration';
-import { stackOf, stageOf } from './core-construct-finders';
+import { templateStackOf, stageOf } from './core-construct-finders';
 import * as cxschema from '../../../cloud-assembly-schema';
 import { CfnResource } from '../cfn-resource';
 import type { NamedValidationPluginReport } from '../validation/private/report';
@@ -58,13 +58,13 @@ export function collectAnnotationReport(root: IConstruct): IPolicyValidationPlug
 
       let templatePath: string | undefined;
       try {
-        templatePath = path.join(stageOf(construct)?.outdir ?? '.', stackOf(construct).templateFile);
+        templatePath = path.join(stageOf(construct)?.outdir ?? '.', templateStackOf(construct).templateFile);
       } catch (e) {
         // Construct is not inside a Stack
       }
 
       const resourceLogicalId = CfnResource.isCfnResource(construct)
-        ? stackOf(construct).resolve(construct.logicalId)
+        ? templateStackOf(construct).resolve(construct.logicalId)
         : undefined;
 
       const violatingResource: PolicyViolatingResource = {
@@ -119,7 +119,16 @@ export function collectAnnotationReport(root: IConstruct): IPolicyValidationPlug
 function splitDescriptionAndId(message: string): { message: string; ruleName?: string } {
   const ackMatch = message.match(/\[ack: ([^\]]+)\]/);
   if (ackMatch) {
-    return { message: message.replace(ackMatch[0], '').trim(), ruleName: ackMatch[1] };
+    // The annotation warning ID might contain `::` which is special in validation IDs. Escape it.
+    // The `Validations.of().addWarning()` API already added an `Annotation::` prefix, that we need
+    // to maintain.
+    const annotationPrefix = ackMatch[1].startsWith('Annotation::') ? 'Annotation::' : '';
+    const ruleName = ackMatch[1].slice(annotationPrefix.length).replace(/::/g, '_');
+
+    return {
+      message: message.replace(ackMatch[0], '').trim(),
+      ruleName: `${annotationPrefix}${ruleName}`,
+    };
   }
 
   const idMatch = message.match(/\(([^()]+::[^()]+)\)$/);

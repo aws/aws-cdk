@@ -1,6 +1,6 @@
 import type { IConstruct } from 'constructs';
 import { Construct } from 'constructs';
-import { BottleRocketImage, EcsOptimizedAmi } from './amis';
+import { BottleRocketImage, EcsOptimizedImage } from './amis';
 import { ClusterGrants } from './cluster-grants';
 import { InstanceDrainHook } from './drain-hook/instance-drain-hook';
 import { ECSMetrics } from './ecs-canned-metrics.generated';
@@ -81,14 +81,6 @@ export interface ClusterProps {
    * @default - no EC2 capacity will be added, you can use `addCapacity` to add capacity later.
    */
   readonly capacity?: AddCapacityOptions;
-
-  /**
-   * The capacity providers to add to the cluster
-   *
-   * @default - None. Currently only FARGATE and FARGATE_SPOT are supported.
-   * @deprecated Use `ClusterProps.enableFargateCapacityProviders` instead.
-   */
-  readonly capacityProviders?: string[];
 
   /**
    * Whether to enable Fargate Capacity Providers
@@ -257,7 +249,6 @@ export class Cluster extends Resource implements ICluster {
 
   /**
    * The configuration for ECS managed Storage
-   * @private
    */
   private _managedStorageConfiguration?: ManagedStorageConfiguration;
 
@@ -312,7 +303,7 @@ export class Cluster extends Resource implements ICluster {
       }];
     }
 
-    this._capacityProviderNames = props.capacityProviders ?? [];
+    this._capacityProviderNames = [];
     if (props.enableFargateCapacityProviders) {
       this.enableFargateCapacityProviders();
     }
@@ -413,9 +404,10 @@ export class Cluster extends Resource implements ICluster {
   /**
    * Add default capacity provider strategy for this cluster.
    *
-   * @param defaultCapacityProviderStrategy cluster default capacity provider strategy. This takes the form of a list of CapacityProviderStrategy objects.
+   * @param defaultCapacityProviderStrategy - cluster default capacity provider strategy. This takes the form of a list of CapacityProviderStrategy objects.
    *
    * For example
+   * ```
    * [
    *   {
    *     capacityProvider: 'FARGATE',
@@ -423,6 +415,7 @@ export class Cluster extends Resource implements ICluster {
    *     weight: 50
    *   }
    * ]
+   * ```
    */
   @MethodMetadata()
   public addDefaultCapacityProviderStrategy(defaultCapacityProviderStrategy: CapacityProviderStrategy[]) {
@@ -624,7 +617,7 @@ export class Cluster extends Resource implements ICluster {
     const machineImage = options.machineImage ??
       (options.machineImageType === MachineImageType.BOTTLEROCKET ? new BottleRocketImage({
         architecture: options.instanceType.architecture,
-      }) : new EcsOptimizedAmi());
+      }) : EcsOptimizedImage.amazonLinux2());
 
     const machineImageType = options.machineImageType ??
       (BottleRocketImage.isBottleRocketImage(machineImage) ? MachineImageType.BOTTLEROCKET : MachineImageType.AMAZON_LINUX_2);
@@ -632,11 +625,13 @@ export class Cluster extends Resource implements ICluster {
     const autoScalingGroup = new autoscaling.AutoScalingGroup(this, id, {
       vpc: this.vpc,
       machineImage,
-      updateType: !!options.updatePolicy ? undefined : options.updateType || autoscaling.UpdateType.REPLACING_UPDATE,
       ...options,
+      updatePolicy: options.updatePolicy ?? autoscaling.UpdatePolicy.replacingUpdate(),
     });
 
-    this.addAutoScalingGroup(autoScalingGroup, {
+    this._hasEc2Capacity = true;
+    this.connections.connections.addSecurityGroup(...autoScalingGroup.connections.securityGroups);
+    this.configureAutoScalingGroup(autoScalingGroup, {
       machineImageType: machineImageType,
       ...options,
     });
@@ -647,7 +642,7 @@ export class Cluster extends Resource implements ICluster {
   /**
    * This method adds an Auto Scaling Group Capacity Provider to a cluster.
    *
-   * @param provider the capacity provider to add to this cluster.
+   * @param provider - the capacity provider to add to this cluster.
    */
   @MethodMetadata()
   public addAsgCapacityProvider(provider: AsgCapacityProvider, options: AddAutoScalingGroupCapacityOptions = {}) {
@@ -659,9 +654,9 @@ export class Cluster extends Resource implements ICluster {
     this.configureAutoScalingGroup(provider.autoScalingGroup, {
       ...options,
       machineImageType: provider.machineImageType,
-      // Don't enable the instance-draining lifecycle hook if managed termination protection or managed draining is enabled
-      taskDrainTime: (provider.enableManagedTerminationProtection || provider.enableManagedDraining) ? Duration.seconds(0) : options.taskDrainTime,
-    });
+    },
+    // Don't enable the instance-draining lifecycle hook if managed termination protection or managed draining is enabled
+    (provider.enableManagedTerminationProtection || provider.enableManagedDraining) ? Duration.seconds(0) : undefined);
 
     this._capacityProviderNames.push(provider.capacityProviderName);
   }
@@ -669,7 +664,7 @@ export class Cluster extends Resource implements ICluster {
   /**
    * This method adds a Managed Instances Capacity Provider to a cluster.
    *
-   * @param provider the capacity provider to add to this cluster.
+   * @param provider - the capacity provider to add to this cluster.
    */
   @MethodMetadata()
   public addManagedInstancesCapacityProvider(provider: ManagedInstancesCapacityProvider) {
@@ -683,21 +678,13 @@ export class Cluster extends Resource implements ICluster {
   }
 
   /**
-   * This method adds compute capacity to a cluster using the specified AutoScalingGroup.
-   *
-   * @deprecated Use `Cluster.addAsgCapacityProvider` instead.
-   * @param autoScalingGroup the ASG to add to this cluster.
-   * [disable-awslint:ref-via-interface] is needed in order to install the ECS
-   * agent by updating the ASGs user data.
+   * @param taskDrainTime - The time to wait for tasks to drain from instances before terminating them. 0 disables task draining.
    */
-  @MethodMetadata()
-  public addAutoScalingGroup(autoScalingGroup: autoscaling.AutoScalingGroup, options: AddAutoScalingGroupCapacityOptions = {}) {
-    this._hasEc2Capacity = true;
-    this.connections.connections.addSecurityGroup(...autoScalingGroup.connections.securityGroups);
-    this.configureAutoScalingGroup(autoScalingGroup, options);
-  }
-
-  private configureAutoScalingGroup(autoScalingGroup: autoscaling.AutoScalingGroup, options: AddAutoScalingGroupCapacityOptions = {}) {
+  private configureAutoScalingGroup(
+    autoScalingGroup: autoscaling.AutoScalingGroup,
+    options: AddAutoScalingGroupCapacityOptions = {},
+    taskDrainTime?: Duration,
+  ) {
     // mutating the original options may cause unexpected behavioral change, hence, creating a clone here to avoid mutation
     const optionsClone: AddAutoScalingGroupCapacityOptions = {
       ...options,
@@ -788,39 +775,21 @@ export class Cluster extends Resource implements ICluster {
     }));
 
     // 0 disables, otherwise forward to underlying implementation which picks the sane default
-    if (!options.taskDrainTime || options.taskDrainTime.toSeconds() !== 0) {
+    if (!taskDrainTime || taskDrainTime.toSeconds() !== 0) {
       new InstanceDrainHook(autoScalingGroup, 'DrainECSHook', {
         autoScalingGroup,
         cluster: this,
-        drainTime: options.taskDrainTime,
+        drainTime: taskDrainTime,
         topicEncryptionKey: options.topicEncryptionKey,
       });
     }
   }
 
   /**
-   * This method enables the Fargate or Fargate Spot capacity providers on the cluster.
-   *
-   * @param provider the capacity provider to add to this cluster.
-   * @deprecated Use `enableFargateCapacityProviders` instead.
-   * @see `addAsgCapacityProvider` to add an Auto Scaling Group capacity provider to the cluster.
-   */
-  @MethodMetadata()
-  public addCapacityProvider(provider: string) {
-    if (!(provider === 'FARGATE' || provider === 'FARGATE_SPOT')) {
-      throw new ValidationError(lit`CapacityProviderSupported`, 'CapacityProvider not supported', this);
-    }
-
-    if (!this._capacityProviderNames.includes(provider)) {
-      this._capacityProviderNames.push(provider);
-    }
-  }
-
-  /**
    * Returns an ARN that represents all tasks within the cluster that match
-   * the task pattern specified. To represent all tasks, specify ``"*"``.
+   * the task pattern specified. To represent all tasks, specify `"*"`.
    *
-   * @param keyPattern Task id pattern
+   * @param keyPattern - Task id pattern
    */
   @MethodMetadata()
   public arnForTasks(keyPattern: string): string {
@@ -838,7 +807,7 @@ export class Cluster extends Resource implements ICluster {
    * permission, enabling the grantee to manage task protection in the ECS cluster.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The entity (e.g., IAM role or user) to grant the permissions to.
+   * @param grantee - The entity (e.g., IAM role or user) to grant the permissions to.
    */
   @MethodMetadata()
   public grantTaskProtection(grantee: iam.IGrantable): iam.Grant {
@@ -1151,20 +1120,6 @@ class ImportedCluster extends Resource implements ICluster {
  * The properties for adding an AutoScalingGroup.
  */
 export interface AddAutoScalingGroupCapacityOptions {
-
-  /**
-   * The time period to wait before force terminating an instance that is draining.
-   *
-   * This creates a Lambda function that is used by a lifecycle hook for the
-   * AutoScalingGroup that will delay instance termination until all ECS tasks
-   * have drained from the instance. Set to 0 to disable task draining.
-   *
-   * Set to 0 to disable task draining.
-   *
-   * @deprecated The lifecycle draining hook is not configured if using the EC2 Capacity Provider. Enable managed termination protection instead.
-   * @default Duration.minutes(5)
-   */
-  readonly taskDrainTime?: Duration;
 
   /**
    * Specify whether to enable Automated Draining for Spot Instances running Amazon ECS Services.

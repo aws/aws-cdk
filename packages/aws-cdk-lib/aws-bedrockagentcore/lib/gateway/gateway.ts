@@ -1,5 +1,6 @@
 import type { Construct } from 'constructs';
 // Internal imports
+import { gatewayArnPatternForName } from './gateway-arn-pattern';
 import type { GatewayExceptionLevel, IGateway } from './gateway-base';
 import { GatewayBase } from './gateway-base';
 import type { IGatewayAuthorizerConfig } from './inbound-auth/authorizer';
@@ -7,7 +8,7 @@ import { GatewayAuthorizer, GatewayAuthorizerType } from './inbound-auth/authori
 import type { IInterceptor, InterceptorBindConfig } from './interceptor';
 import { InterceptionPoint } from './interceptor';
 import type { ICredentialProviderConfig } from './outbound-auth/credential-provider';
-import { GATEWAY_ASSUME_ROLE, GATEWAY_KMS_KEY_PERMS } from './perms';
+import { GATEWAY_KMS_KEY_PERMS } from './perms';
 import type { IGatewayProtocolConfig } from './protocol';
 import { McpGatewaySearchType, McpProtocolConfiguration, MCPProtocolVersion } from './protocol';
 import type { IRestApi } from '../../../aws-apigateway';
@@ -249,7 +250,7 @@ export class PolicyEngineMode {
    * release, while the members above are added by hand, so a released CDK can
    * accept a mode before it models one.
    *
-   * @param value the raw mode value to pass to CloudFormation
+   * @param value - the raw mode value to pass to CloudFormation
    */
   public static of(value: string): PolicyEngineMode {
     return new PolicyEngineMode(value);
@@ -421,9 +422,9 @@ export class Gateway extends GatewayBase {
   /**
    * Import an existing Gateway using its attributes
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param attrs The attributes of the existing Gateway
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param attrs - The attributes of the existing Gateway
    * @returns An IGateway instance representing the imported gateway
    */
   public static fromGatewayAttributes(
@@ -698,8 +699,8 @@ export class Gateway extends GatewayBase {
    * Add a Lambda target to this gateway
    * This is a convenience method that creates a GatewayTarget associated with this gateway
    *
-   * @param id The construct id for the target
-   * @param props Properties for the Lambda target
+   * @param id - The construct id for the target
+   * @param props - Properties for the Lambda target
    * @returns The created GatewayTarget
    */
   @MethodMetadata()
@@ -729,8 +730,8 @@ export class Gateway extends GatewayBase {
    * Add an OpenAPI target to this gateway
    * This is a convenience method that creates a GatewayTarget associated with this gateway
    *
-   * @param id The construct id for the target
-   * @param props Properties for the OpenAPI target
+   * @param id - The construct id for the target
+   * @param props - Properties for the OpenAPI target
    * @returns The created GatewayTarget
    */
   @MethodMetadata()
@@ -754,8 +755,8 @@ export class Gateway extends GatewayBase {
    * Add a Smithy target to this gateway
    * This is a convenience method that creates a GatewayTarget associated with this gateway
    *
-   * @param id The construct id for the target
-   * @param props Properties for the Smithy target
+   * @param id - The construct id for the target
+   * @param props - Properties for the Smithy target
    * @returns The created GatewayTarget
    */
   @MethodMetadata()
@@ -783,8 +784,8 @@ export class Gateway extends GatewayBase {
    * Add an MCP server target to this gateway
    * This is a convenience method that creates a GatewayTarget associated with this gateway
    *
-   * @param id The construct id for the target
-   * @param props Properties for the MCP server target
+   * @param id - The construct id for the target
+   * @param props - Properties for the MCP server target
    * @returns The created GatewayTarget
    * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-MCPservers.html
    */
@@ -813,8 +814,8 @@ export class Gateway extends GatewayBase {
    * Add an API Gateway target to this gateway
    * This is a convenience method that creates a GatewayTarget associated with this gateway
    *
-   * @param id The construct id for the target
-   * @param props Properties for the API Gateway target
+   * @param id - The construct id for the target
+   * @param props - Properties for the API Gateway target
    * @returns The created GatewayTarget
    * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-api-gateway.html
    */
@@ -850,32 +851,35 @@ export class Gateway extends GatewayBase {
    * @internal
    */
   private createGatewayRole(): iam.Role {
+    // The service assumes this role on behalf of the gateway and presents the gateway's ARN as
+    // aws:SourceArn. The conditions sit on the only statement that trusts the service, so they
+    // apply to every assumption of the role.
+    // See: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-prerequisites-permissions.html#gateway-service-role-permissions
     const role = new iam.Role(this, 'ServiceRole', {
-      assumedBy: new iam.ServicePrincipal('bedrock-agentcore.amazonaws.com'),
+      assumedBy: new iam.ServicePrincipal('bedrock-agentcore.amazonaws.com', {
+        conditions: {
+          StringEquals: { 'aws:SourceAccount': Stack.of(this).account },
+          ArnLike: {
+            'aws:SourceArn': gatewayArnPatternForName(this, this.gatewayName, {
+              dynamicReferenceIsDeployTime: true,
+              // Warn from the same decision that widens the pattern, so the warning appears exactly
+              // when the trust policy cannot name this gateway.
+              onDeployTimeName: () => Annotations.of(this).addWarningV2(
+                'aws-cdk-lib.aws-bedrockagentcore:wildcardGatewayServiceRoleTrust',
+                'The gateway name is only known at deployment, so the trust policy of the default service role cannot name this gateway ' +
+                'and allows any gateway in this account and region (gateway/*) to assume the role. ' +
+                'To trust only this gateway, use a literal gatewayName, ' +
+                'or supply a role whose trust policy limits aws:SourceAccount and aws:SourceArn to this gateway.',
+              ),
+            }),
+          },
+        },
+      }),
       description: `Service role for Bedrock AgentCore Gateway ${this.gatewayName}`,
     });
 
-    const region = Stack.of(this).region;
-    const account = Stack.of(this).account;
-    const partition = Stack.of(this).partition;
-
-    // This restricts role assumption to the specific gateway resource only in this account,
-    // preventing other accounts from assuming this role.
-    // See:https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-prerequisites-permissions.html#gateway-service-role-permissions
-    role.assumeRolePolicy?.addStatements(
-      new iam.PolicyStatement({
-        effect: iam.Effect.ALLOW,
-        principals: [new iam.ServicePrincipal('bedrock-agentcore.amazonaws.com')],
-        actions: GATEWAY_ASSUME_ROLE,
-        conditions: {
-          StringEquals: { 'aws:SourceAccount': account },
-          ArnLike: { 'aws:SourceArn': `arn:${partition}:bedrock-agentcore:${region}:${account}:gateway/${this.gatewayName}*` },
-        },
-      }),
-    );
-
     if (this.kmsKey) {
-      role.addToPolicy(new iam.PolicyStatement({
+      role.addToPrincipalPolicy(new iam.PolicyStatement({
         effect: iam.Effect.ALLOW,
         actions: GATEWAY_KMS_KEY_PERMS,
         resources: [this.kmsKey.keyArn],
@@ -886,9 +890,9 @@ export class Gateway extends GatewayBase {
 
   /**
    * Validates the gateway name format
-   * Pattern: ^([0-9a-zA-Z][-]?){1,48}$
+   * Pattern: `^([0-9a-zA-Z][-]?){1,48}$`
    * Max length: 48 characters
-   * @param name The gateway name to validate
+   * @param name - The gateway name to validate
    * @throws Error if the name is invalid
    * @internal
    */
@@ -923,7 +927,7 @@ export class Gateway extends GatewayBase {
   /**
    * Validates the description format
    * Max length: 200 characters
-   * @param description The description to validate
+   * @param description - The description to validate
    * @throws Error if validation fails
    * @internal
    */
@@ -1038,7 +1042,7 @@ export class Gateway extends GatewayBase {
    * - RESPONSE interceptors execute after the target responds
    *
    * A gateway can have at most one REQUEST interceptor and one RESPONSE interceptor.
-   * @param interceptor The interceptor to add (use LambdaInterceptor factory methods)
+   * @param interceptor - The interceptor to add (use LambdaInterceptor factory methods)
    * @throws Error if an interceptor of the same type already exists
    */
   @MethodMetadata()

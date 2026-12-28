@@ -133,8 +133,8 @@ export abstract class WorkflowBase extends cdk.Resource implements IWorkflow {
   /**
    * Add an on-demand trigger to the workflow.
    *
-   * @param id The id of the trigger.
-   * @param options Additional options for the trigger.
+   * @param id - The id of the trigger.
+   * @param options - Additional options for the trigger.
    * @returns a reference to the created trigger.
    */
   public addOnDemandTrigger(id: string, options: OnDemandTriggerOptions): ITriggerRef {
@@ -150,8 +150,8 @@ export abstract class WorkflowBase extends cdk.Resource implements IWorkflow {
   /**
    * Add a scheduled trigger to the workflow.
    *
-   * @param id The id of the trigger.
-   * @param options Additional options for the trigger, including the schedule.
+   * @param id - The id of the trigger.
+   * @param options - Additional options for the trigger, including the schedule.
    * @returns a reference to the created trigger.
    */
   public addScheduledTrigger(id: string, options: ScheduledTriggerOptions): ITriggerRef {
@@ -168,8 +168,8 @@ export abstract class WorkflowBase extends cdk.Resource implements IWorkflow {
   /**
    * Add an EventBridge event-based trigger to the workflow.
    *
-   * @param id The id of the trigger.
-   * @param options Additional options for the trigger.
+   * @param id - The id of the trigger.
+   * @param options - Additional options for the trigger.
    * @returns a reference to the created trigger.
    */
   public addEventTrigger(id: string, options: EventTriggerOptions): ITriggerRef {
@@ -186,8 +186,8 @@ export abstract class WorkflowBase extends cdk.Resource implements IWorkflow {
   /**
    * Add a conditional (predicate-based) trigger to the workflow.
    *
-   * @param id The id of the trigger.
-   * @param options Additional options for the trigger.
+   * @param id - The id of the trigger.
+   * @param options - Additional options for the trigger.
    * @returns a reference to the created trigger.
    */
   public addConditionalTrigger(id: string, options: ConditionalTriggerOptions): ITriggerRef {

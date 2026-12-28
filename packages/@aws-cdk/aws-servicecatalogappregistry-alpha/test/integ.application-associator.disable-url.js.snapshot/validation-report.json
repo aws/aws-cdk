@@ -1,0 +1,78 @@
+{
+  "version": "56.0.0",
+  "title": "Validation Report",
+  "pluginReports": [
+    {
+      "pluginName": "CloudFormation Validate",
+      "pluginVersion": "1.17.1",
+      "conclusion": "success",
+      "violations": [
+        {
+          "ruleName": "W3697",
+          "description": "Resource type 'AWS::ServiceCatalogAppRegistry::Application' is from a service in maintenance mode since 2026-06-30. Consider migrating to an alternative",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Deprecation"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "AppRegistryDisableUrlAppStack/DefaultCdkApplication/Resource",
+              "constructFqn": "aws-cdk-lib.aws_servicecatalogappregistry.CfnApplication",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "AppRegistryDisableUrlAppStack.template.json",
+                "logicalId": "DefaultCdkApplication4573D5A3"
+              }
+            }
+          ]
+        },
+        {
+          "ruleName": "W3697",
+          "description": "Resource type 'AWS::ServiceCatalogAppRegistry::ResourceAssociation' is from a service in maintenance mode since 2026-06-30. Consider migrating to an alternative",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Deprecation"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "AppRegistryDisableUrlAppStack/AppRegistryAssociation",
+              "constructFqn": "aws-cdk-lib.aws_servicecatalogappregistry.CfnResourceAssociation",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "AppRegistryDisableUrlAppStack.template.json",
+                "logicalId": "AppRegistryAssociation"
+              }
+            },
+            {
+              "constructPath": "integ-appregistry-disable-url/AppRegistryAssociation",
+              "constructFqn": "aws-cdk-lib.aws_servicecatalogappregistry.CfnResourceAssociation",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "integ-appregistry-disable-url.template.json",
+                "logicalId": "AppRegistryAssociation"
+              }
+            },
+            {
+              "constructPath": "integ-appregistry-disable-url/resourcesStack/AppRegistryAssociation",
+              "constructFqn": "aws-cdk-lib.aws_servicecatalogappregistry.CfnResourceAssociation",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "integappregistrydisableurlresourcesStack8E3FAD61.template.json",
+                "logicalId": "AppRegistryAssociation"
+              }
+            },
+            {
+              "constructPath": "ApplicationAssociatorTest/DefaultTest/DeployAssert/AppRegistryAssociation",
+              "constructFqn": "aws-cdk-lib.aws_servicecatalogappregistry.CfnResourceAssociation",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "ApplicationAssociatorTestDefaultTestDeployAssert2A5F2DB9.template.json",
+                "logicalId": "AppRegistryAssociation"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

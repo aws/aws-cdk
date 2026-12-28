@@ -83,7 +83,6 @@ new autoscaling.AutoScalingGroup(stack, 'AsgWithGp3Blockdevice', {
   machineImage: new ec2.AmazonLinuxImage(),
   blockDevices: [{
     deviceName: '/dev/xvdf',
-    mappingEnabled: true,
     volume: autoscaling.BlockDeviceVolume.ebs(15, {
       deleteOnTermination: true,
       encrypted: true,

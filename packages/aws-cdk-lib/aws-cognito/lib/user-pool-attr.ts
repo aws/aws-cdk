@@ -110,22 +110,6 @@ export interface StandardAttributes {
    * @default - see the defaults under `StandardAttribute`
    */
   readonly website?: StandardAttribute;
-
-  /**
-   * DEPRECATED
-   * @deprecated this is not a standard attribute and was incorrectly added to the CDK.
-   * It is a Cognito built-in attribute and cannot be controlled as part of user pool creation.
-   * @default - see the defaults under `StandardAttribute`
-   */
-  readonly emailVerified?: StandardAttribute;
-
-  /**
-   * DEPRECATED
-   * @deprecated this is not a standard attribute and was incorrectly added to the CDK.
-   * It is a Cognito built-in attribute and cannot be controlled as part of user pool creation.
-   * @default - see the defaults under `StandardAttribute`
-   */
-  readonly phoneNumberVerified?: StandardAttribute;
 }
 
 /**
@@ -502,7 +486,7 @@ export class ClientAttributes {
 
   /**
    * Creates a custom ClientAttributes with the specified attributes
-   * @param attributes a list of standard attributes to add to the set
+   * @param attributes - a list of standard attributes to add to the set
    */
   public withStandardAttributes(attributes: StandardAttributesMask): ClientAttributes {
     let attributesSet = new Set(this.attributesSet);
@@ -521,7 +505,7 @@ export class ClientAttributes {
 
   /**
    * Creates a custom ClientAttributes with the specified attributes
-   * @param attributes a list of custom attributes to add to the set
+   * @param attributes - a list of custom attributes to add to the set
    */
   public withCustomAttributes(...attributes: string[]): ClientAttributes {
     let attributesSet: Set<string> = new Set(this.attributesSet);

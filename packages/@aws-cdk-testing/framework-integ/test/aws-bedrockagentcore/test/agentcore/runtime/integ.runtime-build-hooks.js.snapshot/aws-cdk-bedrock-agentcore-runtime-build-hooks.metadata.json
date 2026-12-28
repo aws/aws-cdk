@@ -1,0 +1,426 @@
+{
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-bedrock-agentcore-runtime-build-hooks.template.json"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/TestRuntime": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:info",
+      "data": "Container URI validation skipped as it contains unresolved CDK tokens. The URI will be validated at deployment time. [ack: aws-cdk-lib.aws-bedrockagentcore:containerUriValidationSkipped]",
+      "trace": [
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addInfoV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:204:18)",
+        "PropertyInjectable.validateContainerUri (/workspace/packages/aws-cdk-lib/aws-bedrockagentcore/lib/runtime/runtime.js:690:47)",
+        "PropertyInjectable.renderAgentRuntimeArtifact (/workspace/packages/aws-cdk-lib/aws-bedrockagentcore/lib/runtime/runtime.js:456:26)",
+        "Object.produce (/workspace/packages/aws-cdk-lib/aws-bedrockagentcore/lib/runtime/runtime.js:330:79)",
+        "LazyAny.resolve (/workspace/packages/aws-cdk-lib/core/lib/lazy.js:226:66)",
+        "LazyAny.resolve (/workspace/packages/aws-cdk-lib/core/lib/lazy.js:294:32)",
+        "LazyBox.get (/workspace/packages/aws-cdk-lib/core/lib/lazy.js:260:27)",
+        "LazyBox.resolve (/workspace/packages/aws-cdk-lib/core/lib/helpers-internal/box.js:140:21)",
+        "RememberingTokenResolver.resolveToken (/workspace/packages/aws-cdk-lib/core/lib/resolvable.js:66:30)",
+        "RememberingTokenResolver.resolveToken (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:331:22)",
+        "_resolve (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:142:50)",
+        "_resolveWithPrefix (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:245:19)",
+        "resolveObject (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:208:21)",
+        "_resolve (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:150:12)",
+        "resolve (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:67:12)",
+        "Object.resolve (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:262:20)",
+        "RememberingTokenResolver.resolveToken (/workspace/packages/aws-cdk-lib/core/lib/resolvable.js:68:32)",
+        "RememberingTokenResolver.resolveToken (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:331:22)",
+        "_resolve (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:142:50)",
+        "_resolveWithPrefix (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:245:19)",
+        "resolveObject (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:208:21)",
+        "_resolve (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:150:12)",
+        "resolve (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:67:12)",
+        "Object.resolve (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:262:20)",
+        "RememberingTokenResolver.resolveToken (/workspace/packages/aws-cdk-lib/core/lib/resolvable.js:68:32)",
+        "RememberingTokenResolver.resolveToken (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:331:22)",
+        "_resolve (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:142:50)",
+        "_resolveWithPrefix (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:245:19)",
+        "resolveObject (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:208:21)",
+        "_resolve (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:150:12)",
+        "_resolveWithPrefix (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:245:19)",
+        "resolveObject (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:208:21)",
+        "_resolve (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:150:12)",
+        "resolve (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:67:12)",
+        "findTokens (/workspace/packages/aws-cdk-lib/core/lib/private/resolve.js:283:5)",
+        "findAllReferences (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:150:55)",
+        "resolveReferencesInElements (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:44:75)",
+        "resolveReferences (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/workspace/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-bedrockagentcore/test/agentcore/runtime/integ.runtime-build-hooks.js:86:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/BuildHooksVerifier": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "entry": "*",
+        "runtime": "*",
+        "bundling": {
+          "externalModules": "*",
+          "minify": true
+        },
+        "code": "*",
+        "handler": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "entry": "*",
+        "runtime": "*",
+        "bundling": {
+          "externalModules": "*",
+          "minify": true
+        }
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/TestRuntime/ExecutionRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "description": "*",
+        "maxSessionDuration": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/TestRuntime/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TestRuntime65042BB5"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/BuildHooksVerifier/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/BuildHooksVerifier/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BuildHooksVerifier5ADACB5E"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/BuildHooksVerifier/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "logGroupName": "*"
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/Exports/Output{\"Ref\":\"BuildHooksVerifier5ADACB5E\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefBuildHooksVerifier5ADACB5EF9D8BB61"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/Exports/Output{\"Fn::GetAtt\":[\"TestRuntime65042BB5\",\"AgentRuntimeId\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttTestRuntime65042BB5AgentRuntimeId5490EDE2"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/TestRuntime/ExecutionRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TestRuntimeExecutionRoleF819113E"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/TestRuntime/ExecutionRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/BuildHooksVerifier/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BuildHooksVerifierServiceRole5E64610C"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/BuildHooksVerifier/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/BuildHooksVerifier/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/BuildHooksVerifier/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BuildHooksVerifierLogGroup2D413B33"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/TestRuntime/ExecutionRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TestRuntimeExecutionRoleDefaultPolicyC7A978D3"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-runtime-build-hooks/BuildHooksVerifier/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BuildHooksVerifierServiceRoleDefaultPolicy791A5375"
+    }
+  ]
+}

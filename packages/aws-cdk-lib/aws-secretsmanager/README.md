@@ -40,13 +40,13 @@ const instance2 = new rds.DatabaseInstance(this, "PostgresInstance2", {
 ```
 
 If you need to use a pre-existing secret, the recommended way is to manually
-provision the secret in *AWS SecretsManager* and use the `Secret.fromSecretArn`
-or `Secret.fromSecretAttributes` method to make it available in your CDK Application:
+provision the secret in *AWS SecretsManager* and use the `Secret.fromSecretCompleteArn`,
+`Secret.fromSecretPartialArn` or `Secret.fromSecretAttributes` method to make it available in your CDK Application:
 
 ```ts
 declare const encryptionKey: kms.Key;
 const secret = secretsmanager.Secret.fromSecretAttributes(this, 'ImportedSecret', {
-  secretArn: 'arn:aws:secretsmanager:<region>:<account-id-number>:secret:<secret-name>-<random-6-characters>',
+  secretCompleteArn: 'arn:aws:secretsmanager:<region>:<account-id-number>:secret:<secret-name>-<random-6-characters>',
   // If the secret is encrypted using a KMS-hosted CMK, either import or reference that key:
   encryptionKey,
 });

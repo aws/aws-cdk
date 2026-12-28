@@ -119,6 +119,10 @@ describe('Linux ARM Lambda build image', () => {
     expect(codebuild.LinuxArmLambdaBuildImage.AMAZON_LINUX_2023_NODE_24.imageId).toEqual('aws/codebuild/amazonlinux-aarch64-lambda-standard:nodejs24');
   });
 
+  test('AMAZON_LINUX_2023_NODE_26 has correct image id', () => {
+    expect(codebuild.LinuxArmLambdaBuildImage.AMAZON_LINUX_2023_NODE_26.imageId).toEqual('aws/codebuild/amazonlinux-aarch64-lambda-standard:nodejs26');
+  });
+
   test('cannot be used in conjunction with privileged property', () => {
     const stack = new cdk.Stack();
 

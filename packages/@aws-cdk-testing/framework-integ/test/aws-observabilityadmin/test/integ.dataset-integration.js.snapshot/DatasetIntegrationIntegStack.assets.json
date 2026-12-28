@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "a5d03ead63dff4871691dacd0867fcfd47a9c3fcc3f3d3e27e62a84ffd081fc7": {
+      "displayName": "DatasetIntegrationIntegStack Template",
+      "source": {
+        "path": "DatasetIntegrationIntegStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-7abc0aed": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "a5d03ead63dff4871691dacd0867fcfd47a9c3fcc3f3d3e27e62a84ffd081fc7.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

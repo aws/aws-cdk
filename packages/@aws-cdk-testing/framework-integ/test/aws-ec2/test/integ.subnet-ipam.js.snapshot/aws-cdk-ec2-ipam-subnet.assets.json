@@ -1,0 +1,35 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "13e1d1463ac20b7efdb1a12bac8b303af888e253485a5b8d45da36173b78906a": {
+      "displayName": "VpcDiscoveredProvider/framework-onEvent/Code",
+      "source": {
+        "path": "asset.13e1d1463ac20b7efdb1a12bac8b303af888e253485a5b8d45da36173b78906a",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-91f361b4": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "13e1d1463ac20b7efdb1a12bac8b303af888e253485a5b8d45da36173b78906a.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "7941d95fb1d7a92f8d043183c825f9ad2f736f163918ae0eb0cd9bc141d8ec99": {
+      "displayName": "aws-cdk-ec2-ipam-subnet Template",
+      "source": {
+        "path": "aws-cdk-ec2-ipam-subnet.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-1b33a66f": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "7941d95fb1d7a92f8d043183c825f9ad2f736f163918ae0eb0cd9bc141d8ec99.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

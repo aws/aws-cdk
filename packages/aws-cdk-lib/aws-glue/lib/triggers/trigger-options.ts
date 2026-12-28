@@ -68,8 +68,8 @@ export abstract class Action {
   /**
    * Create an action that runs a job.
    *
-   * @param job the job to run when the trigger fires.
-   * @param options additional options for the action.
+   * @param job - the job to run when the trigger fires.
+   * @param options - additional options for the action.
    */
   public static job(job: IJobRef, options: JobActionOptions = {}): Action {
     return new JobAction(job, options);
@@ -78,8 +78,8 @@ export abstract class Action {
   /**
    * Create an action that runs a crawler.
    *
-   * @param crawler the crawler to run when the trigger fires.
-   * @param options additional options for the action.
+   * @param crawler - the crawler to run when the trigger fires.
+   * @param options - additional options for the action.
    */
   public static crawler(crawler: ICrawlerRef, options: CrawlerActionOptions = {}): Action {
     return new CrawlerAction(crawler, options);
@@ -136,7 +136,7 @@ export class TriggerSchedule {
   /**
    * Creates a new TriggerSchedule instance with a cron expression.
    *
-   * @param options The cron options for the schedule.
+   * @param options - The cron options for the schedule.
    * @returns A new TriggerSchedule instance.
    */
   public static cron(options: events.CronOptions): TriggerSchedule {
@@ -146,7 +146,7 @@ export class TriggerSchedule {
   /**
    * Creates a new TriggerSchedule instance with a custom expression.
    *
-   * @param expression The custom expression for the schedule.
+   * @param expression - The custom expression for the schedule.
    * @returns A new TriggerSchedule instance.
    */
   public static expression(expression: string): TriggerSchedule {
@@ -172,7 +172,7 @@ export class TriggerSchedule {
   }
 
   /**
-   * @param expressionString The expression string for the schedule.
+   * @param expressionString - The expression string for the schedule.
    */
   private constructor(public readonly expressionString: string) {}
 }
@@ -220,9 +220,9 @@ export abstract class Condition {
   /**
    * Create a condition on the state of a job.
    *
-   * @param job the job to watch.
-   * @param state the job state that satisfies the condition.
-   * @param options additional options for the condition.
+   * @param job - the job to watch.
+   * @param state - the job state that satisfies the condition.
+   * @param options - additional options for the condition.
    */
   public static job(job: IJobRef, state: JobState, options: ConditionOptions = {}): Condition {
     return new JobCondition(job, state, options);
@@ -231,9 +231,9 @@ export abstract class Condition {
   /**
    * Create a condition on the state of a crawler.
    *
-   * @param crawler the crawler to watch.
-   * @param crawlState the crawler state that satisfies the condition.
-   * @param options additional options for the condition.
+   * @param crawler - the crawler to watch.
+   * @param crawlState - the crawler state that satisfies the condition.
+   * @param options - additional options for the condition.
    */
   public static crawler(crawler: ICrawlerRef, crawlState: CrawlerState, options: ConditionOptions = {}): Condition {
     return new CrawlerCondition(crawler, crawlState, options);

@@ -32,8 +32,8 @@ export interface IArtifacts {
   /**
    * Callback when an Artifacts class is used in a CodeBuild Project.
    *
-   * @param scope a root Construct that allows creating new Constructs
-   * @param project the Project this Artifacts is used in
+   * @param scope - a root Construct that allows creating new Constructs
+   * @param project - the Project this Artifacts is used in
    */
   bind(scope: Construct, project: IProject): ArtifactsConfig;
 }

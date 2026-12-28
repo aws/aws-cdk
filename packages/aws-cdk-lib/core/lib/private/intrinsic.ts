@@ -103,7 +103,7 @@ export class Intrinsic implements IResolvable {
 
   /**
    * Creates a throwable Error object that contains the token creation stack trace.
-   * @param message Error message
+   * @param message - Error message
    */
   protected newError(message: string): any {
     return new Error(`${message}\nToken created:\n    at ${this.creationStack.join('\n    at ')}\nError thrown:`);

@@ -75,6 +75,26 @@ export enum NodeType {
    * ra3.16xlarge
    */
   RA3_16XLARGE = 'ra3.16xlarge',
+
+  /**
+   * rg.large
+   */
+  RG_LARGE = 'rg.large',
+
+  /**
+   * rg.xlarge
+   */
+  RG_XLARGE = 'rg.xlarge',
+
+  /**
+   * rg.4xlarge
+   */
+  RG_4XLARGE = 'rg.4xlarge',
+
+  /**
+   * rg.12xlarge
+   */
+  RG_12XLARGE = 'rg.12xlarge',
 }
 
 /**
@@ -421,14 +441,14 @@ export interface ClusterProps {
   /**
    * The node type to be provisioned for the cluster.
    *
-   * @default `NodeType.RA3_LARGE`
+   * @default NodeType.RA3_LARGE
    */
   readonly nodeType?: NodeType;
 
   /**
    * Settings for the individual instances that are launched
    *
-   * @default `ClusterType.MULTI_NODE`
+   * @default ClusterType.MULTI_NODE
    */
   readonly clusterType?: ClusterType;
 
@@ -788,10 +808,12 @@ export class Cluster extends ClusterBase {
     }
 
     const nodeType = props.nodeType || NodeType.RA3_LARGE;
+    // Multi-AZ and availability zone relocation are only supported on RA3 and RG node types
+    const isRa3OrRgNodeType = nodeType.startsWith('ra3') || nodeType.startsWith('rg');
 
     if (props.multiAz) {
-      if (!nodeType.startsWith('ra3')) {
-        throw new ValidationError(lit`MultiAzUnsupportedNodeType`, `Multi-AZ cluster is only supported for RA3 node types, got: ${props.nodeType}`, this);
+      if (!isRa3OrRgNodeType) {
+        throw new ValidationError(lit`MultiAzUnsupportedNodeType`, `Multi-AZ cluster is only supported for RA3 and RG node types, got: ${props.nodeType}`, this);
       }
       if (clusterType === ClusterType.SINGLE_NODE) {
         throw new ValidationError(lit`MultiAzUnsupportedClusterType`, 'Multi-AZ cluster is not supported for `clusterType` single-node', this);
@@ -801,8 +823,8 @@ export class Cluster extends ClusterBase {
     if (props.resourceAction === ResourceAction.FAILOVER_PRIMARY_COMPUTE && !props.multiAz) {
       throw new ValidationError(lit`FailoverRequiresMultiAz`, 'ResourceAction.FAILOVER_PRIMARY_COMPUTE can only be used with multi-AZ clusters.', this);
     }
-    if (props.availabilityZoneRelocation && !nodeType.startsWith('ra3')) {
-      throw new ValidationError(lit`AvailabilityZoneRelocationUnsupportedNodeType`, `Availability zone relocation is supported for only RA3 node types, got: ${props.nodeType}`, this);
+    if (props.availabilityZoneRelocation && !isRa3OrRgNodeType) {
+      throw new ValidationError(lit`AvailabilityZoneRelocationUnsupportedNodeType`, `Availability zone relocation is supported for only RA3 and RG node types, got: ${props.nodeType}`, this);
     }
 
     this.cluster = new CfnCluster(this, 'Resource', {
@@ -875,7 +897,7 @@ export class Cluster extends ClusterBase {
   /**
    * Adds the single user rotation of the master password to this cluster.
    *
-   * @param [automaticallyAfter=Duration.days(30)] Specifies the number of days after the previous rotation
+   * @param automaticallyAfter - Specifies the number of days after the previous rotation
    * before Secrets Manager triggers the next automatic rotation.
    */
   @MethodMetadata()
@@ -941,8 +963,8 @@ export class Cluster extends ClusterBase {
   /**
    * Adds a parameter to the Clusters' parameter group
    *
-   * @param name the parameter name
-   * @param value the parameter name
+   * @param name - the parameter name
+   * @param value - the parameter name
    */
   @MethodMetadata()
   public addToParameterGroup(name: string, value: string): void {
@@ -959,6 +981,17 @@ export class Cluster extends ClusterBase {
     } else {
       throw new ValidationError(lit`CannotAddParameterToImportedGroup`, 'Cannot add a parameter to an imported parameter group.', this);
     }
+  }
+
+  /**
+   * Whether this cluster's parameter group, created in this app, sets `enable_case_sensitive_identifier` to `true`.
+   *
+   * @internal
+   */
+  public _isCaseSensitiveIdentifierEnabled(): boolean {
+    const pg = this.parameterGroup;
+    // ClusterParameterGroup has no static type check; as in the user activity logging check, any other group counts as imported.
+    return pg instanceof ClusterParameterGroup && pg.parameters.enable_case_sensitive_identifier === 'true';
   }
 
   /**
@@ -1030,7 +1063,7 @@ export class Cluster extends ClusterBase {
   /**
    * Adds default IAM role to cluster. The default IAM role must be already associated to the cluster to be added as the default role.
    *
-   * @param defaultIamRole the IAM role to be set as the default role
+   * @param defaultIamRole - the IAM role to be set as the default role
    */
   @MethodMetadata()
   public addDefaultIamRole(defaultIamRole: iam.IRole): void {
@@ -1075,7 +1108,7 @@ export class Cluster extends ClusterBase {
   /**
    * Adds a role to the cluster
    *
-   * @param role the role to add
+   * @param role - the role to add
    */
   @MethodMetadata()
   public addIamRole(role: iam.IRole): void {

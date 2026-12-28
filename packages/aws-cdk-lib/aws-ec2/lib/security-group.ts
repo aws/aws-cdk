@@ -195,7 +195,7 @@ abstract class SecurityGroupBase extends Resource implements ISecurityGroup {
    *   ║      ├─────"to B"───│  EgressA  │ ║
    *   ║      │              └───────────┘ ║
    *   ║      │              ┌───────────┐ ║
-   *   ║      └─────"to B"───│  EgressC  │ ║  <-- oops
+   *   ║      └─────"to B"───│  EgressC  │ ║  `<--` oops
    *   ║                     └───────────┘ ║
    *   ╚═══════════════════════════════════╝
    */
@@ -306,7 +306,7 @@ export interface SecurityGroupProps {
    * this is not desirable, for example when security group access is managed via tags.
    *
    * The default value can be overridden globally by setting the context variable
-   * '@aws-cdk/aws-ec2.securityGroupDisableInlineRules'.
+   * `'@aws-cdk/aws-ec2.securityGroupDisableInlineRules'`.
    *
    * @default false
    */
@@ -398,15 +398,6 @@ export class SecurityGroup extends SecurityGroupBase {
 
   /**
    * Look up a security group by id.
-   *
-   * @deprecated Use `fromLookupById()` instead
-   */
-  public static fromLookup(scope: Construct, id: string, securityGroupId: string) {
-    return this.fromLookupAttributes(scope, id, { securityGroupId });
-  }
-
-  /**
-   * Look up a security group by id.
    */
   public static fromLookupById(scope: Construct, id: string, securityGroupId: string) {
     return this.fromLookupAttributes(scope, id, { securityGroupId });
@@ -490,14 +481,6 @@ export class SecurityGroup extends SecurityGroupBase {
   }
 
   /**
-   * An attribute that represents the security group name.
-   *
-   * @attribute
-   * @deprecated returns the security group ID, rather than the name.
-   */
-  public readonly securityGroupName: string;
-
-  /**
    * The ID of the security group
    *
    * @attribute
@@ -559,7 +542,6 @@ export class SecurityGroup extends SecurityGroupBase {
 
     this.securityGroupId = this.securityGroup.attrGroupId;
     this.securityGroupVpcId = this.securityGroup.attrVpcId;
-    this.securityGroupName = this.securityGroup.ref;
 
     this.addDefaultEgressRule();
     this.addDefaultIpv6EgressRule();

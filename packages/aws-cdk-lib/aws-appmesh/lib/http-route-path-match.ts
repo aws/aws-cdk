@@ -30,7 +30,7 @@ export abstract class HttpRoutePathMatch {
    * The value of the path must match the specified value exactly.
    * The provided `path` must start with the '/' character.
    *
-   * @param path the exact path to match on
+   * @param path - the exact path to match on
    */
   public static exactly(path: string): HttpRoutePathMatch {
     return new HttpRouteWholePathMatch({ exact: path });
@@ -39,7 +39,7 @@ export abstract class HttpRoutePathMatch {
   /**
    * The value of the path must match the specified regex.
    *
-   * @param regex the regex used to match the path
+   * @param regex - the regex used to match the path
    */
   public static regex(regex: string): HttpRoutePathMatch {
     return new HttpRouteWholePathMatch({ regex: regex });
@@ -48,7 +48,7 @@ export abstract class HttpRoutePathMatch {
   /**
    * The value of the path must match the specified prefix.
    *
-   * @param prefix the value to use to match the beginning of the path part of the URL of the request.
+   * @param prefix - the value to use to match the beginning of the path part of the URL of the request.
    *   It must start with the '/' character. If provided as "/", matches all requests.
    *   For example, if your virtual service name is "my-service.local"
    *   and you want the route to match requests to "my-service.local/metrics", your prefix should be "/metrics".
@@ -135,13 +135,13 @@ export abstract class HttpGatewayRoutePathMatch {
   /**
    * The value of the path must match the specified prefix.
    *
-   * @param prefix the value to use to match the beginning of the path part of the URL of the request.
+   * @param prefix - the value to use to match the beginning of the path part of the URL of the request.
    *   It must start with the '/' character.
    *   When `rewriteTo` is provided, it must also end with the '/' character.
    *   If provided as "/", matches all requests.
    *   For example, if your virtual service name is "my-service.local"
    *   and you want the route to match requests to "my-service.local/metrics", your prefix should be "/metrics".
-   * @param rewriteTo Specify either disabling automatic rewrite or rewriting to specified prefix path.
+   * @param rewriteTo - Specify either disabling automatic rewrite or rewriting to specified prefix path.
    *   To disable automatic rewrite, provide `''`.
    *   As a default, request's URL path is automatically rewritten to '/'.
    */
@@ -153,8 +153,8 @@ export abstract class HttpGatewayRoutePathMatch {
    * The value of the path must match the specified value exactly.
    * The provided `path` must start with the '/' character.
    *
-   * @param path the exact path to match on
-   * @param rewriteTo the value to substitute for the matched part of the path of the gateway request URL
+   * @param path - the exact path to match on
+   * @param rewriteTo - the value to substitute for the matched part of the path of the gateway request URL
    *   As a default, retains original request's URL path.
    */
   public static exactly(path: string, rewriteTo?: string): HttpGatewayRoutePathMatch {
@@ -164,8 +164,8 @@ export abstract class HttpGatewayRoutePathMatch {
   /**
    * The value of the path must match the specified regex.
    *
-   * @param regex the regex used to match the path
-   * @param rewriteTo the value to substitute for the matched part of the path of the gateway request URL
+   * @param regex - the regex used to match the path
+   * @param rewriteTo - the value to substitute for the matched part of the path of the gateway request URL
    *   As a default, retains original request's URL path.
    */
   public static regex(regex: string, rewriteTo?: string): HttpGatewayRoutePathMatch {

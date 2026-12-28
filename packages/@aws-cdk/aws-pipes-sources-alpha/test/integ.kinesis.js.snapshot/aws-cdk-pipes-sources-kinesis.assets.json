@@ -1,5 +1,5 @@
 {
-  "version": "53.0.0",
+  "version": "56.0.0",
   "files": {
     "f4d7f3ce2212c109c48e19299c473dc1fa073aeff4c81dffdca7c420b025df67": {
       "displayName": "aws-cdk-pipes-sources-kinesis Template",
