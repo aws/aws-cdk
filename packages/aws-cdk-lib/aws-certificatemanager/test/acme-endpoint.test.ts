@@ -305,7 +305,7 @@ describe('AcmeDomainValidation', () => {
 
     endpoint.addDomainValidation('Example', { domainName: 'example.com' });
 
-    Annotations.fromStack(stack).hasWarning('/Default/Endpoint/Example', Match.stringLikeRegexp('no hostedZone is specified, so the DNS validation record must be created manually'));
+    Annotations.fromStack(stack).hasWarning('/Default/Endpoint/Example', Match.stringLikeRegexp('no hostedZone is specified, so the DNS validation record must be created manually.*\\[ack: @aws-cdk/aws-certificatemanager:acmeDomainValidationWithoutHostedZone\\]'));
   });
 
   test('does not warn when a hosted zone is specified', () => {
