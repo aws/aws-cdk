@@ -728,7 +728,8 @@ describe('static type checks', () => {
 });
 
 describe('grants', () => {
-  const issueStatements = (endpointArn: any) => [
+  const stackCertificateArn = { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':acm:', { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' }, ':certificate/*']] };
+  const issueStatements = (endpointArn: any, certificateArn: any = stackCertificateArn) => [
     {
       Action: 'acm:RequestCertificate',
       Effect: 'Allow',
@@ -743,7 +744,7 @@ describe('grants', () => {
     {
       Action: ['acm:AddTagsToCertificate', 'acm:RevokeCertificate'],
       Effect: 'Allow',
-      Resource: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':acm:', { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' }, ':certificate/*']] },
+      Resource: certificateArn,
       Condition: {
         StringEquals: {
           'acm:CertificateKeyPairOrigin': 'ACME',
@@ -783,6 +784,24 @@ describe('grants', () => {
     });
   });
 
+  test('issueCertificates uses the region and account of an imported endpoint', () => {
+    const stack = new Stack(undefined, 'Stack', { env: { account: '111111111111', region: 'eu-west-1' } });
+    const endpointArn = 'arn:aws:acm:ap-southeast-2:222222222222:acme-endpoint/11111111-2222-3333-4444-555555555555';
+    const endpoint = AcmeEndpoint.fromAcmeEndpointArn(stack, 'Endpoint', endpointArn);
+    const role = new iam.Role(stack, 'Role', { assumedBy: new iam.ServicePrincipal('acm-acme.amazonaws.com') });
+
+    endpoint.grants.issueCertificates(role);
+
+    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([Match.objectLike({
+          Action: ['acm:AddTagsToCertificate', 'acm:RevokeCertificate'],
+          Resource: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':acm:ap-southeast-2:222222222222:certificate/*']] },
+        })]),
+      },
+    });
+  });
+
   test('issueCertificates grants to an imported role', () => {
     const stack = new Stack();
     const endpoint = AcmeEndpoint.fromAcmeEndpointArn(stack, 'Endpoint', ENDPOINT_ARN);
@@ -793,7 +812,7 @@ describe('grants', () => {
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
       Roles: ['acme-issuance'],
       PolicyDocument: {
-        Statement: issueStatements(ENDPOINT_ARN),
+        Statement: issueStatements(ENDPOINT_ARN, { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':acm:us-east-1:123456789012:certificate/*']] }),
       },
     });
   });

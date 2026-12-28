@@ -47,7 +47,13 @@ export class AcmeEndpointGrants {
     const tagAndRevoke = iam.Grant.addToPrincipal({
       grantee,
       actions: ['acm:AddTagsToCertificate', 'acm:RevokeCertificate'],
-      resourceArns: [Stack.of(this.endpoint).formatArn({ service: 'acm', resource: 'certificate', resourceName: '*' })],
+      resourceArns: [Stack.of(this.endpoint).formatArn({
+        service: 'acm',
+        resource: 'certificate',
+        resourceName: '*',
+        region: this.endpoint.env.region,
+        account: this.endpoint.env.account,
+      })],
       conditions,
     });
     return issue.combine(tagAndRevoke);
