@@ -1,11 +1,12 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "026c762875acc67ccb3633d9eb2c298e6fccefae079c3637ff9ee401fec55ee5": {
       "displayName": "Function/Code",
       "source": {
         "path": "asset.026c762875acc67ccb3633d9eb2c298e6fccefae079c3637ff9ee401fec55ee5",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-d5cfaa5e": {

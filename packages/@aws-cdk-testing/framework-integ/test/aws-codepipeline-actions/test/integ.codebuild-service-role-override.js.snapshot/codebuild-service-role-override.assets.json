@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "1e4b0cd8d92edd29cb615d526abf79628982e2bf9a30bb6f92b5b8b96dbcdb69": {
       "displayName": "codebuild-service-role-override Template",

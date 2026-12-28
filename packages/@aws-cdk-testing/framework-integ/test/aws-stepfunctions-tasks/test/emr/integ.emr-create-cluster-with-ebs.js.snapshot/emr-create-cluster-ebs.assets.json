@@ -1,5 +1,5 @@
 {
-  "version": "54.0.0",
+  "version": "56.0.0",
   "files": {
     "334e1d77b14a7a279550fecd025aea426571e983cee3ff20116166073d336ecc": {
       "displayName": "emr-create-cluster-ebs Template",
@@ -8,7 +8,7 @@
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-8f3f82b9": {
+        "current_account-current_region-9519385d": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
           "objectKey": "334e1d77b14a7a279550fecd025aea426571e983cee3ff20116166073d336ecc.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"

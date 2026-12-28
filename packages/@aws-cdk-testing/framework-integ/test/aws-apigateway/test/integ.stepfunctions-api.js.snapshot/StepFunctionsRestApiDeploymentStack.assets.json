@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "fe7f96e33c87c1b3cf1eb1bfd410f9b073f35d9a16c0a15d1ac1b05e7c21cd3a": {
       "displayName": "StepFunctionsRestApiDeploymentStack Template",

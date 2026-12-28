@@ -1,11 +1,12 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "eb2459ed4f24aea0a85a221f22593442540740a182e1cae300e2769b4d5aed64": {
       "displayName": "integ-distribution-lambda-cross-region/Custom::CrossRegionStringParameterReaderCustomResourceProvider Code",
       "source": {
         "path": "asset.eb2459ed4f24aea0a85a221f22593442540740a182e1cae300e2769b4d5aed64",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-eu-west-1-3d5d0789": {
@@ -16,16 +17,16 @@
         }
       }
     },
-    "009f6107bef3e5900e825b936f2dc42a600a33dc9593afa999c5757586c47f9c": {
+    "43cc670f49414555eaa2397401ecb98f0b28946937fd9e45b6d601fede69b9fd": {
       "displayName": "integ-distribution-lambda-cross-region Template",
       "source": {
         "path": "integ-distribution-lambda-cross-region.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-eu-west-1-454b5051": {
+        "current_account-eu-west-1-c27101a4": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-eu-west-1",
-          "objectKey": "009f6107bef3e5900e825b936f2dc42a600a33dc9593afa999c5757586c47f9c.json",
+          "objectKey": "43cc670f49414555eaa2397401ecb98f0b28946937fd9e45b6d601fede69b9fd.json",
           "region": "eu-west-1",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-eu-west-1"
         }

@@ -1,4 +1,10 @@
 {
+  "/cloudfront-origin-access-control-sigv4a-always-amz-auth": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cloudfront-origin-access-control-sigv4a-always-amz-auth.template.json"
+    }
+  ],
   "/cloudfront-origin-access-control-sigv4a-always-amz-auth/OriginAccessControl": [
     {
       "type": "aws:cdk:analytics:construct",
