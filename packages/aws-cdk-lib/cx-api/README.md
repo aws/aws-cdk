@@ -799,7 +799,8 @@ _cdk.json_
 
 When enabled, the `groupName` of a group that is imported with a path is only the part after the last slash, for
 example `admins` for `arn:aws:iam::123456789012:group/dev/admins`. A token for the whole ARN hides the path, so the
-name is still the first part of the path.
+name is still the first part of the path. A path inside a token for the group name, such as a `CfnParameter` value,
+stays in the name.
 
 Without this flag, `groupName` includes the path (`dev/admins`), which IAM does not accept as a group name.
 

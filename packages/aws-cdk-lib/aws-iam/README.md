@@ -927,7 +927,9 @@ By default, the `groupName` of a group that is imported with a path includes the
 not accept as a group name. Enable the `@aws-cdk/aws-iam:importedGroupNameWithoutPath` feature flag to
 use only the part after the last slash as the name. To see whether your project has the flag, look in
 its `cdk.json`. A token for the whole ARN hides the path, so the name is still the first part of the
-path. Use an ARN without the path in that case.
+path. Use an ARN without the path in that case. A path inside a token for the group name, such as a
+`CfnParameter` value passed to `fromGroupName()`, stays in the name. Write the path outside that token,
+for example `dev/${param.valueAsString}`, so that the flag can remove it.
 
 Imported groups put granted permissions in an inline policy the same way imported users do, and the
 `@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName` feature flag gives that policy a

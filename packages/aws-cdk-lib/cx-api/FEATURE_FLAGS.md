@@ -2796,7 +2796,9 @@ group name, so policies and users that refer to the group get an invalid name.
 
 When this flag is enabled, `groupName` is only the part after the last slash (`admins`). `groupArn` still
 includes the path. A token for the whole ARN hides the path, so the name is still the first part of the path.
-Use an ARN without the path in that case. An ARN with no group name fails with an error.
+Use an ARN without the path in that case. A path inside a token for the group name, such as a
+`CfnParameter` value, stays in the name, so write the path outside that token. An ARN with no group name
+fails with an error.
 
 Enabling this flag also changes the value in stacks that use `groupName` in another place, such as a stack
 output or an ARN built from it. Use `groupArn` where the path is needed. CloudFormation does not allow a change

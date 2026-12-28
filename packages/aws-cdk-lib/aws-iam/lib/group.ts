@@ -182,6 +182,8 @@ export class Group extends GroupBase {
    * If the group ARN as a whole is not a Token and has a `path`, `groupName`
    * includes the `path`, which IAM does not accept as a group name, unless the
    * `@aws-cdk/aws-iam:importedGroupNameWithoutPath` feature flag is enabled.
+   * The flag cannot remove a path that is inside a Token, such as a
+   * `CfnParameter` value passed to `fromGroupName`.
    *
    * @param scope - construct scope
    * @param id - construct id
