@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
+export const IAM_IMPORTED_GROUP_NAME_WITHOUT_PATH = '@aws-cdk/aws-iam:importedGroupNameWithoutPath';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2113,6 +2114,27 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [IAM_IMPORTED_GROUP_NAME_WITHOUT_PATH]: {
+    type: FlagType.BugFix,
+    summary: 'When enabled, the name of an imported group does not include a path that is visible at synthesis',
+    detailsMd: `
+      Without this flag, the \`groupName\` of a group that is imported with a path includes that path. For example,
+      the name is \`dev/admins\` for a group ARN that ends with \`group/dev/admins\`. IAM does not accept a \`/\` in a
+      group name, so policies and users that refer to the group get an invalid name.
+
+      When this flag is enabled, \`groupName\` is only the part after the last slash (\`admins\`). \`groupArn\` still
+      includes the path. A token for the whole ARN hides the path, so the name is still the first part of the path.
+      Use an ARN without the path in that case. An ARN with no group name fails with an error.
+
+      Enabling this flag also changes the value in stacks that use \`groupName\` in another place, such as a stack
+      output or an ARN built from it. Use \`groupArn\` where the path is needed. CloudFormation does not allow a change
+      to an output value that another stack imports.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
   },
 };
 
