@@ -116,13 +116,17 @@ describe('OmniDashboard', () => {
 
   describe('body', () => {
     test('fromString passes the string through unchanged', () => {
-      const json = '{ "panels": [ { "type": "markdown" } ], "other": 1 }';
+      const json = '{ "panels": [ { "type": "markdown" } ] }';
       newDashboard({ body: cloudwatch.OmniDashboardBody.fromString(json) });
 
       Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::OmniDashboard', { Body: json });
     });
 
-    test('fromString is not checked', () => {
+    test('fromString does not eagerly validate', () => {
+      cdk.Validations.of(stack).acknowledge({
+        id: 'CloudFormation-Validate::E9024',
+        reason: 'This test intentionally uses invalid JSON to verify that fromString passes the value through',
+      });
       newDashboard({ body: cloudwatch.OmniDashboardBody.fromString('not json') });
 
       Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::OmniDashboard', { Body: 'not json' });

@@ -4,7 +4,7 @@ import type { IStackFrameFinder } from '@aws-cdk/cloud-assembly-api';
 import { stripAnsi, ValidationReportFormatter } from '@aws-cdk/cloud-assembly-api';
 import { AssemblyValidationReport } from '../../assertions/lib/helpers-internal';
 import type { PropertyMutationMetadataEntry } from '../../cloud-assembly-schema';
-import { App, Stack } from '../../core';
+import { App, Duration, Stack } from '../../core';
 import type { CloudFormationStackArtifact } from '../../cx-api';
 import * as s3 from '../lib';
 
@@ -28,6 +28,7 @@ test('invalid properties can be attributed to a construct mutation, not just cre
   function addLifecycleRule1(b: s3.Bucket) {
     b.addLifecycleRule({
       id: 'asdf',
+      expiration: Duration.days(30),
       noncurrentVersionsToRetain: 0,
     });
   }
@@ -53,12 +54,17 @@ test('invalid properties are attributed to the correct code line', () => {
   function addTooLongLifecycleRule(b: s3.Bucket) {
     b.addLifecycleRule({
       id: 'x'.repeat(300), // invalid, too long
+      expiration: Duration.days(30),
       noncurrentVersionsToRetain: 0,
     });
   }
 
   function addCorrectLifecycleRule(b: s3.Bucket) {
-    b.addLifecycleRule({ id: 'y', noncurrentVersionsToRetain: 0 });
+    b.addLifecycleRule({
+      id: 'y',
+      expiration: Duration.days(30),
+      noncurrentVersionsToRetain: 0,
+    });
   }
 
   // WHEN
@@ -99,8 +105,8 @@ test('invalid properties are attributed to the correct code line', () => {
   const reportText = stripAnsi(formatter.formatReports(report.report.pluginReports).join('\n'));
   expect(reportText).toMatchInlineSnapshot(`
 "aws-s3/test/validation.test.ts:22:10
-or aws-s3/test/validation.test.ts:54:7
-or aws-s3/test/validation.test.ts:61:7
+or aws-s3/test/validation.test.ts:55:7
+or aws-s3/test/validation.test.ts:63:7
 WARNING LifecycleConfiguration.Rules.0.Id: length 300 exceeds maximum 255 (CloudFormation Validate)
    Stack/MyBucket/Resource (MyBucketF68F3FF0) constructs.Construct
    Acknowledge with 'CloudFormation-Validate::F3033'"

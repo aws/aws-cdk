@@ -9,7 +9,7 @@ import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import * as logs from '../../aws-logs';
 import * as route53 from '../../aws-route53';
-import { App, Stack, Duration, SecretValue, CfnParameter, Token } from '../../core';
+import { App, Stack, Duration, SecretValue, CfnParameter, Token, Validations } from '../../core';
 
 import { Domain, ElasticsearchVersion } from '../lib/domain';
 
@@ -1570,6 +1570,10 @@ describe('custom error responses', () => {
   });
 
   testDeprecated('can use compatible master instance types that does not have local storage when data node type is i3 or r6gd', () => {
+    Validations.of(stack).acknowledge({
+      id: 'CloudFormation-Validate::W3030',
+      reason: 'This test covers valid c6g and r6gd configurations omitted from the legacy Elasticsearch schema enum',
+    });
     new Domain(stack, 'Domain1', {
       version: ElasticsearchVersion.V7_4,
       ebs: {

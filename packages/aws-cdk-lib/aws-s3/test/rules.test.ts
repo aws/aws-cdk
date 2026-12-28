@@ -318,7 +318,7 @@ describe('rules', () => {
     // WHEN
     new Bucket(stack, 'Bucket', {
       lifecycleRules: [{
-        objectSizeLessThan: 0,
+        objectSizeLessThan: 1,
         objectSizeGreaterThan: 0,
         expiration: Duration.days(30),
       }],
@@ -328,7 +328,7 @@ describe('rules', () => {
     Template.fromStack(stack).hasResourceProperties('AWS::S3::Bucket', {
       LifecycleConfiguration: {
         Rules: [{
-          ObjectSizeLessThan: 0,
+          ObjectSizeLessThan: 1,
           ObjectSizeGreaterThan: 0,
           ExpirationInDays: 30,
           Status: 'Enabled',
@@ -481,11 +481,12 @@ describe('rules', () => {
       }).not.toThrow();
     });
 
-    test('don\'t throw with noncurrentVersionsToRetain', () => {
+    test('don\'t throw with noncurrentVersionsToRetain and noncurrentVersionExpiration', () => {
       const stack = new Stack();
       new Bucket(stack, 'MyBucket', {
         lifecycleRules: [
           {
+            noncurrentVersionExpiration: Duration.days(365),
             noncurrentVersionsToRetain: 10,
           },
         ],
