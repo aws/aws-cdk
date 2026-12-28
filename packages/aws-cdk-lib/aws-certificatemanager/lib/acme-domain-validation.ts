@@ -92,6 +92,8 @@ export interface AcmeDomainValidationProps extends AcmeDomainValidationOptions {
   readonly endpoint: IAcmeEndpointRef;
 }
 
+const ACME_DOMAIN_VALIDATION_SYMBOL = Symbol.for('@aws-cdk/aws-certificatemanager.AcmeDomainValidation');
+
 /**
  * Pre-approves a domain for certificate issuance through an ACME endpoint
  *
@@ -108,6 +110,15 @@ export class AcmeDomainValidation extends Resource implements IAcmeDomainValidat
    * Uniquely identifies this class.
    */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-certificatemanager.AcmeDomainValidation';
+
+  /**
+   * Checks whether `x` is a domain validation of an ACME endpoint created with the `AcmeDomainValidation` construct.
+   *
+   * Use this instead of `instanceof`.
+   */
+  public static isAcmeDomainValidation(x: any): x is AcmeDomainValidation {
+    return x !== null && typeof x === 'object' && ACME_DOMAIN_VALIDATION_SYMBOL in x;
+  }
 
   /**
    * Import an existing domain validation by its ARN.
@@ -130,6 +141,7 @@ export class AcmeDomainValidation extends Resource implements IAcmeDomainValidat
 
   constructor(scope: Construct, id: string, props: AcmeDomainValidationProps) {
     super(scope, id);
+    Object.defineProperty(this, ACME_DOMAIN_VALIDATION_SYMBOL, { value: true });
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 

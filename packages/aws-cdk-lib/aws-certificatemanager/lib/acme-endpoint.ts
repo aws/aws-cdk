@@ -226,6 +226,8 @@ abstract class AcmeEndpointBase extends Resource implements IAcmeEndpoint {
   }
 }
 
+const ACME_ENDPOINT_SYMBOL = Symbol.for('@aws-cdk/aws-certificatemanager.AcmeEndpoint');
+
 /**
  * An ACME endpoint in AWS Certificate Manager
  *
@@ -244,6 +246,15 @@ export class AcmeEndpoint extends AcmeEndpointBase {
    * Uniquely identifies this class.
    */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-certificatemanager.AcmeEndpoint';
+
+  /**
+   * Checks whether `x` is an ACME endpoint created with the `AcmeEndpoint` construct.
+   *
+   * Use this instead of `instanceof`.
+   */
+  public static isAcmeEndpoint(x: any): x is AcmeEndpoint {
+    return x !== null && typeof x === 'object' && ACME_ENDPOINT_SYMBOL in x;
+  }
 
   /**
    * Import an existing ACME endpoint by its ARN.
@@ -289,6 +300,7 @@ export class AcmeEndpoint extends AcmeEndpointBase {
 
   constructor(scope: Construct, id: string, props: AcmeEndpointProps = {}) {
     super(scope, id);
+    Object.defineProperty(this, ACME_ENDPOINT_SYMBOL, { value: true });
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 

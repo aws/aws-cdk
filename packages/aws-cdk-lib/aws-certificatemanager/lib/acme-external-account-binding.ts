@@ -82,6 +82,8 @@ export interface AcmeExternalAccountBindingProps extends AcmeExternalAccountBind
   readonly endpoint: IAcmeEndpointRef;
 }
 
+const ACME_EXTERNAL_ACCOUNT_BINDING_SYMBOL = Symbol.for('@aws-cdk/aws-certificatemanager.AcmeExternalAccountBinding');
+
 /**
  * An external account binding (EAB) of an ACME endpoint
  *
@@ -99,6 +101,15 @@ export class AcmeExternalAccountBinding extends Resource implements IAcmeExterna
    * Uniquely identifies this class.
    */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-certificatemanager.AcmeExternalAccountBinding';
+
+  /**
+   * Checks whether `x` is an external account binding of an ACME endpoint created with the `AcmeExternalAccountBinding` construct.
+   *
+   * Use this instead of `instanceof`.
+   */
+  public static isAcmeExternalAccountBinding(x: any): x is AcmeExternalAccountBinding {
+    return x !== null && typeof x === 'object' && ACME_EXTERNAL_ACCOUNT_BINDING_SYMBOL in x;
+  }
 
   /**
    * Import an existing external account binding by its ARN.
@@ -137,6 +148,7 @@ export class AcmeExternalAccountBinding extends Resource implements IAcmeExterna
 
   constructor(scope: Construct, id: string, props: AcmeExternalAccountBindingProps) {
     super(scope, id);
+    Object.defineProperty(this, ACME_EXTERNAL_ACCOUNT_BINDING_SYMBOL, { value: true });
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 

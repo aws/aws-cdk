@@ -686,3 +686,43 @@ describe('empty tags', () => {
     });
   });
 });
+
+describe('static type checks', () => {
+  test('isAcmeEndpoint is true only for an AcmeEndpoint construct', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+    const imported = AcmeEndpoint.fromAcmeEndpointArn(stack, 'Imported', ENDPOINT_ARN);
+
+    expect(AcmeEndpoint.isAcmeEndpoint(endpoint)).toBe(true);
+    expect(AcmeEndpoint.isAcmeEndpoint(imported)).toBe(false);
+    expect(AcmeEndpoint.isAcmeEndpoint(stack)).toBe(false);
+    expect(AcmeEndpoint.isAcmeEndpoint(null)).toBe(false);
+    expect(AcmeEndpoint.isAcmeEndpoint(undefined)).toBe(false);
+  });
+
+  test('isAcmeDomainValidation is true only for an AcmeDomainValidation construct', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+    const validation = endpoint.addDomainValidation('Example', { domainName: 'example.com' });
+    const imported = AcmeDomainValidation.fromAcmeDomainValidationArn(stack, 'Imported',
+      `${ENDPOINT_ARN}/acme-domain-validation/66666666-7777-8888-9999-000000000000`);
+
+    expect(AcmeDomainValidation.isAcmeDomainValidation(validation)).toBe(true);
+    expect(AcmeDomainValidation.isAcmeDomainValidation(imported)).toBe(false);
+    expect(AcmeDomainValidation.isAcmeDomainValidation(endpoint)).toBe(false);
+    expect(AcmeDomainValidation.isAcmeDomainValidation(null)).toBe(false);
+  });
+
+  test('isAcmeExternalAccountBinding is true only for an AcmeExternalAccountBinding construct', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+    const binding = endpoint.addExternalAccountBinding('Binding');
+    const imported = AcmeExternalAccountBinding.fromAcmeExternalAccountBindingArn(stack, 'Imported',
+      `${ENDPOINT_ARN}/acme-external-account-binding/66666666-7777-8888-9999-000000000000`);
+
+    expect(AcmeExternalAccountBinding.isAcmeExternalAccountBinding(binding)).toBe(true);
+    expect(AcmeExternalAccountBinding.isAcmeExternalAccountBinding(imported)).toBe(false);
+    expect(AcmeExternalAccountBinding.isAcmeExternalAccountBinding(endpoint)).toBe(false);
+    expect(AcmeExternalAccountBinding.isAcmeExternalAccountBinding(null)).toBe(false);
+  });
+});
