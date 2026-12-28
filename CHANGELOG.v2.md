@@ -32,6 +32,7 @@ L1 resources are automatically generated from public CloudFormation Resource Sch
 
 ### Bug Fixes
 
+* **core:** uncaught errors print an entire minified source file ([#40260](https://github.com/aws/aws-cdk/issues/40260)) ([ebb9e2c](https://github.com/aws/aws-cdk/commit/ebb9e2c8066e004aa0dce112d2109c6b4d08ecc5))
 * **iam:** keep StringEquals conditions passed to SamlConsolePrincipal ([#40253](https://github.com/aws/aws-cdk/issues/40253)) ([93c75d7](https://github.com/aws/aws-cdk/commit/93c75d7c036a5d0f397d98d829481b5bc46cc6d9))
 * asset bundling is not skippable ([#40170](https://github.com/aws/aws-cdk/issues/40170)) ([d4f36d4](https://github.com/aws/aws-cdk/commit/d4f36d4a10b90e6e2f99e6766d1c0d87ef692dc5))
 * external symlinks are not blocked during publishing ([#40202](https://github.com/aws/aws-cdk/issues/40202)) ([e3c4bdb](https://github.com/aws/aws-cdk/commit/e3c4bdb8a73a526fae79bd2728a44d2b696e5ef9))
