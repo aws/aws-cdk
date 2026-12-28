@@ -1724,11 +1724,11 @@ export abstract class BaseService extends Resource
 
     // A declared DesiredCount is applied on every deployment that updates the service,
     // which overrides the task count set by a scaling policy or a scheduled action.
-    scalableTaskCount._onScalingConfigured = () => {
+    scalableTaskCount._addScalingConfiguredListener(() => {
       if (this.resource.desiredCount !== undefined) {
         Annotations.of(this).addWarningV2('@aws-cdk/aws-ecs:desiredCountWithAutoScaling', 'desiredCount has been configured on a service that uses task count auto scaling. Be aware this will reset the number of tasks to desiredCount on every deployment that updates the service. Remove desiredCount and use minCapacity instead. See https://github.com/aws/aws-cdk/issues/39129');
       }
-    };
+    });
 
     return this.scalableTaskCount = scalableTaskCount;
   }

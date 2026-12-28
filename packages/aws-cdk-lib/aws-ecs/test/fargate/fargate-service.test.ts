@@ -3714,6 +3714,50 @@ describe('fargate service', () => {
         Annotations.fromStack(stack).hasWarning('/Default/Service', desiredCountWarning);
       });
 
+      test.each<[string, (capacity: ecs.ScalableTaskCount) => void]>([
+        ['scaleOnCpuUtilization', (capacity) => capacity.scaleOnCpuUtilization('Cpu', { targetUtilizationPercent: 60 })],
+        ['scaleOnMemoryUtilization', (capacity) => capacity.scaleOnMemoryUtilization('Memory', { targetUtilizationPercent: 60 })],
+        ['scaleOnMetric', (capacity) => capacity.scaleOnMetric('Step', {
+          metric: new cloudwatch.Metric({ namespace: 'Test', metricName: 'Metric' }),
+          scalingSteps: [{ upper: 10, change: -1 }, { lower: 50, change: +1 }],
+        })],
+        ['scaleToTrackCustomMetric', (capacity) => capacity.scaleToTrackCustomMetric('Custom', {
+          metric: new cloudwatch.Metric({ namespace: 'Test', metricName: 'Metric' }),
+          targetValue: 50,
+        })],
+      ])('warns when desiredCount is set and only %s is called', (_method, addScaling) => {
+        // GIVEN
+        const stack = new cdk.Stack();
+        acknowledgeTestValidationRules(stack);
+        const service = createService(stack, 2);
+
+        // WHEN
+        addScaling(service.autoScaleTaskCount({ maxCapacity: 10, minCapacity: 2 }));
+
+        // THEN
+        Annotations.fromStack(stack).hasWarning('/Default/Service', desiredCountWarning);
+      });
+
+      test('warns when desiredCount is set and only scaleOnRequestCount is called', () => {
+        // GIVEN
+        const stack = new cdk.Stack();
+        acknowledgeTestValidationRules(stack);
+        const service = createService(stack, 2);
+        service.taskDefinition.defaultContainer!.addPortMappings({ containerPort: 80 });
+        const lb = new elbv2.ApplicationLoadBalancer(stack, 'Lb', { vpc: service.cluster.vpc });
+        const targetGroup = lb.addListener('Listener', { port: 80, open: false }).addTargets('Target', {
+          port: 80,
+          targets: [service],
+        });
+
+        // WHEN
+        const capacity = service.autoScaleTaskCount({ maxCapacity: 10, minCapacity: 2 });
+        capacity.scaleOnRequestCount('RequestCount', { requestsPerTarget: 100, targetGroup });
+
+        // THEN
+        Annotations.fromStack(stack).hasWarning('/Default/Service', desiredCountWarning);
+      });
+
       test('warns when desiredCount is set through the L1 escape hatch', () => {
         // GIVEN
         const stack = new cdk.Stack();
