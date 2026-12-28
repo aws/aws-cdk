@@ -1322,6 +1322,15 @@ describe('StackSet asset read grants', () => {
     Annotations.fromStack(stack).hasNoWarning('/Admin/StackSet', Match.stringLikeRegexp('is referenced, so CDK can'));
   });
 
+  test('StackSetGrants.fromStackSet takes the resource of a StackSet defined in the app', () => {
+    const { stack, stackSet } = stackSetWithHostBucket();
+
+    const grant = StackSetGrants.fromStackSet(stackSet.resource).readAssets(new iam.AccountPrincipal('222222222222'));
+
+    expect(grant.success).toBe(true);
+    Annotations.fromStack(stack).hasNoWarning('/Admin/StackSet', Match.stringLikeRegexp('no one is granted'));
+  });
+
   test('readAssets on a referenced StackSet grants nothing', () => {
     const app = new App();
     const stack = new Stack(app, 'Admin');

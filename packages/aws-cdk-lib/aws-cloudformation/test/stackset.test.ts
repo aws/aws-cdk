@@ -1564,7 +1564,7 @@ test('stackSetRef references the StackSet resource', () => {
   const stackSet = new StackSet(stack, 'StackSet', {
   });
 
-  expect(stack.resolve(stackSet.stackSetRef.stackSetId)).toEqual({ Ref: 'StackSetResource' });
+  expect(stack.resolve(stackSet.resource.stackSetRef.stackSetId)).toEqual({ Ref: 'StackSetResource' });
 });
 
 test('stackSetId is the StackSetId attribute of the StackSet resource', () => {
@@ -1662,23 +1662,25 @@ describe('importing a StackSet', () => {
     const imported = StackSet.fromStackSetId(stack, 'Imported', stackSetId);
 
     expect(imported.stackSetId).toEqual(stackSetId);
+    expect(imported.stackSetName).toEqual('my-stackset');
     expect(imported.stackSetRef.stackSetId).toEqual(stackSetId);
     expect(imported).not.toHaveProperty('adminRole');
   });
 
-  test('fromStackSetArn takes the id, account and region from the ARN', () => {
+  test('fromStackSetArn takes the id, name, account and region from the ARN', () => {
     const stack = new Stack();
 
     const imported = StackSet.fromStackSetArn(stack, 'Imported',
       `arn:aws:cloudformation:us-west-2:123456789012:stackset/${stackSetId}`);
 
     expect(imported.stackSetId).toEqual(stackSetId);
+    expect(imported.stackSetName).toEqual('my-stackset');
     expect(imported.stackSetRef.stackSetId).toEqual(stackSetId);
     expect(imported.env).toEqual({ account: '123456789012', region: 'us-west-2' });
     expect(imported).not.toHaveProperty('adminRole');
   });
 
-  test('fromStackSetArn resolves the id of a tokenized ARN at deploy time', () => {
+  test('fromStackSetArn resolves the id and name of a tokenized ARN at deploy time', () => {
     const stack = new Stack();
     const stackSetArn = new CfnParameter(stack, 'StackSetArn').valueAsString;
 
@@ -1686,6 +1688,9 @@ describe('importing a StackSet', () => {
 
     expect(stack.resolve(imported.stackSetId)).toEqual({
       'Fn::Select': [1, { 'Fn::Split': [':stackset/', { Ref: 'StackSetArn' }] }],
+    });
+    expect(stack.resolve(imported.stackSetName)).toEqual({
+      'Fn::Select': [0, { 'Fn::Split': [':', { 'Fn::Select': [1, { 'Fn::Split': [':stackset/', { Ref: 'StackSetArn' }] }] }] }],
     });
   });
 
@@ -1805,8 +1810,8 @@ describe('StackSet placement', () => {
     const scope = scopeOf(stack);
     const stackSet = new StackSet(scope, 'StackSet');
 
-    expect(Stack.of(stackSet.node.defaultChild!)).toBe(Stack.of(scope));
-    expect(stackSet.stack).toBe(Stack.of(scope));
+    expect(stackSet.resource).toBe(stackSet.node.defaultChild);
+    expect(Stack.of(stackSet.resource)).toBe(Stack.of(scope));
     expect(stackSet.node.defaultChild!.node.path).toBe(`${scope.node.path}/StackSet.Resource`);
   });
 
@@ -2059,7 +2064,7 @@ describe('StackSet migration from cdk-stacksets with the useLegacyIdsForStackSet
     const app = new App({ context: LEGACY_IDS });
     const stack = new Stack(app, 'Stack');
     const stackSet = new StackSet(stack, 'StackSet', { targets });
-    (stackSet.node.defaultChild as core.CfnResource).overrideLogicalId('MyStackSet');
+    stackSet.resource.overrideLogicalId('MyStackSet');
 
     expect(Object.keys(stackSetResourcesOf(stack))).toEqual(['MyStackSet']);
   });
@@ -2193,14 +2198,30 @@ describe('StackSet environment', () => {
     });
   });
 
-  test('env and stack are those of the StackSet resource, in the stack that contains it', () => {
+  test('env is that of the stack instances, and the env of the resource is that of the stack that contains it', () => {
     const app = new App();
     const host = new Stack(app, 'Host', { env: { account: '111111111111', region: 'us-east-1' } });
     const stackSet = new StackSet(host, 'StackSet');
 
-    expect(stackSet.stack).toBe(host);
-    expect(stackSet.env).toEqual({ account: '111111111111', region: 'us-east-1' });
-    expect(stackSet.resolve(stackSet.region)).toEqual({ Ref: 'AWS::Region' });
+    expect(Stack.of(stackSet)).toBe(stackSet);
+    expect(stackSet.env).toEqual({ account: stackSet.account, region: stackSet.region });
+    expect(stackSet.resolve(stackSet.env)).toEqual({ account: { Ref: 'AWS::AccountId' }, region: { Ref: 'AWS::Region' } });
+    expect(Stack.of(stackSet.resource)).toBe(host);
+    expect(stackSet.resource.env).toEqual({ account: '111111111111', region: 'us-east-1' });
+  });
+
+  test.each([
+    ['the given name', 'my-stackset'],
+    ['the generated name', undefined],
+  ])('stackSetName is %s of the StackSet resource', (_name, stackSetName) => {
+    const app = new App();
+    const host = new Stack(app, 'Host');
+    const stackSet = new StackSet(host, 'StackSet', { stackSetName });
+
+    expect(stackSet.stackSetName).toEqual(stackSetName ?? expect.stringMatching(/^HostStackSet[A-F0-9]{8}$/));
+    Template.fromStack(host).hasResourceProperties('AWS::CloudFormation::StackSet', {
+      StackSetName: stackSet.stackSetName,
+    });
   });
 });
 
@@ -2345,8 +2366,8 @@ describe('StackSet description and tags', () => {
       const stackSet = new StackSet(stack, 'StackSet', { tags: { owner: 'platform' } });
       Tags.of(scope === 'stack' ? stack : app).add('team', 'security');
 
-      Tags.of(stackSet.node.defaultChild!).remove('team');
-      Tags.of(stackSet.node.defaultChild!).remove('owner');
+      Tags.of(stackSet.resource).remove('team');
+      Tags.of(stackSet.resource).remove('owner');
 
       Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', { Tags: Match.absent() });
     });

@@ -4,12 +4,12 @@ import { join } from 'path';
 import type { Construct, IConstruct } from 'constructs';
 import { Node } from 'constructs';
 import { CfnStackSet } from './cloudformation.generated';
-import { StackSetSynthesizer } from './private/stackset-synthesizer';
+import { STACK_SET_RESOURCE_SYNTHESIZER, StackSetSynthesizer } from './private/stackset-synthesizer';
 import type { StackSetAssetBuckets } from './stackset-assets';
 import { StackSetGrants } from './stackset-grants';
 import * as iam from '../../aws-iam';
 import * as s3_assets from '../../aws-s3-assets';
-import type { IResource, ISynthesisSession, RemovalPolicy, ResourceEnvironment } from '../../core';
+import type { IResource, ISynthesisSession, RemovalPolicy } from '../../core';
 import {
   Annotations,
   Arn,
@@ -19,6 +19,7 @@ import {
   CfnResource,
   FeatureFlags,
   FileAssetPackaging,
+  Fn,
   Names,
   Resource,
   Stack,
@@ -924,7 +925,7 @@ export class StackSetConcurrencyMode {
 }
 
 /**
- * Represents a CloudFormation StackSet
+ * Represents a CloudFormation StackSet that is referenced
  */
 export interface IStackSet extends IResource, IStackSetRef {
   /**
@@ -933,11 +934,23 @@ export interface IStackSet extends IResource, IStackSetRef {
    * @attribute
    */
   readonly stackSetId: string;
+
+  /**
+   * The name of the StackSet.
+   *
+   * @attribute
+   */
+  readonly stackSetName: string;
 }
 
 class ImportedStackSet extends Resource implements IStackSet {
   constructor(scope: Construct, id: string, public readonly stackSetId: string, stackSetArn?: string) {
     super(scope, id, { environmentFromArn: stackSetArn });
+  }
+
+  public get stackSetName(): string {
+    // the ID has the form `<stack set name>:<unique ID>`, and may be a token
+    return Fn.select(0, Fn.split(':', this.stackSetId));
   }
 
   public get stackSetRef(): StackSetReference {
@@ -955,9 +968,8 @@ const STACK_SET_SYMBOL = Symbol.for('aws-cdk-lib.aws-cloudformation.StackSet');
  * within another stack (the stack that contains the StackSet), which deploys the `AWS::CloudFormation::StackSet`
  * resource, its administration role, the template, and the file assets of the template.
  *
- * The template is always environment agnostic. `account` and `region` refer to the
- * accounts and regions the template is deployed to, while `env` and `stack` refer to the
- * StackSet resource in the stack that contains it.
+ * The template is always environment agnostic: `account`, `region` and `env` refer to the
+ * accounts and regions the template is deployed to.
  *
  * Values from other stacks that the template references are passed to the template as
  * StackSet parameters. Other stacks can't reference the resources of the template.
@@ -966,7 +978,7 @@ const STACK_SET_SYMBOL = Symbol.for('aws-cdk-lib.aws-cloudformation.StackSet');
  */
 @propertyInjectable
 @noBoxStackTraces
-export class StackSet extends Stack implements IStackSet {
+export class StackSet extends Stack {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-cloudformation.StackSet';
 
@@ -1004,12 +1016,29 @@ export class StackSet extends Stack implements IStackSet {
     return new ImportedStackSet(scope, id, Arn.extractResourceName(stackSetArn, 'stackset'), stackSetArn);
   }
 
+  /**
+   * The `AWS::CloudFormation::StackSet` resource that deploys the template.
+   */
+  public readonly resource: CfnStackSet;
+
+  /**
+   * The ID of the StackSet
+   *
+   * @attribute
+   */
   public readonly stackSetId: string;
+
+  /**
+   * The name of the StackSet
+   *
+   * @attribute
+   */
+  public readonly stackSetName: string;
 
   /**
    * Collection of grant methods for this StackSet
    */
-  public readonly grants: StackSetGrants = StackSetGrants.fromStackSet(this);
+  public readonly grants: StackSetGrants;
 
   /**
    * The admin role that CloudFormation uses to perform StackSet operations.
@@ -1040,12 +1069,10 @@ export class StackSet extends Stack implements IStackSet {
   private readonly templateParameters: IMapBox<string, string> = Box.fromMap<string, string>();
   private readonly _templateUrl: IBox<string | undefined> = Box.fromValue<string | undefined>(undefined);
   private readonly hostStack: Stack;
-  private readonly stackSetName: string;
   private readonly externalTemplate: boolean;
   private readonly userParameters: { [key: string]: string };
   private readonly permissionModel: PermissionModel;
   private readonly autoDeploymentEnabled: boolean;
-  private readonly resource: CfnStackSet;
 
   /**
    * Creates a new StackSet.
@@ -1185,6 +1212,8 @@ export class StackSet extends Stack implements IStackSet {
       stackSet.overrideLogicalId(makeUniqueId([...pathWithinHostStack(scope, hostStack), id, 'Resource']));
     }
     this.resource = stackSet;
+    STACK_SET_RESOURCE_SYNTHESIZER.set(stackSet, synthesizer);
+    this.grants = StackSetGrants.fromStackSet(stackSet);
     this.stackSetId = stackSet.attrStackSetId;
     this.node.defaultChild = stackSet;
 
@@ -1201,31 +1230,11 @@ export class StackSet extends Stack implements IStackSet {
   }
 
   /**
-   * The stack that contains this StackSet.
-   */
-  public get stack(): Stack {
-    return this.hostStack;
-  }
-
-  /**
    * The URL of the template asset
    */
   @memoizedGetter
   private get templateUrl(): string {
     return Token.asString(this._templateUrl);
-  }
-
-  /**
-   * The environment of the StackSet resource, i.e. of the stack that contains this StackSet.
-   *
-   * The template itself is environment agnostic, see `account` and `region`.
-   */
-  public get env(): ResourceEnvironment {
-    return this.hostStack.env;
-  }
-
-  public get stackSetRef(): StackSetReference {
-    return this.resource.stackSetRef;
   }
 
   /**

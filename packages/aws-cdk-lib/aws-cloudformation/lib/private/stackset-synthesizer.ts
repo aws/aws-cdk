@@ -27,6 +27,7 @@ import {
   ValidationError,
 } from '../../../core';
 import { AssumptionError } from '../../../core/lib/errors';
+import { AssociatedData } from '../../../core/lib/private/associated-data';
 import { lit } from '../../../core/lib/private/literal-string';
 
 /**
@@ -94,6 +95,8 @@ const PLACEHOLDER_SOURCE: ISource = {
   },
 };
 
+export const STACK_SET_RESOURCE_SYNTHESIZER = new AssociatedData<StackSetSynthesizer>('aws-cdk-lib.aws-cloudformation.StackSetResourceSynthesizer');
+
 const STACK_SET_SYNTHESIZER_SYMBOL = Symbol.for('aws-cdk-lib.aws-cloudformation.StackSetSynthesizer');
 
 /**
@@ -109,7 +112,7 @@ export class StackSetSynthesizer extends StackSynthesizer {
    */
   public static of(x: any): StackSetSynthesizer | undefined {
     if (!Stack.isStack(x)) {
-      return undefined;
+      return STACK_SET_RESOURCE_SYNTHESIZER.get(x);
     }
     const synthesizer: any = x.synthesizer;
     return isStackSetSynthesizer(synthesizer) ? synthesizer : undefined;

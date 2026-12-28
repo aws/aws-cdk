@@ -41,7 +41,7 @@ A `StackSet` has a couple of special requirements and behaviors compared to a `S
 - Must be defined within the scope of a `Stack` (directly, through other constructs, or in a `NestedStack`).
   That stack contains the `AWS::CloudFormation::StackSet` resource, its administration role (self managed
   only), and uploads the template and its file assets. They are created next to the StackSet, with its ID as a
-  prefix (for example `MyStackSet.Resource`, which is also `stackSet.node.defaultChild`)
+  prefix (for example `MyStackSet.Resource`, which is available as `stackSet.resource`)
 - If the template contains IAM resources, including the ones that constructs such as `lambda.Function`
   create, set `capabilities` (for example `CfnCapabilities.ANONYMOUS_IAM`). CDK doesn't add them for you,
   and CloudFormation fails the deployment with an `InsufficientCapabilities` error without them
@@ -51,8 +51,8 @@ A `StackSet` has a couple of special requirements and behaviors compared to a `S
 - The resources of a `StackSet` are deployed to every account and region it targets, so the StackSet is
   always environment agnostic, even if the stack that contains it has an environment: `stackSet.account`
   and `stackSet.region` resolve to the account and region of each stack instance (`AWS::AccountId` and
-  `AWS::Region`). `stackSet.env` and `stackSet.stack` describe the `AWS::CloudFormation::StackSet`
-  resource, which is deployed by the stack that contains the StackSet.
+  `AWS::Region`). The `AWS::CloudFormation::StackSet` resource itself, `stackSet.resource`, has the
+  environment of the stack that contains the StackSet
 - The template is not deployed directly by CDK tooling, only as part of another stack's deployment
 - Values from other stacks that the template references are passed to it as StackSet parameters, the
   same way a `NestedStack` gets values from its parent
@@ -69,7 +69,7 @@ A `StackSet` has a couple of special requirements and behaviors compared to a `S
   policies of the target accounts, because the tags can grant or block access there. To keep a tag of
   the stack or the app off the targets, remove it with `Tags.of(stackSet).remove(key)`, which removes
   it from the resources defined in the StackSet and from `tags`, and with
-  `Tags.of(stackSet.node.defaultChild!).remove(key)`, which removes it from the StackSet resource
+  `Tags.of(stackSet.resource).remove(key)`, which removes it from the StackSet resource
 - Each `StackSet` has its own template. To deploy the same template with different StackSet settings,
   instantiate the `StackSet` class twice
 
@@ -166,7 +166,7 @@ deployed with yourself:
 ```ts
 declare const stackSet: StackSet;
 
-(stackSet.node.defaultChild as CfnResource).overrideLogicalId('MyStackSetLogicalId');
+stackSet.resource.overrideLogicalId('MyStackSetLogicalId');
 ```
 
 ### Defining the template of a StackSet
@@ -673,7 +673,8 @@ const byArn = StackSet.fromStackSetArn(stack, 'ByArn',
   'arn:aws:cloudformation:us-east-1:111111111111:stackset/my-stackset:2f0a8b4c-1234-5678-9abc-def012345678');
 ```
 
-The ID of a StackSet that you define in your app is available as `stackSetId`.
+The ID and the name of a StackSet that you define in your app are available as `stackSetId` and
+`stackSetName`.
 
 ### Deploying StackSets using CDK Pipelines
 

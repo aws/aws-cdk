@@ -11,7 +11,7 @@ export class StackSetGrants {
    *
    * For a referenced StackSet, the grant methods grant nothing.
    *
-   * @param stackSet - the StackSet to grant access to
+   * @param stackSet - the StackSet resource to grant access to
    */
   public static fromStackSet(stackSet: IStackSetRef): StackSetGrants {
     return new StackSetGrants(stackSet);
