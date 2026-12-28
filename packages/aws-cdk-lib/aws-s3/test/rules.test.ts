@@ -481,6 +481,21 @@ describe('rules', () => {
       }).not.toThrow();
     });
 
+    test('don\'t throw with noncurrentVersionsToRetain', () => {
+      const stack = new Stack();
+      new Bucket(stack, 'MyBucket', {
+        lifecycleRules: [
+          {
+            noncurrentVersionExpiration: Duration.days(365),
+            noncurrentVersionsToRetain: 10,
+          },
+        ],
+      });
+      expect(() => {
+        Template.fromStack(stack);
+      }).not.toThrow();
+    });
+
     test('fails with only noncurrentVersionsToRetain', () => {
       const stack = new Stack();
       new Bucket(stack, 'MyBucket', {
