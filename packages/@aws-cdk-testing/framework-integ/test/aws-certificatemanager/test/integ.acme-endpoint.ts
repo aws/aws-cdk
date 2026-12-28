@@ -22,7 +22,7 @@ const hostedZone = PublicHostedZone.fromHostedZoneAttributes(stack, 'HostedZone'
 });
 
 const endpoint = new AcmeEndpoint(stack, 'AcmeEndpoint', {
-  certificateAuthority: AcmeCertificateAuthority.public({
+  certificateAuthority: AcmeCertificateAuthority.publicCa({
     allowedKeyAlgorithms: [KeyAlgorithm.EC_SECP384R1],
   }),
   contactRequired: true,

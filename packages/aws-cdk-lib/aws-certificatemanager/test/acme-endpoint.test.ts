@@ -58,7 +58,7 @@ describe('AcmeEndpoint', () => {
     const stack = new Stack();
 
     new AcmeEndpoint(stack, 'Endpoint', {
-      certificateAuthority: AcmeCertificateAuthority.public({
+      certificateAuthority: AcmeCertificateAuthority.publicCa({
         allowedKeyAlgorithms: [KeyAlgorithm.EC_SECP384R1, KeyAlgorithm.RSA_2048],
       }),
       authorizationBehavior: AcmeAuthorizationBehavior.PRE_APPROVED,
@@ -80,7 +80,7 @@ describe('AcmeEndpoint', () => {
 
   test.each([KeyAlgorithm.RSA_1024, KeyAlgorithm.RSA_3072, KeyAlgorithm.RSA_4096, KeyAlgorithm.EC_PRIME256V1, KeyAlgorithm.EC_SECP521R1])(
     'fails for unsupported key algorithm %s', (algorithm) => {
-      expect(() => AcmeCertificateAuthority.public({ allowedKeyAlgorithms: [KeyAlgorithm.EC_SECP384R1, algorithm] }))
+      expect(() => AcmeCertificateAuthority.publicCa({ allowedKeyAlgorithms: [KeyAlgorithm.EC_SECP384R1, algorithm] }))
         .toThrow(`key algorithm ${JSON.stringify(algorithm.name)} is not supported by ACME endpoints, use one of RSA_2048, EC_secp384r1`);
     });
 
@@ -88,7 +88,7 @@ describe('AcmeEndpoint', () => {
     const stack = new Stack();
 
     new AcmeEndpoint(stack, 'Endpoint', {
-      certificateAuthority: AcmeCertificateAuthority.public({
+      certificateAuthority: AcmeCertificateAuthority.publicCa({
         allowedKeyAlgorithms: [KeyAlgorithm.RSA_2048, KeyAlgorithm.EC_SECP384R1],
       }),
     });
@@ -105,7 +105,7 @@ describe('AcmeEndpoint', () => {
     const algorithm = new CfnParameter(stack, 'Algorithm');
 
     new AcmeEndpoint(stack, 'Endpoint', {
-      certificateAuthority: AcmeCertificateAuthority.public({
+      certificateAuthority: AcmeCertificateAuthority.publicCa({
         allowedKeyAlgorithms: [new KeyAlgorithm(algorithm.valueAsString)],
       }),
     });
@@ -121,7 +121,7 @@ describe('AcmeEndpoint', () => {
     const stack = new Stack();
 
     new AcmeEndpoint(stack, 'Endpoint', {
-      certificateAuthority: AcmeCertificateAuthority.public({ allowedKeyAlgorithms: [] }),
+      certificateAuthority: AcmeCertificateAuthority.publicCa({ allowedKeyAlgorithms: [] }),
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CertificateManager::AcmeEndpoint', {
@@ -157,7 +157,7 @@ describe('AcmeEndpoint', () => {
     const endpoint = new AcmeEndpoint(stack, 'Endpoint');
 
     expect(stack.resolve(endpoint.acmeEndpointArn)).toEqual({ 'Fn::GetAtt': ['EndpointEEF1FD8F', 'AcmeEndpointArn'] });
-    expect(stack.resolve(endpoint.endpointUrl)).toEqual({ 'Fn::GetAtt': ['EndpointEEF1FD8F', 'EndpointUrl'] });
+    expect(stack.resolve(endpoint.acmeEndpointUrl)).toEqual({ 'Fn::GetAtt': ['EndpointEEF1FD8F', 'EndpointUrl'] });
     expect(stack.resolve(endpoint.acmeEndpointRef.acmeEndpointArn)).toEqual({ 'Fn::GetAtt': ['EndpointEEF1FD8F', 'AcmeEndpointArn'] });
   });
 
@@ -184,12 +184,12 @@ describe('AcmeEndpoint', () => {
       expect(endpoint.env.account).toEqual('123456789012');
     });
 
-    test('fails to access endpointUrl when imported by ARN', () => {
+    test('fails to access acmeEndpointUrl when imported by ARN', () => {
       const stack = new Stack();
 
       const endpoint = AcmeEndpoint.fromAcmeEndpointArn(stack, 'Endpoint', ENDPOINT_ARN);
 
-      expect(() => endpoint.endpointUrl).toThrow(/the endpoint URL is not available on an ACME endpoint imported by ARN/);
+      expect(() => endpoint.acmeEndpointUrl).toThrow(/the endpoint URL is not available on an ACME endpoint imported by ARN/);
     });
 
     test('fromAcmeEndpointAttributes', () => {
@@ -198,11 +198,11 @@ describe('AcmeEndpoint', () => {
 
       const endpoint = AcmeEndpoint.fromAcmeEndpointAttributes(stack, 'Endpoint', {
         acmeEndpointArn: ENDPOINT_ARN,
-        endpointUrl: url,
+        acmeEndpointUrl: url,
       });
 
       expect(endpoint.acmeEndpointArn).toEqual(ENDPOINT_ARN);
-      expect(endpoint.endpointUrl).toEqual(url);
+      expect(endpoint.acmeEndpointUrl).toEqual(url);
     });
 
     test('imported endpoint can create domain validations and bindings', () => {

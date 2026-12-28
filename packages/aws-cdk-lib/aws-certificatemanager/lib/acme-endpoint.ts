@@ -30,9 +30,9 @@ export interface IAcmeEndpoint extends IResource, IAcmeEndpointRef {
    * Provide this URL to ACME clients (for example Certbot or cert-manager)
    * as the ACME server.
    *
-   * @attribute
+   * @attribute EndpointUrl
    */
-  readonly endpointUrl: string;
+  readonly acmeEndpointUrl: string;
 
   /**
    * CloudWatch metrics for this ACME endpoint.
@@ -96,7 +96,7 @@ export abstract class AcmeCertificateAuthority {
   /**
    * Issue publicly trusted certificates from Amazon Trust Services.
    */
-  public static public(options: PublicAcmeCertificateAuthorityOptions = {}): AcmeCertificateAuthority {
+  public static publicCa(options: PublicAcmeCertificateAuthorityOptions = {}): AcmeCertificateAuthority {
     for (const algorithm of options.allowedKeyAlgorithms ?? []) {
       if (!Token.isUnresolved(algorithm.name) && !ACME_KEY_ALGORITHMS.includes(algorithm.name)) {
         throw new UnscopedValidationError(lit`UnsupportedAcmeKeyAlgorithm`, `key algorithm ${JSON.stringify(algorithm.name)} is not supported by ACME endpoints, use one of ${ACME_KEY_ALGORITHMS.join(', ')}`);
@@ -135,7 +135,7 @@ export interface AcmeEndpointProps {
   /**
    * The certificate authority that certificates are issued from.
    *
-   * @default AcmeCertificateAuthority.public()
+   * @default AcmeCertificateAuthority.publicCa()
    */
   readonly certificateAuthority?: AcmeCertificateAuthority;
 
@@ -200,12 +200,12 @@ export interface AcmeEndpointAttributes {
    *
    * @default - the endpoint URL is not available on the imported endpoint
    */
-  readonly endpointUrl?: string;
+  readonly acmeEndpointUrl?: string;
 }
 
 abstract class AcmeEndpointBase extends Resource implements IAcmeEndpoint {
   public abstract readonly acmeEndpointArn: string;
-  public abstract readonly endpointUrl: string;
+  public abstract readonly acmeEndpointUrl: string;
 
   public get acmeEndpointRef(): AcmeEndpointReference {
     return { acmeEndpointArn: this.acmeEndpointArn };
@@ -262,11 +262,11 @@ export class AcmeEndpoint extends AcmeEndpointBase {
     class Import extends AcmeEndpointBase {
       public readonly acmeEndpointArn = attrs.acmeEndpointArn;
 
-      public get endpointUrl(): string {
-        if (attrs.endpointUrl === undefined) {
-          throw new ValidationError(lit`AcmeEndpointUrlNotImported`, 'the endpoint URL is not available on an ACME endpoint imported by ARN, use AcmeEndpoint.fromAcmeEndpointAttributes() and pass \'endpointUrl\'', this);
+      public get acmeEndpointUrl(): string {
+        if (attrs.acmeEndpointUrl === undefined) {
+          throw new ValidationError(lit`AcmeEndpointUrlNotImported`, 'the endpoint URL is not available on an ACME endpoint imported by ARN, use AcmeEndpoint.fromAcmeEndpointAttributes() and pass \'acmeEndpointUrl\'', this);
         }
-        return attrs.endpointUrl;
+        return attrs.acmeEndpointUrl;
       }
     }
 
@@ -283,16 +283,16 @@ export class AcmeEndpoint extends AcmeEndpointBase {
   /**
    * The ACME directory URL of the endpoint.
    *
-   * @attribute
+   * @attribute EndpointUrl
    */
-  public readonly endpointUrl: string;
+  public readonly acmeEndpointUrl: string;
 
   constructor(scope: Construct, id: string, props: AcmeEndpointProps = {}) {
     super(scope, id);
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
-    const certificateAuthority = props.certificateAuthority ?? AcmeCertificateAuthority.public();
+    const certificateAuthority = props.certificateAuthority ?? AcmeCertificateAuthority.publicCa();
     const authorizationBehavior = props.authorizationBehavior ?? AcmeAuthorizationBehavior.PRE_APPROVED;
 
     let contact: string | undefined;
@@ -310,7 +310,7 @@ export class AcmeEndpoint extends AcmeEndpointBase {
     resource.applyRemovalPolicy(props.removalPolicy ?? RemovalPolicy.RETAIN);
 
     this.acmeEndpointArn = resource.attrAcmeEndpointArn;
-    this.endpointUrl = resource.attrEndpointUrl;
+    this.acmeEndpointUrl = resource.attrEndpointUrl;
   }
 }
 

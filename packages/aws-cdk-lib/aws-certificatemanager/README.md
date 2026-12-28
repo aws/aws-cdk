@@ -177,7 +177,7 @@ clients register with. Certificates themselves are requested by the ACME clients
 declare const myHostedZone: route53.IHostedZone;
 
 const endpoint = new acm.AcmeEndpoint(this, 'AcmeEndpoint', {
-  certificateAuthority: acm.AcmeCertificateAuthority.public({
+  certificateAuthority: acm.AcmeCertificateAuthority.publicCa({
     allowedKeyAlgorithms: [acm.KeyAlgorithm.EC_SECP384R1], // optional, by default no key algorithm is enforced
   }),
   contactRequired: true, // optional, require ACME clients to register a contact email
@@ -197,7 +197,7 @@ endpoint.addDomainValidation('ExampleCom', {
 endpoint.addExternalAccountBinding('WebTeam');
 ```
 
-Provide the `endpoint.endpointUrl` to your ACME clients. The key ID and MAC key of an external account binding are not
+Provide the `endpoint.acmeEndpointUrl` to your ACME clients. The key ID and MAC key of an external account binding are not
 available through CloudFormation. Retrieve them with
 `aws acm get-acme-external-account-binding-credentials --acme-external-account-binding-arn <arn>` and handle them like an
 access key.
@@ -233,9 +233,11 @@ binding.addToRolePolicy(new iam.PolicyStatement({
 }));
 ```
 
-You can also bring your own role. It must trust the `acm-acme.amazonaws.com` service principal, and no permissions are
-added to it. If the endpoint sets `certificateTags`, the role also needs the `acm:AddTagsToCertificate` permission,
-otherwise issuance fails. See [IAM for ACME certificate automation](https://docs.aws.amazon.com/acm/latest/userguide/security-iam-acme.html).
+You can also bring your own role. Its trust policy must allow the `acm-acme.amazonaws.com` service principal
+`sts:AssumeRole`, `sts:TagSession` and `sts:SetSourceIdentity`, and its permissions must allow `acm:RequestCertificate`
+to issue and `acm:RevokeCertificate` to revoke certificates. No permissions are added to it. If the endpoint sets
+`certificateTags`, the role also needs the `acm:AddTagsToCertificate` permission, otherwise issuance fails. See
+[IAM for ACME certificate automation](https://docs.aws.amazon.com/acm/latest/userguide/security-iam-acme.html).
 
 ```ts
 import * as iam from 'aws-cdk-lib/aws-iam';
@@ -267,7 +269,7 @@ endpoint.metrics.metricCertificateIssuanceFailed().createAlarm(this, 'IssuanceFa
 ```ts
 const endpoint = acm.AcmeEndpoint.fromAcmeEndpointAttributes(this, 'Endpoint', {
   acmeEndpointArn: 'arn:aws:acm:us-east-1:123456789012:acme-endpoint/11111111-2222-3333-4444-555555555555',
-  endpointUrl: 'https://acm-acme-enroll.us-east-1.api.aws/11111111-2222-3333-4444-555555555555/directory', // optional
+  acmeEndpointUrl: 'https://acm-acme-enroll.us-east-1.api.aws/11111111-2222-3333-4444-555555555555/directory', // optional
 });
 endpoint.addDomainValidation('ExampleNet', { domainName: 'example.net' });
 ```
