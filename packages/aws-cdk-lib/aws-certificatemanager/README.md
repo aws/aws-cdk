@@ -215,9 +215,11 @@ when it is removed from the stack or replaced. Set `removalPolicy: RemovalPolicy
 Each external account binding is associated with an IAM role that authorizes certificate issuance and revocation for
 the ACME clients registered with it. By default, a role is created that may issue, tag and revoke ACME certificates
 for any domain validated on the endpoint. It can only be assumed by ACM on behalf of your account, and its permissions
-only apply to sessions that ACM establishes for this endpoint. Restrict it further with the condition keys that ACM
-populates for ACME issuance, such as `acm:DomainNames` and `acm:KeyAlgorithm`. A condition on a key that ACME requests do
-not carry denies all issuance. See
+only apply to sessions that ACM establishes for this endpoint. Restrict it further with `Deny` statements that use the
+condition keys ACM populates for ACME issuance, such as `acm:DomainNames` and `acm:KeyAlgorithm`. Use only keys that ACM
+sets for the action you restrict. In an `Allow` statement, a condition on a key that the action does not carry denies
+that action. In a `Deny` statement, a `ForAnyValue` condition on such a key never matches, so the statement restricts
+nothing. See
 [Condition keys for ACME certificate requests](https://docs.aws.amazon.com/acm/latest/userguide/acm-conditions-acme.html).
 For example:
 
