@@ -1,0 +1,15 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "BatchFargateComputeEnvironmentUpdatesTest/DefaultTest": {
+      "stacks": [
+        "batch-fargate-compute-environment-updates"
+      ],
+      "stackUpdateWorkflow": false,
+      "assertionStack": "BatchFargateComputeEnvironmentUpdatesTest/DefaultTest/DeployAssert",
+      "assertionStackName": "BatchFargateComputeEnvironmentUpdatesTestDefaultTestDeployAssert97E99EEE"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1152.0"
+}

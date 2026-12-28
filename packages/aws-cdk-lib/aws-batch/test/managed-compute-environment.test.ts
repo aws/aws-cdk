@@ -1,6 +1,6 @@
 import { KubectlV31Layer } from '@aws-cdk/lambda-layer-kubectl-v31';
 import { capitalizePropertyNames } from './utils';
-import { Match, Template } from '../../assertions';
+import { Annotations, Match, Template } from '../../assertions';
 import * as ec2 from '../../aws-ec2';
 import * as eks from '../../aws-eks';
 import { ArnPrincipal, Role, ServicePrincipal } from '../../aws-iam';
@@ -1461,6 +1461,164 @@ describe('FargateComputeEnvironment', () => {
     // THEN
     Template.fromStack(stack).hasResourceProperties('AWS::Batch::ComputeEnvironment', {
       ComputeEnvironmentName: 'maxPropsFargateCE',
+    });
+  });
+
+  describe('enableFargateComputeEnvironmentUpdates feature flag', () => {
+    const FLAG = cxapi.BATCH_ENABLE_FARGATE_COMPUTE_ENVIRONMENT_UPDATES;
+    const warning = (properties: string) =>
+      `The following properties do not apply to Fargate compute environments and are ignored: ${properties}. Remove them from the 'FargateComputeEnvironment'. [ack: @aws-cdk/aws-batch:fargateComputeEnvironmentPropertiesIgnored]`;
+    const anyIgnoredPropertiesWarning = Match.stringLikeRegexp('do not apply to Fargate compute environments');
+    const failingUpdatesWarning = Match.stringLikeRegexp('Updates of this Fargate compute environment will fail');
+
+    function newStack(context?: Record<string, any>) {
+      stack = new Stack(new App({ context }));
+      vpc = new ec2.Vpc(stack, 'vpc');
+    }
+
+    describe('enabled', () => {
+      beforeEach(() => newStack({ [FLAG]: true }));
+
+      test.each([
+        [false, 'FARGATE'],
+        [true, 'FARGATE_SPOT'],
+      ])('does not render the update properties by default with spot: %s', (spot, type) => {
+        new FargateComputeEnvironment(stack, 'MyCE', { vpc, spot });
+
+        Template.fromStack(stack).hasResourceProperties('AWS::Batch::ComputeEnvironment', {
+          Type: 'managed',
+          State: 'ENABLED',
+          ReplaceComputeEnvironment: Match.absent(),
+          UpdatePolicy: Match.absent(),
+          ComputeResources: {
+            Type: type,
+            MaxvCpus: 256,
+            UpdateToLatestImageVersion: Match.absent(),
+          },
+        });
+        Annotations.fromStack(stack).hasNoWarning('/Default/MyCE', anyIgnoredPropertiesWarning);
+        Annotations.fromStack(stack).hasNoWarning('/Default/MyCE', failingUpdatesWarning);
+      });
+
+      test.each([
+        ['replaceComputeEnvironment: false', { replaceComputeEnvironment: false }],
+        ['terminateOnUpdate', { terminateOnUpdate: true }],
+        ['terminateOnUpdate', { terminateOnUpdate: false }],
+        ['updateTimeout', { updateTimeout: Duration.minutes(30) }],
+        ['updateToLatestImageVersion', { updateToLatestImageVersion: true }],
+        ['updateToLatestImageVersion', { updateToLatestImageVersion: false }],
+        ['replaceComputeEnvironment: false, terminateOnUpdate, updateTimeout, updateToLatestImageVersion', {
+          replaceComputeEnvironment: false,
+          terminateOnUpdate: true,
+          updateTimeout: Duration.minutes(30),
+          updateToLatestImageVersion: true,
+        }],
+      ])('ignores %s with a warning', (properties, props) => {
+        new FargateComputeEnvironment(stack, 'MyCE', { vpc, ...props });
+
+        Template.fromStack(stack).hasResourceProperties('AWS::Batch::ComputeEnvironment', {
+          ReplaceComputeEnvironment: Match.absent(),
+          UpdatePolicy: Match.absent(),
+          ComputeResources: { UpdateToLatestImageVersion: Match.absent() },
+        });
+        Annotations.fromStack(stack).hasWarning('/Default/MyCE', warning(properties));
+      });
+
+      test('respects replaceComputeEnvironment: true without a warning', () => {
+        new FargateComputeEnvironment(stack, 'MyCE', { vpc, replaceComputeEnvironment: true });
+
+        Template.fromStack(stack).hasResourceProperties('AWS::Batch::ComputeEnvironment', {
+          ReplaceComputeEnvironment: true,
+        });
+        Annotations.fromStack(stack).hasNoWarning('/Default/MyCE', anyIgnoredPropertiesWarning);
+      });
+
+      test.each([
+        ManagedEc2EcsComputeEnvironment,
+        ManagedEc2EksComputeEnvironment,
+      ])('does not affect %p', (ComputeEnvironment) => {
+        new ComputeEnvironment(stack, 'MyCE', {
+          vpc,
+          eksCluster: eks.Cluster.fromClusterAttributes(stack, 'Cluster', { clusterName: 'cluster' }),
+          kubernetesNamespace: 'cdk-test-namespace',
+          terminateOnUpdate: true,
+          updateTimeout: Duration.minutes(30),
+          updateToLatestImageVersion: true,
+        } as any);
+
+        Template.fromStack(stack).hasResourceProperties('AWS::Batch::ComputeEnvironment', {
+          ReplaceComputeEnvironment: false,
+          UpdatePolicy: { TerminateJobsOnUpdate: true, JobExecutionTimeoutMinutes: 30 },
+          ComputeResources: { UpdateToLatestImageVersion: true },
+        });
+        Annotations.fromStack(stack).hasNoWarning('/Default/MyCE', anyIgnoredPropertiesWarning);
+      });
+    });
+
+    describe.each([
+      ['disabled', { [FLAG]: false }],
+      ['not set', undefined],
+    ])('%s', (_, context) => {
+      beforeEach(() => newStack(context));
+
+      test('sets only replaceComputeEnvironment to false by default', () => {
+        new FargateComputeEnvironment(stack, 'MyCE', { vpc });
+
+        Template.fromStack(stack).hasResourceProperties('AWS::Batch::ComputeEnvironment', {
+          ReplaceComputeEnvironment: false,
+          UpdatePolicy: {},
+          ComputeResources: { UpdateToLatestImageVersion: Match.absent() },
+        });
+      });
+
+      test.each([
+        ["set 'replaceComputeEnvironment' to true", {}],
+        ["set 'replaceComputeEnvironment' to true", { replaceComputeEnvironment: false }],
+        ["set 'replaceComputeEnvironment' to true and remove 'terminateOnUpdate'", { terminateOnUpdate: false }],
+        ["set 'replaceComputeEnvironment' to true and remove 'terminateOnUpdate' and 'updateTimeout'", {
+          terminateOnUpdate: true,
+          updateTimeout: Duration.minutes(30),
+        }],
+        ["remove 'updateTimeout'", { replaceComputeEnvironment: true, updateTimeout: Duration.minutes(30) }],
+      ])('warns about failing updates and suggests to %s', (alternative, props) => {
+        new FargateComputeEnvironment(stack, 'MyCE', { vpc, ...props });
+
+        Annotations.fromStack(stack).hasWarning('/Default/MyCE',
+          'Updates of this Fargate compute environment will fail, because its template contains properties that AWS Batch does not accept for Fargate. ' +
+          `To make updates work, enable the '${FLAG}' feature flag, or ${alternative}. ` +
+          'In an existing stack, deploy this change on its own: if another resource fails in the same deployment, the rollback fails as well. ' +
+          '[ack: @aws-cdk/aws-batch:fargateComputeEnvironmentUpdatesFail]',
+        );
+      });
+
+      test('does not warn if Batch accepts updates', () => {
+        new FargateComputeEnvironment(stack, 'MyCE', { vpc, replaceComputeEnvironment: true });
+
+        Annotations.fromStack(stack).hasNoWarning('/Default/MyCE', failingUpdatesWarning);
+      });
+
+      test('does not warn about EC2 compute environments', () => {
+        new ManagedEc2EcsComputeEnvironment(stack, 'MyCE', { vpc, terminateOnUpdate: true });
+
+        Annotations.fromStack(stack).hasNoWarning('/Default/MyCE', failingUpdatesWarning);
+      });
+
+      test('renders the update properties as configured', () => {
+        new FargateComputeEnvironment(stack, 'MyCE', {
+          vpc,
+          replaceComputeEnvironment: true,
+          terminateOnUpdate: true,
+          updateTimeout: Duration.minutes(30),
+          updateToLatestImageVersion: true,
+        });
+
+        Template.fromStack(stack).hasResourceProperties('AWS::Batch::ComputeEnvironment', {
+          ReplaceComputeEnvironment: true,
+          UpdatePolicy: { TerminateJobsOnUpdate: true, JobExecutionTimeoutMinutes: 30 },
+          ComputeResources: { UpdateToLatestImageVersion: true },
+        });
+        Annotations.fromStack(stack).hasNoWarning('/Default/MyCE', anyIgnoredPropertiesWarning);
+      });
     });
   });
 

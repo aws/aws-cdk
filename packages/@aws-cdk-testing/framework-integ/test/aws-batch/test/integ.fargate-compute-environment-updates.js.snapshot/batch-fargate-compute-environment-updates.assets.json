@@ -1,0 +1,20 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "00d9ab9a806e36fbac5e7ba4df406aa15f0473939636b613f38d8fc784db39d7": {
+      "displayName": "batch-fargate-compute-environment-updates Template",
+      "source": {
+        "path": "batch-fargate-compute-environment-updates.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-5bfec923": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "00d9ab9a806e36fbac5e7ba4df406aa15f0473939636b613f38d8fc784db39d7.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
