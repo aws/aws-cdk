@@ -31,6 +31,9 @@ export interface IAcmeExternalAccountBinding extends IResource, IAcmeExternalAcc
 
   /**
    * Add a statement to the policy of the binding's role.
+   *
+   * For an imported binding the role is unknown, so the statement is not
+   * added and a warning is emitted. Add the statement to the role directly instead.
    */
   addToRolePolicy(statement: iam.PolicyStatement): void;
 }
