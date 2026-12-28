@@ -1336,6 +1336,25 @@ test('lambda subscription', () => {
   });
 });
 
+test('lambda alias subscription', () => {
+  const func = new lambda.Function(stack, 'MyFunc', {
+    runtime: lambda.Runtime.NODEJS_LATEST,
+    handler: 'index.handler',
+    code: lambda.Code.fromInline('exports.handler = function(e, c, cb) { return cb() }'),
+  });
+  const alias = new lambda.Alias(stack, 'Alias', {
+    aliasName: 'prod',
+    version: func.currentVersion,
+  });
+
+  topic.addSubscription(new subs.LambdaSubscription(alias));
+
+  Template.fromStack(stack).hasResourceProperties('AWS::SNS::Subscription', {
+    Protocol: 'lambda',
+    Endpoint: stack.resolve(alias.functionArn),
+  });
+});
+
 test('lambda subscription, cross region env agnostic', () => {
   const app = new App();
   const topicStack = new Stack(app, 'TopicStack', {});
