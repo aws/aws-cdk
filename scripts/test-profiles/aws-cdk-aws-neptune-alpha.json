@@ -1,0 +1,6 @@
+{
+  "medianSeconds": 2.7,
+  "slowFiles": {
+    "test/cluster.test.ts": 8
+  }
+}

@@ -3,23 +3,39 @@
 ## This template forwards the request body, header, path, and querystring
 ## to the execution input of the state machine.
 ##
-## "@@" is used here as a placeholder for '"' to avoid using escape characters.
+## Request names and values are inserted as JSON strings built with a real
+## double-quote held in $q and escaped with $util.escapeJavaScript, so a value
+## always renders as JSON string content rather than JSON structure.
 
 #set($inputString = '')
 #set($includeHeaders = %INCLUDE_HEADERS%)
 #set($includeQueryString = %INCLUDE_QUERYSTRING%)
 #set($includePath = %INCLUDE_PATH%)
 #set($includeAuthorizer = %INCLUDE_AUTHORIZER%)
+#set($includeRequestContext = %INCLUDE_REQUESTCONTEXT%)
 #set($allParams = $input.params())
+#set($q = '"')
+## A map of the enabled request context names to their $context values, filled in at synth time.
+## https://velocity.apache.org/engine/1.7/user-guide.html#set
+#set($rcFields = %REQUESTCONTEXT%)
 {
     "stateMachineArn": "%STATEMACHINE%",
 
-    #set($inputString = "$inputString,@@body@@: $input.body")
+    ## Body is emitted as the parsed JSON value, so $.body keeps its object shape.
+    #set($body = $input.json('$'))
+    #set($inputString = "$inputString,${q}body${q}: $body")
 
     #if ($includeHeaders)
-        #set($inputString = "$inputString, @@header@@:{")
+        #set($inputString = "$inputString, ${q}header${q}:{")
+        ## https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-mapping-template-reference.html#util-template-reference
         #foreach($paramName in $allParams.header.keySet())
-            #set($inputString = "$inputString @@$paramName@@: @@$util.escapeJavaScript($allParams.header.get($paramName))@@")
+            ## #set skips a null value, so reset before each escape.
+            ## https://velocity.apache.org/engine/1.7/user-guide.html#set
+            #set($escapedName = '')
+            #set($escapedVal = '')
+            #set($escapedName = $util.escapeJavaScript($paramName).replaceAll("\\'","'"))
+            #set($escapedVal = $util.escapeJavaScript($allParams.header.get($paramName)).replaceAll("\\'","'"))
+            #set($inputString = "$inputString ${q}$escapedName${q}: ${q}$escapedVal${q}")
             #if($foreach.hasNext)
                 #set($inputString = "$inputString,")
             #end
@@ -29,9 +45,13 @@
     #end
 
     #if ($includeQueryString)
-        #set($inputString = "$inputString, @@querystring@@:{")
+        #set($inputString = "$inputString, ${q}querystring${q}:{")
         #foreach($paramName in $allParams.querystring.keySet())
-            #set($inputString = "$inputString @@$paramName@@: @@$util.escapeJavaScript($allParams.querystring.get($paramName))@@")
+            #set($escapedName = '')
+            #set($escapedVal = '')
+            #set($escapedName = $util.escapeJavaScript($paramName).replaceAll("\\'","'"))
+            #set($escapedVal = $util.escapeJavaScript($allParams.querystring.get($paramName)).replaceAll("\\'","'"))
+            #set($inputString = "$inputString ${q}$escapedName${q}: ${q}$escapedVal${q}")
             #if($foreach.hasNext)
                 #set($inputString = "$inputString,")
             #end
@@ -40,9 +60,13 @@
     #end
 
     #if ($includePath)
-        #set($inputString = "$inputString, @@path@@:{")
+        #set($inputString = "$inputString, ${q}path${q}:{")
         #foreach($paramName in $allParams.path.keySet())
-            #set($inputString = "$inputString @@$paramName@@: @@$util.escapeJavaScript($allParams.path.get($paramName))@@")
+            #set($escapedName = '')
+            #set($escapedVal = '')
+            #set($escapedName = $util.escapeJavaScript($paramName).replaceAll("\\'","'"))
+            #set($escapedVal = $util.escapeJavaScript($allParams.path.get($paramName)).replaceAll("\\'","'"))
+            #set($inputString = "$inputString ${q}$escapedName${q}: ${q}$escapedVal${q}")
             #if($foreach.hasNext)
                 #set($inputString = "$inputString,")
             #end
@@ -51,9 +75,13 @@
     #end
     
     #if ($includeAuthorizer)
-        #set($inputString = "$inputString, @@authorizer@@:{")
+        #set($inputString = "$inputString, ${q}authorizer${q}:{")
         #foreach($paramName in $context.authorizer.keySet())
-            #set($inputString = "$inputString @@$paramName@@: @@$util.escapeJavaScript($context.authorizer.get($paramName))@@")
+            #set($escapedName = '')
+            #set($escapedVal = '')
+            #set($escapedName = $util.escapeJavaScript($paramName).replaceAll("\\'","'"))
+            #set($escapedVal = $util.escapeJavaScript($context.authorizer.get($paramName)).replaceAll("\\'","'"))
+            #set($inputString = "$inputString ${q}$escapedName${q}: ${q}$escapedVal${q}")
             #if($foreach.hasNext)
                 #set($inputString = "$inputString,")
             #end
@@ -61,15 +89,23 @@
         #set($inputString = "$inputString }")
     #end
 
-    #set($requestContext = "%REQUESTCONTEXT%")
-    ## Check if the request context should be included as part of the execution input
-    #if($requestContext && !$requestContext.empty)
-        #set($inputString = "$inputString,")
-        #set($inputString = "$inputString @@requestContext@@: $requestContext")
+    #if ($includeRequestContext)
+        #set($inputString = "$inputString, ${q}requestContext${q}:{")
+        ## Loop the map keys and read each value with get(key).
+        ## https://velocity.apache.org/engine/1.7/user-guide.html#foreach-loop
+        #foreach($key in $rcFields.keySet())
+            #set($escapedVal = '')
+            #set($escapedVal = $util.escapeJavaScript($rcFields.get($key)).replaceAll("\\'","'"))
+            #set($inputString = "$inputString ${q}$key${q}: ${q}$escapedVal${q}")
+            #if($foreach.hasNext)
+                #set($inputString = "$inputString,")
+            #end
+        #end
+        #set($inputString = "$inputString }")
     #end
 
+
     #set($inputString = "$inputString}")
-    #set($inputString = $inputString.replaceAll("@@",'"'))
     #set($len = $inputString.length() - 1)
     "input": "{$util.escapeJavaScript($inputString.substring(1,$len)).replaceAll("\\'","'")}"
 }

@@ -441,14 +441,14 @@ export interface ClusterProps {
   /**
    * The node type to be provisioned for the cluster.
    *
-   * @default `NodeType.RA3_LARGE`
+   * @default NodeType.RA3_LARGE
    */
   readonly nodeType?: NodeType;
 
   /**
    * Settings for the individual instances that are launched
    *
-   * @default `ClusterType.MULTI_NODE`
+   * @default ClusterType.MULTI_NODE
    */
   readonly clusterType?: ClusterType;
 
@@ -897,7 +897,7 @@ export class Cluster extends ClusterBase {
   /**
    * Adds the single user rotation of the master password to this cluster.
    *
-   * @param [automaticallyAfter=Duration.days(30)] Specifies the number of days after the previous rotation
+   * @param automaticallyAfter - Specifies the number of days after the previous rotation
    * before Secrets Manager triggers the next automatic rotation.
    */
   @MethodMetadata()
@@ -963,8 +963,8 @@ export class Cluster extends ClusterBase {
   /**
    * Adds a parameter to the Clusters' parameter group
    *
-   * @param name the parameter name
-   * @param value the parameter name
+   * @param name - the parameter name
+   * @param value - the parameter name
    */
   @MethodMetadata()
   public addToParameterGroup(name: string, value: string): void {
@@ -1063,7 +1063,7 @@ export class Cluster extends ClusterBase {
   /**
    * Adds default IAM role to cluster. The default IAM role must be already associated to the cluster to be added as the default role.
    *
-   * @param defaultIamRole the IAM role to be set as the default role
+   * @param defaultIamRole - the IAM role to be set as the default role
    */
   @MethodMetadata()
   public addDefaultIamRole(defaultIamRole: iam.IRole): void {
@@ -1108,7 +1108,7 @@ export class Cluster extends ClusterBase {
   /**
    * Adds a role to the cluster
    *
-   * @param role the role to add
+   * @param role - the role to add
    */
   @MethodMetadata()
   public addIamRole(role: iam.IRole): void {

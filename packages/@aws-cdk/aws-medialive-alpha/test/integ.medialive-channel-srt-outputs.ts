@@ -16,6 +16,7 @@ const passphrase = new Secret(stack, 'SrtPassphrase');
 // SRT listener output requires channel security groups (MediaLive opens a listening socket).
 const channelSg = new medialive.InputSecurityGroup(stack, 'ChannelSg', {
   allowlistRules: ['203.0.113.0/24'],
+  tags: { purpose: 'integ' },
 });
 
 const input = new medialive.Input(stack, 'Input', {
@@ -40,6 +41,7 @@ new medialive.Channel(stack, 'Channel', {
   channelName: 'srt-outputs',
   inputs: [{ input }],
   channelSecurityGroups: [channelSg],
+  tags: { purpose: 'integ' },
   outputGroups: [
     medialive.OutputGroupConfiguration.srt({
       name: 'srt',

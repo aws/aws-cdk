@@ -116,7 +116,7 @@ export interface DeploymentSourceContext {
 export interface ISource {
   /**
    * Binds the source to a bucket deployment.
-   * @param scope The construct tree context.
+   * @param scope - The construct tree context.
    */
   bind(scope: Construct, context?: DeploymentSourceContext): SourceConfig;
 }
@@ -130,8 +130,8 @@ export interface ISource {
  *     Source.asset('/local/path/to/directory')
  *     Source.asset('/local/path/to/a/file.zip')
  *     Source.data('hello/world/file.txt', 'Hello, world!')
- *     Source.jsonData('config.json', { baz: topic.topicArn })
- *     Source.yamlData('config.yaml', { baz: topic.topicArn })
+ *     Source.jsonData('config.json', `{ baz: topic.topicArn }`)
+ *     Source.yamlData('config.yaml', `{ baz: topic.topicArn }`)
  *
  */
 export class Source {
@@ -165,8 +165,8 @@ export class Source {
    *   destinationBucket,
    * });
    *
-   * @param bucket The S3 Bucket
-   * @param zipObjectKey The S3 object key of the zip file with contents
+   * @param bucket - The S3 Bucket
+   * @param zipObjectKey - The S3 object key of the zip file with contents
    */
   public static bucket(bucket: s3.IBucket, zipObjectKey: string): ISource {
     return {
@@ -187,7 +187,7 @@ export class Source {
    * If the local asset is a .zip archive, make sure you trust the
    * producer of the archive.
    *
-   * @param path The path to a local .zip file or a directory
+   * @param path - The path to a local .zip file or a directory
    */
   public static asset(path: string, options?: s3_assets.AssetOptions): ISource {
     return {
@@ -246,9 +246,9 @@ export class Source {
    * - Non-scalars are JSON-encoded and then fully substituted. They expect to go into a non-quoted JSON
    *   context in the input string (e.g., `Source.data('{"ports": ' + Token.asString(cluster.allPorts) + '}')`).
    *
-   * @param objectKey The destination S3 object key (relative to the root of the
+   * @param objectKey - The destination S3 object key (relative to the root of the
    * S3 deployment).
-   * @param data The data to be stored in the object.
+   * @param data - The data to be stored in the object.
    */
   public static data(objectKey: string, data: string, markersConfig?: SourceDataOptions): ISource {
     return {
@@ -319,10 +319,10 @@ export class Source {
    * Note that due to CloudFormation behavior, scalars inside lists and maps
    * will always be converted to strings.
    *
-   * @param objectKey The destination S3 object key (relative to the root of the
+   * @param objectKey - The destination S3 object key (relative to the root of the
    * S3 deployment).
-   * @param obj A JSON object.
-   * @param jsonProcessingOptions Options for how to process the JSON object.
+   * @param obj - A JSON object.
+   * @param jsonProcessingOptions - Options for how to process the JSON object.
    */
   public static jsonData(objectKey: string, obj: any, jsonProcessingOptions?: JsonProcessingOptions): ISource {
     return {
@@ -357,9 +357,9 @@ export class Source {
    * Note that due to CloudFormation behavior, scalars inside lists and maps
    * will always be converted to strings.
    *
-   * @param objectKey The destination S3 object key (relative to the root of the
+   * @param objectKey - The destination S3 object key (relative to the root of the
    * S3 deployment).
-   * @param obj A JSON object.
+   * @param obj - A JSON object.
    */
   public static yamlData(objectKey: string, obj: any): ISource {
     return {

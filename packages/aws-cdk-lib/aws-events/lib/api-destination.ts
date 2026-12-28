@@ -112,9 +112,9 @@ export class ApiDestination extends Resource implements IApiDestination {
   /**
    * Create an Api Destination construct from an existing Api Destination ARN.
    *
-   * @param scope The scope creating construct (usually `this`).
-   * @param id The construct's id.
-   * @param attrs The Api Destination import attributes.
+   * @param scope - The scope creating construct (usually `this`).
+   * @param id - The construct's id.
+   * @param attrs - The Api Destination import attributes.
    */
   public static fromApiDestinationAttributes(
     scope: Construct,

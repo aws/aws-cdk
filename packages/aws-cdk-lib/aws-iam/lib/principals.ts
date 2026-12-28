@@ -60,16 +60,6 @@ export interface IPrincipal extends IGrantable {
 
   /**
    * Add to the policy of this principal.
-   *
-   * @returns true if the statement was added, false if the principal in
-   * question does not have a policy document to add the statement to.
-   *
-   * @deprecated Use `addToPrincipalPolicy` instead.
-   */
-  addToPolicy(statement: PolicyStatement): boolean;
-
-  /**
-   * Add to the policy of this principal.
    */
   addToPrincipalPolicy(statement: PolicyStatement): AddToPrincipalPolicyResult;
 }
@@ -161,6 +151,14 @@ export abstract class PrincipalBase implements IAssumeRolePrincipal, IComparable
    */
   public readonly assumeRoleAction: string = 'sts:AssumeRole';
 
+  /**
+   * Add to the policy of this principal.
+   *
+   * @returns true if the statement was added, false if the principal in
+   * question does not have a policy document to add the statement to.
+   *
+   * @deprecated Use `addToPrincipalPolicy` instead.
+   */
   public addToPolicy(statement: PolicyStatement): boolean {
     return this.addToPrincipalPolicy(statement).statementAdded;
   }
@@ -239,8 +237,16 @@ abstract class PrincipalAdapter extends PrincipalBase {
 
   public get policyFragment(): PrincipalPolicyFragment { return this.wrapped.policyFragment; }
 
+  /**
+   * Add to the policy of this principal.
+   *
+   * @returns true if the statement was added, false if the principal in
+   * question does not have a policy document to add the statement to.
+   *
+   * @deprecated Use `addToPrincipalPolicy` instead.
+   */
   public addToPolicy(statement: PolicyStatement): boolean {
-    return this.wrapped.addToPolicy(statement);
+    return this.wrapped.addToPrincipalPolicy(statement).statementAdded;
   }
   public addToPrincipalPolicy(statement: PolicyStatement): AddToPrincipalPolicyResult {
     return this.wrapped.addToPrincipalPolicy(statement);
@@ -408,7 +414,7 @@ export class SessionTagsPrincipal extends PrincipalAdapter {
  *
  * Generally, a principal looks like:
  *
- *     { '<TYPE>': ['ID', 'ID', ...] }
+ *     `{ '<TYPE>': ['ID', 'ID', ...] }`
  *
  * And this is also the type of the field `principalJson`.  However, there is a
  * special type of principal that is just the string '*', which is treated
@@ -418,8 +424,8 @@ export class SessionTagsPrincipal extends PrincipalAdapter {
 export class PrincipalPolicyFragment {
   /**
    *
-   * @param principalJson JSON of the "Principal" section in a policy statement
-   * @param conditions conditions that need to be applied to this policy
+   * @param principalJson - JSON of the "Principal" section in a policy statement
+   * @param conditions - conditions that need to be applied to this policy
    */
   constructor(
     public readonly principalJson: { [key: string]: string[] },
@@ -441,7 +447,7 @@ export class PrincipalPolicyFragment {
 export class ArnPrincipal extends PrincipalBase {
   /**
    *
-   * @param arn Amazon Resource Name (ARN) of the principal entity (i.e. arn:aws:iam::123456789012:user/user-name)
+   * @param arn - Amazon Resource Name (ARN) of the principal entity (i.e. arn:aws:iam::123456789012:user/user-name)
    */
   constructor(public readonly arn: string) {
     super();
@@ -480,7 +486,7 @@ export class AccountPrincipal extends ArnPrincipal {
 
   /**
    *
-   * @param accountId AWS account ID (i.e. '123456789012')
+   * @param accountId - AWS account ID (i.e. '123456789012')
    */
   constructor(public readonly accountId: any) {
     super(new StackDependentToken(stack => `arn:${stack.partition}:iam::${accountId}:root`).toString());
@@ -586,7 +592,7 @@ export class ServicePrincipal extends PrincipalBase {
   /**
    * Reference an AWS service, optionally in a given region
    *
-   * @param service AWS service (i.e. sqs.amazonaws.com)
+   * @param service - AWS service (i.e. sqs.amazonaws.com)
    */
   constructor(public readonly service: string, private readonly opts: ServicePrincipalOpts = {}) {
     super();
@@ -613,8 +619,8 @@ export class ServicePrincipal extends PrincipalBase {
 export class OrganizationPrincipal extends PrincipalBase {
   /**
    *
-   * @param organizationId The unique identifier (ID) of an organization (i.e. o-12345abcde)
-   * It must match regex pattern ^o-[a-z0-9]{10,32}$
+   * @param organizationId - The unique identifier (ID) of an organization (i.e. o-12345abcde)
+   * It must match regex pattern `^o-[a-z0-9]{10,32}$`
    * @see https://docs.aws.amazon.com/organizations/latest/APIReference/API_Organization.html
    */
   constructor(public readonly organizationId: string) {
@@ -660,7 +666,7 @@ export class OrganizationPrincipal extends PrincipalBase {
 export class CanonicalUserPrincipal extends PrincipalBase {
   /**
    *
-   * @param canonicalUserId unique identifier assigned by AWS for every account.
+   * @param canonicalUserId - unique identifier assigned by AWS for every account.
    *   root user and IAM users for an account all see the same ID.
    *   (i.e. 79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be)
    */
@@ -700,8 +706,8 @@ export class FederatedPrincipal extends PrincipalBase {
 
   /**
    *
-   * @param federated federated identity provider (i.e. 'cognito-identity.amazonaws.com' for users authenticated through Cognito)
-   * @param sessionTags Whether to enable session tagging (see https://docs.aws.amazon.com/IAM/latest/UserGuide/id_session-tags.html)
+   * @param federated - federated identity provider (i.e. 'cognito-identity.amazonaws.com' for users authenticated through Cognito)
+   * @param sessionTags - Whether to enable session tagging (see https://docs.aws.amazon.com/IAM/latest/UserGuide/id_session-tags.html)
    */
   constructor(
     public readonly federated: string,
@@ -733,10 +739,10 @@ export class FederatedPrincipal extends PrincipalBase {
 export class WebIdentityPrincipal extends FederatedPrincipal {
   /**
    *
-   * @param identityProvider identity provider (i.e. 'cognito-identity.amazonaws.com' for users authenticated through Cognito)
-   * @param conditions The conditions under which the policy is in effect.
+   * @param identityProvider - identity provider (i.e. 'cognito-identity.amazonaws.com' for users authenticated through Cognito)
+   * @param conditions - The conditions under which the policy is in effect.
    *   See [the IAM documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_condition.html).
-   * @param sessionTags Whether to enable session tagging (see https://docs.aws.amazon.com/IAM/latest/UserGuide/id_session-tags.html)
+   * @param sessionTags - Whether to enable session tagging (see https://docs.aws.amazon.com/IAM/latest/UserGuide/id_session-tags.html)
    */
   constructor(identityProvider: string, conditions: Conditions = {}) {
     super(identityProvider, conditions ?? {}, 'sts:AssumeRoleWithWebIdentity');
@@ -757,8 +763,8 @@ export class WebIdentityPrincipal extends FederatedPrincipal {
 export class OpenIdConnectPrincipal extends WebIdentityPrincipal {
   /**
    *
-   * @param openIdConnectProvider OpenID Connect provider
-   * @param conditions The conditions under which the policy is in effect.
+   * @param openIdConnectProvider - OpenID Connect provider
+   * @param conditions - The conditions under which the policy is in effect.
    *   See [the IAM documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_condition.html).
    */
   constructor(openIdConnectProvider: IOIDCProviderRef, conditions: Conditions = {}) {
@@ -840,12 +846,6 @@ export class AnyPrincipal extends ArnPrincipal {
 }
 
 /**
- * A principal representing all identities in all accounts
- * @deprecated use `AnyPrincipal`
- */
-export class Anyone extends AnyPrincipal { }
-
-/**
  * A principal that uses a literal '*' in the IAM JSON language
  *
  * Some services behave differently when you specify `Principal: "*"`
@@ -890,7 +890,7 @@ export class CompositePrincipal extends PrincipalBase {
    * Adds IAM principals to the composite principal. Composite principals cannot have
    * conditions.
    *
-   * @param principals IAM principals that will be added to the composite principal
+   * @param principals - IAM principals that will be added to the composite principal
    */
   public addPrincipals(...principals: IPrincipal[]): this {
     this._principals.push(...principals);

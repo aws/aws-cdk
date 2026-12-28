@@ -20,7 +20,7 @@ export interface IChannel extends core.IResource {
 
   /**
    * Adds a stream key for this IVS Channel.
-   * @param id construct ID
+   * @param id - construct ID
    */
   addStreamKey(id: string): StreamKey;
 }

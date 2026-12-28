@@ -1,11 +1,12 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4": {
       "displayName": "CdkPipelineStepFunctionsActionStack/Custom::S3AutoDeleteObjectsCustomResourceProvider Code",
       "source": {
         "path": "asset.721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "12345678-test-region-59628e51": {
@@ -16,16 +17,17 @@
         }
       }
     },
-    "5b173203f4cd67c083f590a614194b0cee64697e1208ea43f70519d0f3d2857a": {
+    "c2abf0b5d9c19d434fc72113acb694bdf0b56a575a95b4f6365ba3531019afe3": {
       "displayName": "Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Code",
       "source": {
-        "path": "asset.5b173203f4cd67c083f590a614194b0cee64697e1208ea43f70519d0f3d2857a",
-        "packaging": "zip"
+        "path": "asset.c2abf0b5d9c19d434fc72113acb694bdf0b56a575a95b4f6365ba3531019afe3",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
-        "12345678-test-region-f476d5cb": {
+        "12345678-test-region-220a0dfe": {
           "bucketName": "cdk-hnb659fds-assets-12345678-test-region",
-          "objectKey": "5b173203f4cd67c083f590a614194b0cee64697e1208ea43f70519d0f3d2857a.zip",
+          "objectKey": "c2abf0b5d9c19d434fc72113acb694bdf0b56a575a95b4f6365ba3531019afe3.zip",
           "region": "test-region",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-test-region"
         }
@@ -46,16 +48,16 @@
         }
       }
     },
-    "de34dd6865a4dbfc9ca280832a36ff1684ab032180628e21d9c7d6332858078b": {
+    "350a8a3e81848b7d1b74de82bab506a4f966ee3f2067b3228185d1612976a924": {
       "displayName": "CdkPipelineStepFunctionsActionStack Template",
       "source": {
         "path": "CdkPipelineStepFunctionsActionStack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "12345678-test-region-7e7bd1a9": {
+        "12345678-test-region-5092c22c": {
           "bucketName": "cdk-hnb659fds-assets-12345678-test-region",
-          "objectKey": "de34dd6865a4dbfc9ca280832a36ff1684ab032180628e21d9c7d6332858078b.json",
+          "objectKey": "350a8a3e81848b7d1b74de82bab506a4f966ee3f2067b3228185d1612976a924.json",
           "region": "test-region",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-test-region"
         }

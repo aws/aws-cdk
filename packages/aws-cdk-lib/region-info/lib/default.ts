@@ -20,9 +20,9 @@ export class Default {
    * all you have is `{ "Ref": "AWS::Region" }`). This way you get the same defaulting behavior that is normally used
    * for built-in data.
    *
-   * @param serviceFqn the name of the service (s3, s3.amazonaws.com, ...)
-   * @param region    the region in which the service principal is needed.
-   * @param urlSuffix deprecated and ignored.
+   * @param serviceFqn - the name of the service (s3, s3.amazonaws.com, ...)
+   * @param region - the region in which the service principal is needed.
+   * @param urlSuffix - deprecated and ignored.
    *
    * @deprecated - Service principals are now globally `<SERVICE>.amazonaws.com`, use iam.ServicePrincipal instead.
    */

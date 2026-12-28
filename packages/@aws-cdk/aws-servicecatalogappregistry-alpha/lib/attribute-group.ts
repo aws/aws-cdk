@@ -31,8 +31,8 @@ export interface IAttributeGroup extends cdk.IResource {
   /**
    * Share the attribute group resource with other IAM entities, accounts, or OUs.
    *
-   * @param id The construct name for the share.
-   * @param shareOptions The options for the share.
+   * @param id - The construct name for the share.
+   * @param shareOptions - The options for the share.
    */
   shareAttributeGroup(id: string, shareOptions: ShareOptions): void;
 
@@ -60,7 +60,7 @@ export interface AttributeGroupProps {
 
   /**
    * A JSON of nested key-value pairs that represent the attributes in the group.
-   * Attributes maybe an empty JSON '{}', but must be explicitly stated.
+   * Attributes maybe an empty JSON `'{}'`, but must be explicitly stated.
    */
   readonly attributes: { [key: string]: any };
 }
@@ -125,9 +125,9 @@ export class AttributeGroup extends AttributeGroupBase implements IAttributeGrou
   /**
    * Imports an attribute group construct that represents an external attribute group.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param attributeGroupArn the Amazon Resource Name of the existing AppRegistry attribute group
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param attributeGroupArn - the Amazon Resource Name of the existing AppRegistry attribute group
    */
   public static fromAttributeGroupArn(scope: Construct, id: string, attributeGroupArn: string): IAttributeGroup {
     const arn = cdk.Stack.of(scope).splitArn(attributeGroupArn, cdk.ArnFormat.SLASH_RESOURCE_SLASH_RESOURCE_NAME);

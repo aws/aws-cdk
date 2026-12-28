@@ -28,7 +28,7 @@ const cluster = new eks.Cluster(stack, 'Cluster', {
 
 const nodegroup = cluster.addNodegroupCapacity('MNG_AL2023_X86_64_STANDARD', {
   amiType: NodegroupAmiType.AL2023_X86_64_STANDARD,
-  instanceType: ec2.InstanceType.of(ec2.InstanceClass.T3, ec2.InstanceSize.MICRO),
+  instanceTypes: [ec2.InstanceType.of(ec2.InstanceClass.T3, ec2.InstanceSize.MICRO)],
   enableNodeAutoRepair: true,
 });
 

@@ -21,7 +21,7 @@ export interface OpenXJsonInputFormatProps {
   /**
    * Whether the JSON keys should be lowercased when written as column names
    *
-   * @default `true`
+   * @default true
    */
   readonly lowercaseColumnNames?: boolean;
 
@@ -39,7 +39,7 @@ export interface OpenXJsonInputFormatProps {
    * This is useful because Apache Hive does not allow dots in column names.
    * For example, if the JSON contains a key whose name is "a.b", you can define the column name to be "a_b" when using this option.
    *
-   * @default `false`
+   * @default false
    */
   readonly convertDotsInJsonKeysToUnderscores?: boolean;
 }
@@ -93,7 +93,7 @@ export class TimestampParser {
    * The format string should be a valid Joda Time pattern string.
    * See [Class DateTimeFormat](https://www.joda.org/joda-time/apidocs/org/joda/time/format/DateTimeFormat.html) for more details
    *
-   * @param format the Joda Time format string
+   * @param format - the Joda Time format string
    */
   public static fromFormatString(format: string): TimestampParser {
     if (format === this.EPOCH_MILLIS.format) {

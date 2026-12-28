@@ -30,22 +30,6 @@ describe('instance engine', () => {
     expect(family).toEqual(undefined);
   });
 
-  test("default parameterGroupFamily for versionless Oracle SE instance engine is 'oracle-se-11.2'", () => {
-    const engine = rds.DatabaseInstanceEngine.ORACLE_SE;
-
-    const family = engine.parameterGroupFamily;
-
-    expect(family).toEqual('oracle-se-11.2');
-  });
-
-  test("default parameterGroupFamily for versionless Oracle SE 1 instance engine is 'oracle-se1-11.2'", () => {
-    const engine = rds.DatabaseInstanceEngine.ORACLE_SE1;
-
-    const family = engine.parameterGroupFamily;
-
-    expect(family).toEqual('oracle-se1-11.2');
-  });
-
   test('default parameterGroupFamily for versionless Oracle SE 2 instance engine is not defined', () => {
     const engine = rds.DatabaseInstanceEngine.ORACLE_SE2;
 

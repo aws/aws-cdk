@@ -232,9 +232,9 @@ export class Model extends ModelBase {
 
   /**
    * Imports a Model defined either outside the CDK or in a different CDK stack.
-   * @param scope the Construct scope.
-   * @param id the resource id.
-   * @param modelArn the ARN of the model.
+   * @param scope - the Construct scope.
+   * @param id - the resource id.
+   * @param modelArn - the ARN of the model.
    */
   public static fromModelArn(scope: Construct, id: string, modelArn: string): IModel {
     return Model.fromModelAttributes(scope, id, { modelArn });
@@ -242,9 +242,9 @@ export class Model extends ModelBase {
 
   /**
    * Imports a Model defined either outside the CDK or in a different CDK stack.
-   * @param scope the Construct scope.
-   * @param id the resource id.
-   * @param modelName the name of the model.
+   * @param scope - the Construct scope.
+   * @param id - the resource id.
+   * @param modelName - the name of the model.
    */
   public static fromModelName(scope: Construct, id: string, modelName: string): IModel {
     const modelArn = cdk.Stack.of(scope).formatArn({
@@ -257,9 +257,9 @@ export class Model extends ModelBase {
 
   /**
    * Imports a Model defined either outside the CDK or in a different CDK stack.
-   * @param scope the Construct scope.
-   * @param id the resource id.
-   * @param attrs the attributes of the model to import.
+   * @param scope - the Construct scope.
+   * @param id - the resource id.
+   * @param attrs - the attributes of the model to import.
    */
   public static fromModelAttributes(scope: Construct, id: string, attrs: ModelAttributes): IModel {
     const modelArn = attrs.modelArn;
@@ -360,7 +360,7 @@ export class Model extends ModelBase {
   /**
    * Add containers to the model.
    *
-   * @param container The container definition to add.
+   * @param container - The container definition to add.
    */
   @MethodMetadata()
   public addContainer(container: ContainerDefinition): void {

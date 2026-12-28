@@ -30,7 +30,7 @@ function writePropertyAssignmentMetadata(root: IConstruct) {
  * It takes care of reifying cross-references between stacks (or nested stacks),
  * and of creating assets for nested stack templates.
  *
- * @param root The root of the construct tree.
+ * @param root - The root of the construct tree.
  */
 export function prepareApp(root: IConstruct) {
   reifyConstructDependencies(root);

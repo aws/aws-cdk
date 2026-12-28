@@ -16,7 +16,7 @@ beforeEach(() => {
 
   jest.spyOn(Code, 'fromAsset');
 
-  jest.spyOn(DockerImage, 'fromBuild').mockReturnValue({
+  jest.spyOn(DockerImage, 'fromBuildV2').mockReturnValue({
     image: 'built-image',
     buildImage: () => { },
     cp: () => 'built-image',
@@ -62,7 +62,7 @@ test('bundling', () => {
     }),
   });
 
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/aws-lambda-go-alpha\/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/aws-lambda-go-alpha\/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       IMAGE: expect.stringMatching(/build-go/),
     }),
@@ -371,7 +371,7 @@ test('with Docker build args', () => {
       HELLO: 'WORLD',
     },
   });
-  expect(DockerImage.fromBuild).toHaveBeenCalledWith(expect.stringMatching(/aws-lambda-go-alpha\/lib\/docker$/), expect.objectContaining({
+  expect(DockerImage.fromBuildV2).toHaveBeenCalledWith(expect.stringMatching(/aws-lambda-go-alpha\/lib\/docker$/), expect.objectContaining({
     buildArgs: expect.objectContaining({
       HELLO: 'WORLD',
     }),
@@ -413,7 +413,7 @@ test('Local bundling', () => {
   );
 
   // Docker image is not built
-  expect(DockerImage.fromBuild).not.toHaveBeenCalled();
+  expect(DockerImage.fromBuildV2).not.toHaveBeenCalled();
 });
 
 test('Local bundling escapes shell metacharacters in entry', () => {

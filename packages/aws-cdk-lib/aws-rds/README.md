@@ -824,7 +824,7 @@ new rds.DatabaseInstance(this, 'InstanceWithUsernameAndPassword', {
   credentials: rds.Credentials.fromPassword('postgres', SecretValue.ssmSecure('/dbPassword', '1')), // Use password from SSM
 });
 
-const mySecret = secretsmanager.Secret.fromSecretName(this, 'DBSecret', 'myDBLoginInfo');
+const mySecret = secretsmanager.Secret.fromSecretNameV2(this, 'DBSecret', 'myDBLoginInfo');
 new rds.DatabaseInstance(this, 'InstanceWithSecretLogin', {
   engine,
   vpc,

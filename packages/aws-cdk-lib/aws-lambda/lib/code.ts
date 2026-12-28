@@ -36,9 +36,9 @@ export abstract class Code {
    *
    * Note: If `objectVersion` is not defined, the lambda will not be updated automatically if the code in the bucket is updated.
    * This is because CDK/Cloudformation does not track changes on the source S3 Bucket. It is recommended to either use S3Code.fromAsset() instead or set objectVersion.
-   * @param bucket The S3 bucket
-   * @param key The object key
-   * @param objectVersion Optional S3 object version
+   * @param bucket - The S3 bucket
+   * @param key - The object key
+   * @param objectVersion - Optional S3 object version
    */
   public static fromBucket(bucket: s3.IBucket, key: string, objectVersion?: string): S3Code {
     if (objectVersion === undefined) {
@@ -57,9 +57,9 @@ export abstract class Code {
    *
    * Note: If `options.objectVersion` is not defined, the lambda will not be updated automatically if the code in the bucket is updated.
    * This is because CDK/Cloudformation does not track changes on the source S3 Bucket. It is recommended to either use S3Code.fromAsset() instead or set objectVersion.
-   * @param bucket The S3 bucket
-   * @param key The object key
-   * @param options Optional parameters for setting the code, current optional parameters to set here are
+   * @param bucket - The S3 bucket
+   * @param key - The object key
+   * @param options - Optional parameters for setting the code, current optional parameters to set here are
    * 1. `objectVersion` to set S3 object version
    * 2. `sourceKMSKey` to configure encryption of Lambda-managed code storage
    * 3. `s3ObjectStorageMode` to set how Lambda stores the code
@@ -77,34 +77,18 @@ export abstract class Code {
   }
 
   /**
-   * DEPRECATED
-   * @deprecated use `fromBucket`
-   */
-  public static bucket(bucket: s3.IBucket, key: string, objectVersion?: string): S3Code {
-    return this.fromBucket(bucket, key, objectVersion);
-  }
-
-  /**
    * Inline code for Lambda handler
    * @returns `LambdaInlineCode` with inline code.
-   * @param code The actual handler code (the resulting zip file cannot exceed 4MB)
+   * @param code - The actual handler code (the resulting zip file cannot exceed 4MB)
    */
   public static fromInline(code: string): InlineCode {
     return new InlineCode(code);
   }
 
   /**
-   * DEPRECATED
-   * @deprecated use `fromInline`
-   */
-  public static inline(code: string): InlineCode {
-    return this.fromInline(code);
-  }
-
-  /**
    * Loads the function code from a local disk path.
    *
-   * @param path Either a directory with the Lambda code bundle or a .zip file
+   * @param path - Either a directory with the Lambda code bundle or a .zip file
    */
   public static fromAsset(path: string, options?: s3_assets.AssetOptions): AssetCode {
     return new AssetCode(path, options);
@@ -113,11 +97,11 @@ export abstract class Code {
   /**
    * Runs a command to build the code asset that will be used.
    *
-   * @param output Where the output of the command will be directed, either a directory or a .zip file with the output Lambda code bundle
+   * @param output - Where the output of the command will be directed, either a directory or a .zip file with the output Lambda code bundle
    * * For example, if you use the command to run a build script (e.g., [ 'node', 'bundle_code.js' ]), and the build script generates a directory `/my/lambda/code`
    * containing code that should be ran in a Lambda function, then output should be set to `/my/lambda/code`
-   * @param command The command which will be executed to generate the output, for example, [ 'node', 'bundle_code.js' ]
-   * @param options options for the custom command, and other asset options -- but bundling options are not allowed.
+   * @param command - The command which will be executed to generate the output, for example, [ 'node', 'bundle_code.js' ]
+   * @param options - options for the custom command, and other asset options -- but bundling options are not allowed.
    */
   public static fromCustomCommand(
     output: string,
@@ -151,8 +135,8 @@ export abstract class Code {
    * By default, the asset is expected to be located at `/asset` in the
    * image.
    *
-   * @param path The path to the directory containing the Docker file
-   * @param options Docker build options
+   * @param path - The path to the directory containing the Docker file
+   * @param options - Docker build options
    */
   @profileFn('Code.fromDockerBuild', { telemetry: true })
   public static fromDockerBuild(path: string, options: DockerBuildAssetOptions = {}): AssetCode {
@@ -173,35 +157,19 @@ export abstract class Code {
   }
 
   /**
-   * DEPRECATED
-   * @deprecated use `fromAsset`
-   */
-  public static asset(path: string): AssetCode {
-    return this.fromAsset(path);
-  }
-
-  /**
    * Creates a new Lambda source defined using CloudFormation parameters.
    *
    * @returns a new instance of `CfnParametersCode`
-   * @param props optional construction properties of `CfnParametersCode`
+   * @param props - optional construction properties of `CfnParametersCode`
    */
   public static fromCfnParameters(props?: CfnParametersCodeProps): CfnParametersCode {
     return new CfnParametersCode(props);
   }
 
   /**
-   * DEPRECATED
-   * @deprecated use `fromCfnParameters`
-   */
-  public static cfnParameters(props?: CfnParametersCodeProps): CfnParametersCode {
-    return this.fromCfnParameters(props);
-  }
-
-  /**
    * Use an existing ECR image as the Lambda code.
-   * @param repository the ECR repository that the image is in
-   * @param props properties to further configure the selected image
+   * @param repository - the ECR repository that the image is in
+   * @param props - properties to further configure the selected image
    */
   public static fromEcrImage(repository: ecr.IRepository, props?: EcrImageCodeProps) {
     return new EcrImageCode(repository, props);
@@ -209,26 +177,18 @@ export abstract class Code {
 
   /**
    * Create an ECR image from the specified asset and bind it as the Lambda code.
-   * @param directory the directory from which the asset must be created
-   * @param props properties to further configure the selected image
+   * @param directory - the directory from which the asset must be created
+   * @param props - properties to further configure the selected image
    */
   public static fromAssetImage(directory: string, props: AssetImageCodeProps = {}) {
     return new AssetImageCode(directory, props);
   }
 
   /**
-   * Determines whether this Code is inline code or not.
-   *
-   * @deprecated this value is ignored since inline is now determined based on the
-   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
-   */
-  public abstract readonly isInline: boolean;
-
-  /**
    * Called when the lambda or layer is initialized to allow this object to bind
    * to the stack, add resources and have fun.
    *
-   * @param scope The binding scope. Don't be smart about trying to down-cast or
+   * @param scope - The binding scope. Don't be smart about trying to down-cast or
    * assume it's initialized. You may just use it as a construct scope.
    */
   public abstract bind(scope: Construct): CodeConfig;
@@ -321,6 +281,12 @@ export interface CodeImageConfig {
  * Lambda code from an S3 archive.
  */
 export class S3Code extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = false;
   private bucketName: string;
 
@@ -349,6 +315,12 @@ export class S3Code extends Code {
  * Lambda code from an S3 archive. With option to set KMSKey for encryption.
  */
 export class S3CodeV2 extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = false;
   private bucketName: string;
 
@@ -496,6 +468,12 @@ export class S3CodeV2 extends Code {
  * Lambda code from an inline string.
  */
 export class InlineCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = true;
 
   constructor(private code: string) {
@@ -517,11 +495,17 @@ export class InlineCode extends Code {
  * Lambda code from a local directory.
  */
 export class AssetCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = false;
   private asset?: s3_assets.Asset;
 
   /**
-   * @param path The path to the asset file or directory.
+   * @param path - The path to the asset file or directory.
    */
   constructor(public readonly path: string, private readonly options: s3_assets.AssetOptions = { }) {
     super();
@@ -612,6 +596,12 @@ export interface CfnParametersCodeProps {
  * you can fill the parameters using the `#assign` method.
  */
 export class CfnParametersCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline = false;
   private _bucketNameParam?: cdk.CfnParameter;
   private _objectKeyParam?: cdk.CfnParameter;
@@ -657,7 +647,7 @@ export class CfnParametersCode extends Code {
    * that is deploying the Stack that the Lambda with this code is part of,
    * in the `parameterOverrides` property.
    *
-   * @param location the location of the object in S3 that represents the Lambda code
+   * @param location - the location of the object in S3 that represents the Lambda code
    */
   public assign(location: s3.Location): { [name: string]: any } {
     const ret: { [name: string]: any } = {};
@@ -731,6 +721,12 @@ export interface EcrImageCodeProps {
  * Represents a Docker image in ECR that can be bound as Lambda Code.
  */
 export class EcrImageCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline: boolean = false;
 
   constructor(private readonly repository: ecr.IRepository, private readonly props: EcrImageCodeProps = {}) {
@@ -785,6 +781,12 @@ export interface AssetImageCodeProps extends ecr_assets.DockerImageAssetOptions 
  * Represents an ECR image that will be constructed from the specified asset and can be bound as Lambda code.
  */
 export class AssetImageCode extends Code {
+  /**
+   * Determines whether this Code is inline code or not.
+   *
+   * @deprecated this value is ignored since inline is now determined based on the
+   * the `inlineCode` field of `CodeConfig` returned from `bind()`.
+   */
   public readonly isInline: boolean = false;
   private asset?: ecr_assets.DockerImageAsset;
 
@@ -855,7 +857,7 @@ export interface CustomCommandOptions extends s3_assets.AssetOptions {
   /**
    * options that are passed to the spawned process, which determine the characteristics of the spawned process.
    *
-   * @default: see `child_process.SpawnSyncOptions` (https://nodejs.org/api/child_process.html#child_processspawnsynccommand-args-options).
+   * @default see `child_process.SpawnSyncOptions` (https://nodejs.org/api/child_process.html#child_processspawnsynccommand-args-options).
    */
   readonly commandOptions?: { [options: string]: any };
 }

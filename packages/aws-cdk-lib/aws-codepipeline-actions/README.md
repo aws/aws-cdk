@@ -528,13 +528,13 @@ const logGroupArn = Stack.of(project).formatArn({
   arnFormat: ArnFormat.COLON_RESOURCE_NAME,
   resourceName: `/aws/codebuild/${project.projectName}`,
 });
-buildRole.addToPolicy(new iam.PolicyStatement({
+buildRole.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: ['logs:CreateLogGroup', 'logs:CreateLogStream', 'logs:PutLogEvents'],
   resources: [logGroupArn, `${logGroupArn}:*`],
 }));
 
 // Publish test and coverage reports
-buildRole.addToPolicy(new iam.PolicyStatement({
+buildRole.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: [
     'codebuild:CreateReportGroup',
     'codebuild:CreateReport',
@@ -555,7 +555,7 @@ buildRole.addToPolicy(new iam.PolicyStatement({
 // codeBuildCloneOutput: true). Use your connection ARN's service prefix for both the
 // action and the condition key: `codeconnections` here, `codestar-connections` for older
 // connections.
-buildRole.addToPolicy(new iam.PolicyStatement({
+buildRole.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: ['codeconnections:UseConnection'],
   resources: [connectionArn],
   conditions: { StringEquals: { 'codeconnections:FullRepositoryId': 'my-org/my-repo' } },
