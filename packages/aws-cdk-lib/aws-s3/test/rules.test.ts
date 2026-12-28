@@ -509,6 +509,19 @@ describe('rules', () => {
       }).not.toThrow();
     });
 
+    test('fails when noncurrentVersionsToRetain is the only rule setting', () => {
+      const stack = new Stack();
+      new Bucket(stack, 'MyBucket', {
+        lifecycleRules: [
+          {
+            noncurrentVersionsToRetain: 10,
+          },
+        ],
+      });
+
+      expect(() => Template.fromStack(stack)).toThrow(/CloudFormation-Validate::F3058/);
+    });
+
     test('don\'t throw with noncurrentVersionTransitions', () => {
       const stack = new Stack();
       new Bucket(stack, 'MyBucket', {
