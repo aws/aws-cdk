@@ -123,13 +123,9 @@ describe('OmniDashboard', () => {
     });
 
     test('fromString does not eagerly validate', () => {
-      cdk.Validations.of(stack).acknowledge({
-        id: 'CloudFormation-Validate::E9024',
-        reason: 'This test intentionally uses invalid JSON to verify that fromString passes the value through',
-      });
-      newDashboard({ body: cloudwatch.OmniDashboardBody.fromString('not json') });
+      const body = cloudwatch.OmniDashboardBody.fromString('not json');
 
-      Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::OmniDashboard', { Body: 'not json' });
+      expect(body.bind(stack)).toEqual({ json: 'not json' });
     });
 
     test('fromObject serializes the object', () => {
