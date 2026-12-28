@@ -16,19 +16,20 @@ export class AcmeEndpointGrants {
   private constructor(private readonly endpoint: IAcmeEndpointRef) {}
 
   /**
-   * Grant the permissions that ACM needs to issue, tag and revoke ACME certificates for this endpoint.
+   * Grant the permissions of an external account binding role for this endpoint.
    *
-   * Use this for the role of an external account binding. The permissions
-   * only apply to sessions that ACM establishes for this endpoint, because ACM
-   * tags each session with the endpoint ARN. They only apply to certificates
-   * that are issued through ACME.
+   * ACM assumes the role of an external account binding to issue, tag and
+   * revoke ACME certificates. The permissions only apply in sessions that ACM
+   * establishes for this endpoint, because ACM tags each session with the
+   * endpoint ARN, and only to certificates that are issued through ACME. Other
+   * principals, for example a Lambda execution role, cannot use them.
    *
-   * The grantee also needs a trust policy that allows the
-   * `acm-acme.amazonaws.com` service principal to assume it.
+   * `AcmeExternalAccountBinding` grants these permissions to its role, so call
+   * this only for a role that you associate with a binding in another way.
    *
    * @see https://docs.aws.amazon.com/acm/latest/userguide/security-iam-acme.html
    */
-  public issueCertificates(grantee: iam.IGrantable): iam.Grant {
+  public externalAccountBindingRole(grantee: iam.IGrantable): iam.Grant {
     const conditions = {
       StringEquals: {
         'acm:CertificateKeyPairOrigin': 'ACME',

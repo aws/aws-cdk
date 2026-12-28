@@ -13,6 +13,33 @@ import {
 
 const ENDPOINT_ARN = 'arn:aws:acm:us-east-1:123456789012:acme-endpoint/11111111-2222-3333-4444-555555555555';
 
+const STACK_CERTIFICATE_ARN = { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':acm:', { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' }, ':certificate/*']] };
+
+const issueStatements = (endpointArn: any, certificateArn: any = STACK_CERTIFICATE_ARN) => [
+  {
+    Action: 'acm:RequestCertificate',
+    Effect: 'Allow',
+    Resource: '*',
+    Condition: {
+      StringEquals: {
+        'acm:CertificateKeyPairOrigin': 'ACME',
+        'aws:PrincipalTag/acme-endpoint-arn': endpointArn,
+      },
+    },
+  },
+  {
+    Action: ['acm:AddTagsToCertificate', 'acm:RevokeCertificate'],
+    Effect: 'Allow',
+    Resource: certificateArn,
+    Condition: {
+      StringEquals: {
+        'acm:CertificateKeyPairOrigin': 'ACME',
+        'aws:PrincipalTag/acme-endpoint-arn': endpointArn,
+      },
+    },
+  },
+];
+
 describe('AcmeEndpoint', () => {
   test('defaults to a public certificate authority with pre-approved authorization', () => {
     const stack = new Stack();
@@ -464,7 +491,7 @@ describe('AcmeExternalAccountBinding', () => {
     });
   });
 
-  test('uses the provided role without adding permissions', () => {
+  test('adds the ACME permissions to a provided imported role', () => {
     const stack = new Stack();
     const endpoint = new AcmeEndpoint(stack, 'Endpoint');
     const role = iam.Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/AcmeIssuance');
@@ -477,7 +504,12 @@ describe('AcmeExternalAccountBinding', () => {
       RoleArn: 'arn:aws:iam::123456789012:role/AcmeIssuance',
     });
     template.resourceCountIs('AWS::IAM::Role', 0);
-    template.resourceCountIs('AWS::IAM::Policy', 0);
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      Roles: ['AcmeIssuance'],
+      PolicyDocument: {
+        Statement: issueStatements({ 'Fn::GetAtt': ['EndpointEEF1FD8F', 'AcmeEndpointArn'] }),
+      },
+    });
   });
 
   test('binding is created after its default role and the role policy', () => {
@@ -508,7 +540,7 @@ describe('AcmeExternalAccountBinding', () => {
     expect(binding.DependsOn).toEqual(expect.arrayContaining([roleId, policyId]));
   });
 
-  test('uses a provided role created in the stack without adding permissions', () => {
+  test('adds the ACME permissions to a provided role created in the stack', () => {
     const stack = new Stack();
     const endpoint = new AcmeEndpoint(stack, 'Endpoint');
     const role = new iam.Role(stack, 'Role', { assumedBy: new iam.ServicePrincipal('acm-acme.amazonaws.com') });
@@ -517,7 +549,12 @@ describe('AcmeExternalAccountBinding', () => {
 
     const template = Template.fromStack(stack);
     template.resourceCountIs('AWS::IAM::Role', 1);
-    template.resourceCountIs('AWS::IAM::Policy', 0);
+    template.hasResourceProperties('AWS::IAM::Policy', {
+      Roles: [{ Ref: 'Role1ABCC5F0' }],
+      PolicyDocument: {
+        Statement: issueStatements({ 'Fn::GetAtt': ['EndpointEEF1FD8F', 'AcmeEndpointArn'] }),
+      },
+    });
   });
 
   test('default role of a binding on an imported endpoint is scoped to that endpoint', () => {
@@ -624,7 +661,7 @@ describe('AcmeExternalAccountBinding', () => {
     expect(binding.grantPrincipal).toBe(role);
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
       PolicyDocument: {
-        Statement: [{ Action: 'acm:RequestCertificate', Effect: 'Allow', Resource: '*' }],
+        Statement: Match.arrayWith([{ Action: 'acm:RequestCertificate', Effect: 'Allow', Resource: '*' }]),
       },
       Roles: [{ Ref: Match.stringLikeRegexp('^Role') }],
     });
@@ -728,38 +765,12 @@ describe('static type checks', () => {
 });
 
 describe('grants', () => {
-  const stackCertificateArn = { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':acm:', { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' }, ':certificate/*']] };
-  const issueStatements = (endpointArn: any, certificateArn: any = stackCertificateArn) => [
-    {
-      Action: 'acm:RequestCertificate',
-      Effect: 'Allow',
-      Resource: '*',
-      Condition: {
-        StringEquals: {
-          'acm:CertificateKeyPairOrigin': 'ACME',
-          'aws:PrincipalTag/acme-endpoint-arn': endpointArn,
-        },
-      },
-    },
-    {
-      Action: ['acm:AddTagsToCertificate', 'acm:RevokeCertificate'],
-      Effect: 'Allow',
-      Resource: certificateArn,
-      Condition: {
-        StringEquals: {
-          'acm:CertificateKeyPairOrigin': 'ACME',
-          'aws:PrincipalTag/acme-endpoint-arn': endpointArn,
-        },
-      },
-    },
-  ];
-
-  test('issueCertificates grants issue, tag and revoke to a role', () => {
+  test('externalAccountBindingRole grants issue, tag and revoke to a role', () => {
     const stack = new Stack();
     const endpoint = new AcmeEndpoint(stack, 'Endpoint');
     const role = new iam.Role(stack, 'Role', { assumedBy: new iam.ServicePrincipal('acm-acme.amazonaws.com') });
 
-    endpoint.grants.issueCertificates(role);
+    endpoint.grants.externalAccountBindingRole(role);
 
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
       Roles: [{ Ref: 'Role1ABCC5F0' }],
@@ -769,12 +780,12 @@ describe('grants', () => {
     });
   });
 
-  test('issueCertificates grants to a user', () => {
+  test('externalAccountBindingRole grants to a user', () => {
     const stack = new Stack();
     const endpoint = new AcmeEndpoint(stack, 'Endpoint');
     const user = new iam.User(stack, 'User');
 
-    endpoint.grants.issueCertificates(user);
+    endpoint.grants.externalAccountBindingRole(user);
 
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
       Users: [{ Ref: 'User00B015A1' }],
@@ -784,13 +795,13 @@ describe('grants', () => {
     });
   });
 
-  test('issueCertificates uses the region and account of an imported endpoint', () => {
+  test('externalAccountBindingRole uses the region and account of an imported endpoint', () => {
     const stack = new Stack(undefined, 'Stack', { env: { account: '111111111111', region: 'eu-west-1' } });
     const endpointArn = 'arn:aws:acm:ap-southeast-2:222222222222:acme-endpoint/11111111-2222-3333-4444-555555555555';
     const endpoint = AcmeEndpoint.fromAcmeEndpointArn(stack, 'Endpoint', endpointArn);
     const role = new iam.Role(stack, 'Role', { assumedBy: new iam.ServicePrincipal('acm-acme.amazonaws.com') });
 
-    endpoint.grants.issueCertificates(role);
+    endpoint.grants.externalAccountBindingRole(role);
 
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
       PolicyDocument: {
@@ -802,12 +813,12 @@ describe('grants', () => {
     });
   });
 
-  test('issueCertificates grants to an imported role', () => {
+  test('externalAccountBindingRole grants to an imported role', () => {
     const stack = new Stack();
     const endpoint = AcmeEndpoint.fromAcmeEndpointArn(stack, 'Endpoint', ENDPOINT_ARN);
     const role = iam.Role.fromRoleArn(stack, 'Role', 'arn:aws:iam::123456789012:role/acme-issuance');
 
-    endpoint.grants.issueCertificates(role);
+    endpoint.grants.externalAccountBindingRole(role);
 
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
       Roles: ['acme-issuance'],
@@ -817,21 +828,20 @@ describe('grants', () => {
     });
   });
 
-  test('issueCertificates returns a grant that cannot be added to a service principal', () => {
+  test('externalAccountBindingRole returns a grant that cannot be added to a service principal', () => {
     const stack = new Stack();
     const endpoint = new AcmeEndpoint(stack, 'Endpoint');
 
-    const grant = endpoint.grants.issueCertificates(new iam.ServicePrincipal('acm-acme.amazonaws.com'));
+    const grant = endpoint.grants.externalAccountBindingRole(new iam.ServicePrincipal('acm-acme.amazonaws.com'));
 
     expect(grant.success).toBe(false);
   });
 
-  test('a provided role gets the same permissions as the default role when granted', () => {
+  test('a provided role gets the same permissions as the default role', () => {
     const stack = new Stack();
     const endpoint = new AcmeEndpoint(stack, 'Endpoint');
     const role = new iam.Role(stack, 'Role', { assumedBy: new iam.ServicePrincipal('acm-acme.amazonaws.com') });
 
-    endpoint.grants.issueCertificates(role);
     endpoint.addExternalAccountBinding('Provided', { role });
     endpoint.addExternalAccountBinding('Generated');
 

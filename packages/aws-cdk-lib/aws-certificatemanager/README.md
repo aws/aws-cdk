@@ -241,10 +241,10 @@ binding.addToRolePolicy(new iam.PolicyStatement({
 ```
 
 You can also bring your own role. Its trust policy must allow the `acm-acme.amazonaws.com` service principal
-`sts:AssumeRole`, `sts:TagSession` and `sts:SetSourceIdentity`. No permissions are added to it. Grant the permissions
-that the default role has with `endpoint.grants.issueCertificates(role)`. It allows `acm:RequestCertificate`,
-`acm:AddTagsToCertificate` and `acm:RevokeCertificate`, only for ACME certificates and only in sessions that ACM
-establishes for this endpoint. See
+`sts:AssumeRole`, `sts:TagSession` and `sts:SetSourceIdentity`. The binding adds the same permissions to it as to the
+default role: `acm:RequestCertificate`, `acm:AddTagsToCertificate` and `acm:RevokeCertificate`, only for ACME
+certificates and only in sessions that ACM establishes for this endpoint. Restrict them with `Deny` statements as shown
+above. See
 [IAM for ACME certificate automation](https://docs.aws.amazon.com/acm/latest/userguide/security-iam-acme.html).
 
 ```ts
@@ -253,9 +253,11 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 declare const endpoint: acm.AcmeEndpoint;
 declare const issuanceRole: iam.Role;
 
-endpoint.grants.issueCertificates(issuanceRole);
 endpoint.addExternalAccountBinding('OpsTeam', { role: issuanceRole });
 ```
+
+To give a role these permissions without creating the binding in the same app, use
+`endpoint.grants.externalAccountBindingRole(role)`.
 
 ### ACME metrics
 

@@ -44,14 +44,15 @@ export interface AcmeExternalAccountBindingOptions {
    * clients registered with this binding.
    *
    * The role must trust the `acm-acme.amazonaws.com` service principal for
-   * `sts:AssumeRole`, `sts:TagSession` and `sts:SetSourceIdentity`. No
-   * permissions are added to a role that you provide. Grant them with
-   * `endpoint.grants.issueCertificates(role)`.
+   * `sts:AssumeRole`, `sts:TagSession` and `sts:SetSourceIdentity`. The
+   * binding adds the permissions to issue, tag and revoke ACME certificates
+   * for this endpoint to the role, as it does for the default role. Restrict
+   * them further with `Deny` statements.
    *
    * @see https://docs.aws.amazon.com/acm/latest/userguide/security-iam-acme.html
-   * @default - a role is created that may issue and revoke ACME certificates
-   * for any domain validated on the endpoint, only in sessions that ACM
-   * establishes for the endpoint on behalf of this account
+   * @default - a role is created that ACM can assume only on behalf of this
+   * account, with the permissions to issue, tag and revoke ACME certificates
+   * for any domain validated on the endpoint
    */
   readonly role?: iam.IRoleRef & iam.IGrantable;
 
@@ -154,7 +155,10 @@ export class AcmeExternalAccountBinding extends Resource implements IAcmeExterna
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
-    const role = props.role ?? this.createDefaultRole(props.endpoint);
+    const role = props.role ?? this.createDefaultRole();
+    // ACM tags the assumed-role session with the ARN of the endpoint it acts for,
+    // so the permissions only apply to sessions of this binding's endpoint
+    AcmeEndpointGrants.fromAcmeEndpoint(props.endpoint).externalAccountBindingRole(role);
     this.role = role;
     this.grantPrincipal = role.grantPrincipal;
 
@@ -182,7 +186,7 @@ export class AcmeExternalAccountBinding extends Resource implements IAcmeExterna
     this.grantPrincipal.addToPrincipalPolicy(statement);
   }
 
-  private createDefaultRole(endpoint: IAcmeEndpointRef): iam.Role {
+  private createDefaultRole(): iam.Role {
     // Only allow sessions that ACM establishes for ACME, whose source identities begin with `acm-acme-`,
     // on behalf of this account (confused deputy prevention)
     const conditions = {
@@ -197,10 +201,6 @@ export class AcmeExternalAccountBinding extends Resource implements IAcmeExterna
       principals: [new iam.ServicePrincipal(ACME_SERVICE_PRINCIPAL)],
       conditions,
     }));
-
-    // ACM tags the assumed-role session with the ARN of the endpoint it acts for,
-    // so the permissions only apply to sessions of this binding's endpoint
-    AcmeEndpointGrants.fromAcmeEndpoint(endpoint).issueCertificates(role);
     return role;
   }
 
