@@ -199,8 +199,8 @@ endpoint.addExternalAccountBinding('WebTeam');
 
 The stack deployment waits until ACM has validated the domain. If you do not specify a `hostedZone`, create the DNS
 validation record while the deployment is in progress, otherwise the deployment does not complete. The CDK adds a warning
-in this case. To suppress it, acknowledge the warning ID
-`@aws-cdk/aws-certificatemanager:acmeDomainValidationWithoutHostedZone` with `Annotations.of(validation).acknowledgeWarning()`.
+in this case. To suppress it, acknowledge the warning on the domain validation returned by `addDomainValidation()`, for example
+`Annotations.of(validation).acknowledgeWarning('@aws-cdk/aws-certificatemanager:acmeDomainValidationWithoutHostedZone')`.
 
 Provide the `endpoint.acmeEndpointUrl` to your ACME clients. The key ID and MAC key of an external account binding are not
 available through CloudFormation. Retrieve them with

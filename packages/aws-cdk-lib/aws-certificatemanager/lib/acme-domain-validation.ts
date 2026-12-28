@@ -43,7 +43,11 @@ export interface AcmeDomainValidationOptions {
   /**
    * Whether certificates may be issued for the exact domain name.
    *
-   * @default - ACM default
+   * ACM applies the default when this flag is not set, even if other domain
+   * scope flags are set. At least one of `allowExactDomain`, `allowSubdomains`
+   * and `allowWildcards` must be enabled.
+   *
+   * @default true
    */
   readonly allowExactDomain?: boolean;
 
@@ -51,7 +55,10 @@ export interface AcmeDomainValidationOptions {
    * Whether certificates may be issued for subdomains of the domain name,
    * for example `api.example.com` for `example.com`.
    *
-   * @default - ACM default
+   * ACM applies the default when this flag is not set, even if other domain
+   * scope flags are set.
+   *
+   * @default false
    */
   readonly allowSubdomains?: boolean;
 
@@ -59,7 +66,10 @@ export interface AcmeDomainValidationOptions {
    * Whether wildcard certificates may be issued for the domain name,
    * for example `*.example.com` for `example.com`.
    *
-   * @default - ACM default
+   * ACM applies the default when this flag is not set, even if other domain
+   * scope flags are set.
+   *
+   * @default false
    */
   readonly allowWildcards?: boolean;
 
