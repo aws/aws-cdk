@@ -4595,6 +4595,20 @@ describe('bucket', () => {
       });
     });
 
+    test('fails when the replication destination is not versioned', () => {
+      const app = new cdk.App();
+      const stack = new cdk.Stack(app, 'stack');
+      const dstBucket = new s3.Bucket(stack, 'DstBucket');
+      new s3.Bucket(stack, 'SrcBucket', {
+        versioned: true,
+        replicationRules: [
+          { destination: dstBucket },
+        ],
+      });
+
+      expect(() => Template.fromStack(stack)).toThrow(/CloudFormation-Validate::E9020/);
+    });
+
     test('full settings', () => {
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'stack');
