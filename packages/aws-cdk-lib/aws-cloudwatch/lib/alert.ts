@@ -1,9 +1,9 @@
 import { Construct } from 'constructs';
+import { AccessProfile } from './access-profile';
 import type { AlertNotificationRule } from './alert-target';
 import type { AlertReference, IAccessProfileRef, IAlertRef, ISpaceRef } from './cloudwatch.generated';
 import { CfnAlert } from './cloudwatch.generated';
 import type { AlertRule } from './omni-alert-rule';
-import { tracksAlertGrants } from './private/access-profile-grants';
 import { spaceIdFromRef } from './private/omni-ids';
 import * as cdk from '../../core';
 import type { IArrayBox } from '../../core/lib/helpers-internal';
@@ -332,7 +332,7 @@ export class Alert extends cdk.Resource implements IAlert {
     // The service checks at create time that the alert may use its profile, so the alert waits for the profile's
     // grants. The group is read at synthesis, so grants defined after the alert count too. A referenced profile in
     // another stack is left out: the alert's stack does not depend on that stack, which may depend on the alert's.
-    if (tracksAlertGrants(props.profile) && (profileResource || cdk.Stack.of(props.profile) === cdk.Stack.of(this))) {
+    if (AccessProfile.isAccessProfile(props.profile) && (profileResource || cdk.Stack.of(props.profile) === cdk.Stack.of(this))) {
       this.node.addDependency(props.profile._alertGrants);
     }
 

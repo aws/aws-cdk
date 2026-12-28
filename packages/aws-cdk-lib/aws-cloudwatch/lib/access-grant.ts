@@ -3,10 +3,10 @@ import type { AccessGrantPermission } from './access-grant-permission';
 import type { AccessGrantPrincipal } from './access-grant-principal';
 import type { ResourceScope, ScopedAction } from './access-grant-scoped-action';
 import { ScopedResourceType } from './access-grant-scoped-action';
+import { AccessProfile } from './access-profile';
 import type { AccessGrantReference, IAccessGrantRef, ISpaceRef } from './cloudwatch.generated';
 import { CfnAccessGrant } from './cloudwatch.generated';
 import type { DomainIdentifier } from './domain-identifier';
-import { tracksAlertGrants } from './private/access-profile-grants';
 import { domainIdOfSpace, spaceIdFromRef } from './private/omni-ids';
 import { renderOmniPrincipal } from './private/omni-principal';
 import * as cdk from '../../core';
@@ -295,14 +295,12 @@ export class AccessGrant extends cdk.Resource implements IAccessGrant {
     if (principal._dependable) {
       this.resource.node.addDependency(principal._dependable);
     }
-    // Register this grant on each profile it names, so alerts on that profile are created after it. Two kinds are
-    // left out, because the alert would then wait for a grant that waits for it: a grant on alert resources, which
-    // can name an alert on the profile, and a grant in another stack than the profile, whose stack already depends
-    // on the profile's stack. An alert never needs either kind to be created.
+    // Alerts on this profile wait for this grant, unless it is on alert resources or in another stack than the
+    // profile. Either would make the alert and the grant wait for each other.
     const onAlertResources = (props.permission.scopedActions ?? [])
       .some(action => (action.resources ?? []).some(resource => resource.resourceType.value === ScopedResourceType.ALERT.value));
     for (const profile of [principal._accessProfile, props.permission._accessProfile]) {
-      if (tracksAlertGrants(profile) && !onAlertResources && cdk.Stack.of(profile) === cdk.Stack.of(this)) {
+      if (AccessProfile.isAccessProfile(profile) && !onAlertResources && cdk.Stack.of(profile) === cdk.Stack.of(this)) {
         profile._registerAlertGrant(this);
       }
     }

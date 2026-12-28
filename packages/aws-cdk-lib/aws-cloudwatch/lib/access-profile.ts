@@ -141,10 +141,21 @@ export interface AccessProfileAttributes {
  */
 export interface AccessProfileGrantOptions extends AccessGrantCommonOptions {}
 
+const IS_ACCESS_PROFILE = Symbol.for('@aws-cdk/aws-cloudwatch.AccessProfile');
+
 /**
  * The implementation of `IAccessProfile` shared by a profile defined in the app and a referenced profile.
  */
 abstract class AccessProfileBase extends cdk.Resource implements IAccessProfile {
+  /**
+   * Whether `x` is an `AccessProfile`, or a profile referenced with `AccessProfile.fromAccessProfileAttributes()`.
+   *
+   * @param x - the object to check
+   */
+  public static isAccessProfile(x: any): x is AccessProfileBase {
+    return x !== null && typeof x === 'object' && IS_ACCESS_PROFILE in x;
+  }
+
   public abstract readonly accessProfileArn: string;
   public abstract readonly accessProfileId: string;
   public abstract readonly accessProfileType: string;
@@ -155,6 +166,11 @@ abstract class AccessProfileBase extends cdk.Resource implements IAccessProfile 
   public abstract readonly accessProfileRef: AccessProfileReference;
 
   private readonly alertGrants = new DependencyGroup();
+
+  constructor(scope: Construct, id: string, props: cdk.ResourceProps = {}) {
+    super(scope, id, props);
+    Object.defineProperty(this, IS_ACCESS_PROFILE, { value: true });
+  }
 
   @MethodMetadata()
   public addAccessGrant(id: string, options: AccessProfileGrantOptions): AccessGrant {
