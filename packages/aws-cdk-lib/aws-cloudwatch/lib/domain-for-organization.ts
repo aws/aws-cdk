@@ -222,7 +222,10 @@ abstract class DomainForOrganizationBase extends cdk.Resource implements IDomain
  * A referenced organization domain, whose ARN, Region and owner account are known only when it is
  * referenced by ARN.
  */
+@propertyInjectable
 class ImportedDomainForOrganization extends DomainForOrganizationBase {
+  /** Uniquely identifies this class. */
+  public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-cloudwatch.ImportedDomainForOrganization';
   public readonly domainForOrganizationEndpointUrl = undefined;
   public readonly domainAccessRole = undefined;
   private readonly arn?: cdk.ArnComponents;
@@ -234,6 +237,8 @@ class ImportedDomainForOrganization extends DomainForOrganizationBase {
     private readonly knownArn?: string,
   ) {
     super(scope, id, knownArn ? { environmentFromArn: knownArn } : {});
+    // Enhanced CDK Analytics Telemetry
+    addConstructMetadata(this, domainForOrganizationId);
     this.arn = knownArn ? cdk.Arn.split(knownArn, cdk.ArnFormat.SLASH_RESOURCE_NAME) : undefined;
   }
 
