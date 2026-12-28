@@ -40,11 +40,9 @@ export interface ScheduledFargateTaskImageOptions extends ScheduledTaskImageProp
  */
 export interface ScheduledFargateTaskDefinitionOptions {
   /**
-   * The task definition to use for tasks in the service. Image or taskDefinition must be specified, but not both.
+   * The task definition to use for tasks in the service.
    *
    * [disable-awslint:ref-via-interface]
-   *
-   * @default - none
    */
   readonly taskDefinition: FargateTaskDefinition;
 }
@@ -118,6 +116,7 @@ export class ScheduledFargateTask extends ScheduledTaskBase {
       securityGroups: props.securityGroups,
       propagateTags: props.propagateTags,
       tags: props.tags,
+      role: props.role,
     });
 
     this.addTaskAsTarget(this.task);

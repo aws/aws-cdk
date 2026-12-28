@@ -1,0 +1,20 @@
+{
+  "/aws-cdk-route53-cloudfront-alias-integ-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkroute53cloudfrontaliasintegtestDefaultTestDeployAssertFC81AA74.template.json"
+    }
+  ],
+  "/aws-cdk-route53-cloudfront-alias-integ-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-route53-cloudfront-alias-integ-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

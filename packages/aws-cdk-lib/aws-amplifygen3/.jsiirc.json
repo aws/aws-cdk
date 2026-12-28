@@ -1,0 +1,13 @@
+{
+  "targets": {
+    "java": {
+      "package": "software.amazon.awscdk.services.amplifygen3"
+    },
+    "dotnet": {
+      "namespace": "Amazon.CDK.AWS.AmplifyGen3"
+    },
+    "python": {
+      "module": "aws_cdk.aws_amplifygen3"
+    }
+  }
+}

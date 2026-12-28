@@ -239,7 +239,7 @@ export class CaptionFontSize {
   /**
    * An exact font size, in points.
    *
-   * @param points the font size in points; must be a positive integer
+   * @param points - the font size in points; must be a positive integer
    */
   public static of(points: number): CaptionFontSize {
     if (!Token.isUnresolved(points) && (!Number.isInteger(points) || points <= 0)) {

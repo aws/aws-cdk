@@ -1,0 +1,97 @@
+{
+  "/userpool-domain-alias-target": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "userpool-domain-alias-target.template.json"
+    }
+  ],
+  "/userpool-domain-alias-target/HostedZone": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "zoneName": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "zoneName": "*"
+      }
+    }
+  ],
+  "/userpool-domain-alias-target/UserPool": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/userpool-domain-alias-target/UserPoolDomain": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "userPool": "*",
+        "cognitoDomain": {
+          "domainPrefix": "*"
+        }
+      }
+    }
+  ],
+  "/userpool-domain-alias-target/AWSCloudFrontPartitionHostedZoneIdMap": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWSCloudFrontPartitionHostedZoneIdMap"
+    }
+  ],
+  "/userpool-domain-alias-target/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/userpool-domain-alias-target/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/userpool-domain-alias-target/HostedZone/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HostedZoneDB99F866"
+    }
+  ],
+  "/userpool-domain-alias-target/HostedZone/Alias": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "zone": "*",
+        "target": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "zone": "*",
+        "target": "*"
+      }
+    }
+  ],
+  "/userpool-domain-alias-target/UserPool/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "UserPool6BA7E5F2"
+    }
+  ],
+  "/userpool-domain-alias-target/UserPoolDomain/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "UserPoolDomain5479B217"
+    }
+  ],
+  "/userpool-domain-alias-target/HostedZone/Alias/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HostedZoneAlias40D2E006"
+    }
+  ]
+}

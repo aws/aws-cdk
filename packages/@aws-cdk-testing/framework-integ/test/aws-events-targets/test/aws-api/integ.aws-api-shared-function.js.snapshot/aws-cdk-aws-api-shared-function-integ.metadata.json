@@ -1,0 +1,397 @@
+{
+  "/aws-cdk-aws-api-shared-function-integ": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-aws-api-shared-function-integ.template.json"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/ScheduleRule": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "schedule": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventPattern": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addTarget": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:warning",
+      "data": "The feature flag '@aws-cdk/aws-events-targets:awsApiDedicatedFunction' is set to false, so AwsApi targets in this stack share one Lambda function and one execution role that holds every target's permission. Remove the flag or set it to true to give each target its own function and role. [ack: @aws-cdk/aws-events-targets:awsApiSharedFunction]",
+      "trace": [
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "AwsApi.bind (/workspace/packages/aws-cdk-lib/aws-events-targets/lib/aws-api.js:106:43)",
+        "PropertyInjectable.addTarget (/workspace/packages/aws-cdk-lib/aws-events/lib/rule.js:206:40)",
+        "PropertyInjectable.<anonymous> (/workspace/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "new AwsApiSharedFunction (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-events-targets/test/aws-api/integ.aws-api-shared-function.js:61:22)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-events-targets/test/aws-api/integ.aws-api-shared-function.js:96:15)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "timeout": "*",
+        "memorySize": "*",
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-singleton",
+      "data": true
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-runtime-family",
+      "data": 0
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-singleton",
+      "data": true
+    },
+    {
+      "type": "aws:cdk:is-custom-resource-handler-runtime-family",
+      "data": 0
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/TestParameter": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "parameterName": "*",
+        "stringValue": "*"
+      }
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/UpdateSSMRule": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "eventPattern": {
+          "source": "*",
+          "detailType": "*",
+          "detail": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventPattern": [
+          {
+            "source": "*",
+            "detailType": "*",
+            "detail": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addTarget": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:warning",
+      "data": "The feature flag '@aws-cdk/aws-events-targets:awsApiDedicatedFunction' is set to false, so AwsApi targets in this stack share one Lambda function and one execution role that holds every target's permission. Remove the flag or set it to true to give each target its own function and role. [ack: @aws-cdk/aws-events-targets:awsApiSharedFunction]",
+      "trace": [
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "AwsApi.bind (/workspace/packages/aws-cdk-lib/aws-events-targets/lib/aws-api.js:106:43)",
+        "PropertyInjectable.addTarget (/workspace/packages/aws-cdk-lib/aws-events/lib/rule.js:206:40)",
+        "PropertyInjectable.<anonymous> (/workspace/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "new AwsApiSharedFunction (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-events-targets/test/aws-api/integ.aws-api-shared-function.js:85:23)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-events-targets/test/aws-api/integ.aws-api-shared-function.js:96:15)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/ScheduleRule/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ScheduleRuleDA5BD877"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/ScheduleRule/ScheduleRuleTarget0Handler": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "timeout": "*",
+        "memorySize": "*",
+        "uuid": "*",
+        "lambdaPurpose": "*",
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMetadata": [
+          "*",
+          true
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMetadata": [
+          "*",
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addPermission": [
+          "*",
+          {
+            "scope": "*",
+            "action": "*",
+            "principal": {
+              "principalAccount": "*",
+              "assumeRoleAction": "*"
+            },
+            "sourceArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/ScheduleRule/AllowEventRuleawscdkawsapisharedfunctionintegScheduleRuleScheduleRuleTarget0HandlerECF2AA06": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ScheduleRuleAllowEventRuleawscdkawsapisharedfunctionintegScheduleRuleScheduleRuleTarget0HandlerECF2AA069151B4B8"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWSb4cf1abd4e4f4bc699441af7ccd9ec371511E620"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/TestParameter/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TestParameter95DD6E25"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/UpdateSSMRule/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "UpdateSSMRule6532685F"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/UpdateSSMRule/UpdateSSMRuleTarget0Handler": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "timeout": "*",
+        "memorySize": "*",
+        "uuid": "*",
+        "lambdaPurpose": "*",
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMetadata": [
+          "*",
+          true
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMetadata": [
+          "*",
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addPermission": [
+          "*",
+          {
+            "scope": "*",
+            "action": "*",
+            "principal": {
+              "principalAccount": "*",
+              "assumeRoleAction": "*"
+            },
+            "sourceArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/UpdateSSMRule/AllowEventRuleawscdkawsapisharedfunctionintegUpdateSSMRuleUpdateSSMRuleTarget0Handler2358C568": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "UpdateSSMRuleAllowEventRuleawscdkawsapisharedfunctionintegUpdateSSMRuleUpdateSSMRuleTarget0Handler2358C568F03F7E71"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/Exports/Output{\"Ref\":\"TestParameter95DD6E25\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefTestParameter95DD6E25D868FBA1"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWSb4cf1abd4e4f4bc699441af7ccd9ec37ServiceRole9FFE9C50"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-aws-api-shared-function-integ/AWSb4cf1abd4e4f4bc699441af7ccd9ec37/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWSb4cf1abd4e4f4bc699441af7ccd9ec37ServiceRoleDefaultPolicy4D43A7C1"
+    }
+  ]
+}

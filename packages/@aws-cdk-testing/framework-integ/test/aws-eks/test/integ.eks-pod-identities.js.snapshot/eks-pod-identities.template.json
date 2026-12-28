@@ -525,7 +525,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "55549d0bfa9628b306c349544b7d95017221e259e17875f3d38f2a3d2da5043f.zip"
+     "S3Key": "c56ac0efa74faf3860a6ae520c7c77aafc5252480c00537377a48f430c4084b2.zip"
     },
     "Timeout": 900,
     "MemorySize": 128,
@@ -536,7 +536,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Description": "Lambda function for removing all inbound/outbound rules from the VPC default security group"
    },
    "DependsOn": [
@@ -1182,7 +1182,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/45edd3cace2fe475f2ab3feef38fd1e767e70da3fe1219610e1413168bf9f45c.json"
+       "/2bccf9cc3000d61f56ad8ce749e0ef038ce02b35447c6a537bb24ed38db0f78d.json"
       ]
      ]
     }
@@ -1232,7 +1232,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/c34ef02ab06e50b4b8e01cf657ed0708f6f71ded18638003f59f015c109744cc.json"
+       "/9fa1fe2612975610a1dbdd380661f44d755692966456ef2f2cc6efd8178339bd.json"
       ]
      ]
     }

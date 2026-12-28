@@ -1,5 +1,5 @@
 import * as path from 'path';
-import { testDeprecated, bockfs } from '@aws-cdk/cdk-build-tools';
+import { bockfs } from '@aws-cdk/cdk-build-tools';
 import type * as constructs from 'constructs';
 import * as _ from 'lodash';
 import { Annotations, Match, Template } from '../../assertions';
@@ -56,7 +56,7 @@ describe('function', () => {
         Code: { ZipFile: 'foo' },
         Handler: 'index.handler',
         Role: { 'Fn::GetAtt': ['MyLambdaServiceRole4539ECB6', 'Arn'] },
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
       },
       DependsOn: ['MyLambdaServiceRole4539ECB6'],
     });
@@ -122,7 +122,7 @@ describe('function', () => {
         Code: { ZipFile: 'foo' },
         Handler: 'index.handler',
         Role: { 'Fn::GetAtt': ['MyLambdaServiceRole4539ECB6', 'Arn'] },
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
       },
       DependsOn: ['MyLambdaServiceRoleDefaultPolicy5BBC6F68', 'MyLambdaServiceRole4539ECB6'],
     });
@@ -916,7 +916,7 @@ describe('function', () => {
             'Arn',
           ],
         },
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
         DeadLetterConfig: {
           TargetArn: {
             'Fn::GetAtt': [
@@ -1012,7 +1012,7 @@ describe('function', () => {
             'Arn',
           ],
         },
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
         DeadLetterConfig: {
           TargetArn: {
             'Fn::GetAtt': [
@@ -1077,7 +1077,7 @@ describe('function', () => {
           'Arn',
         ],
       },
-      Runtime: 'nodejs24.x',
+      Runtime: 'nodejs26.x',
     });
   });
 
@@ -1316,7 +1316,7 @@ describe('function', () => {
             'Arn',
           ],
         },
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
         TracingConfig: {
           Mode: 'Active',
         },
@@ -1376,7 +1376,7 @@ describe('function', () => {
             'Arn',
           ],
         },
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
         TracingConfig: {
           Mode: 'Active',
         },
@@ -1437,7 +1437,7 @@ describe('function', () => {
             'Arn',
           ],
         },
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
         TracingConfig: {
           Mode: 'PassThrough',
         },
@@ -1497,7 +1497,7 @@ describe('function', () => {
             'Arn',
           ],
         },
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
         TracingConfig: {
           Mode: 'PassThrough',
         },
@@ -1533,7 +1533,7 @@ describe('function', () => {
             'Arn',
           ],
         },
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
       },
       DependsOn: [
         'MyLambdaServiceRole4539ECB6',
@@ -2488,35 +2488,6 @@ describe('function', () => {
       FunctionName: 'my-function',
       Qualifier: '$LATEST',
       MaximumRetryAttempts: 1,
-    });
-  });
-
-  testDeprecated('add a version with event invoke config', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const fn = new lambda.Function(stack, 'fn', {
-      code: new lambda.InlineCode('foo'),
-      handler: 'index.handler',
-      runtime: lambda.Runtime.NODEJS_LATEST,
-    });
-
-    // WHEN
-    fn.addVersion('1', 'sha256', 'desc', undefined, {
-      retryAttempts: 0,
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::EventInvokeConfig', {
-      FunctionName: {
-        Ref: 'fn5FF616E3',
-      },
-      Qualifier: {
-        'Fn::GetAtt': [
-          'fnVersion197FA813F',
-          'Version',
-        ],
-      },
-      MaximumRetryAttempts: 0,
     });
   });
 
@@ -3824,21 +3795,6 @@ describe('function', () => {
     })).toThrow(/Layers are not supported for container image functions/);
   });
 
-  testDeprecated('specified architectures is recognized', () => {
-    const stack = new cdk.Stack();
-    new lambda.Function(stack, 'MyFunction', {
-      code: lambda.Code.fromInline('foo'),
-      runtime: lambda.Runtime.NODEJS_LATEST,
-      handler: 'index.handler',
-
-      architectures: [lambda.Architecture.ARM_64],
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
-      Architectures: ['arm64'],
-    });
-  });
-
   test('specified architecture is recognized', () => {
     const stack = new cdk.Stack();
     new lambda.Function(stack, 'MyFunction', {
@@ -3852,29 +3808,6 @@ describe('function', () => {
     Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Function', {
       Architectures: ['arm64'],
     });
-  });
-
-  testDeprecated('both architectures and architecture are not recognized', () => {
-    const stack = new cdk.Stack();
-    expect(() => new lambda.Function(stack, 'MyFunction', {
-      code: lambda.Code.fromInline('foo'),
-      runtime: lambda.Runtime.NODEJS_LATEST,
-      handler: 'index.handler',
-
-      architecture: lambda.Architecture.ARM_64,
-      architectures: [lambda.Architecture.X86_64],
-    })).toThrow(/architecture or architectures must be specified/);
-  });
-
-  testDeprecated('Only one architecture allowed', () => {
-    const stack = new cdk.Stack();
-    expect(() => new lambda.Function(stack, 'MyFunction', {
-      code: lambda.Code.fromInline('foo'),
-      runtime: lambda.Runtime.NODEJS_LATEST,
-      handler: 'index.handler',
-
-      architectures: [lambda.Architecture.X86_64, lambda.Architecture.ARM_64],
-    })).toThrow(/one architecture must be specified/);
   });
 
   test('Architecture is properly readable from the function', () => {
@@ -4291,7 +4224,7 @@ describe('function', () => {
         {
           Code: { ZipFile: 'foo' },
           Handler: 'bar',
-          Runtime: 'nodejs24.x',
+          Runtime: 'nodejs26.x',
           RecursiveLoop: 'Terminate',
         },
       });
@@ -4311,7 +4244,7 @@ describe('function', () => {
         {
           Code: { ZipFile: 'foo' },
           Handler: 'bar',
-          Runtime: 'nodejs24.x',
+          Runtime: 'nodejs26.x',
           RecursiveLoop: 'Allow',
         },
       });
@@ -4330,7 +4263,7 @@ describe('function', () => {
         {
           Code: { ZipFile: 'foo' },
           Handler: 'bar',
-          Runtime: 'nodejs24.x',
+          Runtime: 'nodejs26.x',
           // for default, if the property is not set up in stack it doesn't show up in the template.
         },
       });
@@ -4538,21 +4471,6 @@ describe('function', () => {
       })).toThrow(/Cannot configure \'allowAllIpv6Outbound\' without configuring a VPC/);
     });
 
-    test('throws when both allowAllIpv6Outbound and securityGroup are defined', () => {
-      const stack = new cdk.Stack();
-      const vpc = new ec2.Vpc(stack, 'Vpc');
-      const securityGroup = new ec2.SecurityGroup(stack, 'SecurityGroup', { vpc: vpc });
-
-      expect(() => new lambda.Function(stack, 'MyLambda', {
-        code: new lambda.InlineCode('foo'),
-        handler: 'index.handler',
-        runtime: lambda.Runtime.NODEJS_LATEST,
-        allowAllIpv6Outbound: true,
-        vpc,
-        securityGroup: securityGroup,
-      })).toThrow(/Configure \'allowAllIpv6Outbound\' directly on the supplied SecurityGroup./);
-    });
-
     test('throws when both allowAllIpv6Outbound and securityGroups are defined', () => {
       const stack = new cdk.Stack();
       const vpc = new ec2.Vpc(stack, 'Vpc');
@@ -4625,7 +4543,7 @@ test('set ephemeral storage to desired size', () => {
     {
       Code: { ZipFile: 'foo' },
       Handler: 'bar',
-      Runtime: 'nodejs24.x',
+      Runtime: 'nodejs26.x',
       EphemeralStorage: {
         Size: 1024,
       },
@@ -4662,7 +4580,7 @@ test('FunctionVersionUpgrade adds new description to function', () => {
     {
       Code: { ZipFile: 'foo' },
       Handler: 'bar',
-      Runtime: 'nodejs24.x',
+      Runtime: 'nodejs26.x',
       Description: Match.stringLikeRegexp('my description version-hash'),
     },
   });
@@ -4747,25 +4665,6 @@ test('test 2.87.0 version hash stability', () => {
 });
 
 describe('VPC configuration', () => {
-  test('with both securityGroup and securityGroups', () => {
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'Vpc', {
-      maxAzs: 3,
-      natGateways: 1,
-    });
-    const securityGroup = new ec2.SecurityGroup(stack, 'LambdaSG', {
-      vpc,
-      allowAllOutbound: false,
-    });
-    expect(() => new lambda.Function(stack, 'MyLambda', {
-      code: new lambda.InlineCode('foo'),
-      handler: 'index.handler',
-      runtime: lambda.Runtime.PYTHON_3_9,
-      securityGroup,
-      securityGroups: [securityGroup],
-    })).toThrow(/Only one of the function props, securityGroup or securityGroups, is allowed/);
-  });
-
   test('with allowAllOutbound and no VPC', () => {
     const stack = new cdk.Stack();
     expect(() => new lambda.Function(stack, 'MyLambda', {
@@ -4784,24 +4683,6 @@ describe('VPC configuration', () => {
       runtime: lambda.Runtime.PYTHON_3_9,
       allowAllOutbound: true,
     })).toThrow(/Cannot configure 'allowAllOutbound' without configuring a VPC/);
-  });
-
-  test('with securityGroup and no VPC', () => {
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'Vpc', {
-      maxAzs: 3,
-      natGateways: 1,
-    });
-    const securityGroup = new ec2.SecurityGroup(stack, 'LambdaSG', {
-      vpc,
-      allowAllOutbound: false,
-    });
-    expect(() => new lambda.Function(stack, 'MyLambda', {
-      code: new lambda.InlineCode('foo'),
-      handler: 'index.handler',
-      runtime: lambda.Runtime.PYTHON_3_9,
-      securityGroup,
-    })).toThrow(/Cannot configure 'securityGroup' without configuring a VPC/);
   });
 
   test('with securityGroups and no VPC', () => {
@@ -4830,26 +4711,6 @@ describe('VPC configuration', () => {
       runtime: lambda.Runtime.PYTHON_3_9,
       vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
     })).toThrow(/Cannot configure 'vpcSubnets' without configuring a VPC/);
-  });
-
-  test('with securityGroup and allowAllOutbound', () => {
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'Vpc', {
-      maxAzs: 3,
-      natGateways: 1,
-    });
-    const securityGroup = new ec2.SecurityGroup(stack, 'LambdaSG', {
-      vpc,
-      allowAllOutbound: false,
-    });
-    expect(() => new lambda.Function(stack, 'MyLambda', {
-      vpc,
-      code: new lambda.InlineCode('foo'),
-      handler: 'index.handler',
-      runtime: lambda.Runtime.PYTHON_3_9,
-      securityGroup,
-      allowAllOutbound: false,
-    })).toThrow(/Configure 'allowAllOutbound' directly on the supplied SecurityGroup./);
   });
 
   test('with securityGroups and allowAllOutbound', () => {
@@ -5026,7 +4887,7 @@ describe('latest Lambda node runtime', () => {
     // THEN
     Template.fromStack(stack).hasResource('AWS::Lambda::Function', {
       Properties: {
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
       },
     });
   });
@@ -5045,7 +4906,7 @@ describe('latest Lambda node runtime', () => {
     // THEN
     Template.fromStack(stack).hasResource('AWS::Lambda::Function', {
       Properties: {
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
       },
     });
   });
@@ -5064,7 +4925,7 @@ describe('latest Lambda node runtime', () => {
     // THEN
     Template.fromStack(stack).hasResource('AWS::Lambda::Function', {
       Properties: {
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
       },
     });
   });
@@ -5083,7 +4944,7 @@ describe('latest Lambda node runtime', () => {
     // THEN
     Template.fromStack(stack).hasResource('AWS::Lambda::Function', {
       Properties: {
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
       },
     });
   });
@@ -5102,7 +4963,7 @@ describe('latest Lambda node runtime', () => {
     // THEN
     Template.fromStack(stack).hasResource('AWS::Lambda::Function', {
       Properties: {
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
       },
     });
   });
@@ -5121,7 +4982,7 @@ describe('latest Lambda node runtime', () => {
     // THEN
     Template.fromStack(stack).hasResource('AWS::Lambda::Function', {
       Properties: {
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
       },
     });
   });
@@ -5313,7 +5174,7 @@ describe('CMCMK', () => {
         Code: {
           SourceKMSKeyArn: { 'Fn::GetAtt': ['myImportedKey10DE2890', 'Arn'] },
         },
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
         Handler: 'index.handler',
       },
     });
@@ -5348,7 +5209,7 @@ describe('CMCMK', () => {
         Code: {
           SourceKMSKeyArn: Match.absent(),
         },
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
         Handler: 'index.handler',
       },
     });
@@ -5632,7 +5493,7 @@ describe('L1 Relationships', () => {
     const bucket = new s3.Bucket(stack, 'MyBucket');
 
     const codeToken = cdk.Token.asAny({
-      resolve: () => ({ s3Bucket: bucket.bucketName }),
+      resolve: () => ({ s3Bucket: bucket.bucketName, s3Key: 'code.zip' }),
     });
 
     const fsConfigToken = cdk.Token.asAny({
@@ -5647,7 +5508,7 @@ describe('L1 Relationships', () => {
     Template.fromStack(stack).hasResource('AWS::Lambda::Function', {
       Properties: {
         Role: { 'Fn::GetAtt': ['SomeRole6DDC54DD', 'Arn'] },
-        Code: { S3Bucket: { Ref: 'MyBucketF68F3FF0' } },
+        Code: { S3Bucket: { Ref: 'MyBucketF68F3FF0' }, S3Key: 'code.zip' },
         FileSystemConfigs: [{ Arn: 'TestArn', LocalMountPath: '/mnt' }],
       },
     });

@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "d5ad86282dcf173bcaf684d687de81f463c09b69a0f5581935787b098b607f9e": {
+      "displayName": "OmniDashboardIntegStack Template",
+      "source": {
+        "path": "OmniDashboardIntegStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-fa1798b0": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "d5ad86282dcf173bcaf684d687de81f463c09b69a0f5581935787b098b607f9e.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

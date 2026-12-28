@@ -29,14 +29,14 @@ export interface IVersion extends IFunction, IVersionRef {
   readonly lambda: IFunction;
 
   /**
-   * The ARN of the version for Lambda@Edge.
+   * The ARN of the version for `Lambda@Edge`.
    */
   readonly edgeArn: string;
 
   /**
    * Defines an alias for this version.
-   * @param aliasName The name of the alias
-   * @param options Alias options
+   * @param aliasName - The name of the alias
+   * @param options - Alias options
    *
    * @deprecated Calling `addAlias` on a `Version` object will cause the Alias to be replaced on every function update. Call `function.addAlias()` or `new Alias()` instead.
    */
@@ -138,7 +138,7 @@ export interface VersionAttributes {
  *
  * If you want to ensure that you're associating the right version with
  * the right deployment, specify the `codeSha256` property while
- * creating the `Version.
+ * creating the `Version`.
  */
 @propertyInjectable
 export class Version extends QualifiedFunctionBase implements IVersion {
@@ -148,9 +148,9 @@ export class Version extends QualifiedFunctionBase implements IVersion {
   /**
    * Construct a Version object from a Version ARN.
    *
-   * @param scope The cdk scope creating this resource
-   * @param id The cdk id of this resource
-   * @param versionArn The version ARN to create this version from
+   * @param scope - The cdk scope creating this resource
+   * @param id - The cdk id of this resource
+   * @param versionArn - The version ARN to create this version from
    */
   public static fromVersionArn(scope: Construct, id: string, versionArn: string): IVersion {
     const version = extractQualifierFromArn(versionArn);
@@ -292,21 +292,21 @@ export class Version extends QualifiedFunctionBase implements IVersion {
   public metric(metricName: string, props: cloudwatch.MetricOptions = {}): cloudwatch.Metric {
     // Metrics on Aliases need the "bare" function name, and the alias' ARN, this differs from the base behavior.
     return super.metric(metricName, {
-      dimensions: {
+      ...props,
+      dimensionsMap: props.dimensionsMap ?? {
         FunctionName: this.lambda.functionName,
         // construct the ARN from the underlying lambda so that alarms on an alias
         // don't cause a circular dependency with CodeDeploy
         // see: https://github.com/aws/aws-cdk/issues/2231
         Resource: `${this.lambda.functionArn}:${this.version}`,
       },
-      ...props,
     });
   }
 
   /**
    * Defines an alias for this version.
-   * @param aliasName The name of the alias (e.g. "live")
-   * @param options Alias options
+   * @param aliasName - The name of the alias (e.g. "live")
+   * @param options - Alias options
    * @deprecated Calling `addAlias` on a `Version` object will cause the Alias to be replaced on every function update. Call `function.addAlias()` or `new Alias()` instead.
    */
   @MethodMetadata()

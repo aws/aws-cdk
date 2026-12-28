@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "3795ae4a4cbb6cbfe0dc734ec6aea7001e9414ff5e1e9ca02285143fa604620d": {
+      "displayName": "OmniAccessGrantIntegStack Template",
+      "source": {
+        "path": "OmniAccessGrantIntegStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-20ed8905": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "3795ae4a4cbb6cbfe0dc734ec6aea7001e9414ff5e1e9ca02285143fa604620d.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

@@ -99,8 +99,8 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal (no-op if undefined)
-   * @param actions the set of actions to allow (i.e., 'dynamodb:PutItem', 'dynamodb:GetItem', etc.)
+   * @param grantee - the principal (no-op if undefined)
+   * @param actions - the set of actions to allow (i.e., 'dynamodb:PutItem', 'dynamodb:GetItem', etc.)
    */
   public grant(grantee: IGrantable, ...actions: string[]): Grant {
     if (isUnsupportedServicePrincipal(grantee.grantPrincipal)) {
@@ -130,8 +130,8 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal (no-op if undefined)
-   * @param actions the set of actions to allow (i.e., 'dynamodb:DescribeStream', 'dynamodb:GetRecords', etc.)
+   * @param grantee - the principal (no-op if undefined)
+   * @param actions - the set of actions to allow (i.e., 'dynamodb:DescribeStream', 'dynamodb:GetRecords', etc.)
    */
   public grantStream(grantee: IGrantable, ...actions: string[]): Grant {
     if (!this.tableStreamArn) {
@@ -155,7 +155,7 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   public grantStreamRead(grantee: IGrantable): Grant {
     this.grantTableListStreams(grantee);
@@ -171,7 +171,7 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   public grantTableListStreams(grantee: IGrantable): Grant {
     if (!this.tableStreamArn) {
@@ -195,7 +195,7 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   public grantReadData(grantee: IGrantable): Grant {
     const tableActions = perms.RESOURCE_READ_DATA_ACTIONS.concat(perms.DESCRIBE_TABLE);
@@ -216,7 +216,7 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   public grantWriteData(grantee: IGrantable): Grant {
     const tableActions = perms.WRITE_DATA_ACTIONS.concat(perms.DESCRIBE_TABLE);
@@ -235,7 +235,7 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   public grantReadWriteData(grantee: IGrantable): Grant {
     const tableActions = perms.RESOURCE_READ_DATA_ACTIONS.concat(perms.WRITE_DATA_ACTIONS).concat(perms.DESCRIBE_TABLE);
@@ -255,7 +255,7 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   public grantFullAccess(grantee: IGrantable): Grant {
     const keyActions = perms.KEY_READ_ACTIONS.concat(perms.KEY_WRITE_ACTIONS);
@@ -265,8 +265,8 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
   /**
    * Grants permissions on the table's encryption key.
    *
-   * @param grantee the principal to grant access to
-   * @param actions the KMS actions to grant
+   * @param grantee - the principal to grant access to
+   * @param actions - the KMS actions to grant
    */
   public grantOnKey(grantee: IGrantable, ...actions: string[]): GrantOnKeyResult {
     return {
@@ -328,10 +328,6 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    * You can customize this by using the `statistic` and `period` properties.
    */
   public metricUserErrors(props?: MetricOptions): Metric {
-    if (props?.dimensions) {
-      throw new ValidationError(lit`SupportedMetric`, '`dimensions` is not supported for the `UserErrors` metric', this);
-    }
-
     return this.metric('UserErrors', { statistic: 'sum', ...props, dimensionsMap: {} });
   }
 
@@ -352,13 +348,13 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    * You can customize this by using the `statistic` and `period` properties.
    */
   public metricSuccessfulRequestLatency(props?: MetricOptions): Metric {
-    if (!props?.dimensions?.Operation && !props?.dimensionsMap?.Operation) {
+    if (!props?.dimensionsMap?.Operation) {
       throw new ValidationError(lit`MustBeDimensionPassedMetric`, '`Operation` dimension must be passed for the `SuccessfulRequestLatency` metric', this);
     }
 
     const dimensionsMap = {
       TableName: this.tableName,
-      Operation: props.dimensionsMap?.Operation ?? props.dimensions?.Operation,
+      Operation: props.dimensionsMap.Operation,
     };
 
     const metricProps: MetricProps = {
@@ -421,15 +417,14 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    * @deprecated use `metricSystemErrorsForOperations`.
    */
   public metricSystemErrors(props?: MetricOptions): Metric {
-    if (!props?.dimensions?.Operation && !props?.dimensionsMap?.Operation) {
+    if (!props?.dimensionsMap?.Operation) {
       // 'Operation' must be passed because its an operational metric.
       throw new ValidationError(lit`MustBeOperationDimensionPassed`, "'Operation' dimension must be passed for the 'SystemErrors' metric.", this);
     }
 
     const dimensionsMap = {
       TableName: this.tableName,
-      ...props?.dimensions ?? {},
-      ...props?.dimensionsMap ?? {},
+      ...props.dimensionsMap,
     };
 
     return this.metric('SystemErrors', { statistic: 'sum', ...props, dimensionsMap });
@@ -439,10 +434,6 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    * Create a math expression for operations.
    */
   private sumMetricsForOperations(metricName: string, expressionLabel: string, props?: OperationsMetricOptions) {
-    if (props?.dimensions?.Operation) {
-      throw new ValidationError(lit`OperationDimensionSupported`, 'The Operation dimension is not supported. Use the `operations` property', this);
-    }
-
     const operations = props?.operations ?? Object.values(Operation);
     const values = this.createMetricForOperations(metricName, operations, { statistic: 'sum', ...props });
     const sum = new MathExpression({
@@ -467,14 +458,10 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
     const metrics: Record<string, IMetric> = {};
     const mapper = metricNameMapper ?? (op => op.toLowerCase());
 
-    if (props?.dimensions?.Operation) {
-      throw new ValidationError(lit`InvalidPropertiesOperationDimensionSupported`, 'Invalid properties. Operation dimension is not supported when calculating operational metrics', this);
-    }
-
     for (const operation of operations) {
       const metric = this.metric(metricName, {
         ...props,
-        dimensionsMap: { TableName: this.tableName, Operation: operation, ...props?.dimensions },
+        dimensionsMap: { TableName: this.tableName, Operation: operation },
       });
 
       const operationMetricName = mapper(operation);
@@ -492,8 +479,8 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
   /**
    * Adds an IAM policy statement associated with this table to an IAM principal's policy.
    *
-   * @param grantee the principal (no-op if undefined)
-   * @param options options for keyActions, tableActions, and streamActions
+   * @param grantee - the principal (no-op if undefined)
+   * @param options - options for keyActions, tableActions, and streamActions
    */
   private combinedGrant(grantee: IGrantable, options: {
     keyActions?: string[];
@@ -568,7 +555,7 @@ export abstract class TableBaseV2 extends Resource implements ITableV2, IResourc
    *
    * Note that this does not work with imported tables.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   public abstract addToResourcePolicy(statement: PolicyStatement): AddToResourcePolicyResult;
 }

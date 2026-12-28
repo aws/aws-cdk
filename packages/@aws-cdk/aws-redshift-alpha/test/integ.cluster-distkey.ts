@@ -35,14 +35,10 @@ class RedshiftDistKeyStack extends cdk.Stack {
 
     const cluster = new redshift.Cluster(this, 'Cluster', {
       vpc: vpc,
-      vpcSubnets: {
-        subnetType: ec2.SubnetType.PUBLIC,
-      },
       masterUser: {
         masterUsername: 'admin',
       },
       defaultDatabaseName: databaseName,
-      publiclyAccessible: true,
       encryptionKey: key,
     });
 
@@ -91,3 +87,5 @@ stacks.forEach(s => {
 new integ.IntegTest(app, 'aws-cdk-redshift-distkey-test', {
   testCases: stacks,
 });
+
+app.synth();

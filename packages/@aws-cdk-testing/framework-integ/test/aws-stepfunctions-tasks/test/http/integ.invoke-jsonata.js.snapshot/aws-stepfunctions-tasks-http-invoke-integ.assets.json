@@ -1,11 +1,12 @@
 {
-  "version": "53.0.0",
+  "version": "56.0.0",
   "files": {
     "c071afed018660f87ece6db422ff34407d45f6940181746b4c7f99af8f032a98": {
       "displayName": "AuthorizerHandler/Code",
       "source": {
         "path": "asset.c071afed018660f87ece6db422ff34407d45f6940181746b4c7f99af8f032a98",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-bc108962": {
@@ -15,16 +16,16 @@
         }
       }
     },
-    "f34f877d8888cac38ebde8650757af4cd5b582e8d085d185b1bb2078697de3e1": {
+    "2ccc233b394be49d31bbd991980d7f946a2cf45133e329d953e49372d681ce5c": {
       "displayName": "aws-stepfunctions-tasks-http-invoke-integ Template",
       "source": {
         "path": "aws-stepfunctions-tasks-http-invoke-integ.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-1ae6157e": {
+        "current_account-current_region-e8607020": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "f34f877d8888cac38ebde8650757af4cd5b582e8d085d185b1bb2078697de3e1.json",
+          "objectKey": "2ccc233b394be49d31bbd991980d7f946a2cf45133e329d953e49372d681ce5c.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

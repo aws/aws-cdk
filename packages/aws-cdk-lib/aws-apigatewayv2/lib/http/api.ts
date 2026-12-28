@@ -194,7 +194,7 @@ export interface HttpApiProps {
   /**
    * Whether to set the default route selection expression for the API.
    *
-   * When enabled, "${request.method} ${request.path}" is set as the default route selection expression.
+   * When enabled, "`${request.method}` `${request.path}`" is set as the default route selection expression.
    *
    * @default false
    */

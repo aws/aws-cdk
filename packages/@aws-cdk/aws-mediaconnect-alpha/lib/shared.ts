@@ -26,14 +26,14 @@ export class EncryptionAlgorithm {
 
   /**
    * Use a custom encryption algorithm value
-   * @param value The encryption algorithm string value
+   * @param value - The encryption algorithm string value
    */
   public static of(value: string): EncryptionAlgorithm {
     return new EncryptionAlgorithm(value);
   }
 
   /**
-   * @param value The encryption algorithm string value
+   * @param value - The encryption algorithm string value
    */
   private constructor(public readonly value: string) {}
 
@@ -58,14 +58,14 @@ export class KeyType {
 
   /**
    * Use a custom key type value
-   * @param value The key type string value
+   * @param value - The key type string value
    */
   public static of(value: string): KeyType {
     return new KeyType(value);
   }
 
   /**
-   * @param value The key type string value
+   * @param value - The key type string value
    */
   private constructor(public readonly value: string) {}
 
@@ -130,14 +130,14 @@ export class BridgeProtocol {
 
   /**
    * Use a custom bridge protocol value
-   * @param value The bridge protocol string value
+   * @param value - The bridge protocol string value
    */
   public static of(value: string): BridgeProtocol {
     return new BridgeProtocol(value);
   }
 
   /**
-   * @param value The bridge protocol string value
+   * @param value - The bridge protocol string value
    */
   private constructor(public readonly value: string) {}
 
@@ -182,7 +182,7 @@ export class GatewayNetwork {
   /**
    * Define a new gateway network.
    *
-   * @param props network properties
+   * @param props - network properties
    */
   public static define(props: GatewayNetworkDefineProps): GatewayNetwork {
     if (!Token.isUnresolved(props.name)) {
@@ -270,14 +270,14 @@ export class FailoverMode {
 
   /**
    * Use a custom failover mode value
-   * @param value The failover mode string value
+   * @param value - The failover mode string value
    */
   public static of(value: string): FailoverMode {
     return new FailoverMode(value);
   }
 
   /**
-   * @param value The failover mode string value
+   * @param value - The failover mode string value
    */
   private constructor(public readonly value: string) {}
 
@@ -310,7 +310,7 @@ export function toTitleCase(day: MaintenanceDay): string {
 
 /**
  * Validate a maintenance start hour string is in HH:00 format (24-hour, minutes must be 00).
- * @param time The time string to validate
+ * @param time - The time string to validate
  * @throws UnscopedValidationError if the format is invalid
  *
  * @internal
@@ -353,14 +353,14 @@ export class NetworkInterface {
 
   /**
    * Use a custom network interface value
-   * @param value The network interface string value
+   * @param value - The network interface string value
    */
   public static of(value: string): NetworkInterface {
     return new NetworkInterface(value);
   }
 
   /**
-   * @param value The network interface string value
+   * @param value - The network interface string value
    */
   private constructor(public readonly value: string) {}
 
@@ -466,7 +466,7 @@ export class VpcInterface {
   /**
    * Define a new VPC Interface configuration. MediaConnect will create network interfaces automatically.
    *
-   * @param props VPC Interface properties
+   * @param props - VPC Interface properties
    * @returns VpcInterfaceConfig configuration object
    */
   public static define(props: VpcInterfaceDefineProps): VpcInterfaceConfig {
@@ -482,7 +482,7 @@ export class VpcInterface {
   /**
    * Create a VPC Interface configuration using existing network interfaces.
    *
-   * @param props VPC Interface properties with existing network interface IDs
+   * @param props - VPC Interface properties with existing network interface IDs
    * @returns VpcInterfaceConfig configuration object
    */
   public static fromNetworkInterfaces(props: VpcInterfaceFromNetworkInterfacesProps): VpcInterfaceConfig {
@@ -807,8 +807,8 @@ export class Framerate {
   /**
    * Define a custom frame rate.
    *
-   * @param numerator Numerator of the rate.
-   * @param denominator Denominator of the rate.
+   * @param numerator - Numerator of the rate.
+   * @param denominator - Denominator of the rate.
    */
   public static of(numerator: number, denominator: number): Framerate {
     if (!Token.isUnresolved(numerator) && (!Number.isInteger(numerator) || numerator <= 0)) {
@@ -865,8 +865,8 @@ export class PixelAspectRatio {
   /**
    * Define a pixel aspect ratio.
    *
-   * @param numerator Numerator of the ratio.
-   * @param denominator Denominator of the ratio.
+   * @param numerator - Numerator of the ratio.
+   * @param denominator - Denominator of the ratio.
    */
   public static of(numerator: number, denominator: number): PixelAspectRatio {
     if (!Token.isUnresolved(numerator) && (!Number.isInteger(numerator) || numerator <= 0)) {
@@ -884,8 +884,8 @@ export class PixelAspectRatio {
   private readonly _denominatorValue: number;
 
   /**
-   * @param numerator Numerator of the ratio.
-   * @param denominator Denominator of the ratio.
+   * @param numerator - Numerator of the ratio.
+   * @param denominator - Denominator of the ratio.
    */
   private constructor(numerator: number, denominator: number) {
     this._numeratorValue = numerator;
@@ -918,8 +918,8 @@ export class PixelAspectRatio {
  * Returns `true` when the given bitrate exceeds the specified tier's Mbps limit.
  * Used by router input/output constructs to validate bitrate fits within the chosen tier.
  *
- * @param tierMbps The tier's bitrate limit in Mbps, or `undefined` for custom tiers.
- * @param maximumBitrate The configured maximum bitrate.
+ * @param tierMbps - The tier's bitrate limit in Mbps, or `undefined` for custom tiers.
+ * @param maximumBitrate - The configured maximum bitrate.
  * @returns `true` if the bitrate exceeds the tier limit; `false` otherwise (including custom tiers).
  * @internal
  */

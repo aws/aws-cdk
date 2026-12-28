@@ -49,8 +49,8 @@ export class StreamGrants {
    * If `encryptionKey` is present, appropriate grants to the key needs to be added
    * separately using the `table.encryptionKey.grant*` methods.
    *
-   * @param grantee The principal (no-op if undefined)
-   * @param actions The set of actions to allow (i.e. "dynamodb:DescribeStream", "dynamodb:GetRecords", ...)
+   * @param grantee - The principal (no-op if undefined)
+   * @param actions - The set of actions to allow (i.e. "dynamodb:DescribeStream", "dynamodb:GetRecords", ...)
    */
   public actions(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -63,7 +63,7 @@ export class StreamGrants {
   /**
    * Permits an IAM Principal to list streams attached to current dynamodb table.
    *
-   * @param grantee The principal (no-op if undefined)
+   * @param grantee - The principal (no-op if undefined)
    */
   public list(grantee: iam.IGrantable): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -81,7 +81,7 @@ export class StreamGrants {
    * Appropriate grants will also be added to the customer-managed KMS key
    * if one was configured.
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public read(grantee: iam.IGrantable): iam.Grant {
     this.list(grantee);

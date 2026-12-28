@@ -240,9 +240,9 @@ export class StackDeployment {
 
   /**
    * Adds steps to each phase of the stack
-   * @param pre steps executed before stack.prepare
-   * @param changeSet steps executed after stack.prepare and before stack.deploy
-   * @param post steps executed after stack.deploy
+   * @param pre - steps executed before stack.prepare
+   * @param changeSet - steps executed after stack.prepare and before stack.deploy
+   * @param post - steps executed after stack.deploy
    */
   public addStackSteps(pre: Step[], changeSet: Step[], post: Step[]) {
     this.pre.push(...pre);
@@ -338,8 +338,8 @@ function extractStackAssets(stackArtifact: cxapi.CloudFormationStackArtifact): S
 /**
  * Takes an s3://bucket/object-key uri and returns a region-aware https:// url for it
  *
- * @param uri The s3 URI
- * @param region The region (if undefined, we will return the global endpoint)
+ * @param uri - The s3 URI
+ * @param region - The region (if undefined, we will return the global endpoint)
  * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/VirtualHosting.html#virtual-hosted-style-access
  */
 function s3UrlFromUri(uri: string, region: string | undefined) {

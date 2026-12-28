@@ -2,7 +2,10 @@ import type { DeploymentCircuitBreaker, FargatePlatformVersion, FargateTaskDefin
 
 export interface FargateServiceBaseProps {
   /**
-   * The task definition to use for tasks in the service. TaskDefinition or TaskImageOptions must be specified, but not both.
+   * The task definition to use for tasks in the service.
+   *
+   * For services that have `taskImageOptions`, TaskDefinition or TaskImageOptions must be specified, but not both.
+   * For `QueueProcessingFargateService`, either `image` or `taskDefinition` must be specified, but not both.
    *
    * [disable-awslint:ref-via-interface]
    *

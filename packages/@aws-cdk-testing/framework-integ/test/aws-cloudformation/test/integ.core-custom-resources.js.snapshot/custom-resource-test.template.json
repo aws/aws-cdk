@@ -29,7 +29,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "568590502aefc5b360e03e59677aa6a38c253608d4852d4c7aba2c8e6c3e4c9a.zip"
+     "S3Key": "248af4cc23393204ba2631ee853cfa845d16dda7ad0766abb8702b70b7455572.zip"
     },
     "Timeout": 900,
     "MemorySize": 128,
@@ -40,7 +40,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Description": "veni vidi vici"
    },
    "DependsOn": [

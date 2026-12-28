@@ -201,7 +201,7 @@ export class QueuedMatchmakingConfiguration extends MatchmakingConfigurationBase
   /**
    * Adds a game session queue destination to the matchmaking configuration.
    *
-   * @param gameSessionQueue A game session queue
+   * @param gameSessionQueue - A game session queue
    */
   @MethodMetadata()
   public addGameSessionQueue(gameSessionQueue: IGameSessionQueue) {

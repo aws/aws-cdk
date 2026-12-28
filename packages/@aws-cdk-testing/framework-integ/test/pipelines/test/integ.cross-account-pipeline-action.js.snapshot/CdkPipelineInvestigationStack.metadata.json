@@ -1,28 +1,34 @@
 {
+  "/CdkPipelineInvestigationStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "CdkPipelineInvestigationStack.template.json"
+    }
+  ],
   "/CdkPipelineInvestigationStack/Pipeline": [
     {
       "type": "aws:cdk:warning",
       "data": "V1 pipeline type is implicitly selected when `pipelineType` is not set. If you want to use V2 type, set `PipelineType.V2`. [ack: @aws-cdk/aws-codepipeline:unspecifiedPipelineType]",
       "trace": [
-        "Annotations.addMessage (/Users/kumsmrit/workplace/cdkPRs/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:244:29)",
-        "Annotations.addWarningV2 (/Users/kumsmrit/workplace/cdkPRs/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:113:18)",
-        "CodePipeline.doBuildPipeline (/Users/kumsmrit/workplace/cdkPRs/aws-cdk/packages/aws-cdk-lib/pipelines/lib/codepipeline/codepipeline.js:203:47)",
-        "CodePipeline.buildPipeline (/Users/kumsmrit/workplace/cdkPRs/aws-cdk/packages/aws-cdk-lib/pipelines/lib/main/pipeline-base.js:136:14)",
-        "CodePipeline.buildJustInTime (/Users/kumsmrit/workplace/cdkPRs/aws-cdk/packages/aws-cdk-lib/pipelines/lib/main/pipeline-base.js:144:18)",
-        "Object.visit (/Users/kumsmrit/workplace/cdkPRs/aws-cdk/packages/aws-cdk-lib/pipelines/lib/main/pipeline-base.js:70:59)",
-        "recurse (/Users/kumsmrit/workplace/cdkPRs/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:196:38)",
-        "recurse (/Users/kumsmrit/workplace/cdkPRs/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:210:43)",
-        "recurse (/Users/kumsmrit/workplace/cdkPRs/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:210:43)",
-        "invokeAspectsV2 (/Users/kumsmrit/workplace/cdkPRs/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:168:5)",
-        "synthesize (/Users/kumsmrit/workplace/cdkPRs/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:65:9)",
-        "App.synth (/Users/kumsmrit/workplace/cdkPRs/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
-        "App.synth (/Users/kumsmrit/workplace/cdkPRs/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:217:27)",
-        "Object.<anonymous> (/Users/kumsmrit/workplace/cdkPRs/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.cross-account-pipeline-action.js:153:5)",
-        "Module._compile (node:internal/modules/cjs/loader:1829:14)",
-        "Module._extensions..js (node:internal/modules/cjs/loader:1969:10)",
-        "Module.load (node:internal/modules/cjs/loader:1552:32)",
-        "Module._load (node:internal/modules/cjs/loader:1354:12)",
-        "wrapModuleLoad (node:internal/modules/cjs/loader:255:19)",
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "CodePipeline.doBuildPipeline (/workspace/packages/aws-cdk-lib/pipelines/lib/codepipeline/codepipeline.js:207:47)",
+        "CodePipeline.buildPipeline (/workspace/packages/aws-cdk-lib/pipelines/lib/main/pipeline-base.js:136:14)",
+        "CodePipeline.buildJustInTime (/workspace/packages/aws-cdk-lib/pipelines/lib/main/pipeline-base.js:144:18)",
+        "Object.visit (/workspace/packages/aws-cdk-lib/pipelines/lib/main/pipeline-base.js:70:59)",
+        "recurse (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:196:38)",
+        "recurse (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:210:43)",
+        "recurse (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:210:43)",
+        "invokeAspectsV2 (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:168:5)",
+        "synthesize (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:65:9)",
+        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.cross-account-pipeline-action.js:153:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
         "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
         "node:internal/main/run_main_module:33:47"
       ]
@@ -46,6 +52,7 @@
       "data": {
         "pipelineName": "*",
         "pipelineType": "V1",
+        "executionMode": "*",
         "crossAccountKeys": true,
         "crossRegionReplicationBuckets": "*",
         "reuseCrossRegionSupportStacks": "*",
@@ -115,14 +122,6 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addToPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
         "addToPrincipalPolicy": [
           {}
         ]
@@ -149,14 +148,6 @@
       "data": {
         "grantAssumeRole": [
           "*"
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPolicy": [
-          {}
         ]
       }
     },
@@ -308,14 +299,6 @@
   "/CdkPipelineInvestigationStack/Pipeline/Pipeline/arn:${AWS::Partition}:iam::${AWS::AccountId}:role--cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": "*"
-    },
-    {
-      "type": "aws:cdk:analytics:method",
       "data": "*"
     },
     {

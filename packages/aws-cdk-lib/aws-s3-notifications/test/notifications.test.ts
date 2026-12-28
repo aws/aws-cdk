@@ -338,7 +338,7 @@ describe('CloudWatch Events', () => {
     });
     bucket.onCloudTrailPutObject('PutRule', {
       target: {
-        bind: () => ({ arn: 'ARN', id: '' }),
+        bind: () => ({ arn: 'ARN' }),
       },
     });
 
@@ -380,7 +380,7 @@ describe('CloudWatch Events', () => {
     });
     bucket.onCloudTrailPutObject('PutRule', {
       target: {
-        bind: () => ({ arn: 'ARN', id: '' }),
+        bind: () => ({ arn: 'ARN' }),
       },
       paths: ['my/path.zip'],
     });
@@ -423,7 +423,7 @@ describe('CloudWatch Events', () => {
     });
     bucket.onCloudTrailWriteObject('OnCloudTrailWriteObjectRule', {
       target: {
-        bind: () => ({ arn: 'ARN', id: '' }),
+        bind: () => ({ arn: 'ARN' }),
       },
     });
 
@@ -451,7 +451,7 @@ describe('CloudWatch Events', () => {
     });
     bucket.onCloudTrailWriteObject('OnCloudTrailWriteObjectRule', {
       target: {
-        bind: () => ({ arn: 'ARN', id: '' }),
+        bind: () => ({ arn: 'ARN' }),
       },
     });
 
@@ -478,7 +478,7 @@ describe('CloudWatch Events', () => {
     });
     bucket.onCloudTrailWriteObject('OnCloudTrailWriteObjectRule', {
       target: {
-        bind: () => ({ arn: 'ARN', id: '' }),
+        bind: () => ({ arn: 'ARN' }),
       },
       paths: ['my/path.zip'],
     });

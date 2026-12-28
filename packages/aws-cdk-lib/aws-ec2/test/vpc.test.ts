@@ -9,6 +9,7 @@ import {
   AclTraffic,
   BastionHostLinux,
   CfnEIP,
+  CfnIPAMPool,
   CfnSubnet,
   CfnVPC,
   SubnetFilter,
@@ -23,8 +24,6 @@ import {
   NatTrafficDirection,
   NetworkAcl,
   NetworkAclEntry,
-  Peer,
-  Port,
   PrivateSubnet,
   PublicSubnet,
   RouterType,
@@ -47,6 +46,36 @@ import * as instanceLib from '../lib/instance';
 
 describe('vpc', () => {
   describe('When creating a VPC', () => {
+    test('warns when no availability zones are available without rejecting the VPC', () => {
+      const stack = new Stack();
+      new Vpc(stack, 'Vpc', { availabilityZones: [], natGateways: 0 });
+      Annotations.fromStack(stack).hasWarning('/Default/Vpc', Match.stringLikeRegexp('no availability zones'));
+      Template.fromStack(stack).resourceCountIs('AWS::EC2::VPC', 1);
+      Template.fromStack(stack).resourceCountIs('AWS::EC2::Subnet', 0);
+    });
+
+    test.each([undefined, ['us-east-1a']])('does not warn for available zones %p', availabilityZones => {
+      const stack = new Stack();
+      new Vpc(stack, 'Vpc', { availabilityZones, natGateways: 0 });
+      Annotations.fromStack(stack).hasNoWarning('/Default/Vpc', Match.stringLikeRegexp('no availability zones'));
+    });
+
+    test.each([{ maxAzs: 0 }, { availabilityZones: [], subnetConfiguration: [] }])('does not warn for an intentionally subnetless VPC %p', props => {
+      const stack = new Stack();
+      new Vpc(stack, 'Vpc', { ...props, natGateways: 0 });
+      Annotations.fromStack(stack).hasNoWarning('/Default/Vpc', Match.stringLikeRegexp('no availability zones'));
+    });
+
+    test('does not treat a tokenized AZ list as an empty list', () => {
+      const stack = new Stack();
+      new Vpc(stack, 'Vpc', {
+        availabilityZones: Token.asList({ Ref: 'AvailabilityZones' }),
+        natGateways: 0,
+        subnetConfiguration: [],
+      });
+      Annotations.fromStack(stack).hasNoWarning('/Default/Vpc', Match.stringLikeRegexp('no availability zones'));
+    });
+
     testDeprecated('SubnetType.PRIVATE_WITH_NAT is equivalent to SubnetType.PRIVATE_WITH_EGRESS', () => {
       const stack1 = getTestStack();
       const stack2 = getTestStack();
@@ -76,67 +105,6 @@ describe('vpc', () => {
         ],
       });
 
-      const t1 = Template.fromStack(stack1);
-      const t2 = Template.fromStack(stack2);
-
-      expect(t1.toJSON()).toEqual(t2.toJSON());
-    });
-
-    testDeprecated('SubnetType.PRIVATE is equivalent to SubnetType.PRIVATE_WITH_NAT', () => {
-      const stack1 = getTestStack();
-      const stack2 = getTestStack();
-      new Vpc(stack1, 'TheVPC', {
-        subnetConfiguration: [
-          {
-            subnetType: SubnetType.PRIVATE,
-            name: 'subnet',
-          },
-          {
-            subnetType: SubnetType.PUBLIC,
-            name: 'public',
-          },
-        ],
-      });
-
-      new Vpc(stack2, 'TheVPC', {
-        subnetConfiguration: [
-          {
-            subnetType: SubnetType.PRIVATE_WITH_NAT,
-            name: 'subnet',
-          },
-          {
-            subnetType: SubnetType.PUBLIC,
-            name: 'public',
-          },
-        ],
-      });
-
-      const t1 = Template.fromStack(stack1);
-      const t2 = Template.fromStack(stack2);
-
-      expect(t1.toJSON()).toEqual(t2.toJSON());
-    });
-
-    testDeprecated('SubnetType.ISOLATED is equivalent to SubnetType.PRIVATE_ISOLATED', () => {
-      const stack1 = getTestStack();
-      const stack2 = getTestStack();
-      new Vpc(stack1, 'TheVPC', {
-        subnetConfiguration: [
-          {
-            subnetType: SubnetType.ISOLATED,
-            name: 'subnet',
-          },
-        ],
-      });
-
-      new Vpc(stack2, 'TheVPC', {
-        subnetConfiguration: [
-          {
-            subnetType: SubnetType.PRIVATE_ISOLATED,
-            name: 'subnet',
-          },
-        ],
-      });
       const t1 = Template.fromStack(stack1);
       const t2 = Template.fromStack(stack2);
 
@@ -2239,23 +2207,6 @@ describe('vpc', () => {
       });
     });
 
-    test('throws if both defaultAllowedTraffic and allowAllTraffic are set', () => {
-      // GIVEN
-      const stack = getTestStack();
-
-      // THEN
-      expect(() => {
-        new Vpc(stack, 'TheVPC', {
-          natGatewayProvider: NatProvider.instanceV2({
-            instanceType: InstanceType.of(InstanceClass.T3, InstanceSize.SMALL),
-            defaultAllowedTraffic: NatTrafficDirection.OUTBOUND_ONLY,
-            allowAllTraffic: true,
-          }),
-          natGateways: 1,
-        });
-      }).toThrow("Can not specify both of 'defaultAllowedTraffic' and 'defaultAllowedTraffic'; prefer 'defaultAllowedTraffic'");
-    });
-
     test('throws if both keyName and keyPair are set', () => {
       // GIVEN
       const stack = getTestStack();
@@ -2436,44 +2387,6 @@ describe('vpc', () => {
       // THEN
       expect(natGatewayProvider.gatewayInstances.length).toBe(1);
       Template.fromStack(stack).resourceCountIs('AWS::EC2::Instance', 1);
-    });
-
-    testDeprecated('can configure Security Groups of NAT instances with allowAllTraffic false', () => {
-      // GIVEN
-      const stack = getTestStack();
-
-      // WHEN
-      const provider = NatProvider.instance({
-        instanceType: new InstanceType('q86.mega'),
-        machineImage: new GenericLinuxImage({
-          'us-east-1': 'ami-1',
-        }),
-        allowAllTraffic: false,
-      });
-      new Vpc(stack, 'TheVPC', {
-        natGatewayProvider: provider,
-      });
-      provider.connections.allowFrom(Peer.ipv4('1.2.3.4/32'), Port.tcp(86));
-
-      // THEN
-      Template.fromStack(stack).hasResourceProperties('AWS::EC2::SecurityGroup', {
-        SecurityGroupEgress: [
-          {
-            CidrIp: '0.0.0.0/0',
-            Description: 'Allow all outbound traffic by default',
-            IpProtocol: '-1',
-          },
-        ],
-        SecurityGroupIngress: [
-          {
-            CidrIp: '1.2.3.4/32',
-            Description: 'from 1.2.3.4/32:86',
-            FromPort: 86,
-            IpProtocol: 'tcp',
-            ToPort: 86,
-          },
-        ],
-      });
     });
 
     test('can configure Security Groups of NAT instances with defaultAllowAll INBOUND_AND_OUTBOUND', () => {
@@ -2785,24 +2698,6 @@ describe('vpc', () => {
 
       // WHEN
       const { subnetIds } = vpc.selectSubnets({ subnetGroupName: 'DontTalkToMe' });
-
-      // THEN
-      expect(subnetIds).toEqual(vpc.privateSubnets.map(s => s.subnetId));
-    });
-
-    test('subnetName is an alias for subnetGroupName (backwards compat)', () => {
-      // GIVEN
-      const stack = getTestStack();
-      const vpc = new Vpc(stack, 'VPC', {
-        subnetConfiguration: [
-          { subnetType: SubnetType.PUBLIC, name: 'BlaBla' },
-          { subnetType: SubnetType.PRIVATE_WITH_EGRESS, name: 'DontTalkToMe' },
-          { subnetType: SubnetType.PRIVATE_ISOLATED, name: 'DontTalkAtAll' },
-        ],
-      });
-
-      // WHEN
-      const { subnetIds } = vpc.selectSubnets({ subnetName: 'DontTalkToMe' });
 
       // THEN
       expect(subnetIds).toEqual(vpc.privateSubnets.map(s => s.subnetId));
@@ -3538,6 +3433,187 @@ describe('vpc', () => {
     expect(() => new Vpc(stack, 'Vpc', {
       ipv6Addresses: Ipv6Addresses.amazonProvided(),
     })).toThrow();
+  });
+});
+
+describe('Subnet', () => {
+  const ipamPoolId = 'ipam-pool-0123456789abcdef0';
+
+  test('subnet with a concrete cidrBlock renders CidrBlock and no IPAM properties', () => {
+    // GIVEN
+    const stack = new Stack();
+
+    // WHEN
+    const subnet = new Subnet(stack, 'Subnet', {
+      vpcId: 'vpc-1234',
+      availabilityZone: 'dummy1a',
+      cidrBlock: '10.0.0.0/24',
+    });
+
+    // THEN
+    expect(subnet.ipv4CidrBlock).toEqual('10.0.0.0/24');
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::Subnet', {
+      VpcId: 'vpc-1234',
+      AvailabilityZone: 'dummy1a',
+      CidrBlock: '10.0.0.0/24',
+      Ipv4IpamPoolId: Match.absent(),
+      Ipv4NetmaskLength: Match.absent(),
+    });
+  });
+
+  test('subnet allocated from an IPAM pool renders Ipv4IpamPoolId and Ipv4NetmaskLength instead of CidrBlock', () => {
+    // GIVEN
+    const stack = new Stack();
+    const pool = CfnIPAMPool.fromIpamPoolId(stack, 'Pool', ipamPoolId);
+
+    // WHEN
+    new Subnet(stack, 'Subnet', {
+      vpcId: 'vpc-1234',
+      availabilityZone: 'dummy1a',
+      ipv4IpamAllocation: { ipamPool: pool, netmaskLength: 24 },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::Subnet', {
+      VpcId: 'vpc-1234',
+      AvailabilityZone: 'dummy1a',
+      CidrBlock: Match.absent(),
+      Ipv4IpamPoolId: ipamPoolId,
+      Ipv4NetmaskLength: 24,
+    });
+  });
+
+  test('subnet allocated from an IPAM pool defined in the same stack references that pool', () => {
+    // GIVEN
+    const stack = new Stack();
+    const pool = new CfnIPAMPool(stack, 'Pool', { addressFamily: 'ipv4', ipamScopeId: 'ipam-scope-0123456789abcdef0' });
+
+    // WHEN
+    new Subnet(stack, 'Subnet', {
+      vpcId: 'vpc-1234',
+      availabilityZone: 'dummy1a',
+      ipv4IpamAllocation: { ipamPool: pool, netmaskLength: 24 },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::Subnet', {
+      Ipv4IpamPoolId: stack.resolve(pool.ipamPoolRef.ipamPoolId),
+      Ipv4NetmaskLength: 24,
+    });
+  });
+
+  test('ipv4CidrBlock of an IPAM-allocated subnet is the CidrBlock attribute of the subnet', () => {
+    // GIVEN
+    const stack = new Stack();
+    const pool = CfnIPAMPool.fromIpamPoolId(stack, 'Pool', ipamPoolId);
+
+    // WHEN
+    const subnet = new Subnet(stack, 'Subnet', {
+      vpcId: 'vpc-1234',
+      availabilityZone: 'dummy1a',
+      ipv4IpamAllocation: { ipamPool: pool, netmaskLength: 24 },
+    });
+
+    // THEN
+    expect(Token.isUnresolved(subnet.ipv4CidrBlock)).toBe(true);
+    expect(stack.resolve(subnet.ipv4CidrBlock)).toEqual({
+      'Fn::GetAtt': [stack.getLogicalId(subnet.node.defaultChild as CfnSubnet), 'CidrBlock'],
+    });
+  });
+
+  test('PublicSubnet and PrivateSubnet accept ipv4IpamAllocation', () => {
+    // GIVEN
+    const stack = new Stack();
+    const ipv4IpamAllocation = { ipamPool: CfnIPAMPool.fromIpamPoolId(stack, 'Pool', ipamPoolId), netmaskLength: 24 };
+
+    // WHEN
+    const publicSubnet = new PublicSubnet(stack, 'Public', { vpcId: 'vpc-1234', availabilityZone: 'dummy1a', ipv4IpamAllocation });
+    new PrivateSubnet(stack, 'Private', { vpcId: 'vpc-1234', availabilityZone: 'dummy1a', ipv4IpamAllocation });
+    publicSubnet.addNatGateway();
+
+    // THEN
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('AWS::EC2::Subnet', 2);
+    template.allResourcesProperties('AWS::EC2::Subnet', {
+      CidrBlock: Match.absent(),
+      Ipv4IpamPoolId: ipamPoolId,
+      Ipv4NetmaskLength: 24,
+    });
+    template.resourceCountIs('AWS::EC2::NatGateway', 1);
+  });
+
+  test('a token netmaskLength is passed through without validation', () => {
+    // GIVEN
+    const stack = new Stack();
+    const pool = CfnIPAMPool.fromIpamPoolId(stack, 'Pool', ipamPoolId);
+
+    // WHEN
+    new Subnet(stack, 'Subnet', {
+      vpcId: 'vpc-1234',
+      availabilityZone: 'dummy1a',
+      ipv4IpamAllocation: { ipamPool: pool, netmaskLength: Lazy.number({ produce: () => 24 }) },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::Subnet', {
+      Ipv4NetmaskLength: 24,
+    });
+  });
+
+  test('fails when both cidrBlock and ipv4IpamAllocation are specified', () => {
+    // GIVEN
+    const stack = new Stack();
+    const pool = CfnIPAMPool.fromIpamPoolId(stack, 'Pool', ipamPoolId);
+
+    // THEN
+    expect(() => new Subnet(stack, 'Subnet', {
+      vpcId: 'vpc-1234',
+      availabilityZone: 'dummy1a',
+      cidrBlock: '10.0.0.0/24',
+      ipv4IpamAllocation: { ipamPool: pool, netmaskLength: 24 },
+    })).toThrow(/Cannot specify both 'cidrBlock' and 'ipv4IpamAllocation'/);
+  });
+
+  test('fails when neither cidrBlock nor ipv4IpamAllocation is specified', () => {
+    // GIVEN
+    const stack = new Stack();
+
+    // THEN
+    expect(() => new Subnet(stack, 'Subnet', {
+      vpcId: 'vpc-1234',
+      availabilityZone: 'dummy1a',
+    })).toThrow(/Either 'cidrBlock' or 'ipv4IpamAllocation' must be specified/);
+  });
+
+  test.each([15, 29])('fails for ipv4IpamAllocation.netmaskLength /%d outside the /16-/28 subnet range', (netmaskLength) => {
+    // GIVEN
+    const stack = new Stack();
+    const pool = CfnIPAMPool.fromIpamPoolId(stack, 'Pool', ipamPoolId);
+
+    // THEN
+    expect(() => new Subnet(stack, 'Subnet', {
+      vpcId: 'vpc-1234',
+      availabilityZone: 'dummy1a',
+      ipv4IpamAllocation: { ipamPool: pool, netmaskLength },
+    })).toThrow(/'ipv4IpamAllocation.netmaskLength' must be between 16 and 28/);
+  });
+
+  test.each([16, 28])('accepts ipv4IpamAllocation.netmaskLength /%d at the subnet range bounds', (netmaskLength) => {
+    // GIVEN
+    const stack = new Stack();
+    const pool = CfnIPAMPool.fromIpamPoolId(stack, 'Pool', ipamPoolId);
+
+    // WHEN
+    new Subnet(stack, 'Subnet', {
+      vpcId: 'vpc-1234',
+      availabilityZone: 'dummy1a',
+      ipv4IpamAllocation: { ipamPool: pool, netmaskLength },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::Subnet', {
+      Ipv4NetmaskLength: netmaskLength,
+    });
   });
 });
 

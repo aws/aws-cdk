@@ -1,15 +1,16 @@
 {
-  "version": "36.0.0",
+  "version": "54.0.0",
   "files": {
-    "2696c3da684e3f0b5017ac207dcb6b3e007ba12083d1a7ae40e3e1b0fb6b584e": {
+    "f80fb7e6701f6ef27f767fbcaf49598c86bae86ab70821feb006513f986e0ef7": {
+      "displayName": "aws-cdk-glue-crawler Template",
       "source": {
         "path": "aws-cdk-glue-crawler.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region": {
+        "current_account-current_region-f4808f06": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "2696c3da684e3f0b5017ac207dcb6b3e007ba12083d1a7ae40e3e1b0fb6b584e.json",
+          "objectKey": "f80fb7e6701f6ef27f767fbcaf49598c86bae86ab70821feb006513f986e0ef7.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

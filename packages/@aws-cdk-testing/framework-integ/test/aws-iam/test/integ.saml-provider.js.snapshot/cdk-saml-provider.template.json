@@ -29,6 +29,87 @@
      "Version": "2012-10-17"
     }
    }
+  },
+  "RoleWithStringEqualsF2E4910D": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRoleWithSAML",
+       "Condition": {
+        "StringEquals": {
+         "SAML:aud": "https://signin.aws.amazon.com/saml",
+         "SAML:sub": "alice"
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Federated": {
+         "Ref": "Provider2281708E"
+        }
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "RoleWithRegionalAudience1C193533": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRoleWithSAML",
+       "Condition": {
+        "StringEquals": {
+         "SAML:aud": [
+          {
+           "Fn::Join": [
+            "",
+            [
+             "https://",
+             {
+              "Ref": "AWS::Region"
+             },
+             ".signin.aws.amazon.com/saml"
+            ]
+           ]
+          },
+          "https://signin.aws.amazon.com/saml"
+         ]
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Federated": {
+         "Ref": "Provider2281708E"
+        }
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  }
+ },
+ "Outputs": {
+  "ExportsOutputRefRoleWithStringEqualsF2E4910D6E30DB25": {
+   "Value": {
+    "Ref": "RoleWithStringEqualsF2E4910D"
+   },
+   "Export": {
+    "Name": "cdk-saml-provider:ExportsOutputRefRoleWithStringEqualsF2E4910D6E30DB25"
+   }
+  },
+  "ExportsOutputRefRoleWithRegionalAudience1C1935339D743550": {
+   "Value": {
+    "Ref": "RoleWithRegionalAudience1C193533"
+   },
+   "Export": {
+    "Name": "cdk-saml-provider:ExportsOutputRefRoleWithRegionalAudience1C1935339D743550"
+   }
   }
  },
  "Parameters": {

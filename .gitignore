@@ -10,7 +10,6 @@
 # Local state files & OS specifics
 .DS_Store
 node_modules/
-lerna-debug.log
 dist/
 pack/
 .BUILD_COMPLETED
