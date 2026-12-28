@@ -4,7 +4,6 @@ import type { OutgoingHttpHeaders } from 'http';
 import type * as https from 'https';
 import * as os from 'os';
 import * as path from 'path';
-import * as url from 'url';
 import * as entrypoint from '../lib/nodejs-entrypoint';
 
 describe('nodejs entrypoint', () => {
@@ -336,7 +335,7 @@ function makeEvent(req: Partial<AWSLambda.CloudFormationCustomResourceEvent>): A
     LogicalResourceId: '<LogicalResourceId>',
     RequestId: '<RequestId>',
     ResourceType: '<ResourceType>',
-    ResponseURL: '<ResponseURL>',
+    ResponseURL: 'https://cloudformation-custom-resource-response.example.com/path?query=value',
     ServiceToken: '<ServiceToken>',
     StackId: '<StackId>',
     ResourceProperties: {
@@ -353,7 +352,7 @@ async function invokeHandler(
   handlerOptions?: entrypoint.MakeHandlerOptions,
   prebuiltHandler?: ReturnType<typeof entrypoint.makeHandler>,
 ) {
-  const parsedResponseUrl = url.parse(req.ResponseURL);
+  const parsedResponseUrl = new URL(req.ResponseURL);
 
   // stage entry point and user handler.
   const workdir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-custom-resource-provider-handler-test-'));
@@ -376,7 +375,7 @@ async function invokeHandler(
   let actualRequest;
   entrypoint.external.sendHttpRequest = async (options: https.RequestOptions, responseBody: string): Promise<void> => {
     assert(options.hostname === parsedResponseUrl.hostname, 'request hostname expected to be based on response URL');
-    assert(options.path === parsedResponseUrl.path, 'request path expected to be based on response URL');
+    assert(options.path === `${parsedResponseUrl.pathname}${parsedResponseUrl.search}`, 'request path expected to be based on response URL');
     assert(options.method === 'PUT', 'request method is expected to be PUT');
     actualResponse = responseBody;
     actualRequest = options;

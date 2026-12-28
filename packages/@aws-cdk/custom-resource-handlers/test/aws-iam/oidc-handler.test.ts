@@ -1,7 +1,16 @@
+import { EventEmitter } from 'events';
+import * as tls from 'tls';
 import * as sinon from 'sinon';
 import { arrayDiff } from '../../lib/aws-iam/oidc-handler/diff';
 import { external } from '../../lib/aws-iam/oidc-handler/external';
 import * as handler from '../../lib/aws-iam/oidc-handler/index';
+
+jest.mock('tls', () => ({
+  ...jest.requireActual('tls'),
+  connect: jest.fn(),
+}));
+
+const realDownloadThumbprint = external.downloadThumbprint;
 
 describe('custom resource provider handler', () => {
   external.log = () => { return; }; // disable verbosity for tests
@@ -307,6 +316,66 @@ describe('arrayDiff', () => {
     expect(arrayDiff(['x', 'y'], ['a', 'c', 'b'])).toStrictEqual({ adds: ['a', 'c', 'b'], deletes: ['x', 'y'] });
     expect(arrayDiff([], [])).toStrictEqual({ adds: [], deletes: [] });
     expect(arrayDiff(['a', 'a'], ['a', 'b', 'a', 'b', 'b'])).toStrictEqual({ adds: ['b'], deletes: [] });
+  });
+});
+
+describe('downloadThumbprint', () => {
+  const connectMock = tls.connect as jest.Mock;
+
+  afterEach(() => {
+    connectMock.mockReset();
+  });
+
+  function mockTlsConnect(fingerprint = 'AA:BB:CC') {
+    const socket = new EventEmitter() as any;
+    socket.getPeerX509Certificate = () => ({
+      fingerprint,
+      validTo: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString(),
+      issuer: 'CN=Test',
+      subject: 'CN=Test',
+    });
+    socket.end = jest.fn();
+
+    connectMock.mockImplementation(() => {
+      process.nextTick(() => socket.emit('secureConnect'));
+      return socket;
+    });
+
+    return { connectSpy: connectMock, socket };
+  }
+
+  test('connects to default port 443 and extracts thumbprint', async () => {
+    const { connectSpy } = mockTlsConnect('AA:BB:CC:DD');
+
+    const thumbprint = await realDownloadThumbprint('https://oidc.example.com/id/123', false);
+
+    expect(thumbprint).toEqual('AABBCCDD');
+    expect(connectSpy).toHaveBeenCalledWith(443, 'oidc.example.com', {
+      rejectUnauthorized: false,
+      servername: 'oidc.example.com',
+    });
+  });
+
+  test('connects using custom port and hostname without port suffix', async () => {
+    const { connectSpy } = mockTlsConnect('11:22:33');
+
+    const thumbprint = await realDownloadThumbprint('https://oidc.example.com:8443/id/123', true);
+
+    expect(thumbprint).toEqual('112233');
+    expect(connectSpy).toHaveBeenCalledWith(8443, 'oidc.example.com', {
+      rejectUnauthorized: true,
+      servername: 'oidc.example.com',
+    });
+  });
+
+  test('rejects invalid issuer URLs', async () => {
+    await expect(realDownloadThumbprint('not-a-valid-url', false))
+      .rejects.toThrow('unable to determine host from issuer url not-a-valid-url');
+  });
+
+  test('rejects issuer URLs without a hostname', async () => {
+    await expect(realDownloadThumbprint('file:///path/to/file', false))
+      .rejects.toThrow('unable to determine host from issuer url file:///path/to/file');
   });
 });
 
