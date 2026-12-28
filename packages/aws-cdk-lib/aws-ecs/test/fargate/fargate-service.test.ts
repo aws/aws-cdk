@@ -3758,6 +3758,23 @@ describe('fargate service', () => {
         Annotations.fromStack(stack).hasWarning('/Default/Service', desiredCountWarning);
       });
 
+      test.each<[string, (stack: cdk.Stack) => number]>([
+        ['zero', () => 0],
+        ['a token', (stack) => new cdk.CfnParameter(stack, 'Count', { type: 'Number' }).valueAsNumber],
+      ])('warns when desiredCount is %s', (_label, makeCount) => {
+        // GIVEN
+        const stack = new cdk.Stack();
+        acknowledgeTestValidationRules(stack);
+        const service = createService(stack, makeCount(stack));
+
+        // WHEN
+        const capacity = service.autoScaleTaskCount({ maxCapacity: 10, minCapacity: 2 });
+        capacity.scaleOnCpuUtilization('Cpu', { targetUtilizationPercent: 60 });
+
+        // THEN
+        Annotations.fromStack(stack).hasWarning('/Default/Service', desiredCountWarning);
+      });
+
       test('warns when desiredCount is set through the L1 escape hatch', () => {
         // GIVEN
         const stack = new cdk.Stack();
