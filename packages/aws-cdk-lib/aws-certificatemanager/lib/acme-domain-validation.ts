@@ -32,7 +32,9 @@ export interface AcmeDomainValidationOptions {
    * The Route 53 hosted zone in which ACM creates the DNS validation record.
    *
    * IMPORTANT: If `hostedZone` is not specified, the DNS validation record
-   * must be created manually before ACM can validate the domain.
+   * must be created manually before ACM can validate the domain. The stack
+   * deployment waits until the domain is validated, so create the record while
+   * the deployment is in progress.
    *
    * @default - the DNS validation record must be created manually
    */

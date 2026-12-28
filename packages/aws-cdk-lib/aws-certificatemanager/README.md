@@ -197,6 +197,9 @@ endpoint.addDomainValidation('ExampleCom', {
 endpoint.addExternalAccountBinding('WebTeam');
 ```
 
+The stack deployment waits until ACM has validated the domain. If you do not specify a `hostedZone`, create the DNS
+validation record while the deployment is in progress, otherwise the deployment does not complete.
+
 Provide the `endpoint.acmeEndpointUrl` to your ACME clients. The key ID and MAC key of an external account binding are not
 available through CloudFormation. Retrieve them with
 `aws acm get-acme-external-account-binding-credentials --acme-external-account-binding-arn <arn>` and handle them like an
