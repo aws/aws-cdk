@@ -1,7 +1,7 @@
 import { Annotations, Match, Template } from '../../assertions';
 import * as iam from '../../aws-iam';
 import * as route53 from '../../aws-route53';
-import { CfnParameter, Duration, Stack, Tags } from '../../core';
+import { CfnParameter, Duration, RemovalPolicy, Stack, Tags } from '../../core';
 import {
   AcmeAuthorizationBehavior,
   AcmeCertificateAuthority,
@@ -29,6 +29,28 @@ describe('AcmeEndpoint', () => {
           },
         },
       },
+    });
+  });
+
+  test('is retained by default', () => {
+    const stack = new Stack();
+
+    new AcmeEndpoint(stack, 'Endpoint');
+
+    Template.fromStack(stack).hasResource('AWS::CertificateManager::AcmeEndpoint', {
+      DeletionPolicy: 'Retain',
+      UpdateReplacePolicy: 'Retain',
+    });
+  });
+
+  test('removalPolicy can be changed', () => {
+    const stack = new Stack();
+
+    new AcmeEndpoint(stack, 'Endpoint', { removalPolicy: RemovalPolicy.DESTROY });
+
+    Template.fromStack(stack).hasResource('AWS::CertificateManager::AcmeEndpoint', {
+      DeletionPolicy: 'Delete',
+      UpdateReplacePolicy: 'Delete',
     });
   });
 

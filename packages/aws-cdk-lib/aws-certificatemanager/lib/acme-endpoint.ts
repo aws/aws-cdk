@@ -8,7 +8,7 @@ import type { AcmeEndpointReference, IAcmeEndpointRef } from './certificatemanag
 import { CfnAcmeEndpoint } from './certificatemanager.generated';
 import * as cloudwatch from '../../aws-cloudwatch';
 import type { IResource } from '../../core';
-import { Duration, Resource, Token, UnscopedValidationError, ValidationError } from '../../core';
+import { Duration, RemovalPolicy, Resource, Token, UnscopedValidationError, ValidationError } from '../../core';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
@@ -142,6 +142,9 @@ export interface AcmeEndpointProps {
   /**
    * How the endpoint authorizes certificate orders.
    *
+   * Changing this property replaces the endpoint. The new endpoint has a different
+   * endpoint URL, so ACME clients must be reconfigured and registered again.
+   *
    * @default AcmeAuthorizationBehavior.PRE_APPROVED
    */
   readonly authorizationBehavior?: AcmeAuthorizationBehavior;
@@ -159,6 +162,9 @@ export interface AcmeEndpointProps {
    * Issuance through an endpoint with certificate tags requires the
    * `acm:AddTagsToCertificate` permission on the external account binding role.
    *
+   * Changing this property replaces the endpoint. The new endpoint has a different
+   * endpoint URL, so ACME clients must be reconfigured and registered again.
+   *
    * @default - no certificate tags
    */
   readonly certificateTags?: { [key: string]: string };
@@ -169,6 +175,15 @@ export interface AcmeEndpointProps {
    * @default - no tags
    */
   readonly tags?: { [key: string]: string };
+
+  /**
+   * Policy to apply when the endpoint is removed from the stack or replaced.
+   *
+   * Deleting an endpoint also deletes the ACME accounts that clients registered with it.
+   *
+   * @default RemovalPolicy.RETAIN
+   */
+  readonly removalPolicy?: RemovalPolicy;
 }
 
 /**
@@ -292,6 +307,7 @@ export class AcmeEndpoint extends AcmeEndpointBase {
       certificateTags: renderTags(props.certificateTags),
       tags: renderTags(props.tags),
     });
+    resource.applyRemovalPolicy(props.removalPolicy ?? RemovalPolicy.RETAIN);
 
     this.acmeEndpointArn = resource.attrAcmeEndpointArn;
     this.endpointUrl = resource.attrEndpointUrl;

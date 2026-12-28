@@ -18,7 +18,9 @@
      }
     ],
     "Contact": "REQUIRED"
-   }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
   },
   "AcmeEndpointDomainValidationB4B5D601": {
    "Type": "AWS::CertificateManager::AcmeDomainValidation",

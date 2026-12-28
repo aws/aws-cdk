@@ -1,5 +1,5 @@
 import { PublicHostedZone } from 'aws-cdk-lib/aws-route53';
-import { App, Duration, Stack } from 'aws-cdk-lib';
+import { App, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import { ExpectedResult, IntegTest } from '@aws-cdk/integ-tests-alpha';
 import { AcmeCertificateAuthority, AcmeEndpoint, KeyAlgorithm } from 'aws-cdk-lib/aws-certificatemanager';
 
@@ -27,6 +27,7 @@ const endpoint = new AcmeEndpoint(stack, 'AcmeEndpoint', {
   }),
   contactRequired: true,
   certificateTags: { purpose: 'integ' },
+  removalPolicy: RemovalPolicy.DESTROY,
 });
 
 const validation = endpoint.addDomainValidation('DomainValidation', {

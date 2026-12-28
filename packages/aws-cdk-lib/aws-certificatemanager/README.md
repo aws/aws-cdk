@@ -178,7 +178,7 @@ declare const myHostedZone: route53.IHostedZone;
 
 const endpoint = new acm.AcmeEndpoint(this, 'AcmeEndpoint', {
   certificateAuthority: acm.AcmeCertificateAuthority.public({
-    allowedKeyAlgorithms: [acm.KeyAlgorithm.EC_SECP384R1], // optional, default allows all supported algorithms
+    allowedKeyAlgorithms: [acm.KeyAlgorithm.EC_SECP384R1], // optional, by default no key algorithm is enforced
   }),
   contactRequired: true, // optional, require ACME clients to register a contact email
   certificateTags: { team: 'web' }, // optional, applied to every issued certificate
@@ -202,13 +202,19 @@ available through CloudFormation. Retrieve them with
 `aws acm get-acme-external-account-binding-credentials --acme-external-account-binding-arn <arn>` and handle them like an
 access key.
 
+Deleting an endpoint also deletes the ACME accounts that clients registered with it, so the endpoint is retained by default
+when it is removed from the stack or replaced. Set `removalPolicy: RemovalPolicy.DESTROY` to delete it instead.
+
 ### External account binding roles
 
 Each external account binding is associated with an IAM role that authorizes certificate issuance and revocation for
 the ACME clients registered with it. By default, a role is created that may issue, tag and revoke ACME certificates
 for any domain validated on the endpoint. It can only be assumed by ACM on behalf of your account, and its permissions
-only apply to sessions that ACM establishes for this endpoint. Restrict it further with the same condition keys that
-apply to `acm:RequestCertificate`:
+only apply to sessions that ACM establishes for this endpoint. Restrict it further with the condition keys that ACM
+populates for ACME issuance, such as `acm:DomainNames` and `acm:KeyAlgorithm`. A condition on a key that ACME requests do
+not carry denies all issuance. See
+[Condition keys for ACME certificate requests](https://docs.aws.amazon.com/acm/latest/userguide/acm-conditions-acme.html).
+For example:
 
 ```ts
 import * as iam from 'aws-cdk-lib/aws-iam';
