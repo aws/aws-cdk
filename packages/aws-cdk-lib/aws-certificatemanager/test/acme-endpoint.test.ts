@@ -1,6 +1,8 @@
 import { Annotations, Match, Template } from '../../assertions';
+import * as targets from '../../aws-events-targets';
 import * as iam from '../../aws-iam';
 import * as route53 from '../../aws-route53';
+import * as sqs from '../../aws-sqs';
 import { App, CfnParameter, Duration, RemovalPolicy, Stack, Tags } from '../../core';
 import {
   AcmeAuthorizationBehavior,
@@ -923,5 +925,79 @@ describe('role in another stack', () => {
       },
     });
     Annotations.fromStack(acmeStack).hasNoWarning('*', Match.stringLikeRegexp('acmeExternalAccountBindingRoleInOtherStack'));
+  });
+});
+
+describe('events', () => {
+  test('onEvent matches ACM events of the endpoint', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+
+    endpoint.events.onEvent('AllEvents');
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Events::Rule', {
+      EventPattern: Match.objectEquals({
+        source: ['aws.acm'],
+        detail: { AcmeEndpointArn: [{ 'Fn::GetAtt': ['EndpointEEF1FD8F', 'AcmeEndpointArn'] }] },
+      }),
+      State: 'ENABLED',
+    });
+  });
+
+  test.each([
+    ['onCertificateAvailable', 'ACM Certificate Available'],
+    ['onCertificateApproachingExpiration', 'ACM Certificate Approaching Expiration'],
+    ['onCertificateExpired', 'ACM Certificate Expired'],
+    ['onCertificateRevoked', 'ACM Certificate Revoked'],
+  ] as const)('%s matches the %s detail type of the endpoint', (method, detailType) => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+
+    endpoint.events[method]('Rule');
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Events::Rule', {
+      EventPattern: Match.objectEquals({
+        'source': ['aws.acm'],
+        'detail-type': [detailType],
+        'detail': { AcmeEndpointArn: [{ 'Fn::GetAtt': ['EndpointEEF1FD8F', 'AcmeEndpointArn'] }] },
+      }),
+    });
+  });
+
+  test('adds the target and merges a custom event pattern', () => {
+    const stack = new Stack();
+    const endpoint = new AcmeEndpoint(stack, 'Endpoint');
+    const queue = new sqs.Queue(stack, 'Queue');
+
+    endpoint.events.onCertificateApproachingExpiration('Rule', {
+      target: new targets.SqsQueue(queue),
+      eventPattern: { detail: { DaysToExpiry: [7] } },
+    });
+
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::Events::Rule', {
+      EventPattern: {
+        'source': ['aws.acm'],
+        'detail-type': ['ACM Certificate Approaching Expiration'],
+        'detail': {
+          DaysToExpiry: [7],
+          AcmeEndpointArn: [{ 'Fn::GetAtt': ['EndpointEEF1FD8F', 'AcmeEndpointArn'] }],
+        },
+      },
+      Targets: [Match.objectLike({ Arn: { 'Fn::GetAtt': [Match.stringLikeRegexp('^Queue'), 'Arn'] } })],
+    });
+  });
+
+  test('works on an imported endpoint', () => {
+    const stack = new Stack();
+    const endpoint = AcmeEndpoint.fromAcmeEndpointArn(stack, 'Endpoint', ENDPOINT_ARN);
+
+    endpoint.events.onCertificateExpired('Rule');
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Events::Rule', {
+      EventPattern: {
+        detail: { AcmeEndpointArn: [ENDPOINT_ARN] },
+      },
+    });
   });
 });

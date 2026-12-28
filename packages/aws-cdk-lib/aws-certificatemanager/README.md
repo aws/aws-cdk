@@ -292,6 +292,27 @@ endpoint.metrics.certificateIssuanceFailed().createAlarm(this, 'IssuanceFailures
 });
 ```
 
+### ACME events
+
+ACM sends `ACM Certificate Available`, `ACM Certificate Approaching Expiration`, `ACM Certificate Expired` and
+`ACM Certificate Revoked` events for certificates issued through an ACME endpoint. The `events` facade creates
+EventBridge rules that only match certificates of the endpoint:
+
+```ts
+import * as sns from 'aws-cdk-lib/aws-sns';
+import * as targets from 'aws-cdk-lib/aws-events-targets';
+
+declare const endpoint: acm.AcmeEndpoint;
+declare const topic: sns.ITopic;
+
+endpoint.events.onCertificateRevoked('NotifyRevocation', {
+  target: new targets.SnsTopic(topic),
+});
+```
+
+Use `endpoint.events.onEvent()` to match every ACM event of the endpoint. See
+[Amazon EventBridge support for ACM](https://docs.aws.amazon.com/acm/latest/userguide/supported-events.html).
+
 ### Importing an ACME endpoint
 
 ```ts
