@@ -80,7 +80,10 @@ export interface BackupVaultProps {
    *
    * @see https://docs.aws.amazon.com/aws-backup/latest/devguide/sns-notifications.html
    *
-   * @default - all vault events if `notificationTopic` is defined
+   * @default - if `notificationTopic` is defined, the backup job, restore job, copy job,
+   * recovery point, backup plan and S3 object events (`BACKUP_JOB_STARTED` to
+   * `S3_RESTORE_OBJECT_FAILED`). The continuous backup, recovery point index, Amazon EKS,
+   * log backup and access point events are not sent unless you list them here.
    */
   readonly notificationEvents?: BackupVaultEvents[];
 
@@ -149,9 +152,75 @@ export enum BackupVaultEvents {
   BACKUP_PLAN_MODIFIED = 'BACKUP_PLAN_MODIFIED',
   /** S3_BACKUP_OBJECT_FAILED */
   S3_BACKUP_OBJECT_FAILED = 'S3_BACKUP_OBJECT_FAILED',
-  /** BACKUP_PLAN_MODIFIED */
+  /** S3_RESTORE_OBJECT_FAILED */
   S3_RESTORE_OBJECT_FAILED = 'S3_RESTORE_OBJECT_FAILED',
+  /** CONTINUOUS_BACKUP_INTERRUPTED */
+  CONTINUOUS_BACKUP_INTERRUPTED = 'CONTINUOUS_BACKUP_INTERRUPTED',
+  /** RECOVERY_POINT_INDEX_COMPLETED */
+  RECOVERY_POINT_INDEX_COMPLETED = 'RECOVERY_POINT_INDEX_COMPLETED',
+  /** RECOVERY_POINT_INDEX_DELETED */
+  RECOVERY_POINT_INDEX_DELETED = 'RECOVERY_POINT_INDEX_DELETED',
+  /** RECOVERY_POINT_INDEXING_FAILED */
+  RECOVERY_POINT_INDEXING_FAILED = 'RECOVERY_POINT_INDEXING_FAILED',
+  /** EKS_RESTORE_OBJECT_FAILED */
+  EKS_RESTORE_OBJECT_FAILED = 'EKS_RESTORE_OBJECT_FAILED',
+  /** EKS_RESTORE_OBJECT_SKIPPED */
+  EKS_RESTORE_OBJECT_SKIPPED = 'EKS_RESTORE_OBJECT_SKIPPED',
+  /** EKS_BACKUP_OBJECT_FAILED */
+  EKS_BACKUP_OBJECT_FAILED = 'EKS_BACKUP_OBJECT_FAILED',
+  /** EKS_RESTORE_MODIFICATION_SUCCESS */
+  EKS_RESTORE_MODIFICATION_SUCCESS = 'EKS_RESTORE_MODIFICATION_SUCCESS',
+  /** EKS_RESTORE_MODIFICATION_FAILED */
+  EKS_RESTORE_MODIFICATION_FAILED = 'EKS_RESTORE_MODIFICATION_FAILED',
+  /** LOG_BACKUP_PENDING */
+  LOG_BACKUP_PENDING = 'LOG_BACKUP_PENDING',
+  /** LOG_BACKUP_CAPTURING */
+  LOG_BACKUP_CAPTURING = 'LOG_BACKUP_CAPTURING',
+  /** LOG_BACKUP_NOT_CAPTURING */
+  LOG_BACKUP_NOT_CAPTURING = 'LOG_BACKUP_NOT_CAPTURING',
+  /** LOG_BACKUP_UNKNOWN */
+  LOG_BACKUP_UNKNOWN = 'LOG_BACKUP_UNKNOWN',
+  /** LOG_BACKUP_RANGE_BREAK */
+  LOG_BACKUP_RANGE_BREAK = 'LOG_BACKUP_RANGE_BREAK',
+  /** ACCESS_POINT_AVAILABLE */
+  ACCESS_POINT_AVAILABLE = 'ACCESS_POINT_AVAILABLE',
+  /** ACCESS_POINT_CREATION_FAILED */
+  ACCESS_POINT_CREATION_FAILED = 'ACCESS_POINT_CREATION_FAILED',
+  /** ACCESS_POINT_DELETED */
+  ACCESS_POINT_DELETED = 'ACCESS_POINT_DELETED',
+  /** ACCESS_POINT_DELETION_FAILED */
+  ACCESS_POINT_DELETION_FAILED = 'ACCESS_POINT_DELETION_FAILED',
+  /** ACCESS_POINT_EXPIRED */
+  ACCESS_POINT_EXPIRED = 'ACCESS_POINT_EXPIRED',
+  /** ACCESS_POINT_DISASSOCIATED */
+  ACCESS_POINT_DISASSOCIATED = 'ACCESS_POINT_DISASSOCIATED',
 }
+
+/**
+ * The events sent when `notificationTopic` is set and `notificationEvents` is not.
+ *
+ * This list is fixed so that adding new values to `BackupVaultEvents` does not
+ * change the synthesized template of existing vaults.
+ */
+const DEFAULT_NOTIFICATION_EVENTS: BackupVaultEvents[] = [
+  BackupVaultEvents.BACKUP_JOB_STARTED,
+  BackupVaultEvents.BACKUP_JOB_COMPLETED,
+  BackupVaultEvents.BACKUP_JOB_SUCCESSFUL,
+  BackupVaultEvents.BACKUP_JOB_FAILED,
+  BackupVaultEvents.BACKUP_JOB_EXPIRED,
+  BackupVaultEvents.RESTORE_JOB_STARTED,
+  BackupVaultEvents.RESTORE_JOB_COMPLETED,
+  BackupVaultEvents.RESTORE_JOB_SUCCESSFUL,
+  BackupVaultEvents.RESTORE_JOB_FAILED,
+  BackupVaultEvents.COPY_JOB_STARTED,
+  BackupVaultEvents.COPY_JOB_SUCCESSFUL,
+  BackupVaultEvents.COPY_JOB_FAILED,
+  BackupVaultEvents.RECOVERY_POINT_MODIFIED,
+  BackupVaultEvents.BACKUP_PLAN_CREATED,
+  BackupVaultEvents.BACKUP_PLAN_MODIFIED,
+  BackupVaultEvents.S3_BACKUP_OBJECT_FAILED,
+  BackupVaultEvents.S3_RESTORE_OBJECT_FAILED,
+];
 
 /**
  * Configuration for AWS Backup Vault Lock
@@ -303,7 +372,7 @@ export class BackupVault extends BackupVaultBase {
     let notifications: CfnBackupVault.NotificationObjectTypeProperty | undefined;
     if (props.notificationTopic) {
       notifications = {
-        backupVaultEvents: props.notificationEvents || Object.values(BackupVaultEvents),
+        backupVaultEvents: props.notificationEvents || DEFAULT_NOTIFICATION_EVENTS,
         snsTopicArn: props.notificationTopic.topicArn,
       };
       props.notificationTopic.grantPublish(new iam.ServicePrincipal('backup.amazonaws.com'));

@@ -197,7 +197,25 @@ const myTopic = sns.Topic.fromTopicArn(this, 'MyTopic', 'bbb');
 
 const vault = new backup.BackupVault(this, 'Vault', {
   encryptionKey: myKey, // Custom encryption key
-  notificationTopic: myTopic, // Send all vault events to this SNS topic
+  notificationTopic: myTopic, // Send vault events to this SNS topic
+});
+```
+
+When you set `notificationTopic` without `notificationEvents`, the vault sends the backup job,
+restore job, copy job, recovery point, backup plan and S3 object events (`BACKUP_JOB_STARTED`
+to `S3_RESTORE_OBJECT_FAILED`). To receive other events, such as the continuous backup,
+recovery point index, Amazon EKS, log backup or access point events, list them in `notificationEvents`:
+
+```ts
+declare const myTopic: sns.ITopic;
+
+const vault = new backup.BackupVault(this, 'Vault', {
+  notificationTopic: myTopic,
+  notificationEvents: [
+    backup.BackupVaultEvents.BACKUP_JOB_COMPLETED,
+    backup.BackupVaultEvents.CONTINUOUS_BACKUP_INTERRUPTED,
+    backup.BackupVaultEvents.RECOVERY_POINT_INDEXING_FAILED,
+  ],
 });
 ```
 
