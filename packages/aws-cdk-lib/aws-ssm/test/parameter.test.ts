@@ -420,7 +420,7 @@ describe('parameterName of fromStringParameterArn', () => {
     ['with only slashes as the parameter name', 'arn:aws:ssm:us-east-1:123456789012:parameter//'],
     ['with no region', 'arn:aws:ssm::123456789012:parameter/my/param'],
     ['with no arn prefix', 'aws:aws:ssm:us-east-1:123456789012:parameter/my/param'],
-  ])('throws for an ARN %s with the feature flag set to true', (_, arn) => {
+  ])('fails for an ARN %s with the feature flag set to true', (_, arn) => {
     // GIVEN
     const app = new cdk.App({ context: { [cxapi.SSM_IMPORTED_STRING_PARAMETER_FULL_NAME]: true } });
     const stack = new cdk.Stack(app);
