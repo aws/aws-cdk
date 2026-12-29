@@ -877,7 +877,8 @@
   "aws-cdk/packages/@aws-cdk/aws-medialive-alpha/lib/channel.ts": {
     "OutputLockingMode": [
       "PIPELINE_LOCKING",
-      "EPOCH_LOCKING"
+      "EPOCH_LOCKING",
+      "DISABLED"
     ],
     "LinkedChannelType": [
       "PRIMARY_CHANNEL",
@@ -1352,14 +1353,6 @@
       "V2"
     ]
   },
-  "aws-cdk/packages/aws-cdk-lib/assets/lib/fs/follow-mode.ts": {
-    "FollowMode": [
-      "never",
-      "always",
-      "external",
-      "internal-only"
-    ]
-  },
   "aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/domain-name.ts": {
     "SecurityPolicy": [
       "TLS_1_0",
@@ -1728,6 +1721,14 @@
       "DROP_ALL"
     ]
   },
+  "aws-cdk/packages/aws-cdk-lib/aws-appmesh/lib/private/protocol.ts": {
+    "Protocol": [
+      "http",
+      "tcp",
+      "http2",
+      "grpc"
+    ]
+  },
   "aws-cdk/packages/aws-cdk-lib/aws-appmesh/lib/route-spec.ts": {
     "HttpRouteProtocol": [
       "http",
@@ -1760,14 +1761,6 @@
     "DnsResponseType": [
       "LOADBALANCER",
       "ENDPOINTS"
-    ]
-  },
-  "aws-cdk/packages/aws-cdk-lib/aws-appmesh/lib/shared-interfaces.ts": {
-    "Protocol": [
-      "http",
-      "tcp",
-      "http2",
-      "grpc"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-appsync/lib/appsync-common.ts": {
@@ -1916,11 +1909,6 @@
     "TerminateHookAbandonAction": [
       "retain",
       "terminate"
-    ],
-    "UpdateType": [
-      "None",
-      "Replace",
-      "RollingUpdate"
     ],
     "ScalingEvent": [
       "autoscaling:EC2_INSTANCE_LAUNCH",
@@ -2272,14 +2260,6 @@
       "ERROR",
       "INFO",
       "NONE"
-    ]
-  },
-  "aws-cdk/packages/aws-cdk-lib/aws-cloudformation/lib/cloud-formation-capabilities.ts": {
-    "CloudFormationCapabilities": [
-      "",
-      "CAPABILITY_IAM",
-      "CAPABILITY_NAMED_IAM",
-      "CAPABILITY_AUTO_EXPAND"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-cloudfront/lib/distribution.ts": {
@@ -3893,10 +3873,8 @@
     ],
     "SubnetType": [
       "Isolated",
-      "Deprecated_Isolated",
       "Private",
       "Deprecated_Private_NAT",
-      "Deprecated_Private",
       "Public"
     ],
     "DefaultInstanceTenancy": [
@@ -3986,12 +3964,10 @@
       "Windows_Server-2008-R2_SP1-English-64Bit-SQL_2012_SP4_Enterprise",
       "Windows_Server-2008-R2_SP1-Japanese-64Bit-SQL_2008_R2_SP3_Express",
       "Windows_Server-2008-R2_SP1-Portuguese_Brazil-64Bit-Base",
-      "Windows_Server-2008-R2_SP1-Portugese_Brazil-64Bit-Base",
       "Windows_Server-2008-R2_SP1-Language_Packs-64Bit-SQL_2008_R2_SP3_Standard",
       "Windows_Server-2008-R2_SP1-English-64Bit-SQL_2012_RTM_SP2_Enterprise",
       "Windows_Server-2008-R2_SP1-English-64Bit-SQL_2012_SP4_Standard",
       "Windows_Server-2008-SP2-Portuguese_Brazil-32Bit-Base",
-      "Windows_Server-2008-SP2-Portugese_Brazil-32Bit-Base",
       "Windows_Server-2008-R2_SP1-English-64Bit-Base",
       "Windows_Server-2008-R2_SP1-Language_Packs-64Bit-SQL_2008_R2_SP3_Express",
       "Windows_Server-2008-R2_SP1-English-64Bit-Core_SQL_2012_SP4_Standard",
@@ -4006,7 +3982,6 @@
       "Windows_Server-2012-R2_RTM-Japanese-64Bit-Base",
       "Windows_Server-2012-RTM-English-64Bit-SQL_2008_R2_SP3_Express",
       "Windows_Server-2008-R2_SP1-Portuguese_Brazil-64Bit-Core",
-      "Windows_Server-2008-R2_SP1-Portugese_Brazil-64Bit-Core",
       "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2016_SP2_Standard",
       "Windows_Server-2012-RTM-English-64Bit-SQL_2014_SP2_Express",
       "Windows_Server-2012-RTM-Italian-64Bit-Base",
@@ -4037,9 +4012,7 @@
       "Windows_Server-2012-RTM-English-64Bit-SQL_2014_SP3_Web",
       "Windows_Server-2012-RTM-Swedish-64Bit-Base",
       "Windows_Server-2012-R2_RTM-Portuguese_Brazil-64Bit-Base",
-      "Windows_Server-2012-R2_RTM-Portugese_Brazil-64Bit-Base",
       "Windows_Server-2012-R2_RTM-Portuguese_Portugal-64Bit-Base",
-      "Windows_Server-2012-R2_RTM-Portugese_Portugal-64Bit-Base",
       "Windows_Server-2012-R2_RTM-Swedish-64Bit-Base",
       "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2012_SP4_Enterprise",
       "Windows_Server-2012-RTM-Chinese_Traditional-64Bit-Base",
@@ -4063,7 +4036,6 @@
       "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2014_SP2_Express",
       "Windows_Server-2012-RTM-English-64Bit-SQL_2012_SP4_Standard",
       "Windows_Server-2008-SP2-Portuguese_Brazil-64Bit-Base",
-      "Windows_Server-2008-SP2-Portugese_Brazil-64Bit-Base",
       "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2016_SP1_Web",
       "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2014_SP3_Express",
       "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2016_SP2_Enterprise",
@@ -4075,13 +4047,11 @@
       "Windows_Server-2012_RTM-English-Full-Base",
       "Windows_Server-2012-R2-English-STIG-Full",
       "Windows_Server-2012-RTM-Portuguese_Portugal-64Bit-Base",
-      "Windows_Server-2012-RTM-Portugese_Portugal-64Bit-Base",
       "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2016_SP1_Enterprise",
       "Windows_Server-2012-RTM-English-64Bit-SQL_2014_SP2_Web",
       "Windows_Server-2012-RTM-Japanese-64Bit-SQL_2008_R2_SP3_Express",
       "Windows_Server-2012-R2_RTM-English-64Bit-Base",
       "Windows_Server-2012-RTM-Portuguese_Brazil-64Bit-Base",
-      "Windows_Server-2012-RTM-Portugese_Brazil-64Bit-Base",
       "Windows_Server-2012-R2_RTM-English-P3",
       "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2014_SP3_Standard",
       "Windows_Server-2012-R2_RTM-Spanish-64Bit-Base",
@@ -4113,7 +4083,6 @@
       "Windows_Server-2016-English-Core-Containers",
       "Windows_Server-2016-English-Core-SQL_2016_SP1_Web",
       "Windows_Server-2016-German-Full-Base",
-      "Windows_Server-2016-Germal-Full-Base",
       "Windows_Server-2016-English-Core-SQL_2016_SP1_Express",
       "Windows_Server-2016-English-Deep-Learning",
       "Windows_Server-2016-Japanese-Full-SQL_2016_SP2_Web",
@@ -4146,7 +4115,6 @@
       "Windows_Server-2016-Swedish-Full-Base",
       "Windows_Server-2016-Turkish-Full-Base",
       "Windows_Server-2016-Portuguese_Brazil-Full-Base",
-      "Windows_Server-2016-Portugese_Brazil-Full-Base",
       "Windows_Server-2016-English-Full-SQL_2019_Standard",
       "Windows_Server-2016-English-Full-SQL_2014_SP3_Standard",
       "Windows_Server-2016-Japanese-Full-SQL_2016_SP3_Enterprise",
@@ -4156,7 +4124,6 @@
       "Windows_Server-2016-English-Core-SQL_2016_SP2_Web",
       "Windows_Server-2016-English-Full-SQL_2017_Standard",
       "Windows_Server-2016-Portuguese_Portugal-Full-Base",
-      "Windows_Server-2016-Portugese_Portugal-Full-Base",
       "Windows_Server-2016-English-Full-SQL_2014_SP3_Enterprise",
       "Windows_Server-2016-English-Full-SQL_2019_Enterprise",
       "Windows_Server-2016-Japanese-Full-SQL_2017_Standard",
@@ -4232,7 +4199,6 @@
       "Windows_Server-2019-Japanese-Full-SQL_2017_Enterprise",
       "Windows_Server-2019-English-Full-SQL_2016_SP2_Enterprise",
       "Windows_Server-2019-Portuguese_Portugal-Full-Base",
-      "Windows_Server-2019-Portugese_Portugal-Full-Base",
       "Windows_Server-2019-Swedish-Full-Base",
       "Windows_Server-2019-English-Full-SQL_2022_Express",
       "Windows_Server-2019-Japanese-Full-SQL_2022_Web",
@@ -4240,7 +4206,6 @@
       "Windows_Server-2019-English-Full-SQL_2022_Web",
       "Windows_Server-2019-English-Full-SQL_2019_Web",
       "Windows_Server-2019-Portuguese_Brazil-Full-Base",
-      "Windows_Server-2019-Portugese_Brazil-Full-Base",
       "Windows_Server-2019-English-Full-ContainersLatest",
       "Windows_Server-2019-English-Full-SQL_2017_Enterprise",
       "Windows_Server-2019-Japanese-Full-SQL_2019_Enterprise",
@@ -4936,15 +4901,6 @@
       "deny",
       "allow",
       "authenticate"
-    ]
-  },
-  "aws-cdk/packages/aws-cdk-lib/aws-elasticloadbalancingv2/lib/alb/application-listener-rule.ts": {
-    "ContentType": [
-      "text/plain",
-      "text/css",
-      "text/html",
-      "application/javascript",
-      "application/json"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-elasticloadbalancingv2/lib/alb/application-listener.ts": {
@@ -6114,9 +6070,7 @@
   "aws-cdk/packages/aws-cdk-lib/aws-secretsmanager/lib/secret.ts": {
     "AttachmentTargetType": [
       "AWS::RDS::DBInstance",
-      "deprecated_AWS::RDS::DBInstance",
       "AWS::RDS::DBCluster",
-      "deprecated_AWS::RDS::DBCluster",
       "AWS::RDS::DBProxy",
       "AWS::Redshift::Cluster",
       "AWS::DocDB::DBInstance",
@@ -6450,13 +6404,6 @@
       "DryRun"
     ]
   },
-  "aws-cdk/packages/aws-cdk-lib/aws-stepfunctions-tasks/lib/lambda/run-lambda-task.ts": {
-    "InvocationType": [
-      "RequestResponse",
-      "Event",
-      "DryRun"
-    ]
-  },
   "aws-cdk/packages/aws-cdk-lib/aws-stepfunctions-tasks/lib/sagemaker/base-types.ts": {
     "S3DataType": [
       "ManifestFile",
@@ -6675,7 +6622,6 @@
   "aws-cdk/packages/aws-cdk-lib/core/lib/assets.ts": {
     "AssetHashType": [
       "source",
-      "bundle",
       "output",
       "custom"
     ],
@@ -6750,13 +6696,13 @@
   "aws-cdk/packages/aws-cdk-lib/core/lib/custom-resource-provider/custom-resource-provider.ts": {
     "CustomResourceProviderRuntime": [
       "nodejs12.x",
-      "deprecated_nodejs12.x",
       "nodejs14.x",
       "nodejs16.x",
       "nodejs18.x",
       "nodejs20.x",
       "nodejs22.x",
-      "nodejs24.x"
+      "nodejs24.x",
+      "nodejs26.x"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/core/lib/fs/options.ts": {
@@ -6910,7 +6856,8 @@
       "nodejs18.x",
       "nodejs20.x",
       "nodejs22.x",
-      "nodejs24.x"
+      "nodejs24.x",
+      "nodejs26.x"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/triggers/lib/trigger.ts": {

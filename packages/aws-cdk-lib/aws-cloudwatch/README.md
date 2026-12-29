@@ -2068,6 +2068,185 @@ const profile = cloudwatch.AccessProfile.fromAccessProfileAttributes(this, 'Prof
 profile.addAccessGrant('View', { permission: cloudwatch.AccessGrantPermission.READ });
 ```
 
+### Alerts
+
+An alert runs a SQL or PromQL query in a space on a schedule, compares the result with a warning threshold, a critical
+threshold, or both, and is always in one of four states: `OK`, `WARNING`, `CRITICAL` or `NODATA`. An alert runs as an
+access profile, so the profile, and not the identity that deploys the alert, decides what the query can read.
+
+#### Defining an alert
+
+Every alert needs an access profile, a grant that lets alerts run as the profile, and a grant that lets the profile read
+the data the query references when the alert is evaluated:
+
+```ts
+declare const space: cloudwatch.Space;
+
+const profile = new cloudwatch.AccessProfile(this, 'CheckoutAlertsProfile', {
+  space,
+  accessProfileName: 'checkout-alerts',
+  description: 'The identity that checkout alerts run as.',
+});
+
+// Every alert in the space may run as the profile
+new cloudwatch.AccessGrant(this, 'AlertsAssumeCheckoutProfile', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.allAlerts(),
+  permission: cloudwatch.AccessGrantPermission.assumeAccessProfile(profile),
+});
+
+// The profile can read the space's telemetry
+profile.addAccessGrant('Read', { permission: cloudwatch.AccessGrantPermission.READ });
+
+new cloudwatch.Alert(this, 'CheckoutServerErrors', {
+  space,
+  alertName: 'checkout-5xx-responses',
+  profile,
+  rule: cloudwatch.AlertRule.telemetry({
+    query: 'SELECT * FROM "logs.default" '
+      + "WHERE resource['attributes']['service.name'] = 'checkout' "
+      + "AND attributes['http.response.status_code'] >= 500",
+    language: cloudwatch.AlertQueryLanguage.SQL,
+    condition: cloudwatch.AlertCondition.rowCount({
+      comparator: cloudwatch.AlertComparator.GREATER_THAN,
+      warningThreshold: 10,
+      criticalThreshold: 50,
+    }),
+    evaluationInterval: Duration.minutes(1),
+    pendingDuration: Duration.minutes(2),
+  }),
+});
+```
+
+When it creates or updates an alert, the service checks that alerts can assume the profile, that the identity deploying
+the alert can assume the profile, and that the profile can invoke the integrations the alert notifies, and rejects the
+alert otherwise. It does not check that the profile can read the data the query references: without that access the
+alert is created, then fails or reports `NODATA` when it is evaluated. The alert depends on the
+profile and on every access grant in the profile's stack that names the profile, as its principal or through
+`assumeAccessProfile()`, so CloudFormation creates those grants before the alert without an explicit `addDependency()`.
+This holds for an `AccessProfile`, and for a profile referenced with `AccessProfile.fromAccessProfileAttributes()` in the
+alert's stack. A referenced profile in another stack adds no dependency on its grants, because that stack can depend on
+the alert's stack.
+A grant with a scoped action limited to `ScopedResourceType.ALERT` resources is the exception: it can reference an
+alert on the profile, and the service does not need it to create the alert, so the alert does not depend on it. This
+applies to the whole grant, so keep alert resources and other resources in separate grants when the alert must wait
+for the others.
+CDK cannot see grants that are defined as `CfnAccessGrant` or outside the app, or grants that name a
+`CfnAccessProfile`; add a dependency on them with `alert.node.addDependency(...)`. A grant in another stack than the
+profile is not a dependency of the alert either. When that grant is in the alert's stack, add the dependency with
+`alert.node.addDependency(grant)`; otherwise make the alert's stack depend on the grant's stack, for example
+`alertStack.addDependency(grantStack)`. When the profile is in the alert's stack, define its grants in that stack too:
+a grant in another stack already depends on the alert's stack through the profile, so a dependency the other way would
+be a cycle. A deploy role with least privilege also needs `cloudwatch:AssumeAccessProfile` on the profile.
+
+`space.addAlert()` defines an alert in the space, as a child of the space, and takes the same options without `space`.
+
+`alertName`, `profile`, `rule`, `description`, `notificationRules`, `notificationsEnabled` and `tags` update in place,
+and a change to `space` replaces the alert. `notificationsEnabled: false` keeps the alert evaluating and recording its
+state but stops its notifications.
+
+#### Alert rules
+
+`AlertRule.telemetry()` runs a query and compares its result with the thresholds of a condition.
+`AlertCondition.rowCount()` compares the number of rows the query returns. `AlertCondition.fieldValue()` compares the
+value of a field in each row and tracks each row as a contributor; a PromQL query returns the series value in the field
+`value`:
+
+```ts
+declare const space: cloudwatch.Space;
+declare const profile: cloudwatch.AccessProfile;
+
+new cloudwatch.Alert(this, 'TargetsDown', {
+  space,
+  alertName: 'scrape-targets-down',
+  profile,
+  rule: cloudwatch.AlertRule.telemetry({
+    query: 'up',
+    language: cloudwatch.AlertQueryLanguage.PROMQL,
+    condition: cloudwatch.AlertCondition.fieldValue('value', {
+      comparator: cloudwatch.AlertComparator.LESS_THAN,
+      criticalThreshold: 1,
+    }),
+    evaluationInterval: Duration.seconds(30),
+    recoveryDuration: Duration.minutes(5),
+    treatNoDataAs: cloudwatch.AlertState.CRITICAL,
+  }),
+});
+```
+
+`evaluationInterval` is 30 seconds, 1, 2, 5, 10, 15 or 30 minutes, or 1 hour. `pendingDuration` sets how long results
+must stay past a threshold before the alert changes state, and `recoveryDuration` how long they must stay clear before
+it returns to `OK`; each is a whole multiple of `evaluationInterval`, and zero changes the state at once. The construct
+rejects a duration that is not a whole multiple of the interval, and the service rejects another interval at deployment. `treatNoDataAs` sets the state the alert reports when the query
+returns nothing to evaluate, `NODATA` by default.
+
+To reference an existing alert, use `Alert.fromAlertAttributes()` with its space and ID, or `Alert.fromAlertArn()` with
+its ARN. The ARN does not carry the ID of the alert's space, so an alert referenced by ARN has no `space`, and reading its
+`alertRef` throws:
+
+```ts
+declare const space: cloudwatch.ISpace;
+
+const alert = cloudwatch.Alert.fromAlertAttributes(this, 'Alert', {
+  space,
+  alertId: '0123456789abcdef0123456789abcdef',
+});
+const byArn = cloudwatch.Alert.fromAlertArn(this, 'AlertByArn',
+  'arn:aws:cloudwatch:us-east-1:123456789012:alert/0123456789abcdef0123456789abcdef');
+```
+
+#### Alert notifications
+
+A notification rule names the states that trigger it, or every state when it names none, and one target. An alert
+without notification rules sends nothing, and an alert has at most 5 rules, given in `notificationRules` or added with
+`addNotification()`. A common setup sends `WARNING` to a team target, `CRITICAL` to a paging target, and `OK` to both, so
+the people who were notified know when the alert cleared:
+
+```ts
+declare const alert: cloudwatch.Alert;
+// Integrations connected in the CloudWatch console, by ARN
+declare const teamSlackArn: string;
+declare const pagerDutyArn: string;
+
+alert.addNotification({
+  target: cloudwatch.AlertTarget.slack(teamSlackArn, 'checkout-alerts'),
+  states: [cloudwatch.AlertState.WARNING, cloudwatch.AlertState.OK],
+});
+alert.addNotification({
+  target: cloudwatch.AlertTarget.pagerDuty(pagerDutyArn),
+  states: [cloudwatch.AlertState.CRITICAL, cloudwatch.AlertState.OK],
+});
+
+const auditTopic = new sns.Topic(this, 'AlertAudit');
+alert.addNotification({ target: cloudwatch.AlertTarget.sns(auditTopic) }); // every state
+```
+
+Slack, PagerDuty and external agent integrations are connected in the CloudWatch console, because connecting one needs an
+authorization step in the vendor's application; an alert takes an integration by its ARN, from the console or
+`aws cloudwatch-omni list-integrations`. `AlertTarget.slack()` takes the channel to post to. For a Slack or PagerDuty
+target, the alert's access profile needs `cloudwatch:InvokeIntegration` on the integration, and the service rejects the
+alert without it. A grant on the profile can name the channels and services the alert may use:
+
+```ts
+declare const space: cloudwatch.Space;
+declare const profile: cloudwatch.AccessProfile;
+
+profile.addAccessGrant('NotifyIntegrations', {
+  permission: cloudwatch.AccessGrantPermission.custom([
+    { actions: ['cloudwatch:InvokeIntegration'], contextConditions: { channelNames: ['checkout-alerts'] } },
+    { actions: ['cloudwatch:InvokeIntegration'], contextConditions: { serviceIds: ['PABC123'] } },
+  ]),
+});
+```
+
+`AlertTarget.of()` takes any target type and ARN, for example `AlertTargetType.INVESTIGATION` with the ARN of an
+external agent integration; a rule with that target must list one or more of `WARNING`, `CRITICAL` and `NODATA`.
+
+`AlertTarget.sns()` lets `cloudwatch.amazonaws.com` publish to the topic for alerts in the alert's account and Region,
+through the topic policy and, for a topic encrypted with a customer managed key, the key policy. A topic referenced with
+`Topic.fromTopicArn()` has no policy in the app, so its policy must allow this already. The service does not check the
+topic policy when it creates the alert, and drops notifications it cannot publish.
+
 ### Organization domains
 
 An organization in AWS Organizations that uses CloudWatch Omni in many accounts can configure sign-in once, with an
