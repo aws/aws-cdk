@@ -1,4 +1,10 @@
 {
+  "/aws-cdk-vpcv2-secondary-cidr-blocks": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-vpcv2-secondary-cidr-blocks.template.json"
+    }
+  ],
   "/aws-cdk-vpcv2-secondary-cidr-blocks/VpcWithPublicSecondary": [
     {
       "type": "aws:cdk:analytics:construct",

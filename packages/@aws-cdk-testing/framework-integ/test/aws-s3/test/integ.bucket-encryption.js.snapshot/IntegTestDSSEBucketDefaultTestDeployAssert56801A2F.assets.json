@@ -1,29 +1,30 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
-    "946e68b30ce47876cc0267eb782ca51cf0f3d2de245858fb06b24c45a00afb3e": {
+    "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28": {
       "source": {
-        "path": "asset.946e68b30ce47876cc0267eb782ca51cf0f3d2de245858fb06b24c45a00afb3e.bundle",
-        "packaging": "zip"
+        "path": "asset.a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
-        "current_account-current_region-9d20e77c": {
+        "current_account-current_region-d1620a79": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "946e68b30ce47876cc0267eb782ca51cf0f3d2de245858fb06b24c45a00afb3e.zip",
+          "objectKey": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
     },
-    "83d4556d3a01d04bdb8993dd5c341a9d70daf608a81432ec77a959789ff8cc7f": {
+    "aa107b2f0ff7a46f07a130e1e20fe3eb3a8feca12645d1fc0cf6a8cc144f9405": {
       "displayName": "IntegTestDSSEBucketDefaultTestDeployAssert56801A2F Template",
       "source": {
         "path": "IntegTestDSSEBucketDefaultTestDeployAssert56801A2F.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-9811593a": {
+        "current_account-current_region-543b7196": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "83d4556d3a01d04bdb8993dd5c341a9d70daf608a81432ec77a959789ff8cc7f.json",
+          "objectKey": "aa107b2f0ff7a46f07a130e1e20fe3eb3a8feca12645d1fc0cf6a8cc144f9405.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

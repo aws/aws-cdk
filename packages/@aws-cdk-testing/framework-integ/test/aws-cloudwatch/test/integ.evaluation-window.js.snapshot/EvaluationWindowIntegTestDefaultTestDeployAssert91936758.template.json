@@ -27,7 +27,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1795619679849"
+    "salt": "1797881937866"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -112,12 +112,12 @@
   "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Code": {
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "075de0d8a32f6637f1b2aa2be507ad953c5c33cdc9f6a688ac713160f08fda41.zip"
+     "S3Key": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -160,7 +160,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1795619679855"
+    "salt": "1797881937869"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -192,7 +192,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1795619679858"
+    "salt": "1797881937871"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -224,7 +224,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1795619679861"
+    "salt": "1797881937872"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -256,7 +256,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1795619679863"
+    "salt": "1797881937874"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

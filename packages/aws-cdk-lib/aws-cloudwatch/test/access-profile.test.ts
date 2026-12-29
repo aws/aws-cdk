@@ -30,6 +30,19 @@ describe('AccessProfile', () => {
     });
   }
 
+  test('isAccessProfile is true for a profile in the app and a referenced profile', () => {
+    const imported = cloudwatch.AccessProfile.fromAccessProfileAttributes(stack, 'Imported', { space, accessProfileId: PROFILE_ID });
+    const cfnProfile = new cloudwatch.CfnAccessProfile(stack, 'CfnProfile', { spaceId: SPACE_ID, name: 'readers' });
+
+    expect(cloudwatch.AccessProfile.isAccessProfile(newProfile())).toBe(true);
+    expect(cloudwatch.AccessProfile.isAccessProfile(imported)).toBe(true);
+    expect(cloudwatch.AccessProfile.isAccessProfile(cfnProfile)).toBe(false);
+    expect(cloudwatch.AccessProfile.isAccessProfile(space)).toBe(false);
+    expect(cloudwatch.AccessProfile.isAccessProfile(undefined)).toBe(false);
+    expect(cloudwatch.AccessProfile.isAccessProfile(null)).toBe(false);
+    expect(cloudwatch.AccessProfile.isAccessProfile({})).toBe(false);
+  });
+
   test('minimal configuration', () => {
     newProfile();
 
