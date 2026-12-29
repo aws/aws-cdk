@@ -3,7 +3,7 @@ import type { ICluster } from './cluster';
 import { CfnAddon } from './eks.generated';
 import type * as iam from '../../aws-iam';
 import type { IResource, RemovalPolicy } from '../../core';
-import { Annotations, ArnFormat, Resource, Stack, Fn } from '../../core';
+import { ArnFormat, Resource, Stack, Fn } from '../../core';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
@@ -71,6 +71,8 @@ export interface AddonProps {
    * An array of EKS Pod Identity associations owned by the add-on.
    *
    * Requires the EKS Pod Identity Agent on the cluster (see `Cluster.eksPodIdentityAgent`).
+   * If `serviceAccountRole` is also specified, Amazon EKS uses the Pod Identity associations
+   * when the agent is installed, and `serviceAccountRole` otherwise.
    *
    * @default - No Pod Identity associations.
    */
@@ -87,6 +89,9 @@ export interface AddonProps {
    * The role must have the IAM permissions the add-on needs. To use this, the cluster
    * must have an IAM OpenID Connect (OIDC) provider, for example by referencing
    * `cluster.openIdConnectProvider`.
+   *
+   * If `podIdentityAssociations` is also specified, Amazon EKS ignores this role when the
+   * EKS Pod Identity Agent is installed on the cluster.
    *
    * @default - No role is bound; the add-on uses the permissions of the node IAM role.
    */
@@ -253,13 +258,6 @@ export class Addon extends Resource implements IAddon {
         serviceAccount: value.serviceAccount,
       }))
       : undefined;
-
-    if (podIdentityAssociations && props.serviceAccountRole) {
-      Annotations.of(this).addWarningV2(
-        '@aws-cdk/aws-eks:addonPodIdentityAndServiceAccountRoleBothSpecified',
-        'Both podIdentityAssociations and serviceAccountRole are specified. These are alternative IAM-attachment mechanisms (EKS Pod Identity and IRSA); please select and implement one.',
-      );
-    }
 
     this.resource = new CfnAddon(this, 'Resource', {
       addonName: props.addonName,
