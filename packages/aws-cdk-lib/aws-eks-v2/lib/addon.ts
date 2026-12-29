@@ -93,7 +93,8 @@ export interface AddonProps {
    * If `podIdentityAssociations` is also specified, Amazon EKS ignores this role when the
    * EKS Pod Identity Agent is installed on the cluster.
    *
-   * @default - No role is bound; the add-on uses the permissions of the node IAM role.
+   * @default - No IRSA role is bound. The add-on uses the credentials of its Pod Identity associations,
+   * if any, and otherwise the permissions of the node IAM role.
    */
   readonly serviceAccountRole?: iam.IRoleRef;
 
