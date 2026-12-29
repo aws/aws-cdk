@@ -88,7 +88,7 @@ export interface AddonProps {
    *
    * The role must have the IAM permissions the add-on needs. To use this, the cluster
    * must have an IAM OpenID Connect (OIDC) provider, for example by referencing
-   * `cluster.openIdConnectProvider`.
+   * `cluster.openIdConnectProvider`, and the role must trust that provider.
    *
    * If `podIdentityAssociations` is also specified, Amazon EKS ignores this role when the
    * EKS Pod Identity Agent is installed on the cluster.
@@ -159,6 +159,9 @@ export enum ResolveConflictsType {
 export interface AddonPodIdentityAssociation {
   /**
    * The IAM role to associate with the service account.
+   *
+   * The role's trust policy must allow `pods.eks.amazonaws.com` to perform both
+   * `sts:AssumeRole` and `sts:TagSession`.
    */
   readonly role: iam.IRoleRef;
 
