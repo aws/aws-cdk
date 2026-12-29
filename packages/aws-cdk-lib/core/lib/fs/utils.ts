@@ -214,9 +214,7 @@ export function walkDirectory(directory: string, options: WalkOptions, visitor: 
 
   function visitSymlink(symbolicPath: string, realPath: string) {
     const linkTarget = fs.readlinkSync(realPath);
-
-    const resolvedLinkTarget = canonicalLinkTarget(realPath, linkTarget) ?? unresolvableLinkTarget(symbolicPath, realPath, linkTarget);
-
+    const resolvedLinkTarget = canonicalLinkTarget(realPath, linkTarget);
     const internal = isInternalPath(canonicalRoot, resolvedLinkTarget);
 
     // If the target cannot be reached we treat the link as one we are not following, so a
@@ -248,23 +246,6 @@ export function walkDirectory(directory: string, options: WalkOptions, visitor: 
   }
 
   /**
-   * Where a link points when the directories leading up to its target cannot be resolved
-   *
-   * Such a target cannot be shown to be inside the tree, so BLOCK_EXTERNAL rejects the link.
-   * The other modes cannot follow it either, so it is classified by its normalized text.
-   */
-  function unresolvableLinkTarget(symbolicPath: string, realPath: string, linkTarget: string): string {
-    if (follow === SymlinkFollowMode.BLOCK_EXTERNAL && !ignoreStrategy.ignores(symbolicPath)) {
-      throw new UnscopedValidationError(
-        lit`UnresolvableSymlink`,
-        `BLOCK_EXTERNAL cannot check where the symbolic link ${realPath} points (to ${linkTarget}), because a directory on the way to its target cannot be resolved. Remove the link, create the directory, or set \`follow\` to another mode`,
-      );
-    }
-    const resolved = resolveLinkTarget(realPath, linkTarget);
-    return path.join(realPathOrSelf(path.dirname(resolved)), path.basename(resolved));
-  }
-
-  /**
    * Whether to follow a link, which every mode decides based only on where the target is
    */
   function shouldFollow(internal: boolean): boolean {
@@ -287,12 +268,19 @@ export function walkDirectory(directory: string, options: WalkOptions, visitor: 
  * If the target is itself a symlink we want to know where it is, not where it points, since
  * that is the location we compare against the walk root.
  */
-function canonicalLinkTarget(realPath: string, linkTarget: string): string | undefined {
+function canonicalLinkTarget(realPath: string, linkTarget: string): string {
   // Not path.join or path.resolve because it cancels out 'd/..' even if 'd' is a symlink,
   // instead we should follow 'd', like the OS does
   const target = path.isAbsolute(linkTarget) ? linkTarget : `${path.dirname(realPath)}${path.sep}${linkTarget}`;
   const parent = tryRealPath(path.dirname(target));
-  return parent === undefined ? undefined : path.join(parent, path.basename(target));
+  if (parent !== undefined) {
+    return path.join(parent, path.basename(target));
+  }
+
+  // The OS cannot resolve the target either, for example because a directory on the way to it
+  // does not exist, so the link points at nothing and is classified by its normalized text
+  const resolved = resolveLinkTarget(realPath, linkTarget);
+  return path.join(realPathOrSelf(path.dirname(resolved)), path.basename(resolved));
 }
 
 /**

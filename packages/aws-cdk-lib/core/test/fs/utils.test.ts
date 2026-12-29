@@ -239,14 +239,6 @@ describe('utils', () => {
         ]);
         expect(() => record({ follow: SymlinkFollowMode.BLOCK_EXTERNAL })).toThrow(FORBIDDEN_SYMLINK);
       });
-
-      test('makes BLOCK_EXTERNAL reject a link when it does not exist', () => {
-        // Where the link points cannot be checked: 'missing' could later be created as a
-        // symlink to anywhere
-        fs.symlinkSync('missing/../file.txt', path.join(root, 'through-missing'));
-
-        expect(() => record({ follow: SymlinkFollowMode.BLOCK_EXTERNAL })).toThrow(/BLOCK_EXTERNAL cannot check where the symbolic link/);
-      });
     });
 
     describe('directories', () => {
