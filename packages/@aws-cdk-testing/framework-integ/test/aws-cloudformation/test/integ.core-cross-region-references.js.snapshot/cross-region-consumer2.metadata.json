@@ -1,0 +1,154 @@
+{
+  "/cross-region-consumer2": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cross-region-consumer2.template.json"
+    }
+  ],
+  "/cross-region-consumer2/IntegNested": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "crossregionconsumer2IntegNested80DBA5D8.nested.template.json"
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "crossregionconsumer2IntegNested80DBA5D8.nested.template.json"
+    }
+  ],
+  "/cross-region-consumer2/IntegParameter0": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "parameterName": "*",
+        "stringValue": "*"
+      }
+    }
+  ],
+  "/cross-region-consumer2/IntegParameter1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "parameterName": "*",
+        "stringValue": "*"
+      }
+    }
+  ],
+  "/cross-region-consumer2/Custom::CrossRegionExportReaderCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/cross-region-consumer2/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cross-region-consumer2/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/cross-region-consumer2/IntegNested/IntegNestedParameter0": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "parameterName": "*",
+        "stringValue": "*"
+      }
+    }
+  ],
+  "/cross-region-consumer2/IntegNested/IntegNestedParameter1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "parameterName": "*",
+        "stringValue": "*"
+      }
+    }
+  ],
+  "/cross-region-consumer2/IntegNested/reference-to-crossregionconsumer2ExportsReader29C6F905--cdk--exports--cross-region-consumer2--crossregionproduceruseast1FnGetAttIntegQueue3A18718AQueueName8D8D3C9B": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "referencetocrossregionconsumer2ExportsReader29C6F905cdkexportscrossregionconsumer2crossregionproduceruseast1FnGetAttIntegQueue3A18718AQueueName8D8D3C9B"
+    }
+  ],
+  "/cross-region-consumer2/IntegNested/reference-to-crossregionconsumer2ExportsReader29C6F905--cdk--exports--cross-region-consumer2--crossregionproduceruseast1FnGetAttIntegNestedNestedStackIntegNestedNestedStackResource168C5881OutputscrossregionproducerIntegNestedNestedIntegQueueD686DB69QueueNameC1C9C99E": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "referencetocrossregionconsumer2ExportsReader29C6F905cdkexportscrossregionconsumer2crossregionproduceruseast1FnGetAttIntegNestedNestedStackIntegNestedNestedStackResource168C5881OutputscrossregionproducerIntegNestedNestedIntegQueueD686DB69QueueNameC1C9C99E"
+    }
+  ],
+  "/cross-region-consumer2/IntegNested.NestedStack/IntegNested.NestedStackResource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegNestedNestedStackIntegNestedNestedStackResource168C5881"
+    }
+  ],
+  "/cross-region-consumer2/IntegParameter0/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegParameter02A1817A4"
+    }
+  ],
+  "/cross-region-consumer2/IntegParameter1/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegParameter1EDBEF1C6"
+    }
+  ],
+  "/cross-region-consumer2/ExportsReader/Resource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/cross-region-consumer2/Custom::CrossRegionExportReaderCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCrossRegionExportReaderCustomResourceProviderRole10531BBD"
+    }
+  ],
+  "/cross-region-consumer2/Custom::CrossRegionExportReaderCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCrossRegionExportReaderCustomResourceProviderHandler46647B68"
+    }
+  ],
+  "/cross-region-consumer2/IntegNested/IntegNestedParameter0/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegNestedParameter04B9B8A01"
+    }
+  ],
+  "/cross-region-consumer2/IntegNested/IntegNestedParameter1/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegNestedParameter1DE6274D4"
+    }
+  ],
+  "/cross-region-consumer2/ExportsReader/Resource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsReader8B249524"
+    }
+  ]
+}

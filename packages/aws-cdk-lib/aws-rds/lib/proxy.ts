@@ -97,7 +97,7 @@ export class ProxyTarget {
   /**
    * From instance
    *
-   * @param instance RDS database instance
+   * @param instance - RDS database instance
    */
   public static fromInstance(instance: IDatabaseInstance): ProxyTarget {
     return new ProxyTarget(instance, undefined);
@@ -106,7 +106,7 @@ export class ProxyTarget {
   /**
    * From cluster
    *
-   * @param cluster RDS database cluster
+   * @param cluster - RDS database cluster
    */
   public static fromCluster(cluster: IDatabaseCluster): ProxyTarget {
     return new ProxyTarget(undefined, cluster);
@@ -391,8 +391,8 @@ export interface IDatabaseProxy extends cdk.IResource, aws_rds.IDBProxyRef {
   /**
    * Grant the given identity connection access to the proxy.
    *
-   * @param grantee the Principal to grant the permissions to
-   * @param dbUser the name of the database user to allow connecting as to the proxy
+   * @param grantee - the Principal to grant the permissions to
+   * @param dbUser - the name of the database user to allow connecting as to the proxy
    *
    * @default - if the Proxy had been provided a single Secret value,
    *   the user will be taken from that Secret
@@ -596,19 +596,19 @@ export class DatabaseProxy extends DatabaseProxyBase
       cluster.node.children.forEach((child) => {
         // Legacy case using the `instanceProps` property of `DatabaseCluster`.
         if (child instanceof CfnDBInstance) {
-          proxyTargetGroup.addDependency(child);
+          proxyTargetGroup.addResourceDependency(child);
         }
         // The case of `AuroraClusterInstance` constructs passed via the `writer` and `readers` properties of `DatabaseCluster`.
         // We can't use the `AuroraClusterInstance` class to check the type with `instanceof` because the class is not exported.
         // The `defaultChild` that the construct has should be a `CfnDBInstance`, so check it.
         const resource = child.node.defaultChild;
         if (resource instanceof CfnDBInstance) {
-          proxyTargetGroup.addDependency(resource);
+          proxyTargetGroup.addResourceDependency(resource);
         }
       });
       const clusterResource = cluster.node.defaultChild as cdk.CfnResource;
       if (clusterResource && cdk.CfnResource.isCfnResource(clusterResource)) {
-        proxyTargetGroup.addDependency(clusterResource);
+        proxyTargetGroup.addResourceDependency(clusterResource);
       }
     });
   }
@@ -673,7 +673,7 @@ export class DatabaseProxy extends DatabaseProxyBase
 }
 
 /**
- * ConnectionPoolConfiguration (L2 => L1)
+ * ConnectionPoolConfiguration (L2 `=>` L1)
  */
 function toConnectionPoolConfigurationInfo(
   props: DatabaseProxyProps,

@@ -1,0 +1,329 @@
+{
+  "/aws-cdk-pipes-enrichments-api-gateway": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-pipes-enrichments-api-gateway.template.json"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/SourceQueue": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/TargetQueue": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/ConnectHandler": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "runtime": "*",
+        "handler": "*",
+        "code": "*"
+      }
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/RestApi": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/Pipe": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/SourceQueue/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SourceQueue6E809DF0"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/TargetQueue/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TargetQueue08AD2B3C"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/ConnectHandler/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/ConnectHandler/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConnectHandler2FFD52D8"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/RestApi/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RestApi0C43BF4B"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/RestApi/Deployment": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "description": "*",
+        "api": "*",
+        "retainDeployments": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToLogicalId": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToLogicalId": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/RestApi/DeploymentStage.prod": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "deployment": "*"
+      }
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/RestApi/Endpoint": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RestApiEndpoint0551178A"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/RestApi/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/Pipe/Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/Pipe/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Pipe7793F8A1"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/Exports/Output{\"Ref\":\"SourceQueue6E809DF0\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefSourceQueue6E809DF09604904F"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/Exports/Output{\"Ref\":\"TargetQueue08AD2B3C\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefTargetQueue08AD2B3C0C69AE0E"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/ConnectHandler/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConnectHandlerServiceRole7E4A9B1F"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/RestApi/Deployment/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RestApiDeployment180EC503257e6c340e1392b2052c755d1ff378da"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/RestApi/DeploymentStage.prod/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RestApiDeploymentStageprod3855DE66"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/RestApi/Default/test": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "parent": "*",
+        "pathPart": "*"
+      }
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/Pipe/Role/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PipeRole7D4AFC73"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/Pipe/Role/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/RestApi/Default/test/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RestApitest9059D171"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/RestApi/Default/test/GET": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "resource": "*",
+        "httpMethod": "*",
+        "integration": "*",
+        "options": "*"
+      }
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/Pipe/Role/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PipeRoleDefaultPolicy56E6A74D"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/RestApi/Default/test/GET/ApiPermission.awscdkpipesenrichmentsapigatewayRestApi6BE747E3.GET..test": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RestApitestGETApiPermissionawscdkpipesenrichmentsapigatewayRestApi6BE747E3GETtest3FFB693F"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/RestApi/Default/test/GET/ApiPermission.Test.awscdkpipesenrichmentsapigatewayRestApi6BE747E3.GET..test": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RestApitestGETApiPermissionTestawscdkpipesenrichmentsapigatewayRestApi6BE747E3GETtest58CB642D"
+    }
+  ],
+  "/aws-cdk-pipes-enrichments-api-gateway/RestApi/Default/test/GET/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RestApitestGET8B10FED0"
+    }
+  ]
+}

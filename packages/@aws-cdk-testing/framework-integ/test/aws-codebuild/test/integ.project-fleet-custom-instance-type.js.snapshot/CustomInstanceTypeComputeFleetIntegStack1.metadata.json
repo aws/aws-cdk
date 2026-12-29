@@ -1,0 +1,168 @@
+{
+  "/CustomInstanceTypeComputeFleetIntegStack1": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "CustomInstanceTypeComputeFleetIntegStack1.template.json"
+    }
+  ],
+  "/CustomInstanceTypeComputeFleetIntegStack1/MyFleet": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "baseCapacity": "*",
+        "computeType": "CUSTOM_INSTANCE_TYPE",
+        "computeConfiguration": {
+          "instanceType": "*",
+          "disk": "*"
+        },
+        "environmentType": "LINUX_CONTAINER",
+        "vpc": "*",
+        "securityGroups": "*",
+        "subnetSelection": "*"
+      }
+    }
+  ],
+  "/CustomInstanceTypeComputeFleetIntegStack1/MyProject": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "buildSpec": "*",
+        "environment": {
+          "buildImage": {
+            "type": "*",
+            "defaultComputeType": "BUILD_GENERAL1_SMALL",
+            "imageId": "*",
+            "imagePullPrincipalType": "CODEBUILD",
+            "secretsManagerCredentials": "*",
+            "repository": "*"
+          },
+          "fleet": "*"
+        }
+      }
+    }
+  ],
+  "/CustomInstanceTypeComputeFleetIntegStack1/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/CustomInstanceTypeComputeFleetIntegStack1/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/CustomInstanceTypeComputeFleetIntegStack1/MyFleet/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyFleet1E628396"
+    }
+  ],
+  "/CustomInstanceTypeComputeFleetIntegStack1/MyProject/Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "roleName": "*",
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/CustomInstanceTypeComputeFleetIntegStack1/MyProject/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyProject39F7B0AE"
+    }
+  ],
+  "/CustomInstanceTypeComputeFleetIntegStack1/Exports/Output{\"Ref\":\"MyProject39F7B0AE\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefMyProject39F7B0AE1CE3CA42"
+    }
+  ],
+  "/CustomInstanceTypeComputeFleetIntegStack1/MyProject/Role/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyProjectRole9BBE5233"
+    }
+  ],
+  "/CustomInstanceTypeComputeFleetIntegStack1/MyProject/Role/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/CustomInstanceTypeComputeFleetIntegStack1/MyProject/Role/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyProjectRoleDefaultPolicyB19B7C29"
+    }
+  ]
+}

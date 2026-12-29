@@ -26,6 +26,13 @@ class VpcEndpointStack extends cdk.Stack {
       service: ec2.GatewayVpcEndpointAwsService.DYNAMODB,
     });
 
+    // Gateway endpoint with IPv6/dualstack support
+    vpc.addGatewayEndpoint('S3DualstackEndpoint', {
+      service: ec2.GatewayVpcEndpointAwsService.S3,
+      ipAddressType: ec2.VpcEndpointIpAddressType.DUALSTACK,
+      dnsRecordIpType: ec2.VpcEndpointDnsRecordIpType.DUALSTACK,
+    });
+
     // This allows to customize the endpoint policy
     dynamoDbEndpoint.addToPolicy(
       new iam.PolicyStatement({ // Restrict to listing and describing tables
@@ -72,3 +79,5 @@ new IntegTest(app, 'VpcEndpointTest', {
   // Exclude eu-west-1 to keep the cross-region interface endpoint (serviceRegion: 'eu-west-1') truly cross-region
   regions: ['us-east-1', 'us-east-2', 'us-west-1', 'us-west-2', 'ap-south-1', 'ap-northeast-1', 'ap-northeast-2', 'ap-southeast-1', 'ap-southeast-2', 'ca-central-1', 'eu-central-1', 'eu-north-1', 'eu-west-2', 'eu-west-3', 'sa-east-1', 'me-south-1'],
 });
+
+app.synth();

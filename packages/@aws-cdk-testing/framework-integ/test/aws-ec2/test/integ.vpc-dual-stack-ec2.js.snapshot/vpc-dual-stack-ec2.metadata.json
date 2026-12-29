@@ -1,0 +1,675 @@
+{
+  "/vpc-dual-stack-ec2": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at EC2DualStack._silenceLiteralAzWarning (/workspace/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
+        "    at get availabilityZones (/workspace/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
+        "    at new Vpc (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
+        "    at new EC2DualStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-dual-stack-ec2.js:48:21)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-dual-stack-ec2.js:99:18)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "vpc-dual-stack-ec2.template.json"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "ipProtocol": "Dual_Stack",
+        "subnetConfiguration": [
+          {
+            "name": "*",
+            "subnetType": "Public",
+            "mapPublicIpOnLaunch": true
+          },
+          {
+            "name": "*",
+            "subnetType": "Isolated"
+          }
+        ],
+        "flowLogs": "*"
+      }
+    }
+  ],
+  "/vpc-dual-stack-ec2/Custom::VpcRestrictDefaultSGCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/vpc-dual-stack-ec2/MyInstance": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "instanceType": "*",
+        "machineImage": "*",
+        "vpc": "*",
+        "vpcSubnets": {
+          "subnetType": "Public"
+        },
+        "allowAllIpv6Outbound": true,
+        "init": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "applyCloudFormationInit": [
+          {},
+          "*"
+        ]
+      }
+    }
+  ],
+  "/vpc-dual-stack-ec2/SsmParameterValue:--aws--service--ami-amazon-linux-latest--amzn2-ami-kernel-5.10-hvm-x86_64-gp2:C96584B6-F00A-464E-AD19-53AFF4B05118.Parameter": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SsmParameterValueawsserviceamiamazonlinuxlatestamzn2amikernel510hvmx8664gp2C96584B6F00A464EAD1953AFF4B05118Parameter"
+    }
+  ],
+  "/vpc-dual-stack-ec2/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/vpc-dual-stack-ec2/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStack350CEE6D"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/ipv6cidr": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackipv6cidr40BE830A"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PublicSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PublicSubnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PrivateSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PrivateSubnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/IGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackIGW9B3D3D07"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/VPCGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackVPCGW304156E6"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/cloudwatchLogs": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "resourceType": "*",
+        "destination": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::F3002": "AWS::EC2::FlowLog DestinationOptions accepts properties in camelCase, even they are listed as PascalCase in the spec"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at new FlowLog (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc-flow-logs.js:870:43)",
+        "    at PropertyInjectable.addFlowLog (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:306:16)",
+        "    at new Vpc (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:897:26)",
+        "    at new EC2DualStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-dual-stack-ec2.js:48:21)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-dual-stack-ec2.js:99:18)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::F3003": "AWS::EC2::FlowLog DestinationOptions accepts properties in camelCase, even they are listed as PascalCase in the spec"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at new FlowLog (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc-flow-logs.js:874:43)",
+        "    at PropertyInjectable.addFlowLog (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:306:16)",
+        "    at new Vpc (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:897:26)",
+        "    at new EC2DualStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-dual-stack-ec2.js:48:21)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-dual-stack-ec2.js:99:18)",
+        "    ...node internals..."
+      ]
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/RestrictDefaultSecurityGroupCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Custom::VpcRestrictDefaultSGCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Custom::VpcRestrictDefaultSGCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E"
+    }
+  ],
+  "/vpc-dual-stack-ec2/MyInstance/InstanceSecurityGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "vpc": "*",
+        "allowAllOutbound": true,
+        "allowAllIpv6Outbound": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addIngressRule": [
+          {
+            "canInlineRule": true,
+            "connections": "*",
+            "uniqueId": "*"
+          },
+          {},
+          "*",
+          false
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addIngressRule": [
+          {
+            "canInlineRule": true,
+            "connections": "*",
+            "uniqueId": "*"
+          },
+          {},
+          "*",
+          false
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addIngressRule": [
+          {
+            "canInlineRule": true,
+            "connections": "*",
+            "uniqueId": "*"
+          },
+          {},
+          "*",
+          false
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addIngressRule": [
+          {
+            "canInlineRule": true,
+            "connections": "*",
+            "uniqueId": "*"
+          },
+          {},
+          "*",
+          false
+        ]
+      }
+    }
+  ],
+  "/vpc-dual-stack-ec2/MyInstance/InstanceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/vpc-dual-stack-ec2/MyInstance/InstanceProfile": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyInstanceInstanceProfile2784C631"
+    }
+  ],
+  "/vpc-dual-stack-ec2/MyInstance/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyInstanceA12EC128"
+    }
+  ],
+  "/vpc-dual-stack-ec2/6583de61eab103d7bb814ddf9eaf2fc8--app--webserver.zipAsset/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Exports/Output{\"Fn::GetAtt\":[\"MyInstanceA12EC128\",\"PublicIp\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttMyInstanceA12EC128PublicIp4458147B"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PublicSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPublicSubnet1Subnet9E605B7E"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PublicSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPublicSubnet1RouteTable8E0A0DA2"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PublicSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPublicSubnet1RouteTableAssociation948F67F3"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PublicSubnet1/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPublicSubnet1DefaultRoute81404AE5"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PublicSubnet1/DefaultRoute6": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPublicSubnet1DefaultRoute63650EE60"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PublicSubnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPublicSubnet2SubnetCBBC1B43"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PublicSubnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPublicSubnet2RouteTable2D434A20"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PublicSubnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPublicSubnet2RouteTableAssociationE4B708C7"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PublicSubnet2/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPublicSubnet2DefaultRoute992F69E2"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PublicSubnet2/DefaultRoute6": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPublicSubnet2DefaultRoute6ACAEAB46"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PrivateSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPrivateSubnet1Subnet842B7F4C"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PrivateSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPrivateSubnet1RouteTable5326D239"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PrivateSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPrivateSubnet1RouteTableAssociationF1C10B6A"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PrivateSubnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPrivateSubnet2SubnetEB493489"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PrivateSubnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPrivateSubnet2RouteTable56BF517C"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/PrivateSubnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackPrivateSubnet2RouteTableAssociationD37A3D3D"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/cloudwatchLogs/IAMRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "roleName": "*",
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/cloudwatchLogs/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/cloudwatchLogs/FlowLog": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackcloudwatchLogsFlowLog7AD3395A"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/RestrictDefaultSecurityGroupCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackRestrictDefaultSecurityGroupCustomResourceD923E120"
+    }
+  ],
+  "/vpc-dual-stack-ec2/MyInstance/InstanceSecurityGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyInstanceInstanceSecurityGroup3E7A7DD1"
+    }
+  ],
+  "/vpc-dual-stack-ec2/MyInstance/InstanceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyInstanceInstanceRole1C4D4747"
+    }
+  ],
+  "/vpc-dual-stack-ec2/MyInstance/InstanceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/cloudwatchLogs/IAMRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackcloudwatchLogsIAMRoleC4808C35"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/cloudwatchLogs/IAMRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/cloudwatchLogs/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackcloudwatchLogsLogGroup9D808486"
+    }
+  ],
+  "/vpc-dual-stack-ec2/MyInstance/InstanceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyInstanceInstanceRoleDefaultPolicy93DCF05D"
+    }
+  ],
+  "/vpc-dual-stack-ec2/Ip6VpcDualStack/cloudwatchLogs/IAMRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ip6VpcDualStackcloudwatchLogsIAMRoleDefaultPolicyBE811F6E"
+    }
+  ]
+}

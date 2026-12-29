@@ -1,0 +1,20 @@
+{
+  "/ManagedInstancesCapacityProvidersDefaultRoles/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ManagedInstancesCapacityProvidersDefaultRolesDefaultTestDeployAssert62761F9F.template.json"
+    }
+  ],
+  "/ManagedInstancesCapacityProvidersDefaultRoles/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ManagedInstancesCapacityProvidersDefaultRoles/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

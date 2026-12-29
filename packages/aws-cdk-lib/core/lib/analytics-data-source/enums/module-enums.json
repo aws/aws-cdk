@@ -64,7 +64,8 @@
   "aws-cdk/packages/@aws-cdk/aws-bedrock-agentcore-alpha/lib/gateway/inbound-auth/authorizer.ts": {
     "GatewayAuthorizerType": [
       "CUSTOM_JWT",
-      "AWS_IAM"
+      "AWS_IAM",
+      "NONE"
     ]
   },
   "aws-cdk/packages/@aws-cdk/aws-bedrock-agentcore-alpha/lib/gateway/interceptor.ts": {
@@ -131,6 +132,35 @@
       "OPTIONS"
     ]
   },
+  "aws-cdk/packages/@aws-cdk/aws-bedrock-agentcore-alpha/lib/identity/oauth2-credential-provider.ts": {
+    "OAuth2CredentialProviderVendor": [
+      "GoogleOauth2",
+      "GithubOauth2",
+      "SlackOauth2",
+      "SalesforceOauth2",
+      "MicrosoftOauth2",
+      "CustomOauth2",
+      "AtlassianOauth2",
+      "LinkedinOauth2",
+      "XOauth2",
+      "OktaOauth2",
+      "OneLoginOauth2",
+      "PingOneOauth2",
+      "FacebookOauth2",
+      "YandexOauth2",
+      "RedditOauth2",
+      "ZoomOauth2",
+      "TwitchOauth2",
+      "SpotifyOauth2",
+      "DropboxOauth2",
+      "NotionOauth2",
+      "HubspotOauth2",
+      "CyberArkOauth2",
+      "FusionAuthOauth2",
+      "Auth0Oauth2",
+      "CognitoOauth2"
+    ]
+  },
   "aws-cdk/packages/@aws-cdk/aws-bedrock-agentcore-alpha/lib/memory/memory-strategy.ts": {
     "MemoryStrategyType": [
       "SUMMARIZATION",
@@ -140,19 +170,41 @@
       "CUSTOM"
     ]
   },
+  "aws-cdk/packages/@aws-cdk/aws-bedrock-agentcore-alpha/lib/policy/policy-statement.ts": {
+    "PolicyEffect": [
+      "permit",
+      "forbid"
+    ],
+    "PrincipalScope": [
+      "all",
+      "specific"
+    ],
+    "ActionScope": [
+      "all",
+      "specific"
+    ],
+    "ResourceScope": [
+      "all",
+      "type",
+      "specific"
+    ]
+  },
   "aws-cdk/packages/@aws-cdk/aws-bedrock-agentcore-alpha/lib/runtime/runtime-artifact.ts": {
     "AgentCoreRuntime": [
       "PYTHON_3_10",
       "PYTHON_3_11",
       "PYTHON_3_12",
-      "PYTHON_3_13"
+      "PYTHON_3_13",
+      "PYTHON_3_14",
+      "NODE_22"
     ]
   },
   "aws-cdk/packages/@aws-cdk/aws-bedrock-agentcore-alpha/lib/runtime/types.ts": {
     "ProtocolType": [
       "MCP",
       "HTTP",
-      "A2A"
+      "A2A",
+      "AGUI"
     ]
   },
   "aws-cdk/packages/@aws-cdk/aws-bedrock-agentcore-alpha/lib/tools/browser.ts": {
@@ -330,23 +382,6 @@
       "disable"
     ]
   },
-  "aws-cdk/packages/@aws-cdk/aws-elasticache-alpha/lib/common.ts": {
-    "UserEngine": [
-      "valkey",
-      "redis"
-    ]
-  },
-  "aws-cdk/packages/@aws-cdk/aws-elasticache-alpha/lib/serverless-cache-base.ts": {
-    "CacheEngine": [
-      "valkey",
-      "valkey_7",
-      "valkey_8",
-      "redis",
-      "redis_7",
-      "memcached",
-      "memcached_1.6"
-    ]
-  },
   "aws-cdk/packages/@aws-cdk/aws-elasticache-alpha/lib/serverless-cache.ts": {
     "DataStorageUnit": [
       "GB"
@@ -385,189 +420,6 @@
     "Protocol": [
       "TCP",
       "UDP"
-    ]
-  },
-  "aws-cdk/packages/@aws-cdk/aws-glue-alpha/lib/constants.ts": {
-    "WorkerType": [
-      "Standard",
-      "G.1X",
-      "G.2X",
-      "G.4X",
-      "G.8X",
-      "G.12X",
-      "G.16X",
-      "G.025X",
-      "Z.2X",
-      "R.1X",
-      "R.2X",
-      "R.4X",
-      "R.8X"
-    ],
-    "JobState": [
-      "SUCCEEDED",
-      "FAILED",
-      "TIMEOUT",
-      "STARTING",
-      "RUNNING",
-      "STOPPING",
-      "STOPPED"
-    ],
-    "MetricType": [
-      "gauge",
-      "count"
-    ],
-    "ExecutionClass": [
-      "FLEX",
-      "STANDARD"
-    ],
-    "GlueVersion": [
-      "0.9",
-      "1.0",
-      "2.0",
-      "3.0",
-      "4.0",
-      "5.0",
-      "5.1"
-    ],
-    "JobLanguage": [
-      "scala",
-      "python"
-    ],
-    "PythonVersion": [
-      "2",
-      "3",
-      "3.9"
-    ],
-    "Runtime": [
-      "Ray2.4"
-    ],
-    "JobType": [
-      "glueetl",
-      "gluestreaming",
-      "pythonshell",
-      "glueray"
-    ],
-    "MaxCapacity": [
-      0.0625,
-      1
-    ],
-    "PredicateLogical": [
-      "AND",
-      "ANY"
-    ],
-    "ConditionLogicalOperator": [
-      "EQUALS"
-    ],
-    "CrawlerState": [
-      "RUNNING",
-      "CANCELLING",
-      "CANCELLED",
-      "SUCCEEDED",
-      "FAILED",
-      "ERROR"
-    ]
-  },
-  "aws-cdk/packages/@aws-cdk/aws-glue-alpha/lib/partition-projection.ts": {
-    "PartitionProjectionType": [
-      "integer",
-      "date",
-      "enum",
-      "injected"
-    ],
-    "DateIntervalUnit": [
-      "YEARS",
-      "MONTHS",
-      "WEEKS",
-      "DAYS",
-      "HOURS",
-      "MINUTES",
-      "SECONDS"
-    ]
-  },
-  "aws-cdk/packages/@aws-cdk/aws-glue-alpha/lib/s3-table.ts": {
-    "TableEncryption": [
-      "SSE-S3",
-      "SSE-KMS",
-      "SSE-KMS-MANAGED",
-      "CSE-KMS"
-    ]
-  },
-  "aws-cdk/packages/@aws-cdk/aws-glue-alpha/lib/security-configuration.ts": {
-    "S3EncryptionMode": [
-      "SSE-S3",
-      "SSE-KMS"
-    ],
-    "CloudWatchEncryptionMode": [
-      "SSE-KMS"
-    ],
-    "JobBookmarksEncryptionMode": [
-      "CSE-KMS"
-    ]
-  },
-  "aws-cdk/packages/@aws-cdk/aws-glue-alpha/lib/storage-parameter.ts": {
-    "CompressionType": [
-      "none",
-      "bzip2",
-      "gzip",
-      "snappy"
-    ],
-    "InvalidCharHandlingAction": [
-      "DISABLED",
-      "FAIL",
-      "SET_TO_NULL",
-      "DROP_ROW",
-      "REPLACE"
-    ],
-    "NumericOverflowHandlingAction": [
-      "DISABLED",
-      "FAIL",
-      "SET_TO_NULL",
-      "DROP_ROW"
-    ],
-    "SurplusBytesHandlingAction": [
-      "SET_TO_NULL",
-      "DISABLED",
-      "FAIL",
-      "DROP_ROW",
-      "TRUNCATE"
-    ],
-    "SurplusCharHandlingAction": [
-      "SET_TO_NULL",
-      "DISABLED",
-      "FAIL",
-      "DROP_ROW",
-      "TRUNCATE"
-    ],
-    "ColumnCountMismatchHandlingAction": [
-      "DISABLED",
-      "FAIL",
-      "SET_TO_NULL",
-      "DROP_ROW"
-    ],
-    "WriteParallel": [
-      "on",
-      "off"
-    ],
-    "OrcColumnMappingType": [
-      "name",
-      "position"
-    ],
-    "StorageParameters": [
-      "skip.header.line.count",
-      "data_cleansing_enabled",
-      "compression_type",
-      "invalid_char_handling",
-      "replacement_char",
-      "numeric_overflow_handling",
-      "surplus_bytes_handling",
-      "surplus_char_handling",
-      "column_count_mismatch_handling",
-      "num_rows",
-      "serialization.null.format",
-      "orc.schema.resolution",
-      "write.parallel",
-      "write.maxfilesize.mb",
-      "write.kms.key.id"
     ]
   },
   "aws-cdk/packages/@aws-cdk/aws-imagebuilder-alpha/lib/component.ts": {
@@ -941,6 +793,290 @@
       "Here"
     ]
   },
+  "aws-cdk/packages/@aws-cdk/aws-mediaconnect-alpha/lib/flow-entitlement.ts": {
+    "EntitlementStatus": [
+      "ENABLED",
+      "DISABLED"
+    ]
+  },
+  "aws-cdk/packages/@aws-cdk/aws-mediaconnect-alpha/lib/flow-output.ts": {
+    "FlowOutputProtocol": [
+      "zixi-push",
+      "rtp-fec",
+      "rtp",
+      "zixi-pull",
+      "rist",
+      "srt-listener",
+      "srt-caller",
+      "ndi-speed-hq"
+    ]
+  },
+  "aws-cdk/packages/@aws-cdk/aws-mediaconnect-alpha/lib/flow.ts": {
+    "EncodingProfile": [
+      "CONTRIBUTION_H264_DEFAULT",
+      "DISTRIBUTION_H264_DEFAULT"
+    ],
+    "MediaStreamType": [
+      "video",
+      "audio",
+      "ancillary-data"
+    ]
+  },
+  "aws-cdk/packages/@aws-cdk/aws-mediaconnect-alpha/lib/router-input.ts": {
+    "ForwardErrorCorrection": [
+      "ENABLED",
+      "DISABLED"
+    ],
+    "PrimarySource": [
+      0,
+      1
+    ],
+    "SourcePriorityMode": [
+      "NO_PRIORITY",
+      "PRIMARY_SECONDARY"
+    ],
+    "ProtocolConfigType": [
+      "failover",
+      "merge"
+    ]
+  },
+  "aws-cdk/packages/@aws-cdk/aws-mediaconnect-alpha/lib/shared.ts": {
+    "State": [
+      "ENABLED",
+      "DISABLED"
+    ],
+    "MaintenanceDay": [
+      "MONDAY",
+      "TUESDAY",
+      "WEDNESDAY",
+      "THURSDAY",
+      "FRIDAY",
+      "SATURDAY",
+      "SUNDAY"
+    ],
+    "MediaLivePipeline": [
+      "PIPELINE_0",
+      "PIPELINE_1"
+    ],
+    "EncryptionKeyType": [
+      "SECRETS_MANAGER",
+      "AUTOMATIC"
+    ]
+  },
+  "aws-cdk/packages/@aws-cdk/aws-medialive-alpha/lib/audio-codec-settings.ts": {
+    "AudioCodecType": [
+      "AAC",
+      "AC3",
+      "EAC3",
+      "EAC3_ATMOS",
+      "MP2",
+      "WAV",
+      "PASSTHROUGH"
+    ]
+  },
+  "aws-cdk/packages/@aws-cdk/aws-medialive-alpha/lib/channel.ts": {
+    "OutputLockingMode": [
+      "PIPELINE_LOCKING",
+      "EPOCH_LOCKING",
+      "DISABLED"
+    ],
+    "LinkedChannelType": [
+      "PRIMARY_CHANNEL",
+      "FOLLOWING_CHANNEL"
+    ]
+  },
+  "aws-cdk/packages/@aws-cdk/aws-medialive-alpha/lib/enums.ts": {
+    "SegmentLengthUnits": [
+      "MILLISECONDS",
+      "SECONDS"
+    ]
+  },
+  "aws-cdk/packages/@aws-cdk/aws-medialive-alpha/lib/input.ts": {
+    "InputType": [
+      "UDP_PUSH",
+      "RTP_PUSH",
+      "RTMP_PUSH",
+      "RTMP_PULL",
+      "URL_PULL",
+      "MP4_FILE",
+      "MEDIACONNECT",
+      "INPUT_DEVICE",
+      "AWS_CDI",
+      "TS_FILE",
+      "SRT_CALLER",
+      "SRT_LISTENER",
+      "MULTICAST",
+      "SMPTE_2110_RECEIVER_GROUP",
+      "SDI",
+      "MEDIACONNECT_ROUTER"
+    ]
+  },
+  "aws-cdk/packages/@aws-cdk/aws-medialive-alpha/lib/video-codec-settings.ts": {
+    "VideoCodecType": [
+      "H264",
+      "H265",
+      "AV1",
+      "FRAME_CAPTURE"
+    ]
+  },
+  "aws-cdk/packages/@aws-cdk/aws-mediapackagev2-alpha/lib/channel.ts": {
+    "InputType": [
+      "CMAF",
+      "HLS"
+    ],
+    "IngestEndpoint": [
+      1,
+      2
+    ]
+  },
+  "aws-cdk/packages/@aws-cdk/aws-mediapackagev2-alpha/lib/endpoint.ts": {
+    "AudioCodec": [
+      "AACL",
+      "AACH",
+      "AC-3",
+      "EC-3"
+    ],
+    "VideoCodec": [
+      "H264",
+      "H265",
+      "AV1"
+    ],
+    "VideoDynamicRange": [
+      "dv",
+      "hdr10",
+      "hlg",
+      "sdr"
+    ],
+    "TrickplayType": [
+      "iframe",
+      "image",
+      "none"
+    ],
+    "NumericFilterKey": [
+      "audio_channels",
+      "audio_sample_rate",
+      "trickplay_height",
+      "video_framerate",
+      "video_height"
+    ],
+    "TextFilterKey": [
+      "audio_language",
+      "subtitle_language"
+    ],
+    "BitrateFilterKey": [
+      "audio_bitrate",
+      "video_bitrate"
+    ],
+    "ContainerType": [
+      "TS",
+      "CMAF",
+      "ISM"
+    ],
+    "CmafEncryptionMethod": [
+      "CENC",
+      "CBCS"
+    ],
+    "TsEncryptionMethod": [
+      "AES_128",
+      "SAMPLE_AES"
+    ],
+    "PresetSpeke20Audio": [
+      "PRESET_AUDIO_1",
+      "PRESET_AUDIO_2",
+      "PRESET_AUDIO_3",
+      "SHARED",
+      "UNENCRYPTED"
+    ],
+    "PresetSpeke20Video": [
+      "PRESET_VIDEO_1",
+      "PRESET_VIDEO_2",
+      "PRESET_VIDEO_3",
+      "PRESET_VIDEO_4",
+      "PRESET_VIDEO_5",
+      "PRESET_VIDEO_6",
+      "PRESET_VIDEO_7",
+      "PRESET_VIDEO_8",
+      "SHARED",
+      "UNENCRYPTED"
+    ],
+    "EndpointErrorConfiguration": [
+      "STALE_MANIFEST",
+      "INCOMPLETE_MANIFEST",
+      "MISSING_DRM_KEY",
+      "SLATE_INPUT"
+    ],
+    "ScteMessageType": [
+      "SPLICE_INSERT",
+      "BREAK",
+      "PROVIDER_ADVERTISEMENT",
+      "DISTRIBUTOR_ADVERTISEMENT",
+      "PROVIDER_PLACEMENT_OPPORTUNITY",
+      "DISTRIBUTOR_PLACEMENT_OPPORTUNITY",
+      "PROVIDER_OVERLAY_PLACEMENT_OPPORTUNITY",
+      "DISTRIBUTOR_OVERLAY_PLACEMENT_OPPORTUNITY",
+      "PROGRAM"
+    ],
+    "ScteInSegments": [
+      "NONE",
+      "ALL"
+    ],
+    "DrmSettingsKey": [
+      "exclude_session_keys"
+    ],
+    "AdMarkerDash": [
+      "BINARY",
+      "XML"
+    ],
+    "AdMarkerHls": [
+      "DATERANGE",
+      "SCTE35_ENHANCED"
+    ],
+    "SegmentTemplateFormat": [
+      "NUMBER_WITH_TIMELINE"
+    ],
+    "DashUtcTimingMode": [
+      "HTTP_HEAD",
+      "HTTP_ISO",
+      "HTTP_XSDATE",
+      "UTC_DIRECT"
+    ],
+    "DashPeriodTriggers": [
+      "AVAILS",
+      "DRM_KEY_ROTATION",
+      "SOURCE_CHANGES",
+      "SOURCE_DISRUPTIONS",
+      "NONE"
+    ],
+    "DrmSignalling": [
+      "INDIVIDUAL",
+      "REFERENCED"
+    ],
+    "DashManifestCompactness": [
+      "STANDARD",
+      "NONE"
+    ],
+    "TtmlProfile": [
+      "IMSC_1",
+      "EBU_TT_D_101"
+    ],
+    "MssManifestLayout": [
+      "FULL",
+      "COMPACT"
+    ],
+    "CmafDrmSystem": [
+      "FAIRPLAY",
+      "PLAYREADY",
+      "WIDEVINE",
+      "IRDETO"
+    ],
+    "TsDrmSystem": [
+      "FAIRPLAY",
+      "CLEAR_KEY_AES_128"
+    ],
+    "IsmDrmSystem": [
+      "PLAYREADY"
+    ]
+  },
   "aws-cdk/packages/@aws-cdk/aws-msk-alpha/lib/cluster.ts": {
     "StorageMode": [
       "LOCAL",
@@ -1039,7 +1175,11 @@
       "ra3.large",
       "ra3.xlplus",
       "ra3.4xlarge",
-      "ra3.16xlarge"
+      "ra3.16xlarge",
+      "rg.large",
+      "rg.xlarge",
+      "rg.4xlarge",
+      "rg.12xlarge"
     ],
     "ClusterType": [
       "single-node",
@@ -1049,6 +1189,15 @@
       "pause-cluster",
       "resume-cluster",
       "failover-primary-compute"
+    ],
+    "LogExport": [
+      "connectionlog",
+      "useractivitylog",
+      "userlog"
+    ],
+    "LogDestinationType": [
+      "s3",
+      "cloudwatch"
     ],
     "MaintenanceTrackName": [
       "current",
@@ -1115,6 +1264,10 @@
     "RequestMetricsStatus": [
       "Enabled",
       "Disabled"
+    ],
+    "StorageClass": [
+      "STANDARD",
+      "INTELLIGENT_TIERING"
     ],
     "TableBucketEncryption": [
       "aws:kms",
@@ -1198,14 +1351,6 @@
     "S3LogsDeliveryPermissionsVersion": [
       "V1",
       "V2"
-    ]
-  },
-  "aws-cdk/packages/aws-cdk-lib/assets/lib/fs/follow-mode.ts": {
-    "FollowMode": [
-      "never",
-      "always",
-      "external",
-      "internal-only"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-apigateway/lib/domain-name.ts": {
@@ -1576,6 +1721,14 @@
       "DROP_ALL"
     ]
   },
+  "aws-cdk/packages/aws-cdk-lib/aws-appmesh/lib/private/protocol.ts": {
+    "Protocol": [
+      "http",
+      "tcp",
+      "http2",
+      "grpc"
+    ]
+  },
   "aws-cdk/packages/aws-cdk-lib/aws-appmesh/lib/route-spec.ts": {
     "HttpRouteProtocol": [
       "http",
@@ -1608,14 +1761,6 @@
     "DnsResponseType": [
       "LOADBALANCER",
       "ENDPOINTS"
-    ]
-  },
-  "aws-cdk/packages/aws-cdk-lib/aws-appmesh/lib/shared-interfaces.ts": {
-    "Protocol": [
-      "http",
-      "tcp",
-      "http2",
-      "grpc"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-appsync/lib/appsync-common.ts": {
@@ -1743,6 +1888,20 @@
       "capacity-optimized-prioritized",
       "price-capacity-optimized"
     ],
+    "InstanceRefreshStrategy": [
+      "Rolling",
+      "ReplaceRootVolume"
+    ],
+    "ScaleInProtectedInstances": [
+      "Refresh",
+      "Ignore",
+      "Wait"
+    ],
+    "StandbyInstances": [
+      "Terminate",
+      "Ignore",
+      "Wait"
+    ],
     "CapacityDistributionStrategy": [
       "balanced-only",
       "balanced-best-effort"
@@ -1750,11 +1909,6 @@
     "TerminateHookAbandonAction": [
       "retain",
       "terminate"
-    ],
-    "UpdateType": [
-      "None",
-      "Replace",
-      "RollingUpdate"
     ],
     "ScalingEvent": [
       "autoscaling:EC2_INSTANCE_LAUNCH",
@@ -1868,6 +2022,12 @@
       "BACKUP_PLAN_MODIFIED",
       "S3_BACKUP_OBJECT_FAILED",
       "S3_RESTORE_OBJECT_FAILED"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-batch/lib/consumable-resource.ts": {
+    "ConsumableResourceType": [
+      "REPLENISHABLE",
+      "NON_REPLENISHABLE"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-batch/lib/ecs-container-definition.ts": {
@@ -1985,11 +2145,14 @@
     "EcsMachineImageType": [
       "ECS_AL2",
       "ECS_AL2023",
-      "ECS_AL2_NVIDIA"
+      "ECS_AL2_NVIDIA",
+      "ECS_AL2023_NVIDIA"
     ],
     "EksMachineImageType": [
       "EKS_AL2",
-      "EKS_AL2_NVIDIA"
+      "EKS_AL2_NVIDIA",
+      "EKS_AL2023",
+      "EKS_AL2023_NVIDIA"
     ],
     "AllocationStrategy": [
       "BEST_FIT",
@@ -2000,6 +2163,90 @@
     "DefaultInstanceClass": [
       "default_x86_64",
       "default_arm64"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-bedrockagentcore/lib/common/types.ts": {
+    "CustomClaimValueType": [
+      "STRING",
+      "STRING_ARRAY"
+    ],
+    "CustomClaimOperator": [
+      "EQUALS",
+      "CONTAINS",
+      "CONTAINS_ANY"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-bedrockagentcore/lib/gateway/inbound-auth/authorizer.ts": {
+    "GatewayAuthorizerType": [
+      "CUSTOM_JWT",
+      "AWS_IAM",
+      "NONE"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-bedrockagentcore/lib/gateway/interceptor.ts": {
+    "InterceptionPoint": [
+      "REQUEST",
+      "RESPONSE"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-bedrockagentcore/lib/gateway/outbound-auth/api-key.ts": {
+    "ApiKeyCredentialLocationType": [
+      "HEADER",
+      "QUERY_PARAMETER"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-bedrockagentcore/lib/gateway/outbound-auth/credential-provider.ts": {
+    "CredentialProviderType": [
+      "API_KEY",
+      "OAUTH",
+      "GATEWAY_IAM_ROLE"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-bedrockagentcore/lib/gateway/protocol.ts": {
+    "GatewayProtocolType": [
+      "MCP"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-bedrockagentcore/lib/gateway/targets/target-base.ts": {
+    "GatewayTargetProtocolType": [
+      "MCP"
+    ],
+    "McpTargetType": [
+      "OPENAPI_SCHEMA",
+      "SMITHY_MODEL",
+      "LAMBDA",
+      "MCP_SERVER",
+      "API_GATEWAY"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-bedrockagentcore/lib/memory/memory-strategy.ts": {
+    "MemoryStrategyType": [
+      "SUMMARIZATION",
+      "SEMANTIC",
+      "USER_PREFERENCE",
+      "EPISODIC",
+      "CUSTOM"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-bedrockagentcore/lib/memory/memory.ts": {
+    "StreamDeliveryContentType": [
+      "MEMORY_RECORDS"
+    ],
+    "StreamDeliveryContentLevel": [
+      "METADATA_ONLY",
+      "FULL_CONTENT"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-bedrockagentcore/lib/policy/policy-statement.ts": {
+    "PolicyEffect": [
+      "permit",
+      "forbid"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-bedrockagentcore/lib/tools/browser.ts": {
+    "BrowserSigning": [
+      "ENABLED",
+      "DISABLED"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-certificatemanager/lib/certificate.ts": {
@@ -2013,14 +2260,6 @@
       "ERROR",
       "INFO",
       "NONE"
-    ]
-  },
-  "aws-cdk/packages/aws-cdk-lib/aws-cloudformation/lib/cloud-formation-capabilities.ts": {
-    "CloudFormationCapabilities": [
-      "",
-      "CAPABILITY_IAM",
-      "CAPABILITY_NAMED_IAM",
-      "CAPABILITY_AUTO_EXPAND"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-cloudfront/lib/distribution.ts": {
@@ -2090,11 +2329,13 @@
     ],
     "SigningBehavior": [
       "always",
+      "always-amz-auth",
       "never",
       "no-override"
     ],
     "SigningProtocol": [
-      "sigv4"
+      "sigv4",
+      "sigv4a"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-cloudfront/lib/origin.ts": {
@@ -2398,6 +2639,13 @@
     "FleetOverflowBehavior": [
       "QUEUE",
       "ON_DEMAND"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-codebuild/lib/host-kernel.ts": {
+    "HostKernel": [
+      "LINUX_KERNEL_4",
+      "LINUX_KERNEL_6",
+      "LINUX_KERNEL_LATEST"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-codebuild/lib/image-pull-principal-type.ts": {
@@ -3044,6 +3292,8 @@
       "c7g",
       "compute8-graviton4",
       "c8g",
+      "compute9-graviton",
+      "c9g",
       "compute6-graviton2-nvme-drive",
       "c6gd",
       "compute7-graviton3-nvme-drive",
@@ -3066,6 +3316,8 @@
       "c8i-flex",
       "compute7-amd",
       "c7a",
+      "compute8-amd",
+      "c8a",
       "storage2",
       "d2",
       "storage3",
@@ -3146,6 +3398,8 @@
       "g6",
       "graphics6-efficient",
       "g6e",
+      "graphics7-efficient",
+      "g7e",
       "graphics-ram-6",
       "gr6",
       "parallel2",
@@ -3619,10 +3873,8 @@
     ],
     "SubnetType": [
       "Isolated",
-      "Deprecated_Isolated",
       "Private",
       "Deprecated_Private_NAT",
-      "Deprecated_Private",
       "Public"
     ],
     "DefaultInstanceTenancy": [
@@ -3712,12 +3964,10 @@
       "Windows_Server-2008-R2_SP1-English-64Bit-SQL_2012_SP4_Enterprise",
       "Windows_Server-2008-R2_SP1-Japanese-64Bit-SQL_2008_R2_SP3_Express",
       "Windows_Server-2008-R2_SP1-Portuguese_Brazil-64Bit-Base",
-      "Windows_Server-2008-R2_SP1-Portugese_Brazil-64Bit-Base",
       "Windows_Server-2008-R2_SP1-Language_Packs-64Bit-SQL_2008_R2_SP3_Standard",
       "Windows_Server-2008-R2_SP1-English-64Bit-SQL_2012_RTM_SP2_Enterprise",
       "Windows_Server-2008-R2_SP1-English-64Bit-SQL_2012_SP4_Standard",
       "Windows_Server-2008-SP2-Portuguese_Brazil-32Bit-Base",
-      "Windows_Server-2008-SP2-Portugese_Brazil-32Bit-Base",
       "Windows_Server-2008-R2_SP1-English-64Bit-Base",
       "Windows_Server-2008-R2_SP1-Language_Packs-64Bit-SQL_2008_R2_SP3_Express",
       "Windows_Server-2008-R2_SP1-English-64Bit-Core_SQL_2012_SP4_Standard",
@@ -3732,7 +3982,6 @@
       "Windows_Server-2012-R2_RTM-Japanese-64Bit-Base",
       "Windows_Server-2012-RTM-English-64Bit-SQL_2008_R2_SP3_Express",
       "Windows_Server-2008-R2_SP1-Portuguese_Brazil-64Bit-Core",
-      "Windows_Server-2008-R2_SP1-Portugese_Brazil-64Bit-Core",
       "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2016_SP2_Standard",
       "Windows_Server-2012-RTM-English-64Bit-SQL_2014_SP2_Express",
       "Windows_Server-2012-RTM-Italian-64Bit-Base",
@@ -3763,9 +4012,7 @@
       "Windows_Server-2012-RTM-English-64Bit-SQL_2014_SP3_Web",
       "Windows_Server-2012-RTM-Swedish-64Bit-Base",
       "Windows_Server-2012-R2_RTM-Portuguese_Brazil-64Bit-Base",
-      "Windows_Server-2012-R2_RTM-Portugese_Brazil-64Bit-Base",
       "Windows_Server-2012-R2_RTM-Portuguese_Portugal-64Bit-Base",
-      "Windows_Server-2012-R2_RTM-Portugese_Portugal-64Bit-Base",
       "Windows_Server-2012-R2_RTM-Swedish-64Bit-Base",
       "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2012_SP4_Enterprise",
       "Windows_Server-2012-RTM-Chinese_Traditional-64Bit-Base",
@@ -3789,7 +4036,6 @@
       "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2014_SP2_Express",
       "Windows_Server-2012-RTM-English-64Bit-SQL_2012_SP4_Standard",
       "Windows_Server-2008-SP2-Portuguese_Brazil-64Bit-Base",
-      "Windows_Server-2008-SP2-Portugese_Brazil-64Bit-Base",
       "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2016_SP1_Web",
       "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2014_SP3_Express",
       "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2016_SP2_Enterprise",
@@ -3801,13 +4047,11 @@
       "Windows_Server-2012_RTM-English-Full-Base",
       "Windows_Server-2012-R2-English-STIG-Full",
       "Windows_Server-2012-RTM-Portuguese_Portugal-64Bit-Base",
-      "Windows_Server-2012-RTM-Portugese_Portugal-64Bit-Base",
       "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2016_SP1_Enterprise",
       "Windows_Server-2012-RTM-English-64Bit-SQL_2014_SP2_Web",
       "Windows_Server-2012-RTM-Japanese-64Bit-SQL_2008_R2_SP3_Express",
       "Windows_Server-2012-R2_RTM-English-64Bit-Base",
       "Windows_Server-2012-RTM-Portuguese_Brazil-64Bit-Base",
-      "Windows_Server-2012-RTM-Portugese_Brazil-64Bit-Base",
       "Windows_Server-2012-R2_RTM-English-P3",
       "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2014_SP3_Standard",
       "Windows_Server-2012-R2_RTM-Spanish-64Bit-Base",
@@ -3839,7 +4083,6 @@
       "Windows_Server-2016-English-Core-Containers",
       "Windows_Server-2016-English-Core-SQL_2016_SP1_Web",
       "Windows_Server-2016-German-Full-Base",
-      "Windows_Server-2016-Germal-Full-Base",
       "Windows_Server-2016-English-Core-SQL_2016_SP1_Express",
       "Windows_Server-2016-English-Deep-Learning",
       "Windows_Server-2016-Japanese-Full-SQL_2016_SP2_Web",
@@ -3872,7 +4115,6 @@
       "Windows_Server-2016-Swedish-Full-Base",
       "Windows_Server-2016-Turkish-Full-Base",
       "Windows_Server-2016-Portuguese_Brazil-Full-Base",
-      "Windows_Server-2016-Portugese_Brazil-Full-Base",
       "Windows_Server-2016-English-Full-SQL_2019_Standard",
       "Windows_Server-2016-English-Full-SQL_2014_SP3_Standard",
       "Windows_Server-2016-Japanese-Full-SQL_2016_SP3_Enterprise",
@@ -3882,7 +4124,6 @@
       "Windows_Server-2016-English-Core-SQL_2016_SP2_Web",
       "Windows_Server-2016-English-Full-SQL_2017_Standard",
       "Windows_Server-2016-Portuguese_Portugal-Full-Base",
-      "Windows_Server-2016-Portugese_Portugal-Full-Base",
       "Windows_Server-2016-English-Full-SQL_2014_SP3_Enterprise",
       "Windows_Server-2016-English-Full-SQL_2019_Enterprise",
       "Windows_Server-2016-Japanese-Full-SQL_2017_Standard",
@@ -3958,7 +4199,6 @@
       "Windows_Server-2019-Japanese-Full-SQL_2017_Enterprise",
       "Windows_Server-2019-English-Full-SQL_2016_SP2_Enterprise",
       "Windows_Server-2019-Portuguese_Portugal-Full-Base",
-      "Windows_Server-2019-Portugese_Portugal-Full-Base",
       "Windows_Server-2019-Swedish-Full-Base",
       "Windows_Server-2019-English-Full-SQL_2022_Express",
       "Windows_Server-2019-Japanese-Full-SQL_2022_Web",
@@ -3966,7 +4206,6 @@
       "Windows_Server-2019-English-Full-SQL_2022_Web",
       "Windows_Server-2019-English-Full-SQL_2019_Web",
       "Windows_Server-2019-Portuguese_Brazil-Full-Base",
-      "Windows_Server-2019-Portugese_Brazil-Full-Base",
       "Windows_Server-2019-English-Full-ContainersLatest",
       "Windows_Server-2019-English-Full-SQL_2017_Enterprise",
       "Windows_Server-2019-Japanese-Full-SQL_2019_Enterprise",
@@ -4106,6 +4345,10 @@
     "AlarmBehavior": [
       "ROLLBACK_ON_ALARM",
       "FAIL_ON_ALARM"
+    ],
+    "ServiceConnectAccessLogFormat": [
+      "TEXT",
+      "JSON"
     ],
     "LaunchType": [
       "EC2",
@@ -4564,6 +4807,13 @@
       "API_AND_CONFIG_MAP",
       "API"
     ],
+    "ControlPlaneScalingTier": [
+      "standard",
+      "tier-xl",
+      "tier-2xl",
+      "tier-4xl",
+      "tier-8xl"
+    ],
     "NodeType": [
       "Standard",
       "GPU",
@@ -4651,15 +4901,6 @@
       "deny",
       "allow",
       "authenticate"
-    ]
-  },
-  "aws-cdk/packages/aws-cdk-lib/aws-elasticloadbalancingv2/lib/alb/application-listener-rule.ts": {
-    "ContentType": [
-      "text/plain",
-      "text/css",
-      "text/html",
-      "application/javascript",
-      "application/json"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-elasticloadbalancingv2/lib/alb/application-listener.ts": {
@@ -4762,6 +5003,13 @@
       "ELBSecurityPolicy-TLS13-1-2-Ext1-FIPS-PQ-2025-09",
       "ELBSecurityPolicy-TLS13-1-2-Ext2-FIPS-PQ-2025-09",
       "ELBSecurityPolicy-TLS13-1-0-FIPS-PQ-2025-09",
+      "ELBSecurityPolicy-TLS13-1-3-RFC9151-FIPS-2023-07",
+      "ELBSecurityPolicy-TLS13-1-2-RFC9151-FIPS-2023-07",
+      "ELBSecurityPolicy-TLS13-1-2-Ext0-RFC9151-FIPS-2023-07",
+      "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP1-FIPS-2023-07",
+      "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP2-FIPS-2023-07",
+      "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP3-FIPS-2023-07",
+      "ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP4-FIPS-2023-07",
       "ELBSecurityPolicy-FS-1-2-Res-2020-10",
       "ELBSecurityPolicy-FS-1-2-Res-2019-08",
       "ELBSecurityPolicy-FS-1-2-2019-08",
@@ -4905,6 +5153,182 @@
       "SOURCE_IP"
     ]
   },
+  "aws-cdk/packages/aws-cdk-lib/aws-glue/lib/catalog.ts": {
+    "CatalogEncryptionMode": [
+      "DISABLED",
+      "SSE-KMS",
+      "SSE-KMS-WITH-SERVICE-ROLE"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-glue/lib/constants.ts": {
+    "WorkerType": [
+      "Standard",
+      "G.1X",
+      "G.2X",
+      "G.4X",
+      "G.8X",
+      "G.12X",
+      "G.16X",
+      "G.025X",
+      "R.1X",
+      "R.2X",
+      "R.4X",
+      "R.8X"
+    ],
+    "JobState": [
+      "SUCCEEDED",
+      "FAILED",
+      "TIMEOUT",
+      "STARTING",
+      "RUNNING",
+      "STOPPING",
+      "STOPPED"
+    ],
+    "MetricType": [
+      "gauge",
+      "count"
+    ],
+    "ExecutionClass": [
+      "FLEX",
+      "STANDARD"
+    ],
+    "GlueVersion": [
+      "0.9",
+      "1.0",
+      "2.0",
+      "3.0",
+      "4.0",
+      "5.0",
+      "5.1",
+      "6.0"
+    ],
+    "JobLanguage": [
+      "scala",
+      "python"
+    ],
+    "PythonVersion": [
+      "2",
+      "3",
+      "3.9"
+    ],
+    "LibrarySet": [
+      "analytics",
+      "none"
+    ],
+    "JobType": [
+      "glueetl",
+      "gluestreaming",
+      "pythonshell"
+    ],
+    "MaxCapacity": [
+      0.0625,
+      1
+    ],
+    "PredicateLogical": [
+      "AND",
+      "ANY"
+    ],
+    "ConditionLogicalOperator": [
+      "EQUALS"
+    ],
+    "CrawlerState": [
+      "RUNNING",
+      "CANCELLING",
+      "CANCELLED",
+      "SUCCEEDED",
+      "FAILED",
+      "ERROR"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-glue/lib/partition-projection.ts": {
+    "PartitionProjectionType": [
+      "integer",
+      "date",
+      "enum",
+      "injected"
+    ],
+    "DateIntervalUnit": [
+      "YEARS",
+      "MONTHS",
+      "WEEKS",
+      "DAYS",
+      "HOURS",
+      "MINUTES",
+      "SECONDS"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-glue/lib/security-configuration.ts": {
+    "S3EncryptionMode": [
+      "SSE-S3",
+      "SSE-KMS"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-glue/lib/storage-parameter.ts": {
+    "CompressionType": [
+      "none",
+      "bzip2",
+      "gzip",
+      "snappy"
+    ],
+    "InvalidCharHandlingAction": [
+      "DISABLED",
+      "FAIL",
+      "SET_TO_NULL",
+      "DROP_ROW",
+      "REPLACE"
+    ],
+    "NumericOverflowHandlingAction": [
+      "DISABLED",
+      "FAIL",
+      "SET_TO_NULL",
+      "DROP_ROW"
+    ],
+    "SurplusBytesHandlingAction": [
+      "SET_TO_NULL",
+      "DISABLED",
+      "FAIL",
+      "DROP_ROW",
+      "TRUNCATE"
+    ],
+    "SurplusCharHandlingAction": [
+      "SET_TO_NULL",
+      "DISABLED",
+      "FAIL",
+      "DROP_ROW",
+      "TRUNCATE"
+    ],
+    "ColumnCountMismatchHandlingAction": [
+      "DISABLED",
+      "FAIL",
+      "SET_TO_NULL",
+      "DROP_ROW"
+    ],
+    "WriteParallel": [
+      "on",
+      "off"
+    ],
+    "OrcColumnMappingType": [
+      "name",
+      "position"
+    ],
+    "StorageParameters": [
+      "skip.header.line.count",
+      "data_cleansing_enabled",
+      "compression_type",
+      "invalid_char_handling",
+      "replacement_char",
+      "numeric_overflow_handling",
+      "surplus_bytes_handling",
+      "surplus_char_handling",
+      "column_count_mismatch_handling",
+      "num_rows",
+      "serialization.null.format",
+      "orc.schema.resolution",
+      "write.parallel",
+      "write.maxfilesize.mb",
+      "write.kms.key.id"
+    ]
+  },
   "aws-cdk/packages/aws-cdk-lib/aws-iam/lib/access-key.ts": {
     "AccessKeyStatus": [
       "Active",
@@ -4950,6 +5374,16 @@
       0,
       1,
       2
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-kinesisfirehose/lib/http-endpoint.ts": {
+    "HttpCompression": [
+      "GZIP",
+      "NONE"
+    ],
+    "HttpBackupMode": [
+      "FailedDataOnly",
+      "AllData"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-kinesisfirehose/lib/processors/record-deaggregation-processor.ts": {
@@ -5058,6 +5492,12 @@
       "Warn"
     ]
   },
+  "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/code.ts": {
+    "S3ObjectStorageMode": [
+      "COPY",
+      "REFERENCE"
+    ]
+  },
   "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/destination.ts": {
     "DestinationType": [
       "Failure",
@@ -5133,6 +5573,16 @@
       "Terminate"
     ]
   },
+  "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/network-connector.ts": {
+    "NetworkConnectorComputeType": [
+      "WebFunction",
+      "MicroVm"
+    ],
+    "NetworkConnectorProtocol": [
+      "IPv4",
+      "DualStack"
+    ]
+  },
   "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/params-and-secrets-layers.ts": {
     "ParamsAndSecretsVersions": [
       "1.0.103"
@@ -5154,6 +5604,24 @@
       4,
       5,
       6
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/webfunction-code.ts": {
+    "Retention": [
+      0,
+      1,
+      2
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/webfunction-endpoint.ts": {
+    "WebFunctionEndpointType": [
+      "HomeRegion",
+      "MultiRegion",
+      "PerRegion"
+    ],
+    "WebFunctionAuthType": [
+      "ApplicationManaged",
+      "IamAuth"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-logs/lib/log-group.ts": {
@@ -5184,7 +5652,8 @@
     ],
     "LogGroupClass": [
       "STANDARD",
-      "INFREQUENT_ACCESS"
+      "INFREQUENT_ACCESS",
+      "DELIVERY"
     ],
     "Distribution": [
       "ByLogStream",
@@ -5266,6 +5735,13 @@
     "DataConverterType": [
       0,
       1
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-observabilityadmin/lib/log-group-selection.ts": {
+    "SelectionKind": [
+      "ALL",
+      "LOG_GROUPS",
+      "NAME_PREFIXES"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-opensearchservice/lib/domain.ts": {
@@ -5482,6 +5958,14 @@
       "DEEP_ARCHIVE"
     ]
   },
+  "aws-cdk/packages/aws-cdk-lib/aws-s3-deployment/lib/marker-encoding.ts": {
+    "MarkerEncoding": [
+      "LITERAL",
+      "UNQUOTED_JSON_VALUE",
+      "JSON_VALUE",
+      "YAML_STRING"
+    ]
+  },
   "aws-cdk/packages/aws-cdk-lib/aws-s3/lib/bucket.ts": {
     "HttpMethods": [
       "GET",
@@ -5519,6 +6003,10 @@
     "TransitionDefaultMinimumObjectSize": [
       "all_storage_classes_128K",
       "varies_by_storage_class"
+    ],
+    "BucketNamespace": [
+      "global",
+      "account-regional"
     ],
     "BucketEncryption": [
       "UNENCRYPTED",
@@ -5582,9 +6070,7 @@
   "aws-cdk/packages/aws-cdk-lib/aws-secretsmanager/lib/secret.ts": {
     "AttachmentTargetType": [
       "AWS::RDS::DBInstance",
-      "deprecated_AWS::RDS::DBInstance",
       "AWS::RDS::DBCluster",
-      "deprecated_AWS::RDS::DBCluster",
       "AWS::RDS::DBProxy",
       "AWS::Redshift::Cluster",
       "AWS::DocDB::DBInstance",
@@ -5672,6 +6158,11 @@
       "BOUNCES_AND_COMPLAINTS",
       "BOUNCES_ONLY",
       "COMPLAINTS_ONLY"
+    ],
+    "AutoValidationThreshold": [
+      "MEDIUM",
+      "HIGH",
+      "MANAGED"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-ses/lib/dedicated-ip-pool.ts": {
@@ -5913,13 +6404,6 @@
       "DryRun"
     ]
   },
-  "aws-cdk/packages/aws-cdk-lib/aws-stepfunctions-tasks/lib/lambda/run-lambda-task.ts": {
-    "InvocationType": [
-      "RequestResponse",
-      "Event",
-      "DryRun"
-    ]
-  },
   "aws-cdk/packages/aws-cdk-lib/aws-stepfunctions-tasks/lib/sagemaker/base-types.ts": {
     "S3DataType": [
       "ManifestFile",
@@ -6138,7 +6622,6 @@
   "aws-cdk/packages/aws-cdk-lib/core/lib/assets.ts": {
     "AssetHashType": [
       "source",
-      "bundle",
       "output",
       "custom"
     ],
@@ -6203,21 +6686,23 @@
       "NotTaggable"
     ]
   },
+  "aws-cdk/packages/aws-cdk-lib/core/lib/cross-stack-reference-strength.ts": {
+    "ReferenceStrength": [
+      "strong",
+      "weak",
+      "both"
+    ]
+  },
   "aws-cdk/packages/aws-cdk-lib/core/lib/custom-resource-provider/custom-resource-provider.ts": {
     "CustomResourceProviderRuntime": [
       "nodejs12.x",
-      "deprecated_nodejs12.x",
       "nodejs14.x",
       "nodejs16.x",
       "nodejs18.x",
       "nodejs20.x",
-      "nodejs22.x"
-    ]
-  },
-  "aws-cdk/packages/aws-cdk-lib/core/lib/deps.ts": {
-    "DependencyOperation": [
-      0,
-      1
+      "nodejs22.x",
+      "nodejs24.x",
+      "nodejs26.x"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/core/lib/fs/options.ts": {
@@ -6237,6 +6722,25 @@
     "CfnParsingContext": [
       0,
       1
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/core/lib/metadata-context.ts": {
+    "CfnContextMutability": [
+      "must-never-change",
+      "change-with-constraints",
+      "review-required",
+      "free-to-tune"
+    ],
+    "CfnContextTrustSource": [
+      "authored",
+      "comment",
+      "commit",
+      "infer"
+    ],
+    "CfnContextTrustConfidence": [
+      "high",
+      "medium",
+      "low"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/core/lib/metadata-type.ts": {
@@ -6282,6 +6786,10 @@
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/core/lib/validation/report.ts": {
+    "PolicyValidationReportStatus": [
+      "success",
+      "failure"
+    ],
     "PolicyValidationReportStatusBeta1": [
       "success",
       "failure"
@@ -6347,7 +6855,9 @@
     "Runtime": [
       "nodejs18.x",
       "nodejs20.x",
-      "nodejs22.x"
+      "nodejs22.x",
+      "nodejs24.x",
+      "nodejs26.x"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/triggers/lib/trigger.ts": {

@@ -7,24 +7,24 @@ import * as ssm from '../../../aws-ssm';
 import type { CfnResource } from '../../../core';
 import {
   CustomResource,
-  Lazy,
   Resource,
   Stack,
   Stage,
   Token,
   ValidationError,
 } from '../../../core';
+import { Box } from '../../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../../core/lib/metadata-resource';
 import { lit } from '../../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../../core/lib/prop-injectable';
 import { CrossRegionStringParamReaderProvider } from '../../../custom-resource-handlers/dist/aws-cloudfront/cross-region-string-param-reader-provider.generated';
 
 /**
- * Properties for creating a Lambda@Edge function
+ * Properties for creating a `Lambda@Edge` function
  */
 export interface EdgeFunctionProps extends lambda.FunctionProps {
   /**
-   * The stack ID of Lambda@Edge function.
+   * The stack ID of `Lambda@Edge` function.
    *
    * @default - `edge-lambda-stack-${region}`
    */
@@ -32,10 +32,10 @@ export interface EdgeFunctionProps extends lambda.FunctionProps {
 }
 
 /**
- * A Lambda@Edge function.
+ * A `Lambda@Edge` function.
  *
- * Convenience resource for requesting a Lambda function in the 'us-east-1' region for use with Lambda@Edge.
- * Implements several restrictions enforced by Lambda@Edge.
+ * Convenience resource for requesting a Lambda function in the 'us-east-1' region for use with `Lambda@Edge`.
+ * Implements several restrictions enforced by `Lambda@Edge`.
  *
  * Note that this construct requires that the 'us-east-1' region has been bootstrapped.
  * See https://docs.aws.amazon.com/cdk/latest/guide/bootstrapping.html or 'cdk bootstrap --help' for options.
@@ -281,12 +281,10 @@ export class EdgeFunction extends Resource implements lambda.IVersion {
         //
         // Use the logical id of the function version. Whenever a function version changes, the logical id must be
         // changed for it to take effect - a good candidate for RefreshToken.
-        RefreshToken: Lazy.uncachedString({
-          produce: () => {
-            const cfn = version.node.defaultChild as CfnResource;
-            return this.stack.resolve(cfn.logicalId);
-          },
-        }),
+        RefreshToken: Token.asString(Box.fromValue(version).derive((v) => {
+          const cfn = v.node.defaultChild as CfnResource;
+          return this.stack.resolve(cfn.logicalId);
+        })),
       },
     });
 
@@ -311,7 +309,7 @@ export class EdgeFunction extends Resource implements lambda.IVersion {
         tags: parentStack.tags.tagValues(),
       });
     }
-    this.stack.addDependency(edgeStack);
+    this.stack.addStackDependency(edgeStack);
     return edgeStack;
   }
 }

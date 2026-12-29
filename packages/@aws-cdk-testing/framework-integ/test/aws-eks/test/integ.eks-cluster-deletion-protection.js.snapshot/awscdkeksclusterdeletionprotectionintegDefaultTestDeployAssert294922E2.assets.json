@@ -1,0 +1,34 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28": {
+      "source": {
+        "path": "asset.a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-d1620a79": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "c8e5bc1089db15e1cced511b7ca4d85eaaff8c35ce696c2c0a306b3c26ab4095": {
+      "displayName": "awscdkeksclusterdeletionprotectionintegDefaultTestDeployAssert294922E2 Template",
+      "source": {
+        "path": "awscdkeksclusterdeletionprotectionintegDefaultTestDeployAssert294922E2.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-69532fbd": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "c8e5bc1089db15e1cced511b7ca4d85eaaff8c35ce696c2c0a306b3c26ab4095.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

@@ -1,6 +1,5 @@
 /* eslint-disable import/order */
 import { Construct, Node } from 'constructs';
-import { debugModeEnabled } from './debug';
 import { Lazy } from './lazy';
 import * as cxschema from '../../cloud-assembly-schema';
 import * as cxapi from '../../cx-api';
@@ -56,8 +55,8 @@ export abstract class CfnElement extends Construct {
    * Creates an entity and binds it to a tree.
    * Note that the root of the tree must be a Stack object (not just any Root).
    *
-   * @param scope The parent construct
-   * @param props Construct properties
+   * @param scope - The parent construct
+   * @param props - Construct properties
    */
   constructor(scope: Construct, id: string) {
     super(scope, id);
@@ -66,15 +65,16 @@ export abstract class CfnElement extends Construct {
 
     this.stack = Stack.of(this);
 
-    this.logicalId = Lazy.uncachedString({ produce: () => this.synthesizeLogicalId() }, {
+    // eslint-disable-next-line no-restricted-syntax
+    this.logicalId = Lazy.uncachedString({ produce: () => this._synthesizeLogicalId() }, {
       displayHint: `${notTooLong(Node.of(this).path)}.LogicalID`,
     });
 
     if (!this.node.tryGetContext(cxapi.DISABLE_LOGICAL_ID_METADATA)) {
-      Node.of(this).addMetadata(cxschema.ArtifactMetadataEntryType.LOGICAL_ID, this.logicalId, {
-        stackTrace: debugModeEnabled(),
-        traceFromFunction: this.constructor,
-      });
+      Node.of(this).addMetadata(cxschema.ArtifactMetadataEntryType.LOGICAL_ID, this.logicalId);
+    }
+    if (!this.node.tryGetContext(cxapi.DISABLE_CREATION_STACK_TRACES) || debugModeEnabled()) {
+      this.node.addMetadata(cxschema.ArtifactMetadataEntryType.CREATION_STACK, captureStackTrace(new.target));
     }
   }
 
@@ -84,7 +84,7 @@ export abstract class CfnElement extends Construct {
 
   /**
    * Overrides the auto-generated logical ID with a specific ID.
-   * @param newLogicalId The new logical ID to use for this stack element.
+   * @param newLogicalId - The new logical ID to use for this stack element.
    */
   public overrideLogicalId(newLogicalId: string) {
     if (this._logicalIdLocked) {
@@ -107,8 +107,8 @@ export abstract class CfnElement extends Construct {
    * For example:
    *
    * const bucket = new Bucket(stack, 'Bucket');
-   * stack.exportValue(bucket.bucketArn) <--- consuming the logicalId
-   * bucket.overrideLogicalId('NewLogicalId') <--- updating logicalId
+   * stack.exportValue(bucket.bucketArn) `<---` consuming the logicalId
+   * bucket.overrideLogicalId('NewLogicalId') `<---` updating logicalId
    *
    * You should most likely never need to use this method, and if
    * you are implementing a feature that requires this, make sure
@@ -126,31 +126,16 @@ export abstract class CfnElement extends Construct {
    *      node +internal+ entries filtered.
    */
   public get creationStack(): string[] {
-    const trace = Node.of(this).metadata.find(md => md.type === cxschema.ArtifactMetadataEntryType.LOGICAL_ID)!.trace;
-    if (!trace) {
-      return [];
-    }
+    const trace = Node.of(this).metadata.find(md => md.type === cxschema.ArtifactMetadataEntryType.CREATION_STACK)?.data;
 
-    return filterStackTrace(trace);
-
-    function filterStackTrace(stack: string[]): string[] {
-      const result = Array.of(...stack);
-      while (result.length > 0 && shouldFilter(result[result.length - 1])) {
-        result.pop();
-      }
-      // It's weird if we filtered everything, so return the whole stack...
-      return result.length === 0 ? stack : result;
-    }
-
-    function shouldFilter(str: string): boolean {
-      return str.match(/[^(]+\(internal\/.*/) !== null;
-    }
+    return trace ?? [];
   }
 
   /**
    * Returns the CloudFormation 'snippet' for this entity. The snippet will only be merged
    * at the root level to ensure there are no identity conflicts.
    *
+   * ```
    * For example, a Resource class will return something like:
    * {
    *   Resources: {
@@ -161,6 +146,7 @@ export abstract class CfnElement extends Construct {
    *     }
    *   }
    * }
+   * ```
    *
    * @internal
    */
@@ -170,8 +156,10 @@ export abstract class CfnElement extends Construct {
    * Called during synthesize to render the logical ID of this element. If
    * `overrideLogicalId` was it will be used, otherwise, we will allocate the
    * logical ID through the stack.
+   *
+   * @internal
    */
-  private synthesizeLogicalId() {
+  protected _synthesizeLogicalId() {
     if (this._logicalIdOverride) {
       return this._logicalIdOverride;
     } else {
@@ -210,8 +198,11 @@ function notTooLong(x: string) {
 // These imports have to be at the end to prevent circular imports
 import { CfnReference } from './private/cfn-reference';
 import { Stack } from './stack';
-import { Token } from './token';import { ValidationError } from './errors';
+import { Token } from './token';
+import { ValidationError } from './errors';
 import type { IConstruct, IMixin } from 'constructs';
 import { withMixins } from './mixins/private/mixin-metadata';
 import { lit } from './private/literal-string';
+import { captureStackTrace } from './private/stack-trace';
+import { debugModeEnabled } from './debug';
 

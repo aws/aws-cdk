@@ -1,0 +1,152 @@
+{
+  "/cdk-integ-location-tracker": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdk-integ-location-tracker.template.json"
+    }
+  ],
+  "/cdk-integ-location-tracker/GeofenceCollection1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/cdk-integ-location-tracker/GeofenceCollection2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/cdk-integ-location-tracker/GeofenceCollectionForAdd1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/cdk-integ-location-tracker/GeofenceCollectionForAdd2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/cdk-integ-location-tracker/Key": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/cdk-integ-location-tracker/Tracker": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/cdk-integ-location-tracker/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cdk-integ-location-tracker/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/cdk-integ-location-tracker/GeofenceCollection1/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GeofenceCollection1D36FEE6D"
+    }
+  ],
+  "/cdk-integ-location-tracker/GeofenceCollection2/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GeofenceCollection2348D6DB5"
+    }
+  ],
+  "/cdk-integ-location-tracker/GeofenceCollectionForAdd1/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GeofenceCollectionForAdd131D6B4EA"
+    }
+  ],
+  "/cdk-integ-location-tracker/GeofenceCollectionForAdd2/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GeofenceCollectionForAdd21A9CA549"
+    }
+  ],
+  "/cdk-integ-location-tracker/Key/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Key961B73FD"
+    }
+  ],
+  "/cdk-integ-location-tracker/Tracker/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TrackerAF5FC55F"
+    }
+  ],
+  "/cdk-integ-location-tracker/Tracker/TrackerConsumerGeofenceCollection1": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TrackerTrackerConsumerGeofenceCollection106C790AE"
+    }
+  ],
+  "/cdk-integ-location-tracker/Tracker/TrackerConsumerGeofenceCollection2": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TrackerTrackerConsumerGeofenceCollection2BA7E93DE"
+    }
+  ],
+  "/cdk-integ-location-tracker/Tracker/TrackerConsumerGeofenceCollectionForAdd1": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TrackerTrackerConsumerGeofenceCollectionForAdd1BAA19E05"
+    }
+  ],
+  "/cdk-integ-location-tracker/Tracker/TrackerConsumerGeofenceCollectionForAdd2": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TrackerTrackerConsumerGeofenceCollectionForAdd268D815CE"
+    }
+  ],
+  "/cdk-integ-location-tracker/Exports/Output{\"Fn::GetAtt\":[\"GeofenceCollection1D36FEE6D\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttGeofenceCollection1D36FEE6DArn9B50BDFC"
+    }
+  ],
+  "/cdk-integ-location-tracker/Exports/Output{\"Fn::GetAtt\":[\"GeofenceCollection2348D6DB5\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttGeofenceCollection2348D6DB5Arn8B13E123"
+    }
+  ],
+  "/cdk-integ-location-tracker/Exports/Output{\"Fn::GetAtt\":[\"GeofenceCollectionForAdd131D6B4EA\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttGeofenceCollectionForAdd131D6B4EAArnBFDA7317"
+    }
+  ],
+  "/cdk-integ-location-tracker/Exports/Output{\"Fn::GetAtt\":[\"GeofenceCollectionForAdd21A9CA549\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttGeofenceCollectionForAdd21A9CA549Arn540CF730"
+    }
+  ],
+  "/cdk-integ-location-tracker/Exports/Output{\"Ref\":\"TrackerAF5FC55F\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefTrackerAF5FC55FD7F6E1CB"
+    }
+  ]
+}

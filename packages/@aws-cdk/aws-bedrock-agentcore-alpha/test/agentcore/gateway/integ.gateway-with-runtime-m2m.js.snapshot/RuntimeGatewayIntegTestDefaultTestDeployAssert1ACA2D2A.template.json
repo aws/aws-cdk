@@ -1,6 +1,6 @@
 {
  "Resources": {
-  "AwsApiCallbedrockagentcoreinvokeAgentRuntime100f1e0ca4610dd96c9584a43cfa7d56": {
+  "AwsApiCallbedrockagentcoreinvokeAgentRuntime744b05ccfaad8b2ff6c8bf571406b412": {
    "Type": "Custom::DeployAssert@SdkCallbedrock-agentcoreinvokeAgentRunt",
    "Properties": {
     "ServiceToken": {
@@ -25,11 +25,11 @@
        ]
       ]
      },
-     "runtimeSessionId": "\"164b7756-aa7e-4635-9582-52f28bb21ee3\"",
+     "runtimeSessionId": "\"daaa0b20-e225-44bd-b833-264b22ab547a\"",
      "payload": "\"{\\\"input\\\":{\\\"prompt\\\":\\\"Test Gateway M2M authentication\\\"}}\""
     },
     "flattenResponse": "false",
-    "salt": "1773653224945"
+    "salt": "1797879146481"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -78,12 +78,12 @@
   "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
-    "Runtime": "nodejs22.x",
+    "Runtime": "nodejs26.x",
     "Code": {
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "34374f507e525559ac3b65a806158d91a7f0d2a5765a5aa9fa48b6b3bac4d3ce.zip"
+     "S3Key": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -92,15 +92,19 @@
       "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
       "Arn"
      ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
     }
    }
   }
  },
  "Outputs": {
-  "AssertionResultsAwsApiCallbedrockagentcoreinvokeAgentRuntime100f1e0ca4610dd96c9584a43cfa7d56": {
+  "AssertionResultsAwsApiCallbedrockagentcoreinvokeAgentRuntime744b05ccfaad8b2ff6c8bf571406b412": {
    "Value": {
     "Fn::GetAtt": [
-     "AwsApiCallbedrockagentcoreinvokeAgentRuntime100f1e0ca4610dd96c9584a43cfa7d56",
+     "AwsApiCallbedrockagentcoreinvokeAgentRuntime744b05ccfaad8b2ff6c8bf571406b412",
      "assertion"
     ]
    }

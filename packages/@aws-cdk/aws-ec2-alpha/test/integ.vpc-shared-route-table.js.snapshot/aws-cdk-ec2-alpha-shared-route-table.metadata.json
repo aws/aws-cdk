@@ -1,0 +1,177 @@
+{
+  "/aws-cdk-ec2-alpha-shared-route-table": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at Stack._silenceLiteralAzWarning (/workspace/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
+        "    at get availabilityZones (/workspace/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk/aws-ec2-alpha/test/integ.vpc-shared-route-table.js:68:29)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-ec2-alpha-shared-route-table.template.json"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/VPC": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/SharedRouteTable": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/PublicSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/PublicSubnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/VPC/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VPCB9E5F0B4"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/VPC/AmazonProvidedIpv6CidrBlock": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/VPC/InternetGateway": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/VPC/PublicSubnet1-DefaultRoute": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/VPC/EgressOnlyGW": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/VPC/PublicSubnet1-EgressRoute": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/SharedRouteTable/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SharedRouteTable7A86E44F"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/PublicSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PublicSubnet1Subnet03067927"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/PublicSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PublicSubnet1RouteTableAssociation0E73B917"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/PublicSubnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PublicSubnet2Subnet78B4B4BD"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/PublicSubnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PublicSubnet2RouteTableAssociation1339F17B"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/Exports/Output{\"Fn::GetAtt\":[\"VPCInternetGatewayIGW3C1F5485\",\"InternetGatewayId\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttVPCInternetGatewayIGW3C1F5485InternetGatewayId25C881CB"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/Exports/Output{\"Fn::GetAtt\":[\"VPCEgressOnlyGWEIGW4D24FCEA\",\"Id\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttVPCEgressOnlyGWEIGW4D24FCEAId75399B0C"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/Exports/Output{\"Fn::GetAtt\":[\"SharedRouteTable7A86E44F\",\"RouteTableId\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttSharedRouteTable7A86E44FRouteTableId53F8A4E1"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/VPC/AmazonProvidedIpv6CidrBlock/AmazonProvidedIpv6CidrBlock": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VPCAmazonProvidedIpv6CidrBlockA44BAB04"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/VPC/InternetGateway/IGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VPCInternetGatewayIGW3C1F5485"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/VPC/InternetGateway/GWAttachment": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VPCInternetGatewayGWAttachment9C225BF5"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/VPC/PublicSubnet1-DefaultRoute/Route": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VPCPublicSubnet1DefaultRouteBCD13929"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/VPC/EgressOnlyGW/EIGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VPCEgressOnlyGWEIGW4D24FCEA"
+    }
+  ],
+  "/aws-cdk-ec2-alpha-shared-route-table/VPC/PublicSubnet1-EgressRoute/Route": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VPCPublicSubnet1EgressRouteC0FA32F9"
+    }
+  ]
+}

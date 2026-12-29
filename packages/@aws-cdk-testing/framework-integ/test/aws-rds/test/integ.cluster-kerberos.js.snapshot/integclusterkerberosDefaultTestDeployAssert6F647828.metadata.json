@@ -1,0 +1,20 @@
+{
+  "/integ-cluster-kerberos/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integclusterkerberosDefaultTestDeployAssert6F647828.template.json"
+    }
+  ],
+  "/integ-cluster-kerberos/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-cluster-kerberos/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

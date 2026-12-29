@@ -1,0 +1,150 @@
+{
+  "/L2KeyOtherEventsWithL2Rule": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "L2KeyOtherEventsWithL2Rule.template.json"
+    }
+  ],
+  "/L2KeyOtherEventsWithL2Rule/Key": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/L2KeyOtherEventsWithL2Rule/MyFuncA": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "runtime": "*",
+        "handler": "*",
+        "code": "*"
+      }
+    }
+  ],
+  "/L2KeyOtherEventsWithL2Rule/L2RuleForL1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "targets": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventPattern": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addTarget": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventPattern": [
+          {
+            "source": "*",
+            "detailType": "*",
+            "detail": "*",
+            "version": "*",
+            "resources": "*",
+            "region": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventPattern": [
+          {
+            "source": "*",
+            "detailType": "*",
+            "detail": "*",
+            "version": "*",
+            "resources": "*",
+            "region": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/L2KeyOtherEventsWithL2Rule/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/L2KeyOtherEventsWithL2Rule/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/L2KeyOtherEventsWithL2Rule/Key/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Key961B73FD"
+    }
+  ],
+  "/L2KeyOtherEventsWithL2Rule/MyFuncA/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/L2KeyOtherEventsWithL2Rule/MyFuncA/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyFuncAAF5F3089"
+    }
+  ],
+  "/L2KeyOtherEventsWithL2Rule/MyFuncA/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "logGroupName": "*"
+      }
+    }
+  ],
+  "/L2KeyOtherEventsWithL2Rule/L2RuleForL1/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "L2RuleForL13AA6354B"
+    }
+  ],
+  "/L2KeyOtherEventsWithL2Rule/L2RuleForL1/AllowEventRuleL2KeyOtherEventsWithL2RuleMyFuncADDE2D2B6": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "L2RuleForL1AllowEventRuleL2KeyOtherEventsWithL2RuleMyFuncADDE2D2B62248E9C5"
+    }
+  ],
+  "/L2KeyOtherEventsWithL2Rule/MyFuncA/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyFuncAServiceRole9A674AAA"
+    }
+  ],
+  "/L2KeyOtherEventsWithL2Rule/MyFuncA/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyFuncALogGroupD7C330A5"
+    }
+  ]
+}

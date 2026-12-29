@@ -1,0 +1,20 @@
+{
+  "/cdk-integ-emx-bridge-vpc/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdkintegemxbridgevpcDefaultTestDeployAssert73CE197C.template.json"
+    }
+  ],
+  "/cdk-integ-emx-bridge-vpc/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cdk-integ-emx-bridge-vpc/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

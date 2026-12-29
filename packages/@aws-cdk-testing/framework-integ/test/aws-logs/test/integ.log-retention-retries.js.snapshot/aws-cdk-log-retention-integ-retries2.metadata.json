@@ -1,0 +1,664 @@
+{
+  "/aws-cdk-log-retention-integ-retries2": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-log-retention-integ-retries2.template.json"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention0/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention0486EBFA5"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention1/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention1EE2E6696"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention2/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention21F957075"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention3/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention3148A75BA"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention4/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention494231F51"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention5/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention591D77AE3"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention6/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention6DF401EB9"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention7/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention72657EF61"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention8/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention880A4B8CA"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention9/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention90199550D"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention10/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention10F7ED9810"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention11/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention1122CC85FD"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention12/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention12FBA31490"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention13/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention136977A520"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention14/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention14731EBD69"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention15/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention153278A425"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention16/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention161FF830E5"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention17/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention176155FBE0"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention18/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention1831457E29"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention19/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention193D6F7E14"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention20/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention2029711E62"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention21/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention21F0A3EBF1"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention22/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention2233E364BF"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention23/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention2397FB44A4"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetention24/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetention24A64A1B58"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB"
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-log-retention-integ-retries2/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "/role-stack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "role-stack.template.json"
+    }
+  ],
+  "/role-stack/AssumeThisRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "roleName": "*",
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    }
+  ],
+  "/role-stack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/role-stack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/role-stack/AssumeThisRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssumeThisRoleA04C1938"
+    }
+  ]
+}

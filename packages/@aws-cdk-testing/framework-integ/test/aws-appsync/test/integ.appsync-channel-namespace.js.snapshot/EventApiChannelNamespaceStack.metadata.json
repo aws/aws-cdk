@@ -1,0 +1,274 @@
+{
+  "/EventApiChannelNamespaceStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "EventApiChannelNamespaceStack.template.json"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/AuthorizerFunction": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "runtime": "*",
+        "code": "*",
+        "handler": "*"
+      }
+    }
+  ],
+  "/EventApiChannelNamespaceStack/EventApi": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "apiName": "*",
+        "ownerContact": "*",
+        "authorizationConfig": {
+          "authProviders": [
+            {
+              "authorizationType": "AWS_LAMBDA",
+              "lambdaAuthorizerConfig": {
+                "handler": "*"
+              }
+            },
+            {
+              "authorizationType": "AWS_IAM"
+            }
+          ]
+        },
+        "logConfig": {
+          "fieldLogLevel": "ERROR"
+        }
+      }
+    }
+  ],
+  "/EventApiChannelNamespaceStack/ChannelNamespace": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "api": "*",
+        "authorizationConfig": {
+          "publishAuthModeTypes": [
+            "AWS_LAMBDA"
+          ],
+          "subscribeAuthModeTypes": [
+            "AWS_LAMBDA"
+          ]
+        },
+        "code": "*"
+      }
+    }
+  ],
+  "/EventApiChannelNamespaceStack/AWS AppSync Events HTTP endpoint": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWSAppSyncEventsHTTPendpoint"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/AWS AppSync Events Realtime endpoint": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWSAppSyncEventsRealtimeendpoint"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/AuthorizerFunction/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/EventApiChannelNamespaceStack/AuthorizerFunction/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AuthorizerFunctionB4DBAA43"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/AuthorizerFunction/EventApi-appsync": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AuthorizerFunctionEventApiappsyncE4B8E11D"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/EventApi/ApiLogsRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/EventApiChannelNamespaceStack/EventApi/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EventApiE141E6C0"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/EventApi/AnotherChannelNamespace": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "api": "*",
+        "channelNamespaceName": "*",
+        "code": "*"
+      }
+    }
+  ],
+  "/EventApiChannelNamespaceStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/EventApiChannelNamespaceStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/ChannelNamespace/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ChannelNamespace5873C25D"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/AuthorizerFunction/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AuthorizerFunctionServiceRole5B2A061B"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/EventApi/ApiLogsRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EventApiApiLogsRoleED9A8150"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/EventApi/LogRetention/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EventApiLogRetention68604E65"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/EventApi/AnotherChannelNamespace/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EventApiAnotherChannelNamespace5BC7F3A5"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/EventApiChannelNamespaceStack/ChannelNamespace/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/EventApiChannelNamespaceStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB"
+    }
+  ]
+}

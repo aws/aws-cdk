@@ -1,0 +1,93 @@
+{
+  "/test-stack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "test-stack.template.json"
+    }
+  ],
+  "/test-stack/MyFunction": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "runtime": "*",
+        "handler": "*",
+        "code": "*"
+      }
+    }
+  ],
+  "/test-stack/TopicRule": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W9009": "topicRulePayload is deprecated, but we are using it for historical reasons"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at new TopicRule (/workspace/packages/@aws-cdk/aws-iot-alpha/lib/topic-rule.js:126:41)",
+        "    at new TestStack (/workspace/packages/@aws-cdk/aws-iot-actions-alpha/test/lambda/integ.lambda-function-action.js:56:9)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk/aws-iot-actions-alpha/test/lambda/integ.lambda-function-action.js:62:1)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/test-stack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/test-stack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/test-stack/MyFunction/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/test-stack/MyFunction/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyFunction3BAA72D1"
+    }
+  ],
+  "/test-stack/MyFunction/teststackTopicRule1CB8242F:IotLambdaFunctionAction": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyFunctionteststackTopicRule1CB8242FIotLambdaFunctionAction37A1A89F"
+    }
+  ],
+  "/test-stack/TopicRule/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TopicRule40A4EA44"
+    }
+  ],
+  "/test-stack/MyFunction/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyFunctionServiceRole3C357FF2"
+    }
+  ]
+}

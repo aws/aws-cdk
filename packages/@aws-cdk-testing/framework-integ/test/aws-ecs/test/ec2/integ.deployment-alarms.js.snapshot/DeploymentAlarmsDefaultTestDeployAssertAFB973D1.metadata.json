@@ -1,0 +1,20 @@
+{
+  "/DeploymentAlarms/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "DeploymentAlarmsDefaultTestDeployAssertAFB973D1.template.json"
+    }
+  ],
+  "/DeploymentAlarms/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/DeploymentAlarms/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

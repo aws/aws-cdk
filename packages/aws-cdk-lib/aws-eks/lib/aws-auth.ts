@@ -5,7 +5,9 @@ import type { Cluster } from './cluster';
 import { AuthenticationMode } from './cluster';
 import { KubernetesManifest } from './k8s-manifest';
 import type * as iam from '../../aws-iam';
-import { Lazy, Stack, ValidationError } from '../../core';
+import { Stack, ValidationError } from '../../core';
+import type { IArrayBox } from '../../core/lib/helpers-internal';
+import { Box } from '../../core/lib/helpers-internal';
 import { lit } from '../../core/lib/private/literal-string';
 
 /**
@@ -27,19 +29,19 @@ export interface AwsAuthProps {
  */
 export class AwsAuth extends Construct {
   private readonly stack: Stack;
-  private readonly roleMappings = new Array<{ role: iam.IRole; mapping: AwsAuthMapping }>();
-  private readonly userMappings = new Array<{ user: iam.IUser; mapping: AwsAuthMapping }>();
-  private readonly accounts = new Array<string>();
+  private readonly roleMappings: IArrayBox<{ role: iam.IRole; mapping: AwsAuthMapping }> = Box.fromArray([], { omitEmpty: false });
+  private readonly userMappings: IArrayBox<{ user: iam.IUser; mapping: AwsAuthMapping }> = Box.fromArray([], { omitEmpty: false });
+  private readonly accounts: IArrayBox<string> = Box.fromArray([], { omitEmpty: false });
 
   constructor(scope: Construct, id: string, props: AwsAuthProps) {
     super(scope, id);
 
     /**
      * Throw if the cluster does not support ConfigMap.
-     * AuthenticationMode.API => support API only
-     * AuthenticationMode.API_AND_CONFIG_MAP => support both API and ConfigMap
-     * AuthenticationMode.CONFIG_MAP => support ConfigMap only
-     * AuthenticationMode undefined => support ConfigMap only
+     * AuthenticationMode.API `=>` support API only
+     * AuthenticationMode.API_AND_CONFIG_MAP `=>` support both API and ConfigMap
+     * AuthenticationMode.CONFIG_MAP `=>` support ConfigMap only
+     * AuthenticationMode undefined `=>` support ConfigMap only
      *
      * As AwsAuth is designed to handle the ConfigMap by creating the KubernetesManifest.
      * We should throw when ConfigMap is not supported and that is only when authenticationMode is
@@ -78,8 +80,8 @@ export class AwsAuth extends Construct {
    * Adds the specified IAM role to the `system:masters` RBAC group, which means
    * that anyone that can assume it will be able to administer this Kubernetes system.
    *
-   * @param role The IAM role to add
-   * @param username Optional user (defaults to the role ARN)
+   * @param role - The IAM role to add
+   * @param username - Optional user (defaults to the role ARN)
    */
   public addMastersRole(role: iam.IRole, username?: string) {
     this.addRoleMapping(role, {
@@ -91,8 +93,8 @@ export class AwsAuth extends Construct {
   /**
    * Adds a mapping between an IAM role to a Kubernetes user and groups.
    *
-   * @param role The IAM role to map
-   * @param mapping Mapping to k8s user name and groups
+   * @param role - The IAM role to map
+   * @param mapping - Mapping to k8s user name and groups
    */
   public addRoleMapping(role: iam.IRole, mapping: AwsAuthMapping) {
     this.assertSameStack(role);
@@ -102,8 +104,8 @@ export class AwsAuth extends Construct {
   /**
    * Adds a mapping between an IAM user to a Kubernetes user and groups.
    *
-   * @param user The IAM user to map
-   * @param mapping Mapping to k8s user name and groups
+   * @param user - The IAM user to map
+   * @param mapping - Mapping to k8s user name and groups
    */
   public addUserMapping(user: iam.IUser, mapping: AwsAuthMapping) {
     this.assertSameStack(user);
@@ -112,7 +114,7 @@ export class AwsAuth extends Construct {
 
   /**
    * Additional AWS account to add to the aws-auth configmap.
-   * @param accountId account number
+   * @param accountId - account number
    */
   public addAccount(accountId: string) {
     this.accounts.push(accountId);
@@ -131,28 +133,22 @@ export class AwsAuth extends Construct {
   }
 
   private synthesizeMapRoles() {
-    return Lazy.any({
-      produce: () => this.stack.toJsonString(this.roleMappings.map(m => ({
-        rolearn: m.role.roleArn,
-        username: m.mapping.username ?? m.role.roleArn,
-        groups: m.mapping.groups,
-      }))),
-    });
+    return this.roleMappings.derive(mappings => this.stack.toJsonString(mappings.map(m => ({
+      rolearn: m.role.roleArn,
+      username: m.mapping.username ?? m.role.roleArn,
+      groups: m.mapping.groups,
+    }))));
   }
 
   private synthesizeMapUsers() {
-    return Lazy.any({
-      produce: () => this.stack.toJsonString(this.userMappings.map(m => ({
-        userarn: m.user.userArn,
-        username: m.mapping.username ?? m.user.userArn,
-        groups: m.mapping.groups,
-      }))),
-    });
+    return this.userMappings.derive(mappings => this.stack.toJsonString(mappings.map(m => ({
+      userarn: m.user.userArn,
+      username: m.mapping.username ?? m.user.userArn,
+      groups: m.mapping.groups,
+    }))));
   }
 
   private synthesizeMapAccounts() {
-    return Lazy.any({
-      produce: () => this.stack.toJsonString(this.accounts),
-    });
+    return this.accounts.derive(accts => this.stack.toJsonString([...accts]));
   }
 }

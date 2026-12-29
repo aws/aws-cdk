@@ -1,0 +1,20 @@
+{
+  "/ImageTest-AMI-AllParameters/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ImageTestAMIAllParametersDefaultTestDeployAssert54ABFD52.template.json"
+    }
+  ],
+  "/ImageTest-AMI-AllParameters/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ImageTest-AMI-AllParameters/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

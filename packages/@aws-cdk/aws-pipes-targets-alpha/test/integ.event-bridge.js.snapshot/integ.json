@@ -1,5 +1,5 @@
 {
-  "version": "38.0.1",
+  "version": "56.0.0",
   "testCases": {
     "integtest-pipe-target-event-bridge/DefaultTest": {
       "stacks": [
@@ -8,5 +8,7 @@
       "assertionStack": "integtest-pipe-target-event-bridge/DefaultTest/DeployAssert",
       "assertionStackName": "integtestpipetargeteventbridgeDefaultTestDeployAssert7ABF1246"
     }
-  }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
 }

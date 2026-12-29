@@ -1,0 +1,20 @@
+{
+  "/ZoneDelegationIam/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ZoneDelegationIamDefaultTestDeployAssert7D0B25D2.template.json"
+    }
+  ],
+  "/ZoneDelegationIam/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ZoneDelegationIam/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

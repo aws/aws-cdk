@@ -1,0 +1,20 @@
+{
+  "/instance-metadata-options-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "instancemetadataoptionstestDefaultTestDeployAssert743E5801.template.json"
+    }
+  ],
+  "/instance-metadata-options-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/instance-metadata-options-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

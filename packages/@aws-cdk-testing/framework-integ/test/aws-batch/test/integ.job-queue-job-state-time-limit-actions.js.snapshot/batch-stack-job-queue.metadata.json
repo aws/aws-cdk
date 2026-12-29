@@ -1,0 +1,416 @@
+{
+  "/batch-stack-job-queue": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at Stack._silenceLiteralAzWarning (/workspace/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
+        "    at get availabilityZones (/workspace/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
+        "    at new Vpc (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-batch/test/integ.job-queue-job-state-time-limit-actions.js:42:13)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "batch-stack-job-queue.template.json"
+    }
+  ],
+  "/batch-stack-job-queue/vpc": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/batch-stack-job-queue/Custom::VpcRestrictDefaultSGCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/batch-stack-job-queue/CE": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "vpc": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "vpc": "*"
+      }
+    }
+  ],
+  "/batch-stack-job-queue/joBBQ": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {}
+    }
+  ],
+  "/batch-stack-job-queue/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/batch-stack-job-queue/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcA2121C38"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PublicSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addNatGateway": [
+          "*",
+          {
+            "maxDrainDuration": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PublicSubnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addNatGateway": [
+          "*",
+          {
+            "maxDrainDuration": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PrivateSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PrivateSubnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/batch-stack-job-queue/vpc/IGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcIGWE57CBDCA"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/VPCGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcVPCGW7984C166"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/RestrictDefaultSecurityGroupCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/batch-stack-job-queue/Custom::VpcRestrictDefaultSGCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0"
+    }
+  ],
+  "/batch-stack-job-queue/Custom::VpcRestrictDefaultSGCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E"
+    }
+  ],
+  "/batch-stack-job-queue/CE/SecurityGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "vpc": "*"
+      }
+    }
+  ],
+  "/batch-stack-job-queue/CE/InstanceProfileRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/batch-stack-job-queue/CE/InstanceProfile": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CEInstanceProfileF34B754D"
+    }
+  ],
+  "/batch-stack-job-queue/CE/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CE1BFE03A1"
+    }
+  ],
+  "/batch-stack-job-queue/joBBQ/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "joBBQ9FD52DAF"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PublicSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPublicSubnet1Subnet2E65531E"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PublicSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPublicSubnet1RouteTable48A2DF9B"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PublicSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPublicSubnet1RouteTableAssociation5D3F4579"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PublicSubnet1/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPublicSubnet1DefaultRoute10708846"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PublicSubnet1/EIP": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPublicSubnet1EIPDA49DCBE"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PublicSubnet1/NATGateway": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPublicSubnet1NATGateway9C16659E"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PublicSubnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPublicSubnet2Subnet009B674F"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PublicSubnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPublicSubnet2RouteTableEB40D4CB"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PublicSubnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPublicSubnet2RouteTableAssociation21F81B59"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PublicSubnet2/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPublicSubnet2DefaultRouteA1EC0F60"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PublicSubnet2/EIP": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPublicSubnet2EIP9B3743B1"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PublicSubnet2/NATGateway": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPublicSubnet2NATGateway9B8AE11A"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PrivateSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPrivateSubnet1Subnet934893E8"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PrivateSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPrivateSubnet1RouteTableB41A48CC"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PrivateSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPrivateSubnet1RouteTableAssociation67945127"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PrivateSubnet1/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPrivateSubnet1DefaultRoute1AA8E2E5"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PrivateSubnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPrivateSubnet2Subnet7031C2BA"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PrivateSubnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPrivateSubnet2RouteTable7280F23E"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PrivateSubnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPrivateSubnet2RouteTableAssociation007E94D3"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/PrivateSubnet2/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcPrivateSubnet2DefaultRouteB0E07F99"
+    }
+  ],
+  "/batch-stack-job-queue/vpc/RestrictDefaultSecurityGroupCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "vpcRestrictDefaultSecurityGroupCustomResourceA6EBC6D0"
+    }
+  ],
+  "/batch-stack-job-queue/CE/SecurityGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CESecurityGroup6653FE7C"
+    }
+  ],
+  "/batch-stack-job-queue/CE/InstanceProfileRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CEInstanceProfileRoleB7AE11E8"
+    }
+  ]
+}

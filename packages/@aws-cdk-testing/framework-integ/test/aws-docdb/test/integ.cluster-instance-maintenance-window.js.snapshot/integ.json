@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "DocdbClusterInstanceMaintenanceWindowInteg/DefaultTest": {
+      "stacks": [
+        "aws-cdk-docdb-instance-maintenance-window"
+      ],
+      "assertionStack": "DocdbClusterInstanceMaintenanceWindowInteg/DefaultTest/DeployAssert",
+      "assertionStackName": "DocdbClusterInstanceMaintenanceWindowIntegDefaultTestDeployAssert7CE0A1D7"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
+}

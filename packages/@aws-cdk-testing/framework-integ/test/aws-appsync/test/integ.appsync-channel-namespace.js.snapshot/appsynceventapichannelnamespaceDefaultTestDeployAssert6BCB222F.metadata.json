@@ -1,0 +1,20 @@
+{
+  "/appsync-event-api-channel-namespace/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "appsynceventapichannelnamespaceDefaultTestDeployAssert6BCB222F.template.json"
+    }
+  ],
+  "/appsync-event-api-channel-namespace/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/appsync-event-api-channel-namespace/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

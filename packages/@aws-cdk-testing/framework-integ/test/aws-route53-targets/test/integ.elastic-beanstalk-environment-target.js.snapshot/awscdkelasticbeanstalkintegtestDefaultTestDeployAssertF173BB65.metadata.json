@@ -1,0 +1,20 @@
+{
+  "/aws-cdk-elasticbeanstalk-integ-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkelasticbeanstalkintegtestDefaultTestDeployAssertF173BB65.template.json"
+    }
+  ],
+  "/aws-cdk-elasticbeanstalk-integ-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-elasticbeanstalk-integ-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

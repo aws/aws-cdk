@@ -1,16 +1,16 @@
 {
-  "version": "48.0.0",
+  "version": "56.0.0",
   "files": {
-    "ed4335343ecdcc1f169be153defd1b0749535660828b10cf40118b8e8db45235": {
+    "5f58b303591de0df5b251e35aadf0f9327bd7587c0ab7df953c4a65ee14c6106": {
       "displayName": "aws-cdk-bedrock-prompt-override-1 Template",
       "source": {
         "path": "aws-cdk-bedrock-prompt-override-1.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-15d2f2f5": {
+        "current_account-current_region-3d86fb4d": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "ed4335343ecdcc1f169be153defd1b0749535660828b10cf40118b8e8db45235.json",
+          "objectKey": "5f58b303591de0df5b251e35aadf0f9327bd7587c0ab7df953c4a65ee14c6106.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

@@ -1,0 +1,20 @@
+{
+  "/apigateway-access-logs-firehose/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "apigatewayaccesslogsfirehoseDefaultTestDeployAssert6376A91B.template.json"
+    }
+  ],
+  "/apigateway-access-logs-firehose/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/apigateway-access-logs-firehose/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

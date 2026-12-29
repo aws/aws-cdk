@@ -20,7 +20,6 @@ const stack = new cdk.Stack(app, 'lambda-layer-awscli-integ-stack');
 const layer = new AwsCliLayer(stack, 'AwsCliLayer');
 
 const runtimes = [
-  lambda.Runtime.PYTHON_3_9,
   lambda.Runtime.PYTHON_3_10,
 ];
 
@@ -52,3 +51,5 @@ new integ.IntegTest(app, 'lambda-layer-awscli-integ-test', {
     },
   },
 });
+
+app.synth();

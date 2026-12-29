@@ -1,16 +1,16 @@
 {
-  "version": "48.0.0",
+  "version": "56.0.0",
   "files": {
-    "f610dd853ec9155bff8652c80624b267774134ad7563037ff22c6ceb964a5d76": {
+    "45d20a10d03dcbcfa0aa0a9df75b8a3e81e7d1c76efea851184f4ba4ac96b319": {
       "displayName": "aws-cdk-iam-policy Template",
       "source": {
         "path": "aws-cdk-iam-policy.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-082398ef": {
+        "current_account-current_region-b114b501": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "f610dd853ec9155bff8652c80624b267774134ad7563037ff22c6ceb964a5d76.json",
+          "objectKey": "45d20a10d03dcbcfa0aa0a9df75b8a3e81e7d1c76efea851184f4ba4ac96b319.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

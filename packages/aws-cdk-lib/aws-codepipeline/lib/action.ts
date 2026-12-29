@@ -5,7 +5,9 @@ import * as events from '../../aws-events';
 import type * as iam from '../../aws-iam';
 import type * as s3 from '../../aws-s3';
 import type { Duration, IResource } from '../../core';
-import { Lazy, UnscopedValidationError } from '../../core';
+import { Token, UnscopedValidationError } from '../../core';
+import type { IBox } from '../../core/lib/helpers-internal';
+import { Box } from '../../core/lib/helpers-internal';
 import { lit } from '../../core/lib/private/literal-string';
 import type { IPipelineRef } from '../../interfaces/generated/aws-codepipeline-interfaces.generated';
 
@@ -176,9 +178,9 @@ export interface IAction {
   /**
    * The callback invoked when this Action is added to a Pipeline.
    *
-   * @param scope the Construct tree scope the Action can use if it needs to create any resources
-   * @param stage the `IStage` this Action is being added to
-   * @param options additional options the Action can use,
+   * @param scope - the Construct tree scope the Action can use if it needs to create any resources
+   * @param stage - the `IStage` this Action is being added to
+   * @param options - additional options the Action can use,
    *   like the artifact Bucket of the pipeline it's being added to
    */
   bind(scope: Construct, stage: IStage, options: ActionBindOptions): ActionConfig;
@@ -186,9 +188,9 @@ export interface IAction {
   /**
    * Creates an Event that will be triggered whenever the state of this Action changes.
    *
-   * @param name the name to use for the new Event
-   * @param target the optional target for the Event
-   * @param options additional options that can be used to customize the created Event
+   * @param name - the name to use for the new Event
+   * @param target - the optional target for the Event
+   * @param options - additional options that can be used to customize the created Event
    */
   onStateChange(name: string, target?: events.IRuleTarget, options?: events.RuleProps): events.Rule;
 }
@@ -216,8 +218,8 @@ export interface IPipeline extends IResource, IPipelineRef, notifications.INotif
   /**
    * Define an event rule triggered by this CodePipeline.
    *
-   * @param id Identifier for this event handler.
-   * @param options Additional options to pass to the event rule.
+   * @param id - Identifier for this event handler.
+   * @param options - Additional options to pass to the event rule.
    */
   onEvent(id: string, options?: events.OnEventOptions): events.Rule;
 
@@ -225,8 +227,8 @@ export interface IPipeline extends IResource, IPipelineRef, notifications.INotif
    * Define an event rule triggered by the "CodePipeline Pipeline Execution
    * State Change" event emitted from this pipeline.
    *
-   * @param id Identifier for this event handler.
-   * @param options Additional options to pass to the event rule.
+   * @param id - Identifier for this event handler.
+   * @param options - Additional options to pass to the event rule.
    */
   onStateChange(id: string, options?: events.OnEventOptions): events.Rule;
 
@@ -238,9 +240,9 @@ export interface IPipeline extends IResource, IPipelineRef, notifications.INotif
    * `notifyOnAnyActionStateChange` and `notifyOnAnyManualApprovalStateChange`
    * to define rules for these specific event emitted.
    *
-   * @param id The id of the CodeStar notification rule
-   * @param target The target to register for the CodeStar Notifications destination.
-   * @param options Customization options for CodeStar notification rule
+   * @param id - The id of the CodeStar notification rule
+   * @param target - The target to register for the CodeStar Notifications destination.
+   * @param options - Customization options for CodeStar notification rule
    * @returns CodeStar notification rule associated with this build project.
    */
   notifyOn(
@@ -253,9 +255,9 @@ export interface IPipeline extends IResource, IPipelineRef, notifications.INotif
    * Define an notification rule triggered by the set of the "Pipeline execution" events emitted from this pipeline.
    * @see https://docs.aws.amazon.com/dtconsole/latest/userguide/concepts.html#events-ref-pipeline
    *
-   * @param id Identifier for this notification handler.
-   * @param target The target to register for the CodeStar Notifications destination.
-   * @param options Additional options to pass to the notification rule.
+   * @param id - Identifier for this notification handler.
+   * @param target - The target to register for the CodeStar Notifications destination.
+   * @param options - Additional options to pass to the notification rule.
    */
   notifyOnExecutionStateChange(
     id: string,
@@ -267,9 +269,9 @@ export interface IPipeline extends IResource, IPipelineRef, notifications.INotif
    * Define an notification rule triggered by the set of the "Stage execution" events emitted from this pipeline.
    * @see https://docs.aws.amazon.com/dtconsole/latest/userguide/concepts.html#events-ref-pipeline
    *
-   * @param id Identifier for this notification handler.
-   * @param target The target to register for the CodeStar Notifications destination.
-   * @param options Additional options to pass to the notification rule.
+   * @param id - Identifier for this notification handler.
+   * @param target - The target to register for the CodeStar Notifications destination.
+   * @param options - Additional options to pass to the notification rule.
    */
   notifyOnAnyStageStateChange(
     id: string,
@@ -281,9 +283,9 @@ export interface IPipeline extends IResource, IPipelineRef, notifications.INotif
    * Define an notification rule triggered by the set of the "Action execution" events emitted from this pipeline.
    * @see https://docs.aws.amazon.com/dtconsole/latest/userguide/concepts.html#events-ref-pipeline
    *
-   * @param id Identifier for this notification handler.
-   * @param target The target to register for the CodeStar Notifications destination.
-   * @param options Additional options to pass to the notification rule.
+   * @param id - Identifier for this notification handler.
+   * @param target - The target to register for the CodeStar Notifications destination.
+   * @param options - Additional options to pass to the notification rule.
    */
   notifyOnAnyActionStateChange(
     id: string,
@@ -295,9 +297,9 @@ export interface IPipeline extends IResource, IPipelineRef, notifications.INotif
    * Define an notification rule triggered by the set of the "Manual approval" events emitted from this pipeline.
    * @see https://docs.aws.amazon.com/dtconsole/latest/userguide/concepts.html#events-ref-pipeline
    *
-   * @param id Identifier for this notification handler.
-   * @param target The target to register for the CodeStar Notifications destination.
-   * @param options Additional options to pass to the notification rule.
+   * @param id - Identifier for this notification handler.
+   * @param target - The target to register for the CodeStar Notifications destination.
+   * @param options - Additional options to pass to the notification rule.
    */
   notifyOnAnyManualApprovalStateChange(
     id: string,
@@ -391,37 +393,38 @@ export abstract class Action implements IAction {
   private __stage?: IStage;
   private __scope?: Construct;
   private readonly _namespaceToken: string;
-  private _customerProvidedNamespace?: string;
-  private _actualNamespace?: string;
-
-  private _variableReferenced = false;
+  private readonly _customerProvidedNamespace: IBox<string | undefined> = Box.fromValue<string | undefined>(undefined);
+  private readonly _actualNamespace: IBox<string | undefined> = Box.fromValue<string | undefined>(undefined);
+  private readonly _variableReferenced: IBox<boolean> = Box.fromValue(false);
 
   protected constructor() {
-    this._namespaceToken = Lazy.string({
-      produce: () => {
-        // make sure the action was bound (= added to a pipeline)
-        if (this._actualNamespace === undefined) {
+    // eslint-disable-next-line @cdklabs/no-unconditional-token-allocation
+    this._namespaceToken = Token.asString(
+      Box.combine({
+        actual: this._actualNamespace,
+        customer: this._customerProvidedNamespace,
+        referenced: this._variableReferenced,
+      }, ({ actual, customer, referenced }) => {
+        if (actual === undefined) {
           throw new UnscopedValidationError(lit`CannotReferenceVariablesAction`, `Cannot reference variables of action '${this.actionProperties.actionName}', as that action was never added to a pipeline`);
         } else {
-          return this._customerProvidedNamespace !== undefined
-            // if a customer passed a namespace explicitly, always use that
-            ? this._customerProvidedNamespace
-            // otherwise, only return a namespace if any variable was referenced
-            : (this._variableReferenced ? this._actualNamespace : undefined);
+          return customer !== undefined
+            ? customer
+            : (referenced ? actual : undefined);
         }
-      },
-    });
+      }),
+    );
   }
 
   public get actionProperties(): ActionProperties {
     if (this.__actionProperties === undefined) {
       const actionProperties = this.providedActionProperties;
-      this._customerProvidedNamespace = actionProperties.variablesNamespace;
+      this._customerProvidedNamespace.set(actionProperties.variablesNamespace);
       this.__actionProperties = {
         ...actionProperties,
-        variablesNamespace: this._customerProvidedNamespace === undefined
+        variablesNamespace: this._customerProvidedNamespace.get() === undefined
           ? this._namespaceToken
-          : this._customerProvidedNamespace,
+          : this._customerProvidedNamespace.get(),
       };
     }
     return this.__actionProperties;
@@ -432,10 +435,9 @@ export abstract class Action implements IAction {
     this.__stage = stage;
     this.__scope = scope;
 
-    this._actualNamespace = this._customerProvidedNamespace === undefined
-      // default a namespace name, based on the stage and action names
+    this._actualNamespace.set(this._customerProvidedNamespace.get() === undefined
       ? `${stage.stageName}_${this.actionProperties.actionName}_NS`
-      : this._customerProvidedNamespace;
+      : this._customerProvidedNamespace.get());
 
     return this.bound(scope, stage, options);
   }
@@ -456,7 +458,7 @@ export abstract class Action implements IAction {
   }
 
   protected variableExpression(variableName: string): string {
-    this._variableReferenced = true;
+    this._variableReferenced.set(true);
     return `#{${this._namespaceToken}.${variableName}}`;
   }
 

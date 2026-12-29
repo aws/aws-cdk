@@ -55,15 +55,15 @@ export interface IWorkflow extends cdk.IResource {
   /**
    * Grant custom actions to the given grantee for the workflow
    *
-   * @param grantee The principal
-   * @param actions The list of actions
+   * @param grantee - The principal
+   * @param actions - The list of actions
    */
   grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant;
 
   /**
    * Grant read permissions to the given grantee for the workflow
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   grantRead(grantee: iam.IGrantable): iam.Grant;
 }
@@ -204,7 +204,7 @@ export enum WorkflowAction {
   EXECUTE_COMPONENTS = 'ExecuteComponents',
 
   /**
-   * The ExecuteStateMachine action executes a the state machine provided and waits for completion as part of the
+   * The ExecuteStateMachine action executes the state machine provided and waits for completion as part of the
    * workflow
    */
   EXECUTE_STATE_MACHINE = 'ExecuteStateMachine',
@@ -355,10 +355,10 @@ export abstract class WorkflowData {
   /**
    * Uploads workflow data from a local file to S3 to use as the workflow data
    *
-   * @param scope The construct scope
-   * @param id Identifier of the construct
-   * @param path The local path to the workflow data file
-   * @param options S3 asset upload options
+   * @param scope - The construct scope
+   * @param id - Identifier of the construct
+   * @param path - The local path to the workflow data file
+   * @param options - S3 asset upload options
    */
   public static fromAsset(
     scope: Construct,
@@ -373,8 +373,8 @@ export abstract class WorkflowData {
   /**
    * References workflow data from a pre-existing S3 object
    *
-   * @param bucket The S3 bucket where the workflow data is stored
-   * @param key The S3 key of the workflow data file
+   * @param bucket - The S3 bucket where the workflow data is stored
+   * @param key - The S3 key of the workflow data file
    */
   public static fromS3(bucket: s3.IBucket, key: string): S3WorkflowData {
     return new S3WorkflowDataFromBucketKey(bucket, key);
@@ -383,7 +383,7 @@ export abstract class WorkflowData {
   /**
    * Uses an inline JSON object as the workflow data
    *
-   * @param data An inline JSON object representing the workflow data
+   * @param data - An inline JSON object representing the workflow data
    */
   public static fromJsonObject(data: { [key: string]: any }): WorkflowData {
     const inlineData = yaml.stringify(data, { indent: 2 });
@@ -393,7 +393,7 @@ export abstract class WorkflowData {
   /**
    * Uses an inline JSON or YAML string as the workflow data
    *
-   * @param data An inline JSON or YAML string representing the workflow data
+   * @param data - An inline JSON or YAML string representing the workflow data
    */
   public static fromInline(data: string): WorkflowData {
     return new InlineWorkflowData(data);
@@ -432,7 +432,7 @@ export abstract class S3WorkflowData extends WorkflowData {
    * Grant put permissions to the given grantee for the workflow data in S3
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantPut(grantee: iam.IGrantable): iam.Grant {
     return this.bucket.grantPut(grantee, this.key);
@@ -442,7 +442,7 @@ export abstract class S3WorkflowData extends WorkflowData {
    * Grant read permissions to the given grantee for the workflow data in S3
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     return this.bucket.grantRead(grantee, this.key);
@@ -485,7 +485,7 @@ export class WorkflowParameterValue {
   /**
    * The value of the parameter as a boolean
    *
-   * @param value The boolean value of the parameter
+   * @param value - The boolean value of the parameter
    */
   public static fromBoolean(value: boolean): WorkflowParameterValue {
     return new WorkflowParameterValue([value.toString()]);
@@ -494,7 +494,7 @@ export class WorkflowParameterValue {
   /**
    * The value of the parameter as an integer
    *
-   * @param value The integer value of the parameter
+   * @param value - The integer value of the parameter
    */
   public static fromInteger(value: number): WorkflowParameterValue {
     return new WorkflowParameterValue([value.toString()]);
@@ -502,7 +502,7 @@ export class WorkflowParameterValue {
 
   /**
    * The value of the parameter as a string
-   * @param value The string value of the parameter
+   * @param value - The string value of the parameter
    */
   public static fromString(value: string): WorkflowParameterValue {
     return new WorkflowParameterValue([value]);
@@ -511,7 +511,7 @@ export class WorkflowParameterValue {
   /**
    * The value of the parameter as a string list
    *
-   * @param values The string list value of the parameter
+   * @param values - The string list value of the parameter
    */
   public static fromStringList(values: string[]): WorkflowParameterValue {
     return new WorkflowParameterValue(values);
@@ -587,8 +587,8 @@ abstract class WorkflowBase extends cdk.Resource implements IWorkflow {
    * Grant custom actions to the given grantee for the workflow
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
-   * @param actions The list of actions
+   * @param grantee - The principal
+   * @param actions - The list of actions
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -603,7 +603,7 @@ abstract class WorkflowBase extends cdk.Resource implements IWorkflow {
    * Grant read permissions to the given grantee for the workflow
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     return this.grant(grantee, 'imagebuilder:GetWorkflow');

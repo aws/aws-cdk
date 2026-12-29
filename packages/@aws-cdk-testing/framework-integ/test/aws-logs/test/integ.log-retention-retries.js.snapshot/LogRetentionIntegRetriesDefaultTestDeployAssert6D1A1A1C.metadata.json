@@ -1,0 +1,20 @@
+{
+  "/LogRetentionIntegRetries/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "LogRetentionIntegRetriesDefaultTestDeployAssert6D1A1A1C.template.json"
+    }
+  ],
+  "/LogRetentionIntegRetries/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/LogRetentionIntegRetries/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

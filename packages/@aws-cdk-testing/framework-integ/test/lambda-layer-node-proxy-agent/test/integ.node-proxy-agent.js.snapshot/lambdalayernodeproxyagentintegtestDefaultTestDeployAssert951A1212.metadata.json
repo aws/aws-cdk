@@ -1,0 +1,20 @@
+{
+  "/lambda-layer-node-proxy-agent-integ-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "lambdalayernodeproxyagentintegtestDefaultTestDeployAssert951A1212.template.json"
+    }
+  ],
+  "/lambda-layer-node-proxy-agent-integ-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/lambda-layer-node-proxy-agent-integ-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

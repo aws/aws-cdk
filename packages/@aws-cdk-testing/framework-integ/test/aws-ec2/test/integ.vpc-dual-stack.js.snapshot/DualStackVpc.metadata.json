@@ -1,0 +1,557 @@
+{
+  "/DualStackVpc": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at Stack._silenceLiteralAzWarning (/workspace/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
+        "    at get availabilityZones (/workspace/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
+        "    at new Vpc (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-dual-stack.js:42:13)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "DualStackVpc.template.json"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "ipProtocol": "Dual_Stack",
+        "subnetConfiguration": [
+          {
+            "name": "*",
+            "subnetType": "Public"
+          },
+          {
+            "name": "*",
+            "subnetType": "Public"
+          },
+          {
+            "name": "*",
+            "subnetType": "Private"
+          }
+        ],
+        "natGatewayProvider": "*"
+      }
+    }
+  ],
+  "/DualStackVpc/Custom::VpcRestrictDefaultSGCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/DualStackVpc/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/DualStackVpc/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpc85768F2C"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/ipv6cidr": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcipv6cidr449C49CD"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addNatGateway": [
+          "*",
+          {
+            "maxDrainDuration": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addNatGateway": [
+          "*",
+          {
+            "maxDrainDuration": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub2Subnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub2Subnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Priv1Subnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Priv1Subnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/IGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcIGW0F74732B"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/VPCGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcVPCGWADE48B7D"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/EIGW6": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcEIGW64BED696A"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/RestrictDefaultSecurityGroupCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/DualStackVpc/Custom::VpcRestrictDefaultSGCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0"
+    }
+  ],
+  "/DualStackVpc/Custom::VpcRestrictDefaultSGCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub1Subnet1Subnet74CA4B8A"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub1Subnet1RouteTable67D20294"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub1Subnet1RouteTableAssociation047F9491"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet1/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub1Subnet1DefaultRoute95ED74BD"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet1/DefaultRoute6": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub1Subnet1DefaultRoute6C01F89FD"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet1/EIP": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub1Subnet1EIP12EDF1FD"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet1/NATGateway": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub1Subnet1NATGateway241D9A98"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub1Subnet2Subnet8B1A85E2"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub1Subnet2RouteTable63549985"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub1Subnet2RouteTableAssociation12736FE3"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet2/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub1Subnet2DefaultRoute293C2941"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet2/DefaultRoute6": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub1Subnet2DefaultRoute67E6A8DC8"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet2/EIP": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub1Subnet2EIP149FAFF5"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub1Subnet2/NATGateway": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub1Subnet2NATGateway64DC713B"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub2Subnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub2Subnet1Subnet483B9827"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub2Subnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub2Subnet1RouteTable95379836"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub2Subnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub2Subnet1RouteTableAssociation24FAAE7F"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub2Subnet1/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub2Subnet1DefaultRouteB99615CA"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub2Subnet1/DefaultRoute6": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub2Subnet1DefaultRoute670D1366F"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub2Subnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub2Subnet2SubnetCA5962A0"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub2Subnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub2Subnet2RouteTable1300ACEE"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub2Subnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub2Subnet2RouteTableAssociation7E1F73B5"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub2Subnet2/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub2Subnet2DefaultRoute6B98C127"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Pub2Subnet2/DefaultRoute6": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPub2Subnet2DefaultRoute60CFFE651"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Priv1Subnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPriv1Subnet1Subnet6E77EDE7"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Priv1Subnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPriv1Subnet1RouteTableB9D9FD11"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Priv1Subnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPriv1Subnet1RouteTableAssociation9D52852A"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Priv1Subnet1/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPriv1Subnet1DefaultRouteEC60BBD4"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Priv1Subnet1/DefaultRoute6": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPriv1Subnet1DefaultRoute65CC26492"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Priv1Subnet1/Nat64": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPriv1Subnet1Nat649573F0A7"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Priv1Subnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPriv1Subnet2SubnetBC65773F"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Priv1Subnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPriv1Subnet2RouteTableC8DC5D06"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Priv1Subnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPriv1Subnet2RouteTableAssociation0F224C80"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Priv1Subnet2/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPriv1Subnet2DefaultRouteD01D04E1"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/Priv1Subnet2/DefaultRoute6": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcPriv1Subnet2DefaultRoute63F529AA9"
+    }
+  ],
+  "/DualStackVpc/DualStackProtocolVpc/RestrictDefaultSecurityGroupCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DualStackProtocolVpcRestrictDefaultSecurityGroupCustomResource592699C8"
+    }
+  ]
+}

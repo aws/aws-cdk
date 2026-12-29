@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Annotations, Match, Template } from '../../assertions';
 import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
@@ -6,7 +5,7 @@ import * as lambda from '../../aws-lambda';
 import { LogGroup, RetentionDays } from '../../aws-logs';
 import * as s3 from '../../aws-s3';
 import * as sns from '../../aws-sns';
-import { Stack } from '../../core';
+import { Stack, Validations } from '../../core';
 import { ManagementEventSources, ReadWriteType, Trail, InsightType } from '../lib';
 
 const ExpectedBucketPolicyProperties = {
@@ -597,17 +596,6 @@ describe('cloudtrail', () => {
       });
     });
 
-    testDeprecated('Both kmsKey and encryptionKey must not be specified', () => {
-      const stack = new Stack();
-      const key = new kms.Key(stack, 'key');
-
-      expect(() => new Trail(stack, 'ErrorTrail', {
-        trailName: 'ErrorTrail',
-        encryptionKey: key,
-        kmsKey: key,
-      })).toThrow(/Both kmsKey and encryptionKey must not be specified/);
-    });
-
     describe('with cloud watch logs', () => {
       test('enabled', () => {
         const stack = getTestStack();
@@ -1054,7 +1042,6 @@ describe('cloudtrail', () => {
       Trail.onEvent(stack, 'DoEvents', {
         target: {
           bind: () => ({
-            id: '',
             arn: 'arn',
           }),
         },
@@ -1115,6 +1102,7 @@ describe('cloudtrail', () => {
     });
     test('duplicate properties', () => {
       const stack = getTestStack();
+      Validations.of(stack).acknowledge({ id: 'CloudFormation-Validate::F3037', reason: 'Testing duplicate properties' });
       new Trail(stack, 'MyAmazingCloudTrail', {
         insightTypes: [
           InsightType.API_CALL_RATE,

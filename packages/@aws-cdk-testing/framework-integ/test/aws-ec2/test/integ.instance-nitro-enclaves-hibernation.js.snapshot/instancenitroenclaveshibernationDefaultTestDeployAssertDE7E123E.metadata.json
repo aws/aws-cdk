@@ -1,0 +1,20 @@
+{
+  "/instance-nitro-enclaves-hibernation/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "instancenitroenclaveshibernationDefaultTestDeployAssertDE7E123E.template.json"
+    }
+  ],
+  "/instance-nitro-enclaves-hibernation/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/instance-nitro-enclaves-hibernation/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "/ApplicationSignalsPythonApp-Replica": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ApplicationSignalsPythonApp-Replica.template.json"
+    }
+  ],
+  "/ApplicationSignalsPythonApp-Replica/PythonTaskDefinition": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/ApplicationSignalsPythonApp-Replica/PythonECSIntegration": [
+    {
+      "type": "aws:cdk:warning",
+      "data": " Application Signals functionality requires prior deployment of the CloudWatch Agent with appropriate security group settings. Missing or incorrect configurations will prevent successful collection of observability data. [ack: PythonECSIntegration]",
+      "trace": [
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "ApplicationSignalsIntegration.mutateTaskDefinition (/workspace/packages/@aws-cdk/aws-applicationsignals-alpha/lib/enablement/ecs.js:130:48)",
+        "new ApplicationSignalsIntegration (/workspace/packages/@aws-cdk/aws-applicationsignals-alpha/lib/enablement/ecs.js:104:14)",
+        "new PythonStack (/workspace/packages/@aws-cdk/aws-applicationsignals-alpha/test/integ.ecs-enablement-replica.js:144:9)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk/aws-applicationsignals-alpha/test/integ.ecs-enablement-replica.js:183:21)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    }
+  ],
+  "/ApplicationSignalsPythonApp-Replica/PythonApp": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "Enable the 'circuitBreaker' property to trigger a quicker deployment failure if tasks are failing to start up (without this setting deployments may take up to 3 hours to fail). [ack: @aws-cdk/aws-ecs:shouldUseCircuitBreaker]",
+      "trace": [
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "new BaseService (/workspace/packages/aws-cdk-lib/aws-ecs/lib/base/base-service.js:517:47)",
+        "new BaseService (/workspace/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
+        "new FargateService (/workspace/packages/aws-cdk-lib/aws-ecs/lib/fargate/fargate-service.js:206:13)",
+        "new FargateService (/workspace/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
+        "new PythonStack (/workspace/packages/@aws-cdk/aws-applicationsignals-alpha/test/integ.ecs-enablement-replica.js:163:9)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk/aws-applicationsignals-alpha/test/integ.ecs-enablement-replica.js:183:21)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    },
+    {
+      "type": "aws:cdk:warning",
+      "data": "minHealthyPercent has not been configured so the default value of 50% is used. The number of running tasks will decrease below the desired count during deployments etc. See https://github.com/aws/aws-cdk/issues/31705 [ack: @aws-cdk/aws-ecs:minHealthyPercent]",
+      "trace": [
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "new BaseService (/workspace/packages/aws-cdk-lib/aws-ecs/lib/base/base-service.js:542:47)",
+        "new BaseService (/workspace/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
+        "new FargateService (/workspace/packages/aws-cdk-lib/aws-ecs/lib/fargate/fargate-service.js:206:13)",
+        "new FargateService (/workspace/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
+        "new PythonStack (/workspace/packages/@aws-cdk/aws-applicationsignals-alpha/test/integ.ecs-enablement-replica.js:163:9)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk/aws-applicationsignals-alpha/test/integ.ecs-enablement-replica.js:183:21)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/ApplicationSignalsPythonApp-Replica/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ApplicationSignalsPythonApp-Replica/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/ApplicationSignalsPythonApp-Replica/PythonTaskDefinition/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PythonTaskDefinition2F79666C"
+    }
+  ],
+  "/ApplicationSignalsPythonApp-Replica/PythonApp/Service": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PythonAppServiceF84D7198"
+    }
+  ]
+}

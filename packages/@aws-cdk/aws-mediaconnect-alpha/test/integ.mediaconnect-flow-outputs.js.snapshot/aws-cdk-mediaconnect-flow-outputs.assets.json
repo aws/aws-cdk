@@ -1,0 +1,35 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "c56ac0efa74faf3860a6ae520c7c77aafc5252480c00537377a48f430c4084b2": {
+      "displayName": "aws-cdk-mediaconnect-flow-outputs/Custom::VpcRestrictDefaultSGCustomResourceProvider Code",
+      "source": {
+        "path": "asset.c56ac0efa74faf3860a6ae520c7c77aafc5252480c00537377a48f430c4084b2",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-9049ef93": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "c56ac0efa74faf3860a6ae520c7c77aafc5252480c00537377a48f430c4084b2.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "b8d4364b13871d29f869f74e759c6d83778c06f67e5d01036e207f59e6908ad6": {
+      "displayName": "aws-cdk-mediaconnect-flow-outputs Template",
+      "source": {
+        "path": "aws-cdk-mediaconnect-flow-outputs.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-b4cf8993": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "b8d4364b13871d29f869f74e759c6d83778c06f67e5d01036e207f59e6908ad6.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

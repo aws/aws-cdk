@@ -65,6 +65,7 @@ const CODE_INTERPRETER_TAG_MAX_LENGTH = 256;
  *****************************************************************************/
 /**
  * Interface for CodeInterpreterCustom resources
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface ICodeInterpreterCustom extends IResource, iam.IGrantable, ec2.IConnectable, ICodeInterpreterCustomRef {
   /**
@@ -172,6 +173,7 @@ export interface ICodeInterpreterCustom extends IResource, iam.IGrantable, ec2.I
 /**
  * Abstract base class for a Code Interpreter.
  * Contains methods and attributes valid for Code Interpreters either created with CDK or imported.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export abstract class CodeInterpreterCustomBase extends Resource implements ICodeInterpreterCustom {
   public abstract readonly codeInterpreterArn: string;
@@ -444,13 +446,14 @@ export abstract class CodeInterpreterCustomBase extends Resource implements ICod
  *****************************************************************************/
 /**
  * Properties for creating a CodeInterpreter resource
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface CodeInterpreterCustomProps {
   /**
    * The name of the code interpreter
    * Valid characters are a-z, A-Z, 0-9, _ (underscore)
    * The name must start with a letter and can be up to 48 characters long
-   * Pattern: [a-zA-Z][a-zA-Z0-9_]{0,47}
+   * Pattern: `[a-zA-Z][a-zA-Z0-9_]{0,47}`
    * @default - auto generate
    */
   readonly codeInterpreterCustomName?: string;
@@ -460,7 +463,6 @@ export interface CodeInterpreterCustomProps {
    * Valid characters are a-z, A-Z, 0-9, _ (underscore), - (hyphen) and spaces
    * The description can have up to 200 characters
    * @default - No description
-   * @required - No
    */
   readonly description?: string;
 
@@ -468,13 +470,11 @@ export interface CodeInterpreterCustomProps {
    * The IAM role that provides permissions for the code interpreter to access AWS services.
    *
    * @default - A new role will be created.
-   * @required - No
    */
   readonly executionRole?: iam.IRole;
 
   /**
    * Network configuration for code interpreter
-   * @required - No
    * @default - PUBLIC network mode
    */
   readonly networkConfiguration?: CodeInterpreterNetworkConfiguration;
@@ -484,7 +484,6 @@ export interface CodeInterpreterCustomProps {
    * A list of key:value pairs of tags to apply to this Code Interpreter resource
    *
    * @default {} - no tags
-   * @required - No
    */
   readonly tags?: { [key: string]: string };
 }
@@ -494,6 +493,7 @@ export interface CodeInterpreterCustomProps {
  *****************************************************************************/
 /**
  * Attributes for specifying an imported Code Interpreter Custom.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface CodeInterpreterCustomAttributes {
   /**
@@ -540,6 +540,10 @@ export interface CodeInterpreterCustomAttributes {
  * @resource AWS::BedrockAgentCore::CodeInterpreterCustom
  */
 @propertyInjectable
+/**
+ * This API has been graduated to stable.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
+ */
 export class CodeInterpreterCustom extends CodeInterpreterCustomBase {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = '@aws-cdk.aws-bedrock-agentcore-alpha.CodeInterpreterCustom';
@@ -711,7 +715,7 @@ export class CodeInterpreterCustom extends CodeInterpreterCustomBase {
   // ------------------------------------------------------
   /**
    * Validates the code interpreter name format
-   * @param name The code interpreter name to validate
+   * @param name - The code interpreter name to validate
    * @returns Array of validation error messages, empty if valid
    * @internal This is an internal core function and should not be called directly.
    */
@@ -735,7 +739,7 @@ export class CodeInterpreterCustom extends CodeInterpreterCustomBase {
 
   /**
    * Validates the code interpreter tags format
-   * @param tags The tags object to validate
+   * @param tags - The tags object to validate
    * @returns Array of validation error messages, empty if valid
    * @internal This is an internal core function and should not be called directly.
    */

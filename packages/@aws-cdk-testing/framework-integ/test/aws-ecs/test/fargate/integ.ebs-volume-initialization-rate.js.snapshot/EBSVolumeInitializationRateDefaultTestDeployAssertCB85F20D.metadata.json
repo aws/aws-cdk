@@ -1,0 +1,20 @@
+{
+  "/EBSVolumeInitializationRate/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "EBSVolumeInitializationRateDefaultTestDeployAssertCB85F20D.template.json"
+    }
+  ],
+  "/EBSVolumeInitializationRate/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/EBSVolumeInitializationRate/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "/kinesis-with-s3ofd": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "kinesis-with-s3ofd.template.json"
+    }
+  ],
+  "/kinesis-with-s3ofd/F": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "runtime": "*",
+        "handler": "*",
+        "code": "*"
+      }
+    }
+  ],
+  "/kinesis-with-s3ofd/FunctionArn": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FunctionArn"
+    }
+  ],
+  "/kinesis-with-s3ofd/S": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/kinesis-with-s3ofd/AwsCdkKinesisEncryptedStreamsUnsupportedRegions": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsCdkKinesisEncryptedStreamsUnsupportedRegions"
+    }
+  ],
+  "/kinesis-with-s3ofd/InputKinesisStreamName": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "InputKinesisStreamName"
+    }
+  ],
+  "/kinesis-with-s3ofd/B": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy",
+        "autoDeleteObjects": true
+      }
+    }
+  ],
+  "/kinesis-with-s3ofd/Custom::S3AutoDeleteObjectsCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/kinesis-with-s3ofd/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/kinesis-with-s3ofd/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/kinesis-with-s3ofd/F/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/kinesis-with-s3ofd/F/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FC4345940"
+    }
+  ],
+  "/kinesis-with-s3ofd/F/KinesisEventSource:kinesiswiths3ofdS42501585": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "target": "*",
+        "eventSourceArn": "*",
+        "startingPositionTimestamp": "*",
+        "metricsConfig": "*",
+        "supportS3OnFailureDestination": true,
+        "batchSize": "*",
+        "bisectBatchOnError": "*",
+        "startingPosition": "TRIM_HORIZON",
+        "reportBatchItemFailures": "*",
+        "maxBatchingWindow": "*",
+        "maxRecordAge": "*",
+        "retryAttempts": "*",
+        "parallelizationFactor": "*",
+        "onFailure": "*",
+        "tumblingWindow": "*",
+        "enabled": "*",
+        "filters": "*",
+        "filterEncryption": "*"
+      }
+    }
+  ],
+  "/kinesis-with-s3ofd/S/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "S509448A1"
+    }
+  ],
+  "/kinesis-with-s3ofd/B/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "B08E7C7AF"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketAutoDeleteObjects"
+      }
+    }
+  ],
+  "/kinesis-with-s3ofd/B/Policy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "bucket": "*"
+      }
+    }
+  ],
+  "/kinesis-with-s3ofd/B/AutoDeleteObjectsCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/kinesis-with-s3ofd/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+    }
+  ],
+  "/kinesis-with-s3ofd/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F"
+    }
+  ],
+  "/kinesis-with-s3ofd/F/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FServiceRole3AC82EE1"
+    }
+  ],
+  "/kinesis-with-s3ofd/F/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/kinesis-with-s3ofd/F/KinesisEventSource:kinesiswiths3ofdS42501585/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FKinesisEventSourcekinesiswiths3ofdS42501585810808E3"
+    }
+  ],
+  "/kinesis-with-s3ofd/B/Policy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BPolicy3F02723E"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketPolicyStatements"
+      }
+    }
+  ],
+  "/kinesis-with-s3ofd/B/AutoDeleteObjectsCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BAutoDeleteObjectsCustomResource6224D839"
+    }
+  ],
+  "/kinesis-with-s3ofd/F/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FServiceRoleDefaultPolicy17A19BFA"
+    }
+  ]
+}

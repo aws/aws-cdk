@@ -1,0 +1,20 @@
+{
+  "/integ-test-bucket-deployment-loggroup/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integtestbucketdeploymentloggroupDefaultTestDeployAssertB356FD0A.template.json"
+    }
+  ],
+  "/integ-test-bucket-deployment-loggroup/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-test-bucket-deployment-loggroup/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

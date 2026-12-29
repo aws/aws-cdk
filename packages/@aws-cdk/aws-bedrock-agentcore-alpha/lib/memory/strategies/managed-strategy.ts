@@ -36,6 +36,7 @@ const PROMPT_MAX_LENGTH = 30000;
 
 /**
  * Configuration for overriding model and prompt template
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface OverrideConfig {
   /**
@@ -55,6 +56,7 @@ export interface OverrideConfig {
 
 /**
  * Configuration for episodic memory reflection
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface EpisodicReflectionConfiguration {
   /**
@@ -67,6 +69,7 @@ export interface EpisodicReflectionConfiguration {
 /**
  * Configuration parameters for a memory strategy that can override
  * existing built-in default prompts/models
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface ManagedStrategyProps extends MemoryStrategyCommonProps {
   /**
@@ -91,12 +94,12 @@ export interface ManagedStrategyProps extends MemoryStrategyCommonProps {
    * Use a hierarchical format separated by forward slashes (/) to organize namespaces logically.
    * You can include these defined variables:
    *
-   * - {sessionId} - the user identifier to be created in the CreateEvent API
-   * - {memoryStrategyId} - an identifier for an extraction strategy
-   * - {sessionId} - an identifier for each session
+   * - `{sessionId}` - the user identifier to be created in the CreateEvent API
+   * - `{memoryStrategyId}` - an identifier for an extraction strategy
+   * - `{sessionId}` - an identifier for each session
    *
    * Example namespace path:
-   * /strategies/{memoryStrategyId}/actions/{actionId}/sessions/{sessionId}
+   * `/strategies/{memoryStrategyId}/actions/{actionId}/sessions/{sessionId}`
    *
    * After memory creation, this namespace might look like:
    * /actor/actor-3afc5aa8fef9/strategy/summarization-fy5c5fwc7/session/session-qj7tpd1kvr8
@@ -114,6 +117,7 @@ export interface ManagedStrategyProps extends MemoryStrategyCommonProps {
  * Managed memory strategy that handles both built-in and override configurations.
  * This strategy can be used for quick setup with built-in defaults or customized
  * with specific models and prompt templates.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export class ManagedMemoryStrategy implements IMemoryStrategy {
   public readonly name: string;
@@ -138,8 +142,8 @@ export class ManagedMemoryStrategy implements IMemoryStrategy {
 
   /**
    * Constructor to create a new managed memory strategy
-   * @param strategyType the strategy type
-   * @param props the properties for the strategy
+   * @param strategyType - the strategy type
+   * @param props - the properties for the strategy
    */
   constructor(strategyType: MemoryStrategyType, props: ManagedStrategyProps) {
     // ------------------------------------------------------

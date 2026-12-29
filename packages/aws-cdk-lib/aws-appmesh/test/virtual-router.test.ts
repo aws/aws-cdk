@@ -21,7 +21,7 @@ describe('virtual router', () => {
             {
               PortMapping: {
                 Port: 8080,
-                Protocol: appmesh.Protocol.HTTP,
+                Protocol: 'http',
               },
             },
           ],
@@ -66,7 +66,7 @@ describe('virtual router', () => {
       });
 
       // THEN
-      const expectedPorts = [appmesh.Protocol.HTTP, appmesh.Protocol.HTTP2, appmesh.Protocol.GRPC, appmesh.Protocol.TCP];
+      const expectedPorts = ['http', 'http2', 'grpc', 'tcp'];
       expectedPorts.forEach(protocol => {
         Template.fromStack(stack).hasResourceProperties('AWS::AppMesh::VirtualRouter', {
           VirtualRouterName: `${protocol}-router-listener`,

@@ -1,0 +1,20 @@
+{
+  "/MinimumCapacityUnitAlbInteg/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "MinimumCapacityUnitAlbIntegDefaultTestDeployAssertD00E6A61.template.json"
+    }
+  ],
+  "/MinimumCapacityUnitAlbInteg/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/MinimumCapacityUnitAlbInteg/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

@@ -1,4 +1,10 @@
 {
+  "/destination-stack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "destination-stack.template.json"
+    }
+  ],
   "/destination-stack/DeliveryBucketKey": [
     {
       "type": "aws:cdk:analytics:construct",

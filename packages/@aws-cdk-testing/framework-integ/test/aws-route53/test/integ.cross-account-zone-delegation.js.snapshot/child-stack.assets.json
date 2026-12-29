@@ -1,31 +1,32 @@
 {
-  "version": "48.0.0",
+  "version": "56.0.0",
   "files": {
-    "02154fa4fa901cb86e12faa37c99adf61e71f0180e05221439550707fc0638b9": {
+    "10d5ae6915b185199ad0d6d9aeadecf32d640bca7428d8b4f5cbbef34751891e": {
       "displayName": "child-stack/Custom::CrossAccountZoneDelegationCustomResourceProvider Code",
       "source": {
-        "path": "asset.02154fa4fa901cb86e12faa37c99adf61e71f0180e05221439550707fc0638b9",
-        "packaging": "zip"
+        "path": "asset.10d5ae6915b185199ad0d6d9aeadecf32d640bca7428d8b4f5cbbef34751891e",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
-        "234567890123-us-east-1-07c9e9c1": {
+        "234567890123-us-east-1-d9dff850": {
           "bucketName": "cdk-hnb659fds-assets-234567890123-us-east-1",
-          "objectKey": "02154fa4fa901cb86e12faa37c99adf61e71f0180e05221439550707fc0638b9.zip",
+          "objectKey": "10d5ae6915b185199ad0d6d9aeadecf32d640bca7428d8b4f5cbbef34751891e.zip",
           "region": "us-east-1",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::234567890123:role/cdk-hnb659fds-file-publishing-role-234567890123-us-east-1"
         }
       }
     },
-    "7248646a6876e4fdecf2572f3cc4a4c69211c259ff4ea71c118a26fbff045164": {
+    "2f5ffdb546409d0b732c897b3bd8a18aa5ddb832d4d542d9957219a2d815a509": {
       "displayName": "child-stack Template",
       "source": {
         "path": "child-stack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "234567890123-us-east-1-6637f148": {
+        "234567890123-us-east-1-4dd80027": {
           "bucketName": "cdk-hnb659fds-assets-234567890123-us-east-1",
-          "objectKey": "7248646a6876e4fdecf2572f3cc4a4c69211c259ff4ea71c118a26fbff045164.json",
+          "objectKey": "2f5ffdb546409d0b732c897b3bd8a18aa5ddb832d4d542d9957219a2d815a509.json",
           "region": "us-east-1",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::234567890123:role/cdk-hnb659fds-file-publishing-role-234567890123-us-east-1"
         }

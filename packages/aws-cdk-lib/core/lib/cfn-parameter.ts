@@ -85,7 +85,7 @@ export interface CfnParameterProps {
 
   /**
    * Whether to mask the parameter value when anyone makes a call that describes the stack.
-   * If you set the value to ``true``, the parameter value is masked with asterisks (``*****``).
+   * If you set the value to `true`, the parameter value is masked with asterisks (`*****`).
    *
    * @default - Parameter values are not masked.
    */
@@ -115,11 +115,11 @@ export class CfnParameter extends CfnElement {
 
   /**
    * Creates a parameter construct.
-   * Note that the name (logical ID) of the parameter will derive from it's `coname` and location
+   * Note that the name (logical ID) of the parameter will derive from its `coname` and location
    * within the stack. Therefore, it is recommended that parameters are defined at the stack level.
    *
-   * @param scope The parent construct.
-   * @param props The parameter properties.
+   * @param scope - The parent construct.
+   * @param props - The parameter properties.
    */
   constructor(scope: Construct, id: string, props: CfnParameterProps = {}) {
     super(scope, id);

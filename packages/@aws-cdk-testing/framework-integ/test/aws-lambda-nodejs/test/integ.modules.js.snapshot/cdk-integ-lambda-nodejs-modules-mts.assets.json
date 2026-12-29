@@ -1,11 +1,12 @@
 {
-  "version": "48.0.0",
+  "version": "56.0.0",
   "files": {
     "2149a129ab87c93e19bbdbfc0f861cefeee8f1fe360b256c7f66b9bc521c11e3": {
       "displayName": "mts-entry/Code",
       "source": {
         "path": "asset.2149a129ab87c93e19bbdbfc0f861cefeee8f1fe360b256c7f66b9bc521c11e3",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-5a47edd7": {
@@ -15,16 +16,16 @@
         }
       }
     },
-    "cda2c32ce58bc984e2216f7a8b14d75b416ba65efc69ea7dd80e6c131769b639": {
+    "7addea63b475157f011434e599255434277f1a671bcaa27b5481bf033714bbe7": {
       "displayName": "cdk-integ-lambda-nodejs-modules-mts Template",
       "source": {
         "path": "cdk-integ-lambda-nodejs-modules-mts.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-7eb0749d": {
+        "current_account-current_region-7d772de9": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "cda2c32ce58bc984e2216f7a8b14d75b416ba65efc69ea7dd80e6c131769b639.json",
+          "objectKey": "7addea63b475157f011434e599255434277f1a671bcaa27b5481bf033714bbe7.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

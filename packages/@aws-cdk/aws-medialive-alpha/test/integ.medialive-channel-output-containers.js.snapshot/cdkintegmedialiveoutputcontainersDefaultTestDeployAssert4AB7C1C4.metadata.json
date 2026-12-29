@@ -1,0 +1,20 @@
+{
+  "/cdk-integ-medialive-output-containers/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdkintegmedialiveoutputcontainersDefaultTestDeployAssert4AB7C1C4.template.json"
+    }
+  ],
+  "/cdk-integ-medialive-output-containers/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cdk-integ-medialive-output-containers/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

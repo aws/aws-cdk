@@ -1420,11 +1420,11 @@ test('events', () => {
     }),
   });
 
-  project.onBuildFailed('OnBuildFailed', { target: { bind: () => ({ arn: 'ARN', id: 'ID' }) } });
-  project.onBuildSucceeded('OnBuildSucceeded', { target: { bind: () => ({ arn: 'ARN', id: 'ID' }) } });
-  project.onPhaseChange('OnPhaseChange', { target: { bind: () => ({ arn: 'ARN', id: 'ID' }) } });
-  project.onStateChange('OnStateChange', { target: { bind: () => ({ arn: 'ARN', id: 'ID' }) } });
-  project.onBuildStarted('OnBuildStarted', { target: { bind: () => ({ arn: 'ARN', id: 'ID' }) } });
+  project.onBuildFailed('OnBuildFailed', { target: { bind: () => ({ arn: 'ARN' }) } });
+  project.onBuildSucceeded('OnBuildSucceeded', { target: { bind: () => ({ arn: 'ARN' }) } });
+  project.onPhaseChange('OnPhaseChange', { target: { bind: () => ({ arn: 'ARN' }) } });
+  project.onStateChange('OnStateChange', { target: { bind: () => ({ arn: 'ARN' }) } });
+  project.onBuildStarted('OnBuildStarted', { target: { bind: () => ({ arn: 'ARN' }) } });
 
   Template.fromStack(stack).hasResourceProperties('AWS::Events::Rule', {
     'EventPattern': {
@@ -1690,7 +1690,7 @@ test('fromCodebuildImage', () => {
 });
 
 describe('Windows2019 image', () => {
-  describe('WIN_SERVER_CORE_2016_BASE', () => {
+  describe('WIN_SERVER_CORE_2019_BASE', () => {
     test('has type WINDOWS_SERVER_2019_CONTAINER and default ComputeType MEDIUM', () => {
       const stack = new cdk.Stack();
       new codebuild.PipelineProject(stack, 'Project', {

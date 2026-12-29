@@ -1,0 +1,20 @@
+{
+  "/cdk-dynamodb-skip-replica-deletion-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdkdynamodbskipreplicadeletiontestDefaultTestDeployAssert2E817006.template.json"
+    }
+  ],
+  "/cdk-dynamodb-skip-replica-deletion-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cdk-dynamodb-skip-replica-deletion-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

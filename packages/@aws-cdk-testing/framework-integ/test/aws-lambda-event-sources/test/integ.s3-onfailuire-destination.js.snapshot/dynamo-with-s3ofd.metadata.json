@@ -1,0 +1,223 @@
+{
+  "/dynamo-with-s3ofd": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "dynamo-with-s3ofd.template.json"
+    }
+  ],
+  "/dynamo-with-s3ofd/F": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "handler": "*",
+        "code": "*",
+        "runtime": "*"
+      }
+    }
+  ],
+  "/dynamo-with-s3ofd/T": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "partitionKey": {
+          "name": "*",
+          "type": "S"
+        },
+        "stream": "NEW_IMAGE",
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/dynamo-with-s3ofd/B": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/dynamo-with-s3ofd/OutputEventSourceMappingArn": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OutputEventSourceMappingArn"
+    }
+  ],
+  "/dynamo-with-s3ofd/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/dynamo-with-s3ofd/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/dynamo-with-s3ofd/F/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/dynamo-with-s3ofd/F/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FC4345940"
+    }
+  ],
+  "/dynamo-with-s3ofd/F/DynamoDBEventSource:dynamowiths3ofdT1C20A471": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "target": "*",
+        "eventSourceArn": "*",
+        "metricsConfig": "*",
+        "supportS3OnFailureDestination": true,
+        "batchSize": "*",
+        "bisectBatchOnError": "*",
+        "startingPosition": "TRIM_HORIZON",
+        "reportBatchItemFailures": "*",
+        "maxBatchingWindow": "*",
+        "maxRecordAge": "*",
+        "retryAttempts": "*",
+        "parallelizationFactor": "*",
+        "onFailure": "*",
+        "tumblingWindow": "*",
+        "enabled": "*",
+        "filters": "*",
+        "filterEncryption": "*"
+      }
+    }
+  ],
+  "/dynamo-with-s3ofd/T/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TD925BC7E"
+    }
+  ],
+  "/dynamo-with-s3ofd/T/ScalingRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/dynamo-with-s3ofd/B/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "B08E7C7AF"
+    }
+  ],
+  "/dynamo-with-s3ofd/F/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FServiceRole3AC82EE1"
+    }
+  ],
+  "/dynamo-with-s3ofd/F/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/dynamo-with-s3ofd/F/DynamoDBEventSource:dynamowiths3ofdT1C20A471/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FDynamoDBEventSourcedynamowiths3ofdT1C20A471A278839D"
+    }
+  ],
+  "/dynamo-with-s3ofd/F/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FServiceRoleDefaultPolicy17A19BFA"
+    }
+  ]
+}

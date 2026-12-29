@@ -1,0 +1,228 @@
+{
+  "/ConfigRuleEvaluationMode": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ConfigRuleEvaluationMode.template.json"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/Custom::S3AutoDeleteObjectsCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/ConfigRuleEvaluationMode/CustomFunction": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    }
+  ],
+  "/ConfigRuleEvaluationMode/CustomRule": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "lambdaFunction": "*",
+        "periodic": true,
+        "ruleScope": "*",
+        "evaluationModes": "*"
+      }
+    }
+  ],
+  "/ConfigRuleEvaluationMode/ManagedRule": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "identifier": "*",
+        "evaluationModes": "*"
+      }
+    }
+  ],
+  "/ConfigRuleEvaluationMode/CustomPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "policyText": "*",
+        "enableDebugLog": true,
+        "ruleScope": "*",
+        "evaluationModes": "*"
+      }
+    }
+  ],
+  "/ConfigRuleEvaluationMode/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/ConfigPrerequisites/Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/ConfigRuleEvaluationMode/ConfigPrerequisites/Recorder": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConfigPrerequisitesRecorderF50F1E3E"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/ConfigPrerequisites/DeliveryBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy",
+        "autoDeleteObjects": true
+      }
+    }
+  ],
+  "/ConfigRuleEvaluationMode/ConfigPrerequisites/DeliveryChannel": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConfigPrerequisitesDeliveryChannelF524911C"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/CustomFunction/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addManagedPolicy": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/ConfigRuleEvaluationMode/CustomFunction/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomFunctionBADD59E7"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/CustomFunction/CustomRulePermissionbM1jVaicvRO9SDCiAbsQcYrOlESEtMwrrF9ZQQRvd5Q=": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomFunctionCustomRulePermissionbM1jVaicvRO9SDCiAbsQcYrOlESEtMwrrF9ZQQRvd5QED54A3F8"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/CustomRule/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomRuleB1CBBADE"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/ManagedRule/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ManagedRule7126A2A0"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/CustomPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomPolicy6CB3FDA5"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/ConfigPrerequisites/Role/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConfigPrerequisitesRoleAB65121E"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/ConfigPrerequisites/DeliveryBucket/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConfigPrerequisitesDeliveryBucketC25E0643"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketAutoDeleteObjects"
+      }
+    }
+  ],
+  "/ConfigRuleEvaluationMode/ConfigPrerequisites/DeliveryBucket/Policy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "bucket": "*"
+      }
+    }
+  ],
+  "/ConfigRuleEvaluationMode/ConfigPrerequisites/DeliveryBucket/AutoDeleteObjectsCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/CustomFunction/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomFunctionServiceRoleD3F73B79"
+    }
+  ],
+  "/ConfigRuleEvaluationMode/ConfigPrerequisites/DeliveryBucket/Policy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConfigPrerequisitesDeliveryBucketPolicy19A7503F"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketPolicyStatements"
+      }
+    }
+  ],
+  "/ConfigRuleEvaluationMode/ConfigPrerequisites/DeliveryBucket/AutoDeleteObjectsCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConfigPrerequisitesDeliveryBucketAutoDeleteObjectsCustomResource0F5D7204"
+    }
+  ]
+}

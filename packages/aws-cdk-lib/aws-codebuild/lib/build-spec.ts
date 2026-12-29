@@ -17,7 +17,7 @@ export abstract class BuildSpec {
   /**
    * Create a buildspec from an object that will be rendered as YAML in the resulting CloudFormation template.
    *
-   * @param value the object containing the buildspec that will be rendered as YAML
+   * @param value - the object containing the buildspec that will be rendered as YAML
    */
   public static fromObjectToYaml(value: { [key: string]: any }): BuildSpec {
     return new YamlBuildSpec(value);
@@ -26,7 +26,7 @@ export abstract class BuildSpec {
   /**
    * Use a file from the source as buildspec
    *
-   * Use this if you want to use a file different from 'buildspec.yml'`
+   * Use this if you want to use a file different from `buildspec.yml`
    */
   public static fromSourceFilename(filename: string): BuildSpec {
     return new FilenameBuildSpec(filename);
@@ -123,6 +123,7 @@ class ObjectBuildSpec extends BuildSpec {
   public toBuildSpec(): string {
     // We have to pretty-print the buildspec, otherwise
     // CodeBuild will not recognize it as an inline buildspec.
+    // eslint-disable-next-line no-restricted-syntax
     return Lazy.uncachedString({
       produce: (ctx: IResolveContext) =>
         Stack.of(ctx.scope).toJsonString(this.spec, 2),

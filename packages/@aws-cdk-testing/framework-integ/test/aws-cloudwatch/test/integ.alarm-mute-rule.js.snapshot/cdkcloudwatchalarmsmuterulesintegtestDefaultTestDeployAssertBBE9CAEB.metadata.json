@@ -1,0 +1,58 @@
+{
+  "/cdk-cloudwatch-alarms-mute-rules-integ-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdkcloudwatchalarmsmuterulesintegtestDefaultTestDeployAssertBBE9CAEB.template.json"
+    }
+  ],
+  "/cdk-cloudwatch-alarms-mute-rules-integ-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cdk-cloudwatch-alarms-mute-rules-integ-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/cdk-cloudwatch-alarms-mute-rules-integ-test/DefaultTest/DeployAssert/AwsApiCallCloudWatchgetAlarmMuteRuleff295b1794d9d1911217025249c214a2/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/cdk-cloudwatch-alarms-mute-rules-integ-test/DefaultTest/DeployAssert/AwsApiCallCloudWatchgetAlarmMuteRuleff295b1794d9d1911217025249c214a2/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCloudWatchgetAlarmMuteRuleff295b1794d9d1911217025249c214a2"
+    }
+  ],
+  "/cdk-cloudwatch-alarms-mute-rules-integ-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/cdk-cloudwatch-alarms-mute-rules-integ-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/cdk-cloudwatch-alarms-mute-rules-integ-test/DefaultTest/DeployAssert/AwsApiCallCloudWatchgetAlarmMuteRuleff295b1794d9d1911217025249c214a2/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCloudWatchgetAlarmMuteRuleff295b1794d9d1911217025249c214a2"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28": {
+      "source": {
+        "path": "asset.a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-d1620a79": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "e71b8877ffbe06a0a6e0b79b20afeea975cb13610d81d380cb1ce6846990f61b": {
+      "displayName": "SqsMetricsTestDefaultTestDeployAssert25483520 Template",
+      "source": {
+        "path": "SqsMetricsTestDefaultTestDeployAssert25483520.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-38cbbbed": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "e71b8877ffbe06a0a6e0b79b20afeea975cb13610d81d380cb1ce6846990f61b.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

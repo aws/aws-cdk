@@ -1,0 +1,78 @@
+{
+  "/InvokeFunctionAssertions": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "InvokeFunctionAssertions.template.json"
+    }
+  ],
+  "/InvokeFunctionAssertions/TargetFunc": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    }
+  ],
+  "/InvokeFunctionAssertions/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/InvokeFunctionAssertions/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/InvokeFunctionAssertions/TargetFunc/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/InvokeFunctionAssertions/TargetFunc/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TargetFunc08E2AFD9"
+    }
+  ],
+  "/InvokeFunctionAssertions/TargetFunc/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "logGroupName": "*"
+      }
+    }
+  ],
+  "/InvokeFunctionAssertions/Exports/Output{\"Ref\":\"TargetFunc08E2AFD9\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefTargetFunc08E2AFD9BD39CDAE"
+    }
+  ],
+  "/InvokeFunctionAssertions/TargetFunc/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TargetFuncServiceRoleD60C6577"
+    }
+  ],
+  "/InvokeFunctionAssertions/TargetFunc/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TargetFuncLogGroupB724196D"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "/cdk-integ-lambda-nodejs-esm": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdk-integ-lambda-nodejs-esm.template.json"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esm/esm": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "entry": "*",
+        "bundling": {
+          "format": "esm"
+        },
+        "runtime": "*",
+        "code": "*",
+        "handler": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "entry": "*",
+        "bundling": {
+          "format": "esm"
+        }
+      }
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esm/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esm/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esm/esm/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esm/esm/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "esm9B397D27"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esm/esm/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "esmServiceRole84AC2522"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-esm/esm/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ]
+}

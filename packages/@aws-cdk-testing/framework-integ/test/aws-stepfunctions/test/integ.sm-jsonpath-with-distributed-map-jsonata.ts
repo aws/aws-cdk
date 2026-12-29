@@ -37,7 +37,7 @@ class DistributedMapStack extends cdk.Stack {
     });
 
     this.stateMachine = new sfn.StateMachine(this, 'StateMachine', {
-      definition: distributedMap,
+      definitionBody: sfn.DefinitionBody.fromChainable(distributedMap),
     });
   }
 }
@@ -103,3 +103,5 @@ s3ApiCall.provider.addToRolePolicy({
   Resource: ['*'],
 });
 describeExecution.next(s3ApiCall);
+
+app.synth();

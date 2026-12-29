@@ -101,7 +101,12 @@ const fn = new lambda.Function(stack, 'MyLambda', {
 new integ.IntegTest(app, 'LambdaTest', {
   testCases: [stack],
 });
+
+app.synth();
 ```
+
+Every integration test must end with `app.synth()`, placed after the `IntegTest` construct and
+its assertions. The linter rejects an `integ.*.ts` file without it.
 
 To run the test you would run:
 

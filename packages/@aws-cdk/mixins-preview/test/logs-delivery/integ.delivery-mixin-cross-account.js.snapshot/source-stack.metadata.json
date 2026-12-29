@@ -1,4 +1,10 @@
 {
+  "/source-stack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "source-stack.template.json"
+    }
+  ],
   "/source-stack/EventBus": [
     {
       "type": "aws:cdk:analytics:construct",

@@ -1,0 +1,20 @@
+{
+  "/sagemaker-alpha-pipeline-import-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "sagemakeralphapipelineimporttestDefaultTestDeployAssert6B940F5C.template.json"
+    }
+  ],
+  "/sagemaker-alpha-pipeline-import-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/sagemaker-alpha-pipeline-import-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

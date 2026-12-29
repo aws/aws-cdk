@@ -19,8 +19,8 @@ export abstract class QueryParameterMatch {
    * The value of the query parameter with the given name in the request must match the
    * specified value exactly.
    *
-   * @param queryParameterName the name of the query parameter to match against
-   * @param queryParameterValue The exact value to test against
+   * @param queryParameterName - the name of the query parameter to match against
+   * @param queryParameterValue - The exact value to test against
    */
   static valueIs(queryParameterName: string, queryParameterValue: string): QueryParameterMatch {
     return new QueryParameterMatchImpl(queryParameterName, { exact: queryParameterValue });

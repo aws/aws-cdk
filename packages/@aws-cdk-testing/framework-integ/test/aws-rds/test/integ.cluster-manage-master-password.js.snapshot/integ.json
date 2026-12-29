@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "test-rds-cluster-manage-master-password/DefaultTest": {
+      "stacks": [
+        "aws-cdk-rds-cluster-manage-master-password-integ"
+      ],
+      "assertionStack": "test-rds-cluster-manage-master-password/DefaultTest/DeployAssert",
+      "assertionStackName": "testrdsclustermanagemasterpasswordDefaultTestDeployAssertB00D0413"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
+}

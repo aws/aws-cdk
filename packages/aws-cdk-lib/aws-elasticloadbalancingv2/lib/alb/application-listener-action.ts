@@ -1,5 +1,5 @@
 import type { Construct, IConstruct } from 'constructs';
-import type { IApplicationListener } from './application-listener';
+import { ApplicationListener, type IApplicationListener } from './application-listener';
 import type { IApplicationTargetGroup } from './application-target-group';
 import { Port } from '../../../aws-ec2';
 import type { Duration, SecretValue } from '../../../core';
@@ -7,6 +7,7 @@ import { Token, Tokenization } from '../../../core';
 import { UnscopedValidationError } from '../../../core/lib/errors';
 import { lit } from '../../../core/lib/private/literal-string';
 import type { CfnListener, CfnListenerRule } from '../elasticloadbalancingv2.generated';
+import { ApplicationProtocol } from '../shared/enums';
 import type { IListenerAction } from '../shared/listener-action';
 
 /**
@@ -33,6 +34,22 @@ export class ListenerAction implements IListenerAction {
    */
   public static authenticateOidc(options: AuthenticateOidcOptions): ListenerAction {
     return new AuthenticateOidcAction(options);
+  }
+
+  /**
+   * Authenticate using JWT validation
+   *
+   * You can configure ALB to verify JSON Web Tokens (JWT) provided by clients
+   * for secure service-to-service (S2S) or machine-to-machine (M2M) communications.
+   *
+   * ALB validates the token signature and requires mandatory claims: 'iss' (issuer)
+   * and 'exp' (expiration). Additionally, if present, ALB validates 'nbf' (not before)
+   * and 'iat' (issued at time) claims.
+   *
+   * @see https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-verify-jwt.html
+   */
+  public static authenticateJwt(options: AuthenticateJwtOptions): ListenerAction {
+    return new AuthenticateJwtAction(options);
   }
 
   /**
@@ -109,8 +126,8 @@ export class ListenerAction implements IListenerAction {
    * - `#{path}` (the leading "/" is removed)
    * - `#{query}`
    *
-   * For example, you can change the path to "/new/#{path}", the hostname to
-   * "example.#{host}", or the query to "#{query}&value=xyz".
+   * For example, you can change the path to `"/new/#{path}"`, the hostname to
+   * `"example.#{host}"`, or the query to `"#{query}&value=xyz"`.
    *
    * @see https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html#redirect-actions
    */
@@ -199,7 +216,7 @@ export class ListenerAction implements IListenerAction {
    * This method is required to set a dedicated Action to a `ListenerRule`
    * when the Action for the `CfnListener` and the Action for the `CfnListenerRule`
    * have different structures. (e.g. `AuthenticateOidcConfig`)
-   * @param actionJson Action for `ListenerRule`
+   * @param actionJson - Action for `ListenerRule`
    */
   protected addRuleAction(actionJson: CfnListenerRule.ActionProperty) {
     if (this._actionJson) {
@@ -279,14 +296,14 @@ export interface FixedResponseOptions {
  * - `#{path}` (the leading "/" is removed)
  * - `#{query}`
  *
- * For example, you can change the path to "/new/#{path}", the hostname to
- * "example.#{host}", or the query to "#{query}&value=xyz".
+ * For example, you can change the path to `"/new/#{path}"`, the hostname to
+ * `"example.#{host}"`, or the query to `"#{query}&value=xyz"`.
  */
 export interface RedirectOptions {
   /**
    * The hostname.
    *
-   * This component is not percent-encoded. The hostname can contain #{host}.
+   * This component is not percent-encoded. The hostname can contain `#{host}`.
    *
    * @default - No change
    */
@@ -295,7 +312,7 @@ export interface RedirectOptions {
   /**
    * The absolute path, starting with the leading "/".
    *
-   * This component is not percent-encoded. The path can contain #{host}, #{path}, and #{port}.
+   * This component is not percent-encoded. The path can contain `#{host}`, `#{path}`, and `#{port}`.
    *
    * @default - No change
    */
@@ -304,7 +321,7 @@ export interface RedirectOptions {
   /**
    * The port.
    *
-   * You can specify a value from 1 to 65535 or #{port}.
+   * You can specify a value from 1 to 65535 or `#{port}`.
    *
    * @default - No change
    */
@@ -313,7 +330,7 @@ export interface RedirectOptions {
   /**
    * The protocol.
    *
-   * You can specify HTTP, HTTPS, or #{protocol}. You can redirect HTTP to HTTP, HTTP to HTTPS, and HTTPS to HTTPS. You cannot redirect HTTPS to HTTP.
+   * You can specify HTTP, HTTPS, or `#{protocol}`. You can redirect HTTP to HTTP, HTTP to HTTPS, and HTTPS to HTTPS. You cannot redirect HTTPS to HTTP.
    *
    * @default - No change
    */
@@ -436,6 +453,37 @@ export interface AuthenticateOidcOptions {
 }
 
 /**
+ * Options for `ListenerAction.authenticateJwt()`
+ */
+export interface AuthenticateJwtOptions {
+  /**
+   * What action to execute next
+   *
+   * Multiple actions form a linked chain; the chain must always terminate in a
+   * (weighted)forward, fixedResponse or redirect action.
+   */
+  readonly next: ListenerAction;
+
+  /**
+   * The issuer of the JWT token
+   *
+   * This must be a full URL, including the HTTPS protocol, the domain, and the path.
+   *
+   * @example 'https://issuer.example.com'
+   */
+  readonly issuer: string;
+
+  /**
+   * The JWKS (JSON Web Key Set) endpoint URL
+   *
+   * The endpoint must be publicly accessible and return the public keys used to verify JWT signatures.
+   *
+   * @example 'https://issuer.example.com/jwks'
+   */
+  readonly jwksEndpoint: string;
+}
+
+/**
  * What to do with unauthenticated requests
  */
 export enum UnauthenticatedAction {
@@ -466,6 +514,42 @@ class TargetGroupListenerAction extends ListenerAction {
   public bind(_scope: Construct, listener: IApplicationListener, associatingConstruct?: IConstruct) {
     for (const tg of this.targetGroups) {
       tg.registerListener(listener, associatingConstruct);
+    }
+  }
+}
+
+/**
+ * A Listener Action to authenticate with JWT
+ */
+class AuthenticateJwtAction extends ListenerAction {
+  constructor(options: AuthenticateJwtOptions) {
+    if (!Token.isUnresolved(options.jwksEndpoint)) {
+      if (!options.jwksEndpoint.startsWith('https://')) {
+        throw new UnscopedValidationError(lit`JwksEndpointMustUseHttps`, `JWKS endpoint must use HTTPS protocol, got: ${options.jwksEndpoint}`);
+      }
+      if (options.jwksEndpoint.length > 256) {
+        throw new UnscopedValidationError(lit`JwksEndpointTooLong`, `JWKS endpoint must be 256 characters or fewer, got ${options.jwksEndpoint.length} characters`);
+      }
+    }
+    if (!Token.isUnresolved(options.issuer) && options.issuer.length > 256) {
+      throw new UnscopedValidationError(lit`IssuerTooLong`, `Issuer must be 256 characters or fewer, got ${options.issuer.length} characters`);
+    }
+
+    super({
+      type: 'jwt-validation',
+      jwtValidationConfig: {
+        issuer: options.issuer,
+        jwksEndpoint: options.jwksEndpoint,
+      },
+    }, options.next);
+  }
+
+  public bind(scope: Construct, listener: IApplicationListener, associatingConstruct?: IConstruct): void {
+    super.bind(scope, listener, associatingConstruct);
+
+    // JWT authentication requires HTTPS listener
+    if (listener instanceof ApplicationListener && listener.protocol !== ApplicationProtocol.HTTPS) {
+      throw new UnscopedValidationError(lit`JwtRequiresHttps`, 'JWT authentication requires an HTTPS listener. Please use ApplicationProtocol.HTTPS for the listener protocol.');
     }
   }
 }

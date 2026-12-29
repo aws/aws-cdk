@@ -1,0 +1,58 @@
+{
+  "/lambda-version/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "lambdaversionDefaultTestDeployAssert7B4F8B2D.template.json"
+    }
+  ],
+  "/lambda-version/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/lambda-version/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/lambda-version/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStacks70f404cc05194071461ef6a10695c296/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/lambda-version/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStacks70f404cc05194071461ef6a10695c296/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCloudFormationdescribeStacks70f404cc05194071461ef6a10695c296"
+    }
+  ],
+  "/lambda-version/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/lambda-version/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/lambda-version/DefaultTest/DeployAssert/AwsApiCallCloudFormationdescribeStacks70f404cc05194071461ef6a10695c296/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCloudFormationdescribeStacks70f404cc05194071461ef6a10695c296"
+    }
+  ]
+}

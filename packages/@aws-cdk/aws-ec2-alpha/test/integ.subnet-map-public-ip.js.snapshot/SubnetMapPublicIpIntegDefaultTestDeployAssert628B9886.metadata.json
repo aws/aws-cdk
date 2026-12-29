@@ -1,0 +1,110 @@
+{
+  "/SubnetMapPublicIpInteg/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "SubnetMapPublicIpIntegDefaultTestDeployAssert628B9886.template.json"
+    }
+  ],
+  "/SubnetMapPublicIpInteg/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/SubnetMapPublicIpInteg/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/SubnetMapPublicIpInteg/DefaultTest/DeployAssert/AwsApiCallec2describeSubnets82ba1231c5110d5f3779f54eb05b61f3/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/SubnetMapPublicIpInteg/DefaultTest/DeployAssert/AwsApiCallec2describeSubnets82ba1231c5110d5f3779f54eb05b61f3/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallec2describeSubnets82ba1231c5110d5f3779f54eb05b61f3"
+    }
+  ],
+  "/SubnetMapPublicIpInteg/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/SubnetMapPublicIpInteg/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/SubnetMapPublicIpInteg/DefaultTest/DeployAssert/AwsApiCallec2describeSubnetsf5c53e84194df681353ec9c1c2d4a253/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/SubnetMapPublicIpInteg/DefaultTest/DeployAssert/AwsApiCallec2describeSubnetsf5c53e84194df681353ec9c1c2d4a253/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallec2describeSubnetsf5c53e84194df681353ec9c1c2d4a253"
+    }
+  ],
+  "/SubnetMapPublicIpInteg/DefaultTest/DeployAssert/AwsApiCallec2describeSubnetscf22e3d5296fc1da00f47e05eda76f52/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/SubnetMapPublicIpInteg/DefaultTest/DeployAssert/AwsApiCallec2describeSubnetscf22e3d5296fc1da00f47e05eda76f52/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallec2describeSubnetscf22e3d5296fc1da00f47e05eda76f52"
+    }
+  ],
+  "/SubnetMapPublicIpInteg/DefaultTest/DeployAssert/AwsApiCallec2describeSubnets82ba1231c5110d5f3779f54eb05b61f3/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallec2describeSubnets82ba1231c5110d5f3779f54eb05b61f3"
+    }
+  ],
+  "/SubnetMapPublicIpInteg/DefaultTest/DeployAssert/AwsApiCallec2describeSubnetsf5c53e84194df681353ec9c1c2d4a253/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallec2describeSubnetsf5c53e84194df681353ec9c1c2d4a253"
+    }
+  ],
+  "/SubnetMapPublicIpInteg/DefaultTest/DeployAssert/AwsApiCallec2describeSubnetscf22e3d5296fc1da00f47e05eda76f52/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallec2describeSubnetscf22e3d5296fc1da00f47e05eda76f52"
+    }
+  ]
+}

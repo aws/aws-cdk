@@ -1,5 +1,6 @@
 import type { Construct } from 'constructs';
 import { CfnReference } from './private/cfn-reference';
+import { templateStackOf } from './private/core-construct-finders';
 import { Token } from './token';
 
 const AWS_ACCOUNTID = 'AWS::AccountId';
@@ -50,7 +51,7 @@ export class ScopedAws {
   }
 
   public get notificationArns(): string[] {
-    return Token.asList(CfnReference.forPseudo(AWS_NOTIFICATIONARNS, this.scope), {
+    return Token.asList(CfnReference.forPseudo(AWS_NOTIFICATIONARNS, templateStackOf(this.scope)), {
       displayHint: AWS_NOTIFICATIONARNS,
     });
   }
@@ -72,7 +73,7 @@ export class ScopedAws {
   }
 
   private asString(name: string) {
-    return Token.asString(CfnReference.forPseudo(name, this.scope), { displayHint: name });
+    return Token.asString(CfnReference.forPseudo(name, templateStackOf(this.scope)), { displayHint: name });
   }
 }
 

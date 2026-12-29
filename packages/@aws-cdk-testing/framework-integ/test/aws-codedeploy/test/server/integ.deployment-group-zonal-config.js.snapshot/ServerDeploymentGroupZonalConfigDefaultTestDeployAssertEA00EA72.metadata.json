@@ -1,0 +1,20 @@
+{
+  "/ServerDeploymentGroupZonalConfig/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ServerDeploymentGroupZonalConfigDefaultTestDeployAssertEA00EA72.template.json"
+    }
+  ],
+  "/ServerDeploymentGroupZonalConfig/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ServerDeploymentGroupZonalConfig/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

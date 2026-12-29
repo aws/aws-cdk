@@ -1,0 +1,20 @@
+{
+  "/IntegTest-EcsImportedTaskDefinition/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "IntegTestEcsImportedTaskDefinitionDefaultTestDeployAssert69FA1335.template.json"
+    }
+  ],
+  "/IntegTest-EcsImportedTaskDefinition/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/IntegTest-EcsImportedTaskDefinition/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

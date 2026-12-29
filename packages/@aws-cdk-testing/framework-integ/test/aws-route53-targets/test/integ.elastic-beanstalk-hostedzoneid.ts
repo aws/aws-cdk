@@ -68,7 +68,7 @@ const ebsEnv = new elasticbeanstalk.CfnEnvironment(stack, 'Environment', {
     },
   ],
 });
-ebsEnv.addDependency(ebsApp);
+ebsEnv.addResourceDependency(ebsApp);
 
 const getEnvironmentUrl = new custom.AwsCustomResource(stack, 'GetEnvironmentUrl', {
   onCreate: {
@@ -95,3 +95,5 @@ new route53.ARecord(stack, 'AliasRecord', {
 new IntegTest(app, 'cdk-route53-ebs-hostedzoneid-integ-test', {
   testCases: [stack],
 });
+
+app.synth();

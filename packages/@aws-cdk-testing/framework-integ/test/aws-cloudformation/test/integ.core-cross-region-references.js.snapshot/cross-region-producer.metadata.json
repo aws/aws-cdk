@@ -1,0 +1,108 @@
+{
+  "/cross-region-producer": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cross-region-producer.template.json"
+    }
+  ],
+  "/cross-region-producer/IntegNested": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "crossregionproducerIntegNested3342EBEB.nested.template.json"
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "crossregionproducerIntegNested3342EBEB.nested.template.json"
+    }
+  ],
+  "/cross-region-producer/IntegQueue": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/cross-region-producer/Custom::CrossRegionExportWriterCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/cross-region-producer/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cross-region-producer/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/cross-region-producer/IntegNested/NestedIntegQueue": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/cross-region-producer/IntegNested/crossregionproducerIntegNestedNestedIntegQueueD686DB69QueueName": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "crossregionproducerIntegNestedNestedIntegQueueD686DB69QueueName"
+    }
+  ],
+  "/cross-region-producer/IntegNested.NestedStack/IntegNested.NestedStackResource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegNestedNestedStackIntegNestedNestedStackResource168C5881"
+    }
+  ],
+  "/cross-region-producer/IntegQueue/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegQueue3A18718A"
+    }
+  ],
+  "/cross-region-producer/ExportsWriteruseast2828FA26B/Resource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/cross-region-producer/Custom::CrossRegionExportWriterCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCrossRegionExportWriterCustomResourceProviderRoleC951B1E1"
+    }
+  ],
+  "/cross-region-producer/Custom::CrossRegionExportWriterCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomCrossRegionExportWriterCustomResourceProviderHandlerD8786E8A"
+    }
+  ],
+  "/cross-region-producer/ExportsWriteruswest209BD44F0/Resource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/cross-region-producer/IntegNested/NestedIntegQueue/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "NestedIntegQueue0DFF7C28"
+    }
+  ],
+  "/cross-region-producer/ExportsWriteruseast2828FA26B/Resource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsWriteruseast2828FA26B86FBEFA7"
+    }
+  ],
+  "/cross-region-producer/ExportsWriteruswest209BD44F0/Resource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsWriteruswest209BD44F0A7CF058B"
+    }
+  ]
+}

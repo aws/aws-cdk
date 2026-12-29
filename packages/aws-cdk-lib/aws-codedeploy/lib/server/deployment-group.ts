@@ -10,7 +10,10 @@ import * as ec2 from '../../../aws-ec2';
 import * as iam from '../../../aws-iam';
 import * as s3 from '../../../aws-s3';
 import * as cdk from '../../../core';
+import type { IArrayBox } from '../../../core/lib/helpers-internal';
+import { Box } from '../../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../../core/lib/metadata-resource';
+import { noBoxStackTraces } from '../../../core/lib/no-box-stack-traces';
 import { lit } from '../../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../../core/lib/prop-injectable';
 import { CODEDEPLOY_REMOVE_ALARMS_FROM_DEPLOYMENT_GROUP } from '../../../cx-api';
@@ -263,6 +266,7 @@ export interface ServerDeploymentGroupProps {
  * @resource AWS::CodeDeploy::DeploymentGroup
  */
 @propertyInjectable
+@noBoxStackTraces
 export class ServerDeploymentGroup extends DeploymentGroupBase implements IServerDeploymentGroup {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-codedeploy.ServerDeploymentGroup';
@@ -271,9 +275,9 @@ export class ServerDeploymentGroup extends DeploymentGroupBase implements IServe
    * Import an EC2/on-premise Deployment Group defined either outside the CDK app,
    * or in a different region.
    *
-   * @param scope the parent Construct for this new Construct
-   * @param id the logical ID of this new Construct
-   * @param attrs the properties of the referenced Deployment Group
+   * @param scope - the parent Construct for this new Construct
+   * @param id - the logical ID of this new Construct
+   * @param attrs - the properties of the referenced Deployment Group
    * @returns a Construct representing a reference to an existing Deployment Group
    */
   public static fromServerDeploymentGroupAttributes(
@@ -290,10 +294,10 @@ export class ServerDeploymentGroup extends DeploymentGroupBase implements IServe
    */
   public readonly role?: iam.IRole;
 
-  private readonly _autoScalingGroups: autoscaling.IAutoScalingGroup[];
+  private readonly _autoScalingGroups: IArrayBox<autoscaling.IAutoScalingGroup>;
   private readonly installAgent: boolean;
   private readonly codeDeployBucket: s3.IBucket;
-  private readonly alarms: IAlarmRef[];
+  private readonly alarms: IArrayBox<IAlarmRef>;
   private readonly loadBalancers?: LoadBalancer[];
 
   constructor(scope: Construct, id: string, props: ServerDeploymentGroupProps = {}) {
@@ -312,7 +316,7 @@ export class ServerDeploymentGroup extends DeploymentGroupBase implements IServe
     this._deploymentConfig = this._bindDeploymentConfig(props.deploymentConfig || ServerDeploymentConfig.ONE_AT_A_TIME);
 
     this.role.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName('service-role/AWSCodeDeployRole'));
-    this._autoScalingGroups = props.autoScalingGroups || [];
+    this._autoScalingGroups = Box.fromArray(props.autoScalingGroups || []);
     this.installAgent = props.installAgent ?? true;
     this.codeDeployBucket = s3.Bucket.fromBucketName(this, 'Bucket', `aws-codedeploy-${cdk.Stack.of(this).region}`);
     this.loadBalancers = props.loadBalancers || (props.loadBalancer ? [props.loadBalancer]: undefined);
@@ -321,11 +325,11 @@ export class ServerDeploymentGroup extends DeploymentGroupBase implements IServe
       throw new cdk.ValidationError(lit`LoadBalancersMustBeNonEmptyArray`, 'loadBalancers must be a non-empty array', this);
     }
 
-    for (const asg of this._autoScalingGroups) {
+    for (const asg of this._autoScalingGroups.get()) {
       this.addCodeDeployAgentInstallUserData(asg);
     }
 
-    this.alarms = props.alarms || [];
+    this.alarms = Box.fromArray(props.alarms || [], { omitEmpty: false });
 
     const removeAlarmsFromDeploymentGroup = cdk.FeatureFlags.of(this).isEnabled(CODEDEPLOY_REMOVE_ALARMS_FROM_DEPLOYMENT_GROUP);
 
@@ -335,7 +339,7 @@ export class ServerDeploymentGroup extends DeploymentGroupBase implements IServe
       serviceRoleArn: this.role.roleArn,
       deploymentConfigName: props.deploymentConfig &&
         props.deploymentConfig.deploymentConfigRef.deploymentConfigName,
-      autoScalingGroups: cdk.Lazy.list({ produce: () => this._autoScalingGroups.map(asg => asg.autoScalingGroupName) }, { omitEmpty: true }),
+      autoScalingGroups: cdk.Token.asList(this._autoScalingGroups.map(asg => asg.autoScalingGroupName), { displayHint: 'autoScalingGroups' }),
       loadBalancerInfo: this.loadBalancersInfo(this.loadBalancers),
       deploymentStyle: this.loadBalancers === undefined
         ? undefined
@@ -344,15 +348,13 @@ export class ServerDeploymentGroup extends DeploymentGroupBase implements IServe
         },
       ec2TagSet: this.ec2TagSet(props.ec2InstanceTags),
       onPremisesTagSet: this.onPremiseTagSet(props.onPremiseInstanceTags),
-      alarmConfiguration: cdk.Lazy.any({
-        produce: () => renderAlarmConfiguration({
-          alarms: this.alarms,
-          ignorePollAlarmFailure: props.ignorePollAlarmsFailure,
-          removeAlarms: removeAlarmsFromDeploymentGroup,
-          ignoreAlarmConfiguration: props.ignoreAlarmConfiguration,
-        }),
-      }),
-      autoRollbackConfiguration: cdk.Lazy.any({ produce: () => renderAutoRollbackConfiguration(this, this.alarms, props.autoRollback) }),
+      alarmConfiguration: this.alarms.derive(alarms => renderAlarmConfiguration({
+        alarms: [...alarms],
+        ignorePollAlarmFailure: props.ignorePollAlarmsFailure,
+        removeAlarms: removeAlarmsFromDeploymentGroup,
+        ignoreAlarmConfiguration: props.ignoreAlarmConfiguration,
+      })),
+      autoRollbackConfiguration: this.alarms.derive(alarms => renderAutoRollbackConfiguration(this, [...alarms], props.autoRollback)),
       terminationHookEnabled: props.terminationHook,
     });
 
@@ -370,7 +372,7 @@ export class ServerDeploymentGroup extends DeploymentGroupBase implements IServe
   /**
    * Adds an additional auto-scaling group to this Deployment Group.
    *
-   * @param asg the auto-scaling group to add to this Deployment Group.
+   * @param asg - the auto-scaling group to add to this Deployment Group.
    * [disable-awslint:ref-via-interface] is needed in order to install the code
    * deploy agent by updating the ASGs user data.
    */
@@ -383,7 +385,7 @@ export class ServerDeploymentGroup extends DeploymentGroupBase implements IServe
   /**
    * Associates an additional alarm with this Deployment Group.
    *
-   * @param alarm the alarm to associate with this Deployment Group
+   * @param alarm - the alarm to associate with this Deployment Group
    */
   @MethodMetadata()
   public addAlarm(alarm: IAlarmRef): void {
@@ -391,7 +393,7 @@ export class ServerDeploymentGroup extends DeploymentGroupBase implements IServe
   }
 
   public get autoScalingGroups(): autoscaling.IAutoScalingGroup[] | undefined {
-    return this._autoScalingGroups.slice();
+    return this._autoScalingGroups.get().slice();
   }
 
   private addCodeDeployAgentInstallUserData(asg: autoscaling.IAutoScalingGroup): void {

@@ -28,7 +28,7 @@
      "WithDecryption": "true"
     },
     "flattenResponse": "false",
-    "salt": "1706364262631"
+    "salt": "1797882332011"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -94,6 +94,24 @@
          "Resource": [
           "*"
          ]
+        },
+        {
+         "Action": [
+          "cloudwatch:GetMetricData"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Effect": "Allow",
+         "Action": [
+          "cloudwatch:GetMetricData"
+         ],
+         "Resource": [
+          "*"
+         ]
         }
        ]
       }
@@ -104,12 +122,12 @@
   "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
-    "Runtime": "nodejs18.x",
+    "Runtime": "nodejs26.x",
     "Code": {
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "3f0f15596be1e3fbbf4a0571522aa1e5312d44abff27360f8d043c1b0704bcf4.zip"
+     "S3Key": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -118,6 +136,10 @@
       "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
       "Arn"
      ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
     }
    }
   },
@@ -149,7 +171,7 @@
      "WithDecryption": "true"
     },
     "flattenResponse": "false",
-    "salt": "1706364262632"
+    "salt": "1797882332017"
    },
    "DependsOn": [
     "AwsApiCallSSMgetParametere2d1ba6ca5f8b296a8dfc6b4036a90f2"
@@ -185,7 +207,7 @@
      "WithDecryption": "true"
     },
     "flattenResponse": "false",
-    "salt": "1706364262633"
+    "salt": "1797882332018"
    },
    "DependsOn": [
     "AwsApiCallSSMgetParametere2d1ba6ca5f8b296a8dfc6b4036a90f21"
@@ -221,10 +243,46 @@
      "WithDecryption": "true"
     },
     "flattenResponse": "false",
-    "salt": "1706364262633"
+    "salt": "1797882332020"
    },
    "DependsOn": [
     "AwsApiCallawssdkclientssmGetParameterCommande2d1ba6ca5f8b296a8dfc6b4036a90f2"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallCloudWatchgetMetricData554af3454d3ea0175230a6d4150d1c10": {
+   "Type": "Custom::DeployAssert@SdkCallCloudWatchgetMetricData",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "CloudWatch",
+    "api": "getMetricData",
+    "parameters": {
+     "MetricDataQueries": {
+      "Fn::Join": [
+       "",
+       [
+        "[{\"Id\":\"id1\",\"MetricStat\":{\"Metric\":{\"Namespace\":\"AWS/SQS\",\"MetricName\":\"NumberOfMessagesReceived\",\"Dimensions\":[{\"Name\":\"QueueName\",\"Value\":\"",
+        {
+         "Fn::ImportValue": "Assertions:ExportsOutputFnGetAttQueueQueueNameDE7FBC08"
+        },
+        "\"}]},\"Period\":60,\"Stat\":\"Sum\"},\"ReturnData\":true}]"
+       ]
+      ]
+     },
+     "StartTime": "\"2026-12-20T19:45:32.020Z\"",
+     "EndTime": "\"2026-12-21T19:45:32.020Z\""
+    },
+    "flattenResponse": "false",
+    "salt": "1797882332023"
+   },
+   "DependsOn": [
+    "AwsApiCallssmGetParameterCommande2d1ba6ca5f8b296a8dfc6b4036a90f2"
    ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

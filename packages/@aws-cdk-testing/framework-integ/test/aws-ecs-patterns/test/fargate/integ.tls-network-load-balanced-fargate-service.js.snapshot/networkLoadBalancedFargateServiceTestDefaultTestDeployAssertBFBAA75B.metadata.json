@@ -1,0 +1,20 @@
+{
+  "/networkLoadBalancedFargateServiceTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "networkLoadBalancedFargateServiceTestDefaultTestDeployAssertBFBAA75B.template.json"
+    }
+  ],
+  "/networkLoadBalancedFargateServiceTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/networkLoadBalancedFargateServiceTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "/integ-eks-pod-identities/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integekspodidentitiesDefaultTestDeployAssert5B79679A.template.json"
+    }
+  ],
+  "/integ-eks-pod-identities/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-eks-pod-identities/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

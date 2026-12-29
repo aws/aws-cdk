@@ -19,6 +19,7 @@ import { McpTargetType } from './target-base';
 
 /**
  * Configuration returned by binding a target configuration
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface TargetConfigurationConfig {
   /**
@@ -29,6 +30,7 @@ export interface TargetConfigurationConfig {
 
 /**
  * Base interface for target configurations
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface ITargetConfiguration {
   /**
@@ -56,6 +58,7 @@ export interface ITargetConfiguration {
 /**
  * Abstract base class for MCP target configurations
  * Provides common functionality for all MCP target types
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export abstract class McpTargetConfiguration implements ITargetConfiguration {
   /**
@@ -94,13 +97,14 @@ export abstract class McpTargetConfiguration implements ITargetConfiguration {
  *
  * This configuration wraps a Lambda function as MCP tools,
  * allowing the gateway to invoke the function to provide tool capabilities.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export class LambdaTargetConfiguration extends McpTargetConfiguration {
   /**
    * Create a Lambda target configuration
    *
-   * @param lambdaFunction The Lambda function to invoke
-   * @param toolSchema The schema defining the tools
+   * @param lambdaFunction - The Lambda function to invoke
+   * @param toolSchema - The schema defining the tools
    * @returns A new LambdaTargetConfiguration instance
    */
   public static create(
@@ -132,8 +136,8 @@ export class LambdaTargetConfiguration extends McpTargetConfiguration {
    * Binds this configuration to a construct scope
    * Sets up necessary permissions for the gateway to invoke the Lambda function
    *
-   * @param scope The construct scope
-   * @param gateway The gateway that will use this target
+   * @param scope - The construct scope
+   * @param gateway - The gateway that will use this target
    */
   public bind(scope: Construct, gateway: IGateway): TargetConfigurationConfig {
     // Bind the tool schema
@@ -167,13 +171,14 @@ export class LambdaTargetConfiguration extends McpTargetConfiguration {
  *
  * This configuration exposes an OpenAPI/REST API as MCP tools,
  * allowing the gateway to transform API operations into tool calls.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export class OpenApiTargetConfiguration extends McpTargetConfiguration {
   /**
    * Create an OpenAPI target configuration
    *
-   * @param apiSchema The OpenAPI schema
-   * @param validateSchema Whether to validate the OpenAPI schema (only applies to inline schemas)
+   * @param apiSchema - The OpenAPI schema
+   * @param validateSchema - Whether to validate the OpenAPI schema (only applies to inline schemas)
    * @returns A new OpenApiTargetConfiguration instance
    */
   public static create(apiSchema: ApiSchema, validateSchema?: boolean): OpenApiTargetConfiguration {
@@ -202,8 +207,8 @@ export class OpenApiTargetConfiguration extends McpTargetConfiguration {
    * Binds this configuration to a construct scope
    * Sets up necessary permissions for the gateway to access the API schema
    *
-   * @param scope The construct scope
-   * @param gateway The gateway that will use this target
+   * @param scope - The construct scope
+   * @param gateway - The gateway that will use this target
    */
   public bind(scope: Construct, gateway: IGateway): TargetConfigurationConfig {
     if (this.shouldValidateSchema) {
@@ -267,12 +272,13 @@ export class OpenApiTargetConfiguration extends McpTargetConfiguration {
  *
  * This configuration exposes a Smithy-modeled API as MCP tools,
  * allowing the gateway to transform Smithy operations into tool calls.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export class SmithyTargetConfiguration extends McpTargetConfiguration {
   /**
    * Create a Smithy target configuration
    *
-   * @param smithyModel The Smithy model schema
+   * @param smithyModel - The Smithy model schema
    * @returns A new SmithyTargetConfiguration instance
    */
   public static create(smithyModel: ApiSchema): SmithyTargetConfiguration {
@@ -295,8 +301,8 @@ export class SmithyTargetConfiguration extends McpTargetConfiguration {
    * Binds this configuration to a construct scope
    * Sets up necessary permissions for the gateway to access the Smithy model
    *
-   * @param scope The construct scope
-   * @param gateway The gateway that will use this target
+   * @param scope - The construct scope
+   * @param gateway - The gateway that will use this target
    */
   public bind(scope: Construct, gateway: IGateway): TargetConfigurationConfig {
     // Bind the Smithy model
@@ -328,12 +334,13 @@ export class SmithyTargetConfiguration extends McpTargetConfiguration {
  * functions for AI agents. When you configure an MCP server as a gateway target,
  * the gateway automatically discovers and indexes available tools through
  * synchronization.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export class McpServerTargetConfiguration extends McpTargetConfiguration {
   /**
    * Create an MCP server target configuration
    *
-   * @param endpoint The HTTPS endpoint URL of the MCP server
+   * @param endpoint - The HTTPS endpoint URL of the MCP server
    * @returns A new McpServerTargetConfiguration instance
    */
   public static create(endpoint: string): McpServerTargetConfiguration {
@@ -357,8 +364,8 @@ export class McpServerTargetConfiguration extends McpTargetConfiguration {
    * Binds this configuration to a construct scope
    * No additional permissions are needed for MCP server targets
    *
-   * @param _scope The construct scope
-   * @param _gateway The gateway that will use this target
+   * @param _scope - The construct scope
+   * @param _gateway - The gateway that will use this target
    */
   public bind(_scope: Construct, _gateway: IGateway): TargetConfigurationConfig {
     // MCP server targets don't require additional permissions setup
@@ -382,7 +389,7 @@ export class McpServerTargetConfiguration extends McpTargetConfiguration {
    * - Must use HTTPS protocol
    * - Should be properly URL encoded
    *
-   * @param endpoint The endpoint URL to validate
+   * @param endpoint - The endpoint URL to validate
    * @throws ValidationError if the endpoint is invalid
    * @internal
    */
@@ -419,6 +426,7 @@ export class McpServerTargetConfiguration extends McpTargetConfiguration {
 
 /**
  * HTTP methods supported by API Gateway
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export enum ApiGatewayHttpMethod {
   /** GET method */
@@ -444,6 +452,7 @@ export enum ApiGatewayHttpMethod {
  * Each filter supports two path matching strategies:
  * - **Explicit paths**: Matches a single specific path, such as `/pets/{petId}`
  * - **Wildcard paths**: Matches all paths starting with the specified prefix, such as `/pets/*`
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface ApiGatewayToolFilter {
   /**
@@ -468,6 +477,7 @@ export interface ApiGatewayToolFilter {
  * after filtering. Each override must specify an explicit path and a single HTTP method.
  * The override must match an operation that exists in your API and must correspond to one
  * of the operations resolved by your filters.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface ApiGatewayToolOverride {
   /**
@@ -497,6 +507,7 @@ export interface ApiGatewayToolOverride {
 
 /**
  * Configuration for passing metadata (headers and query parameters) to the API Gateway target
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface MetadataConfiguration {
   /**
@@ -542,6 +553,7 @@ export interface MetadataConfiguration {
  * The API Gateway tool configuration defines which operations from your REST API
  * are exposed as tools. It requires a list of tool filters to select operations
  * to expose, and optionally accepts tool overrides to customize tool metadata.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface ApiGatewayToolConfiguration {
   /**
@@ -560,6 +572,7 @@ export interface ApiGatewayToolConfiguration {
 
 /**
  * Properties for creating an API Gateway target configuration
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface ApiGatewayTargetConfigurationProps {
   /**
@@ -600,12 +613,13 @@ export interface ApiGatewayTargetConfigurationProps {
  * - API must use a public endpoint type
  * - Methods with both AWS_IAM authorization and API key requirements are not supported
  * - Proxy resources (e.g., `/pets/{proxy+}`) are not supported
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export class ApiGatewayTargetConfiguration extends McpTargetConfiguration {
   /**
    * Create an API Gateway target configuration
    *
-   * @param props The configuration properties
+   * @param props - The configuration properties
    * @returns A new ApiGatewayTargetConfiguration instance
    */
   public static create(props: ApiGatewayTargetConfigurationProps): ApiGatewayTargetConfiguration {
@@ -654,8 +668,8 @@ export class ApiGatewayTargetConfiguration extends McpTargetConfiguration {
    * Binds this configuration to a construct scope
    * Sets up necessary permissions for the gateway to access the API Gateway
    *
-   * @param _scope The construct scope
-   * @param gateway The gateway that will use this target
+   * @param _scope - The construct scope
+   * @param gateway - The gateway that will use this target
    */
   public bind(_scope: Construct, gateway: IGateway): TargetConfigurationConfig {
     // Grant permission to invoke the API Gateway REST API
@@ -814,12 +828,12 @@ export class ApiGatewayTargetConfiguration extends McpTargetConfiguration {
 
   /**
    * Validates a metadata configuration array (query parameters or headers)
-   * @param array The array to validate
-   * @param fieldName The name of the field for error messages
-   * @param minItems Minimum number of items allowed in the array
-   * @param maxItems Maximum number of items allowed in the array
-   * @param minStringLength Minimum length for each string in the array
-   * @param maxStringLength Maximum length for each string in the array
+   * @param array - The array to validate
+   * @param fieldName - The name of the field for error messages
+   * @param minItems - Minimum number of items allowed in the array
+   * @param maxItems - Maximum number of items allowed in the array
+   * @param minStringLength - Minimum length for each string in the array
+   * @param maxStringLength - Maximum length for each string in the array
    * @internal
    */
   private validateMetadataArray(

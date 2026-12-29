@@ -51,22 +51,22 @@ export interface IImage extends cdk.IResource {
   /**
    * Grant custom actions to the given grantee for the image
    *
-   * @param grantee The principal
-   * @param actions The list of actions
+   * @param grantee - The principal
+   * @param actions - The list of actions
    */
   grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant;
 
   /**
    * Grants the default permissions for building an image to the provided execution role.
    *
-   * @param grantee The execution role used for the image build.
+   * @param grantee - The execution role used for the image build.
    */
   grantDefaultExecutionRolePermissions(grantee: iam.IGrantable): iam.Grant[];
 
   /**
    * Grant read permissions to the given grantee for the image
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   grantRead(grantee: iam.IGrantable): iam.Grant;
 
@@ -275,8 +275,8 @@ abstract class ImageBase extends cdk.Resource implements IImage {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
-   * @param actions The list of actions
+   * @param grantee - The principal
+   * @param actions - The list of actions
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -291,7 +291,7 @@ abstract class ImageBase extends cdk.Resource implements IImage {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The execution role used for the image build.
+   * @param grantee - The execution role used for the image build.
    */
   public grantDefaultExecutionRolePermissions(grantee: iam.IGrantable): iam.Grant[] {
     const policies = defaultExecutionRolePolicy(this);
@@ -311,7 +311,7 @@ abstract class ImageBase extends cdk.Resource implements IImage {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     return this.grant(grantee, 'imagebuilder:GetImage');
@@ -445,7 +445,7 @@ export class Image extends ImageBase {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The execution role used for the image build.
+   * @param grantee - The execution role used for the image build.
    */
   @MethodMetadata()
   public grantDefaultExecutionRolePermissions(grantee: iam.IGrantable): iam.Grant[] {
@@ -503,8 +503,7 @@ export class Image extends ImageBase {
   /**
    * Creates a CfnImage resource from the recipe and props provided.
    *
-   * @param props Props input for the construct
-   * @private
+   * @param props - Props input for the construct
    */
   private createImageFromRecipe(props: ImageProps): [CfnImage, IRecipeBase] {
     const recipe = props.recipe;
@@ -539,6 +538,11 @@ export class Image extends ImageBase {
       deletionSettings: this.buildDeletionSettings(props),
       tags: props.tags,
     });
+    // https://github.com/aws-cloudformation/cloudformation-validate/issues/186
+    cdk.Validations.of(image).acknowledge({
+      id: 'CloudFormation-Validate::W3030',
+      reason: 'OnFailure "Abort" is a valid value that works, leaving it for legacy reasons.',
+    });
 
     return [image, recipe];
   }
@@ -547,7 +551,7 @@ export class Image extends ImageBase {
    * Generates the loggingConfiguration property into the `LoggingConfiguration` type in the CloudFormation L1
    * definition.
    *
-   * @param props Props input for the construct
+   * @param props - Props input for the construct
    */
   private buildLoggingConfiguration(props: ImageProps): CfnImage.ImageLoggingConfigurationProperty | undefined {
     if (!props.logGroup) {
@@ -560,7 +564,7 @@ export class Image extends ImageBase {
   /**
    * Generates the deletionSettings property into the `DeletionSettings` type in the CloudFormation L1 definition.
    *
-   * @param props Props input for the construct
+   * @param props - Props input for the construct
    */
   private buildDeletionSettings(props: ImageProps): CfnImage.DeletionSettingsProperty | undefined {
     if (props.deletionExecutionRole === undefined) {

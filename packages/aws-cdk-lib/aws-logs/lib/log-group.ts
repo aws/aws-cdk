@@ -1,8 +1,8 @@
 import type { Construct } from 'constructs';
 import type { DataProtectionPolicy } from './data-protection-policy';
 import type { FieldIndexPolicy } from './field-index-policy';
+import { LogGroupGrants } from './log-group-grants';
 import { LogStream } from './log-stream';
-import { LogGroupGrants } from './logs-grants.generated';
 import type { ILogGroupRef, LogGroupReference } from './logs.generated';
 import { CfnLogGroup } from './logs.generated';
 import { MetricFilter } from './metric-filter';
@@ -40,32 +40,32 @@ export interface ILogGroup extends iam.IResourceWithPolicy, ILogGroupRef {
   /**
    * Create a new Log Stream for this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the LogStream
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the LogStream
    */
   addStream(id: string, props?: StreamOptions): LogStream;
 
   /**
    * Create a new Subscription Filter on this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the SubscriptionFilter
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the SubscriptionFilter
    */
   addSubscriptionFilter(id: string, props: SubscriptionFilterOptions): SubscriptionFilter;
 
   /**
    * Create a new Metric Filter on this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the MetricFilter
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the MetricFilter
    */
   addMetricFilter(id: string, props: MetricFilterOptions): MetricFilter;
 
   /**
    * Create a new Transformer on this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the Transformer
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the Transformer
    */
   addTransformer(id: string, props: TransformerOptions): Transformer;
 
@@ -78,9 +78,9 @@ export interface ILogGroup extends iam.IResourceWithPolicy, ILogGroupRef {
    * The metric will be available in CloudWatch Metrics under the
    * indicated namespace and name.
    *
-   * @param jsonField JSON field to extract (example: '$.myfield')
-   * @param metricNamespace Namespace to emit the metric under
-   * @param metricName Name to emit the metric under
+   * @param jsonField - JSON field to extract (example: '$.myfield')
+   * @param metricNamespace - Namespace to emit the metric under
+   * @param metricName - Name to emit the metric under
    * @returns A Metric object representing the extracted metric
    */
   extractMetric(jsonField: string, metricNamespace: string, metricName: string): cloudwatch.Metric;
@@ -108,8 +108,8 @@ export interface ILogGroup extends iam.IResourceWithPolicy, ILogGroupRef {
   /**
    * Return the given named metric for this Log Group
    *
-   * @param metricName The name of the metric
-   * @param props Properties for the metric
+   * @param metricName - The name of the metric
+   * @param props - Properties for the metric
    */
   metric(metricName: string, props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -118,7 +118,7 @@ export interface ILogGroup extends iam.IResourceWithPolicy, ILogGroupRef {
    * When used with the LogGroupName dimension, this is the number of
    * log events uploaded to the log group.
    *
-   * @param props Properties for the Cloudwatch metric
+   * @param props - Properties for the Cloudwatch metric
    */
   metricIncomingLogEvents(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -127,7 +127,7 @@ export interface ILogGroup extends iam.IResourceWithPolicy, ILogGroupRef {
    * When used with the LogGroupName dimension, this is the volume of log events
    * in uncompressed bytes uploaded to the log group.
    *
-   * @param props Properties for the Cloudwatch metric
+   * @param props - Properties for the Cloudwatch metric
    */
   metricIncomingBytes(props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 }
@@ -156,8 +156,8 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
   /**
    * Create a new Log Stream for this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the LogStream
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the LogStream
    */
   public addStream(id: string, props: StreamOptions = {}): LogStream {
     return new LogStream(this, id, {
@@ -176,8 +176,8 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
   /**
    * Create a new Subscription Filter on this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the SubscriptionFilter
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the SubscriptionFilter
    */
   public addSubscriptionFilter(id: string, props: SubscriptionFilterOptions): SubscriptionFilter {
     return new SubscriptionFilter(this, id, {
@@ -189,8 +189,8 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
   /**
    * Create a new Metric Filter on this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the MetricFilter
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the MetricFilter
    */
   public addMetricFilter(id: string, props: MetricFilterOptions): MetricFilter {
     return new MetricFilter(this, id, {
@@ -202,8 +202,8 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
   /**
    * Create a new Transformer on this Log Group
    *
-   * @param id Unique identifier for the construct in its parent
-   * @param props Properties for creating the Transformer
+   * @param id - Unique identifier for the construct in its parent
+   * @param props - Properties for creating the Transformer
    */
   public addTransformer(id: string, props: TransformerOptions): Transformer {
     return new Transformer(this, id, {
@@ -221,9 +221,9 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
    * The metric will be available in CloudWatch Metrics under the
    * indicated namespace and name.
    *
-   * @param jsonField JSON field to extract (example: '$.myfield')
-   * @param metricNamespace Namespace to emit the metric under
-   * @param metricName Name to emit the metric under
+   * @param jsonField - JSON field to extract (example: '$.myfield')
+   * @param metricNamespace - Namespace to emit the metric under
+   * @param metricName - Name to emit the metric under
    * @returns A Metric object representing the extracted metric
    */
   public extractMetric(jsonField: string, metricNamespace: string, metricName: string) {
@@ -268,14 +268,7 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
    * [disable-awslint:no-grants]
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]) {
-    return iam.Grant.addToPrincipalOrResource({
-      grantee,
-      actions,
-      // A LogGroup ARN out of CloudFormation already includes a ':*' at the end to include the log streams under the group.
-      // See https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-logs-loggroup.html#w2ab1c21c10c63c43c11
-      resourceArns: [this.logGroupArn],
-      resource: this,
-    });
+    return this.grants.actions(grantee, actions);
   }
 
   /**
@@ -293,7 +286,7 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
    * Any ARN Principals inside of the statement will be converted into AWS Account ID strings
    * because CloudWatch Logs Resource Policies do not accept ARN principals.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   public addToResourcePolicy(statement: iam.PolicyStatement): iam.AddToResourcePolicyResult {
     if (!this.policy) {
@@ -384,7 +377,6 @@ abstract class LogGroupBase extends Resource implements ILogGroup {
    * Common metric names for log groups include:
    * - 'IncomingBytes': The volume of log data in bytes ingested into the log group.
    * - 'IncomingLogEvents': The number of log events ingested into the log group.
-   * ```
    */
   public metric(metricName: string, props?: cloudwatch.MetricOptions): cloudwatch.Metric {
     return new cloudwatch.Metric({
@@ -529,6 +521,12 @@ export enum LogGroupClass {
    * Class for reduced logs services
    */
   INFREQUENT_ACCESS = 'INFREQUENT_ACCESS',
+
+  /**
+   * Class for delivering logs to a destination such as Amazon S3 or Amazon Data
+   * Firehose (for example, Lambda vended logs).
+   */
+  DELIVERY = 'DELIVERY',
 }
 
 /**
@@ -581,11 +579,17 @@ export interface LogGroupProps {
   readonly retention?: RetentionDays;
 
   /**
-   * The class of the log group. Possible values are: STANDARD and INFREQUENT_ACCESS.
+   * The class of the log group. Possible values are: STANDARD, INFREQUENT_ACCESS and DELIVERY.
    *
    * INFREQUENT_ACCESS class provides customers a cost-effective way to consolidate
    * logs which supports querying using Logs Insights. The logGroupClass property cannot
    * be changed once the log group is created.
+   *
+   * DELIVERY class is used to deliver logs to a destination such as Amazon S3 or Amazon
+   * Data Firehose (for example, Lambda vended logs). A Delivery log group forwards events
+   * to a destination instead of storing them, so it does not support `retention`,
+   * `dataProtectionPolicy`, or `fieldIndexPolicies`; setting any of these together with
+   * `LogGroupClass.DELIVERY` results in a synthesis-time error.
    *
    * @default LogGroupClass.STANDARD
    */
@@ -674,7 +678,9 @@ export class LogGroup extends LogGroupBase {
     return this.getResourceArnAttribute(this.resource.attrArn, {
       service: 'logs',
       resource: 'log-group',
-      resourceName: this.physicalName,
+      // The `Arn` attribute of AWS::Logs::LogGroup ends with ':*', so the ARN
+      // formatted for cross-environment references must match it.
+      resourceName: `${this.physicalName}:*`,
       arnFormat: ArnFormat.COLON_RESOURCE_NAME,
     });
   }
@@ -694,15 +700,32 @@ export class LogGroup extends LogGroupBase {
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
+    // The Delivery log class forwards events to a destination instead of storing them.
+    // CloudWatch Logs does not allow a user-set retention on it (the service manages it
+    // internally) and rejects data protection policies and field index policies. Fail
+    // fast when any of these is set explicitly, including RetentionDays.INFINITE.
+    if (props.logGroupClass === LogGroupClass.DELIVERY) {
+      if (props.retention !== undefined) {
+        throw new ValidationError(lit`DeliveryLogClassRetention`, 'retention is not supported for a log group with logGroupClass DELIVERY; remove retention or use a different LogGroupClass', this);
+      }
+      if (props.dataProtectionPolicy !== undefined) {
+        throw new ValidationError(lit`DeliveryLogClassDataProtection`, 'dataProtectionPolicy is not supported for a log group with logGroupClass DELIVERY; remove dataProtectionPolicy or use a different LogGroupClass', this);
+      }
+      if (props.fieldIndexPolicies !== undefined) {
+        throw new ValidationError(lit`DeliveryLogClassFieldIndex`, 'fieldIndexPolicies is not supported for a log group with logGroupClass DELIVERY; remove fieldIndexPolicies or use a different LogGroupClass', this);
+      }
+    }
+
     let retentionInDays = props.retention;
-    if (retentionInDays === undefined) { retentionInDays = RetentionDays.TWO_YEARS; }
+    // Apply the default retention only for non-Delivery classes; Delivery does not store logs.
+    if (retentionInDays === undefined && props.logGroupClass !== LogGroupClass.DELIVERY) { retentionInDays = RetentionDays.TWO_YEARS; }
+    // RetentionDays.INFINITE (and the legacy Infinity value) mean "never expire", which maps
+    // to omitting RetentionInDays on the resource.
     if (retentionInDays === Infinity || retentionInDays === RetentionDays.INFINITE) { retentionInDays = undefined; }
 
     if (retentionInDays !== undefined && !Token.isUnresolved(retentionInDays) && retentionInDays <= 0) {
       throw new ValidationError(lit`RetentionDaysPositive`, `retentionInDays must be positive, got ${retentionInDays}`, this);
     }
-
-    let logGroupClass = props.logGroupClass;
 
     const dataProtectionPolicy = props.dataProtectionPolicy?._bind(this);
     const fieldIndexPolicies: any[] = [];
@@ -714,7 +737,7 @@ export class LogGroup extends LogGroupBase {
 
     this.resource = new CfnLogGroup(this, 'Resource', {
       kmsKeyId: props.encryptionKey?.keyRef.keyArn,
-      logGroupClass,
+      logGroupClass: props.logGroupClass,
       logGroupName: this.physicalName,
       retentionInDays,
       dataProtectionPolicy: dataProtectionPolicy ? {

@@ -1,0 +1,20 @@
+{
+  "/lambda-alarm-multiple-stepscalingpolicy-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "lambdaalarmmultiplestepscalingpolicytestDefaultTestDeployAssertD4E8CDE5.template.json"
+    }
+  ],
+  "/lambda-alarm-multiple-stepscalingpolicy-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/lambda-alarm-multiple-stepscalingpolicy-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

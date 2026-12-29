@@ -1,0 +1,20 @@
+{
+  "/EcsContainerPortRange/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "EcsContainerPortRangeDefaultTestDeployAssert87C0580C.template.json"
+    }
+  ],
+  "/EcsContainerPortRange/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/EcsContainerPortRange/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

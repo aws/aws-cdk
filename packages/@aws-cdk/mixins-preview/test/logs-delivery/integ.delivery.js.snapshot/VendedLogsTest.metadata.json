@@ -1,4 +1,10 @@
 {
+  "/VendedLogsTest": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "VendedLogsTest.template.json"
+    }
+  ],
   "/VendedLogsTest/EventBus": [
     {
       "type": "aws:cdk:logicalId",

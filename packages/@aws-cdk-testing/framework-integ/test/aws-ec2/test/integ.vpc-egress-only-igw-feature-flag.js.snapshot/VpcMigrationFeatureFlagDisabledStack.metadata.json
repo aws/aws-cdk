@@ -1,0 +1,233 @@
+{
+  "/VpcMigrationFeatureFlagDisabledStack": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at VpcEgressOnlyIGWFeatureFlagDisabledStack._silenceLiteralAzWarning (/workspace/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
+        "    at get availabilityZones (/workspace/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
+        "    at new Vpc (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
+        "    at new VpcEgressOnlyIGWFeatureFlagDisabledStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-egress-only-igw-feature-flag.js:72:9)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.vpc-egress-only-igw-feature-flag.js:85:23)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "VpcMigrationFeatureFlagDisabledStack.template.json"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "ipProtocol": "Dual_Stack",
+        "subnetConfiguration": [
+          {
+            "subnetType": "Public",
+            "name": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/Custom::VpcRestrictDefaultSGCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabled51C226D6"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/ipv6cidr": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledipv6cidrAE919F73"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/publicSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/publicSubnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": true
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/IGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledIGWED9DDAA3"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/VPCGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledVPCGW116F96FA"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/EIGW6": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledEIGW6B9DA8E59"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/RestrictDefaultSecurityGroupCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/Custom::VpcRestrictDefaultSGCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/Custom::VpcRestrictDefaultSGCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/publicSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledpublicSubnet1Subnet63F92007"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/publicSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledpublicSubnet1RouteTable9EB703A4"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/publicSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledpublicSubnet1RouteTableAssociationEBBEDD02"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/publicSubnet1/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledpublicSubnet1DefaultRouteC18552F7"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/publicSubnet1/DefaultRoute6": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledpublicSubnet1DefaultRoute60B05D95D"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/publicSubnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledpublicSubnet2SubnetFD7D736A"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/publicSubnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledpublicSubnet2RouteTable291E4542"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/publicSubnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledpublicSubnet2RouteTableAssociation6BB301B0"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/publicSubnet2/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledpublicSubnet2DefaultRouteF87E2502"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/publicSubnet2/DefaultRoute6": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledpublicSubnet2DefaultRoute6C479B0EB"
+    }
+  ],
+  "/VpcMigrationFeatureFlagDisabledStack/VpcDisabled/RestrictDefaultSecurityGroupCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcDisabledRestrictDefaultSecurityGroupCustomResource9700595D"
+    }
+  ]
+}

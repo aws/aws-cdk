@@ -6,7 +6,7 @@ import { Grant } from '../../aws-iam';
 import type { IPublicHostedZone } from '../../aws-route53';
 import * as route53 from '../../aws-route53';
 import type { IResource, SecretValue } from '../../core';
-import { ArnFormat, Lazy, Resource, Stack } from '../../core';
+import { ArnFormat, Resource, Stack } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
@@ -34,8 +34,8 @@ export interface IEmailIdentity extends IResource, IEmailIdentityRef {
   /**
    * Adds an IAM policy statement associated with this email identity to an IAM principal's policy.
    *
-   * @param grantee the principal (no-op if undefined)
-   * @param actions the set of actions to allow
+   * @param grantee - the principal (no-op if undefined)
+   * @param actions - the set of actions to allow
    */
   grant(grantee: IGrantable, ...actions: string[]): Grant;
 
@@ -44,7 +44,7 @@ export interface IEmailIdentity extends IResource, IEmailIdentityRef {
    *
    * Actions: SendEmail.
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   grantSendEmail(grantee: IGrantable): Grant;
 }
@@ -122,7 +122,7 @@ export abstract class Identity {
    * Verify an email address
    *
    * To complete the verification process look for an email from
-   * no-reply-aws@amazon.com, open it and click the link.
+   * `no-reply-aws@amazon.com`, open it and click the link.
    */
   public static email(email: string): Identity {
     return { value: email };
@@ -216,7 +216,7 @@ export abstract class DkimIdentity {
   /**
    * Easy DKIM
    *
-   * @param signingKeyLength The length of the signing key. This can be changed at
+   * @param signingKeyLength - The length of the signing key. This can be changed at
    *   most once per day.
    *
    * @see https://docs.aws.amazon.com/ses/latest/dg/send-email-authentication-dkim-easy.html
@@ -228,7 +228,7 @@ export abstract class DkimIdentity {
   /**
    * Bring Your Own DKIM
    *
-   * @param options Options for BYO DKIM
+   * @param options - Options for BYO DKIM
    *
    * @see https://docs.aws.amazon.com/ses/latest/dg/send-email-authentication-dkim-bring-your-own.html
    */
@@ -249,29 +249,27 @@ class EasyDkim extends DkimIdentity {
 
   public bind(emailIdentity: EmailIdentity, hostedZone?: route53.IPublicHostedZone): DkimIdentityConfig | undefined {
     if (hostedZone) {
-      // Use CfnRecordSet instead of CnameRecord to avoid current bad handling of
-      // tokens in route53.determineFullyQualifiedDomainName() at https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/aws-route53/lib/util.ts
       new route53.CfnRecordSet(emailIdentity, 'DkimDnsToken1', {
         hostedZoneId: hostedZone.hostedZoneId,
-        name: Lazy.string({ produce: () => emailIdentity.dkimDnsTokenName1 }),
+        name: emailIdentity.dkimDnsTokenName1,
         type: 'CNAME',
-        resourceRecords: [Lazy.string({ produce: () => emailIdentity.dkimDnsTokenValue1 })],
+        resourceRecords: [emailIdentity.dkimDnsTokenValue1],
         ttl: '1800',
       });
 
       new route53.CfnRecordSet(emailIdentity, 'DkimDnsToken2', {
         hostedZoneId: hostedZone.hostedZoneId,
-        name: Lazy.string({ produce: () => emailIdentity.dkimDnsTokenName2 }),
+        name: emailIdentity.dkimDnsTokenName2,
         type: 'CNAME',
-        resourceRecords: [Lazy.string({ produce: () => emailIdentity.dkimDnsTokenValue2 })],
+        resourceRecords: [emailIdentity.dkimDnsTokenValue2],
         ttl: '1800',
       });
 
       new route53.CfnRecordSet(emailIdentity, 'DkimDnsToken3', {
         hostedZoneId: hostedZone.hostedZoneId,
-        name: Lazy.string({ produce: () => emailIdentity.dkimDnsTokenName3 }),
+        name: emailIdentity.dkimDnsTokenName3,
         type: 'CNAME',
-        resourceRecords: [Lazy.string({ produce: () => emailIdentity.dkimDnsTokenValue3 })],
+        resourceRecords: [emailIdentity.dkimDnsTokenValue3],
         ttl: '1800',
       });
     }
@@ -367,8 +365,8 @@ abstract class EmailIdentityBase extends Resource implements IEmailIdentity {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal (no-op if undefined)
-   * @param actions the set of actions to allow
+   * @param grantee - the principal (no-op if undefined)
+   * @param actions - the set of actions to allow
    */
   public grant(grantee: IGrantable, ...actions: string[]): Grant {
     const resourceArns = [this.emailIdentityArn];
@@ -386,7 +384,7 @@ abstract class EmailIdentityBase extends Resource implements IEmailIdentity {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee the principal to grant access to
+   * @param grantee - the principal to grant access to
    */
   public grantSendEmail(grantee: IGrantable): Grant {
     return this.grant(grantee, 'ses:SendEmail', 'ses:SendRawEmail');
@@ -512,7 +510,6 @@ export class EmailIdentity extends EmailIdentityBase {
       dkimAttributes: undefinedIfNoKeys({
         signingEnabled: props.dkimSigning,
       }),
-      dkimSigningAttributes: dkimIdentity.bind(this, props.identity.hostedZone),
       feedbackAttributes: undefinedIfNoKeys({
         emailForwardingEnabled: props.feedbackForwarding,
       }),
@@ -521,6 +518,15 @@ export class EmailIdentity extends EmailIdentityBase {
         behaviorOnMxFailure: props.mailFromBehaviorOnMxFailure,
       }),
     });
+
+    this.dkimDnsTokenName1 = identity.attrDkimDnsTokenName1;
+    this.dkimDnsTokenName2 = identity.attrDkimDnsTokenName2;
+    this.dkimDnsTokenName3 = identity.attrDkimDnsTokenName3;
+    this.dkimDnsTokenValue1 = identity.attrDkimDnsTokenValue1;
+    this.dkimDnsTokenValue2 = identity.attrDkimDnsTokenValue2;
+    this.dkimDnsTokenValue3 = identity.attrDkimDnsTokenValue3;
+
+    identity.dkimSigningAttributes = dkimIdentity.bind(this, props.identity.hostedZone);
 
     if (props.mailFromDomain && props.identity.hostedZone) {
       new route53.MxRecord(this, 'MailFromMxRecord', {
@@ -546,13 +552,6 @@ export class EmailIdentity extends EmailIdentityBase {
       resource: 'identity',
       resourceName: this.emailIdentityName,
     });
-
-    this.dkimDnsTokenName1 = identity.attrDkimDnsTokenName1;
-    this.dkimDnsTokenName2 = identity.attrDkimDnsTokenName2;
-    this.dkimDnsTokenName3 = identity.attrDkimDnsTokenName3;
-    this.dkimDnsTokenValue1 = identity.attrDkimDnsTokenValue1;
-    this.dkimDnsTokenValue2 = identity.attrDkimDnsTokenValue2;
-    this.dkimDnsTokenValue3 = identity.attrDkimDnsTokenValue3;
 
     this.dkimRecords = [
       { name: this.dkimDnsTokenName1, value: this.dkimDnsTokenValue1 },

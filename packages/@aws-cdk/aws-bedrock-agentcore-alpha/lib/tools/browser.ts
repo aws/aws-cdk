@@ -70,6 +70,7 @@ const BROWSER_TAG_MAX_LENGTH = 256;
  * Browser signing. Specifies whether browser signing is enabled.
  * When enabled, the browser will cryptographically sign HTTP requests to identify
  * itself as an AI agent to bot control vendors.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export enum BrowserSigning {
   /**
@@ -88,6 +89,7 @@ export enum BrowserSigning {
 
 /**
  * Interface for Browser resources
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface IBrowserCustom extends IResource, iam.IGrantable, ec2.IConnectable, IBrowserCustomRef {
   /**
@@ -208,6 +210,7 @@ export interface IBrowserCustom extends IResource, iam.IGrantable, ec2.IConnecta
 /**
  * Abstract base class for a Browser.
  * Contains methods and attributes valid for Browsers either created with CDK or imported.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export abstract class BrowserCustomBase extends Resource implements IBrowserCustom {
   public abstract readonly browserArn: string;
@@ -505,6 +508,7 @@ export abstract class BrowserCustomBase extends Resource implements IBrowserCust
 
 /**
  * Recording configuration for browser
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface RecordingConfig {
   /**
@@ -525,13 +529,14 @@ export interface RecordingConfig {
  *****************************************************************************/
 /**
  * Properties for creating a Browser resource
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface BrowserCustomProps {
   /**
    * The name of the browser
    * Valid characters are a-z, A-Z, 0-9, _ (underscore)
    * The name must start with a letter and can be up to 48 characters long
-   * Pattern: [a-zA-Z][a-zA-Z0-9_]{0,47}
+   * Pattern: `[a-zA-Z][a-zA-Z0-9_]{0,47}`
    * @default - auto generate
    */
   readonly browserCustomName?: string;
@@ -541,20 +546,17 @@ export interface BrowserCustomProps {
    * Valid characters are a-z, A-Z, 0-9, _ (underscore), - (hyphen) and spaces
    * The description can have up to 200 characters
    * @default - No description
-   * @required - No
    */
   readonly description?: string;
 
   /**
    * Network configuration for browser
-   * @required - No
    * @default - PUBLIC network mode
    */
   readonly networkConfiguration?: BrowserNetworkConfiguration;
 
   /**
    * Recording configuration for browser
-   * @required - No
    * @default - No recording configuration
    */
   readonly recordingConfig?: RecordingConfig;
@@ -562,7 +564,6 @@ export interface BrowserCustomProps {
   /**
    * The IAM role that provides permissions for the browser to access AWS services
    * @default - A new role will be created
-   * @required - No
    */
   readonly executionRole?: iam.IRole;
 
@@ -571,7 +572,6 @@ export interface BrowserCustomProps {
    * A list of key:value pairs of tags to apply to this Browser resource
    *
    * @default {} - no tags
-   * @required - No
    */
   readonly tags?: { [key: string]: string };
 
@@ -589,6 +589,7 @@ export interface BrowserCustomProps {
  *****************************************************************************/
 /**
  * Attributes for specifying an imported Browser Custom.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface BrowserCustomAttributes {
   /**
@@ -635,6 +636,10 @@ export interface BrowserCustomAttributes {
  * @resource AWS::BedrockAgentCore::BrowserCustom
  */
 @propertyInjectable
+/**
+ * This API has been graduated to stable.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
+ */
 export class BrowserCustom extends BrowserCustomBase {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = '@aws-cdk.aws-bedrock-agentcore-alpha.BrowserCustom';
@@ -883,7 +888,7 @@ export class BrowserCustom extends BrowserCustomBase {
   // ------------------------------------------------------
   /**
    * Validates the browser name format
-   * @param name The browser name to validate
+   * @param name - The browser name to validate
    * @returns Array of validation error messages, empty if valid
    */
   private _validateBrowserName = (name: string): string[] => {
@@ -906,7 +911,7 @@ export class BrowserCustom extends BrowserCustomBase {
 
   /**
    * Validates the browser tags format
-   * @param tags The tags object to validate
+   * @param tags - The tags object to validate
    * @returns Array of validation error messages, empty if valid
    */
   private _validateBrowserTags = (tags?: { [key: string]: string }): string[] => {
@@ -946,7 +951,7 @@ export class BrowserCustom extends BrowserCustomBase {
 
   /**
    * Validates the recording configuration
-   * @param recordingConfig The recording configuration to validate
+   * @param recordingConfig - The recording configuration to validate
    * @returns Array of validation error messages, empty if valid
    */
   private _validateRecordingConfig = (recordingConfig?: RecordingConfig): string[] => {

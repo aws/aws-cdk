@@ -9,8 +9,8 @@ export class AlbArnTarget implements elbv2.INetworkLoadBalancerTarget {
    * Create a new alb target.
    * Note that the ALB must have a listener on the provided target port.
    *
-   * @param albArn The ARN of the application load balancer to load balance to
-   * @param port The port on which the target is listening
+   * @param albArn - The ARN of the application load balancer to load balance to
+   * @param port - The port on which the target is listening
    */
   constructor(private readonly albArn: string, private readonly port: number) {
   }
@@ -46,8 +46,8 @@ export class AlbArnTarget implements elbv2.INetworkLoadBalancerTarget {
  */
 export class AlbTarget extends AlbArnTarget {
   /**
-   * @param alb The application load balancer to load balance to
-   * @param port The port on which the target is listening
+   * @param alb - The application load balancer to load balance to
+   * @param port - The port on which the target is listening
    */
   constructor(alb: elbv2.IApplicationLoadBalancerRef, port: number) {
     super(alb.loadBalancerRef.loadBalancerArn, port);
@@ -63,7 +63,7 @@ export class AlbListenerTarget extends AlbArnTarget {
    * The associated target group will automatically have a dependency added
    * against the ALB's listener.
    *
-   * @param albListener The application load balancer listener to target.
+   * @param albListener - The application load balancer listener to target.
    */
   constructor(private albListener: elbv2.ApplicationListener) {
     super(albListener.loadBalancer.loadBalancerArn, albListener.port);

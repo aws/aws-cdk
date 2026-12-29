@@ -1,0 +1,196 @@
+{
+  "/aws-cdk-bedrock-action-group-1": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-bedrock-action-group-1.template.json"
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/ActionGroupFunction": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "runtime": "*",
+        "handler": "*",
+        "code": "*"
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/MyAgent": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/ActionGroupFunction/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/ActionGroupFunction/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ActionGroupFunctionFE14D1CB"
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/ActionGroupFunction/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "logGroupName": "*"
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/ActionGroupFunction/LambdaInvocationPolicy-c855117c0e9b7e1e": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ActionGroupFunctionLambdaInvocationPolicyc855117c0e9b7e1e08A69654"
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/MyAgent/Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "roleName": "*",
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/MyAgent/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyAgent039CC8B3"
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/ActionGroupFunction/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ActionGroupFunctionServiceRole77660D62"
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/ActionGroupFunction/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ActionGroupFunctionLogGroup05A58C56"
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/MyAgent/Role/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyAgentRoleE8318EBB"
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/MyAgent/Role/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-action-group-1/MyAgent/Role/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyAgentRoleDefaultPolicy30DBC7AC"
+    }
+  ]
+}

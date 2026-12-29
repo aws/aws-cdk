@@ -1,0 +1,20 @@
+{
+  "/InfrastructureConfigurationTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "InfrastructureConfigurationTestDefaultTestDeployAssert6566C732.template.json"
+    }
+  ],
+  "/InfrastructureConfigurationTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/InfrastructureConfigurationTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

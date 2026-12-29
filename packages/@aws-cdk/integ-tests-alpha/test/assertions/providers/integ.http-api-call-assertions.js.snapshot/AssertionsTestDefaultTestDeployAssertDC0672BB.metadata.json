@@ -1,0 +1,306 @@
+{
+  "/AssertionsTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "emitRefStrengthHint (/workspace/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:315:58)",
+        "Object.consumeOuterValue (/workspace/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:127:13)",
+        "transportExpression (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/workspace/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk/integ-tests-alpha/test/assertions/providers/integ.http-api-call-assertions.js:180:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "AssertionsTestDefaultTestDeployAssertDC0672BB.template.json"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCall5f7069701a458c2283dbb422b313fd3a/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCall5f7069701a458c2283dbb422b313fd3a/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsHttpApiCall5f7069701a458c2283dbb422b313fd3a"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCall1219698b15310d985020a947d89e593e/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCall1219698b15310d985020a947d89e593e/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsHttpApiCall1219698b15310d985020a947d89e593e"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallf16d32bb38fdf952b8530f86260d5337/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallf16d32bb38fdf952b8530f86260d5337/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsHttpApiCallf16d32bb38fdf952b8530f86260d5337"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallb4a073c2cf8d627c3401d840e86f6804/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCall926492d2f4793e05bf2949d16464966f/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCall926492d2f4793e05bf2949d16464966f/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsHttpApiCall926492d2f4793e05bf2949d16464966f"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallhttpbin.org--getcd942067e1d112f86d205b2008dcab31/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallhttpbin.org--getcd942067e1d112f86d205b2008dcab31/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsHttpApiCallhttpbinorggetcd942067e1d112f86d205b2008dcab31"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallhttpbin.org--post57c1eb9b16e045b0fe0eadcc8fcfe86f/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallhttpbin.org--post57c1eb9b16e045b0fe0eadcc8fcfe86f/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsHttpApiCallhttpbinorgpost57c1eb9b16e045b0fe0eadcc8fcfe86f"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallhttpbin.org--status--403241ddf94e19f31ae5405653ddcc7ea8b/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallhttpbin.org--status--403241ddf94e19f31ae5405653ddcc7ea8b/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsHttpApiCallhttpbinorgstatus403241ddf94e19f31ae5405653ddcc7ea8b"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallhttpbin.org--uuid578ccfacb1d0792dd6965cdddf794e02/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCall01535207422a144ea98405a56eae8349/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCall01535207422a144ea98405a56eae8349/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsHttpApiCall01535207422a144ea98405a56eae8349"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCall5f7069701a458c2283dbb422b313fd3a/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HttpApiCall5f7069701a458c2283dbb422b313fd3a"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCall1219698b15310d985020a947d89e593e/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HttpApiCall1219698b15310d985020a947d89e593e"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallf16d32bb38fdf952b8530f86260d5337/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HttpApiCallf16d32bb38fdf952b8530f86260d5337"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallb4a073c2cf8d627c3401d840e86f6804/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HttpApiCallb4a073c2cf8d627c3401d840e86f6804"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCall926492d2f4793e05bf2949d16464966f/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HttpApiCall926492d2f4793e05bf2949d16464966f"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallhttpbin.org--getcd942067e1d112f86d205b2008dcab31/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HttpApiCallhttpbinorggetcd942067e1d112f86d205b2008dcab31"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallhttpbin.org--post57c1eb9b16e045b0fe0eadcc8fcfe86f/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HttpApiCallhttpbinorgpost57c1eb9b16e045b0fe0eadcc8fcfe86f"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallhttpbin.org--status--403241ddf94e19f31ae5405653ddcc7ea8b/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HttpApiCallhttpbinorgstatus403241ddf94e19f31ae5405653ddcc7ea8b"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCallhttpbin.org--uuid578ccfacb1d0792dd6965cdddf794e02/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HttpApiCallhttpbinorguuid578ccfacb1d0792dd6965cdddf794e02"
+    }
+  ],
+  "/AssertionsTest/DefaultTest/DeployAssert/HttpApiCall01535207422a144ea98405a56eae8349/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HttpApiCall01535207422a144ea98405a56eae8349"
+    }
+  ]
+}

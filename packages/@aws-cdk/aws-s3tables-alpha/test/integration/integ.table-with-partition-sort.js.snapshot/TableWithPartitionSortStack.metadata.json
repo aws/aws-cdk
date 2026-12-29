@@ -1,4 +1,10 @@
 {
+  "/TableWithPartitionSortStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "TableWithPartitionSortStack.template.json"
+    }
+  ],
   "/TableWithPartitionSortStack/PartitionSortBucket": [
     {
       "type": "aws:cdk:analytics:construct",

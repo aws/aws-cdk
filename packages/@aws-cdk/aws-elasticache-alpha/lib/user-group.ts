@@ -1,7 +1,8 @@
 import { CfnUserGroup } from 'aws-cdk-lib/aws-elasticache';
 import type { IResource } from 'aws-cdk-lib/core';
-import { Resource, ArnFormat, Stack, Lazy, ValidationError, UnscopedValidationError, Names } from 'aws-cdk-lib/core';
-import { lit } from 'aws-cdk-lib/core/lib/helpers-internal';
+import { Resource, ArnFormat, Stack, Lazy, Token, ValidationError, UnscopedValidationError, Names } from 'aws-cdk-lib/core';
+import type { IArrayBox } from 'aws-cdk-lib/core/lib/helpers-internal';
+import { Box, lit, noBoxStackTraces } from 'aws-cdk-lib/core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from 'aws-cdk-lib/core/lib/metadata-resource';
 import { propertyInjectable } from 'aws-cdk-lib/core/lib/prop-injectable';
 import type { Construct } from 'constructs';
@@ -61,7 +62,7 @@ export interface IUserGroup extends IResource {
   /**
    * Add a user to this user group
    *
-   * @param user The user to add
+   * @param user - The user to add
    */
   addUser(user: IUser): void;
 }
@@ -92,7 +93,7 @@ export abstract class UserGroupBase extends Resource implements IUserGroup {
   /**
    * Add a user to this user group
    *
-   * @param _user The user to add
+   * @param _user - The user to add
    */
   public addUser(_user: IUser): void {
     throw new UnscopedValidationError(lit`ImportedUserGroupModification`, 'Cannot add users to an imported UserGroup. Only UserGroups created in this stack can be modified.');
@@ -138,6 +139,7 @@ export interface UserGroupAttributes {
  *
  * @resource AWS::ElastiCache::UserGroup
  */
+@noBoxStackTraces
 @propertyInjectable
 export class UserGroup extends UserGroupBase {
   /**
@@ -155,9 +157,9 @@ export class UserGroup extends UserGroupBase {
   /**
    * Import an existing user group by name
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param userGroupName The name of the existing user group
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param userGroupName - The name of the existing user group
    */
   public static fromUserGroupName(scope: Construct, id: string, userGroupName: string): IUserGroup {
     return UserGroup.fromUserGroupAttributes(scope, id, { userGroupName });
@@ -166,9 +168,9 @@ export class UserGroup extends UserGroupBase {
   /**
    * Import an existing user group by ARN
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param userGroupArn The ARN of the existing user group
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param userGroupArn - The ARN of the existing user group
    */
   public static fromUserGroupArn(scope: Construct, id: string, userGroupArn: string): IUserGroup {
     return UserGroup.fromUserGroupAttributes(scope, id, { userGroupArn });
@@ -177,9 +179,9 @@ export class UserGroup extends UserGroupBase {
   /**
    * Import an existing user group using attributes
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param attrs A `UserGroupAttributes` object
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param attrs - A `UserGroupAttributes` object
    */
   public static fromUserGroupAttributes(scope: Construct, id: string, attrs: UserGroupAttributes): IUserGroup {
     let userGroupName: string;
@@ -230,7 +232,7 @@ export class UserGroup extends UserGroupBase {
 
   public readonly engine?: UserEngine;
   public readonly userGroupName: string;
-  private readonly _users: IUser[] = [];
+  private readonly _users: IArrayBox<IUser>;
   /**
    * The ARN of the user group
    *
@@ -259,19 +261,15 @@ export class UserGroup extends UserGroupBase {
       produce: () => Names.uniqueResourceName(this, { maxLength: 40 }).toLocaleLowerCase(),
     });
 
-    if (props.users) {
-      this._users.push(...props.users);
-    }
+    this._users = Box.fromArray(props.users ?? [], { omitEmpty: false });
 
     this.resource = new CfnUserGroup(this, 'Resource', {
-      engine: this.engine,
+      engine: this.engine.engineType,
       userGroupId: this.userGroupName,
-      userIds: Lazy.list({
-        produce: () => {
-          this.validateUsers();
-          return this._users.map(user => user.userId);
-        },
-      }),
+      userIds: Token.asList(this._users.derive(users => {
+        this.validateUsers();
+        return users.map(user => user.userId);
+      })),
     });
 
     if (props.users) {
@@ -298,22 +296,23 @@ export class UserGroup extends UserGroupBase {
    * Use addUser() instead to ensure proper validation and dependency management.
    */
   public get users(): IUser[] | undefined {
-    return this._users;
+    return this._users.getMutable();
   }
 
   /**
    * Validates users in the user group for duplicate usernames and Redis-specific requirements.
    */
   private validateUsers(): void {
-    const userNames = this._users.map(user => user.userName);
+    const users = this._users.get();
+    const userNames = users.map(user => user.userName);
     const duplicates = userNames.filter((name, index) => userNames.indexOf(name) !== index);
     if (duplicates.length > 0) {
       throw new ValidationError(lit`DuplicateUserName`, 'User group cannot have users with the same user name.', this);
     }
 
-    if (this.engine === UserEngine.REDIS) {
-      this._users.forEach(user => {
-        if (user.engine !== UserEngine.REDIS) {
+    if (this.engine?.engineType === 'redis') {
+      users.forEach(user => {
+        if (user.engine?.engineType !== 'redis') {
           throw new ValidationError(lit`RedisUserGroupEngineMismatch`, 'Redis user group can only contain Redis users.', this);
         }
       });
@@ -327,7 +326,7 @@ export class UserGroup extends UserGroupBase {
   /**
    * Add a user to this user group
    *
-   * @param user The user to add to the group
+   * @param user - The user to add to the group
    */
   @MethodMetadata()
   public addUser(user: IUser): void {

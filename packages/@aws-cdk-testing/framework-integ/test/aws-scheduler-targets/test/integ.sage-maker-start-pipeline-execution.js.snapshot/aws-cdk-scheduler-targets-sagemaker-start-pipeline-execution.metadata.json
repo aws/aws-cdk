@@ -1,0 +1,270 @@
+{
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution.template.json"
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Custom::S3AutoDeleteObjectsCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Schedule": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "schedule": "*",
+        "target": "*"
+      }
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/SchedulerRoleForTarget-91703d": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "roleName": "*",
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/SourceBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy",
+        "autoDeleteObjects": true
+      }
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/OutputBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy",
+        "autoDeleteObjects": true
+      }
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/SageMakerPipelineRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addManagedPolicy": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PipelineC660917D"
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F"
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Schedule/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Schedule83A77FD1"
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/SchedulerRoleForTarget-91703d/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SchedulerRoleForTarget91703d0D95FCAD"
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/SchedulerRoleForTarget-91703d/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/SourceBucket/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PipelineSourceBucket23FDFC28"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketAutoDeleteObjects"
+      }
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/SourceBucket/Policy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "bucket": "*"
+      }
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/SourceBucket/AutoDeleteObjectsCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/OutputBucket/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PipelineOutputBucket98EA5F71"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketAutoDeleteObjects"
+      }
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/OutputBucket/Policy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "bucket": "*"
+      }
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/OutputBucket/AutoDeleteObjectsCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/SageMakerPipelineRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PipelineSageMakerPipelineRole7D1FE5F8"
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/SchedulerRoleForTarget-91703d/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SchedulerRoleForTarget91703dDefaultPolicy618A0CAC"
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/SourceBucket/Policy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PipelineSourceBucketPolicy017B174D"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketPolicyStatements"
+      }
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/SourceBucket/AutoDeleteObjectsCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PipelineSourceBucketAutoDeleteObjectsCustomResource041F2E1E"
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/OutputBucket/Policy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PipelineOutputBucketPolicy4566E5A8"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketPolicyStatements"
+      }
+    }
+  ],
+  "/aws-cdk-scheduler-targets-sagemaker-start-pipeline-execution/Pipeline/OutputBucket/AutoDeleteObjectsCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PipelineOutputBucketAutoDeleteObjectsCustomResource0CB6E67C"
+    }
+  ]
+}

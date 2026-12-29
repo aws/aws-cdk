@@ -21,10 +21,8 @@ export function defaultSubnetName(type: SubnetType) {
     case SubnetType.PUBLIC: return 'Public';
     case SubnetType.PRIVATE_WITH_NAT:
     case SubnetType.PRIVATE_WITH_EGRESS:
-    case SubnetType.PRIVATE:
       return 'Private';
     case SubnetType.PRIVATE_ISOLATED:
-    case SubnetType.ISOLATED:
       return 'Isolated';
   }
 }
@@ -32,7 +30,7 @@ export function defaultSubnetName(type: SubnetType) {
 /**
  * Return a subnet name from its construct ID
  *
- * All subnet names look like NAME <> "Subnet" <> INDEX
+ * All subnet names look like NAME `<>` "Subnet" `<>` INDEX
  */
 export function subnetGroupNameFromConstructId(subnet: ISubnet) {
   return subnet.node.id.replace(/Subnet\d+$/, '');

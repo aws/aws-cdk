@@ -1,0 +1,120 @@
+{
+  "/IoTHttpsActionTestStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "IoTHttpsActionTestStack.template.json"
+    }
+  ],
+  "/IoTHttpsActionTestStack/TopicRule": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W9009": "topicRulePayload is deprecated, but we are using it for historical reasons"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at new TopicRule (/workspace/packages/@aws-cdk/aws-iot-alpha/lib/topic-rule.js:126:41)",
+        "    at new TestStack (/workspace/packages/@aws-cdk/aws-iot-actions-alpha/test/https/integ.https-action.js:46:27)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk/aws-iot-actions-alpha/test/https/integ.https-action.js:70:15)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/IoTHttpsActionTestStack/TopicRuleWithBatch": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W9009": "topicRulePayload is deprecated, but we are using it for historical reasons"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at new TopicRule (/workspace/packages/@aws-cdk/aws-iot-alpha/lib/topic-rule.js:126:41)",
+        "    at new TestStack (/workspace/packages/@aws-cdk/aws-iot-actions-alpha/test/https/integ.https-action.js:57:36)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk/aws-iot-actions-alpha/test/https/integ.https-action.js:70:15)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/IoTHttpsActionTestStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/IoTHttpsActionTestStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/IoTHttpsActionTestStack/TopicRule/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TopicRule40A4EA44"
+    }
+  ],
+  "/IoTHttpsActionTestStack/TopicRule/TopicRuleActionRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "roleName": "*",
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    }
+  ],
+  "/IoTHttpsActionTestStack/TopicRuleWithBatch/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TopicRuleWithBatchB26E5020"
+    }
+  ],
+  "/IoTHttpsActionTestStack/TopicRuleWithBatch/TopicRuleActionRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "roleName": "*",
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    }
+  ],
+  "/IoTHttpsActionTestStack/Exports/Output{\"Ref\":\"TopicRuleWithBatchB26E5020\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefTopicRuleWithBatchB26E5020737A011E"
+    }
+  ],
+  "/IoTHttpsActionTestStack/TopicRule/TopicRuleActionRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TopicRuleTopicRuleActionRole246C4F77"
+    }
+  ],
+  "/IoTHttpsActionTestStack/TopicRuleWithBatch/TopicRuleActionRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TopicRuleWithBatchTopicRuleActionRole2FADFCA6"
+    }
+  ]
+}

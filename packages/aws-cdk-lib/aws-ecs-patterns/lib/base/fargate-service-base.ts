@@ -1,8 +1,11 @@
-import type { FargatePlatformVersion, FargateTaskDefinition, RuntimePlatform } from '../../../aws-ecs';
+import type { DeploymentCircuitBreaker, FargatePlatformVersion, FargateTaskDefinition, RuntimePlatform } from '../../../aws-ecs';
 
 export interface FargateServiceBaseProps {
   /**
-   * The task definition to use for tasks in the service. TaskDefinition or TaskImageOptions must be specified, but not both.
+   * The task definition to use for tasks in the service.
+   *
+   * For services that have `taskImageOptions`, TaskDefinition or TaskImageOptions must be specified, but not both.
+   * For `QueueProcessingFargateService`, either `image` or `taskDefinition` must be specified, but not both.
    *
    * [disable-awslint:ref-via-interface]
    *
@@ -89,4 +92,11 @@ export interface FargateServiceBaseProps {
    * @default - If the property is undefined, `operatingSystemFamily` is LINUX and `cpuArchitecture` is X86_64
    */
   readonly runtimePlatform?: RuntimePlatform;
+
+  /**
+   * Whether to enable the deployment circuit breaker. If this property is defined, circuit breaker will be implicitly
+   * enabled.
+   * @default - disabled
+   */
+  readonly circuitBreaker?: DeploymentCircuitBreaker;
 }

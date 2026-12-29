@@ -70,7 +70,10 @@ class AwsCdkSdkJsStack extends cdk.Stack {
         effect: iam.Effect.ALLOW,
         resources: ['*'],
         actions: [
-          'ssm:*',
+          'ssm:GetParameter',
+          'ssm:GetParameters',
+          'ssm:GetParametersByPath',
+          'ssm:DescribeParameters',
         ],
       }),
     );
@@ -133,3 +136,5 @@ integTest.assertions.awsApiCall('SNS', 'listTopics').expect(ExpectedResult.objec
     { TopicArn: testStack.topicArn },
   ]),
 }));
+
+app.synth();

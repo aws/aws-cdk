@@ -1,0 +1,20 @@
+{
+  "/IntegTestAlbJwt/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "IntegTestAlbJwtDefaultTestDeployAssert8E3F0252.template.json"
+    }
+  ],
+  "/IntegTestAlbJwt/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/IntegTestAlbJwt/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

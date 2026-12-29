@@ -1,0 +1,74 @@
+{
+  "/grant-read-write-table": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "grant-read-write-table.template.json"
+    }
+  ],
+  "/grant-read-write-table/TableBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/grant-read-write-table/Namespace": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/grant-read-write-table/Table": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/grant-read-write-table/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/grant-read-write-table/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/grant-read-write-table/TableBucket/TableBucket": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TableBucket0BF18B0D"
+    }
+  ],
+  "/grant-read-write-table/Namespace/Namespace": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "NamespaceADFEA57E"
+    }
+  ],
+  "/grant-read-write-table/Table/Table": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Table4C2D914F"
+    }
+  ],
+  "/grant-read-write-table/Table/DefaultPolicy": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TableDefaultPolicyEF0B76BE"
+    }
+  ],
+  "/grant-read-write-table/Exports/Output{\"Fn::GetAtt\":[\"Table4C2D914F\",\"TableARN\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttTable4C2D914FTableARNF246ED5E"
+    }
+  ],
+  "/grant-read-write-table/Exports/Output{\"Fn::GetAtt\":[\"TableBucket0BF18B0D\",\"TableBucketARN\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttTableBucket0BF18B0DTableBucketARN92D70B40"
+    }
+  ]
+}

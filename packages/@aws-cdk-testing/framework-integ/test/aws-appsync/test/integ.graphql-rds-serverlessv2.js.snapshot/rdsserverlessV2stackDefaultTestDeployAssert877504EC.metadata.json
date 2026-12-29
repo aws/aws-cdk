@@ -1,0 +1,20 @@
+{
+  "/rds-serverlessV2-stack/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "rdsserverlessV2stackDefaultTestDeployAssert877504EC.template.json"
+    }
+  ],
+  "/rds-serverlessV2-stack/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/rds-serverlessV2-stack/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

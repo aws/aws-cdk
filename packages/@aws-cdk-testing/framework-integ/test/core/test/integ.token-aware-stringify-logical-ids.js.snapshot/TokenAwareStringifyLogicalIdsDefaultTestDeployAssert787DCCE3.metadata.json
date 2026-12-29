@@ -1,0 +1,20 @@
+{
+  "/TokenAwareStringifyLogicalIds/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "TokenAwareStringifyLogicalIdsDefaultTestDeployAssert787DCCE3.template.json"
+    }
+  ],
+  "/TokenAwareStringifyLogicalIds/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/TokenAwareStringifyLogicalIds/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "/BedrockAgentCoreRuntimeObservabilityTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "BedrockAgentCoreRuntimeObservabilityTestDefaultTestDeployAssert68181C06.template.json"
+    }
+  ],
+  "/BedrockAgentCoreRuntimeObservabilityTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/BedrockAgentCoreRuntimeObservabilityTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "/grant-read-write-bucket-all-tables": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "grant-read-write-bucket-all-tables.template.json"
+    }
+  ],
+  "/grant-read-write-bucket-all-tables/grant-read-write-bucket-all-tables": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/grant-read-write-bucket-all-tables/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/grant-read-write-bucket-all-tables/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/grant-read-write-bucket-all-tables/grant-read-write-bucket-all-tables/grant-read-write-bucket-all-tables": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "grantreadwritebucketalltables77FAB610"
+    }
+  ],
+  "/grant-read-write-bucket-all-tables/grant-read-write-bucket-all-tables/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/grant-read-write-bucket-all-tables/Exports/Output{\"Fn::GetAtt\":[\"grantreadwritebucketalltables77FAB610\",\"TableBucketARN\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttgrantreadwritebucketalltables77FAB610TableBucketARN2F7F937E"
+    }
+  ],
+  "/grant-read-write-bucket-all-tables/grant-read-write-bucket-all-tables/DefaultPolicy/DefaultPolicy": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "grantreadwritebucketalltablesDefaultPolicyA12127D7"
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import type { Construct } from 'constructs';
  */
 export class ClearTimerAction implements iotevents.IAction {
   /**
-   * @param timerName the name of the timer
+   * @param timerName - the name of the timer
    */
   constructor(private readonly timerName: string) {}
 

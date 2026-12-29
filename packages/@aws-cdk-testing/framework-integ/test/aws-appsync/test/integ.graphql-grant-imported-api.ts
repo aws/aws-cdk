@@ -25,7 +25,9 @@ class OriginalStack extends Stack {
 
     const api = new GraphqlApi(this, 'Api', {
       name: 'Integ_Test_IAM',
-      schema: SchemaFile.fromAsset(join(__dirname, 'integ.graphql-iam.graphql')),
+      definition: {
+        schema: SchemaFile.fromAsset(join(__dirname, 'integ.graphql-iam.graphql')),
+      },
       authorizationConfig: {
         defaultAuthorization: {
           authorizationType: AuthorizationType.USER_POOL,
@@ -89,3 +91,5 @@ const importedStack = new ImportedStack(app, 'imported-stack', {
 new IntegTest(app, 'GraphqlGrantImportedApiInteg', {
   testCases: [importedStack],
 });
+
+app.synth();

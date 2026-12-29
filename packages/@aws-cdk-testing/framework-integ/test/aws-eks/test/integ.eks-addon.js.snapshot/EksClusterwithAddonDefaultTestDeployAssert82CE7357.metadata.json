@@ -1,0 +1,20 @@
+{
+  "/EksClusterwithAddon/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "EksClusterwithAddonDefaultTestDeployAssert82CE7357.template.json"
+    }
+  ],
+  "/EksClusterwithAddon/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/EksClusterwithAddon/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

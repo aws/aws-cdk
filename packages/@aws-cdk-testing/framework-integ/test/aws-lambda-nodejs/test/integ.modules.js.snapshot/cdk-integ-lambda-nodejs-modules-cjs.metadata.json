@@ -1,0 +1,91 @@
+{
+  "/cdk-integ-lambda-nodejs-modules-cjs": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdk-integ-lambda-nodejs-modules-cjs.template.json"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-modules-cjs/cjs-entry": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "entry": "*",
+        "runtime": "*",
+        "code": "*",
+        "handler": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "entry": "*"
+      }
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-modules-cjs/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-modules-cjs/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-modules-cjs/cjs-entry/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-modules-cjs/cjs-entry/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "cjsentry87844059"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-modules-cjs/cjs-entry/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "logGroupName": "*"
+      }
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-modules-cjs/Exports/Output{\"Ref\":\"cjsentry87844059\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefcjsentry878440591D57A63C"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-modules-cjs/cjs-entry/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "cjsentryServiceRole2A625525"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-modules-cjs/cjs-entry/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-modules-cjs/cjs-entry/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "cjsentryLogGroupEFB1A826"
+    }
+  ]
+}

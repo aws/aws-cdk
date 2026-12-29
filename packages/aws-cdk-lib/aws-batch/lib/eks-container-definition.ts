@@ -3,7 +3,8 @@ import { Construct } from 'constructs';
 import type { CfnJobDefinition } from './batch.generated';
 import type * as ecs from '../../aws-ecs';
 import type { Size } from '../../core';
-import { Lazy } from '../../core';
+import type { IArrayBox, IReadableBox } from '../../core/lib/helpers-internal';
+import { Box } from '../../core/lib/helpers-internal';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 
 const EMPTY_DIR_VOLUME_SYMBOL = Symbol.for('aws-cdk-lib/aws-batch/lib/eks-container-definition.EmptyDirVolume');
@@ -71,7 +72,7 @@ export interface IEksContainerDefinition extends IConstruct {
   /**
    * The name of this container
    *
-   * @default: `'Default'`
+   * @default 'Default'
    */
   readonly name?: string;
 
@@ -181,7 +182,7 @@ export interface IEksContainerDefinition extends IConstruct {
    *
    * This parameter maps to `privileged` policy in the Privileged pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#volumes-and-file-systems
    *
@@ -194,7 +195,7 @@ export interface IEksContainerDefinition extends IConstruct {
    *
    * This parameter maps to `ReadOnlyRootFilesystem` policy in the Volumes and file systems pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#volumes-and-file-systems
    *
@@ -207,7 +208,7 @@ export interface IEksContainerDefinition extends IConstruct {
    * If this parameter isn't specified, the default is the group that's specified in the image metadata.
    * This parameter maps to `RunAsGroup` and `MustRunAs` policy in the Users and groups pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#users-and-groups
    *
@@ -219,7 +220,7 @@ export interface IEksContainerDefinition extends IConstruct {
    * If specified, the container is run as a user with a `uid` other than 0. Otherwise, no such rule is enforced.
    * This parameter maps to `RunAsUser` and `MustRunAsNonRoot` policy in the Users and groups pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#users-and-groups
    *
@@ -231,7 +232,7 @@ export interface IEksContainerDefinition extends IConstruct {
    * If specified, this container is run as the specified user ID (`uid`).
    * This parameter maps to `RunAsUser` and `MustRunAs` policy in the Users and groups pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#users-and-groups
    *
@@ -351,7 +352,7 @@ export interface EksContainerDefinitionProps {
   /**
    * The name of this container
    *
-   * @default: `'Default'`
+   * @default 'Default'
    */
   readonly name?: string;
 
@@ -461,7 +462,7 @@ export interface EksContainerDefinitionProps {
    *
    * This parameter maps to `privileged` policy in the Privileged pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#volumes-and-file-systems
    *
@@ -474,7 +475,7 @@ export interface EksContainerDefinitionProps {
    *
    * This parameter maps to `ReadOnlyRootFilesystem` policy in the Volumes and file systems pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#volumes-and-file-systems
    *
@@ -487,7 +488,7 @@ export interface EksContainerDefinitionProps {
    * If this parameter isn't specified, the default is the group that's specified in the image metadata.
    * This parameter maps to `RunAsGroup` and `MustRunAs` policy in the Users and groups pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#users-and-groups
    *
@@ -499,7 +500,7 @@ export interface EksContainerDefinitionProps {
    * If specified, the container is run as a user with a `uid` other than 0. Otherwise, no such rule is enforced.
    * This parameter maps to `RunAsUser` and `MustRunAsNonRoot` policy in the Users and groups pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#users-and-groups
    *
@@ -511,7 +512,7 @@ export interface EksContainerDefinitionProps {
    * If specified, this container is run as the specified user ID (`uid`).
    * This parameter maps to `RunAsUser` and `MustRunAs` policy in the Users and groups pod security policies in the Kubernetes documentation.
    *
-   * *Note*: this is only compatible with Kubernetes < v1.25
+   * *Note*: this is only compatible with Kubernetes `<` v1.25
    *
    * @see https://kubernetes.io/docs/concepts/security/pod-security-policy/#users-and-groups
    *
@@ -557,9 +558,13 @@ export class EksContainerDefinition extends Construct implements IEksContainerDe
   public readonly runAsGroup?: number;
   public readonly runAsRoot?: boolean;
   public readonly runAsUser?: number;
-  public readonly volumes: EksVolume[];
+  private readonly _volumes: IArrayBox<EksVolume>;
 
   private readonly imageConfig: ecs.ContainerImageConfig;
+
+  public get volumes(): EksVolume[] {
+    return this._volumes.getMutable();
+  }
 
   constructor(scope: Construct, id: string, props: EksContainerDefinitionProps) {
     super(scope, id);
@@ -581,12 +586,19 @@ export class EksContainerDefinition extends Construct implements IEksContainerDe
     this.runAsGroup = props.runAsGroup;
     this.runAsRoot = props.runAsRoot;
     this.runAsUser = props.runAsUser;
-    this.volumes = props.volumes ?? [];
+    this._volumes = Box.fromArray(props.volumes ?? []);
     this.imageConfig = props.image.bind(this, this as any);
   }
 
   addVolume(volume: EksVolume) {
-    this.volumes.push(volume);
+    this._volumes.push(volume);
+  }
+
+  /**
+   * @internal
+   */
+  public _mapVolumes<B>(fn: (volume: EksVolume) => B): IReadableBox<Array<B>> {
+    return this._volumes.map(fn);
   }
 
   /**
@@ -625,20 +637,11 @@ export class EksContainerDefinition extends Construct implements IEksContainerDe
         runAsNonRoot: !this.runAsRoot,
         runAsUser: this.runAsUser,
       },
-      volumeMounts: Lazy.any({
-        produce: () => {
-          if (this.volumes.length === 0) {
-            return undefined;
-          }
-          return this.volumes.map((volume) => {
-            return {
-              name: volume.name,
-              mountPath: volume.containerPath,
-              readOnly: volume.readonly,
-            };
-          });
-        },
-      }),
+      volumeMounts: this._volumes.map((volume) => ({
+        name: volume.name,
+        mountPath: volume.containerPath,
+        readOnly: volume.readonly,
+      })),
     };
   }
 }
@@ -739,7 +742,7 @@ export interface EmptyDirVolumeOptions extends EksVolumeOptions {
   /**
    * The storage type to use for this Volume.
    *
-   * @default `EmptyDirMediumType.DISK`
+   * @default EmptyDirMediumType.DISK
    */
   readonly medium?: EmptyDirMediumType;
 
@@ -784,7 +787,7 @@ export class EmptyDirVolume extends EksVolume {
   /**
    * The storage type to use for this Volume.
    *
-   * @default `EmptyDirMediumType.DISK`
+   * @default EmptyDirMediumType.DISK
    */
   readonly medium?: EmptyDirMediumType;
 

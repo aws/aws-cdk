@@ -2,7 +2,7 @@ import type { Construct } from 'constructs';
 import type { IAlarm, IAlarmRule } from './alarm-base';
 import { AlarmBase } from './alarm-base';
 import { CfnCompositeAlarm } from './cloudwatch.generated';
-import { ArnFormat, Lazy, Names, Stack, Duration, ValidationError } from '../../core';
+import { ArnFormat, Names, Stack, Duration, ValidationError, Token, Lazy } from '../../core';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
@@ -75,9 +75,9 @@ export class CompositeAlarm extends AlarmBase {
   /**
    * Import an existing CloudWatch composite alarm provided an Name.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param compositeAlarmName Composite Alarm Name
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param compositeAlarmName - Composite Alarm Name
    */
   public static fromCompositeAlarmName(scope: Construct, id: string, compositeAlarmName: string): IAlarm {
     const stack = Stack.of(scope);
@@ -93,9 +93,9 @@ export class CompositeAlarm extends AlarmBase {
   /**
    * Import an existing CloudWatch composite alarm provided an ARN.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param compositeAlarmArn Composite Alarm ARN (i.e. arn:aws:cloudwatch:<region>:<account-id>:alarm:CompositeAlarmName)
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param compositeAlarmArn - Composite Alarm ARN (i.e. arn:aws:cloudwatch:<region>:<account-id>:alarm:CompositeAlarmName)
    */
   public static fromCompositeAlarmArn(scope: Construct, id: string, compositeAlarmArn: string): IAlarm {
     class Import extends AlarmBase implements IAlarm {
@@ -162,9 +162,9 @@ export class CompositeAlarm extends AlarmBase {
       alarmRule: this.alarmRule,
       alarmDescription: props.alarmDescription,
       actionsEnabled: props.actionsEnabled,
-      alarmActions: Lazy.list({ produce: () => this.alarmActionArns }),
-      insufficientDataActions: Lazy.list({ produce: (() => this.insufficientDataActionArns) }),
-      okActions: Lazy.list({ produce: () => this.okActionArns }),
+      alarmActions: Token.asList(this._alarmActionArns),
+      insufficientDataActions: Token.asList(this._insufficientDataActionArns),
+      okActions: Token.asList(this._okActionArns),
       actionsSuppressor: props.actionsSuppressor?.alarmRef.alarmArn,
       actionsSuppressorExtensionPeriod: extensionPeriod?.toSeconds(),
       actionsSuppressorWaitPeriod: waitPeriod?.toSeconds(),

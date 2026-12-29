@@ -1,0 +1,20 @@
+{
+  "/ClusterWindowsServer/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ClusterWindowsServerDefaultTestDeployAssertC6412DEB.template.json"
+    }
+  ],
+  "/ClusterWindowsServer/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ClusterWindowsServer/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

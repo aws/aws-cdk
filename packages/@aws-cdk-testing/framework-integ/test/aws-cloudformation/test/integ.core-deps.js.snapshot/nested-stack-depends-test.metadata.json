@@ -1,0 +1,128 @@
+{
+  "/nested-stack-depends-test": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "nested-stack-depends-test.template.json"
+    }
+  ],
+  "/nested-stack-depends-test/Stack1": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "nestedstackdependstestStack1DE6783D8.nested.template.json"
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "nestedstackdependstestStack1DE6783D8.nested.template.json"
+    }
+  ],
+  "/nested-stack-depends-test/Stack2": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "nestedstackdependstestStack2A36722CF.nested.template.json"
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "nestedstackdependstestStack2A36722CF.nested.template.json"
+    }
+  ],
+  "/nested-stack-depends-test/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/nested-stack-depends-test/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/nested-stack-depends-test/Stack1/Lambda1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    }
+  ],
+  "/nested-stack-depends-test/Stack1.NestedStack/Stack1.NestedStackResource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Stack1NestedStackStack1NestedStackResource256CB8C4"
+    }
+  ],
+  "/nested-stack-depends-test/Stack2/Lambda2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    }
+  ],
+  "/nested-stack-depends-test/Stack2.NestedStack/Stack2.NestedStackResource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Stack2NestedStackStack2NestedStackResource9F0678CF"
+    }
+  ],
+  "/nested-stack-depends-test/Stack1/Lambda1/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/nested-stack-depends-test/Stack1/Lambda1/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Lambda1DB8E9965"
+    }
+  ],
+  "/nested-stack-depends-test/Stack2/Lambda2/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/nested-stack-depends-test/Stack2/Lambda2/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Lambda217CFB423"
+    }
+  ],
+  "/nested-stack-depends-test/Stack1/Lambda1/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Lambda1ServiceRoleF188C4B8"
+    }
+  ],
+  "/nested-stack-depends-test/Stack2/Lambda2/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Lambda2ServiceRole31A072E1"
+    }
+  ]
+}

@@ -43,37 +43,37 @@ export interface IImagePipeline extends cdk.IResource {
   /**
    * Grant custom actions to the given grantee for the image pipeline
    *
-   * @param grantee The principal
-   * @param actions The list of actions
+   * @param grantee - The principal
+   * @param actions - The list of actions
    */
   grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant;
 
   /**
    * Grants the default permissions for building an image to the provided execution role.
    *
-   * @param grantee The execution role used for the image build.
+   * @param grantee - The execution role used for the image build.
    */
   grantDefaultExecutionRolePermissions(grantee: iam.IGrantable): iam.Grant[];
 
   /**
    * Grant read permissions to the given grantee for the image pipeline
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   grantRead(grantee: iam.IGrantable): iam.Grant;
 
   /**
    * Grant permissions to the given grantee to start an execution of the image pipeline
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   grantStartExecution(grantee: iam.IGrantable): iam.Grant;
 
   /**
    * Creates an EventBridge rule for Image Builder events.
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -82,8 +82,8 @@ export interface IImagePipeline extends cdk.IResource {
   /**
    * Creates an EventBridge rule for Image Builder CVE detected events.
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -92,8 +92,8 @@ export interface IImagePipeline extends cdk.IResource {
   /**
    * Creates an EventBridge rule for Image Builder image state change events.
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -102,8 +102,8 @@ export interface IImagePipeline extends cdk.IResource {
   /**
    * Creates an EventBridge rule for Image Builder image build completion events.
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -112,8 +112,8 @@ export interface IImagePipeline extends cdk.IResource {
   /**
    * Creates an EventBridge rule for Image Builder image build failure events.
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -122,8 +122,8 @@ export interface IImagePipeline extends cdk.IResource {
   /**
    * Creates an EventBridge rule for Image Builder image success events.
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -132,8 +132,8 @@ export interface IImagePipeline extends cdk.IResource {
   /**
    * Creates an EventBridge rule for Image Builder image pipeline automatically disabled events.
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -142,8 +142,8 @@ export interface IImagePipeline extends cdk.IResource {
   /**
    * Creates an EventBridge rule for Image Builder wait for action events
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -364,8 +364,8 @@ abstract class ImagePipelineBase extends cdk.Resource implements IImagePipeline 
    * Grant custom actions to the given grantee for the image pipeline
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
-   * @param actions The list of actions
+   * @param grantee - The principal
+   * @param actions - The list of actions
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -380,7 +380,7 @@ abstract class ImagePipelineBase extends cdk.Resource implements IImagePipeline 
    * Grants the default permissions for building an image to the provided execution role.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The execution role used for the image build.
+   * @param grantee - The execution role used for the image build.
    */
   public grantDefaultExecutionRolePermissions(grantee: iam.IGrantable): iam.Grant[] {
     const policies = defaultExecutionRolePolicy(this);
@@ -399,7 +399,7 @@ abstract class ImagePipelineBase extends cdk.Resource implements IImagePipeline 
    * Grant read permissions to the given grantee for the image pipeline
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     return this.grant(grantee, 'imagebuilder:GetImagePipeline');
@@ -409,7 +409,7 @@ abstract class ImagePipelineBase extends cdk.Resource implements IImagePipeline 
    * Grant permissions to the given grantee to start an execution of the image pipeline
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal
+   * @param grantee - The principal
    */
   public grantStartExecution(grantee: iam.IGrantable): iam.Grant {
     return this.grant(grantee, 'imagebuilder:StartImagePipelineExecution');
@@ -418,8 +418,8 @@ abstract class ImagePipelineBase extends cdk.Resource implements IImagePipeline 
   /**
    * Creates an EventBridge rule for Image Builder events.
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -438,8 +438,8 @@ abstract class ImagePipelineBase extends cdk.Resource implements IImagePipeline 
   /**
    * Creates an EventBridge rule for Image Builder CVE detected events.
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -457,8 +457,8 @@ abstract class ImagePipelineBase extends cdk.Resource implements IImagePipeline 
   /**
    * Creates an EventBridge rule for Image Builder image state change events.
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -472,8 +472,8 @@ abstract class ImagePipelineBase extends cdk.Resource implements IImagePipeline 
   /**
    * Creates an EventBridge rule for Image Builder image build completion events.
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -490,8 +490,8 @@ abstract class ImagePipelineBase extends cdk.Resource implements IImagePipeline 
   /**
    * Creates an EventBridge rule for Image Builder image build failure events.
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -508,8 +508,8 @@ abstract class ImagePipelineBase extends cdk.Resource implements IImagePipeline 
   /**
    * Creates an EventBridge rule for Image Builder image success events.
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -526,8 +526,8 @@ abstract class ImagePipelineBase extends cdk.Resource implements IImagePipeline 
   /**
    * Creates an EventBridge rule for Image Builder image pipeline automatically disabled events.
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -544,8 +544,8 @@ abstract class ImagePipelineBase extends cdk.Resource implements IImagePipeline 
   /**
    * Creates an EventBridge rule for Image Builder wait for action events
    *
-   * @param id Unique identifier for the rule
-   * @param options Configuration options for the event rule
+   * @param id - Unique identifier for the rule
+   * @param options - Configuration options for the event rule
    *
    * @see https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-eventbridge.html
    */
@@ -687,6 +687,12 @@ export class ImagePipeline extends ImagePipelineBase {
       tags: props.tags,
     });
 
+    // https://github.com/aws-cloudformation/cloudformation-validate/issues/186
+    cdk.Validations.of(imagePipeline).acknowledge({
+      id: 'CloudFormation-Validate::W3030',
+      reason: 'OnFailure "Abort" is a valid value that works, leaving it for legacy reasons.',
+    });
+
     this.resource = imagePipeline;
   }
 
@@ -708,7 +714,7 @@ export class ImagePipeline extends ImagePipelineBase {
    * Grants the default permissions for building an image to the provided execution role.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The execution role used for the image build.
+   * @param grantee - The execution role used for the image build.
    */
   @MethodMetadata()
   public grantDefaultExecutionRolePermissions(grantee: iam.IGrantable): iam.Grant[] {
@@ -775,7 +781,7 @@ export class ImagePipeline extends ImagePipelineBase {
    * Generates the loggingConfiguration property into the `LoggingConfiguration` type in the CloudFormation L1
    * definition.
    *
-   * @param props Props input for the construct
+   * @param props - Props input for the construct
    */
   private buildLoggingConfiguration = (
     props: ImagePipelineProps,

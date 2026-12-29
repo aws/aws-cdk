@@ -1,0 +1,20 @@
+{
+  "/GraphQLFieldLevelLog/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "GraphQLFieldLevelLogDefaultTestDeployAssert06C4E034.template.json"
+    }
+  ],
+  "/GraphQLFieldLevelLog/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/GraphQLFieldLevelLog/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "/Ipv6Testing/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "Ipv6TestingDefaultTestDeployAssertE9056115.template.json"
+    }
+  ],
+  "/Ipv6Testing/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/Ipv6Testing/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

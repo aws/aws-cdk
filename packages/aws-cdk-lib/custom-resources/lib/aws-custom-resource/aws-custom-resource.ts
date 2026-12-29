@@ -5,6 +5,7 @@ import * as iam from '../../../aws-iam';
 import type * as logs from '../../../aws-logs';
 import * as cdk from '../../../core';
 import { Annotations } from '../../../core';
+import { Box } from '../../../core/lib/helpers-internal';
 import { lit } from '../../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../../core/lib/prop-injectable';
 import { AwsCustomResourceSingletonFunction } from '../../../custom-resource-handlers/dist/custom-resources/aws-custom-resource-provider.generated';
@@ -18,7 +19,7 @@ const PHYSICAL_RESOURCE_ID_REFERENCE = 'PHYSICAL:RESOURCEID:';
  * Reference to the physical resource id that can be passed to the AWS operation as a parameter.
  */
 export class PhysicalResourceIdReference implements cdk.IResolvable {
-  public readonly creationStack: string[] = cdk.captureStackTrace();
+  public readonly creationStack: string[] = ['Token stack traces are no longer captured'];
 
   /**
    * toJSON serialization to replace `PhysicalResourceIdReference` with a magic string.
@@ -55,8 +56,8 @@ export class PhysicalResourceId {
   }
 
   /**
-   * @param responsePath Path to a response data element to be used as the physical id.
-   * @param id Literal string to be used as the physical id.
+   * @param responsePath - Path to a response data element to be used as the physical id.
+   * @param id - Literal string to be used as the physical id.
    */
   private constructor(public readonly responsePath?: string, public readonly id?: string) { }
 }
@@ -154,20 +155,6 @@ export interface AwsSdkCall {
   readonly region?: string;
 
   /**
-   * Restrict the data returned by the custom resource to a specific path in
-   * the API response. Use this to limit the data returned by the custom
-   * resource if working with API calls that could potentially result in custom
-   * response objects exceeding the hard limit of 4096 bytes.
-   *
-   * Example for ECS / updateService: 'service.deploymentConfiguration.maximumPercent'
-   *
-   * @default - return all data
-   *
-   * @deprecated use outputPaths instead
-   */
-  readonly outputPath?: string;
-
-  /**
    * Restrict the data returned by the custom resource to specific paths in
    * the API response. Use this to limit the data returned by the custom
    * resource if working with API calls that could potentially result in custom
@@ -254,7 +241,7 @@ export class AwsCustomResourcePolicy {
   /**
    * Explicit IAM Policy Statements.
    *
-   * @param statements the statements to propagate to the SDK calls.
+   * @param statements - the statements to propagate to the SDK calls.
    */
   public static fromStatements(statements: iam.PolicyStatement[]) {
     return new AwsCustomResourcePolicy(statements, undefined);
@@ -272,15 +259,15 @@ export class AwsCustomResourcePolicy {
    * `lambda:InvokeFunction` permissions). Use `fromStatements` if you want to
    * do a call that requires different IAM action names.
    *
-   * @param options options for the policy generation
+   * @param options - options for the policy generation
    */
   public static fromSdkCalls(options: SdkCallsPolicyOptions) {
     return new AwsCustomResourcePolicy([], options.resources);
   }
 
   /**
-   * @param statements statements for explicit policy.
-   * @param resources resources for auto-generated from SDK calls.
+   * @param statements - statements for explicit policy.
+   * @param resources - resources for auto-generated from SDK calls.
    */
   private constructor(public readonly statements: iam.PolicyStatement[], public readonly resources?: string[]) { }
 }
@@ -623,7 +610,7 @@ export class AwsCustomResource extends Construct implements iam.IGrantable {
    * is configured for any of the SDK calls. This is because in such a case,
    * the response data might not exist, and will cause a CloudFormation deploy time error.
    *
-   * @param dataPath the path to the data
+   * @param dataPath - the path to the data
    */
   public getResponseFieldReference(dataPath: string) {
     AwsCustomResource.breakIgnoreErrorsCircuit([this.props.onCreate, this.props.onUpdate], 'getData');
@@ -639,7 +626,7 @@ export class AwsCustomResource extends Construct implements iam.IGrantable {
    * is configured for any of the SDK calls. This is because in such a case,
    * the response data might not exist, and will cause a CloudFormation deploy time error.
    *
-   * @param dataPath the path to the data
+   * @param dataPath - the path to the data
    */
   public getResponseField(dataPath: string): string {
     AwsCustomResource.breakIgnoreErrorsCircuit([this.props.onCreate, this.props.onUpdate], 'getDataString');
@@ -656,14 +643,14 @@ export class AwsCustomResource extends Construct implements iam.IGrantable {
   }
 
   private encodeJson(obj: any) {
-    return cdk.Lazy.uncachedString({ produce: () => cdk.Stack.of(this).toJsonString(obj) });
+    return cdk.Token.asString(Box.fromValue(obj).derive((data) => cdk.Stack.of(this).toJsonString(data)));
   }
 }
 
 /**
  * Returns true if `obj` includes a `PhysicalResourceIdReference` in one of the
  * values.
- * @param obj Any object.
+ * @param obj - Any object.
  */
 function includesPhysicalResourceIdRef(obj: any | undefined) {
   if (obj === undefined) {

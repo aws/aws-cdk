@@ -1,0 +1,20 @@
+{
+  "/KafkaZookeeperIntegTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "KafkaZookeeperIntegTestDefaultTestDeployAssert731E1402.template.json"
+    }
+  ],
+  "/KafkaZookeeperIntegTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/KafkaZookeeperIntegTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

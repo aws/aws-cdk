@@ -1,0 +1,20 @@
+{
+  "/AwsCustomResourceSsmInteg/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "AwsCustomResourceSsmIntegDefaultTestDeployAssert6F540A8B.template.json"
+    }
+  ],
+  "/AwsCustomResourceSsmInteg/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/AwsCustomResourceSsmInteg/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

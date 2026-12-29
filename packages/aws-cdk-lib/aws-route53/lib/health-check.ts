@@ -245,9 +245,9 @@ export class HealthCheck extends Resource implements IHealthCheck {
   /**
    * Import an existing health check into this CDK app.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param healthCheckId ID of the health check.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param healthCheckId - ID of the health check.
    * @returns a reference to the existing health check.
    */
   public static fromHealthCheckId(scope: Construct, id: string, healthCheckId: string): IHealthCheck {
@@ -275,9 +275,9 @@ export class HealthCheck extends Resource implements IHealthCheck {
   /**
    * Creates a new health check.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param props the properties of the new health check.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param props - the properties of the new health check.
    * @returns a reference to the newly created health check.
    */
   constructor(scope: Construct, id: string, props: HealthCheckProps) {

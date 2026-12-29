@@ -1,0 +1,62 @@
+{
+  "/TablePartitionSortRequiredFieldsStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "TablePartitionSortRequiredFieldsStack.template.json"
+    }
+  ],
+  "/TablePartitionSortRequiredFieldsStack/PartitionSortRequiredFieldsBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/TablePartitionSortRequiredFieldsStack/PartitionSortRequiredNamespace": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/TablePartitionSortRequiredFieldsStack/PartitionSortRequiredTable": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/TablePartitionSortRequiredFieldsStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/TablePartitionSortRequiredFieldsStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/TablePartitionSortRequiredFieldsStack/PartitionSortRequiredFieldsBucket/PartitionSortRequiredFieldsBucket": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PartitionSortRequiredFieldsBucketD7ACD847"
+    }
+  ],
+  "/TablePartitionSortRequiredFieldsStack/PartitionSortRequiredNamespace/PartitionSortRequiredNamespace": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PartitionSortRequiredNamespace06DC1795"
+    }
+  ],
+  "/TablePartitionSortRequiredFieldsStack/PartitionSortRequiredTable/PartitionSortRequiredTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PartitionSortRequiredTable715788E1"
+    }
+  ],
+  "/TablePartitionSortRequiredFieldsStack/Exports/Output{\"Fn::GetAtt\":[\"PartitionSortRequiredFieldsBucketD7ACD847\",\"TableBucketARN\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttPartitionSortRequiredFieldsBucketD7ACD847TableBucketARN65C3B12D"
+    }
+  ]
+}

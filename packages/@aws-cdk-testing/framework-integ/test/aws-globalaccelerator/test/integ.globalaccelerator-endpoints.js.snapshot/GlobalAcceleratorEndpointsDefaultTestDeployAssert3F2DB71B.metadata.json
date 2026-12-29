@@ -1,0 +1,20 @@
+{
+  "/GlobalAcceleratorEndpoints/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "GlobalAcceleratorEndpointsDefaultTestDeployAssert3F2DB71B.template.json"
+    }
+  ],
+  "/GlobalAcceleratorEndpoints/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/GlobalAcceleratorEndpoints/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

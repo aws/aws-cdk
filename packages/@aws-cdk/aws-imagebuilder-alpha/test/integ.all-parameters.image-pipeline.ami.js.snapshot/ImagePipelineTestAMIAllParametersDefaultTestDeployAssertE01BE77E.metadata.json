@@ -1,0 +1,20 @@
+{
+  "/ImagePipelineTest-AMI-AllParameters/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ImagePipelineTestAMIAllParametersDefaultTestDeployAssertE01BE77E.template.json"
+    }
+  ],
+  "/ImagePipelineTest-AMI-AllParameters/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ImagePipelineTest-AMI-AllParameters/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

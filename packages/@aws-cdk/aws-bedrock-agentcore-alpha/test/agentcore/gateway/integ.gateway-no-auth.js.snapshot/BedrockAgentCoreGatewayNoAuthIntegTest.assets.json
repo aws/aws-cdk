@@ -1,0 +1,20 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "858e6cac75a82025ac4225e1d4939f1c04e8fdef08143894ba1fccb03b79da2c": {
+      "displayName": "BedrockAgentCoreGatewayNoAuthIntegTest Template",
+      "source": {
+        "path": "BedrockAgentCoreGatewayNoAuthIntegTest.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-e0e2f777": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "858e6cac75a82025ac4225e1d4939f1c04e8fdef08143894ba1fccb03b79da2c.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

@@ -2,36 +2,10 @@ import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Annotations, Match, Template } from '../../assertions';
 import * as appscaling from '../../aws-applicationautoscaling';
 import * as cloudwatch from '../../aws-cloudwatch';
-import { Lazy, Stack } from '../../core';
+import { CfnParameter, Lazy, Stack } from '../../core';
 import * as lambda from '../lib';
 
 describe('alias', () => {
-  testDeprecated('version and aliases', () => {
-    const stack = new Stack();
-    const fn = new lambda.Function(stack, 'MyLambda', {
-      code: new lambda.InlineCode('hello()'),
-      handler: 'index.hello',
-      runtime: lambda.Runtime.NODEJS_LATEST,
-    });
-
-    const version = fn.addVersion('1');
-
-    new lambda.Alias(stack, 'Alias', {
-      aliasName: 'prod',
-      version,
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Version', {
-      FunctionName: { Ref: 'MyLambdaCCE802FB' },
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Alias', {
-      FunctionName: { Ref: 'MyLambdaCCE802FB' },
-      FunctionVersion: stack.resolve(version.version),
-      Name: 'prod',
-    });
-  });
-
   test('can create an alias to $LATEST', () => {
     const stack = new Stack();
     const fn = new lambda.Function(stack, 'MyLambda', {
@@ -51,94 +25,6 @@ describe('alias', () => {
       Name: 'latest',
     });
     Template.fromStack(stack).resourceCountIs('AWS::Lambda::Version', 0);
-  });
-
-  testDeprecated('can use newVersion to create a new Version', () => {
-    const stack = new Stack();
-    const fn = new lambda.Function(stack, 'MyLambda', {
-      code: new lambda.InlineCode('hello()'),
-      handler: 'index.hello',
-      runtime: lambda.Runtime.NODEJS_LATEST,
-    });
-
-    const version = fn.addVersion('NewVersion');
-
-    new lambda.Alias(stack, 'Alias', {
-      aliasName: 'prod',
-      version,
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Version', {
-      FunctionName: { Ref: 'MyLambdaCCE802FB' },
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Alias', {
-      FunctionName: { Ref: 'MyLambdaCCE802FB' },
-      Name: 'prod',
-    });
-  });
-
-  testDeprecated('can add additional versions to alias', () => {
-    const stack = new Stack();
-
-    const fn = new lambda.Function(stack, 'MyLambda', {
-      code: new lambda.InlineCode('hello()'),
-      handler: 'index.hello',
-      runtime: lambda.Runtime.NODEJS_LATEST,
-    });
-
-    const version1 = fn.addVersion('1');
-    const version2 = fn.addVersion('2');
-
-    new lambda.Alias(stack, 'Alias', {
-      aliasName: 'prod',
-      version: version1,
-      additionalVersions: [{ version: version2, weight: 0.1 }],
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Alias', {
-      FunctionVersion: stack.resolve(version1.version),
-      RoutingConfig: {
-        AdditionalVersionWeights: [
-          {
-            FunctionVersion: stack.resolve(version2.version),
-            FunctionWeight: 0.1,
-          },
-        ],
-      },
-    });
-  });
-
-  testDeprecated('version and aliases with provisioned execution', () => {
-    const stack = new Stack();
-    const fn = new lambda.Function(stack, 'MyLambda', {
-      code: new lambda.InlineCode('hello()'),
-      handler: 'index.hello',
-      runtime: lambda.Runtime.NODEJS_LATEST,
-    });
-
-    const pce = 5;
-    const version = fn.addVersion('1', undefined, 'testing', pce);
-
-    new lambda.Alias(stack, 'Alias', {
-      aliasName: 'prod',
-      version,
-      provisionedConcurrentExecutions: pce,
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Version', {
-      ProvisionedConcurrencyConfig: {
-        ProvisionedConcurrentExecutions: 5,
-      },
-    });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Alias', {
-      FunctionVersion: stack.resolve(version.version),
-      Name: 'prod',
-      ProvisionedConcurrencyConfig: {
-        ProvisionedConcurrentExecutions: 5,
-      },
-    });
   });
 
   test('sanity checks on version weights', () => {
@@ -214,39 +100,27 @@ describe('alias', () => {
     });
   });
 
-  testDeprecated('sanity checks provisionedConcurrentExecutions', () => {
+  test('provisionedConcurrentExecutions can be a token', () => {
     const stack = new Stack();
-    const pce = -1;
-
     const fn = new lambda.Function(stack, 'MyLambda', {
       code: new lambda.InlineCode('hello()'),
       handler: 'index.hello',
       runtime: lambda.Runtime.NODEJS_LATEST,
     });
+    const pce = new CfnParameter(stack, 'ProvisionedConcurrentExecutions', { type: 'Number' });
 
-    // WHEN: Alias provisionedConcurrencyConfig less than 0
-    expect(() => {
-      new lambda.Alias(stack, 'Alias1', {
-        aliasName: 'prod',
-        version: fn.currentVersion,
-        provisionedConcurrentExecutions: pce,
-      });
-    }).toThrow();
+    new lambda.Alias(stack, 'Alias', {
+      aliasName: 'prod',
+      version: fn.currentVersion,
+      provisionedConcurrentExecutions: pce.valueAsNumber,
+    });
 
-    // WHEN: Version provisionedConcurrencyConfig less than 0
-    expect(() => {
-      new lambda.Version(stack, 'Version 1', {
-        lambda: fn,
-        codeSha256: undefined,
-        description: undefined,
-        provisionedConcurrentExecutions: pce,
-      });
-    }).toThrow();
-
-    // WHEN: Adding a version provisionedConcurrencyConfig less than 0
-    expect(() => {
-      fn.addVersion('1', undefined, undefined, pce);
-    }).toThrow();
+    Template.fromStack(stack).hasResourceProperties('AWS::Lambda::Alias', {
+      Name: 'prod',
+      ProvisionedConcurrencyConfig: {
+        ProvisionedConcurrentExecutions: { Ref: 'ProvisionedConcurrentExecutions' },
+      },
+    });
   });
 
   test('alias exposes real Lambdas role', () => {
@@ -687,7 +561,7 @@ describe('alias', () => {
       runtime: lambda.Runtime.NODEJS_LATEST,
       tenancyConfig: lambda.TenancyConfig.PER_TENANT,
     });
-    const version = fn.addVersion('1');
+    const version = fn.currentVersion;
 
     // WHEN & THEN
     expect(() => new lambda.Alias(stack, 'Alias', {

@@ -26,22 +26,13 @@ import { UsagePlan } from './usage-plan';
 import * as cloudwatch from '../../aws-cloudwatch';
 import type * as ec2 from '../../aws-ec2';
 import * as iam from '../../aws-iam';
-import type {
-  IResource as IResourceBase,
-  Size,
-} from '../../core';
-import {
-  ArnFormat,
-  CfnOutput,
-  FeatureFlags,
-  Lazy,
-  RemovalPolicy,
-  Resource,
-  Stack,
-  Token,
-} from '../../core';
+import type { IResource as IResourceBase, Size } from '../../core';
+import { ArnFormat, CfnOutput, FeatureFlags, RemovalPolicy, Resource, Stack, Token } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
+import type { IBox, ISetBox } from '../../core/lib/helpers-internal';
+import { Box } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
+import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import { applyInjectors } from '../../core/lib/prop-injectors-helpers';
@@ -95,9 +86,9 @@ export interface IRestApi extends IResourceBase, IRestApiRef {
    * @returns The "execute-api" ARN.
    * @default "*" returns the execute API ARN for all methods/resources in
    * this API.
-   * @param method The method (default `*`)
-   * @param path The resource path. Must start with '/' (default `*`)
-   * @param stage The stage (default `*`)
+   * @param method - The method (default `*`)
+   * @param path - The resource path. Must start with '/' (default `*`)
+   * @param stage - The stage (default `*`)
    */
   arnForExecuteApi(method?: string, path?: string, stage?: string): string;
 }
@@ -242,16 +233,9 @@ export interface RestApiBaseProps {
 }
 
 /**
- * Represents the props that all Rest APIs share.
- * @deprecated - superseded by `RestApiBaseProps`
- */
-export interface RestApiOptions extends RestApiBaseProps, ResourceOptions {
-}
-
-/**
  * Props to create a new instance of RestApi
  */
-export interface RestApiProps extends RestApiOptions {
+export interface RestApiProps extends RestApiBaseProps, ResourceOptions {
 
   /**
    * The list of binary media mime-types that are supported by the RestApi
@@ -424,9 +408,21 @@ export abstract class RestApiBase extends Resource implements IRestApi, iam.IRes
 
   private _latestDeployment?: Deployment;
   private _domainName?: DomainName;
-  private _allowedVpcEndpoints: Set<ec2.IVPCEndpointRef> = new Set();
+  private allowedVpcEndpoints: ISetBox<ec2.IVPCEndpointRef> = Box.fromSet();
 
-  protected resourcePolicy?: iam.PolicyDocument;
+  private readonly _resourcePolicy: IBox<iam.PolicyDocument | undefined> = Box.fromValue<iam.PolicyDocument | undefined>(undefined);
+
+  /**
+   * A policy document that contains the resource policy for this RestApi.
+   */
+  protected get resourcePolicy(): iam.PolicyDocument | undefined {
+    return this._resourcePolicy.get() as iam.PolicyDocument | undefined;
+  }
+
+  protected set resourcePolicy(value: iam.PolicyDocument | undefined) {
+    this._resourcePolicy.set(value);
+  }
+
   protected cloudWatchAccount?: CfnAccount;
 
   constructor(scope: Construct, id: string, props: RestApiBaseProps = { }) {
@@ -440,6 +436,27 @@ export abstract class RestApiBase extends Resource implements IRestApi, iam.IRes
   }
 
   public abstract addToResourcePolicy(statement: iam.PolicyStatement): iam.AddToResourcePolicyResult;
+
+  /**
+   * @internal
+   */
+  protected _setResourcePolicy(policy: iam.PolicyDocument | undefined): void {
+    this._resourcePolicy.set(policy);
+  }
+
+  /**
+   * @internal
+   */
+  protected _updateResourcePolicy(fn: (doc: iam.PolicyDocument | undefined) => iam.PolicyDocument | undefined): void {
+    this._resourcePolicy.update(fn);
+  }
+
+  /**
+   * @internal
+   */
+  protected get _resourcePolicyAsToken(): any {
+    return Token.asAny(this._resourcePolicy);
+  }
 
   /**
    * Returns the URL for an HTTP path.
@@ -456,8 +473,8 @@ export abstract class RestApiBase extends Resource implements IRestApi, iam.IRes
 
   /**
    * Defines an API Gateway domain name and maps it to this API.
-   * @param id The construct id
-   * @param options custom domain options
+   * @param id - The construct id
+   * @param options - custom domain options
    */
   public addDomainName(id: string, options: DomainNameOptions): DomainName {
     const domainName = new DomainName(this, id, {
@@ -519,16 +536,14 @@ export abstract class RestApiBase extends Resource implements IRestApi, iam.IRes
    *
    * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-resource-policies-examples.html#apigateway-resource-policies-source-vpc-example
    *
-   * @param vpcEndpoints the interface VPC endpoints to grant access to
+   * @param vpcEndpoints - the interface VPC endpoints to grant access to
    */
   public grantInvokeFromVpcEndpointsOnly(vpcEndpoints: ec2.IVpcEndpoint[]): void {
-    vpcEndpoints.forEach(endpoint => this._allowedVpcEndpoints.add(endpoint));
+    vpcEndpoints.forEach(endpoint => this.allowedVpcEndpoints.add(endpoint));
 
-    const endpoints = Lazy.list({
-      produce: () => {
-        return Array.from(this._allowedVpcEndpoints).map(endpoint => endpoint.vpcEndpointRef.vpcEndpointId);
-      },
-    });
+    const endpoints = Token.asList(this.allowedVpcEndpoints.derive(es => {
+      return Array.from(es).map(endpoint => endpoint.vpcEndpointRef.vpcEndpointId);
+    }));
 
     this.addToResourcePolicy(new iam.PolicyStatement({
       principals: [new iam.AnyPrincipal()],
@@ -695,20 +710,6 @@ export abstract class RestApiBase extends Resource implements IRestApi, iam.IRes
   }
 
   /**
-   * @deprecated This method will be made internal. No replacement
-   */
-  protected configureCloudWatchRole(apiResource: CfnRestApi) {
-    this._configureCloudWatchRole(apiResource);
-  }
-
-  /**
-   * @deprecated This method will be made internal. No replacement
-   */
-  protected configureDeployment(props: RestApiBaseProps) {
-    this._configureDeployment(props);
-  }
-
-  /**
    * @internal
    */
   protected _configureDeployment(props: RestApiBaseProps) {
@@ -791,6 +792,7 @@ export abstract class RestApiBase extends Resource implements IRestApi, iam.IRes
  * @resource AWS::ApiGateway::RestApi
  */
 @propertyInjectable
+@noBoxStackTraces
 export class SpecRestApi extends RestApiBase {
   /**
    * Uniquely identifies this class.
@@ -816,10 +818,10 @@ export class SpecRestApi extends RestApiBase {
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
     const apiDefConfig = props.apiDefinition.bind(this);
-    this.resourcePolicy = props.policy;
+    this._setResourcePolicy(props.policy);
     const resource = new CfnRestApi(this, 'Resource', {
       name: this.restApiName,
-      policy: Lazy.any({ produce: () => this.resourcePolicy }),
+      policy: this._resourcePolicyAsToken,
       failOnWarnings: props.failOnWarnings,
       minimumCompressionSize: props.minCompressionSize?.toBytes(),
       binaryMediaTypes: props.binaryMediaTypes,
@@ -852,12 +854,15 @@ export class SpecRestApi extends RestApiBase {
    *
    * Note that this does not work with imported rest api.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   @MethodMetadata()
   public addToResourcePolicy(statement: iam.PolicyStatement): iam.AddToResourcePolicyResult {
-    this.resourcePolicy = this.resourcePolicy ?? new iam.PolicyDocument();
-    this.resourcePolicy.addStatements(statement);
+    this._updateResourcePolicy(doc => {
+      const d = doc ?? new iam.PolicyDocument();
+      d.addStatements(statement);
+      return d;
+    });
 
     return { statementAdded: true, policyDependable: this };
   }
@@ -894,6 +899,7 @@ export interface RestApiAttributes {
  * public endpoint.
  */
 @propertyInjectable
+@noBoxStackTraces
 export class RestApi extends RestApiBase {
   /**
    * Uniquely identifies this class.
@@ -973,12 +979,12 @@ export class RestApi extends RestApiBase {
       throw new ValidationError(lit`PropertiesMinCompressionSizeMinimum`, 'both properties minCompressionSize and minimumCompressionSize cannot be set at once.', scope);
     }
 
-    this.resourcePolicy = props.policy;
+    this._setResourcePolicy(props.policy);
 
     const resource = new CfnRestApi(this, 'Resource', {
       name: this.physicalName,
       description: props.description,
-      policy: Lazy.any({ produce: () => this.resourcePolicy }),
+      policy: this._resourcePolicyAsToken,
       failOnWarnings: props.failOnWarnings,
       minimumCompressionSize: props.minCompressionSize?.toBytes() ?? props.minimumCompressionSize,
       binaryMediaTypes: props.binaryMediaTypes,
@@ -1012,12 +1018,15 @@ export class RestApi extends RestApiBase {
    *
    * Note that this does not work with imported rest api.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   @MethodMetadata()
   public addToResourcePolicy(statement: iam.PolicyStatement): iam.AddToResourcePolicyResult {
-    this.resourcePolicy = this.resourcePolicy ?? new iam.PolicyDocument();
-    this.resourcePolicy.addStatements(statement);
+    this._updateResourcePolicy(doc => {
+      const d = doc ?? new iam.PolicyDocument();
+      d.addStatements(statement);
+      return d;
+    });
 
     return { statementAdded: true, policyDependable: this };
   }
@@ -1188,8 +1197,6 @@ class RootResource extends ResourceBase {
   public readonly defaultMethodOptions?: MethodOptions | undefined;
   public readonly defaultCorsPreflightOptions?: CorsOptions | undefined;
 
-  private readonly _restApi?: RestApi;
-
   constructor(api: RestApiBase, props: ResourceOptions, resourceId: string) {
     super(api, 'Default');
     props = applyInjectors(RootResource.PROPERTY_INJECTION_ID, props, {
@@ -1207,24 +1214,9 @@ class RootResource extends ResourceBase {
     this.resourceId = resourceId;
     this.path = '/';
 
-    if (api instanceof RestApi) {
-      this._restApi = api;
-    }
-
     if (this.defaultCorsPreflightOptions) {
       this.addCorsPreflight(this.defaultCorsPreflightOptions);
     }
-  }
-
-  /**
-   * Get the RestApi associated with this Resource.
-   * @deprecated - Throws an error if this Resource is not associated with an instance of `RestApi`. Use `api` instead.
-   */
-  public get restApi(): RestApi {
-    if (!this._restApi) {
-      throw new ValidationError(lit`RestapiAvailableResourceConnected`, 'RestApi is not available on Resource not connected to an instance of RestApi. Use `api` instead', this);
-    }
-    return this._restApi;
   }
 }
 

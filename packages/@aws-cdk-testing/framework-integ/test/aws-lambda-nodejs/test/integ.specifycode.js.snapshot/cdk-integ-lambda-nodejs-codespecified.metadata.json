@@ -1,0 +1,77 @@
+{
+  "/cdk-integ-lambda-nodejs-codespecified": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdk-integ-lambda-nodejs-codespecified.template.json"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-codespecified/codespecified": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "handler": "*",
+        "code": "*",
+        "runtime": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "handler": "*",
+        "code": "*"
+      }
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-codespecified/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-codespecified/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-codespecified/codespecified/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-codespecified/codespecified/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "codespecified4DB27836"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-codespecified/Exports/Output{\"Ref\":\"codespecified4DB27836\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefcodespecified4DB278361BE8156E"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-codespecified/codespecified/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "codespecifiedServiceRole6246BDD0"
+    }
+  ],
+  "/cdk-integ-lambda-nodejs-codespecified/codespecified/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ]
+}

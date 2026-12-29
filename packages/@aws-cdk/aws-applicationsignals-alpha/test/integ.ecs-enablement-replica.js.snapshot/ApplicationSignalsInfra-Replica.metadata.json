@@ -1,0 +1,559 @@
+{
+  "/ApplicationSignalsInfra-Replica": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at InfraStack._silenceLiteralAzWarning (/workspace/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
+        "    at get availabilityZones (/workspace/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
+        "    at new Vpc (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
+        "    at new InfraStack (/workspace/packages/@aws-cdk/aws-applicationsignals-alpha/test/integ.ecs-enablement-replica.js:66:21)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk/aws-applicationsignals-alpha/test/integ.ecs-enablement-replica.js:175:20)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ApplicationSignalsInfra-Replica.template.json"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSTaskRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "roleName": "*",
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addManagedPolicy": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSTaskExecutionRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "roleName": "*",
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/Custom::VpcRestrictDefaultSGCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/TestCluster": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "vpc": "*"
+      }
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/Namespace": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "vpc": "*",
+        "name": "*"
+      }
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSSG": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "vpc": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addIngressRule": [
+          "*",
+          {}
+        ]
+      }
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSTaskRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSTaskRoleF2ADB362"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSTaskRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSTaskExecutionRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSTaskExecutionRole911F5A4F"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCB65D497F"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PublicSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addNatGateway": [
+          "*",
+          {
+            "maxDrainDuration": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PublicSubnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addNatGateway": [
+          "*",
+          {
+            "maxDrainDuration": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PrivateSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PrivateSubnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/IGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCIGWA5DF967D"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/VPCGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCVPCGWBBCD282B"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/RestrictDefaultSecurityGroupCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/Custom::VpcRestrictDefaultSGCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/Custom::VpcRestrictDefaultSGCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/TestCluster/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TestClusterE0095054"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/Namespace/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Namespace9B63B8C8"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSSG/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSSG6D882F29"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSSG/from ApplicationSignalsInfraReplicaECSSG4E03F621:0-65535": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSSGfromApplicationSignalsInfraReplicaECSSG4E03F621065535C290991E"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/Exports/Output{\"Fn::GetAtt\":[\"ECSTaskExecutionRole911F5A4F\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttECSTaskExecutionRole911F5A4FArn90EDA8DE"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/Exports/Output{\"Fn::GetAtt\":[\"ECSTaskRoleF2ADB362\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttECSTaskRoleF2ADB362Arn397CEC35"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/Exports/Output{\"Ref\":\"TestClusterE0095054\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefTestClusterE00950540C50D0A5"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/Exports/Output{\"Ref\":\"ECSVPCPrivateSubnet1Subnet47127919\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefECSVPCPrivateSubnet1Subnet47127919A0DA97A7"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/Exports/Output{\"Ref\":\"ECSVPCPrivateSubnet2Subnet3DDEA4A1\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefECSVPCPrivateSubnet2Subnet3DDEA4A1B9FACCA0"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/Exports/Output{\"Fn::GetAtt\":[\"ECSSG6D882F29\",\"GroupId\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttECSSG6D882F29GroupId3205927F"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/Exports/Output{\"Fn::GetAtt\":[\"Namespace9B63B8C8\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttNamespace9B63B8C8ArnC7278E2B"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSTaskRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSTaskRoleDefaultPolicy82FC9293"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PublicSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPublicSubnet1SubnetF687C8BC"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PublicSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPublicSubnet1RouteTable08125A7E"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PublicSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPublicSubnet1RouteTableAssociation05712F96"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PublicSubnet1/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPublicSubnet1DefaultRouteE3BABCF5"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PublicSubnet1/EIP": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPublicSubnet1EIP5508CF3B"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PublicSubnet1/NATGateway": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPublicSubnet1NATGateway3F55CBA0"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PublicSubnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPublicSubnet2Subnet65EAA6C3"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PublicSubnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPublicSubnet2RouteTable3903EDDF"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PublicSubnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPublicSubnet2RouteTableAssociationB2369E99"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PublicSubnet2/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPublicSubnet2DefaultRoute4839A28E"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PublicSubnet2/EIP": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPublicSubnet2EIP7688D464"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PublicSubnet2/NATGateway": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPublicSubnet2NATGateway6CF45DA2"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PrivateSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPrivateSubnet1Subnet47127919"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PrivateSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPrivateSubnet1RouteTable6DDD0E2A"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PrivateSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPrivateSubnet1RouteTableAssociationFF4079C4"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PrivateSubnet1/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPrivateSubnet1DefaultRoute796C9E0B"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PrivateSubnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPrivateSubnet2Subnet3DDEA4A1"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PrivateSubnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPrivateSubnet2RouteTable6C7BC896"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PrivateSubnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPrivateSubnet2RouteTableAssociation3172EDC5"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/PrivateSubnet2/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCPrivateSubnet2DefaultRouteDC044AA2"
+    }
+  ],
+  "/ApplicationSignalsInfra-Replica/ECSVPC/RestrictDefaultSecurityGroupCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ECSVPCRestrictDefaultSecurityGroupCustomResourceB6CA0A9F"
+    }
+  ]
+}

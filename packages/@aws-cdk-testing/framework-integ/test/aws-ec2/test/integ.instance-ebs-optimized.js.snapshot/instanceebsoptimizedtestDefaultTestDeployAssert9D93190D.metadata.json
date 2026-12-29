@@ -1,0 +1,20 @@
+{
+  "/instance-ebs-optimized-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "instanceebsoptimizedtestDefaultTestDeployAssert9D93190D.template.json"
+    }
+  ],
+  "/instance-ebs-optimized-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/instance-ebs-optimized-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

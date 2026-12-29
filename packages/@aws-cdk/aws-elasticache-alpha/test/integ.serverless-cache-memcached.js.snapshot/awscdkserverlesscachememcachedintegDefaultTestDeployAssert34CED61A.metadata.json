@@ -1,0 +1,20 @@
+{
+  "/aws-cdk-serverless-cache-memcached-integ/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkserverlesscachememcachedintegDefaultTestDeployAssert34CED61A.template.json"
+    }
+  ],
+  "/aws-cdk-serverless-cache-memcached-integ/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-serverless-cache-memcached-integ/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

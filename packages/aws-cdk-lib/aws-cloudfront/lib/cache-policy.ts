@@ -50,7 +50,7 @@ export interface CachePolicyProps {
   /**
    * The default amount of time for objects to stay in the CloudFront cache.
    * Only used when the origin does not send Cache-Control or Expires headers with the object.
-   * @default - The greater of 1 day and ``minTtl``
+   * @default - The greater of 1 day and `minTtl`
    */
   readonly defaultTtl?: Duration;
 
@@ -63,7 +63,7 @@ export interface CachePolicyProps {
   /**
    * The maximum amount of time for objects to stay in the CloudFront cache.
    * CloudFront uses this value only when the origin sends Cache-Control or Expires headers with the object.
-   * @default - The greater of 1 year and ``defaultTtl``
+   * @default - The greater of 1 year and `defaultTtl`
    */
   readonly maxTtl?: Duration;
 
@@ -102,7 +102,7 @@ export interface CachePolicyProps {
  * A Cache Policy configuration.
  *
  * @resource AWS::CloudFront::CachePolicy
- * @link https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html
+ * @see https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html
  */
 @propertyInjectable
 export class CachePolicy extends Resource implements ICachePolicy {
@@ -178,7 +178,7 @@ export class CachePolicy extends Resource implements ICachePolicy {
       throw new ValidationError(lit`CachepolicynameOnlyInclude`, `'cachePolicyName' can only include '-', '_', and alphanumeric characters, got: '${cachePolicyName}'`, this);
     }
 
-    if (cachePolicyName.length > 128) {
+    if (!Token.isUnresolved(cachePolicyName) && cachePolicyName.length > 128) {
       throw new ValidationError(lit`CachepolicynameCannotLongerThan`, `'cachePolicyName' cannot be longer than 128 characters, got: '${cachePolicyName.length}'`, this);
     }
 

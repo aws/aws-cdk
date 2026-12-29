@@ -1,0 +1,20 @@
+{
+  "/integ-test-bucket-deployment-security-groups-single/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integtestbucketdeploymentsecuritygroupssingleDefaultTestDeployAssertF71119E8.template.json"
+    }
+  ],
+  "/integ-test-bucket-deployment-security-groups-single/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-test-bucket-deployment-security-groups-single/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

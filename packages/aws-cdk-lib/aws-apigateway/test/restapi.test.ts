@@ -5,7 +5,7 @@ import { GatewayVpcEndpoint } from '../../aws-ec2';
 import * as ec2 from '../../aws-ec2';
 import * as iam from '../../aws-iam';
 import type { CfnElement } from '../../core';
-import { App, CfnResource, Lazy, RemovalPolicy, Size, Stack } from '../../core';
+import { App, CfnResource, Lazy, RemovalPolicy, Size, Stack, Validations } from '../../core';
 import { JSII_RUNTIME_SYMBOL } from '../../core/lib/constants';
 import * as cx_api from '../../cx-api';
 import * as apigw from '../lib';
@@ -13,7 +13,15 @@ import * as apigw from '../lib';
 let stack: Stack;
 beforeEach(() => {
   stack = new Stack();
+  acknowledgeCloudFormationValidateWarnings(stack);
 });
+
+function acknowledgeCloudFormationValidateWarnings(s: Stack) {
+  Validations.of(s).acknowledge({
+    id: 'CloudFormation-Validate::W3660',
+    reason: 'We mix resources and Flutter definitions on purpose',
+  });
+}
 
 describe('restapi', () => {
   test('minimal setup', () => {
@@ -145,6 +153,7 @@ describe('restapi', () => {
     // GIVEN
     const app = new App();
     stack = new Stack(app, 'my-stack');
+    acknowledgeCloudFormationValidateWarnings(stack);
     const api = new apigw.RestApi(stack, 'API');
 
     // WHEN
@@ -346,6 +355,7 @@ describe('restapi', () => {
       },
     });
     stack = new Stack(app);
+    acknowledgeCloudFormationValidateWarnings(stack);
     const api = new apigw.RestApi(stack, 'myapi');
     api.root.addMethod('GET');
 
@@ -878,30 +888,6 @@ describe('restapi', () => {
     });
   });
 
-  testDeprecated('"restApi" and "api" properties return the RestApi correctly', () => {
-    // WHEN
-    const api = new apigw.RestApi(stack, 'test-api');
-    const method = api.root.addResource('pets').addMethod('GET');
-
-    // THEN
-    expect(method.restApi).toBeDefined();
-    expect(method.api).toBeDefined();
-    expect(stack.resolve(method.api.restApiId)).toEqual(stack.resolve(method.restApi.restApiId));
-  });
-
-  testDeprecated('"restApi" throws an error on imported while "api" returns correctly', () => {
-    // WHEN
-    const api = apigw.RestApi.fromRestApiAttributes(stack, 'test-api', {
-      restApiId: 'test-rest-api-id',
-      rootResourceId: 'test-root-resource-id',
-    });
-    const method = api.root.addResource('pets').addMethod('GET');
-
-    // THEN
-    expect(() => method.restApi).toThrow(/not available on Resource not connected to an instance of RestApi/);
-    expect(method.api).toBeDefined();
-  });
-
   test('RestApi minCompressionSize', () => {
     // GIVEN
     const app = new App({
@@ -911,6 +897,7 @@ describe('restapi', () => {
     });
 
     stack = new Stack(app);
+    acknowledgeCloudFormationValidateWarnings(stack);
     const api = new apigw.RestApi(stack, 'RestApi', {
       minCompressionSize: Size.bytes(1024),
     });
@@ -934,6 +921,7 @@ describe('restapi', () => {
     });
 
     stack = new Stack(app);
+    acknowledgeCloudFormationValidateWarnings(stack);
     const api = new apigw.RestApi(stack, 'RestApi', {
       minimumCompressionSize: 1024,
     });
@@ -958,6 +946,7 @@ describe('restapi', () => {
 
     // WHEN
     stack = new Stack(app);
+    acknowledgeCloudFormationValidateWarnings(stack);
 
     // THEN
     expect(() => new apigw.RestApi(stack, 'RestApi', {
@@ -1132,6 +1121,7 @@ describe('SpecRestApi', () => {
     });
 
     stack = new Stack(app);
+    acknowledgeCloudFormationValidateWarnings(stack);
     const api = new apigw.SpecRestApi(stack, 'SpecRestApi', {
       apiDefinition: apigw.ApiDefinition.fromInline({ foo: 'bar' }),
     });
@@ -1154,6 +1144,7 @@ describe('SpecRestApi', () => {
     });
 
     stack = new Stack(app);
+    acknowledgeCloudFormationValidateWarnings(stack);
     const api = new apigw.SpecRestApi(stack, 'SpecRestApi', {
       apiDefinition: apigw.ApiDefinition.fromInline({ foo: 'bar' }),
       minCompressionSize: Size.bytes(1024),
@@ -1178,6 +1169,7 @@ describe('SpecRestApi', () => {
     });
 
     stack = new Stack(app);
+    acknowledgeCloudFormationValidateWarnings(stack);
     const api = new apigw.SpecRestApi(stack, 'SpecRestApi', {
       apiDefinition: apigw.ApiDefinition.fromInline({ foo: 'bar' }),
       binaryMediaTypes: ['image/png', 'application/octet-stream'],
@@ -1553,7 +1545,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
       });
 
@@ -1596,7 +1587,6 @@ describe('SpecRestApi', () => {
               resources: [Stack.of(stack).formatArn({
                 service: 'execute-api',
                 resource: '*',
-                sep: '/',
               })],
             }),
           ],
@@ -1609,7 +1599,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
         effect: iam.Effect.DENY,
         principals: [new iam.AnyPrincipal()],
@@ -1685,7 +1674,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
       });
 
@@ -1729,7 +1717,6 @@ describe('SpecRestApi', () => {
               resources: [Stack.of(stack).formatArn({
                 service: 'execute-api',
                 resource: '*',
-                sep: '/',
               })],
             }),
           ],
@@ -1742,7 +1729,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
         effect: iam.Effect.DENY,
         principals: [new iam.AnyPrincipal()],
@@ -1817,7 +1803,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
       }));
 
@@ -1837,7 +1822,6 @@ describe('SpecRestApi', () => {
         resources: [Stack.of(stack).formatArn({
           service: 'execute-api',
           resource: '*',
-          sep: '/',
         })],
       }));
 
@@ -2017,19 +2001,20 @@ describe('SpecRestApi', () => {
 });
 
 describe('telemetry metadata', () => {
+  beforeEach(() => {
+    // In case we didn't compile using jsii
+    if (!(apigw.RestApi as any).hasOwnProperty(JSII_RUNTIME_SYMBOL)) {
+      (apigw.RestApi as any)[JSII_RUNTIME_SYMBOL] = {
+        fqn: 'aws-cdk-lib.aws-apigateway.RestApi',
+      };
+    }
+  });
+
   it('redaction happens when feature flag is enabled', () => {
     const app = new App();
     app.node.setContext(cx_api.ENABLE_ADDITIONAL_METADATA_COLLECTION, true);
     stack = new Stack(app);
-
-    const mockConstructor = {
-      [JSII_RUNTIME_SYMBOL]: {
-        fqn: 'aws-cdk-lib.aws-apigateway.RestApi',
-      },
-    };
-    jest.spyOn(Object, 'getPrototypeOf').mockReturnValue({
-      constructor: mockConstructor,
-    });
+    acknowledgeCloudFormationValidateWarnings(stack);
 
     const api = new apigw.RestApi(stack, 'myapi', {
       defaultMethodOptions: {
@@ -2056,15 +2041,7 @@ describe('telemetry metadata', () => {
     const app = new App();
     app.node.setContext(cx_api.ENABLE_ADDITIONAL_METADATA_COLLECTION, false);
     stack = new Stack(app);
-
-    const mockConstructor = {
-      [JSII_RUNTIME_SYMBOL]: {
-        fqn: 'aws-cdk-lib.aws-apigateway.RestApi',
-      },
-    };
-    jest.spyOn(Object, 'getPrototypeOf').mockReturnValue({
-      constructor: mockConstructor,
-    });
+    acknowledgeCloudFormationValidateWarnings(stack);
 
     const api = new apigw.RestApi(stack, 'myapi', {
       defaultMethodOptions: {

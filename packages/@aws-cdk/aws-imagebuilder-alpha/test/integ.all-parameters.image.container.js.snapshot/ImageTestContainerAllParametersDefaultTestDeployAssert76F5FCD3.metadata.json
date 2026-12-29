@@ -1,0 +1,20 @@
+{
+  "/ImageTest-Container-AllParameters/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ImageTestContainerAllParametersDefaultTestDeployAssert76F5FCD3.template.json"
+    }
+  ],
+  "/ImageTest-Container-AllParameters/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ImageTest-Container-AllParameters/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

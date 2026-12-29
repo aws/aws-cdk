@@ -1,0 +1,20 @@
+{
+  "/CapacityProviderDefaultsTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "CapacityProviderDefaultsTestDefaultTestDeployAssert3D74D40E.template.json"
+    }
+  ],
+  "/CapacityProviderDefaultsTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/CapacityProviderDefaultsTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

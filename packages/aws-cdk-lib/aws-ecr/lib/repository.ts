@@ -11,7 +11,6 @@ import type { IResource } from '../../core';
 import {
   Annotations,
   ArnFormat,
-  Lazy,
   RemovalPolicy,
   Resource,
   Stack,
@@ -25,8 +24,10 @@ import {
   ValidationError,
   UnscopedValidationError,
 } from '../../core';
-import { memoizedGetter } from '../../core/lib/helpers-internal';
+import type { IArrayBox, IBox } from '../../core/lib/helpers-internal';
+import { Box, memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
+import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import { AutoDeleteImagesProvider } from '../../custom-resource-handlers/dist/aws-ecr/auto-delete-images-provider.generated';
@@ -74,16 +75,16 @@ export interface IRepository extends IResource, IRepositoryRef {
    *
    *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[:TAG]
    *
-   * @param tag Image tag to use (tools usually default to "latest" if omitted)
+   * @param tag - Image tag to use (tools usually default to "latest" if omitted)
    */
   repositoryUriForTag(tag?: string): string;
 
   /**
    * Returns the URI of the repository for a certain digest. Can be used in `docker push/pull`.
    *
-   *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]
+   *    `ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]`
    *
-   * @param digest Image digest to use (tools usually default to the image with the "latest" tag if omitted)
+   * @param digest - Image digest to use (tools usually default to the image with the "latest" tag if omitted)
    */
   repositoryUriForDigest(digest?: string): string;
 
@@ -91,9 +92,9 @@ export interface IRepository extends IResource, IRepositoryRef {
    * Returns the URI of the repository for a certain tag or digest, inferring based on the syntax of the tag. Can be used in `docker push/pull`.
    *
    *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[:TAG]
-   *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]
+   *    `ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]`
    *
-   * @param tagOrDigest Image tag or digest to use (tools usually default to the image with the "latest" tag if omitted)
+   * @param tagOrDigest - Image tag or digest to use (tools usually default to the image with the "latest" tag if omitted)
    */
   repositoryUriForTagOrDigest(tagOrDigest?: string): string;
 
@@ -133,8 +134,8 @@ export interface IRepository extends IResource, IRepositoryRef {
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   onCloudTrailEvent(id: string, options?: events.OnEventOptions): events.Rule;
 
@@ -145,8 +146,8 @@ export interface IRepository extends IResource, IRepositoryRef {
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   onCloudTrailImagePushed(id: string, options?: OnCloudTrailImagePushedOptions): events.Rule;
 
@@ -154,8 +155,8 @@ export interface IRepository extends IResource, IRepositoryRef {
    * Defines an AWS CloudWatch event rule that can trigger a target when the image scan is completed
    *
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   onImageScanCompleted(id: string, options?: OnImageScanCompletedOptions): events.Rule;
 
@@ -236,7 +237,7 @@ export abstract class RepositoryBase extends Resource implements IRepository {
    *
    *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[:TAG]
    *
-   * @param tag Optional image tag
+   * @param tag - Optional image tag
    */
   public repositoryUriForTag(tag?: string): string {
     const tagSuffix = tag ? `:${tag}` : '';
@@ -246,9 +247,9 @@ export abstract class RepositoryBase extends Resource implements IRepository {
   /**
    * Returns the URL of the repository. Can be used in `docker push/pull`.
    *
-   *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]
+   *    `ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]`
    *
-   * @param digest Optional image digest
+   * @param digest - Optional image digest
    */
   public repositoryUriForDigest(digest?: string): string {
     const digestSuffix = digest ? `@${digest}` : '';
@@ -259,9 +260,9 @@ export abstract class RepositoryBase extends Resource implements IRepository {
    * Returns the URL of the repository. Can be used in `docker push/pull`.
    *
    *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[:TAG]
-   *    ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]
+   *    `ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPOSITORY[@DIGEST]`
    *
-   * @param tagOrDigest Optional image tag or digest (digests must start with `sha256:`)
+   * @param tagOrDigest - Optional image tag or digest (digests must start with `sha256:`)
    */
   public repositoryUriForTagOrDigest(tagOrDigest?: string): string {
     if (tagOrDigest?.startsWith('sha256:')) {
@@ -273,8 +274,7 @@ export abstract class RepositoryBase extends Resource implements IRepository {
 
   /**
    * Returns the repository URI, with an appended suffix, if provided.
-   * @param suffix An image tag or an image digest.
-   * @private
+   * @param suffix - An image tag or an image digest.
    */
   private repositoryUriWithSuffix(suffix?: string): string {
     const parts = this.stack.splitArn(this.repositoryArn, ArnFormat.SLASH_RESOURCE_NAME);
@@ -287,8 +287,8 @@ export abstract class RepositoryBase extends Resource implements IRepository {
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   public onCloudTrailEvent(id: string, options: events.OnEventOptions = {}): events.Rule {
     const rule = new events.Rule(this, id, options);
@@ -312,8 +312,8 @@ export abstract class RepositoryBase extends Resource implements IRepository {
    * Requires that there exists at least one CloudTrail Trail in your account
    * that captures the event. This method will not create the Trail.
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   public onCloudTrailImagePushed(id: string, options: OnCloudTrailImagePushedOptions = {}): events.Rule {
     const rule = this.onCloudTrailEvent(id, options);
@@ -331,8 +331,8 @@ export abstract class RepositoryBase extends Resource implements IRepository {
    * Defines an AWS CloudWatch event rule that can trigger a target when an image scan is completed
    *
    *
-   * @param id The id of the rule
-   * @param options Options for adding the rule
+   * @param id - The id of the rule
+   * @param options - Options for adding the rule
    */
   public onImageScanCompleted(id: string, options: OnImageScanCompletedOptions = {}): events.Rule {
     const rule = new events.Rule(this, id, options);
@@ -488,7 +488,7 @@ export abstract class RepositoryBase extends Resource implements IRepository {
     }
     const repoAndPrincipalAccountCompare = Token.compareStrings(this.env.account, principalAccount);
     if (repoAndPrincipalAccountCompare === TokenComparison.BOTH_UNRESOLVED ||
-        repoAndPrincipalAccountCompare === TokenComparison.SAME) {
+      repoAndPrincipalAccountCompare === TokenComparison.SAME) {
       return undefined;
     }
 
@@ -657,6 +657,7 @@ export interface RepositoryAttributes {
  * Define an ECR repository
  */
 @propertyInjectable
+@noBoxStackTraces
 export class Repository extends RepositoryBase {
   /**
    * Uniquely identifies this class.
@@ -682,7 +683,7 @@ export class Repository extends RepositoryBase {
       throw new UnscopedValidationError(lit`CouldNotDetermineRepositoryIdentifier`, 'Could not determine repository identifier from provided options.');
     }
 
-    const response: {[key: string]: any}[] = ContextProvider.getValue(scope, {
+    const response: { [key: string]: any }[] = ContextProvider.getValue(scope, {
       provider: cxschema.ContextProvider.CC_API_PROVIDER,
       props: {
         typeName: 'AWS::ECR::Repository',
@@ -814,9 +815,9 @@ export class Repository extends RepositoryBase {
     }
   }
 
-  private readonly lifecycleRules = new Array<LifecycleRule>();
+  private readonly lifecycleRules: IArrayBox<LifecycleRule> = Box.fromArray([], { omitEmpty: false });
   private readonly registryId?: string;
-  private policyDocument?: iam.PolicyDocument;
+  private readonly _policyDocument: IBox<iam.PolicyDocument | undefined>;
   private readonly _resource: CfnRepository;
 
   @memoizedGetter
@@ -840,14 +841,16 @@ export class Repository extends RepositoryBase {
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
+    this._policyDocument = Box.fromValue(undefined);
+
     Repository.validateRepositoryName(this.physicalName);
     this.validateTagMutability(props.imageTagMutability, props.imageTagMutabilityExclusionFilters);
 
     this._resource = new CfnRepository(this, 'Resource', {
       repositoryName: this.physicalName,
       // It says "Text", but they actually mean "Object".
-      repositoryPolicyText: Lazy.any({ produce: () => this.policyDocument }),
-      lifecyclePolicy: Lazy.any({ produce: () => this.renderLifecyclePolicy() }),
+      repositoryPolicyText: this._policyDocument,
+      lifecyclePolicy: this.lifecycleRules.derive(rules => this.renderLifecyclePolicy(rules)),
       imageScanningConfiguration: props.imageScanOnPush !== undefined ? { scanOnPush: props.imageScanOnPush } : undefined,
       imageTagMutability: props.imageTagMutability,
       imageTagMutabilityExclusionFilters: props.imageTagMutabilityExclusionFilters?.map(
@@ -873,7 +876,9 @@ export class Repository extends RepositoryBase {
       this.enableAutoDeleteImages();
     }
 
-    this.node.addValidation({ validate: () => this.policyDocument?.validateForResourcePolicy() ?? [] });
+    this.node.addValidation({
+      validate: () => this._policyDocument.get()?.validateForResourcePolicy({ skipResourceValidation: true }) ?? [],
+    });
   }
 
   /**
@@ -888,11 +893,11 @@ export class Repository extends RepositoryBase {
     if (statement.resources.length) {
       Annotations.of(this).addWarningV2('@aws-cdk/aws-ecr:noResourceStatements', 'ECR resource policy does not allow resource statements.');
     }
-    if (this.policyDocument === undefined) {
-      this.policyDocument = new iam.PolicyDocument();
+    if (this._policyDocument.get() === undefined) {
+      this._policyDocument.set(new iam.PolicyDocument());
     }
-    this.policyDocument.addStatements(statement);
-    return { statementAdded: true, policyDependable: this.policyDocument };
+    this._policyDocument.get()!.addStatements(statement);
+    return { statementAdded: true, policyDependable: this._policyDocument.get()! };
   }
 
   /**
@@ -932,7 +937,7 @@ export class Repository extends RepositoryBase {
       throw new ValidationError(lit`LifecycleRuleMustContainExactlyOneAgeOrCountProperty`, `Life cycle rule must contain exactly one of 'maxImageAge' and 'maxImageCount', got: ${JSON.stringify(rule)}`, this);
     }
 
-    if (rule.tagStatus === TagStatus.ANY && this.lifecycleRules.filter(r => r.tagStatus === TagStatus.ANY).length > 0) {
+    if (rule.tagStatus === TagStatus.ANY && this.lifecycleRules.some(r => r.tagStatus === TagStatus.ANY)) {
       throw new ValidationError(lit`LifecycleCanOnlyHaveOneAnyTagStatusRule`, 'Life cycle can only have one TagStatus.Any rule', this);
     }
 
@@ -974,15 +979,15 @@ export class Repository extends RepositoryBase {
   /**
    * Render the life cycle policy object
    */
-  private renderLifecyclePolicy(): CfnRepository.LifecyclePolicyProperty | undefined {
+  private renderLifecyclePolicy(rules: readonly LifecycleRule[]): CfnRepository.LifecyclePolicyProperty | undefined {
     const stack = Stack.of(this);
     let lifecyclePolicyText: any;
 
-    if (this.lifecycleRules.length === 0 && !this.registryId) { return undefined; }
+    if (rules.length === 0 && !this.registryId) { return undefined; }
 
-    if (this.lifecycleRules.length > 0) {
+    if (rules.length > 0) {
       lifecyclePolicyText = JSON.stringify(stack.resolve({
-        rules: this.orderedLifecycleRules().map(renderLifecycleRule),
+        rules: this.orderedLifecycleRules(rules).map(renderLifecycleRule),
       }));
     }
 
@@ -997,12 +1002,12 @@ export class Repository extends RepositoryBase {
    *
    * Also applies validation of the 'any' rule.
    */
-  private orderedLifecycleRules(): LifecycleRule[] {
-    if (this.lifecycleRules.length === 0) { return []; }
+  private orderedLifecycleRules(rules: readonly LifecycleRule[]): LifecycleRule[] {
+    if (rules.length === 0) { return []; }
 
-    const prioritizedRules = this.lifecycleRules.filter(r => r.rulePriority !== undefined && r.tagStatus !== TagStatus.ANY);
-    const autoPrioritizedRules = this.lifecycleRules.filter(r => r.rulePriority === undefined && r.tagStatus !== TagStatus.ANY);
-    const anyRules = this.lifecycleRules.filter(r => r.tagStatus === TagStatus.ANY);
+    const prioritizedRules = rules.filter(r => r.rulePriority !== undefined && r.tagStatus !== TagStatus.ANY);
+    const autoPrioritizedRules = rules.filter(r => r.rulePriority === undefined && r.tagStatus !== TagStatus.ANY);
+    const anyRules = rules.filter(r => r.tagStatus === TagStatus.ANY);
     if (anyRules.length > 0 && anyRules[0].rulePriority !== undefined && autoPrioritizedRules.length > 0) {
       // Supporting this is too complex for very little value. We just prohibit it.
       throw new ValidationError(lit`CannotCombinePrioritizedAnyRuleWithUnprioritizedRules`, "Cannot combine prioritized TagStatus.Any rule with unprioritized rules. Remove rulePriority from the 'Any' rule.", this);
@@ -1174,7 +1179,7 @@ export enum TagMutability {
 export class ImageTagMutabilityExclusionFilter {
   /**
    * Creates a wildcard filter for image tag mutability exclusion
-   * @param pattern The wildcard pattern to match image tags (e.g., 'dev-*', 'release-v*')
+   * @param pattern - The wildcard pattern to match image tags (e.g., 'dev-*', 'release-v*')
    */
   public static wildcard(pattern: string): ImageTagMutabilityExclusionFilter {
     return new ImageTagMutabilityExclusionFilter('WILDCARD', pattern);
@@ -1227,7 +1232,7 @@ export class RepositoryEncryption {
   public static readonly KMS_DSSE = new RepositoryEncryption('KMS_DSSE');
 
   /**
-   * @param value the string value of the encryption
+   * @param value - the string value of the encryption
    */
   protected constructor(public readonly value: string) { }
 }

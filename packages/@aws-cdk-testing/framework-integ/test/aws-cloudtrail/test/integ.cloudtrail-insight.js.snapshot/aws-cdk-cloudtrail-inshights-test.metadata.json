@@ -1,0 +1,106 @@
+{
+  "/aws-cdk-cloudtrail-inshights-test": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-cloudtrail-inshights-test.template.json"
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights-test/S3": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy",
+        "autoDeleteObjects": true
+      }
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights-test/Custom::S3AutoDeleteObjectsCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights-test/Trail": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "bucket": "*",
+        "insightTypes": "*"
+      }
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights-test/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights-test/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights-test/S3/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "S3486F821D"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketAutoDeleteObjects"
+      }
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights-test/S3/Policy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "bucket": "*"
+      }
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights-test/S3/AutoDeleteObjectsCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights-test/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights-test/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F"
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights-test/Trail/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Trail022F0CF2"
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights-test/S3/Policy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "S3Policy2E4AA1D6"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketPolicyStatements"
+      }
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights-test/S3/AutoDeleteObjectsCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "S3AutoDeleteObjectsCustomResource5A4102C9"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "/ApplicationSignalsIntegrationECSReplicaTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ApplicationSignalsIntegrationECSReplicaTestDefaultTestDeployAssert818A098D.template.json"
+    }
+  ],
+  "/ApplicationSignalsIntegrationECSReplicaTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ApplicationSignalsIntegrationECSReplicaTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

@@ -17,7 +17,6 @@ import {
   Arn,
   ArnFormat,
   ContextProvider,
-  FeatureFlags,
   Lazy,
   Resource,
   Stack,
@@ -28,7 +27,7 @@ import { memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
-import * as cxapi from '../../cx-api';
+import type * as cxapi from '../../cx-api';
 
 /**
  * A KMS Key, either managed by this CDK app, or imported.
@@ -59,8 +58,8 @@ export interface IKey extends IResource, IKeyRef {
 
   /**
    * Adds a statement to the KMS key resource policy.
-   * @param statement The policy statement to add
-   * @param allowNoOp If this is set to `false` and there is no policy
+   * @param statement - The policy statement to add
+   * @param allowNoOp - If this is set to `false` and there is no policy
    * defined (i.e. external key), the operation will fail. Otherwise, it will
    * no-op.
    */
@@ -179,8 +178,8 @@ abstract class KeyBase extends Resource implements IKey {
 
   /**
    * Adds a statement to the KMS key resource policy.
-   * @param statement The policy statement to add
-   * @param allowNoOp If this is set to `false` and there is no policy
+   * @param statement - The policy statement to add
+   * @param allowNoOp - If this is set to `false` and there is no policy
    * defined (i.e. external key), the operation will fail. Otherwise, it will
    * no-op.
    */
@@ -513,9 +512,11 @@ export interface KeyProps {
   /**
    * Custom policy document to attach to the KMS key.
    *
-   * NOTE - If the `@aws-cdk/aws-kms:defaultKeyPolicies` feature flag is set (the default for new projects),
-   * this policy will *override* the default key policy and become the only key policy for the key. If the
-   * feature flag is not set, this policy will be appended to the default key policy.
+   * By default, the key will have a policy that grants the account root full administrative permissions.
+   *
+   * This policy will *override* that default key policy and become the only key policy for the key. Be sure
+   * to add the necessary permissions for the account root or other administrators to manage the key if
+   * you configure a custom key policy.
    *
    * @default - A policy document with permissions for the account root to
    * administer the key will be created.
@@ -541,23 +542,6 @@ export interface KeyProps {
    * @default RemovalPolicy.Retain
    */
   readonly removalPolicy?: RemovalPolicy;
-
-  /**
-   * Whether the key usage can be granted by IAM policies
-   *
-   * Setting this to true adds a default statement which delegates key
-   * access control completely to the identity's IAM policy (similar
-   * to how it works for other AWS resources). This matches the default behavior
-   * when creating KMS keys via the API or console.
-   *
-   * If the `@aws-cdk/aws-kms:defaultKeyPolicies` feature flag is set (the default for new projects),
-   * this flag will always be treated as 'true' and does not need to be explicitly set.
-   *
-   * @default - false, unless the `@aws-cdk/aws-kms:defaultKeyPolicies` feature flag is set.
-   * @see https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html#key-policy-default-allow-root-enable-iam
-   * @deprecated redundant with the `@aws-cdk/aws-kms:defaultKeyPolicies` feature flag
-   */
-  readonly trustAccountIdentities?: boolean;
 
   /**
    * Specifies the number of days in the waiting period before
@@ -599,9 +583,9 @@ export class Key extends KeyBase {
   /**
    * Import an externally defined KMS Key using its ARN.
    *
-   * @param scope  the construct that will "own" the imported key.
-   * @param id     the id of the imported key in the construct tree.
-   * @param keyArn the ARN of an existing KMS key.
+   * @param scope - the construct that will "own" the imported key.
+   * @param id - the id of the imported key in the construct tree.
+   * @param keyArn - the ARN of an existing KMS key.
    */
   public static fromKeyArn(scope: Construct, id: string, keyArn: string): IKey {
     const keyResourceName = Stack.of(scope).splitArn(keyArn, ArnFormat.SLASH_RESOURCE_NAME).resourceName;
@@ -831,26 +815,11 @@ export class Key extends KeyBase {
       }
     }
 
-    const defaultKeyPoliciesFeatureEnabled = FeatureFlags.of(this).isEnabled(cxapi.KMS_DEFAULT_KEY_POLICIES);
-
     this.policy = props.policy ?? new iam.PolicyDocument();
-    if (defaultKeyPoliciesFeatureEnabled) {
-      if (props.trustAccountIdentities === false) {
-        throw new ValidationError(lit`TrustAccountIdentitiesCannotBeFalseWithDefaultKeyPolicies`, '`trustAccountIdentities` cannot be false if the @aws-cdk/aws-kms:defaultKeyPolicies feature flag is set', this);
-      }
-
-      this.trustAccountIdentities = true;
-      // Set the default key policy if one hasn't been provided by the user.
-      if (!props.policy) {
-        this.addDefaultAdminPolicy();
-      }
-    } else {
-      this.trustAccountIdentities = props.trustAccountIdentities ?? false;
-      if (this.trustAccountIdentities) {
-        this.addDefaultAdminPolicy();
-      } else {
-        this.addLegacyAdminPolicy();
-      }
+    // Set the default key policy if one hasn't been provided by the user.
+    this.trustAccountIdentities = true;
+    if (!props.policy) {
+      this.addDefaultAdminPolicy();
     }
 
     let pendingWindowInDays;
@@ -898,52 +867,19 @@ export class Key extends KeyBase {
   }
 
   /**
-   * Adds the default key policy to the key. This policy gives the AWS account (root user) full access to the CMK,
-   * which reduces the risk of the CMK becoming unmanageable and enables IAM policies to allow access to the CMK.
+   * Adds the default key policy to the key.
+   *
+   * This policy defers full control to IAM Identity policies, which reduces the
+   * risk of the CMK becoming unmanageable.
+   *
    * This is the same policy that is default when creating a Key via the KMS API or Console.
+   *
    * @see https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html#key-policy-default
    */
   private addDefaultAdminPolicy() {
     this.addToResourcePolicy(new iam.PolicyStatement({
       resources: ['*'],
       actions: ['kms:*'],
-      principals: [new iam.AccountRootPrincipal()],
-    }));
-  }
-
-  /**
-   * Grants the account admin privileges -- not full account access -- plus the GenerateDataKey action.
-   * The GenerateDataKey action was added for interop with S3 in https://github.com/aws/aws-cdk/issues/3458.
-   *
-   * This policy is discouraged and deprecated by the `@aws-cdk/aws-kms:defaultKeyPolicies` feature flag.
-   *
-   * @link https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html#key-policy-default
-   * @deprecated
-   */
-  private addLegacyAdminPolicy() {
-    // This is equivalent to `[...perms.ADMIN_ACTIONS, 'kms:GenerateDataKey']`,
-    // but keeping this explicit ordering for backwards-compatibility (changing the ordering causes resource updates)
-    const actions = [
-      'kms:Create*',
-      'kms:Describe*',
-      'kms:Enable*',
-      'kms:List*',
-      'kms:Put*',
-      'kms:Update*',
-      'kms:Revoke*',
-      'kms:Disable*',
-      'kms:Get*',
-      'kms:Delete*',
-      'kms:ScheduleKeyDeletion',
-      'kms:CancelKeyDeletion',
-      'kms:GenerateDataKey',
-      'kms:TagResource',
-      'kms:UntagResource',
-    ];
-
-    this.addToResourcePolicy(new iam.PolicyStatement({
-      resources: ['*'],
-      actions,
       principals: [new iam.AccountRootPrincipal()],
     }));
   }

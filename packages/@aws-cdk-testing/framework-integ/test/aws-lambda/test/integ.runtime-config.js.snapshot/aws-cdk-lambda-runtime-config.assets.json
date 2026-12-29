@@ -1,0 +1,61 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0": {
+      "displayName": "AWS679f53fac002430cb0da5b7982bd2287/Code",
+      "source": {
+        "path": "asset.107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-741e1bd9": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0.zip"
+        }
+      }
+    },
+    "9678c34eca93259d11f2d714177347afd66c50116e1e08996eff893d3ca81232": {
+      "displayName": "CustomRuntimeFunction/Code",
+      "source": {
+        "path": "asset.9678c34eca93259d11f2d714177347afd66c50116e1e08996eff893d3ca81232",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-175af03c": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "9678c34eca93259d11f2d714177347afd66c50116e1e08996eff893d3ca81232.zip"
+        }
+      }
+    },
+    "41c1af7107e4fa1d4d391b9370df36e285af13d49ae3d71998ec64f3f39da1e4": {
+      "displayName": "aws-cdk-lambda-runtime-config Template",
+      "source": {
+        "path": "aws-cdk-lambda-runtime-config.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-32013581": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "41c1af7107e4fa1d4d391b9370df36e285af13d49ae3d71998ec64f3f39da1e4.json"
+        }
+      }
+    }
+  },
+  "dockerImages": {
+    "c7965e57e08119011d67566f9842f92b2aeb5755b2a52fccebd95f156e4051ce": {
+      "displayName": "RuntimeImage",
+      "source": {
+        "directory": "asset.c7965e57e08119011d67566f9842f92b2aeb5755b2a52fccebd95f156e4051ce",
+        "platform": "linux/amd64"
+      },
+      "destinations": {
+        "current_account-current_region-567c539a": {
+          "repositoryName": "cdk-integ-lambda-runtime-config",
+          "imageTag": "c7965e57e08119011d67566f9842f92b2aeb5755b2a52fccebd95f156e4051ce"
+        }
+      }
+    }
+  }
+}

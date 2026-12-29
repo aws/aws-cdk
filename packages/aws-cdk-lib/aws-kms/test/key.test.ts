@@ -1,4 +1,3 @@
-import { describeDeprecated } from '@aws-cdk/cdk-build-tools';
 import { Match, Template } from '../../assertions';
 import * as iam from '../../aws-iam';
 import { ServicePrincipal } from '../../aws-iam';
@@ -674,7 +673,7 @@ describe('key policies', () => {
     const keyStack = new cdk.Stack(app, 'KeyStack');
     const key = new kms.Key(keyStack, 'Key');
 
-    principalStack.addDependency(keyStack);
+    principalStack.addStackDependency(keyStack);
 
     key.grants.encrypt(principal);
 
@@ -802,7 +801,7 @@ describe('key policies', () => {
 
     const keyStack = new cdk.Stack(app, 'KeyStack', { env: { account: '111111111111' } });
     const key = new kms.Key(keyStack, 'Key');
-    principalStack.addDependency(keyStack);
+    principalStack.addStackDependency(keyStack);
     key.grants.encrypt(principal.withoutPolicyUpdates());
 
     Template.fromStack(keyStack).hasResourceProperties('AWS::KMS::Key', {
@@ -953,14 +952,6 @@ test.each([89, 2561])('throw if rotationPeriod is not in allowed range', (period
   const stack = new cdk.Stack();
   expect(() => new kms.Key(stack, 'MyKey', { enableKeyRotation: true, rotationPeriod: cdk.Duration.days(period) }))
     .toThrow(`'rotationPeriod' value must between 90 and 2650 days. Received: ${period}`);
-});
-
-describeDeprecated('trustAccountIdentities is deprecated', () => {
-  test('setting trustAccountIdentities to false will throw (when the defaultKeyPolicies feature flag is enabled)', () => {
-    const stack = new cdk.Stack();
-    expect(() => new kms.Key(stack, 'MyKey', { trustAccountIdentities: false }))
-      .toThrow('`trustAccountIdentities` cannot be false if the @aws-cdk/aws-kms:defaultKeyPolicies feature flag is set');
-  });
 });
 
 test('addAlias creates an alias', () => {

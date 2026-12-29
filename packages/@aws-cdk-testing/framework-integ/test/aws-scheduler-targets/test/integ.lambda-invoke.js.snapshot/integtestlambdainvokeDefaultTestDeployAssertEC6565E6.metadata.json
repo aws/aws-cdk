@@ -1,0 +1,156 @@
+{
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integtestlambdainvokeDefaultTestDeployAssertEC6565E6.template.json"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/AwsApiCallLambdalistTagsfa577ce284ecabe6c15ac48d4f4b77f5/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/AwsApiCallLambdalistTagsfa577ce284ecabe6c15ac48d4f4b77f5/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallLambdalistTagsfa577ce284ecabe6c15ac48d4f4b77f5"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/SingletonFunction76b3e830a873425f8453eddd85c86925/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction76b3e830a873425f8453eddd85c86925Role918961BB"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/SingletonFunction76b3e830a873425f8453eddd85c86925/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction76b3e830a873425f8453eddd85c86925Handler81461ECE"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aRoleB84BD8CE"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aHandlerADF3E6EA"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/AwsApiCallLambdalistTagsc9aff8891471a47d011153d8741b2276/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/AwsApiCallLambdalistTagsc9aff8891471a47d011153d8741b2276/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallLambdalistTagsc9aff8891471a47d011153d8741b2276"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/AwsApiCallLambdalistTagsfa577ce284ecabe6c15ac48d4f4b77f5/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdalistTagsfa577ce284ecabe6c15ac48d4f4b77f5"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/AwsApiCallLambdalistTagsfa577ce284ecabe6c15ac48d4f4b77f5/WaitFor/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdalistTagsfa577ce284ecabe6c15ac48d4f4b77f5WaitForRole10BE3E13"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/AwsApiCallLambdalistTagsfa577ce284ecabe6c15ac48d4f4b77f5/WaitFor/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdalistTagsfa577ce284ecabe6c15ac48d4f4b77f5WaitForDC36C07E"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/AwsApiCallLambdalistTagsc9aff8891471a47d011153d8741b2276/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdalistTagsc9aff8891471a47d011153d8741b2276"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/AwsApiCallLambdalistTagsc9aff8891471a47d011153d8741b2276/WaitFor/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdalistTagsc9aff8891471a47d011153d8741b2276WaitForRole0D010B44"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/AwsApiCallLambdalistTagsc9aff8891471a47d011153d8741b2276/WaitFor/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdalistTagsc9aff8891471a47d011153d8741b2276WaitFor0F7A5AD8"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/AwsApiCallLambdalistTagsfa577ce284ecabe6c15ac48d4f4b77f5/WaitFor/IsCompleteProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdalistTagsfa577ce284ecabe6c15ac48d4f4b77f5WaitForIsCompleteProviderInvoke660A76A6"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/AwsApiCallLambdalistTagsfa577ce284ecabe6c15ac48d4f4b77f5/WaitFor/TimeoutProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdalistTagsfa577ce284ecabe6c15ac48d4f4b77f5WaitForTimeoutProviderInvoke41B0F0A8"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/AwsApiCallLambdalistTagsc9aff8891471a47d011153d8741b2276/WaitFor/IsCompleteProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdalistTagsc9aff8891471a47d011153d8741b2276WaitForIsCompleteProviderInvoke3F067184"
+    }
+  ],
+  "/integtest-lambda-invoke/DefaultTest/DeployAssert/AwsApiCallLambdalistTagsc9aff8891471a47d011153d8741b2276/WaitFor/TimeoutProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdalistTagsc9aff8891471a47d011153d8741b2276WaitForTimeoutProviderInvoke11B424C0"
+    }
+  ]
+}

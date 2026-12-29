@@ -1,0 +1,159 @@
+{
+  "/L1BucketWithL1Rule": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "L1BucketWithL1Rule.template.json"
+    }
+  ],
+  "/L1BucketWithL1Rule/bucket": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "bucket"
+    }
+  ],
+  "/L1BucketWithL1Rule/Trail": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addS3EventSelector": [
+          [
+            {
+              "bucket": "*"
+            }
+          ],
+          {
+            "readWriteType": "All"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventSelector": [
+          "AWS::S3::Object",
+          [
+            "*"
+          ],
+          {
+            "readWriteType": "All"
+          }
+        ]
+      }
+    }
+  ],
+  "/L1BucketWithL1Rule/MyFuncB": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "runtime": "*",
+        "handler": "*",
+        "code": "*"
+      }
+    }
+  ],
+  "/L1BucketWithL1Rule/RuleL1BucketL1": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RuleL1BucketL1"
+    }
+  ],
+  "/L1BucketWithL1Rule/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/L1BucketWithL1Rule/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/L1BucketWithL1Rule/Trail/S3": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "enforceSSL": true
+      }
+    }
+  ],
+  "/L1BucketWithL1Rule/Trail/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Trail022F0CF2"
+    }
+  ],
+  "/L1BucketWithL1Rule/MyFuncB/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/L1BucketWithL1Rule/MyFuncB/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyFuncB694FF518"
+    }
+  ],
+  "/L1BucketWithL1Rule/MyFuncB/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "logGroupName": "*"
+      }
+    }
+  ],
+  "/L1BucketWithL1Rule/MyFuncB/L1": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyFuncBL1830B2FE1"
+    }
+  ],
+  "/L1BucketWithL1Rule/Trail/S3/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TrailS30071F172"
+    }
+  ],
+  "/L1BucketWithL1Rule/Trail/S3/Policy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "bucket": "*"
+      }
+    }
+  ],
+  "/L1BucketWithL1Rule/MyFuncB/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyFuncBServiceRole2DC0511D"
+    }
+  ],
+  "/L1BucketWithL1Rule/MyFuncB/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyFuncBLogGroupFF9DDFC9"
+    }
+  ],
+  "/L1BucketWithL1Rule/Trail/S3/Policy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TrailS3PolicyE42170FE"
+    }
+  ]
+}

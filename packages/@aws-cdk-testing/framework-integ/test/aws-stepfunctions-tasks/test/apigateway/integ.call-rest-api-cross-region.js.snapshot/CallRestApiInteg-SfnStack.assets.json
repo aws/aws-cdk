@@ -1,31 +1,32 @@
 {
-  "version": "52.0.0",
+  "version": "56.0.0",
   "files": {
-    "688cb77e4de018e0c62d640095c4e8a1f3cea0a8a355f6d047f99dc9ce796073": {
+    "e2ebd891609bed1d117520f05a64abd9f890f7413822fafc3bb4a469494e79c4": {
       "displayName": "CallRestApiInteg-SfnStack/Custom::CrossRegionExportReaderCustomResourceProvider Code",
       "source": {
-        "path": "asset.688cb77e4de018e0c62d640095c4e8a1f3cea0a8a355f6d047f99dc9ce796073",
-        "packaging": "zip"
+        "path": "asset.e2ebd891609bed1d117520f05a64abd9f890f7413822fafc3bb4a469494e79c4",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
-        "current_account-us-east-1-a153ceee": {
+        "current_account-us-east-1-fc71e62f": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1",
-          "objectKey": "688cb77e4de018e0c62d640095c4e8a1f3cea0a8a355f6d047f99dc9ce796073.zip",
+          "objectKey": "e2ebd891609bed1d117520f05a64abd9f890f7413822fafc3bb4a469494e79c4.zip",
           "region": "us-east-1",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-east-1"
         }
       }
     },
-    "fd67e45c21ff4d90d7f9b11df03ba1150c059fa940a73bf5091bd3d5154f9aa4": {
+    "edaf6b388ae7ff30d11ab3355434ca6053c70f69d6b3cbc5de125ea756c7fe2a": {
       "displayName": "CallRestApiInteg-SfnStack Template",
       "source": {
         "path": "CallRestApiInteg-SfnStack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-us-east-1-6c77cada": {
+        "current_account-us-east-1-d956ed26": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1",
-          "objectKey": "fd67e45c21ff4d90d7f9b11df03ba1150c059fa940a73bf5091bd3d5154f9aa4.json",
+          "objectKey": "edaf6b388ae7ff30d11ab3355434ca6053c70f69d6b3cbc5de125ea756c7fe2a.json",
           "region": "us-east-1",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-east-1"
         }

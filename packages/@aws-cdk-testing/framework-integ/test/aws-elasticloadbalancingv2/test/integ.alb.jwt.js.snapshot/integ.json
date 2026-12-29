@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "IntegTestAlbJwt/DefaultTest": {
+      "stacks": [
+        "AlbJwtStack"
+      ],
+      "assertionStack": "IntegTestAlbJwt/DefaultTest/DeployAssert",
+      "assertionStackName": "IntegTestAlbJwtDefaultTestDeployAssert8E3F0252"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
+}

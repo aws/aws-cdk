@@ -1,0 +1,20 @@
+{
+  "/integ-cors-allow-multiple-origins/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integcorsallowmultipleoriginsDefaultTestDeployAssertEBF0A1B1.template.json"
+    }
+  ],
+  "/integ-cors-allow-multiple-origins/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-cors-allow-multiple-origins/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

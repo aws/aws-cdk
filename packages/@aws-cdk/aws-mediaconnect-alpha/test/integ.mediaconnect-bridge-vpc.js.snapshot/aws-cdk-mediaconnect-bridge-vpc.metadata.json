@@ -1,0 +1,212 @@
+{
+  "/aws-cdk-mediaconnect-bridge-vpc": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at Stack._silenceLiteralAzWarning (/workspace/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
+        "    at get availabilityZones (/workspace/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
+        "    at new Vpc (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk/aws-mediaconnect-alpha/test/integ.mediaconnect-bridge-vpc.js:58:13)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-mediaconnect-bridge-vpc.template.json"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/gateway": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/testvpc": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "ipAddresses": "*",
+        "subnetConfiguration": []
+      }
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/Custom::VpcRestrictDefaultSGCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/mysubnet": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "cidrBlock": "*",
+        "vpcId": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "cidrBlock": "*",
+        "vpcId": "*"
+      }
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/BridgeSecurityGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "vpc": "*",
+        "description": "*"
+      }
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/BridgeRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "inlinePolicies": "*"
+      }
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/network": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/rtpOutput": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/SourceFlow": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/egressBridgeWithVpc": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/gateway/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "gatewayB15F83BA"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/testvpc/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "testvpc5C6845CD"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/testvpc/RestrictDefaultSecurityGroupCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/Custom::VpcRestrictDefaultSGCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/Custom::VpcRestrictDefaultSGCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/mysubnet/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "mysubnetSubnet269B0887"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/mysubnet/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "mysubnetRouteTable0F7D5D45"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/mysubnet/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "mysubnetRouteTableAssociationC339E1ED"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/BridgeSecurityGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BridgeSecurityGroupA70099B0"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/BridgeRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BridgeRole317484EB"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/network/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "network39EEAA36"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/rtpOutput/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "rtpOutput36AD8ECF"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/SourceFlow/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SourceFlow80460280"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/egressBridgeWithVpc/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "egressBridgeWithVpc472FE3B3"
+    }
+  ],
+  "/aws-cdk-mediaconnect-bridge-vpc/testvpc/RestrictDefaultSecurityGroupCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "testvpcRestrictDefaultSecurityGroupCustomResource937ADC3F"
+    }
+  ]
+}

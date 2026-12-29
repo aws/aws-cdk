@@ -1,0 +1,20 @@
+{
+  "/NeptuneClusterPortTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "NeptuneClusterPortTestDefaultTestDeployAssert7A0847B4.template.json"
+    }
+  ],
+  "/NeptuneClusterPortTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/NeptuneClusterPortTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

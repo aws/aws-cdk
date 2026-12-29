@@ -1,0 +1,82 @@
+{
+  "/custom-resource-test": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "custom-resource-test.template.json"
+    }
+  ],
+  "/custom-resource-test/MyResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/custom-resource-test/MyLengthyTypeResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/custom-resource-test/Ref": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Ref"
+    }
+  ],
+  "/custom-resource-test/GetAtt.Attribute1": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetAttAttribute1"
+    }
+  ],
+  "/custom-resource-test/GetAtt.Attribute2": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GetAttAttribute2"
+    }
+  ],
+  "/custom-resource-test/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/custom-resource-test/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/custom-resource-test/Custom::ReflectCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomReflectCustomResourceProviderRoleB4B29AEC"
+    }
+  ],
+  "/custom-resource-test/Custom::ReflectCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomReflectCustomResourceProviderHandler2E189D0B"
+    }
+  ],
+  "/custom-resource-test/MyResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyResource"
+    }
+  ],
+  "/custom-resource-test/MyLengthyTypeResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MyLengthyTypeResource"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "/rds-instance-with-metric-integ-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "rdsinstancewithmetricintegtestDefaultTestDeployAssert50AA4D51.template.json"
+    }
+  ],
+  "/rds-instance-with-metric-integ-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/rds-instance-with-metric-integ-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

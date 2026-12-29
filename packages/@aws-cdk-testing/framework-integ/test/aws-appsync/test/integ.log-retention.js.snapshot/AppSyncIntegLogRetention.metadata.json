@@ -1,0 +1,179 @@
+{
+  "/AppSyncIntegLogRetention": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "AppSyncIntegLogRetention.template.json"
+    }
+  ],
+  "/AppSyncIntegLogRetention/GraphqlApi": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "authorizationConfig": "*",
+        "name": "*",
+        "definition": "*",
+        "logConfig": {
+          "retention": 7
+        }
+      }
+    }
+  ],
+  "/AppSyncIntegLogRetention/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/AppSyncIntegLogRetention/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/AppSyncIntegLogRetention/GraphqlApi/ApiLogsRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/AppSyncIntegLogRetention/GraphqlApi/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GraphqlApi1B6CF24C"
+    }
+  ],
+  "/AppSyncIntegLogRetention/GraphqlApi/Schema": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GraphqlApiSchema1B71CE4F"
+    }
+  ],
+  "/AppSyncIntegLogRetention/GraphqlApi/DefaultApiKey": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GraphqlApiDefaultApiKey47EE7128"
+    }
+  ],
+  "/AppSyncIntegLogRetention/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/AppSyncIntegLogRetention/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A"
+    }
+  ],
+  "/AppSyncIntegLogRetention/Exports/Output{\"Fn::GetAtt\":[\"GraphqlApiLogRetention082A7017\",\"LogGroupName\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttGraphqlApiLogRetention082A7017LogGroupName1AF00191"
+    }
+  ],
+  "/AppSyncIntegLogRetention/GraphqlApi/ApiLogsRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GraphqlApiApiLogsRoleBB9E6BAD"
+    }
+  ],
+  "/AppSyncIntegLogRetention/GraphqlApi/LogRetention/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GraphqlApiLogRetention082A7017"
+    }
+  ],
+  "/AppSyncIntegLogRetention/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/AppSyncIntegLogRetention/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB"
+    }
+  ],
+  "/AppSyncIntegLogRetention/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/AppSyncIntegLogRetention/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB"
+    }
+  ]
+}

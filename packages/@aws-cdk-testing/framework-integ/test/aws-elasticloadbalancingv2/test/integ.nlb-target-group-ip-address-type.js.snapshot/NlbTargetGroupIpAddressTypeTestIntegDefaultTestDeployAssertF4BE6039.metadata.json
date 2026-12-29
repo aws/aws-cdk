@@ -1,0 +1,20 @@
+{
+  "/NlbTargetGroupIpAddressTypeTestInteg/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "NlbTargetGroupIpAddressTypeTestIntegDefaultTestDeployAssertF4BE6039.template.json"
+    }
+  ],
+  "/NlbTargetGroupIpAddressTypeTestInteg/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/NlbTargetGroupIpAddressTypeTestInteg/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import { apexDomain } from './util';
 import type * as cloudwatch from '../../aws-cloudwatch';
 import type * as route53 from '../../aws-route53';
 import type { IResource } from '../../core';
-import { Token, Tags, ValidationError } from '../../core';
+import { Token, Tags, ValidationError, Validations } from '../../core';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
@@ -45,7 +45,7 @@ export interface CertificateProps {
   /**
    * Fully-qualified domain name to request a certificate for.
    *
-   * May contain wildcards, such as ``*.domain.com``.
+   * May contain wildcards, such as `*.domain.com`.
    */
   readonly domainName: string;
 
@@ -57,24 +57,6 @@ export interface CertificateProps {
    * @default - No additional FQDNs will be included as alternative domain names.
    */
   readonly subjectAlternativeNames?: string[];
-
-  /**
-   * What validation domain to use for every requested domain.
-   *
-   * Has to be a superdomain of the requested domain.
-   *
-   * @default - Apex domain is used for every domain that's not overridden.
-   * @deprecated use `validation` instead.
-   */
-  readonly validationDomains?: {[domainName: string]: string};
-
-  /**
-   * Validation method used to assert domain ownership
-   *
-   * @default ValidationMethod.EMAIL
-   * @deprecated use `validation` instead.
-   */
-  readonly validationMethod?: ValidationMethod;
 
   /**
    * How to validate this certificate
@@ -223,7 +205,7 @@ export class CertificateValidation {
    * manually and the stack will not complete creating until the records are
    * added.
    *
-   * @param hostedZone the hosted zone where DNS records must be created
+   * @param hostedZone - the hosted zone where DNS records must be created
    */
   public static fromDns(hostedZone?: route53.IHostedZone) {
     return new CertificateValidation({
@@ -236,7 +218,7 @@ export class CertificateValidation {
    * Validate the certificate with automatically created DNS records in multiple
    * Amazon Route 53 hosted zones.
    *
-   * @param hostedZones a map of hosted zones where DNS records must be created
+   * @param hostedZones - a map of hosted zones where DNS records must be created
    * for the domains in the certificate
    */
   public static fromDnsMultiZone(hostedZones: { [domainName: string]: route53.IHostedZone }) {
@@ -255,15 +237,15 @@ export class CertificateValidation {
    *
    * ACM will send validation emails to the following addresses:
    *
-   *  admin@domain.com
-   *  administrator@domain.com
-   *  hostmaster@domain.com
-   *  postmaster@domain.com
-   *  webmaster@domain.com
+   *  `admin@domain.com`
+   *  `administrator@domain.com`
+   *  `hostmaster@domain.com`
+   *  `postmaster@domain.com`
+   *  `webmaster@domain.com`
    *
    * For every domain that you register.
    *
-   * @param validationDomains a map of validation domains to use for domains in the certificate
+   * @param validationDomains - a map of validation domains to use for domains in the certificate
    */
   public static fromEmail(validationDomains?: { [domainName: string]: string }) {
     return new CertificateValidation({
@@ -277,7 +259,7 @@ export class CertificateValidation {
    */
   public readonly method: ValidationMethod;
 
-  /** @param props Certification validation properties */
+  /** @param props - Certification validation properties */
   private constructor(public readonly props: CertificationValidationProps) {
     this.method = props.method ?? ValidationMethod.EMAIL;
   }
@@ -314,16 +296,7 @@ export class Certificate extends CertificateBase implements ICertificate {
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
-    let validation: CertificateValidation;
-    if (props.validation) {
-      validation = props.validation;
-    } else { // Deprecated props
-      if (props.validationMethod === ValidationMethod.DNS) {
-        validation = CertificateValidation.fromDns();
-      } else {
-        validation = CertificateValidation.fromEmail(props.validationDomains);
-      }
-    }
+    const validation = props.validation ?? CertificateValidation.fromEmail();
 
     // check if domain name is 64 characters or less
     if (!Token.isUnresolved(props.domainName) && props.domainName.length > 64) {
@@ -331,6 +304,17 @@ export class Certificate extends CertificateBase implements ICertificate {
     }
 
     const allDomainNames = [props.domainName].concat(props.subjectAlternativeNames || []);
+
+    // Due to the way `allDomainNames` is constructed, it can contain duplicates. Those don't hamper
+    // deployability, but will trigger validation warnings for nonsensicality. So silence them.
+    //
+    // We can't really fix this easily because it will lead to resource replacement.
+    if (allDomainNames.length !== new Set(allDomainNames).size) {
+      Validations.of(this).acknowledge({
+        id: 'CloudFormation-Validate::F3037',
+        reason: 'Duplicate domain names in subjectAlternativeNames exist for historical reasons',
+      });
+    }
 
     const certificateExport = (props.allowExport === true) ? 'ENABLED' : undefined;
 

@@ -1,23 +1,20 @@
 import type { Construct } from 'constructs';
 import type { ICluster } from './cluster';
-import type { AccessEntryReference, IAccessEntryRef } from '../../aws-eks';
-import { CfnAccessEntry } from '../../aws-eks';
+import { CfnAccessEntry } from './eks.generated';
 import type { IResource, RemovalPolicy } from '../../core';
-import { Resource, Aws, Lazy, ValidationError, Token } from '../../core';
-import { memoizedGetter } from '../../core/lib/helpers-internal';
+import { Resource, Aws, ValidationError, Token } from '../../core';
+import type { IArrayBox } from '../../core/lib/helpers-internal';
+import { Box, memoizedGetter } from '../../core/lib/helpers-internal';
 import { MethodMetadata, addConstructMetadata } from '../../core/lib/metadata-resource';
+import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
+import type { AccessEntryReference, IAccessEntryRef } from '../../interfaces/generated/aws-eks-interfaces.generated';
 
 /**
  * Represents an access entry in an Amazon EKS cluster.
  *
  * An access entry defines the permissions and scope for a user or role to access an Amazon EKS cluster.
- *
- * @interface IAccessEntry
- * @extends {IResource}
- * @property {string} accessEntryName - The name of the access entry.
- * @property {string} accessEntryArn - The Amazon Resource Name (ARN) of the access entry.
  */
 export interface IAccessEntry extends IResource, IAccessEntryRef {
   /**
@@ -50,9 +47,6 @@ export interface AccessEntryAttributes {
  * Represents the scope type of an access policy.
  *
  * The scope type determines the level of access granted by the policy.
- *
- * @export
- * @enum {string}
  */
 export enum AccessScopeType {
   /**
@@ -69,10 +63,6 @@ export enum AccessScopeType {
  * Represents the scope of an access policy.
  *
  * The scope defines the namespaces or cluster-level access granted by the policy.
- *
- * @interface AccessScope
- * @property {string[]} [namespaces] - The namespaces to which the policy applies, if the scope type is 'namespace'.
- * @property {AccessScopeType} type - The scope type of the policy, either 'namespace' or 'cluster'.
  */
 export interface AccessScope {
   /**
@@ -130,7 +120,7 @@ export class AccessPolicyArn {
 
   /**
    * Creates a new instance of the AccessPolicy class with the specified policy name.
-   * @param policyName The name of the access policy.
+   * @param policyName - The name of the access policy.
    * @returns A new instance of the AccessPolicy class.
    */
   public static of(policyName: string) { return new AccessPolicyArn(policyName); }
@@ -151,8 +141,6 @@ export class AccessPolicyArn {
 
 /**
  * Represents an access policy that defines the permissions and scope for a user or role to access an Amazon EKS cluster.
- *
- * @interface IAccessPolicy
  */
 export interface IAccessPolicy {
   /**
@@ -196,8 +184,6 @@ export interface AccessPolicyNameOptions {
 
 /**
  * Represents an Amazon EKS Access Policy that implements the IAccessPolicy interface.
- *
- * @implements {IAccessPolicy}
  */
 export class AccessPolicy implements IAccessPolicy {
   /**
@@ -226,7 +212,7 @@ export class AccessPolicy implements IAccessPolicy {
   /**
    * Constructs a new instance of the AccessPolicy class.
    *
-   * @param {AccessPolicyProps} props - The properties for configuring the access policy.
+   * @param props - The properties for configuring the access policy.
    */
   constructor(props: AccessPolicyProps) {
     this.accessScope = props.accessScope;
@@ -236,8 +222,6 @@ export class AccessPolicy implements IAccessPolicy {
 
 /**
  * Represents the different types of access entries that can be used in an Amazon EKS cluster.
- *
- * @enum {string}
  */
 export enum AccessEntryType {
   /**
@@ -267,7 +251,8 @@ export enum AccessEntryType {
   /**
    * Represents an EC2 access entry for EKS Auto Mode.
    * Use this type for node roles in EKS Auto Mode clusters where AWS automatically manages
-   * the compute infrastructure. This type cannot have access policies attached.
+   * the compute infrastructure. Access policies such as `AmazonEKSAutoNodePolicy` can be
+   * attached to this type.
    *
    * @see https://docs.aws.amazon.com/eks/latest/userguide/eks-auto-mode.html
    */
@@ -340,10 +325,10 @@ export interface AccessEntryProps {
  *
  * An access entry defines the permissions and scope for a user or role to access an Amazon EKS cluster.
  *
- * @implements {IAccessEntry}
  * @resource AWS::EKS::AccessEntry
  */
 @propertyInjectable
+@noBoxStackTraces
 export class AccessEntry extends Resource implements IAccessEntry {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-eks-v2.AccessEntry';
@@ -376,7 +361,7 @@ export class AccessEntry extends Resource implements IAccessEntry {
   private resource: CfnAccessEntry;
   private cluster: ICluster;
   private principal: string;
-  private accessPolicies: IAccessPolicy[];
+  private _accessPolicies: IArrayBox<IAccessPolicy>;
   private readonly accessEntryType?: AccessEntryType;
 
   constructor(scope: Construct, id: string, props: AccessEntryProps ) {
@@ -386,7 +371,7 @@ export class AccessEntry extends Resource implements IAccessEntry {
 
     this.cluster = props.cluster;
     this.principal = props.principal;
-    this.accessPolicies = props.accessPolicies;
+    this._accessPolicies = Box.fromArray(props.accessPolicies, { omitEmpty: false });
     this.accessEntryType = props.accessEntryType;
 
     // Validate that certain access entry types cannot have access policies
@@ -396,15 +381,13 @@ export class AccessEntry extends Resource implements IAccessEntry {
       clusterName: this.cluster.clusterName,
       principalArn: this.principal,
       type: props.accessEntryType,
-      accessPolicies: Lazy.any({
-        produce: () => this.accessPolicies.map(p => ({
-          accessScope: {
-            type: p.accessScope.type,
-            namespaces: p.accessScope.namespaces,
-          },
-          policyArn: p.policy,
-        })),
-      }),
+      accessPolicies: this._accessPolicies.map(p => ({
+        accessScope: {
+          type: p.accessScope.type,
+          namespaces: p.accessScope.namespaces,
+        },
+        policyArn: p.policy,
+      })),
     });
 
     if (props.removalPolicy) {
@@ -435,7 +418,7 @@ export class AccessEntry extends Resource implements IAccessEntry {
     // Validate that restricted access entry types cannot have access policies
     this.validateAccessPoliciesForRestrictedTypes(newAccessPolicies, this.accessEntryType);
     // add newAccessPolicies to this.accessPolicies
-    this.accessPolicies.push(...newAccessPolicies);
+    this._accessPolicies.push(...newAccessPolicies);
   }
 
   public get accessEntryRef(): AccessEntryReference {
@@ -451,11 +434,10 @@ export class AccessEntry extends Resource implements IAccessEntry {
    *
    * @param accessPolicies - The access policies to validate
    * @param accessEntryType - The access entry type to check
-   * @throws {ValidationError} If a restricted access entry type has access policies
-   * @private
+   * @throws If a restricted access entry type has access policies
    */
   private validateAccessPoliciesForRestrictedTypes(accessPolicies: IAccessPolicy[], accessEntryType?: AccessEntryType): void {
-    const restrictedTypes = [AccessEntryType.EC2, AccessEntryType.HYBRID_LINUX, AccessEntryType.HYPERPOD_LINUX];
+    const restrictedTypes = [AccessEntryType.HYBRID_LINUX, AccessEntryType.HYPERPOD_LINUX];
     if (accessEntryType && restrictedTypes.includes(accessEntryType) &&
         !Token.isUnresolved(accessPolicies) && accessPolicies.length > 0) {
       throw new ValidationError(lit`AccessEntryTypeCannot`, `Access entry type '${accessEntryType}' cannot have access policies attached. Use AccessEntryType.STANDARD for access entries that require policies.`, this);

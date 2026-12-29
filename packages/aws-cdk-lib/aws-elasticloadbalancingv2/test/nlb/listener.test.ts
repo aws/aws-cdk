@@ -3,6 +3,7 @@ import type * as constructs from 'constructs';
 import { Match, Template } from '../../../assertions';
 import * as acm from '../../../aws-certificatemanager';
 import * as ec2 from '../../../aws-ec2';
+import * as targets from '../../../aws-elasticloadbalancingv2-targets';
 import * as cdk from '../../../core';
 import * as cxapi from '../../../cx-api';
 import * as elbv2 from '../../lib';
@@ -60,7 +61,7 @@ describe('tests', () => {
     // WHEN
     listener.addTargets('Targets', {
       port: 80,
-      targets: [new elbv2.InstanceTarget('i-12345')],
+      targets: [new targets.InstanceIdTarget('i-12345')],
     });
 
     // THEN
@@ -92,7 +93,7 @@ describe('tests', () => {
     // WHEN
     listener.addTargets('Targets', {
       port: 9700,
-      targets: [new elbv2.InstanceTarget('i-12345')],
+      targets: [new targets.InstanceIdTarget('i-12345')],
     });
 
     // THEN
@@ -135,7 +136,7 @@ describe('tests', () => {
     listener.addTargets('Targets', {
       port: 80,
       protocol: elbv2.Protocol.TCP,
-      targets: [new elbv2.InstanceTarget('i-12345')],
+      targets: [new targets.InstanceIdTarget('i-12345')],
     });
 
     // THEN
@@ -747,6 +748,40 @@ describe('tests', () => {
       // THEN
       Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::Listener', {
         SslPolicy: Match.absent(),
+      });
+    });
+  });
+
+  describe('RFC 9151 (CNSA 1.0) SSL policies', () => {
+    test.each([
+      [elbv2.SslPolicy.RFC9151_TLS13_13, 'ELBSecurityPolicy-TLS13-1-3-RFC9151-FIPS-2023-07'],
+      [elbv2.SslPolicy.RFC9151_TLS13_12, 'ELBSecurityPolicy-TLS13-1-2-RFC9151-FIPS-2023-07'],
+      [elbv2.SslPolicy.RFC9151_TLS13_12_EXT0, 'ELBSecurityPolicy-TLS13-1-2-Ext0-RFC9151-FIPS-2023-07'],
+      [elbv2.SslPolicy.RFC9151_TLS13_12_INTEROP1, 'ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP1-FIPS-2023-07'],
+      [elbv2.SslPolicy.RFC9151_TLS13_12_INTEROP2, 'ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP2-FIPS-2023-07'],
+      [elbv2.SslPolicy.RFC9151_TLS13_12_INTEROP3, 'ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP3-FIPS-2023-07'],
+      [elbv2.SslPolicy.RFC9151_TLS13_12_INTEROP4, 'ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP4-FIPS-2023-07'],
+    ])('sets SslPolicy %s on a TLS listener', (sslPolicy, expected) => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'VPC');
+      const lb = new elbv2.NetworkLoadBalancer(stack, 'LB', { vpc });
+      const cert = new acm.Certificate(stack, 'Certificate', {
+        domainName: 'example.com',
+      });
+
+      // WHEN
+      lb.addListener('Listener', {
+        port: 443,
+        protocol: elbv2.Protocol.TLS,
+        certificates: [elbv2.ListenerCertificate.fromCertificateManager(cert)],
+        sslPolicy,
+        defaultTargetGroups: [new elbv2.NetworkTargetGroup(stack, 'Group', { vpc, port: 80 })],
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ElasticLoadBalancingV2::Listener', {
+        SslPolicy: expected,
       });
     });
   });

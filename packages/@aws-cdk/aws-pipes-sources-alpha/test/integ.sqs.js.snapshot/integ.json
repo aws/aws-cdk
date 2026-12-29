@@ -1,5 +1,5 @@
 {
-  "version": "36.0.0",
+  "version": "56.0.0",
   "testCases": {
     "integtest-pipe-source-sqs/DefaultTest": {
       "stacks": [
@@ -8,5 +8,7 @@
       "assertionStack": "integtest-pipe-source-sqs/DefaultTest/DeployAssert",
       "assertionStackName": "integtestpipesourcesqsDefaultTestDeployAssertD36A35C2"
     }
-  }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
 }

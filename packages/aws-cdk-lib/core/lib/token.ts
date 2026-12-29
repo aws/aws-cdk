@@ -59,7 +59,7 @@ export class Token {
    * This does NOT recurse into lists or objects to see if they
    * contain resolvables.
    *
-   * @param obj The object to test.
+   * @param obj - The object to test.
    */
   public static isUnresolved(this: void, obj: any): boolean {
     return unresolved(obj);
@@ -68,7 +68,7 @@ export class Token {
   /**
    * The negation of `Token.isUnresolved()`. In TypeScript, narrows the type
    * to exclude `IResolvable`.
-   * @param obj The object to test.
+   * @param obj - The object to test.
    */
   public static isResolved<A>(obj: A): obj is Exclude<A, IResolvable> {
     return !Token.isUnresolved(obj);
@@ -198,8 +198,8 @@ export class Tokenization {
    * Resolves an object by evaluating all tokens and removing any undefined or empty objects or arrays.
    * Values can only be primitives, arrays or tokens. Other objects (i.e. with methods) will be rejected.
    *
-   * @param obj The object to resolve.
-   * @param options Prefix key path components for diagnostics.
+   * @param obj - The object to resolve.
+   * @param options - Prefix key path components for diagnostics.
    */
   public static resolve(obj: any, options: ResolveOptions): any {
     return resolve(obj, {
@@ -222,12 +222,13 @@ export class Tokenization {
   }
 
   /**
-   * Stringify a number directly or lazily if it's a Token. If it is an object (i.e., { Ref: 'SomeLogicalId' }), return it as-is.
+   * Stringify a number directly or lazily if it's a Token. If it is an object (i.e., `{ Ref: 'SomeLogicalId' }`), return it as-is.
    */
   public static stringifyNumber(x: number) {
     // only convert numbers to strings so that Refs, conditions, and other things don't end up synthesizing as [object object]
 
     if (Token.isUnresolved(x)) {
+      // eslint-disable-next-line no-restricted-syntax
       return Lazy.uncachedString({
         produce: context => {
           const resolved = context.resolve(x);
@@ -251,7 +252,7 @@ export class JsonNull implements IResolvable {
   /** The canonical instance of `JsonNull`. */
   public static readonly INSTANCE = new JsonNull();
 
-  public readonly creationStack: string[] = [];
+  public readonly creationStack: string[] = ['Token stack traces are no longer captured'];
 
   private constructor() { }
 

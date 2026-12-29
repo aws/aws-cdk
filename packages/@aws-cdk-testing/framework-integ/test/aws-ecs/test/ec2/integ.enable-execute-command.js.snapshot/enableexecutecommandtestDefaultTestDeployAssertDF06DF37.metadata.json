@@ -1,0 +1,20 @@
+{
+  "/enable-execute-command-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "enableexecutecommandtestDefaultTestDeployAssertDF06DF37.template.json"
+    }
+  ],
+  "/enable-execute-command-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/enable-execute-command-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

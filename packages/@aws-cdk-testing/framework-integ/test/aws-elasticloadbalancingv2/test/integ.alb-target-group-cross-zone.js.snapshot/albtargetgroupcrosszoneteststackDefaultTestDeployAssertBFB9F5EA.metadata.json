@@ -1,0 +1,20 @@
+{
+  "/alb-target-group-cross-zone-test-stack/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "albtargetgroupcrosszoneteststackDefaultTestDeployAssertBFB9F5EA.template.json"
+    }
+  ],
+  "/alb-target-group-cross-zone-test-stack/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/alb-target-group-cross-zone-test-stack/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

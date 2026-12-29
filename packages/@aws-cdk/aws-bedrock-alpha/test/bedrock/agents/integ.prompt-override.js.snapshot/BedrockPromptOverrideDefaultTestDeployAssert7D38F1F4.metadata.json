@@ -1,0 +1,20 @@
+{
+  "/BedrockPromptOverride/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "BedrockPromptOverrideDefaultTestDeployAssert7D38F1F4.template.json"
+    }
+  ],
+  "/BedrockPromptOverride/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/BedrockPromptOverride/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

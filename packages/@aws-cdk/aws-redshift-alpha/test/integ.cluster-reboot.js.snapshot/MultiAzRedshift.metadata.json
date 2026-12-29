@@ -1,0 +1,20 @@
+{
+  "/MultiAzRedshift": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "MultiAzRedshift.template.json"
+    }
+  ],
+  "/MultiAzRedshift/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/MultiAzRedshift/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

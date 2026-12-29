@@ -1,0 +1,312 @@
+{
+  "/lambda-event-source-s3ofd": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "lambda-event-source-s3ofd.template.json"
+    }
+  ],
+  "/lambda-event-source-s3ofd/F": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "handler": "*",
+        "code": "*",
+        "runtime": "*"
+      }
+    }
+  ],
+  "/lambda-event-source-s3ofd/S": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "secretObjectValue": "*"
+      }
+    }
+  ],
+  "/lambda-event-source-s3ofd/SC": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "secretObjectValue": "*"
+      }
+    }
+  ],
+  "/lambda-event-source-s3ofd/B": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy",
+        "autoDeleteObjects": true
+      }
+    }
+  ],
+  "/lambda-event-source-s3ofd/Custom::S3AutoDeleteObjectsCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/lambda-event-source-s3ofd/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/lambda-event-source-s3ofd/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/lambda-event-source-s3ofd/F/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/lambda-event-source-s3ofd/F/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FC4345940"
+    }
+  ],
+  "/lambda-event-source-s3ofd/F/KafkaEventSource:838c4d5ff3c99c1a617120adfca83e5b:my-test-topic": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "target": "*",
+        "filters": "*",
+        "filterEncryption": "*",
+        "kafkaBootstrapServers": "*",
+        "kafkaTopic": "*",
+        "kafkaConsumerGroupId": "*",
+        "kafkaConsumptionMode": "*",
+        "startingPosition": "TRIM_HORIZON",
+        "startingPositionTimestamp": "*",
+        "sourceAccessConfigurations": [
+          {
+            "type": "*",
+            "uri": "*"
+          },
+          {
+            "type": "*",
+            "uri": "*"
+          }
+        ],
+        "onFailure": "*",
+        "supportS3OnFailureDestination": true,
+        "provisionedPollerConfig": "*",
+        "schemaRegistryConfig": "*",
+        "logLevel": "*",
+        "metricsConfig": "*",
+        "bisectBatchOnError": "*",
+        "retryAttempts": "*",
+        "reportBatchItemFailures": "*",
+        "maxRecordAge": "*",
+        "batchSize": "*",
+        "maxBatchingWindow": "*",
+        "parallelizationFactor": "*",
+        "tumblingWindow": "*",
+        "enabled": "*"
+      }
+    }
+  ],
+  "/lambda-event-source-s3ofd/S/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "S509448A1"
+    }
+  ],
+  "/lambda-event-source-s3ofd/SC/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SC0855C491"
+    }
+  ],
+  "/lambda-event-source-s3ofd/B/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "B08E7C7AF"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketAutoDeleteObjects"
+      }
+    }
+  ],
+  "/lambda-event-source-s3ofd/B/Policy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "bucket": "*"
+      }
+    }
+  ],
+  "/lambda-event-source-s3ofd/B/AutoDeleteObjectsCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/lambda-event-source-s3ofd/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+    }
+  ],
+  "/lambda-event-source-s3ofd/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F"
+    }
+  ],
+  "/lambda-event-source-s3ofd/F/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FServiceRole3AC82EE1"
+    }
+  ],
+  "/lambda-event-source-s3ofd/F/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/lambda-event-source-s3ofd/F/KafkaEventSource:838c4d5ff3c99c1a617120adfca83e5b:my-test-topic/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FKafkaEventSource838c4d5ff3c99c1a617120adfca83e5bmytesttopic1E7A7798"
+    }
+  ],
+  "/lambda-event-source-s3ofd/B/Policy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BPolicy3F02723E"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketPolicyStatements"
+      }
+    }
+  ],
+  "/lambda-event-source-s3ofd/B/AutoDeleteObjectsCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BAutoDeleteObjectsCustomResource6224D839"
+    }
+  ],
+  "/lambda-event-source-s3ofd/F/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FServiceRoleDefaultPolicy17A19BFA"
+    }
+  ]
+}

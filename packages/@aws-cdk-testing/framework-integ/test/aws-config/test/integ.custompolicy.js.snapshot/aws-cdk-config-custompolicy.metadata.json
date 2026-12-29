@@ -1,0 +1,169 @@
+{
+  "/aws-cdk-config-custompolicy": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-config-custompolicy.template.json"
+    }
+  ],
+  "/aws-cdk-config-custompolicy/Custom::S3AutoDeleteObjectsCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/aws-cdk-config-custompolicy/Custom": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "policyText": "*",
+        "enableDebugLog": true,
+        "ruleScope": "*"
+      }
+    }
+  ],
+  "/aws-cdk-config-custompolicy/sample-user": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-config-custompolicy/Custom-lazy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "policyText": "*",
+        "enableDebugLog": true,
+        "ruleScope": "*"
+      }
+    }
+  ],
+  "/aws-cdk-config-custompolicy/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-config-custompolicy/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-config-custompolicy/ConfigPrerequisites/Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-config-custompolicy/ConfigPrerequisites/Recorder": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConfigPrerequisitesRecorderF50F1E3E"
+    }
+  ],
+  "/aws-cdk-config-custompolicy/ConfigPrerequisites/DeliveryBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy",
+        "autoDeleteObjects": true
+      }
+    }
+  ],
+  "/aws-cdk-config-custompolicy/ConfigPrerequisites/DeliveryChannel": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConfigPrerequisitesDeliveryChannelF524911C"
+    }
+  ],
+  "/aws-cdk-config-custompolicy/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+    }
+  ],
+  "/aws-cdk-config-custompolicy/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F"
+    }
+  ],
+  "/aws-cdk-config-custompolicy/Custom/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Custom8166710A"
+    }
+  ],
+  "/aws-cdk-config-custompolicy/sample-user/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "sampleuser2D3A0B43"
+    }
+  ],
+  "/aws-cdk-config-custompolicy/Custom-lazy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Customlazy5E6C8AE4"
+    }
+  ],
+  "/aws-cdk-config-custompolicy/ConfigPrerequisites/Role/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConfigPrerequisitesRoleAB65121E"
+    }
+  ],
+  "/aws-cdk-config-custompolicy/ConfigPrerequisites/DeliveryBucket/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConfigPrerequisitesDeliveryBucketC25E0643"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketAutoDeleteObjects"
+      }
+    }
+  ],
+  "/aws-cdk-config-custompolicy/ConfigPrerequisites/DeliveryBucket/Policy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "bucket": "*"
+      }
+    }
+  ],
+  "/aws-cdk-config-custompolicy/ConfigPrerequisites/DeliveryBucket/AutoDeleteObjectsCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-config-custompolicy/ConfigPrerequisites/DeliveryBucket/Policy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConfigPrerequisitesDeliveryBucketPolicy19A7503F"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketPolicyStatements"
+      }
+    }
+  ],
+  "/aws-cdk-config-custompolicy/ConfigPrerequisites/DeliveryBucket/AutoDeleteObjectsCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ConfigPrerequisitesDeliveryBucketAutoDeleteObjectsCustomResource0F5D7204"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "/BedrockAgentCoreMemory/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "BedrockAgentCoreMemoryDefaultTestDeployAssertCD60C6DC.template.json"
+    }
+  ],
+  "/BedrockAgentCoreMemory/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/BedrockAgentCoreMemory/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

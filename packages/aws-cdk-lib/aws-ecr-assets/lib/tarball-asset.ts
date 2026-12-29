@@ -1,7 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Construct } from 'constructs';
-import type { IAsset } from '../../assets';
 import * as ecr from '../../aws-ecr';
 import { AssetStaging, Names, Stack, Stage, ValidationError } from '../../core';
 import { lit } from '../../core/lib/private/literal-string';
@@ -55,7 +54,7 @@ export interface TarballImageAssetProps {
  *
  * The image will loaded from an existing tarball and uploaded to an ECR repository.
  */
-export class TarballImageAsset extends Construct implements IAsset {
+export class TarballImageAsset extends Construct {
   /**
    * The full URI of the image (including a tag). Use this reference to pull
    * the asset.
@@ -66,14 +65,6 @@ export class TarballImageAsset extends Construct implements IAsset {
    * Repository where the image is stored
    */
   public repository: ecr.IRepository;
-
-  /**
-   * A hash of the source of this asset, which is available at construction time. As this is a plain
-   * string, it can be used in construct IDs in order to enforce creation of a new resource when
-   * the content hash has changed.
-   * @deprecated use assetHash
-   */
-  public readonly sourceHash: string;
 
   /**
    * A hash of this asset, which is available at construction time. As this is a plain string, it
@@ -96,7 +87,6 @@ export class TarballImageAsset extends Construct implements IAsset {
 
     const stagedTarball = new AssetStaging(this, 'Staging', { sourcePath: props.tarballFile });
 
-    this.sourceHash = stagedTarball.assetHash;
     this.assetHash = stagedTarball.assetHash;
 
     const stage = Stage.of(this);
@@ -105,10 +95,16 @@ export class TarballImageAsset extends Construct implements IAsset {
     const stack = Stack.of(this);
     const location = stack.synthesizer.addDockerImageAsset({
       sourceHash: stagedTarball.assetHash,
+      // The tarball path is passed as a positional argument ($1) rather than
+      // interpolated into the script, so that a path containing shell
+      // metacharacters (e.g. `$(...)`, `;`, backticks) is treated as literal
+      // data and cannot result in command injection.
       executable: [
         'sh',
         '-c',
-        `${process.env.CDK_DOCKER ?? 'docker'} load -i ${relativePathInOutDir} | tail -n 1 | sed "${DOCKER_LOAD_OUTPUT_REGEX}"`,
+        `${process.env.CDK_DOCKER ?? 'docker'} load -i "$1" | tail -n 1 | sed "${DOCKER_LOAD_OUTPUT_REGEX}"`,
+        'cdk-tarball-image-asset',
+        relativePathInOutDir,
       ],
       displayName: props.displayName ?? Names.stackRelativeConstructPath(this),
     });

@@ -1,0 +1,20 @@
+{
+  "/integ-instance-kerberos-without-domainRole/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integinstancekerberoswithoutdomainRoleDefaultTestDeployAssertA72AECCC.template.json"
+    }
+  ],
+  "/integ-instance-kerberos-without-domainRole/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-instance-kerberos-without-domainRole/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

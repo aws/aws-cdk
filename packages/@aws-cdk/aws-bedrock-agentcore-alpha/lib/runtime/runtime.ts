@@ -9,6 +9,8 @@ import { addConstructMetadata, MethodMetadata } from 'aws-cdk-lib/core/lib/metad
 import { propertyInjectable } from 'aws-cdk-lib/core/lib/prop-injectable';
 import type { Construct } from 'constructs';
 import type { RuntimeAuthorizerConfiguration } from './inbound-auth/runtime-authorizer-configuration';
+import type { LoggingConfig } from './observability';
+import { configureTracingDelivery, configureLoggingDelivery } from './observability';
 import {
   RUNTIME_LOGS_GROUP_ACTIONS,
   RUNTIME_LOGS_DESCRIBE_ACTIONS,
@@ -49,13 +51,14 @@ const LIFECYCLE_MAX_LIFETIME = Duration.seconds(28800);
 
 /**
  * Properties for creating a Bedrock Agent Core Runtime resource
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface RuntimeProps {
   /**
    * The name of the agent runtime
    * Valid characters are a-z, A-Z, 0-9, _ (underscore)
    * Must start with a letter and can be up to 48 characters long
-   * Pattern: ^[a-zA-Z][a-zA-Z0-9_]{0,47}$
+   * Pattern: `^[a-zA-Z][a-zA-Z0-9_]{0,47}$`
    * @default - auto generate
    */
   readonly runtimeName?: string;
@@ -126,10 +129,29 @@ export interface RuntimeProps {
    * @default - No lifecycle configuration
    */
   readonly lifecycleConfiguration?: LifecycleConfiguration;
+
+  /**
+   * Whether to enable X-Ray tracing for this runtime.
+   * When enabled, traces will be delivered to AWS X-Ray.
+   *
+   * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html
+   * @default false
+   */
+  readonly tracingEnabled?: boolean;
+
+  /**
+   * Logging configuration for the runtime.
+   * Allows sending APPLICATION_LOGS and USAGE_LOGS to CloudWatch Logs, S3, or Kinesis Data Firehose.
+   *
+   * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html
+   * @default - No logging configured
+   */
+  readonly loggingConfigs?: LoggingConfig[];
 }
 
 /**
  * Options for adding an endpoint to the runtime
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
  */
 export interface AddEndpointOptions {
   /**
@@ -157,6 +179,10 @@ export interface AddEndpointOptions {
  * @see https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime.html
  */
 @propertyInjectable
+/**
+ * This API has been graduated to stable.
+ * @deprecated Use the equivalent construct from `aws-cdk-lib/aws-bedrockagentcore` instead.
+ */
 export class Runtime extends RuntimeBase {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = '@aws-cdk.aws-bedrock-agentcore-alpha.Runtime';
@@ -165,9 +191,9 @@ export class Runtime extends RuntimeBase {
    * Import an existing Agent Runtime using attributes
    * This allows you to reference an Agent Runtime that was created outside of CDK
    *
-   * @param scope The construct scope
-   * @param id The construct id
-   * @param attrs The attributes of the existing Agent Runtime
+   * @param scope - The construct scope
+   * @param id - The construct id
+   * @param attrs - The attributes of the existing Agent Runtime
    * @returns An IBedrockAgentRuntime instance representing the imported runtime
    */
   public static fromAgentRuntimeAttributes(
@@ -369,6 +395,15 @@ export class Runtime extends RuntimeBase {
     this.agentRuntimeVersion = this.runtimeResource.attrAgentRuntimeVersion;
     this.createdAt = this.runtimeResource.attrCreatedAt;
     this.lastUpdatedAt = this.runtimeResource.attrLastUpdatedAt;
+
+    // Configure observability (tracing and logging)
+    if (props.tracingEnabled) {
+      configureTracingDelivery(this, this.agentRuntimeArn);
+    }
+
+    if (props.loggingConfigs && props.loggingConfigs.length > 0) {
+      configureLoggingDelivery(this, this.agentRuntimeArn, props.loggingConfigs);
+    }
   }
 
   /**
@@ -558,7 +593,7 @@ export class Runtime extends RuntimeBase {
 
   /**
    * Validates the runtime name format
-   * Pattern: ^[a-zA-Z][a-zA-Z0-9_]{0,47}$
+   * Pattern: `^[a-zA-Z][a-zA-Z0-9_]{0,47}$`
    * @throws Error if validation fails
    */
   private validateRuntimeName(): void {
@@ -676,7 +711,7 @@ export class Runtime extends RuntimeBase {
 
   /**
    * Validates the tags format
-   * @param tags The tags object to validate
+   * @param tags - The tags object to validate
    * @throws Error if validation fails
    */
   private validateTags(tags: { [key: string]: string }): void {
@@ -834,8 +869,8 @@ export class Runtime extends RuntimeBase {
    * Add an endpoint to this runtime
    * This is a convenience method that creates a RuntimeEndpoint associated with this runtime
    *
-   * @param endpointName The name of the endpoint
-   * @param options Optional configuration for the endpoint
+   * @param endpointName - The name of the endpoint
+   * @param options - Optional configuration for the endpoint
    * @returns The created RuntimeEndpoint
    */
   @MethodMetadata()

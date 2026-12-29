@@ -1,0 +1,20 @@
+{
+  "/ivs-recording-configuration-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ivsrecordingconfigurationtestDefaultTestDeployAssert4AB65A05.template.json"
+    }
+  ],
+  "/ivs-recording-configuration-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ivs-recording-configuration-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

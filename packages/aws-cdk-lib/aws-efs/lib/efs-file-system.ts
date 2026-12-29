@@ -7,8 +7,11 @@ import * as ec2 from '../../aws-ec2';
 import * as iam from '../../aws-iam';
 import type * as kms from '../../aws-kms';
 import type { RemovalPolicy, Size } from '../../core';
-import { ArnFormat, FeatureFlags, Lazy, Names, Resource, Stack, Tags, Token, ValidationError } from '../../core';
+import { ArnFormat, FeatureFlags, Names, Resource, Stack, Tags, Token, ValidationError } from '../../core';
+import type { IBox } from '../../core/lib/helpers-internal';
+import { Box } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
+import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import * as cxapi from '../../cx-api';
@@ -174,19 +177,19 @@ export interface IFileSystem extends IFileSystemRef, ec2.IConnectable, iam.IReso
 
   /**
    * Grant read permissions for this file system to an IAM principal.
-   * @param grantee The principal to grant read to
+   * @param grantee - The principal to grant read to
    */
   grantRead(grantee: iam.IGrantable): iam.Grant;
 
   /**
    * Grant read and write permissions for this file system to an IAM principal.
-   * @param grantee The principal to grant read and write to
+   * @param grantee - The principal to grant read and write to
    */
   grantReadWrite(grantee: iam.IGrantable): iam.Grant;
 
   /**
    * As root user, grant read and write permissions for this file system to an IAM principal.
-   * @param grantee The principal to grant root access to
+   * @param grantee - The principal to grant root access to
    */
   grantRootAccess(grantee: iam.IGrantable): iam.Grant;
 }
@@ -219,7 +222,7 @@ export interface FileSystemProps {
    * Defines if the data at rest in the file system is encrypted or not.
    *
    * @default - If your application has the '@aws-cdk/aws-efs:defaultEncryptionAtRest' feature flag set, the default is true, otherwise, the default is false.
-   * @link https://docs.aws.amazon.com/cdk/latest/guide/featureflags.html
+   * @see https://docs.aws.amazon.com/cdk/latest/guide/featureflags.html
    */
   readonly encrypted?: boolean;
 
@@ -231,7 +234,7 @@ export interface FileSystemProps {
   readonly fileSystemName?: string;
 
   /**
-   * The KMS key used for encryption. This is required to encrypt the data at rest if @encrypted is set to true.
+   * The KMS key used for encryption. This is required to encrypt the data at rest if `encrypted` is set to true.
    *
    * @default - if 'encrypted' is true, the default key for EFS (/aws/elasticfilesystem) is used
    */
@@ -318,7 +321,7 @@ export interface FileSystemProps {
    * If enabled, `performanceMode` must be set to `GENERAL_PURPOSE` and `vpcSubnets` cannot be set.
    *
    * @default false
-   * @link https://docs.aws.amazon.com/efs/latest/ug/availability-durability.html#file-system-type
+   * @see https://docs.aws.amazon.com/efs/latest/ug/availability-durability.html#file-system-type
    */
   readonly oneZone?: boolean;
 
@@ -460,7 +463,7 @@ export abstract class ReplicationConfiguration {
   /**
    * Specify the existing destination file system for the replication.
    *
-   * @param destinationFileSystem The existing destination file system for the replication
+   * @param destinationFileSystem - The existing destination file system for the replication
    */
   public static existingFileSystem(destinationFileSystem: IFileSystemRef): ReplicationConfiguration {
     return new ExistingFileSystem({ destinationFileSystem });
@@ -469,8 +472,8 @@ export abstract class ReplicationConfiguration {
   /**
    * Create a new regional destination file system for the replication.
    *
-   * @param region The AWS Region in which the destination file system is located. Default is the region of the stack.
-   * @param kmsKey  AWS KMS key used to protect the encrypted file system. Default is service-managed KMS key for Amazon EFS.
+   * @param region - The AWS Region in which the destination file system is located. Default is the region of the stack.
+   * @param kmsKey - AWS KMS key used to protect the encrypted file system. Default is service-managed KMS key for Amazon EFS.
    */
   public static regionalFileSystem(region?: string, kmsKey?: kms.IKey): ReplicationConfiguration {
     return new RegionalFileSystem({ region, kmsKey });
@@ -479,9 +482,9 @@ export abstract class ReplicationConfiguration {
   /**
    * Create a new one zone destination file system for the replication.
    *
-   * @param region The AWS Region in which the specified availability zone belongs to.
-   * @param availabilityZone The availability zone name of the destination file system.
-   * @param kmsKey AWS KMS key used to protect the encrypted file system. Default is service-managed KMS key for Amazon EFS.
+   * @param region - The AWS Region in which the specified availability zone belongs to.
+   * @param availabilityZone - The availability zone name of the destination file system.
+   * @param kmsKey - AWS KMS key used to protect the encrypted file system. Default is service-managed KMS key for Amazon EFS.
    */
   public static oneZoneFileSystem(region: string, availabilityZone: string, kmsKey?: kms.IKey): ReplicationConfiguration {
     return new OneZoneFileSystem({ region, availabilityZone, kmsKey });
@@ -597,11 +600,11 @@ abstract class FileSystemBase extends Resource implements IFileSystem {
   /**
    * @internal
    */
-  protected _fileSystemPolicy?: iam.PolicyDocument;
+  protected _fileSystemPolicy: IBox<iam.PolicyDocument | undefined> = Box.fromValue<iam.PolicyDocument | undefined>(undefined);
   /**
    * @internal
    */
-  protected _grantedClient: boolean = false;
+  protected _grantedClient: IBox<boolean> = Box.fromValue(false);
 
   /**
    * Grant the actions defined in actions to the given grantee
@@ -609,8 +612,8 @@ abstract class FileSystemBase extends Resource implements IFileSystem {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant right to
-   * @param actions The actions to grant
+   * @param grantee - Principal to grant right to
+   * @param actions - The actions to grant
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return iam.Grant.addToPrincipalOrResource({
@@ -626,12 +629,12 @@ abstract class FileSystemBase extends Resource implements IFileSystem {
    * If this method is used and the allowAnonymousAccess props are not specified,
    * anonymous access to this file system is prohibited.
    *
-   * @param grantee The principal to grant right to
-   * @param actions The client actions to grant
-   * @param conditions The conditions to grant
+   * @param grantee - The principal to grant right to
+   * @param actions - The client actions to grant
+   * @param conditions - The conditions to grant
    */
   private _grantClient(grantee: iam.IGrantable, actions: ClientAction[], conditions?: Record<string, Record<string, unknown>>): iam.Grant {
-    this._grantedClient = true;
+    this._grantedClient.set(true);
     return iam.Grant.addToPrincipalOrResource({
       grantee: grantee,
       actions: actions,
@@ -646,7 +649,7 @@ abstract class FileSystemBase extends Resource implements IFileSystem {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant read to
+   * @param grantee - The principal to grant read to
    */
   public grantRead(grantee: iam.IGrantable): iam.Grant {
     return this._grantClient(grantee, [ClientAction.MOUNT], {
@@ -661,7 +664,7 @@ abstract class FileSystemBase extends Resource implements IFileSystem {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant read and write to
+   * @param grantee - The principal to grant read and write to
    */
   public grantReadWrite(grantee: iam.IGrantable): iam.Grant {
     return this._grantClient(grantee, [
@@ -679,7 +682,7 @@ abstract class FileSystemBase extends Resource implements IFileSystem {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant root access to
+   * @param grantee - The principal to grant root access to
    */
   public grantRootAccess(grantee: iam.IGrantable): iam.Grant {
     return this._grantClient(grantee, [
@@ -699,7 +702,7 @@ abstract class FileSystemBase extends Resource implements IFileSystem {
    *
    * Note that this does not work with imported file systems.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   public addToResourcePolicy(
     statement: iam.PolicyStatement,
@@ -707,8 +710,11 @@ abstract class FileSystemBase extends Resource implements IFileSystem {
     if (!this._resource) {
       return { statementAdded: false };
     }
-    this._fileSystemPolicy = this._fileSystemPolicy ?? new iam.PolicyDocument({ statements: [] });
-    this._fileSystemPolicy.addStatements(statement);
+    this._fileSystemPolicy.update(policy => {
+      const doc = policy ?? new iam.PolicyDocument({ statements: [] });
+      doc.addStatements(statement);
+      return doc;
+    });
     return {
       statementAdded: true,
       policyDependable: this,
@@ -727,6 +733,7 @@ abstract class FileSystemBase extends Resource implements IFileSystem {
  * @resource AWS::EFS::FileSystem
  */
 @propertyInjectable
+@noBoxStackTraces
 export class FileSystem extends FileSystemBase {
   /**
    * Uniquely identifies this class.
@@ -843,13 +850,15 @@ export class FileSystem extends FileSystemBase {
       throughputMode: props.throughputMode,
       provisionedThroughputInMibps: props.provisionedThroughputPerSecond?.toMebibytes(),
       backupPolicy: props.enableAutomaticBackups ? { status: 'ENABLED' } : undefined,
-      fileSystemPolicy: Lazy.any({
-        produce: () => {
+      fileSystemPolicy: Box.combine(
+        { grantedClient: this._grantedClient, policy: this._fileSystemPolicy },
+        ({ grantedClient, policy }) => {
           const denyAnonymousAccessFlag = FeatureFlags.of(this).isEnabled(cxapi.EFS_DENY_ANONYMOUS_ACCESS) ?? false;
-          const denyAnonymousAccessByDefault = denyAnonymousAccessFlag || this._grantedClient;
+          const denyAnonymousAccessByDefault = denyAnonymousAccessFlag || grantedClient;
           const allowAnonymousAccess = props.allowAnonymousAccess ?? !denyAnonymousAccessByDefault;
           if (!allowAnonymousAccess) {
-            this.addToResourcePolicy(new iam.PolicyStatement({
+            const doc = policy ?? new iam.PolicyDocument({ statements: [] });
+            doc.addStatements(new iam.PolicyStatement({
               principals: [new iam.AnyPrincipal()],
               actions: [
                 ClientAction.WRITE,
@@ -861,10 +870,11 @@ export class FileSystem extends FileSystemBase {
                 },
               },
             }));
+            return doc;
           }
-          return this._fileSystemPolicy;
+          return policy;
         },
-      }),
+      ),
       fileSystemProtection,
       availabilityZoneName: props.oneZone ? oneZoneAzName : undefined,
       replicationConfiguration,
@@ -873,7 +883,7 @@ export class FileSystem extends FileSystemBase {
 
     this.fileSystemId = this._resource.ref;
     this.fileSystemArn = this._resource.attrArn;
-    this._fileSystemPolicy = props.fileSystemPolicy;
+    this._fileSystemPolicy.set(props.fileSystemPolicy);
 
     Tags.of(this).add('Name', props.fileSystemName || this.node.path);
 

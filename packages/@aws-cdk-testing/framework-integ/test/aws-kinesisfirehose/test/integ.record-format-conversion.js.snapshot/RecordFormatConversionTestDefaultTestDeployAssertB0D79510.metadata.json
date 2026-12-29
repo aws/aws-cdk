@@ -1,0 +1,20 @@
+{
+  "/RecordFormatConversionTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "RecordFormatConversionTestDefaultTestDeployAssertB0D79510.template.json"
+    }
+  ],
+  "/RecordFormatConversionTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/RecordFormatConversionTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

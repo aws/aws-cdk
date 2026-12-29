@@ -1,0 +1,20 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "52f9ab84ec8de41c91c7a8df190a82118977a8074f79717e250694d6e965a4a2": {
+      "displayName": "aws-cdk-bedrock-agentcore-identity-grants-1 Template",
+      "source": {
+        "path": "aws-cdk-bedrock-agentcore-identity-grants-1.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-7e0eadf7": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "52f9ab84ec8de41c91c7a8df190a82118977a8074f79717e250694d6e965a4a2.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

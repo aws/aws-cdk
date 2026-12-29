@@ -1,0 +1,20 @@
+{
+  "/LambdaEventSourceS3OnFailureDestinationInteg/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "LambdaEventSourceS3OnFailureDestinationIntegDefaultTestDeployAssert62366951.template.json"
+    }
+  ],
+  "/LambdaEventSourceS3OnFailureDestinationInteg/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/LambdaEventSourceS3OnFailureDestinationInteg/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

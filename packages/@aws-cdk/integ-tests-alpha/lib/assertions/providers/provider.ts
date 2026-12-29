@@ -1,4 +1,5 @@
 import * as path from 'path';
+import type { ApplicationLogLevel } from 'aws-cdk-lib/aws-lambda';
 import type { RetentionDays } from 'aws-cdk-lib/aws-logs';
 import type { Reference } from 'aws-cdk-lib/core';
 import {
@@ -16,9 +17,21 @@ import { awsSdkToIamAction } from 'aws-cdk-lib/custom-resources/lib/helpers-inte
 import { Construct } from 'constructs';
 
 /**
+ * Shared options for configuring the assertion provider lambda function.
+ */
+export interface ProviderOptions {
+  /**
+   * The log level of the provider lambda function.
+   *
+   * @default ApplicationLogLevel.FATAL
+   */
+  readonly providerLogLevel?: ApplicationLogLevel;
+}
+
+/**
  * Properties for a lambda function provider
  */
-export interface LambdaFunctionProviderProps {
+export interface LambdaFunctionProviderProps extends ProviderOptions {
   /**
    * The handler to use for the lambda function
    *
@@ -35,13 +48,13 @@ export interface LambdaFunctionProviderProps {
 }
 
 /**
- * integ-tests can only depend on '@aws-cdk/core' so
+ * integ-tests can only depend on `'@aws-cdk/core'` so
  * this construct creates a lambda function provider using
  * only CfnResource
  */
 class LambdaFunctionProvider extends Construct {
   /**
-   * A Reference to the provider lambda exeuction role ARN
+   * A Reference to the provider lambda execution role ARN
    */
   public readonly roleArn: Reference;
 
@@ -99,6 +112,10 @@ class LambdaFunctionProvider extends Construct {
       Timeout: Duration.minutes(2).toSeconds(),
       Handler: props?.handler ?? 'index.handler',
       Role: role.getAtt('Arn'),
+      LoggingConfig: {
+        LogFormat: 'JSON',
+        ApplicationLogLevel: props?.providerLogLevel ?? 'FATAL',
+      },
     };
 
     if (props?.logRetention) {
@@ -110,9 +127,7 @@ class LambdaFunctionProvider extends Construct {
         },
       });
 
-      functionProperties.LoggingConfig = {
-        LogGroup: logGroup.ref,
-      };
+      functionProperties.LoggingConfig.LogGroup = logGroup.ref;
     }
 
     this.handler = new CfnResource(this, 'Handler', {
@@ -148,7 +163,7 @@ interface SingletonFunctionProps extends LambdaFunctionProviderProps {
 }
 
 /**
- * Mimic the singletonfunction construct in '@aws-cdk/aws-lambda'
+ * Mimic the singletonfunction construct in `'@aws-cdk/aws-lambda'`
  */
 class SingletonFunction extends Construct {
   public readonly serviceToken: string;
@@ -170,6 +185,7 @@ class SingletonFunction extends Construct {
     return new LambdaFunctionProvider(Stack.of(this), constructName, {
       handler: props.handler,
       logRetention: props.logRetention,
+      providerLogLevel: props.providerLogLevel,
     });
   }
 
@@ -181,11 +197,13 @@ class SingletonFunction extends Construct {
    * object like you will see in the rest of the CDK.
    *
    *
+   * ```
    * singleton.addToRolePolicy({
    *   Effect: 'Allow',
    *   Action: 's3:GetObject',
    *   Resources: '*',
    * });
+   * ```
    */
   public addToRolePolicy(statement: any): void {
     this.lambdaFunction.addPolicies([statement]);
@@ -245,6 +263,7 @@ export class AssertionsProvider extends Construct {
       handler: props?.handler,
       uuid: props?.uuid ?? '1488541a-7b23-4664-81b6-9b4408076b81',
       logRetention: props?.logRetention,
+      providerLogLevel: props?.providerLogLevel,
     });
 
     this.handlerRoleArn = this.handler.lambdaFunction.roleArn;
@@ -308,7 +327,7 @@ export class AssertionsProvider extends Construct {
    * lambda function
    * [disable-awslint:no-grants]
    *
-   * @param principalArn the ARN of the principal that should be given
+   * @param principalArn - the ARN of the principal that should be given
    *  permission to invoke the assertion provider
    */
   public grantInvoke(principalArn: string): void {

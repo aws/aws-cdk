@@ -1,4 +1,10 @@
 {
+  "/TaggedTableStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "TaggedTableStack.template.json"
+    }
+  ],
   "/TaggedTableStack/Bucket": [
     {
       "type": "aws:cdk:analytics:construct",

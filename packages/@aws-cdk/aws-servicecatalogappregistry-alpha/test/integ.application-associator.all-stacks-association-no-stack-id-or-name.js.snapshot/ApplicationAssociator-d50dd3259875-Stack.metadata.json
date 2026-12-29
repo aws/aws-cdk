@@ -1,0 +1,69 @@
+{
+  "/ApplicationAssociator-d50dd3259875-Stack": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "Environment agnostic stack determined, AppRegistry association might not work as expected in case you deploy cross-region or cross-account stack. [ack: @aws-cdk/servicecatalogappregistry:EnvironmentAgnosticStack]",
+      "trace": [
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "CheckedStageStackAssociator.warning (/workspace/packages/@aws-cdk/aws-servicecatalogappregistry-alpha/lib/aspects/stack-associator.js:58:37)",
+        "CheckedStageStackAssociator.handleCrossRegionStack (/workspace/packages/@aws-cdk/aws-servicecatalogappregistry-alpha/lib/aspects/stack-associator.js:70:18)",
+        "CheckedStageStackAssociator.visit (/workspace/packages/@aws-cdk/aws-servicecatalogappregistry-alpha/lib/aspects/stack-associator.js:31:18)",
+        "recurse (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:196:38)",
+        "recurse (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:210:43)",
+        "invokeAspectsV2 (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:168:5)",
+        "synthesize (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:65:9)",
+        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk/aws-servicecatalogappregistry-alpha/test/integ.application-associator.all-stacks-association-no-stack-id-or-name.js:70:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ApplicationAssociator-d50dd3259875-Stack.template.json"
+    }
+  ],
+  "/ApplicationAssociator-d50dd3259875-Stack/DefaultCdkApplication": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/ApplicationAssociator-d50dd3259875-Stack/AppRegistryAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AppRegistryAssociation"
+    }
+  ],
+  "/ApplicationAssociator-d50dd3259875-Stack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ApplicationAssociator-d50dd3259875-Stack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/ApplicationAssociator-d50dd3259875-Stack/DefaultCdkApplication/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DefaultCdkApplication4573D5A3"
+    }
+  ],
+  "/ApplicationAssociator-d50dd3259875-Stack/DefaultCdkApplication/ApplicationManagerUrl": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DefaultCdkApplicationApplicationManagerUrl27C138EF"
+    }
+  ]
+}

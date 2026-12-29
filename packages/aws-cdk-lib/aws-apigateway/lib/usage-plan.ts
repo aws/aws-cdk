@@ -1,5 +1,4 @@
 import type { Construct } from 'constructs';
-import type { IApiKey } from './api-key';
 import type { IApiKeyRef, IUsagePlanRef, UsagePlanReference } from './apigateway.generated';
 import { CfnUsagePlan, CfnUsagePlanKey } from './apigateway.generated';
 import type { Method } from './method';
@@ -7,14 +6,17 @@ import type { IRestApi } from './restapi';
 import type { Stage } from './stage';
 import { validateDouble, validateInteger } from './util';
 import type { IResource, Token } from '../../core';
-import { FeatureFlags, Lazy, Names, Resource } from '../../core';
+import { FeatureFlags, Names, Resource } from '../../core';
+import type { IArrayBox } from '../../core/lib/helpers-internal';
+import { Box } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
+import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import { APIGATEWAY_USAGEPLANKEY_ORDERINSENSITIVE_ID } from '../../cx-api';
 
 /**
  * Container for defining throttling parameters to API stages or methods.
- * @link https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html
+ * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html
  */
 export interface ThrottleSettings {
   /**
@@ -140,13 +142,6 @@ export interface UsagePlanProps {
    * @default none
    */
   readonly name?: string;
-
-  /**
-   * ApiKey to be associated with the usage plan.
-   * @default none
-   * @deprecated use `addApiKey()`
-   */
-  readonly apiKey?: IApiKey;
 }
 
 /**
@@ -173,8 +168,8 @@ export interface IUsagePlan extends IResource, IUsagePlanRef {
   /**
    * Adds an ApiKey.
    *
-   * @param apiKey the api key to associate with this usage plan
-   * @param options options that control the behaviour of this method
+   * @param apiKey - the api key to associate with this usage plan
+   * @param options - options that control the behaviour of this method
    */
   addApiKey(apiKey: IApiKeyRef, options?: AddApiKeyOptions): void;
 
@@ -190,8 +185,8 @@ abstract class UsagePlanBase extends Resource implements IUsagePlan {
   /**
    * Adds an ApiKey.
    *
-   * @param apiKey the api key to associate with this usage plan
-   * @param options options that control the behaviour of this method
+   * @param apiKey - the api key to associate with this usage plan
+   * @param options - options that control the behaviour of this method
    */
   public addApiKey(apiKey: IApiKeyRef, options?: AddApiKeyOptions): void {
     let id: string;
@@ -222,6 +217,7 @@ abstract class UsagePlanBase extends Resource implements IUsagePlan {
 }
 
 @propertyInjectable
+@noBoxStackTraces
 export class UsagePlan extends UsagePlanBase {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-apigateway.UsagePlan';
@@ -229,9 +225,9 @@ export class UsagePlan extends UsagePlanBase {
   /**
    * Import an externally defined usage plan using its ARN.
    *
-   * @param scope  the construct that will "own" the imported usage plan.
-   * @param id     the id of the imported usage plan in the construct tree.
-   * @param usagePlanId the id of an existing usage plan.
+   * @param scope - the construct that will "own" the imported usage plan.
+   * @param id - the id of the imported usage plan in the construct tree.
+   * @param usagePlanId - the id of an existing usage plan.
    */
   public static fromUsagePlanId(scope: Construct, id: string, usagePlanId: string): IUsagePlan {
     class Import extends UsagePlanBase {
@@ -249,7 +245,7 @@ export class UsagePlan extends UsagePlanBase {
    */
   public readonly usagePlanId: string;
 
-  private readonly apiStages = new Array<UsagePlanPerApiStage>();
+  private readonly apiStages: IArrayBox<UsagePlanPerApiStage>;
 
   constructor(scope: Construct, id: string, props: UsagePlanProps = { }) {
     super(scope, id);
@@ -257,8 +253,10 @@ export class UsagePlan extends UsagePlanBase {
     addConstructMetadata(this, props);
     let resource: CfnUsagePlan;
 
+    this.apiStages = Box.fromArray([], { omitEmpty: false });
+
     resource = new CfnUsagePlan(this, 'Resource', {
-      apiStages: Lazy.any({ produce: () => this.renderApiStages(this.apiStages) }),
+      apiStages: this.apiStages.derive(arr => this.renderApiStages(arr)),
       description: props.description,
       quota: this.renderQuota(props),
       throttle: this.renderThrottle(props.throttle),
@@ -268,11 +266,6 @@ export class UsagePlan extends UsagePlanBase {
     this.apiStages.push(...(props.apiStages || []));
 
     this.usagePlanId = resource.ref;
-
-    // Add ApiKey when
-    if (props.apiKey) {
-      this.addApiKey(props.apiKey);
-    }
   }
 
   /**
@@ -283,7 +276,7 @@ export class UsagePlan extends UsagePlanBase {
     this.apiStages.push(apiStage);
   }
 
-  private renderApiStages(apiStages: UsagePlanPerApiStage[] | undefined): CfnUsagePlan.ApiStageProperty[] | undefined {
+  private renderApiStages(apiStages: readonly UsagePlanPerApiStage[] | undefined): CfnUsagePlan.ApiStageProperty[] | undefined {
     if (apiStages && apiStages.length > 0) {
       const stages: CfnUsagePlan.ApiStageProperty[] = [];
       apiStages.forEach((apiStage: UsagePlanPerApiStage) => {

@@ -10,6 +10,8 @@ import type {
 } from './project';
 import * as ecr from '../../aws-ecr';
 import * as core from '../../core';
+import type { IBox } from '../../core/lib/helpers-internal';
+import { Box } from '../../core/lib/helpers-internal';
 import { lit } from '../../core/lib/private/literal-string';
 import { FactName } from '../../region-info';
 
@@ -78,10 +80,10 @@ export class LinuxGpuBuildImage implements IBindableBuildImage {
   /**
    * Returns a Linux GPU build image from AWS Deep Learning Containers.
    *
-   * @param repositoryName the name of the repository,
+   * @param repositoryName - the name of the repository,
    *   for example "pytorch-inference"
-   * @param tag the tag of the image, for example "1.5.0-gpu-py36-cu101-ubuntu16.04"
-   * @param account the AWS account ID where the DLC repository for this region is hosted in.
+   * @param tag - the tag of the image, for example "1.5.0-gpu-py36-cu101-ubuntu16.04"
+   * @param account - the AWS account ID where the DLC repository for this region is hosted in.
    *   In many cases, the CDK can infer that for you, but for some newer region our information
    *   might be out of date; in that case, you can specify the region explicitly using this optional parameter
    * @see https://aws.amazon.com/releasenotes/available-deep-learning-containers-images
@@ -98,8 +100,8 @@ export class LinuxGpuBuildImage implements IBindableBuildImage {
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/sample-ecr.html
    *
-   * @param repository The ECR repository
-   * @param tag Image tag (default "latest")
+   * @param repository - The ECR repository
+   * @param tag - Image tag (default "latest")
    */
   public static fromEcrRepository(repository: ecr.IRepository, tag: string = 'latest'): IBuildImage {
     return new LinuxGpuBuildImage(repository.repositoryName, tag, repository.env.account);
@@ -110,21 +112,18 @@ export class LinuxGpuBuildImage implements IBindableBuildImage {
   public readonly imagePullPrincipalType?: ImagePullPrincipalType = ImagePullPrincipalType.SERVICE_ROLE;
   public readonly imageId: string;
 
-  private _imageAccount?: string;
+  private readonly _imageAccount: IBox<string | undefined> = Box.fromValue<string | undefined>(undefined);
 
   private constructor(private readonly repositoryName: string, tag: string, private readonly account: string | undefined) {
-    const imageAccount = account ?? core.Lazy.string({
-      produce: () => {
-        if (this._imageAccount === undefined) {
+    const imageAccount = account ?? core.Token.asString(
+      Box.combine({ acct: this._imageAccount }, ({ acct }) => {
+        if (acct === undefined) {
           throw new core.UnscopedValidationError(lit`LinuxGpuBuildImageNotUsedInProject`, 'Make sure this \'LinuxGpuBuildImage\' is used in a CodeBuild Project construct');
         }
-        return this._imageAccount;
-      },
-    });
+        return acct;
+      }),
+    );
 
-    // The value of imageId below *should* have been `Lazy.stringValue(() => repository.repositoryUriForTag(this.tag))`,
-    // but we can't change that anymore because someone somewhere might at this point have written code
-    // to do `image.imageId.includes('pytorch')` and changing this to a full-on token would break them.
     this.imageId = `${imageAccount}.dkr.ecr.${core.Aws.REGION}.${core.Aws.URL_SUFFIX}/${repositoryName}:${tag}`;
   }
 
@@ -137,7 +136,7 @@ export class LinuxGpuBuildImage implements IBindableBuildImage {
 
     repository.grantPull(project);
 
-    this._imageAccount = account;
+    this._imageAccount.set(account);
 
     return {
     };

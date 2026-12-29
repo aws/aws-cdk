@@ -1,0 +1,20 @@
+{
+  "/FargateWindowsEphemeralStorage/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "FargateWindowsEphemeralStorageDefaultTestDeployAssertC44DF70E.template.json"
+    }
+  ],
+  "/FargateWindowsEphemeralStorage/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/FargateWindowsEphemeralStorage/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

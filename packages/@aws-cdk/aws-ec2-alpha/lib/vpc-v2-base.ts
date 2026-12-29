@@ -25,9 +25,10 @@ import {
   VpnConnectionType,
   VpnGateway,
 } from 'aws-cdk-lib/aws-ec2';
-import type { VPCReference } from 'aws-cdk-lib/aws-ec2/lib/ec2.generated';
+type VPCReference = aws_ec2.VPCReference;
 import { AccountPrincipal, Effect, PolicyStatement, Role } from 'aws-cdk-lib/aws-iam';
 import { lit } from 'aws-cdk-lib/core/lib/helpers-internal';
+import type { aws_ec2 } from 'aws-cdk-lib/interfaces';
 import type { IConstruct, IDependable } from 'constructs';
 import { Dependable, DependencyGroup } from 'constructs';
 import type {
@@ -633,13 +634,13 @@ export abstract class VpcV2Base extends Resource implements IVpcV2 {
       description: 'Restrictive role for VPC peering',
     });
 
-    peeringRole.addToPolicy(new PolicyStatement({
+    peeringRole.addToPrincipalPolicy(new PolicyStatement({
       effect: Effect.ALLOW,
       actions: ['ec2:AcceptVpcPeeringConnection'],
       resources: [`arn:${Aws.PARTITION}:ec2:${this.region}:${this.ownerAccountId}:vpc/${this.vpcId}`],
     }));
 
-    peeringRole.addToPolicy(new PolicyStatement({
+    peeringRole.addToPrincipalPolicy(new PolicyStatement({
       actions: ['ec2:AcceptVpcPeeringConnection'],
       effect: Effect.ALLOW,
       resources: [`arn:${Aws.PARTITION}:ec2:${this.region}:${this.ownerAccountId}:vpc-peering-connection/*`],

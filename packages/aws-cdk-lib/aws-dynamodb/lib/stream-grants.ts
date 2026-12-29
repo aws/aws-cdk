@@ -9,8 +9,11 @@ import type * as kms from '../../aws-kms';
 export interface StreamGrantsProps {
   /**
    * The table this stream is for
+   *
+   * @deprecated This property is not used anymore
+   * @default - None, no longer required
    */
-  readonly table: ITableRef;
+  readonly table?: ITableRef;
 
   /**
    * The ARN of the Stream
@@ -31,12 +34,10 @@ export interface StreamGrantsProps {
  * A set of permissions to grant on a Table Stream
  */
 export class StreamGrants {
-  private readonly table: ITableRef;
   private readonly tableStreamArn: string;
   private readonly encryptionKey?: kms.IKey;
 
   constructor(props: StreamGrantsProps) {
-    this.table = props.table;
     this.tableStreamArn = props.tableStreamArn;
     this.encryptionKey = props?.encryptionKey;
   }
@@ -48,22 +49,21 @@ export class StreamGrants {
    * If `encryptionKey` is present, appropriate grants to the key needs to be added
    * separately using the `table.encryptionKey.grant*` methods.
    *
-   * @param grantee The principal (no-op if undefined)
-   * @param actions The set of actions to allow (i.e. "dynamodb:DescribeStream", "dynamodb:GetRecords", ...)
+   * @param grantee - The principal (no-op if undefined)
+   * @param actions - The set of actions to allow (i.e. "dynamodb:DescribeStream", "dynamodb:GetRecords", ...)
    */
   public actions(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return iam.Grant.addToPrincipal({
       grantee,
       actions,
       resourceArns: [this.tableStreamArn],
-      scope: this.table,
     });
   }
 
   /**
    * Permits an IAM Principal to list streams attached to current dynamodb table.
    *
-   * @param grantee The principal (no-op if undefined)
+   * @param grantee - The principal (no-op if undefined)
    */
   public list(grantee: iam.IGrantable): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -81,7 +81,7 @@ export class StreamGrants {
    * Appropriate grants will also be added to the customer-managed KMS key
    * if one was configured.
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public read(grantee: iam.IGrantable): iam.Grant {
     this.list(grantee);
@@ -90,7 +90,6 @@ export class StreamGrants {
       grantee,
       actions: perms.READ_STREAM_DATA_ACTIONS,
       resourceArns: [this.tableStreamArn],
-      scope: this.table,
     });
   }
 }

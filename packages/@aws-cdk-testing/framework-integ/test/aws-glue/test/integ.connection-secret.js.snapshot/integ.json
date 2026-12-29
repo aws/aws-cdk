@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "ConnectionSecretIntegTest/DefaultTest": {
+      "stacks": [
+        "aws-glue-connection-secret"
+      ],
+      "assertionStack": "ConnectionSecretIntegTest/DefaultTest/DeployAssert",
+      "assertionStackName": "ConnectionSecretIntegTestDefaultTestDeployAssertFE3D7788"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
+}

@@ -1,0 +1,20 @@
+{
+  "/VpcEndpointservice/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "VpcEndpointserviceDefaultTestDeployAssert1FF764BE.template.json"
+    }
+  ],
+  "/VpcEndpointservice/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/VpcEndpointservice/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

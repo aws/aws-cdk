@@ -1,0 +1,78 @@
+{
+  "/loggroup-tag-inherit": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "loggroup-tag-inherit.template.json"
+    }
+  ],
+  "/loggroup-tag-inherit/TaggedLmbdaFunction": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    }
+  ],
+  "/loggroup-tag-inherit/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/loggroup-tag-inherit/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/loggroup-tag-inherit/TaggedLmbdaFunction/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/loggroup-tag-inherit/TaggedLmbdaFunction/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TaggedLmbdaFunction46476F55"
+    }
+  ],
+  "/loggroup-tag-inherit/TaggedLmbdaFunction/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "logGroupName": "*"
+      }
+    }
+  ],
+  "/loggroup-tag-inherit/Exports/Output{\"Ref\":\"TaggedLmbdaFunction46476F55\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefTaggedLmbdaFunction46476F55795F3C34"
+    }
+  ],
+  "/loggroup-tag-inherit/TaggedLmbdaFunction/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TaggedLmbdaFunctionServiceRoleD61A9249"
+    }
+  ],
+  "/loggroup-tag-inherit/TaggedLmbdaFunction/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TaggedLmbdaFunctionLogGroup760E0CA2"
+    }
+  ]
+}

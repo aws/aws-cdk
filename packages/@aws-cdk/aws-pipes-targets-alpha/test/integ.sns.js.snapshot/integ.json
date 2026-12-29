@@ -1,5 +1,5 @@
 {
-  "version": "41.0.0",
+  "version": "56.0.0",
   "testCases": {
     "integtest-pipe-target-sns/DefaultTest": {
       "stacks": [
@@ -8,5 +8,7 @@
       "assertionStack": "integtest-pipe-target-sns/DefaultTest/DeployAssert",
       "assertionStackName": "integtestpipetargetsnsDefaultTestDeployAssert1F2E3164"
     }
-  }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
 }

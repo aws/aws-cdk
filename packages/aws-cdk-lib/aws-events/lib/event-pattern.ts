@@ -1,5 +1,5 @@
 import type { IResolvable, IResolveContext } from '../../core';
-import { captureStackTrace, Token, UnscopedValidationError } from '../../core';
+import { Token, UnscopedValidationError } from '../../core';
 import { lit } from '../../core/lib/private/literal-string';
 
 type ComparisonOperator = '>' | '>=' | '<' | '<=' | '=';
@@ -197,8 +197,8 @@ export class Match implements IResolvable {
    *
    *    Match.allOf(Match.greaterThanOrEqual(lower), Match.lessThanOrEqual(upper))
    *
-   * @param lower Lower bound (inclusive)
-   * @param upper Upper bound (inclusive)
+   * @param lower - Lower bound (inclusive)
+   * @param upper - Upper bound (inclusive)
    */
   public static interval(lower: number, upper: number): string[] {
     if (lower > upper) {
@@ -256,11 +256,10 @@ export class Match implements IResolvable {
     return new Match(values, { mergeMatchers: true }).asList();
   }
 
-  public readonly creationStack: string[];
+  public readonly creationStack: string[] = ['Token stack traces are no longer captured'];
 
   private constructor(private readonly matchers: any[],
     private readonly options: MatchOptions) {
-    this.creationStack = captureStackTrace();
   }
 
   resolve(context: IResolveContext): any {
@@ -305,7 +304,7 @@ export class Match implements IResolvable {
  *   same nesting structure.
  *
  * - Other fields of the event not mentioned in the pattern are ignored;
- *   effectively, there is a ``"*": "*"`` wildcard for fields not mentioned.
+ *   effectively, there is a `"*": "*"` wildcard for fields not mentioned.
  *
  * - The matching is exact (character-by-character), without case-folding or any
  *   other string normalization.

@@ -4,7 +4,7 @@
 #
 #       Usage: run-rosetta [--infuse] [--no-check-conflicts] [--pkgs-from PKGSFILE]
 #
-# Performs three steps, in that order:
+# Performs four steps, in that order:
 #
 # 1. Run `rosetta extract` to read and translate all examples from all JSII
 #    assemblies.
@@ -14,6 +14,9 @@
 #
 # 3. Run `cdk-generate-synthetic-examples` to find all types that *still*
 #    don't have associated examples, and generate synthetic examples.
+#
+# 4. Run `rosetta coverage` to check that every example has a translation, and
+#    fail if one doesn't.
 #
 # By default, loads all JSII packages into a single TypeSystem using jsii-tree
 # to detect version conflicts early. This is skipped when --infuse is used,
@@ -65,6 +68,7 @@ if [[ "${jsii_pkgs_file}" = "" ]]; then
 fi
 
 mkdir -p $HOME/.s3buildcache
+batch_size=100
 rosetta_cache_file=$HOME/.s3buildcache/rosetta-cache.tabl.json
 extract_opts=""
 if $infuse; then
@@ -81,6 +85,7 @@ export DEBUG_TYPE_FINGERPRINTS=$HOME/.s3buildcache/type-fingerprints.txt
 
 echo "💎 Extracting code samples" >&2
 time $ROSETTA extract \
+    --batch $batch_size \
     --compile \
     --verbose \
     --compress-tablet \
@@ -94,6 +99,7 @@ if $infuse; then
         $(cat $jsii_pkgs_file)
 
     time $ROSETTA extract \
+        --batch $batch_size \
         --compile \
         --verbose \
         --compress-tablet \
@@ -108,3 +114,14 @@ time $ROSETTA trim-cache \
     --verbose \
     ${rosetta_cache_file} \
     $(cat $jsii_pkgs_file)
+
+# The commands above can lose a translation and still succeed. 'coverage' looks up every
+# example in the tablets that get packaged, but succeeds whatever number it reports.
+echo "💎 Checking that every example has a translation" >&2
+coverage_succeeded=true
+coverage=$(time $ROSETTA coverage $(cat $jsii_pkgs_file)) || coverage_succeeded=false
+echo "$coverage"
+if ! $coverage_succeeded || ! grep -qxF -e "- 0 snippets untranslated." <<< "$coverage"; then
+    echo "❌ Some examples have no translation, or 'rosetta coverage' could not check them. See its output above." >&2
+    exit 1
+fi

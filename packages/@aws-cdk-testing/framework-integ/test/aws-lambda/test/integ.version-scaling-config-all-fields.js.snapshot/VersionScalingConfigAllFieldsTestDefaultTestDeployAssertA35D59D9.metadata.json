@@ -1,0 +1,20 @@
+{
+  "/VersionScalingConfigAllFieldsTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "VersionScalingConfigAllFieldsTestDefaultTestDeployAssertA35D59D9.template.json"
+    }
+  ],
+  "/VersionScalingConfigAllFieldsTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/VersionScalingConfigAllFieldsTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

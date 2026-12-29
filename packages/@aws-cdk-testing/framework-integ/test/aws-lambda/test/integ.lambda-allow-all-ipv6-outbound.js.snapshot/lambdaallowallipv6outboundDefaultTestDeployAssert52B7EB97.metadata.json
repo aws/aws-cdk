@@ -1,0 +1,20 @@
+{
+  "/lambda-allow-all-ipv6-outbound/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "lambdaallowallipv6outboundDefaultTestDeployAssert52B7EB97.template.json"
+    }
+  ],
+  "/lambda-allow-all-ipv6-outbound/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/lambda-allow-all-ipv6-outbound/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

@@ -1,0 +1,415 @@
+{
+  "/AppSyncJsResolverTestStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "AppSyncJsResolverTestStack.template.json"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "name": "*",
+        "definition": "*",
+        "logConfig": {
+          "retention": 7
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addSchemaDependency": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addSchemaDependency": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/AppSyncJsResolverTestStack/DynamoTable": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "partitionKey": {
+          "name": "*",
+          "type": "S"
+        },
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/AppSyncJsResolverTestStack/InvokeApi": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "code": "*",
+        "handler": "*",
+        "runtime": "*"
+      }
+    }
+  ],
+  "/AppSyncJsResolverTestStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi/ApiLogsRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "JsResolverApi612CD442"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi/Schema": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "JsResolverApiSchema1CF261C1"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi/DefaultApiKey": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "JsResolverApiDefaultApiKeyBD458F31"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi/AddTestFunction": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "api": "*",
+        "dataSource": "*",
+        "name": "*",
+        "runtime": "*",
+        "code": "*"
+      }
+    }
+  ],
+  "/AppSyncJsResolverTestStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/AppSyncJsResolverTestStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/DynamoTable/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DynamoTableB2B22E15"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/DynamoTable/ScalingRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/AddTestResolver/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AddTestResolver8AF95A30"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/InvokeApi/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/AppSyncJsResolverTestStack/InvokeApi/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "InvokeApi313C8B49"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/Exports/Output{\"Ref\":\"InvokeApi313C8B49\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefInvokeApi313C8B4949AC2AFC"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/Exports/Output{\"Fn::GetAtt\":[\"JsResolverApi612CD442\",\"GraphQLUrl\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttJsResolverApi612CD442GraphQLUrl15495788"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/Exports/Output{\"Fn::GetAtt\":[\"JsResolverApiDefaultApiKeyBD458F31\",\"ApiKey\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttJsResolverApiDefaultApiKeyBD458F31ApiKey4D429933"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/Exports/Output{\"Ref\":\"DynamoTableB2B22E15\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefDynamoTableB2B22E1592AFC2EE"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi/ApiLogsRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "JsResolverApiApiLogsRoleAA94FCF2"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi/LogRetention/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "JsResolverApiLogRetention66DE3830"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi/DynamoDataSource/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi/DynamoDataSource/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "JsResolverApiDynamoDataSource58CF75DE"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi/AddTestFunction/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "JsResolverApiAddTestFunction76B4557F"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/AppSyncJsResolverTestStack/AddTestResolver/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/InvokeApi/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "InvokeApiServiceRoleFB17CD97"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/InvokeApi/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi/DynamoDataSource/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "JsResolverApiDynamoDataSourceServiceRole6406F7E8"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi/DynamoDataSource/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi/AddTestFunction/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB"
+    }
+  ],
+  "/AppSyncJsResolverTestStack/JsResolverApi/DynamoDataSource/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "JsResolverApiDynamoDataSourceServiceRoleDefaultPolicy44BA5FB6"
+    }
+  ]
+}

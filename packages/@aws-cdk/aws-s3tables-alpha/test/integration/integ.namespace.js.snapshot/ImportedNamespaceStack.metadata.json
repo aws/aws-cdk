@@ -1,0 +1,44 @@
+{
+  "/ImportedNamespaceStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ImportedNamespaceStack.template.json"
+    }
+  ],
+  "/ImportedNamespaceStack/ImportBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/ImportedNamespaceStack/CreatedNamespace": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/ImportedNamespaceStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ImportedNamespaceStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/ImportedNamespaceStack/ImportBucket/ImportBucket": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ImportBucket84ED9370"
+    }
+  ],
+  "/ImportedNamespaceStack/CreatedNamespace/CreatedNamespace": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CreatedNamespace073C95F1"
+    }
+  ]
+}

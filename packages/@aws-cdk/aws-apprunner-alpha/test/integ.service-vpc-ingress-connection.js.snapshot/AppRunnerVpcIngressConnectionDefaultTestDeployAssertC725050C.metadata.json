@@ -1,0 +1,20 @@
+{
+  "/AppRunnerVpcIngressConnection/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "AppRunnerVpcIngressConnectionDefaultTestDeployAssertC725050C.template.json"
+    }
+  ],
+  "/AppRunnerVpcIngressConnection/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/AppRunnerVpcIngressConnection/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

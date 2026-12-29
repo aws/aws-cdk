@@ -1,0 +1,106 @@
+{
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integrationtestsagemakerstartpipelineexecutionDefaultTestDeployAssert19EB5121.template.json"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/AwsApiCallSagemakerlistPipelineExecutions71b9b02a221fe0cb2da3392cc58e78d8/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/AwsApiCallSagemakerlistPipelineExecutions71b9b02a221fe0cb2da3392cc58e78d8/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallSagemakerlistPipelineExecutions71b9b02a221fe0cb2da3392cc58e78d8"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/SingletonFunction76b3e830a873425f8453eddd85c86925/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction76b3e830a873425f8453eddd85c86925Role918961BB"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/SingletonFunction76b3e830a873425f8453eddd85c86925/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction76b3e830a873425f8453eddd85c86925Handler81461ECE"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aRoleB84BD8CE"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aHandlerADF3E6EA"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/AwsApiCallSagemakerlistPipelineExecutions71b9b02a221fe0cb2da3392cc58e78d8/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallSagemakerlistPipelineExecutions71b9b02a221fe0cb2da3392cc58e78d8"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/AwsApiCallSagemakerlistPipelineExecutions71b9b02a221fe0cb2da3392cc58e78d8/WaitFor/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallSagemakerlistPipelineExecutions71b9b02a221fe0cb2da3392cc58e78d8WaitForRoleF48AB004"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/AwsApiCallSagemakerlistPipelineExecutions71b9b02a221fe0cb2da3392cc58e78d8/WaitFor/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallSagemakerlistPipelineExecutions71b9b02a221fe0cb2da3392cc58e78d8WaitFor14AB1043"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/AwsApiCallSagemakerlistPipelineExecutions71b9b02a221fe0cb2da3392cc58e78d8/WaitFor/IsCompleteProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallSagemakerlistPipelineExecutions71b9b02a221fe0cb2da3392cc58e78d8WaitForIsCompleteProviderInvokeA40A6D41"
+    }
+  ],
+  "/integrationtest-sagemaker-start-pipeline-execution/DefaultTest/DeployAssert/AwsApiCallSagemakerlistPipelineExecutions71b9b02a221fe0cb2da3392cc58e78d8/WaitFor/TimeoutProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallSagemakerlistPipelineExecutions71b9b02a221fe0cb2da3392cc58e78d8WaitForTimeoutProviderInvoke9C08DD8A"
+    }
+  ]
+}

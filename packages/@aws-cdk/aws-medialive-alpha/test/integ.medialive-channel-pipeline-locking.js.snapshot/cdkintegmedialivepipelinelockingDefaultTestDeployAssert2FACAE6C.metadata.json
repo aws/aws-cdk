@@ -1,0 +1,20 @@
+{
+  "/cdk-integ-medialive-pipeline-locking/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdkintegmedialivepipelinelockingDefaultTestDeployAssert2FACAE6C.template.json"
+    }
+  ],
+  "/cdk-integ-medialive-pipeline-locking/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cdk-integ-medialive-pipeline-locking/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

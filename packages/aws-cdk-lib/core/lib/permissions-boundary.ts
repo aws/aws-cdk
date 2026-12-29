@@ -46,12 +46,12 @@ export class PermissionsBoundary {
    * that the Stack has the environment specified, it does not work with environment
    * agnostic stacks.
    *
-   * - '${AWS::Partition}'
-   * - '${AWS::Region}'
-   * - '${AWS::AccountId}'
-   * - '${Qualifier}'
+   * - `'${AWS::Partition}'`
+   * - `'${AWS::Region}'`
+   * - `'${AWS::AccountId}'`
+   * - `'${Qualifier}'`
    *
-   * @param name the name of the permissions boundary policy
+   * @param name - the name of the permissions boundary policy
    *
    * @example
    * new Stage(app, 'ProdStage', {
@@ -71,12 +71,12 @@ export class PermissionsBoundary {
    * that the Stack has the environment specified, it does not work with environment
    * agnostic stacks.
    *
-   * - '${AWS::Partition}'
-   * - '${AWS::Region}'
-   * - '${AWS::AccountId}'
-   * - '${Qualifier}'
+   * - `'${AWS::Partition}'`
+   * - `'${AWS::Region}'`
+   * - `'${AWS::AccountId}'`
+   * - `'${Qualifier}'`
    *
-   * @param arn the ARN of the permissions boundary policy
+   * @param arn - the ARN of the permissions boundary policy
    *
    * @example
    * new Stage(app, 'ProdStage', {

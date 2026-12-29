@@ -1,29 +1,30 @@
 {
-  "version": "45.0.0",
+  "version": "56.0.0",
   "files": {
-    "c74d4e3c82f2db3767a5b28f12d80d3dc43fdb041406fd738e1a754a716b9f96": {
+    "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28": {
       "source": {
-        "path": "asset.c74d4e3c82f2db3767a5b28f12d80d3dc43fdb041406fd738e1a754a716b9f96.bundle",
-        "packaging": "zip"
+        "path": "asset.a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
-        "current_account-current_region-ad46d999": {
+        "current_account-current_region-d1620a79": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "c74d4e3c82f2db3767a5b28f12d80d3dc43fdb041406fd738e1a754a716b9f96.zip",
+          "objectKey": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
     },
-    "7f84fa92289742ad8e9c0bb21b2a8c65f188040dcc86c5cbe640047d3719a55a": {
+    "4c0f6b7e307f0e02be7ce1f5c4768f9d977fa9530553c3fb99533d7e1a93cfdb": {
       "displayName": "NamespaceIntegTestDefaultTestDeployAssertA183EF69 Template",
       "source": {
         "path": "NamespaceIntegTestDefaultTestDeployAssertA183EF69.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-cbe3e32a": {
+        "current_account-current_region-fbc30144": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "7f84fa92289742ad8e9c0bb21b2a8c65f188040dcc86c5cbe640047d3719a55a.json",
+          "objectKey": "4c0f6b7e307f0e02be7ce1f5c4768f9d977fa9530553c3fb99533d7e1a93cfdb.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

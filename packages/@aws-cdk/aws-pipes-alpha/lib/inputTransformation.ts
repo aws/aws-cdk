@@ -85,12 +85,13 @@ export class InputTransformation implements IInputTransformation {
   }
 
   private unquoteDynamicInputs(sub: string) {
+    // eslint-disable-next-line no-restricted-syntax
     return Lazy.uncachedString({ produce: (ctx: IResolveContext) => Token.asString(deepUnquote(ctx.resolve(sub))) });
 
     /**
      * Removes the quotes from the values that are in the keys array
      *
-     * @param resolved the resolved object containing the dynamic fields with quotes. In cases where a cloudformation intrinsic function is used, the resolved value will be an object.
+     * @param resolved - the resolved object containing the dynamic fields with quotes. In cases where a cloudformation intrinsic function is used, the resolved value will be an object.
      * @returns the resolved object with the dynamic fields without quotes
      */
     function deepUnquote(resolved: any): any {

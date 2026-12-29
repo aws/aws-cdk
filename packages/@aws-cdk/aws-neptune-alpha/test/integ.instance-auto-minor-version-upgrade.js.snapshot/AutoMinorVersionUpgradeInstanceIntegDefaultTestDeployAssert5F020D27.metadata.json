@@ -1,0 +1,20 @@
+{
+  "/AutoMinorVersionUpgradeInstanceInteg/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "AutoMinorVersionUpgradeInstanceIntegDefaultTestDeployAssert5F020D27.template.json"
+    }
+  ],
+  "/AutoMinorVersionUpgradeInstanceInteg/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/AutoMinorVersionUpgradeInstanceInteg/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

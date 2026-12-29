@@ -63,9 +63,25 @@ function findCommandClass(pkg: object, action: string) {
   return Command;
 }
 
+/**
+ * Rejects a call to a service or action other than the one the task defines.
+ */
+function assertAllowedCall(event: Event) {
+  const allowedService = process.env.ALLOWED_SERVICE;
+  const allowedAction = process.env.ALLOWED_ACTION;
+  if (allowedService !== undefined && event.service !== allowedService) {
+    throw new Error(`Service ${JSON.stringify(event.service)} is not allowed, this function only calls ${JSON.stringify(allowedService)}`);
+  }
+  if (allowedAction !== undefined && event.action !== allowedAction) {
+    throw new Error(`Action ${JSON.stringify(event.action)} is not allowed, this function only calls ${JSON.stringify(allowedAction)}`);
+  }
+}
+
 export const handler = async (event: Event) => {
   // Log the event to understand the incoming request structure
   console.log('Event: ', event);
+
+  assertAllowedCall(event);
 
   try {
     // esbuild-disable unsupported-require-call -- not esbuildable but that's fine

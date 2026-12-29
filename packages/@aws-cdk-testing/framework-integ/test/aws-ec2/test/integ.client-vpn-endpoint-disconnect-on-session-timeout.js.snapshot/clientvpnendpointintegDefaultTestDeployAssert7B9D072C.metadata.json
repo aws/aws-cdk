@@ -1,0 +1,20 @@
+{
+  "/client-vpn-endpoint-integ/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "clientvpnendpointintegDefaultTestDeployAssert7B9D072C.template.json"
+    }
+  ],
+  "/client-vpn-endpoint-integ/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/client-vpn-endpoint-integ/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

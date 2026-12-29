@@ -1,0 +1,111 @@
+{
+  "/lambda-version-arn": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "lambda-version-arn.template.json"
+    }
+  ],
+  "/lambda-version-arn/Fn": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "runtime": "*",
+        "handler": "*",
+        "code": "*"
+      }
+    }
+  ],
+  "/lambda-version-arn/Version": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "lambda": "*",
+        "maxEventAge": "*",
+        "retryAttempts": "*"
+      }
+    }
+  ],
+  "/lambda-version-arn/VersionArn": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VersionArn"
+    }
+  ],
+  "/lambda-version-arn/FunctionArn1": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FunctionArn1"
+    }
+  ],
+  "/lambda-version-arn/FunctionArn2": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FunctionArn2"
+    }
+  ],
+  "/lambda-version-arn/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/lambda-version-arn/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/lambda-version-arn/Fn/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/lambda-version-arn/Fn/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Fn9270CBC0"
+    }
+  ],
+  "/lambda-version-arn/Version/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Version6A868472"
+    }
+  ],
+  "/lambda-version-arn/Version/EventInvokeConfig": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "function": "*",
+        "qualifier": "*",
+        "onFailure": "*",
+        "onSuccess": "*",
+        "maxEventAge": "*",
+        "retryAttempts": "*"
+      }
+    }
+  ],
+  "/lambda-version-arn/Fn/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FnServiceRoleB9001A96"
+    }
+  ],
+  "/lambda-version-arn/Version/EventInvokeConfig/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VersionEventInvokeConfig19A99EDA"
+    }
+  ]
+}

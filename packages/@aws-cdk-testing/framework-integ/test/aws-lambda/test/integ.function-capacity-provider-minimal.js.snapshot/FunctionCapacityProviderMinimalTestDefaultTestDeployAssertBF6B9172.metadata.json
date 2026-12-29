@@ -1,0 +1,20 @@
+{
+  "/FunctionCapacityProviderMinimalTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "FunctionCapacityProviderMinimalTestDefaultTestDeployAssertBF6B9172.template.json"
+    }
+  ],
+  "/FunctionCapacityProviderMinimalTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/FunctionCapacityProviderMinimalTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

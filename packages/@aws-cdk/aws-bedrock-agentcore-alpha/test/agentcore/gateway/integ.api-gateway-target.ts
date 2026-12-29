@@ -28,7 +28,7 @@ const gateway = new agentcore.Gateway(stack, 'TestGateway', {
 // This simulates a real REST API that the Gateway will call
 const backendFunction = new lambda.Function(stack, 'BackendFunction', {
   functionName: 'integ-test-apigateway-backend',
-  runtime: lambda.Runtime.NODEJS_22_X,
+  runtime: lambda.Runtime.NODEJS_LATEST,
   handler: 'index.handler',
   code: lambda.Code.fromInline(`
     exports.handler = async (event) => {
@@ -243,3 +243,5 @@ new integ.IntegTest(app, 'ApiGatewayTargetIntegTest', {
   testCases: [stack],
   regions: ['us-east-1', 'us-east-2', 'us-west-2', 'ca-central-1', 'eu-central-1', 'eu-north-1', 'eu-west-1', 'eu-west-2', 'eu-west-3', 'ap-northeast-1', 'ap-northeast-2', 'ap-south-1', 'ap-southeast-1', 'ap-southeast-2'], // Bedrock Agent Core is only available in these regions
 });
+
+app.synth();

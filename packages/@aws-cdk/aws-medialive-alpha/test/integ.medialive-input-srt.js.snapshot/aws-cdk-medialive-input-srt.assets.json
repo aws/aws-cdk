@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "31301ca1cdacc284be927d911dbcf7f723615670bb38f90accb634d9d185dac1": {
+      "displayName": "aws-cdk-medialive-input-srt Template",
+      "source": {
+        "path": "aws-cdk-medialive-input-srt.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-453d1a82": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "31301ca1cdacc284be927d911dbcf7f723615670bb38f90accb634d9d185dac1.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

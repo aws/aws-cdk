@@ -1,0 +1,74 @@
+{
+  "/aws-cdk-ivs": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-ivs.template.json"
+    }
+  ],
+  "/aws-cdk-ivs/AdvancedChannelWithoutPresetSetting": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-ivs/AdvancedChannelWithPresetSetting": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-ivs/StandardChannelWithPresetSetting": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-ivs/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-ivs/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-ivs/AdvancedChannelWithoutPresetSetting/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AdvancedChannelWithoutPresetSetting56CDB01B"
+    }
+  ],
+  "/aws-cdk-ivs/AdvancedChannelWithPresetSetting/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AdvancedChannelWithPresetSetting5981FCA9"
+    }
+  ],
+  "/aws-cdk-ivs/StandardChannelWithPresetSetting/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "StandardChannelWithPresetSetting45FDEBBB"
+    }
+  ],
+  "/aws-cdk-ivs/Exports/Output{\"Fn::GetAtt\":[\"AdvancedChannelWithoutPresetSetting56CDB01B\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttAdvancedChannelWithoutPresetSetting56CDB01BArnDCD4734C"
+    }
+  ],
+  "/aws-cdk-ivs/Exports/Output{\"Fn::GetAtt\":[\"AdvancedChannelWithPresetSetting5981FCA9\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttAdvancedChannelWithPresetSetting5981FCA9Arn6ED27899"
+    }
+  ],
+  "/aws-cdk-ivs/Exports/Output{\"Fn::GetAtt\":[\"StandardChannelWithPresetSetting45FDEBBB\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttStandardChannelWithPresetSetting45FDEBBBArn94DAE976"
+    }
+  ]
+}

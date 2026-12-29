@@ -1,0 +1,20 @@
+{
+  "/iot-opensearch-action-integ-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "iotopensearchactionintegtestDefaultTestDeployAssertD02B4332.template.json"
+    }
+  ],
+  "/iot-opensearch-action-integ-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/iot-opensearch-action-integ-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

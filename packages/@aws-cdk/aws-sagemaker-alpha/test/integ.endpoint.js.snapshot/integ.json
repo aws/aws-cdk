@@ -1,5 +1,5 @@
 {
-  "version": "21.0.0",
+  "version": "56.0.0",
   "testCases": {
     "integtest-endpoint/DefaultTest": {
       "stacks": [
@@ -8,5 +8,7 @@
       "assertionStack": "integtest-endpoint/DefaultTest/DeployAssert",
       "assertionStackName": "integtestendpointDefaultTestDeployAssert02E18E07"
     }
-  }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
 }

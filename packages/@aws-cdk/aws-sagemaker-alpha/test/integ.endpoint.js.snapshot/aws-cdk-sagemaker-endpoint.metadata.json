@@ -1,0 +1,449 @@
+{
+  "/aws-cdk-sagemaker-endpoint": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-sagemaker-endpoint.template.json"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/ModelWithArtifact": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/ModelWithoutArtifact": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/EndpointConfig": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/Endpoint": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/Invoker": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/ModelWithArtifact/Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addManagedPolicy": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/ModelWithArtifact/Model": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ModelWithArtifactModel7EBC6421"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/ModelWithoutArtifact/Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addManagedPolicy": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/ModelWithoutArtifact/Model": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ModelWithoutArtifactModel9AB56FA5"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/EndpointConfig/EndpointConfig": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EndpointConfigFD7B6F91"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/Endpoint/Endpoint": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Endpoint8024A810"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/Endpoint/ScalingRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/Invoker/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Invoker060A9026"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/Invoker/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/Exports/Output{\"Fn::GetAtt\":[\"Endpoint8024A810\",\"EndpointName\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttEndpoint8024A810EndpointNameC77E4EFF"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/ModelWithArtifact/Role/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ModelWithArtifactRole854ED848"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/ModelWithArtifact/Role/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/ModelWithArtifact/ModelDataaefdc8d7b0a9fc8cb20b6408c522a801/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/ModelWithoutArtifact/Role/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ModelWithoutArtifactRoleB9EF84FD"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/ModelWithoutArtifact/Role/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/Endpoint/InstanceCount/Target": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "serviceNamespace": "sagemaker",
+        "scalableDimension": "*",
+        "resourceId": "*",
+        "role": "*",
+        "minCapacity": "*",
+        "maxCapacity": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "scaleToTrackMetric": [
+          "*",
+          {
+            "policyName": "*",
+            "disableScaleIn": "*",
+            "scaleInCooldown": "*",
+            "targetValue": "*",
+            "predefinedMetric": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/Invoker/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "InvokerDefaultPolicy3FF8208D"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/ModelWithArtifact/Role/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ModelWithArtifactRoleDefaultPolicy63A6F076"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/ModelWithoutArtifact/Role/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ModelWithoutArtifactRoleDefaultPolicyCFDF486F"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/Endpoint/InstanceCount/Target/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EndpointInstanceCountTargetDA8C8EDB"
+    }
+  ],
+  "/aws-cdk-sagemaker-endpoint/Endpoint/InstanceCount/Target/LimitRPS/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EndpointInstanceCountTargetLimitRPSE1D92DB6"
+    }
+  ]
+}

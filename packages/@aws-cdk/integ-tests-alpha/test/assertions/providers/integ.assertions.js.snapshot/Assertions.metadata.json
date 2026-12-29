@@ -1,0 +1,44 @@
+{
+  "/Assertions": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "Assertions.template.json"
+    }
+  ],
+  "/Assertions/Utf8Parameter": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Utf8Parameter"
+    }
+  ],
+  "/Assertions/Queue": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Queue"
+    }
+  ],
+  "/Assertions/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/Assertions/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/Assertions/Exports/Output{\"Ref\":\"Utf8Parameter\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefUtf8Parameter528A4835"
+    }
+  ],
+  "/Assertions/Exports/Output{\"Fn::GetAtt\":[\"Queue\",\"QueueName\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttQueueQueueNameDE7FBC08"
+    }
+  ]
+}

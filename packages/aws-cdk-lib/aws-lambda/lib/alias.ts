@@ -12,7 +12,7 @@ import type { AutoScalingOptions, IScalableFunctionAttribute } from './scalable-
 import * as appscaling from '../../aws-applicationautoscaling';
 import type * as cloudwatch from '../../aws-cloudwatch';
 import * as iam from '../../aws-iam';
-import { ArnFormat } from '../../core';
+import { ArnFormat, Token } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
@@ -54,7 +54,7 @@ export interface AliasOptions extends EventInvokeConfigOptions {
    * For example, the config is
    *
    *    version: "1"
-   *    additionalVersions: [{ version: "2", weight: 0.05 }]
+   *    additionalVersions: `[{ version: "2", weight: 0.05 }]`
    *
    * Then 5% of traffic will be routed to function version 2, while
    * the remaining 95% of traffic will be routed to function version 1.
@@ -255,7 +255,7 @@ export class Alias extends QualifiedFunctionBase implements IAlias {
    * Configure provisioned concurrency autoscaling on a function alias. Returns a scalable attribute that can call
    * `scaleOnUtilization()` and `scaleOnSchedule()`.
    *
-   * @param options Autoscaling options
+   * @param options - Autoscaling options
    */
   @MethodMetadata()
   public addAutoScaling(options: AutoScalingOptions): IScalableFunctionAttribute {
@@ -295,7 +295,7 @@ export class Alias extends QualifiedFunctionBase implements IAlias {
   /**
    * Validate that the additional version weights make sense
    *
-   * We validate that they are positive and add up to something <= 1.
+   * We validate that they are positive and add up to something `<=` 1.
    */
   private validateAdditionalWeights(weights: VersionWeight[]) {
     const total = weights.map(w => {
@@ -318,7 +318,7 @@ export class Alias extends QualifiedFunctionBase implements IAlias {
       return undefined;
     }
 
-    if (props.provisionedConcurrentExecutions <= 0) {
+    if (!Token.isUnresolved(props.provisionedConcurrentExecutions) && props.provisionedConcurrentExecutions <= 0) {
       throw new ValidationError(lit`ProvisionedConcurrentExecutionsValueGreater`, 'provisionedConcurrentExecutions must have value greater than or equal to 1', this);
     }
 

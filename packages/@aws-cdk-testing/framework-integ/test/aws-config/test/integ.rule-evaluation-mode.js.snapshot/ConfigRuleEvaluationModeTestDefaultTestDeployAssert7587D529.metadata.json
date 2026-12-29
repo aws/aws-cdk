@@ -1,0 +1,20 @@
+{
+  "/ConfigRuleEvaluationModeTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ConfigRuleEvaluationModeTestDefaultTestDeployAssert7587D529.template.json"
+    }
+  ],
+  "/ConfigRuleEvaluationModeTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ConfigRuleEvaluationModeTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

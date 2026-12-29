@@ -7,7 +7,10 @@ import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import type { IResolveContext, IResource, ResourceProps, SecretsManagerSecretOptions } from '../../core';
 import { ArnFormat, FeatureFlags, Fn, Lazy, RemovalPolicy, Resource, SecretValue, Stack, Token, TokenComparison, UnscopedValidationError, ValidationError } from '../../core';
+import type { IArrayBox } from '../../core/lib/helpers-internal';
+import { Box } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
+import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import * as cxapi from '../../cx-api';
@@ -42,7 +45,7 @@ export interface ISecret extends IResource, ISecretRef {
    * The name of the secret.
    *
    * For "owned" secrets, this will be the full resource name (secret name + suffix), unless the
-   * '@aws-cdk/aws-secretsmanager:parseOwnedSecretName' feature flag is set.
+   * `'@aws-cdk/aws-secretsmanager:parseOwnedSecretName'` feature flag is set.
    */
   readonly secretName: string;
 
@@ -60,8 +63,8 @@ export interface ISecret extends IResource, ISecretRef {
   /**
    * Grants reading the secret value to some role.
    *
-   * @param grantee       the principal being granted permission.
-   * @param versionStages the version stages the grant is limited to. If not specified, no restriction on the version
+   * @param grantee - the principal being granted permission.
+   * @param versionStages - the version stages the grant is limited to. If not specified, no restriction on the version
    *                      stages is applied.
    */
   grantRead(grantee: iam.IGrantable, versionStages?: string[]): iam.Grant;
@@ -69,7 +72,7 @@ export interface ISecret extends IResource, ISecretRef {
   /**
    * Grants writing and updating the secret value to some role.
    *
-   * @param grantee       the principal being granted permission.
+   * @param grantee - the principal being granted permission.
    */
   grantWrite(grantee: iam.IGrantable): iam.Grant;
 
@@ -96,7 +99,7 @@ export interface ISecret extends IResource, ISecretRef {
   /**
    * Attach a target to this secret.
    *
-   * @param target The target to attach.
+   * @param target - The target to attach.
    * @returns An attached secret
    */
   attach(target: ISecretAttachmentTarget): ISecret;
@@ -107,7 +110,7 @@ export interface ISecret extends IResource, ISecretRef {
    *
    * @see https://docs.aws.amazon.com/secretsmanager/latest/userguide/cfn-example_reference-secret.html
    *
-   * @param options Options
+   * @param options - Options
    */
   cfnDynamicReferenceKey(options?: SecretsManagerSecretOptions): string;
 }
@@ -136,7 +139,7 @@ export interface SecretProps {
    * Only one of `secretString` and `generateSecretString` can be provided.
    *
    * @default - 32 characters with upper-case letters, lower-case letters, punctuation and numbers (at least one from each
-   * category), per the default values of ``SecretStringGenerator``.
+   * category), per the default values of `SecretStringGenerator`.
    */
   readonly generateSecretString?: SecretStringGenerator;
 
@@ -299,7 +302,7 @@ export class SecretStringValueBeta1 {
    * (e.g., `Lazy.string({ produce: () => 'myInsecurePassword' }))`) is a Token, but as the output is
    * ultimately a plaintext string, and so insecure.
    *
-   * @param secretValueFromToken a secret value coming from a Construct attribute or Custom Resource output
+   * @param secretValueFromToken - a secret value coming from a Construct attribute or Custom Resource output
    */
   public static fromToken(secretValueFromToken: string) {
     if (!Token.isUnresolved(secretValueFromToken)) {
@@ -325,13 +328,6 @@ export interface SecretAttributes {
   readonly encryptionKey?: kms.IKey;
 
   /**
-   * The ARN of the secret in SecretsManager.
-   * Cannot be used with `secretCompleteArn` or `secretPartialArn`.
-   * @deprecated use `secretCompleteArn` or `secretPartialArn` instead.
-   */
-  readonly secretArn?: string;
-
-  /**
    * The complete ARN of the secret in SecretsManager. This is the ARN including the Secrets Manager 6-character suffix.
    * Cannot be used with `secretArn` or `secretPartialArn`.
    */
@@ -345,7 +341,7 @@ export interface SecretAttributes {
 }
 
 /**
- * The common behavior of Secrets. Users should not use this class directly, and instead use ``Secret``.
+ * The common behavior of Secrets. Users should not use this class directly, and instead use `Secret`.
  */
 abstract class SecretBase extends Resource implements ISecret {
   public abstract readonly encryptionKey?: kms.IKey;
@@ -359,6 +355,7 @@ abstract class SecretBase extends Resource implements ISecret {
 
   constructor(scope: Construct, id: string, props: ResourceProps = {}) {
     super(scope, id, props);
+    // eslint-disable-next-line no-restricted-syntax
     this._arnForPolicies = Lazy.uncachedString({
       produce: (context: IResolveContext) => {
         const consumingStack = Stack.of(context.scope);
@@ -387,7 +384,7 @@ abstract class SecretBase extends Resource implements ISecret {
    *
    * @see https://docs.aws.amazon.com/secretsmanager/latest/userguide/cfn-example_reference-secret.html
    *
-   * @param options Options
+   * @param options - Options
    */
   cfnDynamicReferenceKey(options: SecretsManagerSecretOptions = {}): string {
     return SecretValue.cfnDynamicReferenceKey(this.secretArn, options);
@@ -512,7 +509,7 @@ abstract class SecretBase extends Resource implements ISecret {
   /**
    * Attach a target to this secret
    *
-   * @param target The target to attach
+   * @param target - The target to attach
    * @returns An attached secret
    */
   public attach(target: ISecretAttachmentTarget): ISecret {
@@ -534,6 +531,7 @@ abstract class SecretBase extends Resource implements ISecret {
  * Creates a new secret in AWS SecretsManager.
  */
 @propertyInjectable
+@noBoxStackTraces
 export class Secret extends SecretBase {
   /**
    * Uniquely identifies this class.
@@ -547,12 +545,6 @@ export class Secret extends SecretBase {
     return x !== null && typeof(x) === 'object' && SECRET_SYMBOL in x;
   }
 
-  /** @deprecated use `fromSecretCompleteArn` or `fromSecretPartialArn` */
-  public static fromSecretArn(scope: Construct, id: string, secretArn: string): ISecret {
-    const attrs = arnIsComplete(secretArn) ? { secretCompleteArn: secretArn } : { secretPartialArn: secretArn };
-    return Secret.fromSecretAttributes(scope, id, attrs);
-  }
-
   /** Imports a secret by complete ARN. The complete ARN is the ARN with the Secrets Manager-supplied suffix. */
   public static fromSecretCompleteArn(scope: Construct, id: string, secretCompleteArn: string): ISecret {
     return Secret.fromSecretAttributes(scope, id, { secretCompleteArn });
@@ -561,31 +553,6 @@ export class Secret extends SecretBase {
   /** Imports a secret by partial ARN. The partial ARN is the ARN without the Secrets Manager-supplied suffix. */
   public static fromSecretPartialArn(scope: Construct, id: string, secretPartialArn: string): ISecret {
     return Secret.fromSecretAttributes(scope, id, { secretPartialArn });
-  }
-
-  /**
-   * Imports a secret by secret name; the ARN of the Secret will be set to the secret name.
-   * A secret with this name must exist in the same account & region.
-   * @deprecated use `fromSecretNameV2`
-   */
-  public static fromSecretName(scope: Construct, id: string, secretName: string): ISecret {
-    return new class extends SecretBase {
-      public readonly encryptionKey = undefined;
-      public readonly secretArn = secretName;
-      public readonly secretName = secretName;
-      protected readonly autoCreatePolicy = false;
-      public get secretFullArn() { return undefined; }
-      // Overrides the secretArn for grant* methods, where the secretArn must be in ARN format.
-      // Also adds a wildcard to the resource name to support the SecretsManager-provided suffix.
-      protected get arnForPolicies() {
-        return Stack.of(this).formatArn({
-          service: 'secretsmanager',
-          resource: 'secret',
-          resourceName: this.secretName + '*',
-          arnFormat: ArnFormat.COLON_RESOURCE_NAME,
-        });
-      }
-    }(scope, id);
   }
 
   /**
@@ -619,30 +586,19 @@ export class Secret extends SecretBase {
   /**
    * Import an existing secret into the Stack.
    *
-   * @param scope the scope of the import.
-   * @param id    the ID of the imported Secret in the construct tree.
-   * @param attrs the attributes of the imported secret.
+   * @param scope - the scope of the import.
+   * @param id - the ID of the imported Secret in the construct tree.
+   * @param attrs - the attributes of the imported secret.
    */
   public static fromSecretAttributes(scope: Construct, id: string, attrs: SecretAttributes): ISecret {
-    let secretArn: string;
-    let secretArnIsPartial: boolean;
-
-    if (attrs.secretArn) {
-      if (attrs.secretCompleteArn || attrs.secretPartialArn) {
-        throw new ValidationError(lit`CannotSecretArnSecretComplete`, 'cannot use `secretArn` with `secretCompleteArn` or `secretPartialArn`', scope);
-      }
-      secretArn = attrs.secretArn;
-      secretArnIsPartial = false;
-    } else {
-      if ((attrs.secretCompleteArn && attrs.secretPartialArn) ||
-          (!attrs.secretCompleteArn && !attrs.secretPartialArn)) {
-        throw new ValidationError(lit`Only`, 'must use only one of `secretCompleteArn` or `secretPartialArn`', scope);
-      }
-      if (attrs.secretCompleteArn && !arnIsComplete(attrs.secretCompleteArn)) {
-        throw new ValidationError(lit`DoesAppearCompleteMissing`, '`secretCompleteArn` does not appear to be complete; missing 6-character suffix', scope);
-      }
-      [secretArn, secretArnIsPartial] = attrs.secretCompleteArn ? [attrs.secretCompleteArn, false] : [attrs.secretPartialArn!, true];
+    if ((attrs.secretCompleteArn && attrs.secretPartialArn) ||
+        (!attrs.secretCompleteArn && !attrs.secretPartialArn)) {
+      throw new ValidationError(lit`Only`, 'must use only one of `secretCompleteArn` or `secretPartialArn`', scope);
     }
+    if (attrs.secretCompleteArn && !arnIsComplete(attrs.secretCompleteArn)) {
+      throw new ValidationError(lit`DoesAppearCompleteMissing`, '`secretCompleteArn` does not appear to be complete; missing 6-character suffix', scope);
+    }
+    const [secretArn, secretArnIsPartial] = attrs.secretCompleteArn ? [attrs.secretCompleteArn, false] : [attrs.secretPartialArn!, true];
 
     return new class extends SecretBase {
       public readonly encryptionKey = attrs.encryptionKey;
@@ -664,7 +620,7 @@ export class Secret extends SecretBase {
    */
   public readonly excludeCharacters?: string;
 
-  private replicaRegions: secretsmanager.CfnSecret.ReplicaRegionProperty[] = [];
+  private readonly _replicaRegions: IArrayBox<secretsmanager.CfnSecret.ReplicaRegionProperty>;
 
   protected readonly autoCreatePolicy = true;
 
@@ -674,6 +630,8 @@ export class Secret extends SecretBase {
     });
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
+
+    this._replicaRegions = Box.fromArray();
 
     if (props.generateSecretString &&
         (props.generateSecretString.secretStringTemplate || props.generateSecretString.generateStringKey) &&
@@ -699,7 +657,7 @@ export class Secret extends SecretBase {
       generateSecretString: props.generateSecretString ?? (secretString ? undefined : {}),
       secretString,
       name: this.physicalName,
-      replicaRegions: Lazy.any({ produce: () => this.replicaRegions }, { omitEmptyArray: true }),
+      replicaRegions: this._replicaRegions,
     });
 
     resource.applyRemovalPolicy(props.removalPolicy, {
@@ -743,25 +701,10 @@ export class Secret extends SecretBase {
   }
 
   /**
-   * Adds a target attachment to the secret.
-   *
-   * @returns an AttachedSecret
-   *
-   * @deprecated use `attach()` instead
-   */
-  @MethodMetadata()
-  public addTargetAttachment(id: string, options: AttachedSecretOptions): SecretTargetAttachment {
-    return new SecretTargetAttachment(this, id, {
-      secret: this,
-      ...options,
-    });
-  }
-
-  /**
    * Adds a replica region for the secret
    *
-   * @param region The name of the region
-   * @param encryptionKey The customer-managed encryption key to use for encrypting the secret value.
+   * @param region - The name of the region
+   * @param encryptionKey - The customer-managed encryption key to use for encrypting the secret value.
    */
   @MethodMetadata()
   public addReplicaRegion(region: string, encryptionKey?: kms.IKeyRef): void {
@@ -770,7 +713,7 @@ export class Secret extends SecretBase {
       throw new ValidationError(lit`CannotAddRegionStackDeployed`, 'Cannot add the region where this stack is deployed as a replica region.', this);
     }
 
-    this.replicaRegions.push({
+    this._replicaRegions.push({
       region,
       kmsKeyId: encryptionKey?.keyRef.keyArn,
     });
@@ -797,23 +740,9 @@ export enum AttachmentTargetType {
   RDS_DB_INSTANCE = 'AWS::RDS::DBInstance',
 
   /**
-   * A database instance
-   *
-   * @deprecated use RDS_DB_INSTANCE instead
-   */
-  INSTANCE = 'deprecated_AWS::RDS::DBInstance',
-
-  /**
    * AWS::RDS::DBCluster
    */
   RDS_DB_CLUSTER = 'AWS::RDS::DBCluster',
-
-  /**
-   * A database cluster
-   *
-   * @deprecated use RDS_DB_CLUSTER instead
-   */
-  CLUSTER = 'deprecated_AWS::RDS::DBCluster',
 
   /**
    * AWS::RDS::DBProxy
@@ -934,7 +863,7 @@ export class SecretTargetAttachment extends SecretBase implements ISecretTargetA
     this.encryptionKey = this.attachedSecret.encryptionKey;
     this.secretName = this.attachedSecret.secretName;
 
-    // This allows to reference the secret after attachment (dependency).
+    // This allows you to reference the secret after attachment (dependency).
     this.secretArn = attachment.ref;
     this.secretTargetAttachmentSecretArn = attachment.ref;
   }
@@ -987,7 +916,7 @@ export interface SecretStringGenerator {
 
   /**
    * A string that includes characters that shouldn't be included in the generated password. The string can be a minimum
-   * of ``0`` and a maximum of ``4096`` characters long.
+   * of `0` and a maximum of `4096` characters long.
    *
    * @default no exclusions
    */
@@ -1022,16 +951,16 @@ export interface SecretStringGenerator {
   readonly excludeNumbers?: boolean;
 
   /**
-   * A properly structured JSON string that the generated password can be added to. The ``generateStringKey`` is
+   * A properly structured JSON string that the generated password can be added to. The `generateStringKey` is
    * combined with the generated random string and inserted into the JSON structure that's specified by this parameter.
-   * The merged JSON string is returned as the completed SecretString of the secret. If you specify ``secretStringTemplate``
-   * then ``generateStringKey`` must be also be specified.
+   * The merged JSON string is returned as the completed SecretString of the secret. If you specify `secretStringTemplate`
+   * then `generateStringKey` must be also be specified.
    */
   readonly secretStringTemplate?: string;
 
   /**
    * The JSON key name that's used to add the generated password to the JSON structure specified by the
-   * ``secretStringTemplate`` parameter. If you specify ``generateStringKey`` then ``secretStringTemplate``
+   * `secretStringTemplate` parameter. If you specify `generateStringKey` then `secretStringTemplate`
    * must be also be specified.
    */
   readonly generateStringKey?: string;
@@ -1105,10 +1034,8 @@ Object.defineProperty(Secret.prototype, SECRET_SYMBOL, {
 function attachmentTargetTypeToString(x: AttachmentTargetType): string {
   switch (x) {
     case AttachmentTargetType.RDS_DB_INSTANCE:
-    case AttachmentTargetType.INSTANCE:
       return 'AWS::RDS::DBInstance';
     case AttachmentTargetType.RDS_DB_CLUSTER:
-    case AttachmentTargetType.CLUSTER:
       return 'AWS::RDS::DBCluster';
     case AttachmentTargetType.RDS_DB_PROXY:
       return 'AWS::RDS::DBProxy';

@@ -24,7 +24,7 @@ export interface IPipe extends IResource {
    * The name of the pipe.
    *
    * @attribute
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-pipes-pipe.html#cfn-pipes-pipe-name
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-pipes-pipe.html#cfn-pipes-pipe-name
    */
   readonly pipeName: string;
 
@@ -32,7 +32,7 @@ export interface IPipe extends IResource {
    * The ARN of the pipe.
    *
    * @attribute
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-pipes-pipe.html#Arn-fn::getatt
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-pipes-pipe.html#Arn-fn::getatt
    */
   readonly pipeArn: string;
 
@@ -98,7 +98,7 @@ export interface PipeProps {
   /**
    * Name of the pipe in the AWS console
    *
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-pipes-pipe.html#cfn-pipes-pipe-name
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-pipes-pipe.html#cfn-pipes-pipe-name
    *
    * @default - automatically generated name
    */
@@ -350,5 +350,13 @@ export class Pipe extends PipeBase {
 
     this.pipeName = resource.ref;
     this.pipeArn = resource.attrArn;
+
+    // When CDK creates the role, the DefaultPolicy is a separate CFN resource.
+    // The CfnPipe only has an implicit dependency on the Role (via roleArn),
+    // not on the DefaultPolicy, so the Pipe can be created before permissions
+    // are in place. Add an explicit dependency for auto-created roles only.
+    if (!props.role) {
+      resource.node.addDependency(this.pipeRole);
+    }
   }
 }

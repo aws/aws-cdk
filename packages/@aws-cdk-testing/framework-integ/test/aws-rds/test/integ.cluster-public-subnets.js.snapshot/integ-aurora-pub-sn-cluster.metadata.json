@@ -1,0 +1,697 @@
+{
+  "/integ-aurora-pub-sn-cluster": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at TestStack._silenceLiteralAzWarning (/workspace/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
+        "    at get availabilityZones (/workspace/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
+        "    at new Vpc (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
+        "    at new TestStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-rds/test/integ.cluster-public-subnets.js:62:21)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-rds/test/integ.cluster-public-subnets.js:75:15)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integ-aurora-pub-sn-cluster.template.json"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Custom::VpcRestrictDefaultSGCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-0": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "engine": {
+          "engineType": "*",
+          "engineVersion": {
+            "fullVersion": "*",
+            "majorVersion": "*"
+          },
+          "parameterGroupFamily": "*",
+          "singleUserRotationApplication": "*",
+          "engineFamily": "*",
+          "supportedLogTypes": "*",
+          "combineImportAndExportRoles": true
+        },
+        "writer": "*",
+        "vpc": "*",
+        "vpcSubnets": {
+          "subnetType": "Public"
+        }
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "engine": {
+          "engineType": "*",
+          "engineVersion": {
+            "fullVersion": "*",
+            "majorVersion": "*"
+          },
+          "parameterGroupFamily": "*",
+          "singleUserRotationApplication": "*",
+          "engineFamily": "*",
+          "supportedLogTypes": "*",
+          "combineImportAndExportRoles": true
+        },
+        "writer": "*",
+        "vpc": "*",
+        "vpcSubnets": {
+          "subnetType": "Public"
+        }
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "engine": {
+          "engineType": "*",
+          "engineVersion": {
+            "fullVersion": "*",
+            "majorVersion": "*"
+          },
+          "parameterGroupFamily": "*",
+          "singleUserRotationApplication": "*",
+          "engineFamily": "*",
+          "supportedLogTypes": "*",
+          "combineImportAndExportRoles": true
+        },
+        "writer": "*",
+        "vpc": "*",
+        "vpcSubnets": {
+          "subnetType": "Public"
+        }
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPC2FF1AB0E"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PublicSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addNatGateway": [
+          "*",
+          {
+            "maxDrainDuration": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PublicSubnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addNatGateway": [
+          "*",
+          {
+            "maxDrainDuration": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PrivateSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PrivateSubnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/IGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCIGW02FC78B6"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/VPCGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCVPCGW4DD476C7"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/RestrictDefaultSecurityGroupCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Custom::VpcRestrictDefaultSGCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Custom::VpcRestrictDefaultSGCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-0/Subnets": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "description": "*",
+        "vpc": "*",
+        "vpcSubnets": {
+          "subnetType": "Public"
+        },
+        "removalPolicy": "*"
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-0/SecurityGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "description": "*",
+        "vpc": "*"
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-0/Secret": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "encryptionKey": "*",
+        "secretName": "*",
+        "replicaRegions": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "username": "*",
+        "secretName": "*",
+        "encryptionKey": "*",
+        "excludeCharacters": "*",
+        "replaceOnPasswordCriteriaChanges": "*",
+        "replicaRegions": "*"
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-0/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster0EE0FF168"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-0/writer": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-1/Subnets": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "description": "*",
+        "vpc": "*",
+        "vpcSubnets": {
+          "subnetType": "Public"
+        },
+        "removalPolicy": "*"
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-1/SecurityGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "description": "*",
+        "vpc": "*"
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-1/Secret": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "encryptionKey": "*",
+        "secretName": "*",
+        "replicaRegions": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "username": "*",
+        "secretName": "*",
+        "encryptionKey": "*",
+        "excludeCharacters": "*",
+        "replaceOnPasswordCriteriaChanges": "*",
+        "replicaRegions": "*"
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-1/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster1DA2E2086"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-1/writer": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-2/Subnets": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "description": "*",
+        "vpc": "*",
+        "vpcSubnets": {
+          "subnetType": "Public"
+        },
+        "removalPolicy": "*"
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-2/SecurityGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "description": "*",
+        "vpc": "*"
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-2/Secret": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "encryptionKey": "*",
+        "secretName": "*",
+        "replicaRegions": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "username": "*",
+        "secretName": "*",
+        "encryptionKey": "*",
+        "excludeCharacters": "*",
+        "replaceOnPasswordCriteriaChanges": "*",
+        "replicaRegions": "*"
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-2/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster2A1E91492"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-2/writer": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PublicSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPublicSubnet1SubnetE05F7E7D"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PublicSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPublicSubnet1RouteTable622895C7"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PublicSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPublicSubnet1RouteTableAssociation0E84800B"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PublicSubnet1/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPublicSubnet1DefaultRouteE885D95E"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PublicSubnet1/EIP": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPublicSubnet1EIP1AC057E9"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PublicSubnet1/NATGateway": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPublicSubnet1NATGateway380AC0A0"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PublicSubnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPublicSubnet2Subnet9648DE97"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PublicSubnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPublicSubnet2RouteTableB79B3910"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PublicSubnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPublicSubnet2RouteTableAssociation831EA0CC"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PublicSubnet2/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPublicSubnet2DefaultRoute2FC4B163"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PublicSubnet2/EIP": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPublicSubnet2EIPEA07DF99"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PublicSubnet2/NATGateway": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPublicSubnet2NATGateway912800A3"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PrivateSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPrivateSubnet1SubnetD5B61223"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PrivateSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPrivateSubnet1RouteTableF2678D77"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PrivateSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPrivateSubnet1RouteTableAssociationAD4B0EBF"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PrivateSubnet1/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPrivateSubnet1DefaultRoute140D7A84"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PrivateSubnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPrivateSubnet2SubnetFCC4EF23"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PrivateSubnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPrivateSubnet2RouteTable4132D373"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PrivateSubnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPrivateSubnet2RouteTableAssociation9A15DAD6"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/PrivateSubnet2/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCPrivateSubnet2DefaultRouteAE44E307"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-VPC/RestrictDefaultSecurityGroupCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegVPCRestrictDefaultSecurityGroupCustomResource42DF8AB1"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-0/Subnets/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster0SubnetsEED4DE8C"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-0/SecurityGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster0SecurityGroup00F9C694"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-0/Secret/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster0Secret18CF39B2"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-0/Secret/Attachment": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "secret": "*",
+        "target": "*"
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-0/writer/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster0writer825E34BB"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-1/Subnets/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster1SubnetsFAB09E4C"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-1/SecurityGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster1SecurityGroupF2EFE159"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-1/Secret/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster1Secret8C69CB87"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-1/Secret/Attachment": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "secret": "*",
+        "target": "*"
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-1/writer/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster1writer2545F93A"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-2/Subnets/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster2SubnetsB118DC94"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-2/SecurityGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster2SecurityGroupB468D38C"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-2/Secret/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster2SecretAAB6B7B2"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-2/Secret/Attachment": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "secret": "*",
+        "target": "*"
+      }
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-2/writer/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster2writerDC7056F8"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-0/Secret/Attachment/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster0SecretAttachmentF274C8AA"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-1/Secret/Attachment/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster1SecretAttachment210FB7C5"
+    }
+  ],
+  "/integ-aurora-pub-sn-cluster/Integ-Cluster-2/Secret/Attachment/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegCluster2SecretAttachment7777DFE5"
+    }
+  ]
+}

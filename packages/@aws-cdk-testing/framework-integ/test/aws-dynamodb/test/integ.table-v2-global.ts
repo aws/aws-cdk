@@ -22,7 +22,7 @@ class TestStack extends Stack {
       contributorInsightsSpecification: {
         enabled: true,
       },
-      pointInTimeRecovery: true,
+      pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
       tableClass: TableClass.STANDARD_INFREQUENT_ACCESS,
       timeToLiveAttribute: 'attr',
       removalPolicy: RemovalPolicy.DESTROY,
@@ -87,3 +87,5 @@ new IntegTest(app, 'aws-cdk-global-table-integ', {
   regions: ['us-east-1'],
   stackUpdateWorkflow: false,
 });
+
+app.synth();

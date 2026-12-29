@@ -1,0 +1,62 @@
+{
+  "/VpcPeeringSameAccountIntegStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "VpcPeeringSameAccountIntegStack.template.json"
+    }
+  ],
+  "/VpcPeeringSameAccountIntegStack/acceptorVpc": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/VpcPeeringSameAccountIntegStack/requestorVpcSameAccount": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/VpcPeeringSameAccountIntegStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/VpcPeeringSameAccountIntegStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/VpcPeeringSameAccountIntegStack/acceptorVpc/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "acceptorVpc5B7D1670"
+    }
+  ],
+  "/VpcPeeringSameAccountIntegStack/requestorVpcSameAccount/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "requestorVpcSameAccountF27E91F7"
+    }
+  ],
+  "/VpcPeeringSameAccountIntegStack/requestorVpcSameAccount/sameAccountPeering": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/VpcPeeringSameAccountIntegStack/Exports/Output{\"Fn::GetAtt\":[\"requestorVpcSameAccountsameAccountPeeringVPCPeeringConnection4E07C8CD\",\"Id\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttrequestorVpcSameAccountsameAccountPeeringVPCPeeringConnection4E07C8CDIdCEF66BF2"
+    }
+  ],
+  "/VpcPeeringSameAccountIntegStack/requestorVpcSameAccount/sameAccountPeering/VPCPeeringConnection": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "requestorVpcSameAccountsameAccountPeeringVPCPeeringConnection4E07C8CD"
+    }
+  ]
+}

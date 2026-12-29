@@ -16,8 +16,8 @@ class TestStack extends Stack {
       sortKey: { name: 'sk', type: AttributeType.NUMBER },
       billing: Billing.onDemand(),
       encryption: TableEncryptionV2.awsManagedKey(),
-      contributorInsights: true,
-      pointInTimeRecovery: true,
+      contributorInsightsSpecification: { enabled: true },
+      pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
       tableClass: TableClass.STANDARD_INFREQUENT_ACCESS,
       timeToLiveAttribute: 'attr',
       removalPolicy: RemovalPolicy.DESTROY,
@@ -59,3 +59,5 @@ new IntegTest(app, 'aws-cdk-global-table-ondemand-integ', {
   regions: ['us-east-1'],
   stackUpdateWorkflow: false,
 });
+
+app.synth();

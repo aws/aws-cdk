@@ -1,0 +1,20 @@
+{
+  "/aws-cdk-cloudtrail-inshights/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkcloudtrailinshightsDefaultTestDeployAssertF7B86FF0.template.json"
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-cloudtrail-inshights/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

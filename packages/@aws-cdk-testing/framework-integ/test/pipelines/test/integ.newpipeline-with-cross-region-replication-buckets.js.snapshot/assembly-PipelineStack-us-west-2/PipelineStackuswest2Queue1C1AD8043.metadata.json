@@ -1,0 +1,32 @@
+{
+  "/PipelineStack/us-west-2/Queue1": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "PipelineStackuswest2Queue1C1AD8043.template.json"
+    }
+  ],
+  "/PipelineStack/us-west-2/Queue1/Queue": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/PipelineStack/us-west-2/Queue1/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/PipelineStack/us-west-2/Queue1/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/PipelineStack/us-west-2/Queue1/Queue/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Queue4A7E3555"
+    }
+  ]
+}
