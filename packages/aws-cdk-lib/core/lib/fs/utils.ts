@@ -272,32 +272,24 @@ function canonicalLinkTarget(realPath: string, linkTarget: string): string {
   // Not path.join or path.resolve because it cancels out 'd/..' even if 'd' is a symlink,
   // instead we should follow 'd', like the OS does
   const target = path.isAbsolute(linkTarget) ? linkTarget : `${path.dirname(realPath)}${path.sep}${linkTarget}`;
-  const parent = tryRealPath(path.dirname(target));
-  if (parent !== undefined) {
-    return path.join(parent, path.basename(target));
+  try {
+    return path.join(fs.realpathSync.native(path.dirname(target)), path.basename(target));
+  } catch {
+    // The OS cannot resolve the target either, for example because a directory on the way to it
+    // does not exist, so the link points at nothing and is classified by its normalized text
+    const resolved = resolveLinkTarget(realPath, linkTarget);
+    return path.join(realPathOrSelf(path.dirname(resolved)), path.basename(resolved));
   }
-
-  // The OS cannot resolve the target either, for example because a directory on the way to it
-  // does not exist, so the link points at nothing and is classified by its normalized text
-  const resolved = resolveLinkTarget(realPath, linkTarget);
-  return path.join(realPathOrSelf(path.dirname(resolved)), path.basename(resolved));
 }
 
 /**
  * Resolves the symlinks in a path, returning it unchanged if that is not possible
  */
 function realPathOrSelf(target: string): string {
-  return tryRealPath(target) ?? target;
-}
-
-/**
- * Resolves the symlinks in a path, or returns undefined if that is not possible
- */
-function tryRealPath(target: string): string | undefined {
   try {
     return fs.realpathSync.native(target);
   } catch {
-    return undefined;
+    return target;
   }
 }
 
