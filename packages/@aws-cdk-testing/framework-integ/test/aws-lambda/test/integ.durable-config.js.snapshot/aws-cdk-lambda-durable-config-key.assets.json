@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "b8540badba9b7b48c0d63122584c1da16de862694b0973fdddb4f818ce364f00": {
       "displayName": "aws-cdk-lambda-durable-config-key Template",

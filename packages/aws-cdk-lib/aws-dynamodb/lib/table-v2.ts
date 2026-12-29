@@ -1043,7 +1043,7 @@ export class TableV2 extends TableBaseV2 {
     /*
     * Feature flag set as the following may be a breaking change.
     * @see https://github.com/aws/aws-cdk/pull/31097
-    * @see https://github.com/aws/aws-cdk/blob/main/packages/%40aws-cdk/cx-api/FEATURE_FLAGS.md
+    * @see https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/cx-api/FEATURE_FLAGS.md
     */
     const resourcePolicy = FeatureFlags.of(this).isEnabled(cxapi.DYNAMODB_TABLEV2_RESOURCE_POLICY_PER_REPLICA)
       ? (props.region === this.region ? this.resourcePolicy : props.resourcePolicy) || undefined

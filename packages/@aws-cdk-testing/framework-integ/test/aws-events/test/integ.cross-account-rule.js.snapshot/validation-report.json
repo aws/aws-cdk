@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "title": "Validation Report",
   "pluginReports": [
     {
@@ -90,7 +90,7 @@
           "acknowledgedId": "CloudFormation-Validate::W9009",
           "reason": "action is deprecated, but still in use for historical reasons",
           "acknowledgedAt": "EventBusPolicy-987654321-test-region-12345678",
-          "acknowledgedStackTrace": "    at Validations.acknowledge (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at PropertyInjectable.ensureXEnvTargetEventBus (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/aws-events/lib/rule.js:434:66)\n    at PropertyInjectable.addTarget (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/aws-events/lib/rule.js:249:26)\n    at PropertyInjectable.<anonymous> (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)\n    at new Rule (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/aws-events/lib/rule.js:181:22)\n    at <anonymous> (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/@aws-cdk-testing/framework-integ/test/aws-events/test/integ.cross-account-rule.js:52:1)\n    ...node internals..."
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at PropertyInjectable.ensureXEnvTargetEventBus (/workspace/packages/aws-cdk-lib/aws-events/lib/rule.js:440:66)\n    at PropertyInjectable.addTarget (/workspace/packages/aws-cdk-lib/aws-events/lib/rule.js:249:26)\n    at PropertyInjectable.<anonymous> (/workspace/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)\n    at new Rule (/workspace/packages/aws-cdk-lib/aws-events/lib/rule.js:181:22)\n    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-events/test/integ.cross-account-rule.js:52:1)\n    ...node internals..."
         },
         {
           "ruleName": "W9009",
@@ -116,7 +116,7 @@
           "acknowledgedId": "CloudFormation-Validate::W9009",
           "reason": "action is deprecated, but still in use for historical reasons",
           "acknowledgedAt": "EventBusPolicy-987654321-test-region-12345678",
-          "acknowledgedStackTrace": "    at Validations.acknowledge (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at PropertyInjectable.ensureXEnvTargetEventBus (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/aws-events/lib/rule.js:434:66)\n    at PropertyInjectable.addTarget (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/aws-events/lib/rule.js:249:26)\n    at PropertyInjectable.<anonymous> (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)\n    at new Rule (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/aws-events/lib/rule.js:181:22)\n    at <anonymous> (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/@aws-cdk-testing/framework-integ/test/aws-events/test/integ.cross-account-rule.js:52:1)\n    ...node internals..."
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at PropertyInjectable.ensureXEnvTargetEventBus (/workspace/packages/aws-cdk-lib/aws-events/lib/rule.js:440:66)\n    at PropertyInjectable.addTarget (/workspace/packages/aws-cdk-lib/aws-events/lib/rule.js:249:26)\n    at PropertyInjectable.<anonymous> (/workspace/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)\n    at new Rule (/workspace/packages/aws-cdk-lib/aws-events/lib/rule.js:181:22)\n    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-events/test/integ.cross-account-rule.js:52:1)\n    ...node internals..."
         }
       ]
     }

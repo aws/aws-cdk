@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "aa3bdf992ac34a1707718d78160e7c5d2ae4656390cc011dc7e872258651e01b": {
       "displayName": "aws-cdk-vpcv2-secondary-cidr-blocks Template",

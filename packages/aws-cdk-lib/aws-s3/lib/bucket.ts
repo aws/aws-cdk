@@ -1951,8 +1951,7 @@ export interface BucketProps {
   /**
    * Enable object lock on the bucket.
    *
-   * Enabling object lock for existing buckets is not supported. Object lock must be
-   * enabled when the bucket is created.
+   * You can enable Object Lock for new or existing buckets.
    *
    * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-overview.html#object-lock-bucket-config-enable
    *
@@ -1974,7 +1973,7 @@ export interface BucketProps {
    * The default retention mode and rules for S3 Object Lock.
    *
    * Default retention can be configured after a bucket is created if the bucket already
-   * has object lock enabled. Enabling object lock for existing buckets is not supported.
+   * has object lock enabled.
    *
    * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-overview.html#object-lock-bucket-config-enable
    *

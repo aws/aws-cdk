@@ -1,4 +1,10 @@
 {
+  "/aws-glue-job-metrics-disabled-integ-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awsgluejobmetricsdisabledintegtestDefaultTestDeployAssertF93341DC.template.json"
+    }
+  ],
   "/aws-glue-job-metrics-disabled-integ-test/DefaultTest/DeployAssert/BootstrapVersion": [
     {
       "type": "aws:cdk:logicalId",

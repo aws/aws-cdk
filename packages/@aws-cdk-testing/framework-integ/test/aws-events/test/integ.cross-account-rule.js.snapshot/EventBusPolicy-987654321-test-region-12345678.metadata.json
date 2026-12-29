@@ -6,12 +6,12 @@
         "CloudFormation-Validate::W9009": "action is deprecated, but still in use for historical reasons"
       },
       "trace": [
-        "    at Validations.acknowledge (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
-        "    at PropertyInjectable.ensureXEnvTargetEventBus (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/aws-events/lib/rule.js:434:66)",
-        "    at PropertyInjectable.addTarget (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/aws-events/lib/rule.js:249:26)",
-        "    at PropertyInjectable.<anonymous> (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
-        "    at new Rule (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/aws-cdk-lib/aws-events/lib/rule.js:181:22)",
-        "    at <anonymous> (/Users/huijbers/Workspaces/PublicCDK/aws-cdk2/packages/@aws-cdk-testing/framework-integ/test/aws-events/test/integ.cross-account-rule.js:52:1)",
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at PropertyInjectable.ensureXEnvTargetEventBus (/workspace/packages/aws-cdk-lib/aws-events/lib/rule.js:440:66)",
+        "    at PropertyInjectable.addTarget (/workspace/packages/aws-cdk-lib/aws-events/lib/rule.js:249:26)",
+        "    at PropertyInjectable.<anonymous> (/workspace/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)",
+        "    at new Rule (/workspace/packages/aws-cdk-lib/aws-events/lib/rule.js:181:22)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-events/test/integ.cross-account-rule.js:52:1)",
         "    ...node internals..."
       ]
     },

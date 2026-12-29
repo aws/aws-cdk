@@ -321,7 +321,7 @@ export interface IVolume extends IResource, IVolumeRef {
    * Grants permission to attach this Volume to an instance.
    * CAUTION: Granting an instance permission to attach to itself using this method will lead to
    * an unresolvable circular reference between the instance role and the instance.
-   * Use `IVolume.grantAttachVolumeToSelf` to grant an instance permission to attach this
+   * Use `IVolume.grantAttachVolumeByResourceTag` to grant an instance permission to attach this
    * volume to itself.
    *
    * @param grantee - the principal being granted permission.
@@ -352,7 +352,7 @@ export interface IVolume extends IResource, IVolumeRef {
    * Grants permission to detach this Volume from an instance
    * CAUTION: Granting an instance permission to detach from itself using this method will lead to
    * an unresolvable circular reference between the instance role and the instance.
-   * Use `IVolume.grantDetachVolumeFromSelf` to grant an instance permission to detach this
+   * Use `IVolume.grantDetachVolumeByResourceTag` to grant an instance permission to detach this
    * volume from itself.
    *
    * @param grantee - the principal being granted permission.
