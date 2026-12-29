@@ -20,6 +20,7 @@ const appConfigApp = new Application(stack, 'MyAppConfig', {
   applicationName: 'AppForConfigTest',
 });
 
+// KmsKeyIdentifier must use the KMS key ID (Ref), not keyArn, to pass CloudFormation pattern validation (#36819).
 new HostedConfiguration(stack, 'MyHostedConfigFromFile', {
   application: appConfigApp,
   content: ConfigurationContent.fromFile(path.join(__dirname, 'config.json')),
