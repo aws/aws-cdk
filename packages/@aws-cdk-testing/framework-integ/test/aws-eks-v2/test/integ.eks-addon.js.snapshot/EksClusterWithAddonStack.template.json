@@ -1432,6 +1432,17 @@
    "Export": {
     "Name": "EksClusterWithAddonStack:ExportsOutputRefClusterEB0386A796A0E3FE"
    }
+  },
+  "ExportsOutputFnGetAttIrsaRoleEF0CCB7BArn2AD326B5": {
+   "Value": {
+    "Fn::GetAtt": [
+     "IrsaRoleEF0CCB7B",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "EksClusterWithAddonStack:ExportsOutputFnGetAttIrsaRoleEF0CCB7BArn2AD326B5"
+   }
   }
  },
  "Parameters": {

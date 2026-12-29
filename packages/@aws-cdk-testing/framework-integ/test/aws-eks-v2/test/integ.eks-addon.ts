@@ -7,6 +7,7 @@ import * as eks from 'aws-cdk-lib/aws-eks-v2';
 
 class EksClusterStack extends Stack {
   public readonly cluster: eks.Cluster;
+  public readonly irsaRole: iam.Role;
 
   constructor(scope: App, id: string) {
     super(scope, id);
@@ -57,7 +58,7 @@ class EksClusterStack extends Stack {
         [`${cluster.openIdConnectProvider.openIdConnectProviderIssuer}:sub`]: `system:serviceaccount:kube-system:${irsaServiceAccount}`,
       },
     });
-    const irsaRole = new iam.Role(this, 'IrsaRole', {
+    const irsaRole = this.irsaRole = new iam.Role(this, 'IrsaRole', {
       assumedBy: new iam.OpenIdConnectPrincipal(cluster.openIdConnectProvider).withConditions({
         StringEquals: irsaConditions,
       }),
@@ -87,11 +88,19 @@ const test = new integ.IntegTest(app, 'EksClusterwithAddon', {
   testCases: [stack],
 });
 
-// EKS creates the Pod Identity association that the add-on owns
+// The Pod Identity association is owned by the aws-ebs-csi-driver add-on
 test.assertions.awsApiCall('EKS', 'listPodIdentityAssociations', {
   clusterName: stack.cluster.clusterName,
   namespace: 'kube-system',
   serviceAccount: 'ebs-csi-controller-sa',
-}).assertAtPath('associations.0.serviceAccount', integ.ExpectedResult.stringLikeRegexp('ebs-csi-controller-sa'));
+}).assertAtPath('associations.0.ownerArn', integ.ExpectedResult.stringLikeRegexp(':addon/.+/aws-ebs-csi-driver/'));
+
+// The IRSA role is bound to the aws-efs-csi-driver add-on
+test.assertions.awsApiCall('EKS', 'describeAddon', {
+  clusterName: stack.cluster.clusterName,
+  addonName: 'aws-efs-csi-driver',
+}).expect(integ.ExpectedResult.objectLike({
+  addon: { serviceAccountRoleArn: stack.irsaRole.roleArn },
+}));
 
 app.synth();

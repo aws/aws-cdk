@@ -11,8 +11,8 @@
     },
     "service": "EKS",
     "api": "listPodIdentityAssociations",
-    "expected": "{\"$StringLike\":\"ebs-csi-controller-sa\"}",
-    "actualPath": "associations.0.serviceAccount",
+    "expected": "{\"$StringLike\":\":addon/.+/aws-ebs-csi-driver/\"}",
+    "actualPath": "associations.0.ownerArn",
     "parameters": {
      "clusterName": {
       "Fn::Join": [
@@ -31,9 +31,9 @@
     },
     "flattenResponse": "true",
     "outputPaths": [
-     "associations.0.serviceAccount"
+     "associations.0.ownerArn"
     ],
-    "salt": "1798540813876"
+    "salt": "1798546506222"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -72,6 +72,15 @@
          "Resource": [
           "*"
          ]
+        },
+        {
+         "Action": [
+          "eks:DescribeAddon"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
         }
        ]
       }
@@ -102,6 +111,50 @@
      "ApplicationLogLevel": "FATAL"
     }
    }
+  },
+  "AwsApiCallEKSdescribeAddon74c3844c366bfc4b8655756c4cfba320": {
+   "Type": "Custom::DeployAssert@SdkCallEKSdescribeAddon",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "EKS",
+    "api": "describeAddon",
+    "expected": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"$ObjectLike\":{\"addon\":{\"serviceAccountRoleArn\":\"",
+       {
+        "Fn::ImportValue": "EksClusterWithAddonStack:ExportsOutputFnGetAttIrsaRoleEF0CCB7BArn2AD326B5"
+       },
+       "\"}}}"
+      ]
+     ]
+    },
+    "parameters": {
+     "clusterName": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "EksClusterWithAddonStack:ExportsOutputRefClusterEB0386A796A0E3FE"
+        },
+        "\""
+       ]
+      ]
+     },
+     "addonName": "\"aws-efs-csi-driver\""
+    },
+    "flattenResponse": "false",
+    "salt": "1798546506223"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
   }
  },
  "Outputs": {
@@ -109,6 +162,14 @@
    "Value": {
     "Fn::GetAtt": [
      "AwsApiCallEKSlistPodIdentityAssociations0dd888ba52ee9b3439e826eb860b302d",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallEKSdescribeAddon74c3844c366bfc4b8655756c4cfba320": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallEKSdescribeAddon74c3844c366bfc4b8655756c4cfba320",
      "assertion"
     ]
    }

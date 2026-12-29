@@ -16,7 +16,7 @@
         "synthesize (/home/m5295/work/github-letsgomeow/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
         "App.synth (/home/m5295/work/github-letsgomeow/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
         "App.synth (/home/m5295/work/github-letsgomeow/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:234:27)",
-        "Object.<anonymous> (/home/m5295/work/github-letsgomeow/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-eks-v2/test/integ.eks-addon.js:120:5)",
+        "Object.<anonymous> (/home/m5295/work/github-letsgomeow/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-eks-v2/test/integ.eks-addon.js:128:5)",
         "Module._compile (node:internal/modules/cjs/loader:1854:14)",
         "Object..js (node:internal/modules/cjs/loader:1985:10)",
         "Module.load (node:internal/modules/cjs/loader:1577:32)",
@@ -75,10 +75,36 @@
       "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
     }
   ],
+  "/EksClusterwithAddon/DefaultTest/DeployAssert/AwsApiCallEKSdescribeAddon74c3844c366bfc4b8655756c4cfba320/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/EksClusterwithAddon/DefaultTest/DeployAssert/AwsApiCallEKSdescribeAddon74c3844c366bfc4b8655756c4cfba320/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallEKSdescribeAddon74c3844c366bfc4b8655756c4cfba320"
+    }
+  ],
   "/EksClusterwithAddon/DefaultTest/DeployAssert/AwsApiCallEKSlistPodIdentityAssociations0dd888ba52ee9b3439e826eb860b302d/Default/Default": [
     {
       "type": "aws:cdk:logicalId",
       "data": "AwsApiCallEKSlistPodIdentityAssociations0dd888ba52ee9b3439e826eb860b302d"
+    }
+  ],
+  "/EksClusterwithAddon/DefaultTest/DeployAssert/AwsApiCallEKSdescribeAddon74c3844c366bfc4b8655756c4cfba320/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallEKSdescribeAddon74c3844c366bfc4b8655756c4cfba320"
     }
   ]
 }
