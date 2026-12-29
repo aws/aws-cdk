@@ -238,6 +238,15 @@ describe('utils', () => {
           'up => .',
         ]);
         expect(() => record({ follow: SymlinkFollowMode.BLOCK_EXTERNAL })).toThrow(FORBIDDEN_SYMLINK);
+        expect(record({ follow: SymlinkFollowMode.EXTERNAL }).files).toEqual(['chained']);
+      });
+
+      test.each(Object.values(SymlinkFollowMode))('keeps a link through a missing directory as an internal link under %s', (follow) => {
+        // The filesystem cannot resolve 'missing', so the link points at nothing and is
+        // classified by its normalized text
+        fs.symlinkSync('missing/../file.txt', path.join(root, 'through-missing'));
+
+        expect(record({ follow }).symlinks).toEqual(['through-missing => missing/../file.txt']);
       });
     });
 

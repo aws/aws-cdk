@@ -46,7 +46,7 @@ export function fingerprint(fileOrDirectory: string, options: FingerprintOptions
   // might be symlinked). It's important that we know the absolute path, so we
   // can judge if further symlinks inside the target directory are within the
   // target or not (if we don't resolve, we would test w.r.t. the wrong path).
-  const root = fs.realpathSync(fileOrDirectory);
+  const root = fs.realpathSync.native(fileOrDirectory);
 
   const isDir = fs.statSync(root).isDirectory();
   const rootDirectory = isDir ? root : path.dirname(root);
