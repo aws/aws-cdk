@@ -19,7 +19,7 @@ export function copyDirectory(srcDir: string, destDir: string, options: CopyOpti
   }
 
   // Link targets compared against the real location of the tree we are copying
-  const canonicalSrcDir = fs.realpathSync(srcDir);
+  const canonicalSrcDir = fs.realpathSync.native(srcDir);
 
   walkDirectory(srcDir, { follow, ignoreStrategy, root }, {
     onDirectory: (entry) => {

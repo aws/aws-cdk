@@ -226,6 +226,27 @@ describe('utils', () => {
         expect(walked.files).toEqual(['file.txt']);
         expect(walked.symlinks).toEqual([`via-alias => ${path.join(tmp, 'alias', 'file.txt')}`]);
       });
+
+      test('makes a link external when a parent segment after it leaves the tree', () => {
+        // '<root>/up' points at the root, so 'up/..' is the root's parent, not the root as
+        // cancelling 'up/..' in the link text would suggest
+        fs.symlinkSync('.', path.join(root, 'up'));
+        fs.symlinkSync('up/../outside/referent.txt', path.join(root, 'chained'));
+
+        expect(record({ follow: SymlinkFollowMode.NEVER }).symlinks).toEqual([
+          'chained => up/../outside/referent.txt (external)',
+          'up => .',
+        ]);
+        expect(() => record({ follow: SymlinkFollowMode.BLOCK_EXTERNAL })).toThrow(FORBIDDEN_SYMLINK);
+      });
+
+      test('makes BLOCK_EXTERNAL reject a link when it does not exist', () => {
+        // Where the link points cannot be checked: 'missing' could later be created as a
+        // symlink to anywhere
+        fs.symlinkSync('missing/../file.txt', path.join(root, 'through-missing'));
+
+        expect(() => record({ follow: SymlinkFollowMode.BLOCK_EXTERNAL })).toThrow(/BLOCK_EXTERNAL cannot check where the symbolic link/);
+      });
     });
 
     describe('directories', () => {
