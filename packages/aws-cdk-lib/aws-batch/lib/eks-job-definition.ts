@@ -1,9 +1,11 @@
 import type { Construct } from 'constructs';
 import { CfnJobDefinition } from './batch.generated';
+import type { ConsumableResourceRequirement } from './consumable-resource';
 import type { EksContainerDefinition } from './eks-container-definition';
 import { EmptyDirVolume, HostPathVolume, SecretPathVolume } from './eks-container-definition';
 import type { IJobDefinition, JobDefinitionProps } from './job-definition-base';
 import { baseJobDefinitionProperties, JobDefinitionBase } from './job-definition-base';
+import { renderConsumableResourceProperties, validateConsumableResourceRequirements } from './private/consumable-resource-requirements';
 import { ArnFormat, Stack, ValidationError } from '../../core';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
@@ -96,6 +98,22 @@ export interface EksJobDefinitionProps extends JobDefinitionProps {
    * @default - the default service account of the container
    */
   readonly serviceAccount?: string;
+
+  /**
+   * The consumable resources that are required to run a job
+   *
+   * A consumable resource is a counter that you define for anything a job depends
+   * on, such as database connections, license tokens or API calls. AWS Batch
+   * only starts a job once the requested quantity of every consumable resource
+   * is available.
+   *
+   * You can require up to 5 different consumable resources.
+   *
+   * @see https://docs.aws.amazon.com/batch/latest/userguide/resource-aware-scheduling.html
+   *
+   * @default - no consumable resources are required
+   */
+  readonly consumableResources?: ConsumableResourceRequirement[];
 }
 
 /**
@@ -181,10 +199,13 @@ export class EksJobDefinition extends JobDefinitionBase implements IEksJobDefini
     this.useHostNetwork = props.useHostNetwork;
     this.serviceAccount = props.serviceAccount;
 
+    validateConsumableResourceRequirements(this, props.consumableResources);
+
     this.resource = new CfnJobDefinition(this, 'Resource', {
       ...baseJobDefinitionProperties(this),
       type: 'container',
       jobDefinitionName: props.jobDefinitionName,
+      consumableResourceProperties: renderConsumableResourceProperties(props.consumableResources),
       eksProperties: {
         podProperties: {
           containers: [

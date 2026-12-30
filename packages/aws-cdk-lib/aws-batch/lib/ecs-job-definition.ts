@@ -1,9 +1,11 @@
 import type { Construct } from 'constructs';
 import { CfnJobDefinition } from './batch.generated';
+import type { ConsumableResourceRequirement } from './consumable-resource';
 import type { IEcsContainerDefinition } from './ecs-container-definition';
 import { EcsEc2ContainerDefinition } from './ecs-container-definition';
 import type { IJobDefinition, JobDefinitionProps } from './job-definition-base';
 import { baseJobDefinitionProperties, JobDefinitionBase } from './job-definition-base';
+import { renderConsumableResourceProperties, validateConsumableResourceRequirements } from './private/consumable-resource-requirements';
 import * as iam from '../../aws-iam';
 import { ArnFormat, Stack } from '../../core';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
@@ -53,6 +55,22 @@ export interface EcsJobDefinitionProps extends JobDefinitionProps {
    * @default false
    */
   readonly propagateTags?: boolean;
+
+  /**
+   * The consumable resources that are required to run a job
+   *
+   * A consumable resource is a counter that you define for anything a job depends
+   * on, such as database connections, license tokens or API calls. AWS Batch
+   * only starts a job once the requested quantity of every consumable resource
+   * is available.
+   *
+   * You can require up to 5 different consumable resources.
+   *
+   * @see https://docs.aws.amazon.com/batch/latest/userguide/resource-aware-scheduling.html
+   *
+   * @default - no consumable resources are required
+   */
+  readonly consumableResources?: ConsumableResourceRequirement[];
 }
 
 /**
@@ -111,10 +129,13 @@ export class EcsJobDefinition extends JobDefinitionBase implements IEcsJobDefini
     this.container = props.container;
     this.propagateTags = props?.propagateTags;
 
+    validateConsumableResourceRequirements(this, props.consumableResources);
+
     this.resource = new CfnJobDefinition(this, 'Resource', {
       ...baseJobDefinitionProperties(this),
       type: 'container',
       jobDefinitionName: props.jobDefinitionName,
+      consumableResourceProperties: renderConsumableResourceProperties(props.consumableResources),
       containerProperties: this.container?._renderContainerDefinition(),
       platformCapabilities: this.renderPlatformCapabilities(),
       propagateTags: this.propagateTags,

@@ -165,3 +165,23 @@ export class ConsumableResource extends ConsumableResourceBase {
     });
   }
 }
+
+/**
+ * A quantity of a consumable resource that is required to run a job
+ */
+export interface ConsumableResourceRequirement {
+  /**
+   * The consumable resource that is required
+   *
+   * Must be in the same Region as the job definition.
+   */
+  readonly consumableResource: IConsumableResourceRef;
+
+  /**
+   * The quantity of the consumable resource that is needed
+   *
+   * Must be a non-negative integer. Use 0 to turn a requirement off, for example
+   * by configuration.
+   */
+  readonly quantity: number;
+}
