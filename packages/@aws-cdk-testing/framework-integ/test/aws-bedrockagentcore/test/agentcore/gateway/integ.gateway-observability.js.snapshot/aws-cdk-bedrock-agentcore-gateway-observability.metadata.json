@@ -1,0 +1,427 @@
+{
+  "/aws-cdk-bedrock-agentcore-gateway-observability": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-bedrock-agentcore-gateway-observability.template.json"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy"
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy",
+        "autoDeleteObjects": true
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/Custom::S3AutoDeleteObjectsCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogStream": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "destination": "*",
+        "encryption": "*"
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/@aws-cdk--aws-kinesisfirehose.CidrBlocks": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "awscdkawskinesisfirehoseCidrBlocks"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/CdkLogGroupLogsDeliveryPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayArn": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GatewayArn"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GatewayLogGroup423AA6D5"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogBucket/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GatewayLogBucketAC166F39"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketAutoDeleteObjects"
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogBucket/Policy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "bucket": "*"
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogBucket/AutoDeleteObjectsCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogStream/S3 Destination Role": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogStream/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogStream/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GatewayLogStream7E7CE716"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "description": "*"
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/UserPool": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "signInCaseSensitive": false
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayDDAB366D"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/TracesDeliverySource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayTracesDeliverySource85EB9CD5"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/TracesDeliveryDest": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayTracesDeliveryDestE4B0E8E9"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/TracesDelivery": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayTracesDeliveryDD50381E"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/ApplicationLogsDeliverySource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayApplicationLogsDeliverySource344240CC"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/ApplicationLogs0Dest": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayApplicationLogs0Dest859723EE"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/ApplicationLogs0Delivery": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayApplicationLogs0DeliveryAB410EAF"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/ApplicationLogs1Dest": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayApplicationLogs1Dest43108E84"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/ApplicationLogs1Delivery": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayApplicationLogs1Delivery5095D3EC"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/ApplicationLogs2Dest": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayApplicationLogs2Dest4770B4EF"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/ApplicationLogs2Delivery": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayApplicationLogs2Delivery0BDA1E7B"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/CdkXRayLogsDeliveryPolicy/ResourcePolicy": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CdkXRayLogsDeliveryPolicyResourcePolicy2C9C91AC"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/CdkLogGroupLogsDeliveryPolicy/ResourcePolicy": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CdkLogGroupLogsDeliveryPolicyResourcePolicy4483E857"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogBucket/Policy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GatewayLogBucketPolicy64ECB8C4"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "aws-cdk-lib.aws_s3.mixins.BucketPolicyStatements"
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogBucket/AutoDeleteObjectsCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GatewayLogBucketAutoDeleteObjectsCustomResource2E7C305F"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogStream/S3 Destination Role/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GatewayLogStreamS3DestinationRoleF0A72587"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogStream/S3 Destination Role/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogStream/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GatewayLogStreamLogGroupDFF181FA"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogStream/LogGroup/S3Destination": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "logGroup": "*"
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayServiceRole653F6B44"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/UserPool/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayUserPool9549E9C3"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/UserPool/ResourceServer": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "userPool": "*",
+        "identifier": "*",
+        "scopes": "*"
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/UserPool/DefaultClient": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "userPool": "*",
+        "generateSecret": true,
+        "oAuth": {
+          "flows": {
+            "clientCredentials": true
+          },
+          "scopes": "*"
+        }
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/UserPool/Domain": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "userPool": "*",
+        "cognitoDomain": {
+          "domainPrefix": "*"
+        }
+      }
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogStream/S3 Destination Role/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GatewayLogStreamS3DestinationRoleDefaultPolicy71D0D421"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/GatewayLogStream/LogGroup/S3Destination/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "GatewayLogStreamLogGroupS3Destination8DCC9AD0"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/UserPool/ResourceServer/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayUserPoolResourceServer757FC36A"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/UserPool/DefaultClient/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayUserPoolDefaultClient9BB4DC0F"
+    }
+  ],
+  "/aws-cdk-bedrock-agentcore-gateway-observability/ObservabilityGateway/UserPool/Domain/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ObservabilityGatewayUserPoolDomain63298660"
+    }
+  ]
+}

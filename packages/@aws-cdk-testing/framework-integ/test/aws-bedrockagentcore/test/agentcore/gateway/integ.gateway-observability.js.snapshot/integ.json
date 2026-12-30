@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "BedrockAgentCoreGatewayObservabilityTest/DefaultTest": {
+      "stacks": [
+        "aws-cdk-bedrock-agentcore-gateway-observability"
+      ],
+      "assertionStack": "BedrockAgentCoreGatewayObservabilityTest/DefaultTest/DeployAssert",
+      "assertionStackName": "BedrockAgentCoreGatewayObservabilityTestDefaultTestDeployAssert19D524AD"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
+}

@@ -12,16 +12,16 @@ import { ArnFormat, Lazy, Names, Stack, Tags } from '../../../core';
 const MAX_DELIVERY_NAME_LENGTH = 60;
 
 /**
- * Log types for AgentCore Runtime observability
+ * Log types for AgentCore Runtime and Gateway observability
  */
 export class LogType {
   /**
-   * Application logs for agent runtime invocations
+   * Application logs for agent runtime or gateway invocations
    */
   public static readonly APPLICATION_LOGS = new LogType('APPLICATION_LOGS');
 
   /**
-   * Usage logs for session-level resource consumption
+   * Usage logs for session-level resource consumption (Runtime only)
    */
   public static readonly USAGE_LOGS = new LogType('USAGE_LOGS');
 
@@ -88,7 +88,7 @@ export interface RuntimeObservabilityOptions {
 }
 
 /**
- * Represents a logging destination for AgentCore Runtime
+ * Represents a logging destination for AgentCore Runtime and Gateway
  *
  * Use the static factory methods to create instances:
  * - `LoggingDestination.cloudWatchLogs(logGroup)` - Send logs to CloudWatch Logs
@@ -278,10 +278,10 @@ class XRayResourcePolicy extends Construct {
 }
 
 /**
- * Configure X-Ray tracing delivery for a runtime
+ * Configure X-Ray tracing delivery for a runtime or gateway
  *
  * @param scope - The construct scope
- * @param sourceArn - The ARN of the source resource (runtime)
+ * @param sourceArn - The ARN of the source resource (runtime or gateway)
  * @param options - Observability options
  * @internal
  */
@@ -360,10 +360,10 @@ export function configureTracingDelivery(
 }
 
 /**
- * Configure logging delivery for a runtime
+ * Configure logging delivery for a runtime or gateway
  *
  * @param scope - The construct scope
- * @param sourceArn - The ARN of the source resource (runtime)
+ * @param sourceArn - The ARN of the source resource (runtime or gateway)
  * @param loggingConfigs - Array of logging configurations
  * @param options - Observability options
  * @internal

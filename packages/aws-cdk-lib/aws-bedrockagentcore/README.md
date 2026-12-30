@@ -1382,6 +1382,9 @@ The Gateway construct provides a way to create Amazon Bedrock Agent Core Gateway
 | `role` | `iam.IRole` | No | The IAM role that provides permissions for the gateway to access AWS services. A new role will be created if not provided |
 | `tags` | `{ [key: string]: string }` | No | Tags for the gateway. A list of key:value pairs of tags to apply to this Gateway resource |
 | `policyEngineConfiguration` | `GatewayPolicyEngineConfig` | No | Associates a policy engine with this gateway. All agent requests are evaluated against the Cedar policies in the engine. The gateway role is automatically granted evaluate permissions. Default: no policy engine |
+| `tracingEnabled` | `boolean` | No | Whether to enable X-Ray tracing for this gateway. Defaults to `false` |
+| `loggingConfigs` | `LoggingConfig[]` | No | Logging configuration for the gateway. Allows sending APPLICATION_LOGS to CloudWatch Logs, S3, or Kinesis Data Firehose. Defaults to no logging configured |
+| `manageDeliveryResourcePolicy` | `boolean` | No | Whether to create resource policies for log/trace delivery. See [Opting out of resource policy management](#opting-out-of-resource-policy-management). Defaults to `true` |
 
 ### Basic Gateway Creation
 
@@ -1629,6 +1632,29 @@ const gateway = new agentcore.Gateway(this, "MyGateway", {
   role: executionRole,
 });
 ```
+
+### Gateway Observability
+
+Like the Runtime construct, the Gateway construct can deliver X-Ray traces and
+APPLICATION_LOGS to CloudWatch Logs, S3, or Kinesis Data Firehose. Tracing requires
+CloudWatch Transaction Search, as described in the Runtime observability section.
+
+```typescript fixture=default
+const logGroup = new logs.LogGroup(this, "GatewayLogGroup");
+
+new agentcore.Gateway(this, "MyGateway", {
+  gatewayName: "my-observed-gateway",
+  tracingEnabled: true,
+  loggingConfigs: [
+    {
+      logType: agentcore.LogType.APPLICATION_LOGS,
+      destination: agentcore.LoggingDestination.cloudWatchLogs(logGroup),
+    },
+  ],
+});
+```
+
+For additional information, please refer to [Add observability to your Amazon Bedrock AgentCore resources](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability-configure.html).
 
 ### Gateway IAM Permissions
 
