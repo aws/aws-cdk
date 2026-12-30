@@ -1,15 +1,16 @@
 import { App, Duration, Stack } from 'aws-cdk-lib';
-import type { Action } from '../../connect-flow-builder';
+import type { Action } from '../../lib';
 import {
   ActionErrorType,
   DisconnectParticipant,
   DurationValue,
   FlowContent,
   FlowLoggingBehavior,
-  LambdaFunctionValue,
   InvokeLambdaFunction,
+  LambdaFunctionValue,
   LambdaInvocationType,
   LambdaResponseType,
+  Message,
   MessageParticipant,
   ParameterValue,
   TextToSpeechEngine,
@@ -17,7 +18,7 @@ import {
   UpdateContactTextToSpeechVoice,
   UpdateFlowAttributes,
   UpdateFlowLoggingBehavior,
-} from '../../connect-flow-builder';
+} from '../../lib';
 
 let stack: Stack;
 let end: DisconnectParticipant;
@@ -89,7 +90,7 @@ describe('InvokeLambdaFunction', () => {
   test('an explicit error transition replaces the fall-through', () => {
     const apology = new MessageParticipant(stack, 'Apology', {
       identifier: 'Apology',
-      text: ParameterValue.fromString('Sorry.'),
+      message: Message.text(ParameterValue.fromString('Sorry.')),
     });
     apology.next(end);
 
@@ -169,7 +170,7 @@ describe('UpdateContactTextToSpeechVoice', () => {
   test('an error transition is rendered when one is asked for', () => {
     const apology = new MessageParticipant(stack, 'Apology', {
       identifier: 'Apology',
-      text: ParameterValue.fromString('Sorry.'),
+      message: Message.text(ParameterValue.fromString('Sorry.')),
     });
     apology.next(end);
 

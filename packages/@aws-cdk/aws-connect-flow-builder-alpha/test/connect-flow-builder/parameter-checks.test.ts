@@ -6,6 +6,7 @@ import {
   DurationValue,
   GetParticipantInput,
   Loop,
+  Message,
   MessageParticipantIteratively,
   ParameterValue,
   ParticipantInputValidation,
@@ -48,9 +49,10 @@ describe('DistributeByPercentage', () => {
       .toThrow(/the branches of action "Split" add up to 100%, more than the 99% that can be assigned; at least 1% has to be left for next\(\)/);
   });
 
-  test('skips a percentage that resolves later', () => {
-    const split = new DistributeByPercentage(stack, 'Split');
-    expect(() => split.addBranch(Lazy.number({ produce: () => 500 }), end)).not.toThrow();
+  test('fails for a percentage that resolves later', () => {
+    const split = new DistributeByPercentage(stack, 'Split', { identifier: 'Split' });
+    expect(() => split.addBranch(Lazy.number({ produce: () => 50 }), end))
+      .toThrow(/a branch of action "Split" was given a percentage that resolves later/);
   });
 });
 
@@ -85,7 +87,7 @@ describe('whole numbers', () => {
 describe('DTMF keys', () => {
   function menu(props: { inputTerminationSequence?: string } = {}): GetParticipantInput {
     return new GetParticipantInput(stack, 'Menu', {
-      text: ParameterValue.fromString('Press a key.'),
+      message: Message.text(ParameterValue.fromString('Press a key.')),
       inputTimeLimit: DurationValue.of(Duration.seconds(5)),
       ...props.inputTerminationSequence !== undefined ? {
         storeInput: true,

@@ -1,5 +1,5 @@
 import { App, Duration, Stack } from 'aws-cdk-lib';
-import type { Action } from '../../connect-flow-builder';
+import type { Action } from '../../lib';
 import {
   ActionErrorType,
   CheckOutboundCallStatus,
@@ -9,6 +9,7 @@ import {
   DurationValue,
   EndFlowExecution,
   FlowContent,
+  Message,
   MessageParticipant,
   ParameterValue,
   PreviousContactParticipantState,
@@ -18,7 +19,7 @@ import {
   TransferParticipantToThirdParty,
   UntagContact,
   UpdatePreviousContactParticipantState,
-} from '../../connect-flow-builder';
+} from '../../lib';
 
 const PHONE_NUMBER_ARN = 'arn:aws:connect:us-east-1:123456789012:phone-number/11111111-1111-1111-1111-111111111111';
 const FLOW_ARN = 'arn:aws:connect:us-east-1:123456789012:instance/22222222-2222-2222-2222-222222222222/contact-flow/33333333-3333-3333-3333-333333333333';
@@ -87,7 +88,7 @@ describe('TagContact', () => {
     });
     const oops = new MessageParticipant(stack, 'Oops', {
       identifier: 'Oops',
-      text: ParameterValue.fromString('Sorry.'),
+      message: Message.text(ParameterValue.fromString('Sorry.')),
     });
     oops.next(end);
     tag.next(end);
@@ -191,12 +192,12 @@ describe('CheckOutboundCallStatus', () => {
   test('renders every branch as an Equals condition and needs no parameters', () => {
     const person = new MessageParticipant(stack, 'Person', {
       identifier: 'Person',
-      text: ParameterValue.fromString('Hello.'),
+      message: Message.text(ParameterValue.fromString('Hello.')),
     });
     person.next(end);
     const machine = new MessageParticipant(stack, 'Machine', {
       identifier: 'Machine',
-      text: ParameterValue.fromString('Please call us back.'),
+      message: Message.text(ParameterValue.fromString('Please call us back.')),
     });
     machine.next(end);
 
@@ -437,7 +438,7 @@ describe('TransferParticipantToThirdParty', () => {
   test('an explicit error transition wins over the fall-through', () => {
     const apologise = new MessageParticipant(stack, 'Apologise', {
       identifier: 'Apologise',
-      text: ParameterValue.fromString('We could not reach them.'),
+      message: Message.text(ParameterValue.fromString('We could not reach them.')),
     });
     apologise.next(end);
 

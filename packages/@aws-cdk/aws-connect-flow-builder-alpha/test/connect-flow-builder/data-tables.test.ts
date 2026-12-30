@@ -1,5 +1,5 @@
 import { App, Stack } from 'aws-cdk-lib';
-import type { Action } from '../../connect-flow-builder';
+import type { Action } from '../../lib';
 import {
   DataTableKeyGroups,
   DataTableLockVersion,
@@ -12,7 +12,7 @@ import {
   ListDataTableValues,
   ParameterValue,
   UpsertDataTableValues,
-} from '../../connect-flow-builder';
+} from '../../lib';
 
 const TABLE_ID = 'a1b2c3d4-5678-90ab-cdef-EXAMPLE33333';
 

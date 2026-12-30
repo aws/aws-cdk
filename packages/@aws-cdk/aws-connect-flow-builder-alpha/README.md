@@ -41,7 +41,7 @@ declare const instance: connect.CfnInstance;
 const end = new connectflows.DisconnectParticipant(this, 'End');
 
 const greeting = new connectflows.MessageParticipant(this, 'Greeting', {
-  text: connectflows.ParameterValue.fromString('Thanks for calling.'),
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString('Thanks for calling.')),
 });
 greeting.next(end);
 
@@ -113,7 +113,7 @@ transition, set with `next`:
 const end = new connectflows.DisconnectParticipant(this, 'End');
 
 const message = new connectflows.MessageParticipant(this, 'Message', {
-  text: connectflows.ParameterValue.fromString('Please hold.'),
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString('Please hold.')),
 });
 message.next(end);
 ```
@@ -131,7 +131,7 @@ it:
 ```ts
 new connectflows.MessageParticipant(this, 'Greeting', {
   identifier: 'Greeting-Main',
-  text: connectflows.ParameterValue.fromString('Thanks for calling.'),
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString('Thanks for calling.')),
 });
 ```
 
@@ -144,7 +144,7 @@ reference to data resolved at contact time:
 declare const end: connectflows.DisconnectParticipant;
 
 const greeting = new connectflows.MessageParticipant(this, 'Greeting', {
-  text: connectflows.ParameterValue.fromString('Hello $.Attributes.firstName, welcome back.'),
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString('Hello $.Attributes.firstName, welcome back.')),
 });
 greeting.next(end);
 ```
@@ -210,6 +210,22 @@ check.when(connectflows.Condition.and(
 check.next(end);
 ```
 
+To test whether a value is set, or whether a map has a key, use
+`Condition.exists` and `Condition.keyExists`. Combined with `and` or `or`, each
+names the value it tests; on their own, they test `comparisonValue`:
+
+```ts
+declare const end: connectflows.DisconnectParticipant;
+declare const member: connectflows.MessageParticipant;
+
+const check = new connectflows.Compare(this, 'CheckMember');
+check.when(connectflows.Condition.and(
+  connectflows.Condition.exists(connectflows.ParameterValue.fromJsonPath('$.Attributes.loyaltyId')),
+  connectflows.Condition.keyExists('vip', connectflows.ParameterValue.fromJsonPath('$.Attributes.preferences')),
+), member);
+check.next(end);
+```
+
 Connect Customer supports combined conditions only on instances where enhanced
 compare conditions are enabled, and rejects the flow at deployment elsewhere.
 Each `and` or `or` takes between 2 and 10 conditions, which cannot themselves be
@@ -247,11 +263,11 @@ message, which goes back to the menu.
 declare const sales: connectflows.MessageParticipant;
 
 const menu = new connectflows.GetParticipantInput(this, 'Menu', {
-  text: connectflows.ParameterValue.fromString('Press 1 for sales.'),
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString('Press 1 for sales.')),
   inputTimeLimit: connectflows.DurationValue.of(Duration.seconds(5)),
 });
 const retry = new connectflows.MessageParticipant(this, 'Retry', {
-  text: connectflows.ParameterValue.fromString('Sorry, I did not get that.'),
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString('Sorry, I did not get that.')),
 });
 
 menu.whenDtmf('1', sales);
@@ -297,7 +313,7 @@ declare const sales: connectflows.MessageParticipant;
 declare const support: connectflows.MessageParticipant;
 
 const menu = new connectflows.GetParticipantInput(this, 'Menu', {
-  text: connectflows.ParameterValue.fromString('Press 1 for sales, 2 for support.'),
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString('Press 1 for sales, 2 for support.')),
   inputTimeLimit: connectflows.DurationValue.of(Duration.seconds(5)),
 });
 menu.whenDtmf('1', sales);
@@ -319,7 +335,7 @@ required:
 declare const end: connectflows.DisconnectParticipant;
 
 const phone = new connectflows.GetParticipantInput(this, 'CallbackNumber', {
-  text: connectflows.ParameterValue.fromString('Enter the number to call you back on.'),
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString('Enter the number to call you back on.')),
   inputTimeLimit: connectflows.DurationValue.of(Duration.seconds(20)),
   storeInput: true,
   validation: connectflows.ParticipantInputValidation.internationalPhoneNumber(),
@@ -338,7 +354,7 @@ declare const end: connectflows.DisconnectParticipant;
 declare const publicKey: string;
 
 const card = new connectflows.GetParticipantInput(this, 'CardNumber', {
-  text: connectflows.ParameterValue.fromString('Enter your card number, then press pound.'),
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString('Enter your card number, then press pound.')),
   inputTimeLimit: connectflows.DurationValue.of(Duration.seconds(30)),
   storeInput: true,
   validation: connectflows.ParticipantInputValidation.maximumLength(16),
@@ -371,7 +387,7 @@ const bot = new connectflows.ConnectParticipantWithLexBot(this, 'AskWhatTheyWant
   bot: connectflows.LexBot.v2(connectflows.BotAliasValue.fromString(
     'arn:aws:lex:us-east-1:111122223333:bot-alias/ABCDEFGHIJ/TSTALIASID',
   )),
-  text: connectflows.ParameterValue.fromString('In a few words, what can I help you with?'),
+  message: connectflows.LexBotMessage.text(connectflows.ParameterValue.fromString('In a few words, what can I help you with?')),
   sessionAttributes: {
     customerName: connectflows.ParameterValue.fromJsonPath('$.Attributes.firstName'),
   },
@@ -449,7 +465,7 @@ const toQueue = new connectflows.TransferContactToQueue(this, 'ToQueue');
 toQueue.next(end);
 
 const hold = new connectflows.MessageParticipant(this, 'Hold', {
-  text: connectflows.ParameterValue.fromString('Please hold for the next agent.'),
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString('Please hold for the next agent.')),
 });
 hold.next(toQueue);
 
@@ -664,9 +680,9 @@ const metrics = new connectflows.GetMetricData(this, 'Metrics', {
 });
 
 const announce = new connectflows.MessageParticipant(this, 'Announce', {
-  text: connectflows.ParameterValue.fromString(
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString(
     'There are $.Metrics.Queue.Size callers ahead of you.',
-  ),
+  )),
 });
 announce.next(end);
 
@@ -751,7 +767,7 @@ declare const end: connectflows.DisconnectParticipant;
 declare const askAgain: connectflows.MessageParticipant;
 
 const askForNumber = new connectflows.GetParticipantInput(this, 'AskForNumber', {
-  text: connectflows.ParameterValue.fromString('Enter the number to call you back on.'),
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString('Enter the number to call you back on.')),
   inputTimeLimit: connectflows.DurationValue.of(Duration.seconds(20)),
   storeInput: true,
   validation: connectflows.ParticipantInputValidation.internationalPhoneNumber(),
@@ -772,7 +788,7 @@ const callback = new connectflows.CreateCallbackContact(this, 'Callback', {
 setNumber.next(callback);
 
 const confirm = new connectflows.MessageParticipant(this, 'Confirm', {
-  text: connectflows.ParameterValue.fromString('We will call you back shortly.'),
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString('We will call you back shortly.')),
 });
 confirm.next(end);
 callback.next(confirm);
@@ -1111,7 +1127,7 @@ check.whenOptedOut(askSecurityQuestions);
 check.next(end);
 
 const greet = new connectflows.MessageParticipant(this, 'Greet', {
-  text: connectflows.ParameterValue.fromString('Thanks for calling. How can I help?'),
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString('Thanks for calling. How can I help?')),
 });
 greet.next(check);
 
@@ -1795,7 +1811,7 @@ declare const end: connectflows.DisconnectParticipant;
 declare const apology: connectflows.MessageParticipant;
 
 const greeting = new connectflows.MessageParticipant(this, 'Greeting', {
-  text: connectflows.ParameterValue.fromString('Thanks for calling.'),
+  message: connectflows.Message.text(connectflows.ParameterValue.fromString('Thanks for calling.')),
 });
 greeting.next(end);
 greeting.addErrorTransition(connectflows.ActionErrorType.NO_MATCHING_ERROR, apology);
@@ -1807,6 +1823,38 @@ for example, must route `NO_MATCHING_ERROR`, `NO_MATCHING_CONDITION` and
 `INPUT_TIME_LIMIT_EXCEEDED`. Any required error you do not route yourself falls
 through to `next`, so a flow always deploys; `addErrorTransition` overrides that
 wherever you want the failure handled somewhere other than the happy path.
+
+## Using an action this library doesn't model yet
+
+For an action type the library doesn't have a construct for yet, subclass
+`NonTerminalAction` (or `TerminalAction`, for an action that ends the flow),
+name the type with `ActionType.of`, and render its parameters. The action then
+joins the flow like a built-in one:
+
+```ts nofixture
+import { Stack } from 'aws-cdk-lib';
+import { Construct } from 'constructs';
+import * as connectflows from '@aws-cdk/aws-connect-flow-builder-alpha';
+
+class SendFax extends connectflows.NonTerminalAction {
+  constructor(scope: Construct, id: string) {
+    super(scope, id, connectflows.ActionType.of('SendFax'));
+  }
+
+  public renderParameters(): object {
+    return { FaxNumber: '+15555550100' };
+  }
+}
+
+declare const stack: Stack;
+declare const end: connectflows.DisconnectParticipant;
+
+const fax = new SendFax(stack, 'Fax');
+fax.next(end);
+```
+
+The name isn't checked against the action types Connect Customer supports, so an
+unknown or feature-gated type fails at deployment.
 
 ## What this library checks
 

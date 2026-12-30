@@ -1,13 +1,18 @@
-import { Annotations as cdkAnnotations, App, Stack, Tokenization } from 'aws-cdk-lib';
+import { Annotations as cdkAnnotations, App, Lazy, Stack, Tokenization } from 'aws-cdk-lib';
 import { Annotations, Match, Template } from 'aws-cdk-lib/assertions';
 import * as connect from 'aws-cdk-lib/aws-connect';
 import { Box } from 'aws-cdk-lib/core/lib/helpers-internal';
 import { Construct } from 'constructs';
 import {
+  ActionType,
+  ContactFlowValue,
   DisconnectParticipant,
   FlowContent,
+  Message,
   MessageParticipant,
+  NonTerminalAction,
   ParameterValue,
+  TransferToFlow,
 } from '../../lib';
 
 const INSTANCE_ARN = 'arn:aws:connect:us-east-1:123456789012:instance/11111111-1111-1111-1111-111111111111';
@@ -21,7 +26,7 @@ beforeEach(() => {
   end = new DisconnectParticipant(stack, 'End', { identifier: 'End' });
   message = new MessageParticipant(stack, 'Message', {
     identifier: 'Message',
-    text: ParameterValue.fromString('Hello.'),
+    message: Message.text(ParameterValue.fromString('Hello.')),
   });
 });
 
@@ -99,7 +104,7 @@ describe('Amazon Connect flow limits', () => {
   function chainOf(count: number): MessageParticipant {
     let next: DisconnectParticipant | MessageParticipant = end;
     for (let i = count - 1; i >= 0; i--) {
-      const m = new MessageParticipant(stack, `M${i}`, { text: ParameterValue.fromString('Hi') });
+      const m = new MessageParticipant(stack, `M${i}`, { message: Message.text(ParameterValue.fromString('Hi')) });
       m.next(next);
       next = m;
     }
@@ -132,8 +137,8 @@ describe('Amazon Connect flow limits', () => {
   });
 
   test('reports a duplicate identifier against the start action', () => {
-    const start = new MessageParticipant(stack, 'Start', { identifier: 'Same', text: ParameterValue.fromString('Hi') });
-    const other = new MessageParticipant(stack, 'Other', { identifier: 'Same', text: ParameterValue.fromString('Hi') });
+    const start = new MessageParticipant(stack, 'Start', { identifier: 'Same', message: Message.text(ParameterValue.fromString('Hi')) });
+    const other = new MessageParticipant(stack, 'Other', { identifier: 'Same', message: Message.text(ParameterValue.fromString('Hi')) });
     start.next(other);
     other.next(end);
     let error: unknown;
@@ -149,38 +154,38 @@ describe('Amazon Connect flow limits', () => {
 describe('default identifiers', () => {
   test('use the construct id, which survives moving the construct', () => {
     const inner = new Construct(stack, 'Inner');
-    const greeting = new MessageParticipant(inner, 'Greeting', { text: ParameterValue.fromString('Hi') });
+    const greeting = new MessageParticipant(inner, 'Greeting', { message: Message.text(ParameterValue.fromString('Hi')) });
     greeting.next(end);
 
     expect(greeting.identifier).toEqual('Greeting');
   });
 
   test('drop characters Amazon Connect Customer does not accept', () => {
-    expect(new MessageParticipant(stack, 'Menu (1)', { text: ParameterValue.fromString('Hi') }).identifier).toEqual('Menu 1');
-    expect(new MessageParticipant(stack, 'Grüße.v2_x-y', { text: ParameterValue.fromString('Hi') }).identifier).toEqual('Grüße.v2_x-y');
+    expect(new MessageParticipant(stack, 'Menu (1)', { message: Message.text(ParameterValue.fromString('Hi')) }).identifier).toEqual('Menu 1');
+    expect(new MessageParticipant(stack, 'Grüße.v2_x-y', { message: Message.text(ParameterValue.fromString('Hi')) }).identifier).toEqual('Grüße.v2_x-y');
   });
 
   test('are shortened with a hash past 50 characters', () => {
     const long = 'A'.repeat(60);
-    const identifier = new MessageParticipant(stack, long, { text: ParameterValue.fromString('Hi') }).identifier;
+    const identifier = new MessageParticipant(stack, long, { message: Message.text(ParameterValue.fromString('Hi')) }).identifier;
     expect(identifier).toHaveLength(50);
     expect(identifier.startsWith('A'.repeat(42))).toBe(true);
   });
 
   test('fall back to a hash when no character is usable', () => {
-    expect(new MessageParticipant(stack, '()', { text: ParameterValue.fromString('Hi') }).identifier).toMatch(/^[0-9a-f]{8}$/);
+    expect(new MessageParticipant(stack, '()', { message: Message.text(ParameterValue.fromString('Hi')) }).identifier).toMatch(/^[0-9a-f]{8}$/);
   });
 
   test('an explicit identifier wins', () => {
-    expect(new MessageParticipant(stack, 'Greeting', { identifier: 'Greeting-Main', text: ParameterValue.fromString('Hi') }).identifier)
+    expect(new MessageParticipant(stack, 'Greeting', { identifier: 'Greeting-Main', message: Message.text(ParameterValue.fromString('Hi')) }).identifier)
       .toEqual('Greeting-Main');
   });
 
   test('fails when two actions in one flow share a construct id', () => {
     const sales = new Construct(stack, 'Sales');
     const support = new Construct(stack, 'Support');
-    const first = new MessageParticipant(sales, 'Step', { text: ParameterValue.fromString('Hi') });
-    const second = new MessageParticipant(support, 'Step', { text: ParameterValue.fromString('Hi') });
+    const first = new MessageParticipant(sales, 'Step', { message: Message.text(ParameterValue.fromString('Hi')) });
+    const second = new MessageParticipant(support, 'Step', { message: Message.text(ParameterValue.fromString('Hi')) });
     first.next(second);
     second.next(end);
 
@@ -202,7 +207,7 @@ describe('unreachable actions', () => {
 
   test('warns on an action that no flow reaches', () => {
     message.next(end);
-    const stranded = new MessageParticipant(stack, 'Stranded', { text: ParameterValue.fromString('Hi') });
+    const stranded = new MessageParticipant(stack, 'Stranded', { message: Message.text(ParameterValue.fromString('Hi')) });
     stranded.next(end);
     flowOf('Flow', message);
 
@@ -220,7 +225,7 @@ describe('unreachable actions', () => {
 
   test('counts an action reached by any of several flows', () => {
     message.next(end);
-    const other = new MessageParticipant(stack, 'Other', { text: ParameterValue.fromString('Hi') });
+    const other = new MessageParticipant(stack, 'Other', { message: Message.text(ParameterValue.fromString('Hi')) });
     other.next(end);
     flowOf('First', message);
     flowOf('Second', other);
@@ -230,11 +235,67 @@ describe('unreachable actions', () => {
 
   test('can be acknowledged', () => {
     message.next(end);
-    const stranded = new MessageParticipant(stack, 'Stranded', { text: ParameterValue.fromString('Hi') });
+    const stranded = new MessageParticipant(stack, 'Stranded', { message: Message.text(ParameterValue.fromString('Hi')) });
     stranded.next(end);
     flowOf('Flow', message);
     cdkAnnotations.of(stranded).acknowledgeWarning('@aws-cdk/aws-connect-flow-builder-alpha:unreachableAction');
 
     Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp('reachable from any flow'));
+  });
+});
+
+describe('custom action types', () => {
+  /** An action this library doesn't model, written the way a user would. */
+  class SendFax extends NonTerminalAction {
+    constructor(scope: Construct, id: string) {
+      super(scope, id, ActionType.of('SendFax'));
+    }
+
+    public renderParameters(): object {
+      return { FaxNumber: '+15555550100' };
+    }
+  }
+
+  test('a user-defined action renders into the flow like a built-in one', () => {
+    const fax = new SendFax(stack, 'Fax');
+    message.next(fax);
+    fax.next(end);
+
+    const content = JSON.parse(stack.resolve(FlowContent.forFlow(message).render()));
+    expect(content.Actions.find((a: any) => a.Identifier === 'Fax')).toEqual({
+      Identifier: 'Fax',
+      Type: 'SendFax',
+      Parameters: { FaxNumber: '+15555550100' },
+      Transitions: { NextAction: 'End', Conditions: [], Errors: [] },
+    });
+  });
+
+  test('built-in actions name their own type', () => {
+    expect(message.actionType.name).toEqual('MessageParticipant');
+  });
+
+  test.each(['', 'Send Fax', '1Fax', 'Send-Fax'])('fails for the action type name %j', (name) => {
+    expect(() => ActionType.of(name)).toThrow(/an action type is letters and digits starting with a letter/);
+  });
+});
+
+describe('values that resolve later', () => {
+  test('are escaped inside the content', () => {
+    const quoted = new MessageParticipant(stack, 'Quoted', {
+      message: Message.text(ParameterValue.fromString(Lazy.string({ produce: () => 'Say "hello"' }))),
+    });
+    quoted.next(end);
+
+    const content = JSON.parse(stack.resolve(FlowContent.forFlow(quoted).render()));
+    expect(content.Actions[0].Parameters.Text).toEqual('Say "hello"');
+  });
+
+  test('from a resource in the same app render as a CloudFormation reference', () => {
+    const flow = new connect.CfnContactFlow(stack, 'Target', { instanceArn: INSTANCE_ARN, name: 't', type: 'CONTACT_FLOW', content: '{}' });
+    const transfer = new TransferToFlow(stack, 'Transfer', { contactFlow: ContactFlowValue.fromContactFlow(flow) });
+    transfer.next(end);
+
+    const resolved = stack.resolve(FlowContent.forFlow(transfer).render());
+    expect(JSON.stringify(resolved)).toContain('"Ref":"Target"');
   });
 });

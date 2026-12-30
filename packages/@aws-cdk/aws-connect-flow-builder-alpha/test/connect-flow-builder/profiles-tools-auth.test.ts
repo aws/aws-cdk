@@ -1,5 +1,5 @@
 import { App, Duration, Stack } from 'aws-cdk-lib';
-import type { Action } from '../../connect-flow-builder';
+import type { Action } from '../../lib';
 import {
   AuthenticateParticipant,
   CheckSegmentMembershipForCustomerProfile,
@@ -14,7 +14,7 @@ import {
   ParameterValue,
   StartExistingMessageProcessing,
   UserPoolValue,
-} from '../../connect-flow-builder';
+} from '../../lib';
 
 let stack: Stack;
 let end: DisconnectParticipant;

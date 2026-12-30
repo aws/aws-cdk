@@ -1,5 +1,5 @@
 import { App, Duration, Stack } from 'aws-cdk-lib';
-import type { Action } from '../../connect-flow-builder';
+import type { Action } from '../../lib';
 import {
   ActionErrorType,
   ContactFlowValue,
@@ -10,12 +10,13 @@ import {
   DurationValue,
   FlowContent,
   GetCase,
+  Message,
   MessageParticipant,
   ParameterValue,
   TaskReferenceType,
   TaskSchedule,
   UpdateCase,
-} from '../../connect-flow-builder';
+} from '../../lib';
 
 const TEMPLATE_ID = 'ae26b959-7a0e-40d7-8bb4-71f033761472';
 const TASK_FLOW_ARN = 'arn:aws:connect:us-east-1:123456789012:instance/11111111-1111-1111-1111-111111111111/contact-flow/22222222-2222-2222-2222-222222222222';
@@ -108,7 +109,7 @@ describe('CreateCase', () => {
   test('an explicit ContactNotLinked transition wins over the fall-through', () => {
     const apologise = new MessageParticipant(stack, 'Apologise', {
       identifier: 'Apologise',
-      text: ParameterValue.fromString('Sorry.'),
+      message: Message.text(ParameterValue.fromString('Sorry.')),
     });
     apologise.next(end);
 

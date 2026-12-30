@@ -1,5 +1,5 @@
 import { App, Duration, Stack } from 'aws-cdk-lib';
-import type { Action } from '../../connect-flow-builder';
+import type { Action } from '../../lib';
 import {
   ActionErrorType,
   CheckHoursOfOperation,
@@ -13,12 +13,13 @@ import {
   HoursOfOperationValue,
   InvokeFlowModule,
   Loop,
+  Message,
   MessageParticipant,
   ParameterValue,
   StartVoiceIdStream,
   TransferToFlow,
   Wait,
-} from '../../connect-flow-builder';
+} from '../../lib';
 
 let stack: Stack;
 let end: DisconnectParticipant;
@@ -62,7 +63,7 @@ describe('TransferToFlow', () => {
   test('an explicit error transition replaces the fall-through', () => {
     const apology = new MessageParticipant(stack, 'Apology', {
       identifier: 'Apology',
-      text: ParameterValue.fromString('Sorry.'),
+      message: Message.text(ParameterValue.fromString('Sorry.')),
     });
     apology.next(end);
 
@@ -184,11 +185,15 @@ describe('Wait', () => {
     expect(renderAction(wait).Parameters.Events).toEqual(['BotParticipantDisconnected']);
   });
 
-  test('waiting for the same event twice is allowed', () => {
-    const wait = new Wait(stack, 'Wait', { timeLimit: DurationValue.of(Duration.seconds(10)) });
-    wait.whenCustomerReturned(end);
+  test.each([
+    ['whenWaitCompleted', (w: Wait, a: DisconnectParticipant) => w.whenWaitCompleted(a)],
+    ['whenCustomerReturned', (w: Wait, a: DisconnectParticipant) => w.whenCustomerReturned(a)],
+    ['whenBotParticipantDisconnected', (w: Wait, a: DisconnectParticipant) => w.whenBotParticipantDisconnected(a)],
+  ] as Array<[string, (w: Wait, a: DisconnectParticipant) => void]>)('fails when %s is called twice', (method, route) => {
+    const wait = new Wait(stack, 'Wait', { identifier: 'Wait', timeLimit: DurationValue.of(Duration.seconds(10)) });
+    route(wait, end);
 
-    expect(() => wait.whenCustomerReturned(end)).not.toThrow();
+    expect(() => route(wait, end)).toThrow(new RegExp(`action "Wait" already has .*; call ${method}\\(\\) only once for it`));
   });
 
   test('fails when asked to wait for two different events', () => {
@@ -205,7 +210,7 @@ describe('Loop', () => {
   test('renders the count and both branches, and needs no error transition', () => {
     const menu = new MessageParticipant(stack, 'Menu', {
       identifier: 'Menu',
-      text: ParameterValue.fromString('Again?'),
+      message: Message.text(ParameterValue.fromString('Again?')),
     });
     menu.next(end);
 
@@ -388,7 +393,7 @@ describe('CheckVoiceId', () => {
   test('branches are rendered in the order they were added', () => {
     const other = new MessageParticipant(stack, 'Other', {
       identifier: 'Other',
-      text: ParameterValue.fromString('One moment.'),
+      message: Message.text(ParameterValue.fromString('One moment.')),
     });
     other.next(end);
 
@@ -452,7 +457,7 @@ describe('the Voice ID actions end to end', () => {
 
     const greet = new MessageParticipant(stack, 'Greet', {
       identifier: 'Greet',
-      text: ParameterValue.fromString('Thanks for calling.'),
+      message: Message.text(ParameterValue.fromString('Thanks for calling.')),
     });
     greet.next(check);
 

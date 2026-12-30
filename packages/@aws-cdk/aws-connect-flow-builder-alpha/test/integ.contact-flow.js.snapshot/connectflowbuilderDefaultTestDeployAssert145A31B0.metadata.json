@@ -13,7 +13,7 @@
         "synthesize (/Users/prettyp/workplace/ConnectFlowsL2CDK/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
         "App.synth (/Users/prettyp/workplace/ConnectFlowsL2CDK/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
         "App.synth (/Users/prettyp/workplace/ConnectFlowsL2CDK/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:234:27)",
-        "Object.<anonymous> (/Users/prettyp/workplace/ConnectFlowsL2CDK/aws-cdk/packages/@aws-cdk/aws-connect-flow-builder-alpha/test/integ.contact-flow.js:143:5)",
+        "Object.<anonymous> (/Users/prettyp/workplace/ConnectFlowsL2CDK/aws-cdk/packages/@aws-cdk/aws-connect-flow-builder-alpha/test/integ.contact-flow.js:180:5)",
         "Module._compile (node:internal/modules/cjs/loader:1521:14)",
         "Module._extensions..js (node:internal/modules/cjs/loader:1623:10)",
         "Module.load (node:internal/modules/cjs/loader:1266:32)",
@@ -71,6 +71,146 @@
       "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
     }
   ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a431/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a431/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a431"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a432/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a432/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a432"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a433/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a433/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a433"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a434/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a434/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a434"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a435/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a435/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a435"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a436/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a436/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a436"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a437/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a437/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a437"
+    }
+  ],
   "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf1242/Default": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -89,6 +229,126 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "AssertionResultsAwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf1242"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12421/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12421/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12421"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12422/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12422/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12422"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12423/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12423/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12423"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12424/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12424/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12424"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12425/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12425/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12425"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12426/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12426/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12426"
     }
   ],
   "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb/Default": [
@@ -111,10 +371,132 @@
       "data": "AssertionResultsAwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb"
     }
   ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb1/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb1/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb1"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb2/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb2/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb2"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb3/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb3/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb3"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb4/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb4/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb4"
+    }
+  ],
   "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a43/Default/Default": [
     {
       "type": "aws:cdk:logicalId",
       "data": "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a43"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a431/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a431"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a432/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a432"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a433/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a433"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a434/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a434"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a435/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a435"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a436/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a436"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a437/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a437"
     }
   ],
   "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf1242/Default/Default": [
@@ -123,10 +505,70 @@
       "data": "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf1242"
     }
   ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12421/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12421"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12422/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12422"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12423/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12423"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12424/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12424"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12425/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12425"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12426/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12426"
+    }
+  ],
   "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb/Default/Default": [
     {
       "type": "aws:cdk:logicalId",
       "data": "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb1/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb1"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb2/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb2"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb3/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb3"
+    }
+  ],
+  "/connect-flow-builder/DefaultTest/DeployAssert/AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb4/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb4"
     }
   ]
 }

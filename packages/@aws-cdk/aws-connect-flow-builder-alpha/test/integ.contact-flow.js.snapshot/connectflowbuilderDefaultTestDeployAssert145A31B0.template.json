@@ -11,7 +11,8 @@
     },
     "service": "Connect",
     "api": "describeContactFlow",
-    "expected": "{\"$ObjectLike\":{\"ContactFlow\":{\"Type\":\"CONTACT_FLOW\"}}}",
+    "expected": "{\"$StringLike\":\"^straight-line$\"}",
+    "actualPath": "ContactFlow.Name",
     "parameters": {
      "InstanceId": {
       "Fn::Join": [
@@ -68,8 +69,11 @@
       ]
      }
     },
-    "flattenResponse": "false",
-    "salt": "1797363717221"
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.Name"
+    ],
+    "salt": "1798668056020"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -120,6 +124,159 @@
         },
         {
          "Action": [
+          "connect:DescribeContactFlow"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlow"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlow"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlow"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlow"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlow"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlow"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlow"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlow"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlow"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlow"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlow"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlow"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlowModule"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlowModule"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlowModule"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "connect:DescribeContactFlowModule"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
           "connect:DescribeContactFlowModule"
          ],
          "Effect": "Allow",
@@ -157,6 +314,573 @@
     }
    }
   },
+  "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a431": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlow",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlow",
+    "expected": "{\"$StringLike\":\"^CONTACT_FLOW$\"}",
+    "actualPath": "ContactFlow.Type",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.Type"
+    ],
+    "salt": "1798668056027"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a43"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a432": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlow",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlow",
+    "expected": "{\"$StringLike\":\"^ACTIVE$\"}",
+    "actualPath": "ContactFlow.State",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.State"
+    ],
+    "salt": "1798668056028"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a431"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a433": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlow",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlow",
+    "expected": "{\"$StringLike\":\"^Greeting$\"}",
+    "actualPath": "ContactFlow.Content.StartAction",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.Content.StartAction"
+    ],
+    "salt": "1798668056028"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a432"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a434": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlow",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlow",
+    "expected": "{\"$StringLike\":\"^MessageParticipant$\"}",
+    "actualPath": "ContactFlow.Content.Actions.0.Type",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.Content.Actions.0.Type"
+    ],
+    "salt": "1798668056029"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a433"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a435": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlow",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlow",
+    "expected": "{\"$StringLike\":\"^Thanks for calling\\\\.$\"}",
+    "actualPath": "ContactFlow.Content.Actions.0.Parameters.Text",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.Content.Actions.0.Parameters.Text"
+    ],
+    "salt": "1798668056029"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a434"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a436": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlow",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlow",
+    "expected": "{\"$StringLike\":\"^End$\"}",
+    "actualPath": "ContactFlow.Content.Actions.0.Transitions.NextAction",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.Content.Actions.0.Transitions.NextAction"
+    ],
+    "salt": "1798668056030"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a435"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a437": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlow",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlow",
+    "expected": "{\"$StringLike\":\"^DisconnectParticipant$\"}",
+    "actualPath": "ContactFlow.Content.Actions.1.Type",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.Content.Actions.1.Type"
+    ],
+    "salt": "1798668056030"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a436"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
   "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf1242": {
    "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlow",
    "Properties": {
@@ -168,7 +892,8 @@
     },
     "service": "Connect",
     "api": "describeContactFlow",
-    "expected": "{\"$ObjectLike\":{\"ContactFlow\":{\"Type\":\"CONTACT_FLOW\"}}}",
+    "expected": "{\"$StringLike\":\"^menu-loop$\"}",
+    "actualPath": "ContactFlow.Name",
     "parameters": {
      "InstanceId": {
       "Fn::Join": [
@@ -225,9 +950,501 @@
       ]
      }
     },
-    "flattenResponse": "false",
-    "salt": "1797363717225"
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.Name"
+    ],
+    "salt": "1798668056031"
    },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a437"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12421": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlow",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlow",
+    "expected": "{\"$StringLike\":\"^ACTIVE$\"}",
+    "actualPath": "ContactFlow.State",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttCyclicFlowContactFlowArn84A6DC3E"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.State"
+    ],
+    "salt": "1798668056031"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf1242"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12422": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlow",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlow",
+    "expected": "{\"$StringLike\":\"^Menu$\"}",
+    "actualPath": "ContactFlow.Content.StartAction",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttCyclicFlowContactFlowArn84A6DC3E"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.Content.StartAction"
+    ],
+    "salt": "1798668056031"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12421"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12423": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlow",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlow",
+    "expected": "{\"$StringLike\":\"^Equals$\"}",
+    "actualPath": "ContactFlow.Content.Actions.0.Transitions.Conditions.0.Condition.Operator",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttCyclicFlowContactFlowArn84A6DC3E"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.Content.Actions.0.Transitions.Conditions.0.Condition.Operator"
+    ],
+    "salt": "1798668056032"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12422"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12424": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlow",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlow",
+    "expected": "{\"$StringLike\":\"^Sales$\"}",
+    "actualPath": "ContactFlow.Content.Actions.0.Transitions.Conditions.0.NextAction",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttCyclicFlowContactFlowArn84A6DC3E"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.Content.Actions.0.Transitions.Conditions.0.NextAction"
+    ],
+    "salt": "1798668056032"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12423"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12425": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlow",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlow",
+    "expected": "{\"$StringLike\":\"^Retry$\"}",
+    "actualPath": "ContactFlow.Content.Actions.0.Transitions.NextAction",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttCyclicFlowContactFlowArn84A6DC3E"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.Content.Actions.0.Transitions.NextAction"
+    ],
+    "salt": "1798668056033"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12424"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12426": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlow",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlow",
+    "expected": "{\"$StringLike\":\"^Menu$\"}",
+    "actualPath": "ContactFlow.Content.Actions.1.Transitions.NextAction",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttCyclicFlowContactFlowArn84A6DC3E"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlow.Content.Actions.1.Transitions.NextAction"
+    ],
+    "salt": "1798668056033"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12425"
+   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
@@ -242,7 +1459,8 @@
     },
     "service": "Connect",
     "api": "describeContactFlowModule",
-    "expected": "{\"$ObjectLike\":{\"ContactFlowModule\":{\"State\":\"ACTIVE\"}}}",
+    "expected": "{\"$StringLike\":\"^module$\"}",
+    "actualPath": "ContactFlowModule.Name",
     "parameters": {
      "InstanceId": {
       "Fn::Join": [
@@ -299,9 +1517,339 @@
       ]
      }
     },
-    "flattenResponse": "false",
-    "salt": "1797363717226"
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlowModule.Name"
+    ],
+    "salt": "1798668056033"
    },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12426"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb1": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlowModule",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlowModule",
+    "expected": "{\"$StringLike\":\"^(ACTIVE|active)$\"}",
+    "actualPath": "ContactFlowModule.State",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowModuleId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttModuleContactFlowModuleArn41BD632F"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlowModule.State"
+    ],
+    "salt": "1798668056033"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb2": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlowModule",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlowModule",
+    "expected": "{\"$StringLike\":\"^ModuleMessage$\"}",
+    "actualPath": "ContactFlowModule.Content.StartAction",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowModuleId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttModuleContactFlowModuleArn41BD632F"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlowModule.Content.StartAction"
+    ],
+    "salt": "1798668056034"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb1"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb3": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlowModule",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlowModule",
+    "expected": "{\"$StringLike\":\"^Success$\"}",
+    "actualPath": "ContactFlowModule.Content.Settings.Transitions.0.ReferenceName",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowModuleId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttModuleContactFlowModuleArn41BD632F"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlowModule.Content.Settings.Transitions.0.ReferenceName"
+    ],
+    "salt": "1798668056034"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb2"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb4": {
+   "Type": "Custom::DeployAssert@SdkCallConnectdescribeContactFlowModule",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Connect",
+    "api": "describeContactFlowModule",
+    "expected": "{\"$StringLike\":\"^Error$\"}",
+    "actualPath": "ContactFlowModule.Content.Settings.Transitions.1.ReferenceName",
+    "parameters": {
+     "InstanceId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          1,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::Select": [
+              5,
+              {
+               "Fn::Split": [
+                ":",
+                {
+                 "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttInstanceArn528840A0"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     },
+     "ContactFlowModuleId": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::Select": [
+          3,
+          {
+           "Fn::Split": [
+            "/",
+            {
+             "Fn::ImportValue": "integ-connect-flow-builder:ExportsOutputFnGetAttModuleContactFlowModuleArn41BD632F"
+            }
+           ]
+          }
+         ]
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "ContactFlowModule.Content.Settings.Transitions.1.ReferenceName"
+    ],
+    "salt": "1798668056034"
+   },
+   "DependsOn": [
+    "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb3"
+   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   }
@@ -315,6 +1863,62 @@
     ]
    }
   },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a431": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a431",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a432": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a432",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a433": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a433",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a434": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a434",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a435": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a435",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a436": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a436",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a437": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlowc306c7869dbbe5a0598e5d3d16ff2a437",
+     "assertion"
+    ]
+   }
+  },
   "AssertionResultsAwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf1242": {
    "Value": {
     "Fn::GetAtt": [
@@ -323,10 +1927,90 @@
     ]
    }
   },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12421": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12421",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12422": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12422",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12423": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12423",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12424": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12424",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12425": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12425",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12426": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlow9132e274d4d1ba29ca886bc31acf12426",
+     "assertion"
+    ]
+   }
+  },
   "AssertionResultsAwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb": {
    "Value": {
     "Fn::GetAtt": [
      "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb1": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb1",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb2": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb2",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb3": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb3",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb4": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallConnectdescribeContactFlowModulefc8d8c3110766b5581839569fe9d99fb4",
      "assertion"
     ]
    }

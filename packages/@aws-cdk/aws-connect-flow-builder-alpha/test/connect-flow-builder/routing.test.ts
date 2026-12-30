@@ -1,5 +1,5 @@
 import { App, Duration, Stack } from 'aws-cdk-lib';
-import type { Action } from '../../connect-flow-builder';
+import type { Action } from '../../lib';
 import {
   ActionErrorType,
   AgentValue,
@@ -11,6 +11,7 @@ import {
   DistributeByPercentage,
   DurationValue,
   FlowContent,
+  Message,
   MessageParticipant,
   ParameterValue,
   QueueReference,
@@ -20,7 +21,7 @@ import {
   UpdateContactEventHooks,
   UpdateContactRoutingBehavior,
   UpdateContactRoutingCriteria,
-} from '../../connect-flow-builder';
+} from '../../lib';
 
 const QUEUE_ARN = 'arn:aws:connect:us-east-1:123456789012:instance/11111111-1111-1111-1111-111111111111/queue/22222222-2222-2222-2222-222222222222';
 const FLOW_ARN = 'arn:aws:connect:us-east-1:123456789012:instance/11111111-1111-1111-1111-111111111111/contact-flow/33333333-3333-3333-3333-333333333333';
@@ -132,7 +133,7 @@ describe('DequeueContactAndTransferToQueue', () => {
   test('an explicit error transition wins over the fall-through', () => {
     const full = new MessageParticipant(stack, 'Full', {
       identifier: 'Full',
-      text: ParameterValue.fromString('That queue is full.'),
+      message: Message.text(ParameterValue.fromString('That queue is full.')),
     });
     full.next(end);
 
@@ -218,12 +219,12 @@ describe('DistributeByPercentage', () => {
   test('turns each share into a bound on the number the service draws', () => {
     const first = new MessageParticipant(stack, 'First', {
       identifier: 'First',
-      text: ParameterValue.fromString('You are in the first group.'),
+      message: Message.text(ParameterValue.fromString('You are in the first group.')),
     });
     first.next(end);
     const second = new MessageParticipant(stack, 'Second', {
       identifier: 'Second',
-      text: ParameterValue.fromString('You are in the second group.'),
+      message: Message.text(ParameterValue.fromString('You are in the second group.')),
     });
     second.next(end);
 

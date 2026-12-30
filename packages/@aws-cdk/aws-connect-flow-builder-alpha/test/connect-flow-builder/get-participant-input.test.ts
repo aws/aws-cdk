@@ -1,5 +1,5 @@
 import { App, Duration, Stack } from 'aws-cdk-lib';
-import type { Action } from '../../connect-flow-builder';
+import type { Action } from '../../lib';
 import {
   ActionErrorType,
   DisconnectParticipant,
@@ -8,10 +8,11 @@ import {
   GetParticipantInput,
   MediaSourceType,
   MediaType,
+  Message,
   ParameterValue,
   ParticipantInputValidation,
   PromptValue,
-} from '../../connect-flow-builder';
+} from '../../lib';
 
 let stack: Stack;
 let end: DisconnectParticipant;
@@ -29,7 +30,7 @@ describe('branching on a single key press', () => {
   test('renders a branch per key and the error transitions the service requires', () => {
     const menu = new GetParticipantInput(stack, 'Menu', {
       identifier: 'Menu',
-      text: ParameterValue.fromString('Press 1 for sales, 2 for support.'),
+      message: Message.text(ParameterValue.fromString('Press 1 for sales, 2 for support.')),
       inputTimeLimit: DurationValue.of(Duration.seconds(5)),
     });
     menu.whenDtmf('1', end);
@@ -62,7 +63,7 @@ describe('branching on a single key press', () => {
   test('does not add a second NoMatchingCondition transition when one was added by hand', () => {
     const other = new DisconnectParticipant(stack, 'Other', { identifier: 'Other' });
     const menu = new GetParticipantInput(stack, 'Menu', {
-      text: ParameterValue.fromString('Press 1.'),
+      message: Message.text(ParameterValue.fromString('Press 1.')),
       inputTimeLimit: DurationValue.of(Duration.seconds(5)),
     });
     menu.whenDtmf('1', end);
@@ -79,7 +80,7 @@ describe('branching on a single key press', () => {
   test('keeps other error transitions alongside the automatic ones', () => {
     const other = new DisconnectParticipant(stack, 'Other', { identifier: 'Other' });
     const menu = new GetParticipantInput(stack, 'Menu', {
-      text: ParameterValue.fromString('Press 1.'),
+      message: Message.text(ParameterValue.fromString('Press 1.')),
       inputTimeLimit: DurationValue.of(Duration.seconds(5)),
     });
     menu.next(end);
@@ -97,7 +98,7 @@ describe('storing the input', () => {
   test('renders custom length validation with the DTMF configuration', () => {
     const card = new GetParticipantInput(stack, 'Card', {
       identifier: 'Card',
-      ssml: ParameterValue.fromString('<speak>Enter your card number.</speak>'),
+      message: Message.ssml(ParameterValue.fromString('<speak>Enter your card number.</speak>')),
       inputTimeLimit: DurationValue.of(Duration.seconds(20)),
       storeInput: true,
       validation: ParticipantInputValidation.maximumLength(16),
@@ -131,7 +132,7 @@ describe('storing the input', () => {
 
   test('renders local phone number validation', () => {
     const phone = new GetParticipantInput(stack, 'Phone', {
-      text: ParameterValue.fromString('Enter your number.'),
+      message: Message.text(ParameterValue.fromString('Enter your number.')),
       inputTimeLimit: DurationValue.of(Duration.seconds(20)),
       storeInput: true,
       validation: ParticipantInputValidation.localPhoneNumber('ca'),
@@ -145,7 +146,7 @@ describe('storing the input', () => {
 
   test('renders international phone number validation', () => {
     const phone = new GetParticipantInput(stack, 'Phone', {
-      text: ParameterValue.fromString('Enter your number.'),
+      message: Message.text(ParameterValue.fromString('Enter your number.')),
       inputTimeLimit: DurationValue.of(Duration.seconds(20)),
       storeInput: true,
       validation: ParticipantInputValidation.internationalPhoneNumber(),
@@ -159,11 +160,11 @@ describe('storing the input', () => {
 
   test('renders encryption', () => {
     const card = new GetParticipantInput(stack, 'Card', {
-      media: {
+      message: Message.media({
         uri: ParameterValue.fromString('s3://prompts/card.wav'),
         sourceType: MediaSourceType.S3,
         mediaType: MediaType.AUDIO,
-      },
+      }),
       inputTimeLimit: DurationValue.of(Duration.seconds(20)),
       storeInput: true,
       validation: ParticipantInputValidation.maximumLength(16),
@@ -182,7 +183,7 @@ describe('storing the input', () => {
 
   test('omits the DTMF configuration when none of its properties are set', () => {
     const card = new GetParticipantInput(stack, 'Card', {
-      text: ParameterValue.fromString('Enter a number.'),
+      message: Message.text(ParameterValue.fromString('Enter a number.')),
       inputTimeLimit: DurationValue.of(Duration.seconds(20)),
       storeInput: true,
       validation: ParticipantInputValidation.maximumLength(4),
@@ -194,7 +195,7 @@ describe('storing the input', () => {
 
   test('renders disableCancelKey false explicitly', () => {
     const card = new GetParticipantInput(stack, 'Card', {
-      text: ParameterValue.fromString('Enter a number.'),
+      message: Message.text(ParameterValue.fromString('Enter a number.')),
       inputTimeLimit: DurationValue.of(Duration.seconds(20)),
       storeInput: true,
       validation: ParticipantInputValidation.maximumLength(4),
@@ -212,7 +213,7 @@ describe('required error transitions', () => {
     ['an international phone number', ParticipantInputValidation.internationalPhoneNumber()],
   ])('a storing input validating %s also requires InvalidPhoneNumber', (_, validation) => {
     const phone = new GetParticipantInput(stack, 'Phone', {
-      text: ParameterValue.fromString('Enter your number.'),
+      message: Message.text(ParameterValue.fromString('Enter your number.')),
       inputTimeLimit: DurationValue.of(Duration.seconds(20)),
       storeInput: true,
       validation,
@@ -227,7 +228,7 @@ describe('required error transitions', () => {
 
   test('a storing input validating a maximum length requires only NoMatchingError', () => {
     const card = new GetParticipantInput(stack, 'Card', {
-      text: ParameterValue.fromString('Enter your card number.'),
+      message: Message.text(ParameterValue.fromString('Enter your card number.')),
       inputTimeLimit: DurationValue.of(Duration.seconds(20)),
       storeInput: true,
       validation: ParticipantInputValidation.maximumLength(16),
@@ -242,7 +243,7 @@ describe('required error transitions', () => {
   test('an explicitly routed required error is not duplicated', () => {
     const other = new DisconnectParticipant(stack, 'Other', { identifier: 'Other' });
     const phone = new GetParticipantInput(stack, 'Phone', {
-      text: ParameterValue.fromString('Enter your number.'),
+      message: Message.text(ParameterValue.fromString('Enter your number.')),
       inputTimeLimit: DurationValue.of(Duration.seconds(20)),
       storeInput: true,
       validation: ParticipantInputValidation.internationalPhoneNumber(),
@@ -260,7 +261,7 @@ describe('required error transitions', () => {
 describe('shared properties', () => {
   test('renders promptId and skipWhenDtmfBufferEnabled', () => {
     const menu = new GetParticipantInput(stack, 'Menu', {
-      promptId: PromptValue.fromString('abc-123'),
+      message: Message.prompt(PromptValue.fromString('abc-123')),
       inputTimeLimit: DurationValue.of(Duration.seconds(5)),
       skipWhenDtmfBufferEnabled: true,
     });

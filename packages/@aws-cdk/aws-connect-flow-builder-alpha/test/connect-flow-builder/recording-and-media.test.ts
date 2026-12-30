@@ -1,5 +1,5 @@
 import { App, Stack } from 'aws-cdk-lib';
-import type { Action } from '../../connect-flow-builder';
+import type { Action } from '../../lib';
 import {
   ActionErrorType,
   ChatMessageProcessor,
@@ -18,7 +18,7 @@ import {
   UpdateContactRecordingAndAnalyticsBehavior,
   UpdateContactRecordingBehavior,
   VoiceAnalyticsMode,
-} from '../../connect-flow-builder';
+} from '../../lib';
 
 let stack: Stack;
 let end: DisconnectParticipant;

@@ -1,5 +1,5 @@
 import { App, Stack } from 'aws-cdk-lib';
-import type { Action } from '../../connect-flow-builder';
+import type { Action } from '../../lib';
 import {
   EndFlowExecution,
   FlowContent,
@@ -11,7 +11,7 @@ import {
   SendOutboundEmail,
   SendSMS,
   SendWhatsAppMessage,
-} from '../../connect-flow-builder';
+} from '../../lib';
 
 const TEMPLATE_ARN = 'arn:aws:wisdom:us-east-1:111122223333:message-template/kb/template';
 const KB_ARN = 'arn:aws:wisdom:us-east-1:111122223333:knowledge-base/kb';

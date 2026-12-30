@@ -1,5 +1,5 @@
 import { App, Stack } from 'aws-cdk-lib';
-import type { Action } from '../../connect-flow-builder';
+import type { Action } from '../../lib';
 import {
   ActionErrorType,
   Compare,
@@ -8,10 +8,11 @@ import {
   FlowContent,
   MediaSourceType,
   MediaType,
+  Message,
   MessageParticipant,
   ParameterValue,
   PromptValue,
-} from '../../connect-flow-builder';
+} from '../../lib';
 
 let stack: Stack;
 
@@ -49,11 +50,11 @@ describe('MessageParticipant', () => {
     const end = new DisconnectParticipant(stack, 'End', { identifier: 'Disconnect' });
     const message = new MessageParticipant(stack, 'Message', {
       identifier: 'Identifier',
-      media: {
+      message: Message.media({
         uri: ParameterValue.fromString('s3://foo'),
         sourceType: MediaSourceType.S3,
         mediaType: MediaType.AUDIO,
-      },
+      }),
       skipWhenDtmfBufferEnabled: true,
     });
     message.next(end);
@@ -75,14 +76,14 @@ describe('MessageParticipant', () => {
   });
 
   test('renders promptId and omits the other message parameters', () => {
-    const message = new MessageParticipant(stack, 'Message', { promptId: PromptValue.fromString('abc-123') });
+    const message = new MessageParticipant(stack, 'Message', { message: Message.prompt(PromptValue.fromString('abc-123')) });
     message.next(new DisconnectParticipant(stack, 'End'));
 
     expect(render(message).Actions[0].Parameters).toEqual({ PromptId: 'abc-123' });
   });
 
   test('renders text and omits the other message parameters', () => {
-    const message = new MessageParticipant(stack, 'Message', { text: ParameterValue.fromString('Hello') });
+    const message = new MessageParticipant(stack, 'Message', { message: Message.text(ParameterValue.fromString('Hello')) });
     message.next(new DisconnectParticipant(stack, 'End'));
 
     expect(render(message).Actions[0].Parameters).toEqual({ Text: 'Hello' });
@@ -90,7 +91,7 @@ describe('MessageParticipant', () => {
 
   test('renders ssml and omits the other message parameters', () => {
     const message = new MessageParticipant(stack, 'Message', {
-      ssml: ParameterValue.fromString('<speak>Hello</speak>'),
+      message: Message.ssml(ParameterValue.fromString('<speak>Hello</speak>')),
     });
     message.next(new DisconnectParticipant(stack, 'End'));
 
@@ -98,7 +99,7 @@ describe('MessageParticipant', () => {
   });
 
   test('omits skipWhenDtmfBufferEnabled when it is not set', () => {
-    const message = new MessageParticipant(stack, 'Message', { text: ParameterValue.fromString('Hello') });
+    const message = new MessageParticipant(stack, 'Message', { message: Message.text(ParameterValue.fromString('Hello')) });
     message.next(new DisconnectParticipant(stack, 'End'));
 
     expect(render(message).Actions[0].Parameters).not.toHaveProperty('SkipWhenDTMFBufferEnabled');
@@ -138,7 +139,7 @@ describe('Compare', () => {
     const end = new DisconnectParticipant(stack, 'End', { identifier: 'Disconnect' });
     const fallback = new MessageParticipant(stack, 'Fallback', {
       identifier: 'Fallback',
-      text: ParameterValue.fromString('No match.'),
+      message: Message.text(ParameterValue.fromString('No match.')),
     });
     fallback.next(end);
     const compare = new Compare(stack, 'Compare', { comparisonValue: ParameterValue.fromJsonPath('$.Attributes.tier') });
@@ -154,7 +155,7 @@ describe('Compare', () => {
     const end = new DisconnectParticipant(stack, 'End', { identifier: 'Disconnect' });
     const fallback = new MessageParticipant(stack, 'Fallback', {
       identifier: 'Fallback',
-      text: ParameterValue.fromString('No match.'),
+      message: Message.text(ParameterValue.fromString('No match.')),
     });
     fallback.next(end);
     const compare = new Compare(stack, 'Compare', { comparisonValue: ParameterValue.fromJsonPath('$.Attributes.tier') });
@@ -192,6 +193,52 @@ describe('Compare', () => {
   });
 
   describe('combined conditions', () => {
+    test('render Exists and KeyExists inside a combined condition in the form Amazon Connect Customer accepts', () => {
+      // Shape accepted by CreateContactFlow on an instance with enhanced compare enabled.
+      const end = new DisconnectParticipant(stack, 'End', { identifier: 'Disconnect' });
+      const compare = new Compare(stack, 'Compare');
+      compare.when(Condition.and(
+        Condition.exists(ParameterValue.fromJsonPath('$.Attributes.b')),
+        Condition.keyExists('c', ParameterValue.fromJsonPath('$.Attributes')),
+      ), end);
+      compare.next(end);
+
+      expect(render(compare).Actions[0].Transitions.Conditions[0].Condition).toEqual({
+        Operator: 'And',
+        Operands: [
+          { Operator: 'Exists', Operands: ['$.Attributes.b'] },
+          { Operator: 'KeyExists', Operands: ['$.Attributes', 'c'] },
+        ],
+      });
+    });
+
+    test('render Exists and KeyExists on their own against comparisonValue', () => {
+      const end = new DisconnectParticipant(stack, 'End', { identifier: 'Disconnect' });
+      const compare = new Compare(stack, 'Compare', { comparisonValue: ParameterValue.fromJsonPath('$.Attributes.cfg') });
+      compare.when(Condition.exists(), end);
+      compare.when(Condition.keyExists('c'), end);
+      compare.next(end);
+
+      const action = render(compare).Actions[0];
+      expect(action.Parameters).toEqual({ ComparisonValue: '$.Attributes.cfg' });
+      expect(action.Transitions.Conditions.map((c: any) => c.Condition)).toEqual([
+        { Operator: 'Exists', Operands: [] },
+        { Operator: 'KeyExists', Operands: ['c'] },
+      ]);
+    });
+
+    test('fails when Exists or KeyExists inside a combined condition has no subject', () => {
+      expect(() => Condition.or(Condition.exists(), Condition.isEqualTo('gold', ParameterValue.fromJsonPath('$.Attributes.t'))))
+        .toThrow(/every condition combined with Or must name the value it tests/);
+      expect(() => Condition.and(Condition.keyExists('c'), Condition.exists(ParameterValue.fromJsonPath('$.Attributes.b'))))
+        .toThrow(/every condition combined with And must name the value it tests/);
+    });
+
+    test('fails when an Exists subject is not a JSONPath reference', () => {
+      expect(() => Condition.exists(ParameterValue.fromString('loyaltyId')))
+        .toThrow(/subject must be a JSONPath reference, got "loyaltyId"/);
+    });
+
     const tier = () => ParameterValue.fromJsonPath('$.Attributes.tier');
     const age = () => ParameterValue.fromJsonPath('$.Attributes.age');
 
@@ -303,7 +350,7 @@ describe('Compare', () => {
 describe('the flow graph', () => {
   test('collects every reachable action, start action first', () => {
     const end = new DisconnectParticipant(stack, 'End', { identifier: 'End' });
-    const vip = new MessageParticipant(stack, 'Vip', { identifier: 'Vip', text: ParameterValue.fromString('Hi') });
+    const vip = new MessageParticipant(stack, 'Vip', { identifier: 'Vip', message: Message.text(ParameterValue.fromString('Hi')) });
     vip.next(end);
     const compare = new Compare(stack, 'Compare', {
       identifier: 'Compare',
@@ -319,7 +366,7 @@ describe('the flow graph', () => {
 
   test('collects an action only once, even in a loop', () => {
     const end = new DisconnectParticipant(stack, 'End', { identifier: 'End' });
-    const retry = new MessageParticipant(stack, 'Retry', { identifier: 'Retry', text: ParameterValue.fromString('Again') });
+    const retry = new MessageParticipant(stack, 'Retry', { identifier: 'Retry', message: Message.text(ParameterValue.fromString('Again')) });
     const compare = new Compare(stack, 'Compare', {
       identifier: 'Compare',
       comparisonValue: ParameterValue.fromJsonPath('$.Attributes.attempts'),
@@ -333,7 +380,7 @@ describe('the flow graph', () => {
 
   test('a condition can branch backwards to the start action', () => {
     const c = new DisconnectParticipant(stack, 'C', { identifier: 'C' });
-    const a = new MessageParticipant(stack, 'A', { identifier: 'A', text: ParameterValue.fromString('Hi') });
+    const a = new MessageParticipant(stack, 'A', { identifier: 'A', message: Message.text(ParameterValue.fromString('Hi')) });
     const b = new Compare(stack, 'B', { identifier: 'B', comparisonValue: ParameterValue.fromJsonPath('$.Attributes.again') });
     a.next(b);
     b.when(Condition.isEqualTo('yes'), a);
@@ -352,7 +399,7 @@ describe('the flow graph', () => {
   test('resolves transitions added after the content was bound', () => {
     const message = new MessageParticipant(stack, 'Message', {
       identifier: 'Message',
-      text: ParameterValue.fromString('Hi'),
+      message: Message.text(ParameterValue.fromString('Hi')),
     });
     const content = FlowContent.forFlow(message).render();
     message.next(new DisconnectParticipant(stack, 'End', { identifier: 'End' }));
@@ -363,7 +410,7 @@ describe('the flow graph', () => {
   test('fails when a non-terminal action has no next action', () => {
     const message = new MessageParticipant(stack, 'Message', {
       identifier: 'Message',
-      text: ParameterValue.fromString('Hi'),
+      message: Message.text(ParameterValue.fromString('Hi')),
     });
 
     expect(() => render(message)).toThrow(/"Message" of type "MessageParticipant" has no action to transition to/);
@@ -373,7 +420,7 @@ describe('the flow graph', () => {
     const end = new DisconnectParticipant(stack, 'End', { identifier: 'Same' });
     const message = new MessageParticipant(stack, 'Message', {
       identifier: 'Same',
-      text: ParameterValue.fromString('Hi'),
+      message: Message.text(ParameterValue.fromString('Hi')),
     });
     message.next(end);
 
@@ -428,7 +475,7 @@ describe('ParameterValue', () => {
 
 describe('a non-terminal action', () => {
   test('fails when next is called twice', () => {
-    const message = new MessageParticipant(stack, 'Message', { text: ParameterValue.fromString('Hi') });
+    const message = new MessageParticipant(stack, 'Message', { message: Message.text(ParameterValue.fromString('Hi')) });
     message.next(new DisconnectParticipant(stack, 'End1'));
 
     expect(() => message.next(new DisconnectParticipant(stack, 'End2')))
@@ -437,7 +484,7 @@ describe('a non-terminal action', () => {
 
   test('fails when the same error is handled twice', () => {
     const end = new DisconnectParticipant(stack, 'End');
-    const message = new MessageParticipant(stack, 'Message', { text: ParameterValue.fromString('Hi') });
+    const message = new MessageParticipant(stack, 'Message', { message: Message.text(ParameterValue.fromString('Hi')) });
     message.addErrorTransition(ActionErrorType.NO_MATCHING_ERROR, end);
 
     expect(() => message.addErrorTransition(ActionErrorType.NO_MATCHING_ERROR, end))

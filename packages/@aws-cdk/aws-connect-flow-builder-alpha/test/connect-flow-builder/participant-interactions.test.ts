@@ -1,5 +1,5 @@
 import { App, Duration, Lazy, Stack } from 'aws-cdk-lib';
-import type { Action } from '../../connect-flow-builder';
+import type { Action } from '../../lib';
 import {
   ActionErrorType,
   AgenticCxSpeechRecognitionEngine,
@@ -16,8 +16,10 @@ import {
   FlowContent,
   IterativeMessage,
   LexBot,
+  LexBotMessage,
   MediaSourceType,
   MediaType,
+  Message,
   MessageParticipant,
   MessageParticipantIteratively,
   ParameterValue,
@@ -25,7 +27,7 @@ import {
   ShowView,
   UserPoolValue,
   ViewValue,
-} from '../../connect-flow-builder';
+} from '../../lib';
 
 const ALIAS_ARN = 'arn:aws:lex:us-east-1:111122223333:bot-alias/ABCDEFGHIJ/TSTALIASID';
 
@@ -63,7 +65,7 @@ describe('ConnectParticipantWithLexBot', () => {
     const bot = new ConnectParticipantWithLexBot(stack, 'AskWhatTheyWant', {
       identifier: 'AskWhatTheyWant',
       bot: LexBot.v2(BotAliasValue.fromString(ALIAS_ARN)),
-      text: ParameterValue.fromString('What can I help you with?'),
+      message: LexBotMessage.text(ParameterValue.fromString('What can I help you with?')),
     });
     bot.next(end);
 
@@ -92,7 +94,7 @@ describe('ConnectParticipantWithLexBot', () => {
         ParameterValue.fromString('us-east-1'),
         ParameterValue.fromString('prod'),
       ),
-      ssml: ParameterValue.fromString('<speak>Hello</speak>'),
+      message: LexBotMessage.ssml(ParameterValue.fromString('<speak>Hello</speak>')),
     });
     bot.next(end);
 
@@ -105,7 +107,7 @@ describe('ConnectParticipantWithLexBot', () => {
   test('renders session attributes and the chat timeout', () => {
     const bot = new ConnectParticipantWithLexBot(stack, 'AskWhatTheyWant', {
       bot: LexBot.v2(BotAliasValue.fromJsonPath('$.Attributes.botAliasArn')),
-      promptId: PromptValue.fromString('greeting'),
+      message: LexBotMessage.prompt(PromptValue.fromString('greeting')),
       sessionAttributes: {
         customerName: ParameterValue.fromJsonPath('$.Attributes.firstName'),
         tier: ParameterValue.fromString('gold'),
@@ -125,7 +127,7 @@ describe('ConnectParticipantWithLexBot', () => {
   test('renders the initialization message under LexInitializationData', () => {
     const bot = new ConnectParticipantWithLexBot(stack, 'AskWhatTheyWant', {
       bot: LexBot.v2(BotAliasValue.fromString(ALIAS_ARN)),
-      initializationMessage: ParameterValue.fromJsonPath('$.Media.InitialMessage'),
+      message: LexBotMessage.initializationMessage(ParameterValue.fromJsonPath('$.Media.InitialMessage')),
     });
     bot.next(end);
 
@@ -137,7 +139,7 @@ describe('ConnectParticipantWithLexBot', () => {
   test('renders media as the opening message', () => {
     const bot = new ConnectParticipantWithLexBot(stack, 'AskWhatTheyWant', {
       bot: LexBot.v2(BotAliasValue.fromString(ALIAS_ARN)),
-      media: someMedia(),
+      message: LexBotMessage.media(someMedia()),
     });
     bot.next(end);
 
@@ -151,13 +153,13 @@ describe('ConnectParticipantWithLexBot', () => {
   test('renders one condition per intent, in the order they were added', () => {
     const other = new MessageParticipant(stack, 'Other', {
       identifier: 'Other',
-      text: ParameterValue.fromString('One moment.'),
+      message: Message.text(ParameterValue.fromString('One moment.')),
     });
     other.next(end);
 
     const bot = new ConnectParticipantWithLexBot(stack, 'AskWhatTheyWant', {
       bot: LexBot.v2(BotAliasValue.fromString(ALIAS_ARN)),
-      text: ParameterValue.fromString('What can I help you with?'),
+      message: LexBotMessage.text(ParameterValue.fromString('What can I help you with?')),
     });
     bot.whenIntent('CheckBalance', other);
     bot.whenIntent('SpeakToAgent', end);
@@ -172,7 +174,7 @@ describe('ConnectParticipantWithLexBot', () => {
   test('the chat input timeout error can be routed on top of the required ones', () => {
     const bot = new ConnectParticipantWithLexBot(stack, 'AskWhatTheyWant', {
       bot: LexBot.v2(BotAliasValue.fromString(ALIAS_ARN)),
-      text: ParameterValue.fromString('Still there?'),
+      message: LexBotMessage.text(ParameterValue.fromString('Still there?')),
     });
     bot.next(end);
     bot.addErrorTransition(ActionErrorType.INPUT_TIME_LIMIT_EXCEEDED, end);
@@ -187,7 +189,7 @@ describe('ConnectParticipantWithLexBot', () => {
   test('a chat timeout resolved at synthesis time is left to the service to check', () => {
     const bot = new ConnectParticipantWithLexBot(stack, 'AskWhatTheyWant', {
       bot: LexBot.v2(BotAliasValue.fromString(ALIAS_ARN)),
-      text: ParameterValue.fromString('Hello'),
+      message: LexBotMessage.text(ParameterValue.fromString('Hello')),
       chatTimeout: DurationValue.of(Duration.seconds(Lazy.number({ produce: () => 120 }))),
     });
     bot.next(end);
@@ -198,7 +200,7 @@ describe('ConnectParticipantWithLexBot', () => {
   test.each([60, 604800])('accepts a chat timeout of %d seconds', (seconds) => {
     const bot = new ConnectParticipantWithLexBot(stack, 'AskWhatTheyWant', {
       bot: LexBot.v2(BotAliasValue.fromString(ALIAS_ARN)),
-      text: ParameterValue.fromString('Hello'),
+      message: LexBotMessage.text(ParameterValue.fromString('Hello')),
       chatTimeout: DurationValue.of(Duration.seconds(seconds)),
     });
     bot.next(end);
@@ -399,7 +401,7 @@ describe('the participant interaction actions end to end', () => {
     const bot = new ConnectParticipantWithLexBot(stack, 'AskWhatTheyWant', {
       identifier: 'AskWhatTheyWant',
       bot: LexBot.v2(BotAliasValue.fromString(ALIAS_ARN)),
-      text: ParameterValue.fromString('What can I help you with?'),
+      message: LexBotMessage.text(ParameterValue.fromString('What can I help you with?')),
     });
     bot.whenIntent('OpenCase', guide);
     bot.next(end);

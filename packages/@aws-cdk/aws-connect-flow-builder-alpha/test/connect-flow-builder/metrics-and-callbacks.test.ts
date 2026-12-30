@@ -1,5 +1,5 @@
 import { App, Duration, Stack } from 'aws-cdk-lib';
-import type { Action } from '../../connect-flow-builder';
+import type { Action } from '../../lib';
 import {
   ActionErrorType,
   AgentValue,
@@ -10,6 +10,7 @@ import {
   DurationValue,
   FlowContent,
   GetMetricData,
+  Message,
   MessageParticipant,
   MetricType,
   ParameterValue,
@@ -18,7 +19,7 @@ import {
   QueueValue,
   TransferContactToAgent,
   UpdateContactCallbackNumber,
-} from '../../connect-flow-builder';
+} from '../../lib';
 
 const QUEUE_ARN = 'arn:aws:connect:us-east-1:123456789012:instance/11111111-1111-1111-1111-111111111111/queue/22222222-2222-2222-2222-222222222222';
 const AGENT_ARN = 'arn:aws:connect:us-east-1:123456789012:instance/11111111-1111-1111-1111-111111111111/agent/33333333-3333-3333-3333-333333333333';
@@ -94,7 +95,7 @@ describe('CheckMetricData', () => {
   test('renders the metric, the queue and one condition per branch', () => {
     const busy = new MessageParticipant(stack, 'Busy', {
       identifier: 'Busy',
-      text: ParameterValue.fromString('We are busy.'),
+      message: Message.text(ParameterValue.fromString('We are busy.')),
     });
     busy.next(end);
 
@@ -260,7 +261,7 @@ describe('UpdateContactCallbackNumber', () => {
   test('renders the number and routes the errors it was given', () => {
     const askAgain = new MessageParticipant(stack, 'AskAgain', {
       identifier: 'AskAgain',
-      text: ParameterValue.fromString('That number did not work.'),
+      message: Message.text(ParameterValue.fromString('That number did not work.')),
     });
     askAgain.next(end);
 

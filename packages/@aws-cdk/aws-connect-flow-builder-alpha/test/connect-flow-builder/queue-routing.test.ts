@@ -1,5 +1,5 @@
 import { App, Duration, Stack } from 'aws-cdk-lib';
-import type { Action } from '../../connect-flow-builder';
+import type { Action } from '../../lib';
 import {
   ActionErrorType,
   AgentValue,
@@ -12,6 +12,7 @@ import {
   EndFlowExecution,
   EndFlowModuleExecution,
   FlowContent,
+  Message,
   MessageParticipant,
   ParameterValue,
   QueueValue,
@@ -19,7 +20,7 @@ import {
   UpdateContactAttributes,
   UpdateContactData,
   UpdateContactTargetQueue,
-} from '../../connect-flow-builder';
+} from '../../lib';
 
 const WISDOM_SESSION_ARN = 'arn:aws:wisdom:us-east-1:123456789012:session/33333333-3333-3333-3333-333333333333/44444444-4444-4444-4444-444444444444';
 const QUEUE_ARN = 'arn:aws:connect:us-east-1:123456789012:instance/11111111-1111-1111-1111-111111111111/queue/22222222-2222-2222-2222-222222222222';
@@ -84,7 +85,7 @@ describe('EndFlowModuleExecution', () => {
     const back = new EndFlowModuleExecution(stack, 'Return', { identifier: 'Return' });
     const message = new MessageParticipant(stack, 'Message', {
       identifier: 'Message',
-      text: ParameterValue.fromString('In the module.'),
+      message: Message.text(ParameterValue.fromString('In the module.')),
     });
     message.next(back);
 
@@ -389,7 +390,7 @@ describe('TransferContactToQueue', () => {
     const end = new DisconnectParticipant(stack, 'End', { identifier: 'Disconnect' });
     const full = new MessageParticipant(stack, 'Full', {
       identifier: 'Full',
-      text: ParameterValue.fromString('All agents are busy.'),
+      message: Message.text(ParameterValue.fromString('All agents are busy.')),
     });
     full.next(end);
 
@@ -413,7 +414,7 @@ describe('the queue routing path end to end', () => {
 
     const announce = new MessageParticipant(stack, 'Announce', {
       identifier: 'Announce',
-      text: ParameterValue.fromString('Please hold for an agent.'),
+      message: Message.text(ParameterValue.fromString('Please hold for an agent.')),
     });
     announce.next(toQueue);
 
