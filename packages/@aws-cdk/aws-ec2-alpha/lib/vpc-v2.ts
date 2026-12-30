@@ -2,7 +2,8 @@ import { cx_api, region_info } from 'aws-cdk-lib';
 import type { DefaultInstanceTenancy, ISubnet } from 'aws-cdk-lib/aws-ec2';
 import { CfnVPC, CfnVPCCidrBlock, SubnetType } from 'aws-cdk-lib/aws-ec2';
 import type { CfnResource } from 'aws-cdk-lib/core';
-import { Arn, FeatureFlags, Lazy, Names, Resource, Tags } from 'aws-cdk-lib/core';
+import { Arn, FeatureFlags, Lazy, Names, Resource, Tags, Token, UnscopedValidationError, ValidationError } from 'aws-cdk-lib/core';
+import { lit } from 'aws-cdk-lib/core/lib/helpers-internal';
 import { addConstructMetadata } from 'aws-cdk-lib/core/lib/metadata-resource';
 import { propertyInjectable } from 'aws-cdk-lib/core/lib/prop-injectable';
 import type { Construct, IDependable } from 'constructs';
@@ -513,6 +514,14 @@ export class VpcV2 extends VpcV2Base {
     this.ipAddresses = props.primaryAddressBlock ?? IpAddresses.ipv4('10.0.0.0/16');
     const vpcOptions = this.ipAddresses.allocateVpcCidr();
 
+    if (vpcOptions.ipv4CidrBlock !== undefined && vpcOptions.ipv4IpamPool !== undefined) {
+      throw new ValidationError(
+        lit`PrimaryIpamExplicitCidrNotSupported`,
+        'Cannot specify `cidr` with `IpAddresses.ipv4Ipam` for `primaryAddressBlock`; CloudFormation `AWS::EC2::VPC` requires either a static CIDR via `IpAddresses.ipv4` or `netmaskLength` with `IpAddresses.ipv4Ipam`. Explicit `cidr` with IPAM is supported for `secondaryAddressBlocks`.',
+        this,
+      );
+    }
+
     this.dnsHostnamesEnabled = props.enableDnsHostnames == null ? true : props.enableDnsHostnames;
     this.dnsSupportEnabled = props.enableDnsSupport == null ? true : props.enableDnsSupport;
     const instanceTenancy = props.defaultInstanceTenancy || 'default';
@@ -551,11 +560,21 @@ export class VpcV2 extends VpcV2Base {
           throw new Error('Cidr Block Name is required to create secondary IP address');
         }
 
-        if (secondaryVpcOptions.amazonProvided || secondaryVpcOptions.ipv6IpamPool || secondaryVpcOptions.ipv6PoolId) {
+        if (
+          secondaryVpcOptions.amazonProvided
+          || secondaryVpcOptions.ipv6IpamPool
+          || secondaryVpcOptions.ipv6PoolId
+          || secondaryVpcOptions.ipv6CidrBlock
+        ) {
           this.useIpv6 = true;
         }
         // validate CIDR ranges per RFC 1918
-        if (secondaryVpcOptions.ipv4CidrBlock!) {
+        if (
+          secondaryVpcOptions.ipv4CidrBlock
+          && !Token.isUnresolved(secondaryVpcOptions.ipv4CidrBlock)
+          && this.resource.cidrBlock
+          && !Token.isUnresolved(this.resource.cidrBlock)
+        ) {
           const ret = validateIpv4address(secondaryVpcOptions.ipv4CidrBlock, this.resource.cidrBlock);
           if (ret === false) {
             throw new Error(`CIDR block ${secondaryVpcOptions.ipv4CidrBlock} cannot be added as a secondary block to a VPC whose primary CIDR block is ${this.resource.cidrBlock}. See the IPv4 CIDR block association restrictions in the Amazon VPC User Guide: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html#add-cidr-block-restrictions`);
@@ -649,18 +668,29 @@ class AmazonProvided implements IIpAddresses {
   }
 }
 
+function validateIpamOptions(props: IpamOptions): void {
+  if (props.cidr !== undefined && props.netmaskLength !== undefined) {
+    throw new UnscopedValidationError(
+      lit`IpamCidrAndNetmaskMutuallyExclusive`,
+      'Only one of `cidr` or `netmaskLength` can be specified in `IpamOptions`.',
+    );
+  }
+}
+
 /**
  * Represents an IPv4 address range managed by AWS IP Address Manager (IPAM).
  * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-ipam.html
  */
 class IpamIpv6 implements IIpAddresses {
   constructor(private readonly props: IpamOptions) {
+    validateIpamOptions(props);
   }
 
   allocateVpcCidr(): VpcCidrOptions {
     return {
       ipv6NetmaskLength: this.props.netmaskLength,
       ipv6IpamPool: this.props.ipamPool,
+      ipv6CidrBlock: this.props.cidr,
       dependencies: this.props.ipamPool?.ipamCidrs.map(c => c as CfnResource),
       cidrBlockName: this.props.cidrBlockName,
     };
@@ -673,9 +703,11 @@ class IpamIpv6 implements IIpAddresses {
  */
 class IpamIpv4 implements IIpAddresses {
   constructor(private readonly props: IpamOptions) {
+    validateIpamOptions(props);
   }
   allocateVpcCidr(): VpcCidrOptions {
     return {
+      ipv4CidrBlock: this.props.cidr,
       ipv4NetmaskLength: this.props.netmaskLength,
       ipv4IpamPool: this.props.ipamPool,
       cidrBlockName: this.props?.cidrBlockName,
