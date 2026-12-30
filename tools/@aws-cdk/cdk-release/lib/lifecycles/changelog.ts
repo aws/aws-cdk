@@ -121,9 +121,6 @@ export async function changelog(
       linkCompare: true,
       previousTag: `v${currentVersion}`,
       currentTag: `v${newVersion}`,
-      // when isPatch is 'true', the default template used for the header renders an H3 instead of an H2
-      // (see: https://github.com/conventional-changelog/conventional-changelog/blob/f1f50f56626099e92efe31d2f8c5477abd90f1b7/packages/conventional-changelog-conventionalcommits/templates/header.hbs#L1-L5)
-      isPatch: false,
     };
     // invoke the conventionalChangelogWriter package that will perform the actual Changelog rendering
     const changelogStream = commitsStream
@@ -133,7 +130,11 @@ export async function changelog(
           // (by way of 'standard-version'),
           // which are different than the 'conventionalChangelogWriter' defaults
           ...presetConfig.writerOpts,
-          finalizeContext: (ctx: { noteGroups?: { title: string }[]; date?: string }) => {
+          finalizeContext: (ctx: { noteGroups?: { title: string }[]; date?: string; isPatch?: boolean }) => {
+            // when isPatch is 'true', the default template used for the header renders an H3 instead of an H2
+            // (see: https://github.com/conventional-changelog/conventional-changelog/blob/f1f50f56626099e92efe31d2f8c5477abd90f1b7/packages/conventional-changelog-conventionalcommits/templates/header.hbs#L1-L5).
+            // This has to be set here, because the writer overwrites a 'false' passed in the initial context for patch versions.
+            ctx.isPatch = false;
             // in unit tests, we don't want to have the date in the Changelog
             if (args.includeDateInChangelog === false) {
               ctx.date = undefined;
