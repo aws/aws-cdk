@@ -318,7 +318,7 @@ describe('rules', () => {
     // WHEN
     new Bucket(stack, 'Bucket', {
       lifecycleRules: [{
-        objectSizeLessThan: 0,
+        objectSizeLessThan: 1024,
         objectSizeGreaterThan: 0,
         expiration: Duration.days(30),
       }],
@@ -328,13 +328,26 @@ describe('rules', () => {
     Template.fromStack(stack).hasResourceProperties('AWS::S3::Bucket', {
       LifecycleConfiguration: {
         Rules: [{
-          ObjectSizeLessThan: 0,
+          ObjectSizeLessThan: 1024,
           ObjectSizeGreaterThan: 0,
           ExpirationInDays: 30,
           Status: 'Enabled',
         }],
       },
     });
+  });
+
+  test('fails when the object size range is empty', () => {
+    const stack = new Stack();
+    new Bucket(stack, 'Bucket', {
+      lifecycleRules: [{
+        objectSizeLessThan: 0,
+        objectSizeGreaterThan: 0,
+        expiration: Duration.days(30),
+      }],
+    });
+
+    expect(() => Template.fromStack(stack)).toThrow(/CloudFormation-Validate::E9015/);
   });
 
   test('throws when neither transitionDate nor transitionAfter is specified', () => {
@@ -486,6 +499,7 @@ describe('rules', () => {
       new Bucket(stack, 'MyBucket', {
         lifecycleRules: [
           {
+            noncurrentVersionExpiration: Duration.days(365),
             noncurrentVersionsToRetain: 10,
           },
         ],
@@ -493,6 +507,19 @@ describe('rules', () => {
       expect(() => {
         Template.fromStack(stack);
       }).not.toThrow();
+    });
+
+    test('fails when noncurrentVersionsToRetain is the only rule setting', () => {
+      const stack = new Stack();
+      new Bucket(stack, 'MyBucket', {
+        lifecycleRules: [
+          {
+            noncurrentVersionsToRetain: 10,
+          },
+        ],
+      });
+
+      expect(() => Template.fromStack(stack)).toThrow(/CloudFormation-Validate::F3058/);
     });
 
     test('don\'t throw with noncurrentVersionTransitions', () => {

@@ -4482,7 +4482,7 @@ describe('bucket', () => {
     test('default settings', () => {
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'stack');
-      const dstBucket = new s3.Bucket(stack, 'DstBucket');
+      const dstBucket = new s3.Bucket(stack, 'DstBucket', { versioned: true });
       new s3.Bucket(stack, 'SrcBucket', {
         versioned: true,
         replicationRules: [
@@ -4595,10 +4595,24 @@ describe('bucket', () => {
       });
     });
 
-    test('full settings', () => {
+    test('fails when the replication destination is not versioned', () => {
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'stack');
       const dstBucket = new s3.Bucket(stack, 'DstBucket');
+      new s3.Bucket(stack, 'SrcBucket', {
+        versioned: true,
+        replicationRules: [
+          { destination: dstBucket },
+        ],
+      });
+
+      expect(() => Template.fromStack(stack)).toThrow(/CloudFormation-Validate::E9020/);
+    });
+
+    test('full settings', () => {
+      const app = new cdk.App();
+      const stack = new cdk.Stack(app, 'stack');
+      const dstBucket = new s3.Bucket(stack, 'DstBucket', { versioned: true });
       const kmsKey = new kms.Key(stack, 'Key');
 
       new s3.Bucket(stack, 'SrcBucket', {
@@ -4765,7 +4779,7 @@ describe('bucket', () => {
     test('use custom replication role', () => {
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'stack');
-      const dstBucket = new s3.Bucket(stack, 'DstBucket');
+      const dstBucket = new s3.Bucket(stack, 'DstBucket', { versioned: true });
       const replicationRole = new iam.Role(stack, 'ReplicationRole', {
         assumedBy: new iam.ServicePrincipal('s3.amazonaws.com'),
       });
@@ -4813,8 +4827,9 @@ describe('bucket', () => {
       const srcEncryptionKey = new kms.Key(stack, 'SrcEncryptionKey');
       const dstBucket = new s3.Bucket(stack, 'DstBucket', {
         encryptionKey: dstEncryptionKey,
+        versioned: true,
       });
-      const dstBucketNoEncryption = new s3.Bucket(stack, 'DstBucketNoEncryption');
+      const dstBucketNoEncryption = new s3.Bucket(stack, 'DstBucketNoEncryption', { versioned: true });
       const replicationRole = new iam.Role(stack, 'ReplicationRole', {
         assumedBy: new iam.ServicePrincipal('s3.amazonaws.com'),
       });
@@ -5348,7 +5363,7 @@ describe('bucket', () => {
     test('source object encryption', () => {
       const app = new cdk.App();
       const stack = new cdk.Stack(app, 'stack');
-      const dstBucket = new s3.Bucket(stack, 'DstBucket');
+      const dstBucket = new s3.Bucket(stack, 'DstBucket', { versioned: true });
       const kmsKey = new kms.Key(stack, 'Key');
 
       new s3.Bucket(stack, 'SrcBucket', {
@@ -5460,7 +5475,7 @@ describe('bucket', () => {
       test('replication metrics can be enabled without replication time control', () => {
         const app = new cdk.App();
         const stack = new cdk.Stack(app, 'ReplicationMetricsStackNoRTC');
-        const dstBucket = new s3.Bucket(stack, 'DstBucket');
+        const dstBucket = new s3.Bucket(stack, 'DstBucket', { versioned: true });
 
         new s3.Bucket(stack, 'SrcBucket', {
           versioned: true,
@@ -5491,7 +5506,7 @@ describe('bucket', () => {
       test('replication metrics includes eventThreshold when replication time control is defined', () => {
         const app = new cdk.App();
         const stack = new cdk.Stack(app, 'ReplicationMetricsStackWithRTC');
-        const dstBucket = new s3.Bucket(stack, 'DstBucket');
+        const dstBucket = new s3.Bucket(stack, 'DstBucket', { versioned: true });
 
         new s3.Bucket(stack, 'SrcBucket', {
           versioned: true,
@@ -5532,7 +5547,7 @@ describe('bucket', () => {
       test('specify only prefix filter', () => {
         const app = new cdk.App();
         const stack = new cdk.Stack(app, 'stack');
-        const dstBucket = new s3.Bucket(stack, 'DstBucket');
+        const dstBucket = new s3.Bucket(stack, 'DstBucket', { versioned: true });
 
         new s3.Bucket(stack, 'SrcBucket', {
           versioned: true,
@@ -5573,7 +5588,7 @@ describe('bucket', () => {
       test('specify only tag filter', () => {
         const app = new cdk.App();
         const stack = new cdk.Stack(app, 'stack');
-        const dstBucket = new s3.Bucket(stack, 'DstBucket');
+        const dstBucket = new s3.Bucket(stack, 'DstBucket', { versioned: true });
 
         new s3.Bucket(stack, 'SrcBucket', {
           versioned: true,
@@ -5619,7 +5634,7 @@ describe('bucket', () => {
       test('specify multiple tag filters', () => {
         const app = new cdk.App();
         const stack = new cdk.Stack(app, 'stack');
-        const dstBucket = new s3.Bucket(stack, 'DstBucket');
+        const dstBucket = new s3.Bucket(stack, 'DstBucket', { versioned: true });
 
         new s3.Bucket(stack, 'SrcBucket', {
           versioned: true,
@@ -5671,7 +5686,7 @@ describe('bucket', () => {
       test('specify both prefix and tag filters', () => {
         const app = new cdk.App();
         const stack = new cdk.Stack(app, 'stack');
-        const dstBucket = new s3.Bucket(stack, 'DstBucket');
+        const dstBucket = new s3.Bucket(stack, 'DstBucket', { versioned: true });
 
         new s3.Bucket(stack, 'SrcBucket', {
           versioned: true,

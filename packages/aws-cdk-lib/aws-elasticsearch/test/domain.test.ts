@@ -9,7 +9,7 @@ import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import * as logs from '../../aws-logs';
 import * as route53 from '../../aws-route53';
-import { App, Stack, Duration, SecretValue, CfnParameter, Token } from '../../core';
+import { App, Stack, Duration, SecretValue, CfnParameter, Token, Validations } from '../../core';
 
 import { Domain, ElasticsearchVersion } from '../lib/domain';
 
@@ -1580,7 +1580,7 @@ describe('custom error responses', () => {
         dataNodeInstanceType: 'i3.2xlarge.elasticsearch',
       },
     });
-    new Domain(stack, 'Domain2', {
+    const domain2 = new Domain(stack, 'Domain2', {
       version: ElasticsearchVersion.V7_4,
       ebs: {
         enabled: false,
@@ -1591,7 +1591,11 @@ describe('custom error responses', () => {
         dataNodeInstanceType: 'r6gd.large.elasticsearch',
       },
     });
-    // both configurations pass synth-time validation
+    Validations.of(domain2).acknowledge({
+      id: 'CloudFormation-Validate::W3030',
+      reason: 'This test intentionally covers c6g and r6gd configurations that are not listed in the current schema enum',
+    });
+    // both configurations are accepted by the L2; Domain2's types are not in the schema enum
     Template.fromStack(stack).resourceCountIs('AWS::Elasticsearch::Domain', 2);
   });
 

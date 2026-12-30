@@ -117,7 +117,7 @@
     "@aws-cdk/asset-node-proxy-agent-v6": "^2.1.3",
     "@aws-cdk/cloud-assembly-api": "^3.2.0",
     "@aws-cdk/cloud-assembly-schema": "^56.3.0",
-    "@aws/cloudformation-validate": "~1.17.1",
+    "@aws/cloudformation-validate": "~1.18.0",
     "@balena/dockerignore": "^1.0.2",
     "case": "1.6.3",
     "fs-extra": "^11.4.1",

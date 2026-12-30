@@ -1,4 +1,5 @@
 import { Template } from '../../assertions';
+import { AssemblyValidationReport } from '../../assertions/lib/helpers-internal';
 import * as kms from '../../aws-kms';
 import * as lambda from '../../aws-lambda';
 import * as sns from '../../aws-sns';
@@ -1333,6 +1334,29 @@ test('lambda subscription', () => {
         },
       },
     },
+  });
+});
+
+test('lambda alias subscription does not report W3694', () => {
+  const app = new App({ postCliContext: AssemblyValidationReport.APP_CONTEXT });
+  const aliasStack = new Stack(app, 'AliasStack');
+  const aliasTopic = new sns.Topic(aliasStack, 'Topic');
+  const func = new lambda.Function(aliasStack, 'MyFunc', {
+    runtime: lambda.Runtime.NODEJS_LATEST,
+    handler: 'index.handler',
+    code: lambda.Code.fromInline('exports.handler = function(e, c, cb) { return cb() }'),
+  });
+  const alias = new lambda.Alias(aliasStack, 'Alias', {
+    aliasName: 'prod',
+    version: func.currentVersion,
+  });
+
+  aliasTopic.addSubscription(new subs.LambdaSubscription(alias));
+
+  AssemblyValidationReport.fromApp(app).hasNoViolation({ ruleName: 'W3694' });
+  Template.fromStack(aliasStack).hasResourceProperties('AWS::SNS::Subscription', {
+    Protocol: 'lambda',
+    Endpoint: aliasStack.resolve(alias.functionArn),
   });
 });
 
