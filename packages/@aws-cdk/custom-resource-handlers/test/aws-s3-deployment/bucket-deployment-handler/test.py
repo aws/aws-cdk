@@ -72,22 +72,41 @@ class TestHandler(unittest.TestCase):
         self.assertIn("Unable to confirm that cache invalidation was successful", resp["Reason"])
         self.assertIn("CloudFront regression", resp["Reason"])
 
-    def test_cloudfront_no_wait_invalidation(self):
-        def mock_make_api_call(_self, operation_name, _kwarg):
-            if operation_name == 'CreateInvalidation':
-                return {'Invalidation': {'Id': '<invalidation-id>'}}
-            if operation_name == 'GetInvalidation':
-                raise RuntimeError('Waiting should be skipped in this test case.')
-            raise ClientError({'Error': {'Code': '500', 'Message': 'Unsupported operation'}}, operation_name)
+    def test_cloudfront_wait_for_invalidation(self):
+        # CloudFormation passes custom resource properties as strings; direct invocations may pass booleans
+        cases = [
+            (None, True),
+            (True, True),
+            ('true', True),
+            ('unrecognized', True),
+            (False, False),
+            ('false', False),
+        ]
+        for value, expect_wait in cases:
+            with self.subTest(value=value):
+                calls = []
+                def mock_make_api_call(_self, operation_name, _kwarg):
+                    calls.append(operation_name)
+                    if operation_name == 'CreateInvalidation':
+                        return {'Invalidation': {'Id': '<invalidation-id>'}}
+                    if operation_name == 'GetInvalidation':
+                        return {'Invalidation': {'Id': '<invalidation-id>', 'Status': 'Completed'}}
+                    raise ClientError({'Error': {'Code': '500', 'Message': 'Unsupported operation'}}, operation_name)
 
-        with patch('botocore.client.BaseClient._make_api_call', new=mock_make_api_call):
-            resp = invoke_handler("Create", {
-                "SourceBucketNames": ["<source-bucket>"],
-                "SourceObjectKeys": ["<source-object-key>"],
-                "DestinationBucketName": "<dest-bucket-name>",
-                "DistributionId": "<cf-dist-id>",
-                "WaitForDistributionInvalidation": False
-            })
+                props = {
+                    "SourceBucketNames": ["<source-bucket>"],
+                    "SourceObjectKeys": ["<source-object-key>"],
+                    "DestinationBucketName": "<dest-bucket-name>",
+                    "DistributionId": "<cf-dist-id>",
+                }
+                if value is not None:
+                    props["WaitForDistributionInvalidation"] = value
+
+                with patch('botocore.client.BaseClient._make_api_call', new=mock_make_api_call):
+                    invoke_handler("Create", props)
+
+                self.assertIn('CreateInvalidation', calls)
+                self.assertEqual('GetInvalidation' in calls, expect_wait)
 
     def test_sanitize_message(self):
         sanitized = index.sanitize_message("twenty-one\r\n%0a%0aINFO:+User+logged+out%3dbadguy")
