@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "cloudfront-origin-http-version-integ/DefaultTest": {
+      "stacks": [
+        "integ-cloudfront-origin-http-version"
+      ],
+      "assertionStack": "cloudfront-origin-http-version-integ/DefaultTest/DeployAssert",
+      "assertionStackName": "cloudfrontoriginhttpversionintegDefaultTestDeployAssert60AC29E8"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

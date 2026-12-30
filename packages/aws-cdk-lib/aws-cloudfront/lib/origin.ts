@@ -43,6 +43,27 @@ export enum OriginIpAddressType {
 }
 
 /**
+ * The HTTP version that CloudFront uses to connect to a custom origin or a VPC origin.
+ *
+ * This is separate from `HttpVersion`, which applies to viewer connections.
+ *
+ * @see https://docs.aws.amazon.com/cloudfront/latest/APIReference/API_CustomOriginConfig.html
+ */
+export enum OriginHttpVersion {
+  /**
+   * CloudFront connects to the origin with HTTP/1.1.
+   */
+  HTTP1_1 = 'http1.1',
+
+  /**
+   * CloudFront tries HTTP/2 with the origin and falls back to HTTP/1.1 if the origin does not support it.
+   *
+   * CloudFront uses HTTP/2 only over TLS 1.2 or later.
+   */
+  HTTP2 = 'http2',
+}
+
+/**
  * The failover configuration used for Origin Groups,
  * returned in `OriginBindConfig.failoverConfig`.
  */

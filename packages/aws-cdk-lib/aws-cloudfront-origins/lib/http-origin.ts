@@ -1,4 +1,5 @@
-import { validateMinimumSeconds } from './private/utils';
+import type { Construct } from 'constructs';
+import { validateMinimumSeconds, warnIfOriginHttp2Unusable } from './private/utils';
 import * as cloudfront from '../../aws-cloudfront';
 import type * as cdk from '../../core';
 import { Token, UnscopedValidationError } from '../../core';
@@ -68,6 +69,20 @@ export interface HttpOriginProps extends cloudfront.OriginProps {
    * @default undefined - AWS Cloudfront default is IPv4
    */
   readonly ipAddressType?: cloudfront.OriginIpAddressType;
+
+  /**
+   * The HTTP version that CloudFront uses to connect to the origin.
+   *
+   * With `OriginHttpVersion.HTTP2`, CloudFront tries HTTP/2 and falls back to HTTP/1.1 if the origin
+   * does not support it. CloudFront uses HTTP/2 only over TLS 1.2 or later, so a warning is added when
+   * `protocolPolicy` is `HTTP_ONLY` or `originSslProtocols` does not include `TLSv1.2`. With
+   * `MATCH_VIEWER`, requests from HTTP viewers reach the origin over HTTP/1.1.
+   *
+   * `S3StaticWebsiteOrigin` connects over HTTP only, so `HTTP2` has no effect there.
+   *
+   * @default undefined - CloudFront uses HTTP/1.1
+   */
+  readonly originHttpVersion?: cloudfront.OriginHttpVersion;
 }
 
 /**
@@ -85,6 +100,16 @@ export class HttpOrigin extends cloudfront.OriginBase {
     this.validatePortNumber('httpsPort', props.httpsPort);
   }
 
+  public bind(scope: Construct, options: cloudfront.OriginBindOptions): cloudfront.OriginBindConfig {
+    warnIfOriginHttp2Unusable(
+      scope,
+      this.props.originHttpVersion,
+      this.props.protocolPolicy ?? cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
+      this.props.originSslProtocols,
+    );
+    return super.bind(scope, options);
+  }
+
   protected renderCustomOriginConfig(): cloudfront.CfnDistribution.CustomOriginConfigProperty | undefined {
     return {
       originSslProtocols: this.props.originSslProtocols ?? [cloudfront.OriginSslPolicy.TLS_V1_2],
@@ -94,6 +119,7 @@ export class HttpOrigin extends cloudfront.OriginBase {
       originReadTimeout: this.props.readTimeout?.toSeconds(),
       originKeepaliveTimeout: this.props.keepaliveTimeout?.toSeconds(),
       ipAddressType: this.props.ipAddressType,
+      originHttpVersion: this.props.originHttpVersion,
     };
   }
 
