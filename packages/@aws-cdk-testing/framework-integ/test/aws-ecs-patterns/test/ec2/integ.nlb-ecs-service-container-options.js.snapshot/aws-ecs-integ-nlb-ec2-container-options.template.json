@@ -211,27 +211,8 @@
     ],
     "SecurityGroupIngress": [
      {
-      "CidrIp": {
-       "Fn::GetAtt": [
-        "Vpc8378EB38",
-        "CidrBlock"
-       ]
-      },
-      "Description": {
-       "Fn::Join": [
-        "",
-        [
-         "from ",
-         {
-          "Fn::GetAtt": [
-           "Vpc8378EB38",
-           "CidrBlock"
-          ]
-         },
-         ":32768-65535"
-        ]
-       ]
-      },
+      "CidrIp": "10.0.0.0/16",
+      "Description": "from 10.0.0.0/16:32768-65535",
       "FromPort": 32768,
       "IpProtocol": "tcp",
       "ToPort": 65535

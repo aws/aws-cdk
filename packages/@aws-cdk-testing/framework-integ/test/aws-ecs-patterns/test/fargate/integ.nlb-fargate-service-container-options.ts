@@ -13,7 +13,8 @@ const app = new cdk.App({
 });
 const stack = new cdk.Stack(app, 'aws-ecs-integ-nlb-fargate-container-options');
 
-const vpc = new ec2.Vpc(stack, 'Vpc', { maxAzs: 2, natGateways: 1, restrictDefaultSecurityGroup: false });
+const vpcCidr = '10.0.0.0/16';
+const vpc = new ec2.Vpc(stack, 'Vpc', { ipAddresses: ec2.IpAddresses.cidr(vpcCidr), maxAzs: 2, natGateways: 1, restrictDefaultSecurityGroup: false });
 const cluster = new ecs.Cluster(stack, 'Cluster', { vpc });
 
 const pageContent = 'NLB Fargate service with custom command';
@@ -31,7 +32,7 @@ const nlbFargateService = new ecsPatterns.NetworkLoadBalancedFargateService(stac
   },
 });
 // The NLB does not preserve the client IP for IP targets, so all traffic comes from inside the VPC
-nlbFargateService.service.connections.allowFrom(ec2.Peer.ipv4(vpc.vpcCidrBlock), ec2.Port.tcp(80));
+nlbFargateService.service.connections.allowFrom(ec2.Peer.ipv4(vpcCidr), ec2.Port.tcp(80));
 
 const test = new integ.IntegTest(app, 'NlbFargateServiceContainerOptionsTest', {
   testCases: [stack],

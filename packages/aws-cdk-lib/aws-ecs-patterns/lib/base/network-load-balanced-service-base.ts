@@ -236,7 +236,7 @@ export interface NetworkLoadBalancedServiceBaseProps {
    * runs from the outside and which you configure with `targetGroup.configureHealthCheck()`.
    * Amazon ECS replaces a task if one of the two fails. The `healthCheckGracePeriod` applies to both checks.
    *
-   * This property is ignored if you provide your own `taskDefinition`. In this case, set the
+   * You cannot use this property together with your own `taskDefinition`. In this case, set the
    * health check on the container of the task definition.
    *
    * @default - no container health check
@@ -341,6 +341,8 @@ export interface NetworkLoadBalancedTaskImageOptions {
    * For more information about the Docker `ENTRYPOINT` parameter, see https://docs.docker.com/engine/reference/builder/#entrypoint.
    *
    * If you set `entryPoint`, the `CMD` of the container image is not used anymore. Set `command` as well if you still need it.
+   *
+   * @see https://docs.docker.com/engine/containers/run/#default-entrypoint
    *
    * @default - the entry point defined in the container image
    */

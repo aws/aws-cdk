@@ -14,8 +14,10 @@ const app = new cdk.App({
 });
 const stack = new cdk.Stack(app, 'aws-ecs-integ-nlb-ec2-container-options');
 
+const vpcCidr = '10.0.0.0/16';
 // Public subnets only, so the test does not need a NAT gateway
 const vpc = new ec2.Vpc(stack, 'Vpc', {
+  ipAddresses: ec2.IpAddresses.cidr(vpcCidr),
   maxAzs: 2,
   natGateways: 0,
   subnetConfiguration: [{ name: 'Public', subnetType: ec2.SubnetType.PUBLIC }],
@@ -23,7 +25,7 @@ const vpc = new ec2.Vpc(stack, 'Vpc', {
 });
 const cluster = new ecs.Cluster(stack, 'Cluster', { vpc });
 const securityGroup = new ec2.SecurityGroup(stack, 'SecurityGroup', { vpc });
-securityGroup.addIngressRule(ec2.Peer.ipv4(vpc.vpcCidrBlock), ec2.Port.tcpRange(32768, 65535));
+securityGroup.addIngressRule(ec2.Peer.ipv4(vpcCidr), ec2.Port.tcpRange(32768, 65535));
 
 const provider = new ecs.AsgCapacityProvider(stack, 'CapacityProvider', {
   autoScalingGroup: new autoscaling.AutoScalingGroup(stack, 'AutoScalingGroup', {

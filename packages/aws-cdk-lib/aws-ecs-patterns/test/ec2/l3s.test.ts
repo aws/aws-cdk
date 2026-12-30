@@ -696,7 +696,7 @@ describe('NetworkLoadBalancedEc2Service', () => {
     });
   });
 
-  test('healthCheck is ignored if a taskDefinition is provided', () => {
+  test('fails if healthCheck is used together with a taskDefinition', () => {
     // GIVEN
     const stack = new cdk.Stack();
     acknowledgeTestValidationRules(stack);
@@ -716,24 +716,14 @@ describe('NetworkLoadBalancedEc2Service', () => {
       portMappings: [{ containerPort: 80 }],
     });
 
-    // WHEN
-    new ecsPatterns.NetworkLoadBalancedEc2Service(stack, 'Service', {
+    // THEN
+    expect(() => new ecsPatterns.NetworkLoadBalancedEc2Service(stack, 'Service', {
       cluster,
       taskDefinition,
       healthCheck: {
         command: ['CMD-SHELL', 'curl -f http://localhost/ || exit 1'],
       },
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
-      ContainerDefinitions: [
-        Match.objectLike({
-          Image: '/aws/aws-example-app',
-          HealthCheck: Match.absent(),
-        }),
-      ],
-    });
+    })).toThrow('healthCheck cannot be used together with taskDefinition, set the health check on the container of the task definition instead');
   });
 
   test('setting vpc and cluster throws error', () => {

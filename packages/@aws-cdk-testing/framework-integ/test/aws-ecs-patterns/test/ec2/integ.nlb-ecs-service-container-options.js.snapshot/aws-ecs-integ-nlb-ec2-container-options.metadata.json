@@ -10,7 +10,7 @@
         "    at Stack._silenceLiteralAzWarning (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
         "    at get availabilityZones (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
         "    at new Vpc (/home/user/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
-        "    at <anonymous> (/home/user/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs-patterns/test/ec2/integ.nlb-ecs-service-container-options.js:51:13)",
+        "    at <anonymous> (/home/user/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs-patterns/test/ec2/integ.nlb-ecs-service-container-options.js:52:13)",
         "    ...node internals..."
       ]
     },
@@ -23,6 +23,7 @@
     {
       "type": "aws:cdk:analytics:construct",
       "data": {
+        "ipAddresses": "*",
         "maxAzs": "*",
         "natGateways": "*",
         "subnetConfiguration": [
@@ -377,8 +378,8 @@
         "new BaseService (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
         "new Ec2Service (/home/user/aws-cdk/packages/aws-cdk-lib/aws-ecs/lib/ec2/ec2-service.js:209:13)",
         "new Ec2Service (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
-        "new NetworkLoadBalancedEc2Service (/home/user/aws-cdk/packages/aws-cdk-lib/aws-ecs-patterns/lib/ecs/network-load-balanced-ecs-service.js:119:24)",
-        "Object.<anonymous> (/home/user/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs-patterns/test/ec2/integ.nlb-ecs-service-container-options.js:74:23)",
+        "new NetworkLoadBalancedEc2Service (/home/user/aws-cdk/packages/aws-cdk-lib/aws-ecs-patterns/lib/ecs/network-load-balanced-ecs-service.js:102:24)",
+        "Object.<anonymous> (/home/user/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs-patterns/test/ec2/integ.nlb-ecs-service-container-options.js:76:23)",
         "Module._compile (node:internal/modules/cjs/loader:1781:14)",
         "Object..js (node:internal/modules/cjs/loader:1913:10)",
         "Module.load (node:internal/modules/cjs/loader:1505:32)",
@@ -398,8 +399,8 @@
         "new BaseService (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
         "new Ec2Service (/home/user/aws-cdk/packages/aws-cdk-lib/aws-ecs/lib/ec2/ec2-service.js:209:13)",
         "new Ec2Service (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
-        "new NetworkLoadBalancedEc2Service (/home/user/aws-cdk/packages/aws-cdk-lib/aws-ecs-patterns/lib/ecs/network-load-balanced-ecs-service.js:119:24)",
-        "Object.<anonymous> (/home/user/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs-patterns/test/ec2/integ.nlb-ecs-service-container-options.js:74:23)",
+        "new NetworkLoadBalancedEc2Service (/home/user/aws-cdk/packages/aws-cdk-lib/aws-ecs-patterns/lib/ecs/network-load-balanced-ecs-service.js:102:24)",
+        "Object.<anonymous> (/home/user/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs-patterns/test/ec2/integ.nlb-ecs-service-container-options.js:76:23)",
         "Module._compile (node:internal/modules/cjs/loader:1781:14)",
         "Object..js (node:internal/modules/cjs/loader:1913:10)",
         "Module.load (node:internal/modules/cjs/loader:1505:32)",

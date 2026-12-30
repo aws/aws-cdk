@@ -1,16 +1,16 @@
 {
   "version": "56.0.0",
   "files": {
-    "f31049d621300d3793a95268779004fe56447b8f29a71bd8df6bc4e54b3be7e0": {
+    "d611af652b7389c02dd3a72230e0e18c7e3273116d8576dee4ad809a42f5996c": {
       "displayName": "aws-ecs-integ-nlb-fargate-container-options Template",
       "source": {
         "path": "aws-ecs-integ-nlb-fargate-container-options.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-8814eef3": {
+        "current_account-current_region-f936f844": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "f31049d621300d3793a95268779004fe56447b8f29a71bd8df6bc4e54b3be7e0.json",
+          "objectKey": "d611af652b7389c02dd3a72230e0e18c7e3273116d8576dee4ad809a42f5996c.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
