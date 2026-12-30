@@ -201,10 +201,11 @@ const vault = new backup.BackupVault(this, 'Vault', {
 });
 ```
 
-When you set `notificationTopic` without `notificationEvents`, the vault sends the backup job,
-restore job, copy job, recovery point, backup plan and S3 object events (`BACKUP_JOB_STARTED`
-to `S3_RESTORE_OBJECT_FAILED`). To receive other events, such as the continuous backup,
-recovery point index, Amazon EKS, log backup or access point events, list them in `notificationEvents`:
+When you set `notificationTopic` without `notificationEvents`, the vault subscribes the topic to the
+events from `BACKUP_JOB_STARTED` to `S3_RESTORE_OBJECT_FAILED` in `BackupVaultEvents`. AWS Backup no
+longer sends notifications for some of these, such as `BACKUP_PLAN_CREATED` and `BACKUP_PLAN_MODIFIED`.
+To receive other events, such as `CONTINUOUS_BACKUP_INTERRUPTED` or the recovery point index, Amazon EKS,
+log backup or access point events, list them in `notificationEvents`:
 
 ```ts
 declare const myTopic: sns.ITopic;

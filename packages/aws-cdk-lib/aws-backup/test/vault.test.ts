@@ -3,6 +3,7 @@ import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import * as sns from '../../aws-sns';
 import { ArnFormat, CfnParameter, Duration, Lazy, Stack, Fn } from '../../core';
+import type { CfnBackupVault } from '../lib';
 import { BackupVault, BackupVaultEvents } from '../lib';
 
 let stack: Stack;
@@ -277,6 +278,29 @@ test('defaults to the fixed list of notifications', () => {
       },
     },
   });
+});
+
+test('each vault gets its own copy of the default notifications', () => {
+  // GIVEN
+  const topic = new sns.Topic(stack, 'Topic');
+  const vault1 = new BackupVault(stack, 'Vault1', {
+    notificationTopic: topic,
+  });
+  const vault2 = new BackupVault(stack, 'Vault2', {
+    notificationTopic: topic,
+  });
+
+  // WHEN
+  const cfnVault1 = vault1.node.defaultChild as CfnBackupVault;
+  const notifications1 = cfnVault1.notifications as CfnBackupVault.NotificationObjectTypeProperty;
+  notifications1.backupVaultEvents.push(BackupVaultEvents.CONTINUOUS_BACKUP_INTERRUPTED);
+
+  // THEN
+  const cfnVault2 = vault2.node.defaultChild as CfnBackupVault;
+  const notifications2 = cfnVault2.notifications as CfnBackupVault.NotificationObjectTypeProperty;
+  expect(notifications1.backupVaultEvents).toHaveLength(18);
+  expect(notifications2.backupVaultEvents).toHaveLength(17);
+  expect(notifications2.backupVaultEvents).not.toContain(BackupVaultEvents.CONTINUOUS_BACKUP_INTERRUPTED);
 });
 
 test('with notifications for continuous backup, index, EKS, log backup and access point events', () => {

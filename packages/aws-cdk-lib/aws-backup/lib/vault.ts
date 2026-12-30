@@ -80,10 +80,10 @@ export interface BackupVaultProps {
    *
    * @see https://docs.aws.amazon.com/aws-backup/latest/devguide/sns-notifications.html
    *
-   * @default - if `notificationTopic` is defined, the backup job, restore job, copy job,
-   * recovery point, backup plan and S3 object events (`BACKUP_JOB_STARTED` to
-   * `S3_RESTORE_OBJECT_FAILED`). The continuous backup, recovery point index, Amazon EKS,
-   * log backup and access point events are not sent unless you list them here.
+   * @default - if `notificationTopic` is defined, the events from `BACKUP_JOB_STARTED` to
+   * `S3_RESTORE_OBJECT_FAILED` in `BackupVaultEvents`. AWS Backup no longer sends
+   * notifications for some of these, such as `BACKUP_PLAN_CREATED` and `BACKUP_PLAN_MODIFIED`.
+   * Other events, such as `CONTINUOUS_BACKUP_INTERRUPTED`, are not sent unless you list them here.
    */
   readonly notificationEvents?: BackupVaultEvents[];
 
@@ -372,7 +372,7 @@ export class BackupVault extends BackupVaultBase {
     let notifications: CfnBackupVault.NotificationObjectTypeProperty | undefined;
     if (props.notificationTopic) {
       notifications = {
-        backupVaultEvents: props.notificationEvents || DEFAULT_NOTIFICATION_EVENTS,
+        backupVaultEvents: props.notificationEvents || [...DEFAULT_NOTIFICATION_EVENTS],
         snsTopicArn: props.notificationTopic.topicArn,
       };
       props.notificationTopic.grantPublish(new iam.ServicePrincipal('backup.amazonaws.com'));
