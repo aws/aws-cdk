@@ -242,6 +242,23 @@ describe('domains', () => {
     }).toThrow(/endpointAccessMode is not supported for legacy security policies/);
   });
 
+  test('treats a null security policy as no security policy', () => {
+    // GIVEN
+    const stack = new Stack();
+    const cert = new acm.Certificate(stack, 'Cert', { domainName: 'example.com' });
+
+    // THEN
+    expect(() => {
+      new apigw.DomainName(stack, 'domain', {
+        domainName: 'example.com',
+        certificate: cert,
+        // untyped callers (plain JavaScript) can pass null where the type says undefined
+        securityPolicy: null as unknown as apigw.SecurityPolicy,
+        endpointAccessMode: apigw.EndpointAccessMode.STRICT,
+      });
+    }).toThrow(/endpointAccessMode is not supported for legacy security policies/);
+  });
+
   test('throws if mTLS is used with enhanced security policy', () => {
     // GIVEN
     const stack = new Stack();

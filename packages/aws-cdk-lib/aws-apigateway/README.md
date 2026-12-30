@@ -1239,7 +1239,8 @@ new apigateway.DomainName(this, 'custom-domain', {
   domainName: 'example.com',
   certificate: acmCertificateForExampleCom,
   endpointType: apigateway.EndpointType.EDGE, // default is REGIONAL
-  securityPolicy: apigateway.SecurityPolicy.TLS_1_2
+  securityPolicy: apigateway.SecurityPolicy.TLS13_2025_EDGE, // default is legacy policy TLS_1_2
+  endpointAccessMode: apigateway.EndpointAccessMode.STRICT // default is unset
 });
 ```
 
@@ -1599,6 +1600,29 @@ const api = new apigateway.RestApi(this, 'api', {
   }
 });
 ```
+
+Use `securityPolicy` to configure the REST API's TLS security policy. Enhanced policies
+(those starting with `SecurityPolicy_`) require `endpointAccessMode`; legacy policies
+(`TLS_1_0`, `TLS_1_2`, or the default when `securityPolicy` is omitted) must not specify it.
+The policy must also support the selected endpoint type:
+
+```ts
+const api = new apigateway.RestApi(this, 'api', {
+  endpointConfiguration: { types: [apigateway.EndpointType.REGIONAL] },
+  securityPolicy: apigateway.SecurityPolicy.TLS13_1_3_2025_09,
+  endpointAccessMode: apigateway.EndpointAccessMode.STRICT,
+});
+```
+
+`SpecRestApi` accepts the same two properties. The policy is checked against the endpoint type
+only when `endpointTypes` or `endpointConfiguration` is set; when the type comes from the
+`endpointConfigurationTypes` import parameter, or is not set, it is not checked at synthesis.
+Set both properties in the same place: either both as props, or both in the API definition
+(`x-amazon-apigateway-security-policy` and `x-amazon-apigateway-endpoint-access-mode`).
+
+Changing either property creates a new deployment for the `deploymentStage` that `RestApi` and
+`SpecRestApi` manage, and for any `Deployment` construct of the API. If you create deployments
+outside of the CDK, redeploy the API after changing them so that its stages receive the new settings.
 
 You can also configure [endpoint IP address type](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-ip-address-type.html).
 The default value is `IpAddressType.DUAL_STACK` for private API, and `IpAddressType.IPV4` for regional and edge-optimized API.

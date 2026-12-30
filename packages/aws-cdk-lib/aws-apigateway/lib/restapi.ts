@@ -7,7 +7,7 @@ import type { IRestApiRef, RestApiReference } from './apigateway.generated';
 import { CfnAccount, CfnRestApi } from './apigateway.generated';
 import type { CorsOptions } from './cors';
 import { Deployment } from './deployment';
-import type { DomainNameOptions } from './domain-name';
+import type { DomainNameOptions, EndpointAccessMode, SecurityPolicy } from './domain-name';
 import { DomainName } from './domain-name';
 import type { GatewayResponseOptions } from './gateway-response';
 import { GatewayResponse } from './gateway-response';
@@ -15,6 +15,7 @@ import type { Integration } from './integration';
 import type { Method, MethodOptions } from './method';
 import type { ModelOptions } from './model';
 import { Model } from './model';
+import { validateRestApiSecurityPolicy } from './private/security-policy';
 import type { RequestValidatorOptions } from './requestvalidator';
 import { RequestValidator } from './requestvalidator';
 import type { IResource, ResourceOptions } from './resource';
@@ -197,6 +198,24 @@ export interface RestApiBaseProps {
    * @default - when no export name is given, output will be created without export
    */
   readonly endpointExportName?: string;
+
+  /**
+   * The endpoint access mode for this REST API.
+   *
+   * Required when using enhanced security policies (those starting with `SecurityPolicy_`).
+   * STRICT is recommended for production workloads.
+   *
+   * @default - No endpoint access mode is configured.
+   */
+  readonly endpointAccessMode?: EndpointAccessMode;
+
+  /**
+   * The Transport Layer Security (TLS) version + cipher suite for this REST API.
+   *
+   * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html#apigateway-security-policies-default
+   * @default - API Gateway uses TLS_1_0 for public APIs and TLS_1_2 for private APIs.
+   */
+  readonly securityPolicy?: SecurityPolicy;
 
   /**
    * A list of the endpoint types of the API. Use this property when creating
@@ -818,6 +837,13 @@ export class SpecRestApi extends RestApiBase {
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
     const apiDefConfig = props.apiDefinition.bind(this);
+
+    // The endpoint type can also be set through the `endpointConfigurationTypes` import parameter,
+    // so the security policy is checked against the endpoint types only when the props pass them.
+    const endpointConfiguration = this._configureEndpoints(props);
+    validateRestApiSecurityPolicy(this, props.securityPolicy, props.endpointAccessMode,
+      props.endpointConfiguration?.types ?? props.endpointTypes);
+
     this._setResourcePolicy(props.policy);
     const resource = new CfnRestApi(this, 'Resource', {
       name: this.restApiName,
@@ -827,10 +853,12 @@ export class SpecRestApi extends RestApiBase {
       binaryMediaTypes: props.binaryMediaTypes,
       body: apiDefConfig.inlineDefinition ?? undefined,
       bodyS3Location: apiDefConfig.inlineDefinition ? undefined : apiDefConfig.s3Location,
-      endpointConfiguration: this._configureEndpoints(props),
+      endpointConfiguration,
       parameters: props.parameters,
       disableExecuteApiEndpoint: props.disableExecuteApiEndpoint,
       mode: props.mode,
+      endpointAccessMode: props.endpointAccessMode,
+      securityPolicy: props.securityPolicy,
     });
 
     props.apiDefinition.bindAfterCreate(this, this);
@@ -979,6 +1007,10 @@ export class RestApi extends RestApiBase {
       throw new ValidationError(lit`PropertiesMinCompressionSizeMinimum`, 'both properties minCompressionSize and minimumCompressionSize cannot be set at once.', scope);
     }
 
+    const endpointConfiguration = this._configureEndpoints(props);
+    validateRestApiSecurityPolicy(this, props.securityPolicy, props.endpointAccessMode,
+      props.endpointConfiguration?.types ?? props.endpointTypes ?? [EndpointType.EDGE]);
+
     this._setResourcePolicy(props.policy);
 
     const resource = new CfnRestApi(this, 'Resource', {
@@ -988,11 +1020,13 @@ export class RestApi extends RestApiBase {
       failOnWarnings: props.failOnWarnings,
       minimumCompressionSize: props.minCompressionSize?.toBytes() ?? props.minimumCompressionSize,
       binaryMediaTypes: props.binaryMediaTypes,
-      endpointConfiguration: this._configureEndpoints(props),
+      endpointConfiguration,
       apiKeySourceType: props.apiKeySourceType,
       cloneFrom: props.cloneFrom?.restApiId,
       parameters: props.parameters,
       disableExecuteApiEndpoint: props.disableExecuteApiEndpoint,
+      endpointAccessMode: props.endpointAccessMode,
+      securityPolicy: props.securityPolicy,
     });
     this.node.defaultChild = resource;
     this.restApiId = resource.ref;
