@@ -10,6 +10,9 @@ import { lit } from '../../core/lib/private/literal-string';
 export abstract class SubnetFilter {
   /**
    * Chooses subnets by id.
+   *
+   * Only subnets of the selected type are considered. To choose public subnets, or
+   * isolated subnets in a VPC that also has private subnets, set `subnetType` as well.
    */
   public static byIds(subnetIds: string[]): SubnetFilter {
     return new SubnetIdSubnetFilter(subnetIds);
@@ -56,6 +59,15 @@ export abstract class SubnetFilter {
    */
   public selectSubnets(_subnets: ISubnet[]): ISubnet[] {
     throw new UnscopedValidationError(lit`CannotSelectSubnetsAbstractSubnet`, 'Cannot select subnets with an abstract SubnetFilter. `selectSubnets` needs to be implmemented.');
+  }
+
+  /**
+   * The subnet ids the user asked for, if this filter chooses subnets by id.
+   *
+   * @internal
+   */
+  public get _requestedSubnetIds(): string[] | undefined {
+    return undefined;
   }
 }
 
@@ -149,6 +161,13 @@ class SubnetIdSubnetFilter extends SubnetFilter {
    */
   public selectSubnets(subnets: ISubnet[]): ISubnet[] {
     return subnets.filter(subnet => this.subnetIds.includes(Token.asString(subnet.subnetId)));
+  }
+
+  /**
+   * @internal
+   */
+  public get _requestedSubnetIds(): string[] | undefined {
+    return this.subnetIds;
   }
 }
 
