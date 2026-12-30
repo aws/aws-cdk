@@ -1,0 +1,52 @@
+{
+  "version": "55.0.0",
+  "title": "Validation Report",
+  "pluginReports": [
+    {
+      "pluginName": "CloudFormation Validate",
+      "pluginVersion": "1.17.1",
+      "conclusion": "success",
+      "violations": [],
+      "suppressedViolations": [
+        {
+          "ruleName": "E3717",
+          "description": "Timeout: 1200 exceeds maximum 900 for a function without CapacityProviderConfig",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Resource"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "TriggerProviderTimeoutStack/Handler/Resource",
+              "constructFqn": "aws-cdk-lib.CfnResource",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "TriggerProviderTimeoutStack.template.json",
+                "logicalId": "Handler886CB40B",
+                "propertyPaths": [
+                  "Properties.Timeout"
+                ]
+              }
+            },
+            {
+              "constructPath": "TriggerProviderTimeoutStack/AWSCDK.TriggerCustomResourceProviderCustomResourceProvider/Handler",
+              "constructFqn": "aws-cdk-lib.CfnResource",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "TriggerProviderTimeoutStack.template.json",
+                "logicalId": "AWSCDKTriggerCustomResourceProviderCustomResourceProviderHandler97BECD91",
+                "propertyPaths": [
+                  "Properties.Timeout"
+                ]
+              }
+            }
+          ],
+          "acknowledgedId": "CloudFormation-Validate::E3717",
+          "reason": "AWS Lambda supports a timeout of up to 30 minutes",
+          "acknowledgedAt": "TriggerProviderTimeoutStack",
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at <anonymous> (/Users/masatomonomura/cdk/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/triggers/test/integ.triggers-provider-timeout.js:54:37)\n    ...node internals..."
+        }
+      ]
+    }
+  ]
+}

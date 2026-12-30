@@ -1,0 +1,193 @@
+{
+  "/TriggerProviderTimeoutStack": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::E3717": "AWS Lambda supports a timeout of up to 30 minutes"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at <anonymous> (/Users/masatomonomura/cdk/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/triggers/test/integ.triggers-provider-timeout.js:54:37)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "TriggerProviderTimeoutStack.template.json"
+    }
+  ],
+  "/TriggerProviderTimeoutStack/Queue": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "encryption": "SQS_MANAGED"
+      }
+    }
+  ],
+  "/TriggerProviderTimeoutStack/Handler": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/TriggerProviderTimeoutStack/AWSCDK.TriggerCustomResourceProviderCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/TriggerProviderTimeoutStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/TriggerProviderTimeoutStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/TriggerProviderTimeoutStack/Queue/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Queue4A7E3555"
+    }
+  ],
+  "/TriggerProviderTimeoutStack/Handler/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/TriggerProviderTimeoutStack/Handler/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Handler886CB40B"
+    }
+  ],
+  "/TriggerProviderTimeoutStack/Handler/CurrentVersion": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "lambda": "*"
+      }
+    }
+  ],
+  "/TriggerProviderTimeoutStack/Trigger/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/TriggerProviderTimeoutStack/AWSCDK.TriggerCustomResourceProviderCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWSCDKTriggerCustomResourceProviderCustomResourceProviderRoleE18FAF0A"
+    }
+  ],
+  "/TriggerProviderTimeoutStack/AWSCDK.TriggerCustomResourceProviderCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWSCDKTriggerCustomResourceProviderCustomResourceProviderHandler97BECD91"
+    }
+  ],
+  "/TriggerProviderTimeoutStack/Exports/Output{\"Ref\":\"Queue4A7E3555\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefQueue4A7E3555425E8BD3"
+    }
+  ],
+  "/TriggerProviderTimeoutStack/Handler/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HandlerServiceRoleFCDC14AE"
+    }
+  ],
+  "/TriggerProviderTimeoutStack/Handler/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/TriggerProviderTimeoutStack/Handler/CurrentVersion/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HandlerCurrentVersion93FB80BF248560832d85d8edae3e5712a0e9aa2c"
+    }
+  ],
+  "/TriggerProviderTimeoutStack/Trigger/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Trigger"
+    }
+  ],
+  "/TriggerProviderTimeoutStack/Handler/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "HandlerServiceRoleDefaultPolicyCBD0CC91"
+    }
+  ]
+}
